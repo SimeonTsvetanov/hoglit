@@ -52,8 +52,8 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/e2e/
 ```bash
 corepack enable && pnpm install   # once (Node 26: install pnpm 10+ instead of corepack); pnpm is pinned
 pnpm verify                       # lint + format, typecheck, test, build: nothing is done while it fails
-pnpm lint · pnpm typecheck · pnpm test · pnpm build · pnpm format · pnpm format:check
+pnpm lint · pnpm typecheck · pnpm test · pnpm build · pnpm format · pnpm licences:write (after a package change)
 pnpm -F @app/app dev              # the web app on this computer
 node docs/architecture/build-maps.mjs --check   # the module list, its tables and the map agree
 ```
-Versions, set-up, gotchas and which task adds which step to `verify`: `docs/STACK.md`.
+Versions, set-up, CI, gotchas and which task adds which step to `verify`: `docs/STACK.md`.

@@ -1,4 +1,9 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["vitest.config.ts", "app/vite.config.ts"]
+  "compilerOptions": {
+    // Node runs scripts/ directly: it removes the types and cannot translate syntax such as `enum`.
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["vitest.config.ts", "app/vite.config.ts", "scripts/**/*.ts"]
 }

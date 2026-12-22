@@ -8,7 +8,7 @@ A later task adds a row when it installs something.
 
 | Package | Version | For | Notes |
 |---|---|---|---|
-| Node.js | 22.13+, 24 or 26+ | runs every tool | The range that ESLint 10 and Vitest 5 accept. Checked here on 22.23.5; the forge uses 24 LTS. |
+| Node.js | 22.18+, 24 or 26+ | runs every tool | The range that ESLint 10 and Vitest 5 accept, from the first 22 that runs TypeScript files directly (`scripts/`). CI uses 24 LTS, like the forge (`.node-version`). Checked here on 22.23.5 and 24.24.0. |
 | pnpm | 12.30.1 | workspace, supply-chain rules | Pinned with its hash in `packageManager`. |
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
 | @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API for lint | Gotcha 1. |
@@ -16,19 +16,20 @@ A later task adds a row when it installs something.
 | vitest | 5.1.2 | unit tests | |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
+| @types/node | 24.19.5 | types of Node's own modules, for `scripts/` only | The major follows `.node-version`. Gotcha 4. |
 | globals | 17.15.1 | names of Node's globals, for lint of `.js` and `.mjs` | |
 | prettier | 3.10.3 | formatting | Not Markdown and not `docs/architecture` (`.prettierignore`). |
 
-All of these are MIT or Apache-2.0 and none ships to the reader. Three packages they bring have other licences, all
-build only: `lightningcss` (MPL-2.0, from Vite), `minimatch` and `@isaacs/nonrecursive-glob-match` (BlueOak-1.0.0).
-The licence list of T-03 has to name all three.
+All of these are MIT or Apache-2.0 and none ships to the reader. The licences of everything they bring are in
+`LICENCES.md`, with the three packages that wait for Moni's decision.
 
 ## How the workspace is set up
 
 - **The same pnpm everywhere.** On Node 22 and 24 run `corepack enable` once. Node 26 no longer ships corepack:
-  install any pnpm from version 10 on. Both ways read `packageManager` and run 12.30.1.
+  install any pnpm from version 10 on. Both ways read `packageManager` and run 12.30.1. To update it:
+  `corepack use pnpm@<version>`, which writes the new hash.
 - **The same Node range everywhere.** `engines` in `package.json` names it and `engineStrict: true` makes a Node
-  outside it stop the install, not only warn. To update it: `corepack use pnpm@<version>`, which writes the new hash.
+  outside it stop the install, not only warn. `.node-version` names the one inside that range that CI runs.
 - **Exact versions.** `savePrefix: ""` makes `pnpm add` write `1.2.3`. The forge template uses `^` ranges; exact ones
   keep this table true. Our own packages refer to each other with `workspace:^`.
 - **Supply chain** (`pnpm-workspace.yaml`): a version must be a day old, its proof of origin may not get weaker,
@@ -46,6 +47,8 @@ The licence list of T-03 has to name all three.
   file is a browser flow for Playwright and is not run by Vitest.
 - **The build target is ES2024**, the same as the type-check target, so the checked code is the shipped code. The
   list of supported browsers is not decided yet; it is written here when the PWA shell is built.
+- **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
+  the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
 
 ## How `pnpm verify` grows (order: PLAN §8)
@@ -63,6 +66,70 @@ The licence list of T-03 has to name all three.
 Formatting is part of the lint step (`eslint` and then `prettier --check`), so a badly formatted file fails
 `verify`. PLAN §8 names no step for it; lint is where a reader expects it. `pnpm format` repairs the files.
 
+## CI
+
+`.github/workflows/ci.yml` runs on every push and every pull request. It needs no secret and may only read the code.
+
+| Check | Runs | Red means |
+|---|---|---|
+| `verify` | `pnpm verify` | the code is not right |
+| `dependencies` | `pnpm licences:check`, `pnpm audit` | a package may not be used, or has a known weakness |
+
+**Why the second is not a step of `verify`.** PLAN §8 fixes the steps of `verify` and names neither. `pnpm audit` asks
+the registry, so its answer changes while the code does not; `verify` has to work offline and give the same answer
+twice. The licences change only together with the installed packages, so they are checked beside the audit.
+
+**The audit** covers build tools too and fails on a finding of any severity; the forge template looks only at shipped
+packages and only from "high" up. Today every outside package here is a build tool, so that would check nothing.
+
+**Licences.** After adding, updating or removing a package run `pnpm licences:write` and commit `docs/LICENCES.md`; a
+stale file fails the check. A Dependabot pull request for npm is therefore red until someone does this on its branch.
+Allowed licences and the exceptions accepted by name: `scripts/licences/policy.ts`. Binaries for other systems than the one the
+check runs on are not installed there, so their licence is not read.
+
+### Actions
+
+Read on 2026-12-22 with `git ls-remote https://github.com/<owner>/<repo> "refs/tags/vX" "refs/tags/vX^{}"`; where the
+second line exists, it is the commit. Dependabot moves the commit and the version comment together.
+
+| Action | Tag | Commit |
+|---|---|---|
+| actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| actions/setup-node | v7.2.0 | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
+
+pnpm comes from corepack, not from `pnpm/action-setup` as in the forge template: one outside action less, and the same
+command as on a developer's computer. Node 26 has no corepack, so moving `.node-version` to 26 needs that action.
+
+### The rule on `main`
+
+A red check blocks merging only with this rule, which is a setting on GitHub and not a file. **Not set yet.**
+Settings → Rules → Rulesets → New branch ruleset:
+
+| Field | Value |
+|---|---|
+| Name · enforcement | `main` · Active |
+| Target branches | Include default branch (`main`) |
+| Bypass list | Repository admin (Moni) |
+| Restrict deletions · Block force pushes | on |
+| Require a pull request before merging | on, 0 approvals |
+| Require status checks to pass | `verify` and `dependencies`, source GitHub Actions; require branches to be up to date |
+
+GitHub enforces rulesets in a private repository only on a paid plan (Pro or Team); on the free plan the checks run
+and show red, but do not block.
+
+### Adding a job
+
+Add it at the end of `ci.yml`, with `timeout-minutes` and pinned actions, then add its name to the rule on `main`. The
+third job that repeats the set-up steps moves them into one local action, `.github/actions/setup`, and
+`dependabot.yml` then names that folder too.
+
+### Dependabot
+
+`.github/dependabot.yml` proposes npm updates weekly and action updates monthly, minor and patch versions in one pull
+request. Its cooldown of 1 day equals `minimumReleaseAge` (1440 minutes); without it GitHub waits 3 days. Security
+updates skip the cooldown, so such a pull request can stay red until the version is a day old. Every key was checked on
+2026-12-22 against GitHub's options reference and the public JSON schema; pnpm 12 is on the supported list.
+
 ## Gotchas
 
 1. **Two TypeScripts.** typescript-eslint does not accept TypeScript 7 yet (checked again with 7.1.2). So the name
@@ -70,3 +137,8 @@ Formatting is part of the lint step (`eslint` and then `prettier --check`), so a
 2. **`fsevents` has an install script** (Vite's helper on macOS). pnpm 12 stops on a script nobody decided about, so
    `allowBuilds` says `false`; the package ships a ready-made binary.
 3. **`defineConfig` from `eslint/config`** replaces `tseslint.config`, which typescript-eslint marks as deprecated.
+4. **`@types/node` 22 does not install.** It needs `undici-types@6.21.0`, which `trustPolicy: no-downgrade` refuses:
+   the version has less proof of origin than earlier ones. The types for Node 24 pass, so no exception was made. They
+   also know calls that Node 22 lacks; a script has to stay with what the lowest version in `engines` offers.
+5. **`pnpm licences` is not our script.** pnpm 12 reads it as another spelling of its own `licenses` command. Ours are
+   `pnpm licences:write` and `pnpm licences:check`.

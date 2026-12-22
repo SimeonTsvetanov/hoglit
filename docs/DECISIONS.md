@@ -450,11 +450,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the forge's copy is history. Corrected in the moved texts the same day: wave 1 has 31 modules, not 28; only
   `shell.import` sends `book.added` (SPEC §3.10 said otherwise before DEF-03 was applied).
 - 2026-12-22 · T-02, the workspace. (1) Every version is exact, without `^`. (2) Node `^22.13 || ^24 || >=26`,
-  enforced at install. (3) Formatting is checked inside the lint step of `pnpm verify`. (4) The versions are the
-  ones read from npm on 2026-12-22 (PLAN §10); `docs/STACK.md` of this repository is the pinned list. · (1) keeps
-  the table in `STACK.md` true and every install repeatable; the forge template uses ranges. (2) the build
-  machines run Node 22; the forge template asks for 24. (3) a rule that is only a habit gets broken. (4) PLAN §10
-  says the forge's list is updated first: that update is a forge change and waits for Moni's `/learn`.
+  enforced at install (the 22 part replaced by T-03 below). (3) Formatting is checked inside the lint step of
+  `pnpm verify`. (4) The versions are the ones read from npm on 2026-12-22 (PLAN §10); `docs/STACK.md` of this
+  repository is the pinned list. · (1) keeps the table in `STACK.md` true and every install repeatable; the forge
+  template uses ranges. (2) the build machines run Node 22; the forge template asks for 24. (3) a rule that is only a
+  habit gets broken. (4) PLAN §10 says the forge's list is updated first: that update is a forge change and waits for
+  Moni's `/learn`.
 - 2026-12-22 · Mail of `hoglit.com`: `hello@`, `support@` and `privacy@` and every other address are forwarded to
   Moni's own mailbox by Cloudflare Email Routing, the same set-up as `quizmage.com`. · Asked by Moni. Receiving
   only: nothing is sent from the domain, so no sending service and no cost. Read back the same day: routing
@@ -473,3 +474,23 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   out of reach of anything on the website, and the service worker of the app can never serve a website page. The
   address of an app cannot change later without readers losing what is stored on the device, so it is fixed now,
   before the first build is public. Nothing is public yet; Moni can still change it.
+- 2026-12-22 · T-03, CI. (1) Node 22 starts at 22.18 instead of 22.13. (2) The licence check and the audit are a CI
+  job of their own, not steps of `pnpm verify`. (3) The audit covers build tools and fails at any severity. (4) pnpm
+  comes from corepack, not from an outside action. · (1) 22.18 is the first 22 that runs TypeScript files directly, so
+  the scripts of PLAN §12 need no build. (2) PLAN §8 fixes the steps of `verify`, and an audit changes its answer
+  while the code does not. (3) every outside package is a build tool today, so the forge template's "shipped packages
+  only" would check nothing. (4) one outside action less, and the same command on every computer. The details:
+  `docs/STACK.md`, "CI".
+- 2026-12-22 · Licences: `lightningcss` (MPL-2.0), `minimatch` and `@isaacs/nonrecursive-glob-match`
+  (BlueOak-1.0.0) are accepted as build tools. Hoglit is a paid app and is not bound by the forge's rules for free
+  apps: paid services, functions and packages may be used where the work needs them. · Moni: "Да, разрешавам,
+  тъй като това ще е платена апликация, а Forge плагина … е направен за безплатни". Unchanged, and because the
+  app is sold: GPL, AGPL and non-commercial licences stay refused, since they would force the code open or forbid
+  selling; anything that costs money is asked first, and purchases are made by Moni. The acceptance names the
+  three packages; another package with such a licence gets its own row in `scripts/licences/policy.ts`.
+- 2026-12-22 · Money: what is paid, what is ahead and what each figure rests on is kept in `docs/COSTS.md`. · Asked
+  by Moni ("Какво трябва да плащам? Колко струва?"). A cost is told before the work that causes it, not after.
+- 2026-12-22 · Night build: Moni asked that stage 0 goes on through the night without him. Choices that are his are
+  taken with the reason written here and stay open to change until the first public build; each wave's task list
+  still waits for his approval before that wave is built.
+

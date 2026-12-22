@@ -14,3 +14,14 @@ goes to the forge through `/learn`, with his approval.
   commented with reasons, short, reusable, modular, easy to extend, hard to break
 - Evidence: T-02 — the independent review found 17 points in a workspace whose checks were all green
 - Scope guess: this project; the review after every task (not only at milestones) may be general
+
+## L-2026-12-22-02 · applied here, open for the forge
+- Trigger: Moni asked what he has to pay, after reading "anything that costs money is asked first"
+- Where: forge `flow` → intake and plan (no place asks for a cost overview of a paid app)
+- What happened: "Какво имаш напред? Какво трябва да плащам? Колко струва?" — the costs had been mentioned one at a
+  time in the conversation and written nowhere
+- Expected: a paid app has one page of costs (paid, ahead, optional), each figure with its date and source, from
+  the plan on; a new cost is told before the work that causes it
+- Evidence: `docs/COSTS.md`, written 2026-12-22
+- Scope guess: general for paid apps; the forge was made for free ones
+

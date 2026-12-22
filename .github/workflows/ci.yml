@@ -1,0 +1,55 @@
+# Checks every push and every pull request. The steps are commands anyone can run on their own computer.
+# Pinned versions, the rule on `main` and how to add a job: docs/STACK.md, "CI".
+#
+# The place for later jobs is the end of this file. Each one is added by its task, together with its check in
+# the rule on `main`:
+#   T-17  the screen matrix in real browsers
+#   T-21  the server's tests in the Workers runtime
+#   T-22  the Android app as an installable file
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# The jobs only read the code. A job that has to write asks for that one right itself.
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the running check pointless: stop it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Is the code right? The same command as on a developer's computer.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no later step talks to GitHub, so none gets the token
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable # provides the pnpm that "packageManager" pins, checked against its hash
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+
+  # May we use what we install, and is it safe? A job of its own, because the answer can change on a day when
+  # our code did not: a red check then says at once where to look.
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm licences:check
+      - run: pnpm audit # last, because it asks the registry: when that fails, the licences are already checked
