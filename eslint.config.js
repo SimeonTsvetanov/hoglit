@@ -129,7 +129,10 @@ export default defineConfig(
       "no-restricted-imports": [
         "error",
         {
-          paths: builtinModules.map((name) => ({ name, message: CORE_ONLY_CALCULATES })),
+          // Newer versions of Node also list "node:test" and the like, which the pattern below refuses already.
+          paths: builtinModules
+            .filter((name) => !name.startsWith("node:"))
+            .map((name) => ({ name, message: CORE_ONLY_CALCULATES })),
           patterns: [{ regex: "^node:", message: CORE_ONLY_CALCULATES }],
         },
       ],
