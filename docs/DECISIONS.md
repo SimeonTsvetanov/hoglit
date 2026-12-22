@@ -459,3 +459,17 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Moni's own mailbox by Cloudflare Email Routing, the same set-up as `quizmage.com`. · Asked by Moni. Receiving
   only: nothing is sent from the domain, so no sending service and no cost. Read back the same day: routing
   enabled and ready, three MX records, SPF and DKIM in place. Not tested with a real letter yet.
+- 2026-12-22 · The website tells a visitor what the app is and how to get it. The home page has a "Get the app"
+  block with one entry per platform, each a fact with a state in the facts file: **web app** — available, the
+  link opens the PWA and the page shows how to install it, on iPhone too (Safari, Add to Home Screen);
+  **Android** — "later" now, a Google Play link when the app is listed; **iPhone** — an entry that says
+  "Coming soon". Changing a state is one line in the facts file. Built in T-20. · Asked by Moni ("сайта самият …
+  да е информативен и да води … как да си свалиш апликацията … Apple да има иконка, но да пише Coming Soon").
+  Open until T-20: the store badges are trade marks with their owners' rules of use, so the wording and the
+  picture of the Android and iPhone entries are checked against Google's and Apple's current badge rules before
+  the page is public; until then a neutral device icon is drawn, not a store badge.
+- 2026-12-22 · Addresses: the website is `hoglit.com`, the web app is `app.hoglit.com`. · PLAN §9.2 already says
+  the app lives beside the website at its own address. An own origin keeps the reader's books, notes and AI keys
+  out of reach of anything on the website, and the service worker of the app can never serve a website page. The
+  address of an app cannot change later without readers losing what is stored on the device, so it is fixed now,
+  before the first build is public. Nothing is public yet; Moni can still change it.

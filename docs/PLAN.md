@@ -520,7 +520,9 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Files: `app.config.ts`, `scripts/generate-public.ts`, `site/*`, `store/*`
 - Reading list: growth → seo-geo §3–§8, sites §4, geo §2–§4; engineering → performance
 - Acceptance: `seo-check` and `geo-check` green on the built page; the rename test of §9.1 passes; store text
-  over a limit fails the build; the test build has `noindex` and the public build does not
+  over a limit fails the build; the test build has `noindex` and the public build does not; the home page has
+  the "Get the app" block generated from the facts file, one entry per platform with its state (added
+  2026-12-22, `DECISIONS.md`)
 - Depends on: T-14, T-16
 
 ### T-21 · The server, empty

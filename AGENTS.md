@@ -10,6 +10,7 @@ as an Android app, later on iPhone. The repository is private. The owner is Moni
 3. `docs/DECISIONS.md` — decisions already taken. It wins over every other document. Never re-decide silently.
 4. `docs/ARCHITECTURE.md` — modules, events, data, waves · `docs/SPEC.md` — features and acceptance checks.
 5. `docs/GLOSSARY.md` — one word per thing. Use its words in code, events, texts and documents.
+6. `LEARNINGS.md` — Moni's corrections. Every task is checked, then reviewed by an independent reader, then committed.
 
 ## Language
 Talk to Moni in **Bulgarian**. Everything in files, commits and issues is in **English**; the app's own texts are in
