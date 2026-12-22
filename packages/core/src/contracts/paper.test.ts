@@ -1,0 +1,30 @@
+// Until the documents are generated from the manifests (T-13), docs/architecture/modules.mjs lists the same events and
+// modules on paper. These tests keep the two equal; the whole file goes when the list does (docs/PLAN.md §3).
+import { contracts, EVENTS } from "@app/core/contracts";
+import { describe, expect, it } from "vitest";
+
+interface ListOnPaper {
+  readonly EVENTS: unknown;
+  readonly MODULES: readonly unknown[];
+}
+
+/** The path is a parameter, because the compiler would look for types behind a written one, and the list has none. */
+async function readList(path: string): Promise<ListOnPaper> {
+  // because the file is plain JavaScript; the comparisons below are what checks its content
+  return (await import(path)) as ListOnPaper;
+}
+
+describe("docs/architecture/modules.mjs", async () => {
+  const paper = await readList("../../../../docs/architecture/modules.mjs");
+
+  it("has exactly the events of the event map, with the same meanings", () => {
+    const meanings = Object.fromEntries(
+      Object.entries(EVENTS).map(([name, { meaning }]) => [name, meaning]),
+    );
+    expect(meanings).toEqual(paper.EVENTS);
+  });
+
+  it("describes core.contracts as its own manifest does", () => {
+    expect(paper.MODULES).toContainEqual(expect.objectContaining(contracts));
+  });
+});

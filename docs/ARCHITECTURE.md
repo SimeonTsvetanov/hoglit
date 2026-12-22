@@ -155,17 +155,20 @@ app/src/features/notes/
 
 ```ts
 export const notes = defineModule({
-  id: 'feature.notes',
-  tier: 'free',
-  switch: 'release',                       // see §3
-  slots: { 'reader.selection': () => import('./ui/selection-actions.tsx') },
+  id: "feature.notes",
+  wave: 3,
+  what: "Bookmarks, highlights, notes; export to a file",
+  needs: ["engine.marks", "platform.storage", "platform.files"],
+  switchedOff: { by: ["release"], readerNotices: "No highlights or notes; existing ones stay saved" },   // see §3
+  emits: ["note.changed"],
   hears: {},
-  emits: ['note.changed'],
-  settings: () => import('./ui/settings-section.tsx'),
+  slots: { "reader.selection": () => import("./ui/selection-actions.tsx") },
+  settings: () => import("./ui/settings-section.tsx"),
+  publicWords: { sentence: "public.sentence", questions: [] },
 });
 ```
 
-The manifest is an illustration of the contract, not final code.
+The fields are defined in `packages/core/src/contracts/manifest.ts`; that file wins over this example.
 
 How the code is written, documented, checked and extended — the sockets, their test kits, the module card and
 stage 0 — is in `PLAN.md` (approved 2026-12-22).

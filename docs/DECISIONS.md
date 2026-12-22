@@ -499,3 +499,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   prefix. · (1) branches here often have no pull request, there are no forks, and both events would pay for every job
   twice. (2) a stopped run would leave a commit of `main` unchecked. (3) "build only" was a promise nothing checked.
   (4) a stranger's package with a similar name passed.
+- 2026-12-23 · T-06, contracts. (1) A manifest also carries `wave`, `what` and `publicWords` (keys of word files, never
+  text); the layer is read from the id and not written twice. (2) `switchedOff.by` is a list, because the hedgehog can
+  be held back by us and hidden by the reader. (3) Core and edge modules have no `emits` or `hears`: the event bus does
+  not reach them. (4) An event carries the id of what changed and how, never a copy of the record. (5) What a feature
+  costs is only its row in `core.entitlements`; the manifest has no `tier` and does not name the Pro switch. · (1) the
+  generated documents need the first two, and a language must change no manifest. (4) a copy grows old; the record is the
+  one home. (5) PLAN §4 promises that moving a feature between Free and Pro is one row and leaves the feature untouched;
+  §3 and ARCHITECTURE §2 said otherwise and were corrected. Open: the payload samples of PLAN §8 are saved at the first
+  release; until then only the thirteen payloads of today are locked by a test.

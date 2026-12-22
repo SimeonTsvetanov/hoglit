@@ -1,8 +1,10 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-22 · **Stage:** 0, the skeleton · **Task:** T-03 done · next T-04
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-06 done · T-04 in review
 
 ## Done
+- T-06 · the contracts: `defineModule`, the thirteen events, module ids per layer, behind the door
+  `@app/core/contracts` (its README is the first module card).
 - T-03 · CI on every push: `verify`, and `dependencies` (licences, audit). Green on GitHub since 2026-12-22. The rule
   on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
 - T-02 · workspace and tools: pnpm with the supply-chain rules, one strict TypeScript project per layer, lint, format,
@@ -16,8 +18,9 @@
 2. T-05 · `module-check`: the rules between modules that the structure check does not cover.
 
 ## Open for Moni
-- The permanent internal id: not chosen yet, needed before T-10.
+- The permanent internal id: `pagenest` is proposed; it is written into the code at T-10 and can change until the
+  first public build.
 - Training bots of AI companies: allow or refuse.
 
 ## Blockers
-- None for T-04. T-10 waits for the internal id; T-22 waits for the Android shell prototype.
+- T-22 waits for the Android shell prototype.

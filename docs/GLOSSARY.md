@@ -4,7 +4,7 @@ One word per thing. Code, word keys, style names, events and documents use the w
 for the same thing. The meanings come from `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md` and `DECISIONS.md`; the last column
 says where. A new module or event gets its line here in the same commit.
 
-Where the approved documents use one word for two things (stage, library, reader, page, licence), its line says which
+Where the approved documents use one word for two things (stage, library, reader, page, place, licence), its line says which
 is which.
 
 ## Layers
@@ -144,7 +144,7 @@ The words after the dot, for a new event to reuse:
 | edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
 | chapter | one part of an edition's chapter list; `chapter.ended` says it was finished | ARCHITECTURE §4, §5 |
-| place | where the reader is in an edition; never a page number | ARCHITECTURE §2 |
+| place | where the reader is in an edition; never a page number. In the room (`room.changed`, `core.items`) it is the spot where an item stands | ARCHITECTURE §2, §4, SPEC DEF-05 |
 | `Locator` | how a place is written: chapter, progress inside it, and the words around it | ARCHITECTURE §2 |
 | position | the word for a place in the event `position.changed` only; everywhere else, place | ARCHITECTURE §4 |
 | note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §4, §5 |
@@ -200,7 +200,7 @@ The words after the dot, for a new event to reuse:
 |---|---|---|
 | module | one folder with one door | ARCHITECTURE §2 |
 | door | the one place a module exports from: `index.ts`, or a named entry in the package's `exports` map | PLAN §3 |
-| manifest | a module's description as data: id, what it needs, events heard and sent, its switch; features add tier, slots and settings | PLAN §3 |
+| manifest | a module's description as data: id, wave, what it does and needs, events heard and sent, its switches; features add slots, settings and public words | PLAN §3 |
 | module card | the module's `README.md`, at most 40 lines, with the same seven headings everywhere | PLAN §3, §7.2 |
 | port | an interface to the device or to a service; everything imports ports | PLAN §2 |
 | body | one way to fulfil a port (web, Android, later iOS) | PLAN §2 |

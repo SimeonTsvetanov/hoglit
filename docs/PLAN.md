@@ -74,9 +74,10 @@ app/src/features/notes/
   *.test.ts      beside the file they test
 ```
 
-- **Every module has a manifest**, in every layer (`defineModule`, as drawn in `ARCHITECTURE.md` §2): id, what it
-  needs, events heard and sent, which switch turns it off and what the reader then notices; features add tier,
-  slots and a settings section. For a core rule it is five lines.
+- **Every module has a manifest**, in every layer (`defineModule`, as drawn in `ARCHITECTURE.md` §2): id, wave, what it
+  does, what it needs, events heard and sent, which switches turn it off and what the reader then notices; features add
+  slots, a settings section and their public words. For a core rule it is five lines. The fields are defined in
+  `packages/core/src/contracts/manifest.ts`. What a feature costs is not in it: that is a row in `core.entitlements`.
 - **The door** of a feature exports its manifest. The door of a core, platform or engine module is a named entry
   in its package's `exports` map, so a deep import does not resolve at all.
 - **The manifest is data.** The registry, the documents, the mind map and the switch-off tests are produced from
@@ -195,7 +196,7 @@ typed results with stable codes for expected failures, pure functions in core). 
 
 ### 7.2 The module card (the same seven headings everywhere)
 
-`What it is for` · `Its door` (what it exports) · `Hears and sends` · `Data it owns` · `Switches` (tier, which of
+`What it is for` · `Its door` (what it exports) · `Hears and sends` · `Data it owns` · `Switches` (tier, from its row in `core.entitlements`; which of
 the four switches, what the reader notices when it is off) · `How to extend it` (which socket, link to the recipe) ·
 `How to remove it`.
 
