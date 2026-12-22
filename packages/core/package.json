@@ -5,6 +5,10 @@
   "version": "0.0.0",
   "exports": {
     ".": "./src/index.ts",
-    "./contracts": "./src/contracts/index.ts"
+    "./contracts": "./src/contracts/index.ts",
+    "./entitlements": "./src/entitlements/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

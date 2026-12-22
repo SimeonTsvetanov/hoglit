@@ -1,0 +1,42 @@
+// The registry: holds the modules of this build together. It reads their manifests and never imports a module.
+import type { BoundBody, ModuleContext, ModuleId, Result, SwitchName } from "@app/core/contracts";
+import type { AppModule } from "./app-module.ts";
+import type { SwitchStates } from "./switches.ts";
+
+/**
+ * The modules of this build and which of them are on.
+ *
+ * Slots, settings sections and listeners are read only from `running()`, so a module that is off is absent everywhere.
+ */
+export interface Registry {
+  /** Every module of this build, on or off, in list order. */
+  readonly modules: readonly AppModule[];
+  /** Returns the modules that are on. It is the same array until a switch moves, as React's `useSyncExternalStore` asks. */
+  readonly running: () => readonly AppModule[];
+  /** Returns the switch that keeps a module off, or `undefined` when it is on. */
+  readonly offBy: (id: ModuleId) => SwitchName | undefined;
+  /** Moves the reader's own switch: acts at once, then saves. Rejects for a module without a personal switch. */
+  readonly setPersonal: (id: ModuleId, isOn: boolean) => Promise<Result<void>>;
+  /** Calls back after a switch has moved. Returns the function that ends it. */
+  readonly subscribe: (onChange: () => void) => () => void;
+  /** Returns the context of a module, for its screen parts: the same object each time. Throws when it is not in this build. */
+  readonly contextOf: (id: ModuleId) => ModuleContext;
+}
+
+/** What a registry starts with: the module list, the bodies and where the switches stand. */
+export interface RegistryOptions extends SwitchStates {
+  readonly modules: readonly AppModule[];
+  readonly bodies: readonly BoundBody[];
+  /** Keeps the reader's switch for the next start. */
+  readonly savePersonal: (id: ModuleId, isOn: boolean) => Promise<Result<void>>;
+}
+
+/**
+ * Checks the list, connects the listeners and returns the registry, which lives as long as the page.
+ *
+ * @throws Error that names the module when an id is in the list twice, a needed platform, engine or shell module is
+ * missing, a needed port has no body, a dormant module has no release switch, or a Pro module can never be switched off.
+ */
+export const startRegistry: (options: RegistryOptions) => Registry = () => {
+  throw new Error("T-08 builds this");
+};

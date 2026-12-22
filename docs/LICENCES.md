@@ -148,3 +148,4 @@ the computer that runs the check are checked; none is listed here.
 | why-is-node-running | 3.2.1 | MIT |
 | word-wrap | 1.2.5 | MIT |
 | yocto-queue | 0.1.0 | MIT |
+| zod | 4.6.7 | MIT |

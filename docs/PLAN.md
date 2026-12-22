@@ -79,7 +79,8 @@ app/src/features/notes/
   slots, a settings section and their public words. For a core rule it is five lines. The fields are defined in
   `packages/core/src/contracts/manifest.ts`. What a feature costs is not in it: that is a row in `core.entitlements`.
 - **The door** of a feature exports its manifest. The door of a core, platform or engine module is a named entry
-  in its package's `exports` map, so a deep import does not resolve at all.
+  in its package's `exports` map, so a deep import does not resolve at all. In `packages/platform` an entry
+  `./<module>/<name>` is a body, for the composition roots and for tests; the one named `kit` is for tests only.
 - **The manifest is data.** The registry, the documents, the mind map and the switch-off tests are produced from
   it; nothing about a module is written twice. `modules.mjs` is the same list on paper: at the end of stage 0 the
   generated list is compared with it once, module by module, and from then on the manifests are the source and
@@ -143,7 +144,8 @@ switched off and are not in either run.
 
 - **Every stored record carries its version** and is checked by one schema on the way in and out. The schema
   checks the fields it knows and **keeps the ones it does not**. A new field is optional or has a default; a
-  changed meaning is a new version with a written step from the old one.
+  changed meaning is a new version with a written step from the old one. A step runs when a record is read, one
+  record at a time: a crash leaves no half-moved storage, and one bad record blocks no library.
 - **One file per storage step** (`platform/storage/steps/003-add-words.ts`), each with a test that opens a saved
   copy of the previous version. Steps are never edited after release.
 - **Facts are only ever added.** A wrong fact is corrected by a newer fact. Numbers are always recalculated from
@@ -152,7 +154,7 @@ switched off and are not in either run.
   and sent back untouched. An old phone never damages a new phone's data.
 - **Places stay `Locator`s** (rule 5), versioned like everything else.
 - **One permanent internal id** names the storage, the backup files and the Android package. It is not the brand
-  name, so choosing the name later (A6) moves no data. **Needed before the storage task of stage 0 (T-10).**
+  name, so choosing the name later (A6) moves no data. It is `INTERNAL_ID` in `core.contracts`.
 - **The website and the Android app read each other's backup and sync files one version back** (`ARCHITECTURE.md`
   §8), because the app is updated through the store and the website at once.
 - **Event names and payloads are a contract.** A payload only gains optional fields; anything else is a new event.
@@ -220,7 +222,7 @@ The forge's AGENTS and STATUS limits apply too: the repository has `app.config.t
 | no dead files, no file over 300 lines, no function over 60 | the forge check reports these as warnings; here a warning fails CI |
 | core takes no clock, id or random number by itself | `module-check` (the forge's purity check covers only screen, storage and network) |
 | one library, one host folder | lint list of library → folder |
-| build-off code is not in the app | the built files are searched for a marker of each build-off module |
+| build-off code is not in the app | the marker of a build-off module is its folder: no built file may contain a source file from the folder of a module that `MODULES` does not list |
 | a feature can be switched off | the app starts once per feature with it off; reading still works |
 | a feature can be removed | nightly: delete folder and list line, build |
 | a new piece fits its socket | the kit of that socket |
@@ -354,7 +356,8 @@ libraries. State, forms and icons are used by features directly, as that chapter
 4. **Not a GitHub Pages app.** The web version is on Cloudflare from the start (P8); its address comes with the
    name (A6).
 5. **Storage is a platform port** (`platform.storage`, with a web and later a native body), not the forge's
-   `app/src/storage/` module. Its rules still apply: every key under the app id, Dexie and OPFS as that chapter says.
+   `app/src/storage/` module. Its rules still apply: every key under the app id, Dexie and OPFS as that chapter says,
+   except that a record moves to a new version when it is read (§5), not in Dexie's `.upgrade()`.
 6. **A website in two languages with language addresses** (§9.2) instead of one English URL; a `site/` folder
    beside the app. Moni's decision.
 7. **The reading page allows inline styles** inside a sandboxed frame, because books carry their own
@@ -435,8 +438,8 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Goal: build, release, Pro and personal switches decided in one place
 - Files: `packages/core/src/entitlements/*`, `app/src/shell/registry/switches.ts` + tests
 - Reading list: `ARCHITECTURE.md` §3
-- Acceptance: with a module off, its slots, settings and listeners are absent (table test, 16 combinations); a
-  build-off module's marker is not in the built files
+- Acceptance: with a module off, its slots, settings and listeners are absent (table test, 16 combinations); no
+  source file of a build-off module is in the built files (§8)
 - Depends on: T-08
 
 ### T-10 · The first socket and its kit: storage
@@ -445,7 +448,7 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Reading list: engineering → browser-storage, testing §3
 - Acceptance: the kit passes on the memory body and fails on a deliberately broken one; a fact cannot be changed
   or deleted through the port; the saved copy of step 001 opens after step 002; keys carry the internal id
-- Depends on: T-07 and the internal id (§13)
+- Depends on: T-07
 
 ### T-11 · Composition roots
 - Goal: the two files that choose bodies and hand them to the shell
@@ -505,7 +508,7 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Reading list: this document §3, §7.2; forge report
   `Reader app now bar, half-open Fold home and English first run.md` §3
 - Acceptance: created by the scaffold; adds a screen and a settings section; card complete; passes the matrix
-- Depends on: T-12, T-17
+- Depends on: T-12, T-17, T-24
 
 ### T-19 · Off and removed
 - Goal: the two tests that keep modules removable
@@ -548,6 +551,14 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Acceptance: CI runs every recipe (scaffold, build, kit); every file the tour names exists
 - Depends on: T-19
 
+### T-24 · The browser's storage body
+- Goal: a body of `platform.storage` over IndexedDB, so that what the reader chose survives a reload. T-18 keeps the
+  chosen language, and no other task of stage 0 builds a storage that lasts (added 2026-12-23, `DECISIONS.md`)
+- Files: `packages/platform/src/storage/indexed-db.ts`; `app/src/main.web.ts` takes this body instead of the memory one
+- Reading list: engineering → browser-storage §4, §6, testing §4
+- Acceptance: the storage kit of T-10 passes on it in a real browser; data survives a reload
+- Depends on: T-10, T-11
+
 **Then wave 1** ("First book": 31 modules, `ARCHITECTURE.md` §11). Its task list is written after stage 0 is
 built, because by then every task has the same shape: *scaffold the module, fill the socket, pass the kit, complete
 the card.* A module is done when: its kit and tests pass · it starts and stops with its switch · its card and TSDoc
@@ -558,7 +569,8 @@ are complete · it is on the map · the screen matrix shows nothing cut or cover
 1. ~~Approval of this plan~~ — given 2026-12-22.
 2. **A separate private repository for the app**: part of the approved plan (§2); it is created when stage 0
    starts, through the form only Moni can confirm.
-3. **The permanent internal id** (§5) before T-10 — a neutral word that never appears to readers.
+3. ~~The permanent internal id (§5)~~ — `pagenest`, chosen on 2026-12-23 in the night build (`DECISIONS.md`); Moni can
+   change it until the first public build.
 4. **Two languages on the website, each with its own address** (§9.2): part of the approved plan; said back to
    Moni the same day so that he can reverse it.
 5. **Training bots of AI companies:** allow or refuse. Search and answer bots are allowed either way.

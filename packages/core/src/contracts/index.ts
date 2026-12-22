@@ -1,6 +1,11 @@
 // The door of core.contracts, imported as "@app/core/contracts": what every layer agrees on.
+export type { ListenerOf, ModuleContext, SendEvent } from "./context.ts";
+export { APP_LANGUAGES, ERROR_CODES, errorWordKeys } from "./errors.ts";
+export type { AppLanguage, ErrorCode } from "./errors.ts";
 export { EVENTS } from "./events.ts";
-export type { EventName, EventPayload, ListenerOf } from "./events.ts";
+export type { EventName, EventPayload } from "./events.ts";
+export { INTERNAL_ID } from "./internal-id.ts";
+export type { KitCheck } from "./kit.ts";
 export type { LayerName, ModuleId, NeededModuleId } from "./layers.ts";
 export { defineModule } from "./manifest.ts";
 // Every manifest type is exported, although ManifestOf covers them: the compiler writes these names into the declaration
@@ -21,4 +26,9 @@ export type {
   SwitchName,
   Wave,
 } from "./manifest.ts";
-export { contracts } from "./module.ts";
+export { coreContracts } from "./module.ts";
+export { definePort } from "./port.ts";
+export type { BoundBody, Port } from "./port.ts";
+export { defineFact, defineRecord } from "./record.ts";
+export type { FactKind, RecordKind, Stored, StoredRecord } from "./record.ts";
+export type { Failure, Result } from "./result.ts";

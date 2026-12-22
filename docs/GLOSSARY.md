@@ -151,13 +151,15 @@ The words after the dot, for a new event to reuse:
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
 | session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
+| kind | the description of one sort of stored record or fact: its permanent name, its version and its fields; made with `defineRecord` or `defineFact` | `record.ts` |
+| unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
 | job | one piece of long work and its finished parts | ARCHITECTURE §5 |
 | item | a thing for the room, with one permanent code that is never renamed or reused | ARCHITECTURE §6, L6 |
 | shelf | the reader's books as the library shows them | ARCHITECTURE §4 |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
 | My data | everything we hold about the reader, as a file, free | R8 |
-| internal id | the permanent name of the storage, the backup files and the Android package; not the brand name; not chosen yet (before T-10) | PLAN §5 |
+| internal id | the permanent name of the storage, the backup files and the Android package; not the brand name. It is `pagenest`, `INTERNAL_ID` in code | PLAN §5, DECISIONS |
 
 ## The hedgehog and growth
 
@@ -208,6 +210,8 @@ The words after the dot, for a new event to reuse:
 | socket | a small interface, with a place where new pieces of one kind go | PLAN §4 |
 | piece | one thing that fills a socket, such as one book format | PLAN §4 |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
+| bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
+| module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |
 | software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, CI |

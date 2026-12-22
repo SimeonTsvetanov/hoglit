@@ -271,7 +271,7 @@ Holds the modules together: switches, events, screens, theme, languages.
 
 | Module | What it does | Uses | Switched off | Wave |
 |---|---|---|---|---|
-| `registry` | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements` | — | 1 |
+| `registry` | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | 1 |
 | `events` | The event bus | `core.contracts` | — | 1 |
 | `recorder` | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | — | 1 |
 | `import` | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.events` | — | 1 |

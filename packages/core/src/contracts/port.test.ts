@@ -1,0 +1,29 @@
+import { type BoundBody, definePort, type Port } from "@app/core/contracts";
+import { describe, expect, expectTypeOf, it } from "vitest";
+
+interface Lamp {
+  readonly turnOn: () => string;
+}
+
+const lampPort: Port<Lamp> = definePort("platform.lamp");
+
+describe("definePort", () => {
+  it("ties a body to the id of its port and hands over the very same body", () => {
+    const lamp: Lamp = { turnOn: () => "light" };
+    const bound = lampPort.bind(lamp);
+    expect(lampPort.id).toBe("platform.lamp");
+    expect(bound.portId).toBe("platform.lamp");
+    expect(bound.body).toBe(lamp);
+    expectTypeOf(bound).toEqualTypeOf<BoundBody<Lamp>>();
+  });
+
+  it("refuses a body that does not fulfil the interface", () => {
+    // @ts-expect-error -- `turnOn` is missing
+    lampPort.bind({});
+  });
+
+  it("refuses an id outside the platform layer", () => {
+    // @ts-expect-error -- only a platform module owns a port
+    definePort<Lamp>("shell.look");
+  });
+});

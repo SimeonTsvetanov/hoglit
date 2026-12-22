@@ -23,6 +23,12 @@ A later task adds a row when it installs something.
 All of these are MIT or Apache-2.0 and none ships to the reader. The licences of everything they bring are in
 `LICENCES.md`, with the three build tools that Moni accepted by name.
 
+## What ships to the reader
+
+| Package | Version | For | Notes |
+|---|---|---|---|
+| zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform and app. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
+
 ## How the workspace is set up
 
 - **The same pnpm everywhere.** On Node 22 and 24 run `corepack enable` once. Node 26 no longer ships corepack:
@@ -82,7 +88,7 @@ the registry, so its answer changes while the code does not; `verify` has to wor
 twice. The licences change only together with the installed packages, so they are checked beside the audit.
 
 **The audit** covers build tools too and fails on a finding of any severity; the forge template looks only at shipped
-packages and only from "high" up. Today every outside package here is a build tool, so that would check nothing.
+packages and only from "high" up. Nearly every outside package here is a build tool, so that would check very little.
 
 **Licences.** After adding, updating or removing a package run `pnpm licences:write` and commit `docs/LICENCES.md`; a
 stale file fails the check. A Dependabot pull request for npm is therefore red until someone does this on its branch.

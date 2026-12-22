@@ -99,7 +99,7 @@ export const MODULES = [
   m('engine.ai', 'Talks to the user\'s own AI provider; cost estimate first', ['platform.net', 'platform.storage', 'engine.jobs'], { wave: 7 }),
 
   // ── Shell ─────────────────────────────────────────────────────────────────
-  m('shell.registry', 'List of modules and their switches; loads a module when first needed', ['core.contracts', 'core.entitlements']),
+  m('shell.registry', 'List of modules and their switches; loads a module when first needed', ['core.contracts', 'core.entitlements', 'shell.events']),
   m('shell.events', 'The event bus', ['core.contracts']),
   m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed', 'companion.grew', 'room.changed', 'companion.renamed', 'look.changed'] }),
   m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.events'], { emits: ['book.added'] }),

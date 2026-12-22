@@ -508,3 +508,27 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   one home. (5) PLAN §4 promises that moving a feature between Free and Pro is one row and leaves the feature untouched;
   §3 and ARCHITECTURE §2 said otherwise and were corrected. Open: the payload samples of PLAN §8 are saved at the first
   release; until then only the thirteen payloads of today are locked by a test.
+- 2026-12-23 · **The permanent internal id is `pagenest`** (`INTERNAL_ID` in `core.contracts`). · A neutral word that says
+  page and nest, does not depend on the brand and is never shown to readers. `com.pagenest.app` answered 404 on Google
+  Play on 2026-12-22, while an id known to exist answered 200, so nothing is published there. Chosen during the night
+  build under Moni's mandate of 2026-12-22, not by Moni himself: he can change it until the first public build. After
+  that a change would cut readers off from what is stored on their devices.
+- 2026-12-23 · The borders between T-07 and T-11 were settled and written as code before those tasks, so that they can be
+  built side by side. (1) A failure the reader can meet is a returned `Result` with a code; a bug is thrown. (2) A kind
+  checks a stored record and returns the same object, never the schema's copy; no schema converts or fills in, and a
+  new field is optional. (3) A record moves to a new version when it is read, not in Dexie's `.upgrade()`. (4) A
+  module gets a context from the registry and can only send, use and pass on what its manifest names; listeners get it
+  too. (5) A storage write is one call, `change`, that is given the stored record. The port cannot change or delete a
+  fact. (6) A kit is a list of promises as data. (7) The marker of a build-off module is its folder. (8) A manifest is
+  exported under its id in camel case (`coreContracts`, `platformStorage`). (9) In `packages/platform` an entry
+  `./<module>/<name>` is a body, and `kit` is for tests. (10) `shell.registry` needs `shell.events`. (11) Schemas are
+  written with `zod/mini`. · (1) callers cannot forget a failure they see in the type. (2) the schema's copy drops the
+  fields of a newer version. (3) a crash leaves no half-moved storage, facts are never rewritten, one bad record blocks
+  no library, and a record from an older backup takes the same path. (4) the manifest stays true, because the code
+  cannot do more than it says. (5) two flows that read and then write would lose a change. (6) a test can then show that
+  a broken body fails it. (7) a text in a manifest can be dropped from the build while the code beside it stays.
+  (8) `import` cannot be a name, and `player` is the name of two modules. (9) T-05 can then check it from the path.
+  (10) it connects the listeners. (11) about 5 KB of the first screen instead of about 23. Open, before wave 4: the
+  reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
+- 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
+  no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.

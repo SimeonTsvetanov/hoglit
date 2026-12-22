@@ -1,6 +1,6 @@
 // Half of this contract exists only for the compiler. `pnpm typecheck` compiles this file: a line under
 // `@ts-expect-error` that starts to compile is reported there as an unused directive, and the build fails.
-import type { EventName, EventPayload, ListenerOf } from "@app/core/contracts";
+import type { EventName, EventPayload, ListenerOf, ModuleContext } from "@app/core/contracts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 // The door does not offer this one: events are added in events.ts and nowhere else.
 import { describeEvent } from "./events.ts";
@@ -34,13 +34,22 @@ interface AgreedPayloads {
   "look.changed": { readonly look: string };
 }
 
+/** Stands for what the shell gives a module; the listeners of this file ask it for nothing. */
+const context: ModuleContext = {
+  send: () => undefined,
+  bodyOf: () => {
+    throw new Error("no ports here");
+  },
+  contextOf: () => context,
+};
+
 /** Stands for the bus: the smallest function that is generic over the event map, as shell.events will be. */
 async function send<Name extends EventName>(
   _name: Name,
   payload: EventPayload<Name>,
   listener: ListenerOf<Name>,
 ): Promise<void> {
-  await listener(payload);
+  await listener(payload, context);
 }
 
 describe("the event map", () => {

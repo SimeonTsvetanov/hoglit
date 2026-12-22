@@ -5,7 +5,7 @@ as an Android app, later on iPhone. The repository is private. The owner is Moni
 
 ## Read first (in this order, only what the task needs)
 1. `STATUS.md` — where we are, what is next, what waits for Moni.
-2. `docs/PLAN.md` — how the code is written and checked; §12 holds the tasks T-01 … T-23. Read your task's
+2. `docs/PLAN.md` — how the code is written and checked; §12 holds the tasks T-01 … T-24. Read your task's
    reading list.
 3. `docs/DECISIONS.md` — decisions already taken. It wins over every other document. Never re-decide silently.
 4. `docs/ARCHITECTURE.md` — modules, events, data, waves · `docs/SPEC.md` — features and acceptance checks.
@@ -45,8 +45,8 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/e2e/
   The tasks of each wave are approved by Moni before that wave is built.
 - Small design choices are taken and written down with the reason. Money, privacy, legal matters and changes to an
   earlier decision are asked first.
-- No public link and no Play upload before Moni approves it. The permanent internal id is not chosen yet (before T-10):
-  never use the brand name as a storage prefix, package scope or Android id.
+- No public link and no Play upload before Moni approves it. The permanent internal id is `INTERNAL_ID` in
+  `core.contracts`: never use the brand name as a storage prefix, package scope or Android id.
 
 ## Commands
 ```bash

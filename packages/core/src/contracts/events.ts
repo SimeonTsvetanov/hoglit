@@ -121,19 +121,3 @@ export type EventName = keyof typeof EVENTS;
 export type EventPayload<Name extends EventName> = Readonly<
   NonNullable<(typeof EVENTS)[Name]["payload"]>
 >;
-
-/**
- * Reacts to the named event, at once or in its own time.
- *
- * @remarks
- * A listener that writes to storage gives back a promise, and that promise can fail. Whoever calls a listener waits for
- * it or handles the failure: a fact that was not recorded cannot be recovered later.
- *
- * @example
- * const showLevel: ListenerOf<"companion.grew"> = (growth) => {
- *   if (growth.kind === "level") show(growth.level);
- * };
- */
-export type ListenerOf<Name extends EventName> = (
-  payload: EventPayload<Name>,
-) => void | Promise<void>;

@@ -1,0 +1,43 @@
+// Every failure a reader can meet: its code, the module it belongs to and where its words are. A bug has no code; it is
+// thrown (result.ts says which is which).
+import type { LayerName, ModuleId } from "./layers.ts";
+
+/**
+ * The failure codes, each with the module that can fail.
+ *
+ * @remarks
+ * The word files of that module hold the sentence the reader sees and the next step. A server module cannot be named: a
+ * code the server answers with belongs to the module of the app that receives it.
+ */
+export const ERROR_CODES = {
+  /** The stored record does not have the form its kind describes. */
+  RECORD_DAMAGED: "core.contracts",
+  /** A newer version of the app wrote the record. */
+  RECORD_NEWER: "core.contracts",
+  /** The device refuses to store anything. */
+  STORAGE_BLOCKED: "platform.storage",
+  /** No space is left. What was stored before is unchanged. */
+  STORAGE_FULL: "platform.storage",
+} as const satisfies Readonly<Record<Uppercase<string>, ModuleId<Exclude<LayerName, "edge">>>>;
+
+/** Names one failure. An unknown code does not compile. */
+export type ErrorCode = keyof typeof ERROR_CODES;
+
+/** The languages of the app's own texts, not of the books. Every module has one word file for each. */
+export const APP_LANGUAGES = ["en", "bg"] as const;
+
+/** One language of the app's own texts. */
+export type AppLanguage = (typeof APP_LANGUAGES)[number];
+
+/** The two word keys of a failure. */
+interface ErrorWordKeys {
+  /** `error.<CODE>.sentence`: what happened. */
+  readonly sentence: string;
+  /** `error.<CODE>.nextStep`: what the reader can do now. */
+  readonly nextStep: string;
+}
+
+/** Returns the word keys of a failure, to look up in the word files of the module that `ERROR_CODES` names. */
+export const errorWordKeys: (code: ErrorCode) => ErrorWordKeys = () => {
+  throw new Error("T-07 builds this");
+};

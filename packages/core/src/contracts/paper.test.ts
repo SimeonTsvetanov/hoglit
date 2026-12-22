@@ -1,6 +1,7 @@
 // Until the documents are generated from the manifests (T-13), docs/architecture/modules.mjs lists the same events and
 // modules on paper. These tests keep the two equal; the whole file goes when the list does (docs/PLAN.md §3).
-import { contracts, EVENTS } from "@app/core/contracts";
+import { coreContracts, EVENTS } from "@app/core/contracts";
+import { coreEntitlements } from "@app/core/entitlements";
 import { describe, expect, it } from "vitest";
 
 interface ListOnPaper {
@@ -24,7 +25,10 @@ describe("docs/architecture/modules.mjs", async () => {
     expect(meanings).toEqual(paper.EVENTS);
   });
 
-  it("describes core.contracts as its own manifest does", () => {
-    expect(paper.MODULES).toContainEqual(expect.objectContaining(contracts));
-  });
+  it.each([coreContracts, coreEntitlements])(
+    "describes $id as its own manifest does",
+    (manifest) => {
+      expect(paper.MODULES).toContainEqual(expect.objectContaining(manifest));
+    },
+  );
 });

@@ -1,6 +1,7 @@
 // The manifest: what a module says about itself, as data. The registry, the documents and the switch-off tests are
 // produced from it (docs/PLAN.md §3), so a field that is forgotten or misspelt has to fail here, at compile time.
-import type { EventName, ListenerOf } from "./events.ts";
+import type { ListenerOf } from "./context.ts";
+import type { EventName } from "./events.ts";
 import type { LayerName, ModuleId, NeededModuleId } from "./layers.ts";
 
 /** The build step in which a module is finished (`docs/ARCHITECTURE.md` §11). */
