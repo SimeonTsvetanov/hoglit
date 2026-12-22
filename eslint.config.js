@@ -1,5 +1,7 @@
-// ESLint flat config: the promises of docs/PLAN.md §6 that a linter can keep. Formatting is Prettier's job.
-// Rules between layers arrive with T-04, rules between modules with T-05.
+// ESLint flat config: the promises of docs/PLAN.md §2 and §6 that a linter can keep. Formatting is Prettier's job.
+// Rules between layers are the work of scripts/structure; rules between modules arrive with T-05.
+// The promises that a comment or a type package could switch off without a sound are tested in scripts/lint.test.ts.
+import { builtinModules } from "node:module";
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
@@ -9,14 +11,40 @@ import tseslint from "typescript-eslint";
 const TOOL_CONFIG_FILES = ["**/*.config.{js,ts}"];
 /** Tests read best as long `describe` blocks; the size limits apply to source only. */
 const TEST_FILES = ["**/*.test.{ts,tsx}", "**/*.spec.ts", "tests/**"];
+/**
+ * Files that are wrong on purpose, for the structure check to refuse. They import what does not exist or may not
+ * be imported, so they belong to no TypeScript project, and lint, which needs one, cannot read them.
+ */
+const BROKEN_ON_PURPOSE = ["tests/structure/*.fixture.ts"];
 /** Plain JavaScript run by Node: root configs, the repository's scripts and the generators under docs/. */
 const SCRIPT_FILES = ["*.{js,mjs}", "scripts/**/*.{js,mjs}", "docs/**/*.{js,mjs}"];
+
+/** `export *` gives away names nobody chose to give away. */
+const NO_STAR_EXPORT = {
+  selector: "ExportAllDeclaration",
+  message: 'Name what others may use: export { one, two } from "./file.ts".',
+};
+const NO_DEFAULT_EXPORT = {
+  selector: "ExportDefaultDeclaration",
+  message: "Use a named export: a name can be searched and renamed, a default export cannot.",
+};
+
+const CORE_ONLY_CALCULATES =
+  "Core only calculates, without the browser and without Node: let the value arrive as an argument.";
+/** `declare const fetch: …` turns the browser's name into one of our own, for lint and for the compiler. */
+const NO_DECLARED_NAME = { selector: "[declare=true]", message: CORE_ONLY_CALCULATES };
+/** `no-restricted-imports` reads only the imports at the top of a file. */
+const NO_LATER_IMPORT = {
+  selector: "ImportExpression",
+  message:
+    "Import at the top of the file: a later import could bring Node into core without lint seeing it.",
+};
 
 const HTML_SINK =
   "This turns text into HTML, so a book or a note could run code: use textContent or build elements.";
 
 export default defineConfig(
-  { ignores: ["**/dist/**", "**/.tsbuild/**", "coverage/**"] },
+  { ignores: ["**/dist/**", "**/.tsbuild/**", "coverage/**", ...BROKEN_ON_PURPOSE] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -35,13 +63,11 @@ export default defineConfig(
         { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
       ],
       "@typescript-eslint/explicit-module-boundary-types": "error",
-      "no-restricted-syntax": [
+      "no-restricted-syntax": ["error", NO_STAR_EXPORT, NO_DEFAULT_EXPORT],
+      // A comment must not add types to a package behind the back of its tsconfig.json: "lib" and "types" stand there.
+      "@typescript-eslint/triple-slash-reference": [
         "error",
-        {
-          selector: "ExportDefaultDeclaration",
-          message:
-            "Use a named export: a name can be searched and renamed, a default export cannot.",
-        },
+        { lib: "never", path: "never", types: "never" },
       ],
       // Clarity
       eqeqeq: ["error", "always", { null: "ignore" }],
@@ -84,7 +110,39 @@ export default defineConfig(
       ],
     },
   },
-  { files: TOOL_CONFIG_FILES, rules: { "no-restricted-syntax": "off" } },
+  { files: TOOL_CONFIG_FILES, rules: { "no-restricted-syntax": ["error", NO_STAR_EXPORT] } },
+  {
+    // Stays below the line above: the later list wins, and a file of core called `a.config.ts` obeys core.
+    //
+    // The compiler already refuses these names, because core has no types for them. These rules still hold when an
+    // outside package brings such types in. `Date` and `Math.random`, which the language itself offers, follow in T-05.
+    files: ["packages/core/**"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        // Through globalThis every other name could be reached unseen.
+        ...["globalThis", ...Object.keys({ ...globals.browser, ...globals.node })].map((name) => ({
+          name,
+          message: CORE_ONLY_CALCULATES,
+        })),
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: builtinModules.map((name) => ({ name, message: CORE_ONLY_CALCULATES })),
+          patterns: [{ regex: "^node:", message: CORE_ONLY_CALCULATES }],
+        },
+      ],
+      // This list replaces the one above, so it repeats the exports.
+      "no-restricted-syntax": [
+        "error",
+        NO_STAR_EXPORT,
+        NO_DEFAULT_EXPORT,
+        NO_DECLARED_NAME,
+        NO_LATER_IMPORT,
+      ],
+    },
+  },
   { files: TEST_FILES, rules: { "max-lines-per-function": "off", "max-lines": "off" } },
   {
     files: SCRIPT_FILES,

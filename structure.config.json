@@ -1,0 +1,34 @@
+{
+  "layers": [
+    { "name": "core", "path": "packages/core", "mayImport": [] },
+    { "name": "platform", "path": "packages/platform", "mayImport": ["core"] },
+    { "name": "engine", "path": "packages/engines", "mayImport": ["core", "platform"] },
+    { "name": "shell", "path": "app/src/shell", "mayImport": ["core", "platform", "engine"] },
+    {
+      "name": "feature",
+      "path": "app/src/features",
+      "mayImport": ["core", "platform", "engine", "shell"]
+    },
+    { "name": "edge", "path": "edge", "mayImport": ["core"] }
+  ],
+  "noLayer": [
+    "app/src/main.web.ts",
+    "app/src/main.android.ts",
+    "app/src/modules.ts",
+    "app/src/start-app.ts",
+    "app/vite.config.ts",
+    "docs",
+    "eslint.config.js",
+    "scripts",
+    "tests",
+    "vitest.config.ts"
+  ],
+  "entries": [
+    "app/src/main.web.ts",
+    "app/src/main.android.ts",
+    "docs/architecture/build-maps.mjs",
+    "scripts/licences/main.ts",
+    "scripts/structure/main.ts"
+  ],
+  "documents": { "AGENTS.md": 60, "STATUS.md": 30 }
+}

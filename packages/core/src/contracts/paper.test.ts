@@ -12,6 +12,7 @@ interface ListOnPaper {
 /** The path is a parameter, because the compiler would look for types behind a written one, and the list has none. */
 async function readList(path: string): Promise<ListOnPaper> {
   // because the file is plain JavaScript; the comparisons below are what checks its content
+  // eslint-disable-next-line no-restricted-syntax -- a test reads the list on paper; nothing of it reaches the app
   return (await import(path)) as ListOnPaper;
 }
 

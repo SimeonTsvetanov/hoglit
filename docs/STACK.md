@@ -11,13 +11,13 @@ A later task adds a row when it installs something.
 | Node.js | 22.18+, 24 or 26+ | runs every tool | The range that ESLint 10 and Vitest 5 accept, from the first 22 that runs TypeScript files directly (`scripts/`). CI uses 24 LTS, like the forge (`.node-version`). Checked here on 22.23.5 and 24.24.0. |
 | pnpm | 12.30.1 | workspace, supply-chain rules | Pinned with its hash in `packageManager`. |
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
-| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API for lint | Gotcha 1. |
+| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/` | Gotcha 1. |
 | vite | 8.4.5 | builds the web app | Installed in `app/` only. |
 | vitest | 5.1.2 | unit tests | |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
 | @types/node | 24.19.5 | types of Node's own modules, for `scripts/` only | The major follows `.node-version`. Gotcha 4. |
-| globals | 17.15.1 | names of Node's globals, for lint of `.js` and `.mjs` | |
+| globals | 17.15.1 | names that Node and the browser give to every script, for lint: known in `.js` and `.mjs`, refused in core | |
 | prettier | 3.10.3 | formatting | Not Markdown and not `docs/architecture` (`.prettierignore`). |
 
 All of these are MIT or Apache-2.0 and none ships to the reader. The licences of everything they bring are in
@@ -47,7 +47,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 - **One `tsconfig.json` per package**, listing in `references` only the layers it may import. Lint uses the same
   files (`projectService`), so it sees a package exactly as `tsc` does. Four of the six layers are a package each.
   Shell and feature share the package `app/`, so the compiler cannot keep a shell file from importing a feature:
-  that border is kept by the structure check of T-04, and by T-08 if the two get a project each.
+  `pnpm structure` is the only check that keeps that border (see "The structure check").
 - **A failed type-check writes nothing** (`noEmitOnError`): no half-made declaration files are left in the tree.
 - **Unit tests** are `*.test.ts` or `*.test.tsx` beside the code, in `edge/test/` or in `scripts/`. A `*.spec.ts`
   file is a browser flow for Playwright and is not run by Vitest.
@@ -64,13 +64,66 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | Step | Added by |
 |---|---|
 | lint, typecheck, test, build | T-02, in place |
-| structure | T-04 |
+| structure | T-04, in place |
 | module-check | T-05 |
 | generate | T-13 |
 | docs:check | T-14 |
 
 Formatting is part of the lint step (`eslint` and then `prettier --check`), so a badly formatted file fails
 `verify`. PLAN §8 names no step for it; lint is where a reader expects it. `pnpm format` repairs the files.
+
+## The structure check
+
+`pnpm structure` (`scripts/structure/`) reads every import with the TypeScript parser and holds the table of PLAN §2.
+Each finding is one line: the rule, the file and line, the import, and what to do. `FAIL` stops `verify`; `WARN` is
+printed, until T-05 lets it fail too. Tests in a layer obey that layer; a test outside them (`tests/`) may import
+anything.
+
+**Settings:** `structure.config.json`. An unknown key or layer name is refused.
+
+| Key | Holds | Change it when |
+|---|---|---|
+| `layers` | name, folder and allowed layers of each layer | a decision changes PLAN §2; `layers.test.ts` holds the same table and has to follow |
+| `noLayer` | files and folders in no layer: they may import every layer, no layer may import them | something new builds, checks or starts the app |
+| `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
+| `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
+
+**A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
+
+**Test code** is a file named `*.test.*`, `*.spec.*` or `*.fixture.*`, and everything in a folder `test/`, `tests/` or
+`e2e/`, data too. Code that ships may not import it, and a file that only tests import is dead. So whatever only tests
+use, a kit for example, lies in such a folder.
+
+**Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser and
+Node's modules in core, and `/// <reference … />` in every file. Core also uses no `declare` and no later
+`import("…")`: both would hide such a name from lint. Types for a whole package are named in its `tsconfig.json`,
+under `lib` and `types`. `scripts/lint.test.ts` holds these rules.
+
+**Broken on purpose:** `tests/structure/*.fixture.ts` break one rule each, and `fixtures.test.ts` expects the exact
+line. They are in no `tsconfig.json` and in the `ignores` of lint, and nothing imports them, so type-check, lint and
+build never see them; Prettier does.
+
+**What differs from the forge's `structure-check.mjs`** (read 2026-12-22, commit `5d22acb`, 2026-11-18):
+
+| The forge's script | Here |
+|---|---|
+| finds imports by text search | the TypeScript parser, so also Vite's `import.meta.glob`; an import type is known as a type and closes no circle |
+| `@app/platform/storage` and an import of `edge` pass unseen | a package is known by its name, whatever follows it |
+| does not know `exports` | an import by name has to use a door; a door is one named file, without a pattern |
+| ignores a name it cannot resolve; follows `paths` of a tsconfig | such a name fails: a short name would hide the layer |
+| ignores a file between two layers | it fails: through `app/src/helper.ts` the shell could reach a feature |
+| asks a feature to import the shell by package name | a path is right inside one package |
+| takes every `index`, `main` and script as an entry | only the doors in a package's `exports`, tests, tool settings and `entries`; the `index.ts` of a module in `app/` that nobody imports is a dead file |
+| takes a file for alive when only its own test imports it | such a file is dead |
+| finds `export *`, `document` and `window` by text search | left to lint |
+| counts every line of a source file | left to lint (`max-lines`), which does not count comments |
+| looks for `app.config.ts`, `CHANGELOG.md` and other files of a forge app | not taken over: several of them come with later tasks, some never |
+
+**What it does not see:** which files a pattern of `import.meta.glob` matches. Only the folder of the pattern is
+judged: a file loaded only that way is called dead, and a circle or a test behind it is missed, so write a list of
+imports instead. Also `@import` in style files, `vi.mock("…")` in tests, an import inside a text that is run later.
+React and other outside packages per folder, one feature importing another, bodies of ports, the clock and random
+numbers belong to T-05.
 
 ## CI
 

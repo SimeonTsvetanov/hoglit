@@ -24,7 +24,7 @@ packages/engines/    open files, lay out pages, play sound   imports core, platf
 app/src/shell/       registry, events, layers, look, words   imports core, platform, engines
 app/src/features/    one folder per feature                  imports all above, never another feature
 edge/                one Cloudflare Worker, one database     imports core only
-android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/e2e/
+android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/{e2e,structure}/
 ```
 
 ## Hard rules (each becomes a check that fails the build, PLAN §8)
@@ -51,8 +51,8 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/e2e/
 ## Commands
 ```bash
 corepack enable && pnpm install   # once (Node 26: install pnpm 10+ instead of corepack); pnpm is pinned
-pnpm verify                       # lint + format, typecheck, test, build: nothing is done while it fails
-pnpm lint · pnpm typecheck · pnpm test · pnpm build · pnpm format · pnpm licences:write (after a package change)
+pnpm verify                       # lint + format, typecheck, test, structure, build: nothing is done while it fails
+# one step: pnpm lint · typecheck · test · structure · build · format · licences:write (after a package change)
 pnpm -F @app/app dev              # the web app on this computer
 node docs/architecture/build-maps.mjs --check   # the module list, its tables and the map agree
 ```

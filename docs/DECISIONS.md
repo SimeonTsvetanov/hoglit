@@ -499,6 +499,26 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   prefix. · (1) branches here often have no pull request, there are no forks, and both events would pay for every job
   twice. (2) a stopped run would leave a commit of `main` unchecked. (3) "build only" was a promise nothing checked.
   (4) a stranger's package with a similar name passed.
+- 2026-12-22 · T-04, layers. (1) PLAN §11 point 2 is answered: a module keeps its door file, `index.ts` with named
+  exports, inside `app/`; core, platform and engine modules open a door by a named entry in `exports`. (2) The
+  structure check lives in this repository, `scripts/structure/`, rewritten from the forge's script. (3) It fails, not
+  only warns, on a file in no layer, on an import nobody can follow, on `export *`, and on a too long `AGENTS.md` or
+  `STATUS.md`. (4) File size stays with lint alone. · (1) The forge's script never objected to such a door: it only
+  looks for `export *` in it. Its chapters do forbid an `index.ts` inside an app, so this stays a departure: here the
+  door is what makes a module replaceable, and `export *`, the real danger, is refused everywhere. (2) The forge is
+  not on GitHub's runner, and its script let `@app/platform/storage`, everything in `edge` and the inside of a package
+  through. (3) Each of these would be a way around the layers, or is a hard rule of `AGENTS.md`. (4) Lint does not
+  count comments; a second counter that does would punish documentation. Open for the forge: the gaps of its script,
+  listed in `docs/STACK.md`, "The structure check".
+- 2026-12-22 · T-04, after the review. (1) `export *` and the browser in core are refused by lint, no longer by the
+  structure check; lint also refuses Node's modules in core and every `/// <reference … />`, and in core `declare` and
+  a later `import("…")`. (2) A file that only tests import is dead. (3) A kit is test code and lies in a `test/`
+  folder: `storage/test/kit.ts`. (4) A worker started by its address closes no circle; a later `import("…")` does. (5)
+  The setting `outside` is called `noLayer`. · (1) Lint knows which name is a variable of our own; our search did not,
+  and was longer. A comment such as `/// <reference lib="dom" />` gave core the whole browser behind the back of its
+  `tsconfig.json`; `declare const fetch: …` gave it one name, and lint does not look for Node in a later import. (2)
+  Every file here has a test beside it, so the rule missed the usual dead file. (3) Follows from (2), and keeps kits
+  out of the app. (4) A worker is a program of its own. (5) "Outside" already means other people's packages.
 - 2026-12-23 · T-06, contracts. (1) A manifest also carries `wave`, `what` and `publicWords` (keys of word files, never
   text); the layer is read from the id and not written twice. (2) `switchedOff.by` is a list, because the hedgehog can
   be held back by us and hidden by the reader. (3) Core and edge modules have no `emits` or `hears`: the event bus does

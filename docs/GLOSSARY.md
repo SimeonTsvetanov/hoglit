@@ -224,6 +224,9 @@ The words after the dot, for a new event to reuse:
 | facts file | `app.config.ts`: name, price, limits and public sentences, from which every public surface is generated; not a store of facts | PLAN §9.1 |
 | wave | one of seven build steps, each a working app | ARCHITECTURE §11 |
 | gate | a point where work stops until Moni approves: SPEC, then the task list of a stage or wave | PLAN §1 |
+| `noLayer` | the setting that lists files and folders in no layer: they build, check or start the app | STACK, The structure check |
+| `entries` | the setting that lists files which a page or a command starts, so no import leads to them | STACK, The structure check |
+| fixture | a file in `tests/structure/` that breaks one rule on purpose, to prove that the check refuses it | PLAN §12, T-04 |
 | ADR | architecture decision record: a decision too long for one bullet, as a page in `docs/adr/` | PLAN §7 |
 | the forge | the repository `simeonts-microapp-forge`: the standards, skills and checks this app is built with, and its research reports | DECISIONS |
 | reader app | the working title of Hoglit in the reports and drawings before 2026-12-22 | DECISIONS |

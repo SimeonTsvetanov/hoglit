@@ -463,7 +463,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 | Azure, ElevenLabs, OpenAI and Readwise from a browser, and archive.org's file servers, are unknown (ARCH §8, §13) | One request to each |
 | Project Gutenberg plans to retire its XML OPDS feeds in 2027 (ARCH §8) | The app uses OPDS 2 inside and translates older feeds |
 | Sentence spacers with TalkBack and VoiceOver are unverified (ARCH §13); screen readers were never run on the drawings | TalkBack on the Poco per wave (CODE §9.5); axe and a keyboard walk in CI |
-| The structure check has not met six layers or door files; the nightly removal test may be slow; a frame test on CI may be unreliable; `seo-check` and `geo-check` have not met language folders (CODE §14) | Tasks T-02 and T-04 answer the first; the script learns through `/learn`, the rule is not silenced; none written for the rest |
+| The structure check had not met six layers or door files; the nightly removal test may be slow; a frame test on CI may be unreliable; `seo-check` and `geo-check` have not met language folders (CODE §14) | Answered in T-04: `scripts/structure/` holds six layers and accepts door files (`DECISIONS.md`, 2026-12-22); none written for the rest |
 | No source proves that slow levels keep readers (GROW §3) | Finds between levels (L16); tests with 8–12 readers later (PROTO §3) |
 | The E-ink look has no real screen to be checked on (PROTO §7) | It stays after the first release and on the open list |
 | Who draws and animates the hedgehog is open; purely AI-made art is not copyrightable in the US (D13) | Decided after the prototype and the budget; a stand-in is enough for the test (PROTO §2.3) |

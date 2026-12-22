@@ -7,7 +7,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-const SOURCE = fileURLToPath(new URL(".", import.meta.url));
+/** What the command is made of: its own folder, and the one it shares with other commands. */
+const FOLDERS = ["licences", "shared"];
+const SCRIPTS = fileURLToPath(new URL("..", import.meta.url));
 
 describe("the licence check", () => {
   let root: string;
@@ -17,7 +19,9 @@ describe("the licence check", () => {
     root = mkdtempSync(join(tmpdir(), "licences-"));
     document = join(root, "docs/LICENCES.md");
     mkdirSync(join(root, "docs"));
-    cpSync(SOURCE, join(root, "scripts/licences"), { recursive: true });
+    for (const folder of FOLDERS) {
+      cpSync(join(SCRIPTS, folder), join(root, "scripts", folder), { recursive: true });
+    }
     writeFileSync(join(root, "package.json"), '{"type":"module"}');
   });
 

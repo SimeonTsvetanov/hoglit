@@ -128,7 +128,7 @@ flowchart BT
 ## 2. The six rules that keep it modular
 
 1. **One door per module.** A module is one folder with one `index.ts`. Nothing else in it can be
-   imported from outside. Lint and `structure-check.mjs` enforce it.
+   imported from outside. `pnpm structure` holds it for packages, `module-check` (T-05) for modules.
 2. **Features never import features.** They talk through events (§4) and slots. The hedgehog hears
    `session.ended`; the reader does not know that a hedgehog exists.
 3. **Engines and platform code sit behind our own interfaces.** Swapping the EPUB engine or going

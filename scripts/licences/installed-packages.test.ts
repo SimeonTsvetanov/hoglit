@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ExpectedFailure } from "./expected-failure.ts";
+import { ExpectedFailure } from "../shared/expected-failure.ts";
 import { describePackage, parseListing } from "./installed-packages.ts";
 
 describe("parseListing", () => {

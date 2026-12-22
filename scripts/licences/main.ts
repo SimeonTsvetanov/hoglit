@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
-import { ExpectedFailure } from "./expected-failure.ts";
+import { endWith, ExpectedFailure, failWith } from "../shared/expected-failure.ts";
 import {
   describePackage,
   parseListing,
@@ -20,8 +20,7 @@ const DOCUMENT = new URL("../../docs/LICENCES.md", import.meta.url);
 try {
   carryOut(await judge(process.argv[2] ?? ""));
 } catch (error) {
-  if (!(error instanceof ExpectedFailure)) throw error;
-  fail(error.message);
+  endWith(error);
 }
 
 async function judge(argument: string): Promise<Outcome> {
@@ -65,10 +64,5 @@ function readManifest({ folder }: ListedPackage): string {
 
 function carryOut(outcome: Outcome): void {
   if (outcome.kind === "write") writeFileSync(DOCUMENT, outcome.text);
-  if (outcome.kind === "fail") fail(outcome.message);
-}
-
-function fail(message: string): void {
-  console.error(message);
-  process.exitCode = 1;
+  if (outcome.kind === "fail") failWith(outcome.message);
 }

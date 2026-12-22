@@ -42,10 +42,12 @@ store/                store texts and pictures per language, generated (§9.3)
 docs/                 see §7
 scripts/              generators and checks; run, not read
 tests/e2e/            flows through the whole app
+tests/structure/      files that break one rule each, on purpose; the structure check must refuse them
 ```
 
-**What may import what** (already checked on paper by `build-maps.mjs`; in the repository by the structure check
-and by TypeScript project references, one `tsconfig.json` per layer):
+**What may import what** (already checked on paper by `build-maps.mjs`; in the repository by the structure check,
+`pnpm structure`, and by TypeScript project references, one `tsconfig.json` per package; shell and feature share the
+package `app/`, so between those two only the structure check stands):
 
 | Layer | May import | Never |
 |---|---|---|
@@ -122,7 +124,8 @@ list. Interface names other than `BookOpener` and `PageRenderer` are working nam
 
 Three things make this hold:
 
-1. **A kit per socket.** The kit is written once, beside the interface. A new piece passes it or is not merged.
+1. **A kit per socket.** The kit is written once, in a `test/` folder beside the interface. A new piece
+   passes it or is not merged.
    Replacing `foliate-js` one day means passing the opener and renderer kits with another engine.
 2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: `dexie`
    only in `platform/storage`, the Capacitor plugins only in the Android bodies, the copied `foliate-js` only in
@@ -212,15 +215,15 @@ commit.
 ## 8. The checks (`pnpm verify`, and CI)
 
 `generate → lint → typecheck → test → docs:check → structure → module-check → build`. Never "done" while it fails.
-The forge's AGENTS and STATUS limits apply too: the repository has `app.config.ts` (the facts file, §9) and
-`design/tokens.css`, which is what switches those checks on.
+The forge's AGENTS and STATUS limits apply too: `structure.config.json` names both documents with their limits.
+"The structure check" is `scripts/structure/` of this repository, which began as the script of the forge.
 
 | Promise | The check that makes it true |
 |---|---|
-| layers point one way; no cycles | the forge's structure check (0 FAIL) and TypeScript project references |
-| one door per module; features never import features; a body only in a composition root | our own `module-check` and lint — the forge check skips imports inside one layer |
-| no dead files, no file over 300 lines, no function over 60 | the forge check reports these as warnings; here a warning fails CI |
-| core takes no clock, id or random number by itself | `module-check` (the forge's purity check covers only screen, storage and network) |
+| layers point one way; no cycles | the structure check (0 FAIL) and TypeScript project references |
+| one door per module; features never import features; a body only in a composition root | our own `module-check` and lint — the structure check holds the doors of packages and skips imports inside one layer |
+| no dead files, no file over 300 lines, no function over 60 | dead files: the structure check, as a warning until T-05 makes a warning fail; the two limits: lint |
+| core only calculates | the browser and Node's modules: lint; the clock, ids and random numbers: `module-check` |
 | one library, one host folder | lint list of library → folder |
 | build-off code is not in the app | the marker of a build-off module is its folder: no built file may contain a source file from the folder of a module that `MODULES` does not list |
 | a feature can be switched off | the app starts once per feature with it off; reading still works |
@@ -350,8 +353,8 @@ libraries. State, forms and icons are used by features directly, as that chapter
 1. **Six layers instead of four** (`packages/platform`, `packages/engines`, `app/src/shell`, `edge` in place of
    `service`; no `mcp`). Declared in `structure.config.json`.
 2. **A door file per module.** The forge forbids barrel files inside an app. Our doors export named things only,
-   and core, platform and engine modules use package `exports` instead. To confirm against the structure check
-   in T-02; if it objects, the script learns the pattern through `/learn`, the rule is not silenced.
+   and core, platform and engine modules use package `exports` instead. Confirmed in T-04: the structure check
+   accepts such a door and warns when nothing imports it; lint refuses `export *` everywhere.
 3. **A Capacitor shell and a paid Android app** — outside the micro-app standard (recorded already as A4, F1–F9).
 4. **Not a GitHub Pages app.** The web version is on Cloudflare from the start (P8); its address comes with the
    name (A6).
@@ -405,7 +408,7 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Depends on: T-02
 
 ### T-05 · `module-check`
-- Goal: the rules the forge check does not cover: one door, feature → feature, bodies only in composition roots,
+- Goal: the rules the structure check does not cover: one door, feature → feature, bodies only in composition roots,
   library → folder, no clock or random in core, warnings that fail
 - Files: `scripts/module-check.ts`, lint rules, `tests/structure/*.fixture.ts`
 - Reading list: this document §2–§4, §8
@@ -444,7 +447,7 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 
 ### T-10 · The first socket and its kit: storage
 - Goal: the pattern of §4 on one real port, with a body in memory, storage steps and a saved copy
-- Files: `packages/platform/src/storage/{port,memory,kit}.ts`, `steps/001-*.ts`
+- Files: `packages/platform/src/storage/{port,memory}.ts`, `test/kit.ts`, `steps/001-*.ts`
 - Reading list: engineering → browser-storage, testing §3
 - Acceptance: the kit passes on the memory body and fails on a deliberately broken one; a fact cannot be changed
   or deleted through the port; the saved copy of step 001 opens after step 002; keys carry the internal id
@@ -578,8 +581,8 @@ are complete · it is on the map · the screen matrix shows nothing cut or cover
 
 ## 14. Not verified
 
-Nothing here has been built. The structure check has not met a six-layer repository or per-module door files
-(§11). The nightly removal test may be slow with 40 switchable modules. Whether one frame-time test can run reliably
-on CI machines is unknown. `seo-check` and `geo-check` were written for one-page forge apps and have not met a site
-with language folders. Google's crash and freeze limits for the store were not read today. The versions in §10 are
-today's npm numbers, not tested together.
+Nothing here has been built. The structure check has been tried on module doors in made-up files; the first real ones
+come with T-06 and T-08 (§11). The nightly removal test may be slow with 40 switchable modules. Whether one frame-time
+test can run reliably on CI machines is unknown. `seo-check` and `geo-check` were written for one-page forge apps and
+have not met a site with language folders. Google's crash and freeze limits for the store were not read today. The
+versions in §10 are today's npm numbers, not tested together.
