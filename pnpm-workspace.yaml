@@ -1,0 +1,21 @@
+# The workspace and its supply-chain rules. Versions and the reason for each rule: docs/STACK.md.
+packages:
+  - packages/*
+  - app
+  - edge
+
+# A Node version outside package.json "engines" stops the install; without this it is only a warning.
+engineStrict: true
+
+# Exact versions in every package.json: `pnpm add` writes "1.2.3", never "^1.2.3".
+savePrefix: ""
+
+minimumReleaseAge: 1440 # minutes: nothing published less than a day ago
+minimumReleaseAgeExclude: [] # an exact version, only with a line in docs/DECISIONS.md
+trustPolicy: no-downgrade # refuse a version published with less proof of origin than earlier ones
+trustPolicyExclude: [] # an exact version, only with a line in docs/DECISIONS.md
+blockExoticSubdeps: true # no git or tarball sources below our direct dependencies
+
+# Install scripts: none may run. `true` lets one package run its script and needs a line in docs/DECISIONS.md.
+allowBuilds:
+  fsevents: false # macOS only, a dependency of Vite; it ships a ready-made binary

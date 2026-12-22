@@ -449,3 +449,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   manifests replace it (PLAN §3). · The plan named no place in this repository; the copy here is the working one,
   the forge's copy is history. Corrected in the moved texts the same day: wave 1 has 31 modules, not 28; only
   `shell.import` sends `book.added` (SPEC §3.10 said otherwise before DEF-03 was applied).
+- 2026-12-22 · T-02, the workspace. (1) Every version is exact, without `^`. (2) Node `^22.13 || ^24 || >=26`,
+  enforced at install. (3) Formatting is checked inside the lint step of `pnpm verify`. (4) The versions are the
+  ones read from npm on 2026-12-22 (PLAN §10); `docs/STACK.md` of this repository is the pinned list. · (1) keeps
+  the table in `STACK.md` true and every install repeatable; the forge template uses ranges. (2) the build
+  machines run Node 22; the forge template asks for 24. (3) a rule that is only a habit gets broken. (4) PLAN §10
+  says the forge's list is updated first: that update is a forge change and waits for Moni's `/learn`.
+- 2026-12-22 · Mail of `hoglit.com`: `hello@`, `support@` and `privacy@` and every other address are forwarded to
+  Moni's own mailbox by Cloudflare Email Routing, the same set-up as `quizmage.com`. · Asked by Moni. Receiving
+  only: nothing is sent from the domain, so no sending service and no cost. Read back the same day: routing
+  enabled and ready, three MX records, SPF and DKIM in place. Not tested with a real letter yet.

@@ -1,5 +1,9 @@
 node_modules/
 dist/
+.tsbuild/
 .forge/
+.env*
+.dev.vars
+.wrangler/
 coverage/
 .DS_Store

@@ -2,7 +2,8 @@
 
 One library for your ebooks and audiobooks, with a hedgehog that grows as you read.
 
-**Status:** private repository, stage 0. There are documents here and no app yet. `STATUS.md` says what is next.
+**Status:** private repository, stage 0. The documents and the empty workspace are here; there is no app yet.
+Start with `corepack enable && pnpm install && pnpm verify`. `STATUS.md` says what is next.
 
 ## What it will do
 

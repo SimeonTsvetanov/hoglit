@@ -15,7 +15,7 @@ as an Android app, later on iPhone. The repository is private. The owner is Moni
 Talk to Moni in **Bulgarian**. Everything in files, commits and issues is in **English**; the app's own texts are in
 English and Bulgarian, in word files.
 
-## Layout (PLAN §2; so far only `docs/` exists)
+## Layout (PLAN §2; a folder that is missing comes with its task)
 ```
 packages/core/       pure rules                              imports nothing of ours
 packages/platform/   ports to device and services, bodies    imports core
@@ -49,6 +49,10 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/e2e/
 
 ## Commands
 ```bash
+corepack enable && pnpm install   # once (Node 26: install pnpm 10+ instead of corepack); pnpm is pinned
+pnpm verify                       # lint + format, typecheck, test, build: nothing is done while it fails
+pnpm lint · pnpm typecheck · pnpm test · pnpm build · pnpm format · pnpm format:check
+pnpm -F @app/app dev              # the web app on this computer
 node docs/architecture/build-maps.mjs --check   # the module list, its tables and the map agree
 ```
-`pnpm verify` arrives with T-02; from then on nothing is done while it fails.
+Versions, set-up, gotchas and which task adds which step to `verify`: `docs/STACK.md`.

@@ -13,7 +13,7 @@ for (const x of MODULES) {
   for (const n of x.needs) {
     const d = byId.get(n);
     if (!d) { fail(`${x.id} needs unknown ${n}`); continue; }
-    if (x.layer === 'edge') { if (d.layer !== 'core') fail(`${x.id} (edge) may use only core, not ${n}`); }
+    if (x.layer === 'edge' && d.layer !== 'core') fail(`${x.id} (edge) may use only core, not ${n}`);
     else if (d.layer === 'edge') fail(`${x.id} imports the server module ${n}`);
     else if (rank[d.layer] > rank[x.layer]) fail(`${x.id} points up to ${n}`);
     if (x.layer === 'feature' && d.layer === 'feature') fail(`${x.id} imports the feature ${n}`);
