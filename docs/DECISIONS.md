@@ -1,0 +1,451 @@
+# Decisions
+
+Every decision for Hoglit, one bullet each: **date · id · decision · reason**. Append-only, newest last: a changed
+decision gets a new bullet, and the old one says what replaced it. Cite the id in code, documents and commits.
+
+- **Where this came from:** carried over on 2026-12-22 from the forge repository `simeonts-microapp-forge`,
+  `reports/Reader app decisions.md`. The app was called "reader app" there until it had a name.
+- **Where the evidence lives:** in the same repository, under `reports/`. "Forge report" below names a file there. The
+  three long ones are `Book reader formats and features.md`, `Book reader research second pass.md` and
+  `Reader app design and mascot.md`. Nothing of them is copied here.
+- **Documents of this repository:** `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md`. Where they disagree with this file, this
+  file wins.
+
+## Product, companion and design (2026-12-21)
+
+- 2026-12-21 · The interface languages are English and Bulgarian from the first version. · Moni's choice. Consequence:
+  Bulgarian letterforms, hyphenation and voices are first-class requirements, not later additions.
+- 2026-12-21 · The companion never dies; absence shows as resting or waiting with a book. A welcome-back bonus was
+  part of this and is dropped by R6. · Moni's own notes and the research on guilt in habit apps (Duolingo, Forest,
+  Habitica).
+- 2026-12-21 · **D1** Accent colour: a warm amber/coral family, not the forge blue and not mint. Narrowed by L1: the
+  accents are part of each look. · Moni's choice from three options. Open: the exact hue, picked with
+  `design/scripts/color.mjs check` so that filled buttons and focus rings pass WCAG 2.2 AA in every reading theme
+  (amber on a light background needs a darker text or focus colour).
+- 2026-12-21 · **D2** The companion is an animal, an original character, not an invented sprite or a plant. · Moni's
+  choice. The species was left open and is settled by D2a.
+- 2026-12-21 · **D2a** The species is a hedgehog. · Moni's choice from a ranked shortlist (forge repository,
+  `research_notes/Reader app design and mascot/mascot_species_shortlist.md`): the wise animal of Bulgarian tales, the
+  clearest round silhouette at 48 px, it curls up and hibernates so absence reads as rest, and no reading app uses
+  one. Keep it clearly distinct from existing hedgehogs (Sonic, PostHog's mascot, the Bulgarian publisher „Таралеж“).
+  Name candidates were Bodli/Бодли, Tiho/Тихо, Kesten/Кестен, Topcho/Топчо, Listo/Листо, or a name given by each
+  reader (settled by A7); avoid Ежко and Сънчо. A trademark search in EUIPO/TMview and the Bulgarian Patent Office
+  comes before any name is used.
+- 2026-12-21 · **D3** Bottom sheets keep the forge template timing of 480 ms with the iOS-style ease. The rule of at
+  most 300 ms applies to short change animations (cards, numbers, rows), not to sheets. · Moni's choice: like iOS.
+- 2026-12-21 · **D4** The interface font is Sofia Sans, with Bulgarian letterforms by default. The forge rule "system
+  font on Apple, Inter elsewhere" does not apply. · Inter and Roboto have no Bulgarian `locl` forms (verified in their
+  repositories). Open: whether the npm font package keeps the Bulgarian forms, and whether Apple devices still use the
+  system font for English.
+- 2026-12-21 · **D5** The companion is animated with Rive, on condition that a prototype on a mid-range Android phone
+  shows acceptable frame time and battery use; dotLottie is the fallback. · Rive has state machines and accessory
+  swapping on one rig; its runtime is MIT. No device benchmark exists yet.
+- 2026-12-21 · **D6** Unlocking is mixed: growth stages unlock whole categories, and an earned-only currency picks the
+  individual items. The currency is never sold. Narrowed by R5: levels give the gifts, the currency only changes
+  colours and variants. · Moni's choice. Keeps the app outside loot-box rules and the paid-currency articles of the
+  proposed EU Digital Fairness Act.
+- 2026-12-21 · **D7** The Android home-screen widget is decided after a prototype that checks whether a Trusted Web
+  Activity (TWA) can pass companion data to a native widget. The shell question is closed by A4: Capacitor. · Moni's
+  choice. The outcome was to decide a TWA alone against a Capacitor build.
+- 2026-12-21 · **D8** Pro unlocks reader and player features only. The companion, all its characters, rooms and
+  accessories are free for everyone; no cosmetic sales. · Moni's choice, against the recommended "features, characters
+  and rooms". Consequence: the companion is the free hook, and Pro is justified by reading and listening alone.
+- 2026-12-21 · **D9** No ads in v1. The architecture keeps a dormant ads module, off by default, so that ads can be
+  added later without a rewrite. · Moni's choice; matches his original note about being prepared.
+- 2026-12-21 · **D10** The app is declared 13+. No child or family profiles in v1. The sign-in age is reviewed again
+  by R9. · Moni first chose family profiles, then returned to 13+ after seeing the legal load (COPPA rule mandatory
+  since 2026-04-22, parental consent under 14 in Bulgaria, Google Play Families policy). The design still follows
+  minors' standards: no pressure, streaks and notifications opt-in.
+- 2026-12-21 · **D11** Analytics: Umami (MIT, cookieless) for in-app events and Cloudflare Web Analytics for the
+  website; statistics on the device by default, cohort analytics only after opt-in. · Moni's choice of the recommended
+  option.
+- 2026-12-21 · **D12** Haptics on by default, sounds off by default; a small set of short sounds can be switched on in
+  Settings. · Moni's choice of the recommended option.
+- 2026-12-21 · **D13** Deferred by Moni: who draws and animates the companion (designer and Rive animator, one studio,
+  or in-house with AI for concepts) is decided after the prototype and the budget are clear. · Keep in mind: purely
+  AI-generated art is not copyrightable in the US (Thaler v. Perlmutter, cert. denied 2026-03-02).
+
+## Platform and formats (2026-12-21)
+
+- 2026-12-21 · **P1** DRM-free files only in v1, stated plainly in the store description. The format layer keeps a
+  slot for Readium LCP in a later native build. · LCP is not available to web apps; its fee for a reading app is still
+  unconfirmed.
+- 2026-12-21 · **P2** Platform order: PWA, then Google Play as a Trusted Web Activity, then iOS with Capacitor and
+  native audio. The Android shell is changed by A4: Capacitor, not a TWA. · Background audio in iOS Home Screen web
+  apps is not dependable. The widget prototype (D7) could still have replaced the TWA.
+- 2026-12-21 · **P3** A generic "Add OPDS catalog" button; chitanka.info is not listed or bundled. Changed by A4:
+  chitanka works inside the Android shell. · The site itself says most of its texts are all rights reserved.
+- 2026-12-21 · **P4** Read-aloud uses the phone's system voice, plus a cloud voice with the user's own key (BYOAI). ·
+  No running cost for us. The Android System WebView has no `speechSynthesis`, the TWA does (closed by A4).
+- 2026-12-21 · **P5** One-time Pro only: no subscription and no yearly plan. · Moni's choice over "one-time and yearly
+  plan". Consequence: nothing in the app may create a running cost per user, so no hosted AI and no hosted book
+  storage. The price (research range €8–15) is set before launch.
+- 2026-12-21 · **P6** Sign-in is always optional and the app works fully without it, on Android and iOS alike. Google
+  sign-in is used for sync. · Moni first chose mandatory Google sign-in, then optional after seeing App Review
+  Guidelines 5.1.1(v) and 4.8 (read 2026-12-21). iOS also needs a second, privacy-preserving login next to Google.
+- 2026-12-21 · **P7** The first run has a few bundled public-domain books (English and Bulgarian) and search in free
+  libraries (Project Gutenberg, Standard Ebooks, LibriVox). · An empty library loses new users. Open: each library's
+  terms and the copyright status of every bundled text.
+- 2026-12-21 · **P8** An own private repository; the site is hosted on Cloudflare from the start, not on GitHub Pages.
+  · GitHub Pages from a private repository needs a paid plan and cannot set custom headers, and changing the address
+  later would lose data stored in the browser. Replaces the first idea of starting on GitHub Pages.
+- 2026-12-21 · **P9** Default reading font: Source Serif 4, with Merriweather, Lora and Sofia Sans as choices.
+  Bulgarian text is tagged `lang="bg"`. · Verified Bulgarian letterforms.
+- 2026-12-21 · **P10** v1 opens every format that is feasible, not only the must tier. Text: EPUB 2/3, KEPUB, PDF,
+  FB2, TXT, HTML, Markdown, MOBI/AZW3 without DRM, DOCX, ODT, RTF, SFB, CBZ, CBR, CB7/CBT. Audio: MP3 (file, folder,
+  ZIP), M4B/M4A, Opus, Vorbis, FLAC, WAV. Excluded: DjVu (the only library found is GPL-2), KFX, LIT, CHM, PDB,
+  Audible files, WMA, AMR. Each format is its own module behind one interface, built in tier order. · Moni's choice.
+- 2026-12-21 · **P11** Sync stores books, positions, notes and the hedgehog in the app's hidden folder in the user's
+  own Google Drive (`drive.appdata`). **Replaced by P12.** · No storage cost and no user files on our servers.
+  Accepted limit: sync needs a Google account, also on iPhone.
+
+## Free and Pro (2026-12-21, updated 2026-12-22)
+
+| Area | Free | Pro (one-time) |
+|---|---|---|
+| Library | every supported format, no limit on books, bundled books, free catalogues, OPDS | — |
+| Reading | four themes, all bundled fonts, sizes and spacing, own fonts and own themes, bookmarks, highlights, notes | — |
+| Listening | speed, chapters, sleep timer, bookmarks, skip silence, voice boost, equalizer | — |
+| Read-aloud | phone voice, also with the screen locked | cloud voice with the user's own key; one chapter free as a trial |
+| Read ⇄ Listen | first book free | unlimited |
+| Devices | manual backup and restore as a file; after sign-in the hedgehog, level, items, room and statistics are saved on our server | automatic sync of places, highlights and notes |
+| Files | export of the original file | conversion and preparation for Kindle/Kobo |
+| Gamebooks | playing finished gamebooks, one sample included | turning a book into a gamebook with the user's own AI |
+| Notes | export to a file | automatic export to Obsidian, Notion or Readwise |
+| Statistics | today, month calendar, year and total | speed, per book, comparisons, export |
+| Companion | everything | — |
+
+- 2026-12-21 · **F1** Sync is Pro; manual backup is free. One exception since 2026-12-22: C1, KOReader Sync through
+  the reader's own server, is free. · Strongest reason to pay, and nobody loses their books or hedgehog without
+  paying.
+- 2026-12-21 · **F2** BYOAI creation is Pro with a free trial (one chapter, one sample gamebook). · People do not pay
+  for what they have not seen.
+- 2026-12-21 · **F3** Read-aloud with the phone voice is fully free, including in the background. · ReadEra charges
+  for background playback; it is also an accessibility feature.
+- 2026-12-21 · **F4** Read ⇄ Listen is Pro with the first book free. · The most distinctive feature.
+- 2026-12-21 · **F5** Opening every format is free, conversion is Pro. · Avoids "it will not open my book" reviews.
+- 2026-12-21 · **F6** Detailed statistics and automatic note export are Pro. Own themes and fonts and the extended
+  audio player stay free. Changed by F9: the calendar moves to Free. · Moni's choice from four proposed Pro extras.
+- 2026-12-21 · **F7** Working price €9.99, final before launch. · Below ReadEra Premium ($14.99), near Moon+ Pro
+  (sources give $10.99 and $11.99).
+- 2026-12-21 · **F8** Pro is sold only on Google Play at first. The website runs the free version and points to Play;
+  a buyer who signs in with Google also gets Pro on the website. · Least work; Google handles payment.
+
+## Architecture (2026-12-21)
+
+- 2026-12-21 · **A1** Book engine: `foliate-js`, copied at one pinned commit behind our own interfaces, with our
+  sentence rule on top. · Opens EPUB, MOBI, AZW3, FB2 and CBZ already; MIT; replaceable.
+- 2026-12-21 · **A2** Screens are built with React (forge Level 2). Engines stay free of React. · Many live screens
+  and sheets.
+- 2026-12-21 · **A3** One small Cloudflare Worker with three jobs: Pro check, Google renewal, relay for approved
+  catalogues. It stores no books, notes or keys. **Changed by P12:** the profile takes the place of Google renewal,
+  and the server now stores data. · Corrects F8, which counted only the first job.
+- 2026-12-21 · **A4** Android is built with Capacitor, not as a Trusted Web Activity. Replaces the TWA in P2 and
+  settles D7: a home-screen widget is possible. · Moni's choice, so that catalogues which refuse web apps (chitanka,
+  checked 2026-12-21) can work inside the app. Consequences: sound, lock screen, voices, purchase and sign-in need
+  native plugins; the website and the app keep separate data; app updates go through Google Play. On the website
+  chitanka opens in the browser.
+- 2026-12-21 · **A5** Gamebooks and AI voice are both in the launch version. · Moni's choice over "first big update".
+  The launch waits for all seven waves.
+- 2026-12-21 · **A6** App name and domain are chosen after the prototypes. The timing is replaced on 2026-12-22: the
+  name Hoglit and its domain were chosen before them. · Moni's choice. Limits: no public link and no Google Play
+  upload before the choice, because the Play application id cannot change and moving the website address loses
+  readers' data. Prototypes use a throwaway id.
+- 2026-12-21 · **A7** Each user names their own hedgehog; the app suggests a name at hatching. · Stronger attachment,
+  and no brand name to protect.
+- 2026-12-21 · **A8** The look is replaceable. One look is one block of values (colours, fonts, corners, surfaces,
+  shadows, motion) plus a few layout overrides; screens name no colour, font or radius themselves. The hedgehog's
+  drawing and outfits are a separate pack. Reading themes (paper, sepia, dusk, night; renamed by S3) stay separate
+  from the look. · Moni: whichever design is chosen must be very easy to change. Tried in the mockups: four looks ran
+  on the same three screens.
+
+## Look, growth and statistics (2026-12-22)
+
+- 2026-12-22 · **A9** Everything is recorded in the background from the first version: per day, month, year and in
+  total, independent of what the screens show. Each number is its own small part that any screen can call; the same
+  level of modularity holds for everything else. · Moni: anything can then be added to the design later by calling it.
+  Design: `ARCHITECTURE.md` §5.
+- 2026-12-22 · **L1** Look: Glass by day, Cosmos in the evening (the evening look became Dusk the same day, L14).
+  Hedgehog: Knit. · Moni's choice from the four looks and three outfits. Narrows D1: the accents are part of each
+  look.
+- 2026-12-22 · **L2** A picture never covers text. Text blocks are measured first and the picture gets only the space
+  that is left; an automatic check runs on every screen at several sizes and with larger text. · Moni saw covered text
+  in two rounds of mockups.
+- 2026-12-22 · **L3** The hedgehog has levels, many of them, visible on the home screen and in the menu. · Moni's
+  wish; the number and speed are in L10.
+- 2026-12-22 · **L4** Statistics are a main reason to come back and must be seen without searching: they open with the
+  app in some form and then fold away. · Moni's wish, after e-reader firmware with monthly calendars; the exact form
+  was a proposal (`SPEC.md` S-062).
+- 2026-12-22 · **L5** A tap on the hedgehog opens its room. The room holds the statistics and the things the reader
+  has earned, and the reader arranges them. · Moni's idea.
+- 2026-12-22 · **L6** Every extra has one permanent code, the same for everyone, and is attached to the reader's
+  profile once given. Level and extras are never lost. · Moni's idea; special items such as the clock frame come
+  later.
+- 2026-12-22 · **L7** The room looks 3D, like the reference Moni sent, and stays clear. Details are small; a tap shows
+  them closer. They have a real function, for example as many books on the shelf as the reader really has. The room
+  fills almost the whole screen. · Moni's idea. The drawings are our own.
+- 2026-12-22 · **L8** The room follows the real world: the clock shows the phone's real time with hands only; by day
+  there is sun and daylight, at night a dark window and lamp light. This does not depend on the chosen theme. · Moni's
+  idea.
+- 2026-12-22 · **L9** The app continues with the fluid design ("the tide"): one living scene without cards and
+  windows. · Moni accepted the recommendation. Replaces the card layout of the first mockups.
+- 2026-12-22 · **L10** At least 100 levels, still six ages, and growth that takes many years. Built as 100 named
+  gifts, ages from level 1, 10, 25, 45, 70 and 100, level 100 after 4.9 years at 30 minutes every day, and stars
+  without an end after it. · Moni's wish: people should stay as long as possible. The curve and the gift list are ours
+  (forge report `Reader app growth and statistics.md` §3) and can still change before launch.
+- 2026-12-22 · **L11** The design becomes even more fluid: everything moves, like an app from the future, on clean
+  code. All movement lives in one module (`shell.motion`). The reading page stays still, movement stops by itself and
+  obeys the phone's "less motion" setting. · Moni's wish.
+- 2026-12-22 · **L12** More detail and beauty, ultra modern and logical, built around what a person looks for most;
+  the bar is "app design of the year". Home order: continue the book, the next gift and how close it is, the week,
+  then the rest one tap away. Gifts appear in the scene itself. L2 still wins over any detail. · Moni's wish.
+- 2026-12-22 · **L13** In the room, a tap on a wall turns that wall to face the reader, smoothly, and shows what hangs
+  on it; the calendar carries today's date in small digits and the clock the real time, and the things on the wall
+  stay tappable. Built with position, slant, size and opacity only (forge report
+  `Reader app room, items and profile.md` §1). · Moni's wish.
+- 2026-12-22 · **L14** The evening look is Dusk (plum and ember) instead of Cosmos. Changes L1. Forest and Cocoa stay
+  as unused value blocks. Lowest text contrast of Dusk: 4.68:1. · Moni: the dark blue looked ordinary; Dusk was our
+  recommendation because it continues the coral of the day look.
+- 2026-12-22 · **L15** Tablets, foldables and every other window are foreseen before any code: every screen is drawn
+  for one page, the shell shows one page or two; the hedgehog's places go left, everything else right; a book takes
+  both pages. Two new modules: `platform.window`, `shell.panes`. Nothing of it is Pro. · Moni's wish: many people read
+  on tablets and Fold phones, and one side can show one thing while the other shows another. Rules, reasons and
+  checks: forge report `Reader app large screens.md`.
+- 2026-12-22 · **L16** Between levels the sea brings small finds to the boat every few days with a book (a shell, a
+  colour, a little earned currency). Counted in days with a book, not days in a row; which find comes is fixed by the
+  count, not by chance; never sold, never announced, never lost, never over the reading page. · Moni accepted it: the
+  later levels take weeks, and something small should happen in between. Rules: forge report
+  `Reader app growth and statistics.md` §3.
+- 2026-12-22 · **F9** Month calendar, year and totals are free. Speed, per-book detail, comparisons and export stay
+  Pro. Changes F6. · Moni accepted the recommendation. The room and L4 need these numbers for everyone, and they are a
+  reason to come back.
+- 2026-12-22 · **P12** The profile is kept on our own server, not in the user's Google Drive: hedgehog name, level,
+  item codes, room and statistics for everyone who signs in; places, highlights and notes for Pro. **Never stored:**
+  real name, email, password, book files. The reader is known only by a scrambled form of the number Google or Apple
+  gives. Replaces P11, changes A3. P5 still holds (no hosted books, no hosted AI) and so does P6 (sign-in stays
+  optional). · Moni accepted the recommendation, after first thinking of storing name and email. Measured: 2.9 MB for
+  1,000 readers, 87.9 MB with a year of statistics and notes. Accepted limits: we cannot write to readers; on a new
+  phone book files are added again; losing the Google or Apple account needs the backup file.
+
+## Reading, listening and first run (2026-12-22)
+
+S1–S8 were drawn and accepted the same day, with: the page colour name Graphite, the boat as the place in the chapter,
+the three first Bulgarian books, the suggested name, and a jar in the room for the finds. Details and measurements:
+forge report `Reader app reading, listening and first run.md`.
+
+- 2026-12-22 · **Working rule:** small design and feature choices are taken without asking, when they are logical and
+  beautiful; they are written here with the reason and reported afterwards. Money, privacy, legal matters and anything
+  that changes an earlier decision of Moni's are still asked first. · Moni's answer when asked to accept S1–S8.
+- 2026-12-22 · **S1** The reading page stays still: text and one quiet line. The left quarter of the page goes back,
+  the middle shows the bars, the right part goes forward. · Follows R4 and the design research.
+- 2026-12-22 · **S2** Bars and sheets lie over the text and never move it. Four buttons with words: Contents, Text,
+  Listen, More. · A reflow on every tap loses the reader's place.
+- 2026-12-22 · **S3** The four page colours are Paper, Sepia, Graphite and Night. · A8's "dusk" page colour would
+  clash with the Dusk look (L14). Readiness item 17.
+- 2026-12-22 · **S4** In the player the water line is the chapter and the hedgehog's boat is the handle on it. Every
+  pull also has a button. · One idea that needs no extra space, and it ties listening to the companion without a
+  popup.
+- 2026-12-22 · **S5** Closing the player keeps the sound; the book on the home screen opens it again. · On the home
+  screen the book row is the now bar.
+- 2026-12-22 · **S6** The first run has three steps: language, name the hedgehog, first book (three bundled, one
+  short). No sign-in, no notification request, no paywall. · P6, P7, A7, forge `guided-start`.
+- 2026-12-22 · **S7** A find (L16) floats beside the boat until tapped; the line under the level says what it was. ·
+  Never over the reading page, never a notification; it waits as long as needed.
+- 2026-12-22 · **S8** On large screens nothing lies on the hinge; contents, notes or the player open beside the text;
+  a half-open Fold shows the page or the scene above and the controls below. · Completes L15.
+
+## From the CrossPoint research (2026-12-22)
+
+Moni asked what readers love and miss in CrossPoint. Most of it was already in the plan; these are the seven
+additions. Tiers follow F5; C1 is free by his decision. Reasons: forge report `Reader app CrossPoint research.md`.
+
+- 2026-12-22 · **C1** KOReader Sync: the place of a book goes to and from a sync server the reader names, so a pocket
+  e-ink reader and our app continue each other. **Free**, an exception to F1: our own sync (places, highlights and
+  notes on our server) stays Pro. Module `feature.kosync`. · Moni's decision; it uses the reader's server, costs us
+  nothing and carries only the place. The place may be off by about a page between engines; to measure in a prototype.
+- 2026-12-22 · **C1, decided further by Moni:** KOReader Sync works in the Android app only, straight to the server
+  the reader names; no relay on our server. The web version says that it works in the Android app (drawn). · Fewer
+  problems and dependencies: KOReader's server sets no headers that let a web page call it, and a relay would carry
+  every reader's name and password key through us.
+- 2026-12-22 · **C2** Quiet numbers: one switch hides minutes, days and the calendar; the hedgehog still grows and
+  recording continues. · For the reader who feels watched by statistics; switching back loses nothing.
+- 2026-12-22 · **C3** My words: every looked-up word is kept with its sentence; export follows the notes rule (F6). ·
+  A list of looked-up words is one of the loud wishes of CrossPoint readers.
+- 2026-12-22 · **C4** A book remembers its own font, size, spacing and publisher's style; nested contents; printed
+  page numbers. · Settings per book, nested contents and real page numbers are missing in CrossPoint and asked for.
+- 2026-12-22 · **C5** Volume keys and Bluetooth page turners turn pages in the Android app; keyboard keys on the
+  website. Module `platform.keys`. · For a reader on a stand or hands that hurt. A web page cannot read the volume
+  keys.
+- 2026-12-22 · **C6** Several OPDS catalogues, results page by page, download a whole page of books. · CrossPoint
+  readers ask for more catalogues at once, pages of results and downloading many books.
+- 2026-12-22 · **C7** An E-ink look (no motion, black and white) for Android e-ink tablets, after the first release. ·
+  It is one block of values (A8); pure black and white suits an E-ink screen.
+
+## Jar, My words, quiet numbers and E-ink (2026-12-22)
+
+Small choices taken while drawing, under the working rule. The full reasons are in the forge report
+`Reader app jar, words, quiet numbers and E-ink.md`.
+
+- 2026-12-22 · **W1** The jar of finds stands on the desk, left of the open book, not on a shelf. · It is in the
+  room's normal view and on neither turning wall.
+- 2026-12-22 · **W2** A tap on the jar looks closer; the card counts and names the finds; no button. · In the first
+  version there is nothing to open.
+- 2026-12-22 · **W3** Notes and My words are one page with two tabs, opened from Menu → Notes. · Both are things the
+  reader took out of a book: one place to look, one export rule (F6).
+- 2026-12-22 · **W4** Looking a word up saves it by itself; the dictionary sheet says so. Removing is done in the
+  list, with undo. · One step less, and the list fills while the reader reads.
+- 2026-12-22 · **W5** Settings, in order: Look · Numbers · Reading (page-turn keys) · E-ink reader (KOReader,
+  CrossPoint) · Language. · Each module adds its own section; these are the sections decided so far.
+- 2026-12-22 · **W6** Numbers off hides: the week row and today's minutes, minutes and days in "next gift" lines, the
+  "Reading" statistics in the menu, the dots on the wall calendar and the counts in the room's cards. It keeps: level
+  and its bar, gifts, ages, finds and their count, covers of finished books, the clock, the reader's own line under
+  the page and the player's times. Recording never stops. · Spells out C2. What stays is earned, tells the time of
+  day, or is a tool for reading and listening, not a measure of the reader.
+- 2026-12-22 · **W7** The E-ink look is chosen by hand in Settings and replaces Glass and Dusk: black on white,
+  nothing moves, no shadows or gradients, greys only for the drawings, one white page in the reader. · Spells out C7.
+  By hand, because an Android e-ink tablet cannot be told apart from an ordinary one reliably.
+- 2026-12-22 · **W8** In the E-ink look a 2 px black line replaces tint; the other looks keep "no borders". · On E-ink
+  a tinted surface cannot be told from the page.
+
+## Now bar, half-open Fold home, English first run (2026-12-22)
+
+Under the working rule. The full reasons and checks are in the forge report
+`Reader app now bar, half-open Fold home and English first run.md`.
+
+- 2026-12-22 · **N1** The small now bar shows what is playing, and only then: on the shelf, month, growth, menu and in
+  the room; not on the home screen, not on two pages. · On the home screen the book row is the bar.
+- 2026-12-22 · **N2** One bottom row: the bar is a pill, the round back button moves to its right; cover, title,
+  chapter, minutes left, Pause/Play, a line for the place; a tap on the pill opens the player. · The pill is a
+  separate button with its own name for screen readers, a lesson from a fault in Audible with VoiceOver.
+- 2026-12-22 · **N3** Pausing in the bar keeps it; it leaves on the home screen with the sound off. · Play stays under
+  the same finger.
+- 2026-12-22 · **N4** In the room it gives way to a card or the arranging tray. · The bar returns after them.
+- 2026-12-22 · **N5** The bottom row is always kept free: shelf covers shrink to fit, menu rows close up on phones
+  shorter than 600 px. · So nothing jumps.
+- 2026-12-22 · **N6** On a Fold half open on a table the hinge is the horizon of the home screen: the hedgehog above,
+  the book and the buttons below. · Nothing lies on the hinge; completes L15 and S8.
+- 2026-12-22 · **N7** The language buttons of the first run act at once. · Every word of the three steps and the
+  language told to screen readers change at once; the phone's language is chosen first.
+- 2026-12-22 · The suggested English name is "Quill", and the English first books are Pride and Prejudice, Alice's
+  Adventures in Wonderland and The Gift of the Magi. · Accepted by Moni; text and a free recording exist for all three
+  (checked 2026-12-22). The editions to bundle go to `forge:legal-reviewer`.
+
+## Removing a word, e-ink reader connection, English reader (2026-12-22)
+
+Under the working rule. Reasons, KOReader's protocol facts and checks: forge report
+`Reader app removing a word, e-ink reader connection and English reader.md`.
+
+- 2026-12-22 · **N8** A word is removed from My words at once, with an undo button ("Върни") for six seconds; no
+  confirmation question. · It is one small thing and it can be undone (forge rule for removing a single item).
+- 2026-12-22 · **N9** Connecting an e-ink reader is one page from Settings: server (KOReader's or another address),
+  name, password, sign in ("Влез") or new profile ("Нов профил"); it says what is sent (only the place) and advises a
+  password used nowhere else. · The protocol protects the password weakly (its key is an MD5).
+- 2026-12-22 · **N10** KOReader's own rules are mirrored: send on closing the book, fetch on opening, ask before going
+  forward (one switch), never go back by itself. · These are KOReader's own defaults, so both devices behave the same.
+- 2026-12-22 · **N11** When the e-reader is further on, the book asks, in per cent, with two answers. · The per cent
+  is the only thing two different reading engines share.
+- 2026-12-22 · **N12** The English reader is the same screen with the words from one table. · No screen is written
+  twice.
+
+## Readiness check (2026-12-22)
+
+Moni accepted all nine recommendations of the forge report `Reader app readiness check.md`. The number in brackets is
+the item in that report.
+
+- 2026-12-22 · **R1** (1) The highest level ever reached is stored as its own fact and never falls. Joining the lists
+  of two phones or deleting reading history can lower the count of units, never the level, the age or a gift. · Keeps
+  L10 and "level and extras are never lost" (L6) true in every case.
+- 2026-12-22 · **R2** (2) The phone works out level gifts by itself, without sign-in and without the server. Only
+  special items with a code are granted by the server. · Sign-in is optional (P6) and the hedgehog comes before the
+  server.
+- 2026-12-22 · **R3** (5) A tap on the hedgehog opens its room; the growth trail opens from the level. · Confirms L5;
+  the two older places are corrected.
+- 2026-12-22 · **R4** (6) The reading page stays completely still. Gifts that act around reading show on the home
+  screen, in the room and in the player, never over the text. A new event, `chapter.ended`, lets the hedgehog react to
+  a chapter. · Protects reading from distraction (L11) and keeps the three gifts.
+- 2026-12-22 · **R5** (10) Levels give their gifts directly. The earned currency only changes colours and variants of
+  things already owned; it is still never sold. `core.companion` alone owns "level → gift"; `core.items` is only the
+  catalogue. · Narrows D6.
+- 2026-12-22 · **R6** (11) No welcome-back bonus. The row of days is a quiet fact under Total and never a goal, a
+  reminder or a thing that can be lost. · The daily curve already rewards coming back; no pressure (D10).
+- 2026-12-22 · **R7** (12) Every number has a tier. Everything the home screen and the room show is free; the split of
+  the first 24 numbers is in `ARCHITECTURE.md` §5. · Follows F9.
+- 2026-12-22 · **R8** (14) Two different things, two names: "My data" (everything we hold about the reader, as a file,
+  free, required by law) and "Statistics as a table" (Pro). · Clears the clash between F9 and the free profile.
+- 2026-12-22 · **R9** (15) Before the server stores anything, `forge:legal-reviewer` and a lawyer review the sign-in
+  age. If the review says so, sign-in is from 14; the app itself stays usable without sign-in. · D10 was taken before
+  the profile moved to our server (P12); Bulgaria asks parental consent under 14.
+
+## Open before the SPEC (2026-12-22)
+
+The list the SPEC was written from, kept because the SPEC cites it. What is still open is kept in `SPEC.md` §11.
+
+- P7, checked 2026-12-21: Standard Ebooks' OPDS feed is for its donors; Project Gutenberg's catalogue is open but its
+  book files need the relay on the website; LibriVox audio is searchable through archive.org.
+- Pro on iPhone: Apple's guideline 3.1.3(b), read 2026-12-21, allows Pro bought on Android to work there if the iPhone
+  app also sells the same Pro.
+- Moving from the website to the Android app for free: the backup file (F1) covers it.
+- The nineteen gaps of the readiness check: nine product choices are decided (R1–R9), the rest are defined in
+  `SPEC.md` §12.
+- L16: the days between two finds (proposal: three), the list of finds and where shells are kept: `SPEC.md` DEF-12.
+- Highlights and notes on our server: readable by us, or encrypted so that only the reader can open them (then a lost
+  key means lost notes). Still open; to decide with `forge:security-auditor`.
+- C1, in the prototype: one real browser request to the live server (if it answers, the web version can have the
+  feature too), the file fingerprint against a real reader, and how far the place drifts between engines. Web sign-in
+  to a reader's own server: `SPEC.md` DEF-27.
+- E-ink look: the drawings on a real 16-grey screen, and whether the hedgehog needs a line-drawn version (C7, W7).
+- W6: whether the reader's line under the page gets its own switch: `SPEC.md` DEF-26.
+- English first books: `forge:legal-reviewer` on the editions to bundle.
+- Drawings: nothing on the "not drawn" list is left. In English only the first run and the reader are drawn; the rest
+  uses the same table of words.
+- The five prototypes on real devices: order, measurements and proposed pass lines are in the forge report
+  `Reader app prototype plan.md`. Devices: Poco X7 Pro, OnePlus Pad 4, the newest Samsung Fold (exact model still
+  needed), a Boox Picco arriving soon and an old Kindle; no iPhone, no slow phone, no Android e-ink tablet. Still
+  needed from Moni: where the throwaway code lives and how a prototype reaches the phone.
+
+## Plan, SPEC, name and domain (2026-12-22)
+
+- 2026-12-22 · **The plan for the code is approved by Moni** (`PLAN.md`): repository and layers, the module card, a
+  catalogue of sockets each with a test kit, data that can grow, documents and the checks that keep them true, search,
+  AI answers, the store listing and speed as generated outputs and budgets, and the 23 tasks of stage 0. · He asked
+  for a plan with perfect documentation and modularity, in which everything can be extended. Reviewed once by an
+  independent reader; its 15 findings are worked in. Approved with it, nine departures from the forge standard
+  (`PLAN.md` §11):
+  1. six layers instead of four;
+  2. a door file per module;
+  3. a Capacitor shell and a paid Android app;
+  4. not a GitHub Pages app;
+  5. storage as a platform port;
+  6. a two-language website with language addresses and a `site/` folder;
+  7. inline styles on the reading page, inside a sandboxed frame;
+  8. real public-domain books as test files;
+  9. `structure` and `module-check` added to `pnpm verify`.
+- 2026-12-22 · **The SPEC is approved by Moni** (`SPEC.md`): 100 features in seven waves, 81 acceptance checks, 27
+  edges of flows, 10 ways a book comes in, 30 definitions. Applied the same day to the module list: 82 modules, 170
+  links, 13 events, 0 cycles. · Assembled from the decisions and the reports; five conflicts between documents are
+  settled in its §13. Approved with it, five proposals that touch money or privacy:
+  1. a refund locks Pro and deletes nothing on the device;
+  2. book titles are kept in the profile, without covers and without files;
+  3. Notion export works in the Android app only;
+  4. deleting a profile removes the server record and the link to the purchase, leaves the phone's data, and copies
+     are gone within 30 days (still goes to legal review);
+  5. no limits while offline, and the Pro pass does not expire offline.
+- 2026-12-22 · **The app's name is Hoglit** (hoglet, a young hedgehog, and lit). Replaces the timing of A6. · Moni's
+  choice, before the prototypes on his own wish. 350 names were checked for a free domain; Booklit, his first
+  favourite, was dropped because an app with that name is already on Google Play. Hoglit was checked at the source
+  (registrar, both app stores, TMview, USPTO, each with a control name): nothing with this name; a near mark HOGLET
+  for other goods; TikTok `@hoglit` is taken. Evidence: forge report `Reader app name candidates.md`.
+- 2026-12-22 · **The domain `hoglit.com` is registered** for three years at Cloudflare Registrar, bought by Moni:
+  33.51 USD (11.17 a year). Registered 2026-12-22, **expires 2029-12-22**; automatic renewal on, WHOIS data hidden,
+  transfer lock on; the zone is active on Cloudflare's free plan. · Moni asked for at least two years. Reminders are
+  set for 2029-11-15 (before the renewal) and 2029-12-22 (expiry).
+- 2026-12-22 · Still open, no decision yet: the permanent internal id, a separate neutral word (before T-10); allow or
+  refuse the training bots of AI companies; the Instagram, X and Facebook handles; the tagline and the store title.
+- 2026-12-22 · The repository is `SimeonTsvetanov/hoglit`, private, default branch `main`. The first commit (task
+  T-01, documents only) goes straight to `main`; every later task is built on a branch and reaches `main` when
+  its checks pass. · Moni's answer ("Да, в main") to the question where the first commit of an empty repository
+  goes; a branch per task follows the forge build rules.
+- 2026-12-22 · The module list lives in `docs/architecture/` (`modules.mjs`, `build-maps.mjs`, the map) until the
+  manifests replace it (PLAN §3). · The plan named no place in this repository; the copy here is the working one,
+  the forge's copy is history. Corrected in the moved texts the same day: wave 1 has 31 modules, not 28; only
+  `shell.import` sends `book.added` (SPEC §3.10 said otherwise before DEF-03 was applied).

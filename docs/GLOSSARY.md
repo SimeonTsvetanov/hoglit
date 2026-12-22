@@ -1,0 +1,237 @@
+# Glossary
+
+One word per thing. Code, word keys, style names, events and documents use the word in the first column and no other
+for the same thing. The meanings come from `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md` and `DECISIONS.md`; the last column
+says where. A new module or event gets its line here in the same commit.
+
+Where the approved documents use one word for two things (stage, library, reader, page), its line says which is which.
+
+## Layers
+
+A module id is `<layer>.<name>`. The layer in the id is singular; the folder can differ.
+
+| Word | Meaning | From |
+|---|---|---|
+| core | pure rules and calculations in `packages/core`; no screen, storage or network | ARCHITECTURE §4 |
+| platform | doors to the device and to outside services in `packages/platform`; one port, several bodies | ARCHITECTURE §4 |
+| engine | opens files, lays out pages, plays sound, in `packages/engines`; no buttons, no React | ARCHITECTURE §4 |
+| shell | holds the modules together in `app/src/shell`: switches, events, screens, look, languages | ARCHITECTURE §4 |
+| feature | what the reader sees, one folder per feature in `app/src/features`; never imports another feature | ARCHITECTURE §4 |
+| edge | one small Cloudflare Worker with one database, in `edge` | ARCHITECTURE §4 |
+
+## Module names
+
+One line per name; a name used in several layers has one line that covers them all.
+
+| Word | Modules | Meaning |
+|---|---|---|
+| ads | `platform.ads` | an empty slot; no ad code is in the build (D9) |
+| ai | `engine.ai` | talks to the reader's own AI provider; the cost estimate comes first |
+| aikeys | `feature.aikeys` | adds, tests and deletes the reader's own AI key |
+| aivoice | `feature.aivoice` | turns a book into audio with a cloud voice |
+| analytics | `platform.analytics` | usage counters without an identifier (Umami) |
+| audiofile | `engine.audiofile` | opens MP3, M4B/M4A, Opus, Vorbis, FLAC and WAV with chapters, cover and tags |
+| backup | `feature.backup` | everything in one file, and back again |
+| billing | `platform.billing` | the store purchase: Google Play, App Store later |
+| catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
+| comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |
+| companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, gifts and finds; the feature shows it, its boat and its room |
+| contracts | `core.contracts` | the types and checks every layer shares: records, events, module manifest |
+| convert | `core.convert` | turns an opened book into EPUB, KEPUB, TXT or Markdown |
+| converter | `feature.converter` | the screen that converts a book and prepares it for Kindle or Kobo |
+| daylight | `shell.daylight` | the real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is |
+| dictionary | `engine.dictionary` | reads StarDict and dictd dictionaries, offline |
+| entitlements | `core.entitlements` | the Free/Pro table and the free trials |
+| epub | `engine.epub` | opens EPUB 2/3 and KEPUB |
+| events | `shell.events` | the event bus |
+| fb2 | `engine.fb2` | opens FB2 and FB2.ZIP |
+| files | `platform.files` | pick, drop, share-in, open-with, save-out |
+| fixed | `engine.fixed` | shows fixed pages (PDF, comics): zoom, fit, spreads |
+| gamebook | `core.gamebook` | the gamebook format: dice, choices, checks for dead ends |
+| gamemaker | `feature.gamemaker` | turns a book into a gamebook with the reader's AI |
+| gameplay | `feature.gameplay` | plays a gamebook: choices, dice, character sheet |
+| help | `feature.help` | help, privacy, licences, report a problem |
+| identity | `platform.identity` | optional sign-in: Google; a second login on iPhone |
+| import | `shell.import` | the one way in for every book: recognises the file, keeps the original and its record, sends `book.added` |
+| items | `core.items` | only the catalogue of things for the room: permanent code, kind of place, how each is received |
+| jobs | `engine.jobs` | long work that survives closing the app: imports, conversion, AI |
+| keys | `platform.keys` | volume keys, keyboards and Bluetooth page turners as page-turn buttons; not AI keys (see aikeys) |
+| kosync | `feature.kosync` | keeps the place in step with an e-ink reader through a KOReader Sync server the reader names |
+| layers | `shell.layers` | what lies over what on the screen: library, full screen, sheet, alert; the Back button. Not the six layers of the code |
+| library | `core.library`, `feature.library` | the reader's books: core holds metadata, series, editions, sorting and search; the feature is the home screen with the shelf. In `PLAN.md` "outside library" means a code package |
+| licence | `edge.licence` | checks a store purchase and links it to a hashed Google account |
+| locator | `core.locator` | makes and reads a `Locator` (see place); maps text to audio |
+| look | `shell.look` | one replaceable block of values: colours, fonts, corners, surfaces, shadows, motion (A8) |
+| lookup | `feature.lookup` | dictionary and translation of the selected word |
+| marks | `engine.marks` | draws highlights, search hits and the spoken sentence over the text |
+| media | `platform.media` | lock-screen controls, background audio, keep-screen-on |
+| metrics | `core.metrics` | one small named query per number, calculated from facts |
+| mobi | `engine.mobi` | opens MOBI and AZW3 without DRM |
+| motion | `shell.motion` | all movement in one place; stops by itself, off with "less motion" |
+| net | `platform.net` | requests with limits, retries and offline state |
+| noteexport | `feature.noteexport` | sends notes to Obsidian, Notion or Readwise by itself |
+| notes | `feature.notes` | bookmarks, highlights and notes; export to a file |
+| nowbar | `feature.nowbar` | the now bar: the small bar that shows what is playing (N1–N5) |
+| office | `engine.office` | opens DOCX, ODT and RTF |
+| onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
+| pagebreak | `core.pagebreak` | decides where a page may end |
+| pages | `engine.pages` | lays out flowing text in pages; themes, fonts, page turns |
+| panes | `shell.panes` | one page or two in the window: which screen stands on which page, the hinge between them, swapping the sides |
+| pdf | `engine.pdf` | opens PDF through PDF.js |
+| plain | `engine.plain` | opens TXT, Markdown, HTML and SFB |
+| player | `engine.player`, `feature.player` | listening: the engine is one audio timeline over many files; the feature is the listening screen |
+| pro | `feature.pro` | what Pro gives, buy, restore |
+| profile | `platform.profile`, `feature.profile`, `edge.profile` | what our server keeps for a signed-in reader under a scrambled account number: the app's side, the screen, the server's side |
+| readaloud | `feature.readaloud` | the Listen button when there is no audiobook |
+| reader | `feature.reader` | the reading screen. In the other documents "the reader" is also the person who uses the app |
+| readlisten | `feature.readlisten` | Read ⇄ Listen: one place for a book and its audiobook |
+| recorder | `shell.recorder` | writes every reading fact in the background, whether or not a screen shows it |
+| registry | `shell.registry` | the list of modules and their switches; loads a module when first needed |
+| relay | `edge.relay` | fetches for the website from approved free catalogues that refuse browsers |
+| reminder | `feature.reminder` | one local reminder a day at a time the reader picks |
+| sessions | `core.sessions` | what counts as active reading or listening; reading speed and time left |
+| settings | `feature.settings` | all settings; every module adds its own section |
+| speech | `engine.speech` | reads sentence by sentence with a phone voice or a cloud voice |
+| stage | `engine.stage` | plays the hedgehog animation. In the plan, "stage 0" is the skeleton built before wave 1 |
+| stats | `feature.stats` | the month that opens first and folds into the home screen; year and total |
+| storage | `platform.storage` | records in IndexedDB, book files in OPFS, small settings in `localStorage` |
+| sync | `core.sync`, `feature.sync` | core merges change logs from several devices without losing anything; the feature keeps places, highlights and notes on every device |
+| system | `platform.system` | haptics, sounds, the local reminder, widget data |
+| text | `core.text` | sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection |
+| voice | `platform.voice` | the phone's own voices |
+| window | `platform.window` | the window: its size, a hinge that divides it, how the device is held |
+| words | `shell.words` | the app's texts in English and Bulgarian, one small file per module. "My words" is the reader's list of looked-up words |
+
+## Events
+
+An event is a message on the bus; features talk to each other only through events. Its name is
+`<thing>.<what happened>`.
+
+| Event | Meaning |
+|---|---|
+| `book.added` | a file was imported or downloaded |
+| `book.removed` | a book left the library |
+| `book.finished` | the last page or minute was reached |
+| `position.changed` | the reading or listening place moved |
+| `session.ended` | a reading or listening session closed, with its active minutes |
+| `chapter.ended` | a chapter was finished, by reading or by listening |
+| `note.changed` | a highlight, note or bookmark was added, edited or deleted |
+| `companion.grew` | growth, a new level or its gift, or a find from the sea |
+| `pro.changed` | Pro was bought, restored or refunded |
+| `job.changed` | a long job made progress, finished or failed |
+| `room.changed` | a thing in the room was placed or moved |
+| `companion.renamed` | the hedgehog got its name, or a new one |
+| `look.changed` | the look of the app was changed, or set to follow the day |
+
+The words after the dot, for a new event to reuse:
+
+| Word | Used when |
+|---|---|
+| added | a thing came into the library |
+| removed | a thing left the library |
+| changed | a thing has a new state, whatever the kind of change |
+| ended | a stretch of reading or listening closed (session, chapter) |
+| finished | a whole book was read or heard to its end |
+| grew | the hedgehog gained growth, a level, a gift or a find |
+| renamed | a thing got its name, or a new one |
+
+## Things the app keeps
+
+| Word | Meaning | From |
+|---|---|---|
+| book | title, authors, series, language and shelves; it exists as one or more editions | ARCHITECTURE §5 |
+| edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
+| file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
+| chapter | one part of an edition's chapter list; `chapter.ended` says it was finished | ARCHITECTURE §4, §5 |
+| place | where the reader is in an edition; never a page number | ARCHITECTURE §2 |
+| `Locator` | how a place is written: chapter, progress inside it, and the words around it | ARCHITECTURE §2 |
+| position | the word for a place in the event `position.changed` only; everywhere else, place | ARCHITECTURE §4 |
+| note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §4, §5 |
+| pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
+| session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
+| fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
+| metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
+| job | one piece of long work and its finished parts | ARCHITECTURE §5 |
+| item | a thing for the room, with one permanent code that is never renamed or reused | ARCHITECTURE §6, L6 |
+| shelf | the reader's books as the library shows them | ARCHITECTURE §4 |
+| My words | every looked-up word with its sentence, book and chapter | C3, W3 |
+| My data | everything we hold about the reader, as a file, free | R8 |
+| internal id | the permanent name of the storage, the backup files and the Android package; not the brand name; not chosen yet (before T-10) | PLAN §5 |
+
+## The hedgehog and growth
+
+| Word | Meaning | From |
+|---|---|---|
+| hedgehog | what readers see; `companion` in code | D2a, ARCHITECTURE §4 |
+| active minute | 60 active seconds, summed per local day | SPEC DEF-11 |
+| growth unit | what active minutes earn: the first 30 of a day in full, 30–90 at half, 90–180 at a fifth, nothing after; at most 78 a day | SPEC S-051 |
+| day with a book | a day with at least 60 active seconds in any mode | SPEC DEF-13 |
+| level | 1 to 100, from growth units; the highest one reached never falls | L10, R1 |
+| star | what growth gives after level 100, without an end | L10 |
+| age | one of six stages of the hedgehog's life, from levels 1, 10, 25, 45, 70 and 100 | L10 |
+| gift | the one named thing a level gives | SPEC S-052 |
+| find | a small thing the sea brings between levels, counted in days with a book | L16 |
+| currency | earned only, never sold; changes colours and variants of things already owned | R5 |
+| room | the hedgehog's room: a view of facts that already exist, which the reader arranges | L5, ARCHITECTURE §6 |
+| jar | the glass jar on the desk in the room that holds the finds | W1 |
+| boat | where the hedgehog sits on the home screen; in the player, the handle on the water line | S4 |
+| water line | in the player, the line that is the chapter | S4 |
+| the tide | the fluid design: one living scene without cards and windows | L9 |
+| growth trail | the screen that opens from the level | R3 |
+
+## Screens and looks
+
+| Word | Meaning | From |
+|---|---|---|
+| Glass, Dusk | the look by day and the look in the evening | L1, L14 |
+| E-ink look | black on white, nothing moves; chosen by hand; after the first release | C7, W7 |
+| page colour | the colour of the reading page: Paper, Sepia, Graphite or Night; separate from the look | S3, A8 |
+| sheet | a panel that lies over the page and never moves the text | S2 |
+| now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
+| page | in the window: one of the one or two halves a screen is drawn for; in a book: one screenful of text | L15, ARCHITECTURE §6 |
+| hinge | the fold that divides the window of a foldable; nothing lies on it | L15, S8 |
+| quiet numbers | one switch that hides minutes, days and the calendar | C2, W6 |
+| first run | language, name the hedgehog, first book; `onboarding` in code | S6 |
+
+## How the code is built
+
+| Word | Meaning | From |
+|---|---|---|
+| module | one folder with one door | ARCHITECTURE §2 |
+| door | the one place a module exports from: `index.ts`, or a named entry in the package's `exports` map | PLAN §3 |
+| manifest | a module's description as data: id, what it needs, events heard and sent, its switch; features add tier, slots and settings | PLAN §3 |
+| module card | the module's `README.md`, at most 40 lines, with the same seven headings everywhere | PLAN §3, §7.2 |
+| port | an interface to the device or to a service; everything imports ports | PLAN §2 |
+| body | one way to fulfil a port (web, Android, later iOS) | PLAN §2 |
+| composition root | one of the two files that choose bodies and hand them to the shell: `main.web.ts`, `main.android.ts` | PLAN §2 |
+| socket | a small interface, with a place where new pieces of one kind go | PLAN §4 |
+| piece | one thing that fills a socket, such as one book format | PLAN §4 |
+| kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
+| slot | a named place on a screen that a module may fill | PLAN §4 |
+| host folder | the one folder that may import an outside library | PLAN §4 |
+| storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
+| sample shelf | the folder `samples/`: test books and sounds, each with its licence and source | PLAN §2 |
+| switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |
+| switch-off test | CI starts the app once per switchable module with it off; reading a book must still work | ARCHITECTURE §3, PLAN §4 |
+| removal test | once a night each switchable module's folder and list line are deleted in turn, and the app is built | PLAN §4 |
+| screen matrix | every screen at every test size and look, checked for cut, covered or pale text | PLAN §8, T-17 |
+| facts file | `app.config.ts`: name, price, limits and public sentences, from which every public surface is generated; not a store of facts | PLAN §9.1 |
+| wave | one of seven build steps, each a working app | ARCHITECTURE §11 |
+| gate | a point where work stops until Moni approves: SPEC, then the task list of a stage or wave | PLAN §1 |
+| ADR | architecture decision record: a decision too long for one bullet, as a page in `docs/adr/` | PLAN §7 |
+| the forge | the repository `simeonts-microapp-forge`: the standards, skills and checks this app is built with, and its research reports | DECISIONS |
+| reader app | the working title of Hoglit in the reports and drawings before 2026-12-22 | DECISIONS |
+
+## Free, Pro and the outside world
+
+| Word | Meaning | From |
+|---|---|---|
+| Free, Pro | the two tiers; Pro is one purchase, with no subscription | P5 |
+| tier | whether a module or a number is Free, Pro, or Free with a Pro part | R7, ARCHITECTURE §4 |
+| pass | the signed proof of Pro; works offline and without signing in | ARCHITECTURE §6 |
+| BYOAI | bring your own AI: AI features run with the reader's own key; we host no AI | P4, P5 |
+| Read ⇄ Listen | switching between the text and the audiobook of one book at the same place | F4, ARCHITECTURE §6 |
+| KOReader Sync | a sync server the reader names; carries only the place, to and from a pocket e-ink reader | C1 |
+| OPDS | the feed format of book catalogues; the app uses OPDS 2 inside and translates older feeds | ARCHITECTURE §8 |
+| OPFS | the browser's private file storage, where book files are kept on the web | ARCHITECTURE §5, §8 |
+| Capacitor | the shell that carries the web app as an Android app, and later an iPhone app | A4, P2 |

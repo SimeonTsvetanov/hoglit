@@ -1,0 +1,145 @@
+/**
+ * Single source of truth for the reader app's module map.
+ * `node docs/architecture/build-maps.mjs` checks it and regenerates ../ARCHITECTURE.md + mind-map.html.
+ *
+ * m(id, what, needs, { tier, off, wave, emits, hears, slot })
+ *   tier : free | pro | mixed (free with a Pro part) | none (invisible plumbing)
+ *   off  : what the user notices when the module is switched off; "—" = cannot be switched off
+ *   wave : build order, see WAVES
+ */
+export const LAYERS = [
+  { id: 'core', name: 'Core', path: 'packages/core', rule: 'Pure rules and calculations. No screen, no storage, no network.' },
+  { id: 'platform', name: 'Platform', path: 'packages/platform', rule: 'Doors to the device and to outside services. One port, several implementations.' },
+  { id: 'engine', name: 'Engines', path: 'packages/engines', rule: 'Open files, lay out pages, play sound. No buttons, no React.' },
+  { id: 'shell', name: 'Shell', path: 'app/src/shell', rule: 'Holds the modules together: switches, events, screens, theme, languages.' },
+  { id: 'feature', name: 'Features', path: 'app/src/features', rule: 'What the user sees. A feature never imports another feature.' },
+  { id: 'edge', name: 'Edge', path: 'edge', rule: 'One small Cloudflare Worker with one database. Never stores book files, names, emails or AI keys.' },
+];
+
+export const WAVES = [
+  { n: 1, name: 'First book', goal: 'Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence.' },
+  { n: 2, name: 'Listening', goal: 'Play an MP3 folder or M4B from the same shelf with lock-screen controls.' },
+  { n: 3, name: 'A reader to love', goal: 'Notes, search, dictionary, read-aloud, sentence-aware pages, backup.' },
+  { n: 4, name: 'The hedgehog', goal: 'Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1.' },
+  { n: 5, name: 'Every format', goal: 'The remaining formats and the free catalogues.' },
+  { n: 6, name: 'Account and Pro', goal: 'Play purchase, sign-in, the profile on our server, sync, Read ⇄ Listen, conversion, note export.' },
+  { n: 7, name: 'Bring your own AI', goal: 'Cloud voices and gamebooks with the user\'s own key.' },
+];
+
+/** Events on the bus. Features talk to each other only through these. */
+export const EVENTS = {
+  'book.added': 'A file was imported or downloaded',
+  'book.removed': 'A book left the library',
+  'book.finished': 'The last page or minute was reached',
+  'position.changed': 'The reading or listening place moved',
+  'session.ended': 'A reading or listening session closed, with its active minutes',
+  'chapter.ended': 'A chapter was finished, by reading or by listening',
+  'note.changed': 'A highlight, note or bookmark was added, edited or deleted',
+  'companion.grew': 'Growth, a new level or its gift, or a find from the sea',
+  'pro.changed': 'Pro was bought, restored or refunded',
+  'job.changed': 'A long job made progress, finished or failed',
+  'room.changed': 'A thing in the room was placed or moved',
+  'companion.renamed': 'The hedgehog got its name, or a new one',
+  'look.changed': 'The look of the app was changed, or set to follow the day',
+};
+
+const m = (id, what, needs = [], o = {}) => ({
+  id, layer: id.split('.')[0], name: id.split('.').slice(1).join('.'), what, needs,
+  tier: 'none', off: '—', wave: 1, emits: [], hears: [], slot: '', ...o,
+});
+
+export const MODULES = [
+  // ── Core ──────────────────────────────────────────────────────────────────
+  m('core.contracts', 'Shared types and checks: Publication, Locator, Edition, Session, events, module manifest'),
+  m('core.locator', 'A place in a book that survives font, screen and engine changes; maps text to audio', ['core.contracts']),
+  m('core.text', 'Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection', ['core.contracts']),
+  m('core.pagebreak', 'Decides where a page may end: plain fill first, sentence or clause ends from wave 3', ['core.text']),
+  m('core.library', 'Metadata clean-up, series, text and audio editions of one book, sorting, search', ['core.contracts']),
+  m('core.sessions', 'What counts as active reading or listening; reading speed and time left', ['core.contracts']),
+  m('core.metrics', 'One small named query per number: day, week, month, year, total, book, author, hour, mode', ['core.sessions']),
+  m('core.companion', 'Growth curve, 100 levels and stars after them, six ages; alone decides the gift of each level; the highest level reached never falls; finds from the sea between levels; earned currency', ['core.sessions']),
+  m('core.items', 'Only the catalogue of things for the room: permanent code, kind of place, how it is received', ['core.contracts'], { wave: 4 }),
+  m('core.entitlements', 'The Free/Pro table and the free trials', ['core.contracts'], { wave: 1 }),
+  m('core.sync', 'Merges change logs from several devices without losing anything', ['core.contracts'], { wave: 6 }),
+  m('core.convert', 'Publication → EPUB, KEPUB, TXT or Markdown', ['core.contracts', 'core.text'], { wave: 6 }),
+  m('core.gamebook', 'Gamebook format, dice and choices, checks for dead ends', ['core.contracts'], { wave: 7 }),
+
+  // ── Platform ──────────────────────────────────────────────────────────────
+  m('platform.storage', 'Records in IndexedDB, book files in OPFS, settings in localStorage', ['core.contracts']),
+  m('platform.files', 'Pick, drop, share-in, open-with, save-out', ['core.contracts']),
+  m('platform.net', 'Requests with limits, retries and offline state; uses the relay when allowed', ['core.contracts']),
+  m('platform.media', 'Lock-screen controls, background audio, keep-screen-on', ['core.contracts'], { wave: 2 }),
+  m('platform.voice', 'The phone\'s own voices', ['core.contracts'], { wave: 3 }),
+  m('platform.system', 'Haptics, sounds, local reminder, widget data', ['core.contracts'], { wave: 4 }),
+  m('platform.keys', 'Volume keys, keyboards and Bluetooth page turners as page-turn buttons', ['core.contracts']),
+  m('platform.window', 'The window: its size, a hinge that divides it, how the device is held; says when they change', ['core.contracts']),
+  m('platform.identity', 'Optional Google sign-in; a second login on iPhone', ['platform.net'], { wave: 6 }),
+  m('platform.profile', 'The app\'s side of the profile on our server: sends changes, keeps a queue while offline', ['platform.identity', 'platform.net', 'platform.storage'], { wave: 6 }),
+  m('platform.billing', 'Google Play purchase; App Store later', ['platform.net'], { wave: 6 }),
+  m('platform.analytics', 'Counters without an identifier (Umami)', ['platform.net'], { wave: 6, off: 'Nothing visible; no usage counters' }),
+  m('platform.ads', 'Empty slot. No ad code is in the build', ['core.contracts'], { wave: 6, off: 'Already off (D9)' }),
+
+  // ── Engines ───────────────────────────────────────────────────────────────
+  m('engine.epub', 'EPUB 2/3, KEPUB', ['core.contracts'], { tier: 'free', off: 'EPUB files do not open' }),
+  m('engine.fb2', 'FB2, FB2.ZIP', ['core.contracts'], { tier: 'free', wave: 5, off: 'FB2 files do not open' }),
+  m('engine.mobi', 'MOBI, AZW3 without DRM', ['core.contracts'], { tier: 'free', wave: 5, off: 'Kindle files do not open' }),
+  m('engine.plain', 'TXT, Markdown, HTML, SFB', ['core.contracts', 'core.text'], { tier: 'free', wave: 5, off: 'Plain-text files do not open' }),
+  m('engine.office', 'DOCX, ODT, RTF', ['core.contracts'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
+  m('engine.pdf', 'PDF through PDF.js', ['core.contracts'], { tier: 'free', wave: 5, off: 'PDF files do not open' }),
+  m('engine.comic', 'CBZ, CBR, CB7, CBT', ['core.contracts'], { tier: 'free', wave: 5, off: 'Comics do not open' }),
+  m('engine.audiofile', 'MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags', ['core.contracts'], { tier: 'free', wave: 2, off: 'Audio files do not open' }),
+  m('engine.pages', 'Lays out flowing text in pages; themes, fonts, page turns', ['core.locator', 'core.text', 'core.pagebreak']),
+  m('engine.fixed', 'Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket', ['core.locator'], { wave: 5 }),
+  m('engine.marks', 'Draws highlights, search hits and the spoken sentence over the text', ['core.locator'], { wave: 3 }),
+  m('engine.player', 'One audio timeline over many files; speed, silence skipping, equalizer', ['core.locator', 'platform.media'], { wave: 2 }),
+  m('engine.speech', 'Reads sentence by sentence with a phone voice or a cloud voice', ['core.text', 'core.locator', 'platform.voice', 'platform.media'], { wave: 3 }),
+  m('engine.dictionary', 'StarDict and dictd dictionaries, offline', ['platform.storage'], { wave: 3 }),
+  m('engine.stage', 'Plays the hedgehog animation (Rive, dotLottie as fallback)', ['core.contracts'], { wave: 4 }),
+  m('engine.jobs', 'Long work that survives closing the app: imports, conversion, AI', ['platform.storage'], { wave: 5, emits: ['job.changed'] }),
+  m('engine.ai', 'Talks to the user\'s own AI provider; cost estimate first', ['platform.net', 'platform.storage', 'engine.jobs'], { wave: 7 }),
+
+  // ── Shell ─────────────────────────────────────────────────────────────────
+  m('shell.registry', 'List of modules and their switches; loads a module when first needed', ['core.contracts', 'core.entitlements']),
+  m('shell.events', 'The event bus', ['core.contracts']),
+  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed', 'companion.grew', 'room.changed', 'companion.renamed', 'look.changed'] }),
+  m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.events'], { emits: ['book.added'] }),
+  m('shell.panes', 'One page or two: which screen stands on which page, the hinge between them, swapping the sides', ['platform.window', 'platform.storage']),
+  m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes']),
+  m('shell.look', 'Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic', ['platform.storage', 'shell.daylight']),
+  m('shell.motion', 'All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion', ['shell.look']),
+  m('shell.daylight', 'The real part of the day from the phone\'s clock: day, sunset or night, how dark, where the sun is', ['core.contracts']),
+  m('shell.words', 'English and Bulgarian texts, one small file per module', ['platform.storage']),
+
+  // ── Features ──────────────────────────────────────────────────────────────
+  m('feature.library', 'The home screen: the book to continue, shelf, import, search', ['core.library', 'platform.files', 'platform.storage', 'shell.import', 'shell.layers'], { tier: 'free', emits: ['book.removed'], hears: ['book.added', 'position.changed', 'book.finished'], slot: 'home' }),
+  m('feature.reader', 'Reading screen: pages, contents, Aa; search inside from wave 3', ['engine.pages', 'core.sessions', 'platform.storage', 'platform.keys', 'shell.layers'], { tier: 'free', emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], hears: ['note.changed'], slot: 'full screen' }),
+  m('feature.player', 'Listening screen: chapters, speed, sleep timer, bookmarks', ['engine.player', 'core.sessions', 'platform.storage', 'shell.layers'], { tier: 'free', wave: 2, emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], slot: 'full screen', off: 'Audiobooks stay on the shelf but do not play' }),
+  m('feature.nowbar', 'The small bar that shows what is playing', ['engine.player', 'shell.layers'], { tier: 'free', wave: 2, hears: ['position.changed'], slot: 'above the bottom edge', off: 'No mini player; the player still works' }),
+  m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.storage', 'shell.import', 'shell.layers'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }),
+  m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.look', 'shell.words'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }),
+  m('feature.help', 'Help, privacy, licences, report a problem', ['shell.layers', 'shell.words'], { tier: 'free', slot: '⋯ menu' }),
+  m('feature.notes', 'Bookmarks, highlights, notes; export to a file', ['engine.marks', 'platform.storage', 'platform.files'], { tier: 'free', wave: 3, emits: ['note.changed'], slot: 'text selection, reader ⋯', off: 'No highlights or notes; existing ones stay saved' }),
+  m('feature.lookup', 'Dictionary and translation of the selected word', ['engine.dictionary', 'platform.net'], { tier: 'free', wave: 3, slot: 'text selection', off: 'No Define or Translate button' }),
+  m('feature.readaloud', 'The Listen button when there is no audiobook', ['engine.speech', 'engine.marks', 'core.sessions'], { tier: 'free', wave: 3, emits: ['position.changed', 'session.ended', 'book.finished'], slot: 'reader bar', off: 'No read-aloud' }),
+  m('feature.backup', 'Everything in one file, and back again', ['platform.storage', 'platform.files', 'shell.import'], { tier: 'free', wave: 3, slot: 'settings', off: 'No manual backup' }),
+  m('feature.companion', 'The hedgehog on its boat and its room, levels, gifts, growth trail', ['core.companion', 'core.items', 'core.metrics', 'engine.stage', 'platform.storage', 'platform.system', 'shell.daylight', 'shell.layers'], { tier: 'free', wave: 4, emits: ['companion.grew', 'room.changed', 'companion.renamed'], hears: ['session.ended', 'chapter.ended', 'book.finished'], slot: 'home and menu', off: 'No hedgehog anywhere; reading is unchanged' }),
+  m('feature.reminder', 'One local reminder a day at a time the user picks', ['platform.system', 'platform.storage'], { tier: 'free', wave: 4, hears: ['session.ended'], slot: 'settings', off: 'No reminder' }),
+  m('feature.catalogues', 'Free libraries and "Add OPDS catalog"', ['platform.net', 'platform.storage', 'engine.jobs', 'shell.import'], { tier: 'free', wave: 5, slot: 'library: add', off: 'Books come only from files' }),
+  m('feature.pro', 'What Pro gives, buy, restore', ['core.entitlements', 'platform.billing', 'platform.identity'], { tier: 'free', wave: 6, emits: ['pro.changed'], slot: 'settings, locked buttons', off: 'Nothing can be bought; the free app is unchanged' }),
+  m('feature.profile', 'Sign in and never lose the hedgehog: name, level, items, room, statistics; new phone; "My data" as a file and delete', ['core.sync', 'platform.profile', 'platform.storage', 'shell.import', 'shell.layers'], { tier: 'free', wave: 6, hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'companion.grew', 'room.changed', 'companion.renamed'], slot: 'settings, once after the first growth', off: 'The hedgehog lives only on this phone and in the backup file' }),
+  m('feature.sync', 'Places, highlights and notes on every device', ['core.sync', 'platform.profile', 'platform.storage'], { tier: 'pro', wave: 6, hears: ['position.changed', 'note.changed', 'pro.changed'], slot: 'settings', off: 'Places and notes stay on each device' }),
+  m('feature.kosync', 'Keeps the place in step with an e-ink reader through a KOReader Sync server the reader names; Android app only, the web version says so', ['core.locator', 'platform.net', 'platform.storage'], { tier: 'free', wave: 6, hears: ['position.changed'], slot: 'settings', off: 'The place stays inside this app' }),
+  m('feature.readlisten', 'One place for the book and its audiobook', ['core.locator', 'core.library', 'platform.storage'], { tier: 'mixed', wave: 6, hears: ['position.changed'], slot: 'reader bar, player bar', off: 'Text and audio keep separate places' }),
+  m('feature.stats', 'The month that opens first and folds into the home screen; year and total', ['core.metrics', 'platform.storage'], { tier: 'mixed', wave: 4, hears: ['session.ended', 'book.finished'], slot: 'opening, home and menu', off: 'No statistics on screen; everything is still recorded' }),
+  m('feature.converter', 'Convert and prepare for Kindle or Kobo', ['core.convert', 'engine.jobs', 'platform.files'], { tier: 'pro', wave: 6, hears: ['job.changed'], slot: 'book ⋯', off: 'Only the original file can be saved out' }),
+  m('feature.noteexport', 'Notes to Obsidian, Notion or Readwise by themselves', ['platform.net', 'platform.storage', 'engine.jobs'], { tier: 'pro', wave: 6, hears: ['note.changed'], slot: 'settings', off: 'Notes are exported by hand to a file' }),
+  m('feature.aikeys', 'Add, test and delete the user\'s own AI key', ['engine.ai', 'platform.storage'], { tier: 'mixed', wave: 7, slot: 'settings', off: 'No AI features at all' }),
+  m('feature.aivoice', 'Turn a book into audio with a cloud voice', ['engine.ai', 'engine.speech', 'engine.jobs', 'shell.import'], { tier: 'mixed', wave: 7, hears: ['job.changed'], slot: 'book ⋯, voice picker', off: 'Only phone voices' }),
+  m('feature.gameplay', 'Play a gamebook: choices, dice, character sheet', ['core.gamebook', 'engine.pages', 'core.sessions', 'platform.storage'], { tier: 'free', wave: 7, emits: ['session.ended', 'book.finished'], slot: 'full screen', off: 'Gamebooks stay on the shelf but do not open' }),
+  m('feature.gamemaker', 'Turn a book into a gamebook with the user\'s AI', ['core.gamebook', 'engine.ai', 'engine.jobs', 'shell.import'], { tier: 'pro', wave: 7, hears: ['job.changed'], slot: 'book ⋯', off: 'Gamebooks can be played, not made' }),
+
+  // ── Edge ──────────────────────────────────────────────────────────────────
+  m('edge.licence', 'Checks a store purchase and links it to a hashed Google account', ['core.contracts', 'core.entitlements'], { wave: 6, off: 'Pro works only on the phone that bought it' }),
+  m('edge.profile', 'Keeps each profile under a scrambled account number; grants special items; refuses impossible data', ['core.contracts', 'core.companion', 'core.items', 'core.sync', 'core.entitlements'], { wave: 6, off: 'Nothing new is saved on the server; every phone keeps its own copy and sends it later' }),
+  m('edge.relay', 'Fetches for the website from approved free catalogues that refuse browsers', ['core.contracts'], { wave: 5, off: 'Those catalogues open in the browser instead' }),
+];

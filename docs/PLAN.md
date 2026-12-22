@@ -1,0 +1,570 @@
+# Hoglit: the plan for the code
+
+> Approved by Moni on 2026-12-22 · moved here from the forge repository, `reports/reader-app/CODE-PLAN.md`.
+
+**Date:** 2026-12-22 · **Asked by Moni:** "Дай да пускаме плана за кода вече да е перфектен документация
+модулярност всичко да може да се разширява". · **Status:** **approved by Moni on 2026-12-22** ("Да"). No code
+existed then; the SPEC was approved the same day and stage 0 is built in this repository (§12).
+Reviewed once by an independent reader against `ARCHITECTURE.md`, `modules.mjs` and the forge rules; its 15 findings
+are worked in (2026-12-22).
+
+`ARCHITECTURE.md` says **what** the app is made of (82 modules, 13 events, the data, the waves). This document says
+**how the code is written, kept, documented, checked and extended**, so that the 82nd module is as easy to add as
+the first. Where the two disagree, `ARCHITECTURE.md` and `DECISIONS.md` win and this file is corrected.
+
+The aim in one sentence: **every promise about modularity is a check that fails the build, not a habit.**
+
+## 1. Where this sits in the forge flow
+
+| Step | State on 2026-12-22 |
+|---|---|
+| Intake | done in conversation; over 100 decisions in `DECISIONS.md` |
+| Prototypes | planned (forge report `Reader app prototype plan.md`); they are throwaway and never become this code |
+| **SPEC** | **approved by Moni on 2026-12-22** (`SPEC.md`): assembled from the decisions, not invented |
+| **PLAN** | this document is its first half (§2–§11). Its task list for stage 0 is §12; the task lists of waves 1–7 are written wave by wave, each approved before it is built |
+| Build | starts only after SPEC and the stage 0 list are approved (forge rule: no code before both gates) |
+
+## 2. The repository
+
+One private repository, one pnpm workspace, six layers. The paths are the ones `modules.mjs` already names.
+
+```
+packages/core/        pure rules: places, text, sessions, metrics, growth, entitlements   (no screen, storage, network)
+packages/platform/    doors to the device and to services: one port, several bodies       (web · Android · later iOS)
+packages/engines/     open files, lay out pages, play sound                               (no React, no buttons)
+app/src/shell/        holds modules together: registry, events, layers, look, words
+app/src/features/     what the reader sees; one folder per feature
+edge/                 one Cloudflare Worker with one database
+android/              the Capacitor shell; no logic of ours lives here
+samples/              the shelf of test books and sounds, each with its licence and source
+site/                 the public website: plain pages generated from the facts file (§9)
+store/                store texts and pictures per language, generated (§9.3)
+docs/                 see §7
+scripts/              generators and checks; run, not read
+tests/e2e/            flows through the whole app
+```
+
+**What may import what** (already checked on paper by `build-maps.mjs`; in the repository by the structure check
+and by TypeScript project references, one `tsconfig.json` per layer):
+
+| Layer | May import | Never |
+|---|---|---|
+| core | nothing of ours | the browser, storage, network, time and random numbers taken directly |
+| platform | core | engines, shell, features |
+| engines | core, platform ports | React, shell, features |
+| shell | core, platform, engines | features |
+| features | core, platform ports, engines, shell | **another feature** |
+| edge | core | everything else |
+
+**Ports and bodies.** A platform port is an interface; a body is one way to fulfil it (web, Android). Everything
+imports ports. Bodies are named in exactly two files — `app/src/main.web.ts` and `app/src/main.android.ts` — which
+choose them and hand them to the shell. A lint rule allows a body to be imported from nowhere else.
+
+## 3. A module
+
+A module is one folder with one door. The reader of the code meets the same five things in every one of them.
+
+```
+app/src/features/notes/
+  README.md      the module card (§7.2), at most 40 lines
+  index.ts       the door: named exports only, never `export *`
+  state.ts       its data and actions
+  ui/            its components, one per file
+  words/         en.json · bg.json
+  *.test.ts      beside the file they test
+```
+
+- **Every module has a manifest**, in every layer (`defineModule`, as drawn in `ARCHITECTURE.md` §2): id, what it
+  needs, events heard and sent, which switch turns it off and what the reader then notices; features add tier,
+  slots and a settings section. For a core rule it is five lines.
+- **The door** of a feature exports its manifest. The door of a core, platform or engine module is a named entry
+  in its package's `exports` map, so a deep import does not resolve at all.
+- **The manifest is data.** The registry, the documents, the mind map and the switch-off tests are produced from
+  it; nothing about a module is written twice. `modules.mjs` is the same list on paper: at the end of stage 0 the
+  generated list is compared with it once, module by module, and from then on the manifests are the source and
+  `modules.mjs` stays in the forge repository as history.
+- **Size.** Aim: a file under 200 lines, a function under 40 (the reviewer asks why when over). The build fails
+  at the forge's own limits: 300 lines a file, 60 a function. A module that needs more than about 15 files is two.
+- **Words, not strings.** No text in a component; every text is a key in the module's own word files. A text
+  missing in a shipped language fails the build.
+
+## 4. Extending: the catalogue of sockets
+
+Every kind of growth we can foresee has a **socket**: a small interface, a place where new pieces go, and a **kit**
+— a ready set of tests that every piece of that kind must pass. Adding a piece is one folder and one line in a
+list. Interface names other than `BookOpener` and `PageRenderer` are working names.
+
+| To add… | Socket | Goes in | Proven by |
+|---|---|---|---|
+| a book format | `BookOpener` | `engines/formats/<format>/` | opener kit + its files on the sample shelf |
+| a way to lay out pages | `PageRenderer` | `engines/pages/` | renderer kit: every place survives a new font and size |
+| a sound format | `AudioSource` | `engines/audiofile/` | sound kit: length, chapters, jump to any second |
+| a voice | `SpeechProvider` | `engines/speech/<provider>/` | voice kit: speaks, stops, reports the word |
+| an AI service | `AiProvider` | `engines/ai/<provider>/` | provider kit against recorded answers |
+| a catalogue | `CatalogueSource` | `features/catalogues/sources/` | catalogue kit against saved pages |
+| a dictionary format | `DictionarySource` | `engines/dictionary/` | dictionary kit |
+| a place to sync with | none yet: `feature.sync` (ours) and `feature.kosync` are separate on purpose; a shared socket is cut when a third appears | — | each has its own two-device test |
+| a place to export to | `ExportTarget` | `features/noteexport/targets/` | export kit: 100 notes out and compared, against recorded answers of the service |
+| a file for another reader | `Converter` | `core.convert` | converter kit (the file is valid and complete); by hand before a release: opened on the Picco and the Kindle |
+| a statistic | `Metric` | `core.metrics/<name>.ts` | metric kit: same facts, same number, any order |
+| a kind of recorded fact | fact schema | `core.sessions` | old facts still read (§5) |
+| a hedgehog item or gift | item row (data, not code) | `core.items` | item kit: has art, name in every language, a way to earn it |
+| a look (day, evening, E-ink) | token file | `shell.look` | contrast check on every screen |
+| a language | `<lang>.json` per module | each module | the build fails on a missing text |
+| a place on a screen | named slot | `shell.layers` | slot kit: empty, one, many, feature off |
+| a settings section | manifest field | the feature | appears and disappears with the feature |
+| a device (iOS later) | a body for each platform port | `platform/<port>/<body>.ts` | the **same** kit the web body passes |
+| an event | one row in the event map | `core.contracts` | a sender or listener of an unknown event does not compile |
+| Free ⇄ Pro | one row | `core.entitlements` | the feature itself is untouched |
+| a server route | one file | `edge/src/routes/` | route kit: limits, wrong owner refused |
+
+Three things make this hold:
+
+1. **A kit per socket.** The kit is written once, beside the interface. A new piece passes it or is not merged.
+   Replacing `foliate-js` one day means passing the opener and renderer kits with another engine.
+2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: `dexie`
+   only in `platform/storage`, the Capacitor plugins only in the Android bodies, the copied `foliate-js` only in
+   `engines/vendor/foliate/`, whose adapter the EPUB, MOBI, FB2, comic, paging and dictionary engines use. A lint
+   rule lists library → folder. Three libraries are part of the language of a layer and are listed as such, not
+   hidden: React in `app/`, the schema library wherever records are checked, the state library inside features.
+   Replacing one of those three is a wide change and this plan does not pretend otherwise.
+3. **A command that writes the first draft.** `pnpm new:module <layer> <name>` and `pnpm new:piece <socket> <name>`
+   create the folder, the card, the door, the word files, the list line, and a smallest possible body that already
+   passes its kit, marked `TODO(#issue)`. The build stays green; every module starts identical, which is what
+   makes the code read like one book.
+
+**Removing is tested as hard as adding.** CI starts the app once with each *switchable* module off (the ones whose
+manifest names a switch — `ARCHITECTURE.md` §3), and once a night deletes each of those folders and its list line
+in turn and builds. Reading a book must work every time. The reader, the library, settings and help cannot be
+switched off and are not in either run.
+
+## 5. Data that can grow
+
+- **Every stored record carries its version** and is checked by one schema on the way in and out. The schema
+  checks the fields it knows and **keeps the ones it does not**. A new field is optional or has a default; a
+  changed meaning is a new version with a written step from the old one.
+- **One file per storage step** (`platform/storage/steps/003-add-words.ts`), each with a test that opens a saved
+  copy of the previous version. Steps are never edited after release.
+- **Facts are only ever added.** A wrong fact is corrected by a newer fact. Numbers are always recalculated from
+  facts (`ARCHITECTURE.md` rule 6), so a new statistic works on reading done years earlier.
+- **What we do not understand, we keep.** A backup or a synced record with fields from a newer version is stored
+  and sent back untouched. An old phone never damages a new phone's data.
+- **Places stay `Locator`s** (rule 5), versioned like everything else.
+- **One permanent internal id** names the storage, the backup files and the Android package. It is not the brand
+  name, so choosing the name later (A6) moves no data. **Needed before the storage task of stage 0 (T-10).**
+- **The website and the Android app read each other's backup and sync files one version back** (`ARCHITECTURE.md`
+  §8), because the app is updated through the store and the website at once.
+- **Event names and payloads are a contract.** A payload only gains optional fields; anything else is a new event.
+
+## 6. How the code is written
+
+The forge's engineering rules apply in full (strict TypeScript, no `any`, named exports, TSDoc on every export,
+typed results with stable codes for expected failures, pure functions in core). On top of them, for this app:
+
+- **Nothing in core reads the clock, makes an id or draws a random number.** They arrive as arguments. Every rule
+  about growth, levels and statistics is then a table of inputs and outputs that a test can replay.
+- **Every long job can be cancelled** and reports progress through `engine.jobs`; nothing heavy runs on the screen's
+  thread (import, layout of a long chapter, conversion run in workers).
+- **Every failure a reader can meet has a code, a sentence and a next step.** The code is declared in core by the
+  module that can fail (`READER_FILE_DAMAGED`); its sentence and next step live in that module's word files, in
+  every language; a code without both fails the build. The list is generated into `docs/ERRORS.md` and the help.
+- **One word per thing.** `docs/GLOSSARY.md` fixes the words (book, edition, place, session, fact, metric, shelf,
+  look, slot…). Code, word keys, style names and documents use the same one.
+- **State lives with its feature.** No store shared by all features; what two features both need is a fact in
+  storage or an event.
+- **React stays in `app/`.** Engines hand over plain objects and callbacks, so a screen can be rebuilt without
+  touching an engine, and an engine tested without a screen.
+
+## 7. Documentation: the code as a textbook
+
+### 7.1 The shelf of documents
+
+| File | Holds | Kept true by |
+|---|---|---|
+| `AGENTS.md` (≤ 60 lines), `STATUS.md` (≤ 30) | how to work here; where we are | structure check |
+| `docs/TOUR.md` | **the app in one hour**: ten files to read, in order, from opening a book to a grown hedgehog | a test that every file it names exists |
+| `docs/ARCHITECTURE.md` | layers, rules, data, the important flows | its tables are generated from the manifests |
+| `docs/MODULES.md`, the mind map | every module, what it uses, who hears whom | generated |
+| `docs/EVENTS.md`, `docs/DATA.md`, `docs/ERRORS.md` | the contracts | generated from the event map, the schemas, the error registry |
+| `docs/EXTENDING.md` | one recipe per socket of §4 | **each recipe is run by CI**: scaffold, build, kit |
+| `docs/GLOSSARY.md` | one word per thing | a check that module ids and event names use only these words |
+| `docs/DECISIONS.md`, `docs/adr/NNN-*.md` | every decision with date and reason; long ones as a page | ids cited in code and documents must exist |
+| module `README.md` | the module card | headings checked; lists compared with the manifest |
+| TSDoc on every export | what it does, limits, errors | lint |
+| `CHANGELOG.md`, user help | what changed for the reader; how to use the app | forge release rules |
+
+### 7.2 The module card (the same seven headings everywhere)
+
+`What it is for` · `Its door` (what it exports) · `Hears and sends` · `Data it owns` · `Switches` (tier, which of
+the four switches, what the reader notices when it is off) · `How to extend it` (which socket, link to the recipe) ·
+`How to remove it`.
+
+### 7.3 The rule
+
+**A fact lives in one place; every other place is generated from it or links to it.** `pnpm docs:check` fails when a
+generated file is stale, a card lacks a heading, an export lacks TSDoc, a module is missing from the map, a
+document names a file or decision that does not exist. A change to code and the change to its documents are one
+commit.
+
+## 8. The checks (`pnpm verify`, and CI)
+
+`generate → lint → typecheck → test → docs:check → structure → module-check → build`. Never "done" while it fails.
+The forge's AGENTS and STATUS limits apply too: the repository has `app.config.ts` (the facts file, §9) and
+`design/tokens.css`, which is what switches those checks on.
+
+| Promise | The check that makes it true |
+|---|---|
+| layers point one way; no cycles | the forge's structure check (0 FAIL) and TypeScript project references |
+| one door per module; features never import features; a body only in a composition root | our own `module-check` and lint — the forge check skips imports inside one layer |
+| no dead files, no file over 300 lines, no function over 60 | the forge check reports these as warnings; here a warning fails CI |
+| core takes no clock, id or random number by itself | `module-check` (the forge's purity check covers only screen, storage and network) |
+| one library, one host folder | lint list of library → folder |
+| build-off code is not in the app | the built files are searched for a marker of each build-off module |
+| a feature can be switched off | the app starts once per feature with it off; reading still works |
+| a feature can be removed | nightly: delete folder and list line, build |
+| a new piece fits its socket | the kit of that socket |
+| old data still opens | a saved copy of every released storage version is opened in a test |
+| released storage steps never change | their fingerprints are recorded at release; a changed one fails |
+| unknown fields survive | property test: a record with extra fields goes in, out and through sync unchanged |
+| facts are only added | the storage port has no way to change or delete a fact; the kit proves it |
+| event payloads only grow | samples of every payload saved at each release are read by the next version |
+| website and app read each other one version back | the previous release's backup and sync files are opened in a test |
+| rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |
+| real books work | the sample shelf: every format, both languages, the ugly cases |
+| nothing is cut, covered or too pale | screen matrix (phone, Fold, tablet × day, evening, E-ink), overlap and contrast checks — the ones used on the drawings |
+| it stays fast | first screen ≤ 125 KB of script; every later part loads on first use; frame lines from the prototypes kept as tests |
+| books cannot attack | security policy test on every screen, sheet, language and offline |
+| the server keeps readers apart | a test that tries to read and change another reader's data |
+| everyone can use it | axe with every WCAG 2.x A and AA tag and a keyboard walk on every screen and sheet; no serious finding |
+| what we ship is allowed and safe | dependency audit, licence list against the allowed ones, the forge's security check |
+| documents are true | `docs:check` |
+
+## 9. Found, quoted, installed, fast
+
+Asked by Moni on 2026-12-22: "SEO, ago и всички други оптимизации" — read as search (SEO), answers of AI assistants
+(GEO, AEO), the store listing (ASO) and every other kind of tuning. None of it is a campaign added at the end; it is
+built in as two more generated outputs and a set of budgets.
+
+### 9.1 One facts file, every public surface generated from it
+
+The forge rule "everything generated from `app.config.ts`" is taken to its end. The name, the one-sentence
+description, the price, the limits, and — from each module's manifest — its public sentence and its questions and
+answers, are written **once**, per language. From them the build writes:
+
+| Surface | What is generated |
+|---|---|
+| the website (`site/`) | plain HTML pages with the real text in the first response, no script needed to read them: home, one page per feature, **one page per book format** ("Read FB2 files"), questions, comparisons, help, what's new, legal |
+| each page's head | title, description, canonical, language links, social picture, structured data (`SoftwareApplication` with the visible price; questions as data only) |
+| crawl files | `robots.txt`, a sitemap whose dates are real change dates, `llms.txt` |
+| the store | Play title (≤ 30 characters), short text (≤ 80), full text (≤ 4,000), per language — limits read on Google's help pages on 2026-12-22 and checked by the build |
+| inside the app | Help, the questions, "What's new" |
+| the repository | README |
+
+So adding a format (§4) also adds its page, its line in `llms.txt`, its help entry and its line in the store text,
+with nothing typed twice. **The name is one fact too:** a test changes it in the facts file and then searches every
+generated surface for the old one. Choosing the name late (A6) costs one line.
+
+Two more sockets for §4: **a public page** (one file of facts in `site/pages/`, proven by the search and answer
+checks below) and **a store language** (one folder, proven by the length checks).
+
+### 9.2 Search and AI answers
+
+- **Readable without script.** Assistants' fetchers do not run JavaScript; an app that draws itself is an empty page
+  to them. The website is static HTML; the app lives beside it at its own address with a real text shell.
+- **One question per page, answered in the first sentence** with a fact that can be checked (formats, price,
+  limits, what stays on the device). No adjectives, no text aimed at assistants, no invented ratings.
+- **One entity:** the same name, price and limits in the title, the page, the structured data, `llms.txt` and the
+  store — true by construction, because of §9.1.
+- **Two languages, each with its own address** (`/en/`, `/bg/`) linked to each other, translated and read by a
+  person. This departs from the forge's "one English URL" and is Moni's decision (§11).
+- **Bots:** search and answer bots are allowed. Training bots are a policy choice for Moni. The site will sit on
+  Cloudflare, which blocks AI bots by default on many plans, so the setting is made on purpose and checked with
+  each bot's name.
+- **Not indexed before launch, indexed after:** the test site carries `noindex`; a release check fails if the
+  public build still has it, and fails if the test build lacks it.
+- **Launch day:** both Search Console and Bing Webmaster Tools, the sitemap in each, the first dated snapshot of
+  what assistants answer. Reported afterwards as dated counts — never a "position" or a single score.
+- **Checks:** the forge's `seo-check` and `geo-check` on every page of the built site in CI; Lighthouse SEO 100.
+
+### 9.3 The store listing
+
+- Texts come from §9.1. **Screenshots are taken from the real app by a script** (phone, 7" and 10" tablet, each
+  language, day and evening), the same way the help pictures are made, so the listing never shows a screen that no
+  longer exists. Up to 8 per device type; the 1024 × 500 feature graphic is drawn once per language.
+- The request for a rating is shown by Google's own in-app review sheet, at a good moment (a finished book), never
+  as a gate and never twice in a row.
+- Stability is part of ranking in the store: crashes and freezes are kept under Google's published limits (to read
+  at Plan) by the checks of §8, and watched in Play Console after launch.
+- No listing, directory entry or advertisement goes public without Moni's recorded approval.
+
+### 9.4 Speed, battery, size
+
+| Budget | Line | Checked |
+|---|---|---|
+| website page | plain HTML and CSS; script ≤ 20 KB (proposal); largest content shown ≤ 2.5 s, nothing jumps (≤ 0.1) | Lighthouse in CI, slow phone profile |
+| app, first screen | script ≤ 125 KB gzip, whole critical path ≤ 170 KB | forge `perf-check` |
+| app, response to a tap | ≤ 200 ms; anything over 50 ms of work runs in a worker or yields | lab run with the processor slowed four times |
+| later parts | every format, engine and second-level screen loads on first use, then works offline | build report: no such part in the first load |
+| coming back | the page returns instantly from the browser's back cache | test: no `unload` listeners |
+| standing still | **0 frames asked for while nothing moves** (measured on the drawings already) | frame counter test on every screen |
+| in the pocket | the screen is kept awake only while a page is open; sound uses the system player; no timers when hidden | Android shell prototype, then a test per rule |
+| on disk | a book is stored once; the app says how much space it uses and never stores a file twice | storage kit |
+| download | size of the Android file and of each later part reported on every change; a jump over 10 % needs a reason | CI comment |
+| fonts and pictures | own fonts, Latin and Cyrillic parts only; pictures at shown size with space reserved | `perf-check` |
+
+Field numbers win over lab numbers once there are readers; lab numbers are compared only on the same machine.
+
+### 9.5 Reach for everyone
+
+Accessibility is the same work as being usable by assistants that act: names, roles, nothing clickable hidden.
+WCAG 2.2 AA on every screen and sheet, checked by axe and a keyboard walk in CI; TalkBack on the Poco per wave.
+
+## 10. Tools
+
+Versions read with `npm view` on 2026-12-22. The forge's own pinned list (`docs/STACK.md`) decides at build time;
+where it is older, the forge list is updated first, never bypassed.
+
+| Tool | Version today | For |
+|---|---|---|
+| pnpm | 12.30.1 | workspace, supply-chain rules |
+| TypeScript | 7.1.2 (forge list: 7.0.2 with the TS 6 alias for lint) | language |
+| React | 19.3.1 | screens |
+| Vite | 8.4.5 | build |
+| Vitest · fast-check | 5.1.2 · 5.0.1 (forge list: 4.10.2) | unit, kits, property tests |
+| Playwright | 1.66.1 | flows, screen matrix, accessibility |
+| ESLint · typescript-eslint | 10.17.0 · 8.77.0 | the lint promises of §8 |
+| Zod | 4.6.7 | one schema per record and input |
+| Dexie | 4.4.7 | records |
+| Hono · Wrangler | 5.0.5 · 4.177.0 | the Worker |
+| Capacitor | 9.2.0 | the Android shell |
+
+Router, state, forms, styles, words and icons follow the forge's React chapter. The router sits behind
+`shell.layers`, the words behind `shell.words`, the style values behind `shell.look`; features never see those
+libraries. State, forms and icons are used by features directly, as that chapter says (§4, point 2).
+
+## 11. Departures from the forge standard, to record as decisions
+
+1. **Six layers instead of four** (`packages/platform`, `packages/engines`, `app/src/shell`, `edge` in place of
+   `service`; no `mcp`). Declared in `structure.config.json`.
+2. **A door file per module.** The forge forbids barrel files inside an app. Our doors export named things only,
+   and core, platform and engine modules use package `exports` instead. To confirm against the structure check
+   in T-02; if it objects, the script learns the pattern through `/learn`, the rule is not silenced.
+3. **A Capacitor shell and a paid Android app** — outside the micro-app standard (recorded already as A4, F1–F9).
+4. **Not a GitHub Pages app.** The web version is on Cloudflare from the start (P8); its address comes with the
+   name (A6).
+5. **Storage is a platform port** (`platform.storage`, with a web and later a native body), not the forge's
+   `app/src/storage/` module. Its rules still apply: every key under the app id, Dexie and OPFS as that chapter says.
+6. **A website in two languages with language addresses** (§9.2) instead of one English URL; a `site/` folder
+   beside the app. Moni's decision.
+7. **The reading page allows inline styles** inside a sandboxed frame, because books carry their own
+   (`ARCHITECTURE.md` §10); scripts stay limited to our files. The forge policy allows neither.
+8. **Real books as test files.** The forge wants tiny made-up fixtures; a reader must be tested on real
+   public-domain books. Each sits on the sample shelf with its source and licence; no personal file ever does.
+9. **Two more steps in `pnpm verify`:** `structure` and `module-check`.
+
+## 12. Stage 0 — the skeleton (before wave 1)
+
+An empty app in which every promise of §8 is already checked. Wave 1 then only fills sockets. Stage 0 builds the
+first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`, `platform.storage`,
+`platform.window`, `shell.registry`, `shell.events`, `shell.panes`, `shell.layers`, `shell.motion`, `shell.look`,
+`shell.words`, `feature.onboarding`); their wave in `modules.mjs` stays 1, where they are finished.
+
+### T-01 · The repository's first documents
+- Goal: `AGENTS.md`, `STATUS.md`, `docs/DECISIONS.md` with every decision id carried over, `docs/GLOSSARY.md`,
+  `ARCHITECTURE.md` moved in, the ADR template
+- Files: `AGENTS.md`, `STATUS.md`, `docs/*`
+- Reading list: engineering → docs-writing
+- Acceptance: `AGENTS.md` ≤ 60 lines, `STATUS.md` ≤ 30; every word used for a module or event is in the glossary
+- Depends on: —
+
+### T-02 · Workspace and tools
+- Goal: pnpm workspace with the supply-chain rules, strict TypeScript with one project per layer, lint, format, unit
+  tests
+- Files: `pnpm-workspace.yaml`, `tsconfig.base.json`, `*/tsconfig.json`, `eslint.config.js`, `package.json`
+- Reading list: engineering → typescript, security §5
+- Acceptance: lint, typecheck, test and build green on the empty workspace; `pnpm verify` exists and gains one
+  step with each later task; versions match `docs/STACK.md`
+- Depends on: T-01
+
+### T-03 · CI from the first day
+- Goal: `pnpm verify` on every change; dependency audit and licence list
+- Files: `.github/workflows/*.yml`
+- Reading list: engineering → security §6–§7
+- Acceptance: actions pinned by commit, least rights; a red check blocks merging; later tasks add their jobs here
+- Depends on: T-02
+
+### T-04 · Layers
+- Goal: declare the six layers; prove each forbidden import between layers fails
+- Files: `structure.config.json`, `tests/structure/*.fixture.ts`
+- Reading list: engineering → structure
+- Acceptance: structure check 0 FAIL; one fixture per row of the table in §2 fails as expected; §11 point 2 answered
+- Depends on: T-02
+
+### T-05 · `module-check`
+- Goal: the rules the forge check does not cover: one door, feature → feature, bodies only in composition roots,
+  library → folder, no clock or random in core, warnings that fail
+- Files: `scripts/module-check.ts`, lint rules, `tests/structure/*.fixture.ts`
+- Reading list: this document §2–§4, §8
+- Acceptance: one fixture per rule fails with a message that names the rule and the fix
+- Depends on: T-04
+
+### T-06 · Contracts: manifest and events
+- Goal: `defineModule` for every layer and the typed event map
+- Files: `packages/core/src/contracts/{manifest,events}.ts` + tests
+- Reading list: engineering → code-quality §5; `ARCHITECTURE.md` §2, §4
+- Acceptance: an unknown event name or manifest field does not compile; the thirteen events of `modules.mjs` are present
+- Depends on: T-02
+
+### T-07 · Contracts: results, errors, versioned records
+- Goal: the result type, the error-code declaration, a record schema that keeps unknown fields
+- Files: `packages/core/src/contracts/{result,errors,record}.ts` + tests
+- Reading list: engineering → code-quality §5–§6, testing §3
+- Acceptance: property test — any record, with extra fields, round-trips unchanged; a code without a sentence in
+  every language fails
+- Depends on: T-06
+
+### T-08 · Registry and events
+- Goal: the shell loads manifests and carries typed events
+- Files: `app/src/shell/registry/*`, `app/src/shell/events/*` + tests
+- Reading list: `ARCHITECTURE.md` §2–§4
+- Acceptance: two test modules talk only through an event; a module missing from the list is not loaded
+- Depends on: T-06
+
+### T-09 · The four switches
+- Goal: build, release, Pro and personal switches decided in one place
+- Files: `packages/core/src/entitlements/*`, `app/src/shell/registry/switches.ts` + tests
+- Reading list: `ARCHITECTURE.md` §3
+- Acceptance: with a module off, its slots, settings and listeners are absent (table test, 16 combinations); a
+  build-off module's marker is not in the built files
+- Depends on: T-08
+
+### T-10 · The first socket and its kit: storage
+- Goal: the pattern of §4 on one real port, with a body in memory, storage steps and a saved copy
+- Files: `packages/platform/src/storage/{port,memory,kit}.ts`, `steps/001-*.ts`
+- Reading list: engineering → browser-storage, testing §3
+- Acceptance: the kit passes on the memory body and fails on a deliberately broken one; a fact cannot be changed
+  or deleted through the port; the saved copy of step 001 opens after step 002; keys carry the internal id
+- Depends on: T-07 and the internal id (§13)
+
+### T-11 · Composition roots
+- Goal: the two files that choose bodies and hand them to the shell
+- Files: `app/src/main.web.ts`, `app/src/main.android.ts` (empty list for now)
+- Reading list: this document §2
+- Acceptance: a body imported anywhere else fails `module-check`; the web root starts the registry
+- Depends on: T-05, T-08, T-10
+
+### T-12 · The scaffold commands
+- Goal: `pnpm new:module` and `pnpm new:piece`
+- Files: `scripts/new-module.ts`, `scripts/new-piece.ts`, `scripts/templates/*`
+- Reading list: this document §3–§4, §7.2
+- Acceptance: a test runs both in a copy of the repository and `pnpm verify` is green without a hand edit
+- Depends on: T-08, T-10
+
+### T-13 · Generated documents
+- Goal: MODULES, EVENTS, DATA, ERRORS and the mind map from the real manifests
+- Files: `scripts/generate-docs.ts`, `docs/*`
+- Reading list: engineering → docs-writing; `build-maps.mjs` (the paper version to port)
+- Acceptance: the generated module list equals `modules.mjs` for every module that exists so far
+- Depends on: T-08
+
+### T-14 · `docs:check`
+- Goal: the checks of §7.3
+- Files: `scripts/docs-check.ts`
+- Reading list: this document §7
+- Acceptance: each of these fails: a stale generated file, a card without a heading, an export without TSDoc, a
+  cited decision id or file that does not exist
+- Depends on: T-13
+
+### T-15 · Window, pages, layers
+- Goal: the web body of `platform.window` with its kit; `shell.panes`; `shell.layers`; the frame loop of `shell.motion`
+- Files: `packages/platform/src/window/*`, `app/src/shell/{panes,layers,motion}/*` + tests
+- Reading list: forge report `Reader app large screens.md` (L and W decisions); engineering → react
+- Acceptance: one page on a phone, two on a tablet and an open Fold in the test sizes; 0 frames asked for at rest
+- Depends on: T-11
+
+### T-16 · Look, words and the first screen
+- Goal: `shell.look` with the day look, `shell.words` in English and Bulgarian, one screen: an empty shelf
+- Files: `app/src/shell/{look,words}/*`, `design/tokens.css`, `tests/e2e/first-screen.spec.ts`
+- Reading list: engineering → react, security §1; design → design-system
+- Acceptance: opens offline; security policy test passes; first screen ≤ 125 KB; no text outside word files
+- Depends on: T-15
+
+### T-17 · The screen matrix
+- Goal: every screen at every test size and look: nothing cut or covered, contrast, axe, keyboard walk
+- Files: `tests/e2e/matrix/*` (the overlap and contrast checks used on the drawings, ported)
+- Reading list: engineering → testing §4–§5, §7; design → accessibility
+- Acceptance: the empty shelf passes on phone, Fold and tablet sizes; a deliberately covered text fails; new
+  screens join from the registry without a line of test code
+- Depends on: T-16
+
+### T-18 · The example feature
+- Goal: the first slice of `feature.onboarding` (choosing the language, N7), built only with what any later
+  feature has — the worked example `docs/EXTENDING.md` points to
+- Files: `app/src/features/onboarding/*`
+- Reading list: this document §3, §7.2; forge report
+  `Reader app now bar, half-open Fold home and English first run.md` §3
+- Acceptance: created by the scaffold; adds a screen and a settings section; card complete; passes the matrix
+- Depends on: T-12, T-17
+
+### T-19 · Off and removed
+- Goal: the two tests that keep modules removable
+- Files: `tests/e2e/switch-off.spec.ts`, `scripts/removal-test.ts`
+- Reading list: `ARCHITECTURE.md` §3
+- Acceptance: both pass with `feature.onboarding` off and removed (the app opens straight into the shelf); both
+  are generated from the registry, so later modules join by themselves
+- Depends on: T-18
+
+### T-20 · The facts file and the public layer
+- Goal: one facts file; from it a two-language home page, head tags, structured data, crawl files, `llms.txt`,
+  README block and store texts
+- Files: `app.config.ts`, `scripts/generate-public.ts`, `site/*`, `store/*`
+- Reading list: growth → seo-geo §3–§8, sites §4, geo §2–§4; engineering → performance
+- Acceptance: `seo-check` and `geo-check` green on the built page; the rename test of §9.1 passes; store text
+  over a limit fails the build; the test build has `noindex` and the public build does not
+- Depends on: T-14, T-16
+
+### T-21 · The server, empty
+- Goal: the Worker with one checked route and its database, to carry the wrong-owner test from the first day
+- Files: `edge/src/*`, `edge/test/*`
+- Reading list: engineering → server-api, security §3
+- Acceptance: a request for another reader's record is refused in a test; limits on size and rate; imports only core
+- Depends on: T-07
+
+### T-22 · The Android shell, empty
+- Goal: the same empty app inside Capacitor, built by CI as an installable file
+- Files: `android/*`, `capacitor.config.ts`, the Android body of the port the prototype names
+- Reading list: the result of the Android shell prototype
+- Acceptance: CI produces the file; the platform kit passes against that Android body; **by hand:** it installs
+  and opens on the Poco
+- Depends on: T-11 and the Android shell prototype
+
+### T-23 · The tour and the recipes
+- Goal: `docs/TOUR.md` and `docs/EXTENDING.md`, one recipe per socket that exists so far
+- Files: `docs/TOUR.md`, `docs/EXTENDING.md`, `scripts/recipe-test.ts`
+- Reading list: this document §4, §7
+- Acceptance: CI runs every recipe (scaffold, build, kit); every file the tour names exists
+- Depends on: T-19
+
+**Then wave 1** ("First book": 31 modules, `ARCHITECTURE.md` §11). Its task list is written after stage 0 is
+built, because by then every task has the same shape: *scaffold the module, fill the socket, pass the kit, complete
+the card.* A module is done when: its kit and tests pass · it starts and stops with its switch · its card and TSDoc
+are complete · it is on the map · the screen matrix shows nothing cut or covered · `pnpm verify` is green.
+
+## 13. Needed from Moni
+
+1. ~~Approval of this plan~~ — given 2026-12-22.
+2. **A separate private repository for the app**: part of the approved plan (§2); it is created when stage 0
+   starts, through the form only Moni can confirm.
+3. **The permanent internal id** (§5) before T-10 — a neutral word that never appears to readers.
+4. **Two languages on the website, each with its own address** (§9.2): part of the approved plan; said back to
+   Moni the same day so that he can reverse it.
+5. **Training bots of AI companies:** allow or refuse. Search and answer bots are allowed either way.
+6. ~~SPEC approval · the name and domain (A6)~~ — all three done on 2026-12-22 (`DECISIONS.md`).
+
+## 14. Not verified
+
+Nothing here has been built. The structure check has not met a six-layer repository or per-module door files
+(§11). The nightly removal test may be slow with 40 switchable modules. Whether one frame-time test can run reliably
+on CI machines is unknown. `seo-check` and `geo-check` were written for one-page forge apps and have not met a site
+with language folders. Google's crash and freeze limits for the store were not read today. The versions in §10 are
+today's npm numbers, not tested together.
