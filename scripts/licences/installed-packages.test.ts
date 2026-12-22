@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ExpectedFailure } from "./expected-failure.ts";
 import { describePackage, parseListing } from "./installed-packages.ts";
 
 describe("parseListing", () => {
@@ -15,16 +16,36 @@ describe("parseListing", () => {
     ]);
   });
 
+  it("accepts an empty list, because it is normal that nothing ships", () => {
+    expect(parseListing("{}")).toEqual([]);
+  });
+
+  it("passes on what pnpm says when it failed", () => {
+    const output =
+      '{"error":{"code":"ERR_PNPM_LICENSES_NO_LOCKFILE","message":"No pnpm-lock.yaml"}}';
+
+    expect(() => parseListing(output)).toThrow("pnpm failed: No pnpm-lock.yaml");
+  });
+
   it.each([
-    { name: "nothing, as after a failed pnpm", output: "", message: "is not JSON" },
+    { name: "nothing, as when pnpm is missing", output: "", message: "is not JSON" },
     { name: "a sentence instead of a list", output: "No licenses found", message: "is not JSON" },
     { name: "another JSON value", output: "[]", message: "is not a JSON object" },
-    { name: "a list without packages", output: "{}", message: "pnpm install" },
-    { name: "a licence without packages", output: '{"MIT":{}}', message: "without packages" },
-    { name: "a package without paths", output: '{"MIT":[{}]}', message: "without paths" },
+    { name: "a licence with something else than a list", output: '{"MIT":{}}', message: "MIT" },
+    { name: "a licence without packages", output: '{"MIT":[]}', message: "names no packages" },
+    { name: "a package that names no paths", output: '{"MIT":[{}]}', message: "without paths" },
+    { name: "an empty list of paths", output: '{"MIT":[{"paths":[]}]}', message: "without paths" },
     { name: "a path that is no text", output: '{"MIT":[{"paths":[1]}]}', message: "without paths" },
-  ])("refuses $name", ({ output, message }) => {
+  ])("refuses $name and says what to run", ({ output, message }) => {
+    expect(() => parseListing(output)).toThrow(ExpectedFailure);
     expect(() => parseListing(output)).toThrow(message);
+    expect(() => parseListing(output)).toThrow("run `pnpm -r licenses list --json`");
+  });
+
+  it("keeps the error of the JSON parser as the cause", () => {
+    const cause: unknown = expect.any(SyntaxError);
+
+    expect(() => parseListing("{")).toThrow(expect.objectContaining({ cause }));
   });
 });
 
@@ -49,10 +70,20 @@ describe("describePackage", () => {
   });
 
   it.each([
+    { name: "an empty list", limits: { os: [], cpu: [] } },
+    { name: "null", limits: { os: null, cpu: null } },
+  ])("does not take $name for a limit to one platform", ({ limits }) => {
+    const manifest = JSON.stringify({ name: "tool", version: "1.0.0", ...limits });
+
+    expect(describePackage(listed, manifest).platformBound).toBe(false);
+  });
+
+  it.each([
     { name: "without a name", manifest: '{"version":"1.0.0"}' },
     { name: "without a version", manifest: '{"name":"some-package"}' },
     { name: "that is not JSON", manifest: "{" },
-  ])("refuses a package.json $name and says where it is", ({ manifest }) => {
+  ])("refuses a package.json $name and says where it is and what to run", ({ manifest }) => {
     expect(() => describePackage(listed, manifest)).toThrow("/some-package");
+    expect(() => describePackage(listed, manifest)).toThrow("pnpm install --force");
   });
 });

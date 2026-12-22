@@ -21,7 +21,7 @@ A later task adds a row when it installs something.
 | prettier | 3.10.3 | formatting | Not Markdown and not `docs/architecture` (`.prettierignore`). |
 
 All of these are MIT or Apache-2.0 and none ships to the reader. The licences of everything they bring are in
-`LICENCES.md`, with the three packages that wait for Moni's decision.
+`LICENCES.md`, with the three build tools that Moni accepted by name.
 
 ## How the workspace is set up
 
@@ -68,7 +68,9 @@ Formatting is part of the lint step (`eslint` and then `prettier --check`), so a
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push and every pull request. It needs no secret and may only read the code.
+`.github/workflows/ci.yml` runs on every push to every branch. It needs no secret and may only read the code. It does
+not run on `pull_request` as well: a pull request shows the checks of its newest commit, which the push already ran,
+and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_request` is added when forks come.
 
 | Check | Runs | Red means |
 |---|---|---|
@@ -84,8 +86,9 @@ packages and only from "high" up. Today every outside package here is a build to
 
 **Licences.** After adding, updating or removing a package run `pnpm licences:write` and commit `docs/LICENCES.md`; a
 stale file fails the check. A Dependabot pull request for npm is therefore red until someone does this on its branch.
-Allowed licences and the exceptions accepted by name: `scripts/licences/policy.ts`. Binaries for other systems than the one the
-check runs on are not installed there, so their licence is not read.
+Allowed licences and the exceptions accepted by name: `scripts/licences/policy.ts`. The exceptions are for building
+only: the check also reads the list of what ships (`dependencies`) and refuses them there. Binaries for other systems
+than the one the check runs on are not installed there, so their licence is not read.
 
 ### Actions
 
@@ -113,6 +116,10 @@ Settings → Rules → Rulesets → New branch ruleset:
 | Restrict deletions · Block force pushes | on |
 | Require a pull request before merging | on, 0 approvals |
 | Require status checks to pass | `verify` and `dependencies`, source GitHub Actions; require branches to be up to date |
+
+The push run is enough for this rule: GitHub accepts required checks from `push`, and without a check on the test merge
+the newest commit of the branch is what must pass. That commit is tested without what `main` gained since, so "require
+branches to be up to date" has to stay on. Read on 2026-12-22 in github/docs, "Troubleshooting required status checks".
 
 GitHub enforces rulesets in a private repository only on a paid plan (Pro or Team); on the free plan the checks run
 and show red, but do not block.

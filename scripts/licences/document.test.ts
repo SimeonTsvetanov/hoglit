@@ -21,21 +21,28 @@ describe("renderDocument", () => {
     expect(renderDocument([beta, alpha, beta], [])).toBe(renderDocument([alpha, beta], []));
   });
 
+  it("sorts by character, not by language, so the order is the same on every computer", () => {
+    const upperCase: InstalledPackage = { ...alpha, name: "Zeta" };
+    const text = renderDocument([alpha, upperCase], []);
+
+    expect(text.indexOf("| Zeta |")).toBeLessThan(text.indexOf("| alpha |"));
+  });
+
   it("leaves out a package made for one platform, so the text is the same on every computer", () => {
     const binary: InstalledPackage = { ...alpha, name: "alpha-linux", platformBound: true };
 
     expect(renderDocument([alpha, binary], [])).toBe(renderDocument([alpha], []));
   });
 
-  it("names the licences that wait for a decision", () => {
-    const decision = {
+  it("names the exceptions with their reason and the day they were accepted", () => {
+    const exception = {
       packageName: "gamma",
       licence: "MPL-2.0",
       reason: "the build needs it",
       acceptedOn: "2026-12-22",
     };
 
-    expect(renderDocument([alpha], [decision])).toContain(
+    expect(renderDocument([alpha], [exception])).toContain(
       "| gamma | MPL-2.0 | the build needs it | 2026-12-22 |",
     );
   });

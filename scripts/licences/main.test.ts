@@ -1,48 +1,101 @@
-// Runs the real command on made-up packages. Only with --check, which never writes a file.
+// Runs the real command on made-up packages. It works on a copy in a temporary folder, because the command finds
+// docs/LICENCES.md from its own place: so no test can write into the repository's document.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-const COMMAND = fileURLToPath(new URL("main.ts", import.meta.url));
+const SOURCE = fileURLToPath(new URL(".", import.meta.url));
 
 describe("the licence check", () => {
-  let folder: string;
+  let root: string;
+  let document: string;
 
   beforeEach(() => {
-    folder = mkdtempSync(join(tmpdir(), "licences-"));
-    writeFileSync(join(folder, "package.json"), '{"name":"made-up","version":"1.0.0"}');
+    root = mkdtempSync(join(tmpdir(), "licences-"));
+    document = join(root, "docs/LICENCES.md");
+    mkdirSync(join(root, "docs"));
+    cpSync(SOURCE, join(root, "scripts/licences"), { recursive: true });
+    writeFileSync(join(root, "package.json"), '{"type":"module"}');
   });
 
   afterEach(() => {
-    rmSync(folder, { recursive: true });
+    rmSync(root, { recursive: true });
   });
 
-  function run(argument: string, input: string): { status: number | null; stderr: string } {
-    return spawnSync(process.execPath, [COMMAND, argument], { input, encoding: "utf8" });
+  /** Makes a package and returns pnpm's list with only this package in it. */
+  function listOne(name: string, licence: string): string {
+    const folder = join(root, name);
+    mkdirSync(folder);
+    writeFileSync(join(folder, "package.json"), JSON.stringify({ name, version: "1.0.0" }));
+    return JSON.stringify({ [licence]: [{ paths: [folder] }] });
   }
 
-  it("fails on a licence nobody approved and names the package", () => {
-    const { status, stderr } = run("--check", JSON.stringify({ "GPL-3.0": [{ paths: [folder] }] }));
+  function run(argument: string, input: string): { status: number | null; stderr: string } {
+    const command = join(root, "scripts/licences/main.ts");
+    return spawnSync(process.execPath, [command, argument], { input, encoding: "utf8" });
+  }
 
-    expect(status).toBe(1);
-    expect(stderr).toContain("made-up 1.0.0: GPL-3.0");
+  it("writes the document, and then finds it up to date", () => {
+    const list = listOne("made-up", "MIT");
+
+    expect(run("--write", list).status).toBe(0);
+    expect(readFileSync(document, "utf8")).toContain("| made-up | 1.0.0 | MIT |");
+    expect(run("--check", list).status).toBe(0);
   });
 
-  it("fails on a stale document and names the command that repairs it", () => {
-    const { status, stderr } = run("--check", JSON.stringify({ MIT: [{ paths: [folder] }] }));
+  it("fails on a stale document, names the command that repairs it and leaves the file alone", () => {
+    writeFileSync(document, "old");
+    const { status, stderr } = run("--check", listOne("made-up", "MIT"));
 
     expect(status).toBe(1);
     expect(stderr).toContain("pnpm licences:write");
+    expect(readFileSync(document, "utf8")).toBe("old");
   });
 
-  it("fails when pnpm printed nothing", () => {
-    expect(run("--check", "").status).toBe(1);
+  it("mentions an installed exception without failing", () => {
+    const { status, stderr } = run("--write", listOne("minimatch", "BlueOak-1.0.0"));
+
+    expect(status).toBe(0);
+    expect(stderr).toContain("minimatch 1.0.0: BlueOak-1.0.0");
   });
 
-  it("fails when it is not told what to do", () => {
-    expect(run("", "{}").stderr).toContain("--check or --write");
+  it("fails when an exception ships to the reader", () => {
+    const { status, stderr } = run("--shipped", listOne("minimatch", "BlueOak-1.0.0"));
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("ships to the reader");
+  });
+
+  it("is content when nothing ships", () => {
+    expect(run("--shipped", "{}").status).toBe(0);
+  });
+
+  it.each([
+    { name: "a refused licence", argument: "--check", list: () => listOne("made-up", "GPL-3.0") },
+    { name: "no list from pnpm", argument: "--check", list: () => "" },
+    {
+      name: "a folder that is gone",
+      argument: "--check",
+      list: () => '{"MIT":[{"paths":["/-"]}]}',
+    },
+    { name: "a wrong argument", argument: "--chekc", list: () => "{}" },
+  ])("ends with a sentence, not a stack trace, on $name", ({ argument, list }) => {
+    const { status, stderr } = run(argument, list());
+
+    expect(status).toBe(1);
+    expect(stderr).toMatch(/pnpm|Moni/);
+    expect(stderr).not.toContain("    at ");
+  });
+
+  it("keeps the stack trace of an error nobody foresaw", () => {
+    mkdirSync(document); // a folder where the file belongs: reading it fails, and no sentence of ours covers that
+    const { status, stderr } = run("--check", listOne("made-up", "MIT"));
+
+    expect(status).toBe(1);
+    expect(stderr).toContain("EISDIR");
+    expect(stderr).toContain("    at ");
   });
 });

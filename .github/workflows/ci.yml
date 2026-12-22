@@ -1,4 +1,4 @@
-# Checks every push and every pull request. The steps are commands anyone can run on their own computer.
+# Checks every push, on every branch. The steps are commands anyone can run on their own computer.
 # Pinned versions, the rule on `main` and how to add a job: docs/STACK.md, "CI".
 #
 # The place for later jobs is the end of this file. Each one is added by its task, together with its check in
@@ -8,17 +8,21 @@
 #   T-22  the Android app as an installable file
 name: CI
 
+# Not on pull_request: the push of a branch already checked the commit its pull request shows, and listing both would
+# run and pay for every job twice. A pull request from a fork has no push here: add pull_request when forks come.
+# Not on tags, for the same reason: a tag names a commit its branch already checked. A branches filter leaves tags out.
 on:
   push:
-  pull_request:
+    branches: ["**"]
 
 # The jobs only read the code. A job that has to write asks for that one right itself.
 permissions:
   contents: read
 
-# A newer push to the same branch makes the running check pointless: stop it.
+# A newer push to a branch makes its running check pointless: stop it. On `main` every commit is checked to the end,
+# so each one is a group of its own: in a shared group a third push would also cancel the one that waits.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -33,7 +37,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - run: corepack enable # provides the pnpm that "packageManager" pins, checked against its hash
+      # Provides the pnpm that "packageManager" pins. Its hash covers the npm wrapper; the wrapper downloads the binary
+      # and verifies it by npm's signature.
+      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
 

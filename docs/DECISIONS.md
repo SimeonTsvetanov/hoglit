@@ -493,4 +493,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-22 · Night build: Moni asked that stage 0 goes on through the night without him. Choices that are his are
   taken with the reason written here and stay open to change until the first public build; each wave's task list
   still waits for his approval before that wave is built.
-
+- 2026-12-22 · T-03, after the review. (1) CI runs on `push` only, no longer on `pull_request` too. (2) A newer push
+  stops the running check on a branch, never on `main`. (3) `pnpm licences:check` refuses the exceptions accepted for
+  building in what ships to the reader. (4) A tool's binaries are accepted with it only when its row names their
+  prefix. · (1) branches here often have no pull request, there are no forks, and both events would pay for every job
+  twice. (2) a stopped run would leave a commit of `main` unchecked. (3) "build only" was a promise nothing checked.
+  (4) a stranger's package with a similar name passed.

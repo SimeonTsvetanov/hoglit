@@ -4,7 +4,8 @@ One word per thing. Code, word keys, style names, events and documents use the w
 for the same thing. The meanings come from `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md` and `DECISIONS.md`; the last column
 says where. A new module or event gets its line here in the same commit.
 
-Where the approved documents use one word for two things (stage, library, reader, page), its line says which is which.
+Where the approved documents use one word for two things (stage, library, reader, page, licence), its line says which
+is which.
 
 ## Layers
 
@@ -59,7 +60,7 @@ One line per name; a name used in several layers has one line that covers them a
 | kosync | `feature.kosync` | keeps the place in step with an e-ink reader through a KOReader Sync server the reader names |
 | layers | `shell.layers` | what lies over what on the screen: library, full screen, sheet, alert; the Back button. Not the six layers of the code |
 | library | `core.library`, `feature.library` | the reader's books: core holds metadata, series, editions, sorting and search; the feature is the home screen with the shelf. In `PLAN.md` "outside library" means a code package |
-| licence | `edge.licence` | checks a store purchase and links it to a hashed Google account |
+| licence | `edge.licence` | checks a store purchase and links it to a hashed Google account. Not the licence of an outside package (see software licence) |
 | locator | `core.locator` | makes and reads a `Locator` (see place); maps text to audio |
 | look | `shell.look` | one replaceable block of values: colours, fonts, corners, surfaces, shadows, motion (A8) |
 | lookup | `feature.lookup` | dictionary and translation of the selected word |
@@ -209,6 +210,7 @@ The words after the dot, for a new event to reuse:
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |
+| software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, CI |
 | storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
 | sample shelf | the folder `samples/`: test books and sounds, each with its licence and source | PLAN §2 |
 | switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |

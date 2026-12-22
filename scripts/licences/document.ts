@@ -7,20 +7,20 @@ const INTRODUCTION = `# LICENCES — installed packages
 
 Written by \`pnpm licences:write\`; never edited by hand. The rule behind it: \`scripts/licences/policy.ts\`.
 
-Packages made for one operating system or processor differ from computer to computer. Their licence is checked
-like every other, but they are not listed here.`;
+Packages made for one operating system or processor differ from computer to computer. Only the ones installed on
+the computer that runs the check are checked; none is listed here.`;
 
 /**
  * Returns the whole document.
  *
  * @param packages - Every installed package, in any order. One installed twice in the same version is listed once.
- * @param decisions - The licences that wait for a decision.
+ * @param exceptions - The build tools accepted by name although their licence is not an allowed one.
  */
 export function renderDocument(
   packages: readonly InstalledPackage[],
-  decisions: readonly AcceptedException[],
+  exceptions: readonly AcceptedException[],
 ): string {
-  const exceptionRows = decisions.map(({ packageName, licence, reason, acceptedOn }) =>
+  const exceptionRows = exceptions.map(({ packageName, licence, reason, acceptedOn }) =>
     renderRow([packageName, licence, reason, acceptedOn]),
   );
   const packageRows = packages

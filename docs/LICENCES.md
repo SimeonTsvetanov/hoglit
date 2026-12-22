@@ -2,8 +2,8 @@
 
 Written by `pnpm licences:write`; never edited by hand. The rule behind it: `scripts/licences/policy.ts`.
 
-Packages made for one operating system or processor differ from computer to computer. Their licence is checked
-like every other, but they are not listed here.
+Packages made for one operating system or processor differ from computer to computer. Only the ones installed on
+the computer that runs the check are checked; none is listed here.
 
 ## Accepted by Moni, build only
 

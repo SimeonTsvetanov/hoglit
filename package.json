@@ -14,7 +14,7 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "licences:check": "pnpm -r licenses list --json | node scripts/licences/main.ts --check",
+    "licences:check": "pnpm -r licenses list --json | node scripts/licences/main.ts --check && pnpm -r licenses list --prod --json | node scripts/licences/main.ts --shipped",
     "licences:write": "pnpm -r licenses list --json | node scripts/licences/main.ts --write"
   },
   "devDependencies": {

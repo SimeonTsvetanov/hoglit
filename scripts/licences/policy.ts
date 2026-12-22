@@ -6,7 +6,8 @@ import type { InstalledPackage } from "./installed-packages.ts";
  * Licences anyone may add without asking, by their SPDX name.
  *
  * @remarks
- * A name is compared as a whole. A choice such as `(MIT OR GPL-3.0)` is therefore refused until a person has read it.
+ * A name is compared as a whole. A choice such as `(MIT OR Apache-2.0)` is therefore refused until a person has read
+ * it; once accepted, the whole expression is added to this set as one more name.
  */
 const ALLOWED_LICENCES: ReadonlySet<string> = new Set([
   "MIT",
@@ -27,12 +28,20 @@ export interface AcceptedException {
   readonly licence: string;
   readonly reason: string;
   readonly acceptedOn: string;
+  /**
+   * How the names of its binaries begin, for a tool that brings one per system as a package of its own.
+   * Without it only the package itself is accepted.
+   */
+  readonly binaryPrefix?: string;
 }
+
+/** The systems a binary can be made for, by Node's names (`process.platform`). */
+const BINARY_SYSTEMS = ["android", "darwin", "freebsd", "linux", "win32"];
 
 /**
  * Accepted by Moni, build only: tools with a licence outside the allowed ones (docs/DECISIONS.md, 2026-12-22).
- * None of them ships to the reader. The acceptance names the package, not the licence: another package with the
- * same licence is refused until it gets a row of its own.
+ * None of them may ship to the reader: `pnpm licences:check` refuses them there. The acceptance names the package
+ * together with its licence: another package with the same licence is refused until it gets a row of its own.
  */
 export const ACCEPTED_BUILD_ONLY: readonly AcceptedException[] = [
   {
@@ -40,6 +49,7 @@ export const ACCEPTED_BUILD_ONLY: readonly AcceptedException[] = [
     licence: "MPL-2.0",
     reason: "Vite makes the style files smaller with it",
     acceptedOn: "2026-12-22",
+    binaryPrefix: "lightningcss-",
   },
   {
     packageName: "minimatch",
@@ -63,8 +73,18 @@ export interface LicenceReview {
   readonly refused: readonly InstalledPackage[];
 }
 
-/** Sorts out the packages whose licence is not an allowed one. */
-export function reviewLicences(packages: readonly InstalledPackage[]): LicenceReview {
+/**
+ * Sorts out the packages whose licence is not an allowed one.
+ *
+ * @param packages - The packages to judge.
+ * @param exceptions - The packages accepted by name; none for what ships to the reader.
+ */
+export function reviewLicences(
+  packages: readonly InstalledPackage[],
+  exceptions: readonly AcceptedException[],
+): LicenceReview {
+  const isAccepted = (installed: InstalledPackage): boolean =>
+    exceptions.some((exception) => covers(exception, installed));
   const notAllowed = packages.filter(({ licence }) => !ALLOWED_LICENCES.has(licence));
   return {
     accepted: notAllowed.filter(isAccepted),
@@ -72,15 +92,15 @@ export function reviewLicences(packages: readonly InstalledPackage[]): LicenceRe
   };
 }
 
-function isAccepted(installed: InstalledPackage): boolean {
-  return ACCEPTED_BUILD_ONLY.some(
-    ({ packageName, licence }) =>
-      licence === installed.licence &&
-      (packageName === installed.name || isBinaryOf(packageName, installed)),
+function covers(exception: AcceptedException, installed: InstalledPackage): boolean {
+  return (
+    exception.licence === installed.licence &&
+    (exception.packageName === installed.name || isBinaryOf(exception, installed))
   );
 }
 
-/** A tool brings its binary as a second package named after it, for example `lightningcss-linux-x64-gnu`. */
-function isBinaryOf(packageName: string, installed: InstalledPackage): boolean {
-  return installed.platformBound && installed.name.startsWith(`${packageName}-`);
+/** Tells a tool's own binary, such as `lightningcss-linux-x64-gnu`, from a stranger with a similar name. */
+function isBinaryOf({ binaryPrefix }: AcceptedException, installed: InstalledPackage): boolean {
+  if (binaryPrefix === undefined || !installed.platformBound) return false;
+  return BINARY_SYSTEMS.some((system) => installed.name.startsWith(`${binaryPrefix}${system}-`));
 }

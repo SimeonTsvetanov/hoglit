@@ -1,41 +1,71 @@
-// The licence check: `pnpm licences:write` and `pnpm licences:check`. It reads pnpm's list from standard input,
-// fails on a licence nobody approved, then writes docs/LICENCES.md or fails when that file is stale.
+// The licence check behind `pnpm licences:write` and `pnpm licences:check`. It reads a list from pnpm on standard
+// input and touches the outside world; what the list means is decided in outcome.ts.
+//   --check    every installed package is allowed and docs/LICENCES.md is up to date
+//   --write    every installed package is allowed; writes docs/LICENCES.md
+//   --shipped  the list holds only what ships to the reader (`--prod`), and no exception is in it
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
-import { renderDocument } from "./document.ts";
-import { describePackage, parseListing, type InstalledPackage } from "./installed-packages.ts";
-import { ACCEPTED_BUILD_ONLY, reviewLicences } from "./policy.ts";
+import { ExpectedFailure } from "./expected-failure.ts";
+import {
+  describePackage,
+  parseListing,
+  type InstalledPackage,
+  type ListedPackage,
+} from "./installed-packages.ts";
+import { checkInstalled, checkShipped, describeAccepted, type Outcome } from "./outcome.ts";
 
 const DOCUMENT = new URL("../../docs/LICENCES.md", import.meta.url);
 
-const mode = process.argv[2];
-if (mode !== "--check" && mode !== "--write") {
-  throw new Error("say what to do: --check or --write");
+try {
+  carryOut(await judge(process.argv[2] ?? ""));
+} catch (error) {
+  if (!(error instanceof ExpectedFailure)) throw error;
+  fail(error.message);
 }
 
-const packages = parseListing(await text(process.stdin)).map((listed) =>
-  describePackage(listed, readFileSync(join(listed.folder, "package.json"), "utf8")),
-);
-const { accepted, refused } = reviewLicences(packages);
-if (accepted.length > 0) {
-  console.warn(`Note: accepted by name, build only:\n${renderLines(accepted)}`);
+async function judge(argument: string): Promise<Outcome> {
+  switch (argument) {
+    case "--check":
+      return judgeInstalled("check");
+    case "--write":
+      return judgeInstalled("write");
+    case "--shipped":
+      return checkShipped(await readPackages());
+    default:
+      throw new ExpectedFailure(
+        "The licence check was not told what to do: run `pnpm licences:check` or `pnpm licences:write`.",
+      );
+  }
 }
 
-const document = renderDocument(packages, ACCEPTED_BUILD_ONLY);
-if (refused.length > 0) {
-  fail(
-    `Licence not allowed:\n${renderLines(refused)}\n` +
-      "Remove the package, or ask Moni and record his answer (scripts/licences/policy.ts).",
+async function judgeInstalled(mode: "check" | "write"): Promise<Outcome> {
+  const packages = await readPackages();
+  const note = describeAccepted(packages);
+  if (note !== "") console.warn(note);
+  const currentText = existsSync(DOCUMENT) ? readFileSync(DOCUMENT, "utf8") : undefined;
+  return checkInstalled({ packages, mode, currentText });
+}
+
+async function readPackages(): Promise<readonly InstalledPackage[]> {
+  return parseListing(await text(process.stdin)).map((listed) =>
+    describePackage(listed, readManifest(listed)),
   );
-} else if (mode === "--write") {
-  writeFileSync(DOCUMENT, document);
-} else if (!existsSync(DOCUMENT) || readFileSync(DOCUMENT, "utf8") !== document) {
-  fail("docs/LICENCES.md is stale: run `pnpm licences:write` and commit the file.");
 }
 
-function renderLines(listed: readonly InstalledPackage[]): string {
-  return listed.map(({ name, version, licence }) => `  ${name} ${version}: ${licence}`).join("\n");
+function readManifest({ folder }: ListedPackage): string {
+  try {
+    return readFileSync(join(folder, "package.json"), "utf8");
+  } catch (cause) {
+    throw new ExpectedFailure(`package.json in ${folder} cannot be read: run \`pnpm install\`.`, {
+      cause,
+    });
+  }
+}
+
+function carryOut(outcome: Outcome): void {
+  if (outcome.kind === "write") writeFileSync(DOCUMENT, outcome.text);
+  if (outcome.kind === "fail") fail(outcome.message);
 }
 
 function fail(message: string): void {
