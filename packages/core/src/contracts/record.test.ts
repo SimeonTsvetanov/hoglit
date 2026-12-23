@@ -7,6 +7,7 @@ import {
   type FactKind,
   type RecordKind,
   type Result,
+  type Stored,
 } from "@app/core/contracts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as z from "zod/mini";
@@ -38,9 +39,21 @@ describe("a kind", () => {
     expectTypeOf(place).not.toExtend<RecordKind<{ readonly chapter: string }>>();
   });
 
+  it("types what a check returns: the known fields, the id and the version, and nothing else", () => {
+    const checked = finished.check({ id: "f1", version: 1, bookId: "b1", colour: "red" });
+    if (!checked.ok) {
+      throw new Error("check refused a good record; see the cause", { cause: checked.error });
+    }
+    expectTypeOf(checked.value).toEqualTypeOf<Stored<{ readonly bookId: string }>>();
+    // @ts-expect-error -- the field is there, but this version of the kind does not know it
+    expect(checked.value.colour).toBe("red");
+  });
+
   it("refuses the fields that belong to every record", () => {
     // @ts-expect-error -- the storage writes the id
-    defineRecord({ name: "x", version: 1, fields: { id: z.string() } });
+    const ownId = defineRecord({ name: "x", version: 1, fields: { id: z.optional(z.string()) } });
+    // Where a type was bypassed, the rule for every record still wins over the kind's own.
+    expect(codeOf(ownId.check({ version: 1 }))).toBe("RECORD_DAMAGED");
     // @ts-expect-error -- the storage writes the version
     defineFact({ name: "x", version: 1, fields: { version: z.number() } });
   });
@@ -75,9 +88,28 @@ describe("checking a stored record", () => {
     expect(place.check(raw)).toEqual({ ok: true, value: { id: "e1", version: 2, chapter: 3 } });
   });
 
+  it("returns what is stored, even when a schema converts a value or fills one in", () => {
+    const kind = defineRecord({
+      name: "careless",
+      version: 1,
+      fields: {
+        pages: z.pipe(z.string(), z.transform(Number)),
+        colour: z._default(z.string(), "red"),
+      },
+    });
+    const checked = kind.check({ id: "c1", version: 1, pages: "12" });
+    if (!checked.ok) {
+      throw new Error("check refused a good record; see the cause", { cause: checked.error });
+    }
+    expect(checked.value).toEqual({ id: "c1", version: 1, pages: "12" });
+    expectTypeOf(checked.value.pages).toEqualTypeOf<string>();
+    expectTypeOf(checked.value.colour).toEqualTypeOf<string | undefined>();
+  });
+
   it("checks a fact in the same way", () => {
     expect(codeOf(finished.check({ id: "f1", version: 1, bookId: "b1" }))).toBeUndefined();
     expect(codeOf(finished.check({ id: "f1", version: 1 }))).toBe("RECORD_DAMAGED");
+    expect(codeOf(finished.check({ id: "f1", version: 2, bookId: "b1" }))).toBe("RECORD_NEWER");
   });
 
   it("calls a record newer when its version is above the kind's, whatever its fields are", () => {
@@ -103,6 +135,37 @@ describe("checking a stored record", () => {
     ["nothing", undefined],
   ])("calls a record damaged and does not throw: %s", (_what, raw) => {
     expect(codeOf(place.check(raw))).toBe("RECORD_DAMAGED");
+  });
+
+  // Zod runs out of stack on them. One such record must not hide the others of a list.
+  it("answers for a record with more mistakes than the schema library can report", () => {
+    const pages = defineRecord({ name: "x", version: 1, fields: { pages: z.array(z.number()) } });
+    const wrongPages = Array.from({ length: 200_000 }, () => "one");
+    expect(codeOf(pages.check({ id: "e1", version: 1, pages: wrongPages }))).toBe("RECORD_DAMAGED");
+    expect(codeOf(pages.check({ id: "e1", version: 2, pages: wrongPages }))).toBe("RECORD_NEWER");
+  });
+
+  it("calls a record damaged when a rule of the kind throws on it, and keeps the error", () => {
+    const answer = defineRecord({
+      name: "answer",
+      version: 1,
+      fields: { text: z.string().check(z.refine((text) => JSON.parse(text) !== null)) },
+    });
+    const checked = answer.check({ id: "a1", version: 1, text: "{" });
+    expect(checked).toMatchObject({ ok: false, error: { code: "RECORD_DAMAGED" } });
+    expect(checked.ok ? undefined : checked.error.cause).toBeInstanceOf(SyntaxError);
+  });
+
+  it("throws for a kind whose rule has to wait, instead of calling every record damaged", () => {
+    const slowRule = z.refine(() => Promise.resolve(true));
+    const slow = defineRecord({
+      name: "slow",
+      version: 1,
+      fields: { title: z.string().check(slowRule) },
+    });
+    expect(() => slow.check({ id: "s1", version: 1, title: "Dune" })).toThrow(
+      z.core.$ZodAsyncError,
+    );
   });
 
   it("keeps what the check found, for whoever looks for the bug", () => {

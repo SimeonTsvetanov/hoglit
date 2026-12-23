@@ -5,5 +5,7 @@
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "app/vite.config.ts", "scripts/**/*.ts"]
+  "include": ["vitest.config.ts", "app/vite.config.ts", "scripts/**/*.ts"],
+  // A script that checks or generates from the contracts imports them through their door.
+  "references": [{ "path": "./packages/core" }]
 }

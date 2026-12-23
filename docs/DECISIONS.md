@@ -552,6 +552,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
 - 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
   no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.
+- 2026-12-23 · T-07, words of failures and property tests. (1) The check of the failure words is a test,
+  `scripts/words/`, and it calls every other key of a word file unused. (2) Scripts import our packages through their
+  doors: `@app/core` is a dev dependency of the root package. (3) Property tests use `fast-check`. (4) The property test
+  starts from the JSON text, not from the made-up object. (5) The check does not look for an English text left in
+  `bg.json`. (6) The next step for a damaged record is to remove it and add it again. · (1) failures are the only texts
+  so far, and a key nobody uses is mostly a misspelt one; the task that adds the next user of words adds its keys there
+  (T-12 for the public words of a manifest, T-16 for the screens). (2) a path into the folder of a module would go around
+  its door. (3) the forge's testing chapter names it; it is MIT and does not ship. (4) the text is what a storage holds;
+  `JSON.stringify` writes `-0` as `0`, so a made-up object with one would differ before our code sees it. (5) it would
+  find an exact copy only; whether a text is good Bulgarian is for the reviewer. (6) the storage port writes nothing over
+  a damaged record, and `remove` is its only way out. A fact cannot be removed: the screen that shows a damaged one may
+  need other words.
 - 2026-12-23 · T-08, registry and events: choices the settled borders left open. (1) The door of `shell.events` offers
   `createEventBus`, and only `shell.registry` may call it. (2) The bus asks the manifest for a listener at every event
   and keeps none. (3) A switch moved to where it already stands is saved again, but no subscriber is called. (4) A

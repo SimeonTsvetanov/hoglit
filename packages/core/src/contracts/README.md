@@ -1,9 +1,8 @@
 # core.contracts
 
 ## What it is for
-What every layer agrees on: layers, manifests, events, what a module gets from the shell, failures and stored records. An
-unknown event, layer or field, a missing field or a need that points upwards does not compile. A misspelt module name
-does (`feature.nots`): the compiler knows the layers, not the modules.
+What every layer agrees on: layers, manifests, events, what a module gets from the shell, failures and stored records.
+An unknown event, layer or field does not compile. A misspelt module name (`feature.nots`) does: only layers are known.
 
 ## Its door
 `@app/core/contracts`, which is `index.ts`.
@@ -24,17 +23,18 @@ None. It checks records; `platform.storage` keeps them.
 None: it is a rule of the core and every module needs it.
 
 ## How to extend it
-**To add an event,** add one row to `EVENTS` in `events.ts`; everything else is typed from it:
-`"book.lent": describeEvent<{ bookId: string }>("A book was lent"),`. Add its line in `docs/GLOSSARY.md` too, and until
-T-13 a sender and a listener in `docs/architecture/modules.mjs`; then run `node docs/architecture/build-maps.mjs`.
-
-**To add to a payload,** add an optional field to its row, and to `events.test.ts` where the type-check asks for it.
-After the first release any other change is a new event.
-
-**To add a manifest field,** add it in `manifest.ts` to `ManifestBase` (every layer) or to the manifest of one layer.
-Without `?`, every manifest that lacks it stops compiling, which is the list of files to edit.
-
-**To add a layer,** add its row to `LayersNeededBy` in `layers.ts`; the compiler then asks for its manifest.
+- **An event:** one row in `EVENTS` (`events.ts`), like the others, and its line in `docs/GLOSSARY.md`. Until T-13 also a
+  sender and a listener in `docs/architecture/modules.mjs`; then run `node docs/architecture/build-maps.mjs`.
+- **A field of a payload:** optional, in its row, and in `events.test.ts` if the event is listed there. After the first
+  release any other change is a new event.
+- **A manifest field:** in `manifest.ts`, for every layer or for one. Without `?` the compiler lists the manifests to edit.
+- **A layer:** its row in `LayersNeededBy` (`layers.ts`); the compiler then asks for its manifest.
+- **An error code:** one row in `ERROR_CODES` (`errors.ts`), with the module that can fail. `pnpm test` then names each
+  word file and key to write: `sentence` says what happened, `nextStep` what the reader can do, in plain words.
+- **A kind of record:** `defineRecord` (the latest state) or `defineFact` (every one is kept), exported from the door of
+  the module that owns it. Its `version` is the number of the storage step that creates it.
+- **A field of a kind:** `z.optional`; the `version` stays, and whoever reads the field supplies the default. After a
+  release any other change is a storage step, whose number is the new `version`.
 
 ## How to remove it
 It cannot be removed: every manifest is written with it.

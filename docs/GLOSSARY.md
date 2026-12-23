@@ -203,6 +203,8 @@ The words after the dot, for a new event to reuse:
 | module | one folder with one door | ARCHITECTURE §2 |
 | door | the one place a module exports from: `index.ts`, or a named entry in the package's `exports` map | PLAN §3 |
 | manifest | a module's description as data: id, wave, what it does and needs, events heard and sent, its switches; features add slots, settings and public words | PLAN §3 |
+| failure | something that went wrong and that the reader may meet; it has a code (`ERROR_CODES`), a sentence and a next step. A mistake in the code is a bug and has none | PLAN §6, `errors.ts` |
+| word file | `words/<language>.json` in the folder of a module: one flat JSON object, key → text | PLAN §3 |
 | module card | the module's `README.md`, at most 40 lines, with the same seven headings everywhere | PLAN §3, §7.2 |
 | port | an interface to the device or to a service; everything imports ports | PLAN §2 |
 | body | one way to fulfil a port (web, Android, later iOS) | PLAN §2 |

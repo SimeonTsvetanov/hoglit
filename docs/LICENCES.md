@@ -82,6 +82,7 @@ the computer that runs the check are checked; none is listed here.
 | estree-walker | 3.0.3 | MIT |
 | esutils | 2.0.3 | BSD-2-Clause |
 | expect-type | 1.4.0 | Apache-2.0 |
+| fast-check | 5.0.1 | MIT |
 | fast-deep-equal | 3.1.3 | MIT |
 | fast-json-stable-stringify | 2.1.0 | MIT |
 | fast-levenshtein | 2.0.6 | MIT |
@@ -125,6 +126,7 @@ the computer that runs the check are checked; none is listed here.
 | prelude-ls | 1.2.1 | MIT |
 | prettier | 3.10.3 | MIT |
 | punycode | 2.3.1 | MIT |
+| pure-rand | 8.4.2 | MIT |
 | qified | 0.13.4 | MIT |
 | rolldown | 1.5.1 | MIT |
 | semver | 7.8.6 | ISC |

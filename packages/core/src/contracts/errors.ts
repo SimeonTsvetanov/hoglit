@@ -6,8 +6,9 @@ import type { LayerName, ModuleId } from "./layers.ts";
  * The failure codes, each with the module that can fail.
  *
  * @remarks
- * The word files of that module hold the sentence the reader sees and the next step. A server module cannot be named: a
- * code the server answers with belongs to the module of the app that receives it.
+ * The word files of that module, `words/<language>.json` in its folder, hold the sentence the reader sees and the next
+ * step; `scripts/words/error-words.test.ts` fails when one is missing. A server module cannot be named: a code the
+ * server answers with belongs to the module of the app that receives it.
  */
 export const ERROR_CODES = {
   /** The stored record does not have the form its kind describes. */
@@ -38,6 +39,6 @@ interface ErrorWordKeys {
 }
 
 /** Returns the word keys of a failure, to look up in the word files of the module that `ERROR_CODES` names. */
-export const errorWordKeys: (code: ErrorCode) => ErrorWordKeys = () => {
-  throw new Error("T-07 builds this");
-};
+export function errorWordKeys(code: ErrorCode): ErrorWordKeys {
+  return { sentence: `error.${code}.sentence`, nextStep: `error.${code}.nextStep` };
+}

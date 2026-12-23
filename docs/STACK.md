@@ -14,6 +14,7 @@ A later task adds a row when it installs something.
 | @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/` | Gotcha 1. |
 | vite | 8.4.5 | builds the web app | Installed in `app/` only. |
 | vitest | 5.1.2 | unit tests | |
+| fast-check | 5.0.1 | property tests: makes up inputs and shrinks the one that fails | Gotcha 6. |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
 | @types/node | 24.19.5 | types of Node's own modules, for `scripts/` only | The major follows `.node-version`. Gotcha 4. |
@@ -55,6 +56,8 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
   list of supported browsers is not decided yet; it is written here when the PWA shell is built.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
+- **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
+  `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both.
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
 
 ## How `pnpm verify` grows (order: PLAN §8)
@@ -208,3 +211,7 @@ updates skip the cooldown, so such a pull request can stay red until the version
    also know calls that Node 22 lacks; a script has to stay with what the lowest version in `engines` offers.
 5. **`pnpm licences` is not our script.** pnpm 12 reads it as another spelling of its own `licenses` command. Ours are
    `pnpm licences:write` and `pnpm licences:check`.
+6. **fast-check 5 has to be awaited.** `fc.assert` returns a promise since 5.0, also for a property without waiting in
+   it: `await fc.assert(fc.property(…))`. Without `await` a broken promise is noticed too late to fail its own test;
+   lint refuses it (`no-floating-promises`). Examples for version 4, the forge's testing chapter among them, lack it.
+   Read on 2026-12-23 in the types of 5.0.1.

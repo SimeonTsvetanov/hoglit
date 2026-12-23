@@ -22,7 +22,7 @@ interface Kind<Fields> {
   /** The fields this version knows, without `id` and `version`. */
   readonly fields: Readonly<Record<string, z.core.$ZodType>>;
   /**
-   * Checks a stored record. Never throws.
+   * Checks a stored record. Never throws, whatever is stored. A kind whose schema has to wait is a bug, and does throw.
    *
    * @returns The very same object, so that no unknown field is lost at any depth, or the failure: `RECORD_NEWER` when
    * its version is above this one, `RECORD_DAMAGED` for everything else.
@@ -71,6 +71,18 @@ function hasVersionAbove(version: number, raw: unknown): boolean {
   return typeof raw.version === "number" && raw.version > version;
 }
 
+/** Returns what is wrong with a stored record, or `undefined` when it has the form of the schema. */
+function findMistake(schema: z.ZodMiniType, raw: unknown): unknown {
+  try {
+    return schema.safeParse(raw).error;
+  } catch (error) {
+    // A schema that has to wait is a bug in the kind: reported as a mistake, it would call every record damaged.
+    if (error instanceof z.core.$ZodAsyncError) throw error;
+    // because `safeParse` can throw on a bad record: out of stack on over 100,000 mistakes, or in a kind's own rule
+    return error;
+  }
+}
+
 function describeKind<Own extends Shape>({
   name,
   version,
@@ -86,12 +98,12 @@ function describeKind<Own extends Shape>({
     version,
     fields,
     check: (raw) => {
-      const checked = schema.safeParse(raw);
-      if (!checked.success) {
+      const mistake = findMistake(schema, raw);
+      if (mistake !== undefined) {
         const code = hasVersionAbove(version, raw) ? "RECORD_NEWER" : "RECORD_DAMAGED";
-        return { ok: false, error: { code, cause: checked.error } };
+        return { ok: false, error: { code, cause: mistake } };
       }
-      // because the schema has just checked this very object. `checked.data` is a copy without the unknown fields.
+      // because the schema has just checked this very object. Zod's own result is a copy without the unknown fields.
       return { ok: true, value: raw as Stored<FieldsOf<Own>> };
     },
   };

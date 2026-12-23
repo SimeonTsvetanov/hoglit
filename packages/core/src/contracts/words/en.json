@@ -1,0 +1,6 @@
+{
+  "error.RECORD_DAMAGED.sentence": "Part of the saved data is damaged and cannot be shown.",
+  "error.RECORD_DAMAGED.nextStep": "Remove it and add it again. Everything else works as before.",
+  "error.RECORD_NEWER.sentence": "Part of the saved data comes from a newer version of the app.",
+  "error.RECORD_NEWER.nextStep": "Update the app to see it. Nothing is lost."
+}
