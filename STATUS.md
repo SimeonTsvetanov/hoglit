@@ -1,8 +1,11 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04, T-06 done · T-07, T-08, T-10, T-21 being built
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04, T-06, T-07, T-08 done · T-05, T-10, T-13, T-21 being built
 
 ## Done
+- T-08 · the registry holds the modules together and the event bus carries events between them (`app/src/shell/registry`,
+  `app/src/shell/events`). Nothing starts them before T-11.
+- T-07 · results with failure codes and their words in English and Bulgarian, records that keep unknown fields.
 - T-06 · the contracts: `defineModule`, the thirteen events, module ids per layer, behind the door
   `@app/core/contracts` (its README is the first module card).
 - T-04 · the six layers are declared in `structure.config.json` and held by `pnpm structure`, a step of `verify`; one
@@ -16,8 +19,8 @@
 - Name chosen (Hoglit) and `hoglit.com` registered until 2029-12-22 (`docs/DECISIONS.md`).
 
 ## Next
-1. T-05 · `module-check`: the rules between modules that the structure check does not cover; warnings that fail.
-2. T-07, T-08, T-10, T-21 side by side; their borders are already in the code as declarations.
+1. T-05, T-10, T-13 and T-21, side by side.
+2. T-09, T-11, T-12, then the screens.
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; it can change until the first public build.

@@ -1,5 +1,11 @@
 // The four switches: the one place that decides whether a module is on.
-import { defineRecord, type ModuleId, type RecordKind, type SwitchName } from "@app/core/contracts";
+import {
+  defineRecord,
+  type ModuleId,
+  type RecordKind,
+  type SwitchedOff,
+  type SwitchName,
+} from "@app/core/contracts";
 import * as z from "zod/mini";
 import type { AppModule } from "./app-module.ts";
 
@@ -20,12 +26,20 @@ export interface SwitchStates {
  * and Pro on every module with a `"pro"` row in `core.entitlements`; a `mixed` module is never off for want of Pro. The
  * answer is `undefined` when the module is on.
  */
-export const switchedOffBy: (
+export function switchedOffBy(
   module: AppModule | undefined,
   states: SwitchStates,
-) => SwitchName | undefined = () => {
-  throw new Error("T-08 builds this for build and release, T-09 for Pro and personal");
-};
+): SwitchName | undefined {
+  if (module === undefined) return "build";
+  if (hasSwitch(module, "release") && states.dormant.has(module.id)) return "release";
+  // TODO(T-09): Pro, then personal, one line each.
+  return undefined;
+}
+
+/** Tells whether the module's manifest names the switch. Pro cannot be asked for: it is a row in `core.entitlements`. */
+export function hasSwitch({ switchedOff }: AppModule, name: SwitchedOff["by"][number]): boolean {
+  return switchedOff !== "never" && switchedOff.by.includes(name);
+}
 
 /** The reader's own switches: one record per module the reader has touched; its id is the module's id. */
 export const PERSONAL_SWITCH: RecordKind<{ readonly isOn: boolean }> = defineRecord({

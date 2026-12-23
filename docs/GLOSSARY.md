@@ -212,6 +212,8 @@ The words after the dot, for a new event to reuse:
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |
+| listener | the function of a module that reacts to one event; its manifest names it under `hears` | `context.ts` |
+| subscriber | a function the registry calls after a switch has moved; it hears no events | `registry.ts` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |
 | software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, CI |

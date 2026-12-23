@@ -552,3 +552,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
 - 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
   no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.
+- 2026-12-23 · T-08, registry and events: choices the settled borders left open. (1) The door of `shell.events` offers
+  `createEventBus`, and only `shell.registry` may call it. (2) The bus asks the manifest for a listener at every event
+  and keeps none. (3) A switch moved to where it already stands is saved again, but no subscriber is called. (4) A
+  subscriber that throws is reported with `console.error`; the others are called and the choice is saved. (5) Personal
+  switches are saved one at a time, and each save stores where the switch stands when it begins. · (1) a module
+  is reached only through its door, also from inside the shell. (2) `import()` remembers what it has loaded, and a
+  listener that did not load is tried again. (3) the first save may have failed, and the reader tries again. (4) a
+  broken screen part must not cost the reader a choice. (5) of two quick moves the first save could finish last, and the
+  next start would show the opposite of the reader's last choice.

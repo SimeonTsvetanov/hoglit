@@ -1,6 +1,10 @@
 // The registry: holds the modules of this build together. It reads their manifests and never imports a module.
 import type { BoundBody, ModuleContext, ModuleId, Result, SwitchName } from "@app/core/contracts";
+import { createEventBus } from "../events/index.ts";
 import type { AppModule } from "./app-module.ts";
+import { checkModuleList } from "./check-module-list.ts";
+import { createContexts } from "./contexts.ts";
+import { createLiveSwitches } from "./live-switches.ts";
 import type { SwitchStates } from "./switches.ts";
 
 /**
@@ -19,7 +23,11 @@ export interface Registry {
   readonly setPersonal: (id: ModuleId, isOn: boolean) => Promise<Result<void>>;
   /** Calls back after a switch has moved. Returns the function that ends it. */
   readonly subscribe: (onChange: () => void) => () => void;
-  /** Returns the context of a module, for its screen parts: the same object each time. Throws when it is not in this build. */
+  /**
+   * Returns the context of a module, for its screen parts: the same object each time.
+   *
+   * Throws for a module that is not in this build, and for a core rule, which needs no context.
+   */
   readonly contextOf: (id: ModuleId) => ModuleContext;
 }
 
@@ -37,6 +45,17 @@ export interface RegistryOptions extends SwitchStates {
  * @throws Error that names the module when an id is in the list twice, a needed platform, engine or shell module is
  * missing, a needed port has no body, a dormant module has no release switch, or a Pro module can never be switched off.
  */
-export const startRegistry: (options: RegistryOptions) => Registry = () => {
-  throw new Error("T-08 builds this");
-};
+export function startRegistry(options: RegistryOptions): Registry {
+  checkModuleList(options);
+  const switches = createLiveSwitches(options);
+  // The contexts send through the bus and the bus hands out contexts, so one of the two is named before it exists.
+  const contextOf = createContexts({
+    modules: options.modules,
+    bodies: options.bodies,
+    send: (name, payload) => {
+      send(name, payload);
+    },
+  });
+  const send = createEventBus({ running: switches.running, contextOf });
+  return { modules: options.modules, contextOf, ...switches };
+}
