@@ -5,7 +5,7 @@
 # the rule on `main`:
 #   T-22  the Android app as an installable file
 # and, before the server is first deployed, its tests in the Workers runtime (docs/STACK.md, "The server"). The screens
-# of T-15 to T-19 need no job of their own: their specs run in `browser`.
+# of T-15 to T-18 need no job of their own: their specs run in `browser`. The removal test runs at night: nightly.yml.
 name: CI
 
 # Not on pull_request: the push of a branch already checked the commit its pull request shows, and listing both would
@@ -50,8 +50,8 @@ jobs:
       - run: pnpm licences:check
       - run: pnpm audit # last, because it asks the registry: when that fails, the licences are already checked
 
-  # Do the scaffold commands still write drafts that pass everything? The repository's own rules grow, and a template that
-  # fell behind them would hand every new module to its author already red.
+  # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
+  # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
   scaffold:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -61,6 +61,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm test:scaffold
+      - run: pnpm test:recipes
 
   # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer.
   browser:
@@ -71,14 +72,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - id: playwright
-        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
-      # Each version of Playwright brings its own browser. The key also names the browsers: a cache is never rewritten.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
-      # Downloads only what the cache lacks. The system libraries come from a mirror that can hang, so the step has a limit.
-      - run: pnpm exec playwright install --with-deps --no-shell chromium
-        timeout-minutes: 5
+      - uses: ./.github/actions/browser
+        timeout-minutes: 5 # it asks a mirror that can hang
       - run: pnpm e2e

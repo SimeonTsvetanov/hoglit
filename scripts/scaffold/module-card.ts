@@ -71,7 +71,10 @@ function describeRemoval({ id }: PlannedModule, rules: LayerRules): string {
       : [`its door \`./${name}\` in \`${ownPackage.folder}/package.json\``]),
     ...(isInModuleList ? ["its two lines in `app/src/modules.ts`"] : []),
   ];
-  return `Delete ${new Intl.ListFormat("en-GB").format(places)}.`;
+  return (
+    `Delete ${new Intl.ListFormat("en-GB").format(places)}. What else goes, and what stays: ` +
+    '`docs/STACK.md`, "The removal test".'
+  );
 }
 
 function codeList(names: readonly string[]): string {

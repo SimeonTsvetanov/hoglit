@@ -64,7 +64,9 @@ describe("a card", () => {
       "How to remove it",
     ]);
     expect(sections["Its door"]).toBe(door);
-    expect(sections["How to remove it"]).toBe(removal);
+    expect(sections["How to remove it"]).toBe(
+      `${removal} What else goes, and what stays: \`docs/STACK.md\`, "The removal test".`,
+    );
   });
 
   it("begins with what the module plan says about the module", () => {

@@ -5,12 +5,12 @@ as an Android app, later on iPhone. The repository is private. The owner is Moni
 
 ## Read first (in this order, only what the task needs)
 1. `STATUS.md` — where we are, what is next, what waits for Moni.
-2. `docs/PLAN.md` — how the code is written and checked; §12 holds the tasks T-01 … T-25. Read your task's
+2. `docs/PLAN.md` — how the code is written and checked; §12 holds the tasks T-01 … T-26. Read your task's
    reading list.
 3. `docs/DECISIONS.md` — decisions already taken. It wins over every other document. Never re-decide silently.
 4. `docs/ARCHITECTURE.md` — layers, rules, data, waves · `docs/MODULES.md`, `docs/EVENTS.md` — every module and event ·
    `docs/SPEC.md` — features and acceptance checks.
-5. `docs/GLOSSARY.md` — one word per thing. Use its words in code, events, texts and documents.
+5. `docs/GLOSSARY.md` — the words to use everywhere · `docs/TOUR.md` — ten files to read · `docs/EXTENDING.md` — recipes.
 6. `LEARNINGS.md` — Moni's corrections. Every task is checked, then reviewed by an independent reader, then committed.
 
 ## Language

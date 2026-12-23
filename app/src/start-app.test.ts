@@ -1,5 +1,6 @@
 // What all roots share, over the memory body: a second start with the same cells is the app after a restart.
 import { INTERNAL_ID, type Result } from "@app/core/contracts";
+import { tierOf } from "@app/core/entitlements";
 import { type StoragePort, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -11,27 +12,33 @@ import { type AppBodies, startApp } from "./start-app.ts";
 // The registry works as always; the tests only look at what it starts with.
 vi.mock("./shell/registry/index.ts", { spy: true });
 
-// The modules of the app, and a feature with a personal switch: the app itself has none before wave 1.
+// The modules of the app and two made-up features, which it does not have before wave 1: `feature.stats` with a personal
+// switch, and `feature.sync`, which needs Pro.
 vi.mock(import("./modules.ts"), async (importOriginal) => {
   const { defineModule } = await import("@app/core/contracts");
   const original = await importOriginal();
-  const stats = defineModule({
-    id: "feature.stats",
-    wave: 1,
-    what: "Made up for a test",
-    needs: ["platform.storage"],
-    switchedOff: { by: ["personal"], readerNotices: "No numbers" },
-    emits: [],
-    hears: {},
-    slots: {},
-    words: {
-      en: () => Promise.resolve({ default: {} }),
-      bg: () => Promise.resolve({ default: {} }),
-    },
-    publicWords: { sentence: "public.sentence", questions: [] },
-  });
-  return { ...original, MODULES: [...original.MODULES, stats] };
+  const madeUp = (["feature.stats", "feature.sync"] as const).map((id) =>
+    defineModule({
+      id,
+      wave: 1,
+      what: "Made up for a test",
+      needs: ["platform.storage"],
+      switchedOff: { by: ["personal"], readerNotices: "Nothing" },
+      emits: [],
+      hears: {},
+      slots: {},
+      words: {
+        en: () => Promise.resolve({ default: {} }),
+        bg: () => Promise.resolve({ default: {} }),
+      },
+      publicWords: { sentence: "public.sentence", questions: [] },
+    }),
+  );
+  return { ...original, MODULES: [...original.MODULES, ...madeUp] };
 });
+
+/** What runs while nothing can be bought. Asked of the Free/Pro table, so that a row there never breaks a test here. */
+const WITHOUT_PRO = MODULES.filter(({ id }) => tierOf(id) !== "pro");
 
 /** Returns the full key under which the storage keeps the switch of a module. */
 const keyOfSwitch = (moduleId: string) => `${INTERNAL_ID}:personalSwitch:${moduleId}`;
@@ -55,7 +62,7 @@ describe("startApp", () => {
   it("starts the registry with the modules of the app, without Pro", async () => {
     const { registry, failures } = await startOn(new Map());
     expect(registry.modules).toBe(MODULES);
-    expect(registry.running()).toEqual(MODULES);
+    expect(registry.running()).toEqual(WITHOUT_PRO);
     expect(startRegistry).toHaveBeenCalledOnce();
     // The very same set: an empty one made elsewhere would look equal as long as no module sleeps.
     expect(lastStart()?.dormant).toBe(DORMANT);
@@ -98,7 +105,7 @@ describe("a personal switch", () => {
     const text = JSON.stringify({ id: "feature.fromTomorrow", version: 1, isOn: false });
     const cells = new Map([[key, text]]);
     const { registry, failures } = await startOn(cells);
-    expect(registry.running()).toEqual(MODULES);
+    expect(registry.running()).toEqual(WITHOUT_PRO);
     expect(failures).toEqual([]);
     expect(cells.get(key)).toBe(text);
   });
@@ -179,7 +186,7 @@ describe("a storage that cannot be read", () => {
       list: () => Promise.resolve(BLOCKED),
     };
     const { registry, failures } = await startApp({ storage, window: FLAT_WINDOW });
-    expect(registry.running()).toEqual(MODULES);
+    expect(registry.running()).toEqual(WITHOUT_PRO);
     expect(lastStart()?.personalOff).toEqual(new Set());
     expect(failures).toEqual([BLOCKED.error]);
   });

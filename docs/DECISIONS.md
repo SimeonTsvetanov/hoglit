@@ -861,3 +861,49 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   `shell.look`. (7) a heading over nothing looks broken; it happens only with `feature.onboarding` off. (8) the app as
   it ships cannot be asked to refuse a write or to start with a damaged record. (9) at 320 px and text twice as large
   the longer word is wider than its button.
+- 2026-12-23 · T-19, the removal test. (1) `pnpm test:removal` removes a module as if it had never been built: its
+  folder, its lines in `modules.ts`, the doors of its package, its failure codes and the browser tests with its name.
+  Its row in the Free/Pro table, its events, its line in the module plan and every storage step stay. (2) It stops at
+  the first check that fails. (3) A module that others name in `needs` is reported and not tried; when one of them can
+  never be switched off, that is a failure. (4) It runs at night, only on a commit that has not passed yet, and blocks
+  nothing. (5) The browser starts the built app and opens every screen that is left; the whole of `pnpm e2e` does not
+  run there. (6) The copy of the repository moved to `scripts/shared/repository-copy.ts`, and reading lists with the
+  parser to `code-lists.ts` beside it. · (1) eight modules have their row before they are built, and `site:build`
+  refuses a sentence without its row, so taking the row out would be red for every Pro module although nothing uses it;
+  the words of a failure code lie in the folder, and a code without words fails the tests; stored data outlives a
+  module. (2) the checks after it trip over the same line. (3) the registry refuses to start a module without its need,
+  so the answer is known; a module that can never be off would make what it needs impossible to switch off too. The plan
+  has no such pair today. (4) each module costs a whole build and every unit test, about half a minute here, and that
+  grows with every module; the same commit gives the same answer. (5) an id is a plain text to the compiler, so only the
+  running app shows that a module is missed; the other browser tests may speak about the module that is gone, by its
+  screens and its words. (6) two commands use them now. Open: removing a module together with those that need it; the
+  bodies of a platform module with a switch; the time on GitHub's machines.
+- 2026-12-23 · T-23, the tour and the recipes. (1) The steps of a recipe are blocks of `sh` and `diff` in
+  `docs/EXTENDING.md`, and `pnpm test:recipes` reads them from there. (2) All recipes run in one copy, one after the other,
+  and tell one story about a made-up feature, `feature.tea`; at the end `pnpm verify` runs on all of them. (3) What a recipe
+  says about a forgotten step is tried as well. (4) That every socket of PLAN §4 has a recipe is checked by the same
+  command and not by `pnpm verify`. (5) A recipe may keep a part for a person, "By hand", and is then taken back after its
+  proof; only the language has one. (6) A device body and a storage body are one recipe, a statistic and a recorded fact
+  wait for their modules. (7) The CI job `scaffold` runs the recipes, no job of their own. (8) The tour follows what
+  exists: from the start of the app to a check that holds a rule. PLAN §7.1 promised the way from a book to the grown
+  hedgehog; it comes with waves 1 and 4. (9) The copy of the repository moved to `scripts/shared/`, together with T-19.
+  · (1) GitHub shows both forms well, every programmer reads them, and a second list for the test could contradict the
+  document. (2) one copy costs one installation, each recipe shows how it meets the others, and a made-up feature is never
+  built for real. (3) what turns red is the sentence most easily believed and least often true: six of the first ones were
+  wrong. (4) a draft of `core.sessions` would otherwise be red from its first minute, which `pnpm new:module` promises not
+  to be. (5) about fifteen tests hold made-up modules with texts in English and Bulgarian, each written in its own way, so
+  a new language stays red until a person adds a line to each. One helper that gives a text in every language would end
+  that. (6) PLAN §4 has one row for them, and the socket is the same: a port and its kit. (7) GitHub rounds every job up to
+  a full minute. (9) the structure check lets only tests import a folder `test/`.
+  After the review: (10) the reader of the document refuses what it does not understand and skips nothing. (11) A module,
+  a kind of record, an opening step, a failure and a public text got their rows in PLAN §4, and a recipe without a row is
+  an error. (12) Where we know that no check notices a forgotten step, the recipe says so in a sentence. (13) The test of the start asks
+  the Free/Pro table what runs without Pro. · (10) a claim with a missing comma was not tried and stayed in the document.
+  (11) four recipes could have been deleted unnoticed. (12) a reader would count on a check that is not there. (13) the
+  first module that is wholly Pro would have broken three tests that are not about it.
+  Not checked: that a recipe names every step a reader could forget, and the screens in a browser, because this job has
+  none; `pnpm e2e` does that.
+- 2026-12-23 · The app may be public at `app.hoglit.com` from now on, before it is finished, and T-26 publishes it. ·
+  Moni: "качвай го и да не е само за мен за момента никой не го знае сайта така или иначе", because he wants to see the
+  progress. Search engines are asked not to list it until the launch, so nobody finds a half-built app by its name. The
+  website `hoglit.com` stays unpublished: its texts promise what is not built yet, and it has no privacy page.

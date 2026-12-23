@@ -11,7 +11,7 @@ A later task adds a row when it installs something.
 | Node.js | 22.18+, 24 or 26+ | runs every tool | The range that ESLint 10 and Vitest 5 accept, from the first 22 that runs TypeScript files directly (`scripts/`). CI uses 24 LTS, like the forge (`.node-version`). Checked here on 22.23.5 and 24.24.0. |
 | pnpm | 12.30.1 | workspace, supply-chain rules | Pinned with its hash in `packageManager`. |
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
-| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/`, `scripts/docs-check/` and `scripts/scaffold/` | Gotcha 1. |
+| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/`, `scripts/docs-check/`, `scripts/scaffold/`, `scripts/removal/` and `scripts/shared/` | Gotcha 1. |
 | vite | 8.4.5 | builds the web app and the test pages | In `app/` for the app, in the root for `tests/e2e/pages`; both name the same version. |
 | vitest | 5.1.2 | unit tests | |
 | @playwright/test | 1.66.1 | tests in a real browser, `pnpm e2e` | Published 2026-12-17. Each version belongs to one build of each browser. See "Browser tests". |
@@ -87,12 +87,13 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
 
 ## Browser tests
 
-`pnpm e2e` runs every `tests/e2e/**/*.spec.ts` with Playwright; `playwright.config.ts` is its one settings file. It is not
-a step of `pnpm verify`, which has to work without a browser; in CI it is the job `browser`.
+`pnpm e2e` runs the specs in `tests/e2e/pages`, `matrix` and `shipped` with Playwright; `playwright.config.ts` is its one
+settings file. It is not a step of `pnpm verify`, which has to work without a browser; in CI it is the job `browser`.
+`tests/e2e/removed` belongs to `pnpm test:removal`, with settings of its own in `scripts/removal/playwright.config.ts`.
 
-**Before the first run** on a computer: `pnpm exec playwright install --no-shell chromium`. In a cloud session the browser is there
-already, at the path that `playwright.config.ts` names, and nothing may be downloaded. It can be older than the one that
-belongs to Playwright (on 2026-12-23 Chromium 158 there and 161 in CI), so CI has the last word.
+**Before the first run** on a computer: `pnpm exec playwright install --no-shell chromium`. In a cloud session the
+browser is there already, at the path that `playwright.config.ts` names, and nothing may be downloaded. It can be older
+than the one that belongs to Playwright (on 2026-12-23 Chromium 158 there and 161 in CI), so CI has the last word.
 
 **A test page** is for a part that needs a real browser and no app around it: a body, a layer. It is one folder in
 `tests/e2e/pages/` with `index.html`, its script and its specs beside them, plus one line in `vite.config.ts` there. The
@@ -407,6 +408,71 @@ check and the build on everything: 16 seconds, inside `pnpm test`. `pnpm test:sc
 there, in about 40 seconds, as a CI job. In the copy `commands.test.ts` is empty; it would otherwise copy itself
 without end.
 
+## The removal test
+
+`pnpm test:removal` takes each module that can be switched off out of a copy of the repository, one at a time, and runs
+four checks there: type check, build, unit tests, and in a real browser the start of the app and every screen that is
+left (`tests/e2e/removed/screens.spec.ts`). The id of a module is a plain text to the compiler, so when code asks for
+one by its id, only the running app shows that it is missed. `pnpm test:removal <module id>` takes one. The modules come
+from `MODULES`, so a new one joins by itself. The report says for each module what was removed; at the first check that
+fails it prints what the check said and what to do, and goes on with the next module.
+
+**A removed module is a planned one again.** So everything goes that came when it was built, and nothing else:
+
+| Goes (`scripts/removal/plan-removal.ts`) | Stays, and why |
+|---|---|
+| its folder | its line in the module plan and its rows in the generated documents: they say "planned" again after `pnpm generate` |
+| its import and its line in `MODULES` | its row in the Free/Pro table: eight modules have one before they are built, and the website has a sentence for each row |
+| the doors of its package that lead to it | its events: a contract, and the plan names them |
+| its rows in `ERROR_CODES`, because their words lie in its folder | every storage step: what a reader has stored outlives the module |
+| browser tests with its name: `tests/e2e/pages/<name>/`, `<name>.spec.ts`; those with its whole id, `<module id>.spec.ts`, always | its line in `DORMANT`: the registry ignores a module that is not there |
+
+**A name in two layers**, such as `engine.player` and `feature.player`, says of no browser test whose it is. Then only the
+tests with the whole id go, so give a test of such a module its whole id.
+
+**To remove a module for good**, take out by hand also its line in the module plan, its row in the Free/Pro table with its
+sentences on the website, and the events only it sends. `pnpm generate` and `pnpm public:write` name most of what is left
+over. The storage steps stay for ever.
+
+**A module that others need** is not tried: without it the registry refuses to start them. The report says `SKIP` and
+names them. When one of them can never be off, it says `FAIL`: then the module it needs could never be off either.
+
+**Not covered yet:** what breaks only after a tap on a screen and has no unit test. The body of a platform module, which a
+composition root imports and `AppBodies` names: the plan has two such modules with a switch, `platform.analytics` and
+`platform.ads`, and neither is built. The first will be red at the type check, and its task adds those lines to
+`plan-removal.ts`. Modules of the server are not in `MODULES`.
+
+**Time.** 26 seconds a module on a computer with four cores that were busy, 20 of them for the unit tests. When the
+nights become long, look at `COSTS.md`, then raise `timeout-minutes` in `nightly.yml` or let each night take a part of
+the modules.
+
+## The recipes
+
+`pnpm test:recipes` (`scripts/recipe-test.ts`, `scripts/recipes/`) follows every recipe of `EXTENDING.md` in one copy of
+this repository. It reads the document itself; how a recipe is written stands at its top. For each recipe it does the
+steps, runs the proof, and then goes back and leaves out each step that a claim under "Forgotten" names: the command has to
+fail with those words. A recipe stays in the copy for the next one, unless it has a part "By hand". At the end
+`pnpm verify` runs on all that they added. `pnpm test:recipes A look` tries one recipe, only follows those before it, and
+leaves out `pnpm verify`.
+
+**Time.** About a minute for the recipes and 40 seconds for `pnpm verify`, on a computer with four cores; twice that when it
+is busy.
+
+**A red recipe** names itself, the step and what was wrong there. Most often a line that a block shows as "there already"
+has changed: bring it up to date in the document. A claim is red when the check behind it became weaker, or says it in
+other words.
+
+**Nothing is skipped.** A block in another form or outside the recipes, a claim that is not read, a part or a name that is
+there twice: each is an error, because a reader would follow what nobody has tried.
+
+**No socket is forgotten.** Before the copy, the command compares PLAN §4 with the recipes. Each row has a recipe of the
+same name, or a line under "What comes later" with the module that brings it. When that module has its folder, the line
+is an error and the recipe is due. A recipe without a row is an error too: nobody would miss it later. Each socket of
+`pnpm new:piece` has to be used by a recipe. This comparison is not in `pnpm verify`, because the first draft of such a
+module could then not pass it, which `pnpm new:module` promises.
+
+**A new recipe** needs no line of code: a heading of the third level and the same parts as its neighbours.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every push to every branch. It needs no secret and may only read the code. It does
@@ -417,13 +483,22 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 |---|---|---|
 | `verify` | `pnpm verify` | the code is not right |
 | `dependencies` | `pnpm licences:check`, `pnpm audit` | a package may not be used, or has a known weakness |
-| `scaffold` | `pnpm test:scaffold` | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify` |
+| `scaffold` | `pnpm test:scaffold`, `pnpm test:recipes` | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
 | `browser` | `pnpm e2e` | something does not work in a real browser, or only at the second try |
+
+**At night** `.github/workflows/nightly.yml` runs `pnpm test:removal` on `main`. Red means that something uses a module
+which can be switched off, so it cannot be removed any more. A commit that passed is remembered under its hash in
+GitHub's cache and is not tested again; a red one is tried again every night. It blocks nothing, so it is not in the
+rule on `main`. GitHub writes about a red night to the person who last changed the `cron` line, when that account has
+notifications on; it runs only what is on `main`, may start late, and drops a night when it is very busy. Read on
+2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
+actions/cache v6.1.0.
 
 **The browser of CI** is the whole Chromium that belongs to the installed Playwright (`--no-shell`). Its small one, the
 headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browser is kept
 in GitHub's cache under Playwright's version and the names of the browsers: add a browser to both the key and the
-`install` step. System libraries are installed at every run; that step may take 5 minutes.
+`install` step of `.github/actions/browser`, our own action for every job that opens the app, by day and at night.
+System libraries are installed at every run; that step may take 5 minutes.
 
 **Why the second is not a step of `verify`.** PLAN §8 fixes the steps of `verify` and names neither. `pnpm audit` asks
 the registry, so its answer changes while the code does not; `verify` has to work offline and give the same answer
@@ -477,7 +552,8 @@ and show red, but do not block.
 
 Add it at the end of `ci.yml`, with `timeout-minutes` and pinned actions, then add its name to the rule on `main`. After
 its checkout it begins with `uses: ./.github/actions/setup`, our own action that installs Node, pnpm and the packages for
-every job. `dependabot.yml` names that folder, because Dependabot looks only where it is told.
+every job. A job that opens the app goes on with `uses: ./.github/actions/browser`. `dependabot.yml` names both folders,
+because Dependabot looks only where it is told.
 
 ### Dependabot
 

@@ -3,13 +3,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { STORAGE_KIT } from "../../packages/platform/src/storage/test/kit.ts";
 import { MODULE_FOLDERS } from "../shared/module-folders.ts";
+import { copyRepository, type RepositoryCopy, succeed } from "../shared/repository-copy.ts";
 import { SOCKETS } from "./sockets.ts";
-import {
-  copyRepository,
-  draftEverything,
-  type RepositoryCopy,
-  succeed,
-} from "./test/repository-copy.ts";
+import { draftEverything } from "./test/draft-everything.ts";
 
 // The commands and the checks are programs of their own, and a busy computer starts them slowly.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });

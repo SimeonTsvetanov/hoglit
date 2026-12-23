@@ -38,7 +38,8 @@ describe("findLoaderProblems", () => {
     const bare = { id: "core.notes", wave: 1, what: "Made up for a test", needs: [] } as const;
     const manifest = defineModule(words === undefined ? bare : { ...bare, words });
     const modules = [{ folder: FOLDER, manifest }];
-    return findLoaderProblems({ languages: APP_LANGUAGES, modules, files });
+    // Its own two languages, so that one more in the app changes nothing here.
+    return findLoaderProblems({ languages: ["en", "bg"], modules, files });
   };
   const problem = (language: string): string =>
     `${FOLDER} does not show the texts of its words/${language}.json: write ` +

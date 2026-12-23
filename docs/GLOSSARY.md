@@ -236,6 +236,8 @@ The words after the dot, for a new event to reuse:
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | module plan | the approved list of modules in `docs/architecture/modules.mjs`. Not `PLAN.md` | STACK, "The scaffold commands" |
 | draft | the first version of a module or a piece, written by `pnpm new:module` or `pnpm new:piece`: it passes the checks, and its TODOs and todo tests say what is missing | STACK, "The scaffold commands" |
+| recipe | how one more piece of a kind is added, as numbered steps that the test follows too | `docs/EXTENDING.md` |
+| claim | a sentence of a recipe about what fails, and with which words, when one step is forgotten | `scripts/recipes/` |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
 | test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |
@@ -249,9 +251,10 @@ The words after the dot, for a new event to reuse:
 | storage device | the part of a storage body that touches the device: it keeps plain records by key and knows no kinds, versions or checks; the rest of a body is shared | `storage/device.ts` |
 | sample shelf | the folder `samples/`: test books and sounds, each with its licence and source | PLAN §2 |
 | switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |
+| switchable | said of a module that a switch can turn off: its manifest names the switches in `switchedOff`. The opposite is "never off", `switchedOff: "never"` | ARCHITECTURE §3 |
 | build-off | said of a module outside core whose folder is in the repository but which `MODULES` does not list; nothing of it may be in the built files | PLAN §8 |
 | switch-off test | CI starts the app once per switchable module with it off; reading a book must still work | ARCHITECTURE §3, PLAN §4 |
-| removal test | once a night each switchable module's folder and list line are deleted in turn, and the app is built | PLAN §4 |
+| removal test | `pnpm test:removal`: each switchable module is deleted in turn from a copy of the repository, and the rest is type-checked, built, tested and opened, screen by screen. CI runs it at night | PLAN §4; STACK, "The removal test" |
 | facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
 | public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |
 | kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |

@@ -132,6 +132,11 @@ list. Interface names other than `BookOpener` and `PageRenderer` are working nam
 | an event | one row in the event map | `core.contracts` | a sender or listener of an unknown event does not compile |
 | Free ⇄ Pro | one row | `core.entitlements` | the feature itself is untouched |
 | a server route | one file | `edge/src/routes/` | route kit: limits, wrong owner refused |
+| a module | `defineModule` | its own folder, and a line in `MODULES` | the structure check, and `pnpm generate` against the module plan |
+| a kind of record | `defineRecord`, and a storage step | the module that owns it; `platform/storage/steps/` | its saved copy still opens (§5) |
+| an opening step | slot `app.opening` | the feature | its own test: the answer that opens it, and the one that does not |
+| a failure | one row in `ERROR_CODES` | `core.contracts` | a code without a sentence and a next step in every language fails the build |
+| a public text | texts for each language | `app.config.ts`, `site/pages/` | a missing language does not compile; `pnpm public:check` |
 
 Three things make this hold:
 
@@ -152,9 +157,11 @@ Three things make this hold:
    makes the code read like one book.
 
 **Removing is tested as hard as adding.** CI starts the app once with each *switchable* module off (the ones whose
-manifest names a switch — `ARCHITECTURE.md` §3), and once a night deletes each of those folders and its list line
-in turn and builds. Reading a book must work every time. The reader, the library, settings and help cannot be
-switched off and are not in either run.
+manifest names a switch — `ARCHITECTURE.md` §3). Once a night, when the code has changed, it deletes each of those
+modules in turn from a copy of the repository, type-checks and builds the rest, runs its unit tests and opens every screen
+(`pnpm test:removal`; what goes with a module: `STACK.md`, "The removal test"). Reading a book must work every time. The
+reader, the library, settings and help cannot be switched off and are not in either run. A module that another one names
+in its `needs` cannot be removed alone; the report says so.
 
 ## 5. Data that can grow
 
@@ -201,11 +208,11 @@ typed results with stable codes for expected failures, pure functions in core). 
 | File | Holds | Kept true by |
 |---|---|---|
 | `AGENTS.md` (≤ 60 lines), `STATUS.md` (≤ 30) | how to work here; where we are | structure check |
-| `docs/TOUR.md` | **the app in one hour**: ten files to read, in order, from opening a book to a grown hedgehog | `docs:check`: every link leads to a file; the tour names its files as links |
+| `docs/TOUR.md` | **the app in one hour**: ten files to read, in order. Today from the start of the app to a check that holds a rule; from wave 1 on from opening a book, from wave 4 on to a grown hedgehog | `docs:check`: every link leads to a file; the tour names its files as links |
 | `docs/ARCHITECTURE.md` | layers, rules, data, the important flows | its picture and its waves are generated; the tables of modules and events are in the next two rows |
 | `docs/MODULES.md`, the mind map | every module, built or planned, what it uses, sends and hears | generated from the manifests and `modules.mjs` |
 | `docs/EVENTS.md`, `docs/DATA.md`, `docs/ERRORS.md` | the contracts | generated from the event map, the schemas, the error registry |
-| `docs/EXTENDING.md` | one recipe per socket of §4 | **each recipe is run by CI**: scaffold, build, kit |
+| `docs/EXTENDING.md` | one recipe per socket of §4 that exists, and the module that brings each of the others | **each recipe is run by CI**, `pnpm test:recipes`: its steps, its kit or check, and what fails without a step |
 | `docs/GLOSSARY.md` | one word per thing | `docs:check`: the ids of built modules and their events have a line |
 | `docs/DECISIONS.md`, `docs/adr/NNN-*.md` | every decision with date and reason; long ones as a page | `docs:check`: ids cited in code and documents exist |
 | module `README.md` | the module card | `docs:check`: the headings; what the doors export and the events of the manifest are named |
@@ -255,8 +262,9 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | one library, one host folder | the structure check, with the list in `structure.config.json` |
 | build-off code is not in the app | the marker of a build-off module is its folder: no built file may contain a source file from the folder of a module that `MODULES` does not list |
 | a feature can be switched off | the app starts once per feature with it off; reading still works |
-| a feature can be removed | nightly: delete folder and list line, build |
+| a feature can be removed | nightly, `pnpm test:removal`: delete its folder and its lines, then type check, build, unit tests and every screen in a browser |
 | a new piece fits its socket | the kit of that socket |
+| the recipes work, and no socket is without one | `pnpm test:recipes`, in the CI job `scaffold`: each recipe of `docs/EXTENDING.md` in a copy of the repository, then `pnpm verify` on all of them |
 | old data still opens | a saved copy of every released storage version is opened in a test |
 | released storage steps never change | their fingerprints are recorded at release; a changed one fails |
 | unknown fields survive | property test: a record with extra fields goes in, out and through sync unchanged |
@@ -565,7 +573,8 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 
 ### T-19 · Off and removed
 - Goal: the two tests that keep modules removable
-- Files: `tests/e2e/switch-off.spec.ts`, `scripts/removal-test.ts`
+- Files: `tests/e2e/pages/app/off.spec.ts` (written by T-17), `scripts/removal-test.ts`, `scripts/removal/*`,
+  `tests/e2e/removed/screens.spec.ts`, `.github/workflows/nightly.yml`
 - Reading list: `ARCHITECTURE.md` §3
 - Acceptance: both pass with `feature.onboarding` off and removed (the app opens straight into the shelf); both
   are generated from the registry, so later modules join by themselves
@@ -601,7 +610,7 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 
 ### T-23 · The tour and the recipes
 - Goal: `docs/TOUR.md` and `docs/EXTENDING.md`, one recipe per socket that exists so far
-- Files: `docs/TOUR.md`, `docs/EXTENDING.md`, `scripts/recipe-test.ts`
+- Files: `docs/TOUR.md`, `docs/EXTENDING.md`, `scripts/recipe-test.ts`, `scripts/recipes/*`
 - Reading list: this document §4, §7
 - Acceptance: CI runs every recipe (scaffold, build, kit); the tour names every file as a link, so that
   `docs:check` proves it exists
@@ -625,6 +634,16 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
   complete; passes the matrix
 - Depends on: T-15, T-16
 
+### T-26 · The app on its own address
+- Goal: `app.hoglit.com` shows what is on `main`, published by one command (added 2026-12-23: Moni wants to follow the
+  progress on his phone, `DECISIONS.md`). The website stays unpublished
+- Files: `app/build/*` (the headers that a page cannot set by itself), `scripts/publish/*`, `.github/workflows/publish.yml`
+- Reading list: `STACK.md`, "The first screen and the built app"; engineering → security; Cloudflare's documentation of
+  direct uploads and of headers for static assets
+- Acceptance: a commit on `main` with green checks is live without a hand; the live app has every header, opens without a
+  connection, and is not listed by search engines before the launch; a failed upload changes nothing for readers
+- Depends on: T-16, T-19
+
 **Then wave 1** ("First book": 31 modules, `ARCHITECTURE.md` §11). Its task list is written after stage 0 is
 built, because by then every task has the same shape: *scaffold the module, fill the socket, pass the kit, complete
 the card.* A module is done when: its kit and tests pass · it starts and stops with its switch · its card and TSDoc
@@ -645,7 +664,8 @@ are complete · it is on the map · the screen matrix shows nothing cut or cover
 ## 14. Not verified
 
 Nothing here has been built. The structure check has been tried on module doors in made-up files; the first real ones
-come with T-06 and T-08 (§11). The nightly removal test may be slow with 40 switchable modules. Whether one frame-time
+come with T-06 and T-08 (§11). The nightly removal test takes about half a minute a module here; how long it takes on
+GitHub's machines, and with every module built, is not measured. Whether one frame-time
 test can run reliably on CI machines is unknown. `seo-check` and `geo-check` were written for one-page forge apps and
 have not met a site with language folders. Google's crash and freeze limits for the store were not read today. The
 versions in §10 are today's npm numbers, not tested together.

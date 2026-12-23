@@ -176,10 +176,10 @@ describe("document length", () => {
 
   it("misses a document that is not there", () => {
     const { config, ...repository } = makeRepository(files);
-    const documents = new Map([["docs/TOUR.md", 100]]);
+    const documents = new Map([["docs/GONE.md", 100]]);
 
     expect(documentLength.find({ ...repository, config: { ...config, documents } })).toEqual([
-      { file: "docs/TOUR.md", text: expect.stringContaining("docs/TOUR.md is missing") as string },
+      { file: "docs/GONE.md", text: expect.stringContaining("docs/GONE.md is missing") as string },
     ]);
   });
 

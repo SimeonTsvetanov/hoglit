@@ -18,7 +18,7 @@
 {{switches}}
 
 ## How to extend it
-{{todo}} name its socket and what a new piece touches (docs/PLAN.md §4), or say what else can grow.
+{{todo}} name its socket and link its recipe in docs/EXTENDING.md, or say what else can grow.
 
 ## How to remove it
 {{removal}}

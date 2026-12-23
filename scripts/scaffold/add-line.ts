@@ -2,17 +2,17 @@
 // with the TypeScript parser and not by searching the text, so a comment, a new item or another way to break the lines
 // does not mislead it.
 import ts from "typescript";
+import {
+  type EditedFile,
+  findItems,
+  listImportStatements,
+  readDoors,
+} from "../shared/code-lists.ts";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
-import { isObject, parseObject, unusable } from "../shared/json.ts";
+import { parseObject, unusable } from "../shared/json.ts";
 import type { AwaitedFinding } from "../structure/config.ts";
+import { parseSource } from "../structure/repository.ts";
 import type { RepositoryFiles } from "./draft.ts";
-
-/** A file of the repository as a draft changes it. */
-export interface EditedFile {
-  /** Its path from the root. The messages name it, and its ending tells the parser which language it reads. */
-  readonly path: string;
-  readonly text: string;
-}
 
 /** What {@link addItem} adds, and where. */
 interface NewItem {
@@ -60,7 +60,7 @@ export function addItem(
   { path, text }: EditedFile,
   { list, item, key = item, isBefore = () => true }: NewItem,
 ): string {
-  const items = findItems(parse(path, text), list);
+  const items = findItems(parseSource(path, text), list);
   if (items === undefined) {
     throw new ExpectedFailure(
       `${path} has no \`const ${list}\` that is written out as a list, so nothing can be added to it. Write it as ` +
@@ -89,7 +89,7 @@ export function addItem(
  */
 export function addImport({ path, text }: EditedFile, { names, address }: NewImport): string {
   const statement = `import ${names} from "${address}";`;
-  const imports = listImports(parse(path, text));
+  const imports = listImportStatements(parseSource(path, text));
   const [first] = imports;
   if (first === undefined) {
     throw new ExpectedFailure(
@@ -111,16 +111,13 @@ export function addImport({ path, text }: EditedFile, { names, address }: NewImp
  * @throws {@link ExpectedFailure} when there is such a door, or `exports` does not list doors.
  */
 export function addDoor(
-  { path, text }: EditedFile,
+  file: EditedFile,
   door: { readonly name: string; readonly file: string },
 ): string {
-  const source = { name: path, nextStep: "repair it; the last working version is in git" };
-  const manifest = parseObject(text, source);
-  const { exports: doors } = manifest;
-  if (!isObject(doors)) throw unusable(source, 'has no list of doors under "exports"');
+  const { manifest, doors } = readDoors(file);
   if (door.name in doors) {
     throw new ExpectedFailure(
-      `${path} has a door "${door.name}" already. Remove it when nothing is behind it, or choose another name. ` +
+      `${file.path} has a door "${door.name}" already. Remove it when nothing is behind it, or choose another name. ` +
         "Nothing was written.",
     );
   }
@@ -161,34 +158,9 @@ export function addToCard({ path, text }: EditedFile, heading: string, line: str
   return `${text.slice(0, start)}${part.trimEnd()}\n${line}\n${next === -1 ? "" : text.slice(next)}`;
 }
 
-function parse(path: string, text: string): ts.SourceFile {
-  return ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
-}
-
-/** Finds the items of a list, or the properties of an object, that a constant of this name is written out with. */
-function findItems(node: ts.Node, name: string): ts.NodeArray<ts.Node> | undefined {
-  if (ts.isVariableDeclaration(node) && node.name.getText() === name) {
-    return itemsOf(node.initializer);
-  }
-  return ts.forEachChild(node, (child) => findItems(child, name));
-}
-
-function itemsOf(value: ts.Expression | undefined): ts.NodeArray<ts.Node> | undefined {
-  if (value === undefined) return undefined;
-  if (ts.isArrayLiteralExpression(value)) return value.elements;
-  if (ts.isObjectLiteralExpression(value)) return value.properties;
-  // `[…] as const satisfies readonly AppModule[]` holds the list one or two levels down.
-  if (ts.isAsExpression(value) || ts.isSatisfiesExpression(value)) return itemsOf(value.expression);
-  return undefined;
-}
-
 /** A property is known by its key, whatever its value is: an object cannot hold the same key twice. */
 function keyOf(node: ts.Node): string {
   return (ts.isPropertyAssignment(node) ? node.name : node).getText();
-}
-
-function listImports(source: ts.SourceFile): readonly ts.ImportDeclaration[] {
-  return source.statements.filter(ts.isImportDeclaration);
 }
 
 /**

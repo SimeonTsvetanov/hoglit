@@ -1,0 +1,50 @@
+// What the tests of the scaffold put into a copy of this repository: one draft of everything the commands can write.
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ModuleId } from "@app/core/contracts";
+import { type RepositoryCopy, succeed } from "../../shared/repository-copy.ts";
+import { MODULE_PLAN } from "../module-plan.ts";
+import { SOCKETS } from "../sockets.ts";
+
+/** The name of every piece it drafts. A real one may take any of the names that the messages show. */
+const PIECE_NAME = "made-up";
+
+/**
+ * One line of the module plan for every layer, made up, so that this test does not change when a planned module is built.
+ * They need each other, because the plan may not name a core or platform module that nobody needs.
+ */
+const PLAN_LINES: Readonly<Record<ModuleId, string>> = {
+  "feature.made-up":
+    "'Made up: it isn\\'t \"real\", and it says so in a sentence that is longer than a line of code may be', " +
+    "['core.entitlements', 'platform.made-up', 'shell.made-up'], { tier: 'free', off: 'It isn\\'t there', " +
+    "emits: ['note.changed'], hears: ['book.added', 'book.removed'], slot: 'home' }",
+  "shell.made-up": "'Made up', ['engine.made-up']",
+  "engine.made-up": "'Made up', ['core.made-up'], { tier: 'free', off: 'Nothing' }",
+  "platform.made-up": "'Made up', ['core.contracts']",
+  "core.made-up": "'Made up', ['core.contracts']",
+  "edge.made-up": "'Made up', ['core.made-up'], { off: 'Nothing' }",
+};
+
+/**
+ * Drafts a module in every layer and a piece for every socket, with the commands as anyone types them.
+ *
+ * @returns The files that the commands say they wrote or changed.
+ */
+export function draftEverything({ folder, run }: RepositoryCopy): readonly string[] {
+  const plan = join(folder, MODULE_PLAN);
+  const lines = Object.entries(PLAN_LINES).map(([id, rest]) => `  m('${id}', ${rest}),`);
+  const start = "export const MODULES = [\n";
+  writeFileSync(
+    plan,
+    readFileSync(plan, "utf8").replace(start, () => `${start}${lines.join("\n")}\n`),
+  );
+  const glossary = join(folder, "docs/GLOSSARY.md");
+  const names = Object.keys(PLAN_LINES).map((id) => `\`${id}\``);
+  writeFileSync(glossary, `${readFileSync(glossary, "utf8")}\nMade up: ${names.join(", ")}.\n`);
+  const outputs = [
+    ...Object.keys(PLAN_LINES).map((id) => run("pnpm", "new:module", id)),
+    ...SOCKETS.map(({ name }) => run("pnpm", "new:piece", name, PIECE_NAME)),
+  ].map(succeed);
+  const paths = outputs.join("\n").matchAll(/^ {2}(?:new|changed) +(\S+)$/gm);
+  return [...new Set([...paths].map(([, path = ""]) => path))];
+}

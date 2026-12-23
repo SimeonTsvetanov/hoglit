@@ -48,6 +48,8 @@
     "scripts/new-module.ts",
     "scripts/new-piece.ts",
     "scripts/public/main.ts",
+    "scripts/recipe-test.ts",
+    "scripts/removal-test.ts",
     "scripts/structure/main.ts",
     "tests/e2e/matrix/browser/browser-checks.ts"
   ],

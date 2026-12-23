@@ -1,4 +1,4 @@
-# The set-up that every job of ci.yml begins with, after its checkout: Node, pnpm, the installed packages.
+# The set-up that every job which runs our code begins with, after its checkout: Node, pnpm, the installed packages.
 name: Set up the workspace
 description: Installs Node, pnpm and the packages of the lockfile
 

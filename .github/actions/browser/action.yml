@@ -1,0 +1,19 @@
+# The browser for a job that opens the app, after our action `setup`. Give the step that calls it `timeout-minutes`: a
+# step in here cannot have a limit of its own, and the mirror with the system libraries can hang.
+name: Install the browser
+description: Installs the browser that belongs to the installed Playwright, from GitHub's cache when it is there
+
+runs:
+  using: composite
+  steps:
+    - id: playwright
+      run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
+      shell: bash
+    # Each version of Playwright brings its own browser. The key also names the browsers: a cache is never rewritten.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+    # Downloads only what the cache lacks.
+    - run: pnpm exec playwright install --with-deps --no-shell chromium
+      shell: bash
