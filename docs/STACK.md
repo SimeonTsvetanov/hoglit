@@ -76,10 +76,11 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
   gives away no type of Node, which would bring Node into core.
 - **The build target is ES2024**, the same as the type-check target, so the checked code is the shipped code.
 - **Supported browsers:** Chrome, Edge and Android's WebView from 119, Safari from 17.4, also on the iPhone, Firefox from
-  121. They are the first with `Promise.withResolvers` and `Object.groupBy`, the newest calls of ES2024 that a screen is
-  likely to use. The styles need less: their size containers came with 105, 16 and 110, and Vite writes nested rules out.
-  Read on 2026-12-23 in MDN's compatibility data, 8.1.14. Tried are the newest Chromium, Firefox
-  and WebKit that Playwright brings, not the oldest ones named here.
+  125. `Promise.withResolvers` and `Object.groupBy`, the newest calls of ES2024 that a screen is likely to use, came with
+  119, 17.4 and 121. Firefox 125 is a decision (`DECISIONS.md`, 2026-12-23, wave 1, answer 13), taken for
+  `Intl.Segmenter`; `core.text` has a rule of its own since W1-12 and does not call it. The styles need less: their size
+  containers came with 105, 16 and 110, and Vite writes nested rules out. Read on 2026-12-23 in MDN's compatibility data,
+  8.1.14. Tried are the newest Chromium, Firefox and WebKit that Playwright brings, not the oldest ones named here.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its

@@ -98,7 +98,7 @@ One line per name; a name used in several layers has one line that covers them a
 | storage | `platform.storage` | records and small settings in IndexedDB, book files in OPFS (DECISIONS, 2026-12-23, wave 1, answer 1) |
 | sync | `core.sync`, `feature.sync` | core merges change logs from several devices without losing anything; the feature keeps places, highlights and notes on every device |
 | system | `platform.system` | haptics, sounds, the local reminder, widget data |
-| text | `core.text` | sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection |
+| text | `core.text` | sentences with their abbreviations and dialogue dashes, the number of characters and words, hyphenation points, Cyrillic charset detection |
 | voice | `platform.voice` | the phone's own voices |
 | window | `platform.window` | the window: its size, a hinge that divides it, how the device is held |
 | words | `shell.words` | the app's texts in English and Bulgarian, one small file per module. "My words" is the reader's list of looked-up words |
@@ -146,9 +146,11 @@ The words after the dot, for a new event to reuse:
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
 | chapter | in a text, one part of the file in its reading order, counted from 0; a title page is one too, and what the book itself calls a chapter is an entry of the contents. In a recording, one part of its chapter list. `chapter.ended` says it was finished | `locator.ts`, EVENTS |
 | character | in a text, one UTF-16 unit, as `length` counts it: a letter is one, most emoji are two or more | `locator.ts` |
+| word | in a text, what holds a letter or a digit and ends at a gap, a dash or an ellipsis: "по-добре" is one | `core.text` |
+| sentence | in a text, the part of one heading or paragraph up to a stop behind which a new one begins; the gap behind it belongs to it, the dash of a dialogue to the next | `core.text`, `samples/README.md` |
 | place | where the reader is in an edition; never a page number. In the room (`room.changed`, `core.items`) it is the spot where an item stands | ARCHITECTURE §2, MODULES, EVENTS, SPEC DEF-05 |
 | `Locator` | how a place is written: chapter, characters before it, the words around it, progress inside the chapter, and the version of the counting rule | ARCHITECTURE §2, `locator.ts` |
-| counting rule | which characters of a text count, so that a number of characters means the same everywhere; it has a version | `adr/001-what-a-reader-keeps.md` |
+| counting rule | which characters of a text count, so that a number of characters means the same everywhere; it has a version | `adr/001-what-a-reader-keeps.md`, `core.text` |
 | outline | what the app knows of a counted text without opening the file: the length of each chapter and the contents | `edition.ts` |
 | point | a place reduced to chapter and characters, counted by the rule of the outline at hand; only to measure with, never stored | `sessions/text-length.ts` |
 | position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |

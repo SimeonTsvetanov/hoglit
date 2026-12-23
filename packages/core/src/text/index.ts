@@ -1,0 +1,10 @@
+// The door of core.text, imported as "@app/core/text". What others may use is named here, one by one.
+export {
+  COUNTING_RULE,
+  countCharacters,
+  countedText,
+  countWords,
+  offsetAfter,
+} from "./counting.ts";
+export { coreText } from "./module.ts";
+export { splitSentences } from "./sentences.ts";

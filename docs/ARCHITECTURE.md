@@ -371,7 +371,8 @@ in the forge repository, 360 × 640, 18 px text, two-line tolerance, generated B
 So sentence-aware pages work on top of ordinary browser columns and do not need a layout engine of
 our own. Long chapters are too slow to do at once, so the page being read comes first and the rest
 is done in the background. Still untested: Safari, real books with images, tables and footnotes, and
-real phones. `Intl.Segmenter` also needs our list of Bulgarian abbreviations.
+real phones. The spike used `Intl.Segmenter`; the app finds sentences by a rule of its own, in `core.text`
+(`DECISIONS.md`, 2026-12-23, W1-12).
 
 ### Read ⇄ Listen
 

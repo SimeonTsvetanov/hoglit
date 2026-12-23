@@ -1171,3 +1171,21 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   end is never turned and has no words. With its minutes a reader of 238 words a minute who reads for ten and leaves the book
   open was learned as 156, and more sessions did not correct it. Step 006 may still change, and what was not recorded cannot be
   recovered. Not checked: the study itself, which could not be opened from here; any measured speed in Bulgarian.
+- 2026-12-23 · W1-12, `core.text`. (1) Sentences are found by a rule of our own and not by `Intl.Segmenter`. (2) It gets
+  one heading or paragraph at a time; a line break is a space. (3) The abbreviations are a table by language, in two
+  lists: never the last word, and no end only before a number. A text gets the rows of its language and those of every
+  other alphabet, and an unknown language gets all; with English and Bulgarian every text gets all rows. (4) A capital
+  letter before a point is an initial, but "I" is not. (5) Counting rule 1 is what adr/001 says, and nothing more: only
+  soft hyphens do not count, and nothing is joined or tidied. (6) A word ends at a gap, a dash or an ellipsis and holds
+  a letter or a digit. (7) The oldest Firefox is written down as 125 (wave 1, answer 13), although its reason has gone
+  with (1).
+  · (1) on the 259 sentences of the three marked texts, Node 22.23.5 and 24.24.0 (ICU 78.3), `Intl.Segmenter` alone
+  misses 8 ends and makes 42 false ones, with the corrections of the prototype 9 and 5, our rule 1 and 2. And its answer
+  may change with a browser or its version: a page would then begin elsewhere, and a recording lose its sentence. What
+  is a letter or a stop our rule asks the browser too, but for English and Bulgarian that is settled. (2) the text of an
+  HTML body does not say where a paragraph ends, and an empty line in the source means nothing there. (3) "No." and
+  "тел." are words too; many files name a wrong language, and rows in other letters do no harm. (4) "So do I." is more
+  frequent than Newton. (5) every other change would make a place more than a difference of two offsets. (6) old books
+  write no space around a long dash. (7) an answer of Moni is not taken back here; going back to 121 is his to decide.
+  Not checked: Safari and Firefox; a real phone; more than samples of texts that nobody marked. Chinese, Japanese and
+  Thai have too few words, because they write no gaps.
