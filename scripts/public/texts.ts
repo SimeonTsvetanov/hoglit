@@ -34,7 +34,7 @@ export function fillTexts(
   facts: AppFacts,
   home: HomeTexts = HOME_TEXTS[language],
 ): FilledTexts {
-  const fill = fillWith(facts);
+  const fill = fillWith(facts, language);
   const about = fillDeep(facts.about[language], fill, `"about.${language}" of app.config.ts`);
   const { unreleased, ...texts } = fillDeep(home, fill, `site/pages/home/${language}.ts`);
   const isReleased = facts.platforms.some(isAvailable);
@@ -81,8 +81,13 @@ function listProLines(
   });
 }
 
-/** Puts the facts into every text of a value, however deep it lies. The shape stays, so the type does too. */
-function fillDeep<Value>(value: Value, fill: Fill, place: string): Value {
+/**
+ * Puts the facts into every text of a value, however deep it lies. The shape stays, so the type does too.
+ *
+ * @param place - Where the texts are written, for the message.
+ * @throws {@link ExpectedFailure} when a text is empty or does not fit the facts.
+ */
+export function fillDeep<Value>(value: Value, fill: Fill, place: string): Value {
   return JSON.parse(JSON.stringify(value), (key, item: unknown) => {
     if (typeof item !== "string") return item;
     if (item.trim() !== "") return fill(item);

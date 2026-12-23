@@ -19,8 +19,20 @@ async function openApp(page: Page, address = "/prepared-app/"): Promise<void> {
 }
 
 for (const reader of [
-  { locale: "en-GB", title: "Welcome", start: "Start", shelf: "Shelf" },
-  { locale: "bg-BG", title: "Добре дошли", start: "Старт", shelf: "Рафт" },
+  {
+    locale: "en-GB",
+    title: "Welcome",
+    privacy: "What the app keeps, and what reaches us",
+    start: "Start",
+    shelf: "Shelf",
+  },
+  {
+    locale: "bg-BG",
+    title: "Добре дошли",
+    privacy: "Какво се пази и какво стига до нас",
+    start: "Старт",
+    shelf: "Рафт",
+  },
 ]) {
   test.describe(`a new reader whose phone speaks ${reader.locale}`, () => {
     test.use({ locale: reader.locale });
@@ -30,9 +42,9 @@ for (const reader of [
     }) => {
       await openApp(page);
       await expect(page.getByRole("heading", { name: reader.title })).toBeFocused();
-      for (const name of ["English", "Български", reader.start]) {
+      for (const name of ["English", "Български", reader.privacy, reader.start]) {
         await page.keyboard.press("Tab");
-        await expect(button(page, name)).toBeFocused();
+        await expect(page.locator(":focus")).toHaveText(name);
       }
       await page.keyboard.press("Enter");
       await expect(firstRun(page)).toHaveCount(0);

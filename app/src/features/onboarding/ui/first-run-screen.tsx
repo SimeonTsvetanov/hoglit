@@ -1,9 +1,10 @@
 // The first run: what a new reader sees before the shelf.
+import { privacyPath } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import type { ReactNode } from "react";
 import { closeScreen, type PartProps, Screen, useHasScreen } from "../../../shell/layers/index.ts";
-import { Button, Water } from "../../../shell/look/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { Button, TextLink, Water } from "../../../shell/look/index.ts";
+import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { FIRST_RUN } from "../first-run.ts";
 import { onboardingWords } from "../words.ts";
 import { LanguageSection } from "./language-section.tsx";
@@ -12,6 +13,7 @@ import "./first-run-screen.css";
 /** Asks for the language, then gives way to the shelf that lies below it. */
 export function FirstRunScreen({ context }: PartProps): ReactNode {
   const say = useWords(onboardingWords);
+  const [language] = useLanguage();
   // Settings can be missing in a build, and the note may not promise a place that is not there.
   const hasSettings = useHasScreen("main.settings");
   const start = async (): Promise<void> => {
@@ -42,6 +44,8 @@ export function FirstRunScreen({ context }: PartProps): ReactNode {
         {/* TODO(wave 1): here, on the water, sits the hedgehog, and the title is the drawn one (S6). */}
         <div className="onboarding-actions">
           <LanguageSection />
+          {/* Above Start: whoever wants to know what the app keeps can read it before beginning. */}
+          <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
           <Button kind="main" onClick={() => void start()}>
             {say("firstRun.start")}
           </Button>

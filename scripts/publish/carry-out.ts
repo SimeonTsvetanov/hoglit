@@ -6,6 +6,7 @@ import type { LiveApp } from "./ask-live.ts";
 import type { BuiltFile } from "./built-files.ts";
 import { describeSuccess, findDifferences, refuseDifferences } from "./live-check.ts";
 import type { Clock } from "./look-again.ts";
+import { refuseOpenFacts } from "./open-facts.ts";
 import { describePlan } from "./plan.ts";
 import { publishApp } from "./publish-app.ts";
 import { requireSettings, takeSettings } from "./settings.ts";
@@ -38,7 +39,9 @@ export async function carryOut(options: string, surroundings: Surroundings): Pro
     case "": {
       // Before the build, so that a missing setting is said at once.
       const ask = connectToCloudflare(requireSettings(settings), fetch);
-      await publishApp({ files: build(), live, ask, clock, say });
+      const files = build();
+      refuseOpenFacts(files);
+      await publishApp({ files, live, ask, clock, say });
       return;
     }
     case "--dry-run":

@@ -65,7 +65,7 @@ interface VersionServer {
 export async function startServer(folder: string): Promise<VersionServer> {
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://localhost");
-    const file = join(running.serve(pathname), pathname === "/" ? "index.html" : pathname);
+    const file = join(running.serve(pathname), pathname.replace(/\/$/, "/index.html"));
     if (!existsSync(file)) {
       response.writeHead(404).end();
       return;

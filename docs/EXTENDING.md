@@ -216,11 +216,21 @@ A real one to read: the language, in [onboarding](../app/src/features/onboarding
 +  settings: () => import("./ui/tea-section.tsx").then((file) => file.TeaSection),
 ```
 
+**Step 4.** The way to the privacy page stays the last section: the draft put the new module behind it.
+
+```diff
++++ app/src/modules.ts
++  featureTea,
+   // Last, against the alphabet: Settings shows the sections in this order, and what can be set comes before what is read.
+   featureHelp,
+-  featureTea,
+```
+
 **Proof.**
 
 ```sh
 pnpm typecheck
-pnpm test scripts/words
+pnpm test scripts/words app/test/settings-order
 ```
 
 **Forgotten.**
@@ -229,6 +239,7 @@ pnpm test scripts/words
 Without step 1, pnpm test scripts/words says: section.title
 Without step 2, pnpm typecheck says: "section.kind"
 Without step 3, pnpm structure says: app/src/features/tea/ui/tea-section.tsx is imported by nothing
+Without step 4, pnpm test app/test/settings-order says: Move its line in app/src/modules.ts above the comment there
 ```
 
 ### A kind of record
@@ -306,11 +317,31 @@ rm packages/platform/src/storage/steps/*-add-tea-cup.test.ts
 pnpm generate
 ```
 
+**Step 5.** The kind on the privacy page, in words for the reader. What the page says about it has to be true from the
+commit that writes the first record.
+
+```diff
++++ site/pages/privacy/en.ts
+   keptRecords: {
++    teaCup: "Whether you have drunk the tea.",
+```
+
+```diff
++++ site/pages/privacy/bg.ts
+   keptRecords: {
++    teaCup: "Дали чаят е изпит.",
+```
+
+```sh
+pnpm public:write
+```
+
 **Proof.**
 
 ```sh
 pnpm test packages/platform/src/storage/steps app/test/stored-kinds
 pnpm generate --check
+pnpm public:check
 ```
 
 **Forgotten.** Step 4 is missed only until other code uses the kind. From then on nothing turns red: `docs/DATA.md` lacks
@@ -320,6 +351,7 @@ the kind, and no test compares it with the storage steps.
 Without step 2, pnpm test app/test/stored-kinds says: teaCup fits the storage steps
 Without step 3, pnpm typecheck says: Cannot find module './tea-cup.ts'
 Without step 4, pnpm structure says: app/src/features/tea/tea-cup.ts is imported by nothing
+Without step 5, pnpm test app/test/stored-kinds says: Name each kind under keptRecords
 ```
 
 ### An opening step
@@ -863,10 +895,12 @@ find app/src packages/*/src -path '*/words/en.json' | sed 'p;s/en\.json$/eo.json
 +    eo: () => import("./words/eo.json"),
 ```
 
-**Step 5.** The website: its texts, its name and region, the letters it needs, and the sentence about the app.
+**Step 5.** The website and the privacy page: their texts, the name and region of the language, the letters it needs, the
+sentence about the app, and the name of its owner.
 
 ```sh
 cp site/pages/home/en.ts site/pages/home/eo.ts
+cp site/pages/privacy/en.ts site/pages/privacy/eo.ts
 ```
 
 ```diff
@@ -885,6 +919,24 @@ cp site/pages/home/en.ts site/pages/home/eo.ts
 +++ scripts/public/texts.ts
 -export const HOME_TEXTS: Readonly<Record<AppLanguage, HomeTexts>> = { en: HOME_EN, bg: HOME_BG };
 +export const HOME_TEXTS: Readonly<Record<AppLanguage, HomeTexts>> = { en: HOME_EN, bg: HOME_BG, eo: HOME_EO };
+```
+
+```diff
++++ site/pages/privacy/eo.ts
+-export const PRIVACY_EN: PrivacyTexts = {
++export const PRIVACY_EO: PrivacyTexts = {
+```
+
+```diff
++++ scripts/public/privacy-page.ts
+ import { PRIVACY_EN } from "../../site/pages/privacy/en.ts";
++import { PRIVACY_EO } from "../../site/pages/privacy/eo.ts";
+```
+
+```diff
++++ scripts/public/privacy-page.ts
+   bg: PRIVACY_BG,
++  eo: PRIVACY_EO,
 ```
 
 ```diff
@@ -908,6 +960,13 @@ cp site/pages/home/en.ts site/pages/home/eo.ts
 +    },
 ```
 
+```diff
++++ app.config.ts
+   owner: {
+     name: {
++      eo: "[NAME]",
+```
+
 **Step 6.** The documents, the store texts, and the lines that have become too long.
 
 ```sh
@@ -925,8 +984,8 @@ pnpm public:check
 pnpm build
 ```
 
-**By hand.** Translate the new word files and the new home page. Then `pnpm typecheck` and `pnpm test` list the tests
-whose made-up modules and pages have texts in every language: each needs its line too.
+**By hand.** Translate the new word files, the new home page and the new privacy page. Then `pnpm typecheck` and `pnpm
+test` list the tests whose made-up modules and pages have texts in every language: each needs its line too.
 
 **Forgotten.**
 

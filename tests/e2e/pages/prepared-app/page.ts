@@ -1,7 +1,7 @@
 // A composition root for tests, never shipped: the app as it ships, over a storage that a spec prepares. What it keeps
 // outlives a reload, so a spec can start the app again, or lay a record in it before the first start.
 // The address asks for more: `?storage=<name in STORAGES>` gives the storage a fault, `?without=<module id>` builds the
-// app without that module.
+// app without that module, and can stand there more than once.
 import "../../../../app/src/app.css";
 import { type StoragePort, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
@@ -61,16 +61,19 @@ const spoil = STORAGES.get(storageName);
 if (spoil === undefined) {
   throw new Error(`No storage is called "${storageName}": write a name from STORAGES in the spec.`);
 }
-const without = asked.get("without");
-if (without !== null && !MODULES.some(({ id }) => id === without)) {
-  throw new Error(`No module is called "${without}": write an id from MODULES after ?without=.`);
+const without = new Set(asked.getAll("without"));
+const unknown = [...without].filter((name) => !MODULES.some(({ id }) => id === name));
+if (unknown.length > 0) {
+  throw new Error(
+    `No module is called "${unknown.join(", ")}": write an id from MODULES after ?without=.`,
+  );
 }
 
 const storage = spoil(
   createMemoryStorage({ cells: new LastingCells(Object.entries(sessionStorage)) }),
 );
 const registry = startRegistry({
-  modules: MODULES.filter(({ id }) => id !== without),
+  modules: MODULES.filter(({ id }) => !without.has(id)),
   bodies: [storagePort.bind(storage), windowPort.bind(createWebWindow())],
   dormant: DORMANT,
   hasPro: false,

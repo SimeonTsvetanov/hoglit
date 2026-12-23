@@ -8,6 +8,7 @@ them by name, so changing the look changes every screen. It also has the pieces 
 `app/src/shell/look/index.ts`.
 - `Button`: the button, `kind="main"` for the one thing most readers want. `Water`: the still water of the tide, on which
   the lower part of a screen stands.
+- `TextLink`: a quiet link, such as the one to the privacy page.
 - `isStill()`: whether nothing may move, for code that moves something. CSS does not ask: its times are 0 then.
 - `LOOKS`, `Look`: the looks of this build. `shellLook`: the manifest.
 
@@ -24,8 +25,8 @@ None: without a look there is no colour and no font.
 
 ## How to extend it
 **A look.** Copy `looks/glass.css` under the new name and change its values, never their names; add the name to `LOOKS` and one
-`@import` to `look.css`. `app/test/styles.test.ts` compares the names and refuses a colour anywhere else; the screen matrix
-shows whether every text can be read. A look that never moves sets its times to `0ms`.
+`@import` to `look.css`. `app/test/styles.test.ts` compares the names and refuses a colour anywhere else, except in the
+evening of the privacy page; the screen matrix shows whether every text can be read. A look that never moves sets its times to `0ms`.
 **A value.** Add it to every look; a time, `--look-time-…`, also to the block for less motion in `look.css`. A size or a
 space that no look changes belongs to `design/tokens.css`.
 **A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no class and no

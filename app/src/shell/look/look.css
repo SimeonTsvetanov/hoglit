@@ -2,6 +2,7 @@
 @import "./looks/glass.css";
 @import "./fonts.css";
 @import "./ui/button.css";
+@import "./ui/text-link.css";
 @import "./ui/water.css";
 
 /* Stronger than any look: when the reader asks for less motion, no look has time to move. isStill reads the same value.

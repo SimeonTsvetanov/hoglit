@@ -1,12 +1,12 @@
 // The home page: plain HTML that needs no script.
-import { APP_LANGUAGES, type AppLanguage } from "@app/core/contracts";
+import { APP_LANGUAGES } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
 import type { Section, SectionId } from "../../site/pages/home/texts.ts";
 import { mailAddress, siteAddress } from "./addresses.ts";
 import { renderGetTheApp } from "./get-the-app.ts";
 import { renderHead, type PageSources } from "./head.ts";
 import { html, joinHtml, type Html } from "./html.ts";
-import { LANGUAGES, renderLanguageLink } from "./languages.ts";
+import { renderLanguageLink, sayDate } from "./languages.ts";
 import { describeApp } from "./structured-data.ts";
 import { fillTexts, type FilledTexts } from "./texts.ts";
 
@@ -153,12 +153,4 @@ function renderFooter(facts: AppFacts, texts: FilledTexts, changedOn: string): H
       ${texts.changedOn} <time datetime="${changedOn}">${sayDate(changedOn, texts.language)}</time>
     </p>
   </footer>`;
-}
-
-/** Writes a day as the readers of a language say it: "23 December 2026". */
-function sayDate(day: string, language: AppLanguage): string {
-  const { locale } = LANGUAGES[language];
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
-    new Date(day),
-  );
 }

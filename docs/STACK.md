@@ -125,24 +125,26 @@ when the screens are tested in them (T-17). The tests that use `Storage.override
 script has to run before the first paint. A part that opens later imports its own style file; the door of a module never
 does, or Node could not load it. `app/test/styles.test.ts` holds what makes a look replaceable: all looks set the same
 names, every name that is used exists, every time is 0 for a reader who asks for less motion, and no other style file has
-a colour. In a component lint refuses a colour in an attribute, such as `fill`, and the `style` prop; `shell.layers` and
+a colour, except the evening of the privacy page. In a component lint refuses a colour in an attribute, such as `fill`, and the `style` prop; `shell.layers` and
 `shell.motion` may use that prop, but not for a colour.
 
-**Plugins of our own** in `app/build/` finish the page. Each has its tests in `app/test/`, with made-up builds.
+**Plugins of our own** in `app/build/` finish the pages. Each has its tests in `app/test/`, most of them with made-up
+builds.
 
 | Plugin | What it does | Fails the build when |
 |---|---|---|
-| `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` in every language, from the word files | the page has no such place, or a text is missing |
+| `privacy-pages.ts` | puts the privacy page beside the app in every language; "The privacy page" below tells more | a text is empty or names an unknown fact |
+| `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` of the app's page in every language, from the word files | the page has no such place, or a text is missing |
 | `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `offline.ts` | builds the service worker with the list of all files and their SHA-256 | all files together weigh more than 300 KB (gzip) |
 
 **The service worker** (`app/service-worker/`) keeps the whole app at the first visit, parts never opened and both
-languages too. It stands behind three rules. A version is kept whole or not at all: the browser compares each file
-with its hash, so a release in the middle of the download leaves nothing. Two versions never mix: each has its own
-cache, named after what is in it, and a new one waits until every window of the old one is closed. An address we do not
-have goes to the network; without one, a page address opens the app. The pictures in `app/public/icons` are not kept:
-only the phone asks for them, when it installs the app.
+languages too. It stands behind three rules. A version is kept whole or not at all: the browser compares each file with
+its hash, so a release in the middle of the download leaves nothing. Two versions never mix: each has its own cache,
+named after what is in it, and a new one waits until every window of the old one is closed. An address we do not have
+goes to the network; without one, a page address opens the app, unless a page is kept there. The pictures in
+`app/public/icons` are not kept: only the phone asks for them, when it installs the app.
 
 **What only a header can say** stands in `app/build/server-headers.ts`: the policy of the page once more with
 `frame-ancestors`, the other security headers, and how long a browser may keep each file. The server sends them with every
@@ -152,17 +154,51 @@ get there.
 Not in place: Trusted Types are not switched on. `serviceWorker.register` asks for a trusted address, and that is a policy
 of its own.
 
-**Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 87 KB, styles 2 KB, page 1 KB, fonts
-66 KB; all files kept offline 166 KB, 2.5 KB of them the licence texts. `tests/e2e/shipped/opening.spec.ts` fails above
-125 KB of script and above 170 KB for script, styles and page together (PLAN §9.4). The two fonts are not in the second
-number: the text is readable without them. English readers load the Cyrillic one too, 26 KB, because the hidden start note
-is also in Bulgarian; `font-family: system-ui` on `.start-note` would spare them that.
+**Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 91 KB, styles 3 KB, page 1 KB,
+fonts 66 KB; all files kept offline 177 KB, 6 of them the privacy page and 2.5 the licence texts.
+`tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together (PLAN
+§9.4). The two fonts are not in the second number: the text is readable without them. English readers load the Cyrillic one
+too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note` would spare them that.
 
 **The icon** is drawn once, in `app/public/icon.svg`. `pnpm icons:write` makes the four PNG files from it with the
 browser of the tests; run it after a change to the drawing.
 
 **Tests of the built app in a browser** lie in `tests/e2e/shipped/`, one file per subject. The worker answers before
 Playwright's `page.route` does: a test that changes or blocks an answer needs `test.use({ serviceWorkers: "block" })`.
+
+## The privacy page
+
+`/privacy/` in English and `/privacy/bg/` in Bulgarian, beside the app and on its address. The addresses are permanent,
+because listings in stores will name them; `privacyPath` in `core.contracts` decides them. The first run and Settings
+lead there.
+
+**It needs no script.** It has to open also where the app does not start. `scripts/public/privacy-page.ts` makes it from
+the texts in `site/pages/privacy/` and the facts, and `app/build/privacy-pages.ts` hands it to Vite as one more entry.
+So the policy, the fonts, the headers and the offline copy are those of the app, with no way of its own for any of them.
+Its styles, `privacy-page.css`, take their values from the look. The app has no evening look yet: until it has, the three
+values for the evening are in `privacy-page-evening.css`.
+
+**It says only what is true today.** Whoever makes the app keep, send or show to somebody something new changes the
+texts in the same commit, in every language, and runs `pnpm public:write`, which gives the page its new date.
+
+| What changes | Who notices |
+|---|---|
+| a new kind of record | `app/test/stored-kinds.test.ts`: each kind that the app can write has its words under `keptRecords` |
+| a kind that the page names and the storage never had | the same test |
+| a kind that nobody writes any more | nobody: take its words out of `keptRecords`. A test would also fail where a module is only tried without |
+| something kept that is no record, such as a book file or a font (`platform.files`) | nobody: give it words beside `keptFiles`, in the commit that first keeps one |
+| the first module with a personal switch | the same test, which then asks for `personalSwitch`; today nothing can write one |
+| a new address the app talks to | nobody. The policy refuses the address until it stands at `connect-src` in `security-policy.ts`, and the comment there names the page |
+| Cloudflare switches its network error reports on again (the headers `NEL` and `Report-To`) | `pnpm publish:check`, also at the end of each publication. "Only this" is true only without them |
+| what a kind of record holds, a new company, a longer time | nobody: read the page |
+
+**An open fact** is written in square brackets in `app.config.ts`, as `[NAME]`, and our pages use such brackets for nothing
+else. `pnpm verify` stays green with one, so
+that work goes on. `pnpm publish:app` builds, finds it in a page and stops before it asks Cloudflare for anything
+(`scripts/publish/open-facts.ts`). `--dry-run` and `pnpm publish:check` publish nothing and do not ask.
+
+**Known and left so.** Somebody who opens only this page and never the app has no copy for later: a page without a
+script cannot start the service worker.
 
 ## Publishing the app
 

@@ -8,6 +8,8 @@ import type { Plugin } from "vite";
 
 /** The word files of `shell.layers`, which owns APP_NOT_STARTED. */
 const WORDS = join(import.meta.dirname, "../src/shell/layers/words");
+/** The page of the app, as Vite names it in the build and while developing. */
+const APP_PAGE = "/index.html";
 /** The place in the page that the app draws into. */
 const EMPTY_APP = '<div id="app"></div>';
 
@@ -15,7 +17,9 @@ const EMPTY_APP = '<div id="app"></div>';
 export function addStartNote(): Plugin {
   return {
     name: "start-note",
-    transformIndexHtml: (page) => {
+    transformIndexHtml: (page, { path }) => {
+      // A page beside the app needs no script, so there is nothing that could fail to open.
+      if (path !== APP_PAGE) return page;
       if (!page.includes(EMPTY_APP)) {
         throw new Error(
           `The page has no ${EMPTY_APP}, so a reader whose app does not open would see nothing. ` +

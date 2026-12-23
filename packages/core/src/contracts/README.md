@@ -10,7 +10,7 @@ An unknown event, layer or field does not compile. A misspelt module name (`feat
 - `ModuleContext`, `SendEvent`, `ListenerOf`: what the shell gives a module, and how a module hears.
 - `definePort`, `KitCheck`: a port as a value, and one promise of a kit. `createSubscribers`: the list behind `subscribe`.
 - `Result`, `Failure`, `ERROR_CODES`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, and their words.
-- `defineWords`, `WordFiles`, `WordFile`: the texts of a module. `INTERNAL_ID`: the app's permanent name.
+- `defineWords`, `WordFiles`, `WordFile`: texts of a module. Permanent: `INTERNAL_ID`, `privacyPath` (where that page stands).
 - `defineRecord`, `defineFact`, `Stored`: kinds of stored records, each with its `check`. `filledTextField`,
   `wholeNumberField`, `refusalOf`: fields of a kind that name themselves when they are refused.
 - `Locator`, `Edition`, `Session` with `locatorField`, `EDITION_FIELDS`, `SESSION_FIELDS`: stored forms that layers share.

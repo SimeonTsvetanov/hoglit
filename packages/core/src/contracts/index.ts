@@ -33,6 +33,7 @@ export type {
 export { coreContracts } from "./module.ts";
 export { definePort } from "./port.ts";
 export type { BoundBody, Port } from "./port.ts";
+export { privacyPath } from "./privacy-path.ts";
 export { defineFact, defineRecord } from "./record.ts";
 export type { FactKind, RecordKind, Stored, StoredRecord } from "./record.ts";
 export type { Failure, Result } from "./result.ts";

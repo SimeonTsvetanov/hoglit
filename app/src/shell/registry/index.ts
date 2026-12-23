@@ -4,6 +4,6 @@ export type { AppModule } from "./app-module.ts";
 export { shellRegistry } from "./module.ts";
 export { startRegistry } from "./registry.ts";
 export type { Registry, RegistryOptions } from "./registry.ts";
-export { PERSONAL_SWITCH } from "./switches.ts";
+export { hasSwitch, PERSONAL_SWITCH } from "./switches.ts";
 export type { SwitchStates } from "./switches.ts";
 export { RegistryContext, useRegistry, useRunningModules } from "./use-registry.ts";

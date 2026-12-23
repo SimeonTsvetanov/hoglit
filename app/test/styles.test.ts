@@ -9,12 +9,26 @@ import { findStyleProblems } from "./styles.ts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8");
 
+/** The privacy page in the evening has colours of its own until the app has an evening look. */
+const EVENING = "privacy-page-evening.css";
+
 describe("the styles of the app", () => {
   it("leave every colour to the looks, which all set the same names", () => {
-    const paths = globSync("{app/src,design}/**/*.css", { cwd: ROOT });
+    const paths = globSync("{app/{src,build},design}/**/*.css", { cwd: ROOT }).filter(
+      (path) => !path.endsWith(EVENING),
+    );
     const files = new Map(paths.map((path) => [path.replaceAll("\\", "/"), read(path)]));
     expect([...files.keys()]).toContain("design/tokens.css");
     expect(findStyleProblems({ looks: LOOKS, files })).toEqual([]);
+  });
+
+  it("leave the privacy page in the evening no name that the look does not have", () => {
+    const namesIn = (path: string): readonly string[] => read(path).match(/--[\w-]+(?=:)/g) ?? [];
+    const names = namesIn(`app/build/${EVENING}`);
+    expect(names).toContain("--look-ink");
+    expect(namesIn("app/src/shell/look/looks/glass.css")).toEqual(
+      expect.arrayContaining([...names]),
+    );
   });
 
   it("give the phone the colour of the look that the page begins with", () => {

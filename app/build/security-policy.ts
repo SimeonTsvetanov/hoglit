@@ -5,7 +5,8 @@ import type { Plugin } from "vite";
 /**
  * Only our own files, and nothing written into the page: neither an inline script nor an inline `style`.
  *
- * What is not named falls under `default-src 'none'`. A port that talks to a server adds its address to `connect-src`.
+ * What is not named falls under `default-src 'none'`. A port that talks to a server adds its address to `connect-src`,
+ * and what it sends to the privacy page, in the same commit.
  *
  * @remarks
  * A page cannot say who may show it in a frame (`frame-ancestors`), and its policy does not reach the service worker. So

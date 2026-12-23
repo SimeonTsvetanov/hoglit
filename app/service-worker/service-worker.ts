@@ -48,8 +48,19 @@ async function forgetOldBuilds(): Promise<void> {
 }
 
 /**
+ * Finds the page for an address that is not kept. Without its last slash, `/privacy`, a page is found all the same: with a
+ * connection the server would lead there. Any other address opens the app.
+ */
+async function findPage(store: Cache, { url }: Request): Promise<Response | undefined> {
+  // A whole address, because a path that begins with two slashes would be read as the name of another server.
+  const page = new URL(url);
+  page.pathname += "/";
+  return (await store.match(page.href, { ignoreSearch: true })) ?? (await store.match("/"));
+}
+
+/**
  * Answers with the kept file, whatever the address says after a question mark. What is not kept comes from the network, so
- * a wrong address gives the server's own answer. Without a connection such an address opens the app.
+ * a wrong address gives the server's own answer. Without a connection a page is looked for.
  */
 async function answer(request: Request): Promise<Response> {
   const store = await caches.open(STORE);
@@ -59,7 +70,7 @@ async function answer(request: Request): Promise<Response> {
   try {
     return await fetch(request);
   } catch (cause: unknown) {
-    const page = request.mode === "navigate" ? await store.match("/") : undefined;
+    const page = request.mode === "navigate" ? await findPage(store, request) : undefined;
     if (page === undefined) throw cause;
     return page;
   }

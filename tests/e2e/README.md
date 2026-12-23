@@ -53,7 +53,11 @@ window as the screen opens: a loop and an animation are found everywhere.
 | the same four | 200 % | the smallest only: it has the least room |
 | `rest`, `focusRing`, `textSize`, `keyboard` | 100 % only | all |
 
-So never tried: 200 % in any window but the smallest, and the last four checks with larger text (`textSize` doubles the
+`shipped/privacy.spec.ts` runs them on the privacy page too, which is no screen: `cut`, `covered`, `contrast` and
+`targets` in every window, language and colour scheme, and in the smallest window also `rest`, `focusRing`, `textSize`
+and text at 200 %.
+
+So never tried on a screen: 200 % in any window but the smallest, and the last four checks with larger text (`textSize` doubles the
 letters itself). Nothing else is left out.
 
 On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each: 50 s, two at a time, on a

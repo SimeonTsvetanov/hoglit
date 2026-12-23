@@ -21,3 +21,11 @@ export function renderLanguageLink(language: AppLanguage, path: SitePath): Html 
     >${ownName}</a
   >`;
 }
+
+/** Writes a day, `2026-12-23`, as the readers of a language say it: "23 December 2026". */
+export function sayDate(day: string, language: AppLanguage): string {
+  const { locale } = LANGUAGES[language];
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(day),
+  );
+}

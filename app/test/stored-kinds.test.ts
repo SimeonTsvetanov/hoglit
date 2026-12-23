@@ -1,13 +1,18 @@
-// Every kind of record that a module offers fits the storage steps, and what an older app has stored still opens with it.
+// Every kind of record that a module offers fits the storage steps, what an older app has stored still opens with it, and
+// the privacy page tells the reader of it.
 // The storage cannot test this itself: platform may not import the modules above it.
 import { readFileSync, globSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_LANGUAGES } from "@app/core/contracts";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { describe, expect, it } from "vitest";
 import { loadBuiltModules } from "../../scripts/generate/built-modules.ts";
+import { PRIVACY_TEXTS } from "../../scripts/public/privacy-page.ts";
 import { isObject } from "../../scripts/shared/json.ts";
 import { CONFIG_FILE, parseConfig } from "../../scripts/structure/config.ts";
+import { MODULES } from "../src/modules.ts";
+import { hasSwitch, PERSONAL_SWITCH } from "../src/shell/registry/index.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const COPIES = "packages/platform/src/storage/steps/*.json";
@@ -30,6 +35,8 @@ function cellsOf(copy: unknown): Map<string, string> {
     ),
   );
 }
+
+const kindOfCell = (key: string): string => key.slice(0, key.indexOf(":"));
 
 const copies = globSync(COPIES, { cwd: ROOT })
   .sort()
@@ -57,5 +64,33 @@ describe("the kinds of records of all modules", () => {
         value: { unread: [] },
       });
     });
+  });
+});
+
+describe("the privacy page", () => {
+  // The kind is there, but the registry refuses to write it for a module without a personal switch, and today none has
+  // one. With the first such module the page has to name it.
+  const canSwitch = MODULES.some((module) => hasSwitch(module, "personal"));
+  const written = kinds
+    .map(({ name }) => name)
+    .filter((name) => canSwitch || name !== PERSONAL_SWITCH.name);
+
+  it.each(APP_LANGUAGES)("tells in %s of every kind that the app can write", (language) => {
+    const { keptRecords } = PRIVACY_TEXTS[language];
+    expect(
+      written.filter((name) => !Object.hasOwn(keptRecords, name)),
+      `Name each kind under keptRecords in site/pages/privacy/${language}.ts, in words that a reader understands. ` +
+        "Then run pnpm public:write.",
+    ).toEqual([]);
+  });
+
+  // Not "of no kind that nobody writes": without a module that can be removed, its line would fail here.
+  it.each(APP_LANGUAGES)("tells in %s of no kind that the storage never had", (language) => {
+    const stored = new Set(copies.flatMap(({ cells }) => [...cells.keys()].map(kindOfCell)));
+    expect(
+      Object.keys(PRIVACY_TEXTS[language].keptRecords).filter((name) => !stored.has(name)),
+      `The page may not promise a kind before the app has it. Take each of these out of keptRecords in ` +
+        `site/pages/privacy/${language}.ts, or correct its name. Then run pnpm public:write.`,
+    ).toEqual([]);
   });
 });

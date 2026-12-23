@@ -1,6 +1,7 @@
 // The facts file: what the app is called, where it lives and what it can do. Every public surface is generated from it
 // by `pnpm public:write` and `pnpm site:build` (docs/STACK.md, "The public layer"): the website, llms.txt, the store
-// texts and the head of README.md. A fact stands here once; the sentences around it are in site/pages/.
+// texts, the head of README.md and, by the build of the app, its privacy page. A fact stands here once; the sentences
+// around it are in site/pages/.
 import type { AppLanguage } from "@app/core/contracts";
 
 /** An address on the internet. Never one without encryption. */
@@ -29,6 +30,14 @@ export interface AppFacts {
   /** In the order the visitor sees them. */
   readonly platforms: readonly Platform[];
   readonly mailboxes: readonly Mailbox[];
+  /**
+   * Who answers for the data of readers, as each language writes the name, and the company that keeps our letters. The
+   * privacy page names both. A value in square brackets is still open: `pnpm publish:app` refuses a page that shows one.
+   */
+  readonly owner: {
+    readonly name: Readonly<Record<AppLanguage, string>>;
+    readonly mailProvider: string;
+  };
   /** The youngest reader the app is declared for, in years. */
   readonly minimumAge: number;
   /** The file formats the app opens, by the names readers know. */
@@ -56,6 +65,13 @@ export const APP: AppFacts = {
     { id: "iphone", state: "soon" },
   ],
   mailboxes: ["hello", "support", "privacy"],
+  owner: {
+    name: {
+      en: "Simeon Tsvetanov",
+      bg: "Симеон Цветанов",
+    },
+    mailProvider: "Gmail (Google)",
+  },
   minimumAge: 13,
   formats: {
     books: [

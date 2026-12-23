@@ -17,7 +17,7 @@ async function readPolicyOfPage(): Promise<string> {
 }
 
 describe("headersOf", () => {
-  it.each(["/", "/service-worker.js", ASSET])(
+  it.each(["/", "/privacy/", "/service-worker.js", ASSET])(
     "sends the same policy as the page, %s",
     async (address) => {
       const policy = headersOf(address)["Content-Security-Policy"]?.split("; ") ?? [];
@@ -32,14 +32,14 @@ describe("headersOf", () => {
     ["Cross-Origin-Opener-Policy", "same-origin"],
     ["Strict-Transport-Security", "max-age=31536000"],
   ])("sends %s with every file", (name, value) => {
-    for (const address of ["/", "/service-worker.js", ASSET]) {
+    for (const address of ["/", "/privacy/", "/service-worker.js", ASSET]) {
       expect(headersOf(address)[name], address).toBe(value);
     }
   });
 
   // Goes at the launch, together with UNTIL_THE_LAUNCH in server-headers.ts.
   it("asks search engines not to list the app until the launch", () => {
-    for (const address of ["/", "/service-worker.js", ASSET]) {
+    for (const address of ["/", "/privacy/", "/service-worker.js", ASSET]) {
       expect(headersOf(address)["X-Robots-Tag"], address).toBe("noindex");
     }
   });
@@ -47,6 +47,8 @@ describe("headersOf", () => {
   it.each([
     ["/", "no-cache, no-transform"],
     ["/index.html", "no-cache, no-transform"],
+    ["/privacy/", "no-cache, no-transform"],
+    ["/privacy/bg/", "no-cache, no-transform"],
     [ASSET, "public, max-age=31536000, immutable"],
     ["/service-worker.js", "public, max-age=0, must-revalidate"],
     ["/manifest.webmanifest", "public, max-age=0, must-revalidate"],
@@ -71,7 +73,7 @@ describe("writeHeadersText", () => {
   });
 
   it("names no header twice for one address, because Cloudflare would join the two values", () => {
-    for (const address of ["/", "/index.html", "/service-worker.js", ASSET]) {
+    for (const address of ["/", "/index.html", "/privacy/", "/service-worker.js", ASSET]) {
       const names = rulesFor(address).flatMap(({ headers }) => Object.keys(headers));
       expect(names, address).toEqual([...new Set(names)]);
     }

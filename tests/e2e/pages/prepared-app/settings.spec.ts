@@ -48,7 +48,7 @@ test("a section that does not load says so in its place, and can be tried again"
 });
 
 test("without any section Settings says that there is nothing to set", async ({ page }) => {
-  await openSettings(page, "?without=feature.onboarding");
+  await openSettings(page, "?without=feature.onboarding&without=feature.help");
   await expect(settings(page)).toContainText("There is nothing to set here yet.");
   await expect(settings(page).locator("[data-part]")).toHaveCount(1); // the screen itself
 });
@@ -67,5 +67,6 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
   await page.goto("/app/?off=feature.onboarding");
   await expect(title(page)).toHaveText("Shelf");
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(settings(page)).toContainText("There is nothing to set here yet.");
+  await expect(settings(page).getByRole("region")).toHaveCount(1);
+  await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();
 });

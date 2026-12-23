@@ -243,10 +243,21 @@ describe("fetch", () => {
     expect(await send("fetch", visitTo("/robots.txt"))).toBe(`network ${ORIGIN}/robots.txt`);
   });
 
+  it("without a connection finds a page beside the app, with its last slash and without it", async () => {
+    const page = '<!doctype html><html lang="en"><head></head><body>Kept</body></html>';
+    const { send, fetch } = runWorker(await buildWorker({ "public/privacy/index.html": page }));
+    await send("install");
+    fetch.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await send("fetch", visitTo("/privacy/"))).toBe("kept /privacy/");
+    expect(await send("fetch", visitTo("/privacy"))).toBe("kept /privacy/");
+    expect(await send("fetch", visitTo("/privacy?from=store"))).toBe("kept /privacy/");
+  });
+
   it("without a connection opens the app at a wrong address, and gives no page for a missing file", async () => {
     const { send, fetch } = await runInstalled();
     fetch.mockRejectedValue(new TypeError("Failed to fetch"));
     expect(await send("fetch", visitTo("/wrong"))).toBe("kept /");
+    expect(await send("fetch", visitTo(`${ORIGIN}//`))).toBe("kept /");
     await expect(send("fetch", requestFor("/assets/gone.js"))).rejects.toThrow("Failed to fetch");
   });
 

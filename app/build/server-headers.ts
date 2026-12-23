@@ -58,6 +58,7 @@ export const HEADER_RULES: readonly HeaderRule[] = [
   },
   { pattern: "/", headers: PAGE_CACHING },
   { pattern: "/index.html", headers: PAGE_CACHING },
+  { pattern: "/privacy/*", headers: PAGE_CACHING },
   {
     // The name of such a file holds a hash of its content: another content is another file.
     pattern: "/assets/*",

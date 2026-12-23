@@ -297,6 +297,8 @@ The words after the dot, for a new event to reuse:
 |---|---|---|
 | Free, Pro | the two tiers; Pro is one purchase, with no subscription | P5 |
 | tier | whether a module or a number is Free, Pro, or Free with a Pro part | R7, MODULES |
+| privacy page | the page that says what the app keeps and what reaches us, at `privacyPath`; plain HTML beside the app, no screen of it | STACK |
+| open fact | a fact in `app.config.ts` that nobody has given yet, written in square brackets: `[NAME]`; publishing refuses a page that shows one | STACK |
 | pass | the signed proof of Pro; works offline and without signing in | ARCHITECTURE §6 |
 | BYOAI | bring your own AI: AI features run with the reader's own key; we host no AI | P4, P5 |
 | Read ⇄ Listen | switching between the text and the audiobook of one book at the same place | F4, ARCHITECTURE §6 |

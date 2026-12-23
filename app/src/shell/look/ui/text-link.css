@@ -1,0 +1,24 @@
+/* The quiet link (text-link.tsx). In the first style file, because the first screen has one. */
+@layer components {
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    /* No wider than its words: the empty room beside them is no link. */
+    justify-self: start;
+    min-block-size: var(--size-target);
+    color: var(--look-ink);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      opacity: 0.7;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+      border-radius: var(--space-1);
+    }
+  }
+}

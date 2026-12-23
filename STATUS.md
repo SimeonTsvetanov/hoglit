@@ -7,6 +7,7 @@
   and 17 stand in the plan; each other one is written there by the first task that depends on it.
 - W1-04 · One design for all stored data, `docs/adr/001-what-a-reader-keeps.md`; place, edition and session are in code.
 - Every commit on `main` with green checks is published at `app.hoglit.com` by GitHub (first time 2026-12-23, 15:50 UTC).
+- A short privacy page stands beside the app, `/privacy/` and `/privacy/bg/` (`docs/STACK.md`, "The privacy page").
 - The app reports nothing to Cloudflare and carries the licence texts of its packages (`docs/DECISIONS.md`, 2026-12-23).
 
 ## Next
@@ -14,7 +15,6 @@
    and an open Fold. The page of its result opens the way for the reading engine (W1-08).
 2. W1-03, prototype "Big shelf": 500 imports on the Poco, and what an installed web app receives from other apps.
 3. What does not wait for a device goes on meanwhile: W1-05, then the list in `docs/WAVE-1.md` §4.
-4. A short privacy page is being built (`docs/DECISIONS.md`, 2026-12-23, privacy).
 
 ## Waiting for Moni
 - A lawyer for the open points of the legal check; W1-48 to W1-51 cannot be finished without the answers, and W1-30 and

@@ -50,10 +50,10 @@ export function addServiceWorker(): Plugin {
   };
 }
 
-/** Lists what Vite has built. The page is asked for by the address of the app, not by its file name. */
+/** Lists what Vite has built. */
 function listBuiltFiles(bundle: Rolldown.OutputBundle): readonly BuiltFile[] {
   return Object.values(bundle).map((file) => ({
-    address: file.fileName === "index.html" ? "/" : `/${file.fileName}`,
+    address: addressOf(`/${file.fileName}`),
     content: file.type === "chunk" ? file.code : file.source,
   }));
 }
@@ -61,13 +61,21 @@ function listBuiltFiles(bundle: Rolldown.OutputBundle): readonly BuiltFile[] {
 /** Reads the files that Vite will copy as they are, after this plugin has run. */
 function readPublicFiles(folder: string): readonly BuiltFile[] {
   // As a browser writes an address: a `#` or `?` in a name would cut it off there, and the worker would ask in vain.
-  const addressOf = (path: string): string => pathToFileURL(path).pathname;
+  const asInAddress = (path: string): string => pathToFileURL(path).pathname;
   return readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
-    .map((path) => ({ path, address: addressOf(path).slice(addressOf(folder).length) }))
+    .map((path) => ({
+      path,
+      address: addressOf(asInAddress(path).slice(asInAddress(folder).length)),
+    }))
     .filter(({ address }) => !address.startsWith(FOR_THE_PHONE))
     .map(({ path, address }) => ({ address, content: readFileSync(path) }));
+}
+
+/** Returns where a browser asks for a file: for a page at the address of its folder, not at its file name. */
+function addressOf(path: string): string {
+  return path.replace(/\/index\.html$/, "/");
 }
 
 /** Says what to do when the files are too heavy, and which ones to look at first. */

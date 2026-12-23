@@ -1000,8 +1000,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   tables on the page. (10) The door of `core.contracts` also offers the small checks for fields. (11) A window holds a
   lock of the browser for its open session and for each arrival; a start closes or finishes only a record whose lock is
   free, and reads it again under the lock. A session is saved and closed in one step of the database, and only if its
-  open form is still there. (12) `feature.library` stores that a book is finished, when it hears the event. (13) A character is one UTF-16 unit. (14) `readingSettings` belongs to `core.library`. (15) "Started" is the
-  first session of a book and no fact; it left the list of facts in ARCHITECTURE §5.
+  open form is still there. (12) `feature.library` stores that a book is finished, when it hears the event. (13) A
+  character is one UTF-16 unit. (14) `readingSettings` belongs to `core.library`. (15) "Started" is the first session of a
+  book and no fact; it left the list of facts in ARCHITECTURE §5.
   · (1) and (2) after a second import or a crash every number is the same. (3) a new event needs no storage step, and an
   older app keeps it. (4) without it nobody could name what did not arrive (W1-20). (5) whole tenths add up exactly, and
   what nobody thought of is deleted, not kept. (6) a default can improve for everyone who never chose. (7) no stored
@@ -1013,3 +1014,25 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   record and cannot reach into a feature. (15) one thing has one home.
   Nothing is frozen before W1-10 and W1-30, and W1-02 may still correct details of a place. Asked, not decided: the three
   questions about privacy at the end of the page.
+- 2026-12-23 · A short privacy page goes up now, in English and Bulgarian. Moni, asked whether he accepts three changes
+  about privacy, of which this is the third: "Да, приемам трите промени". The app at `app.hoglit.com` is public, and the
+  internet addresses of its visitors reach Cloudflare. (1) The page says only what is true today; a kind of record that it
+  does not name fails a test. (2) It is plain HTML beside the app, at `/privacy/` and `/privacy/bg/`, and no screen of it.
+  (3) Its texts lie in `site/pages/` with those of the website, and the build of the app adds it. (4) The name of the
+  owner and the company that keeps the mail are facts in `app.config.ts`, as Moni confirmed them the same day. A fact that is
+  still open stands there in square brackets, and `pnpm publish:app` refuses a page that shows one. (5) The way there is a quiet link in the first run and
+  a section in Settings, the first piece of `feature.help`, which now needs `shell.look` for it. (6) It does not mention
+  a personal switch. (7) It has an evening look before the app has one. · (1) a page that promises more or tells less is
+  worse than none. (2) it has to open where the app does not start, and a store asks for an address. (3) policy, fonts,
+  headers and the offline copy are then those of the app. (4) a red check would stop all other work until the last fact is
+  there. (5) the plan gives privacy to that module, and its card says how little is there so far. (6) no module can be
+  switched off by a reader yet, so nothing writes one; the test asks for it with the first that can. (7) it follows the
+  device, as a page without a script can, with three values of the approved Dusk.
+  Not checked: the safeguards under which data leaves the European Union, so the page says only that they may; the
+  address of the Bulgarian authority on its own site; whether the law wants a postal address of the owner; that letters
+  are really deleted after a month, which a person has to do; any browser but Chromium.
+- 2026-12-23 · The two prototypes stand behind a password and not behind the sign-in of Cloudflare; this replaces that part of
+  wave 1, answer 3. Moni: "Добре, така го правим с обикновена парола". A small Worker of our own asks for it, and the
+  password is a secret of that Worker, in no repository. · The free plan of the sign-in wants a bank card and the right to
+  charge it (`LEARNINGS.md`, L-2026-12-23-01), and Moni accepts no such risk. The pages hold no data of anybody and are
+  deleted after the test, so a password is enough.

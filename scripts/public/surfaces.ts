@@ -1,5 +1,5 @@
 // The list of public surfaces. What each one says is decided in the files beside this one; main.ts reads and writes.
-import { APP_LANGUAGES, type AppLanguage } from "@app/core/contracts";
+import { APP_LANGUAGES, type AppLanguage, privacyPath } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
 import { DEFAULT_LANGUAGE, homePath, type SitePath } from "./addresses.ts";
 import {
@@ -12,6 +12,7 @@ import {
 import { renderLlms, renderRobots, renderSitemap } from "./crawl-files.ts";
 import type { PageSources } from "./head.ts";
 import { renderHomePage } from "./home-page.ts";
+import { renderPrivacyPage } from "./privacy-page.ts";
 import { putReadmeHead, README } from "./readme.ts";
 import { renderRootPage } from "./root-page.ts";
 import { renderStoreTexts } from "./store-texts.ts";
@@ -69,7 +70,14 @@ const NO_DAY = "2000-01-01";
  * @throws ExpectedFailure when a store text is too long, or a text does not fit the facts.
  */
 export function renderKeptFiles({ facts, readme, dates, today }: KeptSources): Files {
-  const pages = renderPages({ facts, isPublic: true, changedOn: () => NO_DAY });
+  const pages = new Map([
+    ...renderPages({ facts, isPublic: true, changedOn: () => NO_DAY }),
+    // Not of the website: the app has it at this path. Its day is kept in the same way, so it stands in the same file.
+    ...APP_LANGUAGES.map(
+      (language) =>
+        [privacyPath(language), renderPrivacyPage({ facts, language, changedOn: NO_DAY })] as const,
+    ),
+  ]);
   return new Map([
     [README, putReadmeHead(readme, facts, fillTexts(DEFAULT_LANGUAGE, facts))],
     ...APP_LANGUAGES.flatMap((language) => renderStoreTexts(facts, fillTexts(language, facts))),

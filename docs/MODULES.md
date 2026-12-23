@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 15 built, 67 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 16 built, 66 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -97,7 +97,7 @@ What the user sees. A feature never imports another feature.
 | `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | — | Free | above the bottom edge | No mini player; the player still works | 2 |
 | `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `platform.files`, `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |
 | `feature.settings` | [built](../app/src/features/settings/) | All settings; every module adds its own section | `shell.registry`, `shell.panes`, `shell.look`, `shell.words`, `shell.layers` | `look.changed` | — | `shell.panes`, `look.changed` | Free | main.settings | — | 1 |
-| `feature.help` | planned | Help, privacy, licences, report a problem | `shell.layers`, `shell.look`, `shell.words` | — | — | — | Free | ⋯ menu | — | 1 |
+| `feature.help` | [built](../app/src/features/help/) | Help, privacy, licences, report a problem | `shell.layers`, `shell.look`, `shell.words` | — | — | — | Free | settings | — | 1 |
 | `feature.notes` | planned | Bookmarks, highlights, notes; export to a file | `engine.marks`, `platform.storage`, `platform.files` | `note.changed` | — | — | Free | text selection, reader ⋯ | No highlights or notes; existing ones stay saved | 3 |
 | `feature.lookup` | planned | Dictionary and translation of the selected word | `engine.dictionary`, `platform.net` | — | — | — | Free | text selection | No Define or Translate button | 3 |
 | `feature.readaloud` | planned | The Listen button when there is no audiobook | `engine.speech`, `engine.marks`, `core.sessions` | `position.changed`, `session.ended`, `book.finished` | — | — | Free | reader bar | No read-aloud | 3 |

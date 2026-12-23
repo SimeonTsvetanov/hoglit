@@ -1,0 +1,104 @@
+/* The styles of the privacy page (scripts/public/privacy-page.ts). It has the values and the letters of the app, and none
+   of its components: it is one text that scrolls. */
+@layer tokens, base, layout, components;
+@import "../../design/tokens.css";
+@import "../src/shell/look/looks/glass.css";
+@import "../src/shell/look/fonts.css";
+@import "./privacy-page-evening.css";
+
+@layer base {
+  html {
+    background: var(--look-ground);
+    /* On a line of its own, it holds for every layer of the ground: the lights stay while the text scrolls. */
+    background-attachment: fixed;
+    color: var(--look-ink);
+    font: 500 var(--text-body) / 1.5 var(--look-font);
+  }
+
+  body {
+    box-sizing: border-box;
+    /* About 70 letters to a line. */
+    max-inline-size: 40rem;
+    margin: 0 auto;
+    padding: calc(var(--space-3) + var(--safe-top)) max(var(--space-5), var(--safe-right))
+      calc(var(--space-5) + var(--safe-bottom)) max(var(--space-5), var(--safe-left));
+    /* A long word or address may break: a phone can be 320 wide and its letters large. */
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--look-title-font);
+    text-wrap: balance;
+  }
+
+  h1 {
+    margin: var(--space-4) 0 var(--space-3);
+    /* Smaller than the title of a screen, which is one word. */
+    font-size: calc(var(--text-lead) * 1.5);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: var(--look-title-spacing);
+  }
+
+  h2 {
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: var(--text-lead);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  h3 {
+    margin: var(--space-5) 0 var(--space-1);
+    font-size: var(--text-body);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  p,
+  ul {
+    margin: 0 0 var(--space-3);
+  }
+
+  ul {
+    padding-inline-start: var(--space-5);
+  }
+
+  a {
+    color: inherit;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+      border-radius: var(--space-1);
+    }
+  }
+}
+
+@layer components {
+  /* The links above and below the text: back to the app, and the other language. */
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--space-5);
+
+    & a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--size-target);
+    }
+  }
+
+  .changed {
+    color: var(--look-soft);
+    font-size: var(--text-small);
+  }
+
+  .in-short {
+    font-weight: 700;
+  }
+}

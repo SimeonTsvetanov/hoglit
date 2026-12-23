@@ -1,6 +1,7 @@
 // What each option reaches: the build, Cloudflare, the live address. A dry run that publishes would look the same on the
 // screen, so the requests are counted.
 import { describe, expect, it } from "vitest";
+import { describeFile } from "./built-files.ts";
 import { carryOut } from "./carry-out.ts";
 import { MADE_UP_SETTINGS, PUBLICATION, SESSION } from "./test/fake-api.ts";
 import { createFakeCloudflare, type FakeCloudflare } from "./test/fake-cloudflare.ts";
@@ -73,6 +74,15 @@ describe("publish:app", () => {
     });
     await expect(running).rejects.toThrow("CLOUDFLARE_API_TOKEN is not set");
     expect(builds).toBe(0);
+    expect(cloudflare.steps).toEqual([]);
+  });
+
+  it("asks nobody while a page shows a fact that is still open", async () => {
+    const cloudflare = createFakeCloudflare();
+    const page = describeFile("/privacy/index.html", Buffer.from("<p>[NAME]</p>"));
+    await expect(run("", cloudflare, { files: [...NEW, page] })).rejects.toThrow(
+      "Nothing was published: /privacy/index.html still shows [NAME]",
+    );
     expect(cloudflare.steps).toEqual([]);
   });
 });

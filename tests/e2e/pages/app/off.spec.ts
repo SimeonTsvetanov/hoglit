@@ -8,9 +8,13 @@ for (const { id, switchedOff } of MODULES) {
     page,
   }) => {
     await page.goto(`/app/?off=${id}`);
-    await expect(page.locator('[data-screen="main.shelf"]').getByRole("heading")).toBeVisible();
+    await expect(
+      page.locator('[data-screen="main.shelf"]').getByRole("heading", { level: 1 }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(page.locator('[data-screen="main.settings"]').getByRole("heading")).toBeVisible();
+    await expect(
+      page.locator('[data-screen="main.settings"]').getByRole("heading", { level: 1 }),
+    ).toBeVisible();
     await expect(page.locator(`[data-part="${id}"]`)).toHaveCount(0);
   });
 }

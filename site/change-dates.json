@@ -6,5 +6,13 @@
   "/bg/": {
     "changedOn": "2026-12-23",
     "fingerprint": "da25440d82434572"
+  },
+  "/privacy/": {
+    "changedOn": "2026-12-23",
+    "fingerprint": "87762262ab114d06"
+  },
+  "/privacy/bg/": {
+    "changedOn": "2026-12-23",
+    "fingerprint": "2101a0153a9164c2"
   }
 }

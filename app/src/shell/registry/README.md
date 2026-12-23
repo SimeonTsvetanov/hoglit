@@ -12,7 +12,7 @@ what its manifest names and nothing more, and says which modules are on. It read
   `contextOf` for screen parts, `modules` for the whole build.
 - For components: `useRunningModules`, which draws again when a switch moves; `useRegistry`; `RegistryContext`.
 - `AppModule`: a manifest that may stand in the list. `SwitchStates`, `PERSONAL_SWITCH`: the switches, and how the
-  reader's own are stored. `shellRegistry`: the manifest.
+  reader's own are stored. `hasSwitch`: whether a manifest names a switch. `shellRegistry`: the manifest.
 
 ## Hears and sends
 Nothing. It starts the bus of `shell.events` and is the only one that does.

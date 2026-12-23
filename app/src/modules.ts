@@ -3,6 +3,7 @@
 import type { ModuleId } from "@app/core/contracts";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
+import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
@@ -28,6 +29,8 @@ export const MODULES: readonly AppModule[] = [
   featureLibrary,
   featureOnboarding,
   featureSettings,
+  // Last, against the alphabet: Settings shows the sections in this order, and what can be set comes before what is read.
+  featureHelp,
 ];
 
 /** The release switch: modules that ship but sleep. */

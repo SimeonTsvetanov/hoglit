@@ -1,0 +1,64 @@
+// The privacy page in the app as it ships. What it says is tested in scripts/public/privacy-page.test.ts.
+import { join } from "node:path";
+import { APP_LANGUAGES, privacyPath } from "@app/core/contracts";
+import { createServer } from "vite";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { SECURITY_POLICY } from "../build/security-policy.ts";
+import { buildInMemory } from "./build-app.ts";
+
+const APP_ROOT = join(import.meta.dirname, "..");
+
+describe("the built app", async () => {
+  const files = await buildInMemory({ root: APP_ROOT });
+  /** Returns what the server answers at an address with a file name. */
+  const fileAt = (address: string): string | undefined => files.get(address.slice(1));
+
+  it.each(APP_LANGUAGES)(
+    "has the page in %s, with its policy first and without a script",
+    (language) => {
+      const page = fileAt(`${privacyPath(language)}index.html`) ?? "";
+      const [, first = ""] = /<head>\s*(<[^>]*>)/.exec(page) ?? [];
+      expect(first.replaceAll("&#39;", "'")).toContain(`content="${SECURITY_POLICY}"`);
+      expect(page).toContain(`<html lang="${language}"`);
+      expect(page).not.toMatch(/<script|modulepreload|start-note/);
+    },
+  );
+
+  it("has a style file for it, named after its content", () => {
+    const [, style = ""] =
+      /rel="stylesheet"[^>]* href="([^"]*)"/.exec(fileAt("/privacy/index.html") ?? "") ?? [];
+    expect(style).toMatch(/^\/assets\/privacy-page-.*\.css$/);
+    expect(fileAt(style)).toBeDefined();
+  });
+
+  it("still has a page of its own, with its script and its start note", () => {
+    const page = fileAt("/index.html");
+    expect(page).toMatch(/<script type="module"[^>]* src="\/assets\/index-/);
+    expect(page).toContain('class="start-note"');
+  });
+
+  it("keeps both on the device, under the addresses that a reader opens", () => {
+    const worker = fileAt("/service-worker.js") ?? "";
+    const kept = [...worker.matchAll(/"address":\s*"([^"]*)"|address:\s*[`"]([^`"]*)[`"]/g)].map(
+      ([, one, other]) => one ?? other,
+    );
+    expect(kept).toEqual(expect.arrayContaining(["/", ...APP_LANGUAGES.map(privacyPath)]));
+    expect(kept.filter((address) => address?.endsWith("index.html"))).toEqual([]);
+  });
+});
+
+it("the page is there while developing too, and not the app in its place", async () => {
+  const server = await createServer({
+    root: APP_ROOT,
+    logLevel: "silent",
+    server: { port: 0, ws: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  onTestFinished(() => server.close());
+  await server.listen();
+  const [address = ""] = server.resolvedUrls?.local ?? [];
+  const read = async (path: string): Promise<string> =>
+    (await fetch(new URL(path, address))).text();
+  expect(await read("/privacy/bg/")).toContain('<html lang="bg"');
+  expect(await read("/")).toContain('<div id="app">');
+});

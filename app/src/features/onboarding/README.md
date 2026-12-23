@@ -1,8 +1,8 @@
 # feature.onboarding
 
 ## What it is for
-The first run: what a new reader sees once, before the shelf. So far it asks for the language, here and in Settings; the
-hedgehog and the first book follow in wave 1. It is also the example of a feature: read its files in this order.
+The first run: what a new reader sees once, before the shelf. It asks for the language and leads to the privacy page;
+the hedgehog and the first book follow in wave 1. It is also the example of a feature: read its files in this order.
 
 ## Its door
 `app/src/features/onboarding/index.ts`: `featureOnboarding`, the manifest, and `FIRST_RUN`, the kind of record it owns. No
@@ -34,7 +34,7 @@ a section in Settings the line `settings`. A kind of record needs a storage step
 every word file and a line in `NAME_OF`. The compiler asks for each.
 
 ## How to remove it
-Delete the folder, its two lines in `app/src/modules.ts` and `tests/e2e/pages/prepared-app/first-run.spec.ts`; run
-`pnpm generate`. `settings.spec.ts` beside it and `offline`, `screens` and `words.spec.ts` in `tests/e2e/shipped` press its
-language buttons and need another example. The app then follows the device's language, or the one chosen before. Storage
-step 3 stays: a released step never changes.
+Delete the folder, its two lines in `app/src/modules.ts`, `tests/e2e/pages/prepared-app/first-run.spec.ts` and the words of
+`firstRun` in `site/pages/privacy/`; run `pnpm generate` and `pnpm public:write`. `settings.spec.ts` beside that spec and
+`offline`, `privacy`, `screens` and `words.spec.ts` in `tests/e2e/shipped` press its buttons and need another example.
+The app then follows the device's language, or the one chosen before. Storage step 3 stays: a released step never changes.
