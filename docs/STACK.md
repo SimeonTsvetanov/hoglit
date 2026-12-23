@@ -90,7 +90,7 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
 `pnpm e2e` runs every `tests/e2e/**/*.spec.ts` with Playwright; `playwright.config.ts` is its one settings file. It is not
 a step of `pnpm verify`, which has to work without a browser; in CI it is the job `browser`.
 
-**Before the first run** on a computer: `pnpm exec playwright install chromium`. In a cloud session the browser is there
+**Before the first run** on a computer: `pnpm exec playwright install --no-shell chromium`. In a cloud session the browser is there
 already, at the path that `playwright.config.ts` names, and nothing may be downloaded. It can be older than the one that
 belongs to Playwright (on 2026-12-23 Chromium 158 there and 161 in CI), so CI has the last word.
 
@@ -420,8 +420,9 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 | `scaffold` | `pnpm test:scaffold` | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify` |
 | `browser` | `pnpm e2e` | something does not work in a real browser, or only at the second try |
 
-**The browser of CI** is the one that belongs to the installed Playwright, without its window part (`--only-shell`). It is
-kept in GitHub's cache under Playwright's version and the names of the browsers: add a browser to both the key and the
+**The browser of CI** is the whole Chromium that belongs to the installed Playwright (`--no-shell`). Its small one, the
+headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browser is kept
+in GitHub's cache under Playwright's version and the names of the browsers: add a browser to both the key and the
 `install` step. System libraries are installed at every run; that step may take 5 minutes.
 
 **Why the second is not a step of `verify`.** PLAN §8 fixes the steps of `verify` and names neither. `pnpm audit` asks

@@ -18,7 +18,6 @@
     "site:build": "node scripts/public/main.ts --site",
     "build": "pnpm -r build && pnpm site:build",
     "verify": "pnpm generate --check && pnpm public:check && pnpm lint && pnpm typecheck && pnpm test && pnpm docs:check && pnpm structure && pnpm build",
-    "e2e": "playwright test",
     "new:module": "node scripts/new-module.ts",
     "new:piece": "node scripts/new-piece.ts",
     "test:scaffold": "node scripts/scaffold/test/verify-copy.ts",

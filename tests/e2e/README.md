@@ -4,7 +4,7 @@ What only a real browser can show: what is drawn where, what a key does, what wo
 is a unit test beside its code. `pnpm verify` does not run these tests; `pnpm e2e` does.
 
 ```bash
-pnpm exec playwright install chromium      # once
+pnpm exec playwright install --no-shell chromium      # once
 pnpm e2e                                   # all of them
 pnpm e2e --project matrix                  # one group: pages, matrix or shipped
 pnpm e2e --project matrix -g "main.shelf"  # the tests with this in their name

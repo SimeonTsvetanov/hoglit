@@ -30,8 +30,7 @@ Add a step that names it in `creates`; the version of the kind is the number of 
 touches; and the number as `version` of each changed kind. A released step is never edited: a correction is a new step.
 
 **A new body.** `pnpm new:piece storage-body <name>` drafts it over memory, with its entry and its test. You write only its
-`StorageDevice` (`device.ts`); only a composition root names it. The kit runs on its own `StorageBench`: `memory.test.ts` in
-Vitest, `tests/e2e/pages/storage/` in a real browser.
+`StorageDevice` (`device.ts`); only a composition root names it. The kit runs in Vitest and in `tests/e2e/pages/storage/`.
 
 **A new promise of the kit** goes to its theme in `test/`, together with a body in `test/broken/` that breaks it. Older broken
 bodies that break it too name it in their `breaks`; `kit.test.ts` shows which.

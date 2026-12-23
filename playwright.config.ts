@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
-/** The browser of a cloud session, which may not download one. Elsewhere Playwright takes the one it has installed. */
+/** The browser of a cloud session, which may not download one. */
 const CLOUD_CHROMIUM = "/opt/pw-browsers/chromium";
 
 /** Where the test pages of tests/e2e/pages are served. */
@@ -23,7 +23,10 @@ export default defineConfig({
   reporter: isCi ? [["list"], ["github"]] : "list",
   use: {
     ...devices["Desktop Chrome"],
-    launchOptions: existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM } : {},
+    // The channel is the whole browser. By itself Playwright takes its small one, which has no back/forward cache.
+    launchOptions: existsSync(CLOUD_CHROMIUM)
+      ? { executablePath: CLOUD_CHROMIUM }
+      : { channel: "chromium" },
   },
   projects: [
     { name: "pages", testDir: "tests/e2e/pages", use: { baseURL: TEST_PAGES } },

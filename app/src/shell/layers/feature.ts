@@ -37,7 +37,7 @@ export function isScreenName(text: string): text is ScreenName {
 
 /**
  * Answers which screen the app opens with, or `undefined` for the usual one. Asked at a start whose address names no
- * screen, before anything is drawn: so it has to be quick.
+ * screen that can open, before anything is drawn: so it has to be quick.
  *
  * @example
  * export const chooseOpening: ChooseOpening = async ({ bodyOf }) =>
