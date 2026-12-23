@@ -132,7 +132,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-069 | Haptics are on and sounds are off by default; a small set of short sounds can be switched on | Free | D12 | AC-56 |
 | S-070 | A home-screen widget in the Android app shows companion data | Free | D7, A4, ARCH §8 | AC-57 |
 | S-071 | With two pages a room object opens its real screen on the right page at once; on a Fold half open on a table the hinge is the horizon of the home screen | Free | LARGE §2, N6 | AC-45 |
-| S-072 | Settings has "Delete my reading history" | Free | ARCH §5 | AC-58 |
+| S-072 | Settings has "Delete my reading history", from wave 1 on | Free | ARCH §5; DEC 2026-12-23, privacy | AC-58 |
 
 ### 3.5 Wave 5 · Every format
 

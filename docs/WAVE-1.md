@@ -1,5 +1,5 @@
 # WAVE 1 — "First book": the task list
-> **Status: APPROVED by Moni on 2026-12-23**, with the recommended answer to each of the 17 questions in §8 (`DECISIONS.md`, 2026-12-23, wave 1). This file is the home of the tasks of the wave: 55 tasks, W1-01 to W1-56; the number W1-52 fell away.
+> **Status: APPROVED by Moni on 2026-12-23**, with the recommended answer to each of the 17 questions in §8 (`DECISIONS.md`, 2026-12-23, wave 1). This file is the home of the tasks of the wave: 56 tasks, W1-01 to W1-57; the number W1-52 fell away, and W1-57 came with the three privacy changes of the same day (`DECISIONS.md`, 2026-12-23, wave 1 and privacy).
 > Short names: **DEC** `DECISIONS.md` · **ARCH** `ARCHITECTURE.md` · forge reports as at the head of `SPEC.md` (PROTO, RLF, LARGE, GROW, NOW, KO). **Study**: tests of the reading engine made for this plan on 2026-12-23, in Chromium on Linux only. It is not in this repository; W1-02 repeats what matters on real devices and writes it down.
 
 ## 1. What Moni can do at the end
@@ -39,7 +39,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: one design for all stored data of the wave, before any module stores it
 - Files: `packages/core/src/contracts/*`, a page in `docs/adr/*`
 - Reading list: ARCH §5; PLAN §5; SPEC S-014, S-024, DEF-04, DEF-11, DEF-13
-- Acceptance: types and checks for `Locator`, Edition and Session, with every field of ARCH §5 · a sample of each kind: book, edition, file, place, open session, session, fact, reading settings, chosen look, hint shown, swapped pages, own font, own page colours · a table says from which fields each of the 24 numbers comes · a place holds chapter, characters before, words around, progress and the version of the counting rule; no page number, no CFI · unknown fields survive (property test)
+- Acceptance: types and checks for `Locator`, Edition and Session, with every field of ARCH §5 · a sample of each kind: book, edition, file, place, open session, session, fact, reading settings, chosen look, hint shown, swapped pages, own font, own page colours · a table says from which fields each of the 24 numbers comes · a place holds chapter, characters before, words around, progress and the version of the counting rule; no page number, no CFI · a session holds no number of the device, and the page says how the first backup or sync adds one to the older sessions · the page says which of these records "Delete my reading history" removes (W1-57) · unknown fields survive (property test)
 - Depends on: answers 9, 11
 ### W1-05 · Three browsers, and two runs side by side
 - Goal: finish what T-17 left open, before the page frame is written for one browser only
@@ -196,7 +196,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Files: `app/src/modules.ts`, `tests/e2e/shipped/*`, `tests/e2e/pages/app/off.spec.ts`, `packages/platform/src/storage/*`, `packages/core/src/contracts/*`
 - Reading list: SPEC AC-15, AC-22, AC-24; PLAN §5, §8
 - Acceptance: AC-22 in the built app: one visit, network off, pick, read, close, reopen, same sentence · AC-15 with a book open, in both looks · AC-24, for `engine.epub` as answer 7 says · their storage steps are recorded (W1-10) · a sample of every event payload is saved, and a payload that loses or changes a field fails the build (PLAN §8) · if the build is over 300 KB, W1-35 comes first · by hand: the same on the Poco, in Chrome and installed
-- Depends on: W1-24, W1-26, W1-29, answer 9
+- Depends on: W1-24, W1-26, W1-29, W1-48, W1-57, answer 9
 ### W1-31 · `core.companion`, rules only
 - Goal: units, 100 levels, stars and ages from sessions
 - Files: `packages/core/src/companion/*`
@@ -348,13 +348,19 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Files: `docs/architecture/modules.mjs`, `docs/TOUR.md`, `STATUS.md`, every `words/*.json`
 - Reading list: SPEC §9; PLAN §7.1, §9.5; `STACK.md`, "The generator"
 - Acceptance: `FINISHED_WAVES = 1` is green · a table with the proof of each criterion · AC-01, also on a page with a book open; Moni has read every text · security review of import, frame and policy without an open finding · the tour follows a book from file to page · by hand on the Poco: TalkBack through a book, one hour of reading
-- Depends on: every task above but W1-52; W1-53 may still be open, and AC-19 is then named as open (answer 8)
+- Depends on: every other task but W1-52; W1-53 may still be open, and AC-19 is then named as open (answer 8)
+### W1-57 · "Delete my reading history"
+- Goal: a reader can delete what the app has recorded about the reading, and keep the books
+- Files: `app/src/features/settings/*`, `app/src/shell/recorder/*`, `packages/platform/src/storage/*`, `docs/architecture/modules.mjs`
+- Reading list: SPEC S-072, AC-58; ARCH §5, "Rules"; DEC, 2026-12-23, "T-07 and T-11", the open point about deleting a fact; the page of W1-04
+- Acceptance: it asks first and says what goes and what stays · the sessions and the facts that say what was read and when are gone from the storage, not only hidden, and every body passes a kit promise for it; the books, their places and the settings stay · the units earned until then stay as one sum, without a book and without a day, so that the level of wave 4 is the same and never falls (AC-58) · killed in the middle: either all of it is gone or nothing · an open session does not come back · nothing else in the app can delete a fact
+- Depends on: W1-25, W1-31
 
 ## 4. The order, and what runs side by side
 The number is the priority: a free builder takes the lowest number whose dependencies are on `main`; W1-54 comes right after W1-05. One of the longest chains to the first book is W1-01, 04, 06, 13, 18, 23, 28, 29, 30. A schedule for four builders, computed as if all tasks were equally long and nobody waited for Moni (so an order, not a time plan), in tasks W1-NN, without W1-53, which waits for T-22:
 - Rounds 1 to 6: 01 02 03 | 04 05 07 08 | 54 06 09 10 | 11 12 13 14 | 15 16 17 18 | 19 20 21 22
-- Rounds 7 to 11: 23 24 25 26 | 27 31 35 36 | 28 37 48 | 29 41 50 | **30** 49 · Rounds 12 to 16: 32 33 40 42 | 34 45 46 | 38 39 47 51 | 43 44 55 | 56
-- **While the prototypes wait for Moni**, everything that does not depend on W1-02 or W1-03 goes on: W1-01, 04, 05, 06, 07, 10, 11, 12, 16, 21, 22, 24, 25, 26, 31, 35, 41, 54.
+- Rounds 7 to 11: 23 24 25 26 | 27 31 35 36 | 28 37 48 57 | 29 41 50 | **30** 49 · Rounds 12 to 16: 32 33 40 42 | 34 45 46 | 38 39 47 51 | 43 44 55 | 56
+- **While the prototypes wait for Moni**, everything that does not depend on W1-02 or W1-03 goes on: W1-01, 04, 05, 06, 07, 10, 11, 12, 16, 21, 22, 24, 25, 26, 31, 35, 41, 54, 57.
 - **Shared files** (`app/src/modules.ts`, `app/src/start-app.ts`, `app/src/show-app.tsx`, both `main` files, `ERROR_CODES`, `structure.config.json`, each `package.json` and the lock file, the list of storage steps, `docs/EXTENDING.md`, `docs/STACK.md`, generated documents): one merge at a time, after a rebase, `pnpm generate` and `pnpm verify`. The numbers of a storage step and of a page in `docs/adr` are taken at the merge; a step is recorded, and so frozen, by the task with which the live app first writes its kind. At most two builders in `feature.reader`, one in each of `shell.layers`, `shell.look`, `engine.pages` and `feature.library`, and at most two runs of `pnpm e2e` on one machine.
 
 ## 5. Where Moni looks
@@ -374,8 +380,8 @@ The number is the priority: a free builder takes the lowest number whose depende
 | core | `core.contracts` 06 · `core.locator` 16 · `core.text` 37 · `core.pagebreak` 17 · `core.library` 10 · `core.sessions` 22 · `core.metrics` 32 · `core.companion` 31 · `core.entitlements` 30 |
 | platform, engine | `platform.storage` 09 · `platform.files` 46, on Android 53 · `platform.keys` 40, on Android 53 · `platform.window` 42 · `engine.epub` 18 · `engine.pages` 43 |
 | shell, feature | `shell.registry` 06 · `shell.events` 25 · `shell.recorder` 25 · `shell.import` 20 · `shell.panes` 42 · `shell.layers` 49 · `shell.look` 41 · `shell.motion` 47 · `shell.daylight` 26 · `shell.words` 33 · `feature.library` 55 · `feature.reader` 44 · `feature.onboarding` 51 · `feature.settings` 42 · `feature.help` 48 |
-| stories | S-001 56 · S-002 51 · S-003 51 · S-004 51 · S-005 46 · S-006 27 · S-007 33 · S-008 34 · S-009 34 · S-010 34 · S-011 44 · S-012 39 · S-013 38 · S-014 28 · S-015 37 · S-016 26 · S-017 47 · S-018 30 · S-019 42 · S-020 43 · S-021 42 · S-022 53 · S-023 21 · S-024 32 · S-025 30 · S-026 41 · S-027 48 · S-028 30 |
-| criteria | AC-01 56 · AC-02 51 · AC-03 51 · AC-04 46 · AC-05 33 · AC-06 34 · AC-07 34 · AC-08 44 · AC-09 39 · AC-10 38 · AC-11 38 · AC-12 37 · AC-13 26 · AC-14 47 · AC-15 30 · AC-16 42 · AC-17 43 · AC-18 42 · AC-19 53 · AC-20 21 · AC-21 32 · AC-22 30 · AC-23 49 · AC-24 30 |
+| stories | S-001 56 · S-002 51 · S-003 51 · S-004 51 · S-005 46 · S-006 27 · S-007 33 · S-008 34 · S-009 34 · S-010 34 · S-011 44 · S-012 39 · S-013 38 · S-014 28 · S-015 37 · S-016 26 · S-017 47 · S-018 30 · S-019 42 · S-020 43 · S-021 42 · S-022 53 · S-023 21 · S-024 32 · S-025 30 · S-026 41 · S-027 48 · S-028 30 · S-072 57 |
+| criteria | AC-01 56 · AC-02 51 · AC-03 51 · AC-04 46 · AC-05 33 · AC-06 34 · AC-07 34 · AC-08 44 · AC-09 39 · AC-10 38 · AC-11 38 · AC-12 37 · AC-13 26 · AC-14 47 · AC-15 30 · AC-16 42 · AC-17 43 · AC-18 42 · AC-19 53 · AC-20 21 · AC-21 32 · AC-22 30 · AC-23 49 · AC-24 30 · AC-58 57 |
 | edges | E-01 to E-05, E-07: 20 · E-18: 25 (its import half 20, see §7) · E-06: 30 · E-15: 27 · E-16: 39 · E-19: 43 · E-27: 38 · E-20 is built |
 
 ## 7. What this wave does not contain
@@ -397,7 +403,7 @@ On 2026-12-23 Moni said "Да" to every recommendation, so the column "Answer" h
 | 8 | May the wave close without Android (W1-53, AC-19)? T-22 waits for its prototype | yes; AC-19 then stays open by name | volume keys and page turners come later |
 | 9 | Is the internal id `pagenest` final? | yes | after W1-30 a change would cost readers their books |
 | 10 | The bundled books: which story by Yovkov, from which source (chitanka may not be bundled, P3), and may the legal review start now? | „По жицата“, as drawn, after the legal review, which may start now | the review takes unknown time and holds W1-48 to W1-51 and W1-56 |
-| 11 | Privacy: the text goes to review now; to which address does "report a problem" go? Each session holds a random device number, needed later to join two phones | yes to the number: random, kept only on the device, named in the text; reports go to hello@hoglit.com | the app is public today without a privacy page; W1-48 is the earliest end of that |
+| 11 | Privacy: the text goes to review now; to which address does "report a problem" go? Each session holds a random device number, needed later to join two phones | reports go to hello@hoglit.com. The number was a yes, and was changed the same day: it is not made before the first backup or sync (`DECISIONS.md`, 2026-12-23, privacy) | the app is public today without a privacy page; W1-48 is the earliest end of that |
 | 12 | "Ти" or "вие" everywhere? And may the drawn first-run sentences that promise listening and the room be reworded, with the still hedgehog (CF-5) although the app is now public? | "ти"; only what is true today; the still drawing stays | the built failure texts are rewritten |
 | 13 | Oldest Firefox 125 instead of 121? It is the first that can find sentences (study, from MDN) | yes | readers with Firefox 121 to 124 must update |
 | 14 | Two licences for tests only, never shipped: axe (MPL-2.0) and a set of small test EPUBs (CC BY 4.0; `AGENTS.md` allows public domain only) | yes to both, for tests only: what ships keeps its list of licences | none in money |

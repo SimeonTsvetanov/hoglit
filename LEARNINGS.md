@@ -25,3 +25,13 @@ goes to the forge through `/learn`, with his approval.
 - Evidence: `docs/COSTS.md`, written 2026-12-22
 - Scope guess: general for paid apps; the forge was made for free ones
 
+## L-2026-12-23-01 · applied here, open for the forge
+- Trigger: Moni stopped before activating a free plan that asked for his card
+- Where: every step that asks Moni to turn on a service (forge `flow` → plan, release)
+- What happened: "преди да активирам каквото и да е било обясни ми пак какво е това и как може да се прецакам не искам да
+  ми тегли пари" — he was led to Cloudflare Zero Trust, whose free plan wants a card and the right to charge it beyond
+  the free limit, although a password in our own code does the same for two test pages without either
+- Expected: look first for a way that needs no card and no right to charge. If there is none, say before the first click
+  what the service is, how it could cost money, how much, and how to leave it
+- Evidence: the prototypes of W1-02 and W1-03
+- Scope guess: general

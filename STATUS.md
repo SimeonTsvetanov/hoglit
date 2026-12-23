@@ -12,12 +12,14 @@
    and an open Fold. The page of its result opens the way for the reading engine (W1-08).
 2. W1-03, prototype "Big shelf": 500 imports on the Poco, and what an installed web app receives from other apps.
 3. What does not wait for a device goes on meanwhile: W1-04, W1-05, then the list in `docs/WAVE-1.md` §4.
-4. The legal reviews that Moni let start, of the bundled books and of the privacy text, are not begun. W1-48 to
-   W1-51, and with them W1-56, wait for them.
+4. The legal check of the books and of the privacy text is made (`docs/DECISIONS.md`, 2026-12-23, privacy): "Delete my
+   reading history" joins the wave as W1-57, and a short privacy page is being built.
 
 ## Waiting for Moni
 - The two settings on GitHub, a token and the account number (`docs/STACK.md`, "The two settings"). Until then
   `app.hoglit.com` shows the build uploaded by hand on 2026-12-23, and the workflow "Publish" says what is missing.
+- A lawyer for the open points of the legal check; W1-48 to W1-51 cannot be finished without the answers, and W1-30 and
+  W1-56 wait with them. A clean source for „Бай Ганьо“, or another book.
 - About an hour with the two test pages, as soon as they are ready (Look 1, `docs/WAVE-1.md` §5).
 - The rule on `main` that makes a red check block merging (`docs/STACK.md`, "The rule on `main`").
 - Wrangler, needed to deploy the server, brings LGPL-3.0 build tools: accept them or not (`docs/STACK.md`).

@@ -237,7 +237,7 @@ erDiagram
 | Book | title, authors, series, language, shelves | yes | yes |
 | Edition | text or audio, format, length, cover, chapter list | yes | yes |
 | File | the original file in OPFS, with a fingerprint | **never** | user's choice |
-| Place | latest `Locator` per edition, time, device | yes | yes |
+| Place | latest `Locator` per edition, time; the device from the first backup or sync on | yes | yes |
 | Note | `Locator`, kind, colour, text | yes | yes |
 | Session | one closed reading or listening session, all fields below | yes | yes |
 | Fact | any other dated event: book added, started, finished, removed; note made; level reached | yes | yes |
@@ -264,9 +264,10 @@ Three parts that do not know each other:
 
 **What one session holds:** id, edition, mode (`read`, `listen`, `readaloud`, `linked`, `gamebook`),
 start and end time, the local day and time zone at that moment, active seconds, idle seconds,
-`Locator` from and to, words and audio seconds passed, playback speed, device, app version, format
-version of the record. It is saved every 30 seconds while open, so a crash loses at most half a
-minute.
+`Locator` from and to, words and audio seconds passed, playback speed, app version, format version of
+the record. It is saved every 30 seconds while open, so a crash loses at most half a minute. Which
+device it was is not stored: all sessions of one storage come from one device. The first backup or
+sync makes a random number for the device and adds it to them (`DECISIONS.md`, 2026-12-23, privacy).
 
 **Rules**
 
@@ -277,7 +278,8 @@ minute.
 - A removed book keeps its sessions, title and author, so totals never go down.
 - A fact that was not recorded cannot be recovered later. When in doubt, record it.
 - Everything stays on the device, in the backup, and in the profile on our server after sign-in. None
-  of it goes to analytics. Settings has "Delete my reading history".
+  of it goes to analytics. Settings has "Delete my reading history" from wave 1 on, before the app
+  records the first session (`DECISIONS.md`, 2026-12-23, privacy).
 - Recording is not a Pro feature and has no switch in the release registry. Pro only decides which
   numbers a screen may show.
 

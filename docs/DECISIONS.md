@@ -945,7 +945,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   then stays open by name. (9) The internal id `pagenest` is final. (10) The bundled story by Yovkov is „По жицата“,
   after a legal review, which may start now. (11) The privacy text goes to review now, reports of a problem go to
   hello@hoglit.com, and each session holds a random number of the device, which that text names and which is kept only
-  on the device. (12) The app says "ти", the drawn sentences of the first run promise only what is true today, and the
+  on the device (**changed the same day: privacy, below**). (12) The app says "ти", the drawn sentences of the first run promise only what is true today, and the
   still drawing of the hedgehog stays. (13) The oldest Firefox is 125 instead of 121. (14) MPL-2.0 for axe and CC BY 4.0
   for a set of small test EPUBs are accepted for tests only; the list of licences for what ships stays as it is. (15)
   Own fonts and themes come in the smallest form, one font file and two colours, drawn before W1-44. (16) A line of wave
@@ -955,3 +955,15 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   · What each answer costs stands beside its question. The first task that names an answer under "Depends on" writes it
   into the documents it changes; W1-01 did so with 1, 2, 6, 7, 8, 16 and 17.
   Not done: the legal reviews of (10) and (11).
+- 2026-12-23 · Privacy, three changes to wave 1 after its legal check. Asked whether he accepts them, Moni answered "Да,
+  приемам трите промени". (1) No number of the device is made or stored in wave 1; this replaces that part of wave 1,
+  answer 11. The first backup or sync makes it and adds it to the older sessions. (2) "Delete my reading history" (S-072)
+  comes in wave 1 as W1-57, and W1-30, which starts the recording in the live app, waits for it and for the privacy text
+  (W1-48). (3) A short privacy page goes up now, because the app is public already; its entry follows with the page.
+  · (1) Its only use is to join two devices, and all sessions of one storage come from one device, so nothing is lost by
+  waiting. (2) Whoever is recorded must be able to delete it, and until then only everything could be deleted, books
+  included. (3) The addresses of visitors reach Cloudflare, which works for us.
+  The legal check itself (forge report `Reader app legal check of wave 1.md`) was made by an agent and is no legal advice.
+  It could open no text of a law. Its section 6 lists what a lawyer has to confirm. For the bundled books it says: three
+  English ones from Standard Ebooks; „Под игото“ from the scan of 1894 and „По жицата“ from that of 1943, whole and with
+  the old spelling alone changed; for „Бай Ганьо“ no clean source is known yet.
