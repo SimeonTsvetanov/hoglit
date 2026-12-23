@@ -3,7 +3,7 @@ import { keyOf } from "../keys.ts";
 import { createMemoryStorage } from "../memory.ts";
 import type { StoragePort } from "../port.ts";
 import type { StorageStep } from "../step.ts";
-import type { StorageBench } from "./bench.ts";
+import { deviceError, type StorageBench } from "./bench.ts";
 
 /** Opens a body over the cells of a device, like {@link createMemoryStorage}. */
 export type OpenOverCells = (options: {
@@ -11,18 +11,12 @@ export type OpenOverCells = (options: {
   readonly steps: readonly StorageStep[];
 }) => StoragePort;
 
-/** The error a browser throws for each reason. */
-const DEVICE_ERRORS = {
-  STORAGE_FULL: "QuotaExceededError",
-  STORAGE_BLOCKED: "SecurityError",
-} as const;
-
 /** Cells that a test can close for writing. */
 class DeviceCells extends Map<string, string> {
-  refusal: string | undefined;
+  refusal: DOMException | undefined;
 
   override set(key: string, text: string): this {
-    if (this.refusal !== undefined) throw new DOMException("Refused by the bench", this.refusal);
+    if (this.refusal !== undefined) throw this.refusal;
     return super.set(key, text);
   }
 }
@@ -43,7 +37,7 @@ export function createMemoryBench(open: OpenOverCells = createMemoryStorage): St
       return Promise.resolve();
     },
     refuseWrites: (reason) => {
-      cells.refusal = DEVICE_ERRORS[reason];
+      cells.refusal = deviceError(reason);
     },
     names: () => Promise.resolve([...cells.keys()]),
   };

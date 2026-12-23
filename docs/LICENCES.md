@@ -39,6 +39,7 @@ the computer that runs the check are checked; none is listed here.
 | @keyv/bigmap | 1.3.1 | MIT |
 | @keyv/serialize | 1.1.1 | MIT |
 | @oxc-project/types | 0.163.0 | MIT |
+| @playwright/test | 1.66.1 | Apache-2.0 |
 | @rolldown/pluginutils | 1.1.2 | MIT |
 | @types/chai | 5.2.3 | MIT |
 | @types/deep-eql | 4.0.2 | MIT |
@@ -123,6 +124,8 @@ the computer that runs the check are checked; none is listed here.
 | path-key | 3.1.1 | MIT |
 | picocolors | 1.1.1 | ISC |
 | picomatch | 4.0.7 | MIT |
+| playwright | 1.66.1 | Apache-2.0 |
+| playwright-core | 1.66.1 | Apache-2.0 |
 | postcss | 8.5.35 | MIT |
 | prelude-ls | 1.2.1 | MIT |
 | prettier | 3.10.3 | MIT |

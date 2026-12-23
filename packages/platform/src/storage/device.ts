@@ -13,7 +13,7 @@ import type { Result, StoredRecord } from "@app/core/contracts";
 export interface StorageDevice {
   /** Reads what is kept under a key; `undefined` when nothing is. */
   readonly get: (key: string) => Promise<unknown>;
-  /** Reads everything whose key begins with the prefix, by full key. */
+  /** Reads everything whose key begins with the prefix, by full key, as it all was at one moment. */
   readonly getAll: (keyPrefix: string) => Promise<ReadonlyMap<string, unknown>>;
   /**
    * Reads and writes one record in one step that no other write can interrupt, not even one from a second tab.

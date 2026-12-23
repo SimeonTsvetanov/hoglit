@@ -1,0 +1,16 @@
+# The set-up that every job of ci.yml begins with, after its checkout: Node, pnpm, the installed packages.
+name: Set up the workspace
+description: Installs Node, pnpm and the packages of the lockfile
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+    # Provides the pnpm that "packageManager" pins. Its hash covers the npm wrapper; the wrapper downloads the binary
+    # and verifies it by npm's signature.
+    - run: corepack enable
+      shell: bash
+    - run: pnpm install --frozen-lockfile
+      shell: bash

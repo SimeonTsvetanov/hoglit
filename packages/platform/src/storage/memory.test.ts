@@ -1,10 +1,9 @@
-import { defineRecord } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
+import { APP_KIND } from "./test/app-kind.ts";
 import { FIRST_STEP, PLACE_COUNT } from "./test/fixtures.ts";
 import { createMemoryBench } from "./test/memory-bench.ts";
 import { STORAGE_KIT } from "./test/kit.ts";
 import { createMemoryStorage } from "./memory.ts";
-import { STORAGE_STEPS } from "./steps/list.ts";
 
 const KEY = "pagenest:kitPlaceCount:a";
 
@@ -12,13 +11,7 @@ describe("the memory body", () => {
   it.each(STORAGE_KIT)("$promise", ({ run }) => run(createMemoryBench()));
 
   it("opens with the steps of the app when none are handed over", async () => {
-    // Its version is looked up, so that this test stays true after the next step; with other steps the call rejects.
-    const last = STORAGE_STEPS.findLast(
-      ({ creates, changes }) => "personalSwitch" in creates || "personalSwitch" in changes,
-    );
-    const version = last?.number ?? 0;
-    const personalSwitch = defineRecord({ name: "personalSwitch", version, fields: {} });
-    const list = await createMemoryStorage().list(personalSwitch);
+    const list = await createMemoryStorage().list(APP_KIND);
     expect(list).toEqual({ ok: true, value: { records: [], unread: [] } });
   });
 

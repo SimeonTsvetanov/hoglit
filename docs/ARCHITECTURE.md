@@ -311,8 +311,8 @@ it. Everything the home screen and the room show is free.
 `book.timeLeft` uses the reading speed inside, but shows only the time; the speed itself is a Pro number. The split
 follows F9 and is confirmed number by number in SPEC. `growth.level` is the highest level ever reached (R1).
 
-Storage follows the forge rule: Dexie for records, OPFS for files, `localStorage` for small
-settings. SQLite-WASM is not needed at this size of data.
+Storage uses IndexedDB for records, OPFS for files and `localStorage` for small settings, as the forge does, but
+without its library Dexie (`DECISIONS.md`, T-24). SQLite-WASM is not needed at this size of data.
 
 ## 6. How the important things happen
 
@@ -590,7 +590,7 @@ Versions checked with `npm view` on 2026-12-21; check again at Plan.
 | DOCX | `mammoth` 1.13.1 | BSD-2 |
 | ODT, RTF, SFB, TXT | own small readers | no library chosen yet for RTF |
 | Audio tags and chapters | `music-metadata` 13.6.3 | MIT; both M4B chapter kinds to be tested |
-| Records and files | `dexie` 4.4.7 + OPFS | forge rule |
+| Records and files | IndexedDB without a library + OPFS | `DECISIONS.md`, T-24 |
 | Hyphenation | `hyphen` 1.14.1 | has Bulgarian patterns |
 | Motion | CSS and one own frame loop in `shell.motion`; no library was needed in the mockup (L11) | growth report §5 |
 | Hedgehog | `@rive-app/canvas` 2.61.0 | D5, after the device test |

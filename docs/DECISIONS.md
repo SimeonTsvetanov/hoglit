@@ -646,6 +646,29 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   listener that did not load is tried again. (3) the first save may have failed, and the reader tries again. (4) a
   broken screen part must not cost the reader a choice. (5) of two quick moves the first save could finish last, and the
   next start would show the opposite of the reader's last choice.
+- 2026-12-23 · T-24, the browser's storage. (1) Records are kept with the browser's own IndexedDB, without Dexie, which
+  PLAN §4, §10 and §11 and ARCHITECTURE named; those places are corrected. (2) One database, `pagenest`, with one store,
+  `records`: full key → record, as an object. Its version stays 1 while no index is needed. (3) An opening may take 5
+  seconds; after that every call answers `STORAGE_BLOCKED` at once, until the browser gives the database after all. A
+  transaction has no limit. (4) A lost connection is opened again, once, before anything of the call has run; a
+  transaction that the browser ended is not repeated. (5) A tab lets go of the database as soon as another one wants to
+  change or delete it. (6) How safely Chromium writes stays at its default. (7) Browser tests are `pnpm e2e` and a CI
+  job, `browser`, not a step of `verify`; a part without an app gets a test page in `tests/e2e/pages`. (8) They run in
+  Chromium only, for now, and without a `trace`, which the forge's testing chapter asks for. (9) The set-up steps of CI
+  are one action of our own. (10) The kit also lists an id that begins with U+FFFF, and lists while another open body
+  removes a record. · (1) five small operations: the storage module is 2.8 KB with it and 32.6 KB with Dexie, a quarter
+  of the first screen's 125 KB; what Dexie adds, indexes, upgrades and live lists, nobody uses. Wave 1 may ask again
+  when a list needs an index. (2) records move to a new form when they are read, so the database has nothing to move.
+  (3) an opening can wait behind another tab without any event, and the first screen waits with it, once and not again
+  at each of its calls; a write that is given up and then kept would tell the reader something wrong. (4) `next` runs
+  code of the caller, and only then is it sure to run once. (5) otherwise an old tab would hold up the new version of
+  the app. (6) a stricter write waits for the disk at every fact and costs battery; a power cut can lose the last
+  moments. (7) `verify` has to work on a computer without a browser. (8) the others cannot be run on the building
+  machine, so a red check could not be examined there; each adds a download to every push. They join with the screens
+  (T-17). A trace is a file, and CI keeps none. (9) as `docs/STACK.md` asked for with the third job. (10) the usual
+  upper bound, prefix + U+FFFF, misses the first; a body that reads keys and records one after the other mixes them up
+  in the second. Open: in a private window that refuses storage nothing is kept, not even until the window closes; the
+  forge's chapter would go on in memory. T-16, the first screen, decides that and tells the reader.
 - 2026-12-23 · T-11, composition roots. (1) The page chooses its root by the mode of the build. Until T-22 it names
   `main.web.ts` and nothing builds `main.android.ts`, although it is type-checked and tested. T-22 then writes
   `/src/main.%MODE%.ts` in `app/index.html` and in its test, `app/src/main.test.ts`; sets `mode: "web"` and the output

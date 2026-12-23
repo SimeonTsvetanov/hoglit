@@ -12,8 +12,9 @@ A later task adds a row when it installs something.
 | pnpm | 12.30.1 | workspace, supply-chain rules | Pinned with its hash in `packageManager`. |
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
 | @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/` | Gotcha 1. |
-| vite | 8.4.5 | builds the web app | Installed in `app/` only. |
+| vite | 8.4.5 | builds the web app and the test pages | In `app/` for the app, in the root for `tests/e2e/pages`; both name the same version. |
 | vitest | 5.1.2 | unit tests | |
+| @playwright/test | 1.66.1 | tests in a real browser, `pnpm e2e` | Published 2026-12-17. Each version belongs to one build of each browser. See "Browser tests". |
 | fast-check | 5.0.1 | property tests: makes up inputs and shrinks the one that fails | Gotcha 6. |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
@@ -30,6 +31,12 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 |---|---|---|---|
 | zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge; in `scripts/generate/`, a dev dependency of the root, it turns a kind into JSON Schema. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
+
+**IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
+2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
+the same five operations. The first screen may have 125 KB of script. Like Dexie, our body opens the database again when
+the browser says `InvalidStateError`, its word for a closed connection. Unlike Dexie it tries once and not twice, and it
+never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and the next one tries again.
 
 ## How the workspace is set up
 
@@ -54,7 +61,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
   a server that imports a test identity.
 - **A failed type-check writes nothing** (`noEmitOnError`): no half-made declaration files are left in the tree.
 - **Unit tests** are `*.test.ts` or `*.test.tsx` beside the code, in `edge/test/` or in `scripts/`. A `*.spec.ts`
-  file is a browser flow for Playwright and is not run by Vitest.
+  file runs in a browser through Playwright (see "Browser tests") and is not run by Vitest.
 - **Tests of the built app** lie in `app/test/`, because Vite is installed in `app/` only. They use Node's modules, so
   they belong to `tsconfig.tools.json`: in `app/tsconfig.json` they would bring the types of Node to the screens.
   `build-off.ts` builds the app in memory and reads which source files each built file is made of: code, workers, style
@@ -68,6 +75,40 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 - **The module plan is type-checked JavaScript.** `docs/architecture/modules.mjs` begins with `@ts-check` and
   `tsconfig.tools.json` allows JavaScript for it, so a layer, a wave or an event that does not exist fails `typecheck`.
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
+
+## Browser tests
+
+`pnpm e2e` runs every `tests/e2e/**/*.spec.ts` with Playwright; `playwright.config.ts` is its one settings file. It is not
+a step of `pnpm verify`, which has to work without a browser; in CI it is the job `browser`.
+
+**Before the first run** on a computer: `pnpm exec playwright install chromium`. In a cloud session the browser is there
+already, at the path that `playwright.config.ts` names, and nothing may be downloaded. It can be older than the one that
+belongs to Playwright (on 2026-12-23 Chromium 158 there and 161 in CI), so CI has the last word.
+
+**A test page** is for a part that needs a real browser and no app around it: a body, a layer. It is one folder in
+`tests/e2e/pages/` with `index.html`, its script and its specs beside them, plus one line in `vite.config.ts` there. The
+script puts on `window` what a spec may call; a spec opens `/<folder>/`. `storage/` is the example. The pages are built with
+Vite, so the tests see the code as it ships.
+
+**A flow through the app** (from T-16 on) lies in `tests/e2e/` itself. It needs a second project in the config, with
+`testDir: "tests/e2e"`, `testIgnore: "pages/**"` and its own `baseURL`, and a second line under `webServer` that builds
+and serves the app.
+
+**A kit in the browser:** the promises are data, so the spec makes one test of each and the page runs it. Playwright gives
+each test an empty browser context. One test runs a broken body and expects the failure; without it a runner that runs
+nothing would be green.
+
+**What the storage tests do not prove.** They run in Chromium on Linux only. Not tried: Safari and Firefox, and so the
+"lost connection" of Safari on an iPhone; a real phone; a power cut (Chromium calls a write kept when the operating
+system has it, before it is on the disk). A full disk is a lowered quota. Three failures are played by the test, because
+no browser does them on demand: a write that is refused, a transaction that is ended, and a disk that fills up in the
+middle of a request.
+
+**Another browser** is one project in the config, and in CI what "The browser of CI" says below. Firefox and WebKit join
+when the screens are tested in them (T-17). The tests that use `Storage.overrideQuotaForOrigin` or
+`Storage.clearDataForOrigin` stay in Chromium, which alone has them.
+
+**`Found another Vite preview process`:** a run was killed before it could end its server. End the process it names.
 
 ## The server
 
@@ -220,6 +261,11 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 |---|---|---|
 | `verify` | `pnpm verify` | the code is not right |
 | `dependencies` | `pnpm licences:check`, `pnpm audit` | a package may not be used, or has a known weakness |
+| `browser` | `pnpm e2e` | something does not work in a real browser, or only at the second try |
+
+**The browser of CI** is the one that belongs to the installed Playwright, without its window part (`--only-shell`). It is
+kept in GitHub's cache under Playwright's version and the names of the browsers: add a browser to both the key and the
+`install` step. System libraries are installed at every run; that step may take 5 minutes.
 
 **Why the second is not a step of `verify`.** PLAN §8 fixes the steps of `verify` and names neither. `pnpm audit` asks
 the registry, so its answer changes while the code does not; `verify` has to work offline and give the same answer
@@ -243,6 +289,7 @@ second line exists, it is the commit. Dependabot moves the commit and the versio
 |---|---|---|
 | actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | actions/setup-node | v7.2.0 | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
+| actions/cache | v6.1.0 | `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (read 2026-12-23) |
 
 pnpm comes from corepack, not from `pnpm/action-setup` as in the forge template: one outside action less, and the same
 command as on a developer's computer. Node 26 has no corepack, so moving `.node-version` to 26 needs that action.
@@ -259,7 +306,7 @@ Settings → Rules → Rulesets → New branch ruleset:
 | Bypass list | Repository admin (Moni) |
 | Restrict deletions · Block force pushes | on |
 | Require a pull request before merging | on, 0 approvals |
-| Require status checks to pass | `verify` and `dependencies`, source GitHub Actions; require branches to be up to date |
+| Require status checks to pass | `verify`, `dependencies` and `browser`, source GitHub Actions; require branches to be up to date |
 
 The push run is enough for this rule: GitHub accepts required checks from `push`, and without a check on the test merge
 the newest commit of the branch is what must pass. That commit is tested without what `main` gained since, so "require
@@ -270,9 +317,9 @@ and show red, but do not block.
 
 ### Adding a job
 
-Add it at the end of `ci.yml`, with `timeout-minutes` and pinned actions, then add its name to the rule on `main`. The
-third job that repeats the set-up steps moves them into one local action, `.github/actions/setup`, and
-`dependabot.yml` then names that folder too.
+Add it at the end of `ci.yml`, with `timeout-minutes` and pinned actions, then add its name to the rule on `main`. After
+its checkout it begins with `uses: ./.github/actions/setup`, our own action that installs Node, pnpm and the packages for
+every job. `dependabot.yml` names that folder, because Dependabot looks only where it is told.
 
 ### Dependabot
 

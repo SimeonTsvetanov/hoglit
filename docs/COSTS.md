@@ -15,7 +15,7 @@ A figure marked "not confirmed" is checked at its source before any money is spe
 |---|---|---|---|
 | Tools and packages | open source | licences: `docs/LICENCES.md` | 2026-12-22 |
 | Cloudflare: website, web app, server, mail forwarding | Workers Free plan | 100,000 requests a day; D1: 5 GB, 5 million rows read and 100,000 written a day | 2026-12-22, Cloudflare pricing pages |
-| GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | one run is two jobs, 19 and 12 seconds on 2026-12-22; GitHub rounds each job up to a full minute, so it uses 0.012 USD: about 1,000 runs a month. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing" |
+| GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | one run is three jobs; two took 19 and 12 seconds on 2026-12-22, the third (`browser`, 2026-12-23) is not measured yet. GitHub rounds each job up to a full minute, so a run uses 0.018 USD, or 0.024 when the third takes two minutes: 500 to 660 runs a month. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing" |
 | AI voices and gamebooks | the reader uses an own key (BYOAI) | none for us | decision F2 |
 
 ## Ahead

@@ -6,4 +6,5 @@ dist/
 .dev.vars
 .wrangler/
 coverage/
+test-results/
 .DS_Store

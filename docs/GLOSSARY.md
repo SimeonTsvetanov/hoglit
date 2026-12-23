@@ -223,6 +223,7 @@ The words after the dot, for a new event to reuse:
 | migration | one numbered SQL file that changes the server's database; never edited after release. On the device the word is storage step | `edge/migrations` |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
+| test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |
 | listener | the function of a module that reacts to one event; its manifest names it under `hears` | `context.ts` |
 | subscriber | a function the registry calls after a switch has moved; it hears no events | `registry.ts` |

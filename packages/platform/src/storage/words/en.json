@@ -1,6 +1,6 @@
 {
   "error.STORAGE_BLOCKED.sentence": "The app cannot save anything on this device.",
-  "error.STORAGE_BLOCKED.nextStep": "Close the app and open it again. In a browser, use a normal window, not a private one.",
+  "error.STORAGE_BLOCKED.nextStep": "Close the app and open it again. In a browser, close its other tabs too, and use a normal window, not a private one.",
   "error.STORAGE_FULL.sentence": "There is no space left on this device, so the last change was not saved.",
   "error.STORAGE_FULL.nextStep": "Free up some space and try again. What was saved before is still there."
 }

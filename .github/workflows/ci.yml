@@ -3,9 +3,9 @@
 #
 # The place for later jobs is the end of this file. Each one is added by its task, together with its check in
 # the rule on `main`:
-#   T-17  the screen matrix in real browsers
 #   T-22  the Android app as an installable file
-# and, before the server is first deployed, its tests in the Workers runtime (docs/STACK.md, "The server").
+# and, before the server is first deployed, its tests in the Workers runtime (docs/STACK.md, "The server"). The screens
+# of T-15 to T-19 need no job of their own: their specs run in `browser`.
 name: CI
 
 # Not on pull_request: the push of a branch already checked the commit its pull request shows, and listing both would
@@ -34,13 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # no later step talks to GitHub, so none gets the token
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-      # Provides the pnpm that "packageManager" pins. Its hash covers the npm wrapper; the wrapper downloads the binary
-      # and verifies it by npm's signature.
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm verify
 
   # May we use what we install, and is it safe? A job of its own, because the answer can change on a day when
@@ -52,10 +46,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm licences:check
       - run: pnpm audit # last, because it asks the registry: when that fails, the licences are already checked
+
+  # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
+      # Each version of Playwright brings its own browser. The key also names the browsers: a cache is never rewritten.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+      # Downloads only what the cache lacks. The system libraries come from a mirror that can hang, so the step has a limit.
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+        timeout-minutes: 5
+      - run: pnpm e2e

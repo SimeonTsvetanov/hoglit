@@ -3,6 +3,9 @@ import type { KitCheck } from "@app/core/contracts";
 import type { StoragePort } from "../port.ts";
 import type { SavedCopy, StorageStep } from "../step.ts";
 
+/** Why a device can refuse to write. */
+type RefusalReason = "STORAGE_FULL" | "STORAGE_BLOCKED";
+
 /** What the test of a body offers the kit: one device, empty at first. */
 export interface StorageBench {
   /** Opens the storage. Opened again, it is the app after a restart or in a second tab. */
@@ -10,9 +13,15 @@ export interface StorageBench {
   /** Puts records in place as they are, as if another version of the app had left them. */
   readonly restore: (copy: SavedCopy) => Promise<void>;
   /** From now on every `change` and `add` fails for this reason. Reading works. */
-  readonly refuseWrites: (reason: "STORAGE_FULL" | "STORAGE_BLOCKED") => void;
+  readonly refuseWrites: (reason: RefusalReason) => void;
   /** Lists every name used outside the body: full keys, databases, folders. */
   readonly names: () => Promise<readonly string[]>;
+}
+
+/** Returns the error with which a browser refuses for this reason. */
+export function deviceError(reason: RefusalReason): DOMException {
+  const name = reason === "STORAGE_FULL" ? "QuotaExceededError" : "SecurityError";
+  return new DOMException("Refused by the bench", name);
 }
 
 /** One promise of a storage body. */

@@ -1,4 +1,4 @@
-// The body of the storage port that keeps everything in memory: for tests, and until a device body exists.
+// The body of the storage port that keeps everything in memory, for tests. In a browser indexed-db.ts takes its place.
 import { createStorage } from "./create-storage.ts";
 import { createMemoryDevice } from "./memory-device.ts";
 import type { StoragePort } from "./port.ts";

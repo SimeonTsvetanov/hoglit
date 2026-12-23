@@ -2,6 +2,7 @@
 import { createMemoryStorage } from "../../memory.ts";
 import { keyOf } from "../../keys.ts";
 import { type BrokenBody, brokenDevice, brokenStorage } from "./break.ts";
+import { waitingReplace } from "./waiting-replace.ts";
 
 /** Each breaks a promise of `test/records.ts`. */
 export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
@@ -99,6 +100,27 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
     breaks: ["lists and reads every record of a kind, whatever its id, and none of another kind"],
   },
   {
+    fault: "ends its list at the last character there is",
+    open: brokenDevice((device) => ({
+      getAll: async (keyPrefix) => {
+        const all = await device.getAll(keyPrefix);
+        return new Map([...all].filter(([key]) => key <= `${keyPrefix}\uFFFF`));
+      },
+    })),
+    breaks: ["lists and reads every record of a kind, whatever its id, and none of another kind"],
+  },
+  {
+    fault: "reads the keys of its list first and the records a moment later",
+    open: brokenDevice((device) => ({
+      getAll: async (keyPrefix) => {
+        const keys = [...(await device.getAll(keyPrefix)).keys()];
+        const records = [...(await device.getAll(keyPrefix)).values()];
+        return new Map(keys.map((key, index) => [key, records[index]]));
+      },
+    })),
+    breaks: ["lists every record under its own id while another open body removes one"],
+  },
+  {
     fault: "finds only ids in English letters",
     open: brokenDevice((device) => ({
       get: async (key) => (/^[ -~]*$/u.test(key) ? device.get(key) : undefined),
@@ -136,12 +158,7 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
   },
   {
     fault: "waits between reading and writing",
-    open: brokenDevice((device) => ({
-      replace: async (key, next) => {
-        const record = next(await device.get(key));
-        await device.replace(key, () => record);
-      },
-    })),
+    open: brokenDevice((device) => ({ replace: waitingReplace(device) })),
     breaks: [
       "counts all of 100 changes made by two open bodies at once",
       "keeps the first of two facts added at once under one id",

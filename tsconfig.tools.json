@@ -8,7 +8,7 @@
     "allowJs": true
   },
   "include": [
-    "vitest.config.ts",
+    "*.config.ts",
     "app/vite.config.ts",
     "app/test/**/*.ts",
     "scripts/**/*.ts",

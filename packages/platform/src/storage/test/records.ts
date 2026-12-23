@@ -38,7 +38,8 @@ export const RECORD_CHECKS: readonly StorageCheck[] = [
   storageCheck(
     "lists and reads every record of a kind, whatever its id, and none of another kind",
     async ({ open, restore }) => {
-      const ids = ["a", "A", "b:c", "a/b", "глава", "📖"].toSorted();
+      // The last one lies behind every bound that a list by key prefix could be given by adding a character.
+      const ids = ["a", "A", "b:c", "a/b", "глава", "📖", "\uFFFF\uFFFF"].toSorted();
       await restore({
         kitPlace: ids.map((id) => ({ id, version: 1, chapter: 1 })),
         kitPlaceCount: [{ id: "a", version: 1, count: 1 }],
@@ -51,6 +52,24 @@ export const RECORD_CHECKS: readonly StorageCheck[] = [
       assertEqual(counts.records, [{ id: "a", version: 1, count: 1 }], "The counts");
       for (const id of ids) {
         assertEqual(valueOf(await storage.read(PLACE_V1, id))?.id, id, "The id of the place");
+      }
+    },
+  ),
+  storageCheck(
+    "lists every record under its own id while another open body removes one",
+    async ({ open, restore }) => {
+      // The one that is removed lies first, so without it every other one moves up in the list.
+      const places = ["a", "b", "c"].map((id) => ({ id, version: 1, chapter: 1 }));
+      await restore({ kitPlace: places });
+      const [reader, writer] = [open(FIRST_STEP), open(FIRST_STEP)];
+      for (let round = 0; round < 10; round += 1) {
+        const [listed, removed] = await Promise.all([
+          reader.list(PLACE_V1),
+          writer.remove(PLACE_V1, "a"),
+        ]);
+        assertEqual(valueOf(listed).unread, [], "The unread places");
+        valueOf(removed);
+        valueOf(await writer.change(PLACE_V1, "a", () => ({ chapter: 1 })));
       }
     },
   ),

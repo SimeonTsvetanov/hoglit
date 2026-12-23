@@ -55,6 +55,6 @@ corepack enable && pnpm install   # once (Node 26: install pnpm 10+ instead of c
 pnpm verify                       # documents, lint + format, typecheck, test, structure, build: must pass
 # one step: pnpm lint · typecheck · test · structure · build · format · licences:write (after a package change)
 pnpm generate                     # after a change to a manifest, an event, a kind, an error code or a module's words
-pnpm -F @app/app dev              # the web app on this computer
+pnpm -F @app/app dev · pnpm e2e   # the web app on this computer · its tests in a real browser, not in verify (docs/STACK.md)
 ```
 Versions, set-up, CI, gotchas and which task adds which step to `verify`: `docs/STACK.md`.

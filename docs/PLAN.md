@@ -41,7 +41,7 @@ site/                 the public website: plain pages generated from the facts f
 store/                store texts and pictures per language, generated (§9.3)
 docs/                 see §7
 scripts/              generators and checks; run, not read
-tests/e2e/            flows through the whole app
+tests/e2e/            flows through the whole app; in tests/e2e/pages one part alone in a real browser
 tests/structure/      files that break one rule each, on purpose; the structure check must refuse them
 ```
 
@@ -134,8 +134,8 @@ Three things make this hold:
 1. **A kit per socket.** The kit is written once, in a `test/` folder beside the interface. A new piece
    passes it or is not merged.
    Replacing `foliate-js` one day means passing the opener and renderer kits with another engine.
-2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: `dexie`
-   only in `platform/storage`, the Capacitor plugins only in the Android bodies, the copied `foliate-js` only in
+2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: the
+   Capacitor plugins only in the Android bodies, the copied `foliate-js` only in
    `engines/vendor/foliate/`, whose adapter the EPUB, MOBI, FB2, comic, paging and dictionary engines use. The list
    library → folder is `libraries` in `structure.config.json`, held by the structure check. Three libraries are part
    of the language of a layer and are listed as such, not hidden: React in `app/`, the schema library wherever records
@@ -348,7 +348,6 @@ where it is older, the forge list is updated first, never bypassed.
 | Playwright | 1.66.1 | flows, screen matrix, accessibility |
 | ESLint · typescript-eslint | 10.17.0 · 8.77.0 | the lint promises of §8 |
 | Zod | 4.6.7 | one schema per record and input |
-| Dexie | 4.4.7 | records |
 | Hono · Wrangler | 5.0.5 · 4.177.0 | the Worker |
 | Capacitor | 9.2.0 | the Android shell |
 
@@ -367,8 +366,10 @@ libraries. State, forms and icons are used by features directly, as that chapter
 4. **Not a GitHub Pages app.** The web version is on Cloudflare from the start (P8); its address comes with the
    name (A6).
 5. **Storage is a platform port** (`platform.storage`, with a web and later a native body), not the forge's
-   `app/src/storage/` module. Its rules still apply: every key under the app id, Dexie and OPFS as that chapter says,
-   except that a record moves to a new version when it is read (§5), not in Dexie's `.upgrade()`.
+   `app/src/storage/` module. Its rules still apply: every key under the app id, OPFS as that chapter says. Three do not:
+   records are kept with the browser's own IndexedDB, without Dexie (T-24, `DECISIONS.md`); a record moves to a new
+   version when it is read (§5), not when the database is opened; and when the browser refuses storage, nothing is kept in
+   memory instead (open, T-16 decides).
 6. **A website in two languages with language addresses** (§9.2) instead of one English URL; a `site/` folder
    beside the app. Moni's decision.
 7. **The reading page allows inline styles** inside a sandboxed frame, because books carry their own
@@ -509,15 +510,17 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 - Goal: `shell.look` with the day look, `shell.words` in English and Bulgarian, one screen: an empty shelf
 - Files: `app/src/shell/{look,words}/*`, `design/tokens.css`, `tests/e2e/first-screen.spec.ts`
 - Reading list: engineering → react, security §1; design → design-system
-- Acceptance: opens offline; security policy test passes; first screen ≤ 125 KB; no text outside word files
+- Acceptance: opens offline; security policy test passes; first screen ≤ 125 KB; no text outside word files; when the
+  browser refuses storage the reader is told, and whether the app then keeps choices in memory is decided (`DECISIONS.md`,
+  T-24, "Open")
 - Depends on: T-15
 
 ### T-17 · The screen matrix
 - Goal: every screen at every test size and look: nothing cut or covered, contrast, axe, keyboard walk
 - Files: `tests/e2e/matrix/*` (the overlap and contrast checks used on the drawings, ported)
-- Reading list: engineering → testing §4–§5, §7; design → accessibility
+- Reading list: engineering → testing §4–§5, §7; design → accessibility; `STACK.md`, "Browser tests"
 - Acceptance: the empty shelf passes on phone, Fold and tablet sizes; a deliberately covered text fails; new
-  screens join from the registry without a line of test code
+  screens join from the registry without a line of test code; `pnpm e2e` also runs in Firefox and WebKit in CI
 - Depends on: T-16
 
 ### T-18 · The example feature
@@ -575,7 +578,8 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 ### T-24 · The browser's storage body
 - Goal: a body of `platform.storage` over IndexedDB, so that what the reader chose survives a reload. T-18 keeps the
   chosen language, and no other task of stage 0 builds a storage that lasts (added 2026-12-23, `DECISIONS.md`)
-- Files: `packages/platform/src/storage/indexed-db.ts`; `app/src/main.web.ts` takes this body instead of the memory one
+- Files: `packages/platform/src/storage/indexed-db*.ts`, `playwright.config.ts`, `tests/e2e/pages/storage/*`;
+  `app/src/main.web.ts` takes this body instead of the memory one
 - Reading list: engineering → browser-storage §4, §6, testing §4
 - Acceptance: the storage kit of T-10 passes on it in a real browser; data survives a reload
 - Depends on: T-10, T-11

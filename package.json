@@ -14,6 +14,7 @@
     "structure": "node scripts/structure/main.ts",
     "build": "pnpm -r build",
     "verify": "pnpm generate --check && pnpm lint && pnpm typecheck && pnpm test && pnpm structure && pnpm build",
+    "e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "licences:check": "pnpm -r licenses list --json | node scripts/licences/main.ts --check && pnpm -r licenses list --prod --json | node scripts/licences/main.ts --shipped",
@@ -21,7 +22,9 @@
   },
   "devDependencies": {
     "@app/core": "workspace:^",
+    "@app/platform": "workspace:^",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
@@ -30,6 +33,7 @@
     "prettier": "3.10.3",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
     "vitest": "5.1.2",
     "zod": "4.6.7"
   },

@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "exports": {
     "./storage": "./src/storage/index.ts",
+    "./storage/indexed-db": "./src/storage/indexed-db.ts",
     "./storage/kit": "./src/storage/test/kit.ts",
     "./storage/memory": "./src/storage/memory.ts"
   },

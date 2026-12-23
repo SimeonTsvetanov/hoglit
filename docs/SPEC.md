@@ -248,7 +248,7 @@ growth once the file is on the device. The differences:
 
 ## 5. Data and storage
 
-- **Tiers:** records in IndexedDB (Dexie), book files in OPFS, small settings in `localStorage`; in the Android
+- **Tiers:** records in IndexedDB, book files in OPFS, small settings in `localStorage`; in the Android
   app book files live in the app's private folder (ARCH §5, §8). Storage is a platform port (CODE §11 point 5).
 - **Export and import:** yes — the backup file, free (F1); "My data" from the server, free (R8).
 - **Rules:** books are stored as the original file (ARCH rule 4) · facts are only added · every record carries its

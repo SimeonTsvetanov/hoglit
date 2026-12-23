@@ -20,6 +20,7 @@ const SKIPPED_FOLDERS: ReadonlySet<string> = new Set([
   "coverage",
   "dist",
   "node_modules",
+  "test-results",
 ]);
 
 /**

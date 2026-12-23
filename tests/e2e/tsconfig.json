@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // A spec runs in Node, and what it hands to `page.evaluate` runs in the browser.
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["."],
+  "exclude": [".tsbuild", "**/dist"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/platform" }]
+}
