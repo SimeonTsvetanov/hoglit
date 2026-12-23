@@ -95,6 +95,7 @@ the computer that runs the check are checked; none is listed here.
 | globals | 17.15.1 | MIT |
 | hashery | 1.5.1 | MIT |
 | hashery | 3.0.6 | MIT |
+| hono | 5.0.4 | MIT |
 | hookified | 1.15.1 | MIT |
 | hookified | 3.3.0 | MIT |
 | ignore | 5.3.2 | MIT |

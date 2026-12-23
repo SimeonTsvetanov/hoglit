@@ -1,7 +1,7 @@
 # STACK — versions and gotchas
 
 **Verified:** 2026-12-22 with `npm view <pkg> version`, then installed and run together in this repository.
-A version here equals the one in `package.json`, `app/package.json` and `pnpm-lock.yaml`; they change in one commit.
+A version here equals the one in the `package.json` that names it and in `pnpm-lock.yaml`; they change in one commit.
 A later task adds a row when it installs something.
 
 ## Tools
@@ -17,7 +17,7 @@ A later task adds a row when it installs something.
 | fast-check | 5.0.1 | property tests: makes up inputs and shrinks the one that fails | Gotcha 6. |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
-| @types/node | 24.19.5 | types of Node's own modules, for `scripts/` only | The major follows `.node-version`. Gotcha 4. |
+| @types/node | 24.19.5 | types of Node's own modules, for `scripts/` and `edge/test/` only | The major follows `.node-version`. Gotcha 4. |
 | globals | 17.15.1 | names that Node and the browser give to every script, for lint: known in `.js` and `.mjs`, refused in core | |
 | prettier | 3.10.3 | formatting | Not Markdown and not `docs/architecture` (`.prettierignore`). |
 
@@ -28,7 +28,8 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 
 | Package | Version | For | Notes |
 |---|---|---|---|
-| zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform and app. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
+| zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
+| hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
 
 ## How the workspace is set up
 
@@ -49,6 +50,8 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
   files (`projectService`), so it sees a package exactly as `tsc` does. Four of the six layers are a package each.
   Shell and feature share the package `app/`, so the compiler cannot keep a shell file from importing a feature:
   `pnpm structure` is the only check that keeps that border (see "The structure check").
+- **`edge/` is two projects**, `edge/` and `edge/test/`. The shipped one does not list the tests, so the compiler refuses
+  a server that imports a test identity.
 - **A failed type-check writes nothing** (`noEmitOnError`): no half-made declaration files are left in the tree.
 - **Unit tests** are `*.test.ts` or `*.test.tsx` beside the code, in `edge/test/` or in `scripts/`. A `*.spec.ts`
   file is a browser flow for Playwright and is not run by Vitest.
@@ -59,6 +62,32 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
   `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both.
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
+
+## The server
+
+`edge/` is one Cloudflare Worker with one D1 database. Nothing is deployed, and `edge/wrangler.jsonc` belongs to no account.
+
+**Its tests** run inside `pnpm test`, without a network and without a new package: the SQLite inside Node stands behind
+our own interface of D1 (`edge/test/support/sqlite-database.ts`), with the real migrations run on it. Node calls that
+module experimental and prints a warning. They prove our SQL, the guards and the routes. They do not prove Cloudflare's
+runtime, its bindings, its own limits, or how exactly it counts requests: that is tried by hand, as below.
+
+**Wrangler is not installed here.** 4.177.0 was 9 hours old on 2026-12-22, and 4.176.2 brings
+`@img/sharp-libvips-*` (LGPL-3.0-or-later) and calls its own licence `MIT OR Apache-2.0`; `pnpm licences:check` refuses
+both. The same packages stand behind `miniflare` and `@cloudflare/vitest-pool-workers` (whose 0.23.0 also asks for
+Vitest 4). `@cloudflare/workers-types` has the second licence, so the few types we need are written in
+`edge/src/database.ts` and `environment.ts`. Before the first deployment Moni accepts these packages or another way is
+found; the server's tests in the Workers runtime then become a CI job.
+
+**To run it on this computer,** in `edge/`: copy `.dev.vars.example` to `.dev.vars`, then
+`pnpm dlx wrangler@4.176.2 d1 migrations apply DATABASE --local` and `pnpm dlx wrangler@4.176.2 dev`. Both stay on this
+computer and need no account. Done once on 2026-12-22 with 4.176.2 in a copy of the repository: the migration ran, the
+shipped Worker answered 401, a copy with a test sign-in gave the own record and hid the other one, 65,537 bytes were
+refused with 413, and the 121st request within a minute with 429. Again on 2026-12-23: a body that never ended got 504
+after 10 seconds.
+
+**Before the first deployment:** the sign-in check in `edge/src/worker.ts`; the address of the server; the database,
+created with the EU setting, which cannot be added later; what is logged and for how long.
 
 ## How `pnpm verify` grows (order: PLAN §8)
 

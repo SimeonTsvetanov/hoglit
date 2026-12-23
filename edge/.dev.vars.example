@@ -1,0 +1,3 @@
+# For running the server on this computer: copy this file to edge/.dev.vars, which git ignores. It takes the place of
+# "vars" in wrangler.jsonc. The two addresses are those of `pnpm -F @app/app dev` and `pnpm -F @app/app preview`.
+ALLOWED_ORIGINS="http://localhost:5173 http://localhost:4173"

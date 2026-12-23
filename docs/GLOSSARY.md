@@ -207,10 +207,16 @@ The words after the dot, for a new event to reuse:
 | word file | `words/<language>.json` in the folder of a module: one flat JSON object, key → text | PLAN §3 |
 | module card | the module's `README.md`, at most 40 lines, with the same seven headings everywhere | PLAN §3, §7.2 |
 | port | an interface to the device or to a service; everything imports ports | PLAN §2 |
-| body | one way to fulfil a port (web, Android, later iOS) | PLAN §2 |
+| body | one way to fulfil a port (web, Android, later iOS). In `edge` also the content of a request or an answer | PLAN §2 |
 | composition root | one of the two files that choose bodies and hand them to the shell: `main.web.ts`, `main.android.ts` | PLAN §2 |
 | socket | a small interface, with a place where new pieces of one kind go | PLAN §4 |
 | piece | one thing that fills a socket, such as one book format | PLAN §4 |
+| route | one address of the server and what it answers; the socket `ServerRoute`, one file in `edge/src/routes` | PLAN §4 |
+| guard | a check that stands before every route of the server: headers, origin, limits. The browser's question before a request (OPTIONS) is answered by the origin guard and meets no limit | `create-server.ts` |
+| account | the scrambled account number under which the server keeps a reader's records; never the number Google or Apple gives | `sign-in.ts` |
+| address | in `edge`: the part of a URL that leads to a route. Where a caller comes from on the internet is the network address | `route.ts` |
+| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts` | `server-errors.ts` |
+| migration | one numbered SQL file that changes the server's database; never edited after release. On the device the word is storage step | `edge/migrations` |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |

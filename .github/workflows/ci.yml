@@ -4,8 +4,8 @@
 # The place for later jobs is the end of this file. Each one is added by its task, together with its check in
 # the rule on `main`:
 #   T-17  the screen matrix in real browsers
-#   T-21  the server's tests in the Workers runtime
 #   T-22  the Android app as an installable file
+# and, before the server is first deployed, its tests in the Workers runtime (docs/STACK.md, "The server").
 name: CI
 
 # Not on pull_request: the push of a branch already checked the commit its pull request shows, and listing both would

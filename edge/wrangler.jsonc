@@ -1,0 +1,40 @@
+// The Worker for Cloudflare's tools. Nothing is deployed yet and nothing here belongs to an account: no account id, no
+// database id. How to run it on this computer, and what is decided before it goes online: docs/STACK.md, "The server".
+{
+  "name": "app-edge",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-17",
+
+  // Closed on both sides until a wave opens an address on purpose.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Off, because Cloudflare's logs would keep the address and the headers of every request. What is kept, and for how
+  // long, is decided before the first deployment (docs/STACK.md).
+  "observability": { "enabled": false },
+
+  // The pages that may read the answers, separated by one space. Local ones go into .dev.vars (see .dev.vars.example).
+  "vars": { "ALLOWED_ORIGINS": "https://app.hoglit.com" },
+
+  "d1_databases": [
+    {
+      "binding": "DATABASE",
+      "database_name": "app-profile",
+      "migrations_dir": "migrations",
+      // Where the data lies is fixed when the database is created and cannot be added later (docs/ARCHITECTURE.md §6).
+      "jurisdiction": "eu",
+    },
+  ],
+
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      // A number of our own choice that tells this limit from others in the account.
+      "namespace_id": "1",
+      // Requests of one caller, as `rateKeyOf` in src/create-server.ts names it. 120 is a first guess, to be set again
+      // when real phones ask. Cloudflare allows a period of 10 or 60 seconds and counts per location.
+      // The period is also in src/limits.ts; a test keeps the two equal.
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
+}

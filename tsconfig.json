@@ -6,6 +6,7 @@
     { "path": "./packages/engines" },
     { "path": "./app" },
     { "path": "./edge" },
+    { "path": "./edge/test" },
     { "path": "./tsconfig.tools.json" }
   ]
 }

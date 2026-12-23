@@ -1,5 +1,10 @@
 {
   "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // The standard library closest to Cloudflare's runtime: requests and answers, but no page and no Node.
+    "lib": ["ES2024", "WebWorker"]
+  },
+  // Not test/: it is a project of its own, so the server that ships cannot import a test identity.
   "include": ["src"],
   "references": [{ "path": "../packages/core" }]
 }

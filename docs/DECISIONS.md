@@ -552,6 +552,29 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
 - 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
   no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.
+- 2026-12-23 · T-21, the server. (1) The first route is `GET /v1/profile/records/:kind/:id` of `edge.profile`: one
+  record of the reader who asks. (2) The account is part of the key of the table and of every query, so another reader's
+  record gets the answer of one that does not exist, 404 and never 403. (3) Who asks comes from one port, `SignInCheck`;
+  the shipped Worker has a body that recognises nobody. The sign-in will travel in the `Authorization` header, never in
+  a cookie. (4) A route gives back the stored JSON text itself. (5) A module of the server is a folder in `edge/src`,
+  and the HTTP side of a route is one file in `edge/src/routes`. (6) Every guard stands before every address, not in the
+  routes; only the browser's question before a request (OPTIONS) is answered by the origin guard and not counted. (7)
+  Tests use the SQLite inside Node; Wrangler is not installed. (8) 64 KB a body, 10 seconds an answer, 120 requests a
+  minute from one IPv4 address or one first half of an IPv6 address, counted by Cloudflare. (9) The server's codes live
+  in `edge` and have no words for the reader. (10) The route kit is `edge/test/support/route-kit.ts` and not beside its
+  interface, as PLAN §4 says of kits. (11) A module of the server keeps its tests in `edge/test/<name>`; the tests of
+  the shared parts use a route of their own. · (1) the smallest thing an approved job of the server does; it only reads,
+  because SPEC §8 asks for a legal review before the server stores anything. (2) a second answer would tell a stranger
+  that the record exists; two phones give the same book the same id. (3) closed until someone opens it on purpose; other
+  sites cannot borrow a header as they can a cookie. (4) a copy made by the server would lose what it does not know. (5)
+  PLAN §4 names the folder for routes, §3 asks for one folder per module. (6) a new route cannot forget them; the
+  question reaches no route and no database. (7) Wrangler and all that is built on it bring LGPL-3.0 code and an
+  unlisted licence name (`docs/STACK.md`, "The server"); that is Moni's to accept. (8) all records of one reader
+  measured 88 KB; the two others are first guesses, to be set again when real phones ask; one connection owns a whole
+  half of IPv6 addresses and could take a new one for every request. (9) `ERROR_CODES` refuses a server module; the
+  module of the app that receives a code owns its words. (10) it needs Vitest and a test sign-in, and the compiler keeps
+  both out of `edge/src`. (11) deleting the module then deletes its tests and breaks no other. Open: the first route
+  that writes has to prove that another reader's record stays unchanged (PLAN §8).
 - 2026-12-23 · T-07, words of failures and property tests. (1) The check of the failure words is a test,
   `scripts/words/`, and it calls every other key of a word file unused. (2) Scripts import our packages through their
   doors: `@app/core` is a dev dependency of the root package. (3) Property tests use `fast-check`. (4) The property test

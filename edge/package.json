@@ -4,9 +4,11 @@
   "type": "module",
   "version": "0.0.0",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/worker.ts"
   },
   "dependencies": {
-    "@app/core": "workspace:^"
+    "@app/core": "workspace:^",
+    "hono": "5.0.4",
+    "zod": "4.6.7"
   }
 }
