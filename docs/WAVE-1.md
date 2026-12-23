@@ -170,7 +170,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 ### W1-26 · Dusk and Automatic, with `shell.daylight`
 - Goal: the evening look; Automatic by default, from clock, month and time zone; set before the first paint
 - Files: `app/src/shell/daylight/*`, `app/src/shell/look/*`, `app/index.html`, `app/test/styles.test.ts`, `docs/EXTENDING.md`
-- Reading list: L14; SPEC S-016, DEF-02, DEF-24, DEF-30; EXTENDING, "A look"
+- Reading list: L14; SPEC S-016, DEF-02, DEF-24, DEF-30; EXTENDING, "A look"; `tests/e2e/README.md`, "The screen matrix", on its time
 - Acceptance: AC-13, 0 files of a screen changed · the recipe "A look" follows the list of two looks · table of dates, hours and zones, summer time and a place without sunset · 0 location requests, no timer while hidden · a reload never shows the other look first · the CI job `browser` stays inside its limit with twice the screens
 - Depends on: W1-05
 ### W1-27 · The shelf with books

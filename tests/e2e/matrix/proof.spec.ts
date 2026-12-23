@@ -37,7 +37,8 @@ async function findFaults(
 for (const { check, screen, says, also } of PROOFS) {
   test(`${check} finds what is wrong with ${screen}`, async ({ page }) => {
     const found = await findFaults(await openTestPage(page, `/bad-screens/#main.${screen}`));
-    expect(Object.keys(found), JSON.stringify(found)).toEqual([check, ...(also ? [also] : [])]);
+    const names = Object.keys(found).filter((name) => name !== also);
+    expect(names, JSON.stringify(found)).toEqual([check]);
     expect(found[check]).toHaveLength(1);
     expect(found[check]?.[0]?.slice(0, says.length)).toBe(says);
   });

@@ -70,9 +70,9 @@
 
         <!-- targets -->
         <p>A sentence with <a href="#">a link</a> in the middle of it.</p>
-        <label class="low-label"><input type="checkbox" class="large" /> Sound</label>
+        <label class="low-label"><input type="checkbox" class="large own-look" /> Sound</label>
         <label class="under roomy">
-          <input type="checkbox" /> Vibration
+          <input type="checkbox" class="own-look" /> Vibration
           <span class="over"></span>
         </label>
 
@@ -101,8 +101,10 @@
           <button type="button" role="radio" aria-checked="true">English</button>
           <button type="button" role="radio" aria-checked="false" tabindex="-1">Български</button>
         </div>
-        <label class="roomy"><input type="radio" name="side" checked /> Left</label>
-        <label class="roomy"><input type="radio" name="side" /> Right</label>
+        <label class="roomy"
+          ><input type="radio" name="side" class="own-look" checked /> Left</label
+        >
+        <label class="roomy"><input type="radio" name="side" class="own-look" /> Right</label>
         <svg class="map" viewBox="0 0 48 48">
           <a href="#" aria-label="Map"><rect width="48" height="48" /></a>
         </svg>

@@ -8,7 +8,10 @@ interface Proof {
   readonly screen: string;
   /** How the sentence begins that a person then reads. */
   readonly says: string;
-  /** A second check that sees the same fault: what is covered or cut off is not in the picture either. */
+  /**
+   * A second check that may see the same fault: what is covered or cut off is not in the picture either. Whether it does
+   * can depend on a few pixels that each browser draws its own way, so no browser has to.
+   */
   readonly also?: ScreenCheckName;
 }
 
@@ -177,7 +180,9 @@ export const PROOFS: readonly Proof[] = [
   {
     check: "focusRing",
     screen: "line-under-tick-box",
-    says: "input “Sound” hardly shows that it has the focus: 104 of 168",
+    // Without the numbers, and with the second check: each browser draws a tick box of its own, WebKit a pale one.
+    says: "input “Sound” hardly shows that it has the focus: ",
+    also: "contrast",
   },
   {
     check: "focusRing",

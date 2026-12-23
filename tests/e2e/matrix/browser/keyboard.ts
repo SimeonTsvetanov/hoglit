@@ -29,6 +29,8 @@ async function findWalkFaults(screen: Element, start: Stop): Promise<readonly st
   const faults: string[] = [];
   const stops: Stop[] = [];
   for await (const stop of walkWithTab(screen)) {
+    // A browser without a bar of its own, as in a test, goes on at the beginning of the page. A reader's Tab does not.
+    if (standsBefore(stop, start)) continue;
     const before = stops.at(-1);
     if (before && goesBack(before.getBoundingClientRect(), stop.getBoundingClientRect())) {
       faults.push(
@@ -74,10 +76,13 @@ async function findMissed(screen: Element, stops: readonly Stop[]): Promise<read
 }
 
 function describeMissed({ element, name }: Drawn, start: Stop): string {
-  const isBefore = start.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING;
-  return isBefore
+  return standsBefore(element, start)
     ? `${name} stands before ${nameOf(start)}, which gets the focus, so Tab passes it by. Write it after that.`
     : `Neither Tab nor an arrow key reaches ${name}. Use a button, a link or a field, no tabindex.`;
+}
+
+function standsBefore(element: Element, start: Stop): boolean {
+  return (start.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
 }
 
 async function findEscapeFaults(screen: Element): Promise<readonly string[]> {

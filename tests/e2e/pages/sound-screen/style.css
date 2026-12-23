@@ -56,6 +56,13 @@ h1 {
 .low-label {
   line-height: 20px;
 }
+/* As the app has to draw them: the edge that WebKit gives a tick box by itself has a contrast of 1.58. */
+.own-look {
+  appearance: none;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid #767676;
+}
 .large {
   inline-size: 24px;
   block-size: 24px;

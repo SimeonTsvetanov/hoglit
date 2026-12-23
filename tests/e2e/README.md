@@ -89,7 +89,8 @@ letters itself). Nothing else is left out.
 
 On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each in Chromium: 50 s, two at
 a time, on a busy computer with 4 cores; the proofs of the checks take 40 s more. On CI Firefox and WebKit run them all
-too. The time grows with every screen and look. When it hurts, `--shard=1/4` divides the tests between computers, but each
+too; there one such test took 3.4 s in Chromium, 3.2 s in Firefox and 6.9 s in WebKit on the same day. The time grows with
+every screen and look. When it hurts, the other two browsers can take fewer windows on a commit and all of them at night; `--shard=1/4` divides the tests between computers, but each
 of these is one more job, paid up to a full minute (`docs/COSTS.md`). Do not leave a combination out without changing this
 table.
 
@@ -124,7 +125,7 @@ correct the check. Never make an exception for one screen.
 3. **Prove it:** draw the fault on a new screen of `pages/bad-screens` and add its line to `matrix/proofs.ts`. Let it miss
    the limit by as little as it can, 23 px for 24, or nobody notices when the limit of the check slips.
    `proof.spec.ts` wants each bad screen to be blamed by its check and by no other, unless the line names a second
-   one; a check without a proof fails it. What is legal and looks like the fault goes to `pages/sound-screen`.
+   one that may see it too; a check without a proof fails it. What is legal and looks like the fault goes to `pages/sound-screen`.
 
 ## Not checked here
 
