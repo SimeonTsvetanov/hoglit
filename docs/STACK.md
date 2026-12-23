@@ -28,7 +28,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 
 | Package | Version | For | Notes |
 |---|---|---|---|
-| zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
+| zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge; in `scripts/generate/`, a dev dependency of the root, it turns a kind into JSON Schema. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
 
 ## How the workspace is set up
@@ -65,6 +65,8 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
   `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both.
+- **The module plan is type-checked JavaScript.** `docs/architecture/modules.mjs` begins with `@ts-check` and
+  `tsconfig.tools.json` allows JavaScript for it, so a layer, a wave or an event that does not exist fails `typecheck`.
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
 
 ## The server
@@ -99,13 +101,41 @@ created with the EU setting, which cannot be added later; what is logged and for
 
 | Step | Added by |
 |---|---|
+| generate | T-13, in place: `pnpm generate --check` |
 | lint, typecheck, test, build | T-02, in place |
 | structure | T-04, in place; T-05 added the rules between modules |
-| generate | T-13 |
 | docs:check | T-14 |
 
 Formatting is part of the lint step (`eslint` and then `prettier --check`), so a badly formatted file fails
 `verify`. PLAN §8 names no step for it; lint is where a reader expects it. `pnpm format` repairs the files.
+
+## The generator
+
+`pnpm generate` (`scripts/generate/`) writes `docs/MODULES.md`, `EVENTS.md`, `DATA.md`, `ERRORS.md`, the data of
+`docs/architecture/mind-map.html` and the two marked blocks of `docs/ARCHITECTURE.md`. `pnpm generate --check` writes
+nothing and fails when one of them is stale.
+
+- **A module joins by itself:** every `module.ts` in the folder of a layer is one. Its door, the `index.ts` beside it,
+  must export the manifest under its id in camel case (`feature.notes` → `featureNotes`); a kind of record is any export
+  with `keeps`.
+- **It runs the code.** Node loads each door as it is, so nothing a door imports at its top may be a `.tsx`, a style file
+  or a JSON file without `with { type: "json" }`. T-15 brings the first screen part and has to settle this.
+- **Planned and built make one list.** A built module is shown from its manifest and `core.entitlements`, a planned one
+  from its line in the module plan, `modules.mjs`. Where both exist they are compared field by field; `slot` is not,
+  because the plan says in words what the manifest says in names.
+- **A slice is no contradiction.** A manifest may lack needs and events that its line names, and `MODULES.md` shows
+  them as "Still to come". One that the line does not name fails. When a wave ends, raise `FINISHED_WAVES` in
+  `modules.mjs`: from then on a module of that wave that still lacks something, or is not built at all, fails too.
+  `core.contracts` is not compared: every module uses it for its manifest, so `needs` may name it or not.
+- **The rules of the plan:** every need exists, points down and is not built later, no circle, every event has a sender
+  and a listener, every core and platform module is used, except the two that `module-rules.ts` names with the reason.
+  A manifest has no need or event beyond its line, so they hold for the code too.
+- **What an event carries is not in `EVENTS.md`,** which links to `events.ts`: a payload is a type and is gone when the
+  code runs.
+- **A failure without words** says "not written yet" in `ERRORS.md`. That is no failure of this command.
+
+A new document is one line in `DOCUMENTS` (`documents.ts`) and the function that writes it. A page with a generated
+block that is not Markdown, like the mind map, is also read in `main.ts`.
 
 ## The structure check
 

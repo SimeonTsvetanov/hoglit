@@ -2,13 +2,17 @@
 
 > Approved by Moni on 2026-12-21 · moved here from the forge repository, `reports/reader-app/ARCHITECTURE.md`.
 
-Status: **choices approved by Moni, 2026-12-21** (§12). No app code exists.
+Status: **choices approved by Moni, 2026-12-21** (§12), before any code. What is built since then:
+[`MODULES.md`](MODULES.md).
 Decisions this follows: `DECISIONS.md`. Research behind it: the reports in the forge repository's `reports/`.
 
-- **`architecture/modules.mjs`** is the single source for every module, link, event and build wave.
-- **`node docs/architecture/build-maps.mjs`** checks it (no cycles, nothing points upwards, no
-  feature imports a feature, no module needs one built later) and rewrites the tables below and
-  `architecture/mind-map.html`. `--check` fails when they are stale. Edit the source, never a generated block.
+- **A built module describes itself**, in the manifest in its folder. **`architecture/modules.mjs`** is the approved
+  plan: the only source for the modules that are not built yet. A built one may not contradict its line there; until
+  its wave is finished it may do less, and `MODULES.md` names what is still to come.
+- **`pnpm generate`** joins the two into one list, checks it (no cycles, nothing points upwards, no feature needs a
+  feature, no module needs one built later) and writes [`MODULES.md`](MODULES.md), [`EVENTS.md`](EVENTS.md),
+  [`DATA.md`](DATA.md), [`ERRORS.md`](ERRORS.md), `architecture/mind-map.html` and the two marked blocks of this page.
+  `pnpm generate --check` fails when one is stale. Edit the source, never a generated text.
 
 ## 1. The whole app on one page
 
@@ -156,7 +160,7 @@ app/src/features/notes/
 ```
 
 ```ts
-export const notes = defineModule({
+export const featureNotes = defineModule({
   id: "feature.notes",
   wave: 3,
   what: "Bookmarks, highlights, notes; export to a file",
@@ -202,153 +206,14 @@ still work every time. That test is what makes "easy to switch off" true rather 
 
 ## 4. Every module
 
-<!-- gen:tables -->
-### Core — `packages/core`
-
-Pure rules and calculations. No screen, no storage, no network.
-
-| Module | What it does | Uses | Switched off | Wave |
-|---|---|---|---|---|
-| `contracts` | Shared types and checks: Publication, Locator, Edition, Session, events, module manifest | — | — | 1 |
-| `locator` | A place in a book that survives font, screen and engine changes; maps text to audio | `core.contracts` | — | 1 |
-| `text` | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection | `core.contracts` | — | 1 |
-| `pagebreak` | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.text` | — | 1 |
-| `library` | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | — | 1 |
-| `sessions` | What counts as active reading or listening; reading speed and time left | `core.contracts` | — | 1 |
-| `metrics` | One small named query per number: day, week, month, year, total, book, author, hour, mode | `core.sessions` | — | 1 |
-| `companion` | Growth curve, 100 levels and stars after them, six ages; alone decides the gift of each level; the highest level reached never falls; finds from the sea between levels; earned currency | `core.sessions` | — | 1 |
-| `items` | Only the catalogue of things for the room: permanent code, kind of place, how it is received | `core.contracts` | — | 4 |
-| `entitlements` | The Free/Pro table and the free trials | `core.contracts` | — | 1 |
-| `sync` | Merges change logs from several devices without losing anything | `core.contracts` | — | 6 |
-| `convert` | Publication → EPUB, KEPUB, TXT or Markdown | `core.contracts`, `core.text` | — | 6 |
-| `gamebook` | Gamebook format, dice and choices, checks for dead ends | `core.contracts` | — | 7 |
-
-### Platform — `packages/platform`
-
-Doors to the device and to outside services. One port, several implementations.
-
-| Module | What it does | Uses | Switched off | Wave |
-|---|---|---|---|---|
-| `storage` | Records in IndexedDB, book files in OPFS, settings in localStorage | `core.contracts` | — | 1 |
-| `files` | Pick, drop, share-in, open-with, save-out | `core.contracts` | — | 1 |
-| `net` | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 1 |
-| `media` | Lock-screen controls, background audio, keep-screen-on | `core.contracts` | — | 2 |
-| `voice` | The phone's own voices | `core.contracts` | — | 3 |
-| `system` | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
-| `keys` | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
-| `window` | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
-| `identity` | Optional Google sign-in; a second login on iPhone | `platform.net` | — | 6 |
-| `profile` | The app's side of the profile on our server: sends changes, keeps a queue while offline | `platform.identity`, `platform.net`, `platform.storage` | — | 6 |
-| `billing` | Google Play purchase; App Store later | `platform.net` | — | 6 |
-| `analytics` | Counters without an identifier (Umami) | `platform.net` | Nothing visible; no usage counters | 6 |
-| `ads` | Empty slot. No ad code is in the build | `core.contracts` | Already off (D9) | 6 |
-
-### Engines — `packages/engines`
-
-Open files, lay out pages, play sound. No buttons, no React.
-
-| Module | What it does | Uses | Switched off | Wave |
-|---|---|---|---|---|
-| `epub` | EPUB 2/3, KEPUB | `core.contracts` | EPUB files do not open | 1 |
-| `fb2` | FB2, FB2.ZIP | `core.contracts` | FB2 files do not open | 5 |
-| `mobi` | MOBI, AZW3 without DRM | `core.contracts` | Kindle files do not open | 5 |
-| `plain` | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | Plain-text files do not open | 5 |
-| `office` | DOCX, ODT, RTF | `core.contracts` | Office documents do not open | 5 |
-| `pdf` | PDF through PDF.js | `core.contracts` | PDF files do not open | 5 |
-| `comic` | CBZ, CBR, CB7, CBT | `core.contracts` | Comics do not open | 5 |
-| `audiofile` | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags | `core.contracts` | Audio files do not open | 2 |
-| `pages` | Lays out flowing text in pages; themes, fonts, page turns | `core.locator`, `core.text`, `core.pagebreak` | — | 1 |
-| `fixed` | Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket | `core.locator` | — | 5 |
-| `marks` | Draws highlights, search hits and the spoken sentence over the text | `core.locator` | — | 3 |
-| `player` | One audio timeline over many files; speed, silence skipping, equalizer | `core.locator`, `platform.media` | — | 2 |
-| `speech` | Reads sentence by sentence with a phone voice or a cloud voice | `core.text`, `core.locator`, `platform.voice`, `platform.media` | — | 3 |
-| `dictionary` | StarDict and dictd dictionaries, offline | `platform.storage` | — | 3 |
-| `stage` | Plays the hedgehog animation (Rive, dotLottie as fallback) | `core.contracts` | — | 4 |
-| `jobs` | Long work that survives closing the app: imports, conversion, AI | `platform.storage` | — | 5 |
-| `ai` | Talks to the user's own AI provider; cost estimate first | `platform.net`, `platform.storage`, `engine.jobs` | — | 7 |
-
-### Shell — `app/src/shell`
-
-Holds the modules together: switches, events, screens, theme, languages.
-
-| Module | What it does | Uses | Switched off | Wave |
-|---|---|---|---|---|
-| `registry` | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | 1 |
-| `events` | The event bus | `core.contracts` | — | 1 |
-| `recorder` | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | — | 1 |
-| `import` | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.events` | — | 1 |
-| `panes` | One page or two: which screen stands on which page, the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | 1 |
-| `layers` | Library below, reader and player above, sheets on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes` | — | 1 |
-| `look` | Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic | `platform.storage`, `shell.daylight` | — | 1 |
-| `motion` | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | 1 |
-| `daylight` | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts` | — | 1 |
-| `words` | English and Bulgarian texts, one small file per module | `platform.storage` | — | 1 |
-
-### Features — `app/src/features`
-
-What the user sees. A feature never imports another feature.
-
-| Module | What it does | Tier | Appears in | Switched off | Wave |
-|---|---|---|---|---|---|
-| `library` | The home screen: the book to continue, shelf, import, search | Free | home | — | 1 |
-| `reader` | Reading screen: pages, contents, Aa; search inside from wave 3 | Free | full screen | — | 1 |
-| `player` | Listening screen: chapters, speed, sleep timer, bookmarks | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
-| `nowbar` | The small bar that shows what is playing | Free | above the bottom edge | No mini player; the player still works | 2 |
-| `onboarding` | Language, meet the hedgehog, first free book | Free | first run | The app opens straight into the library | 1 |
-| `settings` | All settings; every module adds its own section | Free | ⋯ menu | — | 1 |
-| `help` | Help, privacy, licences, report a problem | Free | ⋯ menu | — | 1 |
-| `notes` | Bookmarks, highlights, notes; export to a file | Free | text selection, reader ⋯ | No highlights or notes; existing ones stay saved | 3 |
-| `lookup` | Dictionary and translation of the selected word | Free | text selection | No Define or Translate button | 3 |
-| `readaloud` | The Listen button when there is no audiobook | Free | reader bar | No read-aloud | 3 |
-| `backup` | Everything in one file, and back again | Free | settings | No manual backup | 3 |
-| `companion` | The hedgehog on its boat and its room, levels, gifts, growth trail | Free | home and menu | No hedgehog anywhere; reading is unchanged | 4 |
-| `reminder` | One local reminder a day at a time the user picks | Free | settings | No reminder | 4 |
-| `catalogues` | Free libraries and "Add OPDS catalog" | Free | library: add | Books come only from files | 5 |
-| `pro` | What Pro gives, buy, restore | Free | settings, locked buttons | Nothing can be bought; the free app is unchanged | 6 |
-| `profile` | Sign in and never lose the hedgehog: name, level, items, room, statistics; new phone; "My data" as a file and delete | Free | settings, once after the first growth | The hedgehog lives only on this phone and in the backup file | 6 |
-| `sync` | Places, highlights and notes on every device | Pro | settings | Places and notes stay on each device | 6 |
-| `kosync` | Keeps the place in step with an e-ink reader through a KOReader Sync server the reader names; Android app only, the web version says so | Free | settings | The place stays inside this app | 6 |
-| `readlisten` | One place for the book and its audiobook | Free + Pro | reader bar, player bar | Text and audio keep separate places | 6 |
-| `stats` | The month that opens first and folds into the home screen; year and total | Free + Pro | opening, home and menu | No statistics on screen; everything is still recorded | 4 |
-| `converter` | Convert and prepare for Kindle or Kobo | Pro | book ⋯ | Only the original file can be saved out | 6 |
-| `noteexport` | Notes to Obsidian, Notion or Readwise by themselves | Pro | settings | Notes are exported by hand to a file | 6 |
-| `aikeys` | Add, test and delete the user's own AI key | Free + Pro | settings | No AI features at all | 7 |
-| `aivoice` | Turn a book into audio with a cloud voice | Free + Pro | book ⋯, voice picker | Only phone voices | 7 |
-| `gameplay` | Play a gamebook: choices, dice, character sheet | Free | full screen | Gamebooks stay on the shelf but do not open | 7 |
-| `gamemaker` | Turn a book into a gamebook with the user's AI | Pro | book ⋯ | Gamebooks can be played, not made | 7 |
-
-### Edge — `edge`
-
-One small Cloudflare Worker with one database. Never stores book files, names, emails or AI keys.
-
-| Module | What it does | Uses | Switched off | Wave |
-|---|---|---|---|---|
-| `licence` | Checks a store purchase and links it to a hashed Google account | `core.contracts`, `core.entitlements` | Pro works only on the phone that bought it | 6 |
-| `profile` | Keeps each profile under a scrambled account number; grants special items; refuses impossible data | `core.contracts`, `core.companion`, `core.items`, `core.sync`, `core.entitlements` | Nothing new is saved on the server; every phone keeps its own copy and sends it later | 6 |
-| `relay` | Fetches for the website from approved free catalogues that refuse browsers | `core.contracts` | Those catalogues open in the browser instead | 5 |
-<!-- /gen:tables -->
+[`MODULES.md`](MODULES.md) lists every module of every layer: whether it is built or planned, what it does, what it uses,
+sends and hears, and what stops when it is switched off.
 
 ### Events
 
 Engines and platform code receive the bus as an argument; they never import the shell.
 
-<!-- gen:events -->
-| Event | Meaning | Sent by | Heard by |
-|---|---|---|---|
-| `book.added` | A file was imported or downloaded | `import` | `recorder`, `library`, `profile` |
-| `book.removed` | A book left the library | `library` | `recorder`, `profile` |
-| `book.finished` | The last page or minute was reached | `reader`, `player`, `readaloud`, `gameplay` | `recorder`, `library`, `companion`, `profile`, `stats` |
-| `position.changed` | The reading or listening place moved | `reader`, `player`, `readaloud` | `library`, `nowbar`, `sync`, `kosync`, `readlisten` |
-| `session.ended` | A reading or listening session closed, with its active minutes | `reader`, `player`, `readaloud`, `gameplay` | `recorder`, `companion`, `reminder`, `profile`, `stats` |
-| `chapter.ended` | A chapter was finished, by reading or by listening | `reader`, `player` | `companion` |
-| `note.changed` | A highlight, note or bookmark was added, edited or deleted | `notes` | `recorder`, `reader`, `sync`, `noteexport` |
-| `companion.grew` | Growth, a new level or its gift, or a find from the sea | `companion` | `recorder`, `profile` |
-| `pro.changed` | Pro was bought, restored or refunded | `pro` | `sync` |
-| `job.changed` | A long job made progress, finished or failed | `jobs` | `converter`, `aivoice`, `gamemaker` |
-| `room.changed` | A thing in the room was placed or moved | `companion` | `recorder`, `profile` |
-| `companion.renamed` | The hedgehog got its name, or a new one | `onboarding`, `companion` | `recorder`, `profile` |
-| `look.changed` | The look of the app was changed, or set to follow the day | `settings` | `recorder` |
-<!-- /gen:events -->
+[`EVENTS.md`](EVENTS.md) lists every event, who sends it and who hears it.
 
 ## 5. The data
 

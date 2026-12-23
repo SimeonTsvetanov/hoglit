@@ -27,7 +27,7 @@
   "entries": [
     "app/src/main.web.ts",
     "app/src/main.android.ts",
-    "docs/architecture/build-maps.mjs",
+    "scripts/generate/main.ts",
     "scripts/licences/main.ts",
     "scripts/structure/main.ts"
   ],

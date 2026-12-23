@@ -552,6 +552,26 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
 - 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
   no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.
+- 2026-12-23 · T-13, generated documents. (1) The tables of modules and events left `ARCHITECTURE.md` for `MODULES.md`
+  and `EVENTS.md`; the picture and the waves stay there as generated blocks. (2) `docs/architecture/modules.mjs` stays
+  until every module is built, not only until the end of stage 0: a planned module is shown from its line, a built one
+  from its manifest, and `pnpm generate` fails when the two contradict each other in a field. (3) A built module that
+  has no line there fails too. (4) The events left `modules.mjs`; `EVENTS` in `core.contracts` is their one home. (5)
+  The generator loads the door of every module instead of reading its text. (6) What an event carries is not repeated
+  in `EVENTS.md`. (7) A built module may lack needs and events that its line names, until its wave is finished
+  (`FINISHED_WAVES` in `modules.mjs`); `MODULES.md` shows them as still to come. It may never have one that the line
+  does not name. A finished wave has no module that is not built. `core.contracts` is not compared, so a manifest may
+  name it or not. (8) The scaffold of T-12 builds only modules that already have a line in the plan, and starts them
+  without needs and events. · (1) two copies of eighty rows would both have to be read to know that they agree. (2)
+  most modules come in waves 1 to 7, and until then the plan is all there is; comparing each time finds a change on
+  the day it is made. (3) the compiler does not know the names of modules, so this is what catches `feature.nots`, and
+  a new module is a decision. (4) the map in the code was complete and a test had held the two equal; a second copy
+  could only grow wrong. (5) the kinds and the error codes are values, and only running the code gives them. (6) it is
+  a type, which is gone when the code runs. (7) stage 0 builds slices of twelve modules: `feature.onboarding` comes
+  without `shell.import`. If its manifest had to equal the finished line, it would name what it does not use, and the
+  registry would refuse to start without it. A wave that is called finished must not hide what is missing; and every
+  module uses `core.contracts` for its manifest, so naming it says nothing. (8) a new module is a decision, and a core
+  or platform module that nobody in the plan needs is refused.
 - 2026-12-23 · T-05, the rules between modules. (1) They joined the structure check: one command, one report, and the
   step `module-check` of `pnpm verify` is not made. This changes departure 9 of the plan approved on 2026-12-22. (2) A
   module is a folder with a `module.ts`, and its id is its layer and its folder. None lies inside another, and an

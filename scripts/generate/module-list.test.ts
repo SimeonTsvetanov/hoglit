@@ -1,0 +1,235 @@
+import { defineModule } from "@app/core/contracts";
+import { describe, expect, it, vi } from "vitest";
+import {
+  findUnknownTiers,
+  joinLists,
+  rowOf,
+  type ListSources,
+  type ModuleList,
+} from "./module-list.ts";
+import type { ModuleRow } from "./module-row.ts";
+import { buildLending, lending, planLending, planModule } from "./test/made-up-modules.ts";
+
+const MODULE_PLAN = "docs/architecture/modules.mjs";
+
+// The rows of the real table may change at any time.
+vi.mock(import("@app/core/entitlements"), () => ({
+  tierOf: (id) => (id === "feature.notes" ? "pro" : "free"),
+}));
+
+/** Joins the lists; without other news no wave is finished. */
+const join = (sources: Partial<ListSources>): ModuleList =>
+  joinLists({ plan: [], built: [], finishedWaves: 0, ...sources });
+
+describe("findUnknownTiers", () => {
+  it("reports a row for a module that nobody planned, and no other", () => {
+    expect(findUnknownTiers([planLending()], ["feature.lending", "feature.lendnig"])).toEqual([
+      `core.entitlements has a row for feature.lendnig, which is not in ${MODULE_PLAN}: correct its name or remove it.`,
+    ]);
+  });
+});
+
+describe("rowOf", () => {
+  it("shows a feature as its manifest describes it", () => {
+    expect(rowOf(lending)).toEqual({
+      id: "feature.lending",
+      layer: "feature",
+      name: "lending",
+      what: "Lends a book to a friend",
+      wave: 3,
+      needs: ["platform.storage", "core.library"],
+      emits: ["book.removed"],
+      hears: ["book.finished", "book.added"],
+      tier: "free",
+      off: "No Lend button",
+      slot: "shelf.menu, settings",
+    });
+  });
+
+  it("shows a feature that adds nothing to Settings and is never switched off", () => {
+    const { slots, publicWords } = lending;
+    const plain = defineModule({
+      id: "feature.help",
+      wave: 1,
+      what: "Helps",
+      needs: [],
+      switchedOff: "never",
+      emits: [],
+      hears: {},
+      slots,
+      publicWords,
+    });
+
+    expect(rowOf(plain)).toMatchObject({ off: "—", slot: "shelf.menu" });
+  });
+});
+
+describe("joinLists", () => {
+  it("keeps the order of the plan and takes a built module from its manifest", () => {
+    const first = planModule("core.text");
+    const last = planModule("core.sync");
+    const { modules, problems } = join({
+      plan: [first, planLending({ slot: "the menu of a book" }), last],
+      built: [buildLending()],
+    });
+
+    expect(problems).toEqual([]);
+    expect(modules).toEqual([
+      first,
+      { ...rowOf(lending), folder: "app/src/features/lending", toCome: [] },
+      last,
+    ]);
+  });
+
+  it.each<{ changes: Partial<ModuleRow>; problem: string }>([
+    {
+      changes: { what: "Lends" },
+      problem: 'what is "Lends a book to a friend" in the code and "Lends"',
+    },
+    { changes: { wave: 4 }, problem: "wave is 3 in the code and 4" },
+    {
+      changes: { needs: ["core.library"] },
+      problem: "needs has platform.storage in the code, but not",
+    },
+    { changes: { emits: [] }, problem: "emits has book.removed in the code, but not" },
+    {
+      changes: { hears: ["book.added"] },
+      problem: "hears has book.finished in the code, but not",
+    },
+    { changes: { off: "—" }, problem: 'switchedOff is "No Lend button" in the code and "never"' },
+    {
+      changes: { tier: "pro" },
+      problem: "the tier in core.entitlements is free in the code and pro",
+    },
+  ])("reports the field that differs: $problem", ({ changes, problem }) => {
+    const { problems } = join({ plan: [planLending(changes)], built: [buildLending()] });
+
+    expect(problems).toEqual([
+      expect.stringContaining(`feature.lending: ${problem} in ${MODULE_PLAN}. Correct the one`),
+    ]);
+  });
+
+  it("finds no difference in the order of a list, nor between no tier and free", () => {
+    const line = planLending({ needs: ["core.library", "platform.storage"], tier: "none" });
+
+    expect(join({ plan: [line], built: [buildLending()], finishedWaves: 7 }).problems).toEqual([]);
+  });
+
+  describe("with a module of which only a slice is built", () => {
+    const plan = [
+      planLending({
+        needs: ["core.library", "platform.storage", "shell.import"],
+        emits: ["book.removed", "note.changed"],
+        hears: ["pro.changed", "book.added", "book.finished"],
+      }),
+    ];
+    const built = [buildLending()];
+
+    it("shows the finished module and names what is still to come", () => {
+      const { modules, problems } = join({ plan, built, finishedWaves: 2 });
+
+      expect(problems).toEqual([]);
+      expect(modules).toMatchObject([
+        {
+          needs: ["core.library", "platform.storage", "shell.import"],
+          emits: ["book.removed", "note.changed"],
+          hears: ["pro.changed", "book.added", "book.finished"],
+          toCome: ["shell.import", "note.changed", "pro.changed"],
+        },
+      ]);
+    });
+
+    it("reports everything that is still missing once its wave is finished", () => {
+      const lacks = (what: string): unknown =>
+        expect.stringContaining(
+          `feature.lending: ${what} in the code, although wave 3 is finished and it stands in ${MODULE_PLAN}`,
+        );
+
+      expect(join({ plan, built, finishedWaves: 3 }).problems).toEqual([
+        lacks("needs lacks shell.import"),
+        lacks("emits lacks note.changed"),
+        lacks("hears lacks pro.changed"),
+      ]);
+    });
+  });
+
+  describe("with core.contracts, which every module uses for its manifest", () => {
+    const { needs } = lending;
+    const withContracts = [...needs, "core.contracts"] as const;
+
+    it("does not miss it in a manifest that leaves it out, not even in a finished wave", () => {
+      const plan = [planLending({ needs: withContracts })];
+      const { modules, problems } = join({ plan, built: [buildLending()], finishedWaves: 3 });
+
+      expect(problems).toEqual([]);
+      expect(modules).toMatchObject([{ toCome: [] }]);
+    });
+
+    it("accepts it in a manifest whose line in the plan leaves it out", () => {
+      const built = [{ ...buildLending(), manifest: { ...lending, needs: withContracts } }];
+
+      expect(join({ plan: [planLending()], built }).problems).toEqual([]);
+    });
+  });
+
+  it("reports every module of a finished wave that is not built", () => {
+    const plan = [
+      planModule("core.text", { wave: 1 }),
+      planLending({ wave: 3 }),
+      planModule("core.sync", { wave: 2 }),
+      planModule("core.convert", { wave: 4 }),
+    ];
+    const { problems } = join({ plan, built: [buildLending()], finishedWaves: 3 });
+
+    expect(problems).toEqual([
+      "core.text is not built, although wave 1 is finished: build it, or correct its wave or FINISHED_WAVES in " +
+        `${MODULE_PLAN}.`,
+      expect.stringContaining("core.sync is not built, although wave 2 is finished"),
+    ]);
+  });
+
+  it.each([
+    { tier: "pro", problems: [] },
+    {
+      tier: "free",
+      problems: [
+        expect.stringContaining(
+          "feature.notes: the tier in core.entitlements is pro in the code and free",
+        ) as unknown,
+      ],
+    },
+  ] as const)(
+    "compares the tier of a module before it is built: $tier in the plan",
+    ({ tier, problems }) => {
+      expect(join({ plan: [planModule("feature.notes", { tier })] }).problems).toEqual(problems);
+    },
+  );
+
+  it("reports a tier that does not exist: the compiler looks at the plan only after this command", () => {
+    const tier = "Mixed" as ModuleRow["tier"]; // because a misspelt word is what is tested
+
+    expect(join({ plan: [planLending({ tier })] }).problems).toEqual([
+      `feature.lending: ${MODULE_PLAN} has no tier called "Mixed": write one of none, free, pro, mixed.`,
+    ]);
+  });
+
+  it("reports a built module that nobody planned, and its folder", () => {
+    expect(join({ built: [buildLending()] }).problems).toEqual([
+      expect.stringContaining(
+        `feature.lending (app/src/features/lending) is not in ${MODULE_PLAN}`,
+      ),
+    ]);
+  });
+
+  it("reports a module that stands or is built twice", () => {
+    const { problems } = join({
+      plan: [planLending(), planLending()],
+      built: [buildLending(), buildLending()],
+    });
+
+    expect(problems).toEqual([
+      `feature.lending stands twice in ${MODULE_PLAN}: remove one line.`,
+      expect.stringContaining("feature.lending is built in two folders"),
+    ]);
+  });
+});

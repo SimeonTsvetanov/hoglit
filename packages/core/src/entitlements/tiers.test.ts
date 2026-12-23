@@ -1,5 +1,5 @@
 // How a tier is looked up. The rows are not repeated here, so that moving one breaks no test of the lookup; that they are
-// the right ones is checked against the module list, in contracts/paper.test.ts.
+// the right ones is checked against the module plan by `pnpm generate`.
 import type { ModuleId } from "@app/core/contracts";
 import { tierOf, TIERS } from "@app/core/entitlements";
 import { describe, expect, it } from "vitest";

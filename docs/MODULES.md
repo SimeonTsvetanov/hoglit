@@ -1,0 +1,129 @@
+# MODULES — every module
+
+Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it.
+
+**82 modules: 6 built, 76 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+
+## Core — `packages/core`
+
+Pure rules and calculations. No screen, no storage, no network.
+
+| Module | State | What it does | Uses | Wave |
+|---|---|---|---|---|
+| `core.contracts` | [built](../packages/core/src/contracts/) | Shared types and checks: Publication, Locator, Edition, Session, events, module manifest | — | 1 |
+| `core.locator` | planned | A place in a book that survives font, screen and engine changes; maps text to audio | `core.contracts` | 1 |
+| `core.text` | planned | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection | `core.contracts` | 1 |
+| `core.pagebreak` | planned | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.text` | 1 |
+| `core.library` | planned | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | 1 |
+| `core.sessions` | planned | What counts as active reading or listening; reading speed and time left | `core.contracts` | 1 |
+| `core.metrics` | planned | One small named query per number: day, week, month, year, total, book, author, hour, mode | `core.sessions` | 1 |
+| `core.companion` | planned | Growth curve, 100 levels and stars after them, six ages; alone decides the gift of each level; the highest level reached never falls; finds from the sea between levels; earned currency | `core.sessions` | 1 |
+| `core.items` | planned | Only the catalogue of things for the room: permanent code, kind of place, how it is received | `core.contracts` | 4 |
+| `core.entitlements` | [built](../packages/core/src/entitlements/) | The Free/Pro table and the free trials | `core.contracts` | 1 |
+| `core.sync` | planned | Merges change logs from several devices without losing anything | `core.contracts` | 6 |
+| `core.convert` | planned | Publication → EPUB, KEPUB, TXT or Markdown | `core.contracts`, `core.text` | 6 |
+| `core.gamebook` | planned | Gamebook format, dice and choices, checks for dead ends | `core.contracts` | 7 |
+
+## Platform — `packages/platform`
+
+Doors to the device and to outside services. One port, several implementations.
+
+| Module | State | What it does | Uses | Switched off | Wave |
+|---|---|---|---|---|---|
+| `platform.storage` | [built](../packages/platform/src/storage/) | Records in IndexedDB, book files in OPFS, settings in localStorage | `core.contracts` | — | 1 |
+| `platform.files` | planned | Pick, drop, share-in, open-with, save-out | `core.contracts` | — | 1 |
+| `platform.net` | planned | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 1 |
+| `platform.media` | planned | Lock-screen controls, background audio, keep-screen-on | `core.contracts` | — | 2 |
+| `platform.voice` | planned | The phone's own voices | `core.contracts` | — | 3 |
+| `platform.system` | planned | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
+| `platform.keys` | planned | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
+| `platform.window` | planned | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
+| `platform.identity` | planned | Optional Google sign-in; a second login on iPhone | `platform.net` | — | 6 |
+| `platform.profile` | planned | The app's side of the profile on our server: sends changes, keeps a queue while offline | `platform.identity`, `platform.net`, `platform.storage` | — | 6 |
+| `platform.billing` | planned | Google Play purchase; App Store later | `platform.net` | — | 6 |
+| `platform.analytics` | planned | Counters without an identifier (Umami) | `platform.net` | Nothing visible; no usage counters | 6 |
+| `platform.ads` | planned | Empty slot. No ad code is in the build | `core.contracts` | Already off (D9) | 6 |
+
+## Engines — `packages/engines`
+
+Open files, lay out pages, play sound. No buttons, no React.
+
+| Module | State | What it does | Uses | Sends | Switched off | Wave |
+|---|---|---|---|---|---|---|
+| `engine.epub` | planned | EPUB 2/3, KEPUB | `core.contracts` | — | EPUB files do not open | 1 |
+| `engine.fb2` | planned | FB2, FB2.ZIP | `core.contracts` | — | FB2 files do not open | 5 |
+| `engine.mobi` | planned | MOBI, AZW3 without DRM | `core.contracts` | — | Kindle files do not open | 5 |
+| `engine.plain` | planned | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | — | Plain-text files do not open | 5 |
+| `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | Office documents do not open | 5 |
+| `engine.pdf` | planned | PDF through PDF.js | `core.contracts` | — | PDF files do not open | 5 |
+| `engine.comic` | planned | CBZ, CBR, CB7, CBT | `core.contracts` | — | Comics do not open | 5 |
+| `engine.audiofile` | planned | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags | `core.contracts` | — | Audio files do not open | 2 |
+| `engine.pages` | planned | Lays out flowing text in pages; themes, fonts, page turns | `core.locator`, `core.text`, `core.pagebreak` | — | — | 1 |
+| `engine.fixed` | planned | Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket | `core.locator` | — | — | 5 |
+| `engine.marks` | planned | Draws highlights, search hits and the spoken sentence over the text | `core.locator` | — | — | 3 |
+| `engine.player` | planned | One audio timeline over many files; speed, silence skipping, equalizer | `core.locator`, `platform.media` | — | — | 2 |
+| `engine.speech` | planned | Reads sentence by sentence with a phone voice or a cloud voice | `core.text`, `core.locator`, `platform.voice`, `platform.media` | — | — | 3 |
+| `engine.dictionary` | planned | StarDict and dictd dictionaries, offline | `platform.storage` | — | — | 3 |
+| `engine.stage` | planned | Plays the hedgehog animation (Rive, dotLottie as fallback) | `core.contracts` | — | — | 4 |
+| `engine.jobs` | planned | Long work that survives closing the app: imports, conversion, AI | `platform.storage` | `job.changed` | — | 5 |
+| `engine.ai` | planned | Talks to the user's own AI provider; cost estimate first | `platform.net`, `platform.storage`, `engine.jobs` | — | — | 7 |
+
+## Shell — `app/src/shell`
+
+Holds the modules together: switches, events, screens, theme, languages.
+
+| Module | State | What it does | Uses | Sends | Hears | Wave |
+|---|---|---|---|---|---|---|
+| `shell.registry` | [built](../app/src/shell/registry/) | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | — | 1 |
+| `shell.events` | [built](../app/src/shell/events/) | The event bus | `core.contracts` | — | — | 1 |
+| `shell.recorder` | planned | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `note.changed`, `companion.grew`, `room.changed`, `companion.renamed`, `look.changed` | 1 |
+| `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.events` | `book.added` | — | 1 |
+| `shell.panes` | planned | One page or two: which screen stands on which page, the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | 1 |
+| `shell.layers` | planned | Library below, reader and player above, sheets on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes` | — | — | 1 |
+| `shell.look` | planned | Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic | `platform.storage`, `shell.daylight` | — | — | 1 |
+| `shell.motion` | planned | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | — | 1 |
+| `shell.daylight` | planned | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts` | — | — | 1 |
+| `shell.words` | planned | English and Bulgarian texts, one small file per module | `platform.storage` | — | — | 1 |
+
+## Features — `app/src/features`
+
+What the user sees. A feature never imports another feature.
+
+| Module | State | What it does | Uses | Sends | Hears | Tier | Appears in | Switched off | Wave |
+|---|---|---|---|---|---|---|---|---|---|
+| `feature.library` | planned | The home screen: the book to continue, shelf, import, search | `core.library`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers` | `book.removed` | `book.added`, `position.changed`, `book.finished` | Free | home | — | 1 |
+| `feature.reader` | planned | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.sessions`, `platform.storage`, `platform.keys`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | `note.changed` | Free | full screen | — | 1 |
+| `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
+| `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | Free | above the bottom edge | No mini player; the player still works | 2 |
+| `feature.onboarding` | planned | Language, meet the hedgehog, first free book | `platform.storage`, `shell.import`, `shell.layers` | `companion.renamed` | — | Free | first run | The app opens straight into the library | 1 |
+| `feature.settings` | planned | All settings; every module adds its own section | `shell.registry`, `shell.look`, `shell.words` | `look.changed` | — | Free | ⋯ menu | — | 1 |
+| `feature.help` | planned | Help, privacy, licences, report a problem | `shell.layers`, `shell.words` | — | — | Free | ⋯ menu | — | 1 |
+| `feature.notes` | planned | Bookmarks, highlights, notes; export to a file | `engine.marks`, `platform.storage`, `platform.files` | `note.changed` | — | Free | text selection, reader ⋯ | No highlights or notes; existing ones stay saved | 3 |
+| `feature.lookup` | planned | Dictionary and translation of the selected word | `engine.dictionary`, `platform.net` | — | — | Free | text selection | No Define or Translate button | 3 |
+| `feature.readaloud` | planned | The Listen button when there is no audiobook | `engine.speech`, `engine.marks`, `core.sessions` | `position.changed`, `session.ended`, `book.finished` | — | Free | reader bar | No read-aloud | 3 |
+| `feature.backup` | planned | Everything in one file, and back again | `platform.storage`, `platform.files`, `shell.import` | — | — | Free | settings | No manual backup | 3 |
+| `feature.companion` | planned | The hedgehog on its boat and its room, levels, gifts, growth trail | `core.companion`, `core.items`, `core.metrics`, `engine.stage`, `platform.storage`, `platform.system`, `shell.daylight`, `shell.layers` | `companion.grew`, `room.changed`, `companion.renamed` | `session.ended`, `chapter.ended`, `book.finished` | Free | home and menu | No hedgehog anywhere; reading is unchanged | 4 |
+| `feature.reminder` | planned | One local reminder a day at a time the user picks | `platform.system`, `platform.storage` | — | `session.ended` | Free | settings | No reminder | 4 |
+| `feature.catalogues` | planned | Free libraries and "Add OPDS catalog" | `platform.net`, `platform.storage`, `engine.jobs`, `shell.import` | — | — | Free | library: add | Books come only from files | 5 |
+| `feature.pro` | planned | What Pro gives, buy, restore | `core.entitlements`, `platform.billing`, `platform.identity` | `pro.changed` | — | Free | settings, locked buttons | Nothing can be bought; the free app is unchanged | 6 |
+| `feature.profile` | planned | Sign in and never lose the hedgehog: name, level, items, room, statistics; new phone; "My data" as a file and delete | `core.sync`, `platform.profile`, `platform.storage`, `shell.import`, `shell.layers` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `companion.grew`, `room.changed`, `companion.renamed` | Free | settings, once after the first growth | The hedgehog lives only on this phone and in the backup file | 6 |
+| `feature.sync` | planned | Places, highlights and notes on every device | `core.sync`, `platform.profile`, `platform.storage` | — | `position.changed`, `note.changed`, `pro.changed` | Pro | settings | Places and notes stay on each device | 6 |
+| `feature.kosync` | planned | Keeps the place in step with an e-ink reader through a KOReader Sync server the reader names; Android app only, the web version says so | `core.locator`, `platform.net`, `platform.storage` | — | `position.changed` | Free | settings | The place stays inside this app | 6 |
+| `feature.readlisten` | planned | One place for the book and its audiobook | `core.locator`, `core.library`, `platform.storage` | — | `position.changed` | Free + Pro | reader bar, player bar | Text and audio keep separate places | 6 |
+| `feature.stats` | planned | The month that opens first and folds into the home screen; year and total | `core.metrics`, `platform.storage` | — | `session.ended`, `book.finished` | Free + Pro | opening, home and menu | No statistics on screen; everything is still recorded | 4 |
+| `feature.converter` | planned | Convert and prepare for Kindle or Kobo | `core.convert`, `engine.jobs`, `platform.files` | — | `job.changed` | Pro | book ⋯ | Only the original file can be saved out | 6 |
+| `feature.noteexport` | planned | Notes to Obsidian, Notion or Readwise by themselves | `platform.net`, `platform.storage`, `engine.jobs` | — | `note.changed` | Pro | settings | Notes are exported by hand to a file | 6 |
+| `feature.aikeys` | planned | Add, test and delete the user's own AI key | `engine.ai`, `platform.storage` | — | — | Free + Pro | settings | No AI features at all | 7 |
+| `feature.aivoice` | planned | Turn a book into audio with a cloud voice | `engine.ai`, `engine.speech`, `engine.jobs`, `shell.import` | — | `job.changed` | Free + Pro | book ⋯, voice picker | Only phone voices | 7 |
+| `feature.gameplay` | planned | Play a gamebook: choices, dice, character sheet | `core.gamebook`, `engine.pages`, `core.sessions`, `platform.storage` | `session.ended`, `book.finished` | — | Free | full screen | Gamebooks stay on the shelf but do not open | 7 |
+| `feature.gamemaker` | planned | Turn a book into a gamebook with the user's AI | `core.gamebook`, `engine.ai`, `engine.jobs`, `shell.import` | — | `job.changed` | Pro | book ⋯ | Gamebooks can be played, not made | 7 |
+
+## Edge — `edge`
+
+One small Cloudflare Worker with one database. Never stores book files, names, emails or AI keys.
+
+| Module | State | What it does | Uses | Switched off | Wave |
+|---|---|---|---|---|---|
+| `edge.licence` | planned | Checks a store purchase and links it to a hashed Google account | `core.contracts`, `core.entitlements` | Pro works only on the phone that bought it | 6 |
+| `edge.profile` | [built](../edge/src/profile/) | Keeps each profile under a scrambled account number; grants special items; refuses impossible data | `core.contracts`, `core.companion`, `core.items`, `core.sync`, `core.entitlements` | Nothing new is saved on the server; every phone keeps its own copy and sends it later | 6 |
+| `edge.relay` | planned | Fetches for the website from approved free catalogues that refuse browsers | `core.contracts` | Those catalogues open in the browser instead | 5 |

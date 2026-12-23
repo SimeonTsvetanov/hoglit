@@ -63,8 +63,8 @@ interface ManifestBase<Layer extends LayerName> {
   /** One English sentence for the documents: what the module does. */
   readonly what: string;
   /**
-   * The modules it uses, by id. `core.contracts` may be left out when another need brings it along: every module uses it
-   * for its manifest, and `docs/architecture/modules.mjs` leaves it out in the same way.
+   * The modules it uses today, by id; `docs/architecture/modules.mjs` names those it will use when it is finished.
+   * `core.contracts` may be left out: every module uses it for its manifest.
    */
   readonly needs: readonly NeededModuleId<Layer>[];
 }
@@ -131,7 +131,7 @@ export type ModuleManifest = ManifestOf<LayerName>;
  * @returns The same object, typed as the manifest of its layer.
  *
  * @example
- * export const notes = defineModule({
+ * export const featureNotes = defineModule({
  *   id: "feature.notes",
  *   wave: 3,
  *   what: "Bookmarks, highlights, notes; export to a file",

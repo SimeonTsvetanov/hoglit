@@ -1,8 +1,9 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04 to T-10, T-21 done · T-11, T-12, T-13, T-24 being built
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04 to T-10, T-13, T-21 done · T-11, T-12, T-14, T-24 being built
 
 ## Done
+- T-13 · `pnpm generate` writes MODULES, EVENTS, DATA, ERRORS and the mind map from the code, and compares it with the plan.
 - T-05 · the rules between modules joined `pnpm structure`: doors, needs, bodies, kits, libraries. Every finding fails.
 - T-10 · storage: the port, the shared part of every body, the memory body and the kit that proves a body.
 - T-21 · the server with one route and the wrong-owner kit; it knows nobody (401) and is not deployed.
@@ -13,13 +14,12 @@
 - T-06 · the contracts: `defineModule`, the thirteen events, module ids per layer, behind the door
   `@app/core/contracts` (its README is the first module card).
 - T-04 · the six layers are declared in `structure.config.json` and held by `pnpm structure` (`docs/STACK.md`).
-- T-03 · CI on every push: `verify`, and `dependencies` (licences, audit). Green on GitHub since 2026-12-22. The rule
+- T-01 to T-03 · the first documents, the workspace, `pnpm verify`; CI on every push: `verify`, and `dependencies` (licences, audit). Green on GitHub since 2026-12-22. The rule
   on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
-- T-01, T-02 · the first documents, the workspace and `pnpm verify` (`docs/STACK.md`).
 - SPEC and the plan for the code approved by Moni on 2026-12-22 (`docs/SPEC.md`, `docs/PLAN.md`).
 
 ## Next
-1. T-11, T-12, T-13 and T-24, side by side; then the screens (T-15 to T-19).
+1. T-11, T-12, T-14 and T-24, side by side; then the screens (T-15 to T-19).
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; it can change until the first public build.

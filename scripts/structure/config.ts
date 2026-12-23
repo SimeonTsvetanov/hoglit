@@ -11,8 +11,8 @@ export const CONFIG_FILE = "structure.config.json";
  * The six layers, by the words of docs/GLOSSARY.md.
  *
  * @remarks
- * The app has the same list as the type `LayerName` in `@app/core`. A script runs before the packages are checked,
- * so it does not lean on them; a test compares this list with the module list instead.
+ * The app has the same list as the type `LayerName` in `@app/core`. The structure check judges that package too, so it
+ * does not lean on it; a test compares this list with the module plan instead.
  */
 export const LAYER_NAMES = ["core", "platform", "engine", "shell", "feature", "edge"] as const;
 

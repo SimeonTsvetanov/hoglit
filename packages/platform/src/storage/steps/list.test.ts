@@ -1,5 +1,5 @@
 // Holds for every storage step of the app: it has a saved copy, and that copy still opens with the steps of today.
-// TODO(T-13): open the copies with the kinds of the modules, found by `keeps`, and compare each version with the steps.
+// Here the kinds are bare; app/test/stored-kinds.test.ts opens the same copies with the real kinds of all modules.
 import { defineFact, defineRecord } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";

@@ -3,9 +3,21 @@
   "compilerOptions": {
     // Node runs scripts/ directly: it removes the types and cannot translate syntax such as `enum`.
     "erasableSyntaxOnly": true,
-    "types": ["node"]
+    "types": ["node"],
+    // The module plan is JavaScript that says `@ts-check`: a wrong layer, wave or event in it does not compile.
+    "allowJs": true
   },
-  "include": ["vitest.config.ts", "app/vite.config.ts", "app/test/**/*.ts", "scripts/**/*.ts"],
+  "include": [
+    "vitest.config.ts",
+    "app/vite.config.ts",
+    "app/test/**/*.ts",
+    "scripts/**/*.ts",
+    "docs/architecture/modules.mjs"
+  ],
   // A script that checks or generates from the contracts imports them through their door; app/test reads the module list.
-  "references": [{ "path": "./packages/core" }, { "path": "./app" }]
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/platform" },
+    { "path": "./app" }
+  ]
 }

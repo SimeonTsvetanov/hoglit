@@ -23,8 +23,8 @@ the reader does not have Pro. A `mixed` one always runs and locks its Pro part i
 
 ## How to extend it
 - **To move a module between Free and Pro,** change its row in `tiers.ts`, add one, or remove it: a module without a
-  row is free. Until T-13 change its `tier` in `docs/architecture/modules.mjs` too and run
-  `node docs/architecture/build-maps.mjs`; `pnpm test` fails while the two differ. A module whose manifest says
+  row is free. Change its `tier` in `docs/architecture/modules.mjs` too and run `pnpm generate`, which fails while the
+  two differ. A module whose manifest says
   `switchedOff: "never"` cannot become `pro` as it is: first say there what the reader notices without it, or the app
   does not start.
 - **To give a free sample of a Pro module,** make its row `mixed`; the module then decides where its Pro part begins. How

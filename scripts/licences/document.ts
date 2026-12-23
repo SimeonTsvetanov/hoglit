@@ -1,5 +1,6 @@
 // Writes the text of docs/LICENCES.md. The same packages always give the same text, whatever their order:
 // that is what lets the check compare the file with a fresh text.
+import { renderRow, renderTable } from "../shared/markdown.ts";
 import type { InstalledPackage } from "./installed-packages.ts";
 import type { AcceptedException } from "./policy.ts";
 
@@ -35,12 +36,4 @@ export function renderDocument(
     // Plain sort: the order of a sort by language would depend on the computer.
     renderTable(["Package", "Version", "Licence"], [...new Set(packageRows)].sort()),
   ].join("\n\n")}\n`;
-}
-
-function renderTable(headings: readonly string[], rows: readonly string[]): string {
-  return [renderRow(headings), `|${"---|".repeat(headings.length)}`, ...rows].join("\n");
-}
-
-function renderRow(cells: readonly string[]): string {
-  return `| ${cells.join(" | ")} |`;
 }

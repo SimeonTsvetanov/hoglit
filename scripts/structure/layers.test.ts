@@ -1,6 +1,7 @@
 // The settings of this repository say what docs/PLAN.md §2 says, in every direction, not only in the fixtures.
 import { posix } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LAYERS } from "../../docs/architecture/modules.mjs";
 import { LAYER_NAMES, type LayerName } from "./config.ts";
 import {
   findFailuresExceptDeadFiles,
@@ -69,16 +70,11 @@ describe("the layers of this repository", () => {
     },
   );
 
-  it("lie in the folders the module list names", async () => {
-    // Loaded by address, because the module list is plain JavaScript without types.
-    const list: unknown = await import(
-      new URL("../../docs/architecture/modules.mjs", import.meta.url).href
-    );
+  it("lie in the folders the module plan names", () => {
     const { layers } = makeRepository({ [FILES.core]: "" }).config;
 
-    expect(list).toHaveProperty(
-      "LAYERS",
-      layers.map(({ name, path }) => expect.objectContaining({ id: name, path }) as unknown),
+    expect(LAYERS.map(({ id, path }) => ({ name: id, path }))).toEqual(
+      layers.map(({ name, path }) => ({ name, path })),
     );
   });
 });

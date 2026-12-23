@@ -16,7 +16,7 @@ const TEST_FILES = ["**/*.test.{ts,tsx}", "**/*.spec.ts", "tests/**"];
  * be imported, so they belong to no TypeScript project, and lint, which needs one, cannot read them.
  */
 const BROKEN_ON_PURPOSE = ["tests/structure/*.fixture.ts"];
-/** Plain JavaScript run by Node: root configs, the repository's scripts and the generators under docs/. */
+/** Plain JavaScript run by Node: root configs, the repository's scripts and the module plan under docs/. */
 const SCRIPT_FILES = ["*.{js,mjs}", "scripts/**/*.{js,mjs}", "docs/**/*.{js,mjs}"];
 
 /** `export *` gives away names nobody chose to give away. */

@@ -23,8 +23,8 @@ None. It checks records; `platform.storage` keeps them.
 None: it is a rule of the core and every module needs it.
 
 ## How to extend it
-- **An event:** one row in `EVENTS` (`events.ts`), like the others, and its line in `docs/GLOSSARY.md`. Until T-13 also a
-  sender and a listener in `docs/architecture/modules.mjs`; then run `node docs/architecture/build-maps.mjs`.
+- **An event:** one row in `EVENTS` (`events.ts`), like the others, and its line in `docs/GLOSSARY.md`. Also a
+  sender and a listener in `docs/architecture/modules.mjs`, each in its manifest with the code; then `pnpm generate`.
 - **A field of a payload:** optional, in its row, and in `events.test.ts` if the event is listed there. After the first
   release any other change is a new event.
 - **A manifest field:** in `manifest.ts`, for every layer or for one. Without `?` the compiler lists the manifests to edit.

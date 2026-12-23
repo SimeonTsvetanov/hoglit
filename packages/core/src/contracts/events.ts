@@ -1,6 +1,5 @@
 // Every event of the app: its name, what it means and what it carries. Features talk to each other only through these.
-// The bus (shell.events) and the manifests are typed from this table. Until T-13 the documents are generated from
-// docs/architecture/modules.mjs instead; paper.test.ts keeps the two lists equal.
+// The bus (shell.events) and the manifests are typed from this table, and docs/EVENTS.md is generated from it.
 
 /**
  * What one field may hold: a value that survives being written as JSON. A time is a number or an ISO text.

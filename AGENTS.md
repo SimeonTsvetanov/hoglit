@@ -8,7 +8,8 @@ as an Android app, later on iPhone. The repository is private. The owner is Moni
 2. `docs/PLAN.md` — how the code is written and checked; §12 holds the tasks T-01 … T-24. Read your task's
    reading list.
 3. `docs/DECISIONS.md` — decisions already taken. It wins over every other document. Never re-decide silently.
-4. `docs/ARCHITECTURE.md` — modules, events, data, waves · `docs/SPEC.md` — features and acceptance checks.
+4. `docs/ARCHITECTURE.md` — layers, rules, data, waves · `docs/MODULES.md`, `docs/EVENTS.md` — every module and event ·
+   `docs/SPEC.md` — features and acceptance checks.
 5. `docs/GLOSSARY.md` — one word per thing. Use its words in code, events, texts and documents.
 6. `LEARNINGS.md` — Moni's corrections. Every task is checked, then reviewed by an independent reader, then committed.
 
@@ -51,9 +52,9 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/{e2e,struc
 ## Commands
 ```bash
 corepack enable && pnpm install   # once (Node 26: install pnpm 10+ instead of corepack); pnpm is pinned
-pnpm verify                       # lint + format, typecheck, test, structure, build: nothing is done while it fails
+pnpm verify                       # documents, lint + format, typecheck, test, structure, build: must pass
 # one step: pnpm lint · typecheck · test · structure · build · format · licences:write (after a package change)
+pnpm generate                     # after a change to a manifest, an event, a kind, an error code or a module's words
 pnpm -F @app/app dev              # the web app on this computer
-node docs/architecture/build-maps.mjs --check   # the module list, its tables and the map agree
 ```
 Versions, set-up, CI, gotchas and which task adds which step to `verify`: `docs/STACK.md`.

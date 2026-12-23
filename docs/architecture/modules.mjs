@@ -1,12 +1,22 @@
+// @ts-check
 /**
- * Single source of truth for the reader app's module map.
- * `node docs/architecture/build-maps.mjs` checks it and regenerates ../ARCHITECTURE.md + mind-map.html.
+ * The approved list of modules: the plan of those that are not built yet, and what each built one is compared with.
+ *
+ * A module is built when its folder holds a manifest, `module.ts`. `pnpm generate` then fails while the manifest and the
+ * line here contradict each other. Until its wave is finished, the manifest may lack needs and events that the line
+ * names; it may never have one that the line does not. Only `core.contracts` may stand in one of the two alone, because
+ * every module uses it for its manifest. The file goes when every module is built (docs/PLAN.md §3). The events are not
+ * listed here: `EVENTS` in packages/core/src/contracts/events.ts is their one home.
  *
  * m(id, what, needs, { tier, off, wave, emits, hears, slot })
  *   tier : free | pro | mixed (free with a Pro part) | none (invisible plumbing)
  *   off  : what the user notices when the module is switched off; "—" = cannot be switched off
  *   wave : build order, see WAVES
+ *   slot : where the reader finds it, in words; the manifest then names the slots
  */
+/** @typedef {import('../../scripts/generate/module-row.ts').ModuleRow} ModuleRow */
+
+/** @type {readonly import('../../scripts/generate/module-row.ts').LayerRow[]} */
 export const LAYERS = [
   { id: 'core', name: 'Core', path: 'packages/core', rule: 'Pure rules and calculations. No screen, no storage, no network.' },
   { id: 'platform', name: 'Platform', path: 'packages/platform', rule: 'Doors to the device and to outside services. One port, several implementations.' },
@@ -16,6 +26,7 @@ export const LAYERS = [
   { id: 'edge', name: 'Edge', path: 'edge', rule: 'One small Cloudflare Worker with one database. Never stores book files, names, emails or AI keys.' },
 ];
 
+/** @type {readonly import('../../scripts/generate/module-row.ts').WaveRow[]} */
 export const WAVES = [
   { n: 1, name: 'First book', goal: 'Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence.' },
   { n: 2, name: 'Listening', goal: 'Play an MP3 folder or M4B from the same shelf with lock-screen controls.' },
@@ -26,27 +37,26 @@ export const WAVES = [
   { n: 7, name: 'Bring your own AI', goal: 'Cloud voices and gamebooks with the user\'s own key.' },
 ];
 
-/** Events on the bus. Features talk to each other only through these. */
-export const EVENTS = {
-  'book.added': 'A file was imported or downloaded',
-  'book.removed': 'A book left the library',
-  'book.finished': 'The last page or minute was reached',
-  'position.changed': 'The reading or listening place moved',
-  'session.ended': 'A reading or listening session closed, with its active minutes',
-  'chapter.ended': 'A chapter was finished, by reading or by listening',
-  'note.changed': 'A highlight, note or bookmark was added, edited or deleted',
-  'companion.grew': 'Growth, a new level or its gift, or a find from the sea',
-  'pro.changed': 'Pro was bought, restored or refunded',
-  'job.changed': 'A long job made progress, finished or failed',
-  'room.changed': 'A thing in the room was placed or moved',
-  'companion.renamed': 'The hedgehog got its name, or a new one',
-  'look.changed': 'The look of the app was changed, or set to follow the day',
-};
+/** How many waves are finished. Raised when a wave ends: its modules then have to be built and do all their lines say. */
+export const FINISHED_WAVES = 0;
 
-const m = (id, what, needs = [], o = {}) => ({
-  id, layer: id.split('.')[0], name: id.split('.').slice(1).join('.'), what, needs,
-  tier: 'none', off: '—', wave: 1, emits: [], hears: [], slot: '', ...o,
-});
+/**
+ * Writes one line of the list: only what differs from the usual has to be said.
+ *
+ * @param {ModuleRow['id']} id
+ * @param {string} what
+ * @param {ModuleRow['needs']} [needs]
+ * @param {Partial<ModuleRow>} [o]
+ * @returns {ModuleRow}
+ */
+const m = (id, what, needs = [], o = {}) => {
+  const dot = id.indexOf('.');
+  const layer = /** @type {ModuleRow['layer']} */ (id.slice(0, dot)); // because an id begins with its layer
+  return {
+    id, layer, name: id.slice(dot + 1), what, needs,
+    tier: 'none', off: '—', wave: 1, emits: [], hears: [], slot: '', ...o,
+  };
+};
 
 export const MODULES = [
   // ── Core ──────────────────────────────────────────────────────────────────

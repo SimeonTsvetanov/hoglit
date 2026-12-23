@@ -1,8 +1,8 @@
 # Glossary
 
 One word per thing. Code, word keys, style names, events and documents use the word in the first column and no other
-for the same thing. The meanings come from `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md` and `DECISIONS.md`; the last column
-says where. A new module or event gets its line here in the same commit.
+for the same thing. The meanings come from `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md`, `DECISIONS.md` and the generated
+`MODULES.md` and `EVENTS.md`; the last column says where. A new module or event gets its line here in the same commit.
 
 Where the approved documents use one word for two things (stage, library, reader, page, place, licence), its line says which
 is which.
@@ -13,12 +13,12 @@ A module id is `<layer>.<name>`. The layer in the id is singular; the folder can
 
 | Word | Meaning | From |
 |---|---|---|
-| core | pure rules and calculations in `packages/core`; no screen, storage or network | ARCHITECTURE §4 |
-| platform | doors to the device and to outside services in `packages/platform`; one port, several bodies | ARCHITECTURE §4 |
-| engine | opens files, lays out pages, plays sound, in `packages/engines`; no buttons, no React | ARCHITECTURE §4 |
-| shell | holds the modules together in `app/src/shell`: switches, events, screens, look, languages | ARCHITECTURE §4 |
-| feature | what the reader sees, one folder per feature in `app/src/features`; never imports another feature | ARCHITECTURE §4 |
-| edge | one small Cloudflare Worker with one database, in `edge` | ARCHITECTURE §4 |
+| core | pure rules and calculations in `packages/core`; no screen, storage or network | MODULES |
+| platform | doors to the device and to outside services in `packages/platform`; one port, several bodies | MODULES |
+| engine | opens files, lays out pages, plays sound, in `packages/engines`; no buttons, no React | MODULES |
+| shell | holds the modules together in `app/src/shell`: switches, events, screens, look, languages | MODULES |
+| feature | what the reader sees, one folder per feature in `app/src/features`; never imports another feature | MODULES |
+| edge | one small Cloudflare Worker with one database, in `edge` | MODULES |
 
 ## Module names
 
@@ -143,11 +143,11 @@ The words after the dot, for a new event to reuse:
 | book | title, authors, series, language and shelves; it exists as one or more editions | ARCHITECTURE §5 |
 | edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
-| chapter | one part of an edition's chapter list; `chapter.ended` says it was finished | ARCHITECTURE §4, §5 |
-| place | where the reader is in an edition; never a page number. In the room (`room.changed`, `core.items`) it is the spot where an item stands | ARCHITECTURE §2, §4, SPEC DEF-05 |
+| chapter | one part of an edition's chapter list; `chapter.ended` says it was finished | ARCHITECTURE §5, EVENTS |
+| place | where the reader is in an edition; never a page number. In the room (`room.changed`, `core.items`) it is the spot where an item stands | ARCHITECTURE §2, MODULES, EVENTS, SPEC DEF-05 |
 | `Locator` | how a place is written: chapter, progress inside it, and the words around it | ARCHITECTURE §2 |
-| position | the word for a place in the event `position.changed` only; everywhere else, place | ARCHITECTURE §4 |
-| note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §4, §5 |
+| position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |
+| note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §5, EVENTS |
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
 | session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
@@ -156,7 +156,7 @@ The words after the dot, for a new event to reuse:
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
 | job | one piece of long work and its finished parts | ARCHITECTURE §5 |
 | item | a thing for the room, with one permanent code that is never renamed or reused | ARCHITECTURE §6, L6 |
-| shelf | the reader's books as the library shows them | ARCHITECTURE §4 |
+| shelf | the reader's books as the library shows them | MODULES |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
 | My data | everything we hold about the reader, as a file, free | R8 |
 | internal id | the permanent name of the storage, the backup files and the Android package; not the brand name. It is `pagenest`, `INTERNAL_ID` in code | PLAN §5, DECISIONS |
@@ -165,7 +165,7 @@ The words after the dot, for a new event to reuse:
 
 | Word | Meaning | From |
 |---|---|---|
-| hedgehog | what readers see; `companion` in code | D2a, ARCHITECTURE §4 |
+| hedgehog | what readers see; `companion` in code | D2a, MODULES |
 | active minute | 60 active seconds, summed per local day | SPEC DEF-11 |
 | growth unit | what active minutes earn: the first 30 of a day in full, 30–90 at half, 90–180 at a fifth, nothing after; at most 78 a day | SPEC S-051 |
 | day with a book | a day with at least 60 active seconds in any mode | SPEC DEF-13 |
@@ -203,6 +203,10 @@ The words after the dot, for a new event to reuse:
 | module | one folder with one door | ARCHITECTURE §2 |
 | door | the one place a module exports from: `index.ts`, or a named entry in the package's `exports` map | PLAN §3 |
 | manifest | a module's description as data: id, wave, what it does and needs, events heard and sent, its switches; features add slots, settings and public words | PLAN §3 |
+| module list | every module, planned and built; generated into `MODULES.md` | STACK, The generator |
+| module plan | the approved list of modules in `docs/architecture/modules.mjs`: the source for those not built yet, and what a built one may not contradict. Not `PLAN.md` | STACK, The generator |
+| built, planned | a built module has a folder with a manifest; a planned one has only its line in the module plan. Its wave says when it is finished | STACK, The generator |
+| generated document | a file, or a marked block of one, that a command writes from the code; never edited by hand | PLAN §7.3 |
 | failure | something that went wrong and that the reader may meet; it has a code (`ERROR_CODES`), a sentence and a next step. A mistake in the code is a bug and has none | PLAN §6, `errors.ts` |
 | word file | `words/<language>.json` in the folder of a module: one flat JSON object, key → text | PLAN §3 |
 | module card | the module's `README.md`, at most 40 lines, with the same seven headings everywhere | PLAN §3, §7.2 |
@@ -251,7 +255,7 @@ The words after the dot, for a new event to reuse:
 | Word | Meaning | From |
 |---|---|---|
 | Free, Pro | the two tiers; Pro is one purchase, with no subscription | P5 |
-| tier | whether a module or a number is Free, Pro, or Free with a Pro part | R7, ARCHITECTURE §4 |
+| tier | whether a module or a number is Free, Pro, or Free with a Pro part | R7, MODULES |
 | pass | the signed proof of Pro; works offline and without signing in | ARCHITECTURE §6 |
 | BYOAI | bring your own AI: AI features run with the reader's own key; we host no AI | P4, P5 |
 | Read ⇄ Listen | switching between the text and the audiobook of one book at the same place | F4, ARCHITECTURE §6 |

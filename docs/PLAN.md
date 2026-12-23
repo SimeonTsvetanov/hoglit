@@ -45,9 +45,9 @@ tests/e2e/            flows through the whole app
 tests/structure/      files that break one rule each, on purpose; the structure check must refuse them
 ```
 
-**What may import what** (already checked on paper by `build-maps.mjs`; in the repository by the structure check,
-`pnpm structure`, and by TypeScript project references, one `tsconfig.json` per package; shell and feature share the
-package `app/`, so between those two only the structure check stands):
+**What may import what** (in the needs of every module, planned or built, checked by `pnpm generate`; in the code by
+the structure check, `pnpm structure`, and by TypeScript project references, one `tsconfig.json` per package; shell and
+feature share the package `app/`, so between those two only the structure check stands):
 
 | Layer | May import | Never |
 |---|---|---|
@@ -84,13 +84,16 @@ app/src/features/notes/
   `packages/core/src/contracts/manifest.ts`. What a feature costs is not in it: that is a row in `core.entitlements`.
   It stands in `module.ts`; its id is the layer and the folder, and `id` and `needs` are plain texts, because the
   structure check reads them without running the file.
-- **The door** of a feature exports its manifest. The door of a core, platform or engine module is a named entry
-  in its package's `exports` map, so a deep import does not resolve at all. In `packages/platform` an entry
-  `./<module>/<name>` is a body, for the composition roots and for tests; the one named `kit` is for tests only.
+- **The door** of every module exports its manifest under its id in camel case: `feature.notes` → `featureNotes`.
+  The door of a core, platform or engine module is a named entry in its package's `exports` map, so a deep import does
+  not resolve at all. In `packages/platform` an entry `./<module>/<name>` is a body, for the composition roots and for
+  tests; the one named `kit` is for tests only.
 - **The manifest is data.** The registry, the documents, the mind map and the switch-off tests are produced from
-  it; nothing about a module is written twice. `modules.mjs` is the same list on paper: at the end of stage 0 the
-  generated list is compared with it once, module by module, and from then on the manifests are the source and
-  `modules.mjs` stays in the forge repository as history.
+  it; nothing about a module is written twice. `modules.mjs` is the approved list on paper: the
+  source for the modules that are not built yet. `pnpm generate` compares each built one with its line, field by field,
+  every time it runs. A manifest names only what the code does today: until its wave is finished it may lack needs and
+  events of its line, but never have others; only `core.contracts` may be named or left out as one likes. When every
+  module is built the file goes, and the manifests are the only source.
 - **Size.** Aim: a file under 200 lines, a function under 40 (the reviewer asks why when over). The build fails
   at the forge's own limits: 300 lines a file, 60 a function. A module that needs more than about 15 files is two.
 - **Words, not strings.** No text in a component; every text is a key in the module's own word files. A text
@@ -194,8 +197,8 @@ typed results with stable codes for expected failures, pure functions in core). 
 |---|---|---|
 | `AGENTS.md` (≤ 60 lines), `STATUS.md` (≤ 30) | how to work here; where we are | structure check |
 | `docs/TOUR.md` | **the app in one hour**: ten files to read, in order, from opening a book to a grown hedgehog | a test that every file it names exists |
-| `docs/ARCHITECTURE.md` | layers, rules, data, the important flows | its tables are generated from the manifests |
-| `docs/MODULES.md`, the mind map | every module, what it uses, who hears whom | generated |
+| `docs/ARCHITECTURE.md` | layers, rules, data, the important flows | its picture and its waves are generated; the tables of modules and events are in the next two rows |
+| `docs/MODULES.md`, the mind map | every module, built or planned, what it uses, sends and hears | generated from the manifests and `modules.mjs` |
 | `docs/EVENTS.md`, `docs/DATA.md`, `docs/ERRORS.md` | the contracts | generated from the event map, the schemas, the error registry |
 | `docs/EXTENDING.md` | one recipe per socket of §4 | **each recipe is run by CI**: scaffold, build, kit |
 | `docs/GLOSSARY.md` | one word per thing | a check that module ids and event names use only these words |
@@ -379,7 +382,8 @@ libraries. State, forms and icons are used by features directly, as that chapter
 An empty app in which every promise of §8 is already checked. Wave 1 then only fills sockets. Stage 0 builds the
 first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`, `platform.storage`,
 `platform.window`, `shell.registry`, `shell.events`, `shell.panes`, `shell.layers`, `shell.motion`, `shell.look`,
-`shell.words`, `feature.onboarding`); their wave in `modules.mjs` stays 1, where they are finished.
+`shell.words`, `feature.onboarding`); their wave in `modules.mjs` stays 1, where they are finished. The
+manifest of a slice names only the modules and events the slice uses; `MODULES.md` shows the rest as still to come.
 
 ### T-01 · The repository's first documents
 - Goal: `AGENTS.md`, `STATUS.md`, `docs/DECISIONS.md` with every decision id carried over, `docs/GLOSSARY.md`,
@@ -426,7 +430,8 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Goal: `defineModule` for every layer and the typed event map
 - Files: `packages/core/src/contracts/{manifest,events}.ts` + tests
 - Reading list: engineering → code-quality §5; `ARCHITECTURE.md` §2, §4
-- Acceptance: an unknown event name or manifest field does not compile; the thirteen events of `modules.mjs` are present
+- Acceptance: an unknown event name or manifest field does not compile; the thirteen events of the approved list are
+  present (then in `modules.mjs`; since T-13 `EVENTS` is their one home)
 - Depends on: T-02
 
 ### T-07 · Contracts: results, errors, versioned records
@@ -471,14 +476,17 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Goal: `pnpm new:module` and `pnpm new:piece`
 - Files: `scripts/new-module.ts`, `scripts/new-piece.ts`, `scripts/templates/*`
 - Reading list: this document §3–§4, §7.2
-- Acceptance: a test runs both in a copy of the repository and `pnpm verify` is green without a hand edit
+- Acceptance: a test runs both in a copy of the repository and `pnpm verify` is green without a hand edit; `new:module`
+  takes only a module that has its line in `modules.mjs` and refuses any other name, because a new module is a decision
+  first; its manifest starts without needs and events, and the command ends with `pnpm generate`
 - Depends on: T-08, T-10
 
 ### T-13 · Generated documents
 - Goal: MODULES, EVENTS, DATA, ERRORS and the mind map from the real manifests
-- Files: `scripts/generate-docs.ts`, `docs/*`
-- Reading list: engineering → docs-writing; `build-maps.mjs` (the paper version to port)
-- Acceptance: the generated module list equals `modules.mjs` for every module that exists so far
+- Files: `scripts/generate/*`, `docs/*`
+- Reading list: engineering → docs-writing; `build-maps.mjs` (the paper version to port; removed by this task)
+- Acceptance: the generated module list equals `modules.mjs` for every module that exists so far; what a slice (§12)
+  does not do yet is named, not hidden
 - Depends on: T-08
 
 ### T-14 · `docs:check`
