@@ -2,7 +2,7 @@
 // that exist only in the test.
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseObject } from "../../shared/json.ts";
+import { isObject, parseObject } from "../../shared/json.ts";
 import { CONFIG_FILE } from "../config.ts";
 import { readTexts } from "../files-on-disk.ts";
 import { isSourcePath } from "../paths.ts";
@@ -10,17 +10,33 @@ import { checkStructure } from "../report.ts";
 import { readRepository, type FileTexts, type Repository } from "../repository.ts";
 import { RULES } from "../rules.ts";
 
+/** Where a text comes from, for the message when it cannot be read. */
+const SOURCE = { name: "a settings file", nextStep: "repair the real one" };
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 /** The real settings, package.json files and documents. No source file, so nothing there can wait for a task. */
 const SETTINGS: FileTexts = new Map(
   [...readTexts(ROOT)]
     .filter(([path]) => !isSourcePath(path))
-    .map(([path, text]) => [
-      path,
-      path === CONFIG_FILE ? replaceKeys(text, { awaited: [] }) : text,
-    ]),
+    .map(([path, text]) => [path, adapt(path, text)]),
 );
+
+function adapt(path: string, text: string): string {
+  if (path === CONFIG_FILE) return replaceKeys(text, { awaited: [] });
+  return isPackageOfLayers(path) ? addPlainDoor(text) : text;
+}
+
+function isPackageOfLayers(path: string): boolean {
+  return /^packages\/[^/]+\/package\.json$/.test(path);
+}
+
+/** Adds the door "." of a package, `src/index.ts`. The real packages have none; a test then needs no module for one. */
+function addPlainDoor(text: string): string {
+  const { exports } = parseObject(text, SOURCE);
+  return replaceKeys(text, {
+    exports: { ...(isObject(exports) ? exports : {}), ".": "./src/index.ts" },
+  });
+}
 
 /** Returns the settings of the made-up repository with some of their keys changed, as the text of the file. */
 export function changeSettings(change: object): string {
@@ -76,6 +92,5 @@ export function findBrokenRules(files: Readonly<Record<string, string>>): readon
 }
 
 function replaceKeys(settings: string, change: object): string {
-  const source = { name: CONFIG_FILE, nextStep: "repair the real one" };
-  return JSON.stringify({ ...parseObject(settings, source), ...change });
+  return JSON.stringify({ ...parseObject(settings, SOURCE), ...change });
 }

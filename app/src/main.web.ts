@@ -1,9 +1,7 @@
-// Entry of the web app. Until T-11 it only proves that the app builds with code from the layers below it.
-// TODO(T-11): choose the web bodies, hand them to the shell and start the registry.
-import type { LayerName } from "@app/core";
-import { ENGINES_LAYER } from "@app/engines";
-import { PLATFORM_LAYER } from "@app/platform";
+// The composition root of the web app, started by app/index.html. It chooses the bodies and does nothing else.
+import { createMemoryStorage } from "@app/platform/storage/memory";
+import { startApp } from "./start-app.ts";
 
-const linkedLayers: readonly LayerName[] = [PLATFORM_LAYER, ENGINES_LAYER];
-
-document.documentElement.dataset["layers"] = linkedLayers.join(" ");
+// TODO(T-24): the body over IndexedDB. This one forgets everything when the page closes.
+// TODO(T-15): hand the started app to the screens. The first screen tells the reader what is in `failures` (T-16).
+await startApp({ storage: createMemoryStorage() });

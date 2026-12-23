@@ -467,7 +467,8 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 
 ### T-11 · Composition roots
 - Goal: the two files that choose bodies and hand them to the shell
-- Files: `app/src/main.web.ts`, `app/src/main.android.ts` (empty list for now)
+- Files: `app/src/main.web.ts` and `app/src/main.android.ts` (both with the memory body, until T-24 and T-22),
+  `app/src/start-app.ts`, `app/src/modules.ts`
 - Reading list: this document §2
 - Acceptance: a body imported anywhere else fails `pnpm structure`; the web root starts the registry
 - Depends on: T-05, T-08, T-10
@@ -556,8 +557,10 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 
 ### T-22 · The Android shell, empty
 - Goal: the same empty app inside Capacitor, built by CI as an installable file
-- Files: `android/*`, `capacitor.config.ts`, the Android body of the port the prototype names
-- Reading list: the result of the Android shell prototype
+- Files: `android/*`, `capacitor.config.ts`, the Android body of the port the prototype names,
+  `app/src/main.android.ts`, `app/src/main.test.ts`, `app/index.html`, `app/vite.config.ts`, `app/package.json`
+- Reading list: the result of the Android shell prototype; `DECISIONS.md` 2026-12-23, T-11 (how the page chooses its
+  root)
 - Acceptance: CI produces the file; the platform kit passes against that Android body; **by hand:** it installs
   and opens on the Poco
 - Depends on: T-11 and the Android shell prototype

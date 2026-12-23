@@ -646,6 +646,23 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   listener that did not load is tried again. (3) the first save may have failed, and the reader tries again. (4) a
   broken screen part must not cost the reader a choice. (5) of two quick moves the first save could finish last, and the
   next start would show the opposite of the reader's last choice.
+- 2026-12-23 · T-11, composition roots. (1) The page chooses its root by the mode of the build. Until T-22 it names
+  `main.web.ts` and nothing builds `main.android.ts`, although it is type-checked and tested. T-22 then writes
+  `/src/main.%MODE%.ts` in `app/index.html` and in its test, `app/src/main.test.ts`; sets `mode: "web"` and the output
+  folder `dist/web` in `app/vite.config.ts`, and lets the same test check that mode in the text of the file, imported as
+  `../vite.config.ts?raw`; and adds the script `vite build --mode android --outDir dist/android`. (2) The root entries
+  of core and platform, from before they had modules, are gone, and so is `clamp`, which nothing used. The one of
+  engines stays until its first module. (3) The tests of the roots and of `startApp` lie beside them in `app/src` and
+  are named under `noLayer`. (4) Both roots hand over the memory body for now, the web root until T-24 and the Android
+  root until T-22. · (1) Vite fills in `%MODE%` by itself, so there is one page, no plugin and an `index.html` in both
+  folders; a second page would come out under another name. Vite empties its output folder first, so neither build may
+  lie in the folder of the other, and whatever leaves out `dist` leaves out both. Tried with Vite 8.4.5 in a copy: each
+  build held its own root only and left the other one in place, and `vite` still served the web root. The test reads
+  text because a plain import of the settings does not compile: the file belongs to `tsconfig.tools.json`, not to the
+  project of `app/`. `import.meta.env.MODE` then names the device, so code asks `PROD` or `DEV` for the kind of build.
+  (2) two ways into a package are one too many, and code without a module has no card and no owner; git keeps it. (3)
+  both files stand outside the layers, and so do their tests. (4) no body for a device exists yet, and a root without
+  one does not compile.
 - 2026-12-23 · T-09, the four switches: choices the settled borders left open. (1) The door of `core.entitlements`
   offers the Free/Pro table itself, `TIERS`, beside `tierOf`. (2) `feature.gamemaker` is `pro` without a free part. (3)
   The build-off check is a test in `app/test/`, a new folder without a layer. (4) It also reads what a worker is built

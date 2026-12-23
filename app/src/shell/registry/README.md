@@ -25,7 +25,8 @@ None: without it nothing starts. The four switches of all other modules are deci
 
 ## How to extend it
 **To add a module,** write its manifest and add one line to `MODULES` in `app/src/modules.ts`. A platform module also
-needs a body for its port, in `AppBodies` (`app/src/start-app.ts`). A core module is not listed: it is imported directly.
+needs a body for its port: one line in `AppBodies` (`app/src/start-app.ts`), and the compiler then asks for the line that
+binds it and for the body in both roots. A core module is not listed: it is imported directly.
 **To add a check of the list,** add it in `check-module-list.ts`, with a test of its whole message.
 **To let modules do something new,** add a member to `ModuleContext` in `core.contracts` and its body in `contexts.ts`;
 it throws for what the manifest does not name.

@@ -29,10 +29,10 @@ const FILES: Readonly<Record<LayerName, string>> = {
   edge: "edge/src/a.ts",
 };
 
-/** Four layers are a package with a name. Shell and feature share `app/`, so they are reached by a path. */
-const PACKAGE_NAMES: Readonly<Partial<Record<LayerName, string>>> = {
-  core: "@app/core",
-  platform: "@app/platform",
+/** One door of each layer that is a package. Shell and feature share `app/`, so they are reached by a path. */
+const DOORS: Readonly<Partial<Record<LayerName, string>>> = {
+  core: "@app/core/contracts",
+  platform: "@app/platform/storage",
   engine: "@app/engines",
   edge: "@app/edge",
 };
@@ -49,7 +49,7 @@ const directions = LAYER_NAMES.flatMap((from) =>
 
 /** Returns the failures of a file in one layer that imports another layer. */
 function importAcross(from: LayerName, to: LayerName): readonly string[] {
-  const address = PACKAGE_NAMES[to] ?? posix.relative(posix.dirname(FILES[from]), FILES[to]);
+  const address = DOORS[to] ?? posix.relative(posix.dirname(FILES[from]), FILES[to]);
   return findFailuresExceptDeadFiles({ ...MODULES, [FILES[from]]: `import "${address}";` });
 }
 

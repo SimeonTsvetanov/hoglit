@@ -14,8 +14,10 @@
   "noLayer": [
     "app/src/main.web.ts",
     "app/src/main.android.ts",
+    "app/src/main.test.ts",
     "app/src/modules.ts",
     "app/src/start-app.ts",
+    "app/src/start-app.test.ts",
     "app/test",
     "app/vite.config.ts",
     "docs",
@@ -36,8 +38,5 @@
     "hono": ["edge/src"],
     "zod": ["packages/core", "packages/platform", "app/src", "edge/src"]
   },
-  "awaited": [
-    { "rule": "dead files", "file": "app/src/modules.ts", "task": "T-11" },
-    { "rule": "dead files", "file": "app/src/start-app.ts", "task": "T-11" }
-  ]
+  "awaited": []
 }

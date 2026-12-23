@@ -15,8 +15,8 @@ const RULES_UNDER_TEST: ReadonlySet<string> = new Set([
   "@typescript-eslint/no-restricted-types",
   "@typescript-eslint/triple-slash-reference",
 ]);
-const CORE = "packages/core/src/clamp.ts";
-const PLATFORM = "packages/platform/src/index.ts";
+const CORE = "packages/core/src/contracts/result.ts";
+const PLATFORM = "packages/platform/src/storage/index.ts";
 const TOOL_CONFIG = "vitest.config.ts";
 
 const eslint = new ESLint({

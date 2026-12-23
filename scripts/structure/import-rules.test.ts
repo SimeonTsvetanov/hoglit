@@ -55,13 +55,13 @@ describe("the way out of a layer", () => {
   });
 
   it("holds for a test inside a layer too", () => {
-    expect(rulesBrokenBy("packages/core/src/a.test.ts", 'import "@app/platform";')).toEqual([
-      "layer boundaries",
-    ]);
+    const code = 'import "@app/platform/storage";';
+
+    expect(rulesBrokenBy("packages/core/src/a.test.ts", code)).toEqual(["layer boundaries"]);
   });
 
   it("passes a package only by its doors for a test inside a layer too", () => {
-    const code = 'import "../../core/src/clamp.ts";';
+    const code = 'import "../../core/src/contracts/internal-id.ts";';
 
     expect(rulesBrokenBy("packages/engines/src/a.test.ts", code)).toEqual(["package doors"]);
   });
@@ -81,7 +81,9 @@ describe("the doors of a package", () => {
   it.each(["app/vite.config.ts", "scripts/a.ts", "app/src/main.web.ts"])(
     "is needed by %s, which is in no layer",
     (path) => {
-      expect(rulesBrokenBy(path, 'import "@app/core/src/clamp.ts";')).toEqual(["package doors"]);
+      expect(rulesBrokenBy(path, 'import "@app/core/src/contracts/internal-id.ts";')).toEqual([
+        "package doors",
+      ]);
     },
   );
 

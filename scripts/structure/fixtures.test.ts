@@ -66,7 +66,7 @@ const ROWS = [
     layer: "edge",
     path: "edge/src/example.ts",
     line:
-      'FAIL  layer boundaries — edge/src/example.ts:2 imports "@app/platform": ' +
+      'FAIL  layer boundaries — edge/src/example.ts:2 imports "@app/platform/storage": ' +
       `edge may not import platform; it may import core. ${SHARE}`,
   },
 ];
@@ -79,7 +79,8 @@ const SURROUNDINGS = {
   ...makeModule("app/src/features/stats", "feature.stats", ["platform.storage"]),
   ...makeModule("app/src/features/notes", "feature.notes", ["platform.storage"]),
   // Two messages list what is allowed.
-  "packages/core/package.json": '{ "name": "@app/core", "exports": { ".": "./src/index.ts" } }',
+  "packages/core/package.json":
+    '{ "name": "@app/core", "exports": { "./contracts": "./src/contracts/index.ts" } }',
   "structure.config.json": changeSettings({ libraries: { zod: ["packages/core", "app/src"] } }),
 };
 
@@ -89,16 +90,16 @@ const DOORS = [
     fixture: "engine-passes-the-door",
     path: "packages/engines/src/example.ts",
     line:
-      'FAIL  package doors — packages/engines/src/example.ts:2 imports "@app/core/src/clamp.ts": ' +
-      'this is the inside of @app/core, not a door. Import "@app/core"; ' +
+      'FAIL  package doors — packages/engines/src/example.ts:2 imports "@app/core/src/contracts/internal-id.ts": ' +
+      'this is the inside of @app/core, not a door. Import "@app/core/contracts"; ' +
       'a new door is a line under "exports" in packages/core/package.json.',
   },
   {
     fixture: "engine-enters-by-path",
     path: "packages/engines/src/example.ts",
     line:
-      'FAIL  package doors — packages/engines/src/example.ts:2 imports "../../core/src/clamp.ts": ' +
-      'the path leaves its own package and enters @app/core from behind. Import "@app/core"; ' +
+      'FAIL  package doors — packages/engines/src/example.ts:2 imports "../../core/src/contracts/internal-id.ts": ' +
+      'the path leaves its own package and enters @app/core from behind. Import "@app/core/contracts"; ' +
       'a new door is a line under "exports" in packages/core/package.json.',
   },
 ];

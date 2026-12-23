@@ -1,0 +1,28 @@
+// The composition roots, run as a page runs them: importing the file starts the app.
+import { platformStorage } from "@app/platform/storage";
+import { describe, expect, it, vi } from "vitest";
+import page from "../index.html?raw";
+import { shellEvents } from "./shell/events/index.ts";
+import { shellRegistry, startRegistry } from "./shell/registry/index.ts";
+
+// The registry works as always; the tests only look at what it starts with.
+vi.mock("./shell/registry/index.ts", { spy: true });
+
+describe("a composition root starts the registry with the modules of the app", () => {
+  // A list that does not fit together, or a missing body, throws here as it would in the page.
+  it.each([
+    ["main.web.ts", () => import("./main.web.ts")],
+    ["main.android.ts", () => import("./main.android.ts")],
+  ])("%s", async (_, runRoot) => {
+    await runRoot();
+    const modules: unknown = expect.arrayContaining([platformStorage, shellRegistry, shellEvents]);
+    expect(startRegistry).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ modules }));
+  });
+});
+
+describe("the page", () => {
+  it("runs the web root and nothing else", () => {
+    const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
+    expect(scripts).toEqual(['<script type="module" src="/src/main.web.ts">']);
+  });
+});

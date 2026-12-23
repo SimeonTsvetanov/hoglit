@@ -1,4 +1,4 @@
 // Broken on purpose: the layer is allowed, but the import goes past the door of the package.
-import { clamp } from "@app/core/src/clamp.ts";
+import { INTERNAL_ID } from "@app/core/src/contracts/internal-id.ts";
 
-export const broken = clamp;
+export const broken = INTERNAL_ID;
