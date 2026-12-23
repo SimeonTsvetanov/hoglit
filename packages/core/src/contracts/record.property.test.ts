@@ -4,6 +4,7 @@ import { defineRecord } from "@app/core/contracts";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
+import { withUnknownFields } from "./test/unknown-fields.ts";
 
 /** Has an object inside the record and objects inside a list, so that unknown fields can stand at three places. */
 const diary = defineRecord({
@@ -15,16 +16,6 @@ const diary = defineRecord({
     marks: z.array(z.object({ page: z.number() })),
   },
 });
-
-/** Makes objects with the known fields and, beside them, any others that JSON can hold. */
-function withUnknownFields(
-  known: Readonly<Record<string, fc.Arbitrary<unknown>>>,
-): fc.Arbitrary<Readonly<Record<string, unknown>>> {
-  const unknownName = fc.string().filter((name) => !Object.hasOwn(known, name));
-  return fc
-    .tuple(fc.dictionary(unknownName, fc.jsonValue()), fc.record(known))
-    .map(([others, fields]) => ({ ...others, ...fields }));
-}
 
 const anyDiary = withUnknownFields({
   id: fc.string({ minLength: 1 }),

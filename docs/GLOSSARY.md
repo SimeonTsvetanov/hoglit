@@ -143,13 +143,20 @@ The words after the dot, for a new event to reuse:
 | book | title, authors, series, language and shelves; it exists as one or more editions | ARCHITECTURE §5 |
 | edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
-| chapter | one part of an edition's chapter list; `chapter.ended` says it was finished | ARCHITECTURE §5, EVENTS |
+| chapter | in a text, one part of the file in its reading order, counted from 0; a title page is one too, and what the book itself calls a chapter is an entry of the contents. In a recording, one part of its chapter list. `chapter.ended` says it was finished | `locator.ts`, EVENTS |
+| character | in a text, one UTF-16 unit, as `length` counts it: a letter is one, most emoji are two or more | `locator.ts` |
 | place | where the reader is in an edition; never a page number. In the room (`room.changed`, `core.items`) it is the spot where an item stands | ARCHITECTURE §2, MODULES, EVENTS, SPEC DEF-05 |
-| `Locator` | how a place is written: chapter, progress inside it, and the words around it | ARCHITECTURE §2 |
+| `Locator` | how a place is written: chapter, characters before it, the words around it, progress inside the chapter, and the version of the counting rule | ARCHITECTURE §2, `locator.ts` |
+| counting rule | which characters of a text count, so that a number of characters means the same everywhere; it has a version | `adr/001-what-a-reader-keeps.md` |
+| outline | what the app knows of a counted text without opening the file: the length of each chapter and the contents | `edition.ts` |
 | position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |
 | note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §5, EVENTS |
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
 | session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
+| open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
+| arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |
+| earlier growth | the growth units of sessions that the reader has deleted, as one sum | `adr/001-what-a-reader-keeps.md` |
+| state | a stored record of which only the latest form is kept, such as a place; the opposite is a fact | `adr/001-what-a-reader-keeps.md` |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
 | kind | the description of one sort of stored record or fact: its permanent name, its version and its fields; made with `defineRecord` or `defineFact` | `record.ts` |
 | unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |
@@ -232,7 +239,7 @@ The words after the dot, for a new event to reuse:
 | guard | a check that stands before every route of the server: headers, origin, limits. The browser's question before a request (OPTIONS) is answered by the origin guard and meets no limit | `create-server.ts` |
 | account | the scrambled account number under which the server keeps a reader's records; never the number Google or Apple gives | `sign-in.ts` |
 | address | in `edge`: the part of a URL that leads to a route. Where a caller comes from on the internet is the network address | `route.ts` |
-| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts` | `server-errors.ts` |
+| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts`. In `stored-fields.ts` it is the sentence that says what a field of a stored record has to be | `server-errors.ts`, `stored-fields.ts` |
 | migration | one numbered SQL file that changes the server's database; never edited after release. On the device the word is storage step | `edge/migrations` |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | module plan | the approved list of modules in `docs/architecture/modules.mjs`. Not `PLAN.md` | STACK, "The scaffold commands" |

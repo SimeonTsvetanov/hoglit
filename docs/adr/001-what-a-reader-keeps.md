@@ -1,0 +1,677 @@
+# 001 · What a reader keeps: one design for all stored data of wave 1
+
+- **Date:** 2026-12-23
+- **Status:** proposed. It may still be corrected until its forms are frozen: books, places and reading by W1-30, each
+  setting by the task that first stores it
+- **Decision id:** `DECISIONS.md`, 2026-12-23, W1-04
+
+## Context
+
+From W1-30 on, readers' own devices hold what this page describes. A mistake in a screen is gone with the next version; a
+mistake here has to be carried along for years, and what was not recorded can never be recovered. So the data are designed
+once, together, before the first module stores any of them.
+
+Fixed before this page: the records, the statistics and their rules ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §5), how data
+grow ([`PLAN.md`](../PLAN.md) §5), and how a kind is written, checked and moved to a new version
+([`record.ts`](../../packages/core/src/contracts/record.ts), [the card of the storage](../../packages/platform/src/storage/README.md)).
+New here: which records there are, what is in each, and what happens to each when a book or the history is deleted.
+
+**Four words.** A **kind** is one sort of record, such as `book`. A **state** can change, and only its latest form is kept
+(`defineRecord`). A **fact** says what happened and is only ever added (`defineFact`). A **fingerprint** is computed from
+all bytes of a file: the same bytes always give the same fingerprint, whatever the file is called.
+
+## Decision
+
+Fifteen kinds: thirteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+what happened, and every number about reading is calculated from them.
+
+### The records
+
+"Same" says when two records are one: a second import, or a second try after a crash, then repeats nothing. Only a
+`fact` can stand twice, and no number counts it twice ("Two windows, and a crash at any moment"). An id is only ever
+compared, never taken apart. The owner is the module that describes the kind; the task beside it adds the description and
+the storage step.
+
+| Kind | Kept as | Its id, and so what makes it the same | Owner, task | Written by, and when |
+|---|---|---|---|---|
+| `book` | state | the id of the edition it began with: the same file gives the same book on every device | `core.library`, W1-10 | `shell.import` when a book is added; `feature.library` when it leaves the shelf, and when it hears `book.finished` |
+| `edition` | state | the fingerprint of its original file | `core.library`, W1-10 | `shell.import`; the outline as soon as the text is counted |
+| `file` | state | the fingerprint of its bytes, so also the id of its edition | `core.library`, W1-10 | `shell.import`, only after every byte is kept |
+| `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-20 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
+| `place` | state | the id of the edition: one place for each | `core.locator`, W1-16 | `feature.reader` after a turn by the reader |
+| `openSession` | state | the random id that the session will have | `core.sessions`, W1-22 | `shell.recorder` at the start, then every 30 seconds; removed when the session is closed |
+| `session` | **fact** | the same id: closing it twice adds it once | `core.sessions`, W1-22 | `shell.recorder` when the session ends, or at the next start after a crash |
+| `fact` | **fact** | a random id | `core.sessions`, W1-22 | `shell.recorder` when it hears one of its events |
+| `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
+| `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen |
+| `ownFont` | state | the fingerprint of the font file | `feature.reader`, W1-44 | `feature.reader` when a font is added |
+| `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `feature.reader`, W1-44 | `feature.reader` when a pair is added |
+| `hint` | state | the module and the name of the hint | `feature.reader`, W1-34 | `feature.reader` once the hint was seen |
+| `look` | state | `app` | `shell.look`, W1-41 | `shell.look`, when Settings asks for it |
+| `swappedPages` | state | `app` | `shell.panes`, W1-42 | `shell.panes`, when Settings asks for it |
+
+`readingSettings` belongs to `core.library`, although only the reader's screen writes it: "Delete my reading history"
+may have to remove the record of a book (question 1), and what a feature owns can be imported by nobody else.
+
+Two more settings and one more state are older than this page and stay as they are ([`DATA.md`](../DATA.md)): `language`,
+`personalSwitch` and `firstRun`.
+
+Every record also has its `id` and its `version`, the number of the storage step that last changed its kind. The `1` in the
+samples below stands for a number that is taken when the step is merged. The samples belong together: one reader, one
+book, one evening.
+
+**How to read the tables.** "Moment" is a whole number: milliseconds since 1970-01-01 UTC. A field in *italics* may be
+missing. A test, `app/test/stored-records-page.test.ts`, compares each table with its sample, and the tables of an
+edition, a place and a session with the code.
+
+### `book`
+
+What stands on the shelf. It is a state and no fact, because a title can be corrected.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `title` | text, never empty | the shelf shows and sorts it; cleaned once, so that it is the same everywhere |
+| `authors` | list of texts, empty when unknown | the shelf, the search, numbers by author |
+| *`series`* | object: `name` text, *`number`* number | the order of the books of a series; 1.5 is a number too |
+| *`language`* | text, a language tag such as "bg" | hyphens and letters of the page; numbers by language |
+| `addedAt` | moment | a book that was never opened has no place to sort it by |
+| `isOnShelf` | yes or no | a removed book keeps its title and author, and past reading its name |
+| `isFinished` | yes or no | the shelf stops offering it, and `book.finished` is sent once; the fact alone would go with the history |
+
+```json book
+{
+  "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "version": 1,
+  "title": "Alice's Adventures in Wonderland",
+  "authors": ["Lewis Carroll"],
+  "series": { "name": "Alice", "number": 1 },
+  "language": "en",
+  "addedAt": 1797753600000,
+  "isOnShelf": true,
+  "isFinished": false
+}
+```
+
+### `edition`
+
+One text or audio version of a book. The code: [`edition.ts`](../../packages/core/src/contracts/edition.ts).
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `bookId` | text | one book can have a text and a recording |
+| `medium` | text: "text" or "audio" | which screen opens it |
+| `format` | text, such as "epub" | which engine opens it, and what to call the file when it is saved out |
+| *`cover`* | object: `fingerprint` text, `mediaType` text | the shelf draws it without opening the book |
+| *`outline`* | object: `countingRule` whole number, `chapters` list, `contents` list | per cent of the book, minutes to its end, and the contents, all without the file |
+
+A chapter has its length in `characters` and `words`. An entry of the contents has a `title`, its `depth`, the `chapter` and
+the `charactersBefore` where it begins, and *`printedPage`* when the file knows the page of the printed book. Characters
+decide where something is; words decide how long it takes.
+
+```json edition
+{
+  "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "version": 1,
+  "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "medium": "text",
+  "format": "epub",
+  "cover": {
+    "fingerprint": "548a7d6802374a46232d7a35e700c15c8f5e0febefc42a41a0328faa285c773e",
+    "mediaType": "image/jpeg"
+  },
+  "outline": {
+    "countingRule": 1,
+    "chapters": [
+      { "characters": 46, "words": 6 },
+      { "characters": 11400, "words": 2130 },
+      { "characters": 10900, "words": 2100 }
+    ],
+    "contents": [
+      { "title": "Down the Rabbit-Hole", "depth": 0, "chapter": 1, "charactersBefore": 0, "printedPage": "1" },
+      { "title": "The Pool of Tears", "depth": 0, "chapter": 2, "charactersBefore": 0, "printedPage": "15" }
+    ]
+  }
+}
+```
+
+### `file`
+
+The original file is on this device. That the record exists is the message: a book that came from another device, or was
+taken off the shelf, has none. It is never synced.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `bytes` | whole number, bytes | the app says how much space books use without opening each file |
+
+```json file
+{
+  "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "version": 1,
+  "bytes": 189412
+}
+```
+
+The bytes themselves are no record. `platform.storage` keeps them under the fingerprint, those of covers and own fonts too.
+**Bytes are removed only when no record names them any more**, because two books can share one cover.
+
+### `arrival`
+
+A file on its way to the shelf. When the app is killed in the middle, the next start finds this record, finishes the
+book if its bytes are whole, and otherwise says by name what did not arrive. A file that another window is importing at
+that moment it leaves alone ("Two windows, and a crash at any moment").
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `name` | text, the file name as it was given | the only name there is before the file was opened |
+| *`editionId`* | text | which bytes to finish or to remove; missing until the fingerprint is known |
+
+```json arrival
+{
+  "id": "263620b1-78c6-41db-9784-e4e2dfdebbc6",
+  "version": 1,
+  "name": "alice.epub",
+  "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
+}
+```
+
+### `place`
+
+Where the reader is in an edition. The code of the `Locator`: [`locator.ts`](../../packages/core/src/contracts/locator.ts).
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `locator` | place | opens the book at the same sentence |
+| `movedAt` | moment | the book read last stands on top; of two devices the later one wins |
+
+A `Locator` has five fields. It has no page number, because pages change with every font, and no CFI, the usual path
+into the HTML of an EPUB, because cleaning the book or replacing the engine changes that path.
+
+| Field of a `Locator` | Type and unit | Why it is stored |
+|---|---|---|
+| `chapter` | whole number, from 0 in the reading order of the file | where to look; a part of a chapter that an engine cuts is not counted |
+| `charactersBefore` | whole number, characters | finds the letter at once |
+| `countingRule` | whole number, from 1 | says which characters count (a soft hyphen does not). After a new rule an old count is only a hint |
+| `around` | object: `before` text that may be empty, `after` text that may be empty; each at most 200 characters | the words win when the count disagrees |
+| `progress` | number, 0 to 1: the share of the chapter before the place | the last hint, when the words are gone as well |
+
+**A character is one UTF-16 unit,** here, in `around` and in the outline of an edition. `length`, `slice` and the
+offsets of a browser count the same way, so two writers get the same number and nobody converts. A letter is one unit,
+most emoji are two or more.
+
+```json place
+{
+  "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "version": 1,
+  "locator": {
+    "chapter": 2,
+    "charactersBefore": 0,
+    "countingRule": 1,
+    "around": { "before": "", "after": "\"Curiouser and curiouser!\" cried Alice (she was so much surp" },
+    "progress": 0
+  },
+  "movedAt": 1798053360000
+}
+```
+
+### `openSession` and `session`
+
+One stretch of reading or listening, first while it is open, then closed. Both have the same fields. The code:
+[`session.ts`](../../packages/core/src/contracts/session.ts).
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `editionId` | text | leads to the book, its author and its language |
+| `mode` | text: "read", "listen", "readaloud", "linked" or "gamebook" | tells reading from listening |
+| `startedAt` | moment | the hour of the day |
+| `endedAt` | moment | for the reader's own list of sessions; never used for the length |
+| `day` | text, YYYY-MM-DD | the day on the reader's own calendar; a later journey moves no reading |
+| `timeZone` | text, such as "Europe/Sofia" | explains the day |
+| `utcOffsetMinutes` | whole number, minutes to add to UTC | gives the local hour without asking a clock |
+| `activeSeconds` | whole number, seconds | the length: nearly every number and all growth come from it |
+| `idleSeconds` | whole number, seconds | shows later whether the rule of 5 minutes was right |
+| `from` | place | which part was read |
+| `to` | place | which part was read |
+| `words` | whole number, words really read; skipped ones do not count | the speed, and pages |
+| `audioSeconds` | whole number, seconds of the recording | how much was heard: at double speed twice `activeSeconds` |
+| `playbackSpeed` | number, 1 for the speed of the recording; null when nothing was played | the average speed of listening |
+| `appVersion` | text | finds what a mistake of ours has touched |
+| *`continues`* | text | the id of the part before midnight; both parts count as one session |
+
+- **Closing.** In one step of the database the fact is added and the open session removed, and only if the open session is
+  still there. Then `session.ended` is sent. If it is gone, nothing is added and nothing is sent: its history was deleted
+  in another window. A next start that finds an open session closes it in the same way, unless another window is still
+  reading in it ("Two windows, and a crash at any moment"). Only an app that dies between the step and the event sends no
+  event; no number is lost, because numbers come from the fact.
+- **Midnight.** The session is closed and the next one opened at once with `continues`. So a session never spans two days.
+
+```json openSession
+{
+  "id": "296ba7ee-a9f5-417c-8c95-ac44b29f5e0d",
+  "version": 1,
+  "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "mode": "read",
+  "startedAt": 1798052700000,
+  "endedAt": 1798053330000,
+  "day": "2026-12-23",
+  "timeZone": "Europe/Sofia",
+  "utcOffsetMinutes": 120,
+  "activeSeconds": 570,
+  "idleSeconds": 60,
+  "from": {
+    "chapter": 1,
+    "charactersBefore": 1150,
+    "countingRule": 1,
+    "around": {
+      "before": "wn a large rabbit-hole under the hedge. ",
+      "after": "In another moment down went Alice after it, never once consi"
+    },
+    "progress": 0.1009
+  },
+  "to": {
+    "chapter": 1,
+    "charactersBefore": 10560,
+    "countingRule": 1,
+    "around": {
+      "before": " would be of very little use without my ",
+      "after": "shoulders. Oh, how I wish I could shut up like a telescope! "
+    },
+    "progress": 0.9263
+  },
+  "words": 1760,
+  "audioSeconds": 0,
+  "playbackSpeed": null,
+  "appVersion": "0.1.0"
+}
+```
+
+```json session
+{
+  "id": "296ba7ee-a9f5-417c-8c95-ac44b29f5e0d",
+  "version": 1,
+  "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "mode": "read",
+  "startedAt": 1798052700000,
+  "endedAt": 1798053360000,
+  "day": "2026-12-23",
+  "timeZone": "Europe/Sofia",
+  "utcOffsetMinutes": 120,
+  "activeSeconds": 600,
+  "idleSeconds": 60,
+  "from": {
+    "chapter": 1,
+    "charactersBefore": 1150,
+    "countingRule": 1,
+    "around": {
+      "before": "wn a large rabbit-hole under the hedge. ",
+      "after": "In another moment down went Alice after it, never once consi"
+    },
+    "progress": 0.1009
+  },
+  "to": {
+    "chapter": 2,
+    "charactersBefore": 0,
+    "countingRule": 1,
+    "around": { "before": "", "after": "\"Curiouser and curiouser!\" cried Alice (she was so much surp" },
+    "progress": 0
+  },
+  "words": 1915,
+  "audioSeconds": 0,
+  "playbackSpeed": null,
+  "appVersion": "0.1.0"
+}
+```
+
+### `fact`
+
+Every other dated event: one event that `shell.recorder` hears becomes one fact, except `session.ended`, whose fact is the
+`session`.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `what` | text, the name of the event | any text: a fact of a later wave is then no damage to an older app |
+| `at` | moment | the order of events |
+| `day` | text, YYYY-MM-DD | the reader's own day, as in a session |
+| `timeZone` | text | as in a session |
+| `utcOffsetMinutes` | whole number, minutes to add to UTC | as in a session |
+| `details` | object, what the event carried | which book, which name; the recorder needs no change for a new event |
+
+In wave 1 `what` is `book.added`, `book.finished`, `book.removed`, `companion.renamed` or `look.changed`. The name of the
+hedgehog is the newest `companion.renamed`. "Started" is the first session of a book and has no fact. A correction is a new
+fact whose `details` name the wrong one.
+
+```json fact
+{
+  "id": "1def0f04-0efc-4a99-a4a4-f89c43211e34",
+  "version": 1,
+  "what": "book.added",
+  "at": 1797753600000,
+  "day": "2026-12-20",
+  "timeZone": "Europe/Sofia",
+  "utcOffsetMinutes": 120,
+  "details": { "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710" }
+}
+```
+
+### `earlierGrowth`
+
+The growth from sessions that the reader has deleted: one sum, without a book and without a day. It exists only after
+"Delete my reading history"; a second deletion adds to it.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `tenths` | whole number, tenths of a growth unit | the level stays the same and never falls |
+
+**Tenths,** because an active minute earns a whole unit, a half or a fifth, so 10, 5 or 2 tenths. Whole numbers add up
+exactly. A sum of fractions such as 0.2 does not, and could end a hair below the limit of a level.
+
+```json earlierGrowth
+{ "id": "app", "version": 1, "tenths": 1385 }
+```
+
+### The settings
+
+**`readingSettings`.** A field that is missing in the record of a book is taken from the record `app`; missing there
+too, it is the app's default. So one form serves both, and a default can improve for everyone who never chose. By S-013
+of the SPEC a book remembers `font`, `size`, `lineSpacing` and `usesPublisherStyle`; the other three belong to the
+reader. W1-38 decides what a new book begins with.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| *`font`* | text, the name of one of our fonts or the id of an `ownFont` | each book keeps the letters chosen for it (AC-10) |
+| *`size`* | number, CSS pixels | the size itself and not a step of our scale: a new scale then changes no book |
+| *`lineSpacing`* | number, times the size | the page looks the same after a restart (AC-10) |
+| *`usesPublisherStyle`* | yes or no | our style spoils some books, their own spoils others (AC-10) |
+| *`margins`* | number, CSS pixels on the left and on the right | the length of a line that suits this reader (S-011) |
+| *`pageColour`* | text: "paper", "sepia", "graphite", "night" or the id of an `ownPageColours` | missing: it follows the look, Graphite in the evening |
+| *`columns`* | whole number, 1 or 2 | the choice on a large window; missing: as the window allows |
+
+```json readingSettings
+{
+  "id": "app",
+  "version": 1,
+  "font": "source-serif-4",
+  "size": 19,
+  "lineSpacing": 1.5,
+  "usesPublisherStyle": false,
+  "margins": 24,
+  "pageColour": "sepia",
+  "columns": 1
+}
+```
+
+This is the reader's own record. That of a book looks the same, has the id of the book, and holds only the first four
+fields.
+
+**`ownFont`.** The record of a font that the reader has added; its bytes lie beside those of the books. When a chosen
+font or pair of colours is not there any more, the app takes the default.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `name` | text | what the list of fonts shows |
+| `bytes` | whole number, bytes | it uses space, as a book does |
+
+```json ownFont
+{
+  "id": "b0a6e9f033657ae8a47262d32fb46b7c2f79990681bf25e68358611595dfd3b2",
+  "version": 1,
+  "name": "My Garamond",
+  "bytes": 84210
+}
+```
+
+**`ownPageColours`.** Two colours. Because they are the id, the same pair is there only once, and a changed pair is a
+new one.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `text` | text, `#rrggbb` | the colour of the letters |
+| `paper` | text, `#rrggbb` | the colour behind them |
+
+```json ownPageColours
+{ "id": "3b2f2f-f3e9dc", "version": 1, "text": "#3b2f2f", "paper": "#f3e9dc" }
+```
+
+**`hint`.** Something that is shown once.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `isShown` | yes or no | it does not come back, also after a kill |
+
+```json hint
+{ "id": "feature.reader.tap-bands", "version": 1, "isShown": true }
+```
+
+**`look`.** The look of the whole app.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `look` | text: "automatic", "glass" or "dusk" | any text, as in `look.changed`; a look that this version does not know counts as "automatic" |
+
+```json look
+{ "id": "app", "version": 1, "look": "automatic" }
+```
+
+**`swappedPages`.** Which side the two pages of a large window stand on.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `isSwapped` | yes or no | the choice survives a restart |
+
+```json swappedPages
+{ "id": "app", "version": 1, "isSwapped": true }
+```
+
+### The 24 numbers, and the fields each comes from
+
+"Day" is `session.day`; per book, author or language leads from `session.editionId` through `edition.bookId` to the
+`book`. A number is calculated when it is asked for and never stored as the only copy. The exact rule of each belongs to
+W1-32.
+
+| Number | From these fields | In wave 1 |
+|---|---|---|
+| `time.read` | `session.activeSeconds`, `session.mode` | yes |
+| `time.listened` | `session.activeSeconds`, `session.mode` | 0 until listening, wave 2 |
+| `time.total` | `session.activeSeconds` | yes |
+| `days.active` | `session.day`, `session.activeSeconds`: at least 60 in the day | yes |
+| `days.longestRow` | as `days.active`: `session.day`, `session.activeSeconds` | yes |
+| `days.currentRow` | as `days.active`: `session.day`, `session.activeSeconds`; today is an argument | yes |
+| `books.started` | `session.editionId`, `edition.bookId`: different books | yes |
+| `books.finished` | `fact.what` = `book.finished`, `fact.details`: different books | yes |
+| `books.abandoned` | started, with neither a `book.finished` nor `book.isFinished`: `session.editionId`, `edition.bookId`, `session.day`, `fact.what`, `fact.details` | yes |
+| `words.read` | `session.words` | yes |
+| `pages.estimated` | `session.words` | yes |
+| `speed.words` | `session.words`, `session.activeSeconds`, `session.mode` | yes |
+| `speed.playback` | `session.playbackSpeed`, `session.audioSeconds` | 0 until listening, wave 2 |
+| `sessions.count` | `session.id`, `session.continues`: parts of one count once | yes |
+| `sessions.longest` | `session.id`, `session.continues`, `session.activeSeconds` | yes |
+| `sessions.average` | `session.id`, `session.continues`, `session.activeSeconds` | yes |
+| `hour.favourite` | `session.startedAt`, `session.utcOffsetMinutes`, `session.activeSeconds` | yes |
+| `weekday.favourite` | `session.day`, `session.activeSeconds` | yes |
+| `notes.made` | `fact.what` = `note.changed`, `fact.details` | 0 until notes, wave 3 |
+| `book.daysToFinish` | the first `session.day` of the book: `session.editionId`, `edition.bookId`; and the first `fact.day` of its `book.finished`: `fact.what`, `fact.details` | yes |
+| `book.timeSpent` | `session.activeSeconds`, `session.editionId`, `edition.bookId` | yes |
+| `book.timeLeft` | `edition.outline`, `place.locator`, and the speed: `session.words`, `session.activeSeconds`, `session.mode` | yes |
+| `growth.units` | `session.activeSeconds`, `session.day`, `earlierGrowth.tenths` | yes |
+| `growth.level` | as `growth.units`: `session.activeSeconds`, `session.day`, `earlierGrowth.tenths` | yes |
+
+So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait for listening, `notes.made` for notes.
+
+### What stays when something is deleted
+
+| Record | A book is taken off the shelf (W1-45) | "Delete my reading history" (W1-57) |
+|---|---|---|
+| `book` | stays, `isOnShelf` becomes no | stays; proposed in question 1: of a book off the shelf it goes |
+| `edition` | stays without `cover` | as `book` |
+| `file`, and the bytes of the book and its cover | **go**: the space is free | stay |
+| `place`, and the book's `readingSettings` | stay: the same file finds its old place | as `book` |
+| `session` | stays | **goes** |
+| `fact` | stays, and `book.removed` is added | **goes**, but `companion.renamed` and `look.changed` stay |
+| `openSession` | is closed first | **goes**; reading on begins a new one |
+| `earlierGrowth` | – | grows by the units of the deleted sessions, the open one too |
+| all others | stay | stay |
+
+- **Undo needs no record.** Nothing is written until its six seconds are over, so a kill leaves the book whole. When the
+  same file is added again, `isOnShelf` becomes yes and `addedAt` is new; everything else is found by its id.
+- **All 24 numbers are the same after a book was removed,** because everything they come from stays, the outline too.
+- **A finished book stays finished,** because `isFinished` is no fact. Read again after a deletion, it counts as started
+  and never as abandoned. `books.finished` does not count it and `book.daysToFinish` has no answer, because
+  `book.finished` is not sent a second time.
+- **The list of facts that stay is the short one.** A fact that a later wave invents goes with the history unless its task
+  decides otherwise: forgetting to decide then deletes too much and never keeps what a reader wanted gone. For the same
+  reason a session or fact that this version cannot read goes too.
+- **It is one step of the database,** the sum included: all or nothing. It is the only exception to "facts are only added".
+  Facts are deleted there, but still never changed.
+- **The day itself** begins again: who reads on after deleting can earn the full units of that day a second time, at
+  most 78. Preventing it would mean to store the day.
+
+### Two windows, and a crash at any moment
+
+**Whose record is it?** An `openSession` or an `arrival` that is found at a start is left over from a crash, or belongs
+to another window that is still busy with it. The record cannot tell which. Closing a session that somebody still reads
+in would lose the rest of it without a word: the first fact of an id stays, so the longer one is dropped. The browser
+knows which windows live, so it is asked:
+
+1. A window takes a lock of the browser, named after the id, before it writes the record, and holds it until the record is
+   removed. The browser frees the lock when the window is gone, however it went.
+2. A start closes a session or finishes an arrival only when it gets that lock at once, and holds it while it does so. A
+   record whose lock is taken is left alone. With the lock in hand it reads the record again, because the other window may
+   have finished since the records were listed. A record that is gone needs nothing more.
+3. A window that finds its open session gone, because the history was deleted in another window, never writes that id
+   again, neither as an open session nor as a fact. Looking and writing are one step of the database, for each save as for
+   the closing: between two steps a deletion would fit. Who is still reading then begins a new session with a new id.
+
+The lock is `navigator.locks` (Web Locks), which is older than every browser we support (MDN, read on 2026-12-23).
+Proposed place: `platform.storage`, which both modules need anyway. Whichever of W1-20 and W1-25 is built first adds it.
+W1-20 tests an arrival, W1-25 a session, each with two windows: one that is still busy, and one that finishes after the
+start has listed the record and before it has the lock. W1-25 also adds the step "only if the open session is still there"
+to the storage. W1-57 tests a history that is deleted in one window between the last save and the closing in another.
+
+**What is written first?** An event is heard in the background: `send` returns before `shell.recorder` has added the
+fact. So the order comes from the bus, which lets features hear an event only after every shell module is done with it.
+
+- **Finishing.** `feature.reader` sends `book.finished`, the recorder adds the fact, and only then `feature.library`
+  hears the event and stores `isFinished`. A crash in between cannot lose the fact: the event is sent again when the end
+  is next reached. The fact may then stand twice, which changes nothing, because `books.finished` counts different books
+  and `book.daysToFinish` takes the first one.
+- **Adding and removing.** The `book` is stored, then the event is sent; when a book was added, the `arrival` is removed
+  last. A crash in that moment can leave out the fact, or double that of an added book. No number comes from these two
+  facts, and what the app needs stands in `addedAt` and `isOnShelf`.
+
+### The number of the device
+
+No record holds one in wave 1 (`DECISIONS.md`, 2026-12-23, privacy). Later it comes without a rewritten fact:
+
+1. The first backup or sync draws a random number and keeps it in a state of its own.
+2. `session`, `fact` and `place` get the optional field `deviceId`. In the storage **a missing number means "this device"**,
+   today and for ever, so nothing that is stored has to change.
+3. What leaves the device is a copy. Whoever writes the copy puts the number into every record that has none.
+4. On another device those records arrive with a number, and are told apart from its own, which have none. A copy that
+   comes back to the device that made it has this device's own number, which means the same as none.
+5. `earlierGrowth` is one sum for each device. Its copy takes the number of the device as its id instead of `app`: the
+   sums of two devices then stand side by side, and `growth.units` adds them all. A copy with this device's own number
+   belongs to the record `app`. When two forms of one sum meet, the larger stays, because a sum only grows: a copy that
+   comes twice adds nothing, and an older one takes nothing away.
+
+A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared for it now.
+
+**What goes into a backup or a sync** stands in [`ARCHITECTURE.md`](../ARCHITECTURE.md) §5. Of the kinds that are new here,
+`earlierGrowth` goes along; `arrival` and `openSession` do not, because they are unfinished work of one device.
+
+**Open, for the backup of wave 3:** a backup that is older than a deletion still holds the deleted sessions. Restored as
+they are, they would bring the history back and count its units twice, once as sessions and once in `earlierGrowth`.
+That task has to find the rule before the first backup is written. Its test restores one copy twice, on the device that made
+it and on an empty one, and the growth is the same each time (AC-38, IN-9).
+
+### A record of a newer version
+
+It happens: an old tab stays open beside a new one, or a backup comes from a newer app.
+
+- **A new field** in a known version is ignored and kept, at any depth. It goes into a backup and back untouched.
+- **A higher version** is not guessed at: `RECORD_NEWER`. The record is not shown, not counted and never overwritten,
+  and the reader is told to update. One such record hides no other.
+- **An older version** passes through the later storage steps when it is read. A fact is read in the new form and stays
+  stored in the old one.
+
+### What the prototype may still correct
+
+In the study of the reading engine, in Chromium only, the engine told after each turn the chapter and the first letter
+on the page. The characters before it and the words around it are read from there. W1-02 tries this on real devices.
+These details depend on it; the five fields do not:
+
+| Detail | Today | If the prototype disagrees |
+|---|---|---|
+| which characters count | all of the text but soft hyphens | rule 1 is written down in `core.text` (W1-12) before W1-30, without a new version |
+| how many words around | about 40 characters before and 60 after; the check allows 200 | a constant of `core.locator` |
+| what the place points at | the first letter of the page | the beginning of the sentence, if the page can always begin with it (answer 4) |
+| `chapter` when a long chapter is cut into pieces | the chapter of the file | stays: the pieces are the engine's own business |
+
+### How many bytes a year of reading takes
+
+Taken for a keen reader: three sessions every day, 50 new books a year with 40 chapters each, in Bulgarian, whose letters
+take two bytes. As JSON text:
+
+| What | How many | Bytes each | Bytes a year |
+|---|---|---|---|
+| `session` | 3 × 365 = 1,095 | 950, of them 400 for the words around two places | 1,040,000 |
+| `edition` | 50 | 400 + 40 chapters × 35 + 40 entries × 105 = 6,000 | 300,000 |
+| `fact` | 50 × 3: added, finished, removed | 250 | 37,500 |
+| `book`, `file`, `place`, `readingSettings` | 50 of each | 270 + 100 + 380 + 210 = 960 | 48,000 |
+| **Together** | | | **about 1.4 MB** |
+
+A browser needs more for the same. Measured on 2026-12-23 in Chromium on Linux with made-up sessions of this form: 1,095
+of them take 1.8 MB and are read in 17 ms; ten years, 10,950 sessions, take 16 MB and are read in 0.5 seconds. With the
+same surplus for the rest, a year of reading takes **about 2.5 MB**. The files of those 50 books take almost four times
+as much, if each is as small as the plain "Alice" (190 KB): the books fill the storage, not the history. An
+`openSession` is one record that is written over, so it adds nothing.
+
+### Which checks are code now
+
+| Sample | Checked by | Why |
+|---|---|---|
+| edition, open session, session, and the `Locator` of the place | the schemas of `core.contracts` | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
+| all others | their table on this page, field by field | each belongs to one module of a later task. A schema in `core.contracts` now would be a second home for it |
+
+A later task copies its table into a `defineRecord` or `defineFact` and its sample into the saved copy of its storage
+step. From then on the code is the home of that kind, and [`DATA.md`](../DATA.md) lists it. A field that is added later
+stands in the code and in `DATA.md`, not here.
+
+### What was considered and not taken
+
+- **A random id for a book.** Two devices that add the same file would have two books to join, and an import repeated after
+  a crash would make a second one.
+- **Fields of a removed book copied into each fact.** The title would stand in a thousand places and could not be corrected.
+- **A kind for each sort of fact.** Every new event would need a storage step, and an older app could not even keep it.
+- **`earlierGrowth` as a fact.** Several sums would show how often, and by their order when, somebody deleted.
+- **Stored sums for each day.** They hold days and minutes, so they are a second history. In wave 1 nobody shows a number;
+  until a measurement asks for more, `core.metrics` keeps its sums in memory. If they are ever stored, W1-57 deletes them.
+- **Growth lines and saved page breaks:** waves 4 and 3 (`WAVE-1.md` §7). The first follow from the sessions.
+
+## Consequences
+
+- **Easier:** no task of the wave has to invent a record; a new event, format or setting is a value or an optional
+  field; after a crash or a second import every number is the same.
+- **Harder:** everything is calculated from sessions, so `core.metrics` has to be quick with some thousands of them.
+- **To be checked:** each kind against its table by the task that builds it; two windows by W1-20 and W1-25; the bytes
+  by W1-03 on a real phone.
+- **Two lines of the approved module list become longer,** and Moni is asked first. `feature.library` also needs
+  `core.locator`, because the shelf is sorted by `place.movedAt` (W1-27). `shell.recorder` also needs `core.companion`
+  for the units of deleted sessions, and `core.library` and `core.locator` if question 1 is answered with yes (W1-57).
+- **Later waves change it by one step each:** a place in a recording is a second form of the `Locator` with seconds
+  instead of characters (wave 2). `outline` gets a sister for the length of a recording, an optional field. A recording
+  made of many files needs a rule for its fingerprint. Shelves that a reader names himself are an optional field of the
+  `book`.
+- **We decide again** when W1-02 shows that a place cannot be found by its words, or W1-03 that the storage plan does
+  not hold.
+
+### Questions for Moni
+
+These touch privacy, so they are asked and not decided here. Until he answers, W1-57 holds as it was approved: the
+books, their places and the settings stay.
+
+1. After "Delete my reading history", what is left of a book that was **taken off the shelf earlier**? Its title and
+   place say what was read, and nothing shows them any more. Proposed: `book`, `edition`, `place` and its
+   `readingSettings` go too.
+2. The place of a book **on** the shelf stays, as decided, and with it the moment it last moved and whether the book is
+   finished. The question of the button has to say so. Is that right?
+3. In wave 4 the sea brings finds by the **number of days with a book** (L16). After a deletion that number begins again.
+   Should the number alone stay as well, like the units? It can only be kept from the first deletion on.

@@ -16,7 +16,7 @@ Two drafts were compared. From the one that shows early this plan takes the thin
 | Big shelf, books half (W1-03) | Does the storage plan hold? | 500 imports: no pause over 100 ms · space used ≈ size of the files · closed midway: the shelf is whole | limits for the web version, or another storage plan |
 
 ## 3. The tasks
-Form: `PLAN.md` §12; also the definition of a finished module there. **For every task**, not repeated below: new modules come from `pnpm new:module`; `pnpm verify` and `pnpm e2e` are green; card, TSDoc and both languages complete; a new screen passes the matrix; first screen ≤ 125 KB; files kept at the first visit ≤ 300 KB; `pnpm test:recipes` and `pnpm test:scaffold` are green, as CI asks. Every task but W1-02 and W1-03 also waits for W1-01, which opens the gate in `AGENTS.md`. `DECISIONS.md` has all the answers since W1-01; the first task that names one under "Depends on" writes it into the document it changes. What each task delivers stands in §6. "By hand" marks a check by a person. W1-06 is a task, W1 alone the decision about the jar.
+Form: `PLAN.md` §12; also the definition of a finished module there. **For every task**, not repeated below: new modules come from `pnpm new:module`; `pnpm verify` and `pnpm e2e` are green; card, TSDoc and both languages complete; a new screen passes the matrix; first screen ≤ 125 KB; files kept at the first visit ≤ 300 KB; `pnpm test:recipes` and `pnpm test:scaffold` are green, as CI asks. Every task but W1-02 and W1-03 also waits for W1-01, which opens the gate in `AGENTS.md`. A task that stores something also reads the page of W1-04 (`docs/adr/001-what-a-reader-keeps.md`). `DECISIONS.md` has all the answers since W1-01; the first task that names one under "Depends on" writes it into the document it changes. What each task delivers stands in §6. "By hand" marks a check by a person. W1-06 is a task, W1 alone the decision about the jar.
 ### W1-01 · The plan corrected
 - Goal: wave 1 is open, and the answers named below stand in the plan, so that no later task contradicts a check
 - Files: `AGENTS.md`, `STATUS.md`, `docs/architecture/modules.mjs`, the manifests whose line changes (`packages/platform/src/storage/module.ts` and others), `scripts/generate/*`, `scripts/docs-check/*`, `docs/*.md`
@@ -133,7 +133,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-14
 ### W1-20 · `shell.import`: refusals and interruptions
 - Goal: every way an import can go wrong leaves a whole shelf and a clear sentence
-- Files: `app/src/shell/import/*`, `app/src/show-app.tsx`, `packages/core/src/contracts/errors.ts`
+- Files: `app/src/shell/import/*`, `app/src/show-app.tsx`, `packages/core/src/contracts/errors.ts`, `packages/platform/src/storage/*`
 - Reading list: SPEC §3.9 (E-01 to E-05, E-07, E-18); PLAN §6
 - Acceptance: one test per edge, the shelf unchanged in each · E-05 says used and needed space · the same file again leads to the book with its place · killed at any step: the next start finishes every book whose file was kept whole, removes the rest and says which did not arrive; if that fails, the app opens all the same · a valid file of a later wave, such as a PDF, gets its own sentence, not "damaged"
 - Depends on: W1-15
@@ -163,7 +163,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: T-26
 ### W1-25 · `shell.recorder`
 - Goal: every session and fact is written, whatever the screens do
-- Files: `app/src/shell/recorder/*`, `app/src/show-app.tsx`
+- Files: `app/src/shell/recorder/*`, `app/src/show-app.tsx`, `packages/platform/src/storage/*`
 - Reading list: ARCH §5; SPEC DEF-04, E-18; `EVENTS.md`
 - Acceptance: killed at any second, at most 30 s are lost and the next start sends `session.ended` once; if that fails, the app opens all the same · each event of its line becomes one fact with day and time zone, tried with made-up senders · no timer while the page is hidden · storage refused: reading goes on, the reader is told once
 - Depends on: W1-22
@@ -241,7 +241,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-35, W1-36
 ### W1-38 · The Text sheet
 - Goal: colour, font, size, spacing, margins and publisher's style; each book remembers its own
-- Files: `app/src/features/reader/*`, `packages/platform/src/storage/steps/*`
+- Files: `app/src/features/reader/*`, `packages/core/src/library/*`, `packages/platform/src/storage/steps/*`
 - Reading list: canvas RdText; SPEC S-011, S-013, E-27
 - Acceptance: AC-10 with a restart · AC-11 through the sheet itself · 320 × 568: whole height, scrolls · the card says which settings belong to the book and which to the reader
 - Depends on: W1-34, W1-37
@@ -351,7 +351,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: every other task but W1-52; W1-53 may still be open, and AC-19 is then named as open (answer 8)
 ### W1-57 · "Delete my reading history"
 - Goal: a reader can delete what the app has recorded about the reading, and keep the books
-- Files: `app/src/features/settings/*`, `app/src/shell/recorder/*`, `packages/platform/src/storage/*`, `docs/architecture/modules.mjs`
+- Files: `app/src/features/settings/*`, `app/src/shell/recorder/*`, `packages/core/src/companion/*`, `packages/platform/src/storage/*`, `docs/architecture/modules.mjs`
 - Reading list: SPEC S-072, AC-58; ARCH §5, "Rules"; DEC, 2026-12-23, "T-07 and T-11", the open point about deleting a fact; the page of W1-04
 - Acceptance: it asks first and says what goes and what stays · the sessions and the facts that say what was read and when are gone from the storage, not only hidden, and every body passes a kit promise for it; the books, their places and the settings stay · the units earned until then stay as one sum, without a book and without a day, so that the level of wave 4 is the same and never falls (AC-58) · killed in the middle: either all of it is gone or nothing · an open session does not come back · nothing else in the app can delete a fact
 - Depends on: W1-25, W1-31

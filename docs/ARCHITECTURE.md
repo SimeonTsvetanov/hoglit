@@ -240,13 +240,16 @@ erDiagram
 | Place | latest `Locator` per edition, time; the device from the first backup or sync on | yes | yes |
 | Note | `Locator`, kind, colour, text | yes | yes |
 | Session | one closed reading or listening session, all fields below | yes | yes |
-| Fact | any other dated event: book added, started, finished, removed; note made; level reached | yes | yes |
+| Fact | any other dated event: book added, finished, removed; note made; level reached. "Started" is the first session of a book | yes | yes |
 | Pair | which text and audio belong together, and how exactly | yes | yes |
 | Growth | one line per finished session; the hedgehog is **computed** from these lines | yes | yes |
 | Item | item codes, room layout, the hedgehog's name | yes | yes |
 | Job | long work and its finished parts | no | no |
 | AI key | the user's own key | **never** | **never** |
 | Settings | theme, fonts, switches | per device, some shared | yes |
+
+Every field of the records of wave 1, who writes it, why, and what stays when something is deleted:
+[`adr/001-what-a-reader-keeps.md`](adr/001-what-a-reader-keeps.md). Shelves and pairs come with later waves.
 
 **Growth is a list of facts, not a number.** Two phones that were both offline simply join their
 lists, so no growth is lost or counted twice. `core.companion` calculates the level from the list,
@@ -267,7 +270,8 @@ start and end time, the local day and time zone at that moment, active seconds, 
 `Locator` from and to, words and audio seconds passed, playback speed, app version, format version of
 the record. It is saved every 30 seconds while open, so a crash loses at most half a minute. Which
 device it was is not stored: all sessions of one storage come from one device. The first backup or
-sync makes a random number for the device and adds it to them (`DECISIONS.md`, 2026-12-23, privacy).
+sync makes a random number for the device and writes it into the copies that leave it. In the storage a missing number means
+this device ([`adr/001-what-a-reader-keeps.md`](adr/001-what-a-reader-keeps.md), "The number of the device").
 
 **Rules**
 

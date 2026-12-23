@@ -2,6 +2,7 @@
 // `zod/mini` and not `zod`: it adds about 5 KB to the first screen instead of about 23 KB (docs/STACK.md).
 import * as z from "zod/mini";
 import type { Result } from "./result.ts";
+import { filledTextField, refusalOf } from "./stored-fields.ts";
 
 /** What every stored record carries. The storage writes both fields; no caller does. */
 export interface StoredRecord {
@@ -90,8 +91,8 @@ function describeKind<Own extends Shape>({
 }: KindDescription<Own>): Kind<FieldsOf<Own>> {
   const schema = z.object({
     ...fields,
-    id: z.string().check(z.minLength(1)),
-    version: z.literal(version),
+    id: filledTextField("id"),
+    version: z.literal(version, refusalOf("version", `the number ${String(version)}`)),
   });
   return {
     name,
@@ -115,13 +116,14 @@ function describeKind<Own extends Shape>({
  * @remarks
  * No schema converts a value or fills one in: `check` returns what was stored. A field that is added later is
  * `z.optional`, and whoever reads it supplies the default. `z.strictObject` is never used inside a field, because it
- * would call a record damaged that only has a field from a newer version.
+ * would call a record damaged that only has a field from a newer version. Fields built with `filledTextField`,
+ * `wholeNumberField` or `refusalOf` name themselves when they are refused.
  *
  * @example
- * export const PLACE = defineRecord({
- *   name: "place",
+ * export const FILE = defineRecord({
+ *   name: "file",
  *   version: 1,
- *   fields: { chapter: z.number(), note: z.optional(z.string()) },
+ *   fields: { bytes: wholeNumberField("bytes", { min: 0 }) },
  * });
  */
 export function defineRecord<Own extends Shape>(

@@ -981,9 +981,35 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   missing text. (5) the app on the device is the copy; it costs 2.5 KB, and the licence page has to be readable offline.
   (6) they come from no file of a package, Vite's own list leaves them out, and its licence file is 110 KB, nearly all about
   tools that are not in the app.
-  Not checked: that Cloudflare serves the new file with its charset, which only a publication shows; Vite's lines in (6) are
-  for a lawyer to confirm.
+  Seen after the publication: Cloudflare names no charset for the new file. All its text is ASCII today; a text with other
+  letters would need one. For a lawyer to confirm: Vite's lines in (6).
 - 2026-12-23 · Moni gave GitHub the two settings of "Publishing the app" (`STACK.md`), so each commit on `main` with green
   checks is published by itself. The token has the one permission and no end date, as Moni chose. · The first publication,
   15:50 UTC, uploaded 43 files and compared all of them with the live address; this proves the permission, which T-26 left
   open. The broad credential for Cloudflare that cloud sessions had is deleted.
+- 2026-12-23 · W1-04, one design for all stored data of wave 1: [adr/001](adr/001-what-a-reader-keeps.md), with every
+  field and the alternatives. (1) A book has the id of the edition it began with, and an edition the fingerprint of its
+  file. (2) An open session and its fact share one id. (3) One kind, `fact`, holds every event but the sessions: the
+  name of the event and what it carried. (4) A new kind, `arrival`, remembers a file until it is on the shelf. (5) The
+  units that stay after "Delete my reading history" are one state, `earlierGrowth`, in tenths. That button also removes
+  each fact that is not on a short list of those that stay. (6) Settings of the reading page are one kind: a field
+  missing in the record of a book is taken from the reader's own. (7) The number of the device is written only into the
+  copies that leave it; in the storage a missing number means this device, and so does its own number in a copy that
+  comes back; of two forms of one sum of earlier growth the larger stays. (8) A removed book keeps its outline and loses
+  its cover. (9) Only place, edition and session are schemas now; a test holds the samples of the other kinds to their
+  tables on the page. (10) The door of `core.contracts` also offers the small checks for fields. (11) A window holds a
+  lock of the browser for its open session and for each arrival; a start closes or finishes only a record whose lock is
+  free, and reads it again under the lock. A session is saved and closed in one step of the database, and only if its
+  open form is still there. (12) `feature.library` stores that a book is finished, when it hears the event. (13) A character is one UTF-16 unit. (14) `readingSettings` belongs to `core.library`. (15) "Started" is the
+  first session of a book and no fact; it left the list of facts in ARCHITECTURE §5.
+  · (1) and (2) after a second import or a crash every number is the same. (3) a new event needs no storage step, and an
+  older app keeps it. (4) without it nobody could name what did not arrive (W1-20). (5) whole tenths add up exactly, and
+  what nobody thought of is deleted, not kept. (6) a default can improve for everyone who never chose. (7) no stored
+  fact has to be rewritten, and a sum that comes back is not counted twice. (8) all 24 numbers stay the same, and the
+  space is free. (9) the other kinds belong to modules of later tasks. (10) those modules describe fields too, and a
+  refusal names each. (11) without it a second window would close the session of the first one, and the rest of the
+  reading would be lost. (12) features hear an event after the recorder has added its fact, so a crash cannot leave a
+  finished book without one. (13) the offsets of a browser count so. (14) the button of W1-57 may have to remove such a
+  record and cannot reach into a feature. (15) one thing has one home.
+  Nothing is frozen before W1-10 and W1-30, and W1-02 may still correct details of a place. Asked, not decided: the three
+  questions about privacy at the end of the page.
