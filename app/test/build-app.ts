@@ -1,5 +1,5 @@
 // Builds a small made-up app in memory with the plugins of app/build, for the tests of these plugins.
-import { type Plugin, build } from "vite";
+import { build, type PluginOption } from "vite";
 import { vi } from "vitest";
 import { writeMadeUpFiles } from "./made-up-files.ts";
 
@@ -14,7 +14,7 @@ const SMALLEST_APP = {
 
 /** What to build. */
 interface MadeUpApp {
-  readonly plugins: readonly Plugin[];
+  readonly plugins: readonly PluginOption[];
   /** Files beside the smallest app, or in the place of its own: path → text. */
   readonly files?: Readonly<Record<string, string>>;
 }
@@ -30,7 +30,7 @@ export async function buildMadeUpApp({
     root: writeMadeUpFiles({ ...SMALLEST_APP, ...files }),
     configFile: false,
     logLevel: "silent",
-    build: { write: false },
+    build: { write: false, assetsInlineLimit: 0 }, // the same limit as the app's (app/vite.config.ts)
     plugins: [...plugins],
   });
   if (!("output" in built)) throw new Error("Expected one build. Give Vite one output, no list.");

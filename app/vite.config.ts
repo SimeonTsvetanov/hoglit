@@ -2,6 +2,7 @@
 // The target equals "target" in tsconfig.base.json, so the code that is type-checked is the code that ships.
 // The browsers that can run it: docs/STACK.md, How the workspace is set up.
 import { defineConfig } from "vite";
+import { addLicenceTexts } from "./build/licence-texts.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
 import { addStartNote } from "./build/start-note.ts";
@@ -12,5 +13,5 @@ export default defineConfig({
     // Vite would write a small font or picture into the style file as a `data:` address, which the security policy refuses.
     assetsInlineLimit: 0,
   },
-  plugins: [addStartNote(), addSecurityPolicy(), addServiceWorker()],
+  plugins: [addStartNote(), addSecurityPolicy(), addLicenceTexts(), addServiceWorker()],
 });

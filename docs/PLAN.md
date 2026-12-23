@@ -34,7 +34,7 @@ packages/platform/    doors to the device and to services: one port, several bod
 packages/engines/     open files, lay out pages, play sound                               (no React, no buttons)
 app/src/shell/        holds modules together: registry, events, layers, look, words
 app/src/features/     what the reader sees; one folder per feature
-app/build/            our three Vite plugins (start note, security policy, service worker) and the headers of the server
+app/build/            our Vite plugins (docs/STACK.md lists them) and the headers of the server
 app/service-worker/   keeps the app for use without a connection
 app/public/           files copied as they are: icons, web manifest
 design/               the style values that are the same in every look

@@ -11,7 +11,7 @@ export interface LiveApp {
 
 /** What to ask for, and as whom. */
 export interface Question {
-  /** From the root of the app: `/icon.svg`. */
+  /** From the root of the app: `/icon.svg`. A whole address, `http://…`, is asked as it is. */
   readonly address: string;
   readonly asBrowser: boolean;
 }

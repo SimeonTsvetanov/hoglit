@@ -12,6 +12,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   ".js": "text/javascript; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json",
   ".woff2": "font/woff2",
 };
@@ -38,7 +39,8 @@ export function isPage(contentType: string): boolean {
  * Says whether a file arrived as what it was sent as.
  *
  * A charset that got lost is no difference: the page names UTF-8 itself, a style file takes it over from the page, and
- * scripts and the web manifest are always read so. Another charset than ours is one.
+ * scripts and the web manifest are always read so. In the licence texts, the one plain text, a browser could then show a
+ * wrong sign in the name of an author, which is no reason to take a version back. Another charset than ours is a difference.
  */
 export function isSameType(arrived: string, expected: string): boolean {
   const plain = arrived.toLowerCase().replaceAll(" ", "");

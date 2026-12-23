@@ -6,6 +6,8 @@
 - W1-01 · Moni approved the wave and the 17 answers (`docs/DECISIONS.md`, 2026-12-23, wave 1). Answers 1, 2, 6, 7, 8, 16
   and 17 stand in the plan; each other one is written there by the first task that depends on it. `docs:check` knows the
   tasks W1-NN, and a listener whose sender comes later is marked "from wave N" in the module plan.
+- Every commit on `main` with green checks is published at `app.hoglit.com` by GitHub (first time 2026-12-23, 15:50 UTC).
+- The app reports nothing to Cloudflare and carries the licence texts of its packages (`docs/DECISIONS.md`, 2026-12-23).
 
 ## Next
 1. W1-02, prototype "Real books": the reading frame on the Poco and the tablet, and, if they can be borrowed, an iPhone
@@ -16,13 +18,10 @@
    reading history" joins the wave as W1-57, and a short privacy page is being built.
 
 ## Waiting for Moni
-- The two settings on GitHub, a token and the account number (`docs/STACK.md`, "The two settings"). Until then
-  `app.hoglit.com` shows the build uploaded by hand on 2026-12-23, and the workflow "Publish" says what is missing.
 - A lawyer for the open points of the legal check; W1-48 to W1-51 cannot be finished without the answers, and W1-30 and
   W1-56 wait with them. A clean source for „Бай Ганьо“, or another book.
 - About an hour with the two test pages, as soon as they are ready (Look 1, `docs/WAVE-1.md` §5).
-- The rule on `main` that makes a red check block merging (`docs/STACK.md`, "The rule on `main`").
-- Wrangler, needed to deploy the server, brings LGPL-3.0 build tools: accept them or not (`docs/STACK.md`).
+- The rule that makes a red check block merging into `main`, and a yes or no to Wrangler with its LGPL-3.0 (`docs/STACK.md`).
 - Training bots of AI companies: allow or refuse. The public texts are drafts to read (`site/`, `store/`).
 
 ## Done before: stage 0, the skeleton

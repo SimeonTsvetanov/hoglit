@@ -101,9 +101,17 @@ describe("publish:check", () => {
     const cloudflare = createFakeCloudflare();
     await run("", cloudflare, { files: OLD });
     await expect(run("--check", cloudflare)).rejects.toThrow(
-      /^The live app is not this build: .*\nPublish this commit, or check out the one that is live\.$/s,
+      /^The live app is not as it should be: .*\nOther answers that are wrong too: \d+\.\nPublish this commit, or check out the one that is live\.$/s,
     );
     expect(cloudflare.steps.filter((step) => step === SESSION)).toHaveLength(1);
+  });
+
+  it("names a wrong setting first and does not advise to publish, also when another version is live", async () => {
+    const cloudflare = createFakeCloudflare({ logsNetworkErrors: true });
+    await expect(run("", cloudflare, { files: OLD })).rejects.toThrow();
+    const checking = run("--check", cloudflare);
+    await expect(checking).rejects.toThrow("Switch off Network Error Logging");
+    await expect(checking).rejects.not.toThrow("Publish this commit");
   });
 });
 

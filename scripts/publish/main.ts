@@ -2,7 +2,7 @@
 // compares is the code that lies here. How and why: docs/STACK.md, "Publishing the app".
 //   (no option)  publishes the app and proves it; needs the two settings of settings.ts
 //   --dry-run    prints what would be sent, and asks nobody
-//   --check      only the proof: is this build what the live address shows? Needs no settings
+//   --check      only the live check (live-check.ts); needs no settings
 import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { endWith } from "../shared/expected-failure.ts";

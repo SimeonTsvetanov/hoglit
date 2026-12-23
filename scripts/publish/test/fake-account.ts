@@ -9,6 +9,8 @@ export interface Faults {
   readonly brokenFile?: string;
   /** Whether the edge writes a script into a page that a browser asks for: always, or unless a header forbids it. */
   readonly analytics?: "always" | "unless forbidden";
+  /** Whether the zone makes browsers report failed connections to Cloudflare. */
+  readonly logsNetworkErrors?: boolean;
   /** Refuses a step, with words that repeat the token it came with. */
   readonly refuses?: "session" | "second group" | "publication" | "putting back";
   /** The connection breaks when the publication has happened, before the answer. */

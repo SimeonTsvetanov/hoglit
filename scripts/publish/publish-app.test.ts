@@ -121,7 +121,9 @@ describe("the page that a browser gets", () => {
   it("is noticed when the edge writes into it all the same, though a plain request shows nothing", async () => {
     const cloudflare = await publishOldBuild({ analytics: "always" });
     const report = await publish(cloudflare, NEW);
-    expect(report).toMatch(/The live app is not this build: \/ answered \d+ bytes that are not/);
+    expect(report).toMatch(
+      /The live app is not as it should be: \/ answered \d+ bytes that are not/,
+    );
     expect(await readPage(cloudflare)).not.toContain("beacon");
   });
 });
@@ -156,6 +158,12 @@ describe("a publication that fails", () => {
       name: "a file answers with an error",
       faults: { brokenFile: "/assets/index-2.css" },
       says: "/assets/index-2.css answered HTTP 500 with 0 bytes, not 200",
+      outcome: "The version from before is back",
+    },
+    {
+      name: "Cloudflare makes browsers report again",
+      faults: { logsNetworkErrors: true },
+      says: "Switch off Network Error Logging at Cloudflare",
       outcome: "The version from before is back",
     },
   ])("changes nothing for readers when $name", async ({ faults, says, outcome }) => {

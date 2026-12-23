@@ -33,7 +33,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 |---|---|---|---|
 | zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge; in `scripts/generate/`, a dev dependency of the root, it turns a kind into JSON Schema. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
 | react · react-dom | 19.3.1 | the screens | MIT. In `app/` only; `react-dom` in `show-app.tsx` alone. Vite builds JSX by itself, so there is no `@vitejs/plugin-react` and, while developing, a change loads the whole page again. |
-| @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it. `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
+| @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it ("Licences" under "CI"). `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
@@ -128,12 +128,13 @@ names, every name that is used exists, every time is 0 for a reader who asks for
 a colour. In a component lint refuses a colour in an attribute, such as `fill`, and the `style` prop; `shell.layers` and
 `shell.motion` may use that prop, but not for a colour.
 
-**Three plugins of our own** in `app/build/` finish the page. Each has its tests in `app/test/`, with made-up builds.
+**Plugins of our own** in `app/build/` finish the page. Each has its tests in `app/test/`, with made-up builds.
 
 | Plugin | What it does | Fails the build when |
 |---|---|---|
 | `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` in every language, from the word files | the page has no such place, or a text is missing |
 | `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
+| `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `offline.ts` | builds the service worker with the list of all files and their SHA-256 | all files together weigh more than 300 KB (gzip) |
 
 **The service worker** (`app/service-worker/`) keeps the whole app at the first visit, parts never opened and both
@@ -152,10 +153,10 @@ Not in place: Trusted Types are not switched on. `serviceWorker.register` asks f
 of its own.
 
 **Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 87 KB, styles 2 KB, page 1 KB, fonts
-66 KB; all files kept offline 160 KB. `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for
-script, styles and page together (PLAN §9.4). The two fonts are not in the second number: the text is readable without
-them. English readers load the Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian;
-`font-family: system-ui` on `.start-note` would spare them that.
+66 KB; all files kept offline 166 KB, 2.5 KB of them the licence texts. `tests/e2e/shipped/opening.spec.ts` fails above
+125 KB of script and above 170 KB for script, styles and page together (PLAN §9.4). The two fonts are not in the second
+number: the text is readable without them. English readers load the Cyrillic one too, 26 KB, because the hidden start note
+is also in Bulgarian; `font-family: system-ui` on `.start-note` would spare them that.
 
 **The icon** is drawn once, in `app/public/icon.svg`. `pnpm icons:write` makes the four PNG files from it with the
 browser of the tests; run it after a change to the drawing.
@@ -172,17 +173,20 @@ any code, `hoglit-app`. After each green CI on `main` the workflow `.github/work
 |---|---|
 | `pnpm publish:app` | builds the app, uploads what is new, publishes it, compares every live file with the build, and puts the old version back when one differs |
 | `pnpm publish:app --dry-run` | builds the app and prints what would be sent: each file with hash, size and type, and the headers. Asks nobody |
-| `pnpm publish:check` | builds the app and only compares: is this commit live? Needs no settings |
+| `pnpm publish:check` | builds the app and only looks: is this commit live, and are two settings at Cloudflare right? Needs no token |
 
 **How it goes** (`scripts/publish/`). The command always builds first, so it never publishes a folder somebody left behind.
 It tells Cloudflare the hash of every file and uploads those that are missing there. It remembers which version is live.
 Then one request makes the new version and shows it to everybody.
 
 **What it proves.** "Published" is Cloudflare's word. So every file is fetched from the live address: status 200, the same
-bytes, the right type, every header, and no `noindex` that the build no longer sends. The page is asked for twice, as a
-browser asks and plainly, because on 2026-12-23 the edge wrote an analytics script into it only for browsers. An address
-that does not exist has to answer 404. The edge gets one minute to show the new version, the slow answers counted. A
-charset that is missing in the type is no difference; `isSameType` says why.
+bytes, the right type, every header, and no `noindex` that the build no longer sends. No answer, whichever it is, may carry
+a header that makes the browser report somewhere (`NEL`, `Report-To`, `Reporting-Endpoints`). The page is asked for twice,
+as a browser asks and plainly, because on 2026-12-23 the edge wrote an analytics script into it only for browsers. An
+address that does not exist has to answer 404, and the address with `http` has to lead to the one with `https`. The edge
+gets one minute to show the new version, the slow answers counted. A charset that is missing in the type is no difference;
+`isSameType` says why. Only the first problem is told, one that a setting causes before all others, and the rest are
+counted.
 
 **When something fails,** readers get back what they had. Until the upload is complete nothing has changed for them. After
 that they can have the new version for up to a minute or so, before it is found wrong; then the one from before is shown
@@ -214,21 +218,31 @@ log of the run, to whoever may read the repository.
 That one permission reaches every Worker of the account. Since 2026-09-15 a token can be bound to a single Worker, but by the
 API description such a token may neither open an upload of files nor ask where an address leads. Attaching an address that
 leads nowhere yet also needs "Workers Routes: Edit" for the zone; `app.hoglit.com` is attached already. (Cloudflare's API
-description and "Workers roles and permissions", read on 2026-12-23; not tried.)
+description and "Workers roles and permissions", read on 2026-12-23.) The token in use belongs to the account and never ends;
+it published for the first time on 2026-12-23 and is replaced or deleted at Cloudflare under "Account API tokens".
 
 ### What Cloudflare holds that the repository does not
 
 - The address: `app.hoglit.com` leads to the Worker. The command reads this, attaches the address when it leads nowhere, and
   never takes it from another Worker. A new address may need some minutes for its certificate: then run the command again.
 - The address of the Worker at `workers.dev` is switched off.
+- The mail records of the domain, which this command never touches.
 - A configuration rule of the zone, `disable_rum`, for every request: Cloudflare's analytics script stays out of the page.
   `no-transform` in our header forbids it as well.
-- The mail records of the domain, which this command never touches.
+- The setting `nel` of the zone, "Network Error Logging": off since 2026-12-23, 14:26 UTC. Until then every answer told the
+  browser to report failed connections to `a.nel.cloudflare.com` for the next 7 days. A browser that visited before that
+  keeps the order, so its last reports can come until 2026-12-30. Dashboard: Network.
+- The setting `always_use_https` of the zone: on since the same moment, so `http://app.hoglit.com/` answers 301 and leads to
+  `https`. Our header `Strict-Transport-Security` does that only from the second visit on. Dashboard: SSL/TLS, Edge
+  Certificates.
+
+The last two belong to `hoglit.com` as a whole, and no publication sets them. The live check asks for what they do. While
+one is wrong, `pnpm publish:app` puts the old version back although no file is at fault: correct the setting first.
 
 ### Good to know
 
 - **In a cloud session** `fetch` needs the proxy: `NODE_USE_ENV_PROXY=1 pnpm publish:check`. Only the check works here. A
-  saved credential makes that proxy replace the `Authorization` header of every request to Cloudflare, also the upload's
+  credential saved for Cloudflare makes that proxy replace the `Authorization` header of every request to Cloudflare, also the upload's
   own token, which is then refused. So the app is published from GitHub.
 - **Two commits at nearly the same time:** when the CI of the older one ends last, the older one is published last. The next
   commit repairs that, or run the workflow by hand: it takes the newest commit of `main`.
@@ -608,6 +622,24 @@ stale file fails the check. A Dependabot pull request for npm is therefore red u
 Allowed licences and the exceptions accepted by name: `scripts/licences/policy.ts`. The exceptions are for building
 only: the check also reads the list of what ships (`dependencies`) and refuses them there. Binaries for other systems
 than the one the check runs on are not installed there, so their licence is not read.
+
+**Licence texts.** The list says what may be used; the texts have to go with what is given away. MIT, Apache-2.0 and
+OFL-1.1 all ask for it. So each build writes `third-party-licenses.txt` (`app/build/licence-texts.ts`). It takes the
+packages from the files that are really in the app: scripts, workers, style files, fonts and pictures. Nobody keeps a list.
+`pnpm publish:app` serves it as plain text beside the page.
+
+- **It is kept for use without a connection,** like every other file: the app on the device is the copy that the licences
+  speak of. It costs 2.5 KB of the 300.
+- **The licence page inside the app** (task W1-48) fetches this same file, so it needs no list of its own. `vite` alone,
+  while developing, does not write it; `pnpm build` does.
+- **Vite's own option,** `build.license`, was read first (types and code of 8.4.5). It leaves out every
+  file that is only copied, so the font too, and a package without a text passes without a word.
+- **Not seen:** code of others that was copied into this repository, because it lies in no package: the task that copies
+  some has to add its text. A package of which only a constant is used: the build writes the value in its place. A class
+  that a style file of ours takes over from a package with `composes … from`. The few lines that Vite and Rolldown write
+  into every app; Vite's option leaves them out as well.
+- **Seen although it is not in the app:** a worker that Vite leaves out at the end, because the code that starts it was
+  dropped. If the build stops at a package that only such a worker needs, remove the worker or the code that names it.
 
 ### Actions
 

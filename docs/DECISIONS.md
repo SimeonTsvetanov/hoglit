@@ -967,3 +967,23 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   It could open no text of a law. Its section 6 lists what a lawyer has to confirm. For the bundled books it says: three
   English ones from Standard Ebooks; „Под игото“ from the scan of 1894 and „По жицата“ from that of 1943, whole and with
   the old spelling alone changed; for „Бай Ганьо“ no clean source is known yet.
+- 2026-12-23 · Two repairs in the app that is live, both found by the legal review of the same day: every answer told the
+  browser to report failed connections to Cloudflare, and no built file carried the licence texts of React and of the font.
+  (1) Network Error Logging is switched off for the zone, and Always Use HTTPS is switched on. (2) The live check fails when
+  any answer carries `NEL`, `Report-To` or `Reporting-Endpoints`, or when the address with `http` does not lead to `https`; a
+  publication is then taken back. (3) Each build writes `third-party-licenses.txt`, with version, licence and full text of
+  every outside package that is in it; a package without a text fails the build. (4) A plugin of our own does it, not
+  `build.license` of Vite. (5) The file is kept for use without a connection. (6) The lines that Vite and Rolldown write into
+  every app are not listed. · (1) the app promises to send nothing, and a first visit should not begin without encryption.
+  (2) both are settings of the zone, which no commit sets and Cloudflare can change; the answers are fetched anyway, and one
+  header in any of them is enough for the browser. (3) MIT and OFL-1.1 ask that notice and text go with every copy, and a list
+  kept by hand would miss the next package. (4) Vite lists scripts only, so the font would be missing, and it passes over a
+  missing text. (5) the app on the device is the copy; it costs 2.5 KB, and the licence page has to be readable offline.
+  (6) they come from no file of a package, Vite's own list leaves them out, and its licence file is 110 KB, nearly all about
+  tools that are not in the app.
+  Not checked: that Cloudflare serves the new file with its charset, which only a publication shows; Vite's lines in (6) are
+  for a lawyer to confirm.
+- 2026-12-23 · Moni gave GitHub the two settings of "Publishing the app" (`STACK.md`), so each commit on `main` with green
+  checks is published by itself. The token has the one permission and no end date, as Moni chose. · The first publication,
+  15:50 UTC, uploaded 43 files and compared all of them with the live address; this proves the permission, which T-26 left
+  open. The broad credential for Cloudflare that cloud sessions had is deleted.

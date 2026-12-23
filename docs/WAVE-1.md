@@ -61,9 +61,9 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: answer 14
 ### W1-08 · A home for the copied engine
 - Goal: `foliate-js` at one pinned commit, only the files we use, and the zip reader as a package, each in its host folder
-- Files: `packages/engines/src/vendor/*`, `packages/engines/package.json`, `structure.config.json`, `eslint.config.js`, `scripts/{licences,docs-check,structure}/*`, `tests/structure/*`, `docs/LICENCES.md`, `docs/STACK.md`
+- Files: `packages/engines/src/vendor/*`, `packages/engines/package.json`, `structure.config.json`, `eslint.config.js`, `scripts/{licences,docs-check,structure}/*`, `app/build/licence-texts.ts`, `tests/structure/*`, `docs/LICENCES.md`, `docs/STACK.md`
 - Reading list: the page of W1-02; A1; PLAN §4 point 2
-- Acceptance: it is the commit that W1-02 tried · the first commit is the untouched copy, our changes are a second one · an import from outside its adapters fails (fixture) · the licence list names it and the zip reader · the rules on size, TSDoc and dead files skip this folder only (fixture)
+- Acceptance: it is the commit that W1-02 tried · the first commit is the untouched copy, our changes are a second one · an import from outside its adapters fails (fixture) · the licence list names it and the zip reader, and `third-party-licenses.txt` holds the licence text of both · the rules on size, TSDoc and dead files skip this folder only (fixture)
 - Depends on: W1-02, Look 1
 ### W1-09 · Book files in the storage
 - Goal: keep a file once under its fingerprint, read a part of it, remove it, say how much space is used and free
@@ -303,7 +303,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: help, privacy, licences, "report a problem"; as early as the legal review has answered
 - Files: `app/src/features/help/*`, `scripts/licences/*`
 - Reading list: SPEC S-027, §8; ARCH §10; the page of W1-04
-- Acceptance: four parts, readable offline · until the menu exists, a section in Settings leads there · the licence page comes from the licence list, with engine and fonts, and later books · the privacy text names everything the app keeps, and the review has answered in writing · a report shows its content before it is sent and holds no book title
+- Acceptance: four parts, readable offline · until the menu exists, a section in Settings leads there · the licence page shows `third-party-licenses.txt`, with engine and fonts, and later books · the privacy text names everything the app keeps, and the review has answered in writing · a report shows its content before it is sent and holds no book title
 - Depends on: W1-04, W1-08, answer 11, legal review
 ### W1-49 · The menu
 - Goal: one place that leads to Shelf, Settings and Help; later screens add their row themselves

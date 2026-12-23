@@ -5,15 +5,24 @@ import { type Account, findShown } from "./fake-account.ts";
 const DEFAULT_CACHING = "public, max-age=0, must-revalidate";
 /** What the real edge wrote into the page on 2026-12-23. */
 const ANALYTICS = '<script src="https://static.cloudflareinsights.com/beacon.min.js"></script>';
+/** As the real edge sent it with every answer until 2026-12-23. */
+const NETWORK_ERROR_LOGGING = '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}';
 
 /** Answers as the address does for a reader. */
 export function answerLive(request: Request, account: Account): Response {
-  const { hostname, pathname } = new URL(request.url);
+  const { protocol, hostname, pathname } = new URL(request.url);
   const { domain, faults, files } = account;
   // Nothing stands at an address that was not attached.
   if (domain?.hostname !== hostname) throw new TypeError("fetch failed");
+  if (protocol === "http:") {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: `https://${hostname}${pathname}` },
+    });
+  }
   const version = findShown(account);
   const headers = readHeaders(version?.headersText ?? "", pathname);
+  if (faults.logsNetworkErrors === true) headers.set("NEL", NETWORK_ERROR_LOGGING);
   const path = pathname === "/" ? "/index.html" : pathname;
   const hash = version?.manifest[path]?.hash;
   if (hash === undefined) return new Response(null, { status: 404, headers });

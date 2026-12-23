@@ -6,6 +6,7 @@ describe("contentTypeOf", () => {
     ["/index.html", "text/html; charset=utf-8"],
     ["/assets/a-B1.css", "text/css; charset=utf-8"],
     ["/assets/a-B1.js", "text/javascript; charset=utf-8"],
+    ["/third-party-licenses.txt", "text/plain; charset=utf-8"],
     ["/manifest.webmanifest", "application/manifest+json"],
     ["/icon.svg", "image/svg+xml"],
     ["/icons/icon-192.png", "image/png"],

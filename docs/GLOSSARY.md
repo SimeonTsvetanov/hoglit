@@ -261,7 +261,7 @@ The words after the dot, for a new event to reuse:
 | kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |
 | publication | one version of the app put on its address by `pnpm publish:app`, and proved there. Not a release in a store, and not the website | STACK, "Publishing the app" |
 | live | what a reader gets from the address of the app at this moment | STACK, "Publishing the app" |
-| live check | every file of the build is fetched from the live address and compared; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
+| live check | every file of the build is fetched from the live address and compared, and what two settings at Cloudflare do is looked for: no answer tells a browser to report, and `http` leads to `https`; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
 | put back | to show readers again the version from before a publication that failed | `scripts/publish/put-back.ts` |
 | upload manifest | the list that opens an upload: each file of the build with its hash and size. Not the manifest of a module, and not the web manifest | `scripts/publish/upload-manifest.ts` |
 | fingerprint | in `scripts/publish/`: what one address answered before a publication, in short; it shows whether a put back brought the same again. The fingerprint of a book file is in the line "file" | `scripts/publish/fingerprints.ts` |

@@ -77,6 +77,11 @@ describe("findDifferences", () => {
       await findDifferences({ appAddress: "https://app.example.com/", fetch }, [STYLES]),
     ).toEqual([
       {
+        address: "http://app.example.com/",
+        problem: expect.stringContaining("Switch on Always Use HTTPS") as string,
+        isSetting: true,
+      },
+      {
         address: "/there-is-no-such-file",
         problem: "does not exist, but answered HTTP 200, not 404",
       },
@@ -91,6 +96,7 @@ describe("findDifferences", () => {
     expect(await findDifferences(live, [STYLES])).toEqual([
       { address: STYLES.address, problem },
       { address: "/there-is-no-such-file", problem },
+      { address: "http://app.example.com/", problem },
     ]);
   });
 });
@@ -100,14 +106,21 @@ const liveWith = (own: (request: Request) => Response | undefined): LiveApp => (
   appAddress: "https://app.example.com/",
   fetch: (input, init) => {
     const request = new Request(input, init);
-    const headers = { ...headersOf("/"), "Content-Type": PAGE.contentType };
-    const isPage = new URL(request.url).pathname === "/";
-    const usual = isPage
-      ? new Response(Buffer.from(PAGE.content), { headers })
-      : new Response(null, { status: 404 });
-    return Promise.resolve(own(request) ?? usual);
+    return Promise.resolve(own(request) ?? answerAsUsual(request.url));
   },
 });
+
+function answerAsUsual(url: string): Response {
+  if (url.startsWith("http:")) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: url.replace("http:", "https:") },
+    });
+  }
+  if (new URL(url).pathname !== "/") return new Response(null, { status: 404 });
+  const headers = { ...headersOf("/"), "Content-Type": PAGE.contentType };
+  return new Response(Buffer.from(PAGE.content), { headers });
+}
 
 describe("the questions of the live check", () => {
   const changed = {
@@ -120,7 +133,7 @@ describe("the questions of the live check", () => {
     { whom: "only a plain request gets another page", isWrong: (asBrowser: boolean) => !asBrowser },
   ])("notice that $whom", async ({ isWrong }) => {
     const live = liveWith((request) => {
-      const isPage = new URL(request.url).pathname === "/";
+      const isPage = request.url === "https://app.example.com/";
       return isPage && isWrong(request.headers.get("Sec-Fetch-Dest") === "document")
         ? new Response("another page")
         : undefined;
@@ -148,6 +161,37 @@ describe("the questions of the live check", () => {
     ]);
   });
 
+  it.each(["/", "/there-is-no-such-file", "http://app.example.com/"])(
+    "notice a browser that is told to report, already in the answer of %s alone",
+    async (address) => {
+      const live = liveWith(({ url }) => {
+        if (url !== new URL(address, "https://app.example.com/").href) return undefined;
+        const answer = answerAsUsual(url);
+        answer.headers.set("NEL", "{}");
+        return answer;
+      });
+      const found = await findDifferences(live, [PAGE]);
+      expect(new Set(found.map((difference) => difference.address))).toEqual(new Set([address]));
+      expect(found[0]?.problem).toContain("Switch off Network Error Logging");
+    },
+  );
+
+  it("tell about a setting before another version, which would hide it: only the first problem is told", async () => {
+    const live = liveWith(({ url }) => {
+      if (url.startsWith("http:")) return new Response("the app itself");
+      const headers = { NEL: "{}" };
+      return url.endsWith("/")
+        ? new Response("another page", { headers })
+        : new Response(null, { status: 404 });
+    });
+    expect(await findDifferences(live, [STYLES, PAGE])).toMatchObject([
+      { address: "/", problem: expect.stringContaining("came with NEL") as string },
+      { address: "/", problem: expect.stringContaining("came with NEL") as string },
+      { address: "http://app.example.com/", problem: expect.stringContaining("HTTPS") as string },
+      { address: STYLES.address, problem: "answered HTTP 404 with 0 bytes, not 200" },
+    ]);
+  });
+
   it("follow no redirect and wait 10 seconds at most, on which the limit of the job counts", async () => {
     const limit = vi.spyOn(AbortSignal, "timeout");
     const asked: (RequestInit | undefined)[] = [];
@@ -157,14 +201,14 @@ describe("the questions of the live check", () => {
       return fetch(input, init);
     };
     await findDifferences({ appAddress, fetch: watched }, [PAGE]);
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(4);
     for (const init of asked) {
       expect(init).toMatchObject({
         redirect: "manual",
         signal: expect.any(AbortSignal) as AbortSignal,
       });
     }
-    expect(limit.mock.calls).toEqual([[10_000], [10_000], [10_000]]);
+    expect(limit.mock.calls).toEqual([[10_000], [10_000], [10_000], [10_000]]);
   });
 });
 
@@ -178,7 +222,16 @@ describe("refuseDifferences", () => {
     expect(() => {
       refuseDifferences([a, b], "Publish again.");
     }).toThrow(
-      "The live app is not this build: /a.css answered HTTP 500 with 0 bytes, not 200 (and 1 more).\nPublish again.",
+      "The live app is not as it should be: /a.css answered HTTP 500 with 0 bytes, not 200.\n" +
+        "Other answers that are wrong too: 1.\nPublish again.",
+    );
+  });
+
+  it("leaves the next step to a problem that a setting causes", () => {
+    expect(() => {
+      refuseDifferences([{ ...a, isSetting: true }], "Publish again.");
+    }).toThrow(
+      /^The live app is not as it should be: \/a\.css answered HTTP 500 with 0 bytes, not 200\.$/,
     );
   });
 

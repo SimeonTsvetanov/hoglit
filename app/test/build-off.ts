@@ -1,11 +1,12 @@
 // The build switch, checked where it counts: in the built files. A module outside core that MODULES does not list may
 // still be in the repository, and then nothing of it may reach the reader (docs/PLAN.md §8).
 import { globSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, join, relative } from "node:path";
 import type { ModuleId } from "@app/core/contracts";
-import { build, type InlineConfig, normalizePath, type Plugin } from "vite";
+import { build, normalizePath } from "vite";
 import { vi } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
+import { collectSourceFiles } from "../build/source-files.ts";
 
 /** What {@link findBuildOffProblems} compares. */
 interface BuildOffCheck {
@@ -81,71 +82,13 @@ async function readModuleId(root: string, path: string): Promise<string> {
 async function listBuiltFiles(root: string): Promise<readonly string[]> {
   // Vitest sets it to "test", and Vite would then build in the code that only a developer sees.
   vi.stubEnv("NODE_ENV", "production");
-  const appRoot = join(root, "app");
-  const ids = new Set<string>();
-  const sheets = new Map<string, Set<string>>();
+  const files = new Set<string>();
   await build({
-    root: appRoot,
+    root: join(root, "app"),
     logLevel: "silent",
     // A small picture is otherwise written into the code that uses it, and its file is named nowhere.
     build: { write: false, assetsInlineLimit: 0 },
-    css: collectStyleFiles(sheets),
-    plugins: [collectSourceFiles(appRoot, ids)],
-    // A worker is a build of its own, which leaves only a finished file in the build of the app.
-    worker: { plugins: () => [collectSourceFiles(appRoot, ids)] },
+    plugins: [collectSourceFiles(files)],
   });
-  const files = [...ids]
-    .map(withoutQuery)
-    .flatMap((file) => [file, ...(sheets.get(file) ?? [])])
-    // What is not a full path is code of Vite's own, not a file.
-    .filter((file) => isAbsolute(file))
-    .map((file) => normalizePath(relative(root, file)));
-  return [...new Set(files)];
-}
-
-/** Returns the file of an id of the build: what follows a question mark says how the file is imported. */
-function withoutQuery(id: string): string {
-  return id.replace(/\?.*$/, "");
-}
-
-/** Makes a plugin that notes what each built file is made of. Files whose code was all dropped are not among them. */
-function collectSourceFiles(appRoot: string, ids: Set<string>): Plugin {
-  return {
-    name: "collect-source-files",
-    generateBundle: (_, bundle) => {
-      for (const file of Object.values(bundle)) {
-        const sources =
-          file.type === "chunk"
-            ? file.moduleIds
-            : file.originalFileNames.map((name) => resolve(appRoot, name));
-        for (const id of sources) ids.add(id);
-      }
-    },
-  };
-}
-
-/**
- * Makes the style options that note, for each file with style rules, the files these are joined from: Vite follows each
- * `@import` before its plugins run. Vite also reads style files that it drops later, so a file noted here is in the
- * built files only if the one that imports it is.
- */
-function collectStyleFiles(sheets: Map<string, Set<string>>): NonNullable<InlineConfig["css"]> {
-  return {
-    postcss: {
-      plugins: [
-        {
-          postcssPlugin: "collect-style-files",
-          Once: (sheet, { result }) => {
-            const file = withoutQuery(result.opts.from ?? "");
-            // A page can hold several sheets, and all of them carry the name of the page.
-            const parts = sheets.get(file) ?? new Set();
-            sheets.set(file, parts);
-            sheet.walk(({ source }) => {
-              if (source?.input.file !== undefined) parts.add(withoutQuery(source.input.file));
-            });
-          },
-        },
-      ],
-    },
-  };
+  return [...files].map((file) => normalizePath(relative(root, file)));
 }
