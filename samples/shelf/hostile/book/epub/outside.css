@@ -1,0 +1,11 @@
+@import "https://hostile.invalid/style-import";
+
+@font-face {
+  font-family: "Outside";
+  src: url("https://hostile.invalid/font");
+}
+
+body {
+  font-family: "Outside", serif;
+  background: url("https://hostile.invalid/style-picture");
+}

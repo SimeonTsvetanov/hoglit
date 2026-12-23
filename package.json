@@ -29,6 +29,7 @@
     "format:check": "prettier --check .",
     "licences:check": "pnpm -r licenses list --json | node scripts/licences/main.ts --check && pnpm -r licenses list --prod --json | node scripts/licences/main.ts --shipped",
     "licences:write": "pnpm -r licenses list --json | node scripts/licences/main.ts --write",
+    "samples:write": "node samples/src/write-files.ts",
     "icons:write": "node scripts/icons/main.ts",
     "e2e": "playwright test"
   },
@@ -39,6 +40,7 @@
     "@app/app": "workspace:^",
     "@app/core": "workspace:^",
     "@app/platform": "workspace:^",
+    "@app/samples": "workspace:^",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",

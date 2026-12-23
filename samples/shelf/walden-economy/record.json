@@ -1,0 +1,15 @@
+{
+  "title": "Walden: Economy",
+  "author": "Henry David Thoreau",
+  "language": "en",
+  "shows": "An EPUB 3 with one very long chapter of 140,000 characters. Lists of prices in <pre>, verse, Latin, fractions.",
+  "licence": "public domain",
+  "freeBecause": "Henry David Thoreau died in 1862. The book was first printed in 1854.",
+  "source": {
+    "address": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
+    "fetched": "2026-12-23",
+    "fingerprint": "2d9a76a2e3e8195c69430516ebd33c4d0757a53ad432ff6186b7b794e6fe99f9"
+  },
+  "changes": "The first of eighteen chapters, whole. The words are those of the source; the markup is ours. Left out: all that Project Gutenberg added.",
+  "fingerprint": "14dd7d58dc3b1e0f2efe6efedabba7f74465b3c80b1a773e5cb4d0a745f20d0e"
+}

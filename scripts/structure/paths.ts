@@ -5,6 +5,8 @@ const TEST_NAME = /\.(test|spec|fixture)\.[cm]?[jt]sx?$/;
 const TOOL_SETTINGS = /\.config\.[cm]?[jt]s$/;
 const SHIPPED_FOLDER = /(^|\/)src\//;
 const TEST_FOLDER = /(^|\/)(tests?|e2e)\//;
+/** The sample shelf: books and texts for tests, and the code that hands them out (samples/README.md). */
+const SAMPLE_SHELF = "samples";
 
 /** Says whether a path is a place or lies inside it: "packages/core-extra" is not inside `packages/core`. */
 export function isInside(path: string, place: string): boolean {
@@ -26,7 +28,7 @@ export function isToolSettings(path: string): boolean {
   return TOOL_SETTINGS.test(path) && !SHIPPED_FOLDER.test(path);
 }
 
-/** Says whether a path is a test, a fixture, or anything in a folder of tests. */
+/** Says whether a path is a test, a fixture, or anything in a folder of tests or on the sample shelf. */
 export function isTestPath(path: string): boolean {
-  return TEST_NAME.test(path) || TEST_FOLDER.test(path);
+  return TEST_NAME.test(path) || TEST_FOLDER.test(path) || isInside(path, SAMPLE_SHELF);
 }

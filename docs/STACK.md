@@ -70,6 +70,10 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
   `tsconfig.tools.json`: in `app/tsconfig.json` they would bring the types of Node to the screens.
   `build-off.ts` builds the app in memory and reads which source files each built file is made of: code, workers, style
   files and pictures.
+- **Samples for tests** are the package `@app/samples`, among the `devDependencies` of each layer that tests with books
+  (`samples/README.md`). It writes its EPUB files itself, because packers differ: with the strategy `Z_HUFFMAN_ONLY` zlib
+  looks for no repetitions, so Node 22 and 24 pack the same bytes and one fingerprint in the record stays right. Its door
+  gives away no type of Node, which would bring Node into core.
 - **The build target is ES2024**, the same as the type-check target, so the checked code is the shipped code.
 - **Supported browsers:** Chrome, Edge and Android's WebView from 119, Safari from 17.4, also on the iPhone, Firefox from
   121. They are the first with `Promise.withResolvers` and `Object.groupBy`, the newest calls of ES2024 that a screen is
@@ -469,7 +473,7 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 | Key | Holds | Change it when |
 |---|---|---|
 | `layers` | name, folder and allowed layers of each layer | a decision changes PLAN §2; `layers.test.ts` holds the same table and has to follow |
-| `noLayer` | files and folders in no layer: they may import every layer, no layer may import them | something new builds, checks or starts the app |
+| `noLayer` | files and folders in no layer: they may import every layer; no layer may import them, but the tests of a layer may import `samples/` by its door | something new builds, checks or starts the app |
 | `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
 | `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
 | `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4 | a package is added to what ships |
@@ -479,7 +483,8 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 
 **Test code** is a file named `*.test.*`, `*.spec.*` or `*.fixture.*`, and everything in a folder `test/`, `tests/` or
 `e2e/`, data too. Code that ships may not import it, and a file that only tests import is dead. So whatever only tests
-use, a kit for example, lies in such a folder.
+use, a kit for example, lies in such a folder. The package `samples/` is test code as a whole. It lies in no layer, and yet
+the tests of a layer may import it, by its door only.
 
 **Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser, Node's
 modules, the clock and random numbers in core, and `/// <reference … />` in every file. Core uses no `Date` at all, not

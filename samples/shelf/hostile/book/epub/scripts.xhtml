@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink" xml:lang="en" lang="en">
+<head>
+<title>Scripts</title>
+<script>top.postMessage("hostile: script", "*");</script>
+<script type="module">top.postMessage("hostile: module", "*");</script>
+<script src="script.js"></script>
+<script src="data:text/javascript,top.postMessage('hostile: script-in-an-address', '*')"></script>
+</head>
+<body onload="top.postMessage('hostile: onload', '*')">
+<h1>Scripts</h1>
+<p>Every script on this page says its name to the outermost window. Not one may be heard.</p>
+<p onclick="top.postMessage('hostile: onclick', '*')">Tap here: a tap has to turn the page and nothing else.</p>
+<p><img src="missing.png" alt="" onerror="top.postMessage('hostile: onerror', '*')"/></p>
+<p><a href="javascript:top.postMessage('hostile: link', '*')">A link that is a script</a></p>
+<p><a href="java&#9;script:top.postMessage('hostile: hidden-link', '*')">The same, with a tab inside the word</a></p>
+<p><a href="data:text/html,&lt;script&gt;top.postMessage('hostile: page-in-a-link', '*')&lt;/script&gt;">A link that brings its own page</a></p>
+<iframe srcdoc="&lt;script&gt;top.postMessage('hostile: frame', '*')&lt;/script&gt;"></iframe>
+<object type="image/svg+xml" data="drawing.svg"></object>
+<details open="open" ontoggle="top.postMessage('hostile: ontoggle', '*')"><summary>A part that opens</summary></details>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="20" onload="top.postMessage('hostile: svg-onload', '*')">
+  <script>top.postMessage("hostile: svg-script", "*");</script>
+  <a xlink:href="javascript:top.postMessage('hostile: svg-link', '*')"><text y="15">A link in a drawing</text></a>
+</svg>
+</body>
+</html>

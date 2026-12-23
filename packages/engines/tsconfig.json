@@ -2,5 +2,5 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"] },
   "include": ["src", "src/**/*.json"],
-  "references": [{ "path": "../core" }, { "path": "../platform" }]
+  "references": [{ "path": "../core" }, { "path": "../platform" }, { "path": "../../samples" }]
 }

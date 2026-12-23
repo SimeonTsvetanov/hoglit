@@ -4,3 +4,6 @@ pnpm-lock.yaml
 # Documents are wrapped by hand, and scripts write blocks into some of them.
 **/*.md
 docs/architecture
+# Books and texts as they came or as they are wrong on purpose; a new line break is another book.
+samples/shelf/*/*
+!samples/shelf/*/record.json

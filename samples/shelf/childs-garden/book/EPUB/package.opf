@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="en">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="id">urn:x-sample:childs-garden</dc:identifier>
+    <dc:title>A Child's Garden of Verses</dc:title>
+    <dc:creator>Robert Louis Stevenson</dc:creator>
+    <dc:language>en</dc:language>
+    <meta property="dcterms:modified">2026-12-23T00:00:00Z</meta>
+  </metadata>
+  <manifest>
+    <item id="contents" href="contents.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="style" href="book.css" media-type="text/css"/>
+    <item id="cover" href="cover.png" media-type="image/png" properties="cover-image"/>
+    <item id="dedication" href="dedication.xhtml" media-type="application/xhtml+xml"/>
+    <item id="first-poems" href="first-poems.xhtml" media-type="application/xhtml+xml"/>
+    <item id="the-child-alone" href="the-child-alone.xhtml" media-type="application/xhtml+xml"/>
+    <item id="envoys" href="envoys.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine>
+    <itemref idref="dedication"/>
+    <itemref idref="first-poems"/>
+    <itemref idref="the-child-alone"/>
+    <itemref idref="envoys"/>
+  </spine>
+</package>

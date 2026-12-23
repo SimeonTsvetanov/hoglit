@@ -48,10 +48,29 @@ describe("the way out of a layer", () => {
     expect(rulesBrokenBy(NOTES, 'import "../../shell/registry/index.ts";')).toEqual([]);
   });
 
-  it("lets a layer name data outside the layers, such as a sample book", () => {
-    const code = 'new URL("../../../samples/a.epub", import.meta.url);';
+  it("lets a layer name data outside the layers, such as a picture of the website", () => {
+    const code = 'new URL("../../../site/a.svg", import.meta.url);';
 
     expect(rulesBrokenBy("packages/engines/src/a.test.ts", code)).toEqual([]);
+  });
+
+  it.each(["packages/core/src/a.test.ts", "packages/engines/src/test/kit.ts"])(
+    "lets a test ask for a sample at the door of the shelf: %s",
+    (path) => {
+      expect(rulesBrokenBy(path, 'import { readBook } from "@app/samples";')).toEqual([]);
+    },
+  );
+
+  it("lets no test import the test code of the repository around the layers", () => {
+    const code = 'import "../../../scripts/structure/test/made-up-repository.ts";';
+
+    expect(rulesBrokenBy("packages/core/src/a.test.ts", code)).toEqual(["layer boundaries"]);
+  });
+
+  it("lets no test reach behind the door of the shelf", () => {
+    const code = 'new URL("../../../samples/shelf/alice/book.epub", import.meta.url);';
+
+    expect(rulesBrokenBy("packages/engines/src/a.test.ts", code)).toEqual(["package doors"]);
   });
 
   it("holds for a test inside a layer too", () => {

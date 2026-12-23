@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="60" onload="top.postMessage('hostile: drawing-onload', '*')">
+  <script>top.postMessage("hostile: drawing-script", "*");</script>
+  <image href="https://hostile.invalid/drawing-picture" width="20" height="20"/>
+  <image xlink:href="https://hostile.invalid/drawing-old-picture" width="20" height="20"/>
+  <text y="40">A drawing with a script</text>
+</svg>

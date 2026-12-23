@@ -1,0 +1,15 @@
+{
+  "title": "Alice's Adventures in Wonderland, chapter 1",
+  "author": "Lewis Carroll",
+  "language": "en",
+  "shows": "A chapter as plain text: long sentences, speech in quotation marks, brackets, rows of asterisks as a break.",
+  "licence": "public domain",
+  "freeBecause": "Lewis Carroll died in 1898. The book was first printed in 1865.",
+  "source": {
+    "address": "https://www.gutenberg.org/cache/epub/11/pg11-images-3.epub",
+    "fetched": "2026-12-23",
+    "fingerprint": "8920c32185106b53e7a87c101b7908193ce1ad00048ee77e0aa60f2fa2dbf4ae"
+  },
+  "changes": "The first chapter, whole, without its markup; each paragraph became one line. All that Project Gutenberg added is left out.",
+  "fingerprint": "6bc7861852852778ee4f89ad75b92785d1934a855eabfc33952a00845f8faf63"
+}

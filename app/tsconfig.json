@@ -9,6 +9,7 @@
   "references": [
     { "path": "../packages/core" },
     { "path": "../packages/platform" },
-    { "path": "../packages/engines" }
+    { "path": "../packages/engines" },
+    { "path": "../samples" }
   ]
 }

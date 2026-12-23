@@ -274,7 +274,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | event payloads only grow | samples of every payload saved at each release are read by the next version |
 | website and app read each other one version back | the previous release's backup and sync files are opened in a test |
 | rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |
-| real books work | the sample shelf: every format, both languages, the ugly cases |
+| real books work | the sample shelf: every format, both languages, the ugly cases; a sample without licence or source fails a test, and none is in the built app |
 | nothing is cut, covered or too pale | screen matrix (phone, Fold, tablet × day, evening, E-ink), overlap and contrast checks — the ones used on the drawings |
 | it stays fast | first screen ≤ 125 KB of script; files kept offline ≤ 300 KB; every later part loads on first use; frame lines from the prototypes kept as tests |
 | books cannot attack | security policy test on every screen, sheet, language and offline |
@@ -406,7 +406,8 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
 7. **The reading page allows inline styles** inside a sandboxed frame, because books carry their own
    (`ARCHITECTURE.md` §10); scripts stay limited to our files. The forge policy allows neither.
 8. **Real books as test files.** The forge wants tiny made-up fixtures; a reader must be tested on real
-   public-domain books. Each sits on the sample shelf with its source and licence; no personal file ever does.
+   books: public domain, CC BY 4.0 or our own. Each sits on the sample shelf with its source and licence; no personal
+   file ever does.
 9. **One more step in `pnpm verify`:** `structure`, which also holds the rules between modules (T-05).
 10. **No router, i18n or style library, and no React Compiler** (T-16). The address names the open screens, the texts are
     flat, and a look is a block of CSS values. Each job is small, and the first screen keeps its room under 125 KB.

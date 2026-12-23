@@ -1065,3 +1065,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   neither reason. (8) both kits need it, later ones will, and only core can be imported by all layers.
   Not decided: what a tap on a link in a book does, which no task of wave 1 names. Until then a chapter holds no
   address, so a link is plain text. What PDF and comics add to a `Publication` is a new optional field in wave 5.
+- 2026-12-23 · W1-07, the sample shelf. (1) `samples/` is a package, `@app/samples`, with its code in `samples/src`, not in
+  `scripts/samples` as planned; a test asks by name, and nobody writes a path. It lies in no layer, and only tests may
+  import it. (2) The Bulgarian book is our own text, written for this repository, and so are the hostile book and
+  `museum-letter`. (3) No sample is CC BY 4.0 yet, though the record knows that licence. (4) Two books are files made by
+  Project Gutenberg, without its name, header and licence; three are packed by us from free texts and our own. (5) Every
+  sample has a record on the shelf; only the fingerprint of the packed book or the text decides whether it has changed.
+  (6) The KEPUB, the locked and the damaged books are made from the Bulgarian one when a test asks, and their fingerprints
+  stand in their test. (7) Too large books are functions with a size, not names.
+  · (1) core may not read files, and a package gives it the bytes without bringing Node along. (2) the scanned pages of the
+  old book we found could not be opened from here, so no reading could be proved against them; the marked English story
+  has no ellipsis, and "Walden" has it only between sentences, written as points. (3) the W3C's test books are under its
+  own licence, others under CC BY-SA, MIT or none: another licence is Moni's to allow. (4) an opener that only meets our
+  own files is tested against our own habits. (5) it holds for a packed book and for a folder alike, also for an attack
+  that got lost. (6) each is then wrong in one way only, and nothing has to be kept twice. (7) the limits belong to the
+  task that opens books (W1-13).

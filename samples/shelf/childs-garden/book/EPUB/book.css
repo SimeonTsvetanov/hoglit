@@ -1,0 +1,19 @@
+h1, h2 {
+  text-align: center;
+}
+
+.in-2 {
+  padding-left: 1em;
+}
+
+.in-4 {
+  padding-left: 2em;
+}
+
+.centred {
+  text-align: center;
+}
+
+.signature {
+  text-align: right;
+}

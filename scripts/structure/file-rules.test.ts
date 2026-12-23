@@ -112,6 +112,14 @@ describe("test code", () => {
     ]);
   });
 
+  it("is also the sample shelf", () => {
+    const files = { "packages/core/src/index.ts": 'import { readBook } from "@app/samples";' };
+
+    expect(findFailuresExceptDeadFiles(files)).toEqual([
+      expect.stringContaining("samples/src/index.ts is test code"),
+    ]);
+  });
+
   it("may use other test code", () => {
     const files = { "edge/test/a.test.ts": 'import "./shared.ts";', "edge/test/shared.ts": "" };
 

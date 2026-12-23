@@ -1,0 +1,15 @@
+{
+  "title": "Alice's Adventures in Wonderland",
+  "author": "Lewis Carroll",
+  "language": "en",
+  "shows": "An EPUB 3 that others made: twelve chapters, a flat list of contents, an old list of contents beside the new one, no cover, long and strange file names.",
+  "licence": "public domain",
+  "freeBecause": "Lewis Carroll died in 1898. The book was first printed in 1865.",
+  "source": {
+    "address": "https://www.gutenberg.org/cache/epub/11/pg11-images-3.epub",
+    "fetched": "2026-12-23",
+    "fingerprint": "8920c32185106b53e7a87c101b7908193ce1ad00048ee77e0aa60f2fa2dbf4ae"
+  },
+  "changes": "Taken out: the name, header, footer and licence of Project Gutenberg, the lines in the style file for them, its address as identifier and source, the cover, and the name of a modern edition on the title page and in both lists of contents. The files were then packed again. Its class names, its file names and two notes in brackets about later editions, in chapter 10, stayed.",
+  "fingerprint": "e71aa6f574c36aa3d039bb99ffaa2d9008f79807377025565dfc45c996d03ebc"
+}

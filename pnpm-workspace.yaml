@@ -3,6 +3,7 @@ packages:
   - packages/*
   - app
   - edge
+  - samples
 
 # A Node version outside package.json "engines" stops the install; without this it is only a warning.
 engineStrict: true

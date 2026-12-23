@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // Node runs src/write-files.ts directly: it removes the types and cannot translate syntax such as `enum`.
+    "erasableSyntaxOnly": true,
+    // Only for the code in here. No type of Node may stand in what the door gives away: core would not know it.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "A Child's Garden of Verses",
+  "author": "Robert Louis Stevenson",
+  "language": "en",
+  "shows": "An EPUB 3 with nested contents, a cover, and the page numbers of a printed book, some Roman, some skipped, some in the middle of a poem. Verse, with line breaks and indents.",
+  "licence": "public domain",
+  "freeBecause": "Robert Louis Stevenson died in 1894. The poems were first printed in 1885. The source is the edition of 1905, set again in 1955; only its page numbers are taken besides the poems.",
+  "source": {
+    "address": "https://www.gutenberg.org/cache/epub/25609/pg25609-images.html",
+    "fetched": "2026-12-23",
+    "fingerprint": "e851a54c24fb57f3b4faa1490dac8550e017886c5842fc331162a47fe5b8f1f1"
+  },
+  "changes": "A selection: the dedication, the first two poems, and the parts \"The Child Alone\" and \"Envoys\", whole. The words are those of the source; titles in capitals became small letters. The markup, the contents and the cover are ours. Left out: the pictures with their captions, and all that Project Gutenberg added.",
+  "fingerprint": "c705d4482720f67bd875eaa9dfa17155e0c825ee9b486bd95f005e87d9544508"
+}

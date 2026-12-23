@@ -1,6 +1,6 @@
 // The rules about one import at a time: which layer it reaches, by which way, and whether anybody can tell.
 import { packageOf, type WorkspacePackage } from "./packages.ts";
-import { isInside, isSourcePath, isToolSettings } from "./paths.ts";
+import { isInside, isSourcePath, isTestPath, isToolSettings } from "./paths.ts";
 import { layerOf, type Repository, type ResolvedImport, type SourceFile } from "./repository.ts";
 import { isFreeTest, judgeEveryImport, type Rule } from "./rule.ts";
 
@@ -77,8 +77,10 @@ export function judgeDirection(
   if (layer === undefined || target.kind !== "ours") return undefined;
   const reachedLayer = layerOf(target.path, config);
   if (reachedLayer === undefined) {
-    // The address of a sample book or a picture is data. The address of a script starts code.
+    // The address of a picture is data. The address of a script starts code. A sample is asked for at the door of its shelf.
     if (form === "address" && !isSourcePath(target.path)) return undefined;
+    // The sample shelf is a package of test code outside the layers. The rule "test code" keeps it away from what ships.
+    if (target.way === "door" && isTestPath(target.path)) return undefined;
     return (
       `${target.path} belongs to no layer, so ${layer.name} may not import it. ` +
       "Move what you need into a layer, or let it arrive as an argument."

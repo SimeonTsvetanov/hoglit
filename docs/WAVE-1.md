@@ -55,7 +55,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-01, W1-04
 ### W1-07 · The sample shelf
 - Goal: real public-domain books for every test, each with licence and source
-- Files: `samples/*`, `scripts/samples/*`, `app/test/*`, `structure.config.json`, `AGENTS.md` (answer 14)
+- Files: `samples/*`, `app/test/*`, `structure.config.json`, `AGENTS.md` (answer 14)
 - Reading list: PLAN §2, §8, §11 point 8; SPEC AC-04, AC-09, E-01 to E-04, E-16
 - Acceptance: EPUB 2, EPUB 3 and KEPUB; English and Bulgarian; nested contents, printed pages, no chapters, one very long chapter · made by us: hostile, damaged, locked, oversized · for each language one chapter as plain text and one with its sentence ends marked by hand, which the tests of core can read · a book without licence or source fails a test · none is in the built app
 - Depends on: answer 14

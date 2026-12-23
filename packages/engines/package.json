@@ -9,5 +9,8 @@
   "dependencies": {
     "@app/core": "workspace:^",
     "@app/platform": "workspace:^"
+  },
+  "devDependencies": {
+    "@app/samples": "workspace:^"
   }
 }

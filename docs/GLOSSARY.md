@@ -263,7 +263,9 @@ The words after the dot, for a new event to reuse:
 | storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
 | saved copy | what the storage held after one storage step, as a JSON file beside it; a test opens it with the steps of today | PLAN §5, `storage/step.ts` |
 | storage device | the part of a storage body that touches the device: it keeps plain records by key and knows no kinds, versions or checks; the rest of a body is shared | `storage/device.ts` |
-| sample shelf | the folder `samples/`: test books and sounds, each with its licence and source | PLAN §2 |
+| sample shelf | the folder `samples/`: test books and texts, later sounds, each with its licence and source in a `record.json`; tests ask for one by name | PLAN §2, `samples/README.md` |
+| sound book | a sample book with nothing wrong in it, which has to open; not an audiobook | `samples/src/names.ts` |
+| marked text | a chapter in which each sentence stands on a line of its own, marked by hand | `samples/README.md` |
 | switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |
 | switchable | said of a module that a switch can turn off: its manifest names the switches in `switchedOff`. The opposite is "never off", `switchedOff: "never"` | ARCHITECTURE §3 |
 | build-off | said of a module outside core whose folder is in the repository but which `MODULES` does not list; nothing of it may be in the built files | PLAN §8 |

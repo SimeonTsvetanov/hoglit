@@ -1,0 +1,12 @@
+{
+  "title": "Hostile",
+  "author": "Sample shelf",
+  "language": "en",
+  "shows": "Everything that a book must not be able to do: scripts, event handlers, javascript: links, pictures, styles, fonts, forms and pages from outside, a file outside the book, a bomb of entities. The paths that lead out of the archive are added by samples/src/hostile.ts. It is harmless: samples/src/hostile.test.ts proves it.",
+  "licence": "ours",
+  "source": {
+    "written": "2026-12-23"
+  },
+  "changes": "nothing",
+  "fingerprint": "d8b650aebc5449586cf99580f866f16365aeb865e03ee58c1a5ec29f676972c6"
+}

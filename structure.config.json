@@ -32,6 +32,7 @@
     "docs",
     "eslint.config.js",
     "playwright.config.ts",
+    "samples",
     "scripts",
     "site",
     "tests",

@@ -1,0 +1,15 @@
+{
+  "title": "The Gift of the Magi",
+  "author": "O. Henry",
+  "language": "en",
+  "shows": "A whole story with its sentence ends marked by hand: Mr., Mrs. and Mme., prices with a point, speech with \"said Della\" after it, a quotation inside a quotation, long dashes. It has no ellipsis.",
+  "licence": "public domain",
+  "freeBecause": "O. Henry died in 1910. The story was first printed in 1905.",
+  "source": {
+    "address": "https://www.gutenberg.org/cache/epub/7256/pg7256.epub",
+    "fetched": "2026-12-23",
+    "fingerprint": "5a53ecb4acd5d283877a697e6e43228af986703fb61ad57167f36c51b6b73295"
+  },
+  "changes": "The text without its markup, and one sentence on each line. All that Project Gutenberg added is left out.",
+  "fingerprint": "a3e2f2da6f778c9376dd63351780074f688ba7cec9c94c5be99d582baaa9a37d"
+}

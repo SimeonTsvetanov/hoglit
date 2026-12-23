@@ -79,7 +79,7 @@ async function readModuleId(root: string, path: string): Promise<string> {
 }
 
 /** Builds the app as `pnpm build` does, without writing it, and returns the source files in it, seen from the root. */
-async function listBuiltFiles(root: string): Promise<readonly string[]> {
+export async function listBuiltFiles(root: string): Promise<readonly string[]> {
   // Vitest sets it to "test", and Vite would then build in the code that only a developer sees.
   vi.stubEnv("NODE_ENV", "production");
   const files = new Set<string>();

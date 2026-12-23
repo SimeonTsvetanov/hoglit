@@ -13,10 +13,10 @@ const TOOL_CONFIG_FILES = ["**/*.config.{js,ts}"];
 /** Tests read best as long `describe` blocks; the size limits apply to source only. */
 const TEST_FILES = ["**/*.test.{ts,tsx}", "**/*.spec.ts", "tests/**"];
 /**
- * Files that are wrong on purpose, for the structure check to refuse. They import what does not exist or may not
- * be imported, so they belong to no TypeScript project, and lint, which needs one, cannot read them.
+ * Files that are wrong on purpose. The fixtures of the structure check import what does not exist or may not be imported,
+ * and the hostile book brings a script. They belong to no TypeScript project, and lint, which needs one, cannot read them.
  */
-const BROKEN_ON_PURPOSE = ["tests/structure/*.fixture.ts"];
+const BROKEN_ON_PURPOSE = ["tests/structure/*.fixture.ts", "samples/shelf/**"];
 /** Plain JavaScript run by Node: root configs, the repository's scripts and the module plan under docs/. */
 const SCRIPT_FILES = ["*.{js,mjs}", "scripts/**/*.{js,mjs}", "docs/**/*.{js,mjs}"];
 

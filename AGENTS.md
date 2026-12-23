@@ -37,7 +37,7 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/{e2e,struc
 - Facts are only added. Stored records carry a version and keep unknown fields. Released storage steps never change.
 - Reading works with any switchable module but `engine.epub` off or deleted. A new piece passes the kit of its socket.
 - A fact lives in one place. Code and its documents change in one commit; generated blocks are never edited by hand.
-- Never put secrets or personal data in the repository. Test books are public domain, with licence and source.
+- Never put secrets or personal data in the repository. Test books: public domain, CC BY 4.0 or ours, with source.
 
 ## Gates
 - The first commit is on `main`; every later task is built on a branch and reaches `main` when its checks pass.

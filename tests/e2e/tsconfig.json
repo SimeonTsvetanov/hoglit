@@ -10,6 +10,7 @@
   "references": [
     { "path": "../../packages/core" },
     { "path": "../../packages/platform" },
-    { "path": "../../app" }
+    { "path": "../../app" },
+    { "path": "../../samples" }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "title": "The Gift of the Magi",
+  "author": "O. Henry",
+  "language": "en",
+  "shows": "An EPUB 2 that others made: one story without chapters, so the contents have a single entry; a cover named in the old way; numbers with a dollar sign.",
+  "licence": "public domain",
+  "freeBecause": "O. Henry died in 1910. The story was first printed in 1905.",
+  "source": {
+    "address": "https://www.gutenberg.org/cache/epub/7256/pg7256.epub",
+    "fetched": "2026-12-23",
+    "fingerprint": "5a53ecb4acd5d283877a697e6e43228af986703fb61ad57167f36c51b6b73295"
+  },
+  "changes": "Taken out: the name, header, footer and licence of Project Gutenberg with their entry in the contents, the lines in the style file for them, and its address as identifier and source. The cover is a drawing of ours. The files were then packed again. Its class names and file names stayed.",
+  "fingerprint": "5417518972cf3eabef5fc754a018975be83248046394b8d9e8a3bd7dfb790fde"
+}
