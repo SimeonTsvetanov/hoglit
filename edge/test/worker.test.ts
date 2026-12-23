@@ -1,6 +1,6 @@
 // The Worker as it ships: until sign-in is built it recognises nobody, whatever a request claims.
 import { describe, expect, it } from "vitest";
-import { ROUTES } from "../src/routes/index.ts";
+import { ROUTES } from "../src/routes/list.ts";
 import worker from "../src/worker.ts";
 import { sampleOf } from "./support/route-bench.ts";
 import { openTestDatabase } from "./support/sqlite-database.ts";

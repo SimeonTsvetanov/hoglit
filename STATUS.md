@@ -1,8 +1,9 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04, T-06, T-07 to T-10, T-21 done · T-05, T-11, T-12, T-13, T-24 being built
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04 to T-10, T-21 done · T-11, T-12, T-13, T-24 being built
 
 ## Done
+- T-05 · the rules between modules joined `pnpm structure`: doors, needs, bodies, kits, libraries. Every finding fails.
 - T-10 · storage: the port, the shared part of every body, the memory body and the kit that proves a body.
 - T-21 · the server with one route and the wrong-owner kit; it knows nobody (401) and is not deployed.
 - T-09 · the four switches (build, release, Pro, personal), decided in one place and tried in all 16 combinations.
@@ -11,15 +12,14 @@
 - T-07 · results with failure codes and their words in English and Bulgarian, records that keep unknown fields.
 - T-06 · the contracts: `defineModule`, the thirteen events, module ids per layer, behind the door
   `@app/core/contracts` (its README is the first module card).
-- T-04 · the six layers are declared in `structure.config.json` and held by `pnpm structure`, a step of `verify`; one
-  broken file per layer proves it (`docs/STACK.md`, "The structure check").
+- T-04 · the six layers are declared in `structure.config.json` and held by `pnpm structure` (`docs/STACK.md`).
 - T-03 · CI on every push: `verify`, and `dependencies` (licences, audit). Green on GitHub since 2026-12-22. The rule
   on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
 - T-01, T-02 · the first documents, the workspace and `pnpm verify` (`docs/STACK.md`).
 - SPEC and the plan for the code approved by Moni on 2026-12-22 (`docs/SPEC.md`, `docs/PLAN.md`).
 
 ## Next
-1. T-05, T-11, T-12, T-13 and T-24, side by side; then the screens (T-15 to T-19).
+1. T-11, T-12, T-13 and T-24, side by side; then the screens (T-15 to T-19).
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; it can change until the first public build.

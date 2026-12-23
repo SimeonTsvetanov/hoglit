@@ -95,13 +95,12 @@ created with the EU setting, which cannot be added later; what is logged and for
 
 ## How `pnpm verify` grows (order: PLAN §8)
 
-`generate → lint → typecheck → test → docs:check → structure → module-check → build`
+`generate → lint → typecheck → test → docs:check → structure → build`
 
 | Step | Added by |
 |---|---|
 | lint, typecheck, test, build | T-02, in place |
-| structure | T-04, in place |
-| module-check | T-05 |
+| structure | T-04, in place; T-05 added the rules between modules |
 | generate | T-13 |
 | docs:check | T-14 |
 
@@ -110,10 +109,24 @@ Formatting is part of the lint step (`eslint` and then `prettier --check`), so a
 
 ## The structure check
 
-`pnpm structure` (`scripts/structure/`) reads every import with the TypeScript parser and holds the table of PLAN §2.
-Each finding is one line: the rule, the file and line, the import, and what to do. `FAIL` stops `verify`; `WARN` is
-printed, until T-05 lets it fail too. Tests in a layer obey that layer; a test outside them (`tests/`) may import
-anything.
+`pnpm structure` (`scripts/structure/`) reads every import with the TypeScript parser and holds the table of PLAN §2 and
+the rules between modules (§3, §4). Each finding is one line: the rule, the file and line, the import, and what to do.
+Every finding stops `verify`; there are no warnings. Tests in a layer obey that layer; a test outside them (`tests/`)
+may import anything.
+
+**A module** is a folder with a `module.ts`. The check reads the `id` and the `needs` there without running the file, so
+both are written as plain texts. In `app/src/shell` and `app/src/features` every file is in a module. In the other layers
+a folder that modules share, such as `edge/src/routes`, is none and has no `index.ts`.
+
+| Rule between modules | What it holds | Tests |
+|---|---|---|
+| a manifest for every module | no file of shell or feature, no `index.ts` and no named door of a package outside a module; the id is `<layer>.<folder>`, and no other module has it; no module lies inside another | obey |
+| module doors | inside one package, another module is entered by its `index.ts`; between packages, "package doors" holds | obey |
+| separate features | nothing in one feature's folder imports from another's | obey |
+| needs | a module imports only modules named in its `needs`. `core.contracts` may be missing when another need stands there | free |
+| bodies | a door `./<module>/<name>` of `packages/platform` is imported only by `app/src/main.*.ts` | free |
+| kits | a door named `kit` leads into a folder `test/`; "test code" then keeps it out of what ships. The kit of a shell module gets its door in `app/package.json`: `"./shell/layers/kit"` | — |
+| host folders | what ships imports an outside library only where `libraries` allows it | free |
 
 **Settings:** `structure.config.json`. An unknown key or layer name is refused.
 
@@ -123,6 +136,8 @@ anything.
 | `noLayer` | files and folders in no layer: they may import every layer, no layer may import them | something new builds, checks or starts the app |
 | `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
 | `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
+| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4 | a package is added to what ships |
+| `awaited` | a finding about a whole file, never about an import, with the task that settles it: it is printed as `WAIT` and fails nothing | a file is written before the task that uses it. When the finding is gone the line itself fails until it is removed |
 
 **A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
 
@@ -130,8 +145,9 @@ anything.
 `e2e/`, data too. Code that ships may not import it, and a file that only tests import is dead. So whatever only tests
 use, a kit for example, lies in such a folder.
 
-**Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser and
-Node's modules in core, and `/// <reference … />` in every file. Core also uses no `declare` and no later
+**Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser, Node's
+modules, the clock and random numbers in core, and `/// <reference … />` in every file. Core uses no `Date` at all, not
+even `new Date(value)` or a `Date` as an argument: its day and hour depend on the time zone of the device. Core also uses no `declare` and no later
 `import("…")`: both would hide such a name from lint. Types for a whole package are named in its `tsconfig.json`,
 under `lib` and `types`. `scripts/lint.test.ts` holds these rules.
 
@@ -147,6 +163,8 @@ build never see them; Prettier does.
 | `@app/platform/storage` and an import of `edge` pass unseen | a package is known by its name, whatever follows it |
 | does not know `exports` | an import by name has to use a door; a door is one named file, without a pattern |
 | ignores a name it cannot resolve; follows `paths` of a tsconfig | such a name fails: a short name would hide the layer |
+| skips imports inside one layer | the modules in it are kept apart |
+| prints warnings | everything fails; what has to wait is named with its task |
 | ignores a file between two layers | it fails: through `app/src/helper.ts` the shell could reach a feature |
 | asks a feature to import the shell by package name | a path is right inside one package |
 | takes every `index`, `main` and script as an entry | only the doors in a package's `exports`, tests, tool settings and `entries`; the `index.ts` of a module in `app/` that nobody imports is a dead file |
@@ -157,9 +175,10 @@ build never see them; Prettier does.
 
 **What it does not see:** which files a pattern of `import.meta.glob` matches. Only the folder of the pattern is
 judged: a file loaded only that way is called dead, and a circle or a test behind it is missed, so write a list of
-imports instead. Also `@import` in style files, `vi.mock("…")` in tests, an import inside a text that is run later.
-React and other outside packages per folder, one feature importing another, bodies of ports, the clock and random
-numbers belong to T-05.
+imports instead. Also `@import` in style files, `vi.mock("…")` in tests, an import inside a text that is run later; a need
+that no import uses; what comes through the door "." of a package (`@app/core`, `@app/platform`, `@app/engines`,
+`@app/edge`), which belongs to no module; a folder in `packages/` or `edge/` with neither `module.ts` nor a door, which
+counts as shared; and a body without a door of its own that an `index.ts` gives away, so every body gets its door.
 
 ## CI
 

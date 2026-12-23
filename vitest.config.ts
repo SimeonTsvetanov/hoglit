@@ -1,5 +1,5 @@
 // Unit tests of every layer. A test sits beside the file it tests (docs/PLAN.md §3); the server also keeps
-// tests in edge/test (T-21), the built app in app/test and the repository's own scripts in scripts/ (T-05).
+// tests in edge/test (T-21), the built app in app/test and the repository's own scripts in scripts/.
 // A file named *.spec.ts is a browser flow for Playwright (tests/e2e) and is never run here.
 import { defineConfig } from "vitest/config";
 

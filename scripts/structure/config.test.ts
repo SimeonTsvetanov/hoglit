@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 import { LAYER_NAMES, parseConfig } from "./config.ts";
 
 const LAYERS = LAYER_NAMES.map((name) => ({ name, path: `src/${name}`, mayImport: [] }));
-const VALID = { layers: LAYERS, noLayer: ["scripts"], entries: ["src/main.ts"], documents: {} };
+const VALID = {
+  layers: LAYERS,
+  noLayer: ["scripts"],
+  entries: ["src/main.ts"],
+  documents: {},
+  libraries: {},
+  awaited: [],
+};
+const AWAITED = { rule: "dead files", file: "src/a.ts", task: "T-11" };
 
 /** The valid settings with one layer changed. */
 function withLayer(change: object): object {
@@ -14,6 +22,8 @@ describe("parseConfig", () => {
     const text = JSON.stringify({
       ...withLayer({ mayImport: ["edge"] }),
       documents: { "AGENTS.md": 60 },
+      libraries: { zod: ["src/core", "src/platform"] },
+      awaited: [AWAITED],
     });
 
     const config = parseConfig(text);
@@ -26,13 +36,15 @@ describe("parseConfig", () => {
     expect(config.noLayer).toEqual(["scripts"]);
     expect(config.entries).toEqual(["src/main.ts"]);
     expect(config.documents).toEqual(new Map([["AGENTS.md", 60]]));
+    expect(config.libraries).toEqual(new Map([["zod", ["src/core", "src/platform"]]]));
+    expect(config.awaited).toEqual([AWAITED]);
   });
 
   it.each([
     {
       name: "an unknown key",
       config: { ...VALID, layer: [] },
-      message: 'unknown key "layer". The keys are "layers", "noLayer", "entries", "documents"',
+      message: 'unknown key "layer". The keys are "layers", "noLayer", "entries", ',
     },
     {
       name: "an unknown key of a layer",
@@ -103,6 +115,56 @@ describe("parseConfig", () => {
       name: "documents that are a list",
       config: { ...VALID, documents: [] },
       message: '"documents" must be an object',
+    },
+    {
+      name: "libraries that are a list",
+      config: { ...VALID, libraries: ["zod"] },
+      message: '"libraries" must be an object',
+    },
+    {
+      name: "a library with one folder that is no list",
+      config: { ...VALID, libraries: { zod: "src/core" } },
+      message: '"zod" in "libraries" must be a list of paths',
+    },
+    {
+      name: "a library that nobody may import",
+      config: { ...VALID, libraries: { zod: [] } },
+      message: '"zod" in "libraries" names no folder. Write the one that wraps it',
+    },
+    {
+      name: "awaited findings that are no list",
+      config: { ...VALID, awaited: undefined },
+      message: '"awaited" must be a list, empty when nothing waits',
+    },
+    {
+      name: "an awaited finding that is a text",
+      config: { ...VALID, awaited: ["src/a.ts"] },
+      message: 'finding 1 in "awaited" must be an object',
+    },
+    {
+      name: "an awaited finding without a rule",
+      config: { ...VALID, awaited: [{ ...AWAITED, rule: undefined }] },
+      message: 'finding 1 in "awaited" needs "rule"',
+    },
+    {
+      name: "an awaited finding whose rule is a number",
+      config: { ...VALID, awaited: [{ ...AWAITED, rule: 5 }] },
+      message: 'finding 1 in "awaited" needs "rule"',
+    },
+    {
+      name: "an awaited finding with an unknown key",
+      config: { ...VALID, awaited: [{ ...AWAITED, line: 3 }] },
+      message: 'finding 1 in "awaited" has the unknown key "line"',
+    },
+    {
+      name: "an awaited finding about a file that no path matches",
+      config: { ...VALID, awaited: [{ ...AWAITED, file: "./src/a.ts" }] },
+      message: '"file" of finding 1 in "awaited" says "./src/a.ts". Write the path from the root',
+    },
+    {
+      name: "an awaited finding that nobody will settle",
+      config: { ...VALID, awaited: [{ ...AWAITED, task: "see T-11 later" }] },
+      message: '"task" of finding 1 in "awaited" says "see T-11 later". Name the task that settles',
     },
   ])("refuses $name and says so", ({ config, message }) => {
     expect(() => parseConfig(JSON.stringify(config))).toThrow(message);

@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { findFailures } from "./test/made-up-repository.ts";
+import {
+  changeSettings,
+  findBrokenRules,
+  findFailuresExceptDeadFiles,
+  makeModule,
+} from "./test/made-up-repository.ts";
 
 const NOTES = "app/src/features/notes/index.ts";
 const REGISTRY = "app/src/shell/registry/index.ts";
+/** Both files stand in a module, and notes may use the registry: only the import itself is wrong or right. */
+const MODULES = {
+  ...makeModule("app/src/features/notes", "feature.notes", ["shell.registry"]),
+  ...makeModule("app/src/shell/registry", "shell.registry"),
+};
 
-/** Returns the names of the rules that a made-up file breaks. */
-function failuresOf(path: string, code: string): readonly string[] {
-  return findFailures({ [path]: code }).map((line) => line.replace(/^FAIL {2}(.*?) — .*/, "$1"));
+/** Returns the names of the rules that one more file breaks. */
+function rulesBrokenBy(path: string, code: string): readonly string[] {
+  return findBrokenRules({ ...MODULES, [path]: code });
 }
 
 describe("the way out of a layer", () => {
@@ -31,21 +41,21 @@ describe("the way out of a layer", () => {
     { name: "a place outside the repository", code: 'import "../../../../../elsewhere/a.ts";' },
     { name: "the package's own name", code: 'import "@app/app/src/features/notes/index.ts";' },
   ])("is closed for $name", ({ code }) => {
-    expect(failuresOf(REGISTRY, code)).toEqual(["layer boundaries"]);
+    expect(rulesBrokenBy(REGISTRY, code)).toEqual(["layer boundaries"]);
   });
 
   it("lets a feature reach the shell by a path: both are in one package", () => {
-    expect(failuresOf(NOTES, 'import "../../shell/registry/index.ts";')).toEqual([]);
+    expect(rulesBrokenBy(NOTES, 'import "../../shell/registry/index.ts";')).toEqual([]);
   });
 
   it("lets a layer name data outside the layers, such as a sample book", () => {
     const code = 'new URL("../../../samples/a.epub", import.meta.url);';
 
-    expect(failuresOf("packages/engines/src/a.test.ts", code)).toEqual([]);
+    expect(rulesBrokenBy("packages/engines/src/a.test.ts", code)).toEqual([]);
   });
 
   it("holds for a test inside a layer too", () => {
-    expect(failuresOf("packages/core/src/a.test.ts", 'import "@app/platform";')).toEqual([
+    expect(rulesBrokenBy("packages/core/src/a.test.ts", 'import "@app/platform";')).toEqual([
       "layer boundaries",
     ]);
   });
@@ -53,37 +63,39 @@ describe("the way out of a layer", () => {
   it("passes a package only by its doors for a test inside a layer too", () => {
     const code = 'import "../../core/src/clamp.ts";';
 
-    expect(failuresOf("packages/engines/src/a.test.ts", code)).toEqual(["package doors"]);
+    expect(rulesBrokenBy("packages/engines/src/a.test.ts", code)).toEqual(["package doors"]);
   });
 
   it("is open for the file that puts the app together", () => {
     const code = 'import "@app/engines"; import "./features/notes/index.ts";';
 
-    expect(failuresOf("app/src/main.web.ts", code)).toEqual([]);
+    expect(rulesBrokenBy("app/src/main.web.ts", code)).toEqual([]);
   });
 });
 
 describe("the doors of a package", () => {
   it("is not needed inside the package itself", () => {
-    expect(failuresOf("packages/core/src/a.ts", 'import "./b/c.ts";')).toEqual([]);
+    expect(rulesBrokenBy("packages/core/src/a.ts", 'import "./b/c.ts";')).toEqual([]);
   });
 
   it.each(["app/vite.config.ts", "scripts/a.ts", "app/src/main.web.ts"])(
     "is needed by %s, which is in no layer",
     (path) => {
-      expect(failuresOf(path, 'import "@app/core/src/clamp.ts";')).toEqual(["package doors"]);
+      expect(rulesBrokenBy(path, 'import "@app/core/src/clamp.ts";')).toEqual(["package doors"]);
     },
   );
 
   it("tells a package without a door how to get one", () => {
-    const [line] = findFailures({ "app/src/main.web.ts": 'import "@app/app";' });
+    const [line] = findFailuresExceptDeadFiles({ "app/src/main.web.ts": 'import "@app/app";' });
 
     expect(line).toContain("It has no door yet; a new door is a line under");
     expect(line).toContain("app/package.json");
   });
 
   it("lets a test outside the layers in, for it may import anything", () => {
-    expect(failuresOf("tests/e2e/a.spec.ts", 'import "../../packages/core/src/a.ts";')).toEqual([]);
+    expect(rulesBrokenBy("tests/e2e/a.spec.ts", 'import "../../packages/core/src/a.ts";')).toEqual(
+      [],
+    );
   });
 });
 
@@ -108,22 +120,85 @@ describe("imports nobody can follow", () => {
     },
     { name: "a path put together", code: "void import(`../../features/${name}/index.ts`);" },
   ])("are refused: $name", ({ code }) => {
-    expect(failuresOf(REGISTRY, code)).toEqual(["readable imports"]);
+    expect(rulesBrokenBy(REGISTRY, code)).toEqual(["readable imports"]);
   });
 
   it.each(["vite/client", "vite", "node:fs", "fs", "cloudflare:workers", "virtual:pwa-register"])(
     "do not include %s",
     (address) => {
-      expect(failuresOf("edge/src/a.ts", `import "${address}";`)).toEqual([]);
+      expect(rulesBrokenBy("scripts/a.ts", `import "${address}";`)).toEqual([]);
     },
   );
 
   it("may name any package in a test outside the layers", () => {
-    expect(failuresOf("tests/e2e/a.spec.ts", 'import "left-pad";')).toEqual([]);
+    expect(rulesBrokenBy("tests/e2e/a.spec.ts", 'import "left-pad";')).toEqual([]);
   });
 
   it("may be put together in a test and in a script, which do not ship", () => {
-    expect(failuresOf("packages/core/src/a.test.ts", "void import(name);")).toEqual([]);
-    expect(failuresOf("scripts/a.ts", "void import(name);")).toEqual([]);
+    expect(rulesBrokenBy("packages/core/src/a.test.ts", "void import(name);")).toEqual([]);
+    expect(rulesBrokenBy("scripts/a.ts", "void import(name);")).toEqual([]);
+  });
+});
+
+describe("the host folder of a library", () => {
+  const settings = {
+    "structure.config.json": changeSettings({
+      libraries: {
+        dexie: ["packages/platform/src/storage", "packages/platform/src/files"],
+        "@capacitor/app": ["packages/platform/src/window"],
+      },
+    }),
+    "packages/platform/package.json":
+      '{ "name": "@app/platform", "dependencies": { "dexie": "4.4.7", "ky": "2.0.0", "@capacitor/app": "8.0.0" } }',
+  };
+
+  it.each([
+    { path: "packages/platform/src/storage/a.ts", address: "dexie" },
+    { path: "packages/platform/src/files/a.ts", address: "dexie" },
+    { path: "packages/platform/src/window/a.ts", address: "@capacitor/app/web" },
+  ])("may import it: $address in $path", ({ path, address }) => {
+    expect(findBrokenRules({ ...settings, [path]: `import "${address}";` })).toEqual([]);
+  });
+
+  it.each([
+    { path: "packages/platform/src/net/a.ts", address: "dexie" },
+    { path: "packages/platform/src/net/a.ts", address: "dexie/import-wrapper.mjs" },
+    { path: "packages/platform/src/storage-extra/a.ts", address: "dexie" },
+  ])("alone may import it, not $address in $path", ({ path, address }) => {
+    const files = { ...settings, [path]: `import type {} from "${address}";` };
+
+    expect(findFailuresExceptDeadFiles(files)).toEqual([
+      expect.stringContaining(
+        "only packages/platform/src/storage, packages/platform/src/files may import dexie. Use what is offered there",
+      ),
+    ]);
+  });
+
+  it.each(["ky", "node:fs", "fs/promises", "cloudflare:workers"])(
+    "has to be chosen before %s ships",
+    (address) => {
+      const files = { ...settings, "packages/platform/src/net/a.ts": `import "${address}";` };
+
+      expect(findFailuresExceptDeadFiles(files)).toEqual([
+        expect.stringMatching(
+          /host folders — .* nobody has decided .* under "libraries" in structure\.config\.json/,
+        ),
+      ]);
+    },
+  );
+
+  it.each(["app/src/start-app.ts", "packages/platform/src/net/a.config.ts"])(
+    "has to be chosen for %s too, which ships",
+    (path) => {
+      expect(findBrokenRules({ ...settings, [path]: 'import "ky";' })).toEqual(["host folders"]);
+    },
+  );
+
+  it.each([
+    "packages/platform/src/net/a.test.ts",
+    "packages/platform/vite.config.ts",
+    "scripts/a.ts",
+  ])("does not matter for %s, which never ships", (path) => {
+    expect(findFailuresExceptDeadFiles({ ...settings, [path]: 'import "ky";' })).toEqual([]);
   });
 });

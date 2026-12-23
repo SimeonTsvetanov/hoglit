@@ -18,14 +18,14 @@ The table `profile_record` (`edge/migrations/`): account, kind, id and the recor
 an email, a password or a book file (P12).
 
 ## Switches
-Free. Build: without its line in `edge/src/routes/index.ts` the server has no such address. The reader then notices that
+Free. Build: without its line in `edge/src/routes/list.ts` the server has no such address. The reader then notices that
 nothing new is saved on the server; every phone keeps its own copy and sends it later.
 
 ## How to extend it
 **To add a query,** add a function to `records.ts` that takes the `Reader` and names the account in its SQL. Values go
 through `bind`; SQL built from values does not compile.
 
-**To add a route** (the socket `ServerRoute`), follow the recipe at the top of `edge/src/routes/index.ts`.
+**To add a route** (the socket `ServerRoute`), follow the recipe at the top of `edge/src/routes/list.ts`.
 
 **To change the table,** add the next numbered file to `edge/migrations`. A released one is never edited.
 

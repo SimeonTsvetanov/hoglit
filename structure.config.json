@@ -31,5 +31,13 @@
     "scripts/licences/main.ts",
     "scripts/structure/main.ts"
   ],
-  "documents": { "AGENTS.md": 60, "STATUS.md": 30 }
+  "documents": { "AGENTS.md": 60, "STATUS.md": 30 },
+  "libraries": {
+    "hono": ["edge/src"],
+    "zod": ["packages/core", "packages/platform", "app/src", "edge/src"]
+  },
+  "awaited": [
+    { "rule": "dead files", "file": "app/src/modules.ts", "task": "T-11" },
+    { "rule": "dead files", "file": "app/src/start-app.ts", "task": "T-11" }
+  ]
 }

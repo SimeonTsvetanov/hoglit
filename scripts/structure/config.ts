@@ -1,4 +1,4 @@
-// Reads structure.config.json: which folder is which layer, and what each layer may import.
+// Reads structure.config.json: which folder is which layer, who may import what, and which findings still wait.
 // A misspelt key or layer name would switch a rule off without a sound, so the loader refuses both.
 import { posix } from "node:path";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
@@ -27,6 +27,15 @@ export interface Layer {
   readonly mayImport: readonly LayerName[];
 }
 
+/** A finding about a whole file that a coming task will settle. Until then it is shown and does not fail. */
+export interface AwaitedFinding {
+  /** The name of the rule, as the report prints it: `dead files`. */
+  readonly rule: string;
+  readonly file: string;
+  /** The task of docs/PLAN.md that settles it: `T-11`. */
+  readonly task: string;
+}
+
 /** Everything the structure check has to be told about this repository. */
 export interface StructureConfig {
   readonly layers: readonly Layer[];
@@ -36,10 +45,14 @@ export interface StructureConfig {
   readonly entries: readonly string[];
   /** Documents that must exist, each with the most lines it may have. */
   readonly documents: ReadonlyMap<string, number>;
+  /** Each outside library that ships, with the only places that may import it. Most have one, their host folder. */
+  readonly libraries: ReadonlyMap<string, readonly string[]>;
+  readonly awaited: readonly AwaitedFinding[];
 }
 
-const CONFIG_KEYS = ["layers", "noLayer", "entries", "documents"];
+const CONFIG_KEYS = ["layers", "noLayer", "entries", "documents", "libraries", "awaited"];
 const LAYER_KEYS = ["name", "path", "mayImport"];
+const AWAITED_KEYS = ["rule", "file", "task"];
 
 /**
  * Returns the settings in the text of `structure.config.json`.
@@ -58,6 +71,8 @@ export function parseConfig(text: string): StructureConfig {
     noLayer: readPaths(config["noLayer"], '"noLayer"'),
     entries: readPaths(config["entries"], '"entries"'),
     documents: readDocuments(config["documents"]),
+    libraries: readLibraries(config["libraries"]),
+    awaited: readAwaited(config["awaited"]),
   };
 }
 
@@ -121,6 +136,34 @@ function readDocuments(value: unknown): ReadonlyMap<string, number> {
       return [path, limit];
     }),
   );
+}
+
+function readLibraries(value: unknown): ReadonlyMap<string, readonly string[]> {
+  if (!isObject(value)) refuse('"libraries" must be an object, like { "zod": ["packages/core"] }');
+  return new Map(
+    Object.entries(value).map(([name, places]) => {
+      const place = `"${name}" in "libraries"`;
+      const folders = readPaths(places, place);
+      if (folders.length === 0) refuse(`${place} names no folder. Write the one that wraps it`);
+      return [name, folders];
+    }),
+  );
+}
+
+function readAwaited(value: unknown): readonly AwaitedFinding[] {
+  if (!Array.isArray(value)) refuse('"awaited" must be a list, empty when nothing waits');
+  return value.map((finding: unknown, index) => {
+    const place = `finding ${String(index + 1)} in "awaited"`;
+    if (!isObject(finding)) refuse(`${place} must be an object with ${quoteAll(AWAITED_KEYS)}`);
+    refuseUnknownKeys(finding, AWAITED_KEYS, place);
+    const { rule, file, task } = finding;
+    if (typeof rule !== "string") refuse(`${place} needs "rule", the name in the report`);
+    // Without a task nobody would come back to it.
+    if (typeof task !== "string" || !/^T-\d+$/.test(task)) {
+      refuse(`"task" of ${place} says ${show(task)}. Name the task that settles it, like "T-11"`);
+    }
+    return { rule, file: readPath(file, `"file" of ${place}`), task };
+  });
 }
 
 function refuseUnknownKeys(

@@ -552,6 +552,23 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
 - 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
   no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.
+- 2026-12-23 · T-05, the rules between modules. (1) They joined the structure check: one command, one report, and the
+  step `module-check` of `pnpm verify` is not made. This changes departure 9 of the plan approved on 2026-12-22. (2) A
+  module is a folder with a `module.ts`, and its id is its layer and its folder. None lies inside another, and an
+  `index.ts` stands only in a module or as the door "." of a package. (3) A module imports only modules that its `needs`
+  name, and the check reads them from `module.ts` as plain texts. (4) There are no warnings any more: every finding
+  fails. What has to wait for a task is named with it under `awaited`, and that line fails once it is settled. (5) The
+  list library → folder is data in `structure.config.json`, not a lint rule, and an unlisted library may not ship. (6)
+  Core uses no `Date` at all, not even `new Date(value)` or a `Date` as an argument, and no `Intl.DateTimeFormat`. (7) A
+  feature's tests import no other feature either; tests may use bodies and modules that `needs` do not name. · (1) Both
+  would read the same imports. (2) The folder of a module has no fixed depth (`engines/formats/epub`), and shared
+  folders such as `edge/src/routes` are no modules. A copied id or a module inside another would pass for that one, and
+  a door without a manifest would escape every rule. (3) The registry, the documents and the removal test trust `needs`,
+  and a missing one stays invisible until a module is off. (4) A warning that nobody has to act on is soon a list that
+  nobody reads. (5) One place to look, and the message can say where to add it. (6) The day and the hour of a `Date`
+  depend on the time zone of the device, so the same facts would give other numbers on another phone; one rule without
+  an exception is also easier to remember. (7) A test of notes that needs the statistics breaks when the statistics are
+  deleted. Not checked: a need that no import uses, because a module may use another only through a port or an event.
 - 2026-12-23 · T-10, storage. (1) A storage body writes only a `StorageDevice` (get, get all, replace in one step,
   remove); `createStorage` makes the port from it. (2) A device keeps records as objects under their full key; the
   memory body turns them into JSON text by itself. (3) The name of a kind may not hold a colon. (4) A field the kind

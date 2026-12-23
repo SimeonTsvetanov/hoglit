@@ -127,8 +127,9 @@ flowchart BT
 
 ## 2. The six rules that keep it modular
 
-1. **One door per module.** A module is one folder with one `index.ts`. Nothing else in it can be
-   imported from outside. `pnpm structure` holds it for packages, `module-check` (T-05) for modules.
+1. **One door per module.** A module is one folder with one door, its `index.ts`. In `packages/platform`
+   a body and a kit have a named door each (PLAN §3). Nothing else in the folder can be imported from
+   outside; `pnpm structure` holds it.
 2. **Features never import features.** They talk through events (§4) and slots. The hedgehog hears
    `session.ended`; the reader does not know that a hedgehog exists.
 3. **Engines and platform code sit behind our own interfaces.** Swapping the EPUB engine or going
@@ -147,6 +148,7 @@ flowchart BT
 app/src/features/notes/
   README.md      what it does, what it listens to, how to remove it (≤ 40 lines)
   index.ts       the only door: exports the manifest
+  module.ts      the manifest itself
   state.ts       its data and actions
   ui/            its components
   words/         en.json · bg.json

@@ -1,27 +1,52 @@
 // The rules about one import at a time: which layer it reaches, by which way, and whether anybody can tell.
 import { packageOf, type WorkspacePackage } from "./packages.ts";
-import { isSourcePath } from "./paths.ts";
+import { isInside, isSourcePath, isToolSettings } from "./paths.ts";
 import { layerOf, type Repository, type ResolvedImport, type SourceFile } from "./repository.ts";
 import { isFreeTest, judgeEveryImport, type Rule } from "./rule.ts";
 
 /** An import goes only to a layer that structure.config.json allows. */
 export const layerBoundaries: Rule = {
   name: "layer boundaries",
-  level: "FAIL",
   find: judgeEveryImport(judgeDirection),
 };
 
 /** Another package is entered through one of its doors: never by a path, never past the doors. */
 export const packageDoors: Rule = {
   name: "package doors",
-  level: "FAIL",
   find: judgeEveryImport(judgeDoor),
 };
 
-/** Every import can be followed, or the two rules above would be blind to it. */
+/**
+ * An outside library that ships is imported only in its host folder, which wraps it (PLAN §4), so that replacing the
+ * library changes one folder.
+ */
+export const hostFolders: Rule = {
+  name: "host folders",
+  find: judgeEveryImport(({ target }, from, { config, workspace }) => {
+    const ships =
+      !from.isTest &&
+      !isToolSettings(from.path) &&
+      packageOf(from.path, workspace.packages) !== undefined;
+    if (target.kind !== "outside" || !ships) return undefined;
+    const hosts = config.libraries.get(target.library);
+    if (hosts === undefined) {
+      return (
+        `nobody has decided who may import ${target.library}. Name it under "libraries" in structure.config.json, ` +
+        "with the one folder that wraps it."
+      );
+    }
+    if (hosts.some((host) => isInside(from.path, host))) return undefined;
+    return (
+      `only ${hosts.join(", ")} may import ${target.library}. Use what is offered there, or add what is missing ` +
+      "there. When the library is part of the language of this layer too (docs/PLAN.md §4), add the folder under " +
+      '"libraries" in structure.config.json.'
+    );
+  }),
+};
+
+/** Every import can be followed, or the other rules would be blind to it. */
 export const readableImports: Rule = {
   name: "readable imports",
-  level: "FAIL",
   find: judgeEveryImport(({ target }, from) => {
     if (isFreeTest(from)) return undefined;
     if (target.kind === "unknown") {
@@ -38,14 +63,20 @@ export const readableImports: Rule = {
   }),
 };
 
-function judgeDirection(
+/**
+ * Says why a layer may not import what it reaches, or `undefined` when it may.
+ *
+ * @remarks
+ * Other rules ask first and stay silent then: one mistake, one line.
+ */
+export function judgeDirection(
   { target, form }: ResolvedImport,
   { layer }: SourceFile,
   { config }: Repository,
 ): string | undefined {
   if (layer === undefined || target.kind !== "ours") return undefined;
-  const reached = layerOf(target.path, config);
-  if (reached === undefined) {
+  const reachedLayer = layerOf(target.path, config);
+  if (reachedLayer === undefined) {
     // The address of a sample book or a picture is data. The address of a script starts code.
     if (form === "address" && !isSourcePath(target.path)) return undefined;
     return (
@@ -53,10 +84,10 @@ function judgeDirection(
       "Move what you need into a layer, or let it arrive as an argument."
     );
   }
-  if (reached === layer || layer.mayImport.includes(reached.name)) return undefined;
+  if (reachedLayer === layer || layer.mayImport.includes(reachedLayer.name)) return undefined;
   const allowed = layer.mayImport.length === 0 ? "no other layer" : layer.mayImport.join(", ");
   return (
-    `${layer.name} may not import ${reached.name}; it may import ${allowed}. ` +
+    `${layer.name} may not import ${reachedLayer.name}; it may import ${allowed}. ` +
     "Move the shared part to a layer both may import, or let it arrive as an argument."
   );
 }
@@ -68,16 +99,15 @@ function judgeDoor(
 ): string | undefined {
   const { target } = imported;
   if (target.kind !== "ours" || target.way === "door" || isFreeTest(from)) return undefined;
-  // One mistake, one line: an import that is not allowed at all needs no advice about its door.
   if (judgeDirection(imported, from, repository) !== undefined) return undefined;
   const { packages } = repository.workspace;
-  const reached = packageOf(target.path, packages);
-  if (reached === undefined) return undefined;
+  const reachedPackage = packageOf(target.path, packages);
+  if (reachedPackage === undefined) return undefined;
   if (target.way === "inside") {
-    return `this is the inside of ${reached.name}, not a door. ${adviseDoor(reached)}`;
+    return `this is the inside of ${reachedPackage.name}, not a door. ${adviseDoor(reachedPackage)}`;
   }
-  if (reached === packageOf(from.path, packages)) return undefined;
-  return `the path leaves its own package and enters ${reached.name} from behind. ${adviseDoor(reached)}`;
+  if (reachedPackage === packageOf(from.path, packages)) return undefined;
+  return `the path leaves its own package and enters ${reachedPackage.name} from behind. ${adviseDoor(reachedPackage)}`;
 }
 
 function adviseDoor({ doors, folder }: WorkspacePackage): string {

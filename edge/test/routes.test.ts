@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 import { defineRoute, type RouteAnswer, type ServerRoute } from "../src/route.ts";
-import { ROUTES } from "../src/routes/index.ts";
+import { ROUTES } from "../src/routes/list.ts";
 import { openRouteBench, type RouteSample } from "./support/route-bench.ts";
 import { ROUTE_KIT } from "./support/route-kit.ts";
 

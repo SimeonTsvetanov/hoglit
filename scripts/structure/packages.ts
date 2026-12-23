@@ -61,6 +61,22 @@ export function packageOf(
   return packages.find(({ folder }) => isInside(path, folder));
 }
 
+/**
+ * Returns the files behind the doors of packages, seen from the root.
+ *
+ * @param isMeant - Chooses the doors by their names without the package: `storage/memory`, or `""` for the door ".".
+ */
+export function filesBehindDoors(
+  packages: readonly WorkspacePackage[],
+  isMeant: (door: string) => boolean,
+): ReadonlySet<string> {
+  return new Set(
+    packages.flatMap(({ name, doors }) =>
+      [...doors].flatMap(([door, file]) => (isMeant(door.slice(name.length + 1)) ? [file] : [])),
+    ),
+  );
+}
+
 function readPackage(
   manifest: Readonly<Record<string, unknown>>,
   folder: string,

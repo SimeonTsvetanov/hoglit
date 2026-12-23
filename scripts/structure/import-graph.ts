@@ -1,6 +1,8 @@
 // The rules about the web of all imports: files that import each other in a circle, and files nobody imports.
+import { filesBehindDoors } from "./packages.ts";
+import { isToolSettings } from "./paths.ts";
 import type { Repository, SourceFile } from "./repository.ts";
-import type { Rule } from "./rule.ts";
+import { describeFile, type Rule } from "./rule.ts";
 
 /** Which files a file loads when it runs. */
 type ImportGraph = ReadonlyMap<string, ReadonlySet<string>>;
@@ -15,27 +17,27 @@ type ImportGraph = ReadonlyMap<string, ReadonlySet<string>>;
  */
 export const importCycles: Rule = {
   name: "import cycles",
-  level: "FAIL",
   find: ({ sources }) =>
-    findCycles(buildGraph(sources)).map(
-      (cycle) =>
+    findCycles(buildGraph(sources)).map((cycle) => ({
+      text:
         `${[...cycle, cycle[0]].join(" → ")}: these files need each other. ` +
         "Move what they share into a file of its own that imports none of them.",
-    ),
+    })),
 };
 
 /** Every file is imported by more than its own test, or something outside the code starts it. */
 export const deadFiles: Rule = {
   name: "dead files",
-  level: "WARN",
   find: (repository) => {
     const alive = listImportedFiles(repository);
     return repository.sources
       .filter((source) => !alive.has(source.path) && !isStartedFromOutside(source, repository))
-      .map(
-        ({ path }) =>
-          `${path} is imported by nothing but tests. Delete it, import it, or, when a page or a command starts it, ` +
-          'add it to "entries" in structure.config.json.',
+      .map(({ path }) =>
+        describeFile(
+          path,
+          "is imported by nothing but tests. Import it or delete it. When only tests need it, move it into a folder " +
+            'test/; when a page or a command starts it, add it to "entries" in structure.config.json.',
+        ),
       );
   },
 };
@@ -77,7 +79,7 @@ function buildGraph(sources: readonly SourceFile[]): ImportGraph {
 }
 
 function listImportedFiles({ sources, workspace }: Repository): ReadonlySet<string> {
-  const doors = workspace.packages.flatMap((own) => [...own.doors.values()]);
+  const doors = filesBehindDoors(workspace.packages, () => true);
   const imported = sources
     .filter(({ isTest }) => !isTest)
     .flatMap(({ path, imports }) =>
@@ -87,7 +89,7 @@ function listImportedFiles({ sources, workspace }: Repository): ReadonlySet<stri
   return new Set([...doors, ...imported]);
 }
 
-/** A test is started by Vitest or Playwright, `*.config.*` by its tool, `*.d.ts` is read by the compiler. */
+/** A test is started by Vitest or Playwright, the settings of a tool by that tool; `*.d.ts` is read by the compiler. */
 function isStartedFromOutside({ path, isTest }: SourceFile, { config }: Repository): boolean {
-  return isTest || /\.config\.[cm]?[jt]s$|\.d\.ts$/.test(path) || config.entries.includes(path);
+  return isTest || isToolSettings(path) || path.endsWith(".d.ts") || config.entries.includes(path);
 }

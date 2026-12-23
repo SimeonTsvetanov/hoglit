@@ -2,7 +2,11 @@
 import { posix } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LAYER_NAMES, type LayerName } from "./config.ts";
-import { findFailures, makeRepository } from "./test/made-up-repository.ts";
+import {
+  findFailuresExceptDeadFiles,
+  makeModule,
+  makeRepository,
+} from "./test/made-up-repository.ts";
 
 /** The table of PLAN §2, written a second time on purpose: loosening the settings has to break a test. */
 const MAY_IMPORT: Readonly<Record<LayerName, readonly LayerName[]>> = {
@@ -19,8 +23,8 @@ const FILES: Readonly<Record<LayerName, string>> = {
   core: "packages/core/src/a.ts",
   platform: "packages/platform/src/a.ts",
   engine: "packages/engines/src/a.ts",
-  shell: "app/src/shell/registry/a.ts",
-  feature: "app/src/features/notes/a.ts",
+  shell: "app/src/shell/registry/index.ts",
+  feature: "app/src/features/notes/index.ts",
   edge: "edge/src/a.ts",
 };
 
@@ -32,6 +36,12 @@ const PACKAGE_NAMES: Readonly<Partial<Record<LayerName, string>>> = {
   edge: "@app/edge",
 };
 
+/** In app/ every file is in a module. The feature names the module of the shell that it uses. */
+const MODULES = {
+  ...makeModule("app/src/shell/registry", "shell.registry"),
+  ...makeModule("app/src/features/notes", "feature.notes", ["shell.registry"]),
+};
+
 const directions = LAYER_NAMES.flatMap((from) =>
   LAYER_NAMES.filter((to) => to !== from).map((to) => ({ from, to })),
 );
@@ -39,7 +49,7 @@ const directions = LAYER_NAMES.flatMap((from) =>
 /** Returns the failures of a file in one layer that imports another layer. */
 function importAcross(from: LayerName, to: LayerName): readonly string[] {
   const address = PACKAGE_NAMES[to] ?? posix.relative(posix.dirname(FILES[from]), FILES[to]);
-  return findFailures({ [FILES[from]]: `import "${address}";` });
+  return findFailuresExceptDeadFiles({ ...MODULES, [FILES[from]]: `import "${address}";` });
 }
 
 describe("the layers of this repository", () => {

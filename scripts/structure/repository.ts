@@ -4,6 +4,7 @@ import { posix } from "node:path";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 import ts from "typescript";
 import { CONFIG_FILE, parseConfig, type Layer, type StructureConfig } from "./config.ts";
+import { readModule, type Module } from "./modules.ts";
 import { readWorkspace, type Workspace } from "./packages.ts";
 import { isInside, isSourcePath, isTestPath } from "./paths.ts";
 import { resolveImport, type Target } from "./resolve-import.ts";
@@ -32,6 +33,7 @@ export interface SourceFile {
 export interface Repository {
   readonly config: StructureConfig;
   readonly workspace: Workspace;
+  readonly modules: readonly Module[];
   readonly sources: readonly SourceFile[];
   readonly texts: FileTexts;
 }
@@ -42,8 +44,8 @@ const OMITTED_ENDINGS = [".ts", ".tsx", "/index.ts"];
 /**
  * Reads the texts of a repository.
  *
- * @throws {@link ExpectedFailure} when the settings or a package.json are missing or wrong, or when there is no source
- * file at all. An empty repository would pass every rule, so it is refused instead of being believed.
+ * @throws {@link ExpectedFailure} when the settings, a package.json or a manifest are missing or wrong, or when there is
+ * no source file at all. An empty repository would pass every rule, so it is refused instead of being believed.
  */
 export function readRepository(texts: FileTexts): Repository {
   const settings = texts.get(CONFIG_FILE);
@@ -64,7 +66,11 @@ export function readRepository(texts: FileTexts): Repository {
       "there is no TypeScript or JavaScript file to check: run the check at the root of the repository",
     );
   }
-  return { config, workspace, sources, texts };
+  const modules = [...texts]
+    .filter(([path]) => posix.basename(path) === "module.ts" && !isTestPath(path))
+    .filter(([path]) => layerOf(path, config) !== undefined)
+    .map(([path, text]) => readModule(path, text));
+  return { config, workspace, modules, sources, texts };
 }
 
 /** Returns the layer a path belongs to, or `undefined` when it belongs to none. */
@@ -75,7 +81,7 @@ export function layerOf(path: string, { layers }: StructureConfig): Layer | unde
 function readSource(
   path: string,
   text: string,
-  { config, workspace, texts }: Omit<Repository, "sources">,
+  { config, workspace, texts }: Omit<Repository, "sources" | "modules">,
 ): SourceFile {
   // The third argument sets the language level, the fourth lets a node know what it is part of.
   const parsed = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);

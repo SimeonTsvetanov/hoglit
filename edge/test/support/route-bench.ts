@@ -1,5 +1,5 @@
 // Prepares the bench on which the route kit tries one route: two readers, each with one record.
-import { ROUTES } from "../../src/routes/index.ts";
+import { ROUTES } from "../../src/routes/list.ts";
 import type { ServerRoute } from "../../src/route.ts";
 import { insertProfileRow } from "../profile/rows.ts";
 import type { RouteBench } from "./route-kit.ts";

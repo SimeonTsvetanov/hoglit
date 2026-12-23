@@ -1,13 +1,26 @@
 // What a rule of the structure check is. A new rule is one constant of this type and one line in rules.ts.
 import type { Repository, ResolvedImport, SourceFile } from "./repository.ts";
 
-/** One rule: a name for the report, how serious a finding is, and the search itself. */
+/** One thing that is wrong. */
+export interface Finding {
+  /** What the report prints: where it is, what is wrong there and what to do. */
+  readonly text: string;
+  /** The file, when the finding is about the whole of it. Only such a finding can wait for a task (`awaited`). */
+  readonly file?: string;
+}
+
+/**
+ * One rule: a name for the report, and the search itself. Every finding fails the check: a warning that nobody has to
+ * act on is soon a list that nobody reads.
+ */
 export interface Rule {
   readonly name: string;
-  /** `FAIL` makes the command fail. `WARN` is only printed, until T-05 lets a warning fail too. */
-  readonly level: "FAIL" | "WARN";
-  /** Returns one sentence per finding: the place, what is wrong there, and what to do. */
-  readonly find: (repository: Repository) => readonly string[];
+  readonly find: (repository: Repository) => readonly Finding[];
+}
+
+/** Returns a finding about a whole file. The problem goes on after the path: `is in no module. Move it …`. */
+export function describeFile(file: string, problem: string): Finding {
+  return { file, text: `${file} ${problem}` };
 }
 
 /** Says what is wrong with one import, or `undefined` when it is fine. */
@@ -26,9 +39,14 @@ export function judgeEveryImport(judge: ImportJudge): Rule["find"] {
         const { line } = imported;
         return problem === undefined
           ? []
-          : [`${from.path}:${String(line)} imports ${nameOf(imported)}: ${problem}`];
+          : [{ text: `${from.path}:${String(line)} imports ${nameOf(imported)}: ${problem}` }];
       }),
     );
+}
+
+/** Returns the path an import of our own code reaches: the source file, or for data the place that was named. */
+export function reachedPath({ target, file }: ResolvedImport): string | undefined {
+  return target.kind === "ours" ? (file ?? target.path) : undefined;
 }
 
 /** Says whether a file is a test outside the layers, for example a flow through the whole app: it may import anything. */

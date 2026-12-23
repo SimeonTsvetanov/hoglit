@@ -1,5 +1,5 @@
 // ESLint flat config: the promises of docs/PLAN.md §2 and §6 that a linter can keep. Formatting is Prettier's job.
-// Rules between layers are the work of scripts/structure; rules between modules arrive with T-05.
+// Rules between layers and between modules are the work of scripts/structure.
 // The promises that a comment or a type package could switch off without a sound are tested in scripts/lint.test.ts.
 import { builtinModules } from "node:module";
 import js from "@eslint/js";
@@ -40,8 +40,28 @@ const NO_LATER_IMPORT = {
     "Import at the top of the file: a later import could bring Node into core without lint seeing it.",
 };
 
+/**
+ * All of `Date`, not only the calls that read the clock: the day and the hour of `new Date(value)` depend on the time
+ * zone of the device, so the same facts would give other numbers on another phone. The type is refused as well, because
+ * a `Date` that arrives as an argument gives the same day and hour.
+ */
+const NO_CLOCK =
+  "Core reads no clock and no time zone: let the moment arrive as a number or an ISO text, " +
+  "or as the day it falls on for the reader.";
+
 const HTML_SINK =
   "This turns text into HTML, so a book or a note could run code: use textContent or build elements.";
+const NO_HTML_SINKS = [
+  ...["innerHTML", "outerHTML", "insertAdjacentHTML", "srcdoc"].map((property) => ({
+    property,
+    message: HTML_SINK,
+  })),
+  ...["write", "writeln"].map((property) => ({
+    object: "document",
+    property,
+    message: HTML_SINK,
+  })),
+];
 
 export default defineConfig(
   { ignores: ["**/dist/**", "**/.tsbuild/**", "coverage/**", ...BROKEN_ON_PURPOSE] },
@@ -82,18 +102,7 @@ export default defineConfig(
       "no-eval": "error",
       "no-new-func": "error",
       "no-script-url": "error",
-      "no-restricted-properties": [
-        "error",
-        ...["innerHTML", "outerHTML", "insertAdjacentHTML", "srcdoc"].map((property) => ({
-          property,
-          message: HTML_SINK,
-        })),
-        ...["write", "writeln"].map((property) => ({
-          object: "document",
-          property,
-          message: HTML_SINK,
-        })),
-      ],
+      "no-restricted-properties": ["error", ...NO_HTML_SINKS],
       // Naming; object keys stay free for word keys, headers and JSON shapes
       "@typescript-eslint/naming-convention": [
         "error",
@@ -114,17 +123,22 @@ export default defineConfig(
   {
     // Stays below the line above: the later list wins, and a file of core called `a.config.ts` obeys core.
     //
-    // The compiler already refuses these names, because core has no types for them. These rules still hold when an
-    // outside package brings such types in. `Date` and `Math.random`, which the language itself offers, follow in T-05.
+    // The compiler already refuses the names of the browser and of Node, because core has no types for them. These
+    // rules still hold when an outside package brings such types in. `Date`, `Intl` and `Math` belong to the language.
     files: ["packages/core/**"],
     rules: {
       "no-restricted-globals": [
         "error",
+        { name: "Date", message: NO_CLOCK },
         // Through globalThis every other name could be reached unseen.
         ...["globalThis", ...Object.keys({ ...globals.browser, ...globals.node })].map((name) => ({
           name,
           message: CORE_ONLY_CALCULATES,
         })),
+      ],
+      "@typescript-eslint/no-restricted-types": [
+        "error",
+        { types: { Date: { message: NO_CLOCK } } },
       ],
       "no-restricted-imports": [
         "error",
@@ -136,7 +150,19 @@ export default defineConfig(
           patterns: [{ regex: "^node:", message: CORE_ONLY_CALCULATES }],
         },
       ],
-      // This list replaces the one above, so it repeats the exports.
+      // This list and the next replace the ones above, so they repeat them.
+      "no-restricted-properties": [
+        "error",
+        ...NO_HTML_SINKS,
+        {
+          object: "Math",
+          property: "random",
+          message:
+            "Core draws no random number: let it arrive as an argument, so that a test can repeat the case.",
+        },
+        // Without an argument it formats the present moment, and unless told otherwise in the time zone of the device.
+        { object: "Intl", property: "DateTimeFormat", message: NO_CLOCK },
+      ],
       "no-restricted-syntax": [
         "error",
         NO_STAR_EXPORT,

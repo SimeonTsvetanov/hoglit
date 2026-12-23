@@ -7,8 +7,8 @@ import type { WrittenImport } from "./written-imports.ts";
 /** Where an import leads. */
 export type Target =
   | OurTarget
-  /** An outside package, or a module of Node, Cloudflare or Vite. Which layer may use which is not asked here. */
-  | { readonly kind: "outside" }
+  /** An outside package, `zod` for "zod/mini", or a module of Node, Cloudflare or Vite, such as `node:fs`. */
+  | { readonly kind: "outside"; readonly library: string }
   /** Nothing we know: a short name somebody set up, a package nobody declared, a web address. */
   | { readonly kind: "unknown" }
   /** The whole path does not stand in the file. */
@@ -38,8 +38,8 @@ const SCHEME = /^(node|cloudflare|virtual):/;
  */
 export function resolveImport(written: WrittenImport, from: string, workspace: Workspace): Target {
   if (written.form === "computed") return { kind: "computed" };
-  // Vite reads "./worker.ts?worker" as ./worker.ts with a wish.
-  const address = written.specifier.replace(/\?.*$/, "");
+  // Vite reads "./worker.ts?worker" as ./worker.ts with a wish. A "?" in a folder is part of a pattern: "../loo?/a.ts".
+  const address = written.specifier.replace(/\?[^/]*$/, "");
   if (/^\.{1,2}(\/|$)/.test(address)) {
     const path = posix.join(posix.dirname(from), address).replace(/\/$/, "");
     // pnpm links our packages into node_modules, so such a path would pass the doors without leaving the folder.
@@ -55,11 +55,10 @@ export function resolveImport(written: WrittenImport, from: string, workspace: W
     const path = posix.join(own.folder, address.slice(own.name.length));
     return { kind: "ours", path, way: "inside" };
   }
+  const library = packageNameIn(address);
   const isKnown =
-    SCHEME.test(address) ||
-    isBuiltin(address) ||
-    workspace.outsidePackages.has(packageNameIn(address));
-  return { kind: isKnown ? "outside" : "unknown" };
+    SCHEME.test(address) || isBuiltin(address) || workspace.outsidePackages.has(library);
+  return isKnown ? { kind: "outside", library } : { kind: "unknown" };
 }
 
 /** `vitest/config` is in the package `vitest`, `@eslint/js/x` in `@eslint/js`. */

@@ -2,7 +2,7 @@
 import { createServer } from "../../src/create-server.ts";
 import type { Environment, RateLimiter } from "../../src/environment.ts";
 import type { ServerRoute } from "../../src/route.ts";
-import { ROUTES } from "../../src/routes/index.ts";
+import { ROUTES } from "../../src/routes/list.ts";
 import type { ErrorBody } from "../../src/server-errors.ts";
 import type { SignInCheck } from "../../src/sign-in.ts";
 import { openTestDatabase, type TestDatabase } from "./sqlite-database.ts";

@@ -1,8 +1,9 @@
-// The structure check, `pnpm structure`: do the imports of the repository keep to the six layers?
+// The structure check, `pnpm structure`: do the imports of the repository keep to the six layers and to the doors of
+// the modules?
 //
 // It started as structure-check.mjs of the forge (simeonts-microapp-forge, engineering → structure §8), read on
 // 2026-12-22 at commit 5d22acb, and keeps most of its rules and the shape of its report. Rewritten in TypeScript
-// for six layers, package doors and the TypeScript parser. What was left out, what differs and why: docs/STACK.md,
+// for six layers, package doors, modules and the TypeScript parser. What was left out, what differs and why: docs/STACK.md,
 // "The structure check".
 //
 // Usage: node scripts/structure/main.ts   (at the root of the repository)

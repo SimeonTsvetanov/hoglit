@@ -1,14 +1,14 @@
 // Runs the real command on a small repository on disk.
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { RULES } from "./rules.ts";
+import { changeSettings } from "./test/made-up-repository.ts";
 
 const COMMAND = fileURLToPath(new URL("main.ts", import.meta.url));
-const SETTINGS = fileURLToPath(new URL("../../structure.config.json", import.meta.url));
 const CORE = "packages/core/src/index.ts";
 
 describe("the structure check", () => {
@@ -16,7 +16,7 @@ describe("the structure check", () => {
 
   beforeEach(() => {
     folder = mkdtempSync(join(tmpdir(), "structure-"));
-    cpSync(SETTINGS, join(folder, "structure.config.json"));
+    write("structure.config.json", changeSettings({}));
     write("AGENTS.md", "");
     write("STATUS.md", "");
     write("packages/core/package.json", '{"name":"@app/core","exports":{".":"./src/index.ts"}}');
@@ -43,7 +43,7 @@ describe("the structure check", () => {
 
     expect(status).toBe(0);
     expect(stdout).toContain("PASS  layer boundaries\n");
-    expect(stdout).toContain(`structure: ${String(RULES.length)} rules, 1 files, 0 FAIL, 0 WARN\n`);
+    expect(stdout).toContain(`structure: ${String(RULES.length)} rules, 1 files, 0 FAIL, 0 WAIT\n`);
   });
 
   it("fails and prints the line that says what to repair", () => {
@@ -55,13 +55,18 @@ describe("the structure check", () => {
     expect(stdout).toContain(`FAIL  layer boundaries — ${CORE}:1 imports "@app/platform"`);
   });
 
-  it("only prints a warning, until T-05", () => {
-    write("packages/core/src/dead.ts", "");
+  it("prints a finding that waits for a task, and passes", () => {
+    const file = "packages/core/src/dead.ts";
+    write(file, "");
+    write(
+      "structure.config.json",
+      changeSettings({ awaited: [{ rule: "dead files", file, task: "T-99" }] }),
+    );
 
     const { status, stdout } = run();
 
     expect(status).toBe(0);
-    expect(stdout).toContain("WARN  dead files — packages/core/src/dead.ts");
+    expect(stdout).toContain(`WAIT  dead files — ${file}`);
   });
 
   it("does not look into installed packages and built files", () => {

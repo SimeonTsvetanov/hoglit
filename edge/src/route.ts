@@ -1,7 +1,7 @@
 // The socket for server routes: what a route has to say about itself, and nothing it could forget. Who is asking, the
 // limits and the form of a refusal are the server's part (create-server.ts), the same for every route.
 //
-// How to add a route: routes/index.ts. The kit that every route passes is edge/test/support/route-kit.ts. It is not
+// How to add a route: routes/list.ts. The kit that every route passes is edge/test/support/route-kit.ts. It is not
 // beside this file, because it needs Vitest and a test sign-in, and neither may be in src/.
 import * as z from "zod/mini";
 import type { Database } from "./database.ts";

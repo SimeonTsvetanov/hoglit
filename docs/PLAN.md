@@ -60,16 +60,18 @@ package `app/`, so between those two only the structure check stands):
 
 **Ports and bodies.** A platform port is an interface; a body is one way to fulfil it (web, Android). Everything
 imports ports. Bodies are named in exactly two files — `app/src/main.web.ts` and `app/src/main.android.ts` — which
-choose them and hand them to the shell. A lint rule allows a body to be imported from nowhere else.
+choose them and hand them to the shell. The structure check allows a body to be imported from nowhere else, except
+in tests.
 
 ## 3. A module
 
-A module is one folder with one door. The reader of the code meets the same five things in every one of them.
+A module is one folder with one door. The reader of the code meets the same things in every one of them.
 
 ```
 app/src/features/notes/
   README.md      the module card (§7.2), at most 40 lines
   index.ts       the door: named exports only, never `export *`
+  module.ts      its manifest; the structure check knows a module by this file
   state.ts       its data and actions
   ui/            its components, one per file
   words/         en.json · bg.json
@@ -80,6 +82,8 @@ app/src/features/notes/
   does, what it needs, events heard and sent, which switches turn it off and what the reader then notices; features add
   slots, a settings section and their public words. For a core rule it is five lines. The fields are defined in
   `packages/core/src/contracts/manifest.ts`. What a feature costs is not in it: that is a row in `core.entitlements`.
+  It stands in `module.ts`; its id is the layer and the folder, and `id` and `needs` are plain texts, because the
+  structure check reads them without running the file.
 - **The door** of a feature exports its manifest. The door of a core, platform or engine module is a named entry
   in its package's `exports` map, so a deep import does not resolve at all. In `packages/platform` an entry
   `./<module>/<name>` is a body, for the composition roots and for tests; the one named `kit` is for tests only.
@@ -129,12 +133,13 @@ Three things make this hold:
    Replacing `foliate-js` one day means passing the opener and renderer kits with another engine.
 2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: `dexie`
    only in `platform/storage`, the Capacitor plugins only in the Android bodies, the copied `foliate-js` only in
-   `engines/vendor/foliate/`, whose adapter the EPUB, MOBI, FB2, comic, paging and dictionary engines use. A lint
-   rule lists library → folder. Three libraries are part of the language of a layer and are listed as such, not
-   hidden: React in `app/`, the schema library wherever records are checked, the state library inside features.
+   `engines/vendor/foliate/`, whose adapter the EPUB, MOBI, FB2, comic, paging and dictionary engines use. The list
+   library → folder is `libraries` in `structure.config.json`, held by the structure check. Three libraries are part
+   of the language of a layer and are listed as such, not hidden: React in `app/`, the schema library wherever records
+   are checked, the state library inside features.
    Replacing one of those three is a wide change and this plan does not pretend otherwise.
 3. **A command that writes the first draft.** `pnpm new:module <layer> <name>` and `pnpm new:piece <socket> <name>`
-   create the folder, the card, the door, the word files, the list line, and a smallest possible body that already
+   create the folder, the card, the door, the manifest, the word files, the list line, and a smallest possible body that already
    passes its kit, marked `TODO(#issue)`. The build stays green; every module starts identical, which is what
    makes the code read like one book.
 
@@ -214,17 +219,17 @@ commit.
 
 ## 8. The checks (`pnpm verify`, and CI)
 
-`generate → lint → typecheck → test → docs:check → structure → module-check → build`. Never "done" while it fails.
+`generate → lint → typecheck → test → docs:check → structure → build`. Never "done" while it fails.
 The forge's AGENTS and STATUS limits apply too: `structure.config.json` names both documents with their limits.
 "The structure check" is `scripts/structure/` of this repository, which began as the script of the forge.
 
 | Promise | The check that makes it true |
 |---|---|
 | layers point one way; no cycles | the structure check (0 FAIL) and TypeScript project references |
-| one door per module; features never import features; a body only in a composition root | our own `module-check` and lint — the structure check holds the doors of packages and skips imports inside one layer |
-| no dead files, no file over 300 lines, no function over 60 | dead files: the structure check, as a warning until T-05 makes a warning fail; the two limits: lint |
-| core only calculates | the browser and Node's modules: lint; the clock, ids and random numbers: `module-check` |
-| one library, one host folder | lint list of library → folder |
+| one door per module; features never import features; a body only in a composition root; a module imports only what its manifest names | the structure check |
+| no dead files, no file over 300 lines, no function over 60 | dead files: the structure check; the two limits: lint |
+| core only calculates | lint: the browser, Node's modules, the clock, ids and random numbers |
+| one library, one host folder | the structure check, with the list in `structure.config.json` |
 | build-off code is not in the app | the marker of a build-off module is its folder: no built file may contain a source file from the folder of a module that `MODULES` does not list |
 | a feature can be switched off | the app starts once per feature with it off; reading still works |
 | a feature can be removed | nightly: delete folder and list line, build |
@@ -354,7 +359,7 @@ libraries. State, forms and icons are used by features directly, as that chapter
    `service`; no `mcp`). Declared in `structure.config.json`.
 2. **A door file per module.** The forge forbids barrel files inside an app. Our doors export named things only,
    and core, platform and engine modules use package `exports` instead. Confirmed in T-04: the structure check
-   accepts such a door and warns when nothing imports it; lint refuses `export *` everywhere.
+   accepts such a door and fails when nothing imports it; lint refuses `export *` everywhere.
 3. **A Capacitor shell and a paid Android app** — outside the micro-app standard (recorded already as A4, F1–F9).
 4. **Not a GitHub Pages app.** The web version is on Cloudflare from the start (P8); its address comes with the
    name (A6).
@@ -367,7 +372,7 @@ libraries. State, forms and icons are used by features directly, as that chapter
    (`ARCHITECTURE.md` §10); scripts stay limited to our files. The forge policy allows neither.
 8. **Real books as test files.** The forge wants tiny made-up fixtures; a reader must be tested on real
    public-domain books. Each sits on the sample shelf with its source and licence; no personal file ever does.
-9. **Two more steps in `pnpm verify`:** `structure` and `module-check`.
+9. **One more step in `pnpm verify`:** `structure`, which also holds the rules between modules (T-05).
 
 ## 12. Stage 0 — the skeleton (before wave 1)
 
@@ -407,12 +412,14 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Acceptance: structure check 0 FAIL; one fixture per row of the table in §2 fails as expected; §11 point 2 answered
 - Depends on: T-02
 
-### T-05 · `module-check`
+### T-05 · The rules between modules
 - Goal: the rules the structure check does not cover: one door, feature → feature, bodies only in composition roots,
-  library → folder, no clock or random in core, warnings that fail
-- Files: `scripts/module-check.ts`, lint rules, `tests/structure/*.fixture.ts`
+  library → folder, imports that a manifest does not name, no clock or random in core, warnings that fail. They joined
+  the structure check instead of becoming a second command, `module-check` (`DECISIONS.md`, 2026-12-23)
+- Files: `scripts/structure/*`, `structure.config.json`, lint rules, `tests/structure/*.fixture.ts`
 - Reading list: this document §2–§4, §8
-- Acceptance: one fixture per rule fails with a message that names the rule and the fix
+- Acceptance: for each rule a fixture, or for kits and manifests a made-up repository, fails with a message that names
+  the rule and the fix
 - Depends on: T-04
 
 ### T-06 · Contracts: manifest and events
@@ -457,7 +464,7 @@ first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`
 - Goal: the two files that choose bodies and hand them to the shell
 - Files: `app/src/main.web.ts`, `app/src/main.android.ts` (empty list for now)
 - Reading list: this document §2
-- Acceptance: a body imported anywhere else fails `module-check`; the web root starts the registry
+- Acceptance: a body imported anywhere else fails `pnpm structure`; the web root starts the registry
 - Depends on: T-05, T-08, T-10
 
 ### T-12 · The scaffold commands

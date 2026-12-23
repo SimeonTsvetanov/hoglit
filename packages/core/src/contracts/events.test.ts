@@ -66,7 +66,7 @@ describe("the event map", () => {
 
   it("refuses a field that is not one plain value", () => {
     // @ts-expect-error -- a time is a number or an ISO text
-    describeEvent<{ lentAt: Date }>("A book was lent");
+    describeEvent<{ lentAt: Date }>("A book was lent"); // eslint-disable-line @typescript-eslint/no-restricted-types -- the compiler has to refuse it too
     // @ts-expect-error -- a function cannot be stored or synced
     describeEvent<{ giveBack: () => void }>("A book was lent");
     // @ts-expect-error -- JSON drops a field that is undefined
