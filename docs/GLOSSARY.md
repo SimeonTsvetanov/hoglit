@@ -141,6 +141,7 @@ The words after the dot, for a new event to reuse:
 | Word | Meaning | From |
 |---|---|---|
 | book | title, authors, series, language and shelves; it exists as one or more editions | ARCHITECTURE §5 |
+| series | several books that belong together, each with its number when it is known; 1.5 is one too | `library/records.ts` |
 | edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
 | chapter | in a text, one part of the file in its reading order, counted from 0; a title page is one too, and what the book itself calls a chapter is an entry of the contents. In a recording, one part of its chapter list. `chapter.ended` says it was finished | `locator.ts`, EVENTS |
@@ -261,6 +262,7 @@ The words after the dot, for a new event to reuse:
 | host folder | the one folder that may import an outside library | PLAN §4 |
 | software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, "CI" |
 | storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
+| release record | the fingerprints of all released storage steps, in `released-steps.json`; a released step that has changed fails the tests | STACK, "The lock on storage steps" |
 | saved copy | what the storage held after one storage step, as a JSON file beside it; a test opens it with the steps of today | PLAN §5, `storage/step.ts` |
 | storage device | the part of a storage body that touches the device: it keeps plain records by key and knows no kinds, versions or checks; the rest of a body is shared | `storage/device.ts` |
 | sample shelf | the folder `samples/`: test books and texts, later sounds, each with its licence and source in a `record.json`; tests ask for one by name | PLAN §2, `samples/README.md` |
@@ -279,7 +281,7 @@ The words after the dot, for a new event to reuse:
 | live check | every file of the build is fetched from the live address and compared, and what two settings at Cloudflare do is looked for: no answer tells a browser to report, and `http` leads to `https`; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
 | put back | to show readers again the version from before a publication that failed | `scripts/publish/put-back.ts` |
 | upload manifest | the list that opens an upload: each file of the build with its hash and size. Not the manifest of a module, and not the web manifest | `scripts/publish/upload-manifest.ts` |
-| fingerprint | in `scripts/publish/`: what one address answered before a publication, in short; it shows whether a put back brought the same again. The fingerprint of a book file is in the line "file" | `scripts/publish/fingerprints.ts` |
+| fingerprint | in `scripts/publish/`: what one address answered before a publication, in short; it shows whether a put back brought the same again. The fingerprint of a book file is in the line "file", that of a storage step in "release record" | `scripts/publish/fingerprints.ts` |
 | platform state | `available`, `soon` or `later`: whether the web app, the Android app or the iPhone app can be had. This platform is a kind of device, not the layer | DECISIONS |
 | screen matrix | every screen in every test window, look and language, checked for what is cut, covered, too pale or out of reach of the keys | PLAN §8, `tests/e2e/README.md` |
 | screen check | one question the matrix asks of every screen, such as `cut`; it answers in sentences | `matrix/screen-checks.ts` |

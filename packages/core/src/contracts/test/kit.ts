@@ -1,4 +1,5 @@
-// The kits of the sockets for engines, and what every kit is written with. For tests only.
+// The kits of the sockets for engines, what every kit is written with, and wrong values for a kind of record. For tests only.
 export { assertEqual, assertFails, assertRejects, valueOf } from "./assertions.ts";
 export { OPENER_KIT } from "./opener-kit.ts";
 export type { OpenerBench } from "./opener-kit.ts";
+export { assertRefused, listWrongValues, putInto } from "./wrong-values.ts";

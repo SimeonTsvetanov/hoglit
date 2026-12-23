@@ -187,7 +187,7 @@ texts in the same commit, in every language, and runs `pnpm public:write`, which
 
 | What changes | Who notices |
 |---|---|
-| a new kind of record | `app/test/stored-kinds.test.ts`: each kind that the app can write has its words under `keptRecords` |
+| a new kind of record | `app/test/stored-kinds.test.ts`: each kind that the app can write has its words under `keptRecords`. Not yet asked of a kind whose storage step waits for the first book ("The lock on storage steps") |
 | a kind that the page names and the storage never had | the same test |
 | a kind that nobody writes any more | nobody: take its words out of `keptRecords`. A test would also fail where a module is only tried without |
 | something kept that is no record, such as a book file or a font (`platform.files`) | nobody: give it words beside `keptFiles`, in the commit that first keeps one |
@@ -372,6 +372,28 @@ nothing and fails when one of them is stale.
 
 A new document is one line in `DOCUMENTS` (`documents.ts`) and the function that writes it. A page with a generated
 block that is not Markdown, like the mind map, is also read in `main.ts`.
+
+## The lock on storage steps
+
+A device can hold records of any version, so a storage step that has run on one must do the same for ever. For each released
+step `packages/platform/src/storage/released-steps.json` holds the SHA-256 of its code and of its saved copy.
+`scripts/released-steps/release-record.test.ts`, a part of `pnpm test`, compares them. It asks neither Git nor the network.
+
+- **Who records, and when:** whoever writes the step, as the last thing before it goes to `main`, with `pnpm steps:record`.
+  Forgetting is red: a step that is not in the record fails. Only a draft of `pnpm new:piece` does not, as long as it has its
+  TODO and its saved copy is still `{}`. The command refuses a step with a TODO left in it or without a saved copy.
+- **Every step is seen:** the lock knows a step by the name of its file, `NNN-<what-it-does>.ts`. The test compares these numbers
+  with `STORAGE_STEPS`, the list that the app runs.
+- **The one exception** is the list `waitForFirstBook`: steps whose kinds nobody can write before the app opens a book, such as
+  `004-books`. They reach `main` and may still change. When a format engine leaves `DORMANT` (W1-30), the test is red until
+  the list is empty and they are recorded; then the privacy page has to name their kinds too. A kind that is written without
+  a book does not belong there. `fact` is one: it also holds `look.changed` (W1-41). So it gets a step of its own, apart from
+  the sessions, and is recorded at once.
+- **A changed step** is red with the way out: put it back and write a new step. The command records no line anew. A step that was
+  never on `main` may change: remove its two lines and run the command again.
+- **A step brings no code of another file,** because a change there would change the step unseen. Types are fine.
+- **What it cannot see:** somebody who changes a step and its line in the record together. The record is a file of its own so
+  that a review sees a changed line in it; only new lines are right.
 
 ## The documentation check
 

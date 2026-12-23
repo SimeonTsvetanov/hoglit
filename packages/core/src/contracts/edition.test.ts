@@ -2,7 +2,7 @@
 import type { ChapterLength, ContentsEntry, Edition, Outline } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { EDITION, GOOD_EDITION } from "./test/stored-samples.ts";
-import { expectRefusal, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
+import { assertRefused, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
 
 type WrongValuesOf<Fields> = Record<keyof Fields, readonly unknown[]>;
 
@@ -60,7 +60,7 @@ describe("a stored edition", () => {
   it.each(WRONG_VALUES)(
     "is refused with a sentence that names %s when it holds %j",
     (path, value) => {
-      expectRefusal(EDITION, putInto(GOOD_EDITION, path, value), path);
+      assertRefused(EDITION, putInto(GOOD_EDITION, path, value), path);
     },
   );
 

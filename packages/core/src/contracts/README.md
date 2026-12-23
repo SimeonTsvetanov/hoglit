@@ -8,12 +8,12 @@ the sockets for engines. A misspelt module name (`feature.nots`) compiles; an un
 `@app/core/contracts`. `defineModule`, `ManifestOf`, `ModuleManifest`: checks a manifest, and its types. `coreContracts`: the one of this module.
 - `EVENTS`: the event map. `ModuleContext`: what the shell gives a module. Permanent: `INTERNAL_ID`, `privacyPath`.
 - `OpensBooks` in the manifest of an engine, `BookOpener`, `Publication`: from a `BookFile`, known by its `FIRST_BYTES`, to an
-  opened book. `PageRenderer`: shows one. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `valueOf`, `assertEqual`, `assertFails`, `assertRejects`.
-- `definePort`, `KitCheck`: a port as a value, one promise of a kit. `createSubscribers`: the list behind `subscribe`.
+  opened book. `PageRenderer`: shows one. `definePort`: a port as a value. `createSubscribers`: the list behind `subscribe`.
+- `KitCheck`: one promise of a kit. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `valueOf`, `assertEqual`,
+  `assertFails`, `assertRejects`; and for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
 - `Result`, `Failure`, `ERROR_CODES`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, and their words.
-- `defineWords`: the texts of a module. `defineRecord`, `defineFact`: kinds of stored records, each with its `check`.
-  `filledTextField`, `wholeNumberField`, `refusalOf`: fields of a kind that name themselves when they are refused.
-- `Locator`, `Edition`, `Session` with `locatorField`, `EDITION_FIELDS`, `SESSION_FIELDS`: stored forms that layers share.
+- `defineWords`: the texts of a module. `defineRecord`, `defineFact`: kinds of stored records, each with its `check`. Fields:
+  `filledTextField`, `wholeNumberField`, `refusalOf`. Shared: `Locator`, `Edition`, `Session`, `locatorField`, `EDITION_FIELDS`, `SESSION_FIELDS`.
 
 ## Hears and sends
 Nothing. `shell.events` carries the events.

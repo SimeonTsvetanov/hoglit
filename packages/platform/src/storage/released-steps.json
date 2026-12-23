@@ -1,0 +1,11 @@
+{
+  "released": {
+    "001-personal-switch.json": "56a5876276a827d8ae9ac1447b06df6f7fc52588801ede768dba8c77ad08b25b",
+    "001-personal-switch.ts": "c82e59a148ba1cd47f1dcfd6a258cd946a434c9c94c80531e104e5b79f3acbea",
+    "002-language.json": "10de73eb2265eb084b75fbc20e08971835293a51605db3d211ba95de01f40ff0",
+    "002-language.ts": "aeac86b8fb1bb24fd5b3bb61b2eeb06398b21ad6801ae4adad1b7a9c1e92660b",
+    "003-first-run.json": "c5fbd2f861824e995a109cfb12fcf48a3515d87d6ede64bc876ae5dc539546d4",
+    "003-first-run.ts": "3940d8a7f58d4fbbb64f76e502b52714c04cdeb3dd7e89a433e2a1763dca4a0d"
+  },
+  "waitForFirstBook": ["004-books"]
+}

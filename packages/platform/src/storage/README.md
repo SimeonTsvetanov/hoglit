@@ -25,9 +25,9 @@ None: reading a book needs it.
 Add a step that names it in `creates`; the version of the kind is the number of that step. Its name has no colon.
 
 **A new step,** for a new kind or a changed meaning; an optional field needs none. `pnpm new:piece storage-step
-<what-it-does>` drafts it with its number, its saved copy, its test and its line in both lists. You write `creates`, or
-`changes`, which returns the fields to set (one set to `undefined` is removed); into the copy a record of every kind the step
-touches; and the number as `version` of each changed kind. A released step is never edited: a correction is a new step.
+<what-it-does>` drafts it with its number, saved copy, test and its line in both lists. You write `creates`, or `changes`,
+which returns the fields to set (`undefined` removes one); into the copy a record of every kind it touches; its number as
+`version` of each. `pnpm steps:record` locks it, or it waits for the first book (`docs/STACK.md`). Its correction is a new step.
 
 **A new body.** `pnpm new:piece storage-body <name>` drafts it over memory, with its entry and its test. You write only its
 `StorageDevice` (`device.ts`); only a composition root names it. The kit runs in Vitest and in `tests/e2e/pages/storage/`.

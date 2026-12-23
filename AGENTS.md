@@ -56,5 +56,5 @@ pnpm new:module <layer.name>      # a first draft that passes verify · the same
 pnpm -F @app/app dev · pnpm e2e   # the web app on this computer · its tests in a real browser, not in verify
 ```
 After changing a manifest, event, kind, error code or word file: `pnpm generate`; `app.config.ts` or `site/`:
-`pnpm public:write`. Green `main` is published by GitHub; `pnpm publish:check` tells whether this commit is live.
-CI, set-up, gotchas: `docs/STACK.md`.
+`pnpm public:write`; a finished storage step: `pnpm steps:record`. Green `main` is published by GitHub; `pnpm publish:check`
+tells whether this commit is live. CI, set-up, gotchas: `docs/STACK.md`.

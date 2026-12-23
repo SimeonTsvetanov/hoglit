@@ -2,7 +2,7 @@
 import type { Locator } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { GOOD_PLACE, PLACE } from "./test/stored-samples.ts";
-import { expectRefusal, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
+import { assertRefused, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
 
 // `satisfies` makes the tables complete: a new field without a wrong value does not compile.
 const WRONG_VALUES = listWrongValues(
@@ -32,7 +32,7 @@ describe("a stored place", () => {
   it.each([...WRONG_VALUES, ...WRONG_WORDS])(
     "is refused with a sentence that names %s when it holds %j",
     (path, value) => {
-      expectRefusal(PLACE, putInto(GOOD_PLACE, path, value), path);
+      assertRefused(PLACE, putInto(GOOD_PLACE, path, value), path);
     },
   );
 
@@ -50,6 +50,6 @@ describe("a stored place", () => {
   });
 
   it("is refused by the name of its own field when it is no object", () => {
-    expectRefusal(PLACE, { ...GOOD_PLACE, locator: 42 }, "locator");
+    assertRefused(PLACE, { ...GOOD_PLACE, locator: 42 }, "locator");
   });
 });

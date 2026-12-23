@@ -268,7 +268,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | a new piece fits its socket | the kit of that socket |
 | the recipes work, and no socket is without one | `pnpm test:recipes`, in the CI job `scaffold`: each recipe of `docs/EXTENDING.md` in a copy of the repository, then `pnpm verify` on all of them |
 | old data still opens | a saved copy of every released storage version is opened in a test |
-| released storage steps never change | their fingerprints are recorded at release; a changed one fails |
+| released storage steps never change | their fingerprints are recorded at release, `pnpm steps:record`; a changed one fails, and so does a new one that nobody has recorded (`docs/STACK.md`, "The lock on storage steps") |
 | unknown fields survive | property test: a record with extra fields goes in, out and through sync unchanged |
 | facts are only added | the storage port has no way to change or delete a fact; the kit proves it |
 | event payloads only grow | samples of every payload saved at each release are read by the next version |

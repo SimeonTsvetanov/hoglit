@@ -2,7 +2,7 @@
 import type { Session } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { GOOD_SESSION, SESSION } from "./test/stored-samples.ts";
-import { expectRefusal, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
+import { assertRefused, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
 
 const NO_COUNT = [undefined, -1, 0.5, "60"];
 
@@ -35,12 +35,12 @@ describe("a stored session", () => {
   it.each(WRONG_VALUES)(
     "is refused with a sentence that names %s when it holds %j",
     (path, value) => {
-      expectRefusal(SESSION, putInto(GOOD_SESSION, path, value), path);
+      assertRefused(SESSION, putInto(GOOD_SESSION, path, value), path);
     },
   );
 
   it("names the place that is wrong, not only the field inside it", () => {
-    expectRefusal(SESSION, putInto(GOOD_SESSION, "to.chapter", -1), "to.chapter");
+    assertRefused(SESSION, putInto(GOOD_SESSION, "to.chapter", -1), "to.chapter");
   });
 
   it.each([

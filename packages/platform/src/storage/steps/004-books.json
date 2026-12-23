@@ -1,0 +1,98 @@
+{
+  "book": [
+    {
+      "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "version": 4,
+      "title": "Alice's Adventures in Wonderland",
+      "authors": ["Lewis Carroll"],
+      "series": {
+        "name": "Alice",
+        "number": 1
+      },
+      "language": "en",
+      "addedAt": 1797753600000,
+      "isOnShelf": true,
+      "isFinished": false
+    },
+    {
+      "id": "5d1f0c6a2b7e4938a1c4d7f0e3b6a9582c5f8e1b4d7a0c3f6e9b2d5a8c1f4e70",
+      "version": 4,
+      "title": "Дворът с кестена",
+      "authors": [],
+      "addedAt": 1797753660000,
+      "isOnShelf": false,
+      "isFinished": true
+    }
+  ],
+  "edition": [
+    {
+      "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "version": 4,
+      "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "medium": "text",
+      "format": "epub",
+      "cover": {
+        "fingerprint": "548a7d6802374a46232d7a35e700c15c8f5e0febefc42a41a0328faa285c773e",
+        "mediaType": "image/jpeg"
+      },
+      "outline": {
+        "countingRule": 1,
+        "chapters": [
+          {
+            "characters": 46,
+            "words": 6
+          },
+          {
+            "characters": 11400,
+            "words": 2130
+          }
+        ],
+        "contents": [
+          {
+            "title": "Down the Rabbit-Hole",
+            "depth": 0,
+            "chapter": 1,
+            "charactersBefore": 0,
+            "printedPage": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "90b7e2d5c8a1f4e7d0b3c6a9f2e5d8b1c4a7f0e3d6b9c2a5f8e1d4b7c0a3f6e9",
+      "version": 4,
+      "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "medium": "audio",
+      "format": "m4b"
+    },
+    {
+      "id": "5d1f0c6a2b7e4938a1c4d7f0e3b6a9582c5f8e1b4d7a0c3f6e9b2d5a8c1f4e70",
+      "version": 4,
+      "bookId": "5d1f0c6a2b7e4938a1c4d7f0e3b6a9582c5f8e1b4d7a0c3f6e9b2d5a8c1f4e70",
+      "medium": "text",
+      "format": "epub",
+      "outline": {
+        "countingRule": 1,
+        "chapters": [
+          {
+            "characters": 5200,
+            "words": 930
+          }
+        ],
+        "contents": []
+      }
+    }
+  ],
+  "file": [
+    {
+      "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "version": 4,
+      "bytes": 189412
+    },
+    {
+      "id": "90b7e2d5c8a1f4e7d0b3c6a9f2e5d8b1c4a7f0e3d6b9c2a5f8e1d4b7c0a3f6e9",
+      "version": 4,
+      "bytes": 84210512
+    }
+  ]
+}

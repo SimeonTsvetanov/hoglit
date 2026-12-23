@@ -2,13 +2,8 @@
 // tables and samples into code; until then it is the only home of most kinds. Its numbers: stored-records-numbers.test.ts.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import {
-  defineRecord,
-  EDITION_FIELDS,
-  EVENTS,
-  locatorField,
-  SESSION_FIELDS,
-} from "@app/core/contracts";
+import { defineRecord, EVENTS, locatorField, SESSION_FIELDS } from "@app/core/contracts";
+import { BOOK, EDITION, FILE } from "@app/core/library";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 import { isObject } from "../../scripts/shared/json.ts";
@@ -89,20 +84,27 @@ describe("the page about all stored data", () => {
   });
 });
 
-// The kinds whose fields are in core.contracts already, as the modules that own them will describe them.
+// Beside the kinds of built modules those whose fields are in core.contracts already, as their owners will describe them.
 const PLACE = defineRecord({
   name: "place",
   version: 1,
   fields: { locator: locatorField("locator"), movedAt: z.int() },
 });
 const CHECKED_KINDS = [
-  defineRecord({ name: "edition", version: 1, fields: EDITION_FIELDS }),
+  BOOK,
+  EDITION,
+  FILE,
   defineRecord({ name: "session", version: 1, fields: SESSION_FIELDS }),
   defineRecord({ name: "openSession", version: 1, fields: SESSION_FIELDS }),
   PLACE,
 ];
 
 type Fields = Readonly<Record<string, unknown>>;
+
+/** Checks a sample of the page. Its version stands for the number that the kind got with its storage step. */
+function checkSample(kind: (typeof CHECKED_KINDS)[number], sample: Fields) {
+  return kind.check({ ...sample, version: kind.version });
+}
 
 /** Lists the fields, also those inside an object, for which the italics on the page and the check disagree. */
 function findWrongItalics(
@@ -124,14 +126,16 @@ function findWrongItalics(
 describe("the samples that the code can check already", () => {
   it.each(CHECKED_KINDS)("$name passes the check, and the code has every field", (kind) => {
     const { record, fields } = sampleOf(kind.name);
-    expect(kind.check(record)).toMatchObject({ ok: true });
+    expect(checkSample(kind, record)).toMatchObject({ ok: true });
     // The page is a decision of its day: the code may gain optional fields later, but loses none that the page names.
     expect(Object.keys(kind.fields)).toEqual(expect.arrayContaining([...namesOf(fields)]));
   });
 
   it.each(CHECKED_KINDS)("$name may miss the fields in italics and no other", (kind) => {
     const { record, fields } = sampleOf(kind.name);
-    expect(findWrongItalics(fields, record, (changed) => kind.check(changed).ok)).toEqual([]);
+    expect(findWrongItalics(fields, record, (changed) => checkSample(kind, changed).ok)).toEqual(
+      [],
+    );
   });
 
   it("a `Locator` may miss none of its five fields", () => {

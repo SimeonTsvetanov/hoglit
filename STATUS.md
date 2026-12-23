@@ -1,6 +1,6 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`) · **Task:** W1-06, W1-07 done · next W1-02, W1-03, W1-05
+**Updated:** 2026-12-23 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`) · **Task:** W1-06, W1-07, W1-10 done · next W1-02, W1-03, W1-05
 
 ## Done in wave 1
 - W1-01 · Moni approved the wave and the 17 answers (`docs/DECISIONS.md`, 2026-12-23, wave 1). Answers 1, 2, 6, 7, 8, 16
@@ -8,8 +8,8 @@
 - W1-04 · One design for all stored data, `docs/adr/001-what-a-reader-keeps.md`; place, edition and session are in code.
 - W1-06 · The sockets for engines; a file finds its engine by content (`openerOf`). The first real engine is W1-13.
 - W1-07 · The sample shelf: test books and texts in both languages, by name, each with licence and source (`samples/`).
-- Every commit on `main` with green checks is published at `app.hoglit.com` by GitHub (first time 2026-12-23, 15:50 UTC).
-- A short privacy page stands beside the app, `/privacy/` and `/privacy/bg/` (`docs/STACK.md`, "The privacy page").
+- W1-10 · `core.library`: book, edition, file; clean titles, order, search. Released storage steps are locked (`docs/STACK.md`).
+- Green commits on `main` are published at `app.hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
 - The app reports nothing to Cloudflare and carries the licence texts of its packages (`docs/DECISIONS.md`, 2026-12-23).
 
 ## Next

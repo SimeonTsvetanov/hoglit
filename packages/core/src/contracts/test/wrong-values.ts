@@ -1,7 +1,10 @@
 // Puts a wrong value into one field of a good record and says which fields the check then names.
 import type { FactKind, RecordKind } from "@app/core/contracts";
-import { expect } from "vitest";
 import * as z from "zod/mini";
+import { assertEqual } from "./assertions.ts";
+
+/** The sentence after the name of the field, as `refusalOf` writes it. */
+const REFUSAL = /^ has to be .+\. Correct it where .+\.$/;
 
 /** One field that a check refused. */
 interface Mistake {
@@ -54,8 +57,8 @@ export function findMistakes(
   }));
 }
 
-/** Expects that the kind refuses the record for this one field, in a sentence that begins with its name. */
-export function expectRefusal(
+/** Makes sure that the kind refuses the record for this one field, in a sentence that begins with its name. */
+export function assertRefused(
   kind: RecordKind<unknown> | FactKind<unknown>,
   raw: unknown,
   path: string,
@@ -63,7 +66,9 @@ export function expectRefusal(
   const field = path.replaceAll(/\.\d+/g, "");
   // because a value can break two limits of its field at once, and then the same sentence comes twice
   const mistakes = new Map(findMistakes(kind, raw).map((mistake) => [mistake.field, mistake]));
-  expect([...mistakes.keys()]).toEqual([field]);
-  expect(mistakes.get(field)?.sentence).toMatch(/^"[^"]+" has to be .+\. Correct it where .+\.$/);
-  expect(mistakes.get(field)?.sentence.split('"')[1]).toBe(field);
+  assertEqual([...mistakes.keys()], [field], "The list of refused fields");
+  const sentence = mistakes.get(field)?.sentence ?? "";
+  const name = `"${field}"`;
+  if (sentence.startsWith(name) && REFUSAL.test(sentence.slice(name.length))) return;
+  throw new Error(`The refusal of ${name} has another form than refusalOf gives it: ${sentence}`);
 }

@@ -336,10 +336,21 @@ commit that writes the first record.
 pnpm public:write
 ```
 
+**Step 6.** The lock. From `main` the step reaches readers, and what it did to their records can never be taken back. So its
+fingerprint is written down, last of all: afterwards a change of the step or of its saved copy fails.
+
+One exception: when nobody can write the kind before the app opens its first book, put the name of the step into
+`waitForFirstBook` in `released-steps.json` instead ([STACK.md](STACK.md), "The lock on storage steps"). The step may then
+change until the app can open books.
+
+```sh
+pnpm steps:record
+```
+
 **Proof.**
 
 ```sh
-pnpm test packages/platform/src/storage/steps app/test/stored-kinds
+pnpm test packages/platform/src/storage/steps app/test/stored-kinds scripts/released-steps
 pnpm generate --check
 pnpm public:check
 ```
@@ -352,6 +363,7 @@ Without step 2, pnpm test app/test/stored-kinds says: teaCup fits the storage st
 Without step 3, pnpm typecheck says: Cannot find module './tea-cup.ts'
 Without step 4, pnpm structure says: app/src/features/tea/tea-cup.ts is imported by nothing
 Without step 5, pnpm test app/test/stored-kinds says: Name each kind under keptRecords
+Without step 6, pnpm test scripts/released-steps says: is not recorded. When it is finished, run `pnpm steps:record`
 ```
 
 ### An opening step

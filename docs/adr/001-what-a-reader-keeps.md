@@ -61,8 +61,8 @@ samples below stands for a number that is taken when the step is merged. The sam
 book, one evening.
 
 **How to read the tables.** "Moment" is a whole number: milliseconds since 1970-01-01 UTC. A field in *italics* may be
-missing. A test, `app/test/stored-records-page.test.ts`, compares each table with its sample, and the tables of an
-edition, a place and a session with the code.
+missing. A test, `app/test/stored-records-page.test.ts`, compares each table with its sample, and with the code
+where the code has the kind already ("Which checks are code now").
 
 ### `book`
 
@@ -632,7 +632,8 @@ as much, if each is as small as the plain "Alice" (190 KB): the books fill the s
 
 | Sample | Checked by | Why |
 |---|---|---|
-| edition, open session, session, and the `Locator` of the place | the schemas of `core.contracts` | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
+| book, edition, file | the kinds of `core.library` | W1-10 has built them |
+| open session, session, and the `Locator` of the place | the schemas of `core.contracts`, which also has the fields of an edition | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
 | all others | their table on this page, field by field | each belongs to one module of a later task. A schema in `core.contracts` now would be a second home for it |
 
 A later task copies its table into a `defineRecord` or `defineFact` and its sample into the saved copy of its storage

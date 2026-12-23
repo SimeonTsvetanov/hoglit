@@ -10,11 +10,12 @@ import type { SavedCopy, StorageStep } from "../step.ts";
 import copy001 from "./001-personal-switch.json";
 import copy002 from "./002-language.json";
 import copy003 from "./003-first-run.json";
+import copy004 from "./004-books.json";
 import { personalSwitchStep } from "./001-personal-switch.ts";
 import { STORAGE_STEPS } from "./list.ts";
 
 /** What the app held after each step, in the order of the steps. A new step adds its copy here. */
-const SAVED_COPIES: readonly SavedCopy[] = [copy001, copy002, copy003];
+const SAVED_COPIES: readonly SavedCopy[] = [copy001, copy002, copy003, copy004];
 
 /** The kinds that a step creates or changes. */
 const touchedBy = ({ creates, changes }: StorageStep): readonly string[] => [

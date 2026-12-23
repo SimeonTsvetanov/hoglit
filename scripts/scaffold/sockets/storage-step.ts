@@ -44,7 +44,7 @@ export const storageStep: Socket = {
           address: `./${digits}-${name}.json`,
         }),
       },
-      note: "Until the step is released it may still change; afterwards never.",
+      note: "When it is finished, `pnpm steps:record` locks it: from then on it never changes.",
     };
   },
 };

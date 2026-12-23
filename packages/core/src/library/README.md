@@ -1,0 +1,35 @@
+# core.library
+
+## What it is for
+The books: their records, titles that can be shown, the order of the shelf and the search in it. It does not know when a
+book was read or where its bytes lie, and it never guesses what a name means.
+
+## Its door
+`@app/core/library`, which is `index.ts`. `coreLibrary`: the manifest.
+- `describeBook`: from what an opened book says about itself (`SelfDescription`) to a `BookDescription`, fit to be stored.
+- `shelfByTitle`, `shelfByLastUse`: the books on the shelf in order. `createShelfSearch`: a `ShelfSearch` in them. All three
+  leave out what was taken off the shelf, so they take the list of the storage as it is.
+- `BOOK`, `EDITION`, `FILE`: the kinds, with `Book`, `Series` and `OriginalFile`. `Edition` is in `core.contracts`.
+
+## Hears and sends
+Nothing: the event bus does not reach this layer.
+
+## Data it owns
+The kinds `book`, `edition` and `file` ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions
+with one `bookId` are one book. `readingSettings` comes with W1-38.
+
+## Switches
+None: a rule of the core is always there.
+
+## How to extend it
+- **A field:** `z.optional` in `records.ts`. Any other change of a released kind is a storage step
+  ([recipe](../../../../docs/EXTENDING.md)); this one is released with the first book, W1-30.
+- **What is taken out of a title:** an HTML sign is a row of `ENTITIES`; a tag is a name in `TAG_IN_LINE`, or in
+  `TAG_OF_BLOCK` when it begins a new line (all in `shown-text.ts`). Each gets a row in `describe-book.test.ts`.
+- **What does not count in the order and the search:** `foldText`, for both. Another order: a function in `shelf.ts`.
+
+**How fast.** 5,000 books, Node 22, 2026-12-23: the order takes 25 ms, preparing the search 25 ms, each answer 2 ms. On a
+phone ten times slower an answer would take 20 ms and preparing 250: prepare once, not for each letter.
+
+## How to remove it
+It cannot be removed: import, shelf and reader need it. Its storage step stays for ever.
