@@ -87,7 +87,7 @@ export const MODULES = [
   m('core.library', 'Metadata clean-up, series, text and audio editions of one book, sorting, search', ['core.contracts']),
   m('core.sessions', 'What counts as active reading and, from wave 2, listening; reading speed and time left', ['core.contracts']),
   m('core.metrics', 'One small named query per number: day, week, month, year, total, book, author, hour, mode', ['core.sessions', 'core.companion']), // answer 1
-  m('core.companion', 'Growth curve, 100 levels and stars after them, six ages; the highest level reached never falls; from wave 4 it alone decides the gift of each level, the finds from the sea between levels and the earned currency', ['core.sessions']), // answer 16
+  m('core.companion', 'Growth curve, 100 levels and stars after them, six ages; from wave 4 it also knows the highest level reached, which never falls, and alone decides the gift of each level, the finds from the sea between levels and the earned currency', ['core.contracts']), // answer 16; W1-31: the sessions arrive as arguments
   m('core.items', 'Only the catalogue of things for the room: permanent code, kind of place, how it is received', ['core.contracts'], { wave: 4 }),
   m('core.entitlements', 'The Free/Pro table; the free trials from wave 6', ['core.contracts']), // answer 16
   m('core.sync', 'Merges change logs from several devices without losing anything', ['core.contracts'], { wave: 6 }),

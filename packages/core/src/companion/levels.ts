@@ -1,0 +1,46 @@
+// Which level the growth units give, and the stars that come after the last level.
+import { type Growth, unitsOf } from "./units.ts";
+
+/**
+ * The units with which each level begins, ten levels in a row. Level n stands at index n - 1.
+ *
+ * The curve is `round(4 * (n - 1) ** 2.07)`, and `levels.test.ts` compares every number with it. The numbers stand here so
+ * that anybody can read what a level needs, and so that no level depends on how exactly a device calculates `**`, which the
+ * language leaves open.
+ */
+// The rows of ten are what makes the table easy to read, so the formatter keeps out.
+// prettier-ignore
+const UNITS_FOR_LEVEL = [
+  0, 4, 17, 39, 71, 112, 163, 225, 296, 378, // 1 to 10
+  470, 572, 685, 809, 943, 1_088, 1_243, 1_410, 1_587, 1_775, // 11 to 20
+  1_973, 2_183, 2_404, 2_635, 2_878, 3_132, 3_397, 3_673, 3_960, 4_258, // 21 to 30
+  4_568, 4_889, 5_221, 5_564, 5_919, 6_285, 6_662, 7_051, 7_451, 7_863, // 31 to 40
+  8_286, 8_720, 9_166, 9_624, 10_093, 10_573, 11_065, 11_569, 12_085, 12_611, // 41 to 50
+  13_150, 13_700, 14_262, 14_836, 15_421, 16_018, 16_627, 17_247, 17_880, 18_524, // 51 to 60
+  19_179, 19_847, 20_526, 21_218, 21_921, 22_636, 23_362, 24_101, 24_852, 25_614, // 61 to 70
+  26_388, 27_175, 27_973, 28_783, 29_605, 30_439, 31_286, 32_144, 33_014, 33_896, // 71 to 80
+  34_790, 35_696, 36_615, 37_545, 38_487, 39_442, 40_408, 41_387, 42_378, 43_381, // 81 to 90
+  44_396, 45_423, 46_462, 47_514, 48_577, 49_653, 50_741, 51_841, 52_954, 54_079, // 91 to 100
+] as const;
+
+/** The units with which level 100 begins, the last one. */
+const LAST_LEVEL_UNITS = UNITS_FOR_LEVEL[99];
+
+/** A star costs as much as the last level did, about 38 days at 30 minutes a day: growth goes on at the pace it had. */
+const UNITS_PER_STAR = LAST_LEVEL_UNITS - UNITS_FOR_LEVEL[98];
+
+/**
+ * Returns the level that this growth is worth now, 1 to 100: as many levels as have begun.
+ *
+ * @remarks
+ * It is not the highest level ever reached, which never falls (R1). Wave 4 stores that one and shows it.
+ */
+export function levelOf(growth: Growth): number {
+  const units = unitsOf(growth);
+  return UNITS_FOR_LEVEL.filter((needed) => needed <= units).length;
+}
+
+/** Returns how many stars there are beside level 100, without an end. Below that level it is 0. */
+export function starsOf(growth: Growth): number {
+  return Math.max(0, Math.floor((unitsOf(growth) - LAST_LEVEL_UNITS) / UNITS_PER_STAR));
+}

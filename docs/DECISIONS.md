@@ -1229,3 +1229,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   places that lie close together can change sides. (6) step 004 is written by an import, this by a turn. (7) which one is
   kept is for the engine that knows the page (W1-23), with the exception for a very long sentence.
   Not checked: a real phone; other browsers; a whole book whose text really changed, only sample texts changed by the test.
+- 2026-12-23 · W1-31, `core.companion`. (1) A star costs as much as the last level, 1,125 units. (2) Growth counts the whole
+  active minutes of a day, after all its sessions are added up. (3) The growth from before a deletion must be given each
+  time, and has no default. (4) The age follows the level that is shown, not the units. (5) `core.companion` needs only
+  `core.contracts`; its line in the module plan and DEF-01 of the SPEC changed. (6) That line promises the highest level
+  reached "from wave 4".
+  · (1) the growth report says "about every 38 days at 30 minutes a day", and this is 37.5; a curve that went on would make
+  each star dearer. It can still change before launch, like the curve (L10). (2) so each minute earns whole tenths, and a
+  day earns something exactly when it is a day with a book. (3) whoever forgot it would let the level fall. (4) from wave 4
+  on the highest level ever reached is stored, and the age may not fall behind it (R1). (5) the sessions arrive as
+  arguments, with their day, and their type is in `core.contracts`. (6) wave 1 works a level out and keeps none, which is
+  one more case of answer 16.

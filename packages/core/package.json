@@ -4,6 +4,7 @@
   "type": "module",
   "version": "0.0.0",
   "exports": {
+    "./companion": "./src/companion/index.ts",
     "./contracts": "./src/contracts/index.ts",
     "./contracts/kit": "./src/contracts/test/kit.ts",
     "./entitlements": "./src/entitlements/index.ts",

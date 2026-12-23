@@ -36,7 +36,7 @@ One line per name; a name used in several layers has one line that covers them a
 | billing | `platform.billing` | the store purchase: Google Play, App Store later |
 | catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
 | comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |
-| companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, gifts and finds; the feature shows it, its boat and its room |
+| companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, stars and ages, from wave 4 also gifts and finds; the feature shows it, its boat and its room |
 | contracts | `core.contracts` | the types and checks every layer shares: records, events, module manifest |
 | convert | `core.convert` | turns an opened book into EPUB, KEPUB, TXT or Markdown |
 | converter | `feature.converter` | the screen that converts a book and prepares it for Kindle or Kobo |
@@ -162,7 +162,7 @@ The words after the dot, for a new event to reuse:
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
 | running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
 | arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |
-| earlier growth | the growth units of sessions that the reader has deleted, as one sum | `adr/001-what-a-reader-keeps.md` |
+| earlier growth | the growth of sessions that the reader has deleted; new growth is added to it | `adr/001-what-a-reader-keeps.md`, `companion/units.ts` |
 | state | a stored record of which only the latest form is kept, such as a place; the opposite is a fact | `adr/001-what-a-reader-keeps.md` |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
 | recorded event | an event that becomes a fact, one of `RECORDED_EVENTS` | `sessions/recorded-events.ts` |
@@ -186,12 +186,13 @@ The words after the dot, for a new event to reuse:
 | Word | Meaning | From |
 |---|---|---|
 | hedgehog | what readers see; `companion` in code | D2a, MODULES |
-| active minute | 60 active seconds, summed per local day | SPEC DEF-11 |
+| active minute | 60 active seconds, summed per local day; the seconds left over at the end of the day do not count | SPEC DEF-11, `companion/units.ts` |
+| growth | what all reading has earned so far, as two sums: growth units, stored in whole tenths, and days with a book. It belongs to days, not to sessions: two sessions of one day can earn less together than each would alone | `companion/units.ts` |
 | growth unit | what active minutes earn: the first 30 of a day in full, 30–90 at half, 90–180 at a fifth, nothing after; at most 78 a day | SPEC S-051 |
 | day with a book | a day with at least 60 active seconds in any mode | SPEC DEF-13 |
 | level | 1 to 100, from growth units; the highest one reached never falls | L10, R1 |
-| star | what growth gives after level 100, without an end | L10 |
-| age | one of six stages of the hedgehog's life, from levels 1, 10, 25, 45, 70 and 100 | L10 |
+| star | what growth gives after level 100, without an end; each costs as much as the last level | L10, `companion/levels.ts` |
+| age | one of six stages of the hedgehog's life: `baby` from level 1, `littleOne` 10, `explorer` 25, `bookLover` 45, `storyteller` 70, `sage` 100 | L10, `companion/ages.ts` |
 | gift | the one named thing a level gives | SPEC S-052 |
 | find | a small thing the sea brings between levels, counted in days with a book | L16 |
 | currency | earned only, never sold; changes colours and variants of things already owned | R5 |
