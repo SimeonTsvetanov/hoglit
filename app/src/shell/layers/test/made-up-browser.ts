@@ -69,6 +69,11 @@ export class MadeUpBrowser {
     return this.#place === -1;
   }
 
+  /** Whether a `history.go` of the app has been called and has not acted yet. */
+  get isWaiting(): boolean {
+    return this.#waiting.length > 0;
+  }
+
   /** Moves the reader through the history; negative is Back. What the app has asked for before it comes first. */
   travel(steps: number): void {
     this.settle();

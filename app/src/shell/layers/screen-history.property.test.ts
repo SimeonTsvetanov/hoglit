@@ -72,7 +72,8 @@ it("whatever happens, the address names what is open, no Back is dead, and none 
       for (const step of steps) {
         const before = screens.current().names;
         // Over open screens a hand can write the same ones once more. Back then returns to the same, and that is right.
-        hasWrittenOver ||= "writes" in step && before.length > 0;
+        // So it is when the hand writes while our own way back has not arrived: that entry then gets the same screens.
+        hasWrittenOver ||= "writes" in step && (before.length > 0 || browser.isWaiting);
         screens = take(step, { browser, screens });
         const isBack = "does" in step && step.does === "Back";
         if (browser.hasLeft) {
