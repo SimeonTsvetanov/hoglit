@@ -157,7 +157,7 @@ switched off and are not in either run.
   checks the fields it knows and **keeps the ones it does not**. A new field is optional or has a default; a
   changed meaning is a new version with a written step from the old one. A step runs when a record is read, one
   record at a time: a crash leaves no half-moved storage, and one bad record blocks no library.
-- **One file per storage step** (`platform/storage/steps/003-add-words.ts`), each with a test that opens a saved
+- **One file per storage step** (`steps/NNN-<what-it-does>.ts` of `platform.storage`), each with a test that opens a saved
   copy of the previous version. Steps are never edited after release.
 - **Facts are only ever added.** A wrong fact is corrected by a newer fact. Numbers are always recalculated from
   facts (`ARCHITECTURE.md` rule 6), so a new statistic works on reading done years earlier.
@@ -196,29 +196,44 @@ typed results with stable codes for expected failures, pure functions in core). 
 | File | Holds | Kept true by |
 |---|---|---|
 | `AGENTS.md` (≤ 60 lines), `STATUS.md` (≤ 30) | how to work here; where we are | structure check |
-| `docs/TOUR.md` | **the app in one hour**: ten files to read, in order, from opening a book to a grown hedgehog | a test that every file it names exists |
+| `docs/TOUR.md` | **the app in one hour**: ten files to read, in order, from opening a book to a grown hedgehog | `docs:check`: every link leads to a file; the tour names its files as links |
 | `docs/ARCHITECTURE.md` | layers, rules, data, the important flows | its picture and its waves are generated; the tables of modules and events are in the next two rows |
 | `docs/MODULES.md`, the mind map | every module, built or planned, what it uses, sends and hears | generated from the manifests and `modules.mjs` |
 | `docs/EVENTS.md`, `docs/DATA.md`, `docs/ERRORS.md` | the contracts | generated from the event map, the schemas, the error registry |
 | `docs/EXTENDING.md` | one recipe per socket of §4 | **each recipe is run by CI**: scaffold, build, kit |
-| `docs/GLOSSARY.md` | one word per thing | a check that module ids and event names use only these words |
-| `docs/DECISIONS.md`, `docs/adr/NNN-*.md` | every decision with date and reason; long ones as a page | ids cited in code and documents must exist |
-| module `README.md` | the module card | headings checked; lists compared with the manifest |
-| TSDoc on every export | what it does, limits, errors | lint |
+| `docs/GLOSSARY.md` | one word per thing | `docs:check`: the ids of built modules and their events have a line |
+| `docs/DECISIONS.md`, `docs/adr/NNN-*.md` | every decision with date and reason; long ones as a page | `docs:check`: ids cited in code and documents exist |
+| module `README.md` | the module card | `docs:check`: the headings; what the doors export and the events of the manifest are named |
+| TSDoc on every export | what it does, limits, errors | `docs:check`: a sentence is there; what it says: the reviewer |
 | `CHANGELOG.md`, user help | what changed for the reader; how to use the app | forge release rules |
 
 ### 7.2 The module card (the same seven headings everywhere)
 
-`What it is for` · `Its door` (what it exports) · `Hears and sends` · `Data it owns` · `Switches` (tier, from its row in `core.entitlements`; which of
-the four switches, what the reader notices when it is off) · `How to extend it` (which socket, link to the recipe) ·
-`How to remove it`.
+The title is the id of the module. Then: `What it is for` · `Its door` (what it exports) · `Hears and sends` ·
+`Data it owns` · `Switches` (tier, from its row in `core.entitlements`; which of the four switches, what the reader
+notices when it is off) · `How to extend it` (which socket, link to the recipe) · `How to remove it`.
 
 ### 7.3 The rule
 
-**A fact lives in one place; every other place is generated from it or links to it.** `pnpm docs:check` fails when a
-generated file is stale, a card lacks a heading, an export lacks TSDoc, a module is missing from the map, a
-document names a file or decision that does not exist. A change to code and the change to its documents are one
-commit.
+**A fact lives in one place; every other place is generated from it or links to it.** A change to code and the change
+to its documents are one commit. `pnpm verify` holds this with three commands:
+
+| It fails when | Command |
+|---|---|
+| a generated document or block is stale; a built module is missing from the map or differs from its line in the module plan | `pnpm generate --check`, proved in `scripts/generate/main.test.ts` |
+| `AGENTS.md` or `STATUS.md` is missing or too long; a folder with a door has no manifest | `pnpm structure` |
+| a module has no card; the card does not begin with the module's id, is longer than 40 lines, lacks one of the seven headings or their order, or says nothing under one | `pnpm docs:check` |
+| a card does not name a value that a door of its module exports (`index.ts`, a body, the kit), or an event of its manifest | `pnpm docs:check` |
+| a built module or an event of its manifest has no line in the glossary | `pnpm docs:check` |
+| an exported name has no sentence of TSDoc where it is declared, in any source file but a fixture | `pnpm docs:check` |
+| a document or a comment names a file, or a folder by its path from the root, that is neither there nor under "Files" of a task; a Markdown link leads nowhere | `pnpm docs:check` |
+| a section cited with its document has no heading: `docs/PLAN.md` §7.3 or `docs/STACK.md`, "The documentation check" | `pnpm docs:check` |
+| a cited decision or task does not exist: A6, T-14, or an entry as in (`docs/DECISIONS.md`, 2026-12-23) | `pnpm docs:check` |
+
+**What has no command** is for the reviewer: whether a sentence is true and says more than the name, and whether a card
+still names what is gone. `DECISIONS.md` and `LEARNINGS.md` are append-only: an entry speaks about its day, so the files
+and sections it names are not checked; the decisions it cites are. How to write a name so that it is checked, and the
+likely forms that are not, stand in `docs/STACK.md`, "The documentation check".
 
 ## 8. The checks (`pnpm verify`, and CI)
 
@@ -251,7 +266,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | the server keeps readers apart | a test that tries to read and change another reader's data |
 | everyone can use it | axe with every WCAG 2.x A and AA tag and a keyboard walk on every screen and sheet; no serious finding |
 | what we ship is allowed and safe | dependency audit, licence list against the allowed ones, the forge's security check |
-| documents are true | `docs:check` |
+| documents are true | `docs:check`, with `generate --check` and the structure check (§7.3) |
 
 ## 9. Found, quoted, installed, fast
 
@@ -366,7 +381,7 @@ libraries. State, forms and icons are used by features directly, as that chapter
 4. **Not a GitHub Pages app.** The web version is on Cloudflare from the start (P8); its address comes with the
    name (A6).
 5. **Storage is a platform port** (`platform.storage`, with a web and later a native body), not the forge's
-   `app/src/storage/` module. Its rules still apply: every key under the app id, OPFS as that chapter says. Three do not:
+   storage module inside the app. Its rules still apply: every key under the app id, OPFS as that chapter says. Three do not:
    records are kept with the browser's own IndexedDB, without Dexie (T-24, `DECISIONS.md`); a record moves to a new
    version when it is read (§5), not when the database is opened; and when the browser refuses storage, nothing is kept in
    memory instead (open, T-16 decides).
@@ -486,14 +501,14 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 ### T-13 · Generated documents
 - Goal: MODULES, EVENTS, DATA, ERRORS and the mind map from the real manifests
 - Files: `scripts/generate/*`, `docs/*`
-- Reading list: engineering → docs-writing; `build-maps.mjs` (the paper version to port; removed by this task)
+- Reading list: engineering → docs-writing; the map script of the paper version (ported and removed by this task)
 - Acceptance: the generated module list equals `modules.mjs` for every module that exists so far; what a slice (§12)
   does not do yet is named, not hidden
 - Depends on: T-08
 
 ### T-14 · `docs:check`
-- Goal: the checks of §7.3
-- Files: `scripts/docs-check.ts`
+- Goal: the checks of §7.3 that `pnpm generate --check` and `pnpm structure` do not hold yet
+- Files: `scripts/docs-check/*`
 - Reading list: this document §7
 - Acceptance: each of these fails: a stale generated file, a card without a heading, an export without TSDoc, a
   cited decision id or file that does not exist
@@ -548,7 +563,7 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 - Acceptance: `seo-check` and `geo-check` green on the built page; the rename test of §9.1 passes; store text
   over a limit fails the build; the test build has `noindex` and the public build does not; the home page has
   the "Get the app" block generated from the facts file, one entry per platform with its state (added
-  2026-12-22, `DECISIONS.md`)
+  later: `DECISIONS.md`, 2026-12-22)
 - Depends on: T-14, T-16
 
 ### T-21 · The server, empty
@@ -572,7 +587,8 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 - Goal: `docs/TOUR.md` and `docs/EXTENDING.md`, one recipe per socket that exists so far
 - Files: `docs/TOUR.md`, `docs/EXTENDING.md`, `scripts/recipe-test.ts`
 - Reading list: this document §4, §7
-- Acceptance: CI runs every recipe (scaffold, build, kit); every file the tour names exists
+- Acceptance: CI runs every recipe (scaffold, build, kit); the tour names every file as a link, so that
+  `docs:check` proves it exists
 - Depends on: T-19
 
 ### T-24 · The browser's storage body

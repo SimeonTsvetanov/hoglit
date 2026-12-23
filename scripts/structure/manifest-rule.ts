@@ -6,7 +6,7 @@ import { isInside } from "./paths.ts";
 import { layerOf, type Repository, type SourceFile } from "./repository.ts";
 import { describeFile, type Finding, type Rule } from "./rule.ts";
 
-/** The layers in which every file is part of a module. Elsewhere some are shared: `packages/engines/src/vendor`. */
+/** The layers in which every file is part of a module. Elsewhere some are shared: `edge/src/routes`. */
 const LAYERS_OF_MODULES: readonly string[] = ["shell", "feature"];
 
 /**

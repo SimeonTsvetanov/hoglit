@@ -203,9 +203,9 @@ The words after the dot, for a new event to reuse:
 | module | one folder with one door | ARCHITECTURE §2 |
 | door | the one place a module exports from: `index.ts`, or a named entry in the package's `exports` map | PLAN §3 |
 | manifest | a module's description as data: id, wave, what it does and needs, events heard and sent, its switches; features add slots, settings and public words | PLAN §3 |
-| module list | every module, planned and built; generated into `MODULES.md` | STACK, The generator |
-| module plan | the approved list of modules in `docs/architecture/modules.mjs`: the source for those not built yet, and what a built one may not contradict. Not `PLAN.md` | STACK, The generator |
-| built, planned | a built module has a folder with a manifest; a planned one has only its line in the module plan. Its wave says when it is finished | STACK, The generator |
+| module list | every module, planned and built; generated into `MODULES.md` | STACK, "The generator" |
+| module plan | the approved list of modules in `docs/architecture/modules.mjs`: the source for those not built yet, and what a built one may not contradict. Not `PLAN.md` | STACK, "The generator" |
+| built, planned | a built module has a folder with a manifest; a planned one has only its line in the module plan. Its wave says when it is finished | STACK, "The generator" |
 | generated document | a file, or a marked block of one, that a command writes from the code; never edited by hand | PLAN §7.3 |
 | failure | something that went wrong and that the reader may meet; it has a code (`ERROR_CODES`), a sentence and a next step. A mistake in the code is a bug and has none | PLAN §6, `errors.ts` |
 | word file | `words/<language>.json` in the folder of a module: one flat JSON object, key → text | PLAN §3 |
@@ -229,7 +229,7 @@ The words after the dot, for a new event to reuse:
 | subscriber | a function the registry calls after a switch has moved; it hears no events | `registry.ts` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |
-| software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, CI |
+| software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, "CI" |
 | storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
 | saved copy | what the storage held after one storage step, as a JSON file beside it; a test opens it with the steps of today | PLAN §5, `storage/step.ts` |
 | storage device | the part of a storage body that touches the device: it keeps plain records by key and knows no kinds, versions or checks; the rest of a body is shared | `storage/device.ts` |
@@ -245,10 +245,11 @@ The words after the dot, for a new event to reuse:
 | platform state | `available`, `soon` or `later`: whether the web app, the Android app or the iPhone app can be had. This platform is a kind of device, not the layer | DECISIONS |
 | wave | one of seven build steps, each a working app | ARCHITECTURE §11 |
 | gate | a point where work stops until Moni approves: SPEC, then the task list of a stage or wave | PLAN §1 |
-| `noLayer` | the setting that lists files and folders in no layer: they build, check or start the app | STACK, The structure check |
-| `entries` | the setting that lists files which a page or a command starts, so no import leads to them | STACK, The structure check |
-| `libraries` | the setting that names the host folder of each outside library that ships | STACK, The structure check |
-| `awaited` | the setting that lists findings a coming task will settle, each with that task | STACK, The structure check |
+| `noLayer` | the setting that lists files and folders in no layer: they build, check or start the app | STACK, "The structure check" |
+| `entries` | the setting that lists files which a page or a command starts, so no import leads to them | STACK, "The structure check" |
+| `libraries` | the setting that names the host folder of each outside library that ships | STACK, "The structure check" |
+| `awaited` | the setting that lists findings a coming task will settle, each with that task | STACK, "The structure check" |
+| prose | what people wrote for people: a Markdown document, or the comments of another file. `docs:check` looks for cited files, sections and decisions only there | STACK, "The documentation check" |
 | fixture | a file in `tests/structure/` that breaks one rule on purpose, to prove that the check refuses it | PLAN §12, T-04 |
 | ADR | architecture decision record: a decision too long for one bullet, as a page in `docs/adr/` | PLAN §7 |
 | the forge | the repository `simeonts-microapp-forge`: the standards, skills and checks this app is built with, and its research reports | DECISIONS |

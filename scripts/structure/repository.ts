@@ -78,18 +78,21 @@ export function layerOf(path: string, { layers }: StructureConfig): Layer | unde
   return layers.find((layer) => isInside(path, layer.path));
 }
 
+/** Returns the syntax tree of a source file. Each of its nodes knows what it is part of. */
+export function parseSource(path: string, text: string): ts.SourceFile {
+  return ts.createSourceFile(path, text, ts.ScriptTarget.Latest, /* setParentNodes */ true);
+}
+
 function readSource(
   path: string,
   text: string,
   { config, workspace, texts }: Omit<Repository, "sources" | "modules">,
 ): SourceFile {
-  // The third argument sets the language level, the fourth lets a node know what it is part of.
-  const parsed = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   return {
     path,
     layer: layerOf(path, config),
     isTest: isTestPath(path),
-    imports: listImports(parsed).map((written) => {
+    imports: listImports(parseSource(path, text)).map((written) => {
       const target = resolveImport(written, path, workspace);
       return { ...written, target, file: findFile(target, texts) };
     }),
@@ -98,7 +101,8 @@ function readSource(
 
 function findFile(target: Target, texts: FileTexts): string | undefined {
   if (target.kind !== "ours") return undefined;
-  // TypeScript and Vite take "./a.js" for a.ts or a.tsx, and "./a.mjs" for a.mts, when no file has the written name.
+  // When no file has the written name, TypeScript and Vite take "./a.js" for "./a.ts" or "./a.tsx", and "./a.mjs" for
+  // "./a.mts".
   const stem = target.path.replace(/\.jsx?$/, "");
   const inTypeScript = target.path.replace(/\.([cm])js$/, ".$1ts");
   return [target.path, inTypeScript, ...OMITTED_ENDINGS.map((ending) => `${stem}${ending}`)].find(

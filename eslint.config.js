@@ -121,7 +121,7 @@ export default defineConfig(
   },
   { files: TOOL_CONFIG_FILES, rules: { "no-restricted-syntax": ["error", NO_STAR_EXPORT] } },
   {
-    // Stays below the line above: the later list wins, and a file of core called `a.config.ts` obeys core.
+    // Stays below the line above: the later list wins, and a file of core called "a.config.ts" obeys core.
     //
     // The compiler already refuses the names of the browser and of Node, because core has no types for them. These
     // rules still hold when an outside package brings such types in. `Date`, `Intl` and `Math` belong to the language.

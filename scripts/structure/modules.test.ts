@@ -4,18 +4,20 @@ import { readModule } from "./modules.ts";
 const PATH = "app/src/features/notes/module.ts";
 
 describe("readModule", () => {
-  it("reads the id and the needs of a manifest, wherever they stand", () => {
+  it("reads the id, the needs and the events of a manifest, wherever they stand", () => {
     const text = `
       // needs: ["shell.look"]
       export const notes = defineModule({
         what: "needs: nothing", id: "feature.notes",
-        needs: ["engine.marks", \`platform.storage\`], hears: {},
+        needs: ["engine.marks", \`platform.storage\`],
+        hears: { "book.added": () => load(), ...others }, emits: ["note.changed", LATER],
       });`;
 
     expect(readModule(PATH, text)).toEqual({
       folder: "app/src/features/notes",
       id: "feature.notes",
       needs: ["engine.marks", "platform.storage"],
+      events: ["book.added", "note.changed"],
     });
   });
 

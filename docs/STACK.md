@@ -11,7 +11,7 @@ A later task adds a row when it installs something.
 | Node.js | 22.18+, 24 or 26+ | runs every tool | The range that ESLint 10 and Vitest 5 accept, from the first 22 that runs TypeScript files directly (`scripts/`). CI uses 24 LTS, like the forge (`.node-version`). Checked here on 22.23.5 and 24.24.0. |
 | pnpm | 12.30.1 | workspace, supply-chain rules | Pinned with its hash in `packageManager`. |
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
-| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/` | Gotcha 1. |
+| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/` and `scripts/docs-check/` | Gotcha 1. |
 | vite | 8.4.5 | builds the web app and the test pages | In `app/` for the app, in the root for `tests/e2e/pages`; both name the same version. |
 | vitest | 5.1.2 | unit tests | |
 | @playwright/test | 1.66.1 | tests in a real browser, `pnpm e2e` | Published 2026-12-17. Each version belongs to one build of each browser. See "Browser tests". |
@@ -147,7 +147,7 @@ created with the EU setting, which cannot be added later; what is logged and for
 | public:check | T-20, in place; the website itself is built by the build step |
 | lint, typecheck, test, build | T-02, in place |
 | structure | T-04, in place; T-05 added the rules between modules |
-| docs:check | T-14 |
+| docs:check | T-14, in place |
 
 Formatting is part of the lint step (`eslint` and then `prettier --check`), so a badly formatted file fails
 `verify`. PLAN §8 names no step for it; lint is where a reader expects it. `pnpm format` repairs the files.
@@ -179,6 +179,42 @@ nothing and fails when one of them is stale.
 
 A new document is one line in `DOCUMENTS` (`documents.ts`) and the function that writes it. A page with a generated
 block that is not Markdown, like the mind map, is also read in `main.ts`.
+
+## The documentation check
+
+`pnpm docs:check` (`scripts/docs-check/`) compares what people wrote with what is there. PLAN §7.3 lists what it holds
+and what other commands hold. It shares the reading of files, the form of a rule and the report with the structure check:
+each finding is one line, and every finding stops `verify`.
+
+**Where it looks for a cited file, section or decision:** Markdown without its blocks of code, and the comments of source
+files, YAML, SQL and JSONC. Texts in code, such as a failure message or the name of a test, are not read. Nor are HTML,
+style files and other settings. The rules about cards, exports and the glossary also read the manifests, the doors and
+every exported name.
+
+| To name… | Write | Not judged |
+|---|---|---|
+| a file or folder | its path from the root, or its end if that says enough: `storage/port.ts`; with `./` or `../` it starts at the folder of the text. In backticks a line (`:12`), an anchor or a § may follow, and the path may be part of a command | the forms below the table |
+| a file still to come | the same, when the "Files:" line of its task has it (PLAN §12), with its full name: of `ui/*` only the folder may be named. A link has to lead somewhere today | a file that such a line names and its task never wrote |
+| a file of another repository | the same, with a line in `ELSEWHERE` (`path-rule.ts`) | |
+| a section | the document (its name, a link to it, or either in bold), then § and the number, or a comma and the title in quotes. More numbers may follow, each with its own § | § without a document before it; the 9 of "§7–9"; a title in brackets, or a second title; what follows `#` in a link; any other form |
+| a decision or a task | its id; or `DECISIONS.md`, named or linked as above, then a comma and the date or the task its entry begins with | a name in quotes that only looks like an id, such as "S24"; an id that touches a `/` or a hyphen, as the second of "A1/A9" and both of "A1-A9"; the ids of `SPEC.md`: S-072, AC-76, DEF-12; any other form |
+
+**A path is not judged** when it begins after a quote, has an open part such as `<name>`, `*` or `NNN`, or is written by a
+build. Nor is a text that looks the same as something else:
+
+- a folder whose path does not begin at the root: `platform/storage` looks like the package entry `zod/mini`;
+- the end of a path that has another ending than a source file, a document, a style file or settings: a picture, or `.js`,
+  because Node.js is no file;
+- in a command, a name without a `/`: `node main.ts`; and a path that touches a sign of the command, such as a bracket.
+  A comma, a semicolon or a line behind it does no harm.
+
+**To keep in mind:**
+
+- **A short name can hide a loss.** `index.ts` is found as long as any folder has one. Write the longer path where it
+  matters.
+- **A new document that is never rewritten** joins `HISTORY` in `documentation.ts`: its files and sections are then free.
+- **A new rule** is one constant of the type `DocsRule` and one line in `rules.ts`, with a test beside it. The headings of
+  a card stand in `CARD_HEADINGS` (`card-rules.ts`); a test compares them with PLAN §7.2.
 
 ## The public layer
 
@@ -274,7 +310,7 @@ build never see them; Prettier does.
 | ignores a name it cannot resolve; follows `paths` of a tsconfig | such a name fails: a short name would hide the layer |
 | skips imports inside one layer | the modules in it are kept apart |
 | prints warnings | everything fails; what has to wait is named with its task |
-| ignores a file between two layers | it fails: through `app/src/helper.ts` the shell could reach a feature |
+| ignores a file between two layers | it fails: through `app/src/<helper>.ts` the shell could reach a feature |
 | asks a feature to import the shell by package name | a path is right inside one package |
 | takes every `index`, `main` and script as an entry | only the doors in a package's `exports`, tests, tool settings and `entries`; the `index.ts` of a module in `app/` that nobody imports is a dead file |
 | takes a file for alive when only its own test imports it | such a file is dead |

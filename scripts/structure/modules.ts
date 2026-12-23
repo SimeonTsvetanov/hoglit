@@ -1,5 +1,5 @@
-// Finds the modules. A module is the folder that holds `module.ts`, its manifest; of the manifest only the id and the
-// needs are read here.
+// Finds the modules. A module is the folder that holds `module.ts`, its manifest; of the manifest only the id, the
+// needs and the names of the events are read here.
 import { posix } from "node:path";
 import ts from "typescript";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
@@ -13,6 +13,8 @@ export interface Module {
   readonly id: string;
   /** The ids of the modules it says it uses. */
   readonly needs: readonly string[];
+  /** The events it hears and sends. Only names that stand there as plain texts are seen. */
+  readonly events: readonly string[];
 }
 
 /**
@@ -35,7 +37,7 @@ export function readModule(path: string, text: string): Module {
         'needs: ["engine.marks"], … }) there, with plain texts for "id" and "needs"',
     );
   }
-  return { folder: posix.dirname(path), id, needs: ids };
+  return { folder: posix.dirname(path), id, needs: ids, events: readEvents(manifest) };
 }
 
 /**
@@ -55,6 +57,18 @@ function findManifest(node: ts.Node): ts.Expression | undefined {
     ts.isIdentifier(node.expression) &&
     node.expression.text === "defineModule";
   return isManifest ? node.arguments[0] : ts.forEachChild(node, findManifest);
+}
+
+/** Reads `hears`, an object with one listener for each event, and `emits`, a list. */
+function readEvents(manifest: ts.Expression | undefined): readonly string[] {
+  const hears = readField(manifest, "hears");
+  const emits = readField(manifest, "emits");
+  const heard = hears && ts.isObjectLiteralExpression(hears) ? hears.properties : [];
+  const names = [
+    ...heard.map(({ name }) => (name && ts.isStringLiteralLike(name) ? name.text : undefined)),
+    ...(emits && ts.isArrayLiteralExpression(emits) ? emits.elements.map(readText) : []),
+  ];
+  return names.filter((name) => name !== undefined);
 }
 
 function readField(manifest: ts.Expression | undefined, key: string): ts.Expression | undefined {

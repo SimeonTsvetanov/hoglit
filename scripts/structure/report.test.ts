@@ -5,7 +5,7 @@ import { changeSettings, makeRepository } from "./test/made-up-repository.ts";
 
 const FILE = "packages/core/src/a.ts";
 
-/** Checks `a.ts` and the door `index.ts` of core while a finding about `a.ts` waits for a task. */
+/** Checks {@link FILE} and the door of core while a finding about that file waits for a task. */
 function check(rule: string, code: string, doorCode = ""): ReturnType<typeof checkStructure> {
   const settings = changeSettings({ awaited: [{ rule, file: FILE, task: "T-99" }] });
   const door = { "packages/core/src/index.ts": doorCode };

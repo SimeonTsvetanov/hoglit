@@ -3,8 +3,8 @@
 const FONT_PACKAGE = "node_modules/@fontsource-variable/sofia-sans";
 
 /**
- * The style files, joined in this order into `/site.css`. The first two are the app's own: they bring every colour,
- * corner, space and letter size, and a test holds that the website adds none.
+ * The style files, joined in this order into the one that the website loads. The first two are the app's own: they
+ * bring every colour, corner, space and letter size, and a test holds that the website adds none.
  */
 export const STYLE_SOURCES: readonly string[] = [
   "design/tokens.css",

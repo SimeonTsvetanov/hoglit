@@ -6,7 +6,7 @@ const TOOL_SETTINGS = /\.config\.[cm]?[jt]s$/;
 const SHIPPED_FOLDER = /(^|\/)src\//;
 const TEST_FOLDER = /(^|\/)(tests?|e2e)\//;
 
-/** Says whether a path is a place or lies inside it: `packages/core-extra` is not inside `packages/core`. */
+/** Says whether a path is a place or lies inside it: "packages/core-extra" is not inside `packages/core`. */
 export function isInside(path: string, place: string): boolean {
   return path === place || path.startsWith(`${place}/`);
 }
@@ -20,7 +20,7 @@ export function isSourcePath(path: string): boolean {
  * Says whether a path holds the settings of a tool, such as `vite.config.ts`. The tool reads it; nothing ships it.
  *
  * @remarks
- * No tool looks for its settings below a `src/`: there `limits.config.ts` is code like any other.
+ * No tool looks for its settings below a `src/`: there "limits.config.ts" is code like any other.
  */
 export function isToolSettings(path: string): boolean {
   return TOOL_SETTINGS.test(path) && !SHIPPED_FOLDER.test(path);

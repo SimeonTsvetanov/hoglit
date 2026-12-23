@@ -42,7 +42,7 @@ function isCheckOnly(options: readonly string[]): boolean {
 
 /** Returns the text every generated file should have. */
 async function makeDocuments(): Promise<ReadonlyMap<string, string>> {
-  // readTexts knows source, JSON and Markdown files; the map is the one page with a generated block that is HTML.
+  // readTexts reads no HTML, and the map is the one page with a generated block that is HTML.
   const texts = new Map([...readTexts(ROOT), [MIND_MAP, readText(MIND_MAP) ?? ""]]);
   const settings = texts.get(CONFIG_FILE);
   if (settings === undefined) {

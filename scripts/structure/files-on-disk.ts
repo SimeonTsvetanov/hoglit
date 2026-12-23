@@ -1,4 +1,4 @@
-// Reads the files the structure check looks at. The only file here that touches the disk.
+// Reads the files of the repository, for every command that checks or writes them. No other file here touches the disk.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
@@ -12,7 +12,7 @@ import type { FileTexts } from "./repository.ts";
  * Each of them is also in `.gitignore` (or is Git's). A folder that is committed must never stand here, because
  * code inside it would escape every rule.
  */
-const SKIPPED_FOLDERS: ReadonlySet<string> = new Set([
+export const SKIPPED_FOLDERS: ReadonlySet<string> = new Set([
   ".forge",
   ".git",
   ".tsbuild",
@@ -23,19 +23,30 @@ const SKIPPED_FOLDERS: ReadonlySet<string> = new Set([
   "test-results",
 ]);
 
+/** The other files that say something about our code: data, documents, and settings with comments. */
+const READ_AS_TEXT = /\.(jsonc?|md|sql|ya?ml)$/;
+
 /**
- * Returns the text of every source, JSON and Markdown file below a folder, by its path from that folder.
+ * Returns the text of every source, data, settings and Markdown file below a folder, by its path from that folder.
  *
  * @throws {@link ExpectedFailure} when it meets a symbolic link.
  */
 export function readTexts(root: string): FileTexts {
   return new Map(
-    listFiles(root, "")
-      .filter((path) => isSourcePath(path) || /\.(json|md)$/.test(path))
-      // Sorted, because each system lists a folder in its own order and the report must not depend on it.
-      .sort()
+    listPaths(root)
+      .filter((path) => isSourcePath(path) || READ_AS_TEXT.test(path))
       .map((path) => [path, readFileSync(join(root, path), "utf8")]),
   );
+}
+
+/**
+ * Returns the path of every file below a folder, pictures too.
+ *
+ * @throws {@link ExpectedFailure} when it meets a symbolic link.
+ */
+export function listPaths(root: string): readonly string[] {
+  // Sorted, because each system lists a folder in its own order and a report must not depend on it.
+  return [...listFiles(root, "")].sort();
 }
 
 function listFiles(root: string, folder: string): readonly string[] {

@@ -32,6 +32,7 @@
   "entries": [
     "app/src/main.web.ts",
     "app/src/main.android.ts",
+    "scripts/docs-check/main.ts",
     "scripts/generate/main.ts",
     "scripts/licences/main.ts",
     "scripts/public/main.ts",

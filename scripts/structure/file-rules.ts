@@ -55,7 +55,7 @@ export const testCode: Rule = {
  *
  * @remarks
  * From one layer to another in the same package the length says nothing: a component in
- * `app/src/features/notes/ui/` has to climb three folders to reach the shell.
+ * `app/src/features/<name>/ui/` has to climb three folders to reach the shell.
  */
 export const deepPaths: Rule = {
   name: "deep paths",

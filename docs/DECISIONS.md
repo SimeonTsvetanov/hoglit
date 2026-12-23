@@ -700,6 +700,26 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader. To see the constant, the check would have to build differently from the app, and would then blame code that a
   constant switches off and the app leaves out. (5) Moving a row changes a price, not how the switches work, so it may
   not break their tests.
+- 2026-12-23 · T-14, the documentation check. (1) `pnpm docs:check` holds only what no other command holds; a stale
+  generated document stays with `pnpm generate --check`, the length of `AGENTS.md` and `STATUS.md` with
+  `pnpm structure`. PLAN §7.3 names the command for each promise. (2) It asks for a sentence of TSDoc at every exported
+  name of every source file, not only behind the doors. (3) A card names every value that a door of its module exports,
+  and every event of its manifest; types are free, and nothing judges a name too many. (4) A path may be shortened to
+  its end. A file still to come may be named when the "Files:" line of its task has it; a link may not lead to one, so
+  `docs/TOUR.md` names its files as links. (5) What an entry of `DECISIONS.md` or `LEARNINGS.md` says about files and
+  sections is not checked; the decisions and tasks it cites are. (6) A made-up path stands in quotes or has an open part
+  such as `<name>`; a name in quotes is no id either: "S24". (7) Cited tasks are checked like decisions, and the
+  glossary must have every built module and its events. · (1) two commands that hold one promise give two messages for
+  one mistake. (2) every name behind a door is an export of the file that declares it, so this is the shorter check and
+  holds more: `AGENTS.md` asks for TSDoc on every export. (3) the compiler asks for a dozen types in the door of
+  `core.contracts`, which no card of 40 lines should list; a card may name a method, or an event of another module, and
+  a script cannot tell those from a name that is gone. (4) `storage/port.ts` is how people write; the plan is approved,
+  so what it announces is no mistake. (5) an entry speaks about its day and is never rewritten, but no decision is ever
+  removed from the list. (6) without a sign for it, an example looks like a file that was lost. (7) both cost a few
+  lines; PLAN §7.1 and the glossary itself promise the second. Not checked: a "Files:" line whose task is done without
+  the file, a section cited without its document, the ids of `SPEC.md`, and a folder by the end of its path, which looks
+  like the entry of a package. `STACK.md`, "The documentation check", lists the forms that are recognised, and the likely
+  ones that are not.
 - 2026-12-23 · T-20, the facts file and the public layer. (1) **Every public text is a draft for Moni**: the store
   title, the two sentences about the app and the whole home page, in both languages. (2) The texts say what the app
   will do, and that nothing can be installed yet; that sentence leaves by itself when the first platform is available.

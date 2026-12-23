@@ -38,7 +38,7 @@ const SCHEME = /^(node|cloudflare|virtual):/;
  */
 export function resolveImport(written: WrittenImport, from: string, workspace: Workspace): Target {
   if (written.form === "computed") return { kind: "computed" };
-  // Vite reads "./worker.ts?worker" as ./worker.ts with a wish. A "?" in a folder is part of a pattern: "../loo?/a.ts".
+  // Vite reads "./worker.ts?worker" as "./worker.ts" with a wish. A "?" in a folder is part of a pattern: "../loo?/a.ts".
   const address = written.specifier.replace(/\?[^/]*$/, "");
   if (/^\.{1,2}(\/|$)/.test(address)) {
     const path = posix.join(posix.dirname(from), address).replace(/\/$/, "");

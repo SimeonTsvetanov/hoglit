@@ -1,8 +1,9 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04 to T-11, T-13, T-20, T-21, T-24 done · T-12, T-14 to T-18 being built
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04 to T-11, T-13, T-14, T-20, T-21, T-24 done · T-12, T-15 to T-18 being built
 
 ## Done
+- T-14 · `pnpm docs:check`: every module has its card, every export its explanation, every cited file and section exists.
 - T-20 · `app.config.ts` holds the public facts; the website (en, bg), store texts and README head come from it. Not public.
 - T-24 · what the reader chose survives a reload: storage in the browser's IndexedDB, proven by `pnpm e2e` in Chromium.
 - T-11 · the app starts: `app/src/main.web.ts` chooses the bodies, `startApp` reads the switches and starts the registry.
@@ -14,12 +15,11 @@
 - T-07 · results with failure codes and their words in English and Bulgarian, records that keep unknown fields.
 - T-06 · the contracts: `defineModule`, the thirteen events, module ids per layer (`@app/core/contracts`).
 - T-04 · the six layers are declared in `structure.config.json` and held by `pnpm structure` (`docs/STACK.md`).
-- T-01 to T-03 · the first documents, the workspace, `pnpm verify`; CI on every push: `verify`, and `dependencies` (licences, audit). Green on GitHub since 2026-12-22. The rule
-  on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
+- T-01 to T-03 · the first documents, the workspace, `pnpm verify`; CI on every push. The rule on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
 - SPEC and the plan for the code approved by Moni on 2026-12-22 (`docs/SPEC.md`, `docs/PLAN.md`).
 
 ## Next
-1. T-12, T-14 and the screens (T-15 to T-18, T-25), side by side; then T-19 and T-23.
+1. T-12 and the screens (T-15 to T-18, with a first Settings), side by side; then T-19 and T-23.
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; it can change until the first public build.

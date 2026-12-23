@@ -16,7 +16,11 @@
  */
 /** @typedef {import('../../scripts/generate/module-row.ts').ModuleRow} ModuleRow */
 
-/** @type {readonly import('../../scripts/generate/module-row.ts').LayerRow[]} */
+/**
+ * The six layers with their folders, each with its rule in a sentence.
+ *
+ * @type {readonly import('../../scripts/generate/module-row.ts').LayerRow[]}
+ */
 export const LAYERS = [
   { id: 'core', name: 'Core', path: 'packages/core', rule: 'Pure rules and calculations. No screen, no storage, no network.' },
   { id: 'platform', name: 'Platform', path: 'packages/platform', rule: 'Doors to the device and to outside services. One port, several implementations.' },
@@ -26,7 +30,11 @@ export const LAYERS = [
   { id: 'edge', name: 'Edge', path: 'edge', rule: 'One small Cloudflare Worker with one database. Never stores book files, names, emails or AI keys.' },
 ];
 
-/** @type {readonly import('../../scripts/generate/module-row.ts').WaveRow[]} */
+/**
+ * The seven steps in which the app is built. After each one it is a working app.
+ *
+ * @type {readonly import('../../scripts/generate/module-row.ts').WaveRow[]}
+ */
 export const WAVES = [
   { n: 1, name: 'First book', goal: 'Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence.' },
   { n: 2, name: 'Listening', goal: 'Play an MP3 folder or M4B from the same shelf with lock-screen controls.' },
@@ -58,6 +66,7 @@ const m = (id, what, needs = [], o = {}) => {
   };
 };
 
+/** Every module that is approved, built or not, layer by layer. */
 export const MODULES = [
   // ── Core ──────────────────────────────────────────────────────────────────
   m('core.contracts', 'Shared types and checks: Publication, Locator, Edition, Session, events, module manifest'),

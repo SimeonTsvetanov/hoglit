@@ -1,4 +1,5 @@
-// What a rule of the structure check is. A new rule is one constant of this type and one line in rules.ts.
+// What a rule is, of the structure check and of the documentation check. A new rule is one constant of this type and
+// one line in the rules.ts of its command.
 import type { Repository, ResolvedImport, SourceFile } from "./repository.ts";
 
 /** One thing that is wrong. */
@@ -12,10 +13,12 @@ export interface Finding {
 /**
  * One rule: a name for the report, and the search itself. Every finding fails the check: a warning that nobody has to
  * act on is soon a list that nobody reads.
+ *
+ * @typeParam Subject - What the rule looks at.
  */
-export interface Rule {
+export interface Rule<Subject = Repository> {
   readonly name: string;
-  readonly find: (repository: Repository) => readonly Finding[];
+  readonly find: (subject: Subject) => readonly Finding[];
 }
 
 /** Returns a finding about a whole file. The problem goes on after the path: `is in no module. Move it …`. */
