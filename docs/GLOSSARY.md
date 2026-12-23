@@ -75,7 +75,7 @@ One line per name; a name used in several layers has one line that covers them a
 | nowbar | `feature.nowbar` | the now bar: the small bar that shows what is playing (N1–N5) |
 | office | `engine.office` | opens DOCX, ODT and RTF |
 | onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
-| pagebreak | `core.pagebreak` | decides where a page may end |
+| pagebreak | `core.pagebreak` | decides where a page has to begin: at a saved sentence ("start here"), or where a rule ends the page before; the rest is plain fill |
 | pages | `engine.pages` | lays out flowing text in pages; themes, fonts, page turns |
 | panes | `shell.panes` | one page or two, and where each stands in the window; the hinge between them, swapping the sides |
 | pdf | `engine.pdf` | opens PDF through PDF.js |
@@ -145,6 +145,7 @@ The words after the dot, for a new event to reuse:
 | edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
 | chapter | in a text, one part of the file in its reading order, counted from 0; a title page is one too, and what the book itself calls a chapter is an entry of the contents. In a recording, one part of its chapter list. `chapter.ended` says it was finished | `locator.ts`, EVENTS |
+| piece of a chapter | in a text, a part of a long chapter that is laid out on its own, cut between two blocks. Not a piece that fills a socket, which has its own line | `core.pagebreak`, the page of W1-02 |
 | character | in a text, one UTF-16 unit, as `length` counts it: a letter is one, most emoji are two or more | `locator.ts` |
 | word | in a text, what holds a letter or a digit and ends at a gap, a dash or an ellipsis: "по-добре" is one | `core.text` |
 | sentence | in a text, the part of one heading or paragraph up to a stop behind which a new one begins; the gap behind it belongs to it, the dash of a dialogue to the next | `core.text`, `samples/README.md` |

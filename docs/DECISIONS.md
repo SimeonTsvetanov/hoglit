@@ -1222,3 +1222,15 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   excluded or never mentioned it: anything that costs money, letters to other people, the Play store, settings of his
   accounts, and a statement that a lawyer has to make. Books that we ship keep waiting for the legal check (W1-50).
   · his words: "направо одобрявам всички следващи промени и без да ме питаш".
+- 2026-12-23 · W1-17, `core.pagebreak`. (1) Two small functions and not one: "start here" is answered before the layout and
+  needs no measuring, a rule is asked after it, about one full page at a time. (2) The module does not fill pages itself, so
+  it cannot say all breaks of a chapter at once. (3) A rule gives way where the page that it ends would be
+  less than a third full. The lines it moves on can still leave a later page nearly empty; the engine takes such a break
+  back, in wave 3. (4) `core.text` leaves the line of `core.pagebreak` in the module plan and comes back with the sentence
+  rule of wave 3.
+  · (1) a layout only for measuring would cost each opened book the time of a second one. (2) that is the work of the
+  browser, and a break inside a line wraps the rest of the paragraph anew: what was measured behind it is wrong. (3) a third
+  is what the prototype of W1-02 counted as nearly empty; what comes later only a new layout shows, and that is the work of
+  the browser too. (4) nothing in wave 1 uses it, and `pnpm generate` refuses a finished wave whose plan names more than
+  the code.
+  Not checked: a real browser, which comes with W1-19 and W1-23.

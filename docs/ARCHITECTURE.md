@@ -354,9 +354,11 @@ its own message: what it is and why it cannot open.
 1. The engine hands one chapter to `engine.pages` as a document in a sandboxed frame.
 2. Our theme, font and `lang="bg"` are applied. Soft hyphens are added where the browser has no
    Bulgarian dictionary (iPhone).
-3. The browser lays the chapter out in columns, one column per page.
-4. From wave 3, `core.pagebreak` looks at the end of each page. If the last sentence started within
-   two lines of the bottom, it moves to the next page.
+3. When a saved sentence has to stand first, the engine asks `core.pagebreak` where to set a break, and sets it. Then the
+   browser lays the chapter out in columns, one column per page. The page begins exactly with the sentence, and the
+   page before it may be shorter (`DECISIONS.md`, 2026-12-23, wave 1, answer 4).
+4. From wave 3, a rule in `core.pagebreak` looks at the end of each page. If the last sentence started within
+   two lines of the bottom, it moves to the next page, unless that would leave the page less than a third full.
 5. From wave 3, together with that rule, break positions are saved per chapter and per text setting, so the next
    opening is one step (`DECISIONS.md`, 2026-12-23, wave 1, answer 17).
 

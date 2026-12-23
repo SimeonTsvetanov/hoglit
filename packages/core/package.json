@@ -8,6 +8,7 @@
     "./contracts/kit": "./src/contracts/test/kit.ts",
     "./entitlements": "./src/entitlements/index.ts",
     "./library": "./src/library/index.ts",
+    "./pagebreak": "./src/pagebreak/index.ts",
     "./sessions": "./src/sessions/index.ts",
     "./text": "./src/text/index.ts"
   },
