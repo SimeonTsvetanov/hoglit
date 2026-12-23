@@ -16,5 +16,11 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Проверете връзката с интернет и заредете страницата отново. |
 | `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |
 | `PART_NOT_SHOWN` | `shell.layers` | bg | Тази част от приложението не се отвори. | Опитайте отново. Ако това не помогне, затворете приложението и го отворете отново. |
+| `FORMAT_UNKNOWN` | `shell.registry` | en | The app cannot open this kind of file. | If it is a book, look for it as an EPUB file and add that one. |
+| `FORMAT_UNKNOWN` | `shell.registry` | bg | Приложението не може да отвори такъв файл. | Ако е книга, потърси я като EPUB файл и добави него. |
+| `FORMAT_OFF` | `shell.registry` | en | The part of the app that opens books of this kind is switched off. | The book is not lost. If you switched this part off in Settings, turn it on there. Otherwise see whether there is an update of the app. |
+| `FORMAT_OFF` | `shell.registry` | bg | Частта от приложението, която отваря такива книги, е изключена. | Книгата не е изгубена. Ако тази част е изключена от „Настройки“, включи я оттам. Ако не е, провери дали има обновление на приложението. |
+| `ENGINE_NOT_LOADED` | `shell.registry` | en | The part of the app that opens this book did not load. | Check the connection and try again. |
+| `ENGINE_NOT_LOADED` | `shell.registry` | bg | Частта от приложението, която отваря тази книга, не се зареди. | Провери връзката с интернет и опитай отново. |
 | `WORDS_NOT_LOADED` | `shell.words` | en | Some texts did not load. | Check the connection and try again. |
 | `WORDS_NOT_LOADED` | `shell.words` | bg | Някои текстове не се заредиха. | Проверете връзката и опитайте отново. |

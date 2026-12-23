@@ -1,5 +1,5 @@
 // What a body promises about records of which the latest state is kept.
-import { assertEqual, valueOf } from "./assertions.ts";
+import { assertEqual, valueOf } from "@app/core/contracts/kit";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { FINISH_V1, FIRST_STEP, PLACE_COUNT, PLACE_V1 } from "./fixtures.ts";
 

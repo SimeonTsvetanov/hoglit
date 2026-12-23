@@ -131,9 +131,9 @@ flowchart BT
 
 ## 2. The six rules that keep it modular
 
-1. **One door per module.** A module is one folder with one door, its `index.ts`. In `packages/platform`
-   a body and a kit have a named door each (PLAN §3). Nothing else in the folder can be imported from
-   outside; `pnpm structure` holds it.
+1. **One door per module.** A module is one folder with one door, its `index.ts`. A kit has a named door,
+   and in `packages/platform` a body has one too (PLAN §3). Nothing else in the folder can be imported
+   from outside; `pnpm structure` holds it.
 2. **Features never import features.** They talk through events (§4) and slots. The hedgehog hears
    `session.ended`; the reader does not know that a hedgehog exists.
 3. **Engines and platform code sit behind our own interfaces.** Swapping the EPUB engine or going
@@ -343,8 +343,11 @@ sequenceDiagram
   L-->>U: the book is on the shelf
 ```
 
-Files are recognised by content, not by name. Limits on unpacked size and entry count protect
-against ZIP bombs. A DRM file gets its own message: what it is and why it cannot open.
+Files are recognised by content, not by name. The manifest of a format engine says which files it knows. The
+registry reads the first 4 KB of the file, asks every engine, those that are off too, and loads only the one that
+knows it. Otherwise it says why there is none: nobody knows the file, the engine that does is switched off or did not
+load, or the file cannot be read. Limits on unpacked size and entry count protect against ZIP bombs. A DRM file gets
+its own message: what it is and why it cannot open.
 
 ### Making a page
 

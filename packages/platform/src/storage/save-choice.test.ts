@@ -1,9 +1,9 @@
 import { INTERNAL_ID } from "@app/core/contracts";
+import { valueOf } from "@app/core/contracts/kit";
 import { describe, expect, it } from "vitest";
 import { createMemoryStorage } from "./memory.ts";
 import type { StoragePort } from "./port.ts";
 import { saveChoice } from "./save-choice.ts";
-import { valueOf } from "./test/assertions.ts";
 import { FIRST_STEP, PLACE_COUNT } from "./test/fixtures.ts";
 
 const KEY = `${INTERNAL_ID}:kitPlaceCount:a`;

@@ -4,8 +4,8 @@ One word per thing. Code, word keys, style names, events and documents use the w
 for the same thing. The meanings come from `SPEC.md`, `PLAN.md`, `ARCHITECTURE.md`, `DECISIONS.md` and the generated
 `MODULES.md` and `EVENTS.md`; the last column says where. A new module or event gets its line here in the same commit.
 
-Where the approved documents use one word for two things (stage, library, reader, page, place, licence), its line says which
-is which.
+Where the approved documents use one word for two things (stage, library, reader, page, place, licence,
+publication), its line says which is which.
 
 ## Layers
 
@@ -235,6 +235,12 @@ The words after the dot, for a new event to reuse:
 | composition root | one of the two files that choose bodies and hand them to the shell: `main.web.ts`, `main.android.ts` | PLAN §2 |
 | socket | a small interface, with a place where new pieces of one kind go | PLAN §4 |
 | piece | one thing that fills a socket, such as one book format | PLAN §4 |
+| format engine | an engine that opens a book format: its manifest has `opens`. No module needs one by name | `book-opener.ts` |
+| opener | the part of a format engine that opens a file: a `BookOpener`. "To know" a file is to say by its first bytes that it is one's own | `book-opener.ts` |
+| `Publication` | an opened book, as a format engine gives it, until it is closed. Not a publication of the app, which has its own line | `publication.ts` |
+| first bytes | the beginning of a file, at most 4 KB, by which the engine for it is found | `book-file.ts` |
+| renderer | the part of a page engine that shows a `Publication`: a `PageRenderer`. The place on the screen that it fills is its host | `page-renderer.ts` |
+| dress | how the pages of a book look: font, size, spacing, margins, colours, columns. Not the look, which is that of the app | `page-renderer.ts` |
 | route | one address of the server and what it answers; the socket `ServerRoute`, one file in `edge/src/routes` | PLAN §4 |
 | guard | a check that stands before every route of the server: headers, origin, limits. The browser's question before a request (OPTIONS) is answered by the origin guard and meets no limit | `create-server.ts` |
 | account | the scrambled account number under which the server keeps a reader's records; never the number Google or Apple gives | `sign-in.ts` |
@@ -248,7 +254,7 @@ The words after the dot, for a new event to reuse:
 | claim | a sentence of a recipe about what fails, and with which words, when one step is forgotten | `scripts/recipes/` |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
 | test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
-| module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |
+| module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs, and the engine that opens a file | `context.ts` |
 | listener | the function of a module that reacts to one event; its manifest names it under `hears` | `context.ts` |
 | subscriber | a function that is called after something has changed, such as a switch, the window or the open screens; it hears no events | `createSubscribers` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
@@ -266,7 +272,7 @@ The words after the dot, for a new event to reuse:
 | facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
 | public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |
 | kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |
-| publication | one version of the app put on its address by `pnpm publish:app`, and proved there. Not a release in a store, and not the website | STACK, "Publishing the app" |
+| publication | one version of the app put on its address by `pnpm publish:app`, and proved there. Not a release in a store, not the website, and not the opened book, `Publication` | STACK, "Publishing the app" |
 | live | what a reader gets from the address of the app at this moment | STACK, "Publishing the app" |
 | live check | every file of the build is fetched from the live address and compared, and what two settings at Cloudflare do is looked for: no answer tells a browser to report, and `http` leads to `https`; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
 | put back | to show readers again the version from before a publication that failed | `scripts/publish/put-back.ts` |

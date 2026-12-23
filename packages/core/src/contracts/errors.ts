@@ -23,6 +23,12 @@ export const ERROR_CODES = {
   APP_NOT_STARTED: "shell.layers",
   /** A part of a screen could not be loaded or drawn. */
   PART_NOT_SHOWN: "shell.layers",
+  /** No engine of this build knows the content of the file. */
+  FORMAT_UNKNOWN: "shell.registry",
+  /** An engine knows the file, and a switch keeps it off. */
+  FORMAT_OFF: "shell.registry",
+  /** The engine that knows the file could not be loaded. */
+  ENGINE_NOT_LOADED: "shell.registry",
   /** The texts of a language could not be loaded. */
   WORDS_NOT_LOADED: "shell.words",
 } as const satisfies Readonly<Record<Uppercase<string>, ModuleId<Exclude<LayerName, "edge">>>>;

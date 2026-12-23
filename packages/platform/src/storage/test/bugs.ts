@@ -1,9 +1,9 @@
 // What a body promises about mistakes in our own code: the call rejects, loudly, and nothing is stored.
 import { defineFact, defineRecord, type FactKind } from "@app/core/contracts";
+import { assertEqual, assertRejects, valueOf } from "@app/core/contracts/kit";
 import * as z from "zod/mini";
 import type { AnyKind } from "../kind-rules.ts";
 import type { StoragePort } from "../port.ts";
-import { assertEqual, assertRejects, valueOf } from "./assertions.ts";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { ALL_STEPS, FINISH_V1, FIRST_STEP, PLACE_COUNT, PLACE_V1 } from "./fixtures.ts";
 

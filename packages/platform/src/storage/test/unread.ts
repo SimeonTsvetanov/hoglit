@@ -1,7 +1,7 @@
 // What a body promises about records it cannot read: damaged ones, and those of a newer version of the app.
+import { assertEqual, assertFails, valueOf } from "@app/core/contracts/kit";
 import type { RecordList, StoragePort } from "../port.ts";
 import type { SavedCopy } from "../step.ts";
-import { assertEqual, assertFails, valueOf } from "./assertions.ts";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { ALL_STEPS, FINISH_V2, FIRST_STEP, PLACE_V1, PLACE_V3 } from "./fixtures.ts";
 

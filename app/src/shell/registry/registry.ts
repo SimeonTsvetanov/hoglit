@@ -5,6 +5,7 @@ import type { AppModule } from "./app-module.ts";
 import { checkModuleList } from "./check-module-list.ts";
 import { createContexts } from "./contexts.ts";
 import { createLiveSwitches } from "./live-switches.ts";
+import { createOpenerFinder } from "./openers.ts";
 import type { SwitchStates } from "./switches.ts";
 
 /**
@@ -43,7 +44,8 @@ export interface RegistryOptions extends SwitchStates {
  * Checks the list, connects the listeners and returns the registry, which lives as long as the page.
  *
  * @throws Error that names the module when an id is in the list twice, a needed platform, engine or shell module is
- * missing, a needed port has no body, a dormant module has no release switch, or a Pro module can never be switched off.
+ * missing, a module needs an engine that opens a book format, a needed port has no body, a dormant module has no release
+ * switch, or a Pro module can never be switched off.
  */
 export function startRegistry(options: RegistryOptions): Registry {
   checkModuleList(options);
@@ -55,6 +57,7 @@ export function startRegistry(options: RegistryOptions): Registry {
     send: (name, payload) => {
       send(name, payload);
     },
+    openerOf: createOpenerFinder({ modules: options.modules, offBy: switches.offBy }),
   });
   const send = createEventBus({ running: switches.running, contextOf });
   return { modules: options.modules, contextOf, ...switches };

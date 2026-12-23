@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "exports": {
     "./contracts": "./src/contracts/index.ts",
+    "./contracts/kit": "./src/contracts/test/kit.ts",
     "./entitlements": "./src/entitlements/index.ts"
   },
   "dependencies": {

@@ -3,6 +3,7 @@
 import type { ModuleId } from "@app/core/contracts";
 import { tierOf } from "@app/core/entitlements";
 import type { AppModule } from "./app-module.ts";
+import { opensOf } from "./openers.ts";
 import type { RegistryOptions } from "./registry.ts";
 import { hasSwitch } from "./switches.ts";
 
@@ -20,8 +21,12 @@ export function checkModuleList({
     listed.add(id);
   }
   const bound = new Set<ModuleId>(bodies.map(({ portId }) => portId));
+  const formatEngines = new Set<ModuleId>(
+    modules.filter((module) => opensOf(module) !== undefined).map(({ id }) => id),
+  );
   for (const module of modules) {
     checkNeeds(module, listed, bound);
+    checkNoFormatNeeded(module, formatEngines);
     checkSwitches(module, dormant);
   }
 }
@@ -47,6 +52,16 @@ function checkNeeds(
       );
     }
   }
+}
+
+/** A format that somebody needs by name could be neither switched off nor removed (docs/STACK.md, "The removal test"). */
+function checkNoFormatNeeded({ id, needs }: AppModule, formatEngines: ReadonlySet<ModuleId>): void {
+  const need = needs.find((needed) => formatEngines.has(needed));
+  if (need === undefined) return;
+  throw new Error(
+    `${id} needs ${need}, which opens a book format, and nobody may rely on one format. ` +
+      `Remove it from the "needs" of ${id}, and find the engine by the content of the file: "openerOf" of the context.`,
+  );
 }
 
 function checkSwitches(module: AppModule, dormant: ReadonlySet<ModuleId>): void {

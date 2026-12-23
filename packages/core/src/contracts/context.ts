@@ -1,7 +1,11 @@
-// What a module may do while the app runs: send its events, use its ports, and hear. The registry gives it out.
+// What a module may do while the app runs: send its events, use its ports, find the engine for a file, and hear. The
+// registry gives it out.
+import type { BookFile } from "./book-file.ts";
+import type { BookOpener } from "./book-opener.ts";
 import type { EventName, EventPayload } from "./events.ts";
 import type { ModuleId } from "./layers.ts";
 import type { Port } from "./port.ts";
+import type { Result } from "./result.ts";
 
 /** Sends an event and returns before anyone hears it. Engine and platform code gets it as an argument. */
 export type SendEvent = <Name extends EventName>(name: Name, payload: EventPayload<Name>) => void;
@@ -20,6 +24,15 @@ export interface ModuleContext {
   readonly bodyOf: <Body>(port: Port<Body>) => Body;
   /** Returns the context of a module that is in `needs`, to hand to that module's functions. */
   readonly contextOf: (id: ModuleId) => ModuleContext;
+  /**
+   * Finds the engine that knows a file by its content, and loads that one alone. For a module whose `needs` name
+   * `shell.registry`.
+   *
+   * @returns The opener, or why there is none: `FORMAT_UNKNOWN` when no engine of this build knows the file, `FORMAT_OFF`
+   * when the one that does is switched off, `ENGINE_NOT_LOADED`, or the failure of reading the file.
+   * @throws Error, as a rejection, when two engines know the file. That is a mistake of ours, not of the file.
+   */
+  readonly openerOf: (file: BookFile) => Promise<Result<BookOpener>>;
 }
 
 /**

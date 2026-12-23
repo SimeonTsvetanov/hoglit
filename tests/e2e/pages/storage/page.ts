@@ -1,12 +1,12 @@
 // The page of the storage tests: an app that is nothing but the IndexedDB body. It draws nothing; the specs beside it
 // call the functions below inside the browser, through `window.storagePage`.
 import { type ErrorCode, INTERNAL_ID, type Result } from "@app/core/contracts";
+import { valueOf } from "@app/core/contracts/kit";
 import type { RecordList } from "@app/platform/storage";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { STORAGE_KIT, type StorageBench } from "@app/platform/storage/kit";
 import { createStorage } from "../../../../packages/platform/src/storage/create-storage.ts";
 import { createIndexedDbDevice } from "../../../../packages/platform/src/storage/indexed-db-device.ts";
-import { valueOf } from "../../../../packages/platform/src/storage/test/assertions.ts";
 import { APP_KIND } from "../../../../packages/platform/src/storage/test/app-kind.ts";
 import { waitingReplace } from "../../../../packages/platform/src/storage/test/broken/waiting-replace.ts";
 import {

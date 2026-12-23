@@ -1,5 +1,6 @@
 // The manifest: what a module says about itself, as data. The registry, the documents and the switch-off tests are
 // produced from it (docs/PLAN.md §3), so a field that is forgotten or misspelt has to fail here, at compile time.
+import type { OpensBooks } from "./book-opener.ts";
 import type { ListenerOf } from "./context.ts";
 import type { EventName } from "./events.ts";
 import type { LayerName, ModuleId, NeededModuleId } from "./layers.ts";
@@ -94,6 +95,11 @@ export interface PlatformManifest extends ManifestBase<"platform">, SwitchFields
 export interface EngineManifest extends ManifestBase<"engine">, SwitchFields, BusFields {
   /** An engine that opens a book format has a public page. `"none"` is written out, so that nobody forgets to decide. */
   readonly publicWords: "none" | PublicWords;
+  /**
+   * For an engine that opens a book format: which files are its own, and what opens them. No other module names such an
+   * engine in its `needs`; the registry finds it by the content of the file.
+   */
+  readonly opens?: OpensBooks;
 }
 
 /** Describes a part of the shell. */

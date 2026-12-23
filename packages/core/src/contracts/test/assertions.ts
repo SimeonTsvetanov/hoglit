@@ -1,6 +1,10 @@
-// How a check of the kit says that a promise is broken: it throws. A test runner's own `expect` is not used, because the
+// How a check of any kit says that a promise is broken: it throws. A test runner's own `expect` is not used, because a
 // kit also runs where there is none, such as inside a browser page or on a phone.
-import type { ErrorCode, Result } from "@app/core/contracts";
+import type { ErrorCode } from "../errors.ts";
+import type { Result } from "../result.ts";
+
+/** How much of a wrong value a message shows: a whole chapter or picture would hide the sentence around it. */
+const SHOWN_CHARACTERS = 200;
 
 /** Writes a value as text that is the same for equal values, whatever the order of their fields. */
 function asText(value: unknown): string {
@@ -23,10 +27,14 @@ export function assertEqual(actual: unknown, expected: unknown, what: string): v
   throw new Error(`${what} should be ${asText(expected)}, but is ${asText(actual)}.`);
 }
 
-/** Returns the value of a result that has to be a success. */
-export function valueOf<Value>(result: Result<Value>): Value {
+/**
+ * Returns the value of a result that has to be a success.
+ *
+ * @param what - What the value is, for the error message.
+ */
+export function valueOf<Value>(result: Result<Value>, what = "a value"): Value {
   if (result.ok) return result.value;
-  throw new Error(`Expected a value, but got the failure ${result.error.code}.`, {
+  throw new Error(`Expected ${what}, but got the failure ${result.error.code}.`, {
     cause: result.error.cause,
   });
 }
@@ -45,5 +53,5 @@ export async function assertRejects(call: Promise<unknown>, bug: string): Promis
   } catch (error: unknown) {
     return error;
   }
-  throw new Error(`${bug} should reject, but gave ${asText(outcome)}.`);
+  throw new Error(`${bug} should reject, but gave ${asText(outcome).slice(0, SHOWN_CHARACTERS)}.`);
 }

@@ -4,12 +4,16 @@ import type { ModuleContext, ModuleId, Port } from "@app/core/contracts";
 import type { AppModule } from "./app-module.ts";
 import type { Registry, RegistryOptions } from "./registry.ts";
 
-interface ContextOptions extends Pick<RegistryOptions, "modules" | "bodies"> {
-  readonly send: ModuleContext["send"];
-}
+interface ContextOptions
+  extends Pick<RegistryOptions, "modules" | "bodies">, Pick<ModuleContext, "send" | "openerOf"> {}
 
 /** Creates one context per module of this build and returns the function that finds a module's context. */
-export function createContexts({ modules, bodies, send }: ContextOptions): Registry["contextOf"] {
+export function createContexts({
+  modules,
+  bodies,
+  send,
+  openerOf,
+}: ContextOptions): Registry["contextOf"] {
   const bodyOfPort = new Map<ModuleId, unknown>(bodies.map(({ portId, body }) => [portId, body]));
   const contexts = new Map<ModuleId, ModuleContext>(
     modules.map((module) => [module.id, createContext(module)]),
@@ -52,6 +56,10 @@ export function createContexts({ modules, bodies, send }: ContextOptions): Regis
       contextOf: (id) => {
         refuseUnlessNeeded(module, id);
         return contextOf(id);
+      },
+      openerOf: (file) => {
+        refuseUnlessNeeded(module, "shell.registry");
+        return openerOf(file);
       },
     };
   }

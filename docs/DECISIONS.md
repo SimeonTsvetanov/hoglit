@@ -1019,10 +1019,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   internet addresses of its visitors reach Cloudflare. (1) The page says only what is true today; a kind of record that it
   does not name fails a test. (2) It is plain HTML beside the app, at `/privacy/` and `/privacy/bg/`, and no screen of it.
   (3) Its texts lie in `site/pages/` with those of the website, and the build of the app adds it. (4) The name of the
-  owner and the company that keeps the mail are facts in `app.config.ts`, as Moni confirmed them the same day. A fact that is
-  still open stands there in square brackets, and `pnpm publish:app` refuses a page that shows one. (5) The way there is a quiet link in the first run and
-  a section in Settings, the first piece of `feature.help`, which now needs `shell.look` for it. (6) It does not mention
-  a personal switch. (7) It has an evening look before the app has one. · (1) a page that promises more or tells less is
+  owner and the company that keeps the mail are facts in `app.config.ts`, as Moni confirmed them the same day. A fact that
+  is still open stands there in square brackets, and `pnpm publish:app` refuses a page that shows one. (5) The way there is
+  a quiet link in the first run and a section in Settings, the first piece of `feature.help`, which now needs `shell.look`
+  for it. (6) It does not mention a personal switch. (7) It has an evening look before the app has one. · (1) a page that promises more or tells less is
   worse than none. (2) it has to open where the app does not start, and a store asks for an address. (3) policy, fonts,
   headers and the offline copy are then those of the app. (4) a red check would stop all other work until the last fact is
   there. (5) the plan gives privacy to that module, and its card says how little is there so far. (6) no module can be
@@ -1045,3 +1045,23 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   of the sea are counted in these days (L16), and a number without dates says nothing about when.
   With it `shell.recorder` will need `core.companion`, `core.library` and `core.locator` (W1-57), and `feature.library`
   `core.locator` for the order of the shelf (W1-27); each task changes its line of the module plan.
+- 2026-12-23 · W1-06, the sockets for engines, in `core.contracts`, and `openerOf` in the context of a module. (1) A
+  manifest says with a function, `opens.knows`, which files are its own, and is shown the first 4 KB of the file, read
+  once. (2) Two engines that know one file are a mistake of ours. The kit catches it, because each engine has to say
+  no to the sample books of all others; for a file that no test had, `openerOf` throws, also when one of them is off.
+  (3) A module that needs a format engine by name stops the start. (4) A chapter is given as HTML text, a picture as
+  bytes with a name instead of an address. (5) The one who opens closes; chapters and pictures belong to whoever asked
+  for them. (6) A key pressed inside a page goes on to the element around it, a tap is told to the reading screen. (7)
+  A third code, `ENGINE_NOT_LOADED`, beside `FORMAT_UNKNOWN` and `FORMAT_OFF`. (8) What a kit is written with
+  (`valueOf`, `assertRejects` …) moved from `platform.storage` into the door of the kits of core.
+  · (1) marks at fixed offsets cannot describe plain text or what is in a ZIP. In 95 EPUB files at hand, real ones and
+  ones made for tests, the mark ends at byte 58, and the first file after it is named before byte 1,300. An EPUB
+  packed by hand with a large picture first would be unknown; then the number is raised, or a second argument gives
+  the end of the file, and no manifest changes. (2) whether two functions overlap cannot be computed at the start, and
+  the order of a list would hide it. (3) otherwise it could be neither switched off nor removed. (4) core knows no
+  browser, `core.convert` needs the text without one, and a worker can send it; reading it a second time costs about
+  15 ms for 130,000 characters, slowed four times. (5) with two owners a book is closed too early or never. (6) Escape
+  is heard by `shell.layers`, which knows no renderer. (7) without a connection the part may be missing, and that is
+  neither reason. (8) both kits need it, later ones will, and only core can be imported by all layers.
+  Not decided: what a tap on a link in a book does, which no task of wave 1 names. Until then a chapter holds no
+  address, so a link is plain text. What PDF and comics add to a `Publication` is a new optional field in wave 5.

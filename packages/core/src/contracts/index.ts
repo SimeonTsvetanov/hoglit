@@ -1,4 +1,7 @@
 // The door of core.contracts, imported as "@app/core/contracts": what every layer agrees on.
+export { FIRST_BYTES } from "./book-file.ts";
+export type { BookFile, Bytes } from "./book-file.ts";
+export type { BookOpener, OpensBooks } from "./book-opener.ts";
 export type { ListenerOf, ModuleContext, SendEvent } from "./context.ts";
 export { EDITION_FIELDS } from "./edition.ts";
 export type { ChapterLength, ContentsEntry, Edition, Outline } from "./edition.ts";
@@ -31,9 +34,19 @@ export type {
   Wave,
 } from "./manifest.ts";
 export { coreContracts } from "./module.ts";
+export type {
+  OpenPages,
+  PageDress,
+  PageFont,
+  PageFontFile,
+  PageRenderer,
+  PagesOptions,
+  PagesShown,
+} from "./page-renderer.ts";
 export { definePort } from "./port.ts";
 export type { BoundBody, Port } from "./port.ts";
 export { privacyPath } from "./privacy-path.ts";
+export type { ChapterDocument, Picture, Publication } from "./publication.ts";
 export { defineFact, defineRecord } from "./record.ts";
 export type { FactKind, RecordKind, Stored, StoredRecord } from "./record.ts";
 export type { Failure, Result } from "./result.ts";

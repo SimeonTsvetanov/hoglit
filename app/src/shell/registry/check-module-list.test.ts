@@ -1,7 +1,13 @@
 // Every fault that stops the start, with its whole message: whoever meets one has nothing else to go by.
 import { definePort } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
-import { featureModule, platformModule, shellModule, startWith } from "./test/example-modules.ts";
+import {
+  engineModule,
+  featureModule,
+  platformModule,
+  shellModule,
+  startWith,
+} from "./test/example-modules.ts";
 
 vi.mock("@app/core/entitlements", () => import("./test/made-up-tiers.ts"));
 
@@ -40,6 +46,19 @@ describe("startRegistry throws for", () => {
   });
 
   it.each([
+    featureModule("feature.reader", { needs: ["shell.registry", "engine.epub"] }),
+    engineModule("engine.comic", { needs: ["engine.epub"] }),
+  ])("a book format that $id needs by name", (module) => {
+    const opens = { knows: () => false, opener: () => Promise.reject(new Error("not loaded")) };
+    const epub = engineModule("engine.epub", { opens });
+    expect(() => startWith({ modules: [epub, shellModule("shell.registry"), module] })).toThrow(
+      `${module.id} needs engine.epub, which opens a book format, and nobody may rely on one format. ` +
+        `Remove it from the "needs" of ${module.id}, and find the engine by the content of the file: ` +
+        '"openerOf" of the context.',
+    );
+  });
+
+  it.each([
     ["never", featureModule("feature.library")],
     [
       "only by the reader",
@@ -72,6 +91,12 @@ describe("startRegistry accepts", () => {
       storage,
     ];
     expect(startWith({ modules, bodies: [storageBody] }).running()).toEqual(modules);
+  });
+
+  it("a module that needs an engine which opens no book format", () => {
+    const pages = engineModule("engine.pages");
+    const modules = [pages, featureModule("feature.reader", { needs: ["engine.pages"] })];
+    expect(startWith({ modules }).running()).toEqual(modules);
   });
 
   it("a platform module without a body, as long as no module needs it", () => {

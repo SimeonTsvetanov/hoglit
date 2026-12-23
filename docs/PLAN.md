@@ -82,16 +82,17 @@ app/src/features/notes/
   *.test.ts      beside the file they test
 ```
 
-- **Every module has a manifest**, in every layer (`defineModule`, as drawn in `ARCHITECTURE.md` §2): id, wave, what it
-  does, what it needs, events heard and sent, which switches turn it off and what the reader then notices; features add
-  slots, a settings section and their public words. For a core rule it is five lines. The fields are defined in
-  `packages/core/src/contracts/manifest.ts`. What a feature costs is not in it: that is a row in `core.entitlements`.
-  It stands in `module.ts`; its id is the layer and the folder, and `id` and `needs` are plain texts, because the
-  structure check reads them without running the file.
+- **Every module has a manifest**, in every layer (`defineModule`, as drawn in `ARCHITECTURE.md` §2): id, wave, what
+  it does, what it needs, events heard and sent, which switches turn it off and what the reader then notices;
+  features add slots, a settings section and their public words, and an engine that opens a book format the files it
+  knows (`opens`). For a core rule it is five lines. The fields are defined in
+  `packages/core/src/contracts/manifest.ts`. What a feature costs is not in it: that is a row in
+  `core.entitlements`. It stands in `module.ts`; its id is the layer and the folder, and `id` and `needs` are plain
+  texts, because the structure check reads them without running the file.
 - **The door** of every module exports its manifest under its id in camel case: `feature.notes` → `featureNotes`.
   The door of a core, platform or engine module is a named entry in its package's `exports` map, so a deep import does
   not resolve at all. In `packages/platform` an entry `./<module>/<name>` is a body, for the composition roots and for
-  tests; the one named `kit` is for tests only.
+  tests. In every package the entry `./<module>/kit` is the kits of the module, for tests only.
 - **The manifest is data.** The registry, the documents, the mind map and the switch-off tests are produced from
   it; nothing about a module is written twice. `modules.mjs` is the approved list on paper: the
   source for the modules that are not built yet. `pnpm generate` compares each built one with its line, field by field,

@@ -1,5 +1,6 @@
 // The manifest of this module.
 import { defineModule } from "@app/core/contracts";
+import { registryWords } from "./words.ts";
 
 /** Describes `shell.registry`. */
 export const shellRegistry = defineModule({
@@ -10,4 +11,5 @@ export const shellRegistry = defineModule({
   switchedOff: "never",
   emits: [],
   hears: {},
+  words: registryWords,
 });

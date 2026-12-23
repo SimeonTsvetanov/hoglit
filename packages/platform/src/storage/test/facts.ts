@@ -1,6 +1,6 @@
 // What a body promises about facts: they are only ever added.
 import type { RecordKind } from "@app/core/contracts";
-import { assertEqual, assertFails, assertRejects, valueOf } from "./assertions.ts";
+import { assertEqual, assertFails, assertRejects, valueOf } from "@app/core/contracts/kit";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { ALL_STEPS, FINISH_V1, FINISH_V2, FIRST_STEP } from "./fixtures.ts";
 

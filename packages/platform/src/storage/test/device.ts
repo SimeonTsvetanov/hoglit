@@ -1,6 +1,6 @@
 // What a body promises about the device it stands on: how a refusal is told, and which names it uses there.
 import { INTERNAL_ID } from "@app/core/contracts";
-import { assertEqual, assertFails, valueOf } from "./assertions.ts";
+import { assertEqual, assertFails, valueOf } from "@app/core/contracts/kit";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { FINISH_V1, FIRST_STEP, PLACE_V1 } from "./fixtures.ts";
 

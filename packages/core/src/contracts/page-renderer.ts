@@ -1,0 +1,96 @@
+// The socket of the page engines: how a screen shows an opened book, whichever engine lays out its pages.
+import type { Bytes } from "./book-file.ts";
+import type { Locator } from "./locator.ts";
+import type { Publication } from "./publication.ts";
+import type { Result } from "./result.ts";
+
+/** A font for the pages. They are a document of their own, which does not see the fonts of the app. */
+export interface PageFont {
+  /** The name of the family, as in CSS. A font without files is one that the device has, such as "serif". */
+  readonly name: string;
+  readonly files: readonly PageFontFile[];
+}
+
+/** One file of a font: often one for each script, upright and italic. */
+export interface PageFontFile {
+  readonly bytes: Bytes;
+  readonly style: "normal" | "italic";
+  /** As in CSS: "400", or "200 900" for a file that holds every weight between the two. */
+  readonly weight: string;
+}
+
+/** How the pages look. A renderer is given every value and has none of its own. */
+export interface PageDress {
+  readonly font: PageFont;
+  /** The size of the letters, in CSS pixels. */
+  readonly size: number;
+  /** The height of a line, times the size. */
+  readonly lineSpacing: number;
+  /** The free space on the left of the text, and as much again on the right, in CSS pixels. */
+  readonly margins: number;
+  /** The colour of the letters, in any form of CSS. */
+  readonly textColour: string;
+  /** The colour behind them. */
+  readonly paperColour: string;
+  /** Whether the styles of the book are used too. */
+  readonly usesPublisherStyle: boolean;
+  /** How many pages stand side by side, and the space between two, in CSS pixels: at least as wide as a hinge there. */
+  readonly columns: { readonly count: 1 | 2; readonly gap: number };
+}
+
+/** What stands on the pages now. */
+export interface PagesShown {
+  /** The first letter on them: the place to keep. */
+  readonly place: Locator;
+  /** Whether they hold the end of the book. */
+  readonly isEnd: boolean;
+}
+
+/** What a renderer needs to show a book. */
+export interface PagesOptions<Host> {
+  /** Filled by the pages, and empty again after `close`. A key pressed inside them goes on from here, as if pressed on it. */
+  readonly host: Host;
+  /** It has to stay open as long as the pages. They read from it and never close it. */
+  readonly publication: Publication;
+  /** Where to begin. Without it, at the beginning of the book. */
+  readonly place?: Locator | undefined;
+  readonly dress: PageDress;
+  /** Hears of a tap that belongs to the reading screen: where it was, from 0 at the left edge of `host` to 1 at the right. */
+  readonly onTap: (across: number) => void;
+}
+
+/**
+ * The pages of one opened book.
+ *
+ * @remarks
+ * Only `turn` and `goTo` move the place. A new size of `host` or a new dress lays the text out again, and the pages then begin
+ * with the same sentence.
+ *
+ * **Memory.** They hold the chapter that is shown, its pictures, and at most the chapters beside it, until `close`.
+ */
+export interface OpenPages {
+  /** What stands on the pages now. */
+  readonly shown: () => PagesShown;
+  /**
+   * Turns once, also into the next chapter. Two turns that are asked for at once both count. At either end of the book
+   * nothing moves. After a failure, such as a damaged chapter, the old pages are still there.
+   */
+  readonly turn: (to: "forward" | "back") => Promise<Result<PagesShown>>;
+  /** Goes to a place, also one that is only nearly right. After a failure the old pages are still there. */
+  readonly goTo: (place: Locator) => Promise<Result<PagesShown>>;
+  /** Changes how the pages look. Resolves when they stand in the new dress. */
+  readonly wear: (dress: PageDress) => Promise<void>;
+  /** Empties `host` and lets everything go. A second time does nothing. Whoever opened the publication closes it after this. */
+  readonly close: () => void;
+}
+
+/**
+ * Lays a book out in pages.
+ *
+ * `Host` is the element that the pages fill. Core does not know the browser, so an engine names it:
+ * `PageRenderer<HTMLElement>`.
+ */
+export interface PageRenderer<Host> {
+  /** Shows a book. Resolves when its first pages can be read. After a failure `host` is empty and nothing has to be closed. */
+  readonly open: (options: PagesOptions<Host>) => Promise<Result<OpenPages>>;
+}

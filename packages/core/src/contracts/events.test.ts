@@ -41,6 +41,9 @@ const context: ModuleContext = {
     throw new Error("no ports here");
   },
   contextOf: () => context,
+  openerOf: () => {
+    throw new Error("no engines here");
+  },
 };
 
 /** Stands for the bus: the smallest function that is generic over the event map, as shell.events will be. */

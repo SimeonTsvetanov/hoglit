@@ -1,0 +1,8 @@
+{
+  "error.FORMAT_UNKNOWN.sentence": "The app cannot open this kind of file.",
+  "error.FORMAT_UNKNOWN.nextStep": "If it is a book, look for it as an EPUB file and add that one.",
+  "error.FORMAT_OFF.sentence": "The part of the app that opens books of this kind is switched off.",
+  "error.FORMAT_OFF.nextStep": "The book is not lost. If you switched this part off in Settings, turn it on there. Otherwise see whether there is an update of the app.",
+  "error.ENGINE_NOT_LOADED.sentence": "The part of the app that opens this book did not load.",
+  "error.ENGINE_NOT_LOADED.nextStep": "Check the connection and try again."
+}

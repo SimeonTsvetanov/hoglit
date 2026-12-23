@@ -1,6 +1,6 @@
 // What a body promises about records and fields that another version of the app wrote.
+import { assertEqual, assertFails, valueOf } from "@app/core/contracts/kit";
 import type { SavedCopy } from "../step.ts";
-import { assertEqual, assertFails, valueOf } from "./assertions.ts";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { ALL_STEPS, FINISH_V1, FINISH_V2, FIRST_STEP, PLACE_V1, PLACE_V3 } from "./fixtures.ts";
 

@@ -8,7 +8,7 @@ function contextOf(id: ModuleId): ModuleContext {
   const refuse = () => {
     throw new Error(`${id} uses its context, which these tests do not expect`);
   };
-  return { send: refuse, bodyOf: refuse, contextOf: refuse };
+  return { send: refuse, bodyOf: refuse, contextOf: refuse, openerOf: refuse };
 }
 
 /** Starts a bus for the given modules: id → what it hears. */

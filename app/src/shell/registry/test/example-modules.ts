@@ -1,6 +1,7 @@
 // Made-up modules for the tests of the registry, and a start that needs only what a test is about. For tests only.
 import {
   defineModule,
+  type EngineManifest,
   type FeatureManifest,
   type ModuleId,
   type PlatformManifest,
@@ -26,6 +27,14 @@ export function platformModule(
   own: Own<PlatformManifest> = {},
 ): PlatformManifest {
   return defineModule({ id, ...COMMON, ...own });
+}
+
+/** Makes an engine that needs and opens nothing, unless the test says otherwise. */
+export function engineModule(
+  id: ModuleId<"engine">,
+  own: Own<EngineManifest> = {},
+): EngineManifest {
+  return defineModule({ id, ...COMMON, publicWords: "none", ...own });
 }
 
 /** Makes a shell module that needs nothing, unless the test says otherwise. */

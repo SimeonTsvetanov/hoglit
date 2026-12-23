@@ -1,9 +1,9 @@
 // Holds for every storage step of the app: it has a saved copy, and that copy still opens with the steps of today.
 // Here the kinds are bare; app/test/stored-kinds.test.ts opens the same copies with the real kinds of all modules.
 import { defineFact, defineRecord } from "@app/core/contracts";
+import { valueOf } from "@app/core/contracts/kit";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
-import { valueOf } from "../test/assertions.ts";
 import { createMemoryBench } from "../test/memory-bench.ts";
 import type { UnreadRecord } from "../port.ts";
 import type { SavedCopy, StorageStep } from "../step.ts";

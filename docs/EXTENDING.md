@@ -1,7 +1,7 @@
 # EXTENDING — how to add one more of a kind
 
 Everything we expect the app to gain has a **socket**: a small interface, a place where new pieces go, and usually a kit
-of tests that each piece has to pass (`PLAN.md` §4). This document has one recipe for every socket that exists. To see
+of tests that each piece has to pass (`PLAN.md` §4). This document has one recipe for every socket that a module fills. To see
 the finished form of one, follow its link to a real example.
 
 **The recipes are run.** `pnpm test:recipes` follows them in a copy of the repository, from top to bottom, and CI does it
@@ -996,8 +996,9 @@ Without step 5, pnpm test scripts/public says: fit the store in eo
 
 ## What comes later
 
-These sockets are planned in [PLAN.md](PLAN.md) §4 and do not exist yet. Each comes with the first module that needs it.
-When that module is built, `pnpm test:recipes` is red until its recipe stands above.
+These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. The interfaces of the first two are there, `BookOpener` and
+`PageRenderer`; the others come with the first module that needs them. When the module in the table is built,
+`pnpm test:recipes` is red until its recipe stands above.
 
 | Socket | Comes with | Wave |
 |---|---|---|
