@@ -1,4 +1,5 @@
 // The rule about code: whoever meets an exported name reads in its TSDoc what it is for.
+import { isCopiedLibraryFile } from "../shared/copied-library.ts";
 import { parseSource } from "../structure/repository.ts";
 import { describePlace, type DocsRule } from "./documentation.ts";
 import { listExports } from "./exports.ts";
@@ -17,7 +18,7 @@ export const explainedExports: DocsRule = {
   name: "TSDoc on every export",
   find: ({ repository: { sources, texts } }) =>
     sources.flatMap(({ path }) => {
-      if (path.endsWith(BROKEN_ON_PURPOSE)) return [];
+      if (path.endsWith(BROKEN_ON_PURPOSE) || isCopiedLibraryFile(path)) return [];
       const text = texts.get(path) ?? "";
       return listExports(parseSource(path, text))
         .filter(({ isExplained }) => isExplained === false)

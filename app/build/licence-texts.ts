@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { COPIED_LIBRARIES, SOURCE_FILE } from "../../scripts/shared/copied-library.ts";
 import { isObject } from "../../scripts/shared/json.ts";
 import { collectSourceFiles } from "./source-files.ts";
 
@@ -18,8 +19,13 @@ const INTRODUCTION =
   "This app contains the packages below. Each keeps its own licence, and its full text follows.";
 const LINE = "=".repeat(72);
 
-/** The folder of a package, in the path of a file in it. The last `node_modules` counts: pnpm puts one inside the other. */
-const PACKAGE_FOLDER = /^.*\/node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/;
+/**
+ * The folder of a package, in the path of a file in it. The last `node_modules` counts: pnpm puts one inside the other. A
+ * copied library is a package too, only that its folder lies in our own tree.
+ */
+const PACKAGE_FOLDER = new RegExp(
+  `^.*/(?:node_modules/(?:@[^/]+/)?|${COPIED_LIBRARIES}/)[^/]+(?=/)`,
+);
 /** LICENSE, LICENCES, LICENSE-MIT, MIT-LICENSE, UNLICENSE and COPYING, alone or with an ending. Not LICENSEE. */
 const LICENCE_FILE = /^(?:(?:un|mit-)?licen[sc]es?|copying)(?:[-_.].*)?$/i;
 /** Beside its licence, Apache-2.0 asks for this file too (section 4d). */
@@ -71,18 +77,32 @@ function writeBlock(folder: string): string {
   return [title, licence, notice].filter((part) => part !== "").join("\n\n");
 }
 
-/** Reads what a package says about itself. A copy that another package brings along may say nothing at all. */
+/**
+ * Reads what a package says about itself, or what we wrote about a copied library in the same words. A copy that another
+ * package brings along may say nothing at all.
+ */
 function readFacts(folder: string): PackageFacts {
-  const manifest = join(folder, "package.json");
-  const facts: unknown = existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")) : {};
-  if (!isPackageFacts(facts)) {
-    throw new Error(
-      `${folder} is in the built app, but it has no package.json with a name and a version, so nobody can tell its licence. ` +
-        "The package around it brought this copy: take a version of that package without the copy, or another package. " +
-        "If there is none, ask Moni.",
+  const manifest = ["package.json", SOURCE_FILE]
+    .map((name) => join(folder, name))
+    .find((path) => existsSync(path));
+  const facts: unknown = manifest === undefined ? {} : JSON.parse(readFileSync(manifest, "utf8"));
+  if (!isPackageFacts(facts)) throw refuseUnknown(folder);
+  return facts;
+}
+
+/** A copied library is ours to describe. Of a package we can only take another version, or another package. */
+function refuseUnknown(folder: string): Error {
+  if (folder.includes(`/${COPIED_LIBRARIES}/`)) {
+    return new Error(
+      `${folder} is in the built app, but this copied library has no ${SOURCE_FILE} with a name and a version, so nobody can ` +
+        "tell its licence. Write one like that of foliate-js.",
     );
   }
-  return facts;
+  return new Error(
+    `${folder} is in the built app, but it has no package.json with a name and a version, so nobody can tell its licence. ` +
+      "The package around it brought this copy: take a version of that package without the copy, or another package. " +
+      "If there is none, ask Moni.",
+  );
 }
 
 function isPackageFacts(value: unknown): value is PackageFacts {

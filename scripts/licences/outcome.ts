@@ -15,6 +15,8 @@ export type Outcome =
 export interface InstalledCheck {
   /** Every installed package, build tools included. */
   readonly packages: readonly InstalledPackage[];
+  /** The copied libraries, which pnpm does not know. */
+  readonly copied: readonly InstalledPackage[];
   /** Whether docs/LICENCES.md is only compared or written anew. */
   readonly mode: "check" | "write";
   /** The present text of docs/LICENCES.md; `undefined` when there is no such file. */
@@ -22,12 +24,12 @@ export interface InstalledCheck {
 }
 
 /** Judges everything that is installed and says whether docs/LICENCES.md has to change. */
-export function checkInstalled({ packages, mode, currentText }: InstalledCheck): Outcome {
+export function checkInstalled({ packages, copied, mode, currentText }: InstalledCheck): Outcome {
   // An empty list would pass every check, so it is refused instead of being believed.
   if (packages.length === 0) {
     return { kind: "fail", message: "pnpm lists no packages: run `pnpm install` first." };
   }
-  const { refused } = reviewLicences(packages, ACCEPTED_BUILD_ONLY);
+  const { refused } = reviewLicences([...packages, ...copied], ACCEPTED_BUILD_ONLY);
   if (refused.length > 0) {
     return {
       kind: "fail",
@@ -36,7 +38,7 @@ export function checkInstalled({ packages, mode, currentText }: InstalledCheck):
         "Remove the package, or ask Moni and record his answer (scripts/licences/policy.ts).",
     };
   }
-  const text = renderDocument(packages, ACCEPTED_BUILD_ONLY);
+  const text = renderDocument(packages, ACCEPTED_BUILD_ONLY, copied);
   if (mode === "write") return { kind: "write", text };
   if (currentText === text) return { kind: "ok" };
   return {
@@ -48,7 +50,8 @@ export function checkInstalled({ packages, mode, currentText }: InstalledCheck):
 /**
  * Judges what ships to the reader, where no exception counts: they were accepted for building only.
  *
- * @param packages - The packages under `dependencies`, with everything they bring. There may be none.
+ * @param packages - The packages under `dependencies`, with everything they bring, and the copied libraries. There may be
+ * none.
  */
 export function checkShipped(packages: readonly InstalledPackage[]): Outcome {
   const { refused } = reviewLicences(packages, []);

@@ -1,2 +1,5 @@
 # The bytes of a sample are what its fingerprint stands for, so Git may not turn its line breaks into those of the computer.
 samples/shelf/** -text
+# The same for a copied library: each file has the id that the repository of its author shows.
+packages/engines/src/vendor/**/*.js -text
+packages/engines/src/vendor/**/LICENSE -text

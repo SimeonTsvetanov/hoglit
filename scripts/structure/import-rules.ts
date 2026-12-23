@@ -1,8 +1,15 @@
 // The rules about one import at a time: which layer it reaches, by which way, and whether anybody can tell.
+import { COPIED_LIBRARIES } from "../shared/copied-library.ts";
+import type { StructureConfig } from "./config.ts";
 import { packageOf, type WorkspacePackage } from "./packages.ts";
 import { isInside, isSourcePath, isTestPath, isToolSettings } from "./paths.ts";
 import { layerOf, type Repository, type ResolvedImport, type SourceFile } from "./repository.ts";
 import { isFreeTest, judgeEveryImport, type Rule } from "./rule.ts";
+
+/** The folder of one copied library, at the beginning of a path. */
+const COPIED_LIBRARY = new RegExp(`^${COPIED_LIBRARIES}/[^/]+`);
+/** What a pattern of `import.meta.glob` may hold beside plain names: "*", "?", "[ab]", "{a,b}", "@(a|b)" and a backslash. */
+const WILDCARD = /[*?[{(\\]/;
 
 /** An import goes only to a layer that structure.config.json allows. */
 export const layerBoundaries: Rule = {
@@ -18,31 +25,92 @@ export const packageDoors: Rule = {
 
 /**
  * An outside library that ships is imported only in its host folder, which wraps it (PLAN §4), so that replacing the
- * library changes one folder.
+ * library changes one folder. A copied library lies in our own tree and is an outside one all the same: each file of it
+ * that the app uses has its host folder.
  */
 export const hostFolders: Rule = {
   name: "host folders",
-  find: judgeEveryImport(({ target }, from, { config, workspace }) => {
+  find: judgeEveryImport((imported, from, repository) => {
+    const { config, workspace } = repository;
     const ships =
       !from.isTest &&
       !isToolSettings(from.path) &&
       packageOf(from.path, workspace.packages) !== undefined;
-    if (target.kind !== "outside" || !ships) return undefined;
-    const hosts = config.libraries.get(target.library);
-    if (hosts === undefined) {
+    const library = ships ? nameLibrary(imported, from, repository) : undefined;
+    if (library === undefined) return undefined;
+    if (isListAround(library)) {
       return (
-        `nobody has decided who may import ${target.library}. Name it under "libraries" in structure.config.json, ` +
-        "with the one folder that wraps it."
+        `this list may reach the copied libraries in ${COPIED_LIBRARIES}, and nobody could say which file. Name the ` +
+        "folder you mean in full, one pattern for each."
       );
     }
+    const hosts = config.libraries.get(library);
+    if (hosts === undefined) return adviseHost(library, config);
     if (hosts.some((host) => isInside(from.path, host))) return undefined;
     return (
-      `only ${hosts.join(", ")} may import ${target.library}. Use what is offered there, or add what is missing ` +
+      `only ${hosts.join(", ")} may import ${library}. Use what is offered there, or add what is missing ` +
       "there. When the library is part of the language of this layer too (docs/PLAN.md §4), add the folder under " +
       '"libraries" in structure.config.json.'
     );
   }),
 };
+
+/**
+ * Returns the name under which "libraries" lists what an import reaches: a package, one part of a package when the settings
+ * open only that, the path of a file of a copied library, or the pattern of a list that may reach one. `undefined` for our
+ * own code.
+ */
+function nameLibrary(
+  imported: ResolvedImport,
+  from: SourceFile,
+  repository: Repository,
+): string | undefined {
+  const { specifier, target } = imported;
+  if (target.kind === "outside") {
+    return repository.config.libraries.has(specifier) ? specifier : target.library;
+  }
+  if (target.kind !== "ours") return undefined;
+  if (!isInside(target.path, COPIED_LIBRARIES) && !isListAround(target.path)) return undefined;
+  // The files of a copied library import each other as their author wrote it.
+  if (isInside(from.path, COPIED_LIBRARIES)) return undefined;
+  const isJudgedElsewhere =
+    judgeDirection(imported, from, repository) !== undefined ||
+    judgeDoor(imported, from, repository) !== undefined;
+  return isJudgedElsewhere ? undefined : target.path;
+}
+
+/**
+ * Says whether a path is a pattern that is still open above the copied libraries, such as `src/vendo?/foliate-js/a.js`.
+ *
+ * @remarks
+ * It does not ask whether the rest of the pattern fits one of their files, for that would need the reader of patterns that
+ * Vite has. So it refuses a few harmless lists too; each can be written with the name of its folder.
+ */
+function isListAround(path: string): boolean {
+  const parts = path.split("/");
+  const wildcard = parts.findIndex((part) => WILDCARD.test(part));
+  const fixed = parts.slice(0, wildcard).join("/");
+  // Nothing in front of the wildcard: the list begins at the root, which is above everything.
+  return wildcard !== -1 && (fixed === "" || isInside(COPIED_LIBRARIES, fixed));
+}
+
+/** Says what to do about something that "libraries" does not list. */
+function adviseHost(library: string, { libraries }: StructureConfig): string {
+  const [copied = library] = COPIED_LIBRARY.exec(library) ?? [];
+  const parts = [...libraries]
+    .filter(([name]) => isInside(name, copied))
+    .map(([name, hosts]) => `${name} (in ${hosts.join(", ")})`);
+  if (parts.length > 0) {
+    return (
+      `only these parts of the library may be imported, each in its own folder: ${parts.join("; ")}. ` +
+      'See "libraries" in structure.config.json.'
+    );
+  }
+  return (
+    `nobody has decided who may import ${library}. Name it under "libraries" in structure.config.json, ` +
+    "with the one folder that wraps it."
+  );
+}
 
 /** Every import can be followed, or the other rules would be blind to it. */
 export const readableImports: Rule = {

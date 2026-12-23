@@ -275,6 +275,9 @@ The words after the dot, for a new event to reuse:
 | subscriber | a function that is called after something has changed, such as a switch, the window or the open screens; it hears no events | `createSubscribers` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |
+| copied library | code of others that no package brings, kept in `packages/engines/src/vendor/` as its originals and our changes | STACK, "Copied libraries" |
+| original | in a copied library, a file as its author wrote it. Not the original of a book, which is the line "file" | `scripts/copied-libraries/` |
+| used file | in a copied library, an original with our changes made in it by `pnpm copied:write`; the only one that is imported | `scripts/copied-libraries/` |
 | software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, "CI" |
 | storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
 | release record | the fingerprints of all released storage steps, in `released-steps.json`; a released step that has changed fails the tests | STACK, "The lock on storage steps" |
@@ -310,7 +313,7 @@ The words after the dot, for a new event to reuse:
 | gate | a point where work stops until Moni approves: SPEC, then the task list of a stage or wave | PLAN §1 |
 | `noLayer` | the setting that lists files and folders in no layer: they build, check or start the app | STACK, "The structure check" |
 | `entries` | the setting that lists files which a page or a command starts, so no import leads to them | STACK, "The structure check" |
-| `libraries` | the setting that names the host folder of each outside library that ships | STACK, "The structure check" |
+| `libraries` | the setting that names the host folder of each outside library that ships, also of each file of a copied one | STACK, "The structure check" |
 | `awaited` | the setting that lists findings a coming task will settle, each with that task | STACK, "The structure check" |
 | prose | what people wrote for people: a Markdown document, or the comments of another file. `docs:check` looks for cited files, sections and decisions only there | STACK, "The documentation check" |
 | fixture | a file in `tests/structure/` that breaks one rule on purpose, to prove that the check refuses it | PLAN §12, T-04 |

@@ -171,4 +171,22 @@ describe("dead files", () => {
   ])("do not include one that is $name", ({ files }) => {
     expect(findFailures(files)).toEqual([]);
   });
+
+  it("leave the files of a copied library alone, and nothing else of ours beside or outside it", () => {
+    const files = {
+      "packages/engines/src/vendor/pen/pen.js": "",
+      "packages/engines/src/vendor/pen/original/pen.js": "",
+      "packages/engines/src/vendor/pen/ours.ts": "",
+      "packages/engines/src/vendor/loose.js": "",
+      "packages/engines/src/vendor-extra/pen.js": "",
+      "packages/engines/src/pen.js": "",
+    };
+
+    expect(findFailures(files)).toEqual([
+      expect.stringContaining("dead files — packages/engines/src/vendor/pen/ours.ts"),
+      expect.stringContaining("dead files — packages/engines/src/vendor/loose.js"),
+      expect.stringContaining("dead files — packages/engines/src/vendor-extra/pen.js"),
+      expect.stringContaining("dead files — packages/engines/src/pen.js"),
+    ]);
+  });
 });

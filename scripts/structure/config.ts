@@ -45,7 +45,10 @@ export interface StructureConfig {
   readonly entries: readonly string[];
   /** Documents that must exist, each with the most lines it may have. */
   readonly documents: ReadonlyMap<string, number>;
-  /** Each outside library that ships, with the only places that may import it. Most have one, their host folder. */
+  /**
+   * Each outside library that ships, with the only places that may import it. Most have one, their host folder. The name is
+   * a package, one part of a package when only that is open, or the path of one file of a copied library.
+   */
   readonly libraries: ReadonlyMap<string, readonly string[]>;
   readonly awaited: readonly AwaitedFinding[];
 }

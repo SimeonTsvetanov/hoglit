@@ -7,3 +7,5 @@ docs/architecture
 # Books and texts as they came or as they are wrong on purpose; a new line break is another book.
 samples/shelf/*/*
 !samples/shelf/*/record.json
+# Code of others, copied: we keep it as its author wrote it (packages/engines/src/vendor/foliate-js/README.md).
+packages/engines/src/vendor/*/**/*.js

@@ -16,4 +16,20 @@ describe("TSDoc on every export", () => {
       [],
     );
   });
+
+  it("leaves the files of a copied library alone, and no file of ours beside them", () => {
+    const copy = "packages/engines/src/vendor/pen";
+    const code = "// See gone/file.ts, docs/PLAN.md §99 and A99.\nexport const pen = 1;";
+
+    expect(findFailures({ [`${copy}/pen.js`]: code, [`${copy}/original/pen.js`]: code })).toEqual(
+      [],
+    );
+    const ours = [
+      `${copy}/ours.ts`,
+      "packages/engines/src/vendor/pen.js",
+      "packages/engines/src/pen.js",
+    ];
+    // Each has four faults: the export, the file, the section and the decision.
+    expect(findFailures(Object.fromEntries(ours.map((path) => [path, code])))).toHaveLength(12);
+  });
 });

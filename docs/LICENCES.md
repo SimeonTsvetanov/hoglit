@@ -13,6 +13,12 @@ the computer that runs the check are checked; none is listed here.
 | minimatch | BlueOak-1.0.0 | ESLint and typescript-eslint match file names with it | 2026-12-22 |
 | @isaacs/nonrecursive-glob-match | BlueOak-1.0.0 | minimatch is built on it | 2026-12-22 |
 
+## Copied into this repository
+
+| Library | Commit | Licence |
+|---|---|---|
+| foliate-js | 78914aef4466eb960965702401634c2cb348e9b1 | MIT |
+
 ## Packages
 
 | Package | Version | Licence |
@@ -68,6 +74,7 @@ the computer that runs the check are checked; none is listed here.
 | @typescript/typescript6 | 6.0.2 | Apache-2.0 |
 | @vitest/mocker | 5.1.2 | MIT |
 | @vitest/spy | 5.1.2 | MIT |
+| @zip.js/zip.js | 2.28.0 | BSD-3-Clause |
 | acorn | 8.19.2 | MIT |
 | acorn-jsx | 5.3.2 | MIT |
 | ajv | 6.15.0 | MIT |

@@ -1,7 +1,9 @@
 // The licence texts that go with the app: on the real app, and on made-up ones with packages of every kind.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "vite";
 import { describe, expect, it, vi } from "vitest";
+import { COPIED_LIBRARIES, parseCopiedLibrary } from "../../scripts/shared/copied-library.ts";
 import { addLicenceTexts } from "../build/licence-texts.ts";
 import { buildMadeUpApp } from "./build-app.ts";
 
@@ -67,6 +69,41 @@ async function writeTexts(files: Readonly<Record<string, string>>): Promise<stri
 
 /** The code of an app that uses the package `pen`. */
 const USES_PEN = 'import { write } from "pen"; write();';
+
+describe("the licence texts of what opens a book", () => {
+  it("are those of foliate-js, which is copied, and of the zip reader", async () => {
+    // The real files in a made-up app: the real one has none of them before engine.epub is in it.
+    const engines = join(import.meta.dirname, "../../packages/engines");
+    const paths = [
+      "src/vendor/foliate-js/paginator.js",
+      "src/vendor/foliate-js/epub.js",
+      "node_modules/@zip.js/zip.js/lib/zip-core-native.js",
+    ].map((path) => JSON.stringify(join(engines, path)));
+    const source = join(engines, "src/vendor/foliate-js/source.json");
+    const { version } = parseCopiedLibrary(readFileSync(source, "utf8"), source);
+    const text = await writeTexts({
+      "main.ts": paths.map((path) => `void import(${path}).then(alert);`).join("\n"),
+    });
+
+    expect(titlesIn(text)).toEqual([
+      "@zip.js/zip.js 2.28.0: BSD-3-Clause",
+      `foliate-js ${version}: MIT`,
+    ]);
+    expect(text).toContain("Copyright (c) 2022 John Factotum\n\nPermission is hereby granted");
+    expect(text).toContain("Copyright (c) 2023, Gildas Lormeau\n\nRedistribution and use");
+  });
+
+  it("fail the build when nobody wrote down where a copied library comes from, and say what to write", async () => {
+    const files = {
+      [`${COPIED_LIBRARIES}/pen/pen.js`]: 'export function write() { document.title += "pen"; }',
+      "main.ts": `import { write } from "./${COPIED_LIBRARIES}/pen/pen.js"; write();`,
+    };
+
+    await expect(writeTexts(files)).rejects.toThrow(
+      /vendor\/pen is in the built app, but this copied library has no source\.json .* Write one like that of foliate-js\./,
+    );
+  });
+});
 
 describe("addLicenceTexts", () => {
   it("lists in alphabetical order what is in the built files, and not what is only installed or not used", async () => {

@@ -1,5 +1,6 @@
 // The repository as the rules about documentation see it: what is there, and what people wrote about it.
 import { posix } from "node:path";
+import { isCopiedLibraryFile } from "../shared/copied-library.ts";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 import type { FileTexts, Repository } from "../structure/repository.ts";
 import type { Finding, Rule } from "../structure/rule.ts";
@@ -31,7 +32,7 @@ export interface Documentation {
   readonly repository: Repository;
   /** Every file, and every folder that holds one. */
   readonly paths: ReadonlySet<string>;
-  /** What people wrote in each file: path → {@link readProse}. */
+  /** What people wrote in each file: path → {@link readProse}. Those of a copied library speak of another repository. */
   readonly prose: FileTexts;
 }
 
@@ -58,7 +59,11 @@ export function readDocumentation(repository: Repository, files: readonly string
   return {
     repository,
     paths: new Set(files.flatMap(listWithFolders)),
-    prose: new Map([...texts].map(([path, text]) => [path, readProse(path, text)])),
+    prose: new Map(
+      [...texts]
+        .filter(([path]) => !isCopiedLibraryFile(path))
+        .map(([path, text]) => [path, readProse(path, text)]),
+    ),
   };
 }
 

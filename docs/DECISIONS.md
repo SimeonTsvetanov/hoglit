@@ -1240,3 +1240,19 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   on the highest level ever reached is stored, and the age may not fall behind it (R1). (5) the sessions arrive as
   arguments, with their day, and their type is in `core.contracts`. (6) wave 1 works a level out and keeps none, which is
   one more case of answer 16.
+- 2026-12-23 · W1-08, a home for the copied engine. (1) The folder of `foliate-js` keeps the untouched files, `original/`, and
+  our fifteen changes in one document, `CHANGES.md`: each with a name, its reason and its lines as a `diff`. `pnpm
+  copied:write` makes the files that the app uses from both, and they are in the repository too. (2) `source.json` holds the id
+  that Git gives to each file of the author. (3) Each copied file has its own host folder: `paginator.js` in `engine.pages`,
+  `epub.js` and `epubcfi.js` in `engine.epub`. An adapter in the folder of the copy, as PLAN §4 had it, is dropped. (4) Of the
+  zip package only the part without WebAssembly is open, by its full name under `libraries`. (5) Every `.js` file in the
+  folder of a copied library is free of our rules, nothing else there is, and one that is not the author's fails a test. (6)
+  The types of what we call are written by us beside the copy. (7) The engine keeps the attribute `frame-scripts` of the
+  prototype. (8) A list of files, `import.meta.glob`, that could reach the copy from a folder above it is refused.
+  · (1) one document shows a student what was changed and why, and a check can still tell original and change apart when the
+  history of Git is not at hand. Patch files say the same with line numbers that nobody can write by hand. The price is a
+  second copy of 101 KB that never ships. (2) with it everybody can compare with the author's repository. (3) one adapter
+  would load the paginator for whoever only wants to open a book; the two engines are the adapters. (4) our policy forbids
+  WebAssembly, and it is 41 KB in place of 61. (5) else our own code could hide there. (6) without them an import does not
+  compile. (7) W1-14 has to try the policy alone, without the wall of the frame, and has to see that nothing that ships sets
+  it. (8) no rule could tell which file such a list loads, and the untouched paginator lets a book run scripts.

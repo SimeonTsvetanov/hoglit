@@ -1,4 +1,5 @@
 // The rules about the web of all imports: files that import each other in a circle, and files nobody imports.
+import { isCopiedLibraryFile } from "../shared/copied-library.ts";
 import { filesBehindDoors } from "./packages.ts";
 import { isToolSettings } from "./paths.ts";
 import type { Repository, SourceFile } from "./repository.ts";
@@ -89,7 +90,16 @@ function listImportedFiles({ sources, workspace }: Repository): ReadonlySet<stri
   return new Set([...doors, ...imported]);
 }
 
-/** A test is started by Vitest or Playwright, the settings of a tool by that tool; `*.d.ts` is read by the compiler. */
+/**
+ * A test is started by Vitest or Playwright, the settings of a tool by that tool; `*.d.ts` is read by the compiler. The
+ * untouched files of a copied library are read by `pnpm copied:write`.
+ */
 function isStartedFromOutside({ path, isTest }: SourceFile, { config }: Repository): boolean {
-  return isTest || isToolSettings(path) || path.endsWith(".d.ts") || config.entries.includes(path);
+  return (
+    isTest ||
+    isToolSettings(path) ||
+    path.endsWith(".d.ts") ||
+    isCopiedLibraryFile(path) ||
+    config.entries.includes(path)
+  );
 }

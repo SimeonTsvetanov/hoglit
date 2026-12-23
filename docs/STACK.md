@@ -35,6 +35,8 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | react · react-dom | 19.3.1 | the screens | MIT. In `app/` only; `react-dom` in `show-app.tsx` alone. Vite builds JSX by itself, so there is no `@vitejs/plugin-react` and, while developing, a change loads the whole page again. |
 | @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it ("Licences" under "CI"). `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
+| @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.epub` only, and only `@zip.js/zip.js/lib/zip-core-native.js`: 40.7 KB gzipped, unpacked by the browser itself. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
+| foliate-js | commit 78914ae of 2026-05-01 | opens an EPUB and lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `epub.js` 10.6 KB, `paginator.js` 8.2 KB. |
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
 2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
@@ -328,6 +330,29 @@ after 10 seconds.
 **Before the first deployment:** the sign-in check in `edge/src/worker.ts`; the address of the server; the database,
 created with the EU setting, which cannot be added later; what is logged and for how long.
 
+## Copied libraries
+
+`foliate-js` has no releases, so three files of one commit lie in `packages/engines/src/vendor/foliate-js/`. Its `README.md`
+says what each file there is, who may import it, how to change something and how to take a newer commit.
+
+- **What is kept is the original and our changes**, not a file in which nobody can tell the two apart: `original/` holds the
+  files of the author, `CHANGES.md` each change with its reason and its lines as a `diff`. `pnpm copied:write`
+  (`scripts/copied-libraries/`) makes the files that the app uses from both.
+- **Two proofs, in `pnpm test`.** Each original has the id that Git gives to the author's file (`source.json`), so everybody
+  can compare it with his repository. Each used file is its original with these changes and nothing else.
+- **Why no patch files:** they find their place by line numbers and neighbours, and `git apply` may put one a few lines off
+  without a word. Here the lines have to stand in the file exactly once, and the reason stands above each place.
+- **Free from our rules** on lint, format, size, TSDoc, cited files and dead files is every `.js` file in the folder of a
+  copied library, and nothing else. What we write there is TypeScript or Markdown, and a `.js` file that is not the author's
+  fails the tests.
+- **The types are ours,** `paginator.d.ts` and `epub.d.ts`, and hold only what we call. `declared-names.test.ts` asks the
+  copied code whether it has each name, and does not compile while a declared name is missing in its lists; whether a type is
+  right, only reading tells. `packages/engines/tsconfig.json` sets `skipLibCheck` to `false`: the base setting passes over
+  every declaration file, ours too, and a misspelt type in one would then behave like `any`.
+- **Another library to copy** gets a folder of the same form beside it, and a line under `libraries` for each file that is
+  imported ("The structure check"); `scripts/structure/copied-library-imports.test.ts` lists what is open. The proofs,
+  licence list and licence texts find it by themselves.
+
 ## How `pnpm verify` grows (order: PLAN §8)
 
 `generate → public:check → lint → typecheck → test → docs:check → structure → build`
@@ -505,7 +530,7 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 | `noLayer` | files and folders in no layer: they may import every layer; no layer may import them, but the tests of a layer may import `samples/` by its door | something new builds, checks or starts the app |
 | `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
 | `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
-| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4 | a package is added to what ships |
+| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4. With a longer name, `@zip.js/zip.js/lib/zip-core-native.js`, only this part of the package is open. A copied library stands there by the paths of its files | a package is added to what ships, or a library copied |
 | `awaited` | a finding about a whole file, never about an import, with what settles it, a task or a drafted module: it is printed as `WAIT` and fails nothing | a file is written before what uses it; `pnpm new:module` writes the line for a server module, which no route imports yet. When the finding is gone the line itself fails until it is removed |
 
 **A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
@@ -736,8 +761,9 @@ packages from the files that are really in the app: scripts, workers, style file
   while developing, does not write it; `pnpm build` does.
 - **Vite's own option,** `build.license`, was read first (types and code of 8.4.5). It leaves out every
   file that is only copied, so the font too, and a package without a text passes without a word.
-- **Not seen:** code of others that was copied into this repository, because it lies in no package: the task that copies
-  some has to add its text. A package of which only a constant is used: the build writes the value in its place. A class
+- **A copied library** ("Copied libraries") counts as a package: its `source.json` says name, commit and licence, and its
+  `LICENSE` lies beside it. `docs/LICENCES.md` lists it too, and its licence has to be an allowed one.
+- **Not seen:** a package of which only a constant is used: the build writes the value in its place. A class
   that a style file of ours takes over from a package with `composes … from`. The few lines that Vite and Rolldown write
   into every app; Vite's option leaves them out as well.
 - **Seen although it is not in the app:** a worker that Vite leaves out at the end, because the code that starts it was

@@ -2,6 +2,7 @@
 // a sound. Each text is linted as if it were the named file, which has to exist: typed lint asks its project.
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
+import { getFileInfo } from "prettier";
 import { describe, expect, it, vi } from "vitest";
 
 // The first text waits until TypeScript has read the projects, which can take seconds on a busy computer.
@@ -296,5 +297,45 @@ describe("star exports", () => {
 
   it("are not confused with a door that names what it gives away (PLAN §11, point 2)", async () => {
     expect(await lint('export { a } from "./a.ts";', PLATFORM)).toEqual([]);
+  });
+});
+
+describe("code of others, copied as it is", () => {
+  const COPY = "packages/engines/src/vendor/foliate-js";
+  /** What we wrote beside it, and what only looks like it. */
+  const OURS = [
+    `${COPY}/paginator.d.ts`,
+    `${COPY}/declared-names.test.ts`,
+    `${COPY}/door.ts`,
+    "packages/engines/src/vendor/a.js",
+    "packages/engines/src/paginator.js",
+    "packages/engines/src/vendor-extra/a.js",
+    "app/src/vendor/a.js",
+  ];
+
+  it.each([`${COPY}/paginator.js`, `${COPY}/original/paginator.js`])(
+    "is left alone by lint and by Prettier: %s",
+    async (path) => {
+      expect(await eslint.isPathIgnored(path)).toBe(true);
+      expect(await getFileInfo(path, { ignorePath: ".prettierignore" })).toMatchObject({
+        ignored: true,
+      });
+    },
+  );
+
+  it.each(OURS)("does not free our own code: %s", async (path) => {
+    expect(await eslint.isPathIgnored(path)).toBe(false);
+    expect(await getFileInfo(path, { ignorePath: ".prettierignore" })).toMatchObject({
+      ignored: false,
+    });
+  });
+
+  it("does not free our own code from the limits of size", async () => {
+    const settings = await eslint.calculateConfigForFile(`${COPY}/door.ts`);
+
+    expect(settings?.rules).toMatchObject({
+      "max-lines": [2, { max: 300 }],
+      "max-lines-per-function": [2, { max: 60 }],
+    });
   });
 });

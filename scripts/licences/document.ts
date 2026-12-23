@@ -16,13 +16,18 @@ the computer that runs the check are checked; none is listed here.`;
  *
  * @param packages - Every installed package, in any order. One installed twice in the same version is listed once.
  * @param exceptions - The build tools accepted by name although their licence is not an allowed one.
+ * @param copied - The copied libraries, each with its commit as the version.
  */
 export function renderDocument(
   packages: readonly InstalledPackage[],
   exceptions: readonly AcceptedException[],
+  copied: readonly InstalledPackage[],
 ): string {
   const exceptionRows = exceptions.map(({ packageName, licence, reason, acceptedOn }) =>
     renderRow([packageName, licence, reason, acceptedOn]),
+  );
+  const copiedRows = copied.map(({ name, version, licence }) =>
+    renderRow([name, version, licence]),
   );
   const packageRows = packages
     .filter(({ platformBound }) => !platformBound)
@@ -32,6 +37,8 @@ export function renderDocument(
     INTRODUCTION,
     "## Accepted by Moni, build only",
     renderTable(["Package", "Licence", "Why it is here", "Accepted on"], exceptionRows),
+    "## Copied into this repository",
+    renderTable(["Library", "Commit", "Licence"], [...copiedRows].sort()),
     "## Packages",
     // Plain sort: the order of a sort by language would depend on the computer.
     renderTable(["Package", "Version", "Licence"], [...new Set(packageRows)].sort()),

@@ -3,9 +3,12 @@
 //   --check    every installed package is allowed and docs/LICENCES.md is up to date
 //   --write    every installed package is allowed; writes docs/LICENCES.md
 //   --shipped  the list holds only what ships to the reader (`--prod`), and no exception is in it
+// Each of them also reads the copied libraries, which pnpm does not know.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { text } from "node:stream/consumers";
+import { fileURLToPath } from "node:url";
+import { readCopiedLibraries } from "../shared/copied-library-folders.ts";
 import { endWith, ExpectedFailure, failWith } from "../shared/expected-failure.ts";
 import {
   describePackage,
@@ -15,7 +18,8 @@ import {
 } from "./installed-packages.ts";
 import { checkInstalled, checkShipped, describeAccepted, type Outcome } from "./outcome.ts";
 
-const DOCUMENT = new URL("../../docs/LICENCES.md", import.meta.url);
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const DOCUMENT = join(ROOT, "docs/LICENCES.md");
 
 try {
   carryOut(await judge(process.argv[2] ?? ""));
@@ -30,7 +34,7 @@ async function judge(argument: string): Promise<Outcome> {
     case "--write":
       return judgeInstalled("write");
     case "--shipped":
-      return checkShipped(await readPackages());
+      return checkShipped([...(await readPackages()), ...readCopied()]);
     default:
       throw new ExpectedFailure(
         "The licence check was not told what to do: run `pnpm licences:check` or `pnpm licences:write`.",
@@ -43,13 +47,23 @@ async function judgeInstalled(mode: "check" | "write"): Promise<Outcome> {
   const note = describeAccepted(packages);
   if (note !== "") console.warn(note);
   const currentText = existsSync(DOCUMENT) ? readFileSync(DOCUMENT, "utf8") : undefined;
-  return checkInstalled({ packages, mode, currentText });
+  return checkInstalled({ packages, copied: readCopied(), mode, currentText });
 }
 
 async function readPackages(): Promise<readonly InstalledPackage[]> {
   return parseListing(await text(process.stdin)).map((listed) =>
     describePackage(listed, readManifest(listed)),
   );
+}
+
+/** A copied library goes with the app on every computer, so none is bound to a platform. */
+function readCopied(): readonly InstalledPackage[] {
+  return readCopiedLibraries(ROOT).map(({ name, version, licence }) => ({
+    name,
+    version,
+    licence,
+    platformBound: false,
+  }));
 }
 
 function readManifest({ folder }: ListedPackage): string {

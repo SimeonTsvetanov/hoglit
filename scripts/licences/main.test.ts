@@ -50,6 +50,22 @@ describe("the licence check", () => {
     expect(run("--check", list).status).toBe(0);
   });
 
+  it("reads the copied libraries too, which pnpm does not know", () => {
+    const folder = join(root, "packages/engines/src/vendor/pen");
+    const source = { name: "pen", version: "c0de", license: "GPL-3.0", originals: { a: "b" } };
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "source.json"), JSON.stringify(source));
+
+    expect(run("--shipped", "{}").stderr).toContain("pen c0de: GPL-3.0");
+    writeFileSync(join(folder, "source.json"), JSON.stringify({ ...source, license: "MIT" }));
+    expect(run("--write", listOne("made-up", "MIT")).status).toBe(0);
+    expect(readFileSync(document, "utf8")).toContain("| pen | c0de | MIT |");
+    rmSync(join(folder, "source.json"));
+    expect(run("--check", "{}").stderr).toContain(
+      "there is no packages/engines/src/vendor/pen/source.json: write it like",
+    );
+  });
+
   it("fails on a stale document, names the command that repairs it and leaves the file alone", () => {
     writeFileSync(document, "old");
     const { status, stderr } = run("--check", listOne("made-up", "MIT"));

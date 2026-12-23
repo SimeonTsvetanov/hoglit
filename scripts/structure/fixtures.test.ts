@@ -71,6 +71,10 @@ const ROWS = [
   },
 ];
 
+/** Where the copied engine lies, and the one part of the zip package that is open. */
+const COPY = "packages/engines/src/vendor/foliate-js";
+const ZIP_READER = "@zip.js/zip.js/lib/zip-core-native.js";
+
 /** What the fixtures stand among: the modules they are in and reach for, and settings that a later task cannot change. */
 const SURROUNDINGS = {
   ...makeModule("packages/platform/src/storage", "platform.storage", ["core.contracts"]),
@@ -81,7 +85,14 @@ const SURROUNDINGS = {
   // Two messages list what is allowed.
   "packages/core/package.json":
     '{ "name": "@app/core", "exports": { "./contracts": "./src/contracts/index.ts" } }',
-  "structure.config.json": changeSettings({ libraries: { zod: ["packages/core", "app/src"] } }),
+  "structure.config.json": changeSettings({
+    libraries: {
+      zod: ["packages/core", "app/src"],
+      [ZIP_READER]: ["packages/engines/src/formats/epub"],
+      [`${COPY}/epub.js`]: ["packages/engines/src/formats/epub"],
+      [`${COPY}/paginator.js`]: ["packages/engines/src/pages"],
+    },
+  }),
 };
 
 /** The layer is allowed, the way into it is not. */
@@ -148,8 +159,54 @@ const MODULES = [
   },
 ];
 
+const WRAP =
+  "Use what is offered there, or add what is missing there. When the library is part of the language of this layer too " +
+  '(docs/PLAN.md §4), add the folder under "libraries" in structure.config.json.';
+
+/** The host folders of the copied engine and of the zip reader (`docs/STACK.md`, "Copied libraries"). */
+const COPIED = [
+  {
+    fixture: "engine-imports-the-paginator",
+    path: "packages/engines/src/formats/epub/example.ts",
+    line:
+      "FAIL  host folders — packages/engines/src/formats/epub/example.ts:2 imports " +
+      `"../../vendor/foliate-js/paginator.js": only packages/engines/src/pages may import ${COPY}/paginator.js. ${WRAP}`,
+  },
+  {
+    fixture: "engine-imports-the-epub-reader",
+    path: "packages/engines/src/pages/example.ts",
+    line:
+      'FAIL  host folders — packages/engines/src/pages/example.ts:2 imports "../vendor/foliate-js/epub.js": ' +
+      `only packages/engines/src/formats/epub may import ${COPY}/epub.js. ${WRAP}`,
+  },
+  {
+    fixture: "engine-imports-the-zip-reader",
+    path: "packages/engines/src/formats/comic/example.ts",
+    line:
+      `FAIL  host folders — packages/engines/src/formats/comic/example.ts:2 imports "${ZIP_READER}": ` +
+      `only packages/engines/src/formats/epub may import ${ZIP_READER}. ${WRAP}`,
+  },
+  {
+    fixture: "engine-imports-the-whole-zip-package",
+    path: "packages/engines/src/formats/epub/example.ts",
+    line:
+      'FAIL  host folders — packages/engines/src/formats/epub/example.ts:2 imports "@zip.js/zip.js": ' +
+      `only these parts of the library may be imported, each in its own folder: ${ZIP_READER} ` +
+      '(in packages/engines/src/formats/epub). See "libraries" in structure.config.json.',
+  },
+  {
+    fixture: "engine-imports-an-original",
+    path: "packages/engines/src/pages/example.ts",
+    line:
+      "FAIL  host folders — packages/engines/src/pages/example.ts:2 imports " +
+      '"../vendor/foliate-js/original/paginator.js": only these parts of the library may be imported, each in its own ' +
+      `folder: ${COPY}/epub.js (in packages/engines/src/formats/epub); ${COPY}/paginator.js ` +
+      '(in packages/engines/src/pages). See "libraries" in structure.config.json.',
+  },
+];
+
 describe("the fixtures", () => {
-  it.each([...ROWS, ...DOORS, ...MODULES])(
+  it.each([...ROWS, ...DOORS, ...MODULES, ...COPIED])(
     "$fixture fails with its own line",
     ({ fixture, path, line }) => {
       const text = readFileSync(new URL(`${fixture}.fixture.ts`, FIXTURES), "utf8");

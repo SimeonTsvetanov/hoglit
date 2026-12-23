@@ -17,6 +17,8 @@ const TEST_FILES = ["**/*.test.{ts,tsx}", "**/*.spec.ts", "tests/**"];
  * and the hostile book brings a script. They belong to no TypeScript project, and lint, which needs one, cannot read them.
  */
 const BROKEN_ON_PURPOSE = ["tests/structure/*.fixture.ts", "samples/shelf/**"];
+/** Code of others, copied: we keep it as its author wrote it (packages/engines/src/vendor/foliate-js/README.md). */
+const COPIED_LIBRARY_FILES = ["packages/engines/src/vendor/*/**/*.js"];
 /** Plain JavaScript run by Node: root configs, the repository's scripts and the module plan under docs/. */
 const SCRIPT_FILES = ["*.{js,mjs}", "scripts/**/*.{js,mjs}", "docs/**/*.{js,mjs}"];
 
@@ -145,7 +147,15 @@ const FEATURE_TYPE = {
 };
 
 export default defineConfig(
-  { ignores: ["**/dist/**", "**/.tsbuild/**", "coverage/**", ...BROKEN_ON_PURPOSE] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/.tsbuild/**",
+      "coverage/**",
+      ...BROKEN_ON_PURPOSE,
+      ...COPIED_LIBRARY_FILES,
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,

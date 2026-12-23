@@ -145,11 +145,12 @@ Three things make this hold:
    passes it or is not merged.
    Replacing `foliate-js` one day means passing the opener and renderer kits with another engine.
 2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: the
-   Capacitor plugins only in the Android bodies, the copied `foliate-js` only in
-   `engines/vendor/foliate/`, whose adapter the EPUB, MOBI, FB2, comic, paging and dictionary engines use. The list
-   library → folder is `libraries` in `structure.config.json`, held by the structure check. Three libraries are part
-   of the language of a layer and are listed as such, not hidden: React in `app/`, the schema library wherever records
-   are checked, the state library inside features.
+   Capacitor plugins only in the Android bodies. The copied `foliate-js` lies in
+   `packages/engines/src/vendor/foliate-js/`, and each of its files has a host folder of its own: `engine.pages` the one that
+   lays out pages, `engine.epub` the ones that open an EPUB (`STACK.md`, "Copied libraries"). The list library → folder is
+   `libraries` in `structure.config.json`, held by the structure check. Three libraries are part of the language of a
+   layer and are listed as such, not hidden: React in `app/`, the schema library wherever records are checked, the state
+   library inside features.
    Replacing one of those three is a wide change and this plan does not pretend otherwise.
 3. **A command that writes the first draft.** `pnpm new:module <layer.name>` and `pnpm new:piece <socket> <name>`
    create the folder, the card, the door, the manifest, the word files of a feature, the list line, and a smallest
