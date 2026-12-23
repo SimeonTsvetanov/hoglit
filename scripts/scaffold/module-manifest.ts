@@ -1,6 +1,7 @@
 // Writes the manifest of a new module from its line in the module plan. A manifest says only what the code does today,
 // and a draft does nothing yet. So the needs, the events and the slots of the plan stand in a TODO beside their field.
 import type { ModuleId } from "@app/core/contracts";
+import { WAVE_MARK } from "../generate/planned-listener.ts";
 import { splitModuleId } from "../shared/module-folders.ts";
 import { type FieldGroup, firstSwitchOf, LAYER_RULES } from "./module-layers.ts";
 import type { PlannedModule } from "./module-plan.ts";
@@ -92,7 +93,8 @@ const FIELD_WRITERS: Readonly<Record<FieldGroup, (planned: PlannedModule) => rea
     ...noteIf(
       hears,
       id,
-      (names) => `the module plan names ${names}. Add each together with its listener.`,
+      (names) =>
+        `the module plan names ${names}. Add each together with its listener${describeWait(hears)}.`,
     ),
     "hears: {},",
   ],
@@ -117,6 +119,12 @@ const FIELD_WRITERS: Readonly<Record<FieldGroup, (planned: PlannedModule) => rea
     `publicWords: { sentence: "${PUBLIC_SENTENCE}", questions: [] },`,
   ],
 };
+
+/** A listener that its sender does not call yet is no open point of the module, so its TODO says when it is due. */
+function describeWait(hears: readonly string[]): string {
+  if (!hears.some((listener) => listener.includes(WAVE_MARK))) return "";
+  return '; one "from wave N" may wait for that wave (docs/STACK.md, "The generator")';
+}
 
 function note(id: ModuleId, sentence: string): string {
   return wrap(`TODO(${id}): ${sentence}`, "  // ");

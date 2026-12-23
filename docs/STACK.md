@@ -305,6 +305,13 @@ nothing and fails when one of them is stale.
 - **The rules of the plan:** every need exists, points down and is not built later, no circle, every event has a sender
   and a listener, every core and platform module is used, except the two that `module-rules.ts` names with the reason.
   A manifest has no need or event beyond its line, so they hold for the code too.
+- **A listener can wait for its sender.** `shell.recorder` is finished in wave 1 and hears `note.changed`, which nobody
+  sends before wave 3. Its line says so in the words the plan uses for everything that comes later:
+  `'note.changed from wave 3'`. A finished wave does not miss a listener with such a **wave mark**, and misses one
+  without it. The mark has to name the wave of the first sender. A missing mark fails at once, long before the wave
+  ends, and one that stays fails as soon as its wave is finished: remove it, and the listener is due. The manifest may
+  have the listener earlier; it never has a mark. `needs` and `emits` have no marks: what a module uses is never built
+  later, and what it sends it can send when it is finished.
 - **What an event carries is not in `EVENTS.md`,** which links to `events.ts`: a payload is a type and is gone when the
   code runs.
 - **A failure without words** says "not written yet" in `ERRORS.md`. That is no failure of this command.
@@ -326,7 +333,7 @@ every exported name.
 | To name… | Write | Not judged |
 |---|---|---|
 | a file or folder | its path from the root, or its end if that says enough: `storage/port.ts`; with `./` or `../` it starts at the folder of the text. In backticks a line (`:12`), an anchor or a § may follow, and the path may be part of a command | the forms below the table |
-| a file still to come | the same, when the "Files:" line of its task has it (PLAN §12), with its full name: of `ui/*` only the folder may be named. A link has to lead somewhere today | a file that such a line names and its task never wrote |
+| a file still to come | the same, when the "Files:" line of its task has it (PLAN §12, or the list of its wave, WAVE-1 §3), with its full name: of `ui/*` only the folder may be named. A link has to lead somewhere today | a file that such a line names and its task never wrote |
 | a file of another repository | the same, with a line in `ELSEWHERE` (`path-rule.ts`) | |
 | a section | the document (its name, a link to it, or either in bold), then § and the number, or a comma and the title in quotes. More numbers may follow, each with its own § | § without a document before it; the 9 of "§7–9"; a title in brackets, or a second title; what follows `#` in a link; any other form |
 | a decision or a task | its id; or `DECISIONS.md`, named or linked as above, then a comma and the date or the task its entry begins with | a name in quotes that only looks like an id, such as "S24"; an id that touches a `/` or a hyphen, as the second of "A1/A9" and both of "A1-A9"; the ids of `SPEC.md`: S-072, AC-76, DEF-12; any other form |
@@ -344,6 +351,8 @@ build. Nor is a text that looks the same as something else:
 
 - **A short name can hide a loss.** `index.ts` is found as long as any folder has one. Write the longer path where it
   matters.
+- **The task list of the next wave** is `docs/WAVE-<n>.md`, with a heading `### W<n>-01 · …` for each task: its tasks
+  and their files are known by the name of the document alone.
 - **A new document that is never rewritten** joins `HISTORY` in `documentation.ts`: its files and sections are then free.
 - **A new rule** is one constant of the type `DocsRule` and one line in `rules.ts`, with a test beside it. The headings of
   a card stand in `CARD_HEADINGS` (`card-rules.ts`); a test compares them with PLAN §7.2.

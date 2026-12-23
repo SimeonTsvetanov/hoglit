@@ -12,8 +12,8 @@ describe("named files exist", () => {
   it("refuses a file that is not there", () => {
     expect(check("See `docs/GONE.md`.")).toEqual([
       `FAIL  named files exist — ${DOCUMENT}:3 names docs/GONE.md, which is not there. Correct the path, or bring the ` +
-        'file back. A file still to come stands under "Files" of its task (docs/PLAN.md §12) with its full name: ' +
-        "of ui/* only the folder may be named. A made-up one stands in quotes or has a part like <name>.",
+        'file back. A file still to come stands under "Files" of its task (docs/PLAN.md §12, or the list of its ' +
+        "wave, docs/WAVE-<n>.md §3) with its full name: of ui/* only the folder may be named. A made-up one stands in quotes or has a part like <name>.",
     ]);
   });
 
@@ -111,21 +111,37 @@ describe("named files exist", () => {
     "`steps/later.ts`",
     `\`${NOTES}/steps\``,
     `\`${NOTES}/ui\``,
-  ])("accepts %s, which a task of the plan will write", (pointer) => {
+    "`notes/sentence.ts`",
+    `\`${NOTES}/marks\``,
+  ])("accepts %s, which a task of the plan or of a wave will write", (pointer) => {
     expect(check(`See ${pointer}`)).toEqual([]);
   });
 
-  it("knows of a pattern in the plan only the folder", () => {
-    expect(check(`See \`${NOTES}/ui/button.ts\``)).toEqual([
-      expect.stringContaining("names packages/core/src/notes/ui/button.ts"),
-    ]);
-  });
+  it.each(["docs/WAVE-2-notes.md", "docs/adr/WAVE-2.md"])(
+    "takes no planned file from %s, which is no task list",
+    (path) => {
+      const notes = { [path]: "# Notes\n\n- Files: `docs/LATER.md`\n- Depends on: T-01\n" };
+
+      expect(findFailures({ ...notes, "note.md": "See docs/LATER.md." })).toContainEqual(
+        expect.stringContaining("note.md:1 names docs/LATER.md"),
+      );
+    },
+  );
+
+  it.each(["ui/button.ts", "marks/comma.ts"])(
+    "knows of a pattern in a task list only the folder: not %s",
+    (file) => {
+      expect(check(`See \`${NOTES}/${file}\``)).toEqual([
+        expect.stringContaining(`names ${NOTES}/${file}`),
+      ]);
+    },
+  );
 
   it("refuses a link to a file that is still to come", () => {
     expect(check("See [the tour](TOUR.md)")).toEqual([expect.stringContaining("links to TOUR.md")]);
   });
 
-  it.each(["docs/PLAN.md", "docs/GLOSSARY.md"])("holds in %s", (path) => {
+  it.each(["docs/PLAN.md", "docs/WAVE-1.md", "docs/GLOSSARY.md"])("holds in %s", (path) => {
     expect(findFailures({ [path]: `${FILES[path] ?? ""}\nSee \`gone.ts\`.\n` })).toEqual([
       expect.stringMatching(/names gone\.ts/),
     ]);

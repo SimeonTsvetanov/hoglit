@@ -19,6 +19,11 @@ describe("cited decisions exist", () => {
         "cites T-02, which is no task of docs/PLAN.md §12. Correct the number, or add the task there first.",
     },
     {
+      sentence: "TODO(W1-99): later.",
+      problem:
+        "cites W1-99, which is no task of docs/WAVE-1.md §3. Correct the number, or add the task there first.",
+    },
+    {
       sentence: `As decided (${DECISIONS}, 2026-12-03).`,
       problem:
         `cites the decision of 2026-12-03, but no entry of ${DECISIONS} begins with it. Correct it, or write the ` +
@@ -28,12 +33,39 @@ describe("cited decisions exist", () => {
     expect(check(sentence)).toEqual([`FAIL  cited decisions exist — scripts/a.ts:1 ${problem}`]);
   });
 
-  it("refuses a task that is in the plan but in no decision", () => {
-    const plan = { "docs/PLAN.md": `${FILES["docs/PLAN.md"] ?? ""}### T-02 · More\n` };
+  it.each([
+    { list: "docs/PLAN.md", task: "T-02" },
+    { list: "docs/WAVE-1.md", task: "W1-02" },
+  ])("refuses $task when $list has it but no decision", ({ list, task }) => {
+    const longer = { [list]: `${FILES[list] ?? ""}### ${task} · More\n` };
 
-    expect(findFailures({ ...plan, "scripts/a.ts": `// (${DECISIONS}, T-02)` })).toEqual([
-      expect.stringContaining("cites the decision of T-02"),
+    expect(findFailures({ ...longer, "scripts/a.ts": `// See ${task}.` })).toEqual([]);
+    expect(findFailures({ ...longer, "scripts/a.ts": `// (${DECISIONS}, ${task})` })).toEqual([
+      expect.stringContaining(`cites the decision of ${task}`),
     ]);
+  });
+
+  it("finds the tasks of the next wave in a document of its own, without a change here", () => {
+    const next = { "docs/WAVE-2.md": "# Wave 2\n\n### W2-01 · Sound\n" };
+
+    expect(findFailures({ ...next, "note.md": "See W2-01." })).toEqual([]);
+    expect(findFailures({ ...next, "note.md": "See W2-02." })).toEqual([
+      expect.stringContaining("cites W2-02, which is no task of docs/WAVE-2.md §3"),
+    ]);
+  });
+
+  it.each([
+    { path: "docs/PLAN.md", task: "W1-99" },
+    { path: "docs/WAVE-1.md", task: "T-99" },
+    { path: "docs/WAVE-1.md", task: "W2-01" },
+    { path: "docs/WAVE-2-notes.md", task: "W2-01" },
+    { path: "docs/adr/WAVE-2.md", task: "W2-01" },
+  ])("does not count $task when it stands in $path", ({ path, task }) => {
+    const stray = { [path]: `${FILES[path] ?? "# Notes\n"}\n### ${task} · Stray\n` };
+
+    expect(findFailures({ ...stray, "note.md": `See ${task}.` })).toContainEqual(
+      expect.stringContaining(`note.md:1 cites ${task}, which is no task`),
+    );
   });
 
   it.each([
@@ -73,6 +105,8 @@ describe("cited decisions exist", () => {
     "A1",
     "A1a",
     "T-01",
+    "W1-01",
+    `${DECISIONS}, W1-01`,
     `\`${DECISIONS}\`, 2026-12-01`,
     `${DECISIONS}, T-01`,
     "DEC 2026-12-02",
@@ -90,7 +124,7 @@ describe("cited decisions exist", () => {
     const list = `${FILES[DECISIONS] ?? ""}- 2026-12-03 · **A2** More. · Replaces A9.\n`;
 
     expect(findFailures({ [DECISIONS]: list })).toEqual([
-      expect.stringContaining(`${DECISIONS}:5 cites A9`),
+      expect.stringContaining(`${DECISIONS}:6 cites A9`),
     ]);
   });
 });

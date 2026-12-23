@@ -75,6 +75,15 @@ describe("docs/EVENTS.md", () => {
   });
 });
 
+describe("a listener that is marked with a later wave", () => {
+  const modules = [planLending({ hears: ["note.changed from wave 5"] })];
+
+  it("shows the mark in the list of modules, and only the module in the list of events", () => {
+    expect(renderModules(modules, LAYERS)).toContain("| `note.changed from wave 5` |");
+    expect(renderEvents(modules)).toMatch(/^\| `note\.changed` .*\| — \| `feature\.lending` \|$/m);
+  });
+});
+
 describe("the overviews in docs/ARCHITECTURE.md", () => {
   it("draw every module under its layer", () => {
     expect(renderPicture(MODULES, LAYERS)).toContain(

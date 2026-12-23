@@ -85,6 +85,18 @@ describe("the manifest of a draft", () => {
     expect(manifest).toContain("the module plan names book.added, book.removed. Add each together");
   });
 
+  it("says that a listener with a wave mark may wait, and says so of no other", () => {
+    const readHears = (hears: readonly string[]): string =>
+      manifestOf(draft({ id: "shell.notes", plan: { hears } })).replaceAll(/\s+\/\/ /g, " ");
+    const names = "the module plan names book.added";
+
+    expect(readHears(["book.added", "note.changed from wave 3"])).toContain(
+      `${names}, note.changed from wave 3. Add each together with its listener; one "from wave N" may wait for that ` +
+        'wave (docs/STACK.md, "The generator").',
+    );
+    expect(readHears(["book.added"])).toContain(`${names}. Add each together with its listener.`);
+  });
+
   it("says how it is switched off exactly when the module plan does", () => {
     const off = 'No "notes"';
     expect(manifestOf(draft({ id: "feature.notes" }))).toContain('switchedOff: "never",');

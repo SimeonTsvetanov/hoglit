@@ -5,7 +5,8 @@ import { defineModule } from "@app/core/contracts";
 export const shellLook = defineModule({
   id: "shell.look",
   wave: 1,
-  what: "Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic",
+  // docs/DECISIONS.md, 2026-12-23, wave 1, answer 16.
+  what: "Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release",
   needs: ["core.contracts"],
   switchedOff: "never",
   emits: [],

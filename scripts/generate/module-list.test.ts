@@ -1,13 +1,9 @@
 import { defineModule } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
-import {
-  findUnknownTiers,
-  joinLists,
-  rowOf,
-  type ListSources,
-  type ModuleList,
-} from "./module-list.ts";
+import { findUnknownTiers, joinLists, type ListSources, type ModuleList } from "./module-list.ts";
+import { rowOf } from "./manifest-row.ts";
 import type { ModuleRow } from "./module-row.ts";
+import type { PlannedListener } from "./planned-listener.ts";
 import { buildLending, lending, planLending, planModule } from "./test/made-up-modules.ts";
 
 const MODULE_PLAN = "docs/architecture/modules.mjs";
@@ -26,42 +22,6 @@ describe("findUnknownTiers", () => {
     expect(findUnknownTiers([planLending()], ["feature.lending", "feature.lendnig"])).toEqual([
       `core.entitlements has a row for feature.lendnig, which is not in ${MODULE_PLAN}: correct its name or remove it.`,
     ]);
-  });
-});
-
-describe("rowOf", () => {
-  it("shows a feature as its manifest describes it", () => {
-    expect(rowOf(lending)).toEqual({
-      id: "feature.lending",
-      layer: "feature",
-      name: "lending",
-      what: "Lends a book to a friend",
-      wave: 3,
-      needs: ["platform.storage", "core.library"],
-      emits: ["book.removed"],
-      hears: ["book.finished", "book.added"],
-      tier: "free",
-      off: "No Lend button",
-      slot: "shelf.menu, settings",
-    });
-  });
-
-  it("shows a feature that adds nothing to Settings and is never switched off", () => {
-    const { slots, words, publicWords } = lending;
-    const plain = defineModule({
-      id: "feature.help",
-      wave: 1,
-      what: "Helps",
-      needs: [],
-      switchedOff: "never",
-      emits: [],
-      hears: {},
-      slots,
-      words,
-      publicWords,
-    });
-
-    expect(rowOf(plain)).toMatchObject({ off: "—", slot: "shelf.menu" });
   });
 });
 
@@ -140,6 +100,12 @@ describe("joinLists", () => {
       ]);
     });
 
+    it("names an event once that it will both send and hear", () => {
+      const both = [planLending({ emits: ["note.changed"], hears: ["note.changed"] })];
+
+      expect(join({ plan: both, built }).modules).toMatchObject([{ toCome: ["note.changed"] }]);
+    });
+
     it("reports everything that is still missing once its wave is finished", () => {
       const lacks = (what: string): unknown =>
         expect.stringContaining(
@@ -151,6 +117,42 @@ describe("joinLists", () => {
         lacks("emits lacks note.changed"),
         lacks("hears lacks pro.changed"),
       ]);
+    });
+  });
+
+  describe("with a listener whose sender comes in a later wave", () => {
+    const ownWave = lending.wave;
+    const missing = "hears lacks note.changed in the code, although wave 3 is finished";
+    const problemsOf = (listener: PlannedListener, finishedWaves: number): readonly string[] =>
+      join({
+        plan: [planLending({ hears: ["book.finished", "book.added", listener] })],
+        built: [buildLending()],
+        finishedWaves,
+      }).problems;
+
+    it("does not miss it in a finished wave when it is marked", () => {
+      expect(problemsOf("note.changed from wave 5", ownWave)).toEqual([]);
+      expect(problemsOf("note.changed from wave 5", 4)).toEqual([]);
+    });
+
+    it("misses it when it is not marked, or when the wave of the mark is finished too", () => {
+      expect(problemsOf("note.changed", ownWave)).toEqual([expect.stringContaining(missing)]);
+      expect(problemsOf("note.changed from wave 5", 5)).toEqual([expect.stringContaining(missing)]);
+    });
+
+    it("accepts a listener that is written early, and shows until then that it is still to come", () => {
+      const hears = [
+        "book.finished",
+        "book.added from wave 5",
+        "note.changed from wave 5",
+      ] as const;
+      const { modules, problems } = join({
+        plan: [planLending({ hears })],
+        built: [buildLending()],
+      });
+
+      expect(problems).toEqual([]);
+      expect(modules).toMatchObject([{ hears, toCome: ["note.changed"] }]);
     });
   });
 

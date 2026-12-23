@@ -11,13 +11,14 @@ const PIECE_NAME = "made-up";
 
 /**
  * One line of the module plan for every layer, made up, so that this test does not change when a planned module is built.
- * They need each other, because the plan may not name a core or platform module that nobody needs.
+ * They need each other, because the plan may not name a core or platform module that nobody needs. The feature sends an
+ * event that wave 1 sends anyway: with an earlier sender, a listener marked "from wave 3" would have nothing to wait for.
  */
 const PLAN_LINES: Readonly<Record<ModuleId, string>> = {
   "feature.made-up":
     "'Made up: it isn\\'t \"real\", and it says so in a sentence that is longer than a line of code may be', " +
     "['core.entitlements', 'platform.made-up', 'shell.made-up'], { tier: 'free', off: 'It isn\\'t there', " +
-    "emits: ['note.changed'], hears: ['book.added', 'book.removed'], slot: 'home' }",
+    "emits: ['position.changed'], hears: ['book.added', 'book.removed'], slot: 'home' }",
   "shell.made-up": "'Made up', ['engine.made-up']",
   "engine.made-up": "'Made up', ['core.made-up'], { tier: 'free', off: 'Nothing' }",
   "platform.made-up": "'Made up', ['core.contracts']",

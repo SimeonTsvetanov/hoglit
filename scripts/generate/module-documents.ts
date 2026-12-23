@@ -9,6 +9,7 @@ import {
   type WaveRow,
 } from "./module-row.ts";
 import { introduce } from "./parts.ts";
+import { readListener } from "./planned-listener.ts";
 
 /** One column of the module tables. */
 interface Column {
@@ -48,7 +49,7 @@ export function renderModules(
     "A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A " +
       "planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says " +
       "when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still " +
-      "to come” names it.",
+      "to come” names it. An event that is heard “from wave 3” has no sender before that wave.",
   );
   const sections = layers.map(({ id, name, path, rule }) =>
     [
@@ -84,7 +85,9 @@ export function renderEvents(modules: readonly ListedModule[]): string {
   const rows = Object.entries(EVENTS).map(([name, { meaning }]) => {
     const isThis = (event: string): boolean => event === name;
     const senders = modules.filter(({ emits }) => emits.some(isThis));
-    const listeners = modules.filter(({ hears }) => hears.some(isThis));
+    const listeners = modules.filter(({ hears }) =>
+      hears.some((listener) => isThis(readListener(listener).event)),
+    );
     return renderRow([`\`${name}\``, meaning, listIds(senders), listIds(listeners)]);
   });
   const table = renderTable(["Event", "Meaning", "Sent by", "Heard by"], rows);

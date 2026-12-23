@@ -4,6 +4,7 @@ import { SKIPPED_FOLDERS } from "../structure/files-on-disk.ts";
 import { isInside } from "../structure/paths.ts";
 import {
   findInProse,
+  joinTaskLists,
   listWithFolders,
   PLAN,
   proseOfToday,
@@ -11,7 +12,7 @@ import {
   type DocsRule,
 } from "./documentation.ts";
 
-/** Files and folders that may be named although neither the repository nor a task of the plan has them. */
+/** Files and folders that may be named although neither the repository nor a task has them. */
 const ELSEWHERE: readonly string[] = [
   "reports", // The research behind the decisions stays in the forge repository.
   "structure-check.mjs", // The forge's script, with which ours is compared.
@@ -48,7 +49,7 @@ export const namedFiles: DocsRule = {
   name: "named files exist",
   find: (documentation) => {
     const { paths, repository } = documentation;
-    const known = [...paths, ...listPlanned(repository.texts.get(PLAN) ?? "")];
+    const known = [...paths, ...listPlanned(joinTaskLists(repository.texts))];
     return findInProse(proseOfToday(documentation), POINTER, ({ groups = {} }, from) => {
       const { link, code, word } = groups;
       if (link !== undefined) return judgeLink(link, from, documentation);
@@ -58,8 +59,8 @@ export const namedFiles: DocsRule = {
         .map(
           (name) =>
             `names ${name}, which is not there. Correct the path, or bring the file back. A file still to come stands ` +
-            `under "Files" of its task (${PLAN} §12) with its full name: of ui/* only the folder may be named. A ` +
-            "made-up one stands in quotes or has a part like <name>.",
+            `under "Files" of its task (${PLAN} §12, or the list of its wave, docs/WAVE-<n>.md §3) with its full ` +
+            "name: of ui/* only the folder may be named. A made-up one stands in quotes or has a part like <name>.",
         );
     });
   },
@@ -113,9 +114,9 @@ function resolveFrom(file: string, path: string): string {
   return posix.join(posix.dirname(file), path).replace(/\/$/, "");
 }
 
-/** Returns what the tasks of the plan say they will write, with the folders above it. Of `ui/*` the folder counts. */
-function listPlanned(plan: string): readonly string[] {
-  return [...plan.matchAll(/^- Files: .*?(?=^- )/gms)]
+/** Returns what the tasks say they will write, with the folders above it. Of `ui/*` the folder counts. */
+function listPlanned(taskLists: string): readonly string[] {
+  return [...taskLists.matchAll(/^- Files: .*?(?=^- )/gms)]
     .flatMap(([files]) => [...files.matchAll(/`([^`]+)`/g)])
     .map(([, path = ""]) => path.replace(/[^/]*[*{<].*$/, "").replace(/\/$/, ""))
     .flatMap(listWithFolders);

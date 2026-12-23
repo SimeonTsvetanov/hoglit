@@ -1,6 +1,6 @@
 # MODULES — every module
 
-Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it.
+Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
 **82 modules: 15 built, 67 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
@@ -11,15 +11,15 @@ Pure rules and calculations. No screen, no storage, no network.
 | Module | State | What it does | Uses | Wave |
 |---|---|---|---|---|
 | `core.contracts` | [built](../packages/core/src/contracts/) | Shared types and checks: Publication, Locator, Edition, Session, events, module manifest | — | 1 |
-| `core.locator` | planned | A place in a book that survives font, screen and engine changes; maps text to audio | `core.contracts` | 1 |
-| `core.text` | planned | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection | `core.contracts` | 1 |
+| `core.locator` | planned | A place in a book that survives font, screen and engine changes; maps text to audio from wave 6 | `core.contracts` | 1 |
+| `core.text` | planned | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
 | `core.pagebreak` | planned | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.text` | 1 |
 | `core.library` | planned | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | 1 |
 | `core.sessions` | planned | What counts as active reading or listening; reading speed and time left | `core.contracts` | 1 |
-| `core.metrics` | planned | One small named query per number: day, week, month, year, total, book, author, hour, mode | `core.sessions` | 1 |
-| `core.companion` | planned | Growth curve, 100 levels and stars after them, six ages; alone decides the gift of each level; the highest level reached never falls; finds from the sea between levels; earned currency | `core.sessions` | 1 |
+| `core.metrics` | planned | One small named query per number: day, week, month, year, total, book, author, hour, mode | `core.sessions`, `core.companion` | 1 |
+| `core.companion` | planned | Growth curve, 100 levels and stars after them, six ages; the highest level reached never falls; from wave 4 it alone decides the gift of each level, the finds from the sea between levels and the earned currency | `core.sessions` | 1 |
 | `core.items` | planned | Only the catalogue of things for the room: permanent code, kind of place, how it is received | `core.contracts` | 4 |
-| `core.entitlements` | [built](../packages/core/src/entitlements/) | The Free/Pro table and the free trials | `core.contracts` | 1 |
+| `core.entitlements` | [built](../packages/core/src/entitlements/) | The Free/Pro table; the free trials from wave 6 | `core.contracts` | 1 |
 | `core.sync` | planned | Merges change logs from several devices without losing anything | `core.contracts` | 6 |
 | `core.convert` | planned | Publication → EPUB, KEPUB, TXT or Markdown | `core.contracts`, `core.text` | 6 |
 | `core.gamebook` | planned | Gamebook format, dice and choices, checks for dead ends | `core.contracts` | 7 |
@@ -30,9 +30,9 @@ Doors to the device and to outside services. One port, several implementations.
 
 | Module | State | What it does | Uses | Switched off | Wave |
 |---|---|---|---|---|---|
-| `platform.storage` | [built](../packages/platform/src/storage/) | Records in IndexedDB, book files in OPFS, settings in localStorage | `core.contracts` | — | 1 |
-| `platform.files` | planned | Pick, drop, share-in, open-with, save-out | `core.contracts` | — | 1 |
-| `platform.net` | planned | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 1 |
+| `platform.storage` | [built](../packages/platform/src/storage/) | Records and settings in IndexedDB, book files in OPFS | `core.contracts` | — | 1 |
+| `platform.files` | planned | Pick, drop, share-in, open-with; save-out from wave 3 | `core.contracts` | — | 1 |
+| `platform.net` | planned | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 3 |
 | `platform.media` | planned | Lock-screen controls, background audio, keep-screen-on | `core.contracts` | — | 2 |
 | `platform.voice` | planned | The phone's own voices | `core.contracts` | — | 3 |
 | `platform.system` | planned | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
@@ -50,7 +50,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 
 | Module | State | What it does | Uses | Sends | Switched off | Wave |
 |---|---|---|---|---|---|---|
-| `engine.epub` | planned | EPUB 2/3, KEPUB | `core.contracts` | — | EPUB files do not open | 1 |
+| `engine.epub` | planned | EPUB 2/3, KEPUB | `core.contracts`, `core.text` | — | EPUB files do not open | 1 |
 | `engine.fb2` | planned | FB2, FB2.ZIP | `core.contracts` | — | FB2 files do not open | 5 |
 | `engine.mobi` | planned | MOBI, AZW3 without DRM | `core.contracts` | — | Kindle files do not open | 5 |
 | `engine.plain` | planned | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | — | Plain-text files do not open | 5 |
@@ -76,11 +76,11 @@ Holds the modules together: switches, events, screens, theme, languages.
 |---|---|---|---|---|---|---|---|
 | `shell.registry` | [built](../app/src/shell/registry/) | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | — | — | 1 |
 | `shell.events` | [built](../app/src/shell/events/) | The event bus | `core.contracts` | — | — | — | 1 |
-| `shell.recorder` | planned | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `note.changed`, `companion.grew`, `room.changed`, `companion.renamed`, `look.changed` | — | 1 |
-| `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.events` | `book.added` | — | — | 1 |
+| `shell.recorder` | planned | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | `session.ended` | `session.ended`, `book.added`, `book.removed`, `book.finished`, `note.changed from wave 3`, `companion.grew from wave 4`, `room.changed from wave 4`, `companion.renamed`, `look.changed` | — | 1 |
+| `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.registry`, `shell.events` | `book.added` | — | — | 1 |
 | `shell.panes` | [built](../app/src/shell/panes/) | One page or two, and where each stands in the window; the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | `platform.storage` | 1 |
 | `shell.layers` | [built](../app/src/shell/layers/) | Library below, reader and player above, sheets on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes`, `shell.look`, `shell.words` | — | — | `shell.motion` | 1 |
-| `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic | `platform.storage`, `shell.daylight` | — | — | `platform.storage`, `shell.daylight` | 1 |
+| `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release | `platform.storage`, `shell.daylight` | — | — | `platform.storage`, `shell.daylight` | 1 |
 | `shell.motion` | [built](../app/src/shell/motion/) | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | — | — | 1 |
 | `shell.daylight` | planned | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts` | — | — | — | 1 |
 | `shell.words` | [built](../app/src/shell/words/) | English and Bulgarian texts, one small file per module | `platform.storage` | — | — | — | 1 |
@@ -92,12 +92,12 @@ What the user sees. A feature never imports another feature.
 | Module | State | What it does | Uses | Sends | Hears | Still to come | Tier | Appears in | Switched off | Wave |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `feature.library` | [built](../app/src/features/library/) | The home screen: the book to continue, shelf, import, search | `core.library`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `book.removed` | `book.added`, `position.changed`, `book.finished` | `core.library`, `platform.files`, `platform.storage`, `shell.import`, `book.removed`, `book.added`, `position.changed`, `book.finished` | Free | main.shelf | — | 1 |
-| `feature.reader` | planned | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.sessions`, `platform.storage`, `platform.keys`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | `note.changed` | — | Free | full screen | — | 1 |
+| `feature.reader` | planned | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.locator`, `core.library`, `core.sessions`, `platform.storage`, `platform.files`, `platform.keys`, `shell.registry`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.words` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | `note.changed from wave 3` | — | Free | full screen | — | 1 |
 | `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | — | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
 | `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | — | Free | above the bottom edge | No mini player; the player still works | 2 |
-| `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |
-| `feature.settings` | [built](../app/src/features/settings/) | All settings; every module adds its own section | `shell.registry`, `shell.look`, `shell.words`, `shell.layers` | `look.changed` | — | `look.changed` | Free | main.settings | — | 1 |
-| `feature.help` | planned | Help, privacy, licences, report a problem | `shell.layers`, `shell.words` | — | — | — | Free | ⋯ menu | — | 1 |
+| `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `platform.files`, `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |
+| `feature.settings` | [built](../app/src/features/settings/) | All settings; every module adds its own section | `shell.registry`, `shell.panes`, `shell.look`, `shell.words`, `shell.layers` | `look.changed` | — | `shell.panes`, `look.changed` | Free | main.settings | — | 1 |
+| `feature.help` | planned | Help, privacy, licences, report a problem | `shell.layers`, `shell.look`, `shell.words` | — | — | — | Free | ⋯ menu | — | 1 |
 | `feature.notes` | planned | Bookmarks, highlights, notes; export to a file | `engine.marks`, `platform.storage`, `platform.files` | `note.changed` | — | — | Free | text selection, reader ⋯ | No highlights or notes; existing ones stay saved | 3 |
 | `feature.lookup` | planned | Dictionary and translation of the selected word | `engine.dictionary`, `platform.net` | — | — | — | Free | text selection | No Define or Translate button | 3 |
 | `feature.readaloud` | planned | The Listen button when there is no audiobook | `engine.speech`, `engine.marks`, `core.sessions` | `position.changed`, `session.ended`, `book.finished` | — | — | Free | reader bar | No read-aloud | 3 |

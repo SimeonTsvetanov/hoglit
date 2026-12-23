@@ -159,7 +159,8 @@ Three things make this hold:
 **Removing is tested as hard as adding.** CI starts the app once with each *switchable* module off (the ones whose
 manifest names a switch — `ARCHITECTURE.md` §3). Once a night, when the code has changed, it deletes each of those
 modules in turn from a copy of the repository, type-checks and builds the rest, runs its unit tests and opens every screen
-(`pnpm test:removal`; what goes with a module: `STACK.md`, "The removal test"). Reading a book must work every time. The
+(`pnpm test:removal`; what goes with a module: `STACK.md`, "The removal test"). Reading a book must work every time,
+except without `engine.epub`, the only format of wave 1 (`DECISIONS.md`, 2026-12-23, wave 1, answer 7). The
 reader, the library, settings and help cannot be switched off and are not in either run. A module that another one names
 in its `needs` cannot be removed alone; the report says so.
 
@@ -238,9 +239,9 @@ to its documents are one commit. `pnpm verify` holds this with three commands:
 | a card does not name a value that a door of its module exports (`index.ts`, a body, the kit), or an event of its manifest | `pnpm docs:check` |
 | a built module or an event of its manifest has no line in the glossary | `pnpm docs:check` |
 | an exported name has no sentence of TSDoc where it is declared, in any source file but a fixture | `pnpm docs:check` |
-| a document or a comment names a file, or a folder by its path from the root, that is neither there nor under "Files" of a task; a Markdown link leads nowhere | `pnpm docs:check` |
+| a document or a comment names a file, or a folder by its path from the root, that is neither there nor under "Files" of a task, here in §12 or in the list of a wave; a Markdown link leads nowhere | `pnpm docs:check` |
 | a section cited with its document has no heading: `docs/PLAN.md` §7.3 or `docs/STACK.md`, "The documentation check" | `pnpm docs:check` |
-| a cited decision or task does not exist: A6, T-14, or an entry as in (`docs/DECISIONS.md`, 2026-12-23) | `pnpm docs:check` |
+| a cited decision or task does not exist: A6, T-14, W1-05, or an entry as in (`docs/DECISIONS.md`, 2026-12-23) | `pnpm docs:check` |
 
 **What has no command** is for the reviewer: whether a sentence is true and says more than the name, and whether a card
 still names what is gone. `DECISIONS.md` and `LEARNINGS.md` are append-only: an entry speaks about its day, so the files
@@ -261,7 +262,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | core only calculates | lint: the browser, Node's modules, the clock, ids and random numbers |
 | one library, one host folder | the structure check, with the list in `structure.config.json` |
 | build-off code is not in the app | the marker of a build-off module is its folder: no built file may contain a source file from the folder of a module that `MODULES` does not list |
-| a feature can be switched off | the app starts once per feature with it off; reading still works |
+| a feature can be switched off | the app starts once per feature with it off; reading still works, except with `engine.epub` off (`DECISIONS.md`, 2026-12-23, wave 1, answer 7) |
 | a feature can be removed | nightly, `pnpm test:removal`: delete its folder and its lines, then type check, build, unit tests and every screen in a browser |
 | a new piece fits its socket | the kit of that socket |
 | the recipes work, and no socket is without one | `pnpm test:recipes`, in the CI job `scaffold`: each recipe of `docs/EXTENDING.md` in a copy of the repository, then `pnpm verify` on all of them |
@@ -409,8 +410,9 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
 10. **No router, i18n or style library, and no React Compiler** (T-16). The address names the open screens, the texts are
     flat, and a look is a block of CSS values. Each job is small, and the first screen keeps its room under 125 KB.
 11. **Our own service worker** instead of `vite-plugin-pwa` (T-16): its `workbox-build` does not pass our supply-chain rule.
-    Ours keeps **all** files at the first visit, and the build fails above 300 KB. The first engine is too large for
-    that and brings "kept when first used" (§9.4).
+    Ours keeps **all** files at the first visit, and the build fails above 300 KB. The first engine probably fits into
+    that; the reading fonts do not and bring "kept when first used" (§9.4; [WAVE-1.md](WAVE-1.md) §7, approved in
+    `DECISIONS.md`, 2026-12-23).
 12. **Nobody is told of a new version in stage 0** (T-16). It waits until every window of the old one is closed. The
     message needs a task in wave 1.
 13. **Core may load its own word files** later (T-16), `import("./words/<language>.json")`, and nothing else in that way.
@@ -644,11 +646,12 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
   connection, and is not listed by search engines before the launch; a failed upload changes nothing for readers
 - Depends on: T-16, T-19
 
-**Then wave 1** ("First book": 31 modules, `ARCHITECTURE.md` §11). Its task list is written after stage 0 is
+**Then wave 1** ("First book": 30 modules, `ARCHITECTURE.md` §11). Its task list was written after stage 0 was
 built, because by then every task has the same shape: *scaffold the module, fill the socket, pass the kit, complete
 the card.* A module is done when: its kit and tests pass · it starts and stops with its switch · its card and TSDoc
 are complete · it is on the map · the screen matrix shows nothing cut or covered · `pnpm verify` is green.
-The proposed list, for Moni to approve: [WAVE-1.md](WAVE-1.md).
+The list, approved on 2026-12-23, is the home of its tasks: [WAVE-1.md](WAVE-1.md). `platform.net`, the 31st module,
+moved to wave 3 (`DECISIONS.md`, 2026-12-23, wave 1, answer 2).
 
 ## 13. Needed from Moni
 

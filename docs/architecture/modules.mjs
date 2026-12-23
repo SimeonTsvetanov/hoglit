@@ -5,13 +5,21 @@
  * A module is built when its folder holds a manifest, `module.ts`. `pnpm generate` then fails while the manifest and the
  * line here contradict each other. Until its wave is finished, the manifest may lack needs and events that the line
  * names; it may never have one that the line does not. Only two needs may stand in one of the two alone, because every
- * manifest uses them: `core.contracts`, and in a feature `shell.layers`. The file goes when every module is built (docs/PLAN.md §3). The events are not
- * listed here: `EVENTS` in packages/core/src/contracts/events.ts is their one home.
+ * manifest uses them: `core.contracts`, and in a feature `shell.layers`. The file goes when every module is built
+ * (docs/PLAN.md §3). The events are not listed here: `EVENTS` in packages/core/src/contracts/events.ts is their one
+ * home.
+ *
+ * "from wave N" says that a part of a module comes later than its wave. In `what` it is a sentence for people. In
+ * `hears` it is a wave mark that `pnpm generate` reads: 'note.changed from wave 3' has no sender before wave 3, so the
+ * module may go without that listener until then. When wave 3 is finished the mark has to go.
+ *
+ * "answer N" behind a line: the answer of Moni that changed it (docs/DECISIONS.md, 2026-12-23, wave 1).
  *
  * m(id, what, needs, { tier, off, wave, emits, hears, slot })
  *   tier : free | pro | mixed (free with a Pro part) | none (invisible plumbing)
  *   off  : what the user notices when the module is switched off; "—" = cannot be switched off
  *   wave : build order, see WAVES
+ *   hears: events, each alone or with the mark above
  *   slot : where the reader finds it, in words; the manifest then names the slots
  */
 /** @typedef {import('../../scripts/generate/module-row.ts').ModuleRow} ModuleRow */
@@ -45,7 +53,10 @@ export const WAVES = [
   { n: 7, name: 'Bring your own AI', goal: 'Cloud voices and gamebooks with the user\'s own key.' },
 ];
 
-/** How many waves are finished. Raised when a wave ends: its modules then have to be built and do all their lines say. */
+/**
+ * How many waves are finished. Raised when a wave ends: its modules then have to be built and do all their lines say,
+ * but for what a line leaves to a later wave. Every wave mark with the number of the finished wave has to go.
+ */
 export const FINISHED_WAVES = 0;
 
 /**
@@ -70,23 +81,23 @@ const m = (id, what, needs = [], o = {}) => {
 export const MODULES = [
   // ── Core ──────────────────────────────────────────────────────────────────
   m('core.contracts', 'Shared types and checks: Publication, Locator, Edition, Session, events, module manifest'),
-  m('core.locator', 'A place in a book that survives font, screen and engine changes; maps text to audio', ['core.contracts']),
-  m('core.text', 'Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection', ['core.contracts']),
+  m('core.locator', 'A place in a book that survives font, screen and engine changes; maps text to audio from wave 6', ['core.contracts']), // answer 16
+  m('core.text', 'Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5', ['core.contracts']), // answer 16
   m('core.pagebreak', 'Decides where a page may end: plain fill first, sentence or clause ends from wave 3', ['core.text']),
   m('core.library', 'Metadata clean-up, series, text and audio editions of one book, sorting, search', ['core.contracts']),
   m('core.sessions', 'What counts as active reading or listening; reading speed and time left', ['core.contracts']),
-  m('core.metrics', 'One small named query per number: day, week, month, year, total, book, author, hour, mode', ['core.sessions']),
-  m('core.companion', 'Growth curve, 100 levels and stars after them, six ages; alone decides the gift of each level; the highest level reached never falls; finds from the sea between levels; earned currency', ['core.sessions']),
+  m('core.metrics', 'One small named query per number: day, week, month, year, total, book, author, hour, mode', ['core.sessions', 'core.companion']), // answer 1
+  m('core.companion', 'Growth curve, 100 levels and stars after them, six ages; the highest level reached never falls; from wave 4 it alone decides the gift of each level, the finds from the sea between levels and the earned currency', ['core.sessions']), // answer 16
   m('core.items', 'Only the catalogue of things for the room: permanent code, kind of place, how it is received', ['core.contracts'], { wave: 4 }),
-  m('core.entitlements', 'The Free/Pro table and the free trials', ['core.contracts'], { wave: 1 }),
+  m('core.entitlements', 'The Free/Pro table; the free trials from wave 6', ['core.contracts']), // answer 16
   m('core.sync', 'Merges change logs from several devices without losing anything', ['core.contracts'], { wave: 6 }),
   m('core.convert', 'Publication → EPUB, KEPUB, TXT or Markdown', ['core.contracts', 'core.text'], { wave: 6 }),
   m('core.gamebook', 'Gamebook format, dice and choices, checks for dead ends', ['core.contracts'], { wave: 7 }),
 
   // ── Platform ──────────────────────────────────────────────────────────────
-  m('platform.storage', 'Records in IndexedDB, book files in OPFS, settings in localStorage', ['core.contracts']),
-  m('platform.files', 'Pick, drop, share-in, open-with, save-out', ['core.contracts']),
-  m('platform.net', 'Requests with limits, retries and offline state; uses the relay when allowed', ['core.contracts']),
+  m('platform.storage', 'Records and settings in IndexedDB, book files in OPFS', ['core.contracts']), // answer 1
+  m('platform.files', 'Pick, drop, share-in, open-with; save-out from wave 3', ['core.contracts']), // answer 16
+  m('platform.net', 'Requests with limits, retries and offline state; uses the relay when allowed', ['core.contracts'], { wave: 3 }), // answer 2
   m('platform.media', 'Lock-screen controls, background audio, keep-screen-on', ['core.contracts'], { wave: 2 }),
   m('platform.voice', 'The phone\'s own voices', ['core.contracts'], { wave: 3 }),
   m('platform.system', 'Haptics, sounds, local reminder, widget data', ['core.contracts'], { wave: 4 }),
@@ -99,7 +110,7 @@ export const MODULES = [
   m('platform.ads', 'Empty slot. No ad code is in the build', ['core.contracts'], { wave: 6, off: 'Already off (D9)' }),
 
   // ── Engines ───────────────────────────────────────────────────────────────
-  m('engine.epub', 'EPUB 2/3, KEPUB', ['core.contracts'], { tier: 'free', off: 'EPUB files do not open' }),
+  m('engine.epub', 'EPUB 2/3, KEPUB', ['core.contracts', 'core.text'], { tier: 'free', off: 'EPUB files do not open' }), // answer 1
   m('engine.fb2', 'FB2, FB2.ZIP', ['core.contracts'], { tier: 'free', wave: 5, off: 'FB2 files do not open' }),
   m('engine.mobi', 'MOBI, AZW3 without DRM', ['core.contracts'], { tier: 'free', wave: 5, off: 'Kindle files do not open' }),
   m('engine.plain', 'TXT, Markdown, HTML, SFB', ['core.contracts', 'core.text'], { tier: 'free', wave: 5, off: 'Plain-text files do not open' }),
@@ -120,23 +131,23 @@ export const MODULES = [
   // ── Shell ─────────────────────────────────────────────────────────────────
   m('shell.registry', 'List of modules and their switches; loads a module when first needed', ['core.contracts', 'core.entitlements', 'shell.events']),
   m('shell.events', 'The event bus', ['core.contracts']),
-  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed', 'companion.grew', 'room.changed', 'companion.renamed', 'look.changed'] }),
-  m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.events'], { emits: ['book.added'] }),
+  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { emits: ['session.ended'], hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed from wave 3', 'companion.grew from wave 4', 'room.changed from wave 4', 'companion.renamed', 'look.changed'] }), // answer 1
+  m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.registry', 'shell.events'], { emits: ['book.added'] }), // answer 1
   m('shell.panes', 'One page or two, and where each stands in the window; the hinge between them, swapping the sides', ['platform.window', 'platform.storage']),
   m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes', 'shell.look', 'shell.words']),
-  m('shell.look', 'Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic', ['platform.storage', 'shell.daylight']),
+  m('shell.look', 'Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release', ['platform.storage', 'shell.daylight']), // answer 16
   m('shell.motion', 'All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion', ['shell.look']),
   m('shell.daylight', 'The real part of the day from the phone\'s clock: day, sunset or night, how dark, where the sun is', ['core.contracts']),
   m('shell.words', 'English and Bulgarian texts, one small file per module', ['platform.storage']),
 
   // ── Features ──────────────────────────────────────────────────────────────
   m('feature.library', 'The home screen: the book to continue, shelf, import, search', ['core.library', 'platform.files', 'platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['book.removed'], hears: ['book.added', 'position.changed', 'book.finished'], slot: 'home' }),
-  m('feature.reader', 'Reading screen: pages, contents, Aa; search inside from wave 3', ['engine.pages', 'core.sessions', 'platform.storage', 'platform.keys', 'shell.layers'], { tier: 'free', emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], hears: ['note.changed'], slot: 'full screen' }),
+  m('feature.reader', 'Reading screen: pages, contents, Aa; search inside from wave 3', ['engine.pages', 'core.locator', 'core.library', 'core.sessions', 'platform.storage', 'platform.files', 'platform.keys', 'shell.registry', 'shell.recorder', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], hears: ['note.changed from wave 3'], slot: 'full screen' }), // answer 1
   m('feature.player', 'Listening screen: chapters, speed, sleep timer, bookmarks', ['engine.player', 'core.sessions', 'platform.storage', 'shell.layers'], { tier: 'free', wave: 2, emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], slot: 'full screen', off: 'Audiobooks stay on the shelf but do not play' }),
   m('feature.nowbar', 'The small bar that shows what is playing', ['engine.player', 'shell.layers'], { tier: 'free', wave: 2, hears: ['position.changed'], slot: 'above the bottom edge', off: 'No mini player; the player still works' }),
-  m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }),
-  m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.look', 'shell.words', 'shell.layers'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }),
-  m('feature.help', 'Help, privacy, licences, report a problem', ['shell.layers', 'shell.words'], { tier: 'free', slot: '⋯ menu' }),
+  m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.files', 'platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }), // answer 1
+  m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.panes', 'shell.look', 'shell.words', 'shell.layers'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }), // answer 1
+  m('feature.help', 'Help, privacy, licences, report a problem', ['shell.layers', 'shell.look', 'shell.words'], { tier: 'free', slot: '⋯ menu' }), // answer 1
   m('feature.notes', 'Bookmarks, highlights, notes; export to a file', ['engine.marks', 'platform.storage', 'platform.files'], { tier: 'free', wave: 3, emits: ['note.changed'], slot: 'text selection, reader ⋯', off: 'No highlights or notes; existing ones stay saved' }),
   m('feature.lookup', 'Dictionary and translation of the selected word', ['engine.dictionary', 'platform.net'], { tier: 'free', wave: 3, slot: 'text selection', off: 'No Define or Translate button' }),
   m('feature.readaloud', 'The Listen button when there is no audiobook', ['engine.speech', 'engine.marks', 'core.sessions'], { tier: 'free', wave: 3, emits: ['position.changed', 'session.ended', 'book.finished'], slot: 'reader bar', off: 'No read-aloud' }),

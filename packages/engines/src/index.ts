@@ -1,5 +1,5 @@
 // The door of engines: opening files, laying out pages, playing sound. No task of stage 0 fills it.
-// The first engine module of wave 1 replaces this placeholder; wave 1 has no task numbers yet (docs/PLAN.md §12).
+// The first engine module, which W1-13 builds, replaces this placeholder (docs/WAVE-1.md §3).
 import type { LayerName } from "@app/core/contracts";
 
 /** Stands for the engines layer until its first module exists. */

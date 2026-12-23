@@ -10,7 +10,7 @@ One library for ebooks and audiobooks, with a hedgehog that grows as you read.
 
 <!-- /gen:about -->
 
-**Status:** private repository, stage 0. The documents and the empty workspace are here; there is no app yet.
+**Status:** private repository, wave 1, "First book". The empty app stands and is checked; it cannot open a book yet.
 Start with `corepack enable && pnpm install && pnpm verify`. `STATUS.md` says what is next.
 
 ## What it will do
@@ -24,7 +24,8 @@ Start with `corepack enable && pnpm install && pnpm verify`. `STATUS.md` says wh
 1. `docs/SPEC.md` — what the app does, feature by feature.
 2. `docs/ARCHITECTURE.md` — the layers, the data and the build order. `docs/MODULES.md` lists every module;
    open `docs/architecture/mind-map.html` in a browser to see them as a map.
-3. `docs/PLAN.md` — how the code is written and checked, and the tasks of stage 0.
+3. `docs/PLAN.md` — how the code is written and checked, and the tasks of stage 0; `docs/WAVE-1.md` — the tasks
+   of wave 1.
 4. `docs/DECISIONS.md` — every decision with its reason; `docs/GLOSSARY.md` — what the words mean.
 
 To work here, read `AGENTS.md` first.

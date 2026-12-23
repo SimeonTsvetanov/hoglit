@@ -3,6 +3,7 @@
 import type { EventName, LayerName, ModuleId, Wave } from "@app/core/contracts";
 import type { Tier } from "@app/core/entitlements";
 import { NOTHING } from "../shared/markdown.ts";
+import type { PlannedListener } from "./planned-listener.ts";
 
 /** How a row says that a module can never be switched off. */
 export const NEVER_OFF = "—";
@@ -26,7 +27,8 @@ export interface ModuleRow {
   readonly wave: Wave;
   readonly needs: readonly ModuleId[];
   readonly emits: readonly EventName[];
-  readonly hears: readonly EventName[];
+  /** A manifest never marks an event with a wave: it hears it, or does not name it. */
+  readonly hears: readonly PlannedListener[];
   /** `none` is what the plan writes for a module the reader never meets; it costs nothing, like `free`. */
   readonly tier: "none" | Tier;
   /** What the reader notices when it is switched off, or {@link NEVER_OFF}. */

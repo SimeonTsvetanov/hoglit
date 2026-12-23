@@ -1,7 +1,7 @@
 // Made-up modules for the tests of the generator.
 import { defineModule } from "@app/core/contracts";
 import type { BuiltModule, ExportedKind } from "../built-modules.ts";
-import { rowOf } from "../module-list.ts";
+import { rowOf } from "../manifest-row.ts";
 import type { ModuleRow } from "../module-row.ts";
 
 /** A feature that uses every field a manifest can have. */

@@ -1,5 +1,5 @@
-// A made-up repository for the tests of the documentation check: a plan with one task, two decisions and one module that
-// is documented as it should be. A test changes one file and reads what the whole check says.
+// A made-up repository for the tests of the documentation check: a plan and a wave with one task each, a few
+// decisions, and one module that is documented as it should be. A test changes one file and reads what the whole check says.
 import { runRules } from "../../structure/report.ts";
 import { readRepository } from "../../structure/repository.ts";
 import { changeSettings } from "../../structure/test/made-up-repository.ts";
@@ -48,9 +48,18 @@ export const FILES: Readonly<Record<string, string>> = {
   \`${NOTES}/steps/later.ts\`, the page \`/privacy\`
 - Depends on: —
 `,
+  "docs/WAVE-1.md": `# Wave 1
+
+## 3. Tasks
+### W1-01 · Sentences
+- Goal: sentences
+- Files: \`${NOTES}/sentence.ts\`, \`${NOTES}/marks/*\`
+- Depends on: T-01
+`,
   "docs/DECISIONS.md": `# Decisions
 
 - 2026-12-01 · **A1** Notes exist, **A1a** in a list. · Asked for.
+- 2026-12-02 · W1-01, sentences. They end with a mark. · Asked for.
 - 2026-12-02 · T-01, notes. (1) They are kept in \`gone.ts\` (PLAN §9). · Follows A1.
 `,
   "docs/GLOSSARY.md":

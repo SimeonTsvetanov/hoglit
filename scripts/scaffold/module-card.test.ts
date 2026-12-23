@@ -85,6 +85,12 @@ describe("a card", () => {
       "Nothing yet. TODO(shell.notes): the module plan says that this module sends `note.changed` and hears " +
         "`book.added`, `book.removed`.",
     ],
+    [
+      "shell.notes",
+      { hears: ["book.added", "note.changed from wave 3"] },
+      "Nothing yet. TODO(shell.notes): the module plan says that this module hears `book.added`, `note.changed` from " +
+        "wave 3.",
+    ],
   ] as const)("of %s with the events %j", (id, events, text) => {
     expect(sectionsOf(id, events)["Hears and sends"]).toBe(text);
   });

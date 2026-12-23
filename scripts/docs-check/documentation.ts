@@ -5,8 +5,12 @@ import type { FileTexts, Repository } from "../structure/repository.ts";
 import type { Finding, Rule } from "../structure/rule.ts";
 import { readProse } from "./prose.ts";
 
-/** The plan for the code, with the tasks. */
+/** The plan for the code, with the tasks of stage 0. */
 export const PLAN = "docs/PLAN.md";
+/** The task list of a wave has a document of its own, so a new wave needs no change here. */
+const WAVE_LIST = /^docs\/WAVE-\d+\.md$/;
+/** The source of a pattern for the id of a task: `T-14` of stage 0, `W1-05` of wave 1. */
+export const TASK_ID = String.raw`(?:T|W\d+)-\d+`;
 /** The list of decisions. */
 export const DECISIONS = "docs/DECISIONS.md";
 
@@ -61,6 +65,14 @@ export function readDocumentation(repository: Repository, files: readonly string
 /** Returns the prose that has to be true today: everything but the {@link HISTORY}. */
 export function proseOfToday({ prose }: Documentation): FileTexts {
   return new Map([...prose].filter(([path]) => !HISTORY.includes(path)));
+}
+
+/** Returns every task list, one below the other: {@link PLAN}, and the list of each wave that has one. */
+export function joinTaskLists(texts: FileTexts): string {
+  return [...texts]
+    .filter(([path]) => path === PLAN || WAVE_LIST.test(path))
+    .map(([, text]) => text)
+    .join("\n");
 }
 
 /** Returns a path and every folder above it: "a/b/c.ts" → "a/b/c.ts", "a/b", "a". */

@@ -413,7 +413,9 @@ read: any row of [events.ts](../packages/core/src/contracts/events.ts).
 ```
 
 **Step 2.** Who sends it and who hears it, in the module plan, and its line in the glossary. The plan refuses an event that
-nobody sends or nobody hears. The code may lag behind the plan until the wave of the module is finished.
+nobody sends or nobody hears. The code may lag behind the plan until the wave of the module is finished. If the first
+sender comes in a later wave than a listener, the line of the listener has to say so, as in `'note.changed from wave 3'`
+([STACK.md](STACK.md), "The generator").
 
 ```diff
 +++ docs/architecture/modules.mjs

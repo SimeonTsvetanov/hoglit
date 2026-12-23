@@ -61,7 +61,7 @@ async function makeDocuments(): Promise<ReadonlyMap<string, string>> {
   const problems = [
     ...differences,
     ...findUnknownTiers(MODULES, Object.keys(TIERS)),
-    ...findListProblems(MODULES, layers),
+    ...findListProblems({ modules: MODULES, layers, finishedWaves: FINISHED_WAVES }),
   ];
   if (problems.length > 0) throw new ExpectedFailure(problems.join("\n"));
   return renderDocuments({ modules, built, layers: LAYERS, waves: WAVES, texts });

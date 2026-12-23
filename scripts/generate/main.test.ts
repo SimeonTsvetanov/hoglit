@@ -52,11 +52,20 @@ describe("the generator", () => {
     return spawnSync(process.execPath, [COMMAND, ...options], { cwd: folder, encoding: "utf8" });
   }
 
-  /** Writes the plan. Almost nothing is built here, so the number in the real plan would break these tests one day. */
-  function finishWaves(count: number): void {
+  /**
+   * Writes the plan. Almost nothing is built here, so the number in the real plan would break these tests one day.
+   *
+   * @param listener - The one listener of `shell.recorder`, when the test needs another than the real plan has.
+   */
+  function finishWaves(count: number, listener?: string): void {
+    const modules =
+      listener === undefined
+        ? "REAL"
+        : `REAL.map((line) => (line.id === "shell.recorder" ? { ...line, hears: ["${listener}"] } : line))`;
     write(
       "docs/architecture/modules.mjs",
-      `export { LAYERS, MODULES, WAVES } from "${PLAN}";\nexport const FINISHED_WAVES = ${String(count)};`,
+      `import { MODULES as REAL } from "${PLAN}";\nexport { LAYERS, WAVES } from "${PLAN}";\n` +
+        `export const MODULES = ${modules};\nexport const FINISHED_WAVES = ${String(count)};`,
     );
   }
 
@@ -117,6 +126,16 @@ describe("the generator", () => {
     expect(status).toBe(1);
     expect(stderr).toContain("core.locator is not built, although wave 1 is finished");
     expect(stderr).not.toContain("core.text");
+  });
+
+  it("refuses a listener that still waits for a wave that is finished", () => {
+    const refusal =
+      'shell.recorder hears "job.changed from wave 5": write "job.changed" in its line';
+
+    finishWaves(4, "job.changed from wave 5");
+    expect(run("--check").stderr).not.toContain(refusal);
+    finishWaves(5, "job.changed from wave 5");
+    expect(run("--check").stderr).toContain(refusal);
   });
 
   it.each([

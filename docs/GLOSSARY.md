@@ -95,7 +95,7 @@ One line per name; a name used in several layers has one line that covers them a
 | speech | `engine.speech` | reads sentence by sentence with a phone voice or a cloud voice |
 | stage | `engine.stage` | plays the hedgehog animation. In the plan, "stage 0" is the skeleton built before wave 1 |
 | stats | `feature.stats` | the month that opens first and folds into the home screen; year and total |
-| storage | `platform.storage` | records in IndexedDB, book files in OPFS, small settings in `localStorage` |
+| storage | `platform.storage` | records and small settings in IndexedDB, book files in OPFS (DECISIONS, 2026-12-23, wave 1, answer 1) |
 | sync | `core.sync`, `feature.sync` | core merges change logs from several devices without losing anything; the feature keeps places, highlights and notes on every device |
 | system | `platform.system` | haptics, sounds, the local reminder, widget data |
 | text | `core.text` | sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points, Cyrillic charset detection |
@@ -217,6 +217,7 @@ The words after the dot, for a new event to reuse:
 | manifest | a module's description as data: id, wave, what it does and needs, events heard and sent, its switches; features add slots, settings and public words | PLAN §3 |
 | module list | every module, planned and built; generated into `MODULES.md` | STACK, "The generator" |
 | module plan | the approved list of modules in `docs/architecture/modules.mjs`: the source for those not built yet, and what a built one may not contradict. Not `PLAN.md` | STACK, "The generator" |
+| wave mark | "from wave 3" behind an event that a line of the module plan hears: nobody sends the event before that wave, so until then the module may be finished without the listener | STACK, "The generator" |
 | built, planned | a built module has a folder with a manifest; a planned one has only its line in the module plan. Its wave says when it is finished | STACK, "The generator" |
 | generated document | a file, or a marked block of one, that a command writes from the code; never edited by hand | PLAN §7.3 |
 | failure | something that went wrong and that the reader may meet; it has a code (`ERROR_CODES`), a sentence and a next step. A mistake in the code is a bug and has none | PLAN §6, `errors.ts` |
@@ -253,7 +254,7 @@ The words after the dot, for a new event to reuse:
 | switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |
 | switchable | said of a module that a switch can turn off: its manifest names the switches in `switchedOff`. The opposite is "never off", `switchedOff: "never"` | ARCHITECTURE §3 |
 | build-off | said of a module outside core whose folder is in the repository but which `MODULES` does not list; nothing of it may be in the built files | PLAN §8 |
-| switch-off test | CI starts the app once per switchable module with it off; reading a book must still work | ARCHITECTURE §3, PLAN §4 |
+| switch-off test | CI starts the app once per switchable module with it off; reading a book must still work, except with `engine.epub` off (DECISIONS, 2026-12-23, wave 1, answer 7) | ARCHITECTURE §3, PLAN §4 |
 | removal test | `pnpm test:removal`: each switchable module is deleted in turn from a copy of the repository, and the rest is type-checked, built, tested and opened, screen by screen. CI runs it at night | PLAN §4; STACK, "The removal test" |
 | facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
 | public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |

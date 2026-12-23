@@ -77,8 +77,9 @@ function describeRemoval({ id }: PlannedModule, rules: LayerRules): string {
   );
 }
 
-function codeList(names: readonly string[]): string {
-  return names.map((name) => `\`${name}\``).join(", ");
+/** Puts each event in backticks, but not the wave mark that may stand behind it: it is no part of the name. */
+function codeList(events: readonly string[]): string {
+  return events.map((event) => event.replace(/^\S+/, "`$&`")).join(", ");
 }
 
 function endSentence(text: string): string {

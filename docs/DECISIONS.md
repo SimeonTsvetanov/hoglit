@@ -239,7 +239,8 @@ forge report `Reader app reading, listening and first run.md`.
 - 2026-12-22 · **S1** The reading page stays still: text and one quiet line. The left quarter of the page goes back,
   the middle shows the bars, the right part goes forward. · Follows R4 and the design research.
 - 2026-12-22 · **S2** Bars and sheets lie over the text and never move it. Four buttons with words: Contents, Text,
-  Listen, More. · A reflow on every tap loses the reader's place.
+  Listen, More. · A reflow on every tap loses the reader's place. **Before wave 3 only the buttons that act are shown:
+  wave 1, answer 6, below.**
 - 2026-12-22 · **S3** The four page colours are Paper, Sepia, Graphite and Night. · A8's "dusk" page colour would
   clash with the Dusk look (L14). Readiness item 17.
 - 2026-12-22 · **S4** In the player the water line is the chapter and the hedgehog's boat is the handle on it. Every
@@ -532,7 +533,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   page and nest, does not depend on the brand and is never shown to readers. `com.pagenest.app` answered 404 on Google
   Play on 2026-12-22, while an id known to exist answered 200, so nothing is published there. Chosen during the night
   build under Moni's mandate of 2026-12-22, not by Moni himself: he can change it until the first public build. After
-  that a change would cut readers off from what is stored on their devices.
+  that a change would cut readers off from what is stored on their devices. **Final by his word: wave 1, answer 9,
+  below.**
 - 2026-12-23 · The borders between T-07 and T-11 were settled and written as code before those tasks, so that they can be
   built side by side. (1) A failure the reader can meet is a returned `Result` with a code; a bug is thrown. (2) A kind
   checks a stored record and returns the same object, never the schema's copy; no schema converts or fills in, and a
@@ -838,14 +840,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   name.
 - 2026-12-23 · T-18 and T-25, the first run and Settings. (1) The first run is one screen: "Welcome", the language,
   Start. The drawn title ("Read and listen. The hedgehog grows with you."), "Step 1 of 3" and "I already have a
-  hedgehog" wait for wave 1. (2) What is kept about the first run counts as done when it cannot be read. (3) Start
-  closes the first run before anything is saved, and a save that fails is written to the console only. (4) The chosen
-  language has a tick, not only another colour. (5) Settings stands on the ground of the look, without the water. This
-  corrects the reasons (3) and (4) of the T-16 entry above, which say that every screen has the water. (6) A section
-  brings its own heading; its form is described in the card of `feature.settings` and is no shared component yet. (7)
-  Settings without any section says that there is nothing to set. (8) The browser tests of both open the app over a
-  storage that a spec prepares, `tests/e2e/pages/prepared-app`. (9) The button is "Старт" in Bulgarian, not "Започнете".
-  (10) All these texts are drafts until Moni has read them.
+  hedgehog" wait for wave 1 (**the button for wave 3: wave 1, answer 17, below**). (2) What is kept about the first run
+  counts as done when it cannot be read. (3) Start closes the first run before anything is saved, and a save that fails
+  is written to the console only. (4) The chosen language has a tick, not only another colour. (5) Settings stands on
+  the ground of the look, without the water. This corrects the reasons (3) and (4) of the T-16 entry above, which say
+  that every screen has the water. (6) A section brings its own heading; its form is described in the card of
+  `feature.settings` and is no shared component yet. (7) Settings without any section says that there is nothing to set.
+  (8) The browser tests of both open the app over a storage that a spec prepares, `tests/e2e/pages/prepared-app`. (9)
+  The button is "Старт" in Bulgarian, not "Започнете". (10) All these texts are drafts until Moni has read them.
   · (1) nothing on the screen may promise what the app does not have yet. (2) a blocked storage would otherwise greet
   the same reader at every start, and a damaged record shows that someone has been here before. (3) nobody waits for a
   disk or is held by one that is full. As long as the storage can be read but not written, the first run comes again at
@@ -929,3 +931,27 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the requests that imitate one; and the 20 minutes the job may take, worked out and not measured. Known and left so:
   the build does not inherit the token, but a hostile build package could read it, because both run in one step; a step
   without the token for the build would break the rule that the command publishes only what it built itself.
+- 2026-12-23 · W1-01, wave 1 is approved: the tasks of `docs/WAVE-1.md`, with the recommended answer to each of the 17
+  questions in its §8. Asked in one sentence whether he approves both, Moni answered "Да". The numbers below are those
+  of the questions; one is cited as "wave 1, answer 5".
+  (1) The lines of the module plan change as the question lists them, and small settings are said to be where they are,
+  in IndexedDB. (2) `platform.net` moves to wave 3, so W1-52 falls away. (3) The two prototypes are a private page
+  behind a sign-in on his Cloudflare account, their code lies in a private repository of its own, and the pass lines of
+  `docs/WAVE-1.md` §2 hold. (4) After a new font or size the page begins exactly with the saved sentence, and the page
+  before it may be shorter. (5) Inline styles stay forbidden on the reading page and only pictures of the book are added
+  to the policy, if W1-02 confirms it on the phone; then this replaces point 7 of PLAN §11. (6) The lower bar shows only
+  the buttons that act, so AC-07 counts four from wave 3 on. (7) AC-24 gets one exception: with `engine.epub` off the
+  shelf stays and says why the book does not open. (8) The wave may close without its Android task, W1-53, and AC-19
+  then stays open by name. (9) The internal id `pagenest` is final. (10) The bundled story by Yovkov is „По жицата“,
+  after a legal review, which may start now. (11) The privacy text goes to review now, reports of a problem go to
+  hello@hoglit.com, and each session holds a random number of the device, which that text names and which is kept only
+  on the device. (12) The app says "ти", the drawn sentences of the first run promise only what is true today, and the
+  still drawing of the hedgehog stays. (13) The oldest Firefox is 125 instead of 121. (14) MPL-2.0 for axe and CC BY 4.0
+  for a set of small test EPUBs are accepted for tests only; the list of licences for what ships stays as it is. (15)
+  Own fonts and themes come in the smallest form, one font file and two colours, drawn before W1-44. (16) A line of wave
+  1 may say "from wave N" of a part that nobody can use yet; for `core.companion` this narrows DEF-01 of the SPEC. (17)
+  Three approved sentences wait: an interrupted import goes on by itself from wave 5, page breaks are saved from wave 3,
+  and "I already have a hedgehog" is shown from wave 3.
+  · What each answer costs stands beside its question. The first task that names an answer under "Depends on" writes it
+  into the documents it changes; W1-01 did so with 1, 2, 6, 7, 8, 16 and 17.
+  Not done: the legal reviews of (10) and (11).

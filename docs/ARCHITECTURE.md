@@ -203,6 +203,8 @@ stage 0 — is in `PLAN.md` (approved 2026-12-22).
 
 A CI test starts the app once per switchable feature with that feature off. Reading a book must
 still work every time. That test is what makes "easy to switch off" true rather than hoped for.
+One exception: with `engine.epub` off, the only format of wave 1, the shelf stays and says why the book
+does not open (`DECISIONS.md`, 2026-12-23, wave 1, answer 7).
 
 ## 4. Every module
 
@@ -311,8 +313,10 @@ it. Everything the home screen and the room show is free.
 `book.timeLeft` uses the reading speed inside, but shows only the time; the speed itself is a Pro number. The split
 follows F9 and is confirmed number by number in SPEC. `growth.level` is the highest level ever reached (R1).
 
-Storage uses IndexedDB for records, OPFS for files and `localStorage` for small settings, as the forge does, but
-without its library Dexie (`DECISIONS.md`, T-24). SQLite-WASM is not needed at this size of data.
+Storage uses IndexedDB for records and small settings, and OPFS for files. The forge keeps small settings in
+`localStorage`; here they are records like all others, so `localStorage` is not used (`DECISIONS.md`, 2026-12-23,
+wave 1, answer 1). The forge's library Dexie is not used either (`DECISIONS.md`, T-24). SQLite-WASM is not needed
+at this size of data.
 
 ## 6. How the important things happen
 
@@ -344,7 +348,8 @@ against ZIP bombs. A DRM file gets its own message: what it is and why it cannot
 3. The browser lays the chapter out in columns, one column per page.
 4. From wave 3, `core.pagebreak` looks at the end of each page. If the last sentence started within
    two lines of the bottom, it moves to the next page.
-5. Break positions are saved per chapter and per text setting, so the next opening is one step.
+5. From wave 3, together with that rule, break positions are saved per chapter and per text setting, so the next
+   opening is one step (`DECISIONS.md`, 2026-12-23, wave 1, answer 17).
 
 **Tested before writing this (Chromium only).** Script: `reports/reader-app/spikes/sentence-breaks/run.cjs`
 in the forge repository, 360 × 640, 18 px text, two-line tolerance, generated Bulgarian-like paragraphs:
@@ -534,8 +539,8 @@ forge report `Reader app removing a word, e-ink reader connection and English re
 - The Android WebView has no Media Session and no `speechSynthesis`, so sound and voices depend on
   plugins from the first Android build. This is now the biggest technical risk and the first prototype.
 - The website and the app do **not** share data. A reader who starts on the website moves with the
-free backup file, or with sync in Pro. The first run has the weak button "I already have a hedgehog" for this (drawn;
-  SPEC S-049).
+  free backup file, or with sync in Pro. From wave 3, when the backup exists, the first run has the weak button
+  "I already have a hedgehog" for this (drawn; SPEC S-049; `DECISIONS.md`, 2026-12-23, wave 1, answer 17).
 - The app carries its own copy of the screens. Fixes reach the website at once and the app through a
   Google Play update. Both must read each other's backup and sync formats, one version back.
 - The five ports with native versions are `files`, `media`, `voice`, `billing` and `identity`, plus
@@ -644,9 +649,9 @@ The order, what each one measures and the proposed pass lines: forge report `Rea
 <!-- gen:waves -->
 | Wave | Goal | New modules |
 |---|---|---|
-| **1 · First book** | Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence. | `core.contracts`, `core.locator`, `core.text`, `core.pagebreak`, `core.library`, `core.sessions`, `core.metrics`, `core.companion`, `core.entitlements`, `platform.storage`, `platform.files`, `platform.net`, `platform.keys`, `platform.window`, `engine.epub`, `engine.pages`, `shell.registry`, `shell.events`, `shell.recorder`, `shell.import`, `shell.panes`, `shell.layers`, `shell.look`, `shell.motion`, `shell.daylight`, `shell.words`, `feature.library`, `feature.reader`, `feature.onboarding`, `feature.settings`, `feature.help` |
+| **1 · First book** | Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence. | `core.contracts`, `core.locator`, `core.text`, `core.pagebreak`, `core.library`, `core.sessions`, `core.metrics`, `core.companion`, `core.entitlements`, `platform.storage`, `platform.files`, `platform.keys`, `platform.window`, `engine.epub`, `engine.pages`, `shell.registry`, `shell.events`, `shell.recorder`, `shell.import`, `shell.panes`, `shell.layers`, `shell.look`, `shell.motion`, `shell.daylight`, `shell.words`, `feature.library`, `feature.reader`, `feature.onboarding`, `feature.settings`, `feature.help` |
 | **2 · Listening** | Play an MP3 folder or M4B from the same shelf with lock-screen controls. | `platform.media`, `engine.audiofile`, `engine.player`, `feature.player`, `feature.nowbar` |
-| **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `platform.voice`, `engine.marks`, `engine.speech`, `engine.dictionary`, `feature.notes`, `feature.lookup`, `feature.readaloud`, `feature.backup` |
+| **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `platform.net`, `platform.voice`, `engine.marks`, `engine.speech`, `engine.dictionary`, `feature.notes`, `feature.lookup`, `feature.readaloud`, `feature.backup` |
 | **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `platform.system`, `engine.stage`, `feature.companion`, `feature.reminder`, `feature.stats` |
 | **5 · Every format** | The remaining formats and the free catalogues. | `engine.fb2`, `engine.mobi`, `engine.plain`, `engine.office`, `engine.pdf`, `engine.comic`, `engine.fixed`, `engine.jobs`, `feature.catalogues`, `edge.relay` |
 | **6 · Account and Pro** | Play purchase, sign-in, the profile on our server, sync, Read ⇄ Listen, conversion, note export. | `core.sync`, `core.convert`, `platform.identity`, `platform.profile`, `platform.billing`, `platform.analytics`, `platform.ads`, `feature.pro`, `feature.profile`, `feature.sync`, `feature.kosync`, `feature.readlisten`, `feature.converter`, `feature.noteexport`, `edge.licence`, `edge.profile` |

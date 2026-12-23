@@ -1,14 +1,17 @@
 // Makes the one list of modules: a built module speaks for itself through its manifest, a planned one through its line in
 // docs/architecture/modules.mjs. For a built module both exist, and they may not contradict each other.
-import type { EventName, ModuleManifest } from "@app/core/contracts";
 import { tierOf } from "@app/core/entitlements";
 import type { BuiltModule } from "./built-modules.ts";
+import { rowOf } from "./manifest-row.ts";
 import { NEVER_OFF, TIER_NAMES, type ListedModule, type ModuleRow } from "./module-row.ts";
+import { readListener } from "./planned-listener.ts";
 
 /** Where the module plan is, seen from the root. */
 export const MODULE_PLAN = "docs/architecture/modules.mjs";
 /** A module is built piece by piece, so until its wave is finished its manifest may have less in these fields. */
 const GROWING_FIELDS = ["needs", "emits", "hears"] as const;
+/** What a module has in these fields, by name: an event without the mark that its line may give it. */
+type GrowingNames = Readonly<Record<(typeof GROWING_FIELDS)[number], readonly string[]>>;
 /** Every module uses it for its manifest, so naming it in `needs` says nothing: the plan and the code may name it or not. */
 const NEED_OF_ALL = "core.contracts";
 /** Every feature uses it too, because its manifest satisfies `Feature`. */
@@ -18,7 +21,7 @@ const NEED_OF_FEATURES = "shell.layers";
 export interface ListSources {
   readonly plan: readonly ModuleRow[];
   readonly built: readonly BuiltModule[];
-  /** How many waves are finished. Their modules have everything the plan names. */
+  /** How many waves are finished. Their modules have all that the plan names, but for listeners with a later mark. */
   readonly finishedWaves: number;
 }
 
@@ -71,45 +74,17 @@ export function findUnknownTiers(
     );
 }
 
-/** Returns the row of a built module: its manifest, and its tier from `core.entitlements`. */
-export function rowOf(manifest: ModuleManifest): ModuleRow {
-  const { id, what, wave, needs } = manifest;
-  const dot = id.indexOf(".");
-  return {
-    id,
-    layer: id.slice(0, dot) as ModuleRow["layer"], // because an id begins with its layer
-    name: id.slice(dot + 1),
-    what,
-    wave,
-    needs,
-    emits: "emits" in manifest ? manifest.emits : [],
-    // because Object.keys forgets which keys the object has
-    hears: "hears" in manifest ? (Object.keys(manifest.hears) as EventName[]) : [],
-    tier: tierOf(id),
-    off: describeOff(manifest),
-    slot: listPlaces(manifest),
-  };
-}
-
-function describeOff(manifest: ModuleManifest): string {
-  if (!("switchedOff" in manifest) || manifest.switchedOff === "never") return NEVER_OFF;
-  return manifest.switchedOff.readerNotices;
-}
-
-function listPlaces(manifest: ModuleManifest): string {
-  if (!("slots" in manifest)) return "";
-  return [
-    ...Object.keys(manifest.slots),
-    ...(manifest.settings === undefined ? [] : ["settings"]),
-  ].join(", ");
-}
-
 /** The documents show the finished module and say what of it is still to come, as they do for a planned one. */
 function describeBuilt({ folder, manifest }: BuiltModule, planned: ModuleRow): ListedModule {
   const { needs, emits, hears } = planned;
   const row = rowOf(manifest);
-  const toCome = GROWING_FIELDS.flatMap((field) => findMissing(row, planned[field], row[field]));
-  return { ...row, needs, emits, hears, folder, toCome };
+  const approved = listNames(planned);
+  const inCode = listNames(row);
+  const toCome = GROWING_FIELDS.flatMap((field) =>
+    findMissing(row, approved[field], inCode[field]),
+  );
+  // An event that a module both sends and hears is named once: `shell.recorder` does so with `session.ended`.
+  return { ...row, needs, emits, hears, folder, toCome: [...new Set(toCome)] };
 }
 
 function compareWithPlan(
@@ -125,32 +100,60 @@ function compareWithPlan(
         "approved (docs/DECISIONS.md).",
     ];
   }
-  const { wave } = planned;
-  const approved = fixedFields(planned);
-  const differences = [
-    ...Object.entries(fixedFields(row))
-      .filter(([field, value]) => value !== approved[field])
-      .map(([field, value]) => `${field} is ${value} in the code and ${String(approved[field])}`),
-    ...GROWING_FIELDS.flatMap((field) => [
-      ...findMissing(row, row[field], planned[field]).map(
-        (name) => `${field} has ${name} in the code, but not`,
-      ),
-      ...(wave > finishedWaves ? [] : findMissing(row, planned[field], row[field])).map(
-        (name) =>
-          `${field} lacks ${name} in the code, although wave ${String(wave)} is finished and it stands`,
-      ),
-    ]),
-  ];
-  return differences.map((difference) => contradict(row, difference));
+  return [...compareFixedFields(row, planned), ...compareNames(row, planned, finishedWaves)].map(
+    (difference) => contradict(row, difference),
+  );
 }
 
-/** The fields that say the same from the first day of a module, under the name each has in the code. */
+/** Compares the fields that say the same from the first day of a module. */
+function compareFixedFields(row: ModuleRow, planned: ModuleRow): readonly string[] {
+  const approved = fixedFields(planned);
+  return Object.entries(fixedFields(row))
+    .filter(([field, value]) => value !== approved[field])
+    .map(([field, value]) => `${field} is ${value} in the code and ${String(approved[field])}`);
+}
+
+/** Returns the fields that {@link compareFixedFields} compares, under the name each has in the code. */
 function fixedFields({ what, wave, off }: ModuleRow): Readonly<Record<string, string>> {
   return {
     what: JSON.stringify(what),
     wave: String(wave),
     switchedOff: off === NEVER_OFF ? '"never"' : JSON.stringify(off),
   };
+}
+
+/** Compares the fields that grow: the code never has more than its line, and nothing that is due is missing. */
+function compareNames(
+  row: ModuleRow,
+  planned: ModuleRow,
+  finishedWaves: number,
+): readonly string[] {
+  const inCode = listNames(row);
+  const approved = listNames(planned);
+  const due = listNames(leaveOutLater(planned, finishedWaves));
+  const isFinished = planned.wave <= finishedWaves;
+  return GROWING_FIELDS.flatMap((field) => [
+    ...findMissing(row, inCode[field], approved[field]).map(
+      (name) => `${field} has ${name} in the code, but not`,
+    ),
+    ...(isFinished ? findMissing(row, due[field], inCode[field]) : []).map(
+      (name) =>
+        `${field} lacks ${name} in the code, although wave ${String(planned.wave)} is finished and it stands`,
+    ),
+  ]);
+}
+
+function listNames({ needs, emits, hears }: ModuleRow): GrowingNames {
+  return { needs, emits, hears: hears.map((listener) => readListener(listener).event) };
+}
+
+/** Returns the line without the listeners whose mark names a wave that is not finished: nobody sends to them yet. */
+function leaveOutLater(planned: ModuleRow, finishedWaves: number): ModuleRow {
+  const hears = planned.hears.filter((listener) => {
+    const { fromWave } = readListener(listener);
+    return fromWave === undefined || fromWave <= finishedWaves;
+  });
+  return { ...planned, hears };
 }
 
 /** Without this a finished wave could lack whole modules: the comparison above looks only at those that have a folder. */

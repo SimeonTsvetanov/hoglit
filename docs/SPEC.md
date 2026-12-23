@@ -55,7 +55,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-007 | The reading page is still: the text and one quiet line (minutes to the end of the chapter left, per cent of the book right) | Free | S1, R4 | AC-05 |
 | S-008 | Taps: the left quarter goes back, the next 37.5 % shows or hides the bars, the last 37.5 % goes forward; a page turn is immediate | Free | S1, RLF §2 | AC-06 |
 | S-009 | At the first opening three tinted bands show the tap zones for 3 seconds, or until a tap, and are never shown again | Free | RLF §2 | AC-06 |
-| S-010 | Bars and sheets lie over the text and never move it. Upper bar: Close, title, chapter, Bookmark. Lower bar: chapter line, minutes, per cent and four buttons with words: Contents, Text, Listen, More (Bookmark and Listen act from wave 3) | Free | S2 | AC-07 |
+| S-010 | Bars and sheets lie over the text and never move it. Upper bar: Close, title, chapter, Bookmark. Lower bar: chapter line, minutes, per cent and four buttons with words: Contents, Text, Listen, More. Only what acts is shown: Contents and Text in wave 1, all four and Bookmark from wave 3 | Free | S2; DEC 2026-12-23, wave 1, answer 6 | AC-07 |
 | S-011 | Text sheet: four page colours (Paper, Sepia, Graphite, Night), size, four fonts (Source Serif 4 by default, Merriweather, Lora, Sofia Sans), spacing and margins; own fonts and own themes (their wave is not stated) | Free | S2, S3, P9, DEC Free and Pro table | AC-08 |
 | S-012 | Contents sheet: chapters with minutes, the current one marked, nested chapters; printed page numbers when the book carries them | Free | S2, C4 | AC-09 |
 | S-013 | A book remembers its own font, size, spacing and "publisher's style on or off" | Free | C4 | AC-10 |
@@ -73,7 +73,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-025 | The app opens and reads offline after the first load | Free | ARCH §11 wave 1, CODE T-16 | AC-22 |
 | S-026 | Settings, in order: Look · Numbers · Reading · E-ink reader · Language; each module adds its own section | Free | W5 | AC-23 |
 | S-027 | Help holds help, privacy, licences and "report a problem" | Free | ARCH §4 `feature.help` | AC-23 |
-| S-028 | Four switches (build, release, Pro, personal); with any switchable module off, reading a book still works | — | ARCH §3, CODE §4 | AC-24 |
+| S-028 | Four switches (build, release, Pro, personal); with any switchable module off, reading a book still works; the one exception is `engine.epub`, without which no EPUB opens | — | ARCH §3, CODE §4; DEC 2026-12-23, wave 1, answer 7 | AC-24 |
 
 ### 3.2 Wave 2 · Listening
 
@@ -205,7 +205,7 @@ Each row is its own acceptance line: a test produces the situation and sees exac
 | E-15 | An empty shelf | **PROPOSED:** the shelf with one line and the Add entry (file, folder, free library, OPDS); with the first run switched off the app opens straight into it | ARCH §7, CODE T-16, T-19 |
 | E-16 | A book or audiobook with no chapters | **PROPOSED:** Contents shows one entry; the chapter line has no ticks; "to the end of the chapter" counts to the end of the book; no `chapter.ended` is sent | — (gap) |
 | E-17 | A 1 GB audiobook in one file | It imports with the screen usable (no pause over 100 ms), starts in under 2 seconds and jumps to any place at once (PROTO §2.4, proposed lines). If that fails, the storage plan changes (§10) | PROTO §2.4 |
-| E-18 | The app closes or crashes in the middle of an import or of a session | Import: the shelf is whole at the next opening and the job continues. Session: at most 30 seconds are lost (DEF-04) | PROTO §2.4, ARCH §4 `engine.jobs`, ARCH §5 |
+| E-18 | The app closes or crashes in the middle of an import or of a session | Import: the shelf is whole at the next opening, and what did not arrive is named; from wave 5 the job continues. Session: at most 30 seconds are lost (DEF-04) | PROTO §2.4, ARCH §4 `engine.jobs`, ARCH §5; DEC 2026-12-23, wave 1, answer 17 |
 | E-19 | The window becomes narrow while a book is open | The book stays open and becomes one column | RLF §6 |
 | E-20 | A record or backup from a newer version | It is stored and sent back untouched; nothing breaks on the older app | CODE §5 |
 | E-21 | New phone, the book file not added yet | The shelf shows titles, places and notes; the book opens after its file is added again | ROOM §4 |
@@ -248,8 +248,8 @@ growth once the file is on the device. The differences:
 
 ## 5. Data and storage
 
-- **Tiers:** records in IndexedDB, book files in OPFS, small settings in `localStorage`; in the Android
-  app book files live in the app's private folder (ARCH §5, §8). Storage is a platform port (CODE §11 point 5).
+- **Tiers:** records and small settings in IndexedDB (DEC 2026-12-23, wave 1, answer 1), book files in OPFS; in the
+  Android app book files live in the app's private folder (ARCH §5, §8). Storage is a platform port (CODE §11 point 5).
 - **Export and import:** yes — the backup file, free (F1); "My data" from the server, free (R8).
 - **Rules:** books are stored as the original file (ARCH rule 4) · facts are only added · every record carries its
   version and unknown fields are kept · one file per storage step · the website and the Android app read each other's
@@ -362,7 +362,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-04 | An EPUB 2, an EPUB 3 and a KEPUB each arrive by pick, drop, share-in and open-with (12 of 12) and stand on the shelf with title and cover; a wrong file extension still opens; the stored file's fingerprint equals the original's |
 | AC-05 | With the bars hidden the reading page shows text and one line; 0 frames are asked for; 0 hedgehog elements |
 | AC-06 | A tap at 10 % of the width goes back, at 40 % toggles the bars, at 80 % goes forward; the hint shows once for 3 s and not at the second opening |
-| AC-07 | Showing bars or any sheet moves 0 lines of text; the lower bar has 4 buttons, each with a word |
+| AC-07 | Showing bars or any sheet moves 0 lines of text; the lower bar has 4 buttons, each with a word; before wave 3 only those that act, Contents and Text (DEC 2026-12-23, wave 1, answer 6) |
 | AC-08 | The Text sheet offers 4 page colours with the 4 names and 4 fonts; an own font and an own theme can be added without Pro; in the evening look a new reader starts in Graphite |
 | AC-09 | On the sample shelf: nested chapters show nested, the current chapter is marked, printed page numbers show for the books that carry them (yes/no per book) |
 | AC-10 | Font, size, spacing and publisher's style changed in book A leave book B unchanged and survive a restart |
@@ -374,12 +374,12 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-16 | 639 × 800 gives one page; 640 × 560 two equal pages; 640 × 559 one; a hinge that runs down in the middle puts the pages exactly on its halves, and one 200 from the edge gives one page beside it; a hinge that runs across changes nothing; 1700 wide gives two pages of 800 |
 | AC-17 | Reader at 960 wide or with a hinge: two text pages; at 640–959 without a hinge: one column ≤ 640; on the hinge, in every posture of reader, player and home: 0 words, buttons or covers |
 | AC-18 | Fold, turn and resize with a book open: 0 reloads and the same place; the swap setting exchanges the two pages |
-| AC-19 | Website: arrows, space, Page Up/Down turn the page and Escape closes the top layer; Android app: the volume keys and one Bluetooth page turner turn the page |
+| AC-19 | Website: arrows, space, Page Up/Down turn the page and Escape closes the top layer; Android app: the volume keys and one Bluetooth page turner turn the page. Wave 1 may close with the Android half open (DEC 2026-12-23, wave 1, answer 8) |
 | AC-20 | Back closes only the top layer in the order alert, sheet, full screen, library (table test passes) |
 | AC-21 | After a 10-minute session a Session record holds every field of ARCH §5; killing the app loses ≤ 30 s; deleting the cache of daily sums gives the same 24 numbers |
 | AC-22 | After the first load, with the network off: the app opens, a book opens and its place is saved |
 | AC-23 | Settings shows its sections in the order of W5; switching a module off removes its section; help, privacy, licences and "report a problem" are reachable from the menu (4 of 4) |
-| AC-24 | The app starts once per switchable module with it off and a book can be read every time; first screen ≤ 125 KB gzip |
+| AC-24 | The app starts once per switchable module with it off and a book can be read every time; with `engine.epub` off, the only format of wave 1, the shelf stays and says why the book does not open (DEC 2026-12-23, wave 1, answer 7); first screen ≤ 125 KB gzip |
 | AC-25 | Each of MP3 file, MP3 folder, MP3 ZIP, M4B, M4A, Opus, Vorbis, FLAC and WAV plays (9 of 9); chapters, cover and tags are read; a folder plays as one timeline |
 | AC-26 | The player shows every control of the RLF §3 table; pulling the boat moves the place; 15 s back, 30 s forward, previous, next and the chapter list each work as buttons; the line moves with arrow keys |
 | AC-27 | Speed sets from 0.75× to 2×; the timer offers 5, 15, 30, 45 minutes and end of chapter, counts down and stops the sound at 0; skip silence, voice boost and equalizer work without Pro |
@@ -502,7 +502,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 
 | ID | Item | Definition | Status |
 |---|---|---|---|
-| DEF-01 | Level numbers in wave 1, the curve in wave 4 (READY B3) | The curve moves to wave 1. **PROPOSED how:** `core.companion` is built in wave 1 as rules only; `feature.companion` stays in wave 4. Reason: it needs only `core.sessions` | Cited + PROPOSED |
+| DEF-01 | Level numbers in wave 1, the curve in wave 4 (READY B3) | The curve moves to wave 1. **PROPOSED how:** `core.companion` is built in wave 1 as rules only; `feature.companion` stays in wave 4. Reason: it needs only `core.sessions`. Narrowed (DEC 2026-12-23, wave 1, answer 16): wave 1 has the curve, the levels, the stars and the ages; gifts, finds and currency wait for wave 4 | Cited + PROPOSED |
 | DEF-02 | The look needs the clock module (READY B4) | `shell.daylight` moves to wave 1 and `shell.look` uses it | Cited |
 | DEF-03 | One import module below the features (READY B7) | **PROPOSED:** `shell.import` (working name), wave 1. Every way in of §3.10 calls it; it alone recognises the file, keeps the original and the record, and sends `book.added`; `feature.library` hears `book.added`. Reason: four senders today, and restore and sync send none | PROPOSED |
 | DEF-04 | Owner of the 30-second checkpoint; after a crash; end of a listening session (READY B8) | **PROPOSED:** `shell.recorder` owns it. Features tell it that a session is open; it writes the open session every 30 s. At the next start it closes an open session at its last checkpoint and sends `session.ended`. A listening or read-aloud session ends when the sound is paused for 5 minutes, the sleep timer ends, the book ends or is removed, or the app closes. Reason: the recorder already writes every fact | PROPOSED |
