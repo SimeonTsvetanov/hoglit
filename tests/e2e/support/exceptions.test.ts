@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { globSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { LOOKS } from "../../../app/src/shell/look/index.ts";
 import { EXCEPTIONS, whyItFails } from "./exceptions.ts";
 import { BROWSERS, SPECS_FOR_EVERY_BROWSER } from "./run-settings.ts";
 
@@ -10,11 +11,14 @@ const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 /** One line of the list: `  [firefox] › matrix/matrix.spec.ts:27:11 › en › main.shelf, glass, phone`. */
 const LINE = /^ {2}\[(\w+)\] › (\S+):\d+:\d+ › (.+)$/gm;
 /**
- * What has to run in every browser at least. A second list on purpose: taking a line out of `SPECS_FOR_EVERY_BROWSER` has to
- * turn a test red.
+ * What has to run in every browser at least. A second list on purpose: taking a line out of `SPECS_FOR_EVERY_BROWSER` has
+ * to turn a test red.
  */
 const AT_LEAST =
   /^(matrix\/|pages\/storage\/|pages\/window\/kit\.|pages\/bad-screens\/page-errors\.)/;
+
+/** A screen of the matrix in a look that is not the first one: `… › en › main.shelf, dusk, phone`. */
+const OTHER_LOOK = new RegExp(`^matrix/matrix\\.spec.*, (${LOOKS.slice(1).join("|")}), [^,]+$`);
 
 const list = execFileSync("pnpm", ["exec", "playwright", "test", "--list"], {
   cwd: ROOT,
@@ -35,8 +39,19 @@ const sharedTests = (...projects: readonly string[]): readonly string[] =>
 describe("the browser tests", () => {
   it.each(["firefox", "webkit"])("run the matrix and the kits in %s as in Chromium", (browser) => {
     const inChromium = sharedTests("pages", "matrix");
+    const here = sharedTests(browser);
     expect(inChromium.length).toBeGreaterThan(100); // or the list could not be read
-    expect(sharedTests(browser)).toEqual(inChromium);
+    const left = inChromium.filter((test) => !here.includes(test));
+    // Only the screens in another look than the first may be left out, and each of them is still seen in three windows.
+    const ofOtherLooks = (tests: readonly string[]) =>
+      tests.filter((test) => OTHER_LOOK.test(test));
+    expect(here.filter((test) => !inChromium.includes(test))).toEqual([]);
+    expect(ofOtherLooks(left)).toEqual(left);
+    const screensOf = (tests: readonly string[]) =>
+      ofOtherLooks(tests).map((test) => test.replace(/, [^,]*$/, "")); // without the window
+    expect(screensOf(here)).toEqual(
+      [...new Set(screensOf(inChromium))].flatMap((screen) => [screen, screen, screen]),
+    );
   });
 
   it.each(SPECS_FOR_EVERY_BROWSER)("have a spec that fits %s", (pattern) => {

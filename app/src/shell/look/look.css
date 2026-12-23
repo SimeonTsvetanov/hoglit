@@ -1,5 +1,6 @@
 /* The styles of shell.look, one file per thing. A new look is one more line here (README.md, "How to extend it"). */
 @import "./looks/glass.css";
+@import "./looks/dusk.css";
 @import "./fonts.css";
 @import "./ui/button.css";
 @import "./ui/text-link.css";

@@ -2,6 +2,7 @@
 // The target equals "target" in tsconfig.base.json, so the code that is type-checked is the code that ships.
 // The browsers that can run it: docs/STACK.md, How the workspace is set up.
 import { defineConfig } from "vite";
+import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
@@ -17,6 +18,7 @@ export default defineConfig({
   plugins: [
     addPrivacyPages(),
     addStartNote(),
+    addFirstLook(),
     addSecurityPolicy(),
     addLicenceTexts(),
     addServiceWorker(),

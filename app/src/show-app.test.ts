@@ -24,7 +24,12 @@ const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefi
 
 beforeEach(() => {
   vi.stubGlobal("navigator", { languages: ["en"] });
-  vi.stubGlobal("document", { documentElement: {}, getElementById: () => ({}) });
+  vi.stubGlobal("document", {
+    documentElement: {},
+    getElementById: () => ({}),
+    visibilityState: "hidden", // so that the look does not follow the day here
+    addEventListener: () => undefined,
+  });
 });
 
 /** Opens the app on a device that holds these cells, and returns the failures that the first screen is told. */

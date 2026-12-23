@@ -47,7 +47,7 @@ describe("the built app", async () => {
   });
 });
 
-it("the page is there while developing too, and not the app in its place", async () => {
+it("the page is there while developing too, and not the app in its place; so is the first look", async () => {
   const server = await createServer({
     root: APP_ROOT,
     logLevel: "silent",
@@ -60,5 +60,8 @@ it("the page is there while developing too, and not the app in its place", async
   const read = async (path: string): Promise<string> =>
     (await fetch(new URL(path, address))).text();
   expect(await read("/privacy/bg/")).toContain('<html lang="bg"');
-  expect(await read("/")).toContain('<div id="app">');
+  const app = await read("/");
+  expect(app).toContain('<div id="app">');
+  expect(app).toContain('<script src="/first-look.js">');
+  expect(await read("/first-look.js")).toContain("--look-bar");
 });

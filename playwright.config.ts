@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices, type PlaywrightTestProject } from "@playwright/test";
 import {
   type Browser,
+  CHROMIUM_ALONE,
   type OtherBrowser,
   RUN,
   type ServedFolder,
@@ -29,6 +30,7 @@ const inAnotherBrowser = (
 ): PlaywrightTestProject => ({
   name,
   testMatch: [...SPECS_FOR_EVERY_BROWSER],
+  grepInvert: new RegExp(CHROMIUM_ALONE),
   // Without the options of Chromium below. One CSS pixel is one pixel, as `takePicture` promises.
   use: {
     ...devices[device],

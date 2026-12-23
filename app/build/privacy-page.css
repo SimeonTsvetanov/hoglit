@@ -1,21 +1,27 @@
 /* The styles of the privacy page (scripts/public/privacy-page.ts). It has the values and the letters of the app, and none
-   of its components: it is one text that scrolls. */
+   of its components: it is one text that scrolls.
+
+   Without a script it cannot ask the clock, so it takes the evening look where the device is set to dark. <html> has the look
+   of the day and <body> that of the evening, whose file counts for a dark device only: there <body> has the last word. */
 @layer tokens, base, layout, components;
 @import "../../design/tokens.css";
 @import "../src/shell/look/looks/glass.css";
+@import "../src/shell/look/looks/dusk.css" (prefers-color-scheme: dark);
 @import "../src/shell/look/fonts.css";
-@import "./privacy-page-evening.css";
 
 @layer base {
   html {
-    background: var(--look-ground);
-    /* On a line of its own, it holds for every layer of the ground: the lights stay while the text scrolls. */
-    background-attachment: fixed;
-    color: var(--look-ink);
+    /* The browser asks <html> alone for the light of its scroll bars, and a look sets its own. */
+    color-scheme: light dark;
     font: 500 var(--text-body) / 1.5 var(--look-font);
   }
 
   body {
+    /* It fills the whole window, because <html> has no ground of its own. */
+    background: var(--look-ground);
+    /* On a line of its own, it holds for every layer of the ground: the lights stay while the text scrolls. */
+    background-attachment: fixed;
+    color: var(--look-ink);
     box-sizing: border-box;
     /* About 70 letters to a line. */
     max-inline-size: 40rem;

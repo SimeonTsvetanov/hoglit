@@ -6,31 +6,32 @@ them by name, so changing the look changes every screen. It also has the pieces 
 
 ## Its door
 `app/src/shell/look/index.ts`.
-- `Button`: the button, `kind="main"` for the one thing most readers want. `Water`: the still water of the tide, on which
-  the lower part of a screen stands.
-- `TextLink`: a quiet link, such as the one to the privacy page.
+- `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link. `Water`: the still
+  water of the tide, on which the lower part of a screen stands.
+- `followDay()`: keeps the look right while the app is open. `show-app.tsx` calls it once.
 - `isStill()`: whether nothing may move, for code that moves something. CSS does not ask: its times are 0 then.
 - `LOOKS`, `Look`: the looks of this build. `shellLook`: the manifest.
 
-The styles are no part of the door: `app/src/app.css` brings `look.css` in, before any script.
+No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, which runs before the first paint.
 
 ## Hears and sends
-Nothing yet. `look.changed` comes with the choice between looks.
+Nothing yet. `look.changed` comes with the choice between looks (W1-41).
 
 ## Data it owns
-None yet. `<html data-look="glass">` in `app/index.html` says which look is on.
+None yet. `<html data-look>` says which look is on; `showLook` alone changes it, and the colour of the phone's bar with it.
+Without a choice of the reader `DEFAULT_CHOICE` holds, "automatic": Glass by day, Dusk in the evening (`look-choice.ts`).
 
 ## Switches
 None: without a look there is no colour and no font.
 
 ## How to extend it
-**A look.** Copy `looks/glass.css` under the new name and change its values, never their names; add the name to `LOOKS` and one
-`@import` to `look.css`. `app/test/styles.test.ts` compares the names and refuses a colour anywhere else, except in the
-evening of the privacy page; the screen matrix shows whether every text can be read. A look that never moves sets its times to `0ms`.
+**A look.** Copy `looks/glass.css` under the new name and change its values, never their names; add the name to `LOOKS`
+and one `@import` to `look.css`. `app/test/styles.test.ts` compares the names and refuses a colour anywhere else; the
+screen matrix shows whether every text can be read. A look that never moves sets its times to `0ms`.
 **A value.** Add it to every look; a time, `--look-time-…`, also to the block for less motion in `look.css`. A size or a
 space that no look changes belongs to `design/tokens.css`.
-**A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no class and no
-style from outside: what a screen needs differently becomes a property with a name.
+**A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no
+class and no style from outside: what a screen needs differently becomes a property with a name.
 **A style of one feature** lies beside its component, which imports it, in `@layer components`; its classes begin with the
 name of the feature (`library-empty`). It asks the container `page`, never the window, how much room there is.
 

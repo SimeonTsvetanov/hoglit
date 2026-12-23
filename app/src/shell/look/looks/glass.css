@@ -2,6 +2,9 @@
    All looks set the same names: app/test/styles.test.ts compares them. */
 @layer tokens {
   [data-look="glass"] {
+    /* The scroll bars and fields that the browser draws itself. */
+    color-scheme: light;
+
     /* What everything stands on: the sky before sunset, with three soft lights in it. Ours: how large
        the lights are and where they stand, because in the drawings they move. */
     --look-ground:
@@ -13,9 +16,12 @@
        no bar of the phone. */
     --look-bar: #fcbbb7;
 
-    /* Texts, and the ring around what has the focus. */
+    /* Texts, and the ring around what has the focus. On the water the soft one is darker, and it is for the bare
+       water, not for a button. */
     --look-ink: #3a1428;
     --look-soft: #6a3a50;
+    --look-on-water: #3a1428;
+    --look-soft-on-water: #4e1d35;
 
     /* The one thing most readers want on a screen, and what is chosen. */
     --look-main: #3a1428;

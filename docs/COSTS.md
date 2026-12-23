@@ -34,8 +34,12 @@ the line about `main` is still expected and not seen.
 | Publish | 46 s: 1 | 1 |
 | **Together** | **35 to 37, 0.21 to 0.22 USD** | **23, 0.14 USD** |
 
-So 2,000 minutes are enough for 86 commits a month instead of 55, before the nights. A push that repairs a red run costs
-its 21 minutes again. So several finished tasks go up with one push. `browser` grows with every screen and look, and
+Expected since W1-26, and not yet read on GitHub: the second look adds 48 tests in Chromium and 18 in each of the other
+two, by the times in `tests/e2e/README.md` about 173 s. So `browser` takes about 15 of its 20 minutes and a commit 26,
+and 2,000 minutes are enough for 76 commits. With every window in every browser it would be 18 minutes.
+
+Until then 2,000 minutes were enough for 86 commits a month instead of 55, before the nights. A push that repairs a red run
+costs nearly as much again. So several finished tasks go up with one push. `browser` grows with every screen and look, and
 fastest in WebKit: `tests/e2e/README.md`, "The screen matrix".
 
 Each night adds one minute when `main` did not change, and else about three more with today's one module that can be

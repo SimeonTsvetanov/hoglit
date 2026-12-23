@@ -6,7 +6,11 @@
     --water-wave: 1.5rem;
     /* From edge to edge of the page, while what stands on the water keeps the line of the title. */
     --water-side: calc(50% - 50cqi);
+    /* All that stands on the water takes the inks that can be read there, also a button that knows nothing of it. */
+    --look-ink: var(--look-on-water);
+    --look-soft: var(--look-soft-on-water);
 
+    color: var(--look-ink);
     position: relative;
     isolation: isolate;
     box-sizing: border-box;

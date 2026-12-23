@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import { setTextSize, SMALLEST_WINDOW } from "../matrix/open-screen.ts";
 import { runChecks } from "../matrix/run-checks.ts";
 import { DRAWING_CHECKS, loadBrowserChecks, SCREEN_CHECKS } from "../matrix/screen-checks.ts";
+import { readLookValue } from "../support/look-values.ts";
 import { RUN } from "../support/run-settings.ts";
 import { expect, test } from "../support/test.ts";
 import { OPEN_FOLD, setWindow, TEST_WINDOWS } from "../support/windows.ts";
@@ -120,6 +121,25 @@ test.describe("looks right", () => {
     });
     await page.goto(privacyPath(language));
     await loadBrowserChecks(page);
+  }
+
+  for (const [colorScheme, look] of [
+    ["light", "glass"],
+    ["dark", "dusk"],
+  ] as const) {
+    test.describe(`on a ${colorScheme} device`, () => {
+      test.use({ colorScheme });
+      test(`it has the values of ${look}`, async ({ page }) => {
+        await page.goto("/privacy/");
+        const valueOf = (name: string) =>
+          page
+            .locator("body")
+            .evaluate((body, one) => getComputedStyle(body).getPropertyValue(one).trim(), name);
+        for (const name of ["--look-ink", "--look-soft"]) {
+          expect(await valueOf(name)).toBe(readLookValue(look, name));
+        }
+      });
+    });
   }
 
   for (const language of APP_LANGUAGES) {

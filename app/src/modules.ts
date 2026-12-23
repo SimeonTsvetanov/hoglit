@@ -7,6 +7,7 @@ import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
+import { shellDaylight } from "./shell/daylight/index.ts";
 import { shellEvents } from "./shell/events/index.ts";
 import { shellLayers } from "./shell/layers/index.ts";
 import { shellLook } from "./shell/look/index.ts";
@@ -20,6 +21,7 @@ import { shellWords } from "./shell/words/index.ts";
 export const MODULES: readonly AppModule[] = [
   platformStorage,
   platformWindow,
+  shellDaylight,
   shellEvents,
   shellLayers,
   shellLook,

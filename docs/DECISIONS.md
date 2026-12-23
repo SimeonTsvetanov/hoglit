@@ -658,19 +658,20 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   platform, engine, shell, feature, and by the alphabet within a layer. (7) Templates are plain texts; lint and the
   compiler check the finished files in a copy of the repository. (8) The public words of a manifest belong to the check
   of the word files; a draft holds one sentence, marked `TODO:`, in both languages. (9) The table of module folders
-  moved to `scripts/shared/module-folders.ts`. (10) CI has a job of its own for it, `scaffold`. · (1) a new module is a decision, and what it does would otherwise be written in two places. (2) a manifest
-  says only what the code does, and a draft uses nothing else. A need that is built is not enough: the registry also
-  wants it in `MODULES`, and a port with a body, or the app does not start. An event that nobody sends would be wrong in
-  every document made from the manifest. (3) PLAN asks for a green draft; the count of todo tests keeps a green one from
-  looking finished, and when a draft is written there is no issue yet. (4) a code has an owner and words in two
-  languages, so it is no piece with one name; the compiler and `pnpm test` already name all that is missing. (5) each is
-  the smallest that keeps the real promises of its kit. (6) the order of the layers in every document; it keeps two
-  branches from always meeting on the last line. (7) a template imports what lies beside the finished file, so no tool
-  can follow it where it is. (8) T-07 left them to this task. (9) the scaffold and the check of the words must agree.
-  (10) all of `verify` on the copy takes about 40 seconds, too long for `pnpm test`; `docs/STACK.md` asked for the
-  action with the third job. Open: nothing yet keeps a sentence marked `TODO:` out of a public page (T-20), and the
-  module of a book format is moved to `engines/formats/` by hand until its socket is cut. Added at
-  the merge: (11) the door of a drafted server module joins `awaited` in `structure.config.json`, settled by the module itself, because no route imports it yet; the author
+  moved to `scripts/shared/module-folders.ts`. (10) CI has a job of its own for it, `scaffold`. · (1) a new module is a
+  decision, and what it does would otherwise be written in two places. (2) a manifest says only what the code does, and
+  a draft uses nothing else. A need that is built is not enough: the registry also wants it in `MODULES`, and a port
+  with a body, or the app does not start. An event that nobody sends would be wrong in every document made from the
+  manifest. (3) PLAN asks for a green draft; the count of todo tests keeps a green one from looking finished, and when a
+  draft is written there is no issue yet. (4) a code has an owner and words in two languages, so it is no piece with one
+  name; the compiler and `pnpm test` already name all that is missing. (5) each is the smallest that keeps the real
+  promises of its kit. (6) the order of the layers in every document; it keeps two branches from always meeting on the
+  last line. (7) a template imports what lies beside the finished file, so no tool can follow it where it is. (8) T-07
+  left them to this task. (9) the scaffold and the check of the words must agree. (10) all of `verify` on the copy takes
+  about 40 seconds, too long for `pnpm test`; `docs/STACK.md` asked for the action with the third job. Open: nothing yet
+  keeps a sentence marked `TODO:` out of a public page (T-20), and the module of a book format is moved to
+  `engines/formats/` by hand until its socket is cut. Added at the merge: (11) the door of a drafted server module joins
+  `awaited` in `structure.config.json`, settled by the module itself, because no route imports it yet; the author
   removes the line with the first route. (12) `new:module` ends with `pnpm generate`: the documents list every module.
 - 2026-12-23 · T-24, the browser's storage. (1) Records are kept with the browser's own IndexedDB, without Dexie, which
   PLAN §4, §10 and §11 and ARCHITECTURE named; those places are corrected. (2) One database, `pagenest`, with one store,
@@ -755,22 +756,22 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   `/en/` from the page itself. (10) The sitemap gets its days from fingerprints of the words. (11) `robots.txt` lets
   every bot in and says nothing about training bots. (12) The hedgehog on the page is the approved drawing. (13) The
   page does not say in which order the apps come: the answer about installing says only that the app starts on the web.
-  · (2) a page may not promise what is not built. (3) there is no web app at the address yet; one line changes it. (4) Apple's page,
-  read on 2026-12-23, gives its badge to apps that are in the App Store or can be ordered there, and forbids a
-  translated one of our own. Google's page could not be opened from the build machine, so its rules are still to be
-  read before a Google Play link is shown. (5) F7 leaves the final price for the launch. (6) a page that calls free
-  what the app sells, or the other way round, would be a false promise. (7) the approved drawings speak to the reader
-  so; the failure words in the word files say "вие", and Moni chooses one for both. (8) its source is the facts file,
-  not the modules, and it also builds a website in two modes. (9) it works with any host; the task that puts the site
-  online may replace it with a real redirect. (10) PLAN §9.1 asks for real change dates, and a rebuild is no change.
-  (11) that is a policy choice for Moni (PLAN §9.2). (12) D13 leaves the final artist open. (13) with
-  the states of 2026-12-22 the iPhone ("soon") looks nearer than Android ("later"), while SPEC S-100 builds it after
-  Android; a sentence with the order would contradict the block beside it. Also found: the npm package of Sofia Sans
-  has the Bulgarian letterforms by default, which answers that question of D4. Open for Moni: whether Android should say
-  "soon" too, one word in `app.config.ts`. Open: how iOS names "Add to Home Screen" in Bulgarian (Apple's help could not
-  be opened from the build machine, so the page describes the step and quotes no name); the pages for privacy and terms,
-  which have to exist before the site is public; the page for a wrong address, the response headers and the
-  choice of AI bots at Cloudflare, with the task that puts the site online; the checks of PLAN §9.2 in CI.
+  · (2) a page may not promise what is not built. (3) there is no web app at the address yet; one line changes it. (4)
+  Apple's page, read on 2026-12-23, gives its badge to apps that are in the App Store or can be ordered there, and
+  forbids a translated one of our own. Google's page could not be opened from the build machine, so its rules are still
+  to be read before a Google Play link is shown. (5) F7 leaves the final price for the launch. (6) a page that calls
+  free what the app sells, or the other way round, would be a false promise. (7) the approved drawings speak to the
+  reader so; the failure words in the word files say "вие", and Moni chooses one for both. (8) its source is the facts
+  file, not the modules, and it also builds a website in two modes. (9) it works with any host; the task that puts the
+  site online may replace it with a real redirect. (10) PLAN §9.1 asks for real change dates, and a rebuild is no
+  change. (11) that is a policy choice for Moni (PLAN §9.2). (12) D13 leaves the final artist open. (13) with the states
+  of 2026-12-22 the iPhone ("soon") looks nearer than Android ("later"), while SPEC S-100 builds it after Android; a
+  sentence with the order would contradict the block beside it. Also found: the npm package of Sofia Sans has the
+  Bulgarian letterforms by default, which answers that question of D4. Open for Moni: whether Android should say "soon"
+  too, one word in `app.config.ts`. Open: how iOS names "Add to Home Screen" in Bulgarian (Apple's help could not be
+  opened from the build machine, so the page describes the step and quotes no name); the pages for privacy and terms,
+  which have to exist before the site is public; the page for a wrong address, the response headers and the choice of AI
+  bots at Cloudflare, with the task that puts the site online; the checks of PLAN §9.2 in CI.
 - 2026-12-23 · T-16, look, words, the first screen and offline. What PLAN §11, points 10 to 13, says is not repeated
   here. (1) `eslint-plugin-react-x` checks the hooks, not `eslint-plugin-react-hooks`. (2) The icon is a **placeholder**
   of our own: a hedgehog behind an open book on the water. (3) The look has more names than the settled sheet: the
@@ -889,16 +890,15 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   wrong. (4) a draft of `core.sessions` would otherwise be red from its first minute, which `pnpm new:module` promises not
   to be. (5) about fifteen tests hold made-up modules with texts in English and Bulgarian, each written in its own way, so
   a new language stays red until a person adds a line to each. One helper that gives a text in every language would end
-  that. (6) PLAN §4 has one row for them, and the socket is the same: a port and its kit. (7) GitHub rounds every job up to
-  a full minute. (9) the structure check lets only tests import a folder `test/`.
-  After the review: (10) the reader of the document refuses what it does not understand and skips nothing. (11) A module,
-  a kind of record, an opening step, a failure and a public text got their rows in PLAN §4, and a recipe without a row is
-  an error. (12) Where we know that no check notices a forgotten step, the recipe says so in a sentence. (13) The test of the start asks
-  the Free/Pro table what runs without Pro. · (10) a claim with a missing comma was not tried and stayed in the document.
-  (11) four recipes could have been deleted unnoticed. (12) a reader would count on a check that is not there. (13) the
-  first module that is wholly Pro would have broken three tests that are not about it.
-  Not checked: that a recipe names every step a reader could forget, and the screens in a browser, because this job has
-  none; `pnpm e2e` does that.
+  that. (6) PLAN §4 has one row for them, and the socket is the same: a port and its kit. (7) GitHub rounds every job up
+  to a full minute. (9) the structure check lets only tests import a folder `test/`. After the review: (10) the reader of
+  the document refuses what it does not understand and skips nothing. (11) A module, a kind of record, an opening step, a
+  failure and a public text got their rows in PLAN §4, and a recipe without a row is an error. (12) Where we know that no
+  check notices a forgotten step, the recipe says so in a sentence. (13) The test of the start asks the Free/Pro table
+  what runs without Pro. · (10) a claim with a missing comma was not tried and stayed in the document. (11) four recipes
+  could have been deleted unnoticed. (12) a reader would count on a check that is not there. (13) the first module that is
+  wholly Pro would have broken three tests that are not about it. Not checked: that a recipe names every step a reader
+  could forget, and the screens in a browser, because this job has none; `pnpm e2e` does that.
 - 2026-12-23 · The app may be public at `app.hoglit.com` from now on, before it is finished, and T-26 publishes it. ·
   Moni: "качвай го и да не е само за мен за момента никой не го знае сайта така или иначе", because he wants to see the
   progress. Search engines are asked not to list it until the launch, so nobody finds a half-built app by its name. The
@@ -933,25 +933,25 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   without the token for the build would break the rule that the command publishes only what it built itself.
 - 2026-12-23 · W1-01, wave 1 is approved: the tasks of `docs/WAVE-1.md`, with the recommended answer to each of the 17
   questions in its §8. Asked in one sentence whether he approves both, Moni answered "Да". The numbers below are those
-  of the questions; one is cited as "wave 1, answer 5".
-  (1) The lines of the module plan change as the question lists them, and small settings are said to be where they are,
-  in IndexedDB. (2) `platform.net` moves to wave 3, so W1-52 falls away. (3) The two prototypes are a private page
-  behind a sign-in on his Cloudflare account, their code lies in a private repository of its own, and the pass lines of
-  `docs/WAVE-1.md` §2 hold. (4) After a new font or size the page begins exactly with the saved sentence, and the page
-  before it may be shorter. (5) Inline styles stay forbidden on the reading page and only pictures of the book are added
-  to the policy, if W1-02 confirms it on the phone; then this replaces point 7 of PLAN §11. (6) The lower bar shows only
-  the buttons that act, so AC-07 counts four from wave 3 on. (7) AC-24 gets one exception: with `engine.epub` off the
-  shelf stays and says why the book does not open. (8) The wave may close without its Android task, W1-53, and AC-19
-  then stays open by name. (9) The internal id `pagenest` is final. (10) The bundled story by Yovkov is „По жицата“,
-  after a legal review, which may start now. (11) The privacy text goes to review now, reports of a problem go to
-  hello@hoglit.com, and each session holds a random number of the device, which that text names and which is kept only
-  on the device (**changed the same day: privacy, below**). (12) The app says "ти", the drawn sentences of the first run promise only what is true today, and the
-  still drawing of the hedgehog stays. (13) The oldest Firefox is 125 instead of 121. (14) MPL-2.0 for axe and CC BY 4.0
-  for a set of small test EPUBs are accepted for tests only; the list of licences for what ships stays as it is. (15)
-  Own fonts and themes come in the smallest form, one font file and two colours, drawn before W1-44. (16) A line of wave
-  1 may say "from wave N" of a part that nobody can use yet; for `core.companion` this narrows DEF-01 of the SPEC. (17)
-  Three approved sentences wait: an interrupted import goes on by itself from wave 5, page breaks are saved from wave 3,
-  and "I already have a hedgehog" is shown from wave 3.
+  of the questions; one is cited as "wave 1, answer 5". (1) The lines of the module plan change as the question lists
+  them, and small settings are said to be where they are, in IndexedDB. (2) `platform.net` moves to wave 3, so W1-52
+  falls away. (3) The two prototypes are a private page behind a sign-in on his Cloudflare account, their code lies in a
+  private repository of its own, and the pass lines of `docs/WAVE-1.md` §2 hold. (4) After a new font or size the page
+  begins exactly with the saved sentence, and the page before it may be shorter. (5) Inline styles stay forbidden on the
+  reading page and only pictures of the book are added to the policy, if W1-02 confirms it on the phone; then this
+  replaces point 7 of PLAN §11. (6) The lower bar shows only the buttons that act, so AC-07 counts four from wave 3 on.
+  (7) AC-24 gets one exception: with `engine.epub` off the shelf stays and says why the book does not open. (8) The wave
+  may close without its Android task, W1-53, and AC-19 then stays open by name. (9) The internal id `pagenest` is final.
+  (10) The bundled story by Yovkov is „По жицата“, after a legal review, which may start now. (11) The privacy text goes
+  to review now, reports of a problem go to hello@hoglit.com, and each session holds a random number of the device,
+  which that text names and which is kept only on the device (**changed the same day: privacy, below**). (12) The app
+  says "ти", the drawn sentences of the first run promise only what is true today, and the still drawing of the hedgehog
+  stays. (13) The oldest Firefox is 125 instead of 121. (14) MPL-2.0 for axe and CC BY 4.0 for a set of small test EPUBs
+  are accepted for tests only; the list of licences for what ships stays as it is. (15) Own fonts and themes come in the
+  smallest form, one font file and two colours, drawn before W1-44. (16) A line of wave 1 may say "from wave N" of a
+  part that nobody can use yet; for `core.companion` this narrows DEF-01 of the SPEC. (17) Three approved sentences
+  wait: an interrupted import goes on by itself from wave 5, page breaks are saved from wave 3, and "I already have a
+  hedgehog" is shown from wave 3.
   · What each answer costs stands beside its question. The first task that names an answer under "Depends on" writes it
   into the documents it changes; W1-01 did so with 1, 2, 6, 7, 8, 16 and 17.
   Not done: the legal reviews of (10) and (11).
@@ -968,21 +968,21 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   English ones from Standard Ebooks; „Под игото“ from the scan of 1894 and „По жицата“ from that of 1943, whole and with
   the old spelling alone changed; for „Бай Ганьо“ no clean source is known yet.
 - 2026-12-23 · Two repairs in the app that is live, both found by the legal review of the same day: every answer told the
-  browser to report failed connections to Cloudflare, and no built file carried the licence texts of React and of the font.
-  (1) Network Error Logging is switched off for the zone, and Always Use HTTPS is switched on. (2) The live check fails when
-  any answer carries `NEL`, `Report-To` or `Reporting-Endpoints`, or when the address with `http` does not lead to `https`; a
-  publication is then taken back. (3) Each build writes `third-party-licenses.txt`, with version, licence and full text of
-  every outside package that is in it; a package without a text fails the build. (4) A plugin of our own does it, not
-  `build.license` of Vite. (5) The file is kept for use without a connection. (6) The lines that Vite and Rolldown write into
-  every app are not listed. · (1) the app promises to send nothing, and a first visit should not begin without encryption.
-  (2) both are settings of the zone, which no commit sets and Cloudflare can change; the answers are fetched anyway, and one
-  header in any of them is enough for the browser. (3) MIT and OFL-1.1 ask that notice and text go with every copy, and a list
-  kept by hand would miss the next package. (4) Vite lists scripts only, so the font would be missing, and it passes over a
-  missing text. (5) the app on the device is the copy; it costs 2.5 KB, and the licence page has to be readable offline.
-  (6) they come from no file of a package, Vite's own list leaves them out, and its licence file is 110 KB, nearly all about
-  tools that are not in the app.
-  Seen after the publication: Cloudflare names no charset for the new file. All its text is ASCII today; a text with other
-  letters would need one. For a lawyer to confirm: Vite's lines in (6).
+  browser to report failed connections to Cloudflare, and no built file carried the licence texts of React and of the
+  font. (1) Network Error Logging is switched off for the zone, and Always Use HTTPS is switched on. (2) The live check
+  fails when any answer carries `NEL`, `Report-To` or `Reporting-Endpoints`, or when the address with `http` does not lead
+  to `https`; a publication is then taken back. (3) Each build writes `third-party-licenses.txt`, with version, licence
+  and full text of every outside package that is in it; a package without a text fails the build. (4) A plugin of our own
+  does it, not `build.license` of Vite. (5) The file is kept for use without a connection. (6) The lines that Vite and
+  Rolldown write into every app are not listed. · (1) the app promises to send nothing, and a first visit should not begin
+  without encryption. (2) both are settings of the zone, which no commit sets and Cloudflare can change; the answers are
+  fetched anyway, and one header in any of them is enough for the browser. (3) MIT and OFL-1.1 ask that notice and text go
+  with every copy, and a list kept by hand would miss the next package. (4) Vite lists scripts only, so the font would be
+  missing, and it passes over a missing text. (5) the app on the device is the copy; it costs 2.5 KB, and the licence page
+  has to be readable offline. (6) they come from no file of a package, Vite's own list leaves them out, and its licence
+  file is 110 KB, nearly all about tools that are not in the app. Seen after the publication: Cloudflare names no charset
+  for the new file. All its text is ASCII today; a text with other letters would need one. For a lawyer to confirm: Vite's
+  lines in (6).
 - 2026-12-23 · Moni gave GitHub the two settings of "Publishing the app" (`STACK.md`), so each commit on `main` with green
   checks is published by itself. The token has the one permission and no end date, as Moni chose. · The first publication,
   15:50 UTC, uploaded 43 files and compared all of them with the live address; this proves the permission, which T-26 left
@@ -1020,30 +1020,30 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   does not name fails a test. (2) It is plain HTML beside the app, at `/privacy/` and `/privacy/bg/`, and no screen of it.
   (3) Its texts lie in `site/pages/` with those of the website, and the build of the app adds it. (4) The name of the
   owner and the company that keeps the mail are facts in `app.config.ts`, as Moni confirmed them the same day. A fact that
-  is still open stands there in square brackets, and `pnpm publish:app` refuses a page that shows one. (5) The way there is
-  a quiet link in the first run and a section in Settings, the first piece of `feature.help`, which now needs `shell.look`
-  for it. (6) It does not mention a personal switch. (7) It has an evening look before the app has one. · (1) a page that promises more or tells less is
-  worse than none. (2) it has to open where the app does not start, and a store asks for an address. (3) policy, fonts,
-  headers and the offline copy are then those of the app. (4) a red check would stop all other work until the last fact is
-  there. (5) the plan gives privacy to that module, and its card says how little is there so far. (6) no module can be
-  switched off by a reader yet, so nothing writes one; the test asks for it with the first that can. (7) it follows the
-  device, as a page without a script can, with three values of the approved Dusk.
-  Not checked: the safeguards under which data leaves the European Union, so the page says only that they may; the
+  is still open stands there in square brackets, and `pnpm publish:app` refuses a page that shows one. (5) The way there
+  is a quiet link in the first run and a section in Settings, the first piece of `feature.help`, which now needs
+  `shell.look` for it. (6) It does not mention a personal switch. (7) It has an evening look before the app has one. · (1)
+  a page that promises more or tells less is worse than none. (2) it has to open where the app does not start, and a store
+  asks for an address. (3) policy, fonts, headers and the offline copy are then those of the app. (4) a red check would
+  stop all other work until the last fact is there. (5) the plan gives privacy to that module, and its card says how
+  little is there so far. (6) no module can be switched off by a reader yet, so nothing writes one; the test asks for it
+  with the first that can. (7) it follows the device, as a page without a script can, with three values of the approved
+  Dusk. Not checked: the safeguards under which data leaves the European Union, so the page says only that they may; the
   address of the Bulgarian authority on its own site; whether the law wants a postal address of the owner; that letters
   are really deleted after a month, which a person has to do; any browser but Chromium.
-- 2026-12-23 · The two prototypes stand behind a password and not behind the sign-in of Cloudflare; this replaces that part of
-  wave 1, answer 3. Moni: "Добре, така го правим с обикновена парола". A small Worker of our own asks for it, and the
-  password is a secret of that Worker, in no repository. · The free plan of the sign-in wants a bank card and the right to
-  charge it (`LEARNINGS.md`, L-2026-12-23-01), and Moni accepts no such risk. The pages hold no data of anybody and are
-  deleted after the test, so a password is enough.
+- 2026-12-23 · The two prototypes stand behind a password and not behind the sign-in of Cloudflare; this replaces that
+  part of wave 1, answer 3. Moni: "Добре, така го правим с обикновена парола". A small Worker of our own asks for it, and
+  the password is a secret of that Worker, in no repository. · The free plan of the sign-in wants a bank card and the
+  right to charge it (`LEARNINGS.md`, L-2026-12-23-01), and Moni accepts no such risk. The pages hold no data of anybody
+  and are deleted after the test, so a password is enough.
 - 2026-12-23 · What "Delete my reading history" leaves (W1-57). Asked the three questions of
   [adr/001](adr/001-what-a-reader-keeps.md), Moni answered "И трите да". (1) A book that was taken off the shelf earlier
   goes with its place and its settings. (2) Books on the shelf keep their place, when it last moved and whether they are
   finished, and the question of the button says so. (3) The number of days with a book stays as a bare number, `days` in
-  `earlierGrowth`. Taking a book off the shelf deletes no history; he asked that again, and it holds. · (1) a title is a trace of
-  what was read, and nothing shows it. (2) without the place a book on the shelf would open at its first page. (3) the finds
-  of the sea are counted in these days (L16), and a number without dates says nothing about when.
-  With it `shell.recorder` will need `core.companion`, `core.library` and `core.locator` (W1-57), and `feature.library`
+  `earlierGrowth`. Taking a book off the shelf deletes no history; he asked that again, and it holds. · (1) a title is a
+  trace of what was read, and nothing shows it. (2) without the place a book on the shelf would open at its first page.
+  (3) the finds of the sea are counted in these days (L16), and a number without dates says nothing about when. With it
+  `shell.recorder` will need `core.companion`, `core.library` and `core.locator` (W1-57), and `feature.library`
   `core.locator` for the order of the shelf (W1-27); each task changes its line of the module plan.
 - 2026-12-23 · W1-06, the sockets for engines, in `core.contracts`, and `openerOf` in the context of a module. (1) A
   manifest says with a function, `opens.knows`, which files are its own, and is shown the first 4 KB of the file, read
@@ -1125,32 +1125,34 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   because its page is cut off half-way. Seen in 3 of about 90 tries on one busy processor, always within half a second
   after the last old window closed. It made a test hang, which now asks the worker and opens no window; the app is
   unchanged. W1-24, which changes the version in every open window, has to look at this.
-- 2026-12-23 · W1-22, `core.sessions`. (1) The count keeps how much longer time counts, not the moment of the last touch. (2)
-  A session is cut at midnight and its day never goes back; a flight into the next day cuts it where it was last counted, and
-  the days between, on which a book only lay open, make no session. (3) Time while the page is hidden is idle. (4) The words of
-  a turned page count when it was open long enough to read them at 1,000 words a minute; a jump and the way back count none. A
-  page that was left for another before its words counted goes on when the reader comes straight back to it. (5) A new reader
-  reads 238 words a minute, which weigh like ten minutes; each session of 40 to 1,000 words a minute then counts by its
-  length. (6) "To the end of the chapter" ends at the next entry of the contents, whatever its depth. (7) No session is too
-  short to be kept. (8) `RECORDED_EVENTS` names the events that become facts, and a saved fact of each has to fit its event for
-  ever, by its type. (9) `fact` begins with step 005, recorded now; the sessions with 006, which waits for the first book. The
-  privacy page names `fact` when `shell.recorder` is there (W1-25); a test then asks for it. (10) Reading only: listening
-  comes with wave 2, and the line of the module says so. (11) A session has one more field than the page of W1-04 had,
-  `wordSeconds`: the active time on the pages whose words were counted. The speed is `words` through this.
-  · (1) a clock set back would otherwise let an hour without a touch count. (2) a later journey moves no reading, and a clock
-  set wrong by years would make thousands of records. The price: a clock that is days ahead for a moment leaves the rest of
-  that session on the later day. (3) `Session` in `core.contracts` calls idle all time in which nothing counts. (4) nobody reads
-  four times as fast as the average, and a look at a footnote is no reason to lose a page. Only the last page left is
-  remembered: who looks two pages back loses the words of one. (5) the average of adults with English non-fiction in Brysbaert
-  2019, as the forge's research gives it. Fiction is 260; for Bulgarian the same research derives 230 and 215 from the length of
-  the words. So for an average reader 238 is wrong by about a tenth, and in Bulgarian the first time left is too short. No threshold
-  is needed at which the app begins to know. (6) one file often holds several chapters and one chapter several files; without
-  contents it is the end of the book (E-16). (7) what was not recorded can never be recovered. (8) one kind holds them all, so
-  its locked step cannot tell which facts exist. (9) `docs/STACK.md` asked for the step, and the page says only what is true
-  today. (10) nothing can play sound before wave 2; the line is one more case of answer 16. (11) the page that is open at the
-  end is never turned and has no words. With its minutes a reader of 238 words a minute who reads for ten and leaves the book
-  open was learned as 156, and more sessions did not correct it. Step 006 may still change, and what was not recorded cannot be
-  recovered. Not checked: the study itself, which could not be opened from here; any measured speed in Bulgarian.
+- 2026-12-23 · W1-22, `core.sessions`. (1) The count keeps how much longer time counts, not the moment of the last touch.
+  (2) A session is cut at midnight and its day never goes back; a flight into the next day cuts it where it was last
+  counted, and the days between, on which a book only lay open, make no session. (3) Time while the page is hidden is
+  idle. (4) The words of a turned page count when it was open long enough to read them at 1,000 words a minute; a jump and
+  the way back count none. A page that was left for another before its words counted goes on when the reader comes
+  straight back to it. (5) A new reader reads 238 words a minute, which weigh like ten minutes; each session of 40 to
+  1,000 words a minute then counts by its length. (6) "To the end of the chapter" ends at the next entry of the contents,
+  whatever its depth. (7) No session is too short to be kept. (8) `RECORDED_EVENTS` names the events that become facts,
+  and a saved fact of each has to fit its event for ever, by its type. (9) `fact` begins with step 005, recorded now; the
+  sessions with 006, which waits for the first book. The privacy page names `fact` when `shell.recorder` is there (W1-25);
+  a test then asks for it. (10) Reading only: listening comes with wave 2, and the line of the module says so. (11) A
+  session has one more field than the page of W1-04 had, `wordSeconds`: the active time on the pages whose words were
+  counted. The speed is `words` through this.
+  · (1) a clock set back would otherwise let an hour without a touch count. (2) a later journey moves no reading, and a
+  clock set wrong by years would make thousands of records. The price: a clock that is days ahead for a moment leaves the
+  rest of that session on the later day. (3) `Session` in `core.contracts` calls idle all time in which nothing counts.
+  (4) nobody reads four times as fast as the average, and a look at a footnote is no reason to lose a page. Only the last
+  page left is remembered: who looks two pages back loses the words of one. (5) the average of adults with English
+  non-fiction in Brysbaert 2019, as the forge's research gives it. Fiction is 260; for Bulgarian the same research derives
+  230 and 215 from the length of the words. So for an average reader 238 is wrong by about a tenth, and in Bulgarian the
+  first time left is too short. No threshold is needed at which the app begins to know. (6) one file often holds several
+  chapters and one chapter several files; without contents it is the end of the book (E-16). (7) what was not recorded can
+  never be recovered. (8) one kind holds them all, so its locked step cannot tell which facts exist. (9) `docs/STACK.md`
+  asked for the step, and the page says only what is true today. (10) nothing can play sound before wave 2; the line is
+  one more case of answer 16. (11) the page that is open at the end is never turned and has no words. With its minutes a
+  reader of 238 words a minute who reads for ten and leaves the book open was learned as 156, and more sessions did not
+  correct it. Step 006 may still change, and what was not recorded cannot be recovered. Not checked: the study itself,
+  which could not be opened from here; any measured speed in Bulgarian.
 - 2026-12-23 · W1-12, `core.text`. (1) Sentences are found by a rule of our own and not by `Intl.Segmenter`. (2) It gets
   one heading or paragraph at a time; a line break is a space. (3) The abbreviations are a table by language, in two
   lists: never the last word, and no end only before a number. A text gets the rows of its language and those of every
@@ -1214,21 +1216,22 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the browser too. (4) nothing in wave 1 uses it, and `pnpm generate` refuses a finished wave whose plan names more than
   the code.
   Not checked: a real browser, which comes with W1-19 and W1-23.
-- 2026-12-23 · W1-16, `core.locator`. (1) It also needs `core.text`, and its line of the module plan says so. (2) Writing and
-  finding take the whole chapter with or without soft hyphens, and an offset is one in the text that was given. (3) A found
-  place says what became of its words: `same`, `moved`, `changed` or `gone`. (4) Changed words are found by their edit
-  distance, at the count and where a snippet of 20 characters still stands; up to 30 % of the letters may differ, and whole
-  words elsewhere win over changed ones at the count. (5) Two places are compared by chapter and count, also when their
-  counting rules differ. (6) The kind `place` begins with a storage step of its own, which waits for the first book. (7) Any
-  letter can be a place.
-  · (1) the counting rule has one home. (2) nobody can then mix up two kinds of offsets. (3) a reader who is shown a guess can
-  be told so. (4) with 1 % of the words changed the words around every sixth place are no longer whole; the spots where a
-  snippet stands keep the search to a few milliseconds. At 40 % a similar sentence was taken for one that was gone. The
-  other order was tried with a song of twelve verses that are much alike: behind 150 new letters it always gave the wrong
-  verse. The price: when one copy of a refrain has changed, the reader lands in another copy. (5) an order that asks for the text would need the book open; only
-  places that lie close together can change sides. (6) step 004 is written by an import, this by a turn. (7) which one is
-  kept is for the engine that knows the page (W1-23), with the exception for a very long sentence.
-  Not checked: a real phone; other browsers; a whole book whose text really changed, only sample texts changed by the test.
+- 2026-12-23 · W1-16, `core.locator`. (1) It also needs `core.text`, and its line of the module plan says so. (2) Writing
+  and finding take the whole chapter with or without soft hyphens, and an offset is one in the text that was given. (3) A
+  found place says what became of its words: `same`, `moved`, `changed` or `gone`. (4) Changed words are found by their
+  edit distance, at the count and where a snippet of 20 characters still stands; up to 30 % of the letters may differ, and
+  whole words elsewhere win over changed ones at the count. (5) Two places are compared by chapter and count, also when
+  their counting rules differ. (6) The kind `place` begins with a storage step of its own, which waits for the first book.
+  (7) Any letter can be a place.
+  · (1) the counting rule has one home. (2) nobody can then mix up two kinds of offsets. (3) a reader who is shown a guess
+  can be told so. (4) with 1 % of the words changed the words around every sixth place are no longer whole; the spots
+  where a snippet stands keep the search to a few milliseconds. At 40 % a similar sentence was taken for one that was
+  gone. The other order was tried with a song of twelve verses that are much alike: behind 150 new letters it always gave
+  the wrong verse. The price: when one copy of a refrain has changed, the reader lands in another copy. (5) an order that
+  asks for the text would need the book open; only places that lie close together can change sides. (6) step 004 is
+  written by an import, this by a turn. (7) which one is kept is for the engine that knows the page (W1-23), with the
+  exception for a very long sentence. Not checked: a real phone; other browsers; a whole book whose text really changed,
+  only sample texts changed by the test.
 - 2026-12-23 · W1-31, `core.companion`. (1) A star costs as much as the last level, 1,125 units. (2) Growth counts the whole
   active minutes of a day, after all its sessions are added up. (3) The growth from before a deletion must be given each
   time, and has no default. (4) The age follows the level that is shown, not the units. (5) `core.companion` needs only
@@ -1240,15 +1243,16 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   on the highest level ever reached is stored, and the age may not fall behind it (R1). (5) the sessions arrive as
   arguments, with their day, and their type is in `core.contracts`. (6) wave 1 works a level out and keeps none, which is
   one more case of answer 16.
-- 2026-12-23 · W1-08, a home for the copied engine. (1) The folder of `foliate-js` keeps the untouched files, `original/`, and
-  our fifteen changes in one document, `CHANGES.md`: each with a name, its reason and its lines as a `diff`. `pnpm
-  copied:write` makes the files that the app uses from both, and they are in the repository too. (2) `source.json` holds the id
-  that Git gives to each file of the author. (3) Each copied file has its own host folder: `paginator.js` in `engine.pages`,
-  `epub.js` and `epubcfi.js` in `engine.epub`. An adapter in the folder of the copy, as PLAN §4 had it, is dropped. (4) Of the
-  zip package only the part without WebAssembly is open, by its full name under `libraries`. (5) Every `.js` file in the
-  folder of a copied library is free of our rules, nothing else there is, and one that is not the author's fails a test. (6)
-  The types of what we call are written by us beside the copy. (7) The engine keeps the attribute `frame-scripts` of the
-  prototype. (8) A list of files, `import.meta.glob`, that could reach the copy from a folder above it is refused.
+- 2026-12-23 · W1-08, a home for the copied engine. (1) The folder of `foliate-js` keeps the untouched files, `original/`,
+  and our fifteen changes in one document, `CHANGES.md`: each with a name, its reason and its lines as a `diff`. `pnpm
+  copied:write` makes the files that the app uses from both, and they are in the repository too. (2) `source.json` holds
+  the id that Git gives to each file of the author. (3) Each copied file has its own host folder: `paginator.js` in
+  `engine.pages`, `epub.js` and `epubcfi.js` in `engine.epub`. An adapter in the folder of the copy, as PLAN §4 had it, is
+  dropped. (4) Of the zip package only the part without WebAssembly is open, by its full name under `libraries`. (5) Every
+  `.js` file in the folder of a copied library is free of our rules, nothing else there is, and one that is not the
+  author's fails a test. (6) The types of what we call are written by us beside the copy. (7) The engine keeps the
+  attribute `frame-scripts` of the prototype. (8) A list of files, `import.meta.glob`, that could reach the copy from a
+  folder above it is refused.
   · (1) one document shows a student what was changed and why, and a check can still tell original and change apart when the
   history of Git is not at hand. Patch files say the same with line numbers that nobody can write by hand. The price is a
   second copy of 101 KB that never ships. (2) with it everybody can compare with the author's repository. (3) one adapter
@@ -1260,13 +1264,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   facts or its next form in one step, and one window at a time works on it. (2) The recorder sends `session.ended`
   itself, once the fact is stored; it no longer hears it. The event is out of the lines of `feature.reader`,
   `feature.player`, `feature.readaloud` and `feature.gameplay` in the module plan, and out of the block of W1-29; they
-  need `shell.recorder` instead. (3) A reading screen tells the recorder when the page is hidden and shown. (4) A refusal joins the failures of the start, in
-  the note above all screens, once for each code until the app starts again. A session is tried again with the next
-  save; a refused fact is lost. (5) `appVersion` is the address of the script that runs, such as `/assets/index-….js`.
-  (6) An open session that is damaged is removed and told once, with a code of its own, `SESSION_DAMAGED`; one of a
-  newer app stays. (7) Who still reads when the history is deleted in another window goes on with a new session, a new
-  id and nothing counted. (8) The privacy page names `fact` with the example that is true first, a new look; the task
-  that first sends a `book.…` event adds the books.
+  need `shell.recorder` instead. (3) A reading screen tells the recorder when the page is hidden and shown. (4) A
+  refusal joins the failures of the start, in the note above all screens, once for each code until the app starts
+  again. A session is tried again with the next save; a refused fact is lost. (5) `appVersion` is the address of the
+  script that runs, such as `/assets/index-….js`. (6) An open session that is damaged is removed and told once, with a
+  code of its own, `SESSION_DAMAGED`; one of a newer app stays. (7) Who still reads when the history is deleted in
+  another window goes on with a new session, a new id and nothing counted. (8) The privacy page names `fact` with the
+  example that is true first, a new look; the task that first sends a `book.…` event adds the books.
   · (1) two steps would leave room for a deletion or a second window between them. (2) sent by a screen, the event could
   come before its fact, or never after a kill, or twice. (3) the screen knows better than the page whether its book is
   in front. (4) nobody waits for an answer, and a storage that refuses does so every 30 seconds; `STORAGE_FULL` says
@@ -1275,3 +1279,23 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   "remove it and add it again", which nobody can do with a session. (7) nothing that was deleted may come back. (8)
   today no module sends any of these events, so the page is a little ahead of the app.
   Not checked: a real phone, both for a killed app and for the bytes of ten years, which must happen before W1-30.
+- 2026-12-23 · W1-26, Dusk and Automatic. (1) The time zone gives a city, the city roughly the height of the sun; no table
+  of months. (2) Three parts of the day: the sunset begins with the sun 3° high, about 20 minutes before it is gone, the
+  night 6° below the horizon, and the day at sunrise. Dusk is the look of the last two. (3) The clock is read once a
+  minute, and only while the page is in view. (4) A small script of its own chooses the look before the first paint; the
+  policy stays as strict as it was. (5) Dusk has the values of the approved drawings. Ours, for Moni to look at: the
+  colour of the phone's bar, the empty cover, and how large the lights are and where they stand. (6) New in every look:
+  `--look-on-water` and `--look-soft-on-water`, the two inks that the drawings have for the water. (7) The privacy page
+  follows the setting of the device, with the whole file of Dusk. (8) Firefox and WebKit see the second look in three of
+  the eight windows. (9) No stored setting yet: the default is in `look-choice.ts`, the record comes with W1-41.
+  · (1) a table for Sofia would be wrong by hours in Sydney. It is right to about half an hour, against times computed
+  outside the repository with NOAA's equations, up to about 60° of latitude; nearer to the poles, and in a wide zone such
+  as China's, it can be two hours off. Where the sun does not set it is Glass all night, and in the polar winter Dusk all
+  day. (4) an app script waits for the whole page, and the browser paints meanwhile. (6) the ink of the ground would have
+  only 4.3:1 on a button on the water of Dusk, and AC-13 asks for 4.5; the white of the drawings has the 4.68 of L14. The
+  soft one is for the bare water: on a button it has 4.0. (8) `docs/COSTS.md`: 15 minutes instead of 18, of 20. (9) ADR
+  001 gives the kind `look` to W1-41. **Open for W1-41:** a fixed choice has to be known before the first paint, and
+  IndexedDB answers too late. The place that answers at once is `localStorage`, which the plan does not use; without a
+  small copy there, a reader with a fixed look would see the other one flash by. Not checked: any phone; Dusk with the
+  eyes of Moni; the minutes on GitHub. The splash of an installed app stays Glass, because the web manifest has one
+  colour.

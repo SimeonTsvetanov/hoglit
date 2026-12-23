@@ -1,8 +1,8 @@
 # EXTENDING — how to add one more of a kind
 
 Everything we expect the app to gain has a **socket**: a small interface, a place where new pieces go, and usually a kit
-of tests that each piece has to pass (`PLAN.md` §4). This document has one recipe for every socket that a module fills. To see
-the finished form of one, follow its link to a real example.
+of tests that each piece has to pass (`PLAN.md` §4). This document has one recipe for every socket that a module fills.
+To see the finished form of one, follow its link to a real example.
 
 **The recipes are run.** `pnpm test:recipes` follows them in a copy of the repository, from top to bottom, and CI does it
 on every push. It reads this file, so these lines are for you and for the test alike:
@@ -799,8 +799,9 @@ Without step 2, pnpm public:check says: site/change-dates.json
 
 ### A look
 
-**When.** The app gets another appearance: evening, E-ink, a season. A look is one file of values with the same names as
-in every other; no component changes. The one to copy: [glass.css](../app/src/shell/look/looks/glass.css).
+**When.** The app gets another appearance: E-ink, a season. A look is one file of values with the same names as in every
+other; no component changes. The one to copy: [glass.css](../app/src/shell/look/looks/glass.css) for a light look,
+[dusk.css](../app/src/shell/look/looks/dusk.css) for a dark one.
 
 **Step 1.** Its values.
 
@@ -818,7 +819,7 @@ cp app/src/shell/look/looks/glass.css app/src/shell/look/looks/tea.css
 
 ```diff
 +++ app/src/shell/look/look.css
- @import "./looks/glass.css";
+ @import "./looks/dusk.css";
 +@import "./looks/tea.css";
 ```
 
@@ -826,12 +827,13 @@ cp app/src/shell/look/looks/glass.css app/src/shell/look/looks/tea.css
 
 ```diff
 +++ app/src/shell/look/looks.ts
--export const LOOKS = ["glass"] as const;
-+export const LOOKS = ["glass", "tea"] as const;
+-export const LOOKS = ["glass", "dusk"] as const;
++export const LOOKS = ["glass", "dusk", "tea"] as const;
 ```
 
-**You write** the values. To see them, put the name into `data-look` in `app/index.html`. The screen matrix measures the
-contrast of every text (`pnpm e2e`, in the CI job `browser`).
+**You write** the values. To see them, make the name the `DEFAULT_CHOICE` in `app/src/shell/look/look-choice.ts` for a
+while: "automatic" knows only Glass and Dusk. The screen matrix measures the contrast of every text (`pnpm e2e`, in the
+CI job `browser`).
 
 **Proof.**
 

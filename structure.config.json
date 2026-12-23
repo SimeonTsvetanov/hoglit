@@ -42,6 +42,7 @@
     "app/src/main.web.ts",
     "app/src/main.android.ts",
     "app/service-worker/service-worker.ts",
+    "app/src/shell/look/first-look.ts",
     "scripts/copied-libraries/main.ts",
     "scripts/docs-check/main.ts",
     "scripts/generate/main.ts",

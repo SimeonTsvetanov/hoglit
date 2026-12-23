@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 23 built, 59 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 24 built, 58 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -80,9 +80,9 @@ Holds the modules together: switches, events, screens, theme, languages.
 | `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.registry`, `shell.events` | `book.added` | — | — | 1 |
 | `shell.panes` | [built](../app/src/shell/panes/) | One page or two, and where each stands in the window; the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | `platform.storage` | 1 |
 | `shell.layers` | [built](../app/src/shell/layers/) | Library below, reader and player above, sheets on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes`, `shell.look`, `shell.words` | — | — | `shell.motion` | 1 |
-| `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release | `platform.storage`, `shell.daylight` | — | — | `platform.storage`, `shell.daylight` | 1 |
+| `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release | `platform.storage`, `shell.daylight` | — | — | `platform.storage` | 1 |
 | `shell.motion` | [built](../app/src/shell/motion/) | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | — | — | 1 |
-| `shell.daylight` | planned | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts` | — | — | — | 1 |
+| `shell.daylight` | [built](../app/src/shell/daylight/) | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts`, `core.sessions` | — | — | — | 1 |
 | `shell.words` | [built](../app/src/shell/words/) | English and Bulgarian texts, one small file per module | `platform.storage` | — | — | — | 1 |
 
 ## Features — `app/src/features`

@@ -9,31 +9,18 @@ import { findStyleProblems } from "./styles.ts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8");
 
-/** The privacy page in the evening has colours of its own until the app has an evening look. */
-const EVENING = "privacy-page-evening.css";
-
 describe("the styles of the app", () => {
   it("leave every colour to the looks, which all set the same names", () => {
-    const paths = globSync("{app/{src,build},design}/**/*.css", { cwd: ROOT }).filter(
-      (path) => !path.endsWith(EVENING),
-    );
+    const paths = globSync("{app/{src,build},design}/**/*.css", { cwd: ROOT });
     const files = new Map(paths.map((path) => [path.replaceAll("\\", "/"), read(path)]));
     expect([...files.keys()]).toContain("design/tokens.css");
     expect(findStyleProblems({ looks: LOOKS, files })).toEqual([]);
   });
 
-  it("leave the privacy page in the evening no name that the look does not have", () => {
-    const namesIn = (path: string): readonly string[] => read(path).match(/--[\w-]+(?=:)/g) ?? [];
-    const names = namesIn(`app/build/${EVENING}`);
-    expect(names).toContain("--look-ink");
-    expect(namesIn("app/src/shell/look/looks/glass.css")).toEqual(
-      expect.arrayContaining([...names]),
-    );
-  });
-
-  it("give the phone the colour of the look that the page begins with", () => {
+  it("give the phone the colour of the look that the page begins with, until a script has run", () => {
     const page = read("app/index.html");
     const [, look = ""] = /data-look="(\w+)"/.exec(page) ?? [];
+    expect(look).toBe(LOOKS[0]);
     const [, colour = ""] =
       /--look-bar: (#\w{6});/.exec(read(`app/src/shell/look/looks/${look}.css`)) ?? [];
     expect(page).toContain(`<meta name="theme-color" content="${colour}" />`);
@@ -41,6 +28,15 @@ describe("the styles of the app", () => {
       background_color: colour,
       theme_color: colour,
     });
+  });
+});
+
+describe("Automatic", () => {
+  const styleOf = (look: string): string => read(`app/src/shell/look/looks/${look}.css`);
+
+  it("goes from a light look to a dark one, and the browser draws its own parts to match", () => {
+    expect(styleOf("glass")).toContain("color-scheme: light;");
+    expect(styleOf("dusk")).toContain("color-scheme: dark;");
   });
 });
 

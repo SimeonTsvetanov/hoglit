@@ -43,7 +43,7 @@ there `pnpm e2e` is Chromium alone.
 refuses `skip` and `fixme` in this folder. Such a test still runs and has to fail. If it passes, it is red with "Expected
 to fail, but passed": then take its line out. `support/exceptions.test.ts`, a part of `pnpm verify`, asks Playwright for
 its list of tests: it refuses an exception that names no test, and a test of the matrix or the kits that runs in Chromium
-only.
+only, except the few windows of the second look below.
 
 **The windows** are the same in all three. Playwright sets the size. A hinge and a posture exist in Chromium only; for
 the others `support/played-foldable.ts` puts into the page what the browser of a foldable would answer to a script. So
@@ -84,13 +84,24 @@ window as the screen opens: a loop and an animation are found everywhere.
 `targets` in every window, language and colour scheme, and in the smallest window also `rest`, `focusRing`, `textSize`
 and text at 200 %.
 
-So never tried on a screen: 200 % in any window but the smallest, and the last four checks with larger text (`textSize` doubles the
-letters itself). Nothing else is left out.
+Firefox and WebKit see Glass in every window, and each other look in three: the smallest phone, the open Fold and the
+monitor. The rest has the tag `@chromium-alone`. A look changes colours and moves nothing, and Chromium
+measures the contrast in every window.
 
-On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each in Chromium: 50 s, two at
-a time, on a busy computer with 4 cores; the proofs of the checks take 40 s more. On CI Firefox and WebKit run them all
-too; there one such test took 3.4 s in Chromium, 3.2 s in Firefox and 6.9 s in WebKit on the same day. The time grows with
-every screen and look. When it hurts, the other two browsers can take fewer windows on a commit and all of them at night; `--shard=1/4` divides the tests between computers, but each
+**Large text** may have 3:1 in the check `contrast`, as WCAG allows. The plan asks for 4.5:1 for every text (AC-13), so
+`support/look-contrast.test.ts` calculates that from the values of each look, for every ink where it may stand.
+
+So never tried on a screen: 200 % in any window but the smallest, and the last four checks with larger text
+(`textSize` doubles the letters itself). Nothing else is left out.
+
+The matrix puts the look on the page itself, so the hour of the day does not matter to it. A test that depends on the
+hour sets the clock: `shipped/look.spec.ts`.
+
+On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each in Chromium: 50 s, two at a
+time, on a busy computer with 4 cores; the proofs of the checks take 40 s more. On CI Firefox and WebKit run them all too;
+there one such test took 3.4 s in Chromium, 3.2 s in Firefox and 6.9 s in WebKit on the same day. With 2 looks they are 96
+in Chromium and 66 in each of the others. The time grows with every screen and look. When it hurts, the other two browsers
+can take fewer windows of Glass too, and all of them at night; `--shard=1/4` divides the tests between computers, but each
 of these is one more job, paid up to a full minute (`docs/COSTS.md`). Do not leave a combination out without changing this
 table.
 
@@ -123,9 +134,9 @@ correct the check. Never make an exception for one screen.
 2. Add it to the list in `matrix/browser/browser-checks.ts` and to one of the two in `matrix/screen-checks.ts`.
    A check that needs Playwright itself is a function there instead, and needs no file in `browser/`.
 3. **Prove it:** draw the fault on a new screen of `pages/bad-screens` and add its line to `matrix/proofs.ts`. Let it miss
-   the limit by as little as it can, 23 px for 24, or nobody notices when the limit of the check slips.
-   `proof.spec.ts` wants each bad screen to be blamed by its check and by no other, unless the line names a second
-   one that may see it too; a check without a proof fails it. What is legal and looks like the fault goes to `pages/sound-screen`.
+   the limit by as little as it can, 23 px for 24, or nobody notices when the limit of the check slips. `proof.spec.ts`
+   wants each bad screen to be blamed by its check and by no other, unless the line names a second one that may see it
+   too; a check without a proof fails it. What is legal and looks like the fault goes to `pages/sound-screen`.
 
 ## Not checked here
 
@@ -140,8 +151,8 @@ correct the check. Never make an exception for one screen.
   their edge.
 - A loop that took its own copy of `requestAnimationFrame` before the check began and draws nothing. `rest` sees every
   other loop, because it draws or asks again.
-- A tick box or radio button that shows itself by a shadow or its `::before` alone. `focusRing` takes it for a clear one, for
-  which something else is drawn, and is content with a ring as long as the one around 24x24 px.
+- A tick box or radio button that shows itself by a shadow or its `::before` alone. `focusRing` takes it for a
+  clear one, for which something else is drawn, and is content with a ring as long as the one around 24x24 px.
 - Text that lies half under a line or a shadow, a word broken in the middle, two buttons without a gap. A person looks.
 - A walk backwards with Shift+Tab, WCAG text spacing, a real screen reader, a real phone, Safari on an iPhone or a Mac
   (WebKit on Linux has its engine, but other fonts and other keys).

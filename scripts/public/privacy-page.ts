@@ -41,7 +41,8 @@ export interface PrivacyPageSources {
 /**
  * Returns the privacy page in one language.
  *
- * Its addresses are those of the sources: the build of the app replaces the one of the style file by that of the built file.
+ * Its addresses are those of the sources: the build of the app replaces the one of the style file by that of the built
+ * file.
  *
  * @throws ExpectedFailure when a text is empty or does not fit the facts.
  */
@@ -59,7 +60,7 @@ export function renderPrivacyPage({ facts, language, changedOn }: PrivacyPageSou
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="stylesheet" href="/build/privacy-page.css" />
       </head>
-      <body>
+      <body data-look="dusk">
         <header class="ways">${renderWayBack(texts)} ${renderOtherLanguages(language)}</header>
         <main>
           <h1>${texts.title}</h1>

@@ -3,14 +3,15 @@ import type { Failure } from "@app/core/contracts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Layers, layersWords, openFirstScreen } from "./shell/layers/index.ts";
+import { followDay } from "./shell/look/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
 import { startWords, WordsContext, wordsWords } from "./shell/words/index.ts";
 import type { StartedApp } from "./start-app.ts";
 
 /**
- * The version of the app, written into each session: the address of the script that runs. Its name holds a fingerprint of all
- * code of the app, so it changes with every change, and by itself.
+ * The version of the app, written into each session: the address of the script that runs. Its name holds a fingerprint of
+ * all code of the app, so it changes with every change, and by itself.
  */
 const APP_VERSION = new URL(import.meta.url).pathname;
 
@@ -26,6 +27,7 @@ export async function showApp({ registry, failures }: StartedApp): Promise<void>
   if (container === null) {
     throw new Error('The page has no place to draw into: write <div id="app"></div> in its body.');
   }
+  followDay();
   const { words, failure } = await startWords(registry.contextOf("shell.words"));
   // Before the first drawing, so that the shell can always say "Close", "Try again" and that texts did not load.
   await Promise.all([words.load(layersWords), words.load(wordsWords), openFirstScreen(registry)]);

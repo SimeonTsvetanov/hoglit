@@ -3,7 +3,8 @@
 import { APP_LANGUAGES } from "@app/core/contracts";
 import { MODULES } from "../../../app/src/modules.ts";
 import { listScreens } from "../../../app/src/shell/layers/index.ts";
-import { LOOKS } from "../../../app/src/shell/look/index.ts";
+import { type Look, LOOKS } from "../../../app/src/shell/look/index.ts";
+import { CHROMIUM_ALONE } from "../support/run-settings.ts";
 import { expect, test } from "../support/test.ts";
 import { TEST_WINDOWS, type TestWindow } from "../support/windows.ts";
 import { openScreen, setTextSize, SMALLEST_WINDOW } from "./open-screen.ts";
@@ -18,13 +19,28 @@ const LARGEST_TEXT = 200;
 const textSizesIn = (window: TestWindow): readonly number[] =>
   window === SMALLEST_WINDOW ? [...TEXT_SIZES, LARGEST_TEXT] : TEXT_SIZES;
 
+/**
+ * Where every browser looks at every look: the least room, two pages with a hinge between them, the most room. In the
+ * other windows Firefox and WebKit see only Glass, the first of LOOKS. Another look moves nothing, so there it can only
+ * be too pale, and that Chromium measures everywhere. What this saves: docs/COSTS.md, "The minutes of GitHub".
+ */
+const WINDOWS_FOR_EVERY_LOOK: ReadonlySet<string> = new Set([
+  "smallest phone",
+  "open Fold",
+  "monitor",
+]);
+
+const tagsOf = (look: Look, window: TestWindow): readonly string[] =>
+  look === LOOKS[0] || WINDOWS_FOR_EVERY_LOOK.has(window.name) ? [] : [CHROMIUM_ALONE];
+
 for (const language of APP_LANGUAGES) {
   test.describe(language, () => {
     test.use({ locale: language });
     for (const name of listScreens(MODULES)) {
       for (const look of LOOKS) {
         for (const window of TEST_WINDOWS) {
-          test(`${name}, ${look}, ${window.name}`, async ({ page }) => {
+          const tag = [...tagsOf(look, window)];
+          test(`${name}, ${look}, ${window.name}`, { tag }, async ({ page }) => {
             const screen = await openScreen(page, { name, window });
             await expect(page.locator("html")).toHaveAttribute("lang", language);
             await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);

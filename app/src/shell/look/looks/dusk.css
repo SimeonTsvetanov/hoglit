@@ -1,0 +1,67 @@
+/* Dusk, the look of the evening: plum and ember (L14). The values are those of the approved drawings, except where a
+   comment says "ours". All looks set the same names: app/test/styles.test.ts compares them. */
+@layer tokens {
+  [data-look="dusk"] {
+    /* The scroll bars and fields that the browser draws itself. */
+    color-scheme: dark;
+
+    /* What everything stands on: the sky after sunset, with three embers in it. Ours: how large the lights are and where
+       they stand, the same as by day. How strong they are, 0.8, comes from the drawings. */
+    --look-ground:
+      radial-gradient(56% 26% at 41% 6%, rgba(74, 30, 107, 0.8) 20%, transparent),
+      radial-gradient(60% 28% at 87% 43%, rgba(138, 58, 44, 0.8) 20%, transparent),
+      radial-gradient(64% 30% at 14% 14%, rgba(122, 42, 88, 0.8) 20%, transparent),
+      linear-gradient(180deg, #1c0b22 0%, #3b1238 58%, #6e2444 100%);
+    /* What the phone paints around the app: one colour. Ours, mixed from the upper edge of the ground, as by day. */
+    --look-bar: #3c174a;
+
+    /* Texts, and the ring around what has the focus. The water has inks of its own: on a button there that of the ground
+       would have a contrast of only 4.3:1. The soft one is for a text on the bare water, not on a button. */
+    --look-ink: #fff3ea;
+    --look-soft: #e8cbd6;
+    --look-on-water: #ffffff;
+    --look-soft-on-water: #ffe9ef;
+
+    /* The one thing most readers want on a screen, and what is chosen. */
+    --look-main: #ffd27a;
+    --look-on-main: #2a0d1c;
+    --look-shadow-main:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 16px 26px -12px rgba(40, 6, 30, 0.6);
+
+    /* What can be pressed, and what carries a note. Separated by light and shadow, never by a line. */
+    --look-alt: rgba(255, 255, 255, 0.16);
+    --look-shadow-alt:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.2), 0 14px 24px -14px rgba(40, 6, 30, 0.55);
+    --look-panel: #3a1238;
+    /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings
+       have no empty shelf. */
+    --look-empty-cover: linear-gradient(
+      90deg,
+      rgba(28, 11, 34, 0.3),
+      rgba(255, 255, 255, 0.14) 4%,
+      rgba(255, 255, 255, 0.08) 9%
+    );
+
+    /* The tide (L9): the water, a wave in front of it and one behind, the light on them, and the depth below.
+       Ours: where one colour of the water goes over into the next, the same as by day. */
+    --look-water: linear-gradient(180deg, #a8325e 0%, #7a2152 36%, #4a1440 100%);
+    --look-water-near: #a8325e;
+    --look-water-far: #d0577a;
+    --look-water-deep: #4a1440;
+    --look-water-light: rgba(255, 214, 200, 0.75);
+
+    /* From here on the same as by day: the two looks differ in light, not in form, letters or movement. */
+    --look-corner-button: 34px 28px 36px 26px / 28px 36px 28px 34px;
+    --look-corner-panel: 26px;
+    --look-corner-cover: 4px 10px 10px 4px;
+
+    --look-font: "Sofia Sans Variable", sans-serif;
+    --look-title-font: "Sofia Sans Variable", sans-serif;
+    --look-title-spacing: -0.015em;
+
+    --look-time-short: 260ms;
+    --look-time-sheet: 480ms;
+    --look-ease-press: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --look-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}

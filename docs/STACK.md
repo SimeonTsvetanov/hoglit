@@ -132,12 +132,21 @@ was killed before it could end its server: end the process that listens there.
 
 ## The first screen and the built app
 
-**The styles** are plain CSS. `app/src/app.css` decides the order of the layers once and is linked from the page, so no
-script has to run before the first paint. A part that opens later imports its own style file; the door of a module never
+**The styles** are plain CSS. `app/src/app.css` decides the order of the layers once and is linked from the page, so they
+wait for no script. A part that opens later imports its own style file; the door of a module never
 does, or Node could not load it. `app/test/styles.test.ts` holds what makes a look replaceable: all looks set the same
 names, every name that is used exists, every time is 0 for a reader who asks for less motion, and no other style file has
-a colour, except the evening of the privacy page. In a component lint refuses a colour in an attribute, such as `fill`, and the `style` prop; `shell.layers` and
+a colour. In a component lint refuses a colour in an attribute, such as `fill`, and the `style` prop; `shell.layers` and
 `shell.motion` may use that prop, but not for a colour.
+
+**The first look.** One script of 5 KB (gzip) does run before the first paint: `first-look.ts` of `shell.look`. By the
+clock and the time zone it puts `glass` or `dusk` on the page and gives the bar of the phone its colour. The policy allows
+no script inside the page, and the app's own script comes too late: a module waits for the whole page, and the browser
+paints meanwhile. So it is a file of its own, a script of the old kind behind the style files. The page waits for both.
+When it does not come, the page stays in Glass. Most of it is the table of the time zones, `zone-coordinates.json`, from
+the tz database (public domain, release 2026e). The app's own script holds it a second time, so both together cost 10 KB
+of the 125. What it cannot reach: the screen that a phone shows while an installed app starts has the colour of the web
+manifest, which is always that of Glass.
 
 **Plugins of our own** in `app/build/` finish the pages. Each has its tests in `app/test/`, most of them with made-up
 builds.
@@ -145,6 +154,7 @@ builds.
 | Plugin | What it does | Fails the build when |
 |---|---|---|
 | `privacy-pages.ts` | puts the privacy page beside the app in every language; "The privacy page" below tells more | a text is empty or names an unknown fact |
+| `first-look.ts` | builds the script of the first look and links it from the app's page; while developing, `/first-look.js` | the script does not build |
 | `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` of the app's page in every language, from the word files | the page has no such place, or a text is missing |
 | `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
@@ -165,11 +175,12 @@ get there.
 Not in place: Trusted Types are not switched on. `serviceWorker.register` asks for a trusted address, and that is a policy
 of its own.
 
-**Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 91 KB, styles 3 KB, page 1 KB,
-fonts 66 KB; all files kept offline 177 KB, 6 of them the privacy page and 2.5 the licence texts.
-`tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together (PLAN
-§9.4). The two fonts are not in the second number: the text is readable without them. English readers load the Cyrillic one
-too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note` would spare them that.
+**Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 102 KB, styles 3 KB, page 1 KB,
+fonts 66 KB; all files kept offline 188 KB, 6 of them the privacy page and 2.5 the licence texts.
+`tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
+(PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
+Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
+would spare them that.
 
 **The icon** is drawn once, in `app/public/icon.svg`. `pnpm icons:write` makes the four PNG files from it with the
 browser of the tests; run it after a change to the drawing.
@@ -186,8 +197,8 @@ lead there.
 **It needs no script.** It has to open also where the app does not start. `scripts/public/privacy-page.ts` makes it from
 the texts in `site/pages/privacy/` and the facts, and `app/build/privacy-pages.ts` hands it to Vite as one more entry.
 So the policy, the fonts, the headers and the offline copy are those of the app, with no way of its own for any of them.
-Its styles, `privacy-page.css`, take their values from the look. The app has no evening look yet: until it has, the three
-values for the evening are in `privacy-page-evening.css`.
+Its styles, `privacy-page.css`, take their values from the two looks. Without a script the page cannot ask the clock, so it
+shows Dusk where the device is set to dark: `<body>` has that look, and its file counts for such a device only.
 
 **It says only what is true today.** Whoever makes the app keep, send or show to somebody something new changes the
 texts in the same commit, in every language, and runs `pnpm public:write`, which gives the page its new date.
@@ -263,11 +274,12 @@ wall: on Linux a hostile build package could still read the environment with whi
 missing on GitHub, the workflow ends green with a notice. The account's number is no secret: GitHub shows a variable in the
 log of the run, to whoever may read the repository.
 
-That one permission reaches every Worker of the account. Since 2026-09-15 a token can be bound to a single Worker, but by the
-API description such a token may neither open an upload of files nor ask where an address leads. Attaching an address that
-leads nowhere yet also needs "Workers Routes: Edit" for the zone; `app.hoglit.com` is attached already. (Cloudflare's API
-description and "Workers roles and permissions", read on 2026-12-23.) The token in use belongs to the account and never ends;
-it published for the first time on 2026-12-23 and is replaced or deleted at Cloudflare under "Account API tokens".
+That one permission reaches every Worker of the account. Since 2026-09-15 a token can be bound to a single Worker, but by
+the API description such a token may neither open an upload of files nor ask where an address leads. Attaching an address
+that leads nowhere yet also needs "Workers Routes: Edit" for the zone; `app.hoglit.com` is attached already. (Cloudflare's
+API description and "Workers roles and permissions", read on 2026-12-23.) The token in use belongs to the account and
+never ends; it published for the first time on 2026-12-23 and is replaced or deleted at Cloudflare under "Account API
+tokens".
 
 ### What Cloudflare holds that the repository does not
 
@@ -290,19 +302,20 @@ one is wrong, `pnpm publish:app` puts the old version back although no file is a
 ### Good to know
 
 - **In a cloud session** `fetch` needs the proxy: `NODE_USE_ENV_PROXY=1 pnpm publish:check`. Only the check works here. A
-  credential saved for Cloudflare makes that proxy replace the `Authorization` header of every request to Cloudflare, also the upload's
-  own token, which is then refused. So the app is published from GitHub.
+  credential saved for Cloudflare makes that proxy replace the `Authorization` header of every request to Cloudflare,
+  also the upload's own token, which is then refused. So the app is published from GitHub.
 - **Two commits at nearly the same time:** when the CI of the older one ends last, the older one is published last. The next
   commit repairs that, or run the workflow by hand: it takes the newest commit of `main`.
 - **"Re-run" on an old CI run of `main`** publishes that old commit when it ends green, because a repeated run also
   reports `completed` (so GitHub's page reads; not tried). Run the workflow by hand afterwards.
-- **An address in `/assets/` that is not there** gets the same header as one that is, "keep for a year", because the rules of
-  Cloudflare do not know the status. In the seconds in which the edge changes versions a browser could keep such a 404. The
-  service worker asks past the browser's cache; a first visitor in those seconds may have to empty it.
+- **An address in `/assets/` that is not there** gets the same header as one that is, "keep for a year", because the rules
+  of Cloudflare do not know the status. In the seconds in which the edge changes versions a browser could keep such a 404.
+  The service worker asks past the browser's cache; a first visitor in those seconds may have to empty it.
 - **Not Wrangler:** its licence, see "The server" below. Nothing here needs a package.
 
-Read on 2026-12-23 in the sources of Cloudflare's documentation, "Direct Uploads", "Headers", "HTML handling", "Rollbacks" and
-"Origin Cache Control", and in its API description; in github/docs, "Events that trigger workflows" and concurrency.
+Read on 2026-12-23 in the sources of Cloudflare's documentation, "Direct Uploads", "Headers", "HTML handling",
+"Rollbacks" and "Origin Cache Control", and in its API description; in github/docs, "Events that trigger workflows"
+and concurrency.
 
 ## The server
 
@@ -346,9 +359,9 @@ says what each file there is, who may import it, how to change something and how
   copied library, and nothing else. What we write there is TypeScript or Markdown, and a `.js` file that is not the author's
   fails the tests.
 - **The types are ours,** `paginator.d.ts` and `epub.d.ts`, and hold only what we call. `declared-names.test.ts` asks the
-  copied code whether it has each name, and does not compile while a declared name is missing in its lists; whether a type is
-  right, only reading tells. `packages/engines/tsconfig.json` sets `skipLibCheck` to `false`: the base setting passes over
-  every declaration file, ours too, and a misspelt type in one would then behave like `any`.
+  copied code whether it has each name, and does not compile while a declared name is missing in its lists; whether a type
+  is right, only reading tells. `packages/engines/tsconfig.json` sets `skipLibCheck` to `false`: the base setting passes
+  over every declaration file, ours too, and a misspelt type in one would then behave like `any`.
 - **Another library to copy** gets a folder of the same form beside it, and a line under `libraries` for each file that is
   imported ("The structure check"); `scripts/structure/copied-library-imports.test.ts` lists what is open. The proofs,
   licence list and licence texts find it by themselves.
@@ -410,22 +423,23 @@ A device can hold records of any version, so a storage step that has run on one 
 step `packages/platform/src/storage/released-steps.json` holds the SHA-256 of its code and of its saved copy.
 `scripts/released-steps/release-record.test.ts`, a part of `pnpm test`, compares them. It asks neither Git nor the network.
 
-- **Who records, and when:** whoever writes the step, as the last thing before it goes to `main`, with `pnpm steps:record`.
-  Forgetting is red: a step that is not in the record fails. Only a draft of `pnpm new:piece` does not, as long as it has its
-  TODO and its saved copy is still `{}`. The command refuses a step with a TODO left in it or without a saved copy.
-- **Every step is seen:** the lock knows a step by the name of its file, `NNN-<what-it-does>.ts`. The test compares these numbers
-  with `STORAGE_STEPS`, the list that the app runs.
-- **The one exception** is the list `waitForFirstBook`: steps whose kinds nobody can write before the app opens a book, such as
-  `004-books`. They reach `main` and may still change. When a format engine leaves `DORMANT` (W1-30), the test is red until
-  the list is empty and they are recorded; then the privacy page has to name their kinds too. A kind that is written without
-  a book does not belong there. `fact` is one: it also holds `look.changed` (W1-41). So it has a step of its own, `005-facts`,
-  apart from `006-sessions`, and was recorded at once, before anybody writes one. The privacy page names it since
-  `shell.recorder` is there.
-- **A changed step** is red with the way out: put it back and write a new step. The command records no line anew. A step that was
-  never on `main` may change: remove its two lines and run the command again.
+- **Who records, and when:** whoever writes the step, as the last thing before it goes to `main`, with `pnpm
+  steps:record`. Forgetting is red: a step that is not in the record fails. Only a draft of `pnpm new:piece` does not, as
+  long as it has its TODO and its saved copy is still `{}`. The command refuses a step with a TODO left in it or without a
+  saved copy.
+- **Every step is seen:** the lock knows a step by the name of its file, `NNN-<what-it-does>.ts`. The test
+  compares these numbers with `STORAGE_STEPS`, the list that the app runs.
+- **The one exception** is the list `waitForFirstBook`: steps whose kinds nobody can write before the app opens a book,
+  such as `004-books`. They reach `main` and may still change. When a format engine leaves `DORMANT` (W1-30), the test is
+  red until the list is empty and they are recorded; then the privacy page has to name their kinds too. A kind that is
+  written without a book does not belong there. `fact` is one: it also holds `look.changed` (W1-41). So it has a step of
+  its own, `005-facts`, apart from `006-sessions`, and was recorded at once, before anybody writes one. The privacy page
+  names it since `shell.recorder` is there.
+- **A changed step** is red with the way out: put it back and write a new step. The command records no line
+  anew. A step that was never on `main` may change: remove its two lines and run the command again.
 - **A step brings no code of another file,** because a change there would change the step unseen. Types are fine.
-- **What it cannot see:** somebody who changes a step and its line in the record together. The record is a file of its own so
-  that a review sees a changed line in it; only new lines are right.
+- **What it cannot see:** somebody who changes a step and its line in the record together. The record is a file
+  of its own so that a review sees a changed line in it; only new lines are right.
 
 ## The documentation check
 
@@ -543,9 +557,9 @@ only.
 
 **Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser, Node's
 modules, the clock and random numbers in core, and `/// <reference … />` in every file. Core uses no `Date` at all, not
-even `new Date(value)` or a `Date` as an argument: its day and hour depend on the time zone of the device. Core also uses no `declare` and no later
-`import("…")` but that of its own word files: both would hide such a name from lint. Types for a whole package are named in its `tsconfig.json`,
-under `lib` and `types`. `scripts/lint.test.ts` holds these rules.
+even `new Date(value)` or a `Date` as an argument: its day and hour depend on the time zone of the device. Core also uses
+no `declare` and no later `import("…")` but that of its own word files: both would hide such a name from lint. Types for
+a whole package are named in its `tsconfig.json`, under `lib` and `types`. `scripts/lint.test.ts` holds these rules.
 
 **Broken on purpose:** `tests/structure/*.fixture.ts` break one rule each, and `fixtures.test.ts` expects the exact
 line. They are in no `tsconfig.json` and in the `ignores` of lint, and nothing imports them, so type-check, lint and
@@ -718,8 +732,9 @@ notifications on; it runs only what is on `main`, may start late, and drops a ni
 2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
 actions/cache v6.1.0.
 
-**After a green CI on `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). It is not in the
-rule on `main` either. Red means that readers still have the version from before, unless the log says otherwise.
+**After a green CI on `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). It
+is not in the rule on `main` either. Red means that readers still have the version from before, unless the log
+says otherwise.
 
 **The browsers of CI** belong to the installed Playwright. Chromium is the whole one (`--no-shell`). Its small one, the
 headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browsers are

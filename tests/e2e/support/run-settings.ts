@@ -22,6 +22,12 @@ export const SPECS_FOR_EVERY_BROWSER: readonly string[] = [
   "**/pages/bad-screens/page-errors.spec.ts",
 ];
 
+/**
+ * The tag of a test in those specs that Chromium alone runs, because the other two would add minutes of GitHub and find
+ * hardly more. Each use says what they still see. Not for a test that a browser cannot pass: that is an exception.
+ */
+export const CHROMIUM_ALONE = "@chromium-alone";
+
 /** One run of `pnpm e2e`. */
 export interface RunSettings {
   readonly browsers: readonly Browser[];

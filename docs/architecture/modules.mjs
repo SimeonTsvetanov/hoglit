@@ -139,7 +139,7 @@ export const MODULES = [
   m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes', 'shell.look', 'shell.words']),
   m('shell.look', 'Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release', ['platform.storage', 'shell.daylight']), // answer 16
   m('shell.motion', 'All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion', ['shell.look']),
-  m('shell.daylight', 'The real part of the day from the phone\'s clock: day, sunset or night, how dark, where the sun is', ['core.contracts']),
+  m('shell.daylight', 'The real part of the day from the phone\'s clock: day, sunset or night, how dark, where the sun is', ['core.contracts', 'core.sessions']),
   m('shell.words', 'English and Bulgarian texts, one small file per module', ['platform.storage']),
 
   // ── Features ──────────────────────────────────────────────────────────────
