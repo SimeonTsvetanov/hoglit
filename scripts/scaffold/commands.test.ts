@@ -1,11 +1,11 @@
 // Runs both commands in a copy of this repository, and then the checks on what they wrote. Only on that: the whole of
-// `pnpm verify` takes too long for a unit test, so `pnpm test:scaffold` runs it, in a CI job of its own.
+// `pnpm verify` takes too long for a unit test, so `pnpm test:scaffold` runs it, and on CI `pnpm test:recipes`.
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { STORAGE_KIT } from "../../packages/platform/src/storage/test/kit.ts";
 import { MODULE_FOLDERS } from "../shared/module-folders.ts";
 import { copyRepository, type RepositoryCopy, succeed } from "../shared/repository-copy.ts";
+import { draftEverything } from "./draft-everything.ts";
 import { SOCKETS } from "./sockets.ts";
-import { draftEverything } from "./test/draft-everything.ts";
 
 // The commands and the checks are programs of their own, and a busy computer starts them slowly.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -54,6 +54,11 @@ describe("a draft of a module in every layer and of a piece for every socket", (
 
   it("passes the structure check", () => {
     succeed(copy.run("pnpm", "structure"));
+  });
+
+  it("passes the documentation check", () => {
+    // Also what a draft adds to a document that is there: a full card has no room for the line of a new body.
+    succeed(copy.run("pnpm", "docs:check"));
   });
 
   it("is built", () => {

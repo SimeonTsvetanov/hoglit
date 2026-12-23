@@ -287,6 +287,8 @@ The words after the dot, for a new event to reuse:
 | screen check | one question the matrix asks of every screen, such as `cut`; it answers in sentences | `matrix/screen-checks.ts` |
 | bad screen | a screen of a test page that is wrong on purpose, to prove that a screen check finds it | `tests/e2e/README.md` |
 | sound screen | the screen of a test page on which nothing is wrong, though it looks so; no screen check may blame it | `tests/e2e/README.md` |
+| played foldable | the answers of a foldable about hinge and posture, given by a test in a browser that knows neither | `support/played-foldable.ts` |
+| exception | a test that one browser cannot pass, with the reason; it has to fail there | `support/exceptions.ts` |
 | test window | one window the app is tested in, with its hinge and posture: from a phone of 320 px to a monitor | `support/windows.ts` |
 | test page | a small page that holds one part of the app, for tests that need a real browser; never shipped | `tests/e2e/README.md` |
 | wave | one of seven build steps, each a working app | ARCHITECTURE §11 |

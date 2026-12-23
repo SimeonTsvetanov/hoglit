@@ -134,6 +134,9 @@ const NO_OWN_FRAMES =
   "Call startMovement of shell.motion: it stops by itself and obeys less motion.";
 const NO_OTHER_WINDOW =
   "page.screenshot() first gives the page another window, without the hinge: take takePicture(page) of tests/e2e/support/windows.ts.";
+/** A skipped test turns nothing red, so nobody would ask again whether the browser has learned it. */
+const NO_SILENT_SKIP =
+  "Nothing is skipped: name the test, its browsers and the reason in tests/e2e/support/exceptions.ts. It then runs and has to fail.";
 
 /** `defineModule` alone knows a slot only as a function, so a screen with wrong props would compile. */
 const FEATURE_TYPE = {
@@ -279,6 +282,7 @@ export default defineConfig(
         "error",
         ...NO_HTML_SINKS,
         { property: "screenshot", message: NO_OTHER_WINDOW },
+        ...["skip", "fixme"].map((property) => ({ property, message: NO_SILENT_SKIP })),
       ],
     },
   },

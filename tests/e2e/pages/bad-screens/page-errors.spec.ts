@@ -26,7 +26,8 @@ test("an error that nobody caught fails the test", async ({ page }) => {
 });
 
 test("a file that does not load fails the test", async ({ page }) => {
-  const heard = page.waitForEvent("console");
+  // Not for the console, where Firefox writes nothing about it.
+  const heard = page.waitForResponse("**/missing.png");
   await page.evaluate(() => {
     document.body.append(Object.assign(new Image(), { src: "/missing.png" }));
   });

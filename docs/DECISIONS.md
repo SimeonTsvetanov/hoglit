@@ -1080,23 +1080,48 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   own files is tested against our own habits. (5) it holds for a packed book and for a folder alike, also for an attack
   that got lost. (6) each is then wrong in one way only, and nothing has to be kept twice. (7) the limits belong to the
   task that opens books (W1-13).
-- 2026-12-23 · W1-10, `core.library` and the lock on storage steps. (1) A title is made fit to be shown: one line, at most 500
-  characters, without control characters, characters that change the direction of writing, and HTML signs and tags left in.
-  Without one the book is called as its file, without the ending of its format, and as a last resort "?". (2) "Tolstoy, Leo"
-  stays as the file writes it. (3) The order of titles is that of the letters in Unicode after capitals, accents and
-  punctuation are taken away, not that of `Intl.Collator`: numbers by their size, Latin, then Cyrillic; "ѝ" is "и", "ё" is "е",
-  "й" is a letter of its own, "ø" is "o" and "æ" is "ae". "The", "A" and "An" as a word in front do not count. (4) A series stands where its name belongs, its books
-  by their number, those without one last. (5) The search wants each typed word as a part of the title, an author or the
-  series, in any order, compared in the same form. (6) Order and search leave out what was taken off the shelf. (7) `book`,
-  `edition` and `file` begin with one storage step, 004. (8) A released step has its fingerprint in `released-steps.json`, by
-  `pnpm steps:record`; a step that is not there and no empty draft fails the tests. Steps that only a book makes anyone write, today
-  004, stand there in a list of their own and may change until a format engine wakes up; then the tests are red until they
-  are recorded, and the privacy page has to name their kinds. (9) `app/test/stored-kinds.test.ts` looked for the saved copies
-  under keys that the storage does not use, so it opened none of them. It is repaired and now counts what it opens.
-  · (1) core has no words, and the name of the file is the only one the reader knows. (2) "Peter Smith, John Doe" are two
-  people, "Martin Luther King, Jr." is one: no rule about the comma holds. (3) a collator differs between browsers, versions
-  and languages, so the shelf would change by itself; no language is asked for the articles, because many files name a wrong
-  one. (4) otherwise a series would lie all over the shelf. (5) nobody types accents and curly quotation marks on a phone.
-  (6) a removed book keeps its record, and one forgotten filter would show it. (7) an import writes all three. (8) WAVE-1 §4
-  says that a step is frozen by the task with which the live app first writes its kind; until then W1-02 may correct it.
-  Not checked: the speed on a real phone; the search in scripts other than Latin, Cyrillic and Greek beyond made-up texts.
+- 2026-12-23 · W1-10, `core.library` and the lock on storage steps. (1) A title is made fit to be shown: one line, at
+  most 500 characters, without control characters, characters that change the direction of writing, and HTML signs and
+  tags left in. Without one the book is called as its file, without the ending of its format, and as a last resort "?".
+  (2) "Tolstoy, Leo" stays as the file writes it. (3) The order of titles is that of the letters in Unicode after
+  capitals, accents and punctuation are taken away, not that of `Intl.Collator`: numbers by their size, Latin, then
+  Cyrillic; "ѝ" is "и", "ё" is "е", "й" is a letter of its own, "ø" is "o" and "æ" is "ae". "The", "A" and "An" as a
+  word in front do not count. (4) A series stands where its name belongs, its books by their number, those without one
+  last. (5) The search wants each typed word as a part of the title, an author or the series, in any order, compared in
+  the same form. (6) Order and search leave out what was taken off the shelf. (7) `book`, `edition` and `file` begin
+  with one storage step, 004. (8) A released step has its fingerprint in `released-steps.json`, by `pnpm steps:record`;
+  a step that is not there and no empty draft fails the tests. Steps that only a book makes anyone write, today 004,
+  stand there in a list of their own and may change until a format engine wakes up; then the tests are red until they
+  are recorded, and the privacy page has to name their kinds. (9) `app/test/stored-kinds.test.ts` looked for the saved
+  copies under keys that the storage does not use, so it opened none of them. It is repaired and now counts what it
+  opens.
+  · (1) core has no words, and the name of the file is the only one the reader knows. (2) "Peter Smith, John Doe" are
+  two people, "Martin Luther King, Jr." is one: no rule about the comma holds. (3) a collator differs between browsers,
+  versions and languages, so the shelf would change by itself; no language is asked for the articles, because many files
+  name a wrong one. (4) otherwise a series would lie all over the shelf. (5) nobody types accents and curly quotation
+  marks on a phone. (6) a removed book keeps its record, and one forgotten filter would show it. (7) an import writes
+  all three. (8) WAVE-1 §4 says that a step is frozen by the task with which the live app first writes its kind; until
+  then W1-02 may correct it.
+  Not checked: the speed on a real phone; the search in scripts other than Latin, Cyrillic and Greek beyond made-up
+  texts.
+- 2026-12-23 · W1-05, three browsers and fewer minutes. (1) Firefox and WebKit run the matrix with its proofs, the
+  storage kit, the window kit and the proof that a test hears a page which complains; on CI by themselves, elsewhere
+  only when asked. (2) They get the size of a window from Playwright, and a script in the page plays the answers of a
+  foldable about hinge and posture. (3) What a browser cannot do stands in one list with its reason; the test still runs
+  and has to fail. (4) Ports are the setting `E2E_PORT`, and each run builds into folders of its own, past Vite's lock,
+  which allows one build of a project at a time. (5) `main` asks GitHub whether CI has passed on the same commit, and
+  then checks nothing again. (6) The CI job `dependencies` (T-03) becomes two steps of `verify`, all browsers share one
+  job, and the drafts of the scaffold are checked at the end of the recipes. (7) Two browser tests run at a time on
+  GitHub. (8) The settings of a tool may import test code. (9) `main` is moved forward with a push, so the rule on
+  `main` asks for green checks and for no pull request.
+  · (1) a cloud session may install no browser. (2) neither has the two APIs, by MDN's data 8.1.14; in Chromium a test
+  compares the played answers with the real ones. (3) a skipped test never says that the browser has learned it. (4)
+  then also two runs in one copy do not meet. (5) a mark in the cache of a branch cannot be read from `main`; the list
+  of runs can, and no fork can write into it. (6) GitHub rounds each job up to a minute: `docs/COSTS.md`. (7) its
+  computers have two processors, and Playwright would use one. (8) they read the ports, and nothing of them ships. (9)
+  the merge button makes a new commit, which would be checked a second time.
+  Left: `scaffold` only when what it needs has changed. It needs nearly everything, so little is won.
+  Found on the way: a window that opens in the very moment in which Chromium ends the old service worker can stay empty,
+  because its page is cut off half-way. Seen in 3 of about 90 tries on one busy processor, always within half a second
+  after the last old window closed. It made a test hang, which now asks the worker and opens no window; the app is
+  unchanged. W1-24, which changes the version in every open window, has to look at this.

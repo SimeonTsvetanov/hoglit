@@ -251,6 +251,22 @@ describe("a browser test", () => {
   });
 });
 
+describe("a browser test that cannot pass", () => {
+  it.each([
+    'test.skip(({ browserName }) => browserName !== "chromium", "quiet");',
+    'test.fixme("a test", () => {});',
+    'test.describe.skip("a group", () => {});',
+    "testInfo.skip();",
+    "const { skip } = testInfo;",
+  ])("is an exception with a reason, and never skipped: %s", async (text) => {
+    expect(await lint(text, BROWSER_TEST)).toEqual(["1 no-restricted-properties"]);
+  });
+
+  it("may be told to fail, as the exceptions do", async () => {
+    expect(await lint("testInfo.fail(true, reason);", BROWSER_TEST)).toEqual([]);
+  });
+});
+
 describe("comments that add types", () => {
   it.each([
     '/// <reference lib="dom" />',

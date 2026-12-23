@@ -15,8 +15,32 @@ A figure marked "not confirmed" is checked at its source before any money is spe
 |---|---|---|---|
 | Tools and packages | open source | licences: `docs/LICENCES.md` | 2026-12-22 |
 | Cloudflare: website, web app, server, mail forwarding | Workers Free plan | 100,000 requests a day; D1: 5 GB, 5 million rows read and 100,000 written a day | 2026-12-22, Cloudflare pricing pages |
-| GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | one run is four jobs: `verify`, `dependencies`, `browser` and `scaffold`. GitHub rounds each job up to a full minute. `scaffold`, which also runs every recipe, takes 3 to 4 minutes, `browser` 4 to 5 and the others 1 to 2. So a run uses 9 to 13 minutes, 0.054 to 0.078 USD: 150 to 220 runs a month. The minutes are estimated from our own machine, to be read again after the first run on GitHub. Each night adds one minute when `main` did not change, and else about three more with today's one module that can be switched off, estimated and not measured on GitHub: 30 to 120 minutes a month, 0.18 to 0.72 USD. Each further such module may add one to two minutes a changed night; with twenty of them a month could take half of the free minutes or more. What to do then: `docs/STACK.md`, "The removal test". Each commit on `main` also publishes the app: one to two more minutes, estimated. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing"; the nights: 2026-12-23 |
+| GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | about 18 minutes a commit, "The minutes of GitHub" below. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing" |
 | AI voices and gamebooks | the reader uses an own key (BYOAI) | none for us | decision F2 |
+
+### The minutes of GitHub
+
+GitHub rounds each job up to a full minute. "Before" was read on GitHub on 2026-12-23: 69 runs in 19 hours used 447
+minutes, more than a fifth of a month. "Now" is estimated from it and from times on two processors of our own machine.
+
+| Job, for one commit | Before, measured | Now, estimated |
+|---|---|---|
+| `verify`, now with licences and audit | 165 to 171 s: 3 minutes | 3 |
+| `dependencies` | 12 to 14 s: 1 | a step of `verify` |
+| `scaffold`, with every recipe | 321 to 419 s: 6 to 7 | 4 to 5, because the long check at its end runs once and not twice |
+| `browser` | 386 to 409 s, Chromium alone: 7 | 7 to 9 with Firefox and WebKit, because two tests run at a time |
+| all of it again, when `main` moves to the commit | 17 to 18 | 1, because `main` asks whether the commit has passed. Only when `main` is moved forward to that commit; one that the merge button of GitHub makes costs all of it again |
+| Publish | 46 s: 1 | 1 |
+| **Together** | **35 to 37, 0.21 to 0.22 USD** | **16 to 19, 0.10 to 0.11 USD** |
+
+So 2,000 minutes are enough for 105 to 125 commits a month instead of 55, before the nights. A push that repairs a red
+run costs its 14 to 17 minutes again. The new times are to be read on GitHub after the first runs, and this table
+corrected.
+
+Each night adds one minute when `main` did not change, and else about three more with today's one module that can be
+switched off, estimated on 2026-12-23: 30 to 120 minutes a month, 0.18 to 0.72 USD. Each further such module may add one
+to two minutes a changed night; with twenty of them a month could take half of the free minutes or more. What to do
+then: `docs/STACK.md`, "The removal test".
 
 ## Ahead
 

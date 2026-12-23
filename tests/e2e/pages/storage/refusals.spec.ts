@@ -1,7 +1,8 @@
 // The IndexedDB body when the browser says no. Most tests make the browser itself refuse, close or wait. Those that replace
 // a method of `IDBObjectStore` play a failure that no browser gives on demand. Each asks that the call answers in time and,
 // where the failure ends, that a later call works again.
-import { type CDPSession, expect, type JSHandle, type Page, test } from "@playwright/test";
+import type { CDPSession, JSHandle, Page } from "@playwright/test";
+import { expect, test } from "../../support/test.ts";
 
 const save = (page: Page, chapter: number) =>
   page.evaluate((it) => window.storagePage.savePlace(it), chapter);

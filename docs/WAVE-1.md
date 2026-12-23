@@ -158,7 +158,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 ### W1-24 · A new version says so
 - Goal: a quiet line "A new version is ready" and one button; without it Moni looks at yesterday's app
 - Files: `app/service-worker/*`, `app/src/shell/layers/*`, `tests/e2e/shipped/*`
-- Reading list: PLAN §11 points 11 and 12; `STACK.md`, "The first screen and the built app"
+- Reading list: PLAN §11 points 11 and 12; `STACK.md`, "The first screen and the built app"; `DECISIONS.md`, 2026-12-23, W1-05, "Found on the way": a window that stays empty
 - Acceptance: with two builds the line appears, one tap gives the new one in every window, files never mix · without the tap nothing reloads · the same screen is open afterwards · never shown over a screen of the layer `full` (a book)
 - Depends on: T-26
 ### W1-25 · `shell.recorder`

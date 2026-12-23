@@ -1,12 +1,14 @@
-// `pnpm test:recipes`: follows every recipe of docs/EXTENDING.md in one copy of this repository, one after the other, and
-// at the end runs the whole of `pnpm verify` on all that they added.
+// `pnpm test:recipes`: follows every recipe of docs/EXTENDING.md in one copy of this repository, one after the other. At
+// the end it adds one draft of everything that the scaffold commands write, and runs the whole of `pnpm verify` on it all:
+// one long check for both, because `pnpm test:scaffold` alone would run the same one again.
 //
 // Usage: node scripts/recipe-test.ts [name of a recipe]
-// With a name it follows the recipes before that one, proves only that one, and leaves out `pnpm verify`.
+// With a name it follows the recipes before that one, proves only that one, and leaves out the drafts and `pnpm verify`.
 import { existsSync, readFileSync } from "node:fs";
 import { findGaps, SOCKET_PLAN } from "./recipes/find-gaps.ts";
 import { readRecipes, type Recipe, RECIPES } from "./recipes/read-recipes.ts";
 import { followSteps, runRecipe } from "./recipes/run-recipe.ts";
+import { draftEverything } from "./scaffold/draft-everything.ts";
 import { readModulePlan } from "./scaffold/module-plan.ts";
 import { openRepository } from "./scaffold/repository.ts";
 import { SOCKETS } from "./scaffold/sockets.ts";
@@ -51,12 +53,17 @@ function followInCopy(recipes: readonly Recipe[], wanted: Recipe | undefined): v
     succeed(copy.run("git", "init", "--quiet")); // to go back to an earlier state between two tries
     if (wanted === undefined) {
       for (const recipe of recipes) prove(recipe, copy);
+      draftEverything(
+        copy,
+        SOCKETS.filter(({ name }) => !recipes.some((recipe) => isDraftOf(name, recipe))),
+      );
       const { status, output } = copy.run("pnpm", "verify");
       process.stdout.write(output);
       if (status !== 0) {
         throw new ExpectedFailure(
-          "The recipes work one by one, but `pnpm verify` above fails on all that they added. A step is missing in one of " +
-            `them: the file it names tells which. When it names nothing of a recipe, look at \`pnpm verify\` here first.`,
+          "The recipes work one by one, but `pnpm verify` above fails on all that they added. The file it names tells what " +
+            "to repair: a recipe in which a step is missing, or, when made-up stands in its name, a template of the " +
+            "scaffold, which `pnpm test:scaffold` tries alone. When it is neither, look at `pnpm verify` here first.",
         );
       }
       return;
@@ -68,6 +75,17 @@ function followInCopy(recipes: readonly Recipe[], wanted: Recipe | undefined): v
   } finally {
     copy.remove();
   }
+}
+
+/**
+ * Says whether a recipe is the command of this socket and nothing more, so that the copy holds such a draft already. A
+ * second one would prove nothing new. But it would add one line more to the card of the module, and a card that is just
+ * short enough for `pnpm verify` would be too long here.
+ */
+function isDraftOf(socket: string, { steps, needsHand }: Recipe): boolean {
+  const [action, ...more] = steps.flat();
+  if (action === undefined || more.length > 0 || needsHand || !("command" in action)) return false;
+  return action.command.startsWith(`pnpm new:piece ${socket} `);
 }
 
 function prove(recipe: Recipe, copy: RepositoryCopy): void {

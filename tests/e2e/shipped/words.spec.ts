@@ -2,6 +2,13 @@
 // browser, in app/src/shell/words/words-store.test.ts.
 import { expect, test } from "../support/test.ts";
 
+declare global {
+  interface Window {
+    /** What the titles of the open screens said, each time that one of them changed. */
+    seenTitles: string[];
+  }
+}
+
 /** The built word files, whatever module they belong to. */
 const WORD_FILES = /assets\/(en|bg)-.*\.js/;
 
@@ -24,21 +31,24 @@ for (const [locale, title] of [
 
 test("a language changes every open screen at once, without a gap", async ({ page }) => {
   await page.goto("/#main.settings");
-  const settings = page.locator('[data-screen="main.settings"] h1');
-  await expect(settings).toHaveText("Settings");
-  await settings.evaluate((heading) => {
-    const seen: (string | null)[] = [];
-    Object.assign(window, { seen });
-    new MutationObserver(() => seen.push(heading.isConnected ? heading.textContent : null)).observe(
-      document.body,
-      { childList: true, subtree: true, characterData: true },
-    );
+  const titles = page.locator('[data-screen="main.settings"] h1, [data-screen="main.shelf"] h1');
+  await expect(titles).toHaveText(["Shelf", "Settings"]);
+  await titles.evaluateAll((headings) => {
+    const read = () => headings.map((one) => (one.isConnected ? one.textContent : "gone")).join();
+    window.seenTitles = [read()];
+    new MutationObserver(() => {
+      const now = read();
+      // Much else is drawn meanwhile, such as a section of Settings that comes late: only another title counts.
+      if (now !== window.seenTitles.at(-1)) window.seenTitles.push(now);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
   await page.getByRole("button", { name: "Български" }).click();
-  await expect(settings).toHaveText("Настройки");
-  await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Рафт");
-  const seen = await page.evaluate(() => (window as unknown as { seen: unknown[] }).seen);
-  expect(new Set(seen)).toEqual(new Set(["Настройки"]));
+  await expect(titles).toHaveText(["Рафт", "Настройки"]);
+  // One step for both: no title is gone for a moment, and no screen is still in the old language.
+  expect(await page.evaluate(() => window.seenTitles)).toEqual([
+    "Shelf,Settings",
+    "Рафт,Настройки",
+  ]);
 });
 
 test("of two choices whose files are slow, the last one wins, also on a screen that opens meanwhile", async ({

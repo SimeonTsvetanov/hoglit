@@ -19,15 +19,51 @@ on:
 permissions:
   contents: read
 
-# A newer push to a branch makes its running check pointless: stop it. On `main` every commit is checked to the end,
-# so each one is a group of its own: in a shared group a third push would also cancel the one that waits.
+# A newer push to a branch makes its running check pointless: stop it. On `main` no run is stopped, because `Publish`
+# waits for each of them. So each commit is a group of its own: in a shared group a third push would also cancel the one
+# that waits.
 concurrency:
   group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Is the code right? The same command as on a developer's computer.
+  # Was this very commit checked before? A commit comes to `main` from a branch, where CI has usually passed on it. Then the
+  # other jobs are left out, and this run ends green after a minute, which `Publish` waits for: publish.yml.
+  #
+  # The answer comes from GitHub's own list of runs, not from a mark that a run leaves behind: a cache written on a branch
+  # cannot be read from `main`. Only a run counts that a push to this repository started and in which every job passed.
+  # So a pull request from a fork cannot make one, whatever its code does. Without an answer everything is checked.
+  passed-before:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read # the list of runs, and nothing else: no code of ours runs here
+    outputs:
+      answer: ${{ steps.ask.outputs.answer }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A call that hangs is no answer either. The limit of the job would end it with a red run, and nothing is published
+        # after one, though every check may have passed.
+        run: |
+          runs=$(timeout 60 gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f head_sha="$GITHUB_SHA" -f event=push -f status=success \
+            --jq '.workflow_runs[] | select(.head_repository.full_name == env.GITHUB_REPOSITORY) | .html_url') || runs=""
+          if [ -n "$runs" ]; then
+            echo "answer=yes" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Checked before::Every check passed on this commit in ${runs%%$'\n'*}"
+          else
+            echo "::notice title=Checked now::No earlier run of CI passed on this commit, or GitHub did not say, so all checks run."
+          fi
+
+  # Is the code right? The same command as on a developer's computer. And may we use what we install, and is it safe?
+  # The two short questions are asked here because a job of their own costs a whole minute for its three seconds.
   verify:
+    needs: passed-before
+    # Also when the job above was left out, as on every branch, or failed: only a clear yes saves the checks.
+    if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,23 +72,17 @@ jobs:
           persist-credentials: false # no later step talks to GitHub, so none gets the token
       - uses: ./.github/actions/setup
       - run: pnpm verify
-
-  # May we use what we install, and is it safe? A job of its own, because the answer can change on a day when
-  # our code did not: a red check then says at once where to look.
-  dependencies:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+      # Also after a red step: these answers can change on a day when our code did not, so each is told by itself.
       - run: pnpm licences:check
-      - run: pnpm audit # last, because it asks the registry: when that fails, the licences are already checked
+        if: ${{ !cancelled() }}
+      - run: pnpm audit
+        if: ${{ !cancelled() }}
 
   # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
   # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
   scaffold:
+    needs: passed-before
+    if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -60,13 +90,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm test:scaffold
-      - run: pnpm test:recipes
+      - run: pnpm test:recipes # with the drafts of `pnpm test:scaffold`, so that `pnpm verify` runs once for both
 
-  # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer.
+  # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer. All browsers
+  # share it: they need the same set-up and the same two builds, and each job more would be paid up to a full minute.
   browser:
+    needs: passed-before
+    if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

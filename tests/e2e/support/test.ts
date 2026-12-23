@@ -1,20 +1,36 @@
 // The `test` and `expect` of every browser test. Import them from here and not from Playwright.
 import { expect, test as base } from "@playwright/test";
+import { whyItFails } from "./exceptions.ts";
 
 /**
  * Playwright's `test`, which also fails when the page itself complains: an error in the console, an error that nobody
- * caught, a file that did not load, or something that the security policy refused.
+ * caught, a file that did not load, or something that the security policy refused. A page that a test opens by itself, with
+ * `context.newPage()`, is not watched.
  *
- * Only a page that a test opens by itself, with `context.newPage()`, is not watched.
+ * A test on the list of ./exceptions.ts has to fail in the browsers named there.
  */
-export const test = base.extend<{ failOnErrors: undefined }>({
+export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined }>({
+  exceptions: [
+    async ({ browserName }, use, testInfo) => {
+      const reason = whyItFails(testInfo.title, browserName);
+      testInfo.fail(reason !== undefined, reason);
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   failOnErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
-      // Chromium writes a missing file and a broken policy into the console, so this hears them too.
+      // A broken policy is written into the console too, and in Chromium and WebKit also a missing file. Firefox says
+      // nothing about that one, so the answers of the server are heard as well.
       page.on("console", (message) => {
         if (message.type() === "error") {
           errors.push(`${message.text()} (${message.location().url})`);
+        }
+      });
+      page.on("response", (response) => {
+        if (response.status() >= 400) {
+          errors.push(`The server answered ${String(response.status())} (${response.url()})`);
         }
       });
       page.on("pageerror", (error) => {

@@ -1,7 +1,7 @@
 // The IndexedDB body keeps every promise of the storage kit in a real browser. Playwright gives each test a browser
 // context of its own, so each promise begins with an empty database.
 import { STORAGE_KIT } from "@app/platform/storage/kit";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../../support/test.ts";
 
 test.beforeEach(({ page }) => page.goto("/storage/"));
 

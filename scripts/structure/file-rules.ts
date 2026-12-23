@@ -1,7 +1,7 @@
 // The rules about one file: where it lies, what it is called, how long it is and what it reaches for.
 import { posix } from "node:path";
 import { filesBehindDoors } from "./packages.ts";
-import { isInside, isTestPath } from "./paths.ts";
+import { isInside, isTestPath, isToolSettings } from "./paths.ts";
 import { layerOf } from "./repository.ts";
 import { describeFile, judgeEveryImport, reachedPath, type Rule } from "./rule.ts";
 
@@ -40,12 +40,13 @@ export const kits: Rule = {
   },
 };
 
-/** The app never loads a test or the made-up data of one. */
+/** The app never loads a test or the made-up data of one. The settings of a tool, such as Playwright, never ship either. */
 export const testCode: Rule = {
   name: "test code",
-  find: judgeEveryImport((imported, { isTest }) => {
+  find: judgeEveryImport((imported, { path, isTest }) => {
     const reached = reachedPath(imported);
-    if (isTest || reached === undefined || !isTestPath(reached)) return undefined;
+    if (reached === undefined || !isTestPath(reached)) return undefined;
+    if (isTest || isToolSettings(path)) return undefined;
     return `${reached} is test code, which never ships. Move the shared part into a file of its own.`;
   }),
 };

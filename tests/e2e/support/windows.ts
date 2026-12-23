@@ -1,7 +1,7 @@
-// The windows the app is tested in, and how a test gives one to a page. Playwright's own `setViewportSize` knows neither a
-// hinge nor a posture, so both go through the DevTools protocol of Chromium.
+// The windows the app is tested in, and how a test gives one to a page and takes a picture of it, in every browser.
 import type { WindowShape } from "@app/platform/window";
-import type { CDPSession, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { devTools, playwrightAlone, type WindowTools } from "./window-tools.ts";
 
 /** One window the app is tested in. */
 export interface TestWindow {
@@ -50,48 +50,24 @@ export const TEST_WINDOWS: readonly TestWindow[] = [
   { name: "monitor", shape: flat(1700, 1000), pageCount: 2 },
 ];
 
-/** One session per page: a window given through one session is not taken back through another. */
-const sessions = new WeakMap<Page, Promise<CDPSession>>();
-
-function sessionOf(page: Page): Promise<CDPSession> {
-  const kept = sessions.get(page) ?? page.context().newCDPSession(page);
-  sessions.set(page, kept);
-  return kept;
-}
+/** Only Chromium has the DevTools protocol, and only there can the browser itself have a hinge. */
+const toolsFor = (page: Page): WindowTools =>
+  page.context().browser()?.browserType().name() === "chromium" ? devTools : playwrightAlone;
 
 /**
- * Gives the page this window. Resolves when the browser has it; the page may hear of it a moment later.
+ * Gives the page this window. Resolves when the browser has it; the page may hear of it a moment later. The first time
+ * before the page is opened: ./played-foldable.ts cannot get into an open one.
  *
  * @example
  * await setWindow(page, OPEN_FOLD);
+ * await page.goto("/app/");
  * await expect(page.locator("main")).toHaveAttribute("data-pages", "2");
  */
-export async function setWindow(
-  page: Page,
-  { width, height, hinge, posture }: WindowShape,
-): Promise<void> {
-  const session = await sessionOf(page);
-  await session.send("Emulation.setDevicePostureOverride", {
-    posture: { type: posture === "halfOpen" ? "folded" : "continuous" },
-  });
-  await session.send("Emulation.setDeviceMetricsOverride", {
-    width,
-    height,
-    deviceScaleFactor: 1,
-    mobile: true,
-    ...(hinge && {
-      displayFeature: {
-        orientation: hinge.runs === "down" ? "vertical" : "horizontal",
-        offset: hinge.start,
-        maskLength: hinge.size,
-      },
-    }),
-  });
+export function setWindow(page: Page, shape: WindowShape): Promise<void> {
+  return toolsFor(page).setWindow(page, shape);
 }
 
-/** Takes a picture of the window as it stands. `page.screenshot()` would first give the page another window. */
-export async function takePicture(page: Page): Promise<Buffer> {
-  const session = await sessionOf(page);
-  const { data } = await session.send("Page.captureScreenshot", { format: "png" });
-  return Buffer.from(data, "base64");
+/** Takes a picture of the window as it stands. `page.screenshot()` could first give the page another window. */
+export function takePicture(page: Page): Promise<Buffer> {
+  return toolsFor(page).takePicture(page);
 }

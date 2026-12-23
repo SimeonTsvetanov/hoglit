@@ -5,25 +5,52 @@ is a unit test beside its code. `pnpm verify` does not run these tests; `pnpm e2
 
 ```bash
 pnpm exec playwright install --no-shell chromium      # once
-pnpm e2e                                   # all of them
+pnpm e2e                                   # all of them, in Chromium
 pnpm e2e --project matrix                  # one group: pages, matrix or shipped
 pnpm e2e --project matrix -g "main.shelf"  # the tests with this in their name
 pnpm e2e --debug tests/e2e/pages/app       # step by step, in a window one can see
 ```
 
-One run at a time on a computer: a second one finds the two ports taken and stops.
+**Two runs at once**, from two copies of the repository or from one: give the second a port of its own. It takes that
+one and the next, and builds and writes its pictures into folders with the number in their names.
+
+```bash
+E2E_PORT=4390 pnpm e2e                     # without it: 4290 and 4291
+E2E_BROWSERS="firefox webkit" pnpm e2e     # other browsers; first `pnpm exec playwright install firefox webkit`
+```
 
 ## What lies where
 
 | Folder | Holds |
 |---|---|
-| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error fails its test. `windows.ts`, the test windows and the camera |
+| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
 | `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
 | `matrix/` | the **screen matrix**, below |
-| `shipped/` | specs of the app as it ships, from `app/dist`: security policy, offline, size |
+| `shipped/` | specs of the app as it ships: security policy, offline, size |
 
-**A new test page** is a folder with `index.html` and `page.ts`, a line in `pages/vite.config.ts`, and one line for
-`page.ts` and for each spec under `entries` in `structure.config.json`.
+**A new test page** is a folder with `index.html` and `page.ts`, and a line in `pages/vite.config.ts`.
+
+## Three browsers
+
+Chromium runs everything. **Firefox and WebKit**, the browser inside Safari, run what depends on the browser most: the
+screen matrix with its proofs, the storage kit with its failures, the window kit, and the proof that a test hears a page
+which complains. They do so on CI, where `pnpm e2e` takes all three by itself. A cloud session may install no browser, so
+there `pnpm e2e` is Chromium alone.
+
+**A spec joins them** with a line in `SPECS_FOR_EVERY_BROWSER` in `support/run-settings.ts`.
+
+**What a browser cannot do** stands in `support/exceptions.ts`, each test with its reason. Nothing is skipped: lint
+refuses `skip` and `fixme` in this folder. Such a test still runs and has to fail. If it passes, it is red with "Expected
+to fail, but passed": then take its line out. `support/exceptions.test.ts`, a part of `pnpm verify`, asks Playwright for
+its list of tests: it refuses an exception that names no test, and a test of the matrix or the kits that runs in Chromium
+only.
+
+**The windows** are the same in all three. Playwright sets the size. A hinge and a posture exist in Chromium only; for
+the others `support/played-foldable.ts` puts into the page what the browser of a foldable would answer to a script. So
+the app divides its pages there as well, and what is seen is how that browser draws them. What it does not show: that a
+real Firefox or Safari tells of a hinge, which today neither does. A style file that asks for a hinge would find none;
+ours leave that to `platform.window`. In Chromium `pages/window/played-foldable.spec.ts` compares the played answers
+with the real ones.
 
 ## The screen matrix
 
@@ -60,9 +87,11 @@ and text at 200 %.
 So never tried on a screen: 200 % in any window but the smallest, and the last four checks with larger text (`textSize` doubles the
 letters itself). Nothing else is left out.
 
-On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each: 50 s, two at a time, on a
-busy computer with 4 cores; the proofs of the checks take 40 s more. The time grows with every screen and look. When it
-hurts, divide the tests between computers with `--shard=1/4`; do not leave a combination out without changing this table.
+On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each in Chromium: 50 s, two at
+a time, on a busy computer with 4 cores; the proofs of the checks take 40 s more. On CI Firefox and WebKit run them all
+too. The time grows with every screen and look. When it hurts, `--shard=1/4` divides the tests between computers, but each
+of these is one more job, paid up to a full minute (`docs/COSTS.md`). Do not leave a combination out without changing this
+table.
 
 ## When a test is red
 
@@ -75,8 +104,8 @@ The message has one sentence for each fault: what is wrong, where, and what to d
   attachment #1: cut (image/png)   test-results/…/cut-….png
 ```
 
-A ✘ alone is not yet red: four proofs have to fail, and Playwright draws them so and counts them as passed. What counts
-is the list at the end.
+A ✘ alone is not yet red: some tests have to fail, the proofs and the exceptions of a browser. Playwright draws them so and
+counts them as passed. What counts is the list at the end.
 
 Read from the top: language, screen, look, window; then the check and the text size. The picture shows the window as
 the screen opens; what a sentence names can lie further down. To see it yourself:
@@ -113,4 +142,5 @@ correct the check. Never make an exception for one screen.
 - A tick box or radio button that shows itself by a shadow or its `::before` alone. `focusRing` takes it for a clear one, for
   which something else is drawn, and is content with a ring as long as the one around 24x24 px.
 - Text that lies half under a line or a shadow, a word broken in the middle, two buttons without a gap. A person looks.
-- A walk backwards with Shift+Tab, WCAG text spacing, a real screen reader, Safari and Firefox, a real phone.
+- A walk backwards with Shift+Tab, WCAG text spacing, a real screen reader, a real phone, Safari on an iPhone or a Mac
+  (WebKit on Linux has its engine, but other fonts and other keys).

@@ -266,7 +266,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | a feature can be switched off | the app starts once per feature with it off; reading still works, except with `engine.epub` off (`DECISIONS.md`, 2026-12-23, wave 1, answer 7) |
 | a feature can be removed | nightly, `pnpm test:removal`: delete its folder and its lines, then type check, build, unit tests and every screen in a browser |
 | a new piece fits its socket | the kit of that socket |
-| the recipes work, and no socket is without one | `pnpm test:recipes`, in the CI job `scaffold`: each recipe of `docs/EXTENDING.md` in a copy of the repository, then `pnpm verify` on all of them |
+| the recipes work, and no socket is without one | `pnpm test:recipes`, in the CI job `scaffold`: each recipe of `docs/EXTENDING.md` in a copy of the repository, then `pnpm verify` on all of them and on one draft of everything that the scaffold writes |
 | old data still opens | a saved copy of every released storage version is opened in a test |
 | released storage steps never change | their fingerprints are recorded at release, `pnpm steps:record`; a changed one fails, and so does a new one that nobody has recorded (`docs/STACK.md`, "The lock on storage steps") |
 | unknown fields survive | property test: a record with extra fields goes in, out and through sync unchanged |

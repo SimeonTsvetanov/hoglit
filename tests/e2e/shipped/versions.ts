@@ -7,11 +7,12 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { RUN } from "../support/run-settings.ts";
 
 const APP = fileURLToPath(new URL("../../../app", import.meta.url));
 
 /** The version that ships, already built for the other tests. */
-export const TODAY: string = join(APP, "dist");
+export const TODAY: string = RUN.shippedApp.folder;
 
 /**
  * Builds the next version into a folder of its own and returns the folder. In it the English word files say "Shelf 2" and

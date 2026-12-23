@@ -9,13 +9,9 @@ async function waitUntilKept(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 }
 
-/**
- * Says, in the page, whether a new version is kept and waits. Ask it through `expect.poll`: `page.waitForFunction` takes
- * the promise of an async function for a yes.
- */
-async function hasWaitingWorker(): Promise<boolean> {
-  const registration = await navigator.serviceWorker.getRegistration();
-  return registration?.waiting != null;
+/** Says how far a service worker is, inside the worker: "installed" while it waits, "activated" once it serves the app. */
+function stateOfWorker(): string {
+  return (self as unknown as { serviceWorker: ServiceWorker }).serviceWorker.state; // because the types are those of a page
 }
 
 /** The title of the shelf. For a new reader the first run lies over it. */
@@ -75,8 +71,11 @@ test.describe("a new version", () => {
     await waitUntilKept(first);
 
     server.serve = () => tomorrow;
+    const nextWorker = context.waitForEvent("serviceworker");
     const second = await openShelf(context, server.address);
-    await expect.poll(() => second.evaluate(hasWaitingWorker)).toBe(true);
+    // The browser takes its time before it looks for a new version. So the limit counts from the moment it has found one.
+    const worker = await nextWorker;
+    await expect.poll(() => worker.evaluate(stateOfWorker)).toBe("installed");
     // The settings come only now, and the server no longer has the old ones.
     for (const page of [first, second]) {
       await page.getByRole("button", { name: "Settings" }).click();
@@ -84,14 +83,11 @@ test.describe("a new version", () => {
     }
     await Promise.all([first.close(), second.close()]);
 
-    // The browser lets the new worker begin a moment after the last window has gone, so an early one is still old.
-    await expect(async () => {
-      const early = await openShelf(context, server.address);
-      const title = await titleOf(early).textContent();
-      await early.close();
-      expect(title).toBe("Shelf 2");
-    }).toPass();
+    // The browser lets the new worker begin a moment after the last window has gone. The worker is asked and not a window:
+    // one that opens while Chromium ends the old worker can stay empty for ever, because its page is cut off half-way.
+    await expect.poll(() => worker.evaluate(stateOfWorker)).toBe("activated");
     const third = await openShelf(context, server.address);
+    await expect(titleOf(third)).toHaveText("Shelf 2");
     await third.getByRole("button", { name: "Settings 2" }).click();
     await expect(third.getByRole("heading", { name: "Settings 2" })).toBeVisible();
     // Nothing of the old version stays on the device.

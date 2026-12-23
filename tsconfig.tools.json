@@ -18,11 +18,13 @@
     "docs/architecture/modules.mjs"
   ],
   // A script that checks or generates from the contracts imports them through their door; app/test and the
-  // scaffold read the module list, a test of the scaffold also the kit of a socket.
+  // scaffold read the module list, a test of the scaffold also the kit of a socket. The settings of the browser tests read
+  // what was chosen for a run.
   "references": [
     { "path": "./packages/core" },
     { "path": "./packages/platform" },
     { "path": "./app" },
-    { "path": "./samples" }
+    { "path": "./samples" },
+    { "path": "./tests/e2e" }
   ]
 }

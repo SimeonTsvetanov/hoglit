@@ -120,6 +120,12 @@ describe("test code", () => {
     ]);
   });
 
+  it("may be used by the settings of a tool, which do not ship", () => {
+    const files = { "vitest.config.ts": 'import "./tests/ports.ts";', "tests/ports.ts": "" };
+
+    expect(findFailuresExceptDeadFiles(files)).toEqual([]);
+  });
+
   it("may use other test code", () => {
     const files = { "edge/test/a.test.ts": 'import "./shared.ts";', "edge/test/shared.ts": "" };
 

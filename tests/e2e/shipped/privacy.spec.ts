@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import { setTextSize, SMALLEST_WINDOW } from "../matrix/open-screen.ts";
 import { runChecks } from "../matrix/run-checks.ts";
 import { DRAWING_CHECKS, loadBrowserChecks, SCREEN_CHECKS } from "../matrix/screen-checks.ts";
+import { RUN } from "../support/run-settings.ts";
 import { expect, test } from "../support/test.ts";
 import { OPEN_FOLD, setWindow, TEST_WINDOWS } from "../support/windows.ts";
 
@@ -108,16 +109,14 @@ test("the link follows a language that is chosen in the first run", async ({ pag
 test.describe("looks right", () => {
   test.use({ serviceWorkers: "block" }); // or the worker answers for the script of the checks
 
-  /** Where playwright.config.ts serves the test pages, and with them the checks. */
-  const TEST_PAGES = "http://localhost:4190";
   const { cut, covered, contrast, targets, rest, focusRing, textSize } = SCREEN_CHECKS;
 
   /** Opens the page with the checks, which the test pages have and the app does not. */
   async function openWithChecks(page: Page, language: AppLanguage): Promise<void> {
-    // The page itself has no script, so every script that is asked for belongs to the checks.
+    // The page itself has no script, so every script that is asked for belongs to the checks. The test pages have them.
     await page.route("**/*.js", async (route) => {
       const { pathname } = new URL(route.request().url());
-      await route.fulfill({ response: await page.request.get(`${TEST_PAGES}${pathname}`) });
+      await route.fulfill({ response: await page.request.get(RUN.testPages.address + pathname) });
     });
     await page.goto(privacyPath(language));
     await loadBrowserChecks(page);

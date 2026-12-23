@@ -78,7 +78,8 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
 - **Supported browsers:** Chrome, Edge and Android's WebView from 119, Safari from 17.4, also on the iPhone, Firefox from
   121. They are the first with `Promise.withResolvers` and `Object.groupBy`, the newest calls of ES2024 that a screen is
   likely to use. The styles need less: their size containers came with 105, 16 and 110, and Vite writes nested rules out.
-  Read on 2026-12-23 in MDN's compatibility data, 8.1.14. Only Chromium is tried: Safari and Firefox are not.
+  Read on 2026-12-23 in MDN's compatibility data, 8.1.14. Tried are the newest Chromium, Firefox
+  and WebKit that Playwright brings, not the oldest ones named here.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
@@ -94,6 +95,12 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
 `pnpm e2e` runs the specs in `tests/e2e/pages`, `matrix` and `shipped` with Playwright; `playwright.config.ts` is its one
 settings file. It is not a step of `pnpm verify`, which has to work without a browser; in CI it is the job `browser`.
 `tests/e2e/removed` belongs to `pnpm test:removal`, with settings of its own in `scripts/removal/playwright.config.ts`.
+
+**Browsers.** Chromium runs every test, Firefox and WebKit those of `SPECS_FOR_EVERY_BROWSER` in
+`tests/e2e/support/run-settings.ts`. `CI` makes the difference: there all three run, elsewhere Chromium alone.
+`E2E_BROWSERS="firefox webkit"` names others, `E2E_PORT` gives a run the first of its two ports, so that two can go on at
+once; the same file reads both. What a browser cannot do is an exception with its reason in
+`tests/e2e/support/exceptions.ts`. How all this works: `tests/e2e/README.md`, "Three browsers".
 
 **Before the first run** on a computer: `pnpm exec playwright install --no-shell chromium`. In a cloud session the
 browser is there already, at the path that `playwright.config.ts` names, and nothing may be downloaded. It can be older
@@ -111,17 +118,14 @@ the app. `tests/e2e/README.md` describes all three projects.
 each test an empty browser context. One test runs a broken body and expects the failure; without it a runner that runs
 nothing would be green.
 
-**What the storage tests do not prove.** They run in Chromium on Linux only. Not tried: Safari and Firefox, and so the
-"lost connection" of Safari on an iPhone; a real phone; a power cut (Chromium calls a write kept when the operating
-system has it, before it is on the disk). A full disk is a lowered quota. Three failures are played by the test, because
-no browser does them on demand: a write that is refused, a transaction that is ended, and a disk that fills up in the
-middle of a request.
+**What the storage tests do not prove.** They run on Linux only. WebKit there is the engine of Safari and not Safari, so
+the "lost connection" on an iPhone is not tried. Nor are a real phone and a power cut (Chromium calls a write kept when
+the operating system has it, before it is on the disk). A full disk is a lowered quota. Three failures are played by the
+test, because no browser does them on demand: a write that is refused, a transaction that is ended, and a disk that
+fills up in the middle of a request.
 
-**Another browser** is one project in the config, and in CI what "The browser of CI" says below. Firefox and WebKit join
-when the screens are tested in them (T-17). The tests that use `Storage.overrideQuotaForOrigin` or
-`Storage.clearDataForOrigin` stay in Chromium, which alone has them.
-
-**`Found another Vite preview process`:** a run was killed before it could end its server. End the process it names.
+**`… is already used`:** another run has the port; give this one its own with `E2E_PORT`. When none is running, a run
+was killed before it could end its server: end the process that listens there.
 
 ## The first screen and the built app
 
@@ -504,9 +508,10 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 **A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
 
 **Test code** is a file named `*.test.*`, `*.spec.*` or `*.fixture.*`, and everything in a folder `test/`, `tests/` or
-`e2e/`, data too. Code that ships may not import it, and a file that only tests import is dead. So whatever only tests
-use, a kit for example, lies in such a folder. The package `samples/` is test code as a whole. It lies in no layer, and yet
-the tests of a layer may import it, by its door only.
+`e2e/`, data too. Code that ships may not import it; the settings of a tool, `*.config.*`, may, because they do not
+ship. A file that only tests import is dead. So whatever only tests use, a kit for example, lies in such a folder. The
+package `samples/` is test code as a whole. It lies in no layer, and yet the tests of a layer may import it, by its door
+only.
 
 **Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser, Node's
 modules, the clock and random numbers in core, and `/// <reference … />` in every file. Core uses no `Date` at all, not
@@ -574,9 +579,12 @@ result.
 
 **The proof** is a copy of the repository with a draft of a module in every layer and of a piece for every socket.
 `scripts/scaffold/commands.test.ts` runs lint and the tests on what was written, and the type-check, the structure
-check and the build on everything: 16 seconds, inside `pnpm test`. `pnpm test:scaffold` runs the whole of `pnpm verify`
-there, in about 40 seconds, as a CI job. In the copy `commands.test.ts` is empty; it would otherwise copy itself
-without end.
+check, the documentation check and the build on everything: about 20 seconds, inside `pnpm test`. `pnpm test:scaffold`
+runs the whole of `pnpm verify` there; on CI `pnpm test:recipes` does the same at its end, without the pieces that a
+recipe has drafted already. In the copy `commands.test.ts` is empty; it would otherwise copy itself without end.
+
+**One card needs a free line.** A drafted body adds a line to the card of `platform.storage`, so that card may have 39
+lines and not 40. With 40 the documentation check passes here and fails in the copy, so `commands.test.ts` turns red.
 
 ## The removal test
 
@@ -620,10 +628,10 @@ the modules.
 
 `pnpm test:recipes` (`scripts/recipe-test.ts`, `scripts/recipes/`) follows every recipe of `EXTENDING.md` in one copy of
 this repository. It reads the document itself; how a recipe is written stands at its top. For each recipe it does the
-steps, runs the proof, and then goes back and leaves out each step that a claim under "Forgotten" names: the command has to
-fail with those words. A recipe stays in the copy for the next one, unless it has a part "By hand". At the end
-`pnpm verify` runs on all that they added. `pnpm test:recipes A look` tries one recipe, only follows those before it, and
-leaves out `pnpm verify`.
+steps, runs the proof, and then goes back and leaves out each step that a claim under "Forgotten" names: the command has
+to fail with those words. A recipe stays in the copy for the next one, unless it has a part "By hand". At the end one
+draft of everything that the scaffold commands write is added, and `pnpm verify` runs on it all. `pnpm test:recipes A
+look` tries one recipe, only follows those before it, and leaves out `pnpm verify`.
 
 **Time.** About a minute for the recipes and 40 seconds for `pnpm verify`, on a computer with four cores; twice that when it
 is busy.
@@ -651,10 +659,28 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 
 | Check | Runs | Red means |
 |---|---|---|
-| `verify` | `pnpm verify` | the code is not right |
-| `dependencies` | `pnpm licences:check`, `pnpm audit` | a package may not be used, or has a known weakness |
-| `scaffold` | `pnpm test:scaffold`, `pnpm test:recipes` | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
-| `browser` | `pnpm e2e` | something does not work in a real browser, or only at the second try |
+| `verify` | `pnpm verify`, then `pnpm licences:check` and `pnpm audit` | the step tells: the code is not right; or a package may not be used, or has a known weakness |
+| `scaffold` | `pnpm test:recipes`, which also does what `pnpm test:scaffold` does | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
+| `browser` | `pnpm e2e`, in three browsers | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
+
+**A commit is checked once.** It is checked on its branch, and `main` then moves to the same commit. So on `main` the
+job `passed-before` first asks GitHub's API: did CI pass on this commit, in a run that a push to this repository
+started? After a yes the other jobs are left out, the run is green after a minute, and `Publish` starts as always. After
+a no, or no answer, everything runs. A branch leaves the question out: it would cost each new commit a minute.
+
+**So `main` is moved forward to the commit of the branch:** `git push origin <branch>:main`. The merge button of GitHub
+makes a new commit, whichever of its three ways is chosen, and that one is checked in full (github/docs, "Pull
+request merges", read on 2026-12-23).
+
+- **Why not a mark in the cache,** as at night: a run reads the caches of its own branch and of `main`, so `main` never
+  sees one that a branch wrote (github/docs, "Dependency caching", read on 2026-12-23).
+- **Nobody can plant a yes from outside.** A pull request from a fork starts runs of the event `pull_request`, or of
+  `push` in the fork's own repository; both are refused, by the question and by the check of the answer. Who may push
+  here could change `ci.yml` on a branch, but then `main` would get that same file: the question is about one commit,
+  with all in it.
+- **To check a commit of `main` again** in full, use "Re-run all jobs" on the run of its branch. The run of `main` would
+  only find that one. `pnpm audit` asks the registry of the day: on `main` its answer is as old as the run of the
+  branch.
 
 **At night** `.github/workflows/nightly.yml` runs `pnpm test:removal` on `main`. Red means that something uses a module
 which can be switched off, so it cannot be removed any more. A commit that passed is remembered under its hash in
@@ -667,14 +693,24 @@ actions/cache v6.1.0.
 **After a green CI on `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). It is not in the
 rule on `main` either. Red means that readers still have the version from before, unless the log says otherwise.
 
-**The browser of CI** is the whole Chromium that belongs to the installed Playwright (`--no-shell`). Its small one, the
-headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browser is kept
-in GitHub's cache under Playwright's version and the names of the browsers: add a browser to both the key and the
+**The browsers of CI** belong to the installed Playwright. Chromium is the whole one (`--no-shell`). Its small one, the
+headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browsers are
+kept in GitHub's cache under Playwright's version and their names: add a browser to both the key and the
 `install` step of `.github/actions/browser`, our own action for every job that opens the app, by day and at night.
 System libraries are installed at every run; that step may take 5 minutes.
 
-**Why the second is not a step of `verify`.** PLAN §8 fixes the steps of `verify` and names neither. `pnpm audit` asks
-the registry, so its answer changes while the code does not; `verify` has to work offline and give the same answer
+**Few jobs, because each is paid up to a full minute** (`COSTS.md`), and each begins with the same 10 to 20 seconds of
+set-up. So licences and audit are steps of the job `verify`, all browsers share one job, and the drafts of the scaffold
+are checked by the `pnpm verify` that ends the recipes. Looked at and left: a `scaffold` that runs only when what it
+needs has changed. It needs nearly everything, for each recipe changes files of the app; only commits of documents alone
+would be spared, and a recipe can break with a document as well.
+
+**Two tests at a time on GitHub.** Its computers for a private repository have two processors, and by itself Playwright
+then runs one test after the other. The tests wait more than they compute, so two at a time take about half as long: on
+two processors here 3.2 minutes instead of 6.8 for 353 tests, measured on 2026-12-23.
+
+**Why licences and audit are not in the command `pnpm verify`.** PLAN §8 fixes its steps and names neither. `pnpm audit`
+asks the registry, so its answer changes while the code does not; `verify` has to work offline and give the same answer
 twice. The licences change only together with the installed packages, so they are checked beside the audit.
 
 **The audit** covers build tools too and fails on a finding of any severity; the forge template looks only at shipped
@@ -729,8 +765,8 @@ Settings → Rules → Rulesets → New branch ruleset:
 | Target branches | Include default branch (`main`) |
 | Bypass list | Repository admin (Moni) |
 | Restrict deletions · Block force pushes | on |
-| Require a pull request before merging | on, 0 approvals |
-| Require status checks to pass | `verify`, `dependencies`, `browser` and `scaffold`, source GitHub Actions; require branches to be up to date |
+| Require a pull request before merging | off: it would refuse the push that moves `main` forward ("A commit is checked once"). The checks below hold for a push too |
+| Require status checks to pass | `verify`, `browser` and `scaffold`, source GitHub Actions; require branches to be up to date. A job that was left out counts as passed |
 
 The push run is enough for this rule: GitHub accepts required checks from `push`, and without a check on the test merge
 the newest commit of the branch is what must pass. That commit is tested without what `main` gained since, so "require

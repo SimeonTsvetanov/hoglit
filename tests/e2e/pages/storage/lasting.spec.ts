@@ -1,6 +1,6 @@
 // What the storage kit does not try: loading the page again, a second tab, how the records lie in the browser, and the
 // body as the app creates it.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../../support/test.ts";
 
 test("what was saved is still there after the page is loaded again", async ({ page }) => {
   await page.goto("/storage/");

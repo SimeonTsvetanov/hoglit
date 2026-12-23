@@ -1,10 +1,12 @@
-// What the tests of the scaffold put into a copy of this repository: one draft of everything the commands can write.
+// One draft of everything that the scaffold commands can write, put into a copy of this repository. `pnpm test:scaffold`,
+// `pnpm test:recipes` and commands.test.ts use it. Not in the folder test/, because recipe-test.ts is no test file.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ModuleId } from "@app/core/contracts";
-import { type RepositoryCopy, succeed } from "../../shared/repository-copy.ts";
-import { MODULE_PLAN } from "../module-plan.ts";
-import { SOCKETS } from "../sockets.ts";
+import { type RepositoryCopy, succeed } from "../shared/repository-copy.ts";
+import { MODULE_PLAN } from "./module-plan.ts";
+import type { Socket } from "./socket.ts";
+import { SOCKETS } from "./sockets.ts";
 
 /** The name of every piece it drafts. A real one may take any of the names that the messages show. */
 const PIECE_NAME = "made-up";
@@ -29,9 +31,13 @@ const PLAN_LINES: Readonly<Record<ModuleId, string>> = {
 /**
  * Drafts a module in every layer and a piece for every socket, with the commands as anyone types them.
  *
+ * @param sockets - Those that get a piece, when some have one already.
  * @returns The files that the commands say they wrote or changed.
  */
-export function draftEverything({ folder, run }: RepositoryCopy): readonly string[] {
+export function draftEverything(
+  { folder, run }: RepositoryCopy,
+  sockets: readonly Socket[] = SOCKETS,
+): readonly string[] {
   const plan = join(folder, MODULE_PLAN);
   const lines = Object.entries(PLAN_LINES).map(([id, rest]) => `  m('${id}', ${rest}),`);
   const start = "export const MODULES = [\n";
@@ -44,7 +50,7 @@ export function draftEverything({ folder, run }: RepositoryCopy): readonly strin
   writeFileSync(glossary, `${readFileSync(glossary, "utf8")}\nMade up: ${names.join(", ")}.\n`);
   const outputs = [
     ...Object.keys(PLAN_LINES).map((id) => run("pnpm", "new:module", id)),
-    ...SOCKETS.map(({ name }) => run("pnpm", "new:piece", name, PIECE_NAME)),
+    ...sockets.map(({ name }) => run("pnpm", "new:piece", name, PIECE_NAME)),
   ].map(succeed);
   const paths = outputs.join("\n").matchAll(/^ {2}(?:new|changed) +(\S+)$/gm);
   return [...new Set([...paths].map(([, path = ""]) => path))];
