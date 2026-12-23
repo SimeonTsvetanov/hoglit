@@ -191,7 +191,7 @@ Each row is its own acceptance line: a test produces the situation and sees exac
 | E-01 | A damaged file | Code `READER_FILE_DAMAGED` with one sentence and a next step; nothing is added to the shelf | CODE §6 |
 | E-02 | A format on the excluded list or not recognised | A clear reason that names the format; nothing is added | ARCH §6, P10 |
 | E-03 | A file with DRM | Its own message: what it is and why it cannot open | P1, ARCH §6 |
-| E-04 | An archive over the limit of unpacked size or entry count | Refused with a message (the two numbers are set at PLAN, §11) | ARCH §6 |
+| E-04 | An archive over the limit of file size, unpacked size or entry count | Over a limit of §7: refused with a message before anything is unpacked. One that lies about its size is stopped while it is unpacked, as soon as more comes out than it said | ARCH §6; DEC 2026-12-23, W1-02 and W1-03 |
 | E-05 | No storage left during an import | **PROPOSED:** the import stops before the file is kept, the shelf is unchanged, and a message says how much space the app uses and how much the file needs | CODE §9.4 "on disk" |
 | E-06 | Offline | Reading, listening, growth, level gifts and finds work; changes wait in a queue; catalogues, sign-in, purchase, sync and AI wait for a connection and say so | ARCH §6, R2, ARCH §4 `platform.net` |
 | E-07 | The same book file imported twice | The file is stored once; **PROPOSED:** the book already on the shelf is shown with its place, and a line says it was already there | CODE §9.4, ARCH §5 |
@@ -292,8 +292,8 @@ What is kept where (READY B13: two columns, profile and sync; covers and book fi
 
 | Limit or budget | Value | From |
 |---|---|---|
-| Largest file, number of books | not set; the Big shelf prototype measures 500 books and a 1 GB audiobook | PROTO §2.4 |
-| Unpacked size and entry count of an archive | limits exist; numbers not set | ARCH §6 |
+| Largest file, number of books | an EPUB 300 MB; an audiobook: not set, the prototype of wave 2 measures 1 GB. Number of books: no limit; 500 were measured on a phone | PROTO §2.4; DEC 2026-12-23, W1-02 and W1-03 |
+| Unpacked size and entry count of an archive | 100 MB for one file, 1 GB together, 10,000 files. For books 1 MB is 1,048,576 bytes, and 1 GB is 1,024 MB | ARCH §6; DEC 2026-12-23, W1-02 and W1-03 |
 | Growth | at most 78 units a day; 100 levels; level 100 after 1,803 days at 30 minutes a day | GROW §3 |
 | Room | the bookcase draws 45 books, the year board 21, the jar 8 pieces; counts in the panel are exact | ROOM §1, W1 |
 | Server, free plan | 5 GB and 100,000 written rows a day, about 5,000–10,000 active readers a day | ROOM §4 |
@@ -446,7 +446,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 |---|---|
 | The Android WebView has no Media Session and no `speechSynthesis`: sound and voices depend on plugins (the biggest technical risk, ARCH §8) | The Android shell prototype comes first; if no audio plugin survives the one-hour test, a small plugin of our own on Media3; or sound only while the app is open, which Moni decides (PROTO §2.1) |
 | Xiaomi's system stops background apps often (PROTO §6) | The 60-minute run is done twice; if sound survives only after three settings, a plain-words screen (E-26) |
-| Sentence-aware pages are too slow at once on long chapters; Safari, real books and real phones are untested (ARCH §6) | The page being read first, the rest behind; if it fails, the rule becomes a setting that is off on slow phones, or A1 is reopened (PROTO §2.2) |
+| Sentence-aware pages are too slow in a long chapter that is shown whole, as one phone showed; Safari and slow phones are untested (ADR 002) | Long chapters in pieces (DEC 2026-12-23, W1-02 and W1-03); wave 3 measures the rule on pieces, also slowed four times, and decides again if the rule alone is slow |
 | `foliate-js` warns that its API may change (ARCH §9) | Copied at a fixed commit, wrapped, covered by our tests with a shelf of sample books; `@readium/navigator` stays the fallback |
 | Cost of a living hedgehog in frames and battery is unknown (D5) | The cheapest of three ways that passes wins; dotLottie is the named fallback (PROTO §2.3) |
 | 500 books and a 1 GB audiobook; `music-metadata` over 1 GB is unverified (ARCH §13) | If it fails: in the Android app books stay where they are and the app keeps a pointer; limits or warnings on the web (PROTO §2.4) |
@@ -487,7 +487,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 | E-ink look on a real 16-grey screen; a line-drawn hedgehog (C7, W7) | after the first release |
 | The curve and the gift list can still change (L10); about 75 gifts must be drawn for launch (GROW §3) | before launch |
 | The yearly anniversary moment; the compass and telescope functions (proposals in GROW §3, ROOM §1) | Moni |
-| Limits of unpacked size and entry count; a largest file size; Google's crash and freeze limits (CODE §9.3) | PLAN, after the Big shelf prototype |
+| A largest size of a recording; Google's crash and freeze limits (CODE §9.3) | PLAN, after the prototype with the 1 GB audiobook |
 | The provider of "Translation" for a selected word: none is named, and P5 allows no running cost per reader | PLAN |
 | The set of short sounds (D12); the wording of every error sentence (CODE §6) | PLAN |
 | Where Pro is shown and bought, and the profile screen: not drawn yet (the menu's eight rows have no Pro row, CF-4) | to draw before wave 6 |

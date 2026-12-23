@@ -1189,3 +1189,36 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   write no space around a long dash. (7) an answer of Moni is not taken back here; going back to 121 is his to decide.
   Not checked: Safari and Firefox; a real phone; more than samples of texts that nobody marked. Chinese, Japanese and
   Thai have too few words, because they write no gaps.
+- 2026-12-23 · W1-02 and W1-03, the two prototypes on a real phone; the pages are
+  [002](adr/002-how-a-page-of-a-book-is-shown.md) and [003](adr/003-where-the-files-of-books-lie.md). (1) The tablet
+  falls away as a test device of both; this was decided by Moni after the runs on the phone. (2) We go on with
+  `foliate-js`. A book stands behind three walls: it is cleaned, its frame runs no script, and the strict policy of
+  answer 5 holds. (3) A chapter of more than about 15,000 characters is shown in pieces cut between paragraphs, the next
+  piece is read ahead, text comes before pictures, and only pictures near the page are unpacked. (4) The sentence rule
+  (A1) is no setting, on the evidence of this phone; wave 3 measures it on pieces, also slowed four times. (5) A place
+  points at the beginning of the sentence, or at the first letter of the page when that sentence began far before it or
+  fills the page before. (6) Files of books lie in the private folder (OPFS), written in a worker, the file first and
+  its record last. (7) Limits of an EPUB: 300 MB, 10,000 files in it, 100 MB for one of them and 1 GB for all, unpacked.
+  (8) The app asks the browser to keep the data after the first import and, if the answer was no, once more after the
+  first import in the installed app. (9) W1-20 ends the process of the browser by script; W1-46 proves sharing by hand.
+  (10) W1-19 writes down its turns and taps on a slowed processor, without a pass line.
+  · (1) he expects it to do well; two pages side by side on a large screen are first seen in W1-43. (2) 0 scripts and 0
+  requests, the same sentence 10 of 10. (3) long chapters shown whole took up to 508.7 ms, the line is 300; in pieces at
+  most 237.1; a chapter with 419 pictures took 1,552.7, cutting it did not help, and a saved place cannot be read ahead.
+  (4) PROTO §2.2 makes it a setting if only the rule is slow, but slow is the layout of the whole chapter: in pieces no
+  frame of the phone was over 50 ms. On a slowed processor pieces were not enough: 6 such frames in 60 turns; with the
+  rule off nobody measured that, so the cause is open. (5) a page can begin exactly with it; a new layout would take
+  back a turn inside a sentence longer than a page. (6) both places held every line, and two runs of one phone differ as
+  much as the two; the folder frees the space of a removed book at once and takes a large file in parts. (7) ten real
+  books stay far below, and 300 MB is the largest that was tried. (8) after installing alone the answer was still no;
+  Firefox shows the reader a question, so nobody is asked with each book. (9) the answers on the phone and its record
+  did not agree. (10) the prototype missed the lines for turns there: in pieces with the
+  sentence rule, in a whole chapter also without it.
+  Not checked: text before pictures, which the prototype did not have; Safari, Firefox, WebKit, the Fold, the battery
+  saver; fast taps with the sentence rule in pieces; covers in the private folder; whether the tab and the installed app
+  share one storage.
+- 2026-12-23 · Moni approved all following changes of this project in advance and asked not to be asked. Taken so: whoever
+  builds decides, writes the reason here, and what he should know stands in the next report. Not covered, because he has
+  excluded or never mentioned it: anything that costs money, letters to other people, the Play store, settings of his
+  accounts, and a statement that a lawyer has to make. Books that we ship keep waiting for the legal check (W1-50).
+  · his words: "направо одобрявам всички следващи промени и без да ме питаш".

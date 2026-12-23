@@ -8,7 +8,7 @@
 - Everything he reads is recorded from the first live book on, so in wave 4 the hedgehog grows from it. Until then no number about his reading is shown, only minutes, per cent and printed page numbers of the book and the space that books use.
 
 ## 2. What comes first, and why
-Two drafts were compared. From the one that shows early this plan takes the thin path: small live steps, the evening look early, and no new offline mechanism before the first book. From the one that puts risk first it takes the prototypes, one design for all stored data, the test browsers before the page frame, and an EPUB engine that sleeps (`DORMANT`) until places and sessions are kept, so that nothing Moni reads is lost. `ARCHITECTURE.md` §11 asks for prototypes first; none is recorded as done. Two of the five decide something in this wave. Both are throwaway pages at a private address, never at `app.hoglit.com`, where they would share its storage. The others wait for what they decide: Android shell (T-22), 1 GB audiobook (wave 2), hedgehog (wave 4), gamebook (wave 7).
+Two drafts were compared. From the one that shows early this plan takes the thin path: small live steps, the evening look early, and no new offline mechanism before the first book. From the one that puts risk first it takes the prototypes, one design for all stored data, the test browsers before the page frame, and an EPUB engine that sleeps (`DORMANT`) until places and sessions are kept, so that nothing Moni reads is lost. `ARCHITECTURE.md` §11 asks for prototypes first. Two of the five decide something in this wave. Both are throwaway pages at a private address, never at `app.hoglit.com`, where they would share its storage. They ran on the Poco on 2026-12-23; what follows from them stands in [002](adr/002-how-a-page-of-a-book-is-shown.md) (W1-02) and [003](adr/003-where-the-files-of-books-lie.md) (W1-03). The others wait for what they decide: Android shell (T-22), 1 GB audiobook (wave 2), hedgehog (wave 4), gamebook (wave 7).
 
 | Prototype | Question | Pass lines (answer 3; PROTO §2, §6) | If it fails |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: prove the reading frame, its safety and its speed on real devices before anything rests on them
 - Files: throwaway, outside this repository; the result as a page in `docs/adr/*`
 - Reading list: §2 here; PROTO §2.2, §4, §6; ARCH §6 and §10; `PLAN.md` §11 point 7; A1
-- Acceptance: by hand on the Poco and the tablet: the pass lines of §2, also with battery saver and slowed four times · opens under our policy plus `img-src blob:` · tap, key, link and selection arrive although scripts are forbidden in the frame · written down for the rule: pages added, pages that still end inside a sentence, nearly empty pages · Bulgarian letters in four fonts and hyphens looked at · by script: ten real books, random turns while resizing, 0 errors; in Playwright's WebKit a tap, a key, a link and a selection arrive from a frame without `allow-scripts` (the engine allows scripts there because of WebKit bug 218086) · by hand, if they can be borrowed: the same page in Safari on an iPhone; two columns on the open Fold held upright · the page names the commit of `foliate-js`, the zip reader with its version, the files used and every change to them
+- Acceptance: by hand on the Poco and the tablet: the pass lines of §2, also with battery saver and slowed four times · opens under our policy plus `img-src blob:` · tap, key, link and selection arrive although scripts are forbidden in the frame · written down for the rule: pages added, pages that still end inside a sentence, nearly empty pages · Bulgarian letters in four fonts and hyphens looked at · by script: ten real books, random turns while resizing, 0 errors; in Playwright's WebKit a tap, a key, a link and a selection arrive from a frame without `allow-scripts` (the engine allows scripts there because of WebKit bug 218086) · by hand, if they can be borrowed: the same page in Safari on an iPhone; two columns on the open Fold held upright · the page names the commit of `foliate-js`, the zip reader with its version, the files used and every change to them · **the tablet fell away:** Moni took it out on 2026-12-23, after the runs on the phone (`DECISIONS.md`, 2026-12-23, W1-02 and W1-03); W1-43 looks at it
 - Depends on: answer 3
 ### W1-03 · Prototype "Big shelf", books half
 - Goal: prove the storage plan, and what an installed web app can receive from other apps
@@ -66,10 +66,10 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Acceptance: it is the commit that W1-02 tried · the first commit is the untouched copy, our changes are a second one · an import from outside its adapters fails (fixture) · the licence list names it and the zip reader, and `third-party-licenses.txt` holds the licence text of both · the rules on size, TSDoc and dead files skip this folder only (fixture)
 - Depends on: W1-02, Look 1
 ### W1-09 · Book files in the storage
-- Goal: keep a file once under its fingerprint, read a part of it, remove it, say how much space is used and free
+- Goal: keep a file once under its fingerprint, read a part of it, remove it, say how much space is used
 - Files: `packages/platform/src/storage/*`, `app/src/start-app.ts`, `tests/e2e/pages/storage/*`
 - Reading list: the page of W1-03; ARCH §5; PLAN §9.4; EXTENDING, "A device"
-- Acceptance: the kit passes on the browser body and the memory body and fails on a broken one · the same bytes twice take the space once · full disk: `STORAGE_FULL`, nothing half kept · the end of a 300 MB file is read without the rest · works in every supported browser, or its absence is said in words
+- Acceptance: the kit passes on the browser body and the memory body and fails on a broken one · the same bytes twice take the space once · full disk: `STORAGE_FULL`, nothing half kept, also when a write returns fewer bytes and no error (a made-up device) · the end of a 300 MB file is read without the rest, and a file is written in pieces, never whole in memory · it asks the browser to keep the data and hands on the answer · works in every supported browser, or its absence is said in words
 - Depends on: W1-03, W1-04
 ### W1-10 · `core.library`
 - Goal: the kinds book, edition and file; clean titles, authors and series; order of the shelf and search in it; released storage steps are locked
@@ -93,19 +93,19 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: recognise by content; open the archive within limits; title, author, series, language, cover; the opener kit and the recipe "A book format"
 - Files: `packages/engines/src/formats/epub/*`, `packages/engines/src/index.ts` (goes), `scripts/shared/module-folders.ts`, `scripts/scaffold/*`, `docs/EXTENDING.md`
 - Reading list: the pages of W1-02 and W1-03; SPEC E-01 to E-04; PLAN §3, §4, §8
-- Acceptance: the kit passes on every sound sample and fails on a broken opener · a wrong extension still opens · damaged, locked and too large are three failures with their words · an archive over the limit is refused before unpacking, a lying one while unpacking · random bytes never throw (property test) · the engine sleeps in `DORMANT`
+- Acceptance: the kit passes on every sound sample and fails on a broken opener · a wrong extension still opens · damaged, locked and too large, by the limits of the page of W1-03, are three failures with their words · an archive over the limit is refused before unpacking, a lying one while unpacking · random bytes never throw (property test) · the engine sleeps in `DORMANT`
 - Depends on: W1-06, W1-07, W1-08
 ### W1-14 · `engine.pages`, first slice: a safe page
 - Goal: one chapter in a sandboxed frame without scripts, and the change of the policy it needs; the first promise of the renderer kit; the recipe "A way to lay out pages"
 - Files: `packages/engines/src/pages/*`, `packages/engines/src/vendor/*`, `app/build/security-policy.ts`, `app/test/page-plugins.test.ts`, `tests/e2e/pages/*`, `docs/EXTENDING.md`, `docs/PLAN.md` and `docs/ARCHITECTURE.md` (answer 5)
 - Reading list: the page of W1-02; ARCH §10; PLAN §11 point 7
-- Acceptance: in Chromium, Firefox and WebKit the hostile book gives 0 scripts and 0 outside requests, also when cleaning is skipped, and a tap and a key arrive · a picture of the book is drawn · the policy differs from today's only as answer 5 says (test)
+- Acceptance: in Chromium, Firefox and WebKit the hostile book gives 0 scripts and 0 outside requests, also when cleaning is skipped, and once more with the policy alone; a tap, a key, a link and a selection arrive, or Moni gets the question of §2 about Safari · a picture of the book is drawn · the policy differs from today's only as answer 5 says (test)
 - Depends on: W1-05, W1-06, W1-07, W1-08, answer 5
 ### W1-15 · `shell.import`: the one way in
 - Goal: recognise, keep the original, write its records, send `book.added`
 - Files: `app/src/shell/import/*`
-- Reading list: ARCH §6; SPEC DEF-03, IN-1
-- Acceptance, with a made-up engine: the stored fingerprint equals the original's · `book.added` is sent once and only after everything is kept · it says whether any engine can open a file, so that nobody offers Add in vain
+- Reading list: ARCH §6; SPEC DEF-03, IN-1; the page of W1-03
+- Acceptance, with a made-up engine: the stored fingerprint equals the original's · `book.added` is sent once and only after everything is kept · the browser is asked to keep the data after the first import and, if it said no, once more after the first import in the installed app; an import of twenty files asks once · it says whether any engine can open a file, so that nobody offers Add in vain
 - Depends on: W1-06, W1-09, W1-10, W1-11
 ### W1-16 · `core.locator`
 - Goal: write, compare and find a place, whatever the font, screen or engine
@@ -116,26 +116,26 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 ### W1-17 · `core.pagebreak`: plain fill, and "start here"
 - Goal: decide where pages begin when one sentence has to stand first
 - Files: `packages/core/src/pagebreak/*`
-- Reading list: ARCH §6; answer 4
-- Acceptance: without a wish the pages are plain fill; with one a page starts there and only the page before it is short (table) · no page is empty, no text lost or doubled (property test) · a made-up sentence rule fits the interface, so wave 3 changes nothing
+- Reading list: ARCH §6; answer 4; the page of W1-02
+- Acceptance: without a wish the pages are plain fill; with one a page starts there and only the page before it is short (table) · no page is empty, no text lost or doubled (property test) · a made-up sentence rule fits the interface, and gives way where it would leave a page less than a third full, so wave 3 changes nothing
 - Depends on: W1-02, W1-12, Look 1, answer 4
 ### W1-18 · `engine.epub`, second half: chapters
 - Goal: contents with nesting, printed pages, each chapter as clean text with its length
 - Files: `packages/engines/src/formats/epub/*`
-- Reading list: ARCH §6, §10; SPEC S-012, AC-09, E-16
-- Acceptance: contents and printed pages equal a saved list per sample · KEPUB and EPUB of one book give the same text · hostile book: no script, handler or outside address is left · cleaning never changes a count (property test) · longest sample: no work over 50 ms on the page's thread
+- Reading list: ARCH §6, §10; SPEC S-012, AC-09, E-16; the page of W1-02
+- Acceptance: contents and printed pages equal a saved list per sample · KEPUB and EPUB of one book give the same text · hostile book: no script, handler or outside address is left · cleaning never changes a count (property test) · a picture keeps the size that the book gives it · counting unpacks no picture · longest sample: no work over 50 ms on the page's thread
 - Depends on: W1-12, W1-13
 ### W1-19 · `engine.pages`, second slice: columns and turns
-- Goal: a chapter in columns, one page at a time, forward and back, also into the next chapter
+- Goal: a chapter in columns, one page at a time, forward and back, also into the next chapter; a long chapter in pieces, its pictures only when they are near
 - Files: `packages/engines/src/pages/*`, `tests/e2e/pages/*`
-- Reading list: ARCH §6; PROTO §2.2
-- Acceptance: a walk through a sample shows every word once · 100 fast turns, also while resizing: none lost, no freeze, no error · two taps within 20 ms both count · 0 frames asked for at rest
+- Reading list: the page of W1-02; ARCH §6; PROTO §2.2
+- Acceptance: a walk through a sample shows every word once, also where a chapter is cut · 100 turns in the longest sample: no frame over 50 ms, at least 60 a second; 50 fast taps there: no pause over 250 ms · the same turns and taps slowed four times: their numbers stand in the card, without a pass line (002, "Not known") · a new chapter shows its first page in under 300 ms, by a turn and by a jump, also a made-up one with 419 small pictures (all of this in Chromium); only pictures of this page and its neighbours are unpacked · a picture without a size moves no place when it arrives · 100 fast turns, also while resizing: none lost, no freeze, no error · two taps within 20 ms both count · 0 frames asked for at rest
 - Depends on: W1-14
 ### W1-20 · `shell.import`: refusals and interruptions
 - Goal: every way an import can go wrong leaves a whole shelf and a clear sentence
-- Files: `app/src/shell/import/*`, `app/src/show-app.tsx`, `packages/core/src/contracts/errors.ts`, `packages/platform/src/storage/*`
-- Reading list: SPEC §3.9 (E-01 to E-05, E-07, E-18); PLAN §6
-- Acceptance: one test per edge, the shelf unchanged in each · E-05 says used and needed space · the same file again leads to the book with its place · killed at any step: the next start finishes every book whose file was kept whole, removes the rest and says which did not arrive; if that fails, the app opens all the same · a valid file of a later wave, such as a PDF, gets its own sentence, not "damaged"
+- Files: `app/src/shell/import/*`, `app/src/show-app.tsx`, `packages/core/src/contracts/errors.ts`, `packages/platform/src/storage/*`, `tests/e2e/pages/*`
+- Reading list: SPEC §3.9 (E-01 to E-05, E-07, E-18); PLAN §6; the page of W1-03, "Two things the phone did not prove"
+- Acceptance: one test per edge, the shelf unchanged in each · E-05 says used and needed space · the same file again leads to the book with its place · killed at any step: the next start finishes every book whose file was kept whole, removes the rest and says which did not arrive; if that fails, the app opens all the same · by script, because the phone did not prove it: the process of the browser is ended in the middle of an import, and a new one with the same profile finds every book whole that was called added · a valid file of a later wave, such as a PDF, gets its own sentence, not "damaged"
 - Depends on: W1-15
 ### W1-21 · `shell.layers`: which book, and the alert
 - Goal: a screen can say which book it shows; an alert is the top layer; a double tap opens one screen
@@ -151,9 +151,9 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-04
 ### W1-23 · `engine.pages`, third slice: the same sentence
 - Goal: open at a place and keep it through font, size and window
-- Files: `packages/engines/src/pages/*`, `tests/e2e/pages/*`
+- Files: `packages/engines/src/pages/*`, `packages/core/src/contracts/page-renderer.ts`, `tests/e2e/pages/*`
 - Reading list: the pages of W1-02 and W1-04; SPEC AC-11
-- Acceptance: kit promise "every place survives": 10 of 10 the same first sentence in four samples, English and Bulgarian · 20 changes of size in a row move no place · the place is reported only after a turn by the reader · first page of a new chapter within the line of Look 1
+- Acceptance: kit promise "every place survives": 10 of 10 the same first sentence in four samples, English and Bulgarian · 20 changes of size in a row move no place · the place is reported only after a turn by the reader, and is the beginning of the sentence in which the page begins, or the first letter of the page when that sentence began far before it or fills the page before (page of W1-02) · in a sentence longer than a page a new size takes no turn back · a saved place in the made-up chapter with 419 pictures is open in under 1 s · first page of a new chapter within the line of Look 1
 - Depends on: W1-16, W1-17, W1-18, W1-19
 ### W1-24 · A new version says so
 - Goal: a quiet line "A new version is ready" and one button; without it Moni looks at yesterday's app
@@ -165,7 +165,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: every session and fact is written, whatever the screens do
 - Files: `app/src/shell/recorder/*`, `app/src/show-app.tsx`, `packages/platform/src/storage/*`
 - Reading list: ARCH §5; SPEC DEF-04, E-18; `EVENTS.md`
-- Acceptance: killed at any second, at most 30 s are lost and the next start sends `session.ended` once; if that fails, the app opens all the same · each event of its line becomes one fact with day and time zone, tried with made-up senders · no timer while the page is hidden · storage refused: reading goes on, the reader is told once
+- Acceptance: killed at any second, at most 30 s are lost and the next start sends `session.ended` once; if that fails, the app opens all the same · each event of its line becomes one fact with day and time zone, tried with made-up senders · no timer while the page is hidden · storage refused: reading goes on, the reader is told once · by hand on the Poco, before W1-30 releases the forms: bytes and reading time of ten years of made-up sessions, beside the estimate of the page of W1-04
 - Depends on: W1-22
 ### W1-26 · Dusk and Automatic, with `shell.daylight`
 - Goal: the evening look; Automatic by default, from clock, month and time zone; set before the first paint
@@ -176,8 +176,8 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 ### W1-27 · The shelf with books
 - Goal: Add, covers, the book to continue on top; a clear answer for each file
 - Files: `app/src/features/library/*`, `docs/architecture/modules.mjs`
-- Reading list: SPEC S-006, E-15; L9, L12; canvas FlDayShelf; DEC, T-16
-- Acceptance: engine asleep: the shelf is as today · awake: pick and drop put every sample there with title and cover, also after a reload · a book without a cover gets one drawn from its title · several files at once: an answer for each · `position.changed` moves a book to the top, a finished one leaves the place · 500 made-up books scroll with no frame over 50 ms
+- Reading list: the page of W1-03; SPEC S-006, E-15; L9, L12; canvas FlDayShelf; DEC, T-16
+- Acceptance: engine asleep: the shelf is as today · awake: pick and drop put every sample there with title and cover, also after a reload · a book without a cover gets one drawn from its title · several files at once: an answer for each · `position.changed` moves a book to the top, a finished one leaves the place · 500 made-up books, their covers read from the real storage, open and scroll with no frame over 50 ms, by hand also under a finger on the Poco, where the prototype had one of 83.4 ms
 - Depends on: W1-13, W1-20, W1-21, answer 12
 ### W1-28 · `feature.reader`, first slice: read
 - Goal: a tap on a cover opens the book at its place; turn, close, come back (Sofia Sans until W1-37)
@@ -195,7 +195,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: `engine.epub` wakes up on `app.hoglit.com`; from here on the stored formats of books and reading are released
 - Files: `app/src/modules.ts`, `tests/e2e/shipped/*`, `tests/e2e/pages/app/off.spec.ts`, `packages/platform/src/storage/*`, `packages/core/src/contracts/*`
 - Reading list: SPEC AC-15, AC-22, AC-24; PLAN §5, §8
-- Acceptance: AC-22 in the built app: one visit, network off, pick, read, close, reopen, same sentence · AC-15 with a book open, in both looks · AC-24, for `engine.epub` as answer 7 says · their storage steps are recorded (W1-10) · a sample of every event payload is saved, and a payload that loses or changes a field fails the build (PLAN §8) · if the build is over 300 KB, W1-35 comes first · by hand: the same on the Poco, in Chrome and installed
+- Acceptance: AC-22 in the built app: one visit, network off, pick, read, close, reopen, same sentence · AC-15 with a book open, in both looks · AC-24, for `engine.epub` as answer 7 says · their storage steps are recorded (W1-10) · a sample of every event payload is saved, and a payload that loses or changes a field fails the build (PLAN §8) · if the build is over 300 KB, W1-35 comes first · by hand: the same on the Poco, in Chrome and installed, once with the battery saver on; the lines of §2 for the code of W1-19 and W1-23, also in the calculus book of 002: a new chapter in under 300 ms, a saved place in under 1 s, 100 turns with no frame over 50 ms; a book added in Chrome stands in the installed app, and if not, the reader is told
 - Depends on: W1-24, W1-26, W1-29, W1-48, W1-57, answer 9
 ### W1-31 · `core.companion`, rules only
 - Goal: units, 100 levels, stars and ages from sessions
@@ -272,8 +272,8 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 ### W1-43 · Reading on a large window
 - Goal: two text pages or one column of at most 640; Contents and Text beside the text; nothing on the hinge
 - Files: `app/src/features/reader/*`, `packages/engines/src/pages/*`
-- Reading list: S8; LARGE §3; RLF §6; SPEC S-020, E-19; canvas TabBook, FoldBook, TableRead
-- Acceptance: AC-17 for the reader and the home of this wave in every test posture (the player follows with S-038 in wave 2) · the section "Reading" forces one or two columns · a window that narrows keeps the book and the sentence · by hand: the Fold, when borrowed
+- Reading list: the page of W1-02, "Not known"; S8; LARGE §3; RLF §6; SPEC S-020, E-19; canvas TabBook, FoldBook, TableRead
+- Acceptance: AC-17 for the reader and the home of this wave in every test posture (the player follows with S-038 in wave 2) · the section "Reading" forces one or two columns · a window that narrows keeps the book and the sentence · by hand: the tablet, held across: 100 turns of two pages without a jerk, at the beat of its screen, because W1-02 left it out · by hand: the Fold, when borrowed
 - Depends on: W1-38, W1-39, W1-42
 ### W1-44 · Own fonts and own page colours
 - Goal: the reader adds a font file and a page of two colours, without Pro
@@ -282,16 +282,16 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Acceptance: AC-08, with Graphite for a new reader in the evening · a broken font file is refused with a sentence · colours below 4.5:1 warn first · removing a font in use moves no place
 - Depends on: W1-38, W1-41, answer 15
 ### W1-45 · Taking a book off the shelf
-- Goal: remove a book and its file, with Undo for six seconds; what was read stays; the app says how much space books use
+- Goal: remove a book and its file, with Undo for six seconds; what was read stays; the app says how much space books use, and whether the browser has promised to keep them
 - Files: `app/src/features/library/*`
-- Reading list: ARCH §5, "Rules"; N8; PLAN §9.4
-- Acceptance: afterwards the space is free, all 24 numbers are the same, `book.removed` was sent once · Undo and a kill within the six seconds both leave the book whole · the same file added again finds its old place
+- Reading list: the page of W1-03; ARCH §5, "Rules"; N8; PLAN §9.4
+- Acceptance: afterwards the space is free, all 24 numbers are the same, `book.removed` was sent once · without the promise the line says so and what helps, and "kept on this device" is never said as a promise · Undo and a kill within the six seconds both leave the book whole · the same file added again finds its old place
 - Depends on: W1-32
 ### W1-46 · Shared in, opened with
 - Goal: a book sent from another app lands on the shelf, as far as a browser allows
 - Files: `packages/platform/src/files/*`, `app/public/*`, `app/service-worker/*`
 - Reading list: the page of W1-03; SPEC S-005, IN-2, IN-3; MDN on `share_target` and `file_handlers`
-- Acceptance: AC-04 as a table of 12, each cell with the browser it was checked in · works with the app closed and offline · by hand: sharing on the Poco with the installed app, opening with Hoglit on a computer · a browser that cannot do it shows no promise of it
+- Acceptance: AC-04 as a table of 12, each cell with the browser it was checked in · works with the app closed and offline · by hand: sharing on the Poco with the installed app, with the book on the shelf as the proof, because W1-03 could not show an arrival; opening with Hoglit on a computer · a browser that cannot do it shows no promise of it
 - Depends on: W1-30
 ### W1-47 · Movement
 - Goal: springs, sheets that rise, the cover that flies into the book, moving water; all of it stops
@@ -360,13 +360,13 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 The number is the priority: a free builder takes the lowest number whose dependencies are on `main`; W1-54 comes right after W1-05. One of the longest chains to the first book is W1-01, 04, 06, 13, 18, 23, 28, 29, 30. A schedule for four builders, computed as if all tasks were equally long and nobody waited for Moni (so an order, not a time plan), in tasks W1-NN, without W1-53, which waits for T-22:
 - Rounds 1 to 6: 01 02 03 | 04 05 07 08 | 54 06 09 10 | 11 12 13 14 | 15 16 17 18 | 19 20 21 22
 - Rounds 7 to 11: 23 24 25 26 | 27 31 35 36 | 28 37 48 57 | 29 41 50 | **30** 49 · Rounds 12 to 16: 32 33 40 42 | 34 45 46 | 38 39 47 51 | 43 44 55 | 56
-- **While the prototypes wait for Moni**, everything that does not depend on W1-02 or W1-03 goes on: W1-01, 04, 05, 06, 07, 10, 11, 12, 16, 21, 22, 24, 25, 26, 31, 35, 41, 54, 57.
+- **Nothing waits for Look 1:** on 2026-12-23, after the runs on the phone, Moni approved all following changes in advance.
 - **Shared files** (`app/src/modules.ts`, `app/src/start-app.ts`, `app/src/show-app.tsx`, both `main` files, `ERROR_CODES`, `structure.config.json`, each `package.json` and the lock file, the list of storage steps, `docs/EXTENDING.md`, `docs/STACK.md`, generated documents): one merge at a time, after a rebase, `pnpm generate` and `pnpm verify`. The numbers of a storage step and of a page in `docs/adr` are taken at the merge; a step is recorded, and so frozen, by the task with which the live app first writes its kind. At most two builders in `feature.reader`, one in each of `shell.layers`, `shell.look`, `engine.pages` and `feature.library`, and at most two runs of `pnpm e2e` on one machine.
 
 ## 5. Where Moni looks
 | Look | After | He does | He decides |
 |---|---|---|---|
-| 1 | W1-02, W1-03 | test pages on the Poco and the tablet, about an hour | engine, sentence rule and policy (answers 4 and 5): go, or A1 again; pass lines; limits |
+| 1 | W1-02, W1-03 | ran the test pages on the Poco on 2026-12-23; see "What Moni can still change" in [002](adr/002-how-a-page-of-a-book-is-shown.md) and [003](adr/003-where-the-files-of-books-lie.md) | engine: go, or A1 again; the short page at the end of a piece; the largest file. Settled by the numbers of the phone: the saved sentence and the policy (answers 4 and 5), and that the sentence rule is no setting |
 | 2 | W1-24, W1-26, W1-41 | the live app in the evening | the colours of Dusk |
 | **3** | **W1-30** | **his own book on the live app, offline, for some days** | **go on or repair: the most important stop.** To see a page sooner: from W1-28 on, a build with the engine awake at the private address |
 | 4 | W1-38, W1-39, W1-43 | sets his page; then the tablet and the borrowed Fold | bars, Contents, sizes, margins (spacing and margins were never drawn); two pages, half open; the empty left page beside the shelf (§7) |
@@ -385,8 +385,8 @@ The number is the priority: a free builder takes the lowest number whose depende
 | edges | E-01 to E-05, E-07: 20 · E-18: 25 (its import half 20, see §7) · E-06: 30 · E-15: 27 · E-16: 39 · E-19: 43 · E-27: 38 · E-20 is built |
 
 ## 7. What this wave does not contain
-- **Later:** listening (wave 2); bookmarks, notes, search in the book, dictionary, read-aloud, pages that end with a sentence, backup (wave 3); the living hedgehog, levels, gifts and every screen of numbers (wave 4); PDF, FB2 and other formats, free libraries (wave 5); sign-in, sync, Pro, KOReader (wave 6). No wave is named for adding a folder (IN-4). An import that goes on by itself after the app was closed (E-18, "the job continues") comes with `engine.jobs` (wave 5): a file that was not kept whole has to be picked again (answer 17). Saved page breaks (ARCH §6, step 5) come with the sentence rule in wave 3; with plain fill the browser lays the chapter out (answer 17). `platform.net` comes with its first user in wave 3 (answer 2). E-22 speaks of audiobooks and the room, so it comes with waves 2 and 4.
-- **Small choices taken here:** growth lines (ARCH §5) start in wave 4, which can work them out from the recorded sessions · "started" is the first session of a book, so it needs no event · the hedgehog's name is the newest `companion.renamed` · a hinge that runs across changes nothing for the shell: one page or two, as the size says (S-019); only the reader keeps text and bars off it (S8) · on two pages the left one stays empty beside the shelf until the hedgehog's home comes in wave 4, as today · the button "I already have a hedgehog" comes with the backup in wave 3 (S-049), not in wave 1 as DEC, T-18 point 1, said (answer 17) · the EPUB engine probably fits into the 300 KB (its six files are 48 KB with gzip at commit `78914ae`; 160 KB are used today, `STACK.md`), so the reading fonts bring "kept when first used", not the engine as PLAN §11 point 11 said · a removed book has Undo like a removed word (N8), no question first.
+- **Later:** listening (wave 2); bookmarks, notes, search in the book, dictionary, read-aloud, pages that end with a sentence (their task measures what W1-02 could not: in a chapter in pieces 100 turns and 50 fast taps, with the rule on and off, also slowed four times, and no page less than a third full because of the rule), backup (wave 3); the living hedgehog, levels, gifts and every screen of numbers (wave 4); PDF, FB2 and other formats, free libraries (wave 5); sign-in, sync, Pro, KOReader (wave 6). No wave is named for adding a folder (IN-4). An import that goes on by itself after the app was closed (E-18, "the job continues") comes with `engine.jobs` (wave 5): a file that was not kept whole has to be picked again (answer 17). Saved page breaks (ARCH §6, step 5) come with the sentence rule in wave 3; with plain fill the browser lays the chapter out (answer 17). `platform.net` comes with its first user in wave 3 (answer 2). E-22 speaks of audiobooks and the room, so it comes with waves 2 and 4.
+- **Small choices taken here:** growth lines (ARCH §5) start in wave 4, which can work them out from the recorded sessions · "started" is the first session of a book, so it needs no event · the hedgehog's name is the newest `companion.renamed` · a hinge that runs across changes nothing for the shell: one page or two, as the size says (S-019); only the reader keeps text and bars off it (S8) · on two pages the left one stays empty beside the shelf until the hedgehog's home comes in wave 4, as today · the button "I already have a hedgehog" comes with the backup in wave 3 (S-049), not in wave 1 as DEC, T-18 point 1, said (answer 17) · the EPUB engine probably fits into the 300 KB (the six files counted for this plan are 48 KB with gzip at commit `78914ae`; the three files and the zip reader that 002 names are not counted yet; 160 KB are used today, `STACK.md`), so the reading fonts bring "kept when first used", not the engine as PLAN §11 point 11 said · a removed book has Undo like a removed word (N8), no question first.
 
 ## 8. Questions for Moni, and his answers
 On 2026-12-23 Moni said "Да" to every recommendation, so the column "Answer" holds, and `docs/DECISIONS.md`, 2026-12-23, wave 1, says in one sentence what each changes. Cite one as "wave 1, answer 5". The questions stand as they were asked.
@@ -412,6 +412,6 @@ On 2026-12-23 Moni said "Да" to every recommendation, so the column "Answer" h
 | 17 | Three approved sentences that wave 1 would not keep. May they wait? An interrupted import "continues" (E-18): until `engine.jobs`, wave 5 · page breaks are saved per chapter and text setting (ARCH §6, step 5): until the sentence rule, wave 3 · "I already have a hedgehog" in the first run: DEC, T-18 says wave 1, S-049 says wave 3 with the backup it needs | yes to all three; the shelf is whole after an interruption, and what did not arrive is named | after a kill in the middle of an import some files are picked again |
 
 ## 9. Not checked
-- Safari, Firefox and any real phone; everything called "study" was seen in Chromium on Linux only and not repeated here. What a PWA can receive by sharing or "open with": read in browser documentation for the drafts, to be proven by W1-03 and W1-46. Whether WebKit bug 218086 still exists: W1-02.
+- Safari, Firefox and the tablet; one phone has run the prototypes (002 and 003, each with its own "Not known"). Everything called "study" was seen in Chromium on Linux only and not repeated here. What a PWA can receive by sharing or "open with": read in browser documentation for the drafts, to be proven by W1-46; W1-03 could not. Whether WebKit bug 218086 still exists: W1-14.
 - The drawings on the canvas (names from its board list). No drawing was found for Add, search on the shelf, refusals, Help, removing a book, own themes, spacing and margins, choice of a look: expect a second round after Looks 4 and 5.
 - How long a task takes; the CI minutes of three browsers and two looks; the size of the bundled books; whether lint, structure and licence checks accept the exceptions of W1-08.

@@ -173,6 +173,7 @@ The words after the dot, for a new event to reuse:
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
 | job | one piece of long work and its finished parts | ARCHITECTURE §5 |
 | item | a thing for the room, with one permanent code that is never renamed or reused | ARCHITECTURE §6, L6 |
+| private folder | where the files of books, their covers and own fonts lie. On the web it is OPFS, which only our address can see; in the Android app it is the app's own folder | ARCHITECTURE §8, ADR 003 |
 | shelf | the reader's books as the library shows them | MODULES |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
 | My data | everything we hold about the reader, as a file, free | R8 |
@@ -212,6 +213,8 @@ The words after the dot, for a new event to reuse:
 | sheet | a panel that lies over the page and never moves the text; the highest layer | S2, ARCHITECTURE §7 |
 | now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
 | page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page | L15, ARCHITECTURE §6 |
+| wall | one of the three things that stand between a book and the reader: the cleaning, the locked frame, the policy | ADR 002 |
+| sentence rule | a sentence that begins within two lines of the bottom of a page moves to the next page (wave 3) | A1, ADR 002 |
 | hinge | the fold that divides the window of a foldable. It runs down, between left and right, and then nothing lies on it but a book, which takes both pages, or across, between top and bottom | L15, S8 |
 | posture | how a foldable is held: flat, or half open like a book or on a table | L15, `platform.window` |
 | screen | what the reader opens and closes as a whole, such as the shelf or Settings; it has a name, a heading and an entry in the address | ARCHITECTURE §7 |
@@ -244,7 +247,7 @@ The words after the dot, for a new event to reuse:
 | body | one way to fulfil a port (web, Android, later iOS). In `edge` also the content of a request or an answer | PLAN §2 |
 | composition root | one of the two files that choose bodies and hand them to the shell: `main.web.ts`, `main.android.ts` | PLAN §2 |
 | socket | a small interface, with a place where new pieces of one kind go | PLAN §4 |
-| piece | one thing that fills a socket, such as one book format | PLAN §4 |
+| piece | one thing that fills a socket, such as one book format. In `engine.pages` it is also one part of a long chapter, laid out by itself; no other module knows of it | PLAN §4, ADR 002 |
 | format engine | an engine that opens a book format: its manifest has `opens`. No module needs one by name | `book-opener.ts` |
 | opener | the part of a format engine that opens a file: a `BookOpener`. "To know" a file is to say by its first bytes that it is one's own | `book-opener.ts` |
 | `Publication` | an opened book, as a format engine gives it, until it is closed. Not a publication of the app, which has its own line | `publication.ts` |

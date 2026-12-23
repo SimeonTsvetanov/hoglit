@@ -369,10 +369,10 @@ in the forge repository, 360 × 640, 18 px text, two-line tolerance, generated B
 | 80,000 characters | 99 → 103 | 81 → 24 | 214 ms | 1,359 ms |
 
 So sentence-aware pages work on top of ordinary browser columns and do not need a layout engine of
-our own. Long chapters are too slow to do at once, so the page being read comes first and the rest
-is done in the background. Still untested: Safari, real books with images, tables and footnotes, and
-real phones. The spike used `Intl.Segmenter`; the app finds sentences by a rule of its own, in `core.text`
-(`DECISIONS.md`, 2026-12-23, W1-12).
+our own. Long chapters are too slow to do at once, so a long chapter is laid out in pieces. That was
+measured on 2026-12-23 with real books on one phone: [ADR 002](adr/002-how-a-page-of-a-book-is-shown.md).
+Still untested: Safari and a slow phone. The spike used `Intl.Segmenter`; the app finds sentences by a rule of
+its own, in `core.text` (`DECISIONS.md`, 2026-12-23, W1-12).
 
 ### Read ⇄ Listen
 
@@ -691,7 +691,8 @@ features.
 ## 13. Not verified
 
 - The unknown rows of §8, and the archive.org file servers, by one request to each.
-- Everything in §11's prototypes; no real phone has been used.
+- The prototypes of §11, but "Real books" and the books half of "Big shelf": these two ran on one phone on 2026-12-23
+  ([ADR 002](adr/002-how-a-page-of-a-book-is-shown.md), [ADR 003](adr/003-where-the-files-of-books-lie.md)).
 - Whether Pro can always be linked when the Play and Google accounts differ.
 - Every Capacitor plugin in §8 on a real phone; only versions and licences were checked.
 - Accessibility of sentence spacers with TalkBack and VoiceOver.

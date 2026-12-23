@@ -600,18 +600,19 @@ It happens: an old tab stays open beside a new one, or a backup comes from a new
 - **An older version** passes through the later storage steps when it is read. A fact is read in the new form and stays
   stored in the old one.
 
-### What the prototype may still correct
+### What the prototype confirmed and corrected
 
-In the study of the reading engine, in Chromium only, the engine told after each turn the chapter and the first letter
-on the page. The characters before it and the words around it are read from there. W1-02 tries this on real devices.
-These details depend on it; the five fields do not:
+After each turn the engine tells the chapter and the first letter on the page. The characters before it and the words
+around it are read from there. W1-02 tried this on a real phone on 2026-12-23
+([002](002-how-a-page-of-a-book-is-shown.md)): the words find the place, and a page can always begin with the saved
+sentence. The five fields stayed as they are. The details:
 
-| Detail | Today | If the prototype disagrees |
+| Detail | What holds | Where it is written |
 |---|---|---|
-| which characters count | all of the text but soft hyphens | rule 1 is written down in `core.text` (W1-12) before W1-30, without a new version |
+| which characters count | all of the text but soft hyphens | rule 1, in `core.text` (W1-12) before W1-30 |
 | how many words around | about 40 characters before and 60 after; the check allows 200 | a constant of `core.locator` |
-| what the place points at | the first letter of the page | the beginning of the sentence, if the page can always begin with it (answer 4) |
-| `chapter` when a long chapter is cut into pieces | the chapter of the file | stays: the pieces are the engine's own business |
+| what the place points at | the beginning of the sentence in which the page begins, no longer the first letter of the page; for a very long sentence see 002, point 5 | `engine.pages` (W1-23), by answer 4 |
+| `chapter` when a long chapter is cut into pieces | the chapter of the file | nowhere else: the pieces are the engine's own business |
 
 ### How many bytes a year of reading takes
 
@@ -662,7 +663,7 @@ stands in the code and in `DATA.md`, not here.
   field; after a crash or a second import every number is the same.
 - **Harder:** everything is calculated from sessions, so `core.metrics` has to be quick with some thousands of them.
 - **To be checked:** each kind against its table by the task that builds it; two windows by W1-20 and W1-25; the bytes
-  by W1-03 on a real phone.
+  on a real phone by W1-25, before the forms are frozen, because W1-03 did not count them.
 - **Two lines of the approved module list become longer** when their task is built. `feature.library` also needs
   `core.locator`, because the shelf is sorted by `place.movedAt` (W1-27). `shell.recorder` also needs `core.companion` for
   the sums that stay, and `core.library` and `core.locator` for the books off the shelf (W1-57, answer 1 below).
@@ -670,8 +671,8 @@ stands in the code and in `DATA.md`, not here.
   instead of characters (wave 2). `outline` gets a sister for the length of a recording, an optional field. A recording
   made of many files needs a rule for its fingerprint. Shelves that a reader names himself are an optional field of the
   `book`.
-- **We decide again** when W1-02 shows that a place cannot be found by its words, or W1-03 that the storage plan does
-  not hold.
+- **We decide again** when a place is not found by its words in a real book, or when the storage plan of
+  [003](003-where-the-files-of-books-lie.md) does not hold.
 
 ### What Moni answered about deleting
 
