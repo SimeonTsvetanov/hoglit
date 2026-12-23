@@ -153,6 +153,7 @@ The words after the dot, for a new event to reuse:
 | `Locator` | how a place is written: chapter, characters before it, the words around it, progress inside the chapter, and the version of the counting rule | ARCHITECTURE §2, `locator.ts` |
 | counting rule | which characters of a text count, so that a number of characters means the same everywhere; it has a version | `adr/001-what-a-reader-keeps.md`, `core.text` |
 | outline | what the app knows of a counted text without opening the file: the length of each chapter and the contents | `edition.ts` |
+| snippet | in a text, 20 of the characters kept around a place; one that is still whole leads back to it | `locator/find-changed-words.ts` |
 | point | a place reduced to chapter and characters, counted by the rule of the outline at hand; only to measure with, never stored | `sessions/text-length.ts` |
 | position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |
 | note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §5, EVENTS |

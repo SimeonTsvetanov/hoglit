@@ -101,6 +101,15 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `isOn` | always | `{"type":"boolean"}` |
 
+## `place`
+
+`PLACE` of `core.locator`, version 7 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `locator` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `movedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `session`
 
 `SESSION` of `core.sessions`, version 6 · a fact: every one is kept, none is changed

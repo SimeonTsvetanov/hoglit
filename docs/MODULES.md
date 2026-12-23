@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 20 built, 62 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 21 built, 61 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -11,7 +11,7 @@ Pure rules and calculations. No screen, no storage, no network.
 | Module | State | What it does | Uses | Wave |
 |---|---|---|---|---|
 | `core.contracts` | [built](../packages/core/src/contracts/) | Shared types and checks: Publication, Locator, Edition, Session, events, module manifest | — | 1 |
-| `core.locator` | planned | A place in a book that survives font, screen and engine changes; maps text to audio from wave 6 | `core.contracts` | 1 |
+| `core.locator` | [built](../packages/core/src/locator/) | A place in a book that survives font, screen and engine changes; maps text to audio from wave 6 | `core.contracts`, `core.text` | 1 |
 | `core.text` | [built](../packages/core/src/text/) | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
 | `core.pagebreak` | [built](../packages/core/src/pagebreak/) | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.contracts` | 1 |
 | `core.library` | [built](../packages/core/src/library/) | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | 1 |

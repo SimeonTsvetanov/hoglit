@@ -7,6 +7,7 @@ import { firstRunStep } from "./003-first-run.ts";
 import { booksStep } from "./004-books.ts";
 import { factsStep } from "./005-facts.ts";
 import { sessionsStep } from "./006-sessions.ts";
+import { placesStep } from "./007-places.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -16,4 +17,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   booksStep,
   factsStep,
   sessionsStep,
+  placesStep,
 ];

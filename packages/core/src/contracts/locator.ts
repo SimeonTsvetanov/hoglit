@@ -64,7 +64,8 @@ function progressField(field: string): StoredField<number> {
  * that of the copy that `Readonly` makes, but not of an interface, to which another file could add a field.
  *
  * @example
- * defineRecord({ name: "place", version: 5, fields: { locator: locatorField("locator") } });
+ * // as `PLACE` of `core.locator` has it
+ * fields: { locator: locatorField("locator") }
  */
 export function locatorField(field: string): StoredField<Readonly<Locator>> {
   return z.object(

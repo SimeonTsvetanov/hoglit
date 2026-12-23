@@ -639,7 +639,8 @@ as much, if each is as small as the plain "Alice" (190 KB): the books fill the s
 |---|---|---|
 | book, edition, file | the kinds of `core.library` | W1-10 has built them |
 | open session, session, fact | the kinds of `core.sessions` | W1-22 has built them |
-| the `Locator` of the place | its schema in `core.contracts`, which also has the fields of an edition and of a session | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
+| place | the kind of `core.locator` | W1-16 has built it |
+| the `Locator` in a place, an open session and a session | its schema in `core.contracts`, which also has the fields of an edition and of a session | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
 | all others | their table on this page, field by field | each belongs to one module of a later task. A schema in `core.contracts` now would be a second home for it |
 
 A later task copies its table into a `defineRecord` or `defineFact` and its sample into the saved copy of its storage
