@@ -2,6 +2,12 @@
 // `pnpm new:piece storage-step <what-it-does>` drafts them.
 import type { StorageStep } from "../step.ts";
 import { personalSwitchStep } from "./001-personal-switch.ts";
+import { languageStep } from "./002-language.ts";
+import { firstRunStep } from "./003-first-run.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
-export const STORAGE_STEPS: readonly StorageStep[] = [personalSwitchStep];
+export const STORAGE_STEPS: readonly StorageStep[] = [
+  personalSwitchStep,
+  languageStep,
+  firstRunStep,
+];

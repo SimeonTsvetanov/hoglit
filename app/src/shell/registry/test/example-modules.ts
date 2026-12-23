@@ -38,8 +38,10 @@ export function featureModule(
   id: ModuleId<"feature">,
   own: Own<FeatureManifest> = {},
 ): FeatureManifest {
+  const text = () => Promise.resolve({ default: { "public.sentence": "Made up" } });
+  const words = { en: text, bg: text };
   const publicWords = { sentence: "public.sentence", questions: [] };
-  return defineModule({ id, ...COMMON, slots: {}, publicWords, ...own });
+  return defineModule({ id, ...COMMON, slots: {}, words, publicWords, ...own });
 }
 
 /** Starts a registry with no module, no body and every switch on, unless the test says otherwise. */

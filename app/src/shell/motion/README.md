@@ -1,0 +1,33 @@
+# shell.motion
+
+## What it is for
+Moves what a style file cannot move by itself: a spring, water, a flight from one screen to another. Everything that moves
+shares one frame loop, which stops with the last movement; an app at rest asks for no frame.
+
+## Its door
+`app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it; the
+manifest `shellMotion`.
+
+**What the style files can move stays there:** a press, a colour, a sheet that slides in, with the times of the look
+(`--look-time-short`, `--look-time-sheet`). The browser moves those without our code.
+
+## Hears and sends
+Nothing. Whoever starts a movement also stops it, when its screen closes.
+
+## Data it owns
+None.
+
+## Switches
+None. The reader's "less motion" turns movement off, not this module: `isStill` of `shell.look` then says so, and every
+movement draws its end at once. It is asked at the start of a movement; one that already runs comes to its own end.
+
+## How to extend it
+**A new movement** is a function in the module that shows it. It takes the time since its start and says whether it
+still moves; the example is at `startMovement`. One without an end, such as water, also asks `isStill` from time to time
+and says that it is still when nothing may move any more: the loop asks only at the start. Test it by calling it with
+times, without any frame.
+**A kind of movement that several modules need,** such as a spring, goes here as a function that returns a `Movement`.
+`requestAnimationFrame` is called nowhere else.
+
+## How to remove it
+It cannot be removed once a feature moves something: the feature names it in its `needs`.

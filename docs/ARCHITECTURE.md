@@ -186,7 +186,7 @@ stage 0 — is in `PLAN.md` (approved 2026-12-22).
 | Add a book format | one folder in `engines/formats`, one line in the registry, sample files | reader, library, sync |
 | Remove a feature | its line in the registry, then its folder | everything else; the build must stay green |
 | Replace the EPUB engine | the implementation behind `BookOpener` and `PageRenderer` | saved places, notes, screens |
-| Add a language | one `<lang>.json` per module; the build lists missing texts | components |
+| Add a language | its code in `APP_LANGUAGES`; one `<lang>.json` per module and its line in `defineWords`; the compiler lists what is missing | components |
 | Add a statistic | one file in `core.metrics`, one line in its list | recording, screens, other statistics |
 | Show a statistic somewhere new | the screen: `metrics.get('time.read', { by: 'month' })` | `core.metrics`, recording |
 | Move a feature between Free and Pro | one row in `core.entitlements` | the feature itself |
@@ -490,8 +490,10 @@ flowchart TB
   R -->|Aa, Contents, ⋯| S["Sheets over the page"]
 ```
 
-`shell.layers` owns the order: library, then full screen, then sheet, then alert. Back always closes
-the top one. Features ask for a layer; they never place themselves.
+`shell.layers` owns the order, from bottom to top: the home screens, then `companion` (the hedgehog's places),
+`main`, `full` (a book) and `sheet`; within a layer the one opened last. An alert will be one layer more, on
+top, when the first screen needs one. Back always closes the top one. Features ask for a layer; they never place
+themselves.
 
 **One page or two (L15).** Every screen is drawn for one page. `shell.panes` shows one page in a narrow window and
 two in a wide one or across a hinge: the hedgehog's places (boat, room) on the left, everything else on the right, a

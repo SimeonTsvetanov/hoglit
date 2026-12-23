@@ -1,0 +1,63 @@
+/* The water (water.tsx). It needs the size container `page` that shell.layers puts around every screen. */
+@layer components {
+  .water {
+    /* What usually stands above it: the space over the title, the title and the space under it. */
+    --water-above: calc(10rem + var(--safe-top));
+    --water-wave: 1.5rem;
+    /* From edge to edge of the page, while what stands on the water keeps the line of the title. */
+    --water-side: calc(50% - 50cqi);
+
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-block-start: calc(var(--water-wave) + var(--space-2));
+    padding-block-start: var(--space-6);
+    min-block-size: calc(100cqb - var(--water-above));
+
+    /* The water itself. The shadow is the depth below it: unlike a taller box it never makes the page scroll. */
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      /* From where the drawing of the surface ends, or a step in the colour shows there. */
+      inset-block: var(--water-wave) 0;
+      inset-inline: var(--water-side);
+      background: var(--look-water);
+      box-shadow: 0 var(--water-above) 0 var(--look-water-deep);
+    }
+  }
+
+  /* The drawing hangs over the upper edge of the water: its lower half lies on it. */
+  .water-surface {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--water-wave));
+    inset-inline-start: var(--water-side);
+    inline-size: 100cqi;
+    block-size: calc(2 * var(--water-wave));
+  }
+
+  .water-far {
+    fill: var(--look-water-far);
+    opacity: 0.6;
+  }
+
+  .water-near {
+    fill: var(--look-water-near);
+  }
+
+  .water-light {
+    fill: none;
+    stroke: var(--look-water-light);
+    stroke-linecap: round;
+    stroke-width: 2.5px;
+    /* The drawing is stretched to the width of the page; its lines keep their strength. */
+    vector-effect: non-scaling-stroke;
+  }
+
+  .water-glint {
+    opacity: 0.6;
+  }
+}

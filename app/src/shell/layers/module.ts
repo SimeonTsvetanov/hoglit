@@ -1,0 +1,15 @@
+// The manifest of this module.
+import { defineModule } from "@app/core/contracts";
+import { layersWords } from "./words.ts";
+
+/** Describes `shell.layers`. */
+export const shellLayers = defineModule({
+  id: "shell.layers",
+  wave: 1,
+  what: "Library below, reader and player above, sheets on top; the Back button",
+  needs: ["shell.registry", "shell.panes", "shell.look", "shell.words"],
+  switchedOff: "never",
+  emits: [],
+  hears: {},
+  words: layersWords,
+});

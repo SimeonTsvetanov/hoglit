@@ -12,3 +12,9 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `STORAGE_BLOCKED` | `platform.storage` | bg | Приложението не може да запази нищо на това устройство. | Затворете приложението и го отворете отново. В браузър затворете и другите му раздели и използвайте обикновен прозорец, а не „инкогнито“. |
 | `STORAGE_FULL` | `platform.storage` | en | There is no space left on this device, so the last change was not saved. | Free up some space and try again. What was saved before is still there. |
 | `STORAGE_FULL` | `platform.storage` | bg | На устройството няма свободно място и последната промяна не е запазена. | Освободете място и опитайте отново. Запазеното досега не е засегнато. |
+| `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
+| `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Проверете връзката с интернет и заредете страницата отново. |
+| `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |
+| `PART_NOT_SHOWN` | `shell.layers` | bg | Тази част от приложението не се отвори. | Опитайте отново. Ако това не помогне, затворете приложението и го отворете отново. |
+| `WORDS_NOT_LOADED` | `shell.words` | en | Some texts did not load. | Check the connection and try again. |
+| `WORDS_NOT_LOADED` | `shell.words` | bg | Някои текстове не се заредиха. | Проверете връзката и опитайте отново. |

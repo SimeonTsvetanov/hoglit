@@ -1,5 +1,5 @@
 // The manifest of this module.
-import { defineModule } from "{{contracts}}";
+import { defineModule } from "{{contracts}}";{{imports}}
 
 /** Describes `{{id}}`. */
 export const {{exportName}} = defineModule({
@@ -7,4 +7,4 @@ export const {{exportName}} = defineModule({
   wave: {{wave}},
   what: {{what}},
   {{fields}}
-});
+}{{form}});

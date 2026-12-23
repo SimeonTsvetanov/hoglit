@@ -1,8 +1,10 @@
 // Finds failures and public words without a text, and texts that nobody uses: without its sentence a failure would
 // reach the reader as a bare code. Texts in, problems out; error-words.test.ts reads the word files of the repository.
 //
-// Failures and the public words of the manifests are the only users of word files so far, so every other key is
-// reported as unused. The task that adds the next user, such as a screen, adds its keys to `keysByFile`.
+// Three kinds of users have words. The keys of failures are put together from the code, and a manifest names those of the
+// public pages, which nothing but this check would miss: `keysByFile` lists both. The keys of a screen stand written out, in
+// quotes, in the source of its own module, `say("shelf.title")`; a missing one does not compile, so only unused ones are
+// left to find.
 import {
   type AppLanguage,
   type ErrorCode,
@@ -26,10 +28,12 @@ export interface WordCheck {
   readonly languages: readonly AppLanguage[];
   /** Every word file there is: its path from the root of the repository, written with `/`, and its text. */
   readonly files: ReadonlyMap<string, string>;
+  /** Every source file that ships, by its path, written the same way, and its text: here a key is used. */
+  readonly sources: ReadonlyMap<string, string>;
 }
 
 /** Returns a sentence for each problem: the file to edit, what is wrong in it and what to do. */
-export function findWordProblems({ files, ...users }: WordCheck): readonly string[] {
+export function findWordProblems({ files, sources, ...users }: WordCheck): readonly string[] {
   const wanted = keysByFile(users);
   const paths = new Set([...wanted.keys(), ...files.keys()]);
   return [...paths].flatMap((path) => {
@@ -39,7 +43,11 @@ export function findWordProblems({ files, ...users }: WordCheck): readonly strin
     if (words === undefined) {
       return [`${path} is not one flat JSON object: write it as { "key": "text" }.`];
     }
-    const problems = [...findProblemsInFile(wanted.get(path) ?? [], words), ...findRepeats(text)];
+    const code = joinSourcesOfModule(path, sources);
+    const problems = [
+      ...findProblemsInFile({ wanted: wanted.get(path) ?? [], words, code }),
+      ...findRepeats(text),
+    ];
     return problems.map((problem) => `${path}: ${problem}`);
   });
 }
@@ -49,7 +57,7 @@ function keysByFile({
   codes,
   manifests,
   languages,
-}: Omit<WordCheck, "files">): ReadonlyMap<string, readonly string[]> {
+}: Omit<WordCheck, "files" | "sources">): ReadonlyMap<string, readonly string[]> {
   const wanted = new Map<string, readonly string[]>();
   for (const { owner, keys } of [...listFailureWords(codes), ...listPublicWords(manifests)]) {
     for (const language of languages) {
@@ -103,16 +111,22 @@ function findRepeats(text: string): readonly string[] {
   return [...repeated].map((key) => `"${key}" is written twice: remove one.`);
 }
 
+/** One word file beside those who use it. */
+interface WordFileInUse {
+  /** The keys that failures and public words need here. */
+  readonly wanted: readonly string[];
+  readonly words: ReadonlyMap<string, unknown>;
+  /** The source of the module. */
+  readonly code: string;
+}
+
 /** Reports the keys a word file lacks, the keys nobody uses and the keys without a text. */
-function findProblemsInFile(
-  wanted: readonly string[],
-  words: ReadonlyMap<string, unknown>,
-): readonly string[] {
+function findProblemsInFile({ wanted, words, code }: WordFileInUse): readonly string[] {
   const missing = wanted
     .filter((key) => !words.has(key))
     .map((key) => `"${key}" is missing: add it with its text, in a new file if there is none.`);
   const unused = [...words.keys()]
-    .filter((key) => !wanted.includes(key))
+    .filter((key) => !wanted.includes(key) && !code.includes(`"${key}"`))
     .map(
       (key) => `nobody uses "${key}" here: correct the key or the place of the file, or remove it.`,
     );
@@ -120,4 +134,16 @@ function findProblemsInFile(
     .filter(([, text]) => typeof text !== "string" || text.trim() === "")
     .map(([key]) => `"${key}" has no text: write one in quotes.`);
   return [...missing, ...unused, ...empty];
+}
+
+/**
+ * Joins the source files of the module that a word file belongs to. Not those of other modules: a module says only its own
+ * words, so a key that stands only elsewhere is in the wrong file.
+ */
+function joinSourcesOfModule(path: string, sources: WordCheck["sources"]): string {
+  const folder = path.slice(0, path.lastIndexOf("words/"));
+  return [...sources]
+    .filter(([source]) => source.startsWith(folder))
+    .map(([, text]) => text)
+    .join("\n");
 }

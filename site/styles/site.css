@@ -170,7 +170,7 @@
     text-decoration: none;
 
     @media (hover: hover) {
-      transition: transform var(--time-short) var(--ease-sheet);
+      transition: transform var(--look-time-short) var(--look-ease-sheet);
 
       &:hover {
         transform: translateY(-2px);

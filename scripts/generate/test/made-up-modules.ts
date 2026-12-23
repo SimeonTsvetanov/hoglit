@@ -18,6 +18,7 @@ export const lending = defineModule({
   },
   slots: { "shelf.menu": () => Promise.resolve() },
   settings: () => Promise.resolve(),
+  words: { en: () => Promise.resolve({ default: {} }), bg: () => Promise.resolve({ default: {} }) },
   publicWords: { sentence: "public.sentence", questions: [] },
 });
 

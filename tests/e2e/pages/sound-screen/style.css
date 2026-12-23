@@ -1,0 +1,76 @@
+/* What looks suspicious on the sound screen and is not. */
+@import "../plain-screen.css";
+
+.tight {
+  line-height: 1;
+}
+.for-screen-readers {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+.cuts {
+  overflow: hidden;
+}
+/* A stop of the Tab key does not end up behind the bar. */
+[data-screen] {
+  scroll-padding-block-end: 124px;
+}
+.bleeds {
+  margin-inline: -24px;
+  padding-inline: 24px;
+}
+.bleeds p {
+  display: inline-block;
+}
+.thick-edge {
+  inline-size: fit-content;
+  border-inline-start: 20px solid gold;
+  overflow: hidden;
+}
+.vanished {
+  opacity: 0;
+}
+.clear {
+  background: oklch(0 0 0 / 0);
+}
+.lets-taps-pass {
+  pointer-events: none;
+}
+/* Large enough for a lower contrast: one text by its size alone, one because it is bold too. */
+h1 {
+  font-weight: 400;
+}
+.bold {
+  font-size: 1.17rem;
+  font-weight: 700;
+}
+.faded-black {
+  background: black;
+  color: white;
+  opacity: 0.6;
+}
+.low-label {
+  line-height: 20px;
+}
+.large {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.rises {
+  animation: rise 0.2s;
+}
+.paused {
+  animation: rise 1s paused;
+}
+.moves-with-scroll {
+  animation: rise linear;
+  animation-timeline: scroll();
+  margin-block-end: 8px;
+}
+.map {
+  display: block;
+  overflow: visible;
+  inline-size: 48px;
+}

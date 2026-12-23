@@ -1,0 +1,39 @@
+// Opens one screen of the app for tests, as a reader would find it.
+import type { Locator, Page } from "@playwright/test";
+import { expect } from "../support/test.ts";
+import { setWindow, TEST_WINDOWS, type TestWindow } from "../support/windows.ts";
+
+/** The test window with the least room. */
+export const SMALLEST_WINDOW: TestWindow = TEST_WINDOWS.reduce((one, other) =>
+  other.shape.width * other.shape.height < one.shape.width * one.shape.height ? other : one,
+);
+
+/** Which screen, and in which window. */
+interface ScreenToOpen {
+  readonly name: string;
+  readonly window: TestWindow;
+}
+
+/** Opens a screen by its address and waits until its words, its part and its fonts are there. */
+export async function openScreen(page: Page, { name, window }: ScreenToOpen): Promise<Locator> {
+  await setWindow(page, window.shape);
+  await page.goto(`/app/#${name}`);
+  const screen = page.locator(`[data-screen="${name}"]`);
+  await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  await waitForFonts(page);
+  return screen;
+}
+
+/** Sets the size of all text, as the browser's own setting does, and waits for the fonts that new letters ask for. */
+export async function setTextSize(page: Page, percent: number): Promise<void> {
+  await page.evaluate((size) => {
+    document.documentElement.style.fontSize = `${String(size)}%`;
+  }, percent);
+  await waitForFonts(page);
+}
+
+async function waitForFonts(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+}

@@ -5,7 +5,8 @@ Keeps records and facts on the device, reads older records in today's form, keep
 
 ## Its door
 `@app/platform/storage`: `storagePort` and `StoragePort` (`read`, `list`, `change`, `remove`, `add`); what `list` answers
-(`RecordList`, `UnreadRecord`); the form of a step (`StorageStep`, `RawRecord`, `SavedCopy`); the manifest `platformStorage`.
+(`RecordList`, `UnreadRecord`); `saveChoice`, which saves a choice of the reader; the form of a step
+(`StorageStep`, `RawRecord`, `SavedCopy`); the manifest `platformStorage`.
 Bodies: `createIndexedDbStorage` from `./storage/indexed-db`, `createMemoryStorage` from `./storage/memory`. The kit, for
 tests: `STORAGE_KIT`, `StorageBench` from `./storage/kit`.
 

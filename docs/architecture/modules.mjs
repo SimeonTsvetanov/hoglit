@@ -4,8 +4,8 @@
  *
  * A module is built when its folder holds a manifest, `module.ts`. `pnpm generate` then fails while the manifest and the
  * line here contradict each other. Until its wave is finished, the manifest may lack needs and events that the line
- * names; it may never have one that the line does not. Only `core.contracts` may stand in one of the two alone, because
- * every module uses it for its manifest. The file goes when every module is built (docs/PLAN.md §3). The events are not
+ * names; it may never have one that the line does not. Only two needs may stand in one of the two alone, because every
+ * manifest uses them: `core.contracts`, and in a feature `shell.layers`. The file goes when every module is built (docs/PLAN.md §3). The events are not
  * listed here: `EVENTS` in packages/core/src/contracts/events.ts is their one home.
  *
  * m(id, what, needs, { tier, off, wave, emits, hears, slot })
@@ -122,20 +122,20 @@ export const MODULES = [
   m('shell.events', 'The event bus', ['core.contracts']),
   m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed', 'companion.grew', 'room.changed', 'companion.renamed', 'look.changed'] }),
   m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.events'], { emits: ['book.added'] }),
-  m('shell.panes', 'One page or two: which screen stands on which page, the hinge between them, swapping the sides', ['platform.window', 'platform.storage']),
-  m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes']),
+  m('shell.panes', 'One page or two, and where each stands in the window; the hinge between them, swapping the sides', ['platform.window', 'platform.storage']),
+  m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes', 'shell.look', 'shell.words']),
   m('shell.look', 'Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic', ['platform.storage', 'shell.daylight']),
   m('shell.motion', 'All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion', ['shell.look']),
   m('shell.daylight', 'The real part of the day from the phone\'s clock: day, sunset or night, how dark, where the sun is', ['core.contracts']),
   m('shell.words', 'English and Bulgarian texts, one small file per module', ['platform.storage']),
 
   // ── Features ──────────────────────────────────────────────────────────────
-  m('feature.library', 'The home screen: the book to continue, shelf, import, search', ['core.library', 'platform.files', 'platform.storage', 'shell.import', 'shell.layers'], { tier: 'free', emits: ['book.removed'], hears: ['book.added', 'position.changed', 'book.finished'], slot: 'home' }),
+  m('feature.library', 'The home screen: the book to continue, shelf, import, search', ['core.library', 'platform.files', 'platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['book.removed'], hears: ['book.added', 'position.changed', 'book.finished'], slot: 'home' }),
   m('feature.reader', 'Reading screen: pages, contents, Aa; search inside from wave 3', ['engine.pages', 'core.sessions', 'platform.storage', 'platform.keys', 'shell.layers'], { tier: 'free', emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], hears: ['note.changed'], slot: 'full screen' }),
   m('feature.player', 'Listening screen: chapters, speed, sleep timer, bookmarks', ['engine.player', 'core.sessions', 'platform.storage', 'shell.layers'], { tier: 'free', wave: 2, emits: ['position.changed', 'session.ended', 'chapter.ended', 'book.finished'], slot: 'full screen', off: 'Audiobooks stay on the shelf but do not play' }),
   m('feature.nowbar', 'The small bar that shows what is playing', ['engine.player', 'shell.layers'], { tier: 'free', wave: 2, hears: ['position.changed'], slot: 'above the bottom edge', off: 'No mini player; the player still works' }),
-  m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.storage', 'shell.import', 'shell.layers'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }),
-  m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.look', 'shell.words'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }),
+  m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }),
+  m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.look', 'shell.words', 'shell.layers'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }),
   m('feature.help', 'Help, privacy, licences, report a problem', ['shell.layers', 'shell.words'], { tier: 'free', slot: '⋯ menu' }),
   m('feature.notes', 'Bookmarks, highlights, notes; export to a file', ['engine.marks', 'platform.storage', 'platform.files'], { tier: 'free', wave: 3, emits: ['note.changed'], slot: 'text selection, reader ⋯', off: 'No highlights or notes; existing ones stay saved' }),
   m('feature.lookup', 'Dictionary and translation of the selected word', ['engine.dictionary', 'platform.net'], { tier: 'free', wave: 3, slot: 'text selection', off: 'No Define or Translate button' }),

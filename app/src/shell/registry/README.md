@@ -8,8 +8,9 @@ what its manifest names and nothing more, and says which modules are on. It read
 `app/src/shell/registry/index.ts`.
 - `startRegistry`, `RegistryOptions`: the start, called once by `start-app.ts`. It throws when the list is wrong; the
   message names the module and the repair.
-- `Registry`: `running` and `subscribe` for screens, `offBy` for the reason why a module is off, `setPersonal` for
-  Settings, `contextOf` for screen parts, `modules` for the whole build.
+- `Registry`: `running` and `subscribe`, `offBy` for the reason why a module is off, `setPersonal` for Settings,
+  `contextOf` for screen parts, `modules` for the whole build.
+- For components: `useRunningModules`, which draws again when a switch moves; `useRegistry`; `RegistryContext`.
 - `AppModule`: a manifest that may stand in the list. `SwitchStates`, `PERSONAL_SWITCH`: the switches, and how the
   reader's own are stored. `shellRegistry`: the manifest.
 
@@ -33,8 +34,7 @@ it throws for what the manifest does not name.
 
 `switches.ts` decides which switch keeps a module off; `live-switches.ts` holds who is on now and moves the reader's
 switch. `test/example-modules.ts` is for tests: made-up manifests and a start that needs only what a test is about.
-`test/made-up-tiers.ts` stands in for the Free/Pro table in tests that need a Pro or a `mixed` module, so that moving a
-real row breaks none of them; its first lines show how to use it.
+`test/made-up-tiers.ts` stands in for the Free/Pro table, so that moving a real row breaks no test.
 
 ## How to remove it
 It cannot be removed: it is what makes every other module removable.

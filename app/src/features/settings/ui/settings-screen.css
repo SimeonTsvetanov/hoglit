@@ -1,0 +1,12 @@
+/* The styles of Settings (settings-screen.tsx). A section brings its own; here is only the space between them. */
+@layer components {
+  .settings-sections {
+    display: grid;
+    gap: var(--space-6);
+    margin-block: var(--space-5) var(--space-6);
+  }
+
+  .settings-empty {
+    margin: 0;
+  }
+}

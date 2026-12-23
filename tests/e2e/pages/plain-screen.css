@@ -1,0 +1,109 @@
+/* How a screen of the pages bad-screens and sound-screen looks: black on white, and nothing in it is wrong. */
+html,
+body {
+  margin: 0;
+  block-size: 100%;
+}
+body {
+  background: white;
+  color: black;
+  font: 1.125rem/1.4 sans-serif;
+}
+
+[data-screen] {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  overflow: hidden auto;
+}
+:focus-visible {
+  outline: 3px solid black;
+  outline-offset: 3px;
+}
+h1 {
+  margin: 0;
+  font-size: 2.875rem;
+}
+h1:focus-visible {
+  outline: 0;
+}
+button {
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  border: 0;
+  background: #eee;
+  color: black;
+  font: inherit;
+}
+input,
+select {
+  border: 1px solid #767676;
+  background: white;
+  color: black;
+  font: inherit;
+}
+input::placeholder {
+  color: #767676;
+}
+button svg {
+  inline-size: 24px;
+  fill: currentcolor;
+}
+/* A box to lie under something, and what lies over it. */
+.under {
+  position: relative;
+  inline-size: fit-content;
+}
+.over {
+  position: absolute;
+  inset: 0;
+}
+
+/* A row that a finger pushes. */
+.sideways {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* Tall enough to be hit. */
+.roomy {
+  display: inline-block;
+  padding-block: 8px;
+}
+
+/* The numbers are the contrast to white, just above or below what is needed. */
+.grey-4-54 {
+  color: #767676;
+}
+.grey-3-03 {
+  color: #949494;
+}
+.grey-2-99 {
+  color: #959595;
+}
+
+/* More than one window high, with a bar that stays at the bottom. */
+.tall {
+  block-size: 1200px;
+}
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  block-size: 100px;
+  background: #eee;
+}
+.room-for-bar {
+  block-size: 100px;
+}
+
+/* Boxes that move. */
+:is(.rises, .paused, .moves-with-scroll, .endless, .long, .moved) {
+  inline-size: 20px;
+  block-size: 20px;
+  background: gold;
+}
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+  }
+}

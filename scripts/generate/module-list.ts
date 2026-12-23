@@ -9,8 +9,10 @@ import { NEVER_OFF, TIER_NAMES, type ListedModule, type ModuleRow } from "./modu
 export const MODULE_PLAN = "docs/architecture/modules.mjs";
 /** A module is built piece by piece, so until its wave is finished its manifest may have less in these fields. */
 const GROWING_FIELDS = ["needs", "emits", "hears"] as const;
-/** Every module uses it for its manifest, so naming it in `needs` says nothing: a manifest may name it or not. */
-const OPTIONAL_NEED = "core.contracts";
+/** Every module uses it for its manifest, so naming it in `needs` says nothing: the plan and the code may name it or not. */
+const NEED_OF_ALL = "core.contracts";
+/** Every feature uses it too, because its manifest satisfies `Feature`. */
+const NEED_OF_FEATURES = "shell.layers";
 
 /** What the list is made from. */
 export interface ListSources {
@@ -106,7 +108,7 @@ function listPlaces(manifest: ModuleManifest): string {
 function describeBuilt({ folder, manifest }: BuiltModule, planned: ModuleRow): ListedModule {
   const { needs, emits, hears } = planned;
   const row = rowOf(manifest);
-  const toCome = GROWING_FIELDS.flatMap((field) => findMissing(planned[field], row[field]));
+  const toCome = GROWING_FIELDS.flatMap((field) => findMissing(row, planned[field], row[field]));
   return { ...row, needs, emits, hears, folder, toCome };
 }
 
@@ -130,10 +132,10 @@ function compareWithPlan(
       .filter(([field, value]) => value !== approved[field])
       .map(([field, value]) => `${field} is ${value} in the code and ${String(approved[field])}`),
     ...GROWING_FIELDS.flatMap((field) => [
-      ...findMissing(row[field], planned[field]).map(
+      ...findMissing(row, row[field], planned[field]).map(
         (name) => `${field} has ${name} in the code, but not`,
       ),
-      ...(wave > finishedWaves ? [] : findMissing(planned[field], row[field])).map(
+      ...(wave > finishedWaves ? [] : findMissing(row, planned[field], row[field])).map(
         (name) =>
           `${field} lacks ${name} in the code, although wave ${String(wave)} is finished and it stands`,
       ),
@@ -188,9 +190,14 @@ function contradict({ id }: ModuleRow, difference: string): string {
   );
 }
 
-/** Returns the names that the others lack. {@link OPTIONAL_NEED} is never missing. */
-function findMissing(names: readonly string[], others: readonly string[]): readonly string[] {
-  return names.filter((name) => name !== OPTIONAL_NEED && !others.includes(name));
+/** Returns the names that the others lack. What every module of the layer needs is never missing. */
+function findMissing(
+  { layer }: ModuleRow,
+  names: readonly string[],
+  others: readonly string[],
+): readonly string[] {
+  const optional = layer === "feature" ? [NEED_OF_ALL, NEED_OF_FEATURES] : [NEED_OF_ALL];
+  return names.filter((name) => !optional.includes(name) && !others.includes(name));
 }
 
 function findRepeated(ids: readonly string[]): readonly string[] {

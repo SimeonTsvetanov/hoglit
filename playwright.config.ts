@@ -1,5 +1,4 @@
-// Tests that need a real browser: `pnpm e2e`. They lie in tests/e2e as *.spec.ts; `pnpm verify` runs without them.
-// A project is a set of specs with the address they open; `webServer` starts that address. More: docs/STACK.md.
+// Tests that need a real browser: `pnpm e2e`. tests/e2e/README.md says how to run, read and extend them.
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
@@ -7,38 +6,43 @@ import { defineConfig, devices } from "@playwright/test";
 const CLOUD_CHROMIUM = "/opt/pw-browsers/chromium";
 
 /** Where the test pages of tests/e2e/pages are served. */
-const TEST_PAGES = "http://localhost:4180";
+const TEST_PAGES = "http://localhost:4190";
+/** Where the app is served as it ships, from app/dist. */
+const SHIPPED_APP = "http://localhost:4191";
 
 const isCi = process.env["CI"] !== undefined;
+const gracefulShutdown = { signal: "SIGTERM", timeout: 5_000 } as const;
 
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
-  reporter: "list",
+  // A `test.only` left behind would skip all the others without a word.
   forbidOnly: isCi,
-  // A test that passes only when it is tried again is named in the report, and the run is red all the same. No `trace`: CI
-  // keeps no files of a run, so nobody could open one.
-  retries: isCi ? 2 : 0,
-  failOnFlakyTests: isCi,
+  // No second try: a test that passes only sometimes is wrong, or the app is.
+  retries: 0,
+  reporter: isCi ? [["list"], ["github"]] : "list",
   use: {
     ...devices["Desktop Chrome"],
     launchOptions: existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM } : {},
   },
   projects: [
-    {
-      name: "pages",
-      testDir: "tests/e2e/pages",
-      use: { baseURL: TEST_PAGES },
-    },
+    { name: "pages", testDir: "tests/e2e/pages", use: { baseURL: TEST_PAGES } },
+    { name: "matrix", testDir: "tests/e2e/matrix", use: { baseURL: TEST_PAGES } },
+    { name: "shipped", testDir: "tests/e2e/shipped", use: { baseURL: SHIPPED_APP } },
   ],
+  // Playwright starts both, whichever tests it runs.
   webServer: [
     {
-      // Built and not served from source, so that the tests see the code as Vite ships it.
       command:
-        "vite build tests/e2e/pages && vite preview tests/e2e/pages --port 4180 --strictPort",
-      url: `${TEST_PAGES}/storage/`,
-      // Asked to end, Vite removes its lock file. Killed, it leaves one that can refuse the next run.
-      gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
+        "vite build tests/e2e/pages && vite preview tests/e2e/pages --port 4190 --strictPort",
+      url: `${TEST_PAGES}/window/`,
+      gracefulShutdown,
+    },
+    {
+      command:
+        "pnpm -F @app/app build && pnpm -F @app/app exec vite preview --port 4191 --strictPort",
+      url: SHIPPED_APP,
+      gracefulShutdown,
     },
   ],
 });

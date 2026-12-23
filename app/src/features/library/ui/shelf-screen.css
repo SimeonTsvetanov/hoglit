@@ -1,0 +1,36 @@
+/* The styles of the shelf (shelf-screen.tsx). */
+@layer components {
+  /* Three to a row, like the books that will stand here. */
+  .library-empty-covers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+
+  .library-empty-cover {
+    aspect-ratio: 2 / 3;
+    border-radius: var(--look-corner-cover);
+    background: var(--look-empty-cover);
+
+    /* The first one is the one to fill first. */
+    &:nth-child(2) {
+      opacity: 0.75;
+    }
+    &:nth-child(3) {
+      opacity: 0.5;
+    }
+  }
+
+  .library-empty {
+    margin: 0;
+    font-size: var(--text-lead);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  /* At the lower edge, where the thumb is. */
+  .library-actions {
+    display: grid;
+    margin-block-start: auto;
+  }
+}

@@ -58,6 +58,7 @@ const notes = {
   emits: ["note.changed"],
   hears: {},
   slots: { "reader.selection": () => Promise.resolve("actions") },
+  words: { en: () => Promise.resolve({ default: {} }), bg: () => Promise.resolve({ default: {} }) },
   publicWords: { sentence: "public.sentence", questions: [] },
 } as const;
 const relay = {

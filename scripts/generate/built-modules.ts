@@ -3,6 +3,7 @@
 import { join, posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { FactKind, ModuleManifest, RecordKind } from "@app/core/contracts";
+import { loadTsxFiles } from "../shared/load-app-code.ts";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 import { isListOfTexts, isObject } from "../shared/json.ts";
 import type { Layer } from "../structure/config.ts";
@@ -51,6 +52,7 @@ export async function loadBuiltModules({
       const layer = layers.find((candidate) => isInside(path, candidate.path));
       return layer === undefined ? [] : [{ folder: posix.dirname(path), layer }];
     });
+  loadTsxFiles();
   return Promise.all(
     found.map(async ({ folder, layer }) => {
       const door = `${folder}/index.ts`;
@@ -76,10 +78,9 @@ async function loadDoor(
     const offered: unknown = await import(pathToFileURL(join(root, door)).href);
     return offered as Readonly<Record<string, unknown>>; // because an import gives an object, name → value
   } catch (cause) {
-    // TODO(T-15): Node cannot load a .tsx file, so the first door with a screen part needs a loader here.
     throw new ExpectedFailure(
       `${door} cannot be loaded: ${cause instanceof Error ? cause.message : String(cause)}. ` +
-        "Repair it; Node loads a door as it is, so at its top it cannot import a .tsx or a style file.",
+        "Repair it; Node loads a door as it is, so at its top it cannot import a style file.",
       { cause },
     );
   }

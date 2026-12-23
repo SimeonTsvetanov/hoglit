@@ -1,11 +1,9 @@
 // The first test is the check itself; the others prove on made-up apps that it would find something.
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MODULES } from "../src/modules.ts";
 import { findBuildOffProblems } from "./build-off.ts";
+import { writeMadeUpFiles } from "./made-up-files.ts";
 
 describe("the built files of the app", () => {
   it("hold nothing of a module that is not in MODULES", async () => {
@@ -18,20 +16,9 @@ describe("findBuildOffProblems", () => {
   const NOTES = "app/src/features/notes";
   const ENTRY = "app/src/main.ts";
 
-  /** Writes a small repository into a folder that is removed after the test, and returns the folder. */
-  function writeRepository(files: Readonly<Record<string, string>>): string {
-    // The real path, because the build names its files by it and a temporary folder can be a link.
-    const root = realpathSync(mkdtempSync(join(tmpdir(), "build-off-")));
-    onTestFinished(() => {
-      rmSync(root, { recursive: true });
-    });
-    const page = '<!doctype html><script type="module" src="/src/main.ts"></script>';
-    for (const [path, text] of Object.entries({ "app/index.html": page, ...files })) {
-      mkdirSync(dirname(join(root, path)), { recursive: true });
-      writeFileSync(join(root, path), text);
-    }
-    return root;
-  }
+  const PAGE = '<!doctype html><script type="module" src="/src/main.ts"></script>';
+  const writeRepository = (files: Readonly<Record<string, string>>): string =>
+    writeMadeUpFiles({ "app/index.html": PAGE, ...files });
 
   /** An app whose entry is the given text, beside the made-up module `feature.notes`. */
   const writeAppWithNotes = (entry: string): string =>

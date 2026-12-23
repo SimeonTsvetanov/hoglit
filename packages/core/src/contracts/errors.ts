@@ -19,6 +19,12 @@ export const ERROR_CODES = {
   STORAGE_BLOCKED: "platform.storage",
   /** No space is left. What was stored before is unchanged. */
   STORAGE_FULL: "platform.storage",
+  /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
+  APP_NOT_STARTED: "shell.layers",
+  /** A part of a screen could not be loaded or drawn. */
+  PART_NOT_SHOWN: "shell.layers",
+  /** The texts of a language could not be loaded. */
+  WORDS_NOT_LOADED: "shell.words",
 } as const satisfies Readonly<Record<Uppercase<string>, ModuleId<Exclude<LayerName, "edge">>>>;
 
 /** Names one failure. An unknown code does not compile. */

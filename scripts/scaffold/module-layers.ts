@@ -1,9 +1,10 @@
 // What differs between the drafts of modules of different layers, as a table. The rest of a draft is the same
 // everywhere, which is what makes the modules read alike.
-import type { LayerName } from "@app/core/contracts";
+import type { LayerName, ModuleId } from "@app/core/contracts";
 
 /** The groups of fields that only some layers have in their manifest (`packages/core/src/contracts/manifest.ts`). */
-export type FieldGroup = "switchedOff" | "events" | "slots" | "noPublicWords" | "publicWords";
+export type FieldGroup =
+  "switchedOff" | "events" | "slots" | "noPublicWords" | "publicWords" | "words";
 
 /** The rules by which a new module of one layer is written. */
 export interface LayerRules {
@@ -16,6 +17,11 @@ export interface LayerRules {
   readonly package?: { readonly name: string; readonly folder: string };
   /** Says whether the app loads it from `MODULES`. Core rules are imported directly; the server is another program. */
   readonly isInModuleList: boolean;
+  /**
+   * The type that a manifest of this layer has to satisfy beyond `defineModule`, the module that offers it, and the
+   * address a new module imports it from. Core does not know what the shell can draw, so the shell says it.
+   */
+  readonly form?: { readonly type: string; readonly from: ModuleId; readonly address: string };
   /** The folder of its tests, when they do not lie beside the code. */
   readonly testFolder?: string;
   /**
@@ -55,8 +61,9 @@ export const LAYER_RULES: Readonly<Record<LayerName, LayerRules>> = {
     isInModuleList: true,
   },
   feature: {
-    fieldGroups: ["switchedOff", "events", "slots", "publicWords"],
+    fieldGroups: ["switchedOff", "events", "slots", "words", "publicWords"],
     isInModuleList: true,
+    form: { type: "Feature", from: "shell.layers", address: "../../shell/layers/index.ts" },
   },
   edge: {
     fieldGroups: ["switchedOff"],

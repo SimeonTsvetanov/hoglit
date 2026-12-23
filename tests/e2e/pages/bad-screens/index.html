@@ -1,0 +1,259 @@
+<!doctype html>
+<!-- One screen for each fault that the screen checks have to find.
+     The address names the screen that is shown: /bad-screens/#main.pale-text. What is wrong stands in its name, in
+     style.css, and in page.ts for what a screen does. A screen without a heading gets the usual one from page.ts.
+     tests/e2e/matrix/proofs.ts says which check finds what. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Screens that are wrong on purpose</title>
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body>
+    <main>
+      <!-- cut -->
+      <section hidden data-screen="main.wide-banner">
+        <div class="wide-banner"></div>
+      </section>
+      <section hidden data-screen="main.text-in-short-box">
+        <p class="short-box">The Wonderful Wizard of Oz</p>
+      </section>
+      <section hidden data-screen="main.text-left-of-page">
+        <p class="left-of-page">Chapter one</p>
+      </section>
+      <section hidden data-screen="main.text-below-window">
+        <p class="below-window">Chapter one</p>
+      </section>
+      <section hidden data-screen="main.label-outside-button">
+        <button type="button" class="narrow">Choose another book</button>
+      </section>
+      <section hidden data-screen="main.label-below-button">
+        <button type="button"><span class="too-low">Settings</span></button>
+      </section>
+      <section hidden data-screen="main.label-left-of-button">
+        <button type="button"><span class="too-far-left">Settings</span></button>
+      </section>
+      <section hidden data-screen="main.icon-button-in-short-box">
+        <div class="cut-corner">
+          <button type="button" aria-label="Search">
+            <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>
+          </button>
+        </div>
+      </section>
+      <section hidden data-screen="main.start-of-row-lost">
+        <div class="sideways">
+          <p class="starts-too-early">
+            A row of covers that a finger pushes to the side, far wider than the page
+          </p>
+        </div>
+      </section>
+      <section hidden data-screen="main.last-of-list-lost">
+        <div class="cut-low">
+          <div class="list">
+            <p>One</p>
+            <p>Two</p>
+            <p>Three</p>
+            <p>Four</p>
+            <p>Five</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- covered -->
+      <section hidden data-screen="main.picture-over-text">
+        <p>Chapter one</p>
+        <svg class="picture" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" /></svg>
+      </section>
+      <section hidden data-screen="main.veil-over-text">
+        <div class="veiled"><p>Chapter one</p></div>
+      </section>
+      <section hidden data-screen="main.text-over-text">
+        <p>Chapter one</p>
+        <p class="pulled-up">Chapter two</p>
+      </section>
+      <section hidden data-screen="main.bar-over-last-line">
+        <div class="tall"></div>
+        <p>The last book</p>
+        <div class="bar">Now playing</div>
+      </section>
+      <section hidden data-screen="main.unseen-over-button">
+        <div class="under">
+          <button type="button">Settings</button>
+          <div class="over"></div>
+        </div>
+      </section>
+      <section hidden data-screen="main.dot-between-probes">
+        <div class="under">
+          <p>The Wonderful Wizard of Oz</p>
+          <div class="dot"></div>
+        </div>
+      </section>
+      <section hidden data-screen="main.second-line-covered">
+        <div class="under two-lines">
+          <p>The Wonderful Wizard</p>
+          <div class="on-last-line"></div>
+        </div>
+      </section>
+      <section hidden data-screen="main.gradient-over-text">
+        <div class="under">
+          <p>Chapter one</p>
+          <div class="over-half gradient"></div>
+        </div>
+      </section>
+      <section hidden data-screen="main.plate-over-text">
+        <div class="under">
+          <p>Chapter one</p>
+          <div class="over-half plate"></div>
+        </div>
+      </section>
+      <section hidden data-screen="main.inert-over-text">
+        <div class="under">
+          <p>Chapter one</p>
+          <div class="over-half gold" inert></div>
+        </div>
+      </section>
+      <section hidden data-screen="main.lines-on-each-other">
+        <p class="squeezed">A text that wraps, with a line height for smaller letters</p>
+      </section>
+
+      <!-- contrast -->
+      <section hidden data-screen="main.pale-text">
+        <p class="grey-4-48">Chapter one</p>
+      </section>
+      <section hidden data-screen="main.pale-title">
+        <h1 tabindex="-1" class="grey-2-99">Shelf</h1>
+      </section>
+      <section hidden data-screen="main.pale-on-gradient">
+        <p class="on-gradient">A line that reaches from white to black</p>
+      </section>
+      <section hidden data-screen="main.faded-text">
+        <div class="faded"><p>Chapter one</p></div>
+      </section>
+      <section hidden data-screen="main.pale-icon">
+        <button type="button" class="pale-icon" aria-label="Search">
+          <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>
+        </button>
+      </section>
+      <section hidden data-screen="main.text-under-its-own-veil">
+        <p class="own-veil">Chapter one</p>
+      </section>
+      <section hidden data-screen="main.see-through-text">
+        <p class="see-through">Chapter one</p>
+      </section>
+      <section hidden data-screen="main.pale-text-in-drawing">
+        <svg viewBox="0 0 200 40"><text y="30" class="pale-fill">Chapter one</text></svg>
+      </section>
+      <section hidden data-screen="main.dark-between-probes">
+        <p class="on-dark-patch">The Wonderful Wizard of Oz</p>
+      </section>
+      <section hidden data-screen="main.faded-panel">
+        <div class="faded-panel"><p>Chapter one</p></div>
+      </section>
+      <section hidden data-screen="main.icon-in-colour-of-button">
+        <button type="button" class="dark-as-its-icon" aria-label="Search">
+          <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>
+        </button>
+      </section>
+      <section hidden data-screen="main.pale-value">
+        <input class="grey-3-03" aria-label="Name" value="Dorothy" />
+      </section>
+      <section hidden data-screen="main.pale-placeholder">
+        <input class="pale-placeholder" aria-label="Name" placeholder="Your name" />
+      </section>
+
+      <!-- targets -->
+      <section hidden data-screen="main.small-button">
+        <button type="button" class="tiny">x</button>
+      </section>
+      <section hidden data-screen="main.small-main-action">
+        <button type="button" class="button button--main low">Start</button>
+      </section>
+      <section hidden data-screen="main.narrow-button">
+        <button type="button" class="slim">x</button>
+      </section>
+      <section hidden data-screen="main.small-link-in-a-row">
+        <div class="small-print">
+          <a href="#main.shelf">Terms</a> <a href="#main.shelf" class="roomy">Privacy</a>
+        </div>
+      </section>
+
+      <!-- rest -->
+      <section hidden data-screen="main.endless-animation">
+        <div class="endless"></div>
+      </section>
+      <section hidden data-screen="main.frame-loop"></section>
+      <section hidden data-screen="main.long-animation">
+        <div class="long"></div>
+      </section>
+      <section hidden data-screen="main.moved-by-timer">
+        <div class="moved"></div>
+      </section>
+
+      <!-- focusRing -->
+      <section hidden data-screen="main.no-ring">
+        <button type="button">Settings</button>
+        <button type="button" class="no-ring">Search</button>
+      </section>
+      <section hidden data-screen="main.pale-ring">
+        <button type="button" class="pale-ring">Settings</button>
+      </section>
+      <section hidden data-screen="main.line-for-ring">
+        <button type="button" class="line-for-ring">Settings</button>
+      </section>
+      <section hidden data-screen="main.ring-under-bar">
+        <div class="nearly-full"></div>
+        <button type="button">Settings</button>
+        <div class="room-for-bar"></div>
+        <div class="bar">Now playing</div>
+      </section>
+
+      <!-- textSize -->
+      <section hidden data-screen="main.fixed-letters">
+        <p class="fixed">Chapter one</p>
+      </section>
+
+      <!-- keyboard -->
+      <section hidden data-screen="main.heading-without-focus">
+        <h1>Shelf</h1>
+      </section>
+      <section hidden data-screen="main.button-without-stop">
+        <button type="button" tabindex="-1">Settings</button>
+      </section>
+      <section hidden data-screen="main.order-turned-round">
+        <div class="turned-round">
+          <button type="button">Second</button>
+          <button type="button">First</button>
+        </div>
+      </section>
+      <section hidden data-screen="main.order-goes-up">
+        <div class="upside-down">
+          <button type="button">Below</button><button type="button">Above</button>
+        </div>
+      </section>
+      <section hidden data-screen="main.button-before-heading">
+        <button type="button">Back</button>
+        <h1 tabindex="-1">Shelf</h1>
+      </section>
+      <section hidden data-screen="main.arrows-do-nothing">
+        <div role="toolbar" aria-label="Letters">
+          <button type="button">Bold</button><button type="button" tabindex="-1">Italic</button>
+        </div>
+      </section>
+      <section hidden data-screen="main.trap">
+        <button type="button">Settings</button>
+      </section>
+      <section hidden data-screen="main.deaf-to-escape">
+        <button type="button">Close</button>
+      </section>
+      <section hidden data-screen="main.gone-without-close">
+        <button type="button">Start</button>
+      </section>
+      <section hidden data-screen="main.focus-lost-on-close">
+        <button type="button">Close</button>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,27 +1,28 @@
-/* What is the same in every look: sizes, spaces and times. The rest is in app/src/shell/look/looks/. */
+/* What is the same in every look: sizes, spaces and the edges of the phone. All else belongs to a look:
+   app/src/shell/look/looks/. */
 @layer tokens {
   :root {
+    /* In rem, so that they grow with the text size that the reader has set in the browser. */
     --text-small: 1rem;
     --text-body: 1.125rem;
+    --text-button: 1.1875rem;
+    --text-lead: 1.375rem;
     --text-title: 2.875rem;
+
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
     --space-4: 1rem;
     --space-5: 1.5rem;
     --space-6: 2.5rem;
+
+    /* The least height and width of what a finger has to hit: 44 px. */
     --size-target: 2.75rem;
-    --time-short: 260ms;
-    --time-sheet: 480ms;
-    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* What a notch, a rounded corner or the bar of the phone takes from the page. 0 where there is none. */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
-
-    @media (prefers-reduced-motion: reduce) {
-      --time-short: 0ms;
-      --time-sheet: 0ms;
-    }
   }
 }

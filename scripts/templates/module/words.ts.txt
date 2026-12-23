@@ -1,0 +1,7 @@
+// The texts of this module, one file per language.
+import { defineWords } from "@app/core/contracts";
+
+/** The word files of `{{id}}`. */
+export const {{wordsName}} = defineWords({
+  {{files}}
+});

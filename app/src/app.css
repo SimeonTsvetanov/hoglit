@@ -1,0 +1,8 @@
+/* The styles of the first paint. index.html links this file, so that they wait for no script. A part that opens later
+   brings its own style file with it.
+
+   The order of the layers is decided here, once: what stands in a later one wins, however short its selector. */
+@layer tokens, base, layout, components, utilities, overrides;
+@import "../../design/tokens.css";
+@import "./shell/look/look.css";
+@import "./shell/layers/layers.css";

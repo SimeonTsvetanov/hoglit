@@ -34,6 +34,10 @@ packages/platform/    doors to the device and to services: one port, several bod
 packages/engines/     open files, lay out pages, play sound                               (no React, no buttons)
 app/src/shell/        holds modules together: registry, events, layers, look, words
 app/src/features/     what the reader sees; one folder per feature
+app/build/            our three Vite plugins: start note, security policy, service worker
+app/service-worker/   keeps the app for use without a connection
+app/public/           files copied as they are: icons, web manifest
+design/               the style values that are the same in every look
 edge/                 one Cloudflare Worker with one database
 android/              the Capacitor shell; no logic of ours lives here
 samples/              the shelf of test books and sounds, each with its licence and source
@@ -120,8 +124,8 @@ list. Interface names other than `BookOpener` and `PageRenderer` are working nam
 | a statistic | `Metric` | `core.metrics/<name>.ts` | metric kit: same facts, same number, any order |
 | a kind of recorded fact | fact schema | `core.sessions` | old facts still read (§5) |
 | a hedgehog item or gift | item row (data, not code) | `core.items` | item kit: has art, name in every language, a way to earn it |
-| a look (day, evening, E-ink) | token file | `shell.look` | contrast check on every screen |
-| a language | `<lang>.json` per module | each module | the build fails on a missing text |
+| a look (day, evening, E-ink) | token file, a word in `LOOKS`, an `@import` | `shell.look` | same names as every other look, no colour outside a look file; contrast check on every screen |
+| a language | its code in `APP_LANGUAGES`; per module `words/<lang>.json` and one line in its `defineWords` | each module | a missing file or text does not compile |
 | a place on a screen | named slot | `shell.layers` | slot kit: empty, one, many, feature off |
 | a settings section | manifest field | the feature | appears and disappears with the feature |
 | a device (iOS later) | a body for each platform port | `platform/<port>/<body>.ts` | the **same** kit the web body passes |
@@ -262,7 +266,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |
 | real books work | the sample shelf: every format, both languages, the ugly cases |
 | nothing is cut, covered or too pale | screen matrix (phone, Fold, tablet × day, evening, E-ink), overlap and contrast checks — the ones used on the drawings |
-| it stays fast | first screen ≤ 125 KB of script; every later part loads on first use; frame lines from the prototypes kept as tests |
+| it stays fast | first screen ≤ 125 KB of script; files kept offline ≤ 300 KB; every later part loads on first use; frame lines from the prototypes kept as tests |
 | books cannot attack | security policy test on every screen, sheet, language and offline |
 | the server keeps readers apart | a test that tries to read and change another reader's data |
 | everyone can use it | axe with every WCAG 2.x A and AA tag and a keyboard walk on every screen and sheet; no serious finding |
@@ -332,7 +336,7 @@ checks below) and **a store language** (one folder, proven by the length checks)
 | Budget | Line | Checked |
 |---|---|---|
 | website page | plain HTML and CSS; script ≤ 20 KB (proposal); largest content shown ≤ 2.5 s, nothing jumps (≤ 0.1) | Lighthouse in CI, slow phone profile |
-| app, first screen | script ≤ 125 KB gzip, whole critical path ≤ 170 KB | forge `perf-check` |
+| app, first screen | script ≤ 125 KB gzip, whole critical path ≤ 170 KB | `tests/e2e/shipped/opening.spec.ts` |
 | app, response to a tap | ≤ 200 ms; anything over 50 ms of work runs in a worker or yields | lab run with the processor slowed four times |
 | later parts | every format, engine and second-level screen loads on first use, then works offline | build report: no such part in the first load |
 | coming back | the page returns instantly from the browser's back cache | test: no `unload` listeners |
@@ -367,9 +371,10 @@ where it is older, the forge list is updated first, never bypassed.
 | Hono · Wrangler | 5.0.5 · 4.177.0 | the Worker |
 | Capacitor | 9.2.0 | the Android shell |
 
-Router, state, forms, styles, words and icons follow the forge's React chapter. The router sits behind
-`shell.layers`, the words behind `shell.words`, the style values behind `shell.look`; features never see those
-libraries. State, forms and icons are used by features directly, as that chapter says (§4, point 2).
+State, forms and icons follow the forge's React chapter and are used by features directly (§4, point 2). There is no
+library for the router, the words or the styles (§11, point 10): `shell.layers`, `shell.words` and `shell.look` do these
+jobs themselves, and a feature sees only their doors. The first screen of T-16 brought the font Sofia Sans and, for lint,
+`eslint-plugin-react-x`; `docs/STACK.md` has their versions.
 
 ## 11. Departures from the forge standard, to record as decisions
 
@@ -393,13 +398,21 @@ libraries. State, forms and icons are used by features directly, as that chapter
 8. **Real books as test files.** The forge wants tiny made-up fixtures; a reader must be tested on real
    public-domain books. Each sits on the sample shelf with its source and licence; no personal file ever does.
 9. **One more step in `pnpm verify`:** `structure`, which also holds the rules between modules (T-05).
+10. **No router, i18n or style library, and no React Compiler** (T-16). The address names the open screens, the texts are
+    flat, and a look is a block of CSS values. Each job is small, and the first screen keeps its room under 125 KB.
+11. **Our own service worker** instead of `vite-plugin-pwa` (T-16): its `workbox-build` does not pass our supply-chain rule.
+    Ours keeps **all** files at the first visit, and the build fails above 300 KB. The first engine is too large for
+    that and brings "kept when first used" (§9.4).
+12. **Nobody is told of a new version in stage 0** (T-16). It waits until every window of the old one is closed. The
+    message needs a task in wave 1.
+13. **Core may load its own word files** later (T-16), `import("./words/<language>.json")`, and nothing else in that way.
 
 ## 12. Stage 0 — the skeleton (before wave 1)
 
 An empty app in which every promise of §8 is already checked. Wave 1 then only fills sockets. Stage 0 builds the
-first thin slice of twelve wave-1 modules (`core.contracts`, `core.entitlements`, `platform.storage`,
+first thin slice of fourteen wave-1 modules (`core.contracts`, `core.entitlements`, `platform.storage`,
 `platform.window`, `shell.registry`, `shell.events`, `shell.panes`, `shell.layers`, `shell.motion`, `shell.look`,
-`shell.words`, `feature.onboarding`); their wave in `modules.mjs` stays 1, where they are finished. The
+`shell.words`, `feature.library`, `feature.settings`, `feature.onboarding`); their wave in `modules.mjs` stays 1, where they are finished. The
 manifest of a slice names only the modules and events the slice uses; `MODULES.md` shows the rest as still to come.
 
 ### T-01 · The repository's first documents
@@ -523,8 +536,10 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 - Depends on: T-11
 
 ### T-16 · Look, words and the first screen
-- Goal: `shell.look` with the day look, `shell.words` in English and Bulgarian, one screen: an empty shelf
-- Files: `app/src/shell/{look,words}/*`, `design/tokens.css`, `tests/e2e/first-screen.spec.ts`
+- Goal: `shell.look` with the day look, `shell.words` in English and Bulgarian, one screen: an empty shelf; the service
+  worker, the security policy and the start note
+- Files: `app/src/shell/{look,words}/*`, `app/src/features/library/*`, `design/tokens.css`, `app/build/*`,
+  `app/service-worker/*`, `app/public/*`, `scripts/icons/*`, `tests/e2e/shipped/*`
 - Reading list: engineering → react, security §1; design → design-system
 - Acceptance: opens offline; security policy test passes; first screen ≤ 125 KB; no text outside word files; when the
   browser refuses storage the reader is told, and whether the app then keeps choices in memory is decided (`DECISIONS.md`,
@@ -546,7 +561,7 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 - Reading list: this document §3, §7.2; forge report
   `Reader app now bar, half-open Fold home and English first run.md` §3
 - Acceptance: created by the scaffold; adds a screen and a settings section; card complete; passes the matrix
-- Depends on: T-12, T-17, T-24
+- Depends on: T-12, T-17, T-24, T-25
 
 ### T-19 · Off and removed
 - Goal: the two tests that keep modules removable
@@ -600,6 +615,15 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 - Reading list: engineering → browser-storage §4, §6, testing §4
 - Acceptance: the storage kit of T-10 passes on it in a real browser; data survives a reload
 - Depends on: T-10, T-11
+
+### T-25 · The first slice of `feature.settings`
+- Goal: the Settings screen with the slot in which every module puts its own section (added 2026-12-23, `DECISIONS.md`):
+  T-18 needs a place for its choice of language
+- Files: `app/src/features/settings/*`, one line in `app/src/modules.ts`
+- Reading list: this document §3, §7.2; engineering → react
+- Acceptance: a section appears and disappears with its module; no module is named in the code of the screen; card
+  complete; passes the matrix
+- Depends on: T-15, T-16
 
 **Then wave 1** ("First book": 31 modules, `ARCHITECTURE.md` §11). Its task list is written after stage 0 is
 built, because by then every task has the same shape: *scaffold the module, fill the socket, pass the kit, complete

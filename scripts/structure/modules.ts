@@ -56,7 +56,10 @@ function findManifest(node: ts.Node): ts.Expression | undefined {
     ts.isCallExpression(node) &&
     ts.isIdentifier(node.expression) &&
     node.expression.text === "defineModule";
-  return isManifest ? node.arguments[0] : ts.forEachChild(node, findManifest);
+  if (!isManifest) return ts.forEachChild(node, findManifest);
+  const manifest = node.arguments[0];
+  // because a feature writes `defineModule({ … } satisfies Feature)`
+  return manifest && ts.isSatisfiesExpression(manifest) ? manifest.expression : manifest;
 }
 
 /** Reads `hears`, an object with one listener for each event, and `emits`, a list. */

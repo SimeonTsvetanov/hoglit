@@ -32,3 +32,7 @@ export type { BoundBody, Port } from "./port.ts";
 export { defineFact, defineRecord } from "./record.ts";
 export type { FactKind, RecordKind, Stored, StoredRecord } from "./record.ts";
 export type { Failure, Result } from "./result.ts";
+export { createSubscribers } from "./subscribers.ts";
+export type { Subscribers } from "./subscribers.ts";
+export { defineWords } from "./words.ts";
+export type { WordFile, WordFiles } from "./words.ts";

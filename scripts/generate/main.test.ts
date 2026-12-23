@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MODULES } from "../../docs/architecture/modules.mjs";
 
 const COMMAND = fileURLToPath(new URL("main.ts", import.meta.url));
@@ -17,6 +17,9 @@ const ARCHITECTURE = `By hand.
 <!-- gen:waves -->
 <!-- /gen:waves -->
 `;
+
+// Each test starts the command several times, and every start loads the whole app.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("the generator", () => {
   let folder: string;

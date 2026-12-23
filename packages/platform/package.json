@@ -7,7 +7,10 @@
     "./storage": "./src/storage/index.ts",
     "./storage/indexed-db": "./src/storage/indexed-db.ts",
     "./storage/kit": "./src/storage/test/kit.ts",
-    "./storage/memory": "./src/storage/memory.ts"
+    "./storage/memory": "./src/storage/memory.ts",
+    "./window": "./src/window/index.ts",
+    "./window/kit": "./src/window/test/kit.ts",
+    "./window/web": "./src/window/web.ts"
   },
   "dependencies": {
     "@app/core": "workspace:^",

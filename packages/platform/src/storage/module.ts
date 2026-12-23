@@ -1,5 +1,5 @@
 // The manifest of this module.
-import { defineModule } from "@app/core/contracts";
+import { defineModule, defineWords } from "@app/core/contracts";
 
 /** Describes `platform.storage`. */
 export const platformStorage = defineModule({
@@ -10,4 +10,8 @@ export const platformStorage = defineModule({
   switchedOff: "never",
   emits: [],
   hears: {},
+  words: defineWords({
+    en: () => import("./words/en.json"),
+    bg: () => import("./words/bg.json"),
+  }),
 });

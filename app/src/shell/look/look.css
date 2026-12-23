@@ -1,0 +1,16 @@
+/* The styles of shell.look, one file per thing. A new look is one more line here (README.md, "How to extend it"). */
+@import "./looks/glass.css";
+@import "./fonts.css";
+@import "./ui/button.css";
+@import "./ui/water.css";
+
+/* Stronger than any look: when the reader asks for less motion, no look has time to move. isStill reads the same value.
+   Every time of a look stands here: app/test/styles.test.ts names one that is missing. */
+@layer overrides {
+  [data-look] {
+    @media (prefers-reduced-motion: reduce) {
+      --look-time-short: 0ms;
+      --look-time-sheet: 0ms;
+    }
+  }
+}

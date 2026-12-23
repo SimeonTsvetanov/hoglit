@@ -1,0 +1,10 @@
+{
+  "public.sentence": "Приложението е на български и на английски, а езика можете да смените по всяко време.",
+  "firstRun.title": "Добре дошли",
+  "firstRun.lead": "Изберете език.",
+  "firstRun.note": "По-късно можете да го смените в „Настройки“.",
+  "firstRun.start": "Старт",
+  "language.title": "Език",
+  "language.en": "English",
+  "language.bg": "Български"
+}

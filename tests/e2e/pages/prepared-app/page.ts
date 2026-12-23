@@ -1,0 +1,80 @@
+// A composition root for tests, never shipped: the app as it ships, over a storage that a spec prepares. What it keeps
+// outlives a reload, so a spec can start the app again, or lay a record in it before the first start.
+// The address asks for more: `?storage=<name in STORAGES>` gives the storage a fault, `?without=<module id>` builds the
+// app without that module.
+import "../../../../app/src/app.css";
+import { type StoragePort, storagePort } from "@app/platform/storage";
+import { createMemoryStorage } from "@app/platform/storage/memory";
+import { windowPort } from "@app/platform/window";
+import { createWebWindow } from "@app/platform/window/web";
+import { DORMANT, MODULES } from "../../../../app/src/modules.ts";
+import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
+import { showApp } from "../../../../app/src/show-app.tsx";
+
+/** The cells of the memory storage, written through to the storage of the tab, which a reload does not empty. */
+class LastingCells extends Map<string, string> {
+  override set(key: string, text: string): this {
+    sessionStorage.setItem(key, text);
+    return super.set(key, text);
+  }
+  override delete(key: string): boolean {
+    sessionStorage.removeItem(key);
+    return super.delete(key);
+  }
+}
+
+const REFUSED = { ok: false, error: { code: "STORAGE_BLOCKED" } } as const;
+const refuse = () => Promise.resolve(REFUSED);
+
+/** Refuses the first write, but only once the second has begun, as a slow disk does. The second is kept. */
+function refuseFirstWriteLate(storage: StoragePort): StoragePort {
+  const second = Promise.withResolvers<undefined>();
+  let writes = 0;
+  return {
+    ...storage,
+    change: async (...asked) => {
+      writes += 1;
+      if (writes === 1) {
+        await second.promise;
+        return REFUSED;
+      }
+      second.resolve(undefined);
+      return storage.change(...asked);
+    },
+  };
+}
+
+/** The storages a spec can ask for by name. */
+const STORAGES = new Map<string, (sound: StoragePort) => StoragePort>([
+  ["sound", (sound) => sound],
+  ["unreadable", (sound) => ({ ...sound, read: refuse })],
+  ["unwritable", (sound) => ({ ...sound, change: refuse })],
+  ["stuck", (sound) => ({ ...sound, change: () => new Promise(() => undefined) })],
+  ["late-refusal", refuseFirstWriteLate],
+]);
+
+const asked = new URLSearchParams(location.search);
+
+// An unknown name stops the page: a spec with a slip in its address would otherwise test the healthy app.
+const storageName = asked.get("storage") ?? "sound";
+const spoil = STORAGES.get(storageName);
+if (spoil === undefined) {
+  throw new Error(`No storage is called "${storageName}": write a name from STORAGES in the spec.`);
+}
+const without = asked.get("without");
+if (without !== null && !MODULES.some(({ id }) => id === without)) {
+  throw new Error(`No module is called "${without}": write an id from MODULES after ?without=.`);
+}
+
+const storage = spoil(
+  createMemoryStorage({ cells: new LastingCells(Object.entries(sessionStorage)) }),
+);
+const registry = startRegistry({
+  modules: MODULES.filter(({ id }) => id !== without),
+  bodies: [storagePort.bind(storage), windowPort.bind(createWebWindow())],
+  dormant: DORMANT,
+  hasPro: false,
+  personalOff: new Set(),
+  savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),
+});
+await showApp({ registry, failures: [] });

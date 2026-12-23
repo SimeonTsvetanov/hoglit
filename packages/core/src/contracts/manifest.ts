@@ -3,6 +3,7 @@
 import type { ListenerOf } from "./context.ts";
 import type { EventName } from "./events.ts";
 import type { LayerName, ModuleId, NeededModuleId } from "./layers.ts";
+import type { WordFiles } from "./words.ts";
 
 /** The build step in which a module is finished (`docs/ARCHITECTURE.md` §11). */
 export type Wave = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -67,6 +68,8 @@ interface ManifestBase<Layer extends LayerName> {
    * `core.contracts` may be left out: every module uses it for its manifest.
    */
   readonly needs: readonly NeededModuleId<Layer>[];
+  /** Its texts, made with `defineWords`, when it has any. */
+  readonly words?: WordFiles;
 }
 
 /** For the layers in which a module can be turned off. */
@@ -102,6 +105,8 @@ export interface FeatureManifest extends ManifestBase<"feature">, SwitchFields, 
   readonly slots: Readonly<Record<`${string}.${string}`, LoadPart>>;
   /** The feature's section in Settings, when it has one. */
   readonly settings?: LoadPart;
+  /** Never missing: `publicWords` are keys in these files. */
+  readonly words: WordFiles;
   readonly publicWords: PublicWords;
 }
 
@@ -141,6 +146,7 @@ export type ModuleManifest = ManifestOf<LayerName>;
  *   hears: {},
  *   slots: { "reader.selection": () => import("./ui/selection-actions.tsx") },
  *   settings: () => import("./ui/settings-section.tsx"),
+ *   words: notesWords,
  *   publicWords: { sentence: "public.sentence", questions: [] },
  * });
  */

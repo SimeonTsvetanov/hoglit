@@ -34,7 +34,7 @@ first run · **KO** removing a word, e-ink reader connection and English reader 
 - Catalog apps or cores reused: **none** — no app in the forge catalogue (`AGENTS.md`, apps table) has a reader,
   a player or a companion.
 - Forge parts reused: the engineering rules in full (CODE §6); the structure, `seo-check`, `geo-check` and
-  `perf-check` checks (CODE §8, §9); the `guided-start` rule (S6). Nine departures from the standard: CODE §11.
+  `perf-check` checks (CODE §8, §9); the `guided-start` rule (S6). The departures from the standard: CODE §11.
 - Outside code: `foliate-js`, copied at one pinned commit behind our interfaces (A1); the libraries of ARCH §9.
 
 ## 3. Features
@@ -64,7 +64,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-016 | Two looks: Glass by day, Dusk in the evening. One look is one block of values; screens name no colour, font or radius | Free | L1, L14, A8 | AC-13 |
 | S-017 | All movement lives in `shell.motion`, stops by itself and obeys "less motion"; sheets take 480 ms, short changes at most 300 ms | — | L11, D3, GROW §5 | AC-14 |
 | S-018 | A picture never covers text: text is measured first, and an automatic check runs on every screen at several sizes and with larger text | — | L2 | AC-15 |
-| S-019 | One page or two: under 640 wide or under 560 tall, one; 640 × 560 and more, two equal; a hinge, two on its halves; over 1600, two pages of 800 centred. The hedgehog's places go left, everything else right, a book takes both | Free | L15, LARGE §1 | AC-16 |
+| S-019 | One page or two: under 640 wide or under 560 tall, one; 640 × 560 and more, two equal; a hinge that runs down, one on each side, at most 800 wide, or one page on the larger side when the other has less than 320; a hinge that runs across changes nothing; over 1600, two pages of 800 centred. The hedgehog's places go left, everything else right, a book takes both | Free | L15, LARGE §1 | AC-16 |
 | S-020 | Reading on a large window: two text pages at 960 or wider or with a hinge, else one centred column of at most 640; a setting forces one or two columns; Contents opens beside the text; nothing lies on the hinge | Free | S8, LARGE §3, RLF §6 | AC-17 |
 | S-021 | Folding, turning or resizing reloads nothing and keeps the open screen; one setting swaps the two pages | Free | LARGE §4 | AC-18 |
 | S-022 | Pages turn with the keyboard on the website (arrows, space, Page Up/Down) and with the volume keys or a Bluetooth page turner in the Android app; Escape closes the top layer | Free | C5, LARGE §4 | AC-19 |
@@ -371,7 +371,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-13 | Glass and Dusk: every text ≥ 4.5:1 on every screen; swapping the block of values changes 0 screen files |
 | AC-14 | 0 frames asked for at rest on every screen within 20 s of the last touch; with "less motion" 0 running animations; sheets 480 ms; short changes ≤ 300 ms |
 | AC-15 | Screen matrix (phone, Fold, tablet × looks × text 15 % larger): 0 texts covered or cut; a deliberately covered text fails the check |
-| AC-16 | 639 × 800 gives one page; 640 × 560 two equal pages; 640 × 559 one; a hinge puts the pages exactly on its halves; 1700 wide gives two pages of 800 |
+| AC-16 | 639 × 800 gives one page; 640 × 560 two equal pages; 640 × 559 one; a hinge that runs down in the middle puts the pages exactly on its halves, and one 200 from the edge gives one page beside it; a hinge that runs across changes nothing; 1700 wide gives two pages of 800 |
 | AC-17 | Reader at 960 wide or with a hinge: two text pages; at 640–959 without a hinge: one column ≤ 640; on the hinge, in every posture of reader, player and home: 0 words, buttons or covers |
 | AC-18 | Fold, turn and resize with a book open: 0 reloads and the same place; the swap setting exchanges the two pages |
 | AC-19 | Website: arrows, space, Page Up/Down turn the page and Escape closes the top layer; Android app: the volume keys and one Bluetooth page turner turn the page |

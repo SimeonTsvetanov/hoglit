@@ -1,0 +1,108 @@
+# Browser tests
+
+What only a real browser can show: what is drawn where, what a key does, what works without a network. Everything else
+is a unit test beside its code. `pnpm verify` does not run these tests; `pnpm e2e` does.
+
+```bash
+pnpm exec playwright install chromium      # once
+pnpm e2e                                   # all of them
+pnpm e2e --project matrix                  # one group: pages, matrix or shipped
+pnpm e2e --project matrix -g "main.shelf"  # the tests with this in their name
+pnpm e2e --debug tests/e2e/pages/app       # step by step, in a window one can see
+```
+
+One run at a time on a computer: a second one finds the two ports taken and stops.
+
+## What lies where
+
+| Folder | Holds |
+|---|---|
+| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error fails its test. `windows.ts`, the test windows and the camera |
+| `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
+| `matrix/` | the **screen matrix**, below |
+| `shipped/` | specs of the app as it ships, from `app/dist`: security policy, offline, size |
+
+**A new test page** is a folder with `index.html` and `page.ts`, a line in `pages/vite.config.ts`, and one line for
+`page.ts` and for each spec under `entries` in `structure.config.json`.
+
+## The screen matrix
+
+`matrix/matrix.spec.ts` opens every screen of every module and runs the **screen checks** on it. The list comes from
+`MODULES`, so **a new screen joins by itself**, with its line in the `slots` of its manifest; a new look joins with its
+line in `LOOKS`, a new language in `APP_LANGUAGES`, a new window in `TEST_WINDOWS`.
+
+| Check | Finds |
+|---|---|
+| `cut` | a screen wider than its page; a text or control over the edge of a box where nobody can scroll to it; a label that sticks out of its button |
+| `covered` | a text or control under something else, seen or not; lines of one text that lie on each other |
+| `contrast` | a text, also in a field, below 4.5:1 (large text 3:1) to the pixels behind it, looked at every 12 px at most; a control without a text below 3:1; a text that is not in the picture at all |
+| `targets` | a control smaller than 24x24 px, a main action smaller than 44x44 |
+| `rest` | a frame asked for, an animation, or any other change of the window, while nobody does anything |
+| `focusRing` | a control on which one cannot see the focus, also because a fixed bar lies over it |
+| `textSize` | a text that stays small when the reader asks for larger letters |
+| `keyboard` | a control that neither Tab nor an arrow key reaches, a strange order, a trap, an Escape that does not close or loses the focus |
+
+What lies below the first screenful counts too.
+
+**What runs.** One test for each screen × language × look × window. Within it:
+
+| Checks | Text size | Windows |
+|---|---|---|
+| `cut`, `covered`, `contrast`, `targets` | 100 % and 115 % | all |
+| the same four | 200 % | the smallest only: it has the least room |
+| `rest`, `focusRing`, `textSize`, `keyboard` | 100 % only | all |
+
+So never tried: 200 % in any window but the smallest, and the last four checks with larger text (`textSize` doubles the
+letters itself). Nothing else is left out.
+
+On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each: 50 s, two at a time, on a
+busy computer with 4 cores; the proofs of the checks take 40 s more. The time grows with every screen and look. When it
+hurts, divide the tests between computers with `--shard=1/4`; do not leave a combination out without changing this table.
+
+## When a test is red
+
+The message has one sentence for each fault: what is wrong, where, and what to do.
+
+```
+✘ [matrix] › matrix.spec.ts › bg › main.shelf, glass, smallest phone
+  Error: cut, text at 200 %
+  + "button “Настройки” reaches over the edge of div.layers-page, and nobody can scroll to the rest. Let …"
+  attachment #1: cut (image/png)   test-results/…/cut-….png
+```
+
+A ✘ alone is not yet red: four proofs have to fail, and Playwright draws them so and counts them as passed. What counts
+is the list at the end.
+
+Read from the top: language, screen, look, window; then the check and the text size. The picture shows the window as
+the screen opens; what a sentence names can lie further down. To see it yourself:
+`pnpm e2e --debug --project matrix -g "main.shelf, glass, smallest phone"`.
+
+When the check is wrong and the screen is right, put what alarmed it on `pages/sound-screen`, see it red there, and
+correct the check. Never make an exception for one screen.
+
+## A new screen check
+
+1. Write `matrix/browser/<name>.ts`: a function that takes the element of the screen and returns sentences. It runs
+   inside the page; `drawn.ts` gives it the texts and controls, `holders.ts` scrolls to them, `picture.ts` reads the
+   pixels of the window.
+2. Add it to the list in `matrix/browser/browser-checks.ts` and to one of the two in `matrix/screen-checks.ts`.
+   A check that needs Playwright itself is a function there instead, and needs no file in `browser/`.
+3. **Prove it:** draw the fault on a new screen of `pages/bad-screens` and add its line to `matrix/proofs.ts`.
+   `proof.spec.ts` wants each bad screen to be blamed by its check and by no other, unless the line names a second
+   one; a check without a proof fails it. What is legal and looks like the fault goes to `pages/sound-screen`.
+
+## Not checked here
+
+- **axe** waits for Moni: `@axe-core/playwright` is under MPL-2.0, which he has to accept by name. Its place is the `TODO`
+  in `matrix/screen-checks.ts`. Run by hand on 2026-12-23 from outside the repository (4.14.1, tags wcag2a to wcag22aa, 3
+  screens and the note of a failed start, both languages, 4 windows, text at 100, 115 and 200 %): no finding. It cannot
+  judge contrast on our gradient; `contrast` does.
+- States of a screen after a press: the matrix sees each screen as it opens.
+- Words that CSS writes with `content`, and the letters of a picture: they are no text of the page. In a field and in a
+  half-transparent box `contrast` reads the strongest pixel of the letters, so a gradient there can hide a pale part.
+- A text cut by `clip-path` or a mask, unless nothing of it is left. `cut` knows only boxes that hide what reaches over
+  their edge.
+- A loop that took its own copy of `requestAnimationFrame` before the check began and draws nothing. `rest` sees every
+  other loop, because it draws or asks again.
+- Text that lies half under a line or a shadow, a word broken in the middle, two buttons without a gap. A person looks.
+- A walk backwards with Shift+Tab, WCAG text spacing, a real screen reader, Safari and Firefox, a real phone.

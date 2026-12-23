@@ -5,6 +5,8 @@
     { "path": "./packages/platform" },
     { "path": "./packages/engines" },
     { "path": "./app" },
+    { "path": "./app/service-worker" },
+    { "path": "./tests/e2e" },
     { "path": "./edge" },
     { "path": "./edge/test" },
     { "path": "./tests/e2e" },

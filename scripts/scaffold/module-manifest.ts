@@ -19,11 +19,23 @@ export function manifestName(id: ModuleId): string {
   return toCamelCase(id);
 }
 
+/** Returns the name under which `words.ts` exports the texts of a module: `feature.notes` → `notesWords`. */
+export function wordsName(id: ModuleId): string {
+  return `${toCamelCase(splitModuleId(id).name)}Words`;
+}
+
 /** Returns the text of `module.ts`. */
 export function writeManifest(planned: PlannedModule): string {
   const { id, wave, what } = planned;
   const { layer } = splitModuleId(id);
+  const { fieldGroups, form } = LAYER_RULES[layer];
+  const imports = [
+    ...(form === undefined ? [] : [`import type { ${form.type} } from "${form.address}";`]),
+    ...(fieldGroups.includes("words") ? [`import { ${wordsName(id)} } from "./words.ts";`] : []),
+  ];
   return fillTemplate("module/module.ts", {
+    imports: imports.map((line) => `\n${line}`).join(""),
+    form: form === undefined ? "" : ` satisfies ${form.type}`,
     contracts: layer === "core" ? "../contracts/index.ts" : "@app/core/contracts",
     id,
     exportName: manifestName(id),
@@ -34,18 +46,21 @@ export function writeManifest(planned: PlannedModule): string {
 }
 
 /**
- * The code of a draft uses nothing but `core.contracts`, so its manifest needs nothing else, however much is built: the
- * registry refuses to start a module whose need is not in `MODULES`, or is a port without a body.
+ * The code of a draft uses nothing but `core.contracts` and the form of its layer, so its manifest needs nothing else,
+ * however much is built: the registry refuses to start a module whose need is not in `MODULES`, or is a port without a
+ * body.
  */
 function writeNeeds({ id, needs }: PlannedModule): readonly string[] {
-  const later = needs.filter((need) => need !== USED_BY_ALL);
+  const { form } = LAYER_RULES[splitModuleId(id).layer];
+  const used: readonly ModuleId[] = [USED_BY_ALL, ...(form === undefined ? [] : [form.from])];
+  const later = needs.filter((need) => !used.some((id) => id === need));
   return [
     ...noteIf(
       later,
       id,
       (names) => `the module plan names ${names}. Add each together with the code that uses it.`,
     ),
-    `needs: ["${USED_BY_ALL}"],`,
+    `needs: ${JSON.stringify(used)},`,
   ];
 }
 
@@ -89,6 +104,7 @@ const FIELD_WRITERS: Readonly<Record<FieldGroup, (planned: PlannedModule) => rea
     ),
     "slots: {},",
   ],
+  words: ({ id }) => [`words: ${wordsName(id)},`],
   noPublicWords: ({ id }) => [
     note(id, "an engine that opens a book format has a public page and names its words here."),
     'publicWords: "none",',

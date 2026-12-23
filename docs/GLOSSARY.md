@@ -58,7 +58,7 @@ One line per name; a name used in several layers has one line that covers them a
 | jobs | `engine.jobs` | long work that survives closing the app: imports, conversion, AI |
 | keys | `platform.keys` | volume keys, keyboards and Bluetooth page turners as page-turn buttons; not AI keys (see aikeys) |
 | kosync | `feature.kosync` | keeps the place in step with an e-ink reader through a KOReader Sync server the reader names |
-| layers | `shell.layers` | what lies over what on the screen: library, full screen, sheet, alert; the Back button. Not the six layers of the code |
+| layers | `shell.layers` | what lies over what in the window (see layer, under Screens and looks); the Back button. Not the six layers of the code |
 | library | `core.library`, `feature.library` | the reader's books: core holds metadata, series, editions, sorting and search; the feature is the home screen with the shelf. In `PLAN.md` "outside library" means a code package |
 | licence | `edge.licence` | checks a store purchase and links it to a hashed Google account. Not the licence of an outside package (see software licence) |
 | locator | `core.locator` | makes and reads a `Locator` (see place); maps text to audio |
@@ -77,7 +77,7 @@ One line per name; a name used in several layers has one line that covers them a
 | onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
 | pagebreak | `core.pagebreak` | decides where a page may end |
 | pages | `engine.pages` | lays out flowing text in pages; themes, fonts, page turns |
-| panes | `shell.panes` | one page or two in the window: which screen stands on which page, the hinge between them, swapping the sides |
+| panes | `shell.panes` | one page or two, and where each stands in the window; the hinge between them, swapping the sides |
 | pdf | `engine.pdf` | opens PDF through PDF.js |
 | plain | `engine.plain` | opens TXT, Markdown, HTML and SFB |
 | player | `engine.player`, `feature.player` | listening: the engine is one audio timeline over many files; the feature is the listening screen |
@@ -187,14 +187,26 @@ The words after the dot, for a new event to reuse:
 | Word | Meaning | From |
 |---|---|---|
 | Glass, Dusk | the look by day and the look in the evening | L1, L14 |
+| look | how the whole app looks: one block of values, in `looks/<look>.css`, chosen by `<html data-look>`. The first one is `glass` | PLAN §4, `shell.look` |
+| token | one named value of a style. `--look-…` belongs to a look; `--text-`, `--space-`, `--size-` and `--safe-` are the same in every look | `design/tokens.css` |
+| water | the still water on which the lower part of a screen stands: the component `Water`; it belongs to the tide | `shell.look` |
 | E-ink look | black on white, nothing moves; chosen by hand; after the first release | C7, W7 |
 | page colour | the colour of the reading page: Paper, Sepia, Graphite or Night; separate from the look | S3, A8 |
-| sheet | a panel that lies over the page and never moves the text | S2 |
+| sheet | a panel that lies over the page and never moves the text; the highest layer | S2, ARCHITECTURE §7 |
 | now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
-| page | in the window: one of the one or two halves a screen is drawn for; in a book: one screenful of text | L15, ARCHITECTURE §6 |
-| hinge | the fold that divides the window of a foldable; nothing lies on it | L15, S8 |
+| page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page | L15, ARCHITECTURE §6 |
+| hinge | the fold that divides the window of a foldable. It runs down, between left and right, and then nothing lies on it but a book, which takes both pages, or across, between top and bottom | L15, S8 |
+| posture | how a foldable is held: flat, or half open like a book or on a table | L15, `platform.window` |
+| screen | what the reader opens and closes as a whole, such as the shelf or Settings; it has a name, a heading and an entry in the address | ARCHITECTURE §7 |
+| home screen | a screen that is always there, below the others; closing it only puts it back there | `shell.layers` |
+| layer | in the window: what decides which screen lies over which: companion, main, full or sheet, from bottom to top. In the code: core, platform and so on, see Layers above | ARCHITECTURE §7 |
+| part | what the shell loads from a module and draws in its place: a screen, or a section of one | `shell.layers` |
+| movement | something that code moves frame by frame, until it says that it is still; what the style files move is a transition | L11, `shell.motion` |
 | quiet numbers | one switch that hides minutes, days and the calendar | C2, W6 |
-| first run | language, name the hedgehog, first book; `onboarding` in code | S6 |
+| first screen | what is drawn when the app opens and nothing is remembered: the shelf, for a new reader under the first run. Its script has a limit | PLAN §9.4 |
+| start note | the text in the page for an app that does not open, in every language: `APP_NOT_STARTED` and a link that loads the page again. It is seen after 10 seconds, and the first drawing removes it | `app/build/start-note.ts` |
+| first run | what a new reader sees once, before the shelf: language, name the hedgehog, first book; `onboarding` in code. Until its three steps are built it is one screen with the language | S6, T-18 |
+| settings section | the part of Settings that belongs to one module: the field `settings` of its manifest. It comes and goes with the module | PLAN §4, T-25 |
 
 ## How the code is built
 
@@ -208,7 +220,7 @@ The words after the dot, for a new event to reuse:
 | built, planned | a built module has a folder with a manifest; a planned one has only its line in the module plan. Its wave says when it is finished | STACK, "The generator" |
 | generated document | a file, or a marked block of one, that a command writes from the code; never edited by hand | PLAN §7.3 |
 | failure | something that went wrong and that the reader may meet; it has a code (`ERROR_CODES`), a sentence and a next step. A mistake in the code is a bug and has none | PLAN §6, `errors.ts` |
-| word file | `words/<language>.json` in the folder of a module: one flat JSON object, key → text | PLAN §3 |
+| word file | `words/<language>.json` in the folder of a module: one flat JSON object, key → text. The `defineWords` of the module, usually in `words.ts` beside the folder, names the files of all languages | PLAN §3 |
 | module card | the module's `README.md`, at most 40 lines, with the same seven headings everywhere | PLAN §3, §7.2 |
 | port | an interface to the device or to a service; everything imports ports | PLAN §2 |
 | body | one way to fulfil a port (web, Android, later iOS). In `edge` also the content of a request or an answer | PLAN §2 |
@@ -228,7 +240,7 @@ The words after the dot, for a new event to reuse:
 | test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |
 | listener | the function of a module that reacts to one event; its manifest names it under `hears` | `context.ts` |
-| subscriber | a function the registry calls after a switch has moved; it hears no events | `registry.ts` |
+| subscriber | a function that is called after something has changed, such as a switch, the window or the open screens; it hears no events | `createSubscribers` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |
 | software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, "CI" |
@@ -240,11 +252,16 @@ The words after the dot, for a new event to reuse:
 | build-off | said of a module outside core whose folder is in the repository but which `MODULES` does not list; nothing of it may be in the built files | PLAN §8 |
 | switch-off test | CI starts the app once per switchable module with it off; reading a book must still work | ARCHITECTURE §3, PLAN §4 |
 | removal test | once a night each switchable module's folder and list line are deleted in turn, and the app is built | PLAN §4 |
-| screen matrix | every screen at every test size and look, checked for cut, covered or pale text | PLAN §8, T-17 |
 | facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
 | public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |
 | kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |
 | platform state | `available`, `soon` or `later`: whether the web app, the Android app or the iPhone app can be had. This platform is a kind of device, not the layer | DECISIONS |
+| screen matrix | every screen in every test window, look and language, checked for what is cut, covered, too pale or out of reach of the keys | PLAN §8, `tests/e2e/README.md` |
+| screen check | one question the matrix asks of every screen, such as `cut`; it answers in sentences | `matrix/screen-checks.ts` |
+| bad screen | a screen of a test page that is wrong on purpose, to prove that a screen check finds it | `tests/e2e/README.md` |
+| sound screen | the screen of a test page on which nothing is wrong, though it looks so; no screen check may blame it | `tests/e2e/README.md` |
+| test window | one window the app is tested in, with its hinge and posture: from a phone of 320 px to a monitor | `support/windows.ts` |
+| test page | a small page that holds one part of the app, for tests that need a real browser; never shipped | `tests/e2e/README.md` |
 | wave | one of seven build steps, each a working app | ARCHITECTURE §11 |
 | gate | a point where work stops until Moni approves: SPEC, then the task list of a stage or wave | PLAN §1 |
 | `noLayer` | the setting that lists files and folders in no layer: they build, check or start the app | STACK, "The structure check" |

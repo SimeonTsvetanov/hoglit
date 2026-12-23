@@ -4,4 +4,5 @@
 export { platformStorage } from "./module.ts";
 export { storagePort } from "./port.ts";
 export type { RecordList, StoragePort, UnreadRecord } from "./port.ts";
+export { type Choice, saveChoice } from "./save-choice.ts";
 export type { RawRecord, SavedCopy, StorageStep } from "./step.ts";

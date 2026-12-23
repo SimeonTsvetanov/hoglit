@@ -1,0 +1,10 @@
+{
+  "close": "Close",
+  "tryAgain": "Try again",
+  "loading": "Opening…",
+  "notOpened": "Something is missing",
+  "error.PART_NOT_SHOWN.sentence": "This part of the app did not open.",
+  "error.PART_NOT_SHOWN.nextStep": "Try again. If that does not help, close the app and open it again.",
+  "error.APP_NOT_STARTED.sentence": "Hoglit has not opened yet.",
+  "error.APP_NOT_STARTED.nextStep": "Check the connection and load the page again."
+}

@@ -8,8 +8,13 @@ import { findWordProblems } from "./test/error-words.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 
-/** Reads every word file of every layer, also one that no code asks for. */
-function readWordFiles(): ReadonlyMap<string, string> {
+const isWordFile = (path: string): boolean => /\/words\/[^/]+\.json$/.test(path);
+/** A key that only a test names reaches no reader. */
+const isShippedSource = (path: string): boolean =>
+  /\.tsx?$/.test(path) && !/\.test\.tsx?$|\/test\//.test(path);
+
+/** Reads every file in the folders of the layers whose path fits. */
+function readFiles(fits: (path: string) => boolean): ReadonlyMap<string, string> {
   const paths = Object.values(MODULE_FOLDERS)
     .filter((folder) => existsSync(new URL(folder, ROOT))) // a layer's folder comes with its first module
     .flatMap((folder) =>
@@ -17,15 +22,16 @@ function readWordFiles(): ReadonlyMap<string, string> {
         (path) => `${folder}/${path.replaceAll("\\", "/")}`,
       ),
     )
-    .filter((path) => /\/words\/[^/]+\.json$/.test(path));
+    .filter(fits);
   return new Map(paths.map((path) => [path, readFileSync(new URL(path, ROOT), "utf8")]));
 }
 
 describe("the word files of this repository", () => {
   it("have the words of every failure and every public page, in every language, and nothing else", () => {
     const users = { codes: ERROR_CODES, manifests: MODULES };
-    const files = readWordFiles();
-    expect(findWordProblems({ ...users, languages: APP_LANGUAGES, files })).toEqual([]);
+    const files = readFiles(isWordFile);
+    const sources = readFiles(isShippedSource);
+    expect(findWordProblems({ ...users, languages: APP_LANGUAGES, files, sources })).toEqual([]);
   });
 });
 
@@ -33,13 +39,17 @@ describe("findWordProblems", () => {
   const PATH = "app/src/features/notes/words/en.json";
   const GOOD = { "error.STORAGE_FULL.sentence": "Full.", "error.STORAGE_FULL.nextStep": "Tidy." };
 
-  /** Checks one code of a made-up owner, `feature.notes`, against the given word files. */
-  const problemsIn = (files: Readonly<Record<string, string>>): readonly string[] =>
+  /** Checks one code of a made-up owner, `feature.notes`, against the given word files and sources. */
+  const problemsIn = (
+    files: Readonly<Record<string, string>>,
+    sources: Readonly<Record<string, string>> = {},
+  ): readonly string[] =>
     findWordProblems({
       codes: { STORAGE_FULL: "feature.notes" },
       manifests: [],
       languages: ["en"],
       files: new Map(Object.entries(files)),
+      sources: new Map(Object.entries(sources)),
     });
 
   it("is content when every code has both texts in the folder of its owner", () => {
@@ -64,7 +74,9 @@ describe("findWordProblems", () => {
   ] as const)("looks for the words of %s in %s", (owner, path) => {
     const codes = { STORAGE_FULL: owner };
     const files = new Map([[path, JSON.stringify(GOOD)]]);
-    expect(findWordProblems({ codes, manifests: [], languages: ["en"], files })).toEqual([]);
+    expect(
+      findWordProblems({ codes, manifests: [], languages: ["en"], files, sources: new Map() }),
+    ).toEqual([]);
   });
 
   it("asks for every language", () => {
@@ -73,6 +85,7 @@ describe("findWordProblems", () => {
       manifests: [],
       languages: ["en", "bg"],
       files: new Map([[PATH, JSON.stringify(GOOD)]]),
+      sources: new Map(),
     });
     expect(problems).toHaveLength(2);
     expect(problems.join()).toContain("app/src/features/notes/words/bg.json");
@@ -102,6 +115,10 @@ describe("findWordProblems", () => {
       ...FEATURE,
       id: "feature.notes",
       slots: {},
+      words: {
+        en: () => Promise.resolve({ default: {} }),
+        bg: () => Promise.resolve({ default: {} }),
+      },
       publicWords: { sentence: "public.sentence", questions },
     });
     const silent = defineModule({ ...FEATURE, id: "engine.pages", publicWords: "none" });
@@ -111,6 +128,7 @@ describe("findWordProblems", () => {
         manifests: [notes, silent],
         languages: ["en"],
         files: new Map([[PATH, JSON.stringify({ ...GOOD, ...words })]]),
+        sources: new Map(),
       });
 
     it("asks for the sentence, each question and each answer, beside the words of failures", () => {
@@ -123,6 +141,28 @@ describe("findWordProblems", () => {
       ]);
       const answered = { "public.where.question": "Where?", "public.where.answer": "Here." };
       expect(publicProblems({ ...sentence, ...answered })).toEqual([]);
+    });
+  });
+
+  describe("a key that is not of a failure", () => {
+    const files = { [PATH]: JSON.stringify({ ...GOOD, "notes.title": "Notes" }) };
+    const unused = `${PATH}: nobody uses "notes.title" here: correct the key or the place of the file, or remove it.`;
+
+    it("is used when the source of its module names it in quotes", () => {
+      const sources = { "app/src/features/notes/ui/notes.tsx": '{say("notes.title")}' };
+      expect(problemsIn(files, sources)).toEqual([]);
+    });
+
+    it.each([
+      ["nowhere", {}],
+      ["only in part", { "app/src/features/notes/ui/notes.tsx": 'say("notes.title.long")' }],
+      ["only in another module", { "app/src/features/room/ui/room.tsx": 'say("notes.title")' }],
+      [
+        "only in a module whose name begins the same",
+        { "app/src/features/notesexport/ui/export.tsx": 'say("notes.title")' },
+      ],
+    ])("is reported when it stands %s", (_, sources) => {
+      expect(problemsIn(files, sources)).toEqual([unused]);
     });
   });
 

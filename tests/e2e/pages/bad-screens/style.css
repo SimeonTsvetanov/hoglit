@@ -1,0 +1,216 @@
+/* What is wrong with the bad screens, by the check that finds it. */
+@import "../plain-screen.css";
+
+/* cut */
+.wide-banner {
+  inline-size: calc(100% + 60px);
+  block-size: 20px;
+  background: gold;
+}
+.short-box {
+  inline-size: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.left-of-page {
+  position: relative;
+  inset-inline-start: -60px;
+}
+.below-window {
+  position: fixed;
+  inset-block-end: -30px;
+}
+.narrow {
+  inline-size: 80px;
+  white-space: nowrap;
+}
+.too-low {
+  position: relative;
+  inset-block-start: 24px;
+}
+.too-far-left {
+  position: relative;
+  inset-inline-start: -16px;
+}
+.cut-corner {
+  inline-size: 40px;
+  padding: 8px 0 8px 8px;
+  overflow: hidden;
+}
+.starts-too-early {
+  margin-inline-start: -40px;
+}
+.cut-low {
+  block-size: 120px;
+  overflow: hidden;
+}
+.list {
+  block-size: 160px;
+  overflow-y: auto;
+}
+.list p {
+  margin: 0;
+  line-height: 40px;
+}
+
+/* covered */
+.picture {
+  display: block;
+  inline-size: 100px;
+  margin-block-start: -60px;
+}
+.veiled {
+  position: relative;
+}
+.veiled::after,
+.own-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  pointer-events: none;
+}
+.pulled-up {
+  margin-block-start: -40px;
+}
+.dot {
+  position: absolute;
+  inset: -10px auto auto 29%;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: gold;
+}
+.two-lines {
+  inline-size: 120px;
+}
+.on-last-line {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 20px;
+  background: gold;
+}
+.over-half {
+  position: absolute;
+  inset: 0 0 0 50%;
+}
+.gold {
+  background: gold;
+}
+.gradient {
+  background: linear-gradient(gold, orange);
+}
+.plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: gold;
+}
+.squeezed {
+  font-size: 2.25rem;
+  line-height: 25px;
+}
+
+/* contrast */
+.grey-4-48 {
+  color: #777777;
+}
+.on-gradient {
+  background: linear-gradient(90deg, white, black);
+}
+.faded {
+  opacity: 0.4;
+}
+.pale-icon {
+  color: #959595;
+}
+.own-veil {
+  position: relative;
+}
+.see-through {
+  color: rgb(0 0 0 / 0.4);
+}
+.pale-fill {
+  fill: #959595;
+}
+.on-dark-patch {
+  inline-size: fit-content;
+  background: linear-gradient(90deg, white 28%, black 28% 47%, white 47%);
+}
+.faded-panel {
+  background: #777;
+  opacity: 0.8;
+}
+.dark-as-its-icon {
+  border-radius: 24px;
+  background: #3a1428;
+  color: #3a1428;
+}
+.pale-placeholder::placeholder {
+  color: #959595;
+}
+
+/* targets */
+.tiny {
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  padding: 0;
+  font-size: 0.75rem;
+}
+.low {
+  min-block-size: 40px;
+  block-size: 40px;
+}
+.slim {
+  min-inline-size: 0;
+  inline-size: 20px;
+  block-size: 60px;
+  padding: 0;
+}
+.small-print {
+  font-size: 0.75rem;
+}
+
+/* rest */
+.endless {
+  animation: rise 1s infinite;
+}
+.long {
+  animation: rise 60s;
+}
+
+/* focusRing */
+.no-ring:focus-visible {
+  outline: 0;
+}
+.pale-ring:focus-visible {
+  outline-color: #959595;
+}
+.line-for-ring:focus-visible {
+  outline: 0;
+  box-shadow: 0 2px black;
+}
+.nearly-full {
+  block-size: calc(100dvh - 170px);
+}
+
+/* textSize */
+.fixed {
+  font-size: 18px;
+}
+
+/* keyboard */
+.turned-round {
+  display: flex;
+  flex-flow: row-reverse;
+  justify-content: flex-end;
+  gap: 24px;
+}
+.upside-down {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 24px;
+}

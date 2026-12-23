@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- A screen on which nothing is wrong: each line is legal, stands under the check it is for, and would alarm that check
+     if it were written carelessly. tests/e2e/matrix/proof.spec.ts wants no check to say a word about it. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <title>A sound screen that looks suspicious</title>
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body>
+    <main>
+      <section data-screen="main.sound">
+        <h1 tabindex="-1" class="grey-3-03">Shelf</h1>
+
+        <!-- cut -->
+        <div class="cuts"><div class="wide-banner"></div></div>
+        <p>A word that says <em class="cuts">nothing</em> to overflow</p>
+        <p class="thick-edge">Beside a thick edge</p>
+        <div class="cuts">
+          <div class="sideways bleeds">
+            <p>A row of covers that a finger pushes to the side, far wider than the page</p>
+            <p>The last one</p>
+          </div>
+        </div>
+
+        <!-- covered -->
+        <p class="tight">
+          Lines that stand close together, so that their boxes touch and even overlap a little.
+        </p>
+        <span class="for-screen-readers">Said, not shown</span>
+        <p class="vanished">Not shown yet</p>
+        <div class="under">
+          <p>Under something clear</p>
+          <div class="over clear"></div>
+        </div>
+        <div class="under">
+          <button type="button">Settings</button>
+          <div class="over lets-taps-pass"></div>
+        </div>
+
+        <!-- contrast -->
+        <p class="grey-4-54">Text of exactly enough contrast</p>
+        <p class="grey-3-03 bold">Bold letters are large from 14 pt on</p>
+        <button type="button" class="grey-2-99" disabled>Not now</button>
+        <button type="button" aria-label="Search">
+          <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>
+        </button>
+        <div class="faded-black"><p>White on faded black</p></div>
+        <input aria-label="Name" placeholder="Your name" />
+        <input aria-label="Place" value="Kansas" />
+        <select aria-label="Voice">
+          <option>Anna</option>
+        </select>
+
+        <!-- targets -->
+        <p>A sentence with <a href="#">a link</a> in the middle of it.</p>
+        <label class="low-label"><input type="checkbox" class="large" /> Sound</label>
+        <label class="under roomy">
+          <input type="checkbox" /> Vibration
+          <span class="over"></span>
+        </label>
+
+        <!-- rest -->
+        <div class="rises"></div>
+        <div class="paused"></div>
+        <div class="moves-with-scroll"></div>
+
+        <!-- keyboard -->
+        <div role="radiogroup" aria-label="Language">
+          <button type="button" role="radio" aria-checked="true">English</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1">Български</button>
+        </div>
+        <label class="roomy"><input type="radio" name="side" checked /> Left</label>
+        <label class="roomy"><input type="radio" name="side" /> Right</label>
+        <svg class="map" viewBox="0 0 48 48">
+          <a href="#" aria-label="Map"><rect width="48" height="48" /></a>
+        </svg>
+
+        <div class="tall"></div>
+        <p>The last book, above the room that the bar needs</p>
+        <div class="room-for-bar"></div>
+        <div class="bar">Now playing</div>
+      </section>
+    </main>
+  </body>
+</html>

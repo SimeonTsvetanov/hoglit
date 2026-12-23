@@ -1,17 +1,63 @@
-/* Glass, the look of the day (L1): the values of the approved drawings. */
+/* Glass, the look of the day (L1). The values are those of the approved drawings, except where a comment says "ours".
+   All looks set the same names: app/test/styles.test.ts compares them. */
 @layer tokens {
   [data-look="glass"] {
-    --look-ground: linear-gradient(180deg, #ffd0b4 0%, #ffe7c2 38%, #fbd0d8 100%);
+    /* What everything stands on: the sky before sunset, with three soft lights in it. Ours: how large
+       the lights are and where they stand, because in the drawings they move. */
+    --look-ground:
+      radial-gradient(56% 26% at 41% 6%, rgba(249, 169, 198, 0.8) 20%, transparent),
+      radial-gradient(60% 28% at 87% 43%, rgba(255, 229, 143, 0.8) 20%, transparent),
+      radial-gradient(64% 30% at 14% 14%, rgba(255, 179, 126, 0.8) 20%, transparent),
+      linear-gradient(180deg, #ffd0b4 0%, #ffe7c2 38%, #fbd0d8 100%);
+    /* What the phone paints around the app: one colour. Ours, mixed from the upper edge of the ground: the drawings have
+       no bar of the phone. */
+    --look-bar: #fcbbb7;
+
+    /* Texts, and the ring around what has the focus. */
     --look-ink: #3a1428;
     --look-soft: #6a3a50;
+
+    /* The one thing most readers want on a screen, and what is chosen. */
     --look-main: #3a1428;
     --look-on-main: #ffffff;
+    --look-shadow-main:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 16px 26px -12px rgba(40, 6, 30, 0.6);
+
+    /* What can be pressed, and what carries a note. Separated by light and shadow, never by a line. */
     --look-alt: rgba(255, 255, 255, 0.42);
+    --look-shadow-alt:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 14px 24px -14px rgba(40, 6, 30, 0.55);
     --look-panel: #fff3e6;
-    --look-corner-button: 28px;
+    /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings
+       have no empty shelf. */
+    --look-empty-cover: linear-gradient(
+      90deg,
+      rgba(58, 20, 40, 0.16),
+      rgba(255, 255, 255, 0.34) 4%,
+      rgba(255, 255, 255, 0.2) 9%
+    );
+
+    /* The tide (L9): the water, a wave in front of it and one behind, the light on them, and the depth below.
+       Ours: where one colour of the water goes over into the next, because the drawings count from the page. */
+    --look-water: linear-gradient(180deg, #ffb08a 0%, #ff8e7c 36%, #f47c93 100%);
+    --look-water-near: #ffb08a;
+    --look-water-far: #ffc3a6;
+    --look-water-deep: #f47c93;
+    --look-water-light: rgba(255, 255, 255, 0.85);
+
+    /* Corners. A button is drawn by hand: no two of its corners are the same. */
+    --look-corner-button: 34px 28px 36px 26px / 28px 36px 28px 34px;
     --look-corner-panel: 26px;
+    --look-corner-cover: 4px 10px 10px 4px;
+
     --look-font: "Sofia Sans Variable", sans-serif;
     --look-title-font: "Sofia Sans Variable", sans-serif;
     --look-title-spacing: -0.015em;
+
+    /* Motion (A8). A time of 0 means that this look does not move at all. */
+    --look-time-short: 260ms;
+    --look-time-sheet: 480ms;
+    --look-ease-press: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --look-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   }
 }

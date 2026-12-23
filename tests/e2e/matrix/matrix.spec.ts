@@ -1,0 +1,43 @@
+// The screen matrix: every screen of every module, in every language, look and window (docs/PLAN.md §8).
+// A new screen joins by its line in the `slots` of its module, a new look by its line in LOOKS. Nothing is added here.
+import { APP_LANGUAGES } from "@app/core/contracts";
+import { MODULES } from "../../../app/src/modules.ts";
+import { listScreens } from "../../../app/src/shell/layers/index.ts";
+import { LOOKS } from "../../../app/src/shell/look/index.ts";
+import { expect, test } from "../support/test.ts";
+import { TEST_WINDOWS, type TestWindow } from "../support/windows.ts";
+import { openScreen, setTextSize, SMALLEST_WINDOW } from "./open-screen.ts";
+import { runChecks } from "./run-checks.ts";
+import { BEHAVIOUR_CHECKS, DRAWING_CHECKS, loadBrowserChecks } from "./screen-checks.ts";
+
+/** In per cent: the usual size, and the first larger one that Android offers. */
+const TEXT_SIZES = [100, 115];
+/** WCAG 1.4.4: text can be made twice as large. The smallest window has the least room for it. */
+const LARGEST_TEXT = 200;
+
+const textSizesIn = (window: TestWindow): readonly number[] =>
+  window === SMALLEST_WINDOW ? [...TEXT_SIZES, LARGEST_TEXT] : TEXT_SIZES;
+
+for (const language of APP_LANGUAGES) {
+  test.describe(language, () => {
+    test.use({ locale: language });
+    for (const name of listScreens(MODULES)) {
+      for (const look of LOOKS) {
+        for (const window of TEST_WINDOWS) {
+          test(`${name}, ${look}, ${window.name}`, async ({ page }) => {
+            const screen = await openScreen(page, { name, window });
+            await expect(page.locator("html")).toHaveAttribute("lang", language);
+            await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);
+            await loadBrowserChecks(page);
+            for (const size of textSizesIn(window)) {
+              await setTextSize(page, size);
+              await runChecks(DRAWING_CHECKS, screen, `text at ${String(size)} %`);
+            }
+            await setTextSize(page, 100);
+            await runChecks(BEHAVIOUR_CHECKS, screen, "in use");
+          });
+        }
+      }
+    }
+  });
+}

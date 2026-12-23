@@ -1,0 +1,10 @@
+{
+  "public.sentence": "The app speaks English and Bulgarian, and you can change the language at any time.",
+  "firstRun.title": "Welcome",
+  "firstRun.lead": "Choose a language.",
+  "firstRun.note": "You can change it later in Settings.",
+  "firstRun.start": "Start",
+  "language.title": "Language",
+  "language.en": "English",
+  "language.bg": "Български"
+}

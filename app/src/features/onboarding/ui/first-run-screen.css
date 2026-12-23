@@ -1,0 +1,22 @@
+/* The styles of the first run (first-run-screen.tsx). */
+@layer components {
+  /* The same as `library-empty`; moves to shell.look with the next screen that needs it. */
+  .onboarding-lead {
+    margin: 0;
+    font-size: var(--text-lead);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  .onboarding-note {
+    margin: var(--space-2) 0 0;
+    text-wrap: balance;
+  }
+
+  /* At the lower edge, where the thumb is. Like `library-actions`, and moves to shell.look with the next one. */
+  .onboarding-actions {
+    display: grid;
+    gap: var(--space-5);
+    margin-block-start: auto;
+  }
+}

@@ -1,10 +1,10 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04 to T-14, T-20, T-21, T-24 done · T-15 to T-18 being built
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-01 to T-18, T-20, T-21, T-24, T-25 done · T-19, T-23 in review
 
 ## Done
-- T-12 · `pnpm new:module` and `pnpm new:piece` write a first draft that passes every check.
-- T-14 · `pnpm docs:check`: every module has its card, every export its explanation, every cited file and section exists.
+- T-15 to T-18, T-25 · the look, the layers, the shelf, the first run and a first Settings (language); works offline.
+- T-12, T-14 · a first draft of a module from one command · `pnpm docs:check`: every module has its card, every export its words.
 - T-20 · `app.config.ts` holds the public facts; the website (en, bg), store texts and README head come from it. Not public.
 - T-24 · what the reader chose survives a reload: storage in the browser's IndexedDB, proven by `pnpm e2e` in Chromium.
 - T-11 · the app starts: `app/src/main.web.ts` chooses the bodies, `startApp` reads the switches and starts the registry.
@@ -19,7 +19,7 @@
 - SPEC and PLAN approved by Moni on 2026-12-22. T-01 to T-03 · the first documents, the workspace, `pnpm verify`; CI on every push. The rule on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
 
 ## Next
-1. The screens (T-15 to T-18, with a first Settings), side by side; then T-19 and T-23.
+1. T-19 (does removing a module break nothing) and T-23 (TOUR and EXTENDING). Then the task list of wave 1, for Moni to approve.
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; it can change until the first public build.

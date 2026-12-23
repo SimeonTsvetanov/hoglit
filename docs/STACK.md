@@ -21,6 +21,8 @@ A later task adds a row when it installs something.
 | @types/node | 24.19.5 | types of Node's own modules, for `scripts/`, `app/test/` and `edge/test/` only | The major follows `.node-version`. Gotcha 4. |
 | globals | 17.15.1 | names that Node and the browser give to every script, for lint: known in `.js` and `.mjs`, refused in core | |
 | prettier | 3.10.3 | formatting; `scripts/scaffold/` calls it on what it writes | Not Markdown and not `docs/architecture` (`.prettierignore`). |
+| eslint-plugin-react-x | 5.30.9 | lint: the rules of React's hooks and of components | MIT. Not `eslint-plugin-react-hooks`: 7.1.1 brings `caniuse-lite`, whose licence (CC-BY-4.0) is not an allowed one. It is applied to `app/src/**/*.{ts,tsx}`, because a hook often lies in a `.ts` file. |
+| @types/react · @types/react-dom | 19.3.4 · 19.3.0 | the types of React, in `app/` | |
 
 All of these are MIT or Apache-2.0 and none ships to the reader. The licences of everything they bring are in
 `LICENCES.md`, with the three build tools that Moni accepted by name.
@@ -30,8 +32,9 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | Package | Version | For | Notes |
 |---|---|---|---|
 | zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge; in `scripts/generate/`, a dev dependency of the root, it turns a kind into JSON Schema. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
+| react · react-dom | 19.3.1 | the screens | MIT. In `app/` only; `react-dom` in `show-app.tsx` alone. Vite builds JSX by itself, so there is no `@vitejs/plugin-react` and, while developing, a change loads the whole page again. |
+| @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it. `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
-| @fontsource-variable/sofia-sans | 5.3.1 | the letters of the website | OFL-1.1; its licence is served beside the fonts. Two files are copied into the site, Latin and Cyrillic. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
 2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
@@ -62,13 +65,16 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
   a server that imports a test identity.
 - **A failed type-check writes nothing** (`noEmitOnError`): no half-made declaration files are left in the tree.
 - **Unit tests** are `*.test.ts` or `*.test.tsx` beside the code, in `edge/test/` or in `scripts/`. A `*.spec.ts`
-  file runs in a browser through Playwright (see "Browser tests") and is not run by Vitest.
-- **Tests of the built app** lie in `app/test/`, because Vite is installed in `app/` only. They use Node's modules, so
-  they belong to `tsconfig.tools.json`: in `app/tsconfig.json` they would bring the types of Node to the screens.
+  file is a browser flow for Playwright and is not run by Vitest.
+- **Tests of the built app** lie in `app/test/` and not in `app/src/`. They use Node's modules, so they belong to
+  `tsconfig.tools.json`: in `app/tsconfig.json` they would bring the types of Node to the screens.
   `build-off.ts` builds the app in memory and reads which source files each built file is made of: code, workers, style
   files and pictures.
-- **The build target is ES2024**, the same as the type-check target, so the checked code is the shipped code. The
-  list of supported browsers is not decided yet; it is written here when the PWA shell is built.
+- **The build target is ES2024**, the same as the type-check target, so the checked code is the shipped code.
+- **Supported browsers:** Chrome, Edge and Android's WebView from 119, Safari from 17.4, also on the iPhone, Firefox from
+  121. They are the first with `Promise.withResolvers` and `Object.groupBy`, the newest calls of ES2024 that a screen is
+  likely to use. The styles need less: their size containers came with 105, 16 and 110, and Vite writes nested rules out.
+  Read on 2026-12-23 in MDN's compatibility data, 8.1.14. Only Chromium is tried: Safari and Firefox are not.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
@@ -93,9 +99,8 @@ belongs to Playwright (on 2026-12-23 Chromium 158 there and 161 in CI), so CI ha
 script puts on `window` what a spec may call; a spec opens `/<folder>/`. `storage/` is the example. The pages are built with
 Vite, so the tests see the code as it ships.
 
-**A flow through the app** (from T-16 on) lies in `tests/e2e/` itself. It needs a second project in the config, with
-`testDir: "tests/e2e"`, `testIgnore: "pages/**"` and its own `baseURL`, and a second line under `webServer` that builds
-and serves the app.
+**A flow through the app** as it ships lies in `tests/e2e/shipped/`; it is the project `shipped`, which builds and serves
+the app. `tests/e2e/README.md` describes all three projects.
 
 **A kit in the browser:** the promises are data, so the spec makes one test of each and the page runs it. Playwright gives
 each test an empty browser context. One test runs a broken body and expects the failure; without it a runner that runs
@@ -112,6 +117,45 @@ when the screens are tested in them (T-17). The tests that use `Storage.override
 `Storage.clearDataForOrigin` stay in Chromium, which alone has them.
 
 **`Found another Vite preview process`:** a run was killed before it could end its server. End the process it names.
+
+## The first screen and the built app
+
+**The styles** are plain CSS. `app/src/app.css` decides the order of the layers once and is linked from the page, so no
+script has to run before the first paint. A part that opens later imports its own style file; the door of a module never
+does, or Node could not load it. `app/test/styles.test.ts` holds what makes a look replaceable: all looks set the same
+names, every name that is used exists, every time is 0 for a reader who asks for less motion, and no other style file has
+a colour. In a component lint refuses a colour in an attribute, such as `fill`, and the `style` prop; `shell.layers` and
+`shell.motion` may use that prop, but not for a colour.
+
+**Three plugins of our own** in `app/build/` finish the page. Each has its tests in `app/test/`, with made-up builds.
+
+| Plugin | What it does | Fails the build when |
+|---|---|---|
+| `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` in every language, from the word files | the page has no such place, or a text is missing |
+| `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
+| `offline.ts` | builds the service worker with the list of all files and their SHA-256 | all files together weigh more than 300 KB (gzip) |
+
+**The service worker** (`app/service-worker/`) keeps the whole app at the first visit, parts never opened and both
+languages too. It stands behind three rules. A version is kept whole or not at all: the browser compares each file
+with its hash, so a release in the middle of the download leaves nothing. Two versions never mix: each has its own
+cache, named after what is in it, and a new one waits until every window of the old one is closed. An address we do not
+have goes to the network; without one, a page address opens the app. The pictures in `app/public/icons` are not kept:
+only the phone asks for them, when it installs the app.
+
+Not in place: `frame-ancestors` works only as a header, so the first deployment has to send it. Trusted Types are not
+switched on: `serviceWorker.register` asks for a trusted address, and that is a policy of its own.
+
+**Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 87 KB, styles 2 KB, page 1 KB, fonts
+66 KB; all files kept offline 160 KB. `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for
+script, styles and page together (PLAN §9.4). The two fonts are not in the second number: the text is readable without
+them. English readers load the Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian;
+`font-family: system-ui` on `.start-note` would spare them that.
+
+**The icon** is drawn once, in `app/public/icon.svg`. `pnpm icons:write` makes the four PNG files from it with the
+browser of the tests; run it after a change to the drawing.
+
+**Tests of the built app in a browser** lie in `tests/e2e/shipped/`, one file per subject. The worker answers before
+Playwright's `page.route` does: a test that changes or blocks an answer needs `test.use({ serviceWorkers: "block" })`.
 
 ## The server
 
@@ -163,8 +207,9 @@ nothing and fails when one of them is stale.
 - **A module joins by itself:** every `module.ts` in the folder of a layer is one. Its door, the `index.ts` beside it,
   must export the manifest under its id in camel case (`feature.notes` → `featureNotes`); a kind of record is any export
   with `keeps`.
-- **It runs the code.** Node loads each door as it is, so nothing a door imports at its top may be a `.tsx`, a style file
-  or a JSON file without `with { type: "json" }`. T-15 brings the first screen part and has to settle this.
+- **It runs the code.** Node loads each door as it is, so nothing a door imports at its top may be a style file, or a JSON
+  file without `with { type: "json" }`. A `.tsx` may be: the script calls `loadTsxFiles()` of
+  `scripts/shared/load-app-code.ts` first, because Node cannot read JSX.
 - **Planned and built make one list.** A built module is shown from its manifest and `core.entitlements`, a planned one
   from its line in the module plan, `modules.mjs`. Where both exist they are compared field by field; `slot` is not,
   because the plan says in words what the manifest says in names.
@@ -295,7 +340,7 @@ use, a kit for example, lies in such a folder.
 **Left to lint,** which knows what a name stands for and shows the finding in the editor: `export *`, the browser, Node's
 modules, the clock and random numbers in core, and `/// <reference … />` in every file. Core uses no `Date` at all, not
 even `new Date(value)` or a `Date` as an argument: its day and hour depend on the time zone of the device. Core also uses no `declare` and no later
-`import("…")`: both would hide such a name from lint. Types for a whole package are named in its `tsconfig.json`,
+`import("…")` but that of its own word files: both would hide such a name from lint. Types for a whole package are named in its `tsconfig.json`,
 under `lib` and `types`. `scripts/lint.test.ts` holds these rules.
 
 **Broken on purpose:** `tests/structure/*.fixture.ts` break one rule each, and `fixtures.test.ts` expects the exact
@@ -456,3 +501,13 @@ updates skip the cooldown, so such a pull request can stay red until the version
    it: `await fc.assert(fc.property(…))`. Without `await` a broken promise is noticed too late to fail its own test;
    lint refuses it (`no-floating-promises`). Examples for version 4, the forge's testing chapter among them, lack it.
    Read on 2026-12-23 in the types of 5.0.1.
+7. **`page.waitForFunction` does not repeat an async function.** It takes the promise for a yes and goes on at once, so
+   the test passes without having waited. Ask with `await expect.poll(() => page.evaluate(…)).toBe(true)`. Seen on
+   2026-12-23 with Playwright 1.66.1.
+8. **`innerWidth` lies on a phone.** When the window of a mobile page becomes narrower, as a closing Fold makes it, it can
+   keep the old value. `platform.window` reads `documentElement.clientWidth`. Seen on 2026-12-23 in Chromium under
+   Playwright 1.66, with the window changed by CDP.
+9. **Playwright turns off the back/forward cache.** A test of what happens after Back has to start a browser of its own
+   without `--disable-back-forward-cache`: `tests/e2e/pages/window/web.spec.ts`.
+10. **`Suspense` waits 300 ms.** Once React 19 has drawn a stand-in, it holds back what comes next. Screens load without
+   it: `app/src/shell/layers/use-part-component.ts`.

@@ -47,10 +47,26 @@ describe("the manifest of a draft", () => {
       [MODULE_LIST]: 'import { a } from "./a.ts";\nconst MODULES = [platformStorage];',
     };
     const manifest = manifestOf(draft({ id: "feature.notes", plan: { needs }, files }));
-    expect(manifest).toContain('needs: ["core.contracts"],');
+    expect(manifest).toContain('needs: ["core.contracts","shell.layers"],');
     expect(manifest).toContain(
       "// TODO(feature.notes): the module plan names engine.marks, platform.storage. Add each together with the code that",
     );
+  });
+
+  it("of a feature has the form that the shell can draw, and its words", () => {
+    const { newFiles } = draft({ id: "feature.book-notes" });
+    const manifest = newFiles["app/src/features/book-notes/module.ts"] ?? "";
+    expect(manifest).toContain('import type { Feature } from "../../shell/layers/index.ts";');
+    expect(manifest).toContain('import { bookNotesWords } from "./words.ts";');
+    expect(manifest).toContain("words: bookNotesWords,");
+    expect(manifest).toContain("} satisfies Feature);");
+    const words = newFiles["app/src/features/book-notes/words.ts"];
+    for (const language of APP_LANGUAGES) expect(words).toContain(`"./words/${language}.json"`);
+  });
+
+  it("of another layer has neither", () => {
+    const manifest = manifestOf(draft({ id: "shell.toolbar" }));
+    expect(manifest).not.toMatch(/words|satisfies/);
   });
 
   it("has no TODO for a need that it names already", () => {

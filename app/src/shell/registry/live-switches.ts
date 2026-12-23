@@ -1,6 +1,6 @@
 // Where the switches stand while the app runs: which modules are on now, and the reader's own switches moving.
 // What a position means is decided in switches.ts.
-import type { ModuleId } from "@app/core/contracts";
+import { createSubscribers, type ModuleId } from "@app/core/contracts";
 import type { AppModule } from "./app-module.ts";
 import type { Registry, RegistryOptions } from "./registry.ts";
 import { hasSwitch, type SwitchStates, switchedOffBy } from "./switches.ts";
@@ -21,7 +21,13 @@ export function createLiveSwitches({
   const moduleById = new Map<ModuleId, AppModule>(modules.map((module) => [module.id, module]));
   const offBy: Registry["offBy"] = (id) => switchedOffBy(moduleById.get(id), states);
   const findRunning = () => modules.filter(({ id }) => offBy(id) === undefined);
-  const subscribers = createSubscribers();
+  // Reported and not thrown: the reader's choice still has to be saved.
+  const subscribers = createSubscribers((cause) => {
+    console.error(
+      "A function given to the registry's subscribe failed when a switch moved. The cause follows; repair that function.",
+      cause,
+    );
+  });
   const inTurn = createTurns();
   let running = findRunning();
 
@@ -63,39 +69,5 @@ function createTurns(): <Answer>(save: () => Promise<Answer>) => Promise<Answer>
     // Whoever asked for a save gets its rejection. The next save only waits for the end, whatever it was.
     last = answer.catch(() => undefined);
     return answer;
-  };
-}
-
-/** Keeps who wants to know that a switch has moved. */
-function createSubscribers(): {
-  readonly add: Registry["subscribe"];
-  readonly callAll: () => void;
-} {
-  // Each call of `add` gets an object of its own, so the same function added twice is also removed one at a time.
-  const subscribers = new Set<{ readonly onChange: () => void }>();
-  return {
-    add: (onChange) => {
-      const subscriber = { onChange };
-      subscribers.add(subscriber);
-      return () => {
-        subscribers.delete(subscriber);
-      };
-    },
-    callAll: () => {
-      // A copy: a Set also visits what is added during the loop, so one that subscribes again whenever it is called
-      // would never let the loop end. The copy still holds one that another has just ended, so that is asked for.
-      for (const subscriber of [...subscribers]) {
-        if (!subscribers.has(subscriber)) continue;
-        try {
-          subscriber.onChange();
-        } catch (cause: unknown) {
-          // Reported and not thrown: the other subscribers have to know too, and the reader's choice still has to be saved.
-          console.error(
-            "A function given to the registry's subscribe failed when a switch moved. The cause follows; repair that function.",
-            cause,
-          );
-        }
-      }
-    },
   };
 }

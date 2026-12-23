@@ -1,0 +1,126 @@
+/* The styles of shell.layers: the pages of the window, the frame of a screen and the notes of a failure. */
+@layer base {
+  html,
+  body,
+  #app {
+    block-size: 100%;
+    margin: 0;
+  }
+  body {
+    background: var(--look-ground) fixed;
+    color: var(--look-ink);
+    font: 500 var(--text-body) / 1.4 var(--look-font);
+  }
+}
+
+@layer layout {
+  .layers {
+    --page-safe-top: var(--safe-top);
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+  /* The notes above the pages have kept away from the camera already. */
+  .start-failures + .layers-pages {
+    --page-safe-top: 0px;
+  }
+  .layers-pages {
+    position: relative;
+    flex: 1;
+    /* Without it, high notes above would push the lower edge of the pages out of the window. */
+    min-block-size: 0;
+  }
+  .layers-page,
+  .start-failures {
+    --page-safe-left: var(--safe-left);
+    --page-safe-right: var(--safe-right);
+
+    /* Between two pages there is no rounded corner and no camera to keep away from. */
+    &[data-page="left"] {
+      --page-safe-right: 0px;
+    }
+    &[data-page="right"] {
+      --page-safe-left: 0px;
+    }
+  }
+  /* Its place comes from the pages of the window. Whatever stands in it asks for the size of its page, never of the
+     window: @container page (width >= 600px). */
+  .layers-page {
+    position: absolute;
+    inset-block: 0;
+    background: var(--look-ground);
+    container: page / size;
+  }
+  .part:focus {
+    outline: 0;
+  }
+  .screen,
+  .stand-in,
+  .layers-page > .part {
+    block-size: 100%;
+  }
+  .screen {
+    /* Less on a narrow page with large text, or a long word on a button would not fit. */
+    --screen-edge: min(var(--space-5), 7.5cqi);
+    --screen-left: max(var(--screen-edge), var(--page-safe-left));
+    --screen-right: max(var(--screen-edge), var(--page-safe-right));
+    display: flex;
+    flex-direction: column;
+  }
+  /* The content scrolls and not the page, so that Close below it never covers a text and never scrolls away. */
+  .screen-content {
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden auto;
+    padding: calc(var(--space-5) + var(--page-safe-top)) var(--screen-right) var(--space-5)
+      var(--screen-left);
+
+    &:last-child {
+      padding-block-end: calc(var(--space-5) + var(--safe-bottom));
+    }
+  }
+  .screen-foot {
+    padding: var(--space-3) var(--screen-right) calc(var(--space-4) + var(--safe-bottom))
+      var(--screen-left);
+  }
+  .screen-title {
+    margin: 0;
+    font: 900 var(--text-title) / 1.08 var(--look-title-font);
+    letter-spacing: var(--look-title-spacing);
+    /* A long word may break: a page can be 320 wide and the text of the reader's phone large. */
+    overflow-wrap: anywhere;
+    /* The heading has the focus only so that a screen reader begins there. It cannot be pressed. */
+    outline: 0;
+  }
+  .start-failures {
+    position: relative;
+    box-sizing: border-box;
+    max-block-size: 60%;
+    overflow: hidden auto;
+    padding: var(--safe-top) var(--page-safe-right) 0 var(--page-safe-left);
+  }
+}
+
+@layer components {
+  /* A screen that is there within a second is not announced: a heading that flashes by looks like a mistake. */
+  .loading-screen {
+    animation: layers-appear 0s 1s both;
+  }
+  /* Stands in the page from the start. React's first drawing removes it; when that does not come, it appears. */
+  .start-note {
+    padding: var(--space-5);
+    animation: layers-appear 0s 10s both;
+  }
+  .failure-note {
+    padding: var(--space-4) var(--space-5);
+    background: var(--look-panel);
+    border-radius: var(--look-corner-panel);
+  }
+}
+
+/* Not "opacity": what nobody can see could still be pressed. */
+@keyframes layers-appear {
+  from {
+    visibility: hidden;
+  }
+}

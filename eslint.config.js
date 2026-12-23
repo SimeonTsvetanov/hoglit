@@ -3,6 +3,7 @@
 // The promises that a comment or a type package could switch off without a sound are tested in scripts/lint.test.ts.
 import { builtinModules } from "node:module";
 import js from "@eslint/js";
+import reactX from "eslint-plugin-react-x";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -35,7 +36,7 @@ const CORE_ONLY_CALCULATES =
 const NO_DECLARED_NAME = { selector: "[declare=true]", message: CORE_ONLY_CALCULATES };
 /** `no-restricted-imports` reads only the imports at the top of a file. */
 const NO_LATER_IMPORT = {
-  selector: "ImportExpression",
+  selector: String.raw`ImportExpression:not([source.value=/^\.\/words\/[a-z]+\.json$/])`,
   message:
     "Import at the top of the file: a later import could bring Node into core without lint seeing it.",
 };
@@ -62,6 +63,83 @@ const NO_HTML_SINKS = [
     message: HTML_SINK,
   })),
 ];
+
+/** React's own way to turn a text into HTML: as an attribute, and as a property given to `createElement` or spread. */
+const NO_HTML_ATTRIBUTE = {
+  selector: ["JSXAttribute[name.name=NAME]", "Property[key.name=NAME]", "Property[key.value=NAME]"]
+    .join()
+    .replaceAll("NAME", '"dangerouslySetInnerHTML"'),
+  message: HTML_SINK,
+};
+
+/**
+ * Selects what the braces of a component give: the value itself, or one side of a condition, up to three deep. A selector
+ * cannot say "however deep", and one more level would be a component that nobody can read.
+ */
+const inBraces = (value) =>
+  [0, 1, 2, 3]
+    .map((depth) => ":matches(ConditionalExpression, LogicalExpression) > ".repeat(depth))
+    .map(
+      (conditions) => `JSXExpressionContainer > ${conditions}:matches(${value}, TemplateLiteral)`,
+    );
+
+const LETTERS = String.raw`Literal[value=/\p{L}/u]`;
+/** The attributes whose text a reader sees or hears. */
+const SPOKEN_ATTRIBUTE =
+  "JSXAttribute[name.name=/^(aria-(label|description|roledescription|valuetext|placeholder|braille\\w+)|title|alt|placeholder|label)$/]";
+/** A text in a component would exist in one language only (docs/PLAN.md §3). */
+const NO_TEXT_IN_COMPONENTS = [
+  String.raw`JSXText[value=/\p{L}/u]`,
+  `${SPOKEN_ATTRIBUTE} > ${LETTERS}`,
+  ...inBraces(LETTERS).flatMap((text) => [
+    `:matches(JSXElement, JSXFragment) > ${text}`,
+    `${SPOKEN_ATTRIBUTE} > ${text}`,
+  ]),
+].map((selector) => ({
+  selector,
+  message: 'Every text is a key in the word files of its module: write it as say("key").',
+}));
+/** The attributes with which a drawing in a component takes a colour. */
+const COLOUR_ATTRIBUTE =
+  "JSXAttribute[name.name=/^(fill|stroke|color|(stop|flood|lighting)(-c|C)olor)$/]";
+const COLOUR = "Literal[value=/^(?!(none|currentColor)$)/]";
+/** The properties of a written style that take a colour. */
+const PAINT =
+  "Property[key.name=/^(background|backgroundImage|border|outline|fill|stroke|boxShadow|textShadow)$|color$/i]";
+/** Another look would leave such a colour as it is (docs/PLAN.md §4). Style files: app/test/styles.test.ts. */
+const NO_OWN_COLOUR = [
+  `${COLOUR_ATTRIBUTE} > ${COLOUR}`,
+  ...inBraces(COLOUR).map((colour) => `${COLOUR_ATTRIBUTE} > ${colour}`),
+  `JSXAttribute[name.name="style"] ${PAINT}`,
+].map((selector) => ({
+  selector,
+  message:
+    "Only a look has colours: give the element a class and its style a value of the look, var(--look-…).",
+}));
+/** A style written into a component is out of reach for a look and for the limits of the window. */
+const NO_STYLE_PROP = {
+  selector: 'JSXAttribute[name.name="style"]',
+  message: "Give the element a class and write its style into the style file beside the component.",
+};
+/** What holds in every file of the app: the shell, the features and what starts them. */
+const APP_SYNTAX = [
+  NO_STAR_EXPORT,
+  NO_DEFAULT_EXPORT,
+  NO_HTML_ATTRIBUTE,
+  ...NO_TEXT_IN_COMPONENTS,
+  ...NO_OWN_COLOUR,
+];
+/** One loop draws all movement. It obeys "less motion" and asks for no frame while nothing moves (docs/PLAN.md §9.4). */
+const NO_OWN_FRAMES =
+  "Call startMovement of shell.motion: it stops by itself and obeys less motion.";
+const NO_OTHER_WINDOW =
+  "page.screenshot() first gives the page another window, without the hinge: take takePicture(page) of tests/e2e/support/windows.ts.";
+
+/** `defineModule` alone knows a slot only as a function, so a screen with wrong props would compile. */
+const FEATURE_TYPE = {
+  selector: 'CallExpression[callee.name="defineModule"] > :not(TSSatisfiesExpression).arguments',
+  message: "Write defineModule({ … } satisfies Feature): only then are its screens checked.",
+};
 
 export default defineConfig(
   { ignores: ["**/dist/**", "**/.tsbuild/**", "coverage/**", ...BROKEN_ON_PURPOSE] },
@@ -170,6 +248,51 @@ export default defineConfig(
         NO_DECLARED_NAME,
         NO_LATER_IMPORT,
       ],
+    },
+  },
+  {
+    files: ["app/src/**/*.{ts,tsx}"],
+    extends: [reactX.configs["recommended-type-checked"]],
+    rules: { "no-restricted-syntax": ["error", ...APP_SYNTAX, NO_STYLE_PROP] },
+  },
+  {
+    // The two that put things where only a number can say: the pages of the window, and what moves.
+    files: ["app/src/shell/{layers,motion}/**/*.tsx"],
+    rules: { "no-restricted-syntax": ["error", ...APP_SYNTAX] },
+  },
+  {
+    files: ["app/src/**/*.{ts,tsx}"],
+    ignores: ["app/src/shell/motion/**"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "requestAnimationFrame", message: NO_OWN_FRAMES }],
+      "no-restricted-properties": [
+        "error",
+        ...NO_HTML_SINKS,
+        { property: "requestAnimationFrame", message: NO_OWN_FRAMES },
+      ],
+    },
+  },
+  {
+    files: ["tests/e2e/**"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...NO_HTML_SINKS,
+        { property: "screenshot", message: NO_OTHER_WINDOW },
+      ],
+    },
+  },
+  {
+    files: ["app/src/features/**/module.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", NO_STAR_EXPORT, NO_DEFAULT_EXPORT, FEATURE_TYPE],
+    },
+  },
+  {
+    // Made-up modules and screens for tests speak to no reader. Only those of the app: core has a longer list to keep.
+    files: ["app/src/**/test/**"],
+    rules: {
+      "no-restricted-syntax": ["error", NO_STAR_EXPORT, NO_DEFAULT_EXPORT, NO_HTML_ATTRIBUTE],
     },
   },
   { files: TEST_FILES, rules: { "max-lines-per-function": "off", "max-lines": "off" } },

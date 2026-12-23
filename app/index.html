@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="en">
+<!-- The only page of the app. The build adds the security policy and the note for an app that does not open: app/build. -->
+<html lang="en" data-look="glass">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Empty app</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fcbbb7" />
+    <title>Hoglit</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/src/app.css" />
     <script type="module" src="/src/main.web.ts"></script>
   </head>
-  <body></body>
+  <body>
+    <div id="app"></div>
+  </body>
 </html>

@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it.
 
-**82 modules: 6 built, 76 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 15 built, 67 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -37,7 +37,7 @@ Doors to the device and to outside services. One port, several implementations.
 | `platform.voice` | planned | The phone's own voices | `core.contracts` | — | 3 |
 | `platform.system` | planned | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
 | `platform.keys` | planned | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
-| `platform.window` | planned | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
+| `platform.window` | [built](../packages/platform/src/window/) | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
 | `platform.identity` | planned | Optional Google sign-in; a second login on iPhone | `platform.net` | — | 6 |
 | `platform.profile` | planned | The app's side of the profile on our server: sends changes, keeps a queue while offline | `platform.identity`, `platform.net`, `platform.storage` | — | 6 |
 | `platform.billing` | planned | Google Play purchase; App Store later | `platform.net` | — | 6 |
@@ -72,51 +72,51 @@ Open files, lay out pages, play sound. No buttons, no React.
 
 Holds the modules together: switches, events, screens, theme, languages.
 
-| Module | State | What it does | Uses | Sends | Hears | Wave |
-|---|---|---|---|---|---|---|
-| `shell.registry` | [built](../app/src/shell/registry/) | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | — | 1 |
-| `shell.events` | [built](../app/src/shell/events/) | The event bus | `core.contracts` | — | — | 1 |
-| `shell.recorder` | planned | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `note.changed`, `companion.grew`, `room.changed`, `companion.renamed`, `look.changed` | 1 |
-| `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.events` | `book.added` | — | 1 |
-| `shell.panes` | planned | One page or two: which screen stands on which page, the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | 1 |
-| `shell.layers` | planned | Library below, reader and player above, sheets on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes` | — | — | 1 |
-| `shell.look` | planned | Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic | `platform.storage`, `shell.daylight` | — | — | 1 |
-| `shell.motion` | planned | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | — | 1 |
-| `shell.daylight` | planned | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts` | — | — | 1 |
-| `shell.words` | planned | English and Bulgarian texts, one small file per module | `platform.storage` | — | — | 1 |
+| Module | State | What it does | Uses | Sends | Hears | Still to come | Wave |
+|---|---|---|---|---|---|---|---|
+| `shell.registry` | [built](../app/src/shell/registry/) | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | — | — | 1 |
+| `shell.events` | [built](../app/src/shell/events/) | The event bus | `core.contracts` | — | — | — | 1 |
+| `shell.recorder` | planned | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `note.changed`, `companion.grew`, `room.changed`, `companion.renamed`, `look.changed` | — | 1 |
+| `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.events` | `book.added` | — | — | 1 |
+| `shell.panes` | [built](../app/src/shell/panes/) | One page or two, and where each stands in the window; the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | `platform.storage` | 1 |
+| `shell.layers` | [built](../app/src/shell/layers/) | Library below, reader and player above, sheets on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes`, `shell.look`, `shell.words` | — | — | `shell.motion` | 1 |
+| `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting, E-ink mode; follows the day when set to Automatic | `platform.storage`, `shell.daylight` | — | — | `platform.storage`, `shell.daylight` | 1 |
+| `shell.motion` | [built](../app/src/shell/motion/) | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | — | — | 1 |
+| `shell.daylight` | planned | The real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is | `core.contracts` | — | — | — | 1 |
+| `shell.words` | [built](../app/src/shell/words/) | English and Bulgarian texts, one small file per module | `platform.storage` | — | — | — | 1 |
 
 ## Features — `app/src/features`
 
 What the user sees. A feature never imports another feature.
 
-| Module | State | What it does | Uses | Sends | Hears | Tier | Appears in | Switched off | Wave |
-|---|---|---|---|---|---|---|---|---|---|
-| `feature.library` | planned | The home screen: the book to continue, shelf, import, search | `core.library`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers` | `book.removed` | `book.added`, `position.changed`, `book.finished` | Free | home | — | 1 |
-| `feature.reader` | planned | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.sessions`, `platform.storage`, `platform.keys`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | `note.changed` | Free | full screen | — | 1 |
-| `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
-| `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | Free | above the bottom edge | No mini player; the player still works | 2 |
-| `feature.onboarding` | planned | Language, meet the hedgehog, first free book | `platform.storage`, `shell.import`, `shell.layers` | `companion.renamed` | — | Free | first run | The app opens straight into the library | 1 |
-| `feature.settings` | planned | All settings; every module adds its own section | `shell.registry`, `shell.look`, `shell.words` | `look.changed` | — | Free | ⋯ menu | — | 1 |
-| `feature.help` | planned | Help, privacy, licences, report a problem | `shell.layers`, `shell.words` | — | — | Free | ⋯ menu | — | 1 |
-| `feature.notes` | planned | Bookmarks, highlights, notes; export to a file | `engine.marks`, `platform.storage`, `platform.files` | `note.changed` | — | Free | text selection, reader ⋯ | No highlights or notes; existing ones stay saved | 3 |
-| `feature.lookup` | planned | Dictionary and translation of the selected word | `engine.dictionary`, `platform.net` | — | — | Free | text selection | No Define or Translate button | 3 |
-| `feature.readaloud` | planned | The Listen button when there is no audiobook | `engine.speech`, `engine.marks`, `core.sessions` | `position.changed`, `session.ended`, `book.finished` | — | Free | reader bar | No read-aloud | 3 |
-| `feature.backup` | planned | Everything in one file, and back again | `platform.storage`, `platform.files`, `shell.import` | — | — | Free | settings | No manual backup | 3 |
-| `feature.companion` | planned | The hedgehog on its boat and its room, levels, gifts, growth trail | `core.companion`, `core.items`, `core.metrics`, `engine.stage`, `platform.storage`, `platform.system`, `shell.daylight`, `shell.layers` | `companion.grew`, `room.changed`, `companion.renamed` | `session.ended`, `chapter.ended`, `book.finished` | Free | home and menu | No hedgehog anywhere; reading is unchanged | 4 |
-| `feature.reminder` | planned | One local reminder a day at a time the user picks | `platform.system`, `platform.storage` | — | `session.ended` | Free | settings | No reminder | 4 |
-| `feature.catalogues` | planned | Free libraries and "Add OPDS catalog" | `platform.net`, `platform.storage`, `engine.jobs`, `shell.import` | — | — | Free | library: add | Books come only from files | 5 |
-| `feature.pro` | planned | What Pro gives, buy, restore | `core.entitlements`, `platform.billing`, `platform.identity` | `pro.changed` | — | Free | settings, locked buttons | Nothing can be bought; the free app is unchanged | 6 |
-| `feature.profile` | planned | Sign in and never lose the hedgehog: name, level, items, room, statistics; new phone; "My data" as a file and delete | `core.sync`, `platform.profile`, `platform.storage`, `shell.import`, `shell.layers` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `companion.grew`, `room.changed`, `companion.renamed` | Free | settings, once after the first growth | The hedgehog lives only on this phone and in the backup file | 6 |
-| `feature.sync` | planned | Places, highlights and notes on every device | `core.sync`, `platform.profile`, `platform.storage` | — | `position.changed`, `note.changed`, `pro.changed` | Pro | settings | Places and notes stay on each device | 6 |
-| `feature.kosync` | planned | Keeps the place in step with an e-ink reader through a KOReader Sync server the reader names; Android app only, the web version says so | `core.locator`, `platform.net`, `platform.storage` | — | `position.changed` | Free | settings | The place stays inside this app | 6 |
-| `feature.readlisten` | planned | One place for the book and its audiobook | `core.locator`, `core.library`, `platform.storage` | — | `position.changed` | Free + Pro | reader bar, player bar | Text and audio keep separate places | 6 |
-| `feature.stats` | planned | The month that opens first and folds into the home screen; year and total | `core.metrics`, `platform.storage` | — | `session.ended`, `book.finished` | Free + Pro | opening, home and menu | No statistics on screen; everything is still recorded | 4 |
-| `feature.converter` | planned | Convert and prepare for Kindle or Kobo | `core.convert`, `engine.jobs`, `platform.files` | — | `job.changed` | Pro | book ⋯ | Only the original file can be saved out | 6 |
-| `feature.noteexport` | planned | Notes to Obsidian, Notion or Readwise by themselves | `platform.net`, `platform.storage`, `engine.jobs` | — | `note.changed` | Pro | settings | Notes are exported by hand to a file | 6 |
-| `feature.aikeys` | planned | Add, test and delete the user's own AI key | `engine.ai`, `platform.storage` | — | — | Free + Pro | settings | No AI features at all | 7 |
-| `feature.aivoice` | planned | Turn a book into audio with a cloud voice | `engine.ai`, `engine.speech`, `engine.jobs`, `shell.import` | — | `job.changed` | Free + Pro | book ⋯, voice picker | Only phone voices | 7 |
-| `feature.gameplay` | planned | Play a gamebook: choices, dice, character sheet | `core.gamebook`, `engine.pages`, `core.sessions`, `platform.storage` | `session.ended`, `book.finished` | — | Free | full screen | Gamebooks stay on the shelf but do not open | 7 |
-| `feature.gamemaker` | planned | Turn a book into a gamebook with the user's AI | `core.gamebook`, `engine.ai`, `engine.jobs`, `shell.import` | — | `job.changed` | Pro | book ⋯ | Gamebooks can be played, not made | 7 |
+| Module | State | What it does | Uses | Sends | Hears | Still to come | Tier | Appears in | Switched off | Wave |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `feature.library` | [built](../app/src/features/library/) | The home screen: the book to continue, shelf, import, search | `core.library`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `book.removed` | `book.added`, `position.changed`, `book.finished` | `core.library`, `platform.files`, `platform.storage`, `shell.import`, `book.removed`, `book.added`, `position.changed`, `book.finished` | Free | main.shelf | — | 1 |
+| `feature.reader` | planned | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.sessions`, `platform.storage`, `platform.keys`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | `note.changed` | — | Free | full screen | — | 1 |
+| `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.layers` | `position.changed`, `session.ended`, `chapter.ended`, `book.finished` | — | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
+| `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | — | Free | above the bottom edge | No mini player; the player still works | 2 |
+| `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |
+| `feature.settings` | [built](../app/src/features/settings/) | All settings; every module adds its own section | `shell.registry`, `shell.look`, `shell.words`, `shell.layers` | `look.changed` | — | `look.changed` | Free | main.settings | — | 1 |
+| `feature.help` | planned | Help, privacy, licences, report a problem | `shell.layers`, `shell.words` | — | — | — | Free | ⋯ menu | — | 1 |
+| `feature.notes` | planned | Bookmarks, highlights, notes; export to a file | `engine.marks`, `platform.storage`, `platform.files` | `note.changed` | — | — | Free | text selection, reader ⋯ | No highlights or notes; existing ones stay saved | 3 |
+| `feature.lookup` | planned | Dictionary and translation of the selected word | `engine.dictionary`, `platform.net` | — | — | — | Free | text selection | No Define or Translate button | 3 |
+| `feature.readaloud` | planned | The Listen button when there is no audiobook | `engine.speech`, `engine.marks`, `core.sessions` | `position.changed`, `session.ended`, `book.finished` | — | — | Free | reader bar | No read-aloud | 3 |
+| `feature.backup` | planned | Everything in one file, and back again | `platform.storage`, `platform.files`, `shell.import` | — | — | — | Free | settings | No manual backup | 3 |
+| `feature.companion` | planned | The hedgehog on its boat and its room, levels, gifts, growth trail | `core.companion`, `core.items`, `core.metrics`, `engine.stage`, `platform.storage`, `platform.system`, `shell.daylight`, `shell.layers` | `companion.grew`, `room.changed`, `companion.renamed` | `session.ended`, `chapter.ended`, `book.finished` | — | Free | home and menu | No hedgehog anywhere; reading is unchanged | 4 |
+| `feature.reminder` | planned | One local reminder a day at a time the user picks | `platform.system`, `platform.storage` | — | `session.ended` | — | Free | settings | No reminder | 4 |
+| `feature.catalogues` | planned | Free libraries and "Add OPDS catalog" | `platform.net`, `platform.storage`, `engine.jobs`, `shell.import` | — | — | — | Free | library: add | Books come only from files | 5 |
+| `feature.pro` | planned | What Pro gives, buy, restore | `core.entitlements`, `platform.billing`, `platform.identity` | `pro.changed` | — | — | Free | settings, locked buttons | Nothing can be bought; the free app is unchanged | 6 |
+| `feature.profile` | planned | Sign in and never lose the hedgehog: name, level, items, room, statistics; new phone; "My data" as a file and delete | `core.sync`, `platform.profile`, `platform.storage`, `shell.import`, `shell.layers` | — | `session.ended`, `book.added`, `book.removed`, `book.finished`, `companion.grew`, `room.changed`, `companion.renamed` | — | Free | settings, once after the first growth | The hedgehog lives only on this phone and in the backup file | 6 |
+| `feature.sync` | planned | Places, highlights and notes on every device | `core.sync`, `platform.profile`, `platform.storage` | — | `position.changed`, `note.changed`, `pro.changed` | — | Pro | settings | Places and notes stay on each device | 6 |
+| `feature.kosync` | planned | Keeps the place in step with an e-ink reader through a KOReader Sync server the reader names; Android app only, the web version says so | `core.locator`, `platform.net`, `platform.storage` | — | `position.changed` | — | Free | settings | The place stays inside this app | 6 |
+| `feature.readlisten` | planned | One place for the book and its audiobook | `core.locator`, `core.library`, `platform.storage` | — | `position.changed` | — | Free + Pro | reader bar, player bar | Text and audio keep separate places | 6 |
+| `feature.stats` | planned | The month that opens first and folds into the home screen; year and total | `core.metrics`, `platform.storage` | — | `session.ended`, `book.finished` | — | Free + Pro | opening, home and menu | No statistics on screen; everything is still recorded | 4 |
+| `feature.converter` | planned | Convert and prepare for Kindle or Kobo | `core.convert`, `engine.jobs`, `platform.files` | — | `job.changed` | — | Pro | book ⋯ | Only the original file can be saved out | 6 |
+| `feature.noteexport` | planned | Notes to Obsidian, Notion or Readwise by themselves | `platform.net`, `platform.storage`, `engine.jobs` | — | `note.changed` | — | Pro | settings | Notes are exported by hand to a file | 6 |
+| `feature.aikeys` | planned | Add, test and delete the user's own AI key | `engine.ai`, `platform.storage` | — | — | — | Free + Pro | settings | No AI features at all | 7 |
+| `feature.aivoice` | planned | Turn a book into audio with a cloud voice | `engine.ai`, `engine.speech`, `engine.jobs`, `shell.import` | — | `job.changed` | — | Free + Pro | book ⋯, voice picker | Only phone voices | 7 |
+| `feature.gameplay` | planned | Play a gamebook: choices, dice, character sheet | `core.gamebook`, `engine.pages`, `core.sessions`, `platform.storage` | `session.ended`, `book.finished` | — | — | Free | full screen | Gamebooks stay on the shelf but do not open | 7 |
+| `feature.gamemaker` | planned | Turn a book into a gamebook with the user's AI | `core.gamebook`, `engine.ai`, `engine.jobs`, `shell.import` | — | `job.changed` | — | Pro | book ⋯ | Gamebooks can be played, not made | 7 |
 
 ## Edge — `edge`
 

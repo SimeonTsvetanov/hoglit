@@ -769,3 +769,95 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   be opened from the build machine, so the page describes the step and quotes no name); the pages for privacy and terms,
   which have to exist before the site is public; the page for a wrong address, the response headers and the
   choice of AI bots at Cloudflare, with the task that puts the site online; the checks of PLAN §9.2 in CI.
+- 2026-12-23 · T-16, look, words, the first screen and offline. What PLAN §11, points 10 to 13, says is not repeated
+  here. (1) `eslint-plugin-react-x` checks the hooks, not `eslint-plugin-react-hooks`. (2) The icon is a **placeholder**
+  of our own: a hedgehog behind an open book on the water. (3) The look has more names than the settled sheet: the
+  values of the water, `--look-bar`, `--look-empty-cover` and `--look-shadow-…`. Not in the approved drawings, and so
+  for Moni to see: the colour `--look-bar`, the empty cover, how large the three lights of the ground are and where they
+  stand, and where one colour of the water goes over into the next. (4) `Water` belongs to `shell.look`, not to the
+  shelf. (5) `saveChoice` in `platform.storage` is the one way to keep a choice of the reader. (6) The worker gives the
+  browser the SHA-256 of each file it keeps. (7) An address that does not exist gets the server's answer; only without a
+  connection it opens the app. (8) The files for the icon of the phone are not kept offline. (9) A choice of language
+  that a later one overtakes is no failure. (10) Only the first language of the device that the app has counts, so `de`
+  alone gives English. (11) A new small task, T-25, the first slice of `feature.settings`. (12) All texts of the first
+  screens are drafts until Moni has read them. (13) The oldest browsers we support are named in `STACK.md`.
+  · (1) the usual plugin brings `caniuse-lite` under CC-BY-4.0, which is not an allowed licence. (2) an installable app
+  needs one, and the real one is drawn with the hedgehog. (3) the approved drawings have the water on every screen, and
+  the bar of the phone needs one flat colour out of the ground of the page; the drawings have no such bar and no empty
+  shelf, and their lights move. (4) the first run and Settings stand on the same water. (5) the personal switches had
+  the rule for a damaged record already, and the language and the first run need the same. (6) a release in the middle
+  of the first visit would otherwise mix two versions. (7) a wrong address that answers as if it were right hides the
+  mistake from the reader and from search engines. (8) 87 KB that the app itself never shows. (9) the reader got what
+  they asked for last. (10) English is what most of the others can read. (11) T-18 has a section for Settings and no
+  Settings to put it into; it still needs Moni's word, like T-24, because his approval names T-01 to T-23. (12) they
+  were written by the builder. (13) they are the first that know what a screen is likely to use of ES2024, the target of
+  the build.
+- 2026-12-23 · T-15, window, pages, layers and motion. (1) No router: the address names the open screens, and the
+  browser's history has one entry for each. (2) Where a hinge leaves less than 320 on one side, the window has one
+  page, on the larger side; pages beside a hinge are at most 800 wide too. Narrows L15; S-019 and AC-16 changed. (3) Of
+  a device that folds twice only the first hinge counts. (4) A hinge that runs across divides nothing; S-019 and AC-16
+  changed. (5) A part is loaded with an effect and not with React's `Suspense`. (6) A screen that loads or did not open
+  has the frame of a screen, with a heading and Close; a loading one is shown after a second. (7) Close stands below
+  the scrolling content. (8) When a module goes off, its open screens close. (9) An address that names the lowest thing
+  the reader sees, the home screen, opens nothing. (10) An address written over open screens begins a history of its
+  own. (11) Escape closes one screen for one press, and none while the key is held or a word is being chosen on an
+  Asian keyboard. (12) The name of a screen has only letters without accents, digits and hyphens after its layer. (13)
+  The window, the open screens and the registry keep their subscribers with `createSubscribers` of `core.contracts`.
+  (14) A movement that already runs when the reader turns on "less motion" comes to its own end. (15) The layers are
+  `companion`, `main`, `full` and `sheet`; ARCHITECTURE §7 changed. (16) An address whose screens are all off or gone
+  counts as none, so a module may still say what opens first. (17) What stands in for a book, while it loads or when it
+  did not open, keeps to one page.
+  · (1) a library would bring addresses for pages, and ours are layers; Back has to close one screen, wherever it was
+  opened. (2) screens are drawn for 320 to 800, and nothing may be read across a hinge. (3) two pages is the most the
+  app has, and a second gap inside a page would need a third. (4) decided with L15: other screens use the whole window;
+  the reader, the player and the home screen get their own drawing for it (S8, N6). (5) React holds back what follows a
+  `Suspense` stand-in for 300 ms: a first opening took 310 ms, measured, and takes 30 this way. (6) an installed app on
+  an iPhone has no Back button, so the reader could not leave; what flashes by for a moment looks like a mistake. (7)
+  it is always within reach of the thumb and covers no text. (8) Back would meet an entry with nothing to close. (9)
+  the same. (10) the entries below know nothing of its screens, so counting them would close the wrong ones. (11) a
+  held key would close everything. (12) a "/" would divide the address, a ":" is kept for the book of a reader in wave
+  1. (13) each had written the same list; core has no console, so each reports in its own words. (14) asking at every
+  frame would make the browser compute the styles each time; the water of wave 1, which never ends by itself, will have
+  to ask. (15) the room and the shelf have to lie side by side; nothing uses an alert yet. (16) a new reader with an
+  old link would miss the first run. (17) a book divides both pages itself, a stand-in does not.
+- 2026-12-23 · T-17, the screen matrix. (1) The checks run inside the page, as modules that Vite builds beside the test
+  pages; a test gives them a camera and a keyboard. (2) A screen check takes the element of a screen, not its name. (3)
+  Every fault is drawn on a bad screen of its own, which its check has to blame and no other may unless the proof names
+  it, and one sound screen holds what would alarm a careless check. (4) Contrast is measured on pictures, with and
+  without the letters. (5) A main action is a `Button` of `kind="main"` and has to be 44x44 px; everything else 24x24.
+  (6) One test for each screen, language, look and window; text at 100 and 115 % in each, at 200 % in the smallest window
+  only; `rest`, `focusRing`, `textSize` and `keyboard` at 100 % only. (7) Browser tests are never tried a second time.
+  (8) axe is not installed. · (1) they share code in small typed files, and a function handed over by Playwright could
+  not import any. (2) what stands outside the screens, such as the note of a failed start, passes the same checks. (3) a
+  check that was never red proves nothing, and one that cries wolf is soon ignored. (4) gradients, glass and pictures
+  are in no style of an element. (5) WCAG 2.5.8 asks for 24; 44 is our own bar for what most readers press. (6) opening
+  a page costs more than checking it at one more text size (about 0.5 s against 0.2 s), larger text moves things but
+  changes neither the order of the keys nor what moves, and the smallest window has the least room. (7) a test that
+  passes only sometimes hides a fault in itself or in the app. (8) it is under MPL-2.0, which Moni has to accept by
+  name.
+  the bar of the phone needs one flat colour out of the ground of the page. (4) the first run and Settings stand on the same
+  water. (5) the personal switches had the rule for a damaged record already, and the language and the first run need the
+  same. (6) a release in the middle of the first visit would otherwise mix two versions. (7) a wrong address that answers
+  as if it were right hides the mistake from the reader and from search engines. (8) 88 KB that the app itself never
+  shows. (9) the reader got what they asked for last. (10) English is what most of the others can read. (11) T-18 has a
+  section for Settings and no Settings to put it into; it still needs Moni's word, like T-24, because his approval names
+  T-01 to T-23. (12) they were written by the builder.
+- 2026-12-23 · T-18 and T-25, the first run and Settings. (1) The first run is one screen: "Welcome", the language,
+  Start. The drawn title ("Read and listen. The hedgehog grows with you."), "Step 1 of 3" and "I already have a
+  hedgehog" wait for wave 1. (2) What is kept about the first run counts as done when it cannot be read. (3) Start
+  closes the first run before anything is saved, and a save that fails is written to the console only. (4) The chosen
+  language has a tick, not only another colour. (5) Settings stands on the ground of the look, without the water. This
+  corrects the reasons (3) and (4) of the T-16 entry above, which say that every screen has the water. (6) A section
+  brings its own heading; its form is described in the card of `feature.settings` and is no shared component yet. (7)
+  Settings without any section says that there is nothing to set. (8) The browser tests of both open the app over a
+  storage that a spec prepares, `tests/e2e/pages/prepared-app`. (9) The button is "Старт" in Bulgarian, not "Започнете".
+  (10) All these texts are drafts until Moni has read them.
+  · (1) nothing on the screen may promise what the app does not have yet. (2) a blocked storage would otherwise greet
+  the same reader at every start, and a damaged record shows that someone has been here before. (3) nobody waits for a
+  disk or is held by one that is full. As long as the storage can be read but not written, the first run comes again at
+  every start: nothing can remember it. A language that was not kept is told beside the buttons while these are on the
+  screen; after Start nobody is told. (4) WCAG 1.4.1; the drawing has only the colour. (5) the drawing of Settings has
+  no water. (6) there is one section so far; the second one shows what they share, and that piece then belongs to
+  `shell.look`. (7) a heading over nothing looks broken; it happens only with `feature.onboarding` off. (8) the app as
+  it ships cannot be asked to refuse a write or to start with a damaged record. (9) at 320 px and text twice as large
+  the longer word is wider than its button.

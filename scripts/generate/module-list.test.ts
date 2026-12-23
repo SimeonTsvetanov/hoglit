@@ -47,7 +47,7 @@ describe("rowOf", () => {
   });
 
   it("shows a feature that adds nothing to Settings and is never switched off", () => {
-    const { slots, publicWords } = lending;
+    const { slots, words, publicWords } = lending;
     const plain = defineModule({
       id: "feature.help",
       wave: 1,
@@ -57,6 +57,7 @@ describe("rowOf", () => {
       emits: [],
       hears: {},
       slots,
+      words,
       publicWords,
     });
 
@@ -169,6 +170,21 @@ describe("joinLists", () => {
       const built = [{ ...buildLending(), manifest: { ...lending, needs: withContracts } }];
 
       expect(join({ plan: [planLending()], built }).problems).toEqual([]);
+    });
+
+    it("treats shell.layers alike in a feature, and only there: every feature needs it for its form", () => {
+      const needsLayers = [...needs, "shell.layers"] as const;
+      const feature = { ...buildLending(), manifest: { ...lending, needs: needsLayers } };
+      expect(join({ plan: [planLending()], built: [feature] }).problems).toEqual([]);
+
+      const { wave, what, switchedOff, emits, hears } = lending;
+      const shared = { wave, what, needs: needsLayers, switchedOff, emits, hears };
+      const toolbar = defineModule({ ...shared, id: "shell.toolbar" });
+      const { problems } = join({
+        plan: [planLending({ id: "shell.toolbar", layer: "shell", name: "toolbar" })],
+        built: [{ ...buildLending(), manifest: toolbar }],
+      });
+      expect(problems.join()).toContain("needs has shell.layers in the code, but not");
     });
   });
 

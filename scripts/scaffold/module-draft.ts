@@ -9,7 +9,7 @@ import { addAwaited, addDoor, addToList } from "./add-line.ts";
 import { type Draft, relativeImport, type RepositoryFiles } from "./draft.ts";
 import { writeCard } from "./module-card.ts";
 import { LAYER_RULES } from "./module-layers.ts";
-import { manifestName, PUBLIC_SENTENCE, writeManifest } from "./module-manifest.ts";
+import { manifestName, PUBLIC_SENTENCE, wordsName, writeManifest } from "./module-manifest.ts";
 import { findPlanned, type PlannedModule } from "./module-plan.ts";
 import { fillTemplate } from "./template.ts";
 
@@ -71,7 +71,7 @@ function draftFolder(planned: PlannedModule): Readonly<Record<string, string>> {
       door,
       promise: JSON.stringify(`does what the module plan says: ${what}`),
     }),
-    ...(fieldGroups.includes("publicWords") ? draftWords(planned, folder) : {}),
+    ...(fieldGroups.includes("words") ? draftWords(planned, folder) : {}),
   };
 }
 
@@ -84,12 +84,22 @@ function importAddress(id: ModuleId, fromFolder: string): string {
     : `${ownPackage.name}/${name}`;
 }
 
-/** The sentence is marked, because a word file has no comments and half of these two are not in their language yet. */
-function draftWords({ what }: PlannedModule, folder: string): Readonly<Record<string, string>> {
+/** The public sentence is marked, because a word file has no comments and half of these two are not in their language yet. */
+function draftWords({ id, what }: PlannedModule, folder: string): Readonly<Record<string, string>> {
   const text = JSON.stringify({ [PUBLIC_SENTENCE]: `TODO: ${what}` });
-  return Object.fromEntries(
-    APP_LANGUAGES.map((language) => [`${folder}/words/${language}.json`, text]),
+  const files = APP_LANGUAGES.map(
+    (language) => `${language}: () => import("./words/${language}.json"),`,
   );
+  return {
+    [`${folder}/words.ts`]: fillTemplate("module/words.ts", {
+      id,
+      wordsName: wordsName(id),
+      files: files.join("\n"),
+    }),
+    ...Object.fromEntries(
+      APP_LANGUAGES.map((language) => [`${folder}/words/${language}.json`, text]),
+    ),
+  };
 }
 
 function openDoor(

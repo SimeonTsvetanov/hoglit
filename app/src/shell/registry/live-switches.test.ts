@@ -153,41 +153,16 @@ describe("running", () => {
 });
 
 describe("subscribe", () => {
-  it("calls back until it is ended, also when the same function was given twice", async () => {
+  // How the list behaves while it changes is tested in core.contracts, subscribers.test.ts.
+  it("calls back after each move until it is ended", async () => {
     const registry = startWith({ modules });
     const onChange = vi.fn();
-    const endFirst = registry.subscribe(onChange);
-    const endSecond = registry.subscribe(onChange);
-    endFirst();
+    const end = registry.subscribe(onChange);
     await registry.setPersonal(reminder.id, false);
     expect(onChange).toHaveBeenCalledOnce();
-    endSecond();
+    end();
     await registry.setPersonal(reminder.id, true);
     expect(onChange).toHaveBeenCalledOnce();
-  });
-
-  it("does not call a function that another one ended during the same move", async () => {
-    const registry = startWith({ modules });
-    const ended = vi.fn();
-    registry.subscribe(() => {
-      end();
-    });
-    const end = registry.subscribe(ended);
-    await registry.setPersonal(reminder.id, false);
-    expect(ended).not.toHaveBeenCalled();
-  });
-
-  it("calls a function that was added during a move from the next move on", async () => {
-    const registry = startWith({ modules });
-    const added = vi.fn();
-    const end = registry.subscribe(() => {
-      end();
-      registry.subscribe(added);
-    });
-    await registry.setPersonal(reminder.id, false);
-    expect(added).not.toHaveBeenCalled();
-    await registry.setPersonal(reminder.id, true);
-    expect(added).toHaveBeenCalledOnce();
   });
 
   it("reports a function that throws; the others are called and the choice is saved", async () => {

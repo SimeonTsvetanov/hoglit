@@ -1,0 +1,10 @@
+{
+  "close": "Затвори",
+  "tryAgain": "Нов опит",
+  "loading": "Отваря се…",
+  "notOpened": "Тук нещо липсва",
+  "error.PART_NOT_SHOWN.sentence": "Тази част от приложението не се отвори.",
+  "error.PART_NOT_SHOWN.nextStep": "Опитайте отново. Ако това не помогне, затворете приложението и го отворете отново.",
+  "error.APP_NOT_STARTED.sentence": "Hoglit все още не се е отворил.",
+  "error.APP_NOT_STARTED.nextStep": "Проверете връзката с интернет и заредете страницата отново."
+}

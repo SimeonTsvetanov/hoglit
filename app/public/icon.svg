@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A placeholder until the real icon is drawn (docs/DECISIONS.md, T-16). All that matters lies within 205 of the
+       middle, so that a phone may cut it to a circle. `pnpm icons:write` makes the PNG files from it. -->
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffb9b4" />
+    <stop offset=".6" stop-color="#ffe7c2" />
+  </linearGradient>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffa07e" />
+    <stop offset="1" stop-color="#f47c93" />
+  </linearGradient>
+  <path fill="url(#sky)" d="M0 0H512V512H0Z" />
+  <path fill="#6b3a2e" d="M256 67L276 99L304 74L314 110L349 93L348 130L386 124L374 159L412 163L390 194L426 209L396 232L426 255L390 270L412 301L374 305L386 340L348 334L349 371L314 354L304 390L276 365L256 397L236 365L208 390L198 354L163 371L164 334L126 340L138 305L100 301L122 270L86 255L116 232L86 209L122 194L100 163L138 159L126 124L164 130L163 93L198 110L208 74L236 99Z" />
+  <path fill="#b87350" d="M277 91L289 125L317 103L319 138L353 125L344 159L381 155L362 186L398 192L371 216L404 232L371 248L398 272L362 278L381 309L344 305L353 339L319 326L317 361L289 339L277 373L256 343L235 373L223 339L195 361L193 326L159 339L168 305L131 309L150 278L114 272L141 248L108 232L141 216L114 192L150 186L131 155L168 159L159 125L193 138L195 103L223 125L235 91L256 121Z" />
+  <path fill="#fff3e6" d="M256 168C276 138 352 146 352 226C352 290 310 322 256 322S160 290 160 226C160 146 236 138 256 168Z" />
+  <path fill="#ffb3a0" d="M172 262a22 16 0 1 0 44 0a22 16 0 1 0 -44 0ZM296 262a22 16 0 1 0 44 0a22 16 0 1 0 -44 0Z" />
+  <path fill="#3a1428" d="M194 226a18 22 0 1 0 36 0a18 22 0 1 0 -36 0ZM282 226a18 22 0 1 0 36 0a18 22 0 1 0 -36 0ZM238 256Q256 244 274 256Q270 276 256 276T238 256Z" />
+  <path fill="#fff" d="M212 217a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM300 217a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" />
+  <path fill="#ffc3a6" d="M0 352C80 332 160 330 256 346S432 352 512 334V512H0Z" />
+  <path fill="#5b1b3c" d="M256 336C222 308 176 304 126 314V392C176 382 222 386 256 410C290 386 336 382 386 392V314C336 304 290 308 256 336Z" />
+  <path fill="#fff6ec" d="M256 330C224 302 184 298 138 306V376C184 368 224 374 256 398C288 374 328 368 374 376V306C328 298 288 302 256 330Z" />
+  <path fill="none" stroke="#e8c3ab" stroke-width="6" d="M256 332V396" />
+  <path fill="url(#water)" d="M0 396C70 412 150 410 240 396S420 384 512 402V512H0Z" />
+  <path fill="none" stroke="#fff" stroke-width="7" stroke-opacity=".85" d="M0 396C70 412 150 410 240 396S420 384 512 402" />
+</svg>
