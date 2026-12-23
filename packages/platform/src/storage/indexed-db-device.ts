@@ -1,6 +1,7 @@
 // The part of the IndexedDB body that keeps the records, as objects under their full key.
 import type { StorageDevice } from "./device.ts";
 import { answerOf, createConnection, RECORDS } from "./indexed-db-connection.ts";
+import { claimInBrowser } from "./window-claim.ts";
 
 /** What one call does with the records. It may wait only for requests of its own transaction. */
 type Work<Value> = (records: IDBObjectStore) => Promise<Value>;
@@ -35,6 +36,15 @@ function refusalOf(transaction: IDBTransaction): Promise<DOMException | undefine
   });
 }
 
+/** Takes back every write of a transaction. The browser does so itself when a request fails, but not when one throws at once. */
+function takeBack(transaction: IDBTransaction): void {
+  try {
+    transaction.abort();
+  } catch {
+    // because it throws only for a transaction that has ended already
+  }
+}
+
 /**
  * Does the work in one transaction and waits until the browser has kept it: a full disk can show only at the very end.
  *
@@ -48,7 +58,9 @@ async function finish<Value>(transaction: IDBTransaction, work: Work<Value>): Pr
     value = await work(transaction.objectStore(RECORDS));
   } catch (cause: unknown) {
     // An interrupted request only says that it was interrupted. Its transaction knows the reason, such as a full disk.
-    throw transaction.error ?? cause;
+    const refusal: unknown = transaction.error ?? cause;
+    takeBack(transaction);
+    throw refusal;
   }
   const refusal = await end;
   if (refusal !== undefined) throw refusal;
@@ -84,11 +96,18 @@ export function createIndexedDbDevice(databaseName: string): StorageDevice {
         return new Map(keys.map((key, index) => [key as string, values[index]]));
       }),
     // A transaction that writes keeps every other one out, also those of other tabs, until it ends.
-    replace: (key, next) =>
+    // When one of its writes is refused, the ones before are taken back.
+    replace: (keys, next) =>
       inTransaction("readwrite", async (records) => {
-        const record = next(await answerOf<unknown>(records.get(key)));
-        if (record !== undefined) await answerOf(records.put(record, key));
+        const kept = await Promise.all(
+          keys.map(async (key) => [key, await answerOf<unknown>(records.get(key))] as const),
+        );
+        for (const [key, record] of next(new Map(kept))) {
+          if (record === undefined) await answerOf(records.delete(key));
+          else await answerOf(records.put(record, key));
+        }
       }),
     remove: (key) => inTransaction("readwrite", (records) => answerOf(records.delete(key))),
+    claim: claimInBrowser,
   };
 }

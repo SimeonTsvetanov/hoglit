@@ -94,7 +94,7 @@ export function editCell(
 /**
  * Turns the bugs whose message holds these words into a success that did nothing.
  *
- * @param only - The one call that is silent; all five when it is left out. A kit that forgets to try this call with such
+ * @param only - The one call that is silent; all when it is left out. A kit that forgets to try this call with such
  * a mistake does not find the body.
  */
 export function silentAbout(words: string, only?: keyof StoragePort): OpenOverCells {
@@ -111,5 +111,8 @@ export function silentAbout(words: string, only?: keyof StoragePort): OpenOverCe
     change: (kind, id, next) => hide("change", storage.change(kind, id, next), DONE),
     remove: (kind, id) => hide("remove", storage.remove(kind, id), DONE),
     add: (kind, id, fact) => hide("add", storage.add(kind, id, fact), DONE),
+    turnInto: (kind, id, into) =>
+      hide("turnInto", storage.turnInto(kind, id, into), { ok: true, value: "done" }),
+    claim: (kind, id) => hide("claim", storage.claim(kind, id), DONE),
   }));
 }

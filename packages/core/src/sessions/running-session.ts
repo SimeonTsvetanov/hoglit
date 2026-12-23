@@ -77,6 +77,15 @@ export function startSession(start: SessionStart, now: Moment): RunningSession {
 }
 
 /**
+ * Begins a session anew where the reader is, for one whose history was deleted meanwhile. Nothing of the old one is in it,
+ * but how much longer time counts: nobody has touched anything.
+ */
+export function startAnew(session: RunningSession, id: string, now: Moment): RunningSession {
+  const { editionId, to, appVersion, countsForMs } = session;
+  return { ...startSession({ id, editionId, from: to, appVersion }, now), countsForMs };
+}
+
+/**
  * Counts the time up to a moment: active as long as the last touch reaches, then idle.
  *
  * A clock that was set back adds nothing, and the count goes on from where it stands.

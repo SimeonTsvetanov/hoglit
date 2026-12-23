@@ -28,6 +28,7 @@ export const WRONG_ABOUT_VERSIONS: readonly BrokenBody[] = [
       })),
     ),
     breaks: [
+      "turns an older record into the forms of today",
       "reads the saved copy of step 1 when the app has later steps",
       "leaves a record and a fact as they are stored when it only reads them",
       "shows `next` an older record in its new form, and stores that form",
@@ -39,6 +40,7 @@ export const WRONG_ABOUT_VERSIONS: readonly BrokenBody[] = [
     fault: "runs the last step again on a record that has been through it",
     open: brokenDevice((device) => ({ get: async (key) => oneStepOlder(await device.get(key)) })),
     breaks: [
+      "turns an older record into the forms of today",
       "shows `next` an older record in its new form, and stores that form",
       "sets the id and version itself, and keeps an unknown field as stored, whatever `next` does",
     ],

@@ -1,0 +1,7 @@
+// The door of shell.recorder, the one file others import. What others may use is named here, one by one.
+export { shellRecorder } from "./module.ts";
+export { openBook } from "./open-book.ts";
+export type { OpenBook, ReaderMove } from "./open-book.ts";
+export { startRecorder } from "./recorder.ts";
+export type { RecorderOptions } from "./recorder.ts";
+export type { OpenedAt } from "./session-keeper.ts";

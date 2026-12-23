@@ -21,11 +21,16 @@ async function assertAllReject(
   await assertRejects(storage.list(kind), `Listing ${bug}`);
   if (kind.keeps === "all") {
     await assertRejects(storage.add(kind, "a", FIELDS), `Adding ${bug}`);
+    const turned = storage.turnInto(PLACE_COUNT, "a", { factKind: kind, facts: [] });
+    await assertRejects(turned, `Turning a record into ${bug}`);
     return;
   }
   const changed = storage.change(kind, "a", () => FIELDS);
   await assertRejects(changed, `Changing ${bug}`);
   await assertRejects(storage.remove(kind, "a"), `Removing ${bug}`);
+  const turned = storage.turnInto(kind, "a", { factKind: FINISH_V1, facts: [] });
+  await assertRejects(turned, `Turning ${bug}`);
+  await assertRejects(storage.claim(kind, "a"), `Claiming ${bug}`);
 }
 
 /** Kinds that disagree with their steps, and calls that would store something wrong. */

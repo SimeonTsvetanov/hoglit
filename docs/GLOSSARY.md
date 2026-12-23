@@ -267,7 +267,7 @@ The words after the dot, for a new event to reuse:
 | module plan | the approved list of modules in `docs/architecture/modules.mjs`. Not `PLAN.md` | STACK, "The scaffold commands" |
 | draft | the first version of a module or a piece, written by `pnpm new:module` or `pnpm new:piece`: it passes the checks, and its TODOs and todo tests say what is missing | STACK, "The scaffold commands" |
 | recipe | how one more piece of a kind is added, as numbered steps that the test follows too | `docs/EXTENDING.md` |
-| claim | a sentence of a recipe about what fails, and with which words, when one step is forgotten | `scripts/recipes/` |
+| claim | in the storage: the hold of one window on one record, which ends with the window; only the window that has it closes a session that was left. In a recipe: a sentence about what fails, and with which words, when one step is forgotten | `storage/port.ts`, `scripts/recipes/` |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
 | test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs, and the engine that opens a file | `context.ts` |

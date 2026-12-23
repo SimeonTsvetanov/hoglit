@@ -14,9 +14,11 @@ export type OpenOverCells = (options: {
 /** Cells that a test can close for writing. */
 class DeviceCells extends Map<string, string> {
   refusal: DOMException | undefined;
+  takesBeforeRefusal = 0;
 
   override set(key: string, text: string): this {
-    if (this.refusal !== undefined) throw this.refusal;
+    if (this.refusal !== undefined && this.takesBeforeRefusal === 0) throw this.refusal;
+    if (this.refusal !== undefined) this.takesBeforeRefusal -= 1;
     return super.set(key, text);
   }
 }
@@ -36,8 +38,9 @@ export function createMemoryBench(open: OpenOverCells = createMemoryStorage): St
       }
       return Promise.resolve();
     },
-    refuseWrites: (reason) => {
+    refuseWrites: (reason, after = 0) => {
       cells.refusal = deviceError(reason);
+      cells.takesBeforeRefusal = after;
     },
     names: () => Promise.resolve([...cells.keys()]),
   };

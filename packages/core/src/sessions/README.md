@@ -8,7 +8,7 @@ arrives as an argument. It stores nothing and does not know what a level or a st
 `@app/core/sessions`, which is `index.ts`. `coreSessions`: the manifest.
 - `startSession`, `continueSession`, `endSession`: a session from its first touch to what is stored of it (`SessionRecord`).
   `continueSession` is told what was `Seen` and the `Moment`, and gives back the `RunningSession` and the parts that midnight
-  has ended. `toRecord`: what is saved while it goes on.
+  has ended. `toRecord`: what is saved while it goes on. `startAnew`: a new one in its place, when its history was deleted.
 - `learnSpeed`: words per minute, from the sessions; `FIRST_WORDS_PER_MINUTE` for a new reader. `measureLeft`: the text to the
   end of the chapter and of the book. `secondsToRead`: how long it takes.
 - `RECORDED_EVENTS`, `factOf`: which events are kept, and the fact that one becomes.

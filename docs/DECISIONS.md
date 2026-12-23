@@ -1256,3 +1256,22 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   WebAssembly, and it is 41 KB in place of 61. (5) else our own code could hide there. (6) without them an import does not
   compile. (7) W1-14 has to try the policy alone, without the wall of the frame, and has to see that nothing that ships sets
   it. (8) no rule could tell which file such a list loads, and the untouched paginator lets a book run scripts.
+- 2026-12-23 · W1-25, `shell.recorder`. (1) The storage has two more calls, `turnInto` and `claim`: a record becomes
+  facts or its next form in one step, and one window at a time works on it. (2) The recorder sends `session.ended`
+  itself, once the fact is stored; it no longer hears it. The event is out of the lines of `feature.reader`,
+  `feature.player`, `feature.readaloud` and `feature.gameplay` in the module plan, and out of the block of W1-29; they
+  need `shell.recorder` instead. (3) A reading screen tells the recorder when the page is hidden and shown. (4) A refusal joins the failures of the start, in
+  the note above all screens, once for each code until the app starts again. A session is tried again with the next
+  save; a refused fact is lost. (5) `appVersion` is the address of the script that runs, such as `/assets/index-….js`.
+  (6) An open session that is damaged is removed and told once, with a code of its own, `SESSION_DAMAGED`; one of a
+  newer app stays. (7) Who still reads when the history is deleted in another window goes on with a new session, a new
+  id and nothing counted. (8) The privacy page names `fact` with the example that is true first, a new look; the task
+  that first sends a `book.…` event adds the books.
+  · (1) two steps would leave room for a deletion or a second window between them. (2) sent by a screen, the event could
+  come before its fact, or never after a kill, or twice. (3) the screen knows better than the page whether its book is
+  in front. (4) nobody waits for an answer, and a storage that refuses does so every 30 seconds; `STORAGE_FULL` says
+  that the last change was not saved. (5) the packages have no version of their own, and a commit number would change
+  the app with every document. (6) nothing can read it, and it would be told at every start; `RECORD_DAMAGED` says
+  "remove it and add it again", which nobody can do with a session. (7) nothing that was deleted may come back. (8)
+  today no module sends any of these events, so the page is a little ahead of the app.
+  Not checked: a real phone, both for a killed app and for the bytes of ten years, which must happen before W1-30.

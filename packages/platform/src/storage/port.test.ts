@@ -18,9 +18,9 @@ describe("the storage port", () => {
     expect(storagePort.id).toBe("platform.storage");
   });
 
-  it("has five calls, so a new way to write is a decision and not an accident", () => {
+  it("has seven calls, so a new way to write is a decision and not an accident", () => {
     expectTypeOf<keyof StoragePort>().toEqualTypeOf<
-      "read" | "list" | "change" | "remove" | "add"
+      "read" | "list" | "change" | "remove" | "add" | "turnInto" | "claim"
     >();
   });
 
@@ -31,12 +31,20 @@ describe("the storage port", () => {
     await expect(changed).rejects.toThrow("Add a newer fact that corrects it");
     // @ts-expect-error -- `remove` takes a kind of record
     await expect(storage.remove(finish, "f")).rejects.toThrow("never changed or removed");
+    // @ts-expect-error -- `turnInto` takes a kind of record first
+    const turned = storage.turnInto(finish, "f", { factKind: finish, facts: [] });
+    await expect(turned).rejects.toThrow("never changed or removed");
+    // @ts-expect-error -- `claim` takes a kind of record: a fact has no state that a window could work on
+    await expect(storage.claim(finish, "f")).rejects.toThrow("never changed or removed");
   });
 
   it("does not take a record for a fact, or fields of another kind", async () => {
     const storage = createMemoryStorage({ steps });
     // @ts-expect-error -- `add` takes a kind of fact
     await expect(storage.add(place, "a", { chapter: 1 })).rejects.toThrow("with `change`");
+    // @ts-expect-error -- `turnInto` adds facts, so it takes a kind of fact for them
+    const turned = storage.turnInto(place, "a", { factKind: place, facts: [] });
+    await expect(turned).rejects.toThrow("with `change`");
     // @ts-expect-error -- a chapter is a number
     const wrongField = storage.change(place, "a", () => ({ chapter: "one" }));
     await expect(wrongField).rejects.toThrow('not a valid "place"');

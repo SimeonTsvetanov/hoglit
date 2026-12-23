@@ -83,7 +83,7 @@ function describeBuilt({ folder, manifest }: BuiltModule, planned: ModuleRow): L
   const toCome = GROWING_FIELDS.flatMap((field) =>
     findMissing(row, approved[field], inCode[field]),
   );
-  // An event that a module both sends and hears is named once: `shell.recorder` does so with `session.ended`.
+  // Today no module both sends and hears an event. One that did would be named once.
   return { ...row, needs, emits, hears, folder, toCome: [...new Set(toCome)] };
 }
 

@@ -8,9 +8,9 @@ import { CurrentScreenContext } from "../current-screen.ts";
 import { layOutScreens, type ScreenPage } from "../lay-out-screens.ts";
 import { findScreen } from "../screen-list.ts";
 import { useScreenFocus } from "../use-screen-focus.ts";
+import { BackgroundFailures } from "./background-failures.tsx";
 import { Part } from "./part.tsx";
 import { FailedScreen, LoadingScreen } from "./screen-stand-ins.tsx";
-import { StartFailures } from "./start-failures.tsx";
 
 /** Says where a page stands. The hinge is measured from the left in every language, and so is this. */
 function placeOf(page: ScreenPage, [first, last = first]: Pages): CSSProperties {
@@ -27,11 +27,11 @@ function placeOfStandIn(page: ScreenPage, [first, last = first]: Pages): CSSProp
 interface LayersProps {
   /** The context of `shell.layers`. */
   readonly context: ModuleContext;
-  /** What could not be read at the start. */
+  /** What could not be read at the start, and what went wrong in the background since. */
   readonly failures: readonly Failure[];
 }
 
-/** Draws the home screens, what is open over them, and above all of it the failures of the start. */
+/** Draws the home screens, what is open over them, and above all of it the failures that belong to no screen. */
 export function Layers({ context, failures }: LayersProps): ReactNode {
   const pages = usePages(context.contextOf("shell.panes"));
   const running = useRunningModules();
@@ -45,7 +45,7 @@ export function Layers({ context, failures }: LayersProps): ReactNode {
   const notesPage = pages.length === 1 ? "only" : "right";
   return (
     <div className="layers">
-      <StartFailures
+      <BackgroundFailures
         failures={failures}
         page={notesPage}
         place={placeOf(notesPage, pages)}

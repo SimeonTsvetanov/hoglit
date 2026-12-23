@@ -19,6 +19,10 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "reads back what was written, with its id and version",
       "shows `next` the stored record, and keeps only the fields it returns",
       "leaves an older, a damaged and a newer fact as stored when its id is used again",
+      "keeps the first fact when a record turns into one with its id",
+      "hands the fields it does not know on to what has the id of the record, and nothing else",
+      "turns an older record into the forms of today",
+      "rejects a successor with a wrong field, and leaves the record",
       "reads the saved copy of step 1 when the app has later steps",
       "leaves a record and a fact as they are stored when it only reads them",
       "shows `next` an older record in its new form, and stores that form",
@@ -28,6 +32,7 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "rejects a field that neither the kind nor the stored record knows",
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+      "writes nothing at all when the device refuses the second of two records",
     ],
   },
   {
@@ -36,12 +41,16 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
     breaks: [
       "finds nothing where nothing was written",
       "removes one record and no other, and does not mind when it is not there",
+      "writes nothing when the record to turn is gone",
+      "keeps the first fact when a record turns into one with its id",
+      "claims one record and no other, and keeps nobody from reading or writing it",
       "rejects a kind of record in `add`",
       "rejects a field that neither the kind nor the stored record knows",
       "rejects a `next` that returns a promise",
       "rejects with the very error that `next` throws, and stores nothing",
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+      "writes nothing at all when the device refuses the second of two records",
     ],
   },
   {
@@ -150,9 +159,13 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
     breaks: [
       "still has everything when it is opened again",
       "counts all of 100 changes made by two open bodies at once",
+      "lets only one of two open bodies turn a record when both do it at once",
+      "gives a record to one at a time, and again once it is free",
+      "claims one record and no other, and keeps nobody from reading or writing it",
       "shows `next` an older record in its new form, and stores that form",
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+      "writes nothing at all when the device refuses the second of two records",
       "begins every name it uses on the device with the internal id",
     ],
   },
@@ -162,6 +175,7 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
     breaks: [
       "counts all of 100 changes made by two open bodies at once",
       "keeps the first of two facts added at once under one id",
+      "lets only one of two open bodies turn a record when both do it at once",
     ],
   },
   {

@@ -327,8 +327,8 @@ One stretch of reading or listening, first while it is open, then closed. Both h
 
 ### `fact`
 
-Every other dated event: one event that `shell.recorder` hears becomes one fact, except `session.ended`, whose fact is the
-`session`.
+Every other dated event: each event that `shell.recorder` hears becomes one fact. `session.ended` is not among them: the
+recorder sends it itself, once the `session` is stored.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
@@ -548,10 +548,10 @@ knows which windows live, so it is asked:
    the closing: between two steps a deletion would fit. Who is still reading then begins a new session with a new id.
 
 The lock is `navigator.locks` (Web Locks), which is older than every browser we support (MDN, read on 2026-12-23).
-Proposed place: `platform.storage`, which both modules need anyway. Whichever of W1-20 and W1-25 is built first adds it.
-W1-20 tests an arrival, W1-25 a session, each with two windows: one that is still busy, and one that finishes after the
-start has listed the record and before it has the lock. W1-25 also adds the step "only if the open session is still there"
-to the storage. W1-57 tests a history that is deleted in one window between the last save and the closing in another.
+It lives in `platform.storage` as `claim`, and the step "only if the open session is still there" as `turnInto`; W1-25 has
+added both. Each task tests two windows, W1-25 a session and W1-20 an arrival: one window that is still busy, and one that
+finishes after the start has listed the record and before it has the lock. W1-57 tests a history that is deleted in one
+window between the last save and the closing in another.
 
 **What is written first?** An event is heard in the background: `send` returns before `shell.recorder` has added the
 fact. So the order comes from the bus, which lets features hear an event only after every shell module is done with it.
@@ -632,6 +632,12 @@ of them take 1.8 MB and are read in 17 ms; ten years, 10,950 sessions, take 16 M
 same surplus for the rest, a year of reading takes **about 2.5 MB**. The files of those 50 books take almost four times
 as much, if each is as small as the plain "Alice" (190 KB): the books fill the storage, not the history. An
 `openSession` is one record that is written over, so it adds nothing.
+
+Measured again with the storage and the count that the app has now (W1-25, the same day, the same browser, a machine busy with
+other work): sessions as `core.sessions` makes them, with other words in each, read after the browser was closed and opened
+again. One year takes 1.9 MB and is read in 0.05 seconds, ten years take 8.9 MB, of 11.2 MB as JSON, and are read in 0.2
+seconds. The browser packs old records together at a time of its own choice, so between 9 and 16 MB may lie on a device. A
+real phone is still to be measured, before W1-30 releases the forms.
 
 ### Which checks are code now
 

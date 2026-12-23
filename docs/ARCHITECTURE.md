@@ -261,7 +261,7 @@ Three parts that do not know each other:
 
 | Part | Job | Never does |
 |---|---|---|
-| `shell.recorder` | hears events and appends facts to storage | calculates or shows |
+| `shell.recorder` | holds the running session, hears events, and appends sessions and facts to storage | calculates or shows |
 | `core.metrics` | turns facts into one number or one series, by name | stores or shows |
 | `feature.stats`, `feature.companion`, widget, export… | ask for numbers by name | read facts directly |
 
@@ -390,9 +390,9 @@ The user confirms the pair once. A short "Continuing at chapter 7" message alway
 
 ```mermaid
 flowchart LR
-  A[Reader or player] -->|session.ended| B[Recorder saves the session]
+  A[Reader or player] -->|touches, turns, closing| B[Recorder stores the session]
   B --> M[core.metrics answers any screen]
-  B -->|active minutes| C[Growth line]
+  B -->|session.ended, active minutes| C[Growth line]
   C -->|sum and daily curve| D[Level, gift and currency]
   D -->|companion.grew| E[Water rises, the gift falls]
 ```

@@ -1,14 +1,22 @@
 // The one place that starts React, and the only file that imports react-dom.
+import type { Failure } from "@app/core/contracts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Layers, layersWords, openFirstScreen } from "./shell/layers/index.ts";
+import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
 import { startWords, WordsContext, wordsWords } from "./shell/words/index.ts";
 import type { StartedApp } from "./start-app.ts";
 
 /**
+ * The version of the app, written into each session: the address of the script that runs. Its name holds a fingerprint of all
+ * code of the app, so it changes with every change, and by itself.
+ */
+const APP_VERSION = new URL(import.meta.url).pathname;
+
+/**
  * Draws a started app into `#app`, once its language is known and its first screen chosen: the reader never sees a wrong
- * language or a wrong screen flash by.
+ * language or a wrong screen flash by. It also starts the recorder, whose failures join those of the start.
  *
  * @throws An error, as a rejection, when the page has no `#app` or the words of the shell do not load. Nothing is drawn
  * then, and the start note stays in the page (app/build/start-note.ts).
@@ -21,16 +29,26 @@ export async function showApp({ registry, failures }: StartedApp): Promise<void>
   const { words, failure } = await startWords(registry.contextOf("shell.words"));
   // Before the first drawing, so that the shell can always say "Close", "Try again" and that texts did not load.
   await Promise.all([words.load(layersWords), words.load(wordsWords), openFirstScreen(registry)]);
-  createRoot(container).render(
-    <StrictMode>
-      <RegistryContext value={registry}>
-        <WordsContext value={words}>
-          <Layers
-            context={registry.contextOf("shell.layers")}
-            failures={failure === undefined ? failures : [...failures, failure]}
-          />
-        </WordsContext>
-      </RegistryContext>
-    </StrictMode>,
-  );
+  const root = createRoot(container);
+  const draw = (known: readonly Failure[]): void => {
+    root.render(
+      <StrictMode>
+        <RegistryContext value={registry}>
+          <WordsContext value={words}>
+            <Layers context={registry.contextOf("shell.layers")} failures={known} />
+          </WordsContext>
+        </RegistryContext>
+      </StrictMode>,
+    );
+  };
+  let known = failure === undefined ? failures : [...failures, failure];
+  // Before the first drawing, because a screen may open a book at once. What a killed app left open is closed later.
+  void startRecorder(registry.contextOf("shell.recorder"), {
+    appVersion: APP_VERSION,
+    tellReader: (later) => {
+      known = [...known, later];
+      draw(known);
+    },
+  });
+  draw(known);
 }

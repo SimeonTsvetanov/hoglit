@@ -22,5 +22,7 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `FORMAT_OFF` | `shell.registry` | bg | Частта от приложението, която отваря такива книги, е изключена. | Книгата не е изгубена. Ако тази част е изключена от „Настройки“, включи я оттам. Ако не е, провери дали има обновление на приложението. |
 | `ENGINE_NOT_LOADED` | `shell.registry` | en | The part of the app that opens this book did not load. | Check the connection and try again. |
 | `ENGINE_NOT_LOADED` | `shell.registry` | bg | Частта от приложението, която отваря тази книга, не се зареди. | Провери връзката с интернет и опитай отново. |
+| `SESSION_DAMAGED` | `shell.recorder` | en | The record of your last reading session is damaged and could not be kept. | You need to do nothing. What you read from now on is recorded as always. |
+| `SESSION_DAMAGED` | `shell.recorder` | bg | Записът на последното ти четене е повреден и не можа да се запази. | Не е нужно да правиш нищо. Това, което четеш оттук нататък, се записва както винаги. |
 | `WORDS_NOT_LOADED` | `shell.words` | en | Some texts did not load. | Check the connection and try again. |
 | `WORDS_NOT_LOADED` | `shell.words` | bg | Някои текстове не се заредиха. | Проверете връзката и опитайте отново. |

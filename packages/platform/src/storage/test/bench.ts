@@ -12,8 +12,12 @@ export interface StorageBench {
   readonly open: (steps: readonly StorageStep[]) => StoragePort;
   /** Puts records in place as they are, as if another version of the app had left them. */
   readonly restore: (copy: SavedCopy) => Promise<void>;
-  /** From now on every `change` and `add` fails for this reason. Reading works. */
-  readonly refuseWrites: (reason: RefusalReason) => void;
+  /**
+   * From now on the device refuses to write, for this reason: every `change`, `add` and `turnInto` fails. Reading works.
+   *
+   * @param after - How many records it still takes before that; none when it is left out.
+   */
+  readonly refuseWrites: (reason: RefusalReason, after?: number) => void;
   /** Lists every name used outside the body: full keys, databases, folders. */
   readonly names: () => Promise<readonly string[]>;
 }

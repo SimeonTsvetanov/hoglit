@@ -15,6 +15,7 @@ export default defineConfig({
         "bad-screens/index.html",
         "layers/index.html",
         "prepared-app/index.html",
+        "recorder/index.html",
         "sound-screen/index.html",
         "storage/index.html",
         "window/index.html",

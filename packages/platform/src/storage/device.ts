@@ -1,6 +1,10 @@
 // The part of a storage body that touches the device, and how its failures reach the reader. A new body writes only a
 // `StorageDevice`; create-storage.ts makes the port from it.
 import type { Result, StoredRecord } from "@app/core/contracts";
+import type { Claim } from "./port.ts";
+
+/** What to keep, by full key. `undefined` removes what is there; a key that is not named stays as it is. */
+export type Writes = ReadonlyMap<string, StoredRecord | undefined>;
 
 /**
  * Keeps plain records by key. It knows nothing of kinds, versions or checks.
@@ -16,18 +20,20 @@ export interface StorageDevice {
   /** Reads everything whose key begins with the prefix, by full key, as it all was at one moment. */
   readonly getAll: (keyPrefix: string) => Promise<ReadonlyMap<string, unknown>>;
   /**
-   * Reads and writes one record in one step that no other write can interrupt, not even one from a second tab.
+   * Reads and writes records in one step that no other write can interrupt, not even one from a second tab.
    *
-   * `next` gets what is kept, or `undefined`, and returns at once what to keep instead; `undefined` leaves everything as
-   * it is. It never throws. Call it exactly once, because it runs code of the caller. When the write is refused, what was
-   * kept before is still there.
+   * `next` gets what is kept under each of the keys, `undefined` where nothing is, and returns at once what to write. It
+   * never throws. Call it exactly once, because it runs code of the caller. All of it is written or nothing: when the
+   * device refuses, what was kept before is still there.
    */
   readonly replace: (
-    key: string,
-    next: (kept: unknown) => StoredRecord | undefined,
+    keys: readonly string[],
+    next: (kept: ReadonlyMap<string, unknown>) => Writes,
   ) => Promise<void>;
   /** Removes what is kept under a key, if anything is. */
   readonly remove: (key: string) => Promise<void>;
+  /** Takes a name that one window at a time can have, see `claim` of the port. It is no key: nothing is kept under it. */
+  readonly claim: (name: string) => Promise<Claim | undefined>;
 }
 
 /** The name the web standards give to the error of a full disk. */

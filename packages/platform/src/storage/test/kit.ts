@@ -2,9 +2,11 @@
 import type { KitCheck } from "@app/core/contracts";
 import type { StorageBench } from "./bench.ts";
 import { BUG_CHECKS } from "./bugs.ts";
+import { CLAIM_CHECKS } from "./claims.ts";
 import { DEVICE_CHECKS } from "./device.ts";
 import { FACT_CHECKS } from "./facts.ts";
 import { RECORD_CHECKS } from "./records.ts";
+import { TURN_CHECKS } from "./turns.ts";
 import { UNREAD_CHECKS } from "./unread.ts";
 import { VERSION_CHECKS } from "./versions.ts";
 
@@ -21,6 +23,8 @@ export type { StorageBench } from "./bench.ts";
 export const STORAGE_KIT: readonly KitCheck<StorageBench>[] = [
   ...RECORD_CHECKS,
   ...FACT_CHECKS,
+  ...TURN_CHECKS,
+  ...CLAIM_CHECKS,
   ...VERSION_CHECKS,
   ...UNREAD_CHECKS,
   ...BUG_CHECKS,

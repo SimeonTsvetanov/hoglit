@@ -3,8 +3,9 @@ import type { StorageDevice } from "../../device.ts";
 
 /** Makes a `replace` that waits between reading and writing, so that a write in between is lost. */
 export function waitingReplace(device: StorageDevice): StorageDevice["replace"] {
-  return async (key, next) => {
-    const record = next(await device.get(key));
-    await device.replace(key, () => record);
+  return async (keys, next) => {
+    const kept = await Promise.all(keys.map(async (key) => [key, await device.get(key)] as const));
+    const writes = next(new Map(kept));
+    await device.replace(keys, () => writes);
   };
 }

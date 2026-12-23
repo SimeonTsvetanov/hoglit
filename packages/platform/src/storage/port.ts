@@ -15,6 +15,27 @@ export interface UnreadRecord {
   readonly error: Failure;
 }
 
+/** What to store, and the id to store it under. */
+export interface NewRecord<Fields> {
+  readonly id: string;
+  readonly fields: Fields;
+}
+
+/** What a record becomes in {@link StoragePort.turnInto}. */
+export interface Successors<Fields, FactFields> {
+  /** The record that goes on: under the same id its next form, under a new id the one after it. Without it none is left. */
+  readonly record?: NewRecord<Fields> | undefined;
+  readonly factKind: FactKind<FactFields>;
+  /** The facts that are added. As with `add`, the first one of an id stays. */
+  readonly facts: readonly NewRecord<FactFields>[];
+}
+
+/** The hold of one window on one record, given out by {@link StoragePort.claim}. */
+export interface Claim {
+  /** Lets go. Resolves when another window can have the record; a second call does nothing more. */
+  readonly release: () => Promise<void>;
+}
+
 /** All records of one kind, in no promised order. One bad record hides no other. */
 export interface RecordList<Fields> {
   readonly records: readonly Stored<Fields>[];
@@ -66,6 +87,35 @@ export interface StoragePort {
     id: string,
     fact: NoInfer<Fields>,
   ) => Promise<Result<void>>;
+
+  /**
+   * Turns a record into its next form, into facts or into both, in one uninterrupted step, and only while it is still
+   * stored. For a record that another window may remove meanwhile: with two steps it would come back.
+   *
+   * @remarks
+   * Stored fields that the kind of the record does not know go along to whatever has its id: its next form, or the fact
+   * that it becomes.
+   *
+   * @returns `"gone"` when the record is not stored any more; then nothing was written. A damaged or a newer record is a
+   * failure, and stays as it is.
+   *
+   * @example
+   * // A session that has ended: its open form becomes the fact.
+   * await storage.turnInto(OPEN_SESSION, id, { factKind: SESSION, facts: [{ id, fields }] });
+   */
+  readonly turnInto: <Fields, FactFields>(
+    kind: RecordKind<Fields>,
+    id: string,
+    into: Successors<NoInfer<Fields>, FactFields>,
+  ) => Promise<Result<"done" | "gone">>;
+
+  /**
+   * Takes a record for this window, until it is released or the window is gone, however it went. The record need not be
+   * stored yet. It keeps nobody from reading or writing: windows that work on such a record ask for it first.
+   *
+   * @returns `undefined` when somebody has it already, also when that is this window.
+   */
+  readonly claim: (kind: RecordKind<unknown>, id: string) => Promise<Result<Claim | undefined>>;
 }
 
 /** The storage port. A module that names `platform.storage` in its needs gets the body with `context.bodyOf`. */

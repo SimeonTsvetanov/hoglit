@@ -1,7 +1,14 @@
 // What counts as reading, as tables: what the reader did and when, and what is stored of it. Its words are in
 // words-read.test.ts, the rules for all input in continue-session.property.test.ts.
 import { describe, expect, it } from "vitest";
-import { continueSession, endSession, OPEN_SESSION, SESSION, toRecord } from "@app/core/sessions";
+import {
+  continueSession,
+  endSession,
+  OPEN_SESSION,
+  SESSION,
+  startAnew,
+  toRecord,
+} from "@app/core/sessions";
 import {
   CHECK,
   countIds,
@@ -265,5 +272,32 @@ describe("what is stored of a session", () => {
       ["s1", "s2"],
       ["s1", "s3"],
     ]);
+  });
+});
+
+describe("a session begun anew, because its history was deleted", () => {
+  const read = continueSession(openBook(evening(0)), {
+    seen: turnTo(0, 100),
+    now: evening(3),
+    makeId: countIds(),
+  }).running;
+
+  it("begins with nothing where the reader is, under a new id", () => {
+    const anew = startAnew(read, "s9", evening(4));
+    expect(toRecord(anew)).toEqual({
+      id: "s9",
+      fields: {
+        ...toRecord(openBook(evening(4))).fields,
+        from: placeAt(0, 100),
+        to: placeAt(0, 100),
+      },
+    });
+  });
+
+  it("is no touch: a book that nobody reads does not begin to count again", () => {
+    const makeId = countIds();
+    const hidden = continueSession(read, { seen: HIDE, now: evening(4), makeId }).running;
+    const [stored] = endSession(startAnew(hidden, "s9", evening(5)), { now: evening(7), makeId });
+    expect(stored?.fields).toMatchObject({ activeSeconds: 0, idleSeconds: 120 });
   });
 });

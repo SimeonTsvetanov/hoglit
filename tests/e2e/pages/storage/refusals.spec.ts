@@ -246,6 +246,20 @@ for (const { method, call, done } of [
   });
 }
 
+test("a record that turns into a fact is still there, and the fact is not, when the browser takes the step back", async ({
+  page,
+}) => {
+  expect(await save(page, 1)).toBe("saved");
+  // The fact is written first and the record removed after it, so at that moment one half is done.
+  await endNextTransactionAfter(page, "put");
+  expect(await page.evaluate(() => window.storagePage.finishPlace())).toBe("STORAGE_BLOCKED");
+  expect(await read(page)).toBe(1);
+  expect(await page.evaluate(() => window.storagePage.countFacts())).toBe(0);
+  expect(await page.evaluate(() => window.storagePage.finishPlace())).toBe("done");
+  expect(await read(page)).toBe("nothing");
+  expect(await page.evaluate(() => window.storagePage.countFacts())).toBe(1);
+});
+
 test("a disk that fills up in the middle of a request answers STORAGE_FULL", async ({ page }) => {
   await page.evaluate(() => {
     const put = Reflect.get(IDBObjectStore.prototype, "put");

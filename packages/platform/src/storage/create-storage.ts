@@ -1,46 +1,13 @@
 // Makes the storage port from a device. All that bodies have in common is behind this one function.
-import type { Result, Stored, StoredRecord } from "@app/core/contracts";
+import type { Stored } from "@app/core/contracts";
 import { attempt, type StorageDevice } from "./device.ts";
 import { keyOf, keyPrefixOf } from "./keys.ts";
 import { type AnyKind, assertFitsSteps, assertKeeps } from "./kind-rules.ts";
 import type { RecordList, StoragePort, UnreadRecord } from "./port.ts";
 import type { StorageStep } from "./step.ts";
-import { makeRecord, type OpenOptions, openRecord } from "./stored-record.ts";
-
-/** Opens what a key holds; `undefined` stays `undefined`, because a record that is not there is no failure. */
-function openIfKept<Fields>(options: OpenOptions<Fields>): Result<Stored<Fields> | undefined> {
-  return options.stored === undefined ? { ok: true, value: undefined } : openRecord(options);
-}
-
-/**
- * Lets `decide` choose, inside the uninterrupted step of the device, what to store.
- *
- * What `decide` refuses or throws is carried around the device and not through it: a database would report a bug of the
- * caller as an error of its own, and the reader would hear of a full or blocked storage.
- */
-async function replaceWith(
-  device: StorageDevice,
-  key: string,
-  decide: (stored: unknown) => Result<StoredRecord>,
-): Promise<Result<void>> {
-  // Two lists of at most one, because the compiler does not see that a callback gives a variable its value.
-  const refusals: Result<void>[] = [];
-  const bugs: unknown[] = [];
-  const written = await attempt(() =>
-    device.replace(key, (stored) => {
-      try {
-        const decided = decide(stored);
-        if (decided.ok) return decided.value;
-        refusals.push(decided);
-      } catch (bug: unknown) {
-        bugs.push(bug);
-      }
-      return undefined;
-    }),
-  );
-  if (bugs.length > 0) throw bugs[0];
-  return refusals[0] ?? written;
-}
+import { makeRecord, openIfKept, openRecord } from "./stored-record.ts";
+import { turnInto } from "./turn-into.ts";
+import { writeInOneStep } from "./write-in-one-step.ts";
 
 /** Opens every record of a list. One that cannot be opened goes to `unread` and stops no other. */
 function openAll<Fields>(
@@ -87,13 +54,14 @@ export function createStorage(device: StorageDevice, steps: readonly StorageStep
     change: async (kind, id, next) => {
       assertKeeps(kind, "latest");
       assertFitsSteps(kind, steps);
-      return replaceWith(device, keyOf(kind.name, id), (stored) => {
-        const opened = openIfKept({ kind, id, stored, steps });
+      const key = keyOf(kind.name, id);
+      return writeInOneStep(device, [key], (kept) => {
+        const opened = openIfKept({ kind, id, stored: kept.get(key), steps });
         if (!opened.ok) return opened;
         const before = opened.value;
         // `next` gets a copy, because it may edit what it gets, and the unknown fields are put back from `before`.
         const fields = next(structuredClone(before));
-        return { ok: true, value: makeRecord({ kind, id, fields, before }) };
+        return { ok: true, value: new Map([[key, makeRecord({ kind, id, fields, before })]]) };
       });
     },
     remove: async (kind, id) => {
@@ -109,8 +77,18 @@ export function createStorage(device: StorageDevice, steps: readonly StorageStep
       // Made before the device is asked, so that a wrong fact is found also when its id is already used.
       const record = makeRecord({ kind, id, fields: fact });
       return attempt(() =>
-        device.replace(key, (stored) => (stored === undefined ? record : undefined)),
+        device.replace(
+          [key],
+          (kept) => new Map(kept.get(key) === undefined ? [[key, record]] : []),
+        ),
       );
+    },
+    turnInto: async (kind, id, into) => turnInto({ device, steps }, { kind, id, ...into }),
+    claim: async (kind, id) => {
+      assertKeeps(kind, "latest");
+      assertFitsSteps(kind, steps);
+      const name = keyOf(kind.name, id);
+      return attempt(() => device.claim(name));
     },
   };
 }

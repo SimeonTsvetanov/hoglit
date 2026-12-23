@@ -26,7 +26,15 @@ function switchOff(id: string): Partial<SwitchStates> {
 /** A storage that a browser refuses, as in some private windows. */
 function createBlockedStorage(): StoragePort {
   const refuse = () => Promise.resolve({ ok: false, error: { code: "STORAGE_BLOCKED" } } as const);
-  return { read: refuse, list: refuse, change: refuse, remove: refuse, add: refuse };
+  return {
+    read: refuse,
+    list: refuse,
+    change: refuse,
+    remove: refuse,
+    add: refuse,
+    turnInto: refuse,
+    claim: refuse,
+  };
 }
 
 const asked = new URLSearchParams(location.search);

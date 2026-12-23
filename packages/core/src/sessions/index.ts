@@ -3,7 +3,7 @@ export { continueSession, endSession } from "./continue-session.ts";
 export type { NextStep, Seen, SessionProgress } from "./continue-session.ts";
 export { coreSessions } from "./module.ts";
 export type { LocalTime, Moment } from "./moment.ts";
-export { startSession, toRecord } from "./running-session.ts";
+export { startAnew, startSession, toRecord } from "./running-session.ts";
 export type { RunningSession, SessionRecord, SessionStart } from "./running-session.ts";
 export { factOf, RECORDED_EVENTS } from "./recorded-events.ts";
 export type { RecordedEvent } from "./recorded-events.ts";

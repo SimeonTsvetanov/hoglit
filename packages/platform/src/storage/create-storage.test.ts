@@ -17,7 +17,7 @@ const steps: readonly StorageStep[] = [
 function refusingDevice(error: unknown): StorageDevice {
   // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a device can reject with anything
   const refuse = (): Promise<never> => Promise.reject(error);
-  return { get: refuse, getAll: refuse, replace: refuse, remove: refuse };
+  return { get: refuse, getAll: refuse, replace: refuse, remove: refuse, claim: refuse };
 }
 
 describe("a storage on a device that refuses", () => {
@@ -34,6 +34,8 @@ describe("a storage on a device that refuses", () => {
     expect(await storage.change(place, "a", () => ({ chapter: 1 }))).toEqual(failure);
     expect(await storage.remove(place, "a")).toEqual(failure);
     expect(await storage.add(finish, "f", { bookId: "b" })).toEqual(failure);
+    expect(await storage.turnInto(place, "a", { factKind: finish, facts: [] })).toEqual(failure);
+    expect(await storage.claim(place, "a")).toEqual(failure);
   });
 });
 
@@ -49,5 +51,8 @@ describe("a kind name with a colon", () => {
     await expect(storage.change(named, "a", () => ({}))).rejects.toThrow("Rename it");
     await expect(storage.remove(named, "a")).rejects.toThrow("Rename it");
     await expect(storage.add(namedFact, "f", {})).rejects.toThrow("Rename it");
+    const turned = storage.turnInto(named, "a", { factKind: namedFact, facts: [] });
+    await expect(turned).rejects.toThrow("Rename it");
+    await expect(storage.claim(named, "a")).rejects.toThrow("Rename it");
   });
 });

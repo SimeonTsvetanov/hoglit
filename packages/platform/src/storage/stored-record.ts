@@ -20,8 +20,8 @@ interface MakeOptions<Fields> {
   readonly id: string;
   /** What the caller wants to store. Its types can be wrong after a cast, so it is looked at as unknown. */
   readonly fields: unknown;
-  /** The record that is stored now, if there is one. */
-  readonly before?: Stored<Fields> | undefined;
+  /** The record that is stored now, if there is one. What the kind does not know in it stays. */
+  readonly before?: object | undefined;
 }
 
 /** Returns the value as JSON brings it back: a field that is `undefined` is gone. */
@@ -78,11 +78,18 @@ export function openRecord<Fields>(options: OpenOptions<Fields>): Result<Stored<
   return kind.check(record);
 }
 
+/** Opens what a key holds. `undefined` stays `undefined`, because a record that is not there is no failure. */
+export function openIfKept<Fields>(
+  options: OpenOptions<Fields>,
+): Result<Stored<Fields> | undefined> {
+  return options.stored === undefined ? { ok: true, value: undefined } : openRecord(options);
+}
+
 /**
  * Returns the fields that the kind does not know. In a stored record another version of the app wrote them; in the fields
  * of a caller the name is misspelt.
  */
-function unknownFieldsOf(
+export function unknownFieldsOf(
   kind: AnyKind<unknown>,
   record: object,
 ): Readonly<Record<string, unknown>> {

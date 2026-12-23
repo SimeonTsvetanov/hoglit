@@ -13,9 +13,7 @@ const plan = await readModulePlan(ROOT, openRepository(ROOT));
 const recorder = plan.find(({ id }) => id === "shell.recorder");
 const listeners = (recorder?.hears ?? [])
   // because the generator has checked every name in the plan
-  .map((planned) => readListener(planned as PlannedListener))
-  // The one event whose fact is a record of its own: the session.
-  .filter(({ event }) => event !== "session.ended");
+  .map((planned) => readListener(planned as PlannedListener));
 
 describe("the module plan of shell.recorder", () => {
   it("hears every recorded event", () => {

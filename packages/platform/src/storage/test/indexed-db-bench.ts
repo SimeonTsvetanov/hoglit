@@ -20,14 +20,19 @@ export function createIndexedDbBench(
       const device = createIndexedDbDevice(INTERNAL_ID);
       for (const [kindName, records] of Object.entries(copy)) {
         for (const record of records) {
-          await device.replace(keyOf(kindName, record.id), () => record);
+          const key = keyOf(kindName, record.id);
+          await device.replace([key], () => new Map([[key, record]]));
         }
       }
     },
     // For the rest of this page. A disk that is really full is tried in tests/e2e/pages/storage/refusals.spec.ts.
-    refuseWrites: (reason) => {
-      IDBObjectStore.prototype.put = () => {
-        throw deviceError(reason);
+    refuseWrites: (reason, after = 0) => {
+      const put = Reflect.get(IDBObjectStore.prototype, "put");
+      let taken = 0;
+      IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...given) {
+        if (taken === after) throw deviceError(reason);
+        taken += 1;
+        return put.apply(this, given);
       };
     },
     names: async () => {
@@ -35,7 +40,9 @@ export function createIndexedDbBench(
       const transaction = await createConnection(INTERNAL_ID).begin("readonly");
       const keys = await answerOf(transaction.objectStore(RECORDS).getAllKeys());
       const settings = Object.keys(localStorage);
-      return [...databases.map(({ name }) => String(name)), ...keys.map(String), ...settings];
+      const { held = [] } = await navigator.locks.query();
+      const found = [...databases, ...held].map(({ name }) => String(name));
+      return [...found, ...keys.map(String), ...settings];
     },
   };
 }

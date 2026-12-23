@@ -584,9 +584,10 @@ Without step 5, pnpm structure says: shell.look
 ### A kind of recorded fact
 
 **When.** Something that happens has to be known years later, for a number or for the hedgehog. It is an event first (the
-recipe above), and here `shell.recorder` begins to keep it. All such facts are one kind of record, `fact`, so there is no
-storage step and an older app keeps what it does not know. Reading itself is no such fact: it is a session. A real one to
-read: any name in [recorded-events.ts](../packages/core/src/sessions/recorded-events.ts).
+recipe above), and here `shell.recorder` begins to keep it: it hears every name in the list by itself. All such facts are
+one kind of record, `fact`, so there is no storage step and an older app keeps what it does not know. Reading itself is no
+such fact: it is a session. A real one to read: any name in
+[recorded-events.ts](../packages/core/src/sessions/recorded-events.ts).
 
 **Step 1.** Its name in the list. It never leaves it again, because facts with it lie on the devices of readers.
 
@@ -606,7 +607,7 @@ does not compile against it, so whoever reads old facts can rely on their fields
 +  "tea.finished": { cups: 1 },
 ```
 
-**Step 3.** Who writes it: the recorder hears the event, in the module plan first.
+**Step 3.** The module plan says that the recorder hears it. Its code needs no line.
 
 ```diff
 +++ docs/architecture/modules.mjs
@@ -622,12 +623,11 @@ pnpm generate
 
 ```sh
 pnpm typecheck
-pnpm test packages/core/src/sessions app/test/recorded-events
+pnpm test packages/core/src/sessions app/test/recorded-events app/src/shell/recorder
 pnpm generate --check
 ```
 
-**Forgotten.** Nothing turns red when the recorder itself does not hear the event before its wave is finished
-([STACK.md](STACK.md), "The generator").
+**Forgotten.**
 
 ```text
 Without step 1, pnpm typecheck says: '"tea.finished"' does not exist in type

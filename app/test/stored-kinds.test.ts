@@ -5,7 +5,6 @@ import { readFileSync, globSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APP_LANGUAGES, INTERNAL_ID } from "@app/core/contracts";
-import { FACT } from "@app/core/sessions";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { describe, expect, it } from "vitest";
 import { loadBuiltModules } from "../../scripts/generate/built-modules.ts";
@@ -80,9 +79,6 @@ describe("the privacy page", () => {
   // The kind is there, but the registry refuses to write it for a module without a personal switch, and today none has
   // one. With the first such module the page has to name it.
   const canSwitch = MODULES.some((module) => hasSwitch(module, "personal"));
-  // Facts have their storage step before anybody writes one. The page says only what is true today, so it names them with
-  // the module that writes them.
-  const canRecordFacts = modules.some(({ manifest }) => manifest.id === "shell.recorder");
   // Nobody writes a kind whose step waits for the first book. In the release that opens books its step is recorded, and
   // from then on the page has to name it.
   const waitingSteps = readReleaseRecord(ROOT).waitForFirstBook.map((step) =>
@@ -91,8 +87,7 @@ describe("the privacy page", () => {
   const written = kinds
     .filter(({ version }) => !waitingSteps.includes(version))
     .map(({ name }) => name)
-    .filter((name) => canSwitch || name !== PERSONAL_SWITCH.name)
-    .filter((name) => canRecordFacts || name !== FACT.name);
+    .filter((name) => canSwitch || name !== PERSONAL_SWITCH.name);
 
   it.each(APP_LANGUAGES)("tells in %s of every kind that the app can write", (language) => {
     const { keptRecords } = PRIVACY_TEXTS[language];

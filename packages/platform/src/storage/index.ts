@@ -3,6 +3,13 @@
 // a composition root or a test takes them, and nobody else loads them.
 export { platformStorage } from "./module.ts";
 export { storagePort } from "./port.ts";
-export type { RecordList, StoragePort, UnreadRecord } from "./port.ts";
+export type {
+  Claim,
+  NewRecord,
+  RecordList,
+  StoragePort,
+  Successors,
+  UnreadRecord,
+} from "./port.ts";
 export { type Choice, saveChoice } from "./save-choice.ts";
 export type { RawRecord, SavedCopy, StorageStep } from "./step.ts";

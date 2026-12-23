@@ -13,6 +13,7 @@ export const PRIVACY_EN: PrivacyTexts = {
   keptRecords: {
     language: "The language you choose.",
     firstRun: "That you have finished the first screen, so that it does not come back every time.",
+    fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone.",
   },
   keptFiles: "The files of the app, so that it opens without a connection.",
   sections: {

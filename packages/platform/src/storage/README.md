@@ -4,9 +4,9 @@
 Keeps records and facts on the device, reads older records in today's form, keeps unknown fields, and only adds facts.
 
 ## Its door
-`@app/platform/storage`: `storagePort` and `StoragePort` (`read`, `list`, `change`, `remove`, `add`); what `list` answers
-(`RecordList`, `UnreadRecord`); `saveChoice`, which saves a choice of the reader; the form of a step
-(`StorageStep`, `RawRecord`, `SavedCopy`); the manifest `platformStorage`.
+`@app/platform/storage`: `storagePort` and `StoragePort`: `read`, `list`, `change`, `remove`, `add`; `turnInto`, a record that
+becomes facts or its next form in one step; `claim`, a record that one window at a time works on. The types of what they take and
+answer; `saveChoice`, for a choice of the reader; the form of a step (`StorageStep`); the manifest `platformStorage`.
 Bodies: `createIndexedDbStorage` from `./storage/indexed-db`, `createMemoryStorage` from `./storage/memory`. The kit, for
 tests: `STORAGE_KIT`, `StorageBench` from `./storage/kit`.
 

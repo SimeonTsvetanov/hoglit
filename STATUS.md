@@ -3,7 +3,7 @@
 **Updated:** 2026-12-23 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`)
 
 ## Done in wave 1
-Tasks W1-01 to W1-08, W1-10, W1-12, W1-16, W1-17, W1-22, W1-31. What each decided stands under its number in
+Tasks W1-01 to W1-08, W1-10, W1-12, W1-16, W1-17, W1-22, W1-25, W1-31. What each decided stands under its number in
 `docs/DECISIONS.md`, what each built in the card of its module (`docs/MODULES.md`). To know without looking further:
 - All stored data has one design, `docs/adr/001-what-a-reader-keeps.md`. Released storage steps are locked (`docs/STACK.md`).
 - A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
@@ -18,6 +18,7 @@ the order of `docs/WAVE-1.md` §4.
 ## Waiting for Moni
 - A lawyer for the open points of the legal check; W1-48 to W1-51 cannot be finished without the answers, and W1-30 and
   W1-56 wait with them. A clean source for „Бай Ганьо“, or another book.
+- By hand on the Poco, once a book opens: kill the app while reading, and what ten years of sessions weigh (W1-25).
 - The rule that makes a red check block merging into `main`, and a yes or no to Wrangler with its LGPL-3.0 (`docs/STACK.md`).
 - Training bots of AI companies: allow or refuse. The public texts are drafts to read (`site/`, `store/`).
 

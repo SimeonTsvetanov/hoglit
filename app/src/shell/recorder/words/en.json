@@ -1,0 +1,4 @@
+{
+  "error.SESSION_DAMAGED.sentence": "The record of your last reading session is damaged and could not be kept.",
+  "error.SESSION_DAMAGED.nextStep": "You need to do nothing. What you read from now on is recorded as always."
+}

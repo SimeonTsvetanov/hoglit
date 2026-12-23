@@ -10,6 +10,7 @@ import { createIndexedDbDevice } from "../../../../packages/platform/src/storage
 import { APP_KIND } from "../../../../packages/platform/src/storage/test/app-kind.ts";
 import { waitingReplace } from "../../../../packages/platform/src/storage/test/broken/waiting-replace.ts";
 import {
+  FINISH_V1,
   FIRST_STEP,
   PLACE_COUNT,
   PLACE_V1,
@@ -52,6 +53,24 @@ async function removePlace(): Promise<"removed" | ErrorCode> {
   return removed.ok ? "removed" : removed.error.code;
 }
 
+/** Turns the place that {@link savePlace} saved into a fact. Returns the code when the reader would be told of a failure. */
+async function finishPlace(): Promise<"done" | "gone" | ErrorCode> {
+  const facts = [{ id: "a", fields: { bookId: "b" } }];
+  const turned = await storage.turnInto(PLACE_V1, "a", { factKind: FINISH_V1, facts });
+  return turned.ok ? turned.value : turned.error.code;
+}
+
+/** Counts the facts that {@link finishPlace} has added. */
+async function countFacts(): Promise<number> {
+  return valueOf(await storage.list(FINISH_V1)).records.length;
+}
+
+/** Takes the place for this tab, for as long as the tab is open. Returns whether it got it. */
+async function claimPlace(): Promise<boolean | ErrorCode> {
+  const claimed = await storage.claim(PLACE_V1, "a");
+  return claimed.ok ? claimed.value !== undefined : claimed.error.code;
+}
+
 /** Lists a kind of the app from the body as the app creates it, with nothing handed over. */
 function listAppKind(): Promise<Result<RecordList<unknown>>> {
   return createIndexedDbStorage().list(APP_KIND);
@@ -71,7 +90,17 @@ async function countUp(times: number): Promise<readonly number[]> {
   return written;
 }
 
-const storagePage = { runPromise, savePlace, readPlace, removePlace, listAppKind, countUp };
+const storagePage = {
+  runPromise,
+  savePlace,
+  readPlace,
+  removePlace,
+  finishPlace,
+  countFacts,
+  claimPlace,
+  listAppKind,
+  countUp,
+};
 
 declare global {
   interface Window {

@@ -58,17 +58,32 @@ export const WRONG_ABOUT_THE_DEVICE: readonly BrokenBody[] = [
   {
     fault: "clears a record before it writes the new one",
     open: brokenDevice((device, cells) => ({
-      replace: (key, next) =>
-        device.replace(key, (kept) => {
-          const record = next(kept);
-          if (record !== undefined) cells.delete(key);
-          return record;
+      replace: (keys, next) =>
+        device.replace(keys, (kept) => {
+          const writes = next(kept);
+          for (const key of writes.keys()) cells.delete(key);
+          return writes;
         }),
     })),
     breaks: [
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+      "writes nothing at all when the device refuses the second of two records",
     ],
+  },
+  {
+    fault: "keeps the first of two records when the device refuses the second",
+    open: brokenDevice((device, cells) => ({
+      replace: (keys, next) =>
+        device.replace(keys, (kept) => {
+          const writes = next(kept);
+          for (const [key, record] of writes) {
+            if (record !== undefined) cells.set(key, JSON.stringify(record));
+          }
+          return new Map([...writes].filter(([, record]) => record === undefined));
+        }),
+    })),
+    breaks: ["writes nothing at all when the device refuses the second of two records"],
   },
   {
     fault: "keeps a note under a name of its own",

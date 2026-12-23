@@ -186,7 +186,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Acceptance: taps at 10 and 80 % turn, the turn shows in the next frame · closed, killed, reopened: the same first sentence · a book that does not open says why and offers the way back · the reader stands in the matrix with a prepared book, and a covered line on its page fails
 - Depends on: W1-23, W1-27
 ### W1-29 · `feature.reader`, second slice: the session
-- Goal: tell the recorder that a session is open; send the four events of its line
+- Goal: tell the recorder that a session is open; send the three events of its line; `session.ended` comes from the recorder
 - Files: `app/src/features/reader/*`
 - Reading list: SPEC S-024, DEF-04, DEF-11, E-16; the page of W1-04
 - Acceptance: with a set clock one session holds every field of ARCH §5 · hiding the page stops the count · skipping through ten chapters does not count as reading them, by a written rule · `book.finished` once per book · no `chapter.ended` for a book without chapters

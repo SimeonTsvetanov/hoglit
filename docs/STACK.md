@@ -199,7 +199,7 @@ texts in the same commit, in every language, and runs `pnpm public:write`, which
 | a kind that nobody writes any more | nobody: take its words out of `keptRecords`. A test would also fail where a module is only tried without |
 | something kept that is no record, such as a book file or a font (`platform.files`) | nobody: give it words beside `keptFiles`, in the commit that first keeps one |
 | the first module with a personal switch | the same test, which then asks for `personalSwitch`; today nothing can write one |
-| the first module that writes facts, `shell.recorder` (W1-25) | the same test, which then asks for `fact`; today nothing can write one |
+| an event that becomes a `fact`, now that a feature sends it | nobody: the kind has its words already, and they speak of a change such as a new look. Whoever sends the first `book.…` event adds the books to them |
 | a new address the app talks to | nobody. The policy refuses the address until it stands at `connect-src` in `security-policy.ts`, and the comment there names the page |
 | Cloudflare switches its network error reports on again (the headers `NEL` and `Report-To`) | `pnpm publish:check`, also at the end of each publication. "Only this" is true only without them |
 | what a kind of record holds, a new company, a longer time | nobody: read the page |
@@ -419,8 +419,8 @@ step `packages/platform/src/storage/released-steps.json` holds the SHA-256 of it
   `004-books`. They reach `main` and may still change. When a format engine leaves `DORMANT` (W1-30), the test is red until
   the list is empty and they are recorded; then the privacy page has to name their kinds too. A kind that is written without
   a book does not belong there. `fact` is one: it also holds `look.changed` (W1-41). So it has a step of its own, `005-facts`,
-  apart from `006-sessions`, and was recorded at once, before anybody writes one. The privacy page names it when
-  `shell.recorder` is there ("The privacy page").
+  apart from `006-sessions`, and was recorded at once, before anybody writes one. The privacy page names it since
+  `shell.recorder` is there.
 - **A changed step** is red with the way out: put it back and write a new step. The command records no line anew. A step that was
   never on `main` may change: remove its two lines and run the command again.
 - **A step brings no code of another file,** because a change there would change the step unseen. Types are fine.

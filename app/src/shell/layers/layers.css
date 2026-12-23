@@ -21,7 +21,7 @@
     block-size: 100%;
   }
   /* The notes above the pages have kept away from the camera already. */
-  .start-failures + .layers-pages {
+  .background-failures + .layers-pages {
     --page-safe-top: 0px;
   }
   .layers-pages {
@@ -31,7 +31,7 @@
     min-block-size: 0;
   }
   .layers-page,
-  .start-failures {
+  .background-failures {
     --page-safe-left: var(--safe-left);
     --page-safe-right: var(--safe-right);
 
@@ -92,7 +92,7 @@
     /* The heading has the focus only so that a screen reader begins there. It cannot be pressed. */
     outline: 0;
   }
-  .start-failures {
+  .background-failures {
     position: relative;
     box-sizing: border-box;
     max-block-size: 60%;

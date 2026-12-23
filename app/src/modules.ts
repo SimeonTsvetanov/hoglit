@@ -12,6 +12,7 @@ import { shellLayers } from "./shell/layers/index.ts";
 import { shellLook } from "./shell/look/index.ts";
 import { shellMotion } from "./shell/motion/index.ts";
 import { shellPanes } from "./shell/panes/index.ts";
+import { shellRecorder } from "./shell/recorder/index.ts";
 import { type AppModule, shellRegistry } from "./shell/registry/index.ts";
 import { shellWords } from "./shell/words/index.ts";
 
@@ -24,6 +25,7 @@ export const MODULES: readonly AppModule[] = [
   shellLook,
   shellMotion,
   shellPanes,
+  shellRecorder,
   shellRegistry,
   shellWords,
   featureLibrary,
