@@ -19,7 +19,7 @@
 
 ## Next
 1. Moni adds the token and the account number on GitHub (`docs/STACK.md`, "The two settings"). Until then `app.hoglit.com` shows the build uploaded by hand on 2026-12-23, and the workflow "Publish" only says what is missing.
-2. The task list of wave 1, for Moni to approve.
+2. Moni reads the task list of wave 1, `docs/WAVE-1.md` (proposed): 56 tasks, and 17 questions in its §8. Nothing of it is built before his yes.
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; only Moni has the live app, so it can still change now.

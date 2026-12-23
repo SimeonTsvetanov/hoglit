@@ -648,6 +648,7 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 built, because by then every task has the same shape: *scaffold the module, fill the socket, pass the kit, complete
 the card.* A module is done when: its kit and tests pass · it starts and stops with its switch · its card and TSDoc
 are complete · it is on the map · the screen matrix shows nothing cut or covered · `pnpm verify` is green.
+The proposed list, for Moni to approve: [WAVE-1.md](WAVE-1.md).
 
 ## 13. Needed from Moni
 
