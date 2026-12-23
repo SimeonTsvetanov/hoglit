@@ -11,7 +11,7 @@ A later task adds a row when it installs something.
 | Node.js | 22.18+, 24 or 26+ | runs every tool | The range that ESLint 10 and Vitest 5 accept, from the first 22 that runs TypeScript files directly (`scripts/`). CI uses 24 LTS, like the forge (`.node-version`). Checked here on 22.23.5 and 24.24.0. |
 | pnpm | 12.30.1 | workspace, supply-chain rules | Pinned with its hash in `packageManager`. |
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
-| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/` and `scripts/docs-check/` | Gotcha 1. |
+| @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/`, `scripts/docs-check/` and `scripts/scaffold/` | Gotcha 1. |
 | vite | 8.4.5 | builds the web app and the test pages | In `app/` for the app, in the root for `tests/e2e/pages`; both name the same version. |
 | vitest | 5.1.2 | unit tests | |
 | @playwright/test | 1.66.1 | tests in a real browser, `pnpm e2e` | Published 2026-12-17. Each version belongs to one build of each browser. See "Browser tests". |
@@ -20,7 +20,7 @@ A later task adds a row when it installs something.
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
 | @types/node | 24.19.5 | types of Node's own modules, for `scripts/`, `app/test/` and `edge/test/` only | The major follows `.node-version`. Gotcha 4. |
 | globals | 17.15.1 | names that Node and the browser give to every script, for lint: known in `.js` and `.mjs`, refused in core | |
-| prettier | 3.10.3 | formatting | Not Markdown and not `docs/architecture` (`.prettierignore`). |
+| prettier | 3.10.3 | formatting; `scripts/scaffold/` calls it on what it writes | Not Markdown and not `docs/architecture` (`.prettierignore`). |
 
 All of these are MIT or Apache-2.0 and none ships to the reader. The licences of everything they bring are in
 `LICENCES.md`, with the three build tools that Moni accepted by name.
@@ -72,7 +72,9 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
-  `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both.
+  `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both. A
+  test may take a file by its path, as the check of the words does with `app/src/modules.ts`; `references` names its
+  layer too.
 - **The module plan is type-checked JavaScript.** `docs/architecture/modules.mjs` begins with `@ts-check` and
   `tsconfig.tools.json` allows JavaScript for it, so a layer, a wave or an event that does not exist fails `typecheck`.
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
@@ -282,7 +284,7 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 | `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
 | `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
 | `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4 | a package is added to what ships |
-| `awaited` | a finding about a whole file, never about an import, with the task that settles it: it is printed as `WAIT` and fails nothing | a file is written before the task that uses it. When the finding is gone the line itself fails until it is removed |
+| `awaited` | a finding about a whole file, never about an import, with what settles it, a task or a drafted module: it is printed as `WAIT` and fails nothing | a file is written before what uses it; `pnpm new:module` writes the line for a server module, which no route imports yet. When the finding is gone the line itself fails until it is removed |
 
 **A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
 
@@ -325,6 +327,41 @@ that no import uses; what comes through the door "." of a package (`@app/core`, 
 `@app/edge`), which belongs to no module; a folder in `packages/` or `edge/` with neither `module.ts` nor a door, which
 counts as shared; and a body without a door of its own that an `index.ts` gives away, so every body gets its door.
 
+## The scaffold commands
+
+`pnpm new:module <layer.name>` and `pnpm new:piece <socket> <name>` (`scripts/new-module.ts`, `new-piece.ts`) write a
+first draft: the files, and each line that has to stand elsewhere. A draft passes `pnpm verify` and is not finished. It
+says so twice: with a `TODO(<its name>)` wherever the author has to think, and with a todo test that every `pnpm test`
+counts. Nothing is overwritten, and a refused command leaves the repository as it was, also when the disk refuses a file
+halfway.
+
+**A module** needs its line in the module plan, `docs/architecture/modules.mjs`, first; a new one is a decision. From that
+line come what it does, its wave and what the reader notices without it. Its needs, events and slots stand as TODOs beside
+their fields, because a manifest says only what the code does, and a draft uses nothing but `core.contracts`.
+
+**`MODULES`** in `app/src/modules.ts` is in the order platform, engine, shell, feature, and by the alphabet within a
+layer. The command puts a new line after the last one that belongs before it and moves no other. It reads the file with
+the TypeScript parser, so comments and line breaks are free, but the list has to be written out: `const MODULES = […]`.
+
+**A new socket** is one file in `scripts/scaffold/sockets/`, like the ones there, its templates in
+`scripts/templates/<socket>/` and its line in `sockets.ts`. The command then lists it, and both tests below draft a piece
+of it called `made-up`. What the kit of the socket runs on is named in `commands.test.ts` when it is a list, like the
+routes.
+
+**A new layer** is a row in `scripts/scaffold/module-layers.ts` and one in `scripts/shared/module-folders.ts`; the compiler
+asks for both. **A new field of a manifest** is a `FieldGroup` in `module-layers.ts` and its writer in
+`module-manifest.ts`.
+
+**Templates** lie in `scripts/templates/`, as `.txt`: each imports what lies beside the finished file, so no tool could
+follow it where it is. `{{name}}` is filled in, a name without a value stops the command, and Prettier formats the
+result.
+
+**The proof** is a copy of the repository with a draft of a module in every layer and of a piece for every socket.
+`scripts/scaffold/commands.test.ts` runs lint and the tests on what was written, and the type-check, the structure
+check and the build on everything: 16 seconds, inside `pnpm test`. `pnpm test:scaffold` runs the whole of `pnpm verify`
+there, in about 40 seconds, as a CI job. In the copy `commands.test.ts` is empty; it would otherwise copy itself
+without end.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on every push to every branch. It needs no secret and may only read the code. It does
@@ -335,6 +372,7 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 |---|---|---|
 | `verify` | `pnpm verify` | the code is not right |
 | `dependencies` | `pnpm licences:check`, `pnpm audit` | a package may not be used, or has a known weakness |
+| `scaffold` | `pnpm test:scaffold` | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify` |
 | `browser` | `pnpm e2e` | something does not work in a real browser, or only at the second try |
 
 **The browser of CI** is the one that belongs to the installed Playwright, without its window part (`--only-shell`). It is
@@ -380,7 +418,7 @@ Settings → Rules → Rulesets → New branch ruleset:
 | Bypass list | Repository admin (Moni) |
 | Restrict deletions · Block force pushes | on |
 | Require a pull request before merging | on, 0 approvals |
-| Require status checks to pass | `verify`, `dependencies` and `browser`, source GitHub Actions; require branches to be up to date |
+| Require status checks to pass | `verify`, `dependencies`, `browser` and `scaffold`, source GitHub Actions; require branches to be up to date |
 
 The push run is enough for this rule: GitHub accepts required checks from `push`, and without a check on the test merge
 the newest commit of the branch is what must pass. That commit is tested without what `main` gained since, so "require

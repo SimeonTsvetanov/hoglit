@@ -1,0 +1,6 @@
+// What GET /v1/{{name}}/:id does beyond the promises of the route kit, which routes.test.ts runs on every route.
+import { describe, it } from "vitest";
+
+describe("GET /v1/{{name}}/:id", () => {
+  it.todo("answers with what the app asks for: the draft gives any record of the kind {{camelName}}");
+});

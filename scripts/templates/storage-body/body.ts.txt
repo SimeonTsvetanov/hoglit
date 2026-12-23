@@ -1,0 +1,23 @@
+// The body of the storage port that keeps its records with {{name}}. What it shares with every other body is in
+// create-storage.ts; what only {{name}} can do is in {{name}}-device.ts.
+import { createStorage } from "./create-storage.ts";
+import type { StoragePort } from "./port.ts";
+import { create{{pascalName}}Device } from "./{{name}}-device.ts";
+import type { StorageStep } from "./step.ts";
+import { STORAGE_STEPS } from "./steps/list.ts";
+
+/** What this storage starts with. */
+interface {{pascalName}}StorageOptions {
+  /** TODO(storage-body {{name}}): take what {{name}} needs to find its place, such as the name of a database. */
+  readonly cells?: Map<string, string>;
+  /** The storage steps to read with; the app's own by default. */
+  readonly steps?: readonly StorageStep[];
+}
+
+/** Creates a storage that keeps its records with {{name}}. */
+export function create{{pascalName}}Storage({
+  cells = new Map(),
+  steps = STORAGE_STEPS,
+}: {{pascalName}}StorageOptions = {}): StoragePort {
+  return createStorage(create{{pascalName}}Device(cells), steps);
+}

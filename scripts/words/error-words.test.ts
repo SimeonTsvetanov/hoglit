@@ -1,8 +1,10 @@
 // The rules are shown on made-up word files; the first test applies them to the ones of this repository.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { APP_LANGUAGES, ERROR_CODES } from "@app/core/contracts";
+import { APP_LANGUAGES, defineModule, ERROR_CODES } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
-import { findWordProblems, MODULE_FOLDERS } from "./test/error-words.ts";
+import { MODULES } from "../../app/src/modules.ts";
+import { MODULE_FOLDERS } from "../shared/module-folders.ts";
+import { findWordProblems } from "./test/error-words.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 
@@ -20,9 +22,10 @@ function readWordFiles(): ReadonlyMap<string, string> {
 }
 
 describe("the word files of this repository", () => {
-  it("have a sentence and a next step for every failure code, in every language, and nothing else", () => {
+  it("have the words of every failure and every public page, in every language, and nothing else", () => {
+    const users = { codes: ERROR_CODES, manifests: MODULES };
     const files = readWordFiles();
-    expect(findWordProblems({ codes: ERROR_CODES, languages: APP_LANGUAGES, files })).toEqual([]);
+    expect(findWordProblems({ ...users, languages: APP_LANGUAGES, files })).toEqual([]);
   });
 });
 
@@ -34,6 +37,7 @@ describe("findWordProblems", () => {
   const problemsIn = (files: Readonly<Record<string, string>>): readonly string[] =>
     findWordProblems({
       codes: { STORAGE_FULL: "feature.notes" },
+      manifests: [],
       languages: ["en"],
       files: new Map(Object.entries(files)),
     });
@@ -60,12 +64,13 @@ describe("findWordProblems", () => {
   ] as const)("looks for the words of %s in %s", (owner, path) => {
     const codes = { STORAGE_FULL: owner };
     const files = new Map([[path, JSON.stringify(GOOD)]]);
-    expect(findWordProblems({ codes, languages: ["en"], files })).toEqual([]);
+    expect(findWordProblems({ codes, manifests: [], languages: ["en"], files })).toEqual([]);
   });
 
   it("asks for every language", () => {
     const problems = findWordProblems({
       codes: { STORAGE_FULL: "feature.notes" },
+      manifests: [],
       languages: ["en", "bg"],
       files: new Map([[PATH, JSON.stringify(GOOD)]]),
     });
@@ -81,6 +86,44 @@ describe("findWordProblems", () => {
     expect(problemsIn({ [PATH]: JSON.stringify(GOOD), [other]: stray })).toEqual([
       `${other}: ${problem}`,
     ]);
+  });
+
+  describe("with the public words of a manifest", () => {
+    const FEATURE = {
+      wave: 1,
+      what: "Made up for a test",
+      needs: [],
+      switchedOff: "never",
+      emits: [],
+      hears: {},
+    } as const;
+    const questions = [{ question: "public.where.question", answer: "public.where.answer" }];
+    const notes = defineModule({
+      ...FEATURE,
+      id: "feature.notes",
+      slots: {},
+      publicWords: { sentence: "public.sentence", questions },
+    });
+    const silent = defineModule({ ...FEATURE, id: "engine.pages", publicWords: "none" });
+    const publicProblems = (words: Readonly<Record<string, string>>): readonly string[] =>
+      findWordProblems({
+        codes: { STORAGE_FULL: "feature.notes" },
+        manifests: [notes, silent],
+        languages: ["en"],
+        files: new Map([[PATH, JSON.stringify({ ...GOOD, ...words })]]),
+      });
+
+    it("asks for the sentence, each question and each answer, beside the words of failures", () => {
+      const sentence = { "public.sentence": "Notes." };
+      const missing = (key: string): string =>
+        `${PATH}: "${key}" is missing: add it with its text, in a new file if there is none.`;
+      expect(publicProblems(sentence)).toEqual([
+        missing("public.where.question"),
+        missing("public.where.answer"),
+      ]);
+      const answered = { "public.where.question": "Where?", "public.where.answer": "Here." };
+      expect(publicProblems({ ...sentence, ...answered })).toEqual([]);
+    });
   });
 
   it.each(["", "  ", 3, null, { one: "a", other: "b" }])("does not take %j for a text", (text) => {

@@ -35,6 +35,8 @@
     "scripts/docs-check/main.ts",
     "scripts/generate/main.ts",
     "scripts/licences/main.ts",
+    "scripts/new-module.ts",
+    "scripts/new-piece.ts",
     "scripts/public/main.ts",
     "scripts/structure/main.ts"
   ],

@@ -32,7 +32,7 @@ export interface AwaitedFinding {
   /** The name of the rule, as the report prints it: `dead files`. */
   readonly rule: string;
   readonly file: string;
-  /** The task of docs/PLAN.md that settles it: `T-11`. */
+  /** What settles it: a task of docs/PLAN.md, `T-11`, or the module whose draft is not used yet, `edge.relay`. */
   readonly task: string;
 }
 
@@ -52,6 +52,8 @@ export interface StructureConfig {
 
 const CONFIG_KEYS = ["layers", "noLayer", "entries", "documents", "libraries", "awaited"];
 const LAYER_KEYS = ["name", "path", "mayImport"];
+/** A task or the id of a module. */
+const SETTLED_BY = /^(T-\d+|[a-z]+\.[a-z][a-z\d-]*)$/;
 const AWAITED_KEYS = ["rule", "file", "task"];
 
 /**
@@ -159,8 +161,10 @@ function readAwaited(value: unknown): readonly AwaitedFinding[] {
     const { rule, file, task } = finding;
     if (typeof rule !== "string") refuse(`${place} needs "rule", the name in the report`);
     // Without a task nobody would come back to it.
-    if (typeof task !== "string" || !/^T-\d+$/.test(task)) {
-      refuse(`"task" of ${place} says ${show(task)}. Name the task that settles it, like "T-11"`);
+    if (typeof task !== "string" || !SETTLED_BY.test(task)) {
+      refuse(
+        `"task" of ${place} says ${show(task)}. Name what settles it: a task, like "T-11", or a drafted module, like "edge.relay"`,
+      );
     }
     return { rule, file: readPath(file, `"file" of ${place}`), task };
   });

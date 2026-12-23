@@ -11,6 +11,8 @@ const VALID = {
   awaited: [],
 };
 const AWAITED = { rule: "dead files", file: "src/a.ts", task: "T-11" };
+/** The door of a server module that `pnpm new:module` has drafted: its author settles it. */
+const DRAFTED = { rule: "dead files", file: "edge/src/relay/index.ts", task: "edge.relay" };
 
 /** The valid settings with one layer changed. */
 function withLayer(change: object): object {
@@ -23,7 +25,7 @@ describe("parseConfig", () => {
       ...withLayer({ mayImport: ["edge"] }),
       documents: { "AGENTS.md": 60 },
       libraries: { zod: ["src/core", "src/platform"] },
-      awaited: [AWAITED],
+      awaited: [AWAITED, DRAFTED],
     });
 
     const config = parseConfig(text);
@@ -37,7 +39,7 @@ describe("parseConfig", () => {
     expect(config.entries).toEqual(["src/main.ts"]);
     expect(config.documents).toEqual(new Map([["AGENTS.md", 60]]));
     expect(config.libraries).toEqual(new Map([["zod", ["src/core", "src/platform"]]]));
-    expect(config.awaited).toEqual([AWAITED]);
+    expect(config.awaited).toEqual([AWAITED, DRAFTED]);
   });
 
   it.each([
@@ -164,7 +166,7 @@ describe("parseConfig", () => {
     {
       name: "an awaited finding that nobody will settle",
       config: { ...VALID, awaited: [{ ...AWAITED, task: "see T-11 later" }] },
-      message: '"task" of finding 1 in "awaited" says "see T-11 later". Name the task that settles',
+      message: '"task" of finding 1 in "awaited" says "see T-11 later". Name what settles',
     },
   ])("refuses $name and says so", ({ config, message }) => {
     expect(() => parseConfig(JSON.stringify(config))).toThrow(message);

@@ -23,15 +23,14 @@ None: reading a book needs it.
 **A new kind.** Describe it with `defineRecord` or `defineFact` in the module that owns it, and export it from its door.
 Add a step that names it in `creates`; the version of the kind is the number of that step. Its name has no colon.
 
-**A new step,** for a new kind or a changed meaning; an optional field needs none. Copy the two files of step 1.
-1. `steps/NNN-<what-it-does>.ts`, the next number. `changes` returns the fields to set; one set to `undefined` is removed.
-2. `steps/NNN-<what-it-does>.json`: what the storage holds after it, with a record of every kind the step touches.
-3. One line in `steps/list.ts`, one in `SAVED_COPIES` of its test, and the number as `version` of each changed kind.
-   A released step and its copy are never edited: a correction is a new step.
+**A new step,** for a new kind or a changed meaning; an optional field needs none. `pnpm new:piece storage-step
+<what-it-does>` drafts it with its number, its saved copy, its test and its line in both lists. You write `creates`, or
+`changes`, which returns the fields to set (one set to `undefined` is removed); into the copy a record of every kind the step
+touches; and the number as `version` of each changed kind. A released step is never edited: a correction is a new step.
 
-**A new body.** Write only a `StorageDevice` (`device.ts`) like `memory-device.ts`; `createStorage(device, STORAGE_STEPS)`
-adds steps, checks and refusals. Add its entry `./storage/<body>` to `package.json`; only a composition root names it. Its
-test runs the kit on its own `StorageBench`: `memory.test.ts` in Vitest, `tests/e2e/pages/storage/` in a real browser.
+**A new body.** `pnpm new:piece storage-body <name>` drafts it over memory, with its entry and its test. You write only its
+`StorageDevice` (`device.ts`); only a composition root names it. The kit runs on its own `StorageBench`: `memory.test.ts` in
+Vitest, `tests/e2e/pages/storage/` in a real browser.
 
 **A new promise of the kit** goes to its theme in `test/`, together with a body in `test/broken/` that breaks it. Older broken
 bodies that break it too name it in their `breaks`; `kit.test.ts` shows which.

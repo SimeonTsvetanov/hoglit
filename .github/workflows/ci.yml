@@ -50,6 +50,18 @@ jobs:
       - run: pnpm licences:check
       - run: pnpm audit # last, because it asks the registry: when that fails, the licences are already checked
 
+  # Do the scaffold commands still write drafts that pass everything? The repository's own rules grow, and a template that
+  # fell behind them would hand every new module to its author already red.
+  scaffold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:scaffold
+
   # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer.
   browser:
     runs-on: ubuntu-latest

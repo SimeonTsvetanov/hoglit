@@ -1,0 +1,13 @@
+"/v1/{{name}}/:id": {
+    // TODO(server-route {{name}}): store the records where the route reads them.
+    reader: "ana",
+    fill: (database) => {
+      insertProfileRow(database, { account: "ana", kind: "{{camelName}}", id: "n1", record: MY_NOTE });
+      insertProfileRow(database, { account: "boris", kind: "{{camelName}}", id: "n2", record: HIS_NOTE });
+    },
+    own: "/v1/{{name}}/n1",
+    ownRecord: MY_NOTE,
+    foreign: "/v1/{{name}}/n2",
+    missing: "/v1/{{name}}/n3",
+    malformed: `/v1/{{name}}/${"n".repeat(201)}`,
+  }

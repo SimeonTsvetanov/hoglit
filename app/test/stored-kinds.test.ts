@@ -31,6 +31,10 @@ function cellsOf(copy: unknown): Map<string, string> {
   );
 }
 
+const copies = globSync(COPIES, { cwd: ROOT })
+  .sort()
+  .map((path) => ({ path, cells: cellsOf(JSON.parse(read(path))) }));
+
 describe("the kinds of records of all modules", () => {
   it("are found, so that the tests below look at something", () => {
     expect(kinds.map(({ name }) => name)).toContain("personalSwitch");
@@ -41,13 +45,12 @@ describe("the kinds of records of all modules", () => {
     expect(await createMemoryStorage().list(kind)).toMatchObject({ ok: true });
   });
 
-  describe.each(globSync(COPIES, { cwd: ROOT }).sort())("%s", (path) => {
-    const cells = cellsOf(JSON.parse(read(path)));
+  // That each copy has a record of every kind its step touches is held by list.test.ts beside the steps.
+  it("are looked for in saved copies that hold records", () => {
+    expect(copies.some(({ cells }) => cells.size > 0)).toBe(true);
+  });
 
-    it("holds records", () => {
-      expect(cells.size).toBeGreaterThan(0);
-    });
-
+  describe.each(copies)("$path", ({ cells }) => {
     it.each(kinds)("still opens every $name", async (kind) => {
       expect(await createMemoryStorage({ cells }).list(kind)).toMatchObject({
         ok: true,

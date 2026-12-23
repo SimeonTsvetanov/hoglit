@@ -1,0 +1,10 @@
+// The manifest of this module.
+import { defineModule } from "{{contracts}}";
+
+/** Describes `{{id}}`. */
+export const {{exportName}} = defineModule({
+  id: "{{id}}",
+  wave: {{wave}},
+  what: {{what}},
+  {{fields}}
+});

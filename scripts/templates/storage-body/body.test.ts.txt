@@ -1,0 +1,11 @@
+import { describe, it } from "vitest";
+import { create{{pascalName}}Storage } from "./{{name}}.ts";
+import { STORAGE_KIT } from "./test/kit.ts";
+import { createMemoryBench } from "./test/memory-bench.ts";
+
+describe("the {{name}} body", () => {
+  // TODO(storage-body {{name}}): give it a bench of its own in test/, like memory-bench.ts, over a real {{name}}.
+  it.each(STORAGE_KIT)("$promise", ({ run }) => run(createMemoryBench(create{{pascalName}}Storage)));
+
+  it.todo("keeps the records after the app was closed: the draft keeps them in memory");
+});

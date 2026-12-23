@@ -1,0 +1,11 @@
+// Storage step {{number}}. Never edited after release: a correction is a new step.
+import type { StorageStep } from "../step.ts";
+
+/** TODO(storage-step {{name}}): say what begins with this step, or what changes, and why. */
+export const {{step}}: StorageStep = {
+  number: {{number}},
+  // TODO(storage-step {{name}}): name each kind that begins here, like `word: "latest"`. Its version is {{number}}.
+  creates: {},
+  // TODO(storage-step {{name}}): or name each kind that changes, with the function that returns its new fields.
+  changes: {},
+};

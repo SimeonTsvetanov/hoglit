@@ -1,0 +1,8 @@
+// The rules for every step are in list.test.ts; here stands what this one does to a record.
+import { describe, it } from "vitest";
+
+describe("storage step {{number}}", () => {
+  // TODO(storage-step {{name}}): put a record of every kind that the step touches into {{digits}}-{{name}}.json, as the
+  // storage holds it after the step. Then show the change here, or delete this file when the step only begins a kind.
+  it.todo("brings the saved copy of the step before it to version {{number}}");
+});

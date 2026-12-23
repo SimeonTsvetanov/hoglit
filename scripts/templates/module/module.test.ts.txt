@@ -1,0 +1,11 @@
+// TODO({{id}}): test what the module does, each file beside its own test. Then this file goes.
+import { describe, expect, it } from "vitest";
+import { {{exportName}} } from "{{door}}";
+
+describe("{{id}}", () => {
+  it("gives its manifest at its door", () => {
+    expect({{exportName}}.id).toBe("{{id}}");
+  });
+
+  it.todo({{promise}});
+});

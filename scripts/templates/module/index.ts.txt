@@ -1,0 +1,2 @@
+// The door of {{id}}, {{entrance}}. What others may use is named here, one by one.
+export { {{exportName}} } from "./module.ts";

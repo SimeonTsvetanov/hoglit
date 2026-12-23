@@ -1,0 +1,13 @@
+// The part of the {{name}} body that touches the device.
+import type { StorageDevice } from "./device.ts";
+import { createMemoryDevice } from "./memory-device.ts";
+
+/**
+ * Opens the device.
+ *
+ * TODO(storage-body {{name}}): write the four calls of `StorageDevice` with {{name}}. This draft keeps everything in
+ * memory: what the reader stores is gone when the app closes.
+ */
+export function create{{pascalName}}Device(cells: Map<string, string>): StorageDevice {
+  return createMemoryDevice(cells);
+}

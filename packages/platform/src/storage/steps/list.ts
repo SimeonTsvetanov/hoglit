@@ -1,4 +1,5 @@
-// The storage steps of the app. A new step is one file, its saved copy and one line here.
+// The storage steps of the app. A new step is one file, its saved copy and one line here;
+// `pnpm new:piece storage-step <what-it-does>` drafts them.
 import type { StorageStep } from "../step.ts";
 import { personalSwitchStep } from "./001-personal-switch.ts";
 

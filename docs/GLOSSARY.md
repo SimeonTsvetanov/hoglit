@@ -222,6 +222,8 @@ The words after the dot, for a new event to reuse:
 | refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts` | `server-errors.ts` |
 | migration | one numbered SQL file that changes the server's database; never edited after release. On the device the word is storage step | `edge/migrations` |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
+| module plan | the approved list of modules in `docs/architecture/modules.mjs`. Not `PLAN.md` | STACK, "The scaffold commands" |
+| draft | the first version of a module or a piece, written by `pnpm new:module` or `pnpm new:piece`: it passes the checks, and its TODOs and todo tests say what is missing | STACK, "The scaffold commands" |
 | bench | what the test of a piece hands to the kit: the piece, and the means to try it, such as a device that refuses to write | `contracts/kit.ts` |
 | test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs | `context.ts` |

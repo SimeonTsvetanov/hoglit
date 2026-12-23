@@ -1,0 +1,25 @@
+// GET /v1/{{name}}/:id — one record of the reader who asks.
+import * as z from "zod/mini";
+import { findRecord } from "../profile/index.ts";
+import { defineRoute } from "../route.ts";
+
+const ID_FORM = "id has 1 to 200 characters";
+
+const parameters = z.object({
+  id: z.string().check(z.minLength(1, ID_FORM), z.maxLength(200, ID_FORM)),
+});
+
+/** TODO(server-route {{name}}): say what it answers, and what the app does with the answer. */
+export const {{camelName}}Route = defineRoute({
+  // TODO(server-route {{name}}): settle the address before it is released. Installed apps keep calling it.
+  path: "/v1/{{name}}/:id",
+  parameters,
+  answer: async ({ reader, parameters: { id }, database }) => {
+    // TODO(server-route {{name}}): ask the module that owns the data, and hand it the reader. The draft asks
+    // edge.profile for a record of the kind "{{camelName}}".
+    const record = await findRecord(database, reader, { kind: "{{camelName}}", id });
+    return record === undefined
+      ? { ok: false, code: "RECORD_NOT_FOUND" }
+      : { ok: true, json: record };
+  },
+});

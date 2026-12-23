@@ -646,6 +646,30 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   listener that did not load is tried again. (3) the first save may have failed, and the reader tries again. (4) a
   broken screen part must not cost the reader a choice. (5) of two quick moves the first save could finish last, and the
   next start would show the opposite of the reader's last choice.
+- 2026-12-23 · T-12, the scaffold commands. (1) `new:module` drafts only a module that has its line in `modules.mjs`;
+  for any other the refusal holds the line to fill in, and there are no flags. (2) The manifest of a draft needs only
+  `core.contracts`; the needs, the events and the slots of the line stand beside their fields as TODOs. (3) A draft
+  passes `pnpm verify` and has a todo test (`it.todo`) besides its TODOs. The TODO carries the name of the draft,
+  `TODO(feature.notes)`, not an issue; PLAN §4 is corrected. (4) The sockets are data: storage body, storage step,
+  server route. A failure code is not among them. (5) The draft of a storage body keeps its records in memory, the one
+  of a route reads the table of `edge.profile`, the one of a storage step touches no kind. (6) `MODULES` is in the order
+  platform, engine, shell, feature, and by the alphabet within a layer. (7) Templates are plain texts; lint and the
+  compiler check the finished files in a copy of the repository. (8) The public words of a manifest belong to the check
+  of the word files; a draft holds one sentence, marked `TODO:`, in both languages. (9) The table of module folders
+  moved to `scripts/shared/module-folders.ts`. (10) CI has a job of its own for it, `scaffold`. · (1) a new module is a decision, and what it does would otherwise be written in two places. (2) a manifest
+  says only what the code does, and a draft uses nothing else. A need that is built is not enough: the registry also
+  wants it in `MODULES`, and a port with a body, or the app does not start. An event that nobody sends would be wrong in
+  every document made from the manifest. (3) PLAN asks for a green draft; the count of todo tests keeps a green one from
+  looking finished, and when a draft is written there is no issue yet. (4) a code has an owner and words in two
+  languages, so it is no piece with one name; the compiler and `pnpm test` already name all that is missing. (5) each is
+  the smallest that keeps the real promises of its kit. (6) the order of the layers in every document; it keeps two
+  branches from always meeting on the last line. (7) a template imports what lies beside the finished file, so no tool
+  can follow it where it is. (8) T-07 left them to this task. (9) the scaffold and the check of the words must agree.
+  (10) all of `verify` on the copy takes about 40 seconds, too long for `pnpm test`; `docs/STACK.md` asked for the
+  action with the third job. Open: nothing yet keeps a sentence marked `TODO:` out of a public page (T-20), and the
+  module of a book format is moved to `engines/formats/` by hand until its socket is cut. Added at
+  the merge: (11) the door of a drafted server module joins `awaited` in `structure.config.json`, settled by the module itself, because no route imports it yet; the author
+  removes the line with the first route. (12) `new:module` ends with `pnpm generate`: the documents list every module.
 - 2026-12-23 · T-24, the browser's storage. (1) Records are kept with the browser's own IndexedDB, without Dexie, which
   PLAN §4, §10 and §11 and ARCHITECTURE named; those places are corrected. (2) One database, `pagenest`, with one store,
   `records`: full key → record, as an object. Its version stays 1 while no index is needed. (3) An opening may take 5

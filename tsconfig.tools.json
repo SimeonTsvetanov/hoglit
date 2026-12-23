@@ -16,7 +16,8 @@
     "site/**/*.ts",
     "docs/architecture/modules.mjs"
   ],
-  // A script that checks or generates from the contracts imports them through their door; app/test reads the module list.
+  // A script that checks or generates from the contracts imports them through their door; app/test and the
+  // scaffold read the module list, a test of the scaffold also the kit of a socket.
   "references": [
     { "path": "./packages/core" },
     { "path": "./packages/platform" },

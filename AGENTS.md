@@ -54,7 +54,7 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/{e2e,struc
 corepack enable && pnpm install   # once (Node 26: install pnpm 10+ instead of corepack); pnpm is pinned
 pnpm verify                       # every check, in the order of PLAN §8: must pass
 # one step: pnpm lint · typecheck · test · docs:check · structure · build · format · licences:write (new package)
-pnpm generate                     # after a change to a manifest, an event, a kind, an error code or a module's words
+pnpm new:module <layer.name>      # a first draft that passes verify · the same: pnpm new:piece <socket> <name>
 pnpm -F @app/app dev · pnpm e2e   # the web app on this computer · its tests in a real browser, not in verify (docs/STACK.md)
 ```
-After a change to `app.config.ts` or `site/`: `pnpm public:write`. Versions, set-up, CI, gotchas: `docs/STACK.md`.
+After changing a manifest, event, kind, error code or word file: `pnpm generate`; `app.config.ts` or `site/`: `pnpm public:write`. CI, set-up, gotchas: `docs/STACK.md`.

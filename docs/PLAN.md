@@ -141,9 +141,10 @@ Three things make this hold:
    of the language of a layer and are listed as such, not hidden: React in `app/`, the schema library wherever records
    are checked, the state library inside features.
    Replacing one of those three is a wide change and this plan does not pretend otherwise.
-3. **A command that writes the first draft.** `pnpm new:module <layer> <name>` and `pnpm new:piece <socket> <name>`
-   create the folder, the card, the door, the manifest, the word files, the list line, and a smallest possible body that already
-   passes its kit, marked `TODO(#issue)`. The build stays green; every module starts identical, which is what
+3. **A command that writes the first draft.** `pnpm new:module <layer.name>` and `pnpm new:piece <socket> <name>`
+   create the folder, the card, the door, the manifest, the word files of a feature, the list line, and a smallest
+   possible body that already passes its kit, marked `TODO(<name of the draft>)` and counted by a todo test. The build
+   stays green; every module starts identical, which is what
    makes the code read like one book.
 
 **Removing is tested as hard as adding.** CI starts the app once with each *switchable* module off (the ones whose
