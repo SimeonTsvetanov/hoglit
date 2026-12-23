@@ -1,0 +1,91 @@
+// Holds for every storage step of the app: it has a saved copy, and that copy still opens with the steps of today.
+// TODO(T-13): open the copies with the kinds of the modules, found by `keeps`, and compare each version with the steps.
+import { defineFact, defineRecord } from "@app/core/contracts";
+import { describe, expect, it } from "vitest";
+import * as z from "zod/mini";
+import { valueOf } from "../test/assertions.ts";
+import { createMemoryBench } from "../test/memory-bench.ts";
+import type { UnreadRecord } from "../port.ts";
+import type { SavedCopy, StorageStep } from "../step.ts";
+import copy001 from "./001-personal-switch.json";
+import { personalSwitchStep } from "./001-personal-switch.ts";
+import { STORAGE_STEPS } from "./list.ts";
+
+/** What the app held after each step, in the order of the steps. A new step adds its copy here. */
+const SAVED_COPIES: readonly SavedCopy[] = [copy001];
+
+/** The kinds that a step creates or changes. */
+const touchedBy = ({ creates, changes }: StorageStep): readonly string[] => [
+  ...new Set([...Object.keys(creates), ...Object.keys(changes)]),
+];
+
+/** Opens a saved copy as the app of today does, and returns what could not be read. Checks only id and version. */
+async function unreadToday(copy: SavedCopy): Promise<readonly UnreadRecord[]> {
+  const bench = createMemoryBench();
+  await bench.restore(copy);
+  const storage = bench.open(STORAGE_STEPS);
+  const lists = Object.keys(copy).map((name) => {
+    const isFact = STORAGE_STEPS.some(({ creates }) => creates[name] === "all");
+    const version = STORAGE_STEPS.findLast((step) => touchedBy(step).includes(name))?.number ?? 0;
+    const description = { name, version, fields: {} };
+    return storage.list(isFact ? defineFact(description) : defineRecord(description));
+  });
+  return (await Promise.all(lists)).flatMap((list) => valueOf(list).unread);
+}
+
+describe("the storage steps of the app", () => {
+  it("are numbered 1, 2, 3 … without a gap", () => {
+    expect(STORAGE_STEPS.map(({ number }) => number)).toEqual(STORAGE_STEPS.map((_, i) => i + 1));
+  });
+
+  it("create every kind once, and change only a kind that an earlier step created", () => {
+    const created = new Set<string>();
+    for (const { creates, changes } of STORAGE_STEPS) {
+      expect([...created]).toEqual(expect.arrayContaining(Object.keys(changes)));
+      for (const name of Object.keys(creates)) {
+        expect(created).not.toContain(name);
+        created.add(name);
+      }
+    }
+  });
+
+  it("have a saved copy each, with a record of every kind the step touches, written by that step", () => {
+    expect(SAVED_COPIES).toHaveLength(STORAGE_STEPS.length);
+    for (const [i, step] of STORAGE_STEPS.entries()) {
+      for (const name of touchedBy(step)) {
+        const versions = SAVED_COPIES[i]?.[name]?.map(({ version }) => version);
+        expect(versions, `step ${String(step.number)}, ${name}`).toContain(step.number);
+      }
+    }
+  });
+
+  it.each(SAVED_COPIES.map((copy, i) => [i + 1, copy] as const))(
+    "still open the saved copy of step %i",
+    async (_number, copy) => {
+      expect(await unreadToday(copy)).toEqual([]);
+    },
+  );
+});
+
+describe("the saved copy of step 1", () => {
+  // The step is invented and stands on step 1 alone, so this stays true when the app gets a step 2 of its own.
+  it("opens after an invented step 2", async () => {
+    const addReason: StorageStep = {
+      number: 2,
+      creates: {},
+      changes: { personalSwitch: ({ isOn }) => ({ reason: isOn === true ? "new" : "unused" }) },
+    };
+    const switchOfTomorrow = defineRecord({
+      name: "personalSwitch",
+      version: 2,
+      fields: { isOn: z.boolean(), reason: z.string() },
+    });
+    const bench = createMemoryBench();
+    await bench.restore(copy001);
+    const storage = bench.open([personalSwitchStep, addReason]);
+    expect(await storage.read(switchOfTomorrow, "feature.stats")).toEqual({
+      ok: true,
+      value: { id: "feature.stats", version: 2, isOn: false, reason: "unused" },
+    });
+  });
+});

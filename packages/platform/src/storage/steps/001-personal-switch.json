@@ -1,0 +1,6 @@
+{
+  "personalSwitch": [
+    { "id": "feature.stats", "version": 1, "isOn": false },
+    { "id": "feature.nowbar", "version": 1, "isOn": true }
+  ]
+}

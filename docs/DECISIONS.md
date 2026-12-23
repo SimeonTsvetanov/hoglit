@@ -552,6 +552,19 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader may delete the reading history (SPEC S-072), and the port has no way to delete a fact.
 - 2026-12-23 · New task T-24, a storage body over IndexedDB (PLAN §12), before T-18. · T-18 keeps the chosen language, and
   no task of stage 0 built a storage that survives a reload. Added during the night build; Moni has not seen it yet.
+- 2026-12-23 · T-10, storage. (1) A storage body writes only a `StorageDevice` (get, get all, replace in one step,
+  remove); `createStorage` makes the port from it. (2) A device keeps records as objects under their full key; the
+  memory body turns them into JSON text by itself. (3) The name of a kind may not hold a colon. (4) A field the kind
+  does not know keeps its stored value, whatever `next` returns. (5) Every promise of the kit has a deliberately broken
+  body that breaks it, and each such body names all the promises it breaks. (6) The test that the version of every kind
+  is the number of its last step waits for T-13. (7) New fields are checked twice, as they were given and as JSON brings
+  them back. (8) A device calls the function that decides what to store exactly once. · (1) steps, checks, unknown
+  fields and refusals are then the same on every device, and T-24 and the Android body cannot get them wrong. (2) a
+  database can add an index on a field later. (3) the records of a kind `a:b` would lie among those of a kind `a`. (4)
+  the caller cannot know what the field means. (5) a promise that nothing breaks proves nothing. (6) T-13 reads the
+  kinds from the doors of all modules; until then a call with such a kind rejects, so a wrong version cannot store
+  anything. (7) JSON turns `NaN` into `null`, which would be stored without a word where a field allows it. (8) it runs
+  code of the caller, which may count or collect.
 - 2026-12-23 · T-21, the server. (1) The first route is `GET /v1/profile/records/:kind/:id` of `edge.profile`: one
   record of the reader who asks. (2) The account is part of the key of the table and of every query, so another reader's
   record gets the answer of one that does not exist, 404 and never 403. (3) Who asks comes from one port, `SignInCheck`;

@@ -226,6 +226,8 @@ The words after the dot, for a new event to reuse:
 | host folder | the one folder that may import an outside library | PLAN §4 |
 | software licence | what the author of an outside package allows us to do with it; `licence` in `scripts/licences/` and `LICENCES.md`. A store purchase is the module name `licence` | STACK, CI |
 | storage step | one file that moves stored records to the next version; never edited after release | PLAN §5 |
+| saved copy | what the storage held after one storage step, as a JSON file beside it; a test opens it with the steps of today | PLAN §5, `storage/step.ts` |
+| storage device | the part of a storage body that touches the device: it keeps plain records by key and knows no kinds, versions or checks; the rest of a body is shared | `storage/device.ts` |
 | sample shelf | the folder `samples/`: test books and sounds, each with its licence and source | PLAN §2 |
 | switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |
 | switch-off test | CI starts the app once per switchable module with it off; reading a book must still work | ARCHITECTURE §3, PLAN §4 |

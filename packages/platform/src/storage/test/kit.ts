@@ -1,0 +1,28 @@
+// The kit of the storage port: what every body promises, whatever keeps its records. For tests only.
+import type { KitCheck } from "@app/core/contracts";
+import type { StorageBench } from "./bench.ts";
+import { BUG_CHECKS } from "./bugs.ts";
+import { DEVICE_CHECKS } from "./device.ts";
+import { FACT_CHECKS } from "./facts.ts";
+import { RECORD_CHECKS } from "./records.ts";
+import { UNREAD_CHECKS } from "./unread.ts";
+import { VERSION_CHECKS } from "./versions.ts";
+
+export type { StorageBench } from "./bench.ts";
+
+/**
+ * Everything a storage body promises.
+ *
+ * Every check calls the storage straight after opening it: a body that is not ready yet has to wait by itself.
+ *
+ * @example
+ * it.each(STORAGE_KIT)("$promise", ({ run }) => run(createBench()));
+ */
+export const STORAGE_KIT: readonly KitCheck<StorageBench>[] = [
+  ...RECORD_CHECKS,
+  ...FACT_CHECKS,
+  ...VERSION_CHECKS,
+  ...UNREAD_CHECKS,
+  ...BUG_CHECKS,
+  ...DEVICE_CHECKS,
+];

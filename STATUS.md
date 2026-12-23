@@ -1,8 +1,9 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04, T-06, T-07, T-08, T-21 done · T-05, T-09, T-10, T-13 being built
+**Updated:** 2026-12-23 · **Stage:** 0, the skeleton · **Task:** T-04, T-06, T-07, T-08, T-10, T-21 done · T-05, T-09, T-11, T-12, T-13, T-24 being built
 
 ## Done
+- T-10 · storage: the port, the shared part of every body, the memory body and the kit that proves a body.
 - T-21 · the server with one route and the wrong-owner kit; it knows nobody (401) and is not deployed.
 - T-08 · the registry holds the modules together and the event bus carries events between them (`app/src/shell/registry`,
   `app/src/shell/events`). Nothing starts them before T-11.
@@ -18,8 +19,7 @@
 - Name chosen (Hoglit) and `hoglit.com` registered until 2029-12-22 (`docs/DECISIONS.md`).
 
 ## Next
-1. T-05, T-09, T-10 and T-13, side by side.
-2. T-11, T-12, then the screens.
+1. T-05, T-09, T-11, T-12, T-13 and T-24, side by side; then the screens (T-15 to T-19).
 
 ## Open for Moni
 - The permanent internal id: `pagenest` is proposed; it can change until the first public build.

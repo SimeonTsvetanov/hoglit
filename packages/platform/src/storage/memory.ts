@@ -1,6 +1,9 @@
 // The body of the storage port that keeps everything in memory: for tests, and until a device body exists.
+import { createStorage } from "./create-storage.ts";
+import { createMemoryDevice } from "./memory-device.ts";
 import type { StoragePort } from "./port.ts";
 import type { StorageStep } from "./step.ts";
+import { STORAGE_STEPS } from "./steps/list.ts";
 
 /** What a memory storage starts with. */
 interface MemoryStorageOptions {
@@ -10,7 +13,17 @@ interface MemoryStorageOptions {
   readonly steps?: readonly StorageStep[];
 }
 
-/** Creates a storage that is gone when the page closes. */
-export const createMemoryStorage: (options?: MemoryStorageOptions) => StoragePort = () => {
-  throw new Error("T-10 builds this");
-};
+/**
+ * Creates a storage that is gone when the page closes.
+ *
+ * @example
+ * const cells = new Map<string, string>();
+ * await createMemoryStorage({ cells }).change(PERSONAL_SWITCH, "feature.stats", () => ({ isOn: false }));
+ * const afterRestart = createMemoryStorage({ cells });
+ */
+export function createMemoryStorage({
+  cells = new Map(),
+  steps = STORAGE_STEPS,
+}: MemoryStorageOptions = {}): StoragePort {
+  return createStorage(createMemoryDevice(cells), steps);
+}

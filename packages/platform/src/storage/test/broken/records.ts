@@ -1,0 +1,167 @@
+// Bodies that are wrong about records of today's version.
+import { createMemoryStorage } from "../../memory.ts";
+import { keyOf } from "../../keys.ts";
+import { type BrokenBody, brokenDevice, brokenStorage } from "./break.ts";
+
+/** Each breaks a promise of `test/records.ts`. */
+export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
+  {
+    fault: "hands out a record without its version",
+    open: brokenStorage((storage) => ({
+      read: async (kind, id) => {
+        const found = await storage.read(kind, id);
+        if (found.ok && found.value) Reflect.deleteProperty(found.value, "version");
+        return found;
+      },
+    })),
+    breaks: [
+      "reads back what was written, with its id and version",
+      "shows `next` the stored record, and keeps only the fields it returns",
+      "leaves an older, a damaged and a newer fact as stored when its id is used again",
+      "reads the saved copy of step 1 when the app has later steps",
+      "leaves a record and a fact as they are stored when it only reads them",
+      "shows `next` an older record in its new form, and stores that form",
+      "keeps fields it does not know, at two depths, through a step and a change",
+      "sets the id and version itself, and keeps an unknown field as stored, whatever `next` does",
+      "tells about a newer record, and reads it whole once the app has its step",
+      "rejects a field that neither the kind nor the stored record knows",
+      "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
+      "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+    ],
+  },
+  {
+    fault: "takes a missing record for a damaged one",
+    open: brokenDevice((device) => ({ get: async (key) => (await device.get(key)) ?? null })),
+    breaks: [
+      "finds nothing where nothing was written",
+      "removes one record and no other, and does not mind when it is not there",
+      "rejects a kind of record in `add`",
+      "rejects a field that neither the kind nor the stored record knows",
+      "rejects a `next` that returns a promise",
+      "rejects with the very error that `next` throws, and stores nothing",
+      "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
+      "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+    ],
+  },
+  {
+    fault: "does not show `next` what is stored",
+    open: brokenStorage((storage) => ({
+      change: (kind, id, next) => storage.change(kind, id, () => next(undefined)),
+    })),
+    breaks: [
+      "shows `next` the stored record, and keeps only the fields it returns",
+      "counts all of 100 changes made by two open bodies at once",
+      "shows `next` an older record in its new form, and stores that form",
+      "keeps fields it does not know, at two depths, through a step and a change",
+    ],
+  },
+  {
+    fault: "calls `next` twice",
+    open: brokenDevice((device) => ({
+      replace: (key, next) =>
+        device.replace(key, (kept) => {
+          next(kept);
+          return next(kept);
+        }),
+    })),
+    breaks: [
+      "shows `next` the stored record, and keeps only the fields it returns",
+      "shows `next` an older record in its new form, and stores that form",
+    ],
+  },
+  {
+    fault: "adds the returned fields to the stored ones",
+    open: brokenStorage((storage) => ({
+      change: (kind, id, next) =>
+        storage.change(kind, id, (before) => ({ ...before, ...next(before) })),
+    })),
+    breaks: [
+      "shows `next` the stored record, and keeps only the fields it returns",
+      "shows `next` an older record in its new form, and stores that form",
+      "rejects a `next` that returns a promise",
+    ],
+  },
+  {
+    fault: "mixes up kinds whose names begin alike",
+    open: brokenDevice((device) => ({
+      getAll: (keyPrefix) => device.getAll(keyPrefix.slice(0, -1)),
+    })),
+    breaks: ["lists and reads every record of a kind, whatever its id, and none of another kind"],
+  },
+  {
+    fault: "ends its list at the last small English letter",
+    open: brokenDevice((device) => ({
+      getAll: async (keyPrefix) => {
+        const all = await device.getAll(keyPrefix);
+        return new Map([...all].filter(([key]) => key <= `${keyPrefix}z`));
+      },
+    })),
+    breaks: ["lists and reads every record of a kind, whatever its id, and none of another kind"],
+  },
+  {
+    fault: "finds only ids in English letters",
+    open: brokenDevice((device) => ({
+      get: async (key) => (/^[ -~]*$/u.test(key) ? device.get(key) : undefined),
+    })),
+    breaks: ["lists and reads every record of a kind, whatever its id, and none of another kind"],
+  },
+  {
+    fault: "removes every record whose id begins alike",
+    open: brokenDevice((_device, cells) => ({
+      remove: async (key) => {
+        const alike = [...cells.keys()].filter((other) => other.startsWith(key));
+        await Promise.resolve(alike.map((other) => cells.delete(other)));
+      },
+    })),
+    breaks: ["removes one record and no other, and does not mind when it is not there"],
+  },
+  {
+    fault: "fails when the record to remove is not there",
+    open: brokenDevice((_device, cells) => ({
+      remove: (key) => (cells.delete(key) ? Promise.resolve() : Promise.reject(new Error(key))),
+    })),
+    breaks: ["removes one record and no other, and does not mind when it is not there"],
+  },
+  {
+    fault: "keeps what it writes to itself until it is closed",
+    open: ({ cells, steps }) => createMemoryStorage({ cells: new Map(cells), steps }),
+    breaks: [
+      "still has everything when it is opened again",
+      "counts all of 100 changes made by two open bodies at once",
+      "shows `next` an older record in its new form, and stores that form",
+      "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
+      "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
+      "begins every name it uses on the device with the internal id",
+    ],
+  },
+  {
+    fault: "waits between reading and writing",
+    open: brokenDevice((device) => ({
+      replace: async (key, next) => {
+        const record = next(await device.get(key));
+        await device.replace(key, () => record);
+      },
+    })),
+    breaks: [
+      "counts all of 100 changes made by two open bodies at once",
+      "keeps the first of two facts added at once under one id",
+    ],
+  },
+  {
+    fault: "hands out the object it keeps",
+    open: brokenStorage((storage) => {
+      const first = new Map<string, unknown>();
+      return {
+        read: async (kind, id) => {
+          const found = await storage.read(kind, id);
+          if (!found.ok) return found;
+          const key = keyOf(kind.name, id);
+          if (!first.has(key)) first.set(key, found.value);
+          // because it came from the same call for the same kind
+          return { ok: true, value: first.get(key) as typeof found.value };
+        },
+      };
+    }),
+    breaks: ["hands out and keeps copies, so a later change to an object changes nothing stored"],
+  },
+];

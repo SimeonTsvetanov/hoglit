@@ -1,0 +1,6 @@
+// The storage steps of the app. A new step is one file, its saved copy and one line here.
+import type { StorageStep } from "../step.ts";
+import { personalSwitchStep } from "./001-personal-switch.ts";
+
+/** Every storage step, in the order of its number: a record passes through those after its own version. */
+export const STORAGE_STEPS: readonly StorageStep[] = [personalSwitchStep];

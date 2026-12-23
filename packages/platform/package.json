@@ -6,7 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./storage": "./src/storage/index.ts",
-    "./storage/kit": "./src/storage/kit.ts",
+    "./storage/kit": "./src/storage/test/kit.ts",
     "./storage/memory": "./src/storage/memory.ts"
   },
   "dependencies": {
