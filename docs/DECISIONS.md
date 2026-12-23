@@ -1036,3 +1036,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   password is a secret of that Worker, in no repository. · The free plan of the sign-in wants a bank card and the right to
   charge it (`LEARNINGS.md`, L-2026-12-23-01), and Moni accepts no such risk. The pages hold no data of anybody and are
   deleted after the test, so a password is enough.
+- 2026-12-23 · What "Delete my reading history" leaves (W1-57). Asked the three questions of
+  [adr/001](adr/001-what-a-reader-keeps.md), Moni answered "И трите да". (1) A book that was taken off the shelf earlier
+  goes with its place and its settings. (2) Books on the shelf keep their place, when it last moved and whether they are
+  finished, and the question of the button says so. (3) The number of days with a book stays as a bare number, `days` in
+  `earlierGrowth`. Taking a book off the shelf deletes no history; he asked that again, and it holds. · (1) a title is a trace of
+  what was read, and nothing shows it. (2) without the place a book on the shelf would open at its first page. (3) the finds
+  of the sea are counted in these days (L16), and a number without dates says nothing about when.
+  With it `shell.recorder` will need `core.companion`, `core.library` and `core.locator` (W1-57), and `feature.library`
+  `core.locator` for the order of the shelf (W1-27); each task changes its line of the module plan.

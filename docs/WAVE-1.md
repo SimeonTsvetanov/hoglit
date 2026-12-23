@@ -175,7 +175,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-05
 ### W1-27 · The shelf with books
 - Goal: Add, covers, the book to continue on top; a clear answer for each file
-- Files: `app/src/features/library/*`
+- Files: `app/src/features/library/*`, `docs/architecture/modules.mjs`
 - Reading list: SPEC S-006, E-15; L9, L12; canvas FlDayShelf; DEC, T-16
 - Acceptance: engine asleep: the shelf is as today · awake: pick and drop put every sample there with title and cover, also after a reload · a book without a cover gets one drawn from its title · several files at once: an answer for each · `position.changed` moves a book to the top, a finished one leaves the place · 500 made-up books scroll with no frame over 50 ms
 - Depends on: W1-13, W1-20, W1-21, answer 12
@@ -353,7 +353,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: a reader can delete what the app has recorded about the reading, and keep the books
 - Files: `app/src/features/settings/*`, `app/src/shell/recorder/*`, `packages/core/src/companion/*`, `packages/platform/src/storage/*`, `docs/architecture/modules.mjs`
 - Reading list: SPEC S-072, AC-58; ARCH §5, "Rules"; DEC, 2026-12-23, "T-07 and T-11", the open point about deleting a fact; the page of W1-04
-- Acceptance: it asks first and says what goes and what stays · the sessions and the facts that say what was read and when are gone from the storage, not only hidden, and every body passes a kit promise for it; the books, their places and the settings stay · the units earned until then stay as one sum, without a book and without a day, so that the level of wave 4 is the same and never falls (AC-58) · killed in the middle: either all of it is gone or nothing · an open session does not come back · nothing else in the app can delete a fact
+- Acceptance: it asks first and says in plain words what goes (the hours, the days, what was read and when) and what stays (the books on the shelf, each with its place, when it was last read and whether it is finished) · the sessions and the facts that say what was read and when are gone from the storage, not only hidden, and every body passes a kit promise for it; the books on the shelf, their places and the settings stay; a book that was taken off the shelf earlier goes with everything about it · two sums stay, without a book and without a date: the units, so that the level of wave 4 is the same and never falls (AC-58), and the number of days with a book, for the finds (L16) · killed in the middle: either all of it is gone or nothing · an open session does not come back · nothing else in the app can delete a fact
 - Depends on: W1-25, W1-31
 
 ## 4. The order, and what runs side by side

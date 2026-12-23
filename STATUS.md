@@ -19,7 +19,6 @@
 ## Waiting for Moni
 - A lawyer for the open points of the legal check; W1-48 to W1-51 cannot be finished without the answers, and W1-30 and
   W1-56 wait with them. A clean source for „Бай Ганьо“, or another book.
-- Three questions about what stays when something is deleted (the end of `docs/adr/001-what-a-reader-keeps.md`).
 - About an hour with the two test pages, as soon as they are ready (Look 1, `docs/WAVE-1.md` §5).
 - The rule that makes a red check block merging into `main`, and a yes or no to Wrangler with its LGPL-3.0 (`docs/STACK.md`).
 - Training bots of AI companies: allow or refuse. The public texts are drafts to read (`site/`, `store/`).

@@ -51,7 +51,7 @@ the storage step.
 | `swappedPages` | state | `app` | `shell.panes`, W1-42 | `shell.panes`, when Settings asks for it |
 
 `readingSettings` belongs to `core.library`, although only the reader's screen writes it: "Delete my reading history"
-may have to remove the record of a book (question 1), and what a feature owns can be imported by nobody else.
+removes the record of a book that is off the shelf, and what a feature owns can be imported by nobody else.
 
 Two more settings and one more state are older than this page and stay as they are ([`DATA.md`](../DATA.md)): `language`,
 `personalSwitch` and `firstRun`.
@@ -354,18 +354,19 @@ fact whose `details` name the wrong one.
 
 ### `earlierGrowth`
 
-The growth from sessions that the reader has deleted: one sum, without a book and without a day. It exists only after
+What stays of the sessions that the reader has deleted: two sums, without a book and without a date. It exists only after
 "Delete my reading history"; a second deletion adds to it.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
 | `tenths` | whole number, tenths of a growth unit | the level stays the same and never falls |
+| `days` | whole number: different days with at least 60 active seconds, as in `days.active` | the finds of the sea go on (L16) |
 
 **Tenths,** because an active minute earns a whole unit, a half or a fifth, so 10, 5 or 2 tenths. Whole numbers add up
 exactly. A sum of fractions such as 0.2 does not, and could end a hair below the limit of a level.
 
 ```json earlierGrowth
-{ "id": "app", "version": 1, "tenths": 1385 }
+{ "id": "app", "version": 1, "tenths": 1385, "days": 9 }
 ```
 
 ### The settings
@@ -500,14 +501,14 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 
 | Record | A book is taken off the shelf (W1-45) | "Delete my reading history" (W1-57) |
 |---|---|---|
-| `book` | stays, `isOnShelf` becomes no | stays; proposed in question 1: of a book off the shelf it goes |
+| `book` | stays, `isOnShelf` becomes no | stays; of a book off the shelf it **goes** |
 | `edition` | stays without `cover` | as `book` |
 | `file`, and the bytes of the book and its cover | **go**: the space is free | stay |
 | `place`, and the book's `readingSettings` | stay: the same file finds its old place | as `book` |
 | `session` | stays | **goes** |
 | `fact` | stays, and `book.removed` is added | **goes**, but `companion.renamed` and `look.changed` stay |
 | `openSession` | is closed first | **goes**; reading on begins a new one |
-| `earlierGrowth` | – | grows by the units of the deleted sessions, the open one too |
+| `earlierGrowth` | – | grows by the units and the days of the deleted sessions, the open one too |
 | all others | stay | stay |
 
 - **Undo needs no record.** Nothing is written until its six seconds are over, so a kill leaves the book whole. When the
@@ -522,7 +523,9 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 - **It is one step of the database,** the sum included: all or nothing. It is the only exception to "facts are only added".
   Facts are deleted there, but still never changed.
 - **The day itself** begins again: who reads on after deleting can earn the full units of that day a second time, at
-  most 78. Preventing it would mean to store the day.
+  most 78, and the day counts twice in `days`. Preventing it would mean to store the day.
+- **`days.active` and the other numbers begin again.** `days` serves only the finds; no list of numbers shows it, or the
+  reader would see a trace of what was deleted.
 
 ### Two windows, and a crash at any moment
 
@@ -567,9 +570,10 @@ No record holds one in wave 1 (`DECISIONS.md`, 2026-12-23, privacy). Later it co
 3. What leaves the device is a copy. Whoever writes the copy puts the number into every record that has none.
 4. On another device those records arrive with a number, and are told apart from its own, which have none. A copy that
    comes back to the device that made it has this device's own number, which means the same as none.
-5. `earlierGrowth` is one sum for each device. Its copy takes the number of the device as its id instead of `app`: the
-   sums of two devices then stand side by side, and `growth.units` adds them all. A copy with this device's own number
-   belongs to the record `app`. When two forms of one sum meet, the larger stays, because a sum only grows: a copy that
+5. `earlierGrowth` is one record for each device. Its copy takes the number of the device as its id instead of `app`: the
+   sums of two devices then stand side by side, and `growth.units` adds them all. The same day may be in `days` of both; how
+   the finds count then is decided with them, in wave 4. A copy with this device's own number
+   belongs to the record `app`. When two forms of one record meet, the larger of each sum stays, because a sum only grows: a copy that
    comes twice adds nothing, and an older one takes nothing away.
 
 A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared for it now.
@@ -653,9 +657,9 @@ stands in the code and in `DATA.md`, not here.
 - **Harder:** everything is calculated from sessions, so `core.metrics` has to be quick with some thousands of them.
 - **To be checked:** each kind against its table by the task that builds it; two windows by W1-20 and W1-25; the bytes
   by W1-03 on a real phone.
-- **Two lines of the approved module list become longer,** and Moni is asked first. `feature.library` also needs
-  `core.locator`, because the shelf is sorted by `place.movedAt` (W1-27). `shell.recorder` also needs `core.companion`
-  for the units of deleted sessions, and `core.library` and `core.locator` if question 1 is answered with yes (W1-57).
+- **Two lines of the approved module list become longer** when their task is built. `feature.library` also needs
+  `core.locator`, because the shelf is sorted by `place.movedAt` (W1-27). `shell.recorder` also needs `core.companion` for
+  the sums that stay, and `core.library` and `core.locator` for the books off the shelf (W1-57, answer 1 below).
 - **Later waves change it by one step each:** a place in a recording is a second form of the `Locator` with seconds
   instead of characters (wave 2). `outline` gets a sister for the length of a recording, an optional field. A recording
   made of many files needs a rule for its fingerprint. Shelves that a reader names himself are an optional field of the
@@ -663,15 +667,14 @@ stands in the code and in `DATA.md`, not here.
 - **We decide again** when W1-02 shows that a place cannot be found by its words, or W1-03 that the storage plan does
   not hold.
 
-### Questions for Moni
+### What Moni answered about deleting
 
-These touch privacy, so they are asked and not decided here. Until he answers, W1-57 holds as it was approved: the
-books, their places and the settings stay.
+Asked on 2026-12-23, answered the same day with "И трите да" (yes to all three):
 
-1. After "Delete my reading history", what is left of a book that was **taken off the shelf earlier**? Its title and
-   place say what was read, and nothing shows them any more. Proposed: `book`, `edition`, `place` and its
-   `readingSettings` go too.
-2. The place of a book **on** the shelf stays, as decided, and with it the moment it last moved and whether the book is
-   finished. The question of the button has to say so. Is that right?
-3. In wave 4 the sea brings finds by the **number of days with a book** (L16). After a deletion that number begins again.
-   Should the number alone stay as well, like the units? It can only be kept from the first deletion on.
+1. After "Delete my reading history" nothing is left of a book that was **taken off the shelf earlier**: its title and place
+   say what was read, and nothing shows them any more.
+2. The place of a book **on** the shelf stays, and with it the moment it last moved and whether the book is finished. The
+   question of the button says so.
+3. The number of **days with a book** stays as a bare number, like the units, so that the finds of the sea (L16) go on.
+
+Taking a book off the shelf deletes no history: its hours, its days and that it was read all stay. Only the button deletes them.
