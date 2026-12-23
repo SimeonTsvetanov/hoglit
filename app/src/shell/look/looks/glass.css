@@ -1,0 +1,17 @@
+/* Glass, the look of the day (L1): the values of the approved drawings. */
+@layer tokens {
+  [data-look="glass"] {
+    --look-ground: linear-gradient(180deg, #ffd0b4 0%, #ffe7c2 38%, #fbd0d8 100%);
+    --look-ink: #3a1428;
+    --look-soft: #6a3a50;
+    --look-main: #3a1428;
+    --look-on-main: #ffffff;
+    --look-alt: rgba(255, 255, 255, 0.42);
+    --look-panel: #fff3e6;
+    --look-corner-button: 28px;
+    --look-corner-panel: 26px;
+    --look-font: "Sofia Sans Variable", sans-serif;
+    --look-title-font: "Sofia Sans Variable", sans-serif;
+    --look-title-spacing: -0.015em;
+  }
+}

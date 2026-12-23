@@ -31,6 +31,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 |---|---|---|---|
 | zod | 4.6.7 | one schema per stored record and per input | MIT. In core, platform, app and edge; in `scripts/generate/`, a dev dependency of the root, it turns a kind into JSON Schema. Import `zod/mini`: a four-field schema, built with Vite and gzipped, is 5.1 KB with it and 22.7 KB with `zod`. |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
+| @fontsource-variable/sofia-sans | 5.3.1 | the letters of the website | OFL-1.1; its licence is served beside the fonts. Two files are copied into the site, Latin and Cyrillic. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
 2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
@@ -138,11 +139,12 @@ created with the EU setting, which cannot be added later; what is logged and for
 
 ## How `pnpm verify` grows (order: PLAN §8)
 
-`generate → lint → typecheck → test → docs:check → structure → build`
+`generate → public:check → lint → typecheck → test → docs:check → structure → build`
 
 | Step | Added by |
 |---|---|
 | generate | T-13, in place: `pnpm generate --check` |
+| public:check | T-20, in place; the website itself is built by the build step |
 | lint, typecheck, test, build | T-02, in place |
 | structure | T-04, in place; T-05 added the rules between modules |
 | docs:check | T-14 |
@@ -177,6 +179,42 @@ nothing and fails when one of them is stale.
 
 A new document is one line in `DOCUMENTS` (`documents.ts`) and the function that writes it. A page with a generated
 block that is not Markdown, like the mind map, is also read in `main.ts`.
+
+## The public layer
+
+One command, `scripts/public/`, writes everything that people outside read about the app from the facts file,
+`app.config.ts`, and the texts of the pages in `site/pages/`.
+
+| Command | What it does |
+|---|---|
+| `pnpm public:write` | writes the kept files: the head of `README.md`, `store/<language>/`, `site/change-dates.json`; removes a `.txt` file in `store/` that nothing makes any more |
+| `pnpm public:check` | writes nothing, and fails when a kept file is out of date or not needed any more, or a store text is over its limit |
+| `pnpm site:build` | the check, and then the website into `site/dist`, hidden from search engines; `pnpm build` runs it |
+| `pnpm site:build --public` | the same website, open to search engines; only for a release that Moni has approved |
+
+- **A platform changes in one line.** Set its `state` in `app.config.ts` to `available` and give it an `address`: the
+  link appears, the sentence "nothing can be installed yet" and its question leave, and the structured data get their
+  offer for this platform. Then `pnpm public:write`. No test depends on today's states. The other texts say "will" and
+  are written again for the launch.
+- **A new page** is its texts in `site/pages/`, a function in `scripts/public/` that returns it, as `home-page.ts` does,
+  and one line in `PAGES` (`surfaces.ts`). The files, the days of the last change and the sitemap follow from that list.
+  The page gives its head a title, a description and structured data of its own. `llms.txt` tells what the home page
+  says and does not follow the list.
+- **A text names a fact in braces**, such as `{name}` or `{books}`. A fact typed out in `site/pages/` fails a test; a
+  brace without its partner, an unknown name or an empty text stops the command.
+- **What Pro gives is read from `TIERS`.** The home page needs exactly one line per row, in both languages.
+- **The day of the last change is real.** `change-dates.json` keeps a fingerprint of the words of each page. The page
+  and the sitemap get a new day when a word changes, also in the text of a picture, and not when only the markup or the
+  data for machines does.
+- **The website has no look of its own:** colours, corners, spaces and letter sizes come from `design/tokens.css` and the
+  day look `glass.css`. A test refuses any other, and an unknown name. The widths of columns and pictures are its own.
+- **`llms.txt` has one heading above a list,** the list of links: its format allows no other, and `seo-check` holds that.
+  The headings of the page are lines in bold there.
+- **The pictures** in `site/pictures/` come from the approved drawing of the hedgehog and are kept as files.
+  `share.png` (1200 × 630), the picture of a shared link, holds no words, so it needs no change of name or language.
+- **The forge's checks run by hand** until the site has an address, on `pnpm site:build --public`. `seo-check` needs
+  `--site`: its strict mode is for apps in English only. Both read `https://hoglit.com`, so while the site is local a
+  preload has to send their `fetch` to a local server.
 
 ## The structure check
 

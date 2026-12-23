@@ -1,0 +1,288 @@
+/* The website's own styles. Every colour, corner, space and letter size comes from design/tokens.css and the look of the
+   app, which pnpm site:build puts before this file; the widths of columns and pictures are the page's own. Written for a
+   phone first; the page needs no script. */
+@layer tokens, base, layout, components;
+
+@layer base {
+  :where(*, *::before, *::after) {
+    box-sizing: border-box;
+  }
+
+  :where(h1, h2, h3, p, ul, li) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(ul) {
+    list-style: none;
+  }
+
+  :where(img) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  body {
+    margin: 0;
+    background: var(--look-ground);
+    color: var(--look-ink);
+    font: 400 var(--text-body) / 1.5 var(--look-font);
+    /* A long Bulgarian word or an address breaks instead of making the page wider than a small phone. */
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--look-title-font);
+    letter-spacing: var(--look-title-spacing);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: calc(var(--text-title) * 1.5);
+    font-weight: 900;
+  }
+
+  h2 {
+    font-size: calc(var(--text-title) * 0.7);
+    font-weight: 900;
+  }
+
+  h3 {
+    font-size: calc(var(--text-body) * 1.15);
+    font-weight: 800;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+  }
+}
+
+@layer layout {
+  .top,
+  .section,
+  .opening {
+    inline-size: 100%;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding-inline: max(var(--space-5), var(--safe-left)) max(var(--space-5), var(--safe-right));
+  }
+
+  .top {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: max(var(--space-3), var(--safe-top));
+  }
+
+  .section {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+
+    & p {
+      max-inline-size: 38rem;
+    }
+  }
+
+  .section--split {
+    @media (width >= 900px) {
+      grid-template-columns: 1fr minmax(0, 38rem);
+      column-gap: var(--space-6);
+    }
+  }
+
+  .section-words {
+    display: grid;
+    gap: var(--space-4);
+  }
+}
+
+@layer components {
+  /* || Components: opening */
+  .opening {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-5);
+
+    @media (width >= 720px) {
+      grid-template-columns: 1fr minmax(0, 22rem);
+      align-items: center;
+    }
+  }
+
+  .opening-words {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    padding-block-end: var(--space-5);
+  }
+
+  .opening-lead {
+    font-size: calc(var(--text-body) * 1.25);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .opening-status {
+    color: var(--look-soft);
+    font-weight: 600;
+  }
+
+  .opening-boat {
+    inline-size: 17rem;
+    align-self: end;
+
+    @media (width >= 720px) {
+      inline-size: 100%;
+    }
+  }
+
+  /* || Components: sea. It rises over the bottom of the boat, and no text stands on it. */
+  .sea {
+    position: relative;
+    block-size: 7rem;
+    margin-block-start: calc(var(--space-4) * -1);
+    background: url("/sea.svg") center top / 75rem 100% repeat-x;
+  }
+
+  /* || Components: button */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--size-target);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--look-corner-button);
+    background: var(--look-main);
+    color: var(--look-on-main);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+
+    @media (hover: hover) {
+      transition: transform var(--time-short) var(--ease-sheet);
+
+      &:hover {
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  /* || Components: language */
+  .language {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-target);
+    font-weight: 700;
+  }
+
+  /* || Components: ages */
+  .ages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 11rem));
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-small);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* || Components: panel */
+  .panel {
+    padding: var(--space-5);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-panel);
+  }
+
+  /* || Components: plans */
+  .plans {
+    display: grid;
+    align-items: start;
+    gap: var(--space-4);
+
+    @media (width >= 720px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & ul {
+      display: grid;
+      gap: var(--space-3);
+      margin-block-start: var(--space-3);
+      padding-inline-start: 1.2em;
+      list-style: disc;
+    }
+  }
+
+  /* || Components: platforms */
+  .platforms {
+    display: grid;
+    gap: var(--space-4);
+
+    @media (width >= 900px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .platform {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+
+    & p {
+      margin-block-start: var(--space-2);
+    }
+
+    & .button {
+      margin-block-start: var(--space-3);
+    }
+  }
+
+  .platform-icon {
+    inline-size: 2rem;
+    block-size: 2rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+  }
+
+  .platform-state {
+    color: var(--look-soft);
+    font-weight: 800;
+  }
+
+  /* || Components: questions */
+  .questions {
+    display: grid;
+    gap: var(--space-5) var(--space-6);
+
+    @media (width >= 720px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & p {
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  /* || Components: footer */
+  .footer {
+    padding-block-end: max(var(--space-6), var(--safe-bottom));
+    font-size: var(--text-small);
+
+    & a {
+      display: inline-block;
+      line-height: var(--size-target);
+    }
+  }
+}

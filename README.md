@@ -1,6 +1,14 @@
+<!-- gen:about -->
+
 # Hoglit
 
-One library for your ebooks and audiobooks, with a hedgehog that grows as you read.
+One library for ebooks and audiobooks, with a hedgehog that grows as you read.
+
+- Web app: coming soon
+- Android: later
+- iPhone: coming soon
+
+<!-- /gen:about -->
 
 **Status:** private repository, stage 0. The documents and the empty workspace are here; there is no app yet.
 Start with `corepack enable && pnpm install && pnpm verify`. `STATUS.md` says what is next.
@@ -10,8 +18,6 @@ Start with `corepack enable && pnpm install && pnpm verify`. `STATUS.md` says wh
 - Open DRM-free books and audiobooks in every format that is feasible, and keep one place between text and sound.
 - Work offline and without signing in, in English and Bulgarian, on phones, tablets, foldables and the web.
 - Grow a hedgehog from the minutes you read or listen. It never dies, and nothing of it is sold.
-
-It ships as a website that installs as an app, then as an Android app, and later on iPhone.
 
 ## Where to start reading
 

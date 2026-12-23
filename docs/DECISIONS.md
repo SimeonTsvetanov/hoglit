@@ -700,3 +700,28 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   reader. To see the constant, the check would have to build differently from the app, and would then blame code that a
   constant switches off and the app leaves out. (5) Moving a row changes a price, not how the switches work, so it may
   not break their tests.
+- 2026-12-23 · T-20, the facts file and the public layer. (1) **Every public text is a draft for Moni**: the store
+  title, the two sentences about the app and the whole home page, in both languages. (2) The texts say what the app
+  will do, and that nothing can be installed yet; that sentence leaves by itself when the first platform is available.
+  (3) The web app stands as "soon", not "available" as on 2026-12-22. (4) The platforms have icons of our own and words,
+  no store badge. (5) No price is shown. (6) What Pro gives is listed from `TIERS`. (7) The Bulgarian page says "ти".
+  (8) The public layer is a command of its own, `scripts/public/`, beside `pnpm generate`. (9) `/` sends the visitor to
+  `/en/` from the page itself. (10) The sitemap gets its days from fingerprints of the words. (11) `robots.txt` lets
+  every bot in and says nothing about training bots. (12) The hedgehog on the page is the approved drawing. (13) The
+  page does not say in which order the apps come: the answer about installing says only that the app starts on the web.
+  · (2) a page may not promise what is not built. (3) there is no web app at the address yet; one line changes it. (4) Apple's page,
+  read on 2026-12-23, gives its badge to apps that are in the App Store or can be ordered there, and forbids a
+  translated one of our own. Google's page could not be opened from the build machine, so its rules are still to be
+  read before a Google Play link is shown. (5) F7 leaves the final price for the launch. (6) a page that calls free
+  what the app sells, or the other way round, would be a false promise. (7) the approved drawings speak to the reader
+  so; the failure words in the word files say "вие", and Moni chooses one for both. (8) its source is the facts file,
+  not the modules, and it also builds a website in two modes. (9) it works with any host; the task that puts the site
+  online may replace it with a real redirect. (10) PLAN §9.1 asks for real change dates, and a rebuild is no change.
+  (11) that is a policy choice for Moni (PLAN §9.2). (12) D13 leaves the final artist open. (13) with
+  the states of 2026-12-22 the iPhone ("soon") looks nearer than Android ("later"), while SPEC S-100 builds it after
+  Android; a sentence with the order would contradict the block beside it. Also found: the npm package of Sofia Sans
+  has the Bulgarian letterforms by default, which answers that question of D4. Open for Moni: whether Android should say
+  "soon" too, one word in `app.config.ts`. Open: how iOS names "Add to Home Screen" in Bulgarian (Apple's help could not
+  be opened from the build machine, so the page describes the step and quotes no name); the pages for privacy and terms,
+  which have to exist before the site is public; the page for a wrong address, the response headers and the
+  choice of AI bots at Cloudflare, with the task that puts the site online; the checks of PLAN §9.2 in CI.

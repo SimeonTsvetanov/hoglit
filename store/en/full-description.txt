@@ -1,0 +1,48 @@
+One library for ebooks and audiobooks, with a hedgehog that grows as you read.
+
+Hoglit is being built. Nothing can be installed yet.
+
+Read a book, then listen to it
+If you have a book both as text and as audio, Hoglit will keep them together as one book. Stop reading, put on your headphones, and the recording will go on from the same place.
+When the book carries its own audio timing, that place will be the same sentence. Otherwise Hoglit will find the same chapter, or about the same point in the book, and one tap will take you back. This will be free for your first book and part of Pro for the others.
+No recording? Hoglit will read the book aloud with the voice of your own device.
+
+A hedgehog that grows as you read
+You will give it a name on the first day. It will grow from the minutes you spend with a book, reading or listening, through 100 levels and six ages.
+It will never die and never scold you. If you stop for a while, it will rest and wait.
+Every level will bring a gift. Everything about the hedgehog will be free, and nothing of it will be for sale.
+Would you rather not see minutes and days? One switch in the settings will hide them, and the hedgehog will grow all the same.
+
+Your books stay on your device
+Hoglit will work without an account and, once it has been opened, without the internet. The books you add will stay on your own device exactly as they came. Our server will never store them.
+Signing in will be your choice. The server will then keep the hedgehog, its room, your statistics and the list of your books, so that you find them again on a new phone. With Pro it will also keep your places, highlights and notes.
+
+What it will open
+Books: EPUB, KEPUB, MOBI, AZW3, FB2, PDF, TXT, HTML, Markdown, SFB, DOCX, ODT, RTF.
+Comics: CBZ, CBR, CB7, CBT.
+Audiobooks: MP3, M4B, M4A, Opus, Vorbis, FLAC, WAV.
+DRM-free files only. When a file is protected against copying, the app will say so and why it cannot open it.
+
+Free
+- Every format, and as many books as you like
+- Reading: four page colours, a choice of fonts, bookmarks, highlights and notes
+- Listening: speed, chapters and a sleep timer
+- Reading aloud with the voice of your device
+- A dictionary, and a list of the words you looked up
+- The hedgehog, its room and the calendar of the month
+- A backup of everything in one file
+- Playing finished gamebooks, with one to start with
+
+Pro
+- Your places, highlights and notes, the same on all your devices
+- Going from the text to the audiobook and back at the same place; the first book is free
+- Reading speed, numbers for each book, comparisons, and all of it as a table
+- Converting books and preparing them for Kindle and Kobo
+- Notes that go to Obsidian, Notion or Readwise by themselves
+- AI tools that run with a key of your own
+- An AI voice that turns a book into an audiobook; one chapter is free
+- Turning a book into a gamebook
+
+Pro will be one purchase, not a subscription. It will be sold on Google Play first. The price will be announced before the launch.
+
+Help: support@hoglit.com

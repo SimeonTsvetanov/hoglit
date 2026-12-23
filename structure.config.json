@@ -12,6 +12,7 @@
     { "name": "edge", "path": "edge", "mayImport": ["core"] }
   ],
   "noLayer": [
+    "app.config.ts",
     "app/src/main.web.ts",
     "app/src/main.android.ts",
     "app/src/main.test.ts",
@@ -24,6 +25,7 @@
     "eslint.config.js",
     "playwright.config.ts",
     "scripts",
+    "site",
     "tests",
     "vitest.config.ts"
   ],
@@ -32,6 +34,7 @@
     "app/src/main.android.ts",
     "scripts/generate/main.ts",
     "scripts/licences/main.ts",
+    "scripts/public/main.ts",
     "scripts/structure/main.ts"
   ],
   "documents": { "AGENTS.md": 60, "STATUS.md": 30 },

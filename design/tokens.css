@@ -1,0 +1,27 @@
+/* What is the same in every look: sizes, spaces and times. The rest is in app/src/shell/look/looks/. */
+@layer tokens {
+  :root {
+    --text-small: 1rem;
+    --text-body: 1.125rem;
+    --text-title: 2.875rem;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2.5rem;
+    --size-target: 2.75rem;
+    --time-short: 260ms;
+    --time-sheet: 480ms;
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+
+    @media (prefers-reduced-motion: reduce) {
+      --time-short: 0ms;
+      --time-sheet: 0ms;
+    }
+  }
+}

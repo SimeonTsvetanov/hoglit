@@ -222,7 +222,7 @@ commit.
 
 ## 8. The checks (`pnpm verify`, and CI)
 
-`generate → lint → typecheck → test → docs:check → structure → build`. Never "done" while it fails.
+`generate → public:check → lint → typecheck → test → docs:check → structure → build`. Never "done" while it fails.
 The forge's AGENTS and STATUS limits apply too: `structure.config.json` names both documents with their limits.
 "The structure check" is `scripts/structure/` of this repository, which began as the script of the forge.
 
@@ -543,7 +543,7 @@ manifest of a slice names only the modules and events the slice uses; `MODULES.m
 ### T-20 · The facts file and the public layer
 - Goal: one facts file; from it a two-language home page, head tags, structured data, crawl files, `llms.txt`,
   README block and store texts
-- Files: `app.config.ts`, `scripts/generate-public.ts`, `site/*`, `store/*`
+- Files: `app.config.ts`, `scripts/public/*`, `site/*`, `store/*`
 - Reading list: growth → seo-geo §3–§8, sites §4, geo §2–§4; engineering → performance
 - Acceptance: `seo-check` and `geo-check` green on the built page; the rename test of §9.1 passes; store text
   over a limit fails the build; the test build has `noindex` and the public build does not; the home page has

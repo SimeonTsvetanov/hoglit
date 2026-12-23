@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderList, renderRow, renderTable } from "./markdown.ts";
+import { renderBullets, renderList, renderRow, renderTable } from "./markdown.ts";
 
 describe("a Markdown table", () => {
   it("has a line under its headings", () => {
@@ -28,4 +28,8 @@ describe("renderList", () => {
   ])("writes $texts as $expected", ({ texts, expected }) => {
     expect(renderList(texts)).toBe(expected);
   });
+});
+
+it("renderBullets writes one text on each line", () => {
+  expect(renderBullets(["a", "b"])).toBe("- a\n- b");
 });

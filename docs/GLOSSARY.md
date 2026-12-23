@@ -239,7 +239,10 @@ The words after the dot, for a new event to reuse:
 | switch-off test | CI starts the app once per switchable module with it off; reading a book must still work | ARCHITECTURE §3, PLAN §4 |
 | removal test | once a night each switchable module's folder and list line are deleted in turn, and the app is built | PLAN §4 |
 | screen matrix | every screen at every test size and look, checked for cut, covered or pale text | PLAN §8, T-17 |
-| facts file | `app.config.ts`: name, price, limits and public sentences, from which every public surface is generated; not a store of facts | PLAN §9.1 |
+| facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
+| public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |
+| kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |
+| platform state | `available`, `soon` or `later`: whether the web app, the Android app or the iPhone app can be had. This platform is a kind of device, not the layer | DECISIONS |
 | wave | one of seven build steps, each a working app | ARCHITECTURE §11 |
 | gate | a point where work stops until Moni approves: SPEC, then the task list of a stage or wave | PLAN §1 |
 | `noLayer` | the setting that lists files and folders in no layer: they build, check or start the app | STACK, The structure check |

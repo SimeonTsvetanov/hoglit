@@ -12,13 +12,19 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "structure": "node scripts/structure/main.ts",
-    "build": "pnpm -r build",
-    "verify": "pnpm generate --check && pnpm lint && pnpm typecheck && pnpm test && pnpm structure && pnpm build",
+    "public:write": "node scripts/public/main.ts --write",
+    "public:check": "node scripts/public/main.ts --check",
+    "site:build": "node scripts/public/main.ts --site",
+    "build": "pnpm -r build && pnpm site:build",
+    "verify": "pnpm generate --check && pnpm public:check && pnpm lint && pnpm typecheck && pnpm test && pnpm structure && pnpm build",
     "e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "licences:check": "pnpm -r licenses list --json | node scripts/licences/main.ts --check && pnpm -r licenses list --prod --json | node scripts/licences/main.ts --shipped",
     "licences:write": "pnpm -r licenses list --json | node scripts/licences/main.ts --write"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "5.3.1"
   },
   "devDependencies": {
     "@app/core": "workspace:^",

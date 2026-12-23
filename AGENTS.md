@@ -57,4 +57,4 @@ pnpm verify                       # documents, lint + format, typecheck, test, s
 pnpm generate                     # after a change to a manifest, an event, a kind, an error code or a module's words
 pnpm -F @app/app dev · pnpm e2e   # the web app on this computer · its tests in a real browser, not in verify (docs/STACK.md)
 ```
-Versions, set-up, CI, gotchas and which task adds which step to `verify`: `docs/STACK.md`.
+After a change to `app.config.ts` or `site/`: `pnpm public:write`. Versions, set-up, CI, gotchas: `docs/STACK.md`.
