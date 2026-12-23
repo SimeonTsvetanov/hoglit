@@ -16,6 +16,7 @@
     "app/src/main.android.ts",
     "app/src/modules.ts",
     "app/src/start-app.ts",
+    "app/test",
     "app/vite.config.ts",
     "docs",
     "eslint.config.js",

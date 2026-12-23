@@ -17,7 +17,7 @@ A later task adds a row when it installs something.
 | fast-check | 5.0.1 | property tests: makes up inputs and shrinks the one that fails | Gotcha 6. |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |
-| @types/node | 24.19.5 | types of Node's own modules, for `scripts/` and `edge/test/` only | The major follows `.node-version`. Gotcha 4. |
+| @types/node | 24.19.5 | types of Node's own modules, for `scripts/`, `app/test/` and `edge/test/` only | The major follows `.node-version`. Gotcha 4. |
 | globals | 17.15.1 | names that Node and the browser give to every script, for lint: known in `.js` and `.mjs`, refused in core | |
 | prettier | 3.10.3 | formatting | Not Markdown and not `docs/architecture` (`.prettierignore`). |
 
@@ -55,6 +55,10 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 - **A failed type-check writes nothing** (`noEmitOnError`): no half-made declaration files are left in the tree.
 - **Unit tests** are `*.test.ts` or `*.test.tsx` beside the code, in `edge/test/` or in `scripts/`. A `*.spec.ts`
   file is a browser flow for Playwright and is not run by Vitest.
+- **Tests of the built app** lie in `app/test/`, because Vite is installed in `app/` only. They use Node's modules, so
+  they belong to `tsconfig.tools.json`: in `app/tsconfig.json` they would bring the types of Node to the screens.
+  `build-off.ts` builds the app in memory and reads which source files each built file is made of: code, workers, style
+  files and pictures.
 - **The build target is ES2024**, the same as the type-check target, so the checked code is the shipped code. The
   list of supported browsers is not decided yet; it is written here when the PWA shell is built.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes

@@ -3,12 +3,7 @@ import { definePort } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { featureModule, platformModule, shellModule, startWith } from "./test/example-modules.ts";
 
-// These tests need a Pro module and a mixed one, whatever the table of the real app says.
-const TIERS = new Map([
-  ["feature.sync", "pro"],
-  ["feature.reader", "mixed"],
-]);
-vi.mock("@app/core/entitlements", () => ({ tierOf: (id: string) => TIERS.get(id) ?? "free" }));
+vi.mock("@app/core/entitlements", () => import("./test/made-up-tiers.ts"));
 
 const storage = platformModule("platform.storage");
 const storageBody = definePort("platform.storage").bind({});

@@ -6,6 +6,7 @@ import {
   type SwitchedOff,
   type SwitchName,
 } from "@app/core/contracts";
+import { tierOf } from "@app/core/entitlements";
 import * as z from "zod/mini";
 import type { AppModule } from "./app-module.ts";
 
@@ -32,7 +33,8 @@ export function switchedOffBy(
 ): SwitchName | undefined {
   if (module === undefined) return "build";
   if (hasSwitch(module, "release") && states.dormant.has(module.id)) return "release";
-  // TODO(T-09): Pro, then personal, one line each.
+  if (tierOf(module.id) === "pro" && !states.hasPro) return "pro";
+  if (hasSwitch(module, "personal") && states.personalOff.has(module.id)) return "personal";
   return undefined;
 }
 

@@ -1,15 +1,8 @@
-// The reader's own switches moving. `switchedOffBy` stands in here with a body that knows only the personal switch, so
-// that these tests are about the moving and not about the decision, which switches.test.ts holds.
+// The reader's own switches moving. What a position means is the matter of switches.test.ts.
 import type { Result } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { featureModule, shellModule, startWith } from "./test/example-modules.ts";
-import type { RegistryOptions, SwitchStates } from "./index.ts";
-
-vi.mock(import("./switches.ts"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  switchedOffBy: (module, { personalOff }: SwitchStates) =>
-    module !== undefined && personalOff.has(module.id) ? "personal" : undefined,
-}));
+import type { RegistryOptions } from "./index.ts";
 
 const reminder = featureModule("feature.reminder", {
   switchedOff: { by: ["personal"], readerNotices: "No reminder" },

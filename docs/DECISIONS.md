@@ -609,3 +609,17 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   listener that did not load is tried again. (3) the first save may have failed, and the reader tries again. (4) a
   broken screen part must not cost the reader a choice. (5) of two quick moves the first save could finish last, and the
   next start would show the opposite of the reader's last choice.
+- 2026-12-23 · T-09, the four switches: choices the settled borders left open. (1) The door of `core.entitlements`
+  offers the Free/Pro table itself, `TIERS`, beside `tierOf`. (2) `feature.gamemaker` is `pro` without a free part. (3)
+  The build-off check is a test in `app/test/`, a new folder without a layer. (4) It also reads what a worker is built
+  from, the files a style sheet is joined from, and copied files such as pictures; it does not see what the build
+  writes in place without naming its file, such as a small constant. (5) Tests of the switches use a made-up table,
+  `registry/test/made-up-tiers.ts`.
+  · (1) `tierOf` answers "free" for a misspelt id, so only the table shows a row too many; `feature.pro` will list from
+  it what Pro gives. (2) SPEC S-095 and the module list say so. The free sample gamebook of F2 is one to play (S-094,
+  AC-76) and belongs to `feature.gameplay`; a free try at making one would be one row, `mixed`. (3) Vite is installed in
+  `app/` only, and the types of Node must not reach the screens. (4) A worker is a build of its own, and the engines
+  will run in workers; `chunk.moduleIds` names neither a joined style file nor a copied file, and all of them reach the
+  reader. To see the constant, the check would have to build differently from the app, and would then blame code that a
+  constant switches off and the app leaves out. (5) Moving a row changes a price, not how the switches work, so it may
+  not break their tests.

@@ -32,6 +32,8 @@ it throws for what the manifest does not name.
 
 `switches.ts` decides which switch keeps a module off; `live-switches.ts` holds who is on now and moves the reader's
 switch. `test/example-modules.ts` is for tests: made-up manifests and a start that needs only what a test is about.
+`test/made-up-tiers.ts` stands in for the Free/Pro table in tests that need a Pro or a `mixed` module, so that moving a
+real row breaks none of them; its first lines show how to use it.
 
 ## How to remove it
 It cannot be removed: it is what makes every other module removable.
