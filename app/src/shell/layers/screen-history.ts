@@ -1,15 +1,25 @@
-// The list of open screens. The address names them from bottom to top, `#main.settings/sheet.contents`, so that a reload
-// and a link work, and the browser's history closes them one by one (history-entries.ts).
+// The list of open screens. The address names them from bottom to top (open-screen.ts), so that a reload and a link work,
+// and the browser's history closes them one by one (history-entries.ts).
 import { createSubscribers } from "@app/core/contracts";
-import { isScreenName, type ScreenName } from "./feature.ts";
+import type { ScreenName } from "./feature.ts";
 import { createHistoryEntries, type HistoryWindow } from "./history-entries.ts";
+import type { FindMissingBooks } from "./missing-books.ts";
+import {
+  type OpenScreen,
+  readAddress,
+  withoutMissingBooks,
+  writeAddress,
+  writeScreen,
+} from "./open-screen.ts";
 
 /** The screens the reader has opened and not closed. */
 export interface OpenScreens {
-  /** From bottom to top, without the home screens below them. */
-  readonly names: readonly ScreenName[];
+  /** From bottom to top, each once, without the home screens below them. */
+  readonly screens: readonly OpenScreen[];
   /** The one opened last. It can be closed by now. */
   readonly newest: ScreenName | undefined;
+  /** A screen did not open, because its book is not on the shelf. The reader is told until something opens or closes. */
+  readonly isBookMissing: boolean;
 }
 
 /** The open screens of one page. */
@@ -18,10 +28,12 @@ export interface ScreenHistory {
   readonly current: () => OpenScreens;
   /** Calls back after something has opened or closed. Returns the function that ends it. */
   readonly subscribe: (onChange: () => void) => () => void;
-  /** Opens a screen. One that is open already comes to the top of its layer. */
-  readonly open: (name: ScreenName) => void;
+  /** Opens a screen. One that is open already comes to the top of its layer and shows the book it is given now, or none. */
+  readonly open: (name: ScreenName, bookId?: string) => void;
   /** Closes a screen, wherever it lies. */
   readonly close: (name: ScreenName) => void;
+  /** Takes away the note that a book is missing. */
+  readonly closeNote: () => void;
   /** Asks `tidy` again, because its answer has changed: what may no longer be open is closed. */
   readonly tidyUp: () => void;
 }
@@ -30,64 +42,115 @@ export interface ScreenHistory {
 interface ScreenHistoryOptions {
   readonly browser: HistoryWindow;
   /** The screens to begin with. */
-  readonly first: readonly ScreenName[];
+  readonly first: readonly OpenScreen[];
+  /** Whether a screen is missing among them because its book is not on the shelf. */
+  readonly isBookMissing: boolean;
   /** Leaves out what cannot be open and puts the rest in order, from bottom to top. */
-  readonly tidy: (names: readonly ScreenName[]) => readonly ScreenName[];
+  readonly tidy: (screens: readonly OpenScreen[]) => readonly OpenScreen[];
+  readonly findMissingBooks: FindMissingBooks;
 }
 
-/** Returns the screens that an address names. What is not the name of a screen is left out. */
-export function namesInAddress(hash: string): readonly ScreenName[] {
-  return hash.slice(1).split("/").filter(isScreenName);
+/** Says more about a change of the open screens. */
+interface Change {
+  /** The screen the reader asked for. Without it, the uppermost new one is the newest. */
+  readonly opened?: ScreenName;
+  readonly isBookMissing?: boolean;
+}
+
+/** Returns what is open after a change, or the same object when nothing opens, closes or shows another book. */
+function nextOf(
+  before: OpenScreens,
+  screens: readonly OpenScreen[],
+  { opened, isBookMissing = false }: Change,
+): OpenScreens {
+  const known = new Set(before.screens.map(writeScreen));
+  const added = opened ?? screens.findLast((screen) => !known.has(writeScreen(screen)))?.name;
+  const newest = added ?? before.newest;
+  const isSame =
+    newest === before.newest &&
+    isBookMissing === before.isBookMissing &&
+    writeAddress(screens) === writeAddress(before.screens);
+  return isSame ? before : { screens, newest, isBookMissing };
+}
+
+function reportSubscriber(cause: unknown): void {
+  console.error(
+    "A function given to the subscribe of the open screens failed when one opened or closed. " +
+      "The cause follows; repair that function.",
+    cause,
+  );
 }
 
 /** Opens the first screens and follows the Back and Forward of the browser from then on. */
-export function createScreenHistory({ browser, first, tidy }: ScreenHistoryOptions): ScreenHistory {
-  const subscribers = createSubscribers((cause) => {
-    console.error(
-      "A function given to the subscribe of the open screens failed when one opened or closed. " +
-        "The cause follows; repair that function.",
-      cause,
-    );
-  });
-  let shown: OpenScreens = { names: [], newest: undefined };
+export function createScreenHistory({
+  browser,
+  first,
+  isBookMissing: beginsWithoutBook,
+  tidy,
+  findMissingBooks,
+}: ScreenHistoryOptions): ScreenHistory {
+  const subscribers = createSubscribers(reportSubscriber);
+  let shown: OpenScreens = { screens: [], newest: undefined, isBookMissing: false };
+  /** The books that `open` was given, in this order. */
+  const openedBooks: string[] = [];
 
   const begun = tidy(first);
   const entries = createHistoryEntries({
     browser,
     begun: begun.length,
-    countScreens: (hash) => namesInAddress(hash).length,
     onTravel: (kept) => {
-      const { hash } = browser.location;
-      show(kept === undefined ? namesInAddress(hash) : shown.names.slice(0, kept));
+      if (kept !== undefined) {
+        show(shown.screens.slice(0, kept));
+        return;
+      }
+      show(readAddress(browser.location.hash));
+      void closeMissingBooks();
     },
   });
 
-  /** @param opened - The screen the reader asked for; without it, the uppermost new one is the newest. */
-  function show(asked: readonly ScreenName[], opened?: ScreenName): void {
-    const names = tidy(asked);
-    const added = opened ?? names.findLast((name) => !shown.names.includes(name));
-    const newest = added ?? shown.newest;
-    const isSame = newest === shown.newest && names.join("/") === shown.names.join("/");
-    if (!isSame) shown = { names, newest };
+  function show(asked: readonly OpenScreen[], change: Change = {}): void {
+    const next = nextOf(shown, tidy(asked), change);
+    const isSame = next === shown;
+    shown = next;
     // Also when nothing has changed: the reader may have gone to an entry whose address says something else.
-    entries.follow(names);
+    entries.follow(next.screens);
     if (!isSame) subscribers.callAll();
   }
-  const without = (name: ScreenName): readonly ScreenName[] =>
-    shown.names.filter((one) => one !== name);
 
-  show(begun);
+  /**
+   * The screens of an address open at once, and close again when the answer is that their book is not there. To wait for it
+   * first would hold up every Forward, and Back and Close would meet screens that are neither open nor closed.
+   */
+  async function closeMissingBooks(): Promise<void> {
+    const openedBefore = openedBooks.length;
+    const missing = await findMissingBooks(shown.screens);
+    // Whoever has called `open` in the meantime had the book in hand, so this answer is too old for it.
+    const inHand = new Set(openedBooks.slice(openedBefore));
+    const gone = new Set([...missing].filter((bookId) => !inHand.has(bookId)));
+    // `shown` is read a second time, after the wait: the reader may have opened or closed something.
+    const left = withoutMissingBooks(shown.screens, gone);
+    if (left.length < shown.screens.length) show(left, { isBookMissing: true });
+  }
+
+  const without = (name: ScreenName): readonly OpenScreen[] =>
+    shown.screens.filter((screen) => screen.name !== name);
+
+  show(begun, { isBookMissing: beginsWithoutBook });
   return {
     current: () => shown,
     subscribe: subscribers.add,
-    open: (name) => {
-      show([...without(name), name], name);
+    open: (name, bookId) => {
+      if (bookId !== undefined) openedBooks.push(bookId);
+      show([...without(name), { name, bookId }], { opened: name });
     },
     close: (name) => {
       show(without(name));
     },
+    closeNote: () => {
+      show(shown.screens);
+    },
     tidyUp: () => {
-      show(shown.names);
+      show(shown.screens, { isBookMissing: shown.isBookMissing });
     },
   };
 }

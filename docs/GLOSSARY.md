@@ -215,7 +215,8 @@ The words after the dot, for a new event to reuse:
 | water | the still water on which the lower part of a screen stands: the component `Water`; it belongs to the tide | `shell.look` |
 | E-ink look | black on white, nothing moves; chosen by hand; after the first release | C7, W7 |
 | page colour | the colour of the reading page: Paper, Sepia, Graphite or Night; separate from the look | S3, A8 |
-| sheet | a panel that lies over the page and never moves the text; the highest layer | S2, ARCHITECTURE §7 |
+| sheet | a panel that lies over the page and never moves the text; only an alert lies higher | S2, ARCHITECTURE §7 |
+| alert | a question before something that cannot be undone, or a message that has to be read first; the highest layer. Its first button changes nothing | ARCHITECTURE §7, `shell.layers` |
 | now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
 | page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page | L15, ARCHITECTURE §6 |
 | wall | one of the three things that stand between a book and the reader: the cleaning, the locked frame, the policy | ADR 002 |
@@ -224,7 +225,7 @@ The words after the dot, for a new event to reuse:
 | posture | how a foldable is held: flat, or half open like a book or on a table | L15, `platform.window` |
 | screen | what the reader opens and closes as a whole, such as the shelf or Settings; it has a name, a heading and an entry in the address | ARCHITECTURE §7 |
 | home screen | a screen that is always there, below the others; closing it only puts it back there | `shell.layers` |
-| layer | in the window: what decides which screen lies over which: companion, main, full or sheet, from bottom to top. In the code: core, platform and so on, see Layers above | ARCHITECTURE §7 |
+| layer | in the window: what decides which screen lies over which: companion, main, full, sheet or alert, from bottom to top. In the code: core, platform and so on, see Layers above | ARCHITECTURE §7 |
 | part | what the shell loads from a module and draws in its place: a screen, or a section of one. Of a session: what midnight leaves on one day; all its parts count as one session | `shell.layers`, `sessions/continue-session.ts` |
 | movement | something that code moves frame by frame, until it says that it is still; what the style files move is a transition | L11, `shell.motion` |
 | quiet numbers | one switch that hides minutes, days and the calendar | C2, W6 |

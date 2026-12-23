@@ -28,7 +28,8 @@ test("a new reader chooses a language, starts, and finds the shelf and the setti
   await page.getByRole("button", { name: "Старт" }).click();
   await expect(screens(page)).toHaveCount(1);
 
-  await page.getByRole("button", { name: "Настройки" }).click();
+  // With a key: a click at once would count as a double tap on Start, which has lain in the same place.
+  await page.getByRole("button", { name: "Настройки" }).press("Enter");
   await expect(screen(page, "main.settings").getByText("English")).toBeVisible();
   await page.goBack();
   await expect(screens(page)).toHaveCount(1);

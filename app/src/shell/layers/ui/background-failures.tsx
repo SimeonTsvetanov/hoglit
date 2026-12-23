@@ -13,6 +13,8 @@ interface BackgroundFailuresProps {
   readonly page: Exclude<ScreenPage, "both">;
   /** Where that page stands. */
   readonly place: CSSProperties;
+  /** Whether an alert lies over everything. */
+  readonly isCovered: boolean;
   /** Called before a note disappears, together with the button that has the focus. */
   readonly onClose: () => void;
 }
@@ -22,6 +24,7 @@ export function BackgroundFailures({
   failures,
   page,
   place,
+  isCovered,
   onClose,
 }: BackgroundFailuresProps): ReactNode {
   const say = useWords(layersWords);
@@ -30,7 +33,7 @@ export function BackgroundFailures({
   const open = [...failureByCode.values()].filter(({ code }) => !closed.includes(code));
   if (open.length === 0) return null;
   return (
-    <div className="background-failures" data-page={page} style={place}>
+    <div className="layers-notes" inert={isCovered} data-page={page} style={place}>
       {open.map((failure) => (
         <FailureNote key={failure.code} failure={failure}>
           <Button

@@ -34,6 +34,8 @@
     --look-shadow-alt:
       inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 14px 24px -14px rgba(40, 6, 30, 0.55);
     --look-panel: #fff3e6;
+    /* What an alert lays over everything beside it: the ink, half as strong. Darker than the ground in every look. */
+    --look-shade: rgba(58, 20, 40, 0.5);
     /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings
        have no empty shelf. */
     --look-empty-cover: linear-gradient(

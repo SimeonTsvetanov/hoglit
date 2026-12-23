@@ -74,10 +74,11 @@ Without step 2, pnpm docs:check says: feature.tea
 ### A place on a screen
 
 **When.** A feature shows something. Most often it is a whole screen; its name begins with the layer it asks for
-(`main.`, `sheet.`, `full.`, `companion.`), and the shell decides on which page that is. A real one to read:
+(`main.`, `sheet.`, `full.`, `companion.`, `alert.`), and the shell decides on which page that is. A real one to read:
 [library](../app/src/features/library/module.ts).
 
-**Step 1.** The component, with `Screen` around it. Every text comes from the word files.
+**Step 1.** The component, with `Screen` around it, or `Alert` when the name begins with `alert.`. Every text comes from the
+word files.
 
 ```diff
 +++ app/src/features/tea/ui/tea-screen.tsx

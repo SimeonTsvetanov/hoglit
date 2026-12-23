@@ -174,6 +174,31 @@ describe("a screen that cannot be drawn is not opened", () => {
   });
 });
 
+describe("a book in the address", () => {
+  const reader = featureWith("feature.reader", {
+    "full.reader": () => Promise.resolve(() => null),
+    "app.has-book": () => Promise.resolve(() => Promise.resolve(true)),
+  });
+
+  it("stays there, also when the app starts again", async () => {
+    await openPage("", [library, reader]);
+    openScreen("full.reader", { bookId: "a1" });
+    expect(browser.address).toBe("#full.reader:a1");
+    await openPage(browser.address, [library, reader]);
+    expect(browser.address).toBe("#full.reader:a1");
+  });
+
+  it("cannot be its title, and the message does not repeat that", async () => {
+    await openPage("", [library, reader]);
+    expect(() => {
+      openScreen("full.reader", { bookId: "Под игото" });
+    }).toThrow(
+      /^full\.reader was opened with a bookId that cannot be the id of a book: an id has 1 to 128 characters, and each is a letter from a to z, small or capital, a digit or a hyphen\. Give the id of the book's record, never its title\.$/,
+    );
+    expect(browser.address).toBe("");
+  });
+});
+
 describe("a module that is turned off while its screen is open", () => {
   it("closes it, and leaves no dead Back behind", async () => {
     const registry = await openPage();

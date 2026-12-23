@@ -6,12 +6,13 @@ import { Button } from "../../look/index.ts";
 import { startMovement } from "../../motion/index.ts";
 import { useRegistry, useRunningModules } from "../../registry/index.ts";
 import { closeScreen, openScreen } from "../address.ts";
-import { useCurrentScreen } from "../current-screen.ts";
-import type { Feature, LoadComponent, ScreenName } from "../feature.ts";
+import { useBookId, useCurrentScreen } from "../current-screen.ts";
+import type { Feature, HasBook, LoadComponent, ScreenName } from "../feature.ts";
 import { useHasScreen } from "../screen-list.ts";
 import { FailureNote } from "../ui/failure-note.tsx";
 import { Part } from "../ui/part.tsx";
 import { Screen } from "../ui/screen.tsx";
+import { AgainAlert, AskAlert, LongAlert, TellAlert } from "./made-up-alerts.tsx";
 
 /** Every one of these has a button to all the others. */
 const LINKED: readonly ScreenName[] = [
@@ -21,13 +22,28 @@ const LINKED: readonly ScreenName[] = [
   "main.b",
   "full.reader",
   "sheet.menu",
+  "alert.ask",
 ];
 
-/** Has a button to every screen, and one that also closes the screen it stands on. */
+/** The books that the test page has on its shelf. */
+const BOOKS: readonly string[] = ["a1", "b2"];
+const hasBook: HasBook = (bookId) => Promise.resolve(BOOKS.includes(bookId));
+
+/** Has a button to every screen, and one that also closes the screen it stands on; and one to each book. */
 function LinkedScreen(): ReactNode {
   const { name } = useCurrentScreen();
+  const bookId = useBookId();
   return (
     <Screen title={name}>
+      {bookId !== undefined && <input aria-label="note" placeholder={`book ${bookId}`} />}
+      {BOOKS.map((one) => (
+        <Button
+          key={one}
+          onClick={() => {
+            openScreen("full.reader", { bookId: one });
+          }}
+        >{`read ${one}`}</Button>
+      ))}
       {LINKED.flatMap((one) => [
         <Button
           key={one}
@@ -55,6 +71,17 @@ function LongScreen(): ReactNode {
         <p key={line}>{`line ${String(line)}`}</p>
       ))}
       <input aria-label="field" />
+    </Screen>
+  );
+}
+
+/** Is one large link, so that a tap anywhere on it follows that. */
+function LinkScreen(): ReactNode {
+  return (
+    <Screen title="main.link">
+      <a href="/window/">
+        <p>{"a link ".repeat(400)}</p>
+      </a>
     </Screen>
   );
 }
@@ -191,7 +218,14 @@ export const madeUpFeature = defineModule({
   words: defineWords({ en: noText, bg: noText }),
   slots: {
     ...Object.fromEntries(LINKED.map((name) => [name, now(LinkedScreen)])),
+    "alert.ask": now(AskAlert),
+    "alert.again": now(AgainAlert),
+    "alert.tell": now(TellAlert),
+    "alert.long": now(LongAlert),
+    "alert.late": lateScreen,
+    "app.has-book": () => Promise.resolve(hasBook),
     "main.long": now(LongScreen),
+    "main.link": now(LinkScreen),
     "main.keys": now(KeysScreen),
     "main.own-way-out": now(OwnWayOutScreen),
     "main.moving": now(MovingScreen),

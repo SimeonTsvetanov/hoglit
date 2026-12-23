@@ -28,6 +28,10 @@ E2E_BROWSERS="firefox webkit" pnpm e2e     # other browsers; first `pnpm exec pl
 | `matrix/` | the **screen matrix**, below |
 | `shipped/` | specs of the app as it ships: security policy, offline, size |
 
+**A test is quicker than a finger.** A click within half a second and 44 px of the one before presses nothing when another
+screen, another book or another note lies there now: `shell.layers` takes both for a double tap. Press with a key, or wait
+as a reader does.
+
 **A new test page** is a folder with `index.html` and `page.ts`, and a line in `pages/vite.config.ts`.
 
 ## Three browsers

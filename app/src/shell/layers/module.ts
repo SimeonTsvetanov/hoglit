@@ -6,7 +6,7 @@ import { layersWords } from "./words.ts";
 export const shellLayers = defineModule({
   id: "shell.layers",
   wave: 1,
-  what: "Library below, reader and player above, sheets on top; the Back button",
+  what: "Library below, reader and player above, then sheets, an alert on top; the Back button",
   needs: ["shell.registry", "shell.panes", "shell.look", "shell.words"],
   switchedOff: "never",
   emits: [],

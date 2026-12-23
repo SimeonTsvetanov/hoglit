@@ -1,9 +1,20 @@
 // One page or two, and what happens to an open screen when the window changes. The rule itself is tested in Node, in
 // app/src/shell/panes/pages.test.ts.
 import type { Locator, Page } from "@playwright/test";
+import { LOOKS } from "../../../../app/src/shell/look/index.ts";
 import { expect, test } from "../../support/test.ts";
 import { FOLD_ON_TABLE, OPEN_FOLD, PHONE, setWindow, TEST_WINDOWS } from "../../support/windows.ts";
-import { expectSeen, headingOf, holdBack, openPage, press, reachOf, screenOf } from "./layers.ts";
+import {
+  brightnessOf,
+  expectSeen,
+  headingOf,
+  holdBack,
+  openPage,
+  press,
+  putOnLook,
+  reachOf,
+  screenOf,
+} from "./layers.ts";
 
 for (const { name, shape, pageCount } of TEST_WINDOWS) {
   test(`${name}: pages of the right number, inside the window`, async ({ page }) => {
@@ -17,6 +28,23 @@ for (const { name, shape, pageCount } of TEST_WINDOWS) {
     const [left, right] = await reachOf(screenOf(page, "main.a"));
     expect(left).toBeGreaterThanOrEqual(0);
     expect(right).toBeLessThanOrEqual(shape.width);
+  });
+}
+
+for (const look of LOOKS) {
+  test(`${look}: two pages lie on one ground, without an edge in the middle`, async ({ page }) => {
+    await openPage(page, {
+      shape: { width: 1280, height: 800, hinge: undefined, posture: "flat" },
+    });
+    await putOnLook(page, look);
+    for (const y of [40, 200, 360, 700]) {
+      const [left = 0, right = 0] = await brightnessOf(page, [
+        { x: 639, y },
+        { x: 641, y },
+      ]);
+      // Of 765. Two neighbours in a soft light differ by a step or two.
+      expect(Math.abs(left - right), `at the height ${String(y)}`).toBeLessThan(8);
+    }
   });
 }
 

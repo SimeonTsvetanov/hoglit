@@ -1,8 +1,10 @@
 // The door of shell.layers.
 export { closeScreen, openFirstScreen, openScreen } from "./address.ts";
-export type { ChooseOpening, Feature, PartProps, ScreenName } from "./feature.ts";
+export { useBookId } from "./current-screen.ts";
+export type { ChooseOpening, Feature, HasBook, PartProps, ScreenName } from "./feature.ts";
 export { shellLayers } from "./module.ts";
 export { listScreens, useHasScreen } from "./screen-list.ts";
+export { Alert } from "./ui/alert.tsx";
 export { FailureNote } from "./ui/failure-note.tsx";
 export { Layers } from "./ui/layers.tsx";
 export { Part } from "./ui/part.tsx";

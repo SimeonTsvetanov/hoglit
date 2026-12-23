@@ -43,7 +43,8 @@ async function findWalkFaults(screen: Element, start: Stop): Promise<readonly st
   // After its last stop Tab goes on to the browser. When the focus is still here, it has only gone round.
   const isTrap = stops.length > 0 && screen.contains(document.activeElement);
   const trap = `Tab goes round in the screen and never leaves it. Do not take the key with preventDefault.`;
-  const missed = await findMissed(screen, stops);
+  // An alert begins on its first button, which the walk leaves at once.
+  const missed = await findMissed(screen, [start, ...stops]);
   return [
     ...faults,
     ...missed.map((control) => describeMissed(control, start)),
@@ -86,18 +87,21 @@ function standsBefore(element: Element, start: Stop): boolean {
 }
 
 async function findEscapeFaults(screen: Element): Promise<readonly string[]> {
-  const close = await readCloseLabel();
-  const hasClose = controlsOf(screen).some(({ element }) => element.textContent.trim() === close);
+  const labels = await readCloseLabels();
+  const texts = controlsOf(screen).map(({ element }) => element.textContent.trim());
+  const close = labels.find((label) => texts.includes(label));
   await window.pressKey("Escape");
-  if (hasClose) {
+  if (close !== undefined) {
     const isClosed = await becomesTrue(() => !screen.isConnected);
     if (!isClosed) {
-      return [`The screen has “${close}”, but Escape does not close it. Draw it with Screen.`];
+      return [
+        `The screen has “${close}”, but Escape does not close it. Draw it with Screen or Alert.`,
+      ];
     }
   } else {
     await wait(TIME_TO_CLOSE);
     if (!screen.isConnected) {
-      return [`Escape closes the screen, which offers no “${close}”. Offer it, or stay open.`];
+      return [`Escape closes the screen, which offers no “${labels[0]}”. Offer it, or stay open.`];
     }
   }
   const hasPlace = await becomesTrue(() => !!document.activeElement?.closest("[data-screen]"));
@@ -106,8 +110,9 @@ async function findEscapeFaults(screen: Element): Promise<readonly string[]> {
     : ["The focus is nowhere after Escape. Give it to the button that opened the screen."];
 }
 
-/** The one button of the shell on every screen that can be closed, in the language of the page. */
-async function readCloseLabel(): Promise<string> {
+/** What the button of the shell says that Escape stands for, in the language of the page: on a screen, and on an alert. */
+async function readCloseLabels(): Promise<readonly [string, string]> {
   const language = APP_LANGUAGES.find((one) => one === document.documentElement.lang) ?? "en";
-  return (await layersWords[language]()).default.close;
+  const { close, cancel } = (await layersWords[language]()).default;
+  return [close, cancel];
 }

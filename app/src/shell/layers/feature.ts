@@ -12,7 +12,7 @@ export interface PartProps {
 export type LoadComponent = LoadPart<ComponentType<PartProps>>;
 
 /** The layers of the window, from bottom to top (docs/ARCHITECTURE.md §7). */
-export const SCREEN_LAYERS = ["companion", "main", "full", "sheet"] as const;
+export const SCREEN_LAYERS = ["companion", "main", "full", "sheet", "alert"] as const;
 
 /** The layer a screen asks for. It never says which page that is. */
 export type ScreenLayer = (typeof SCREEN_LAYERS)[number];
@@ -22,12 +22,12 @@ export type ScreenLayer = (typeof SCREEN_LAYERS)[number];
  * the own name has only letters without accents, digits and hyphens.
  *
  * `companion`: the hedgehog's places. `main`: everything else. `full`: a book, over both pages. `sheet`: over the main
- * page.
+ * page. `alert`: a question or a message over everything, drawn with `Alert`.
  */
 export type ScreenName = `${ScreenLayer}.${string}`;
 
-// Stricter than the type can be: a "/" in a name would divide the address in the wrong place, and a ":" will stand before
-// the book of a reader (wave 1).
+// Stricter than the type can be: a "/" in a name would divide the address in the wrong place, and a ":" stands before the
+// book of a screen (open-screen.ts).
 const SCREEN_NAME = new RegExp(String.raw`^(${SCREEN_LAYERS.join("|")})\.[A-Za-z\d-]+$`);
 
 /** Tells a screen from other texts, such as a part of the address or the slot `app.opening`. */
@@ -45,9 +45,27 @@ export function isScreenName(text: string): text is ScreenName {
  */
 export type ChooseOpening = (context: ModuleContext) => Promise<ScreenName | undefined>;
 
-/** The slots of the shell: a screen under its name, and the answer to the question what to open first. */
+/**
+ * Answers whether a book is on the shelf, so that its screen may open. Asked when an address names one: at a start, after a
+ * reload, after Forward. `openScreen` does not ask, because whoever calls it has the book in hand.
+ *
+ * At a start nothing is drawn before the answer, so it has to be quick: read the one record and not the whole shelf.
+ *
+ * A record that cannot be read counts as there. The screen then opens and says what is wrong; "not on your shelf" would
+ * be untrue.
+ *
+ * @example
+ * export const hasBook: HasBook = async (bookId, { bodyOf }) => {
+ *   const kept = await bodyOf(storagePort).read(BOOK, bookId);
+ *   return !kept.ok || kept.value?.isOnShelf === true;
+ * };
+ */
+export type HasBook = (bookId: string, context: ModuleContext) => Promise<boolean>;
+
+/** The slots of the shell: a screen under its name, and the answers to two questions that the shell asks. */
 export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & {
   readonly "app.opening"?: LoadPart<ChooseOpening>;
+  readonly "app.has-book"?: LoadPart<HasBook>;
 };
 
 /**

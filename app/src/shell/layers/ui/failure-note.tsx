@@ -56,7 +56,7 @@ export function FailureNote({ failure, children }: FailureNoteProps): ReactNode 
   }, [files, load, failure.code]);
   const { sentence, nextStep } = errorWordKeys(code);
   return (
-    <div className="failure-note" role="alert">
+    <div className="layers-note" data-note="" role="alert">
       {texts && (
         <>
           <p>{texts[sentence]}</p>

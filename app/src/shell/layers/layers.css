@@ -1,4 +1,6 @@
-/* The styles of shell.layers: the pages of the window, the frame of a screen and the notes of a failure. */
+/* The styles of shell.layers: the pages of the window, the frame of a screen and the notes. */
+@import "./ui/alert.css";
+
 @layer base {
   html,
   body,
@@ -21,7 +23,7 @@
     block-size: 100%;
   }
   /* The notes above the pages have kept away from the camera already. */
-  .background-failures + .layers-pages {
+  .layers-notes ~ .layers-pages {
     --page-safe-top: 0px;
   }
   .layers-pages {
@@ -31,7 +33,7 @@
     min-block-size: 0;
   }
   .layers-page,
-  .background-failures {
+  .layers-notes {
     --page-safe-left: var(--safe-left);
     --page-safe-right: var(--safe-right);
 
@@ -50,6 +52,34 @@
     inset-block: 0;
     background: var(--look-ground);
     container: page / size;
+
+    /* Of two pages each shows its half of one ground, or the lights in it would end in the middle of the window. */
+    &:is([data-page="left"], [data-page="right"]) {
+      background-size: 200% 100%;
+    }
+    &[data-page="right"] {
+      background-position: 100% 0;
+    }
+  }
+  /* An alert leaves what lies below it in sight, but shaded: the reader sees what the question is about. The shadow carries
+     the shade beyond the page: to the other page, the hinge and the notes. */
+  .layers-page[data-screen^="alert."] {
+    background: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--look-shade);
+      box-shadow: 0 0 0 100vmax var(--look-shade);
+    }
+    & > .part {
+      position: relative;
+    }
+    /* While it loads, or when it did not open, it is a screen like any other. */
+    & .stand-in {
+      background: var(--look-ground);
+    }
   }
   .part:focus {
     outline: 0;
@@ -92,12 +122,17 @@
     /* The heading has the focus only so that a screen reader begins there. It cannot be pressed. */
     outline: 0;
   }
-  .background-failures {
+  .layers-notes {
     position: relative;
     box-sizing: border-box;
     max-block-size: 60%;
     overflow: hidden auto;
     padding: var(--safe-top) var(--page-safe-right) 0 var(--page-safe-left);
+
+    /* The first notes have kept away from the camera already. */
+    & + & {
+      padding-block-start: 0;
+    }
   }
 }
 
@@ -111,7 +146,7 @@
     padding: var(--space-5);
     animation: layers-appear 0s 10s both;
   }
-  .failure-note {
+  .layers-note {
     padding: var(--space-4) var(--space-5);
     background: var(--look-panel);
     border-radius: var(--look-corner-panel);

@@ -1299,3 +1299,27 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   small copy there, a reader with a fixed look would see the other one flash by. Not checked: any phone; Dusk with the
   eyes of Moni; the minutes on GitHub. The splash of an installed app stays Glass, because the web manifest has one
   colour.
+- 2026-12-23 · W1-21, `shell.layers`: which book, and the alert. (1) A screen names its book in the address by the id of
+  its record, `#full.reader:<id>`; anything but 1 to 128 letters, digits and hyphens is refused by `openScreen`, and in an
+  address it counts as a book that is not there. (2) A screen is open once: with another book it is drawn anew and shows
+  that one. (3) A feature answers in the slot `app.has-book` whether a book is on the shelf. It is asked only for an
+  address, not by `openScreen`. An answer that fails counts as yes. (4) A screen whose book is missing takes along what
+  lies over it. At a start the answer is awaited; later the screen opens and closes again. (5) The sentence about it is no
+  failure: no code, `status` and not `alert`. A new reader gets the first run and not the sentence. (6) An alert is a
+  screen of the layer `alert`, with an entry in the history, and no `<dialog>`. It stands on the right page and covers
+  both. Its first button changes nothing and has the focus; a press beside it does nothing. (7) No red for a deletion. The
+  shade under an alert has a value of its own in every look, `--look-shade`: the ink would do in Glass, but that of Dusk
+  is light and would brighten what lies below. Its value in Dusk is ours. (8) A second tap within 500 ms and 44 px of the
+  first presses nothing when another screen, another book or another note lies there now, and does not move the focus.
+  **For W1-28:** the frame of a book is a document of its own, so the reader leaves out the taps of the first 500 ms
+  itself.
+  · (1) whoever sees the address must not learn a title. (2) Back would else lead through books, and one book would inherit what
+  was typed beside another. (3) the shell may not read the library; whoever calls `openScreen` has the book in hand. "Not on
+  your shelf" would be untrue of a storage that refuses. (4) a list of contents without its book is no use. To wait would hold
+  up every Forward. (5) nothing was lost, and a new reader has no shelf yet. (6) a browser closes a `<dialog>` by itself, and
+  its history entry would stay behind. The forge closes an alert at a press beside it; on two pages that is the page on which the
+  reader was busy. (7) no look has such colours; W1-45 may ask for a red one. (8) both numbers are ours.
+  Open, for Moni, before W1-30: by the page of W1-04 the id of a book is the fingerprint of its file, not a random number. It is
+  never sent to us, but it stays in the history of the browser. Whoever sees that and has the same file can tell which book was
+  read. The layer takes any id, so another one would change only its callers. Not checked: whether a browser that shares its
+  history between devices sends this part of the address along; a double tap in a real Safari or Firefox.

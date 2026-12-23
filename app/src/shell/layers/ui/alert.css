@@ -1,0 +1,48 @@
+/* The styles of an alert (alert.tsx). How it lies over the other screens stands in ../layers.css. */
+@layer components {
+  /* A window that is too low for the alert scrolls it. "safe": otherwise its upper end would be out of reach. */
+  .alert {
+    display: grid;
+    align-content: safe center;
+    justify-items: center;
+    box-sizing: border-box;
+    block-size: 100%;
+    overflow: hidden auto;
+    padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--page-safe-right))
+      calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--page-safe-left));
+  }
+
+  .alert-panel {
+    display: grid;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    /* So wide that a line of its text has about 45 letters. */
+    inline-size: min(100%, 24rem);
+    padding: var(--space-5) min(var(--space-5), 7.5cqi);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-panel);
+    overflow-wrap: anywhere;
+  }
+
+  .alert-title {
+    margin: 0;
+    font: 900 var(--text-lead) / 1.2 var(--look-title-font);
+  }
+
+  .alert-text {
+    display: grid;
+    gap: var(--space-3);
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  /* Of the same width, beside each other or, where a word would not fit, below each other. */
+  .alert-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+}

@@ -34,7 +34,7 @@ describe("opening and closing", () => {
     page.screens.open("sheet.menu");
     page.screens.close("sheet.menu");
     page.screens.open("main.a");
-    expect(page.screens.current().names).toEqual(["main.a"]);
+    expect(page.screens.current().screens).toEqual([{ name: "main.a" }]);
     page.browser.settle();
     expectOpen(page, "main.a");
     page.browser.travel(-1);
@@ -139,7 +139,7 @@ describe("Forward, reload and links", () => {
 
   it("a screen that the app itself begins with, such as the first run, leaves Back to the browser", () => {
     const browser = new MadeUpBrowser("");
-    const page = { browser, screens: start(browser, ["main.a"]) };
+    const page = { browser, screens: start(browser, [{ name: "main.a" }]) };
     expectOpen(page, "main.a");
     browser.travel(-1);
     expect(browser.hasLeft).toBe(true);
@@ -210,7 +210,7 @@ describe("an address written by hand", () => {
     page.screens.open("main.a");
     page.screens.close("main.a");
     page.browser.writeAddress("#main.b");
-    expect(page.screens.current().names).toEqual(["main.b"]);
+    expect(page.screens.current().screens).toEqual([{ name: "main.b" }]);
     page.browser.settle();
     expectOpen(page, "main.b");
   });

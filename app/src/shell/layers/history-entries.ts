@@ -1,6 +1,6 @@
 // Gives the browser's history one entry for each open screen, so that every Back has one to close, and the address the
 // names of the screens. What Back then does to the screens is decided in screen-history.ts.
-import type { ScreenName } from "./feature.ts";
+import { type OpenScreen, readAddress, writeAddress } from "./open-screen.ts";
 
 /** What this file uses of the browser. A test hands over a made-up one. */
 export interface HistoryWindow {
@@ -45,8 +45,6 @@ interface HistoryEntriesOptions {
   readonly browser: HistoryWindow;
   /** How many screens the page begins with. They share its first entry, so Back from there leaves the app. */
   readonly begun: number;
-  /** Returns how many screens an address names. */
-  readonly countScreens: (hash: string) => number;
   /**
    * Called when the reader has moved through the history. After Back, `kept` says how many screens stay open, counted from
    * the bottom; it is `undefined` when the screens are the ones that the address names.
@@ -56,29 +54,28 @@ interface HistoryEntriesOptions {
 
 /** The history of one page. Its `follow` makes the history and the address agree with the open screens. */
 interface HistoryEntries {
-  readonly follow: (names: readonly ScreenName[]) => void;
+  readonly follow: (screens: readonly OpenScreen[]) => void;
 }
 
 /** Takes over the history of the page, which after a reload still holds our entries. */
 export function createHistoryEntries({
   browser,
   begun,
-  countScreens,
   onTravel,
 }: HistoryEntriesOptions): HistoryEntries {
   const { history, location } = browser;
-  const countHere = (): number => countScreens(location.hash);
+  const countHere = (): number => readAddress(location.hash).length;
   let entry: Entry = isEntry(history.state) ? history.state : { depth: begun, below: 0, run: 1 };
   history.replaceState(entry, ""); // so that we know it again when we come back to it
-  let open: readonly ScreenName[] = [];
+  let open: readonly OpenScreen[] = [];
   /** `history.go` acts later. Until then the history waits, and the open screens are ahead of it. */
   let isGoingBack = false;
 
   function write(how: "pushState" | "replaceState", next: Entry): void {
     entry = next;
-    const names = open.slice(0, next.depth).join("/");
-    // Without a screen the "#" goes too: an empty one would stay behind in the address.
-    history[how](next, "", names === "" ? location.pathname + location.search : `#${names}`);
+    // Without a screen the "#" goes too, so the path has to be written: an empty text would change nothing.
+    const { pathname, search } = location;
+    history[how](next, "", writeAddress(open.slice(0, next.depth)) || pathname + search);
   }
 
   /** Takes away the entries that are too many, or adds the ones that are missing. */
@@ -120,8 +117,8 @@ export function createHistoryEntries({
   });
 
   return {
-    follow: (names) => {
-      open = names;
+    follow: (screens) => {
+      open = screens;
       align();
     },
   };

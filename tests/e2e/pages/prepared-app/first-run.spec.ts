@@ -124,21 +124,18 @@ test("two quick presses on Start finish the first run once and for all", async (
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  // TODO(T-15): the second tap opens Settings, whose button lies on the shelf where Start was. The shell has to keep a
-  // double tap on the screen where it began. This test then turns red: write `test` for `test.fail`.
-  test.fail(
-    "the second of two quick taps on Start presses nothing on the shelf",
-    async ({ page }) => {
-      await openApp(page);
-      const box = await button(page, "Start").boundingBox();
-      if (box === null) throw new Error("Start is not on the screen: repair the first run.");
-      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-      await page.touchscreen.tap(x, y);
-      await page.touchscreen.tap(x, y);
-      await expect(firstRun(page)).toHaveCount(0);
-      await expect(screen(page, "main.settings")).toHaveCount(0, { timeout: 500 });
-    },
-  );
+  // The button to Settings lies on the shelf where Start was.
+  test("the second of two quick taps on Start presses nothing on the shelf", async ({ page }) => {
+    await openApp(page);
+    const box = await button(page, "Start").boundingBox();
+    if (box === null) throw new Error("Start is not on the screen: repair the first run.");
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await expect(firstRun(page)).toHaveCount(0);
+    await expect(shelfTitle(page)).toBeFocused();
+    await expect(screen(page, "main.settings")).toHaveCount(0, { timeout: 500 });
+  });
 });
 
 test("Back leaves the app and not the question: the first run waits for the next start", async ({

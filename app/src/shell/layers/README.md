@@ -1,18 +1,20 @@
 # shell.layers
 
 ## What it is for
-Decides which screen lies over which. A feature asks for a layer and never learns where that is; Back takes the top one
-away, and so does Escape when that screen has a Close; Close takes away the screen it stands on. The address names the
-open screens, so a reload and a link show the same again.
+Decides which screen lies over which. A feature asks for a layer and never learns where that is. Back takes the top one
+away, and so does Escape when that screen has a way out. The address names the open screens and, for one that shows a book,
+its id, so a reload and a link show the same again. The second tap of a double tap never presses what has just appeared.
 
 ## Its door
 `app/src/shell/layers/index.ts`.
-- For a feature: the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`; `openScreen`, `closeScreen`, `useHasScreen`;
-  `Screen`, the frame of every screen; `Part`, a part of another module; `FailureNote`, a failure in words.
+- For a feature: `openScreen`, `closeScreen`, `useHasScreen`, `useBookId`; `Screen`, the frame of a screen, and `Alert`, that
+  of an alert; `Part`, a part of another module; `FailureNote`, a failure in words; the types `Feature`, `ScreenName`,
+  `PartProps`, `ChooseOpening`, `HasBook`.
 - For `show-app.tsx`: `openFirstScreen`, `Layers`, `layersWords`. For tests: `listScreens`. `shellLayers`: the manifest.
 
-From bottom to top: the home screens, then `companion`, `main`, `full`, `sheet`; within a layer the one opened last. On two
-pages `companion` stands left, `main` and `sheet` right, and `full` takes both, but for the right one when a sheet is open.
+From bottom to top: the home screens, `companion`, `main`, `full`, `sheet`, `alert`; within a layer the one opened last. On
+two pages `companion` stands left, `full` takes both, or the left one beside a sheet, and all others stand right. Under an
+alert nothing else can be used.
 
 ## Hears and sends
 Nothing. An open screen is no event: whoever draws asks `useOpenScreens`, inside this module.
@@ -26,15 +28,12 @@ None. When another module goes off, its open screens close.
 
 ## How to extend it
 **A new screen** is one line under `slots` in the manifest of its feature: `"main.notes": () => import(…)`. Draw it with
-`Screen`; `feature.library` is the smallest example. Hide its button while `useHasScreen` says no.
-**A screen to begin with,** such as the first run: the slot `app.opening`, a function of the type `ChooseOpening`.
-**A new home screen** is a word in `HOME_SCREENS` (`address.ts`), a **new layer** one in `SCREEN_LAYERS` (`feature.ts`); the
-compiler then asks for its page in `PAGE_OF`. A **new slot on a screen** is a line in `ShellSlots`, drawn with `Part`.
-
-Where things are: `history-entries.ts` the browser's history, `screen-history.ts` the list of open screens, `address.ts`
-the functions for the app, `screen-list.ts` finds a screen in the slots, `current-screen.ts` tells a screen its name,
-`lay-out-screens.ts` the pages, `use-part-component.ts` the loading, `use-screen-focus.ts` the keyboard, `ui/` the
-drawing. `test/made-up-features.tsx` has a screen for each case of the browser tests (`tests/e2e/pages/layers`).
+`Screen`; `feature.library` is the smallest example. **A new alert** is the same with `"alert.…"` and `Alert`. **A screen that
+shows a book** is opened with `{ bookId }` and reads it with `useBookId`; `app.has-book` says which books exist. It guards the
+taps inside the frame of a book itself (`double-tap.ts`). **A screen to begin with** is the slot `app.opening`. **A home
+screen** is a word in `HOME_SCREENS` (`screen-list.ts`), a **layer** one in `SCREEN_LAYERS` (`feature.ts`). A **slot on a
+screen** is a line in `ShellSlots`, drawn with `Part`.
+The first line of each file says what it does; begin with `address.ts`. `test/` has a made-up screen for each browser test.
 
 ## How to remove it
 It cannot be removed: every feature that shows something is drawn by it.

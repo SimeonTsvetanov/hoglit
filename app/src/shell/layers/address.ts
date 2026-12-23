@@ -2,21 +2,12 @@
 // plain functions that any button can call.
 import { useSyncExternalStore } from "react";
 import type { Registry } from "../registry/index.ts";
-import type { ChooseOpening, ScreenName } from "./feature.ts";
-import { sortByLayer } from "./lay-out-screens.ts";
-import {
-  createScreenHistory,
-  namesInAddress,
-  type OpenScreens,
-  type ScreenHistory,
-} from "./screen-history.ts";
-import { findScreen } from "./screen-list.ts";
-
-/**
- * The screens that are always there, from bottom to top. They lie below all others until one is opened over another
- * screen; closing it then only puts it back. The hedgehog's home joins them in wave 1.
- */
-export const HOME_SCREENS: readonly ScreenName[] = ["main.shelf"];
+import type { ScreenName } from "./feature.ts";
+import { chooseFirstScreens } from "./first-screens.ts";
+import { createFindMissingBooks } from "./missing-books.ts";
+import { isBookId, type OpenScreen } from "./open-screen.ts";
+import { createScreenHistory, type OpenScreens, type ScreenHistory } from "./screen-history.ts";
+import { tidyScreens } from "./screen-list.ts";
 
 /** The open screens of the app. They exist from `openFirstScreen` on, which comes before the first drawing. */
 let screenHistory: ScreenHistory | undefined;
@@ -30,22 +21,41 @@ function startedHistory(): ScreenHistory {
 }
 
 /**
- * Opens a screen on top of its layer. One that is open already comes to the top of it.
+ * Opens a screen on top of its layer. One that is open already comes to the top of it and shows the book of this call,
+ * drawn anew when that is another one. Without `bookId` it shows none, so give the id again to bring a book to the top.
  *
  * Nothing happens when the module of the screen is off: ask {@link useHasScreen} before you offer the button.
+ *
+ * @param book - Which book it shows, for a screen that shows one. The screen reads it with {@link useBookId}.
+ * @throws Error when `bookId` cannot be the id of a book. A title must not get into the address.
  *
  * @example
  * // From a menu to a screen: close your own, then open the other. Back then leads past the menu.
  * closeScreen("sheet.menu");
  * openScreen("main.settings");
+ *
+ * openScreen("full.reader", { bookId });
  */
-export function openScreen(name: ScreenName): void {
-  startedHistory().open(name);
+export function openScreen(name: ScreenName, book: Pick<OpenScreen, "bookId"> = {}): void {
+  const { bookId } = book;
+  if (bookId !== undefined && !isBookId(bookId)) {
+    // Without the text itself: it may be a title, and that tells what somebody reads.
+    throw new Error(
+      `${name} was opened with a bookId that cannot be the id of a book: an id has 1 to 128 characters, and each is a ` +
+        "letter from a to z, small or capital, a digit or a hyphen. Give the id of the book's record, never its title.",
+    );
+  }
+  startedHistory().open(name, bookId);
 }
 
 /** Closes a screen, wherever it lies. Back does the same to the top one. Nothing happens when it is not open. */
 export function closeScreen(name: ScreenName): void {
   startedHistory().close(name);
+}
+
+/** Takes away the note that a book is missing. */
+export function closeMissingBookNote(): void {
+  startedHistory().closeNote();
 }
 
 /** Returns the open screens. The component draws again when one opens or closes. */
@@ -55,60 +65,17 @@ export function useOpenScreens(): OpenScreens {
 }
 
 /**
- * Opens what the address names, else the screen a module asks for, else only the home screens. An address whose screens
- * are all gone or off counts as none: a new reader who follows an old link still gets the first run.
- *
- * Called once, before the first drawing, so that no other screen is seen first.
+ * Opens the screens that `chooseFirstScreens` names. Called once, before the first drawing, so that no other screen is seen
+ * first.
  */
 export async function openFirstScreen(registry: Registry): Promise<void> {
-  const named = namesInAddress(window.location.hash);
-  const canOpen = named.some((name) => findScreen(name, registry.running()) !== undefined);
+  const findMissingBooks = createFindMissingBooks(registry);
   screenHistory = createScreenHistory({
     browser: window,
-    // The names stay in either case, so that `tidy` can report the ones that no module has.
-    first: canOpen ? named : [...named, ...(await askForOpening(registry))],
-    tidy: (names) => tidy(names, registry),
+    ...(await chooseFirstScreens({ hash: window.location.hash, registry, findMissingBooks })),
+    tidy: (screens) => tidyScreens(screens, registry),
+    findMissingBooks,
   });
   // A module that the reader turns off takes its open screens along.
   registry.subscribe(screenHistory.tidyUp);
-}
-
-/** Keeps the screens that can be drawn, and orders them by layer. */
-function tidy(names: readonly ScreenName[], registry: Registry): readonly ScreenName[] {
-  const isThere = (name: ScreenName): boolean => findScreen(name, registry.running()) !== undefined;
-  const unknown = names.filter((name) => findScreen(name, registry.modules) === undefined);
-  if (unknown.length > 0) {
-    // Not said of a module that is off: that is the reader's choice or ours, and no mistake.
-    console.error(
-      `No module of this build has the screen ${unknown.join(", ")}, so it does not open. ` +
-        "Correct the name where the app opens it, or in the slots of its module: after the layer it may have only " +
-        "letters, digits and hyphens. An address written by hand can hold any name.",
-    );
-  }
-  const sorted = sortByLayer([...new Set(names)].filter(isThere));
-  // The upper home screen, with nothing below it but home, lies where it always lies. Counted as open, it would take a
-  // Back that closes nothing.
-  const home = HOME_SCREENS.findLast(isThere);
-  return sorted[0] === home ? sorted.slice(1) : sorted;
-}
-
-/** Asks each module in list order; the first answer counts. */
-async function askForOpening(registry: Registry): Promise<readonly ScreenName[]> {
-  for (const module of registry.running()) {
-    const load = "slots" in module ? module.slots["app.opening"] : undefined;
-    if (load === undefined) continue;
-    try {
-      const chooseOpening = (await load()) as ChooseOpening; // because `Feature` has checked the slot
-      const name = await chooseOpening(registry.contextOf(module.id));
-      if (name !== undefined) return [name];
-    } catch (cause: unknown) {
-      // Not told to the reader: the home screens are a good place to start, and nothing of theirs is lost.
-      console.error(
-        `${module.id} failed to say which screen comes first, so the app opens without its answer. ` +
-          'The cause follows; repair the function in its slot "app.opening".',
-        cause,
-      );
-    }
-  }
-  return [];
 }

@@ -19,7 +19,8 @@ const isUsable = <Kind extends Element>(element: Kind | null | undefined): eleme
 /**
  * Keeps the focus on something the reader can use, whenever screens open, close or trade places.
  *
- * A new screen takes it by itself, with its heading (`ui/screen.tsx`). This hook looks after the other cases.
+ * A new screen takes it by itself, with its heading or, in an alert, with its first button (`use-frame.ts`). This hook
+ * looks after the other cases.
  *
  * @param shown - All screens, from bottom to top.
  * @param newest - The screen opened last. It can be closed by now.

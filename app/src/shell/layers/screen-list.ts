@@ -1,7 +1,15 @@
-// Finds the screens in the slots of modules.
+// Finds the screens in the slots of modules, and says which of them can be open.
 import type { LoadPart } from "@app/core/contracts";
-import { type AppModule, useRunningModules } from "../registry/index.ts";
+import { type AppModule, type Registry, useRunningModules } from "../registry/index.ts";
 import { isScreenName, type ScreenName } from "./feature.ts";
+import { sortByLayer } from "./lay-out-screens.ts";
+import { type OpenScreen, withoutRepeats } from "./open-screen.ts";
+
+/**
+ * The screens that are always there, from bottom to top. They lie below all others until one is opened over another
+ * screen; closing it then only puts it back. The hedgehog's home joins them in wave 1.
+ */
+export const HOME_SCREENS: readonly ScreenName[] = ["main.shelf"];
 
 /** A screen and the module it belongs to. */
 interface FoundScreen {
@@ -44,4 +52,26 @@ export function listScreens(modules: readonly AppModule[]): readonly ScreenName[
  */
 export function useHasScreen(name: ScreenName): boolean {
   return findScreen(name, useRunningModules()) !== undefined;
+}
+
+/** Keeps the screens that can be drawn, each once, and orders them by layer. A name that no module has is reported. */
+export function tidyScreens(
+  screens: readonly OpenScreen[],
+  registry: Pick<Registry, "modules" | "running">,
+): readonly OpenScreen[] {
+  const isThere = (name: ScreenName): boolean => findScreen(name, registry.running()) !== undefined;
+  const unknown = screens.filter(({ name }) => findScreen(name, registry.modules) === undefined);
+  if (unknown.length > 0) {
+    // Not said of a module that is off: that is the reader's choice or ours, and no mistake.
+    console.error(
+      `No module of this build has the screen ${unknown.map(({ name }) => name).join(", ")}, so it does not open. ` +
+        "Correct the name where the app opens it, or in the slots of its module: after the layer it may have only " +
+        "letters, digits and hyphens. An address written by hand can hold any name.",
+    );
+  }
+  const sorted = sortByLayer(withoutRepeats(screens).filter(({ name }) => isThere(name)));
+  // The upper home screen, with nothing below it but home, lies where it always lies. Counted as open, it would take a
+  // Back that closes nothing.
+  const home = HOME_SCREENS.findLast(isThere);
+  return sorted[0]?.name === home ? sorted.slice(1) : sorted;
 }

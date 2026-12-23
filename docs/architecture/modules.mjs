@@ -136,7 +136,7 @@ export const MODULES = [
       'companion.renamed', 'look.changed'] }), // answer 1
   m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.registry', 'shell.events'], { emits: ['book.added'] }), // answer 1
   m('shell.panes', 'One page or two, and where each stands in the window; the hinge between them, swapping the sides', ['platform.window', 'platform.storage']),
-  m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes', 'shell.look', 'shell.words']),
+  m('shell.layers', 'Library below, reader and player above, then sheets, an alert on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes', 'shell.look', 'shell.words']),
   m('shell.look', 'Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release', ['platform.storage', 'shell.daylight']), // answer 16
   m('shell.motion', 'All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion', ['shell.look']),
   m('shell.daylight', 'The real part of the day from the phone\'s clock: day, sunset or night, how dark, where the sun is', ['core.contracts', 'core.sessions']),

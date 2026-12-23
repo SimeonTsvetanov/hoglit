@@ -1,8 +1,9 @@
 // What the specs of this folder do with the test page, and what they look at.
 import type { WindowShape } from "@app/platform/window";
 import type { Locator, Page } from "@playwright/test";
+import type { Look } from "../../../../app/src/shell/look/index.ts";
 import { expect } from "../../support/test.ts";
-import { PHONE, setWindow } from "../../support/windows.ts";
+import { PHONE, setWindow, takePicture } from "../../support/windows.ts";
 
 /** The home screen of the test page. */
 const HOME = "main.shelf";
@@ -23,6 +24,35 @@ export async function reachOf(element: Locator): Promise<readonly [number, numbe
     const { left, right } = one.getBoundingClientRect();
     return [left, right] as const;
   });
+}
+
+/** Shows the test page in this look, whatever the hour. The app asks for the hour again only once a minute. */
+export async function putOnLook(page: Page, look: Look): Promise<void> {
+  await page.evaluate((name) => {
+    document.documentElement.dataset["look"] = name;
+  }, look);
+}
+
+/** Reads from a picture of the window how bright these places are: 0 is black, 765 is white. */
+export async function brightnessOf(
+  page: Page,
+  places: readonly { readonly x: number; readonly y: number }[],
+): Promise<readonly number[]> {
+  const picture = (await takePicture(page)).toString("base64");
+  return page.evaluate(
+    async ([png, asked]) => {
+      const bytes = Uint8Array.from(atob(png), (letter) => letter.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes]));
+      const paper = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      if (paper === null) throw new Error("This browser gives no canvas to read a picture with.");
+      paper.drawImage(image, 0, 0);
+      return asked.map(({ x, y }) => {
+        const [red = 0, green = 0, blue = 0] = paper.getImageData(x, y, 1, 1).data;
+        return red + green + blue;
+      });
+    },
+    [picture, places] as const,
+  );
 }
 
 /** Opens the test page in this window. `at` is what stands after its path, such as `#main.a`. */
