@@ -31,12 +31,11 @@ function findHomelessFiles({ sources, modules, workspace }: Repository): readonl
   const namedDoors = filesBehindDoors(workspace.packages, (door) => door !== "");
   // The door "." opens a whole package, so it belongs to no module.
   const packageDoors = filesBehindDoors(workspace.packages, (door) => door === "");
+  // Modules are what a layer is made of. A door to a file in no layer, such as app/build, is only for what builds the app.
   const isDoor = ({ path, layer, isTest }: SourceFile): boolean =>
-    namedDoors.has(path) ||
-    (posix.basename(path) === "index.ts" &&
-      layer !== undefined &&
-      !isTest &&
-      !packageDoors.has(path));
+    layer !== undefined &&
+    (namedDoors.has(path) ||
+      (posix.basename(path) === "index.ts" && !isTest && !packageDoors.has(path)));
   return sources
     .filter((source) => LAYERS_OF_MODULES.includes(source.layer?.name ?? "") || isDoor(source))
     .filter(({ path }) => moduleOf(path, modules) === undefined)

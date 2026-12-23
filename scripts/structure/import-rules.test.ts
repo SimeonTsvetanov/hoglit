@@ -88,7 +88,10 @@ describe("the doors of a package", () => {
   );
 
   it("tells a package without a door how to get one", () => {
-    const [line] = findFailuresExceptDeadFiles({ "app/src/main.web.ts": 'import "@app/app";' });
+    const [line] = findFailuresExceptDeadFiles({
+      "app/package.json": '{ "name": "@app/app" }',
+      "app/src/main.web.ts": 'import "@app/app";',
+    });
 
     expect(line).toContain("It has no door yet; a new door is a line under");
     expect(line).toContain("app/package.json");

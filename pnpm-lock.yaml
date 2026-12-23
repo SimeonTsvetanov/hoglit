@@ -189,6 +189,9 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
     devDependencies:
+      '@app/app':
+        specifier: workspace:^
+        version: link:app
       '@app/core':
         specifier: workspace:^
         version: link:packages/core

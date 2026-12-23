@@ -46,7 +46,7 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/{e2e,struc
   The tasks of each wave are approved by Moni before that wave is built.
 - Small design choices are taken and written down with the reason. Money, privacy, legal matters and changes to an
   earlier decision are asked first.
-- No public link and no Play upload before Moni approves it. The permanent internal id is `INTERNAL_ID` in
+- Public, approved by Moni: the app at `app.hoglit.com`. Not yet, ask first: the website, any upload to Google Play. The permanent internal id is `INTERNAL_ID` in
   `core.contracts`: never use the brand name as a storage prefix, package scope or Android id.
 
 ## Commands
@@ -57,4 +57,4 @@ pnpm verify                       # every check, in the order of PLAN §8: must 
 pnpm new:module <layer.name>      # a first draft that passes verify · the same: pnpm new:piece <socket> <name>
 pnpm -F @app/app dev · pnpm e2e   # the web app on this computer · its tests in a real browser, not in verify (docs/STACK.md)
 ```
-After changing a manifest, event, kind, error code or word file: `pnpm generate`; `app.config.ts` or `site/`: `pnpm public:write`. CI, set-up, gotchas: `docs/STACK.md`.
+Green `main` is published by GitHub; `pnpm publish:check` tells whether this commit is live. After changing a manifest, event, kind, error code or word file: `pnpm generate`; `app.config.ts` or `site/`: `pnpm public:write`. CI, set-up, gotchas: `docs/STACK.md`.

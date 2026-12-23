@@ -76,6 +76,22 @@ describe("a manifest for every module", () => {
     ]);
   });
 
+  it("is not asked of a file in no layer, and its door is closed to every layer", () => {
+    const files = {
+      "app/package.json":
+        '{ "name": "@app/app", "exports": { "./headers": "./build/headers.ts" } }',
+      "app/build/headers.ts": "",
+      "scripts/publish.ts": 'import "@app/app/headers";',
+    };
+    const look = makeModule("app/src/shell/look", "shell.look");
+    const forbidden = { "app/src/shell/look/look.ts": 'import "@app/app/headers";' };
+
+    expect(findFailuresExceptDeadFiles(files)).toEqual([]);
+    expect(findFailuresExceptDeadFiles({ ...files, ...look, ...forbidden })).toEqual([
+      expect.stringContaining("app/src/shell/look/look.ts:1"),
+    ]);
+  });
+
   it.each([
     "packages/core/src/index.ts",
     "edge/src/routes/list.ts",

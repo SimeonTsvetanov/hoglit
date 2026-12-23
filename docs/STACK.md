@@ -78,9 +78,9 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its
-  `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both. A
-  test may take a file by its path, as the check of the words does with `app/src/modules.ts`; `references` names its
-  layer too.
+  `devDependencies` and `tsconfig.tools.json` names it in `references`. A script that needs another layer adds both. A door
+  may also lead to what lies in no layer, such as `@app/app/server-headers`; there is no module behind it. A test may take a
+  file by its path, as the check of the words does with `app/src/modules.ts`; `references` names its layer too.
 - **The module plan is type-checked JavaScript.** `docs/architecture/modules.mjs` begins with `@ts-check` and
   `tsconfig.tools.json` allows JavaScript for it, so a layer, a wave or an event that does not exist fails `typecheck`.
 - **Size limits in lint** (300 lines a file, 60 a function) do not count blank lines and comments; tests are exempt.
@@ -143,8 +143,13 @@ cache, named after what is in it, and a new one waits until every window of the 
 have goes to the network; without one, a page address opens the app. The pictures in `app/public/icons` are not kept:
 only the phone asks for them, when it installs the app.
 
-Not in place: `frame-ancestors` works only as a header, so the first deployment has to send it. Trusted Types are not
-switched on: `serviceWorker.register` asks for a trusted address, and that is a policy of its own.
+**What only a header can say** stands in `app/build/server-headers.ts`: the policy of the page once more with
+`frame-ancestors`, the other security headers, and how long a browser may keep each file. The server sends them with every
+file of the live app; `vite preview` and the tests in a browser run without them. "Publishing the app" below tells how they
+get there.
+
+Not in place: Trusted Types are not switched on. `serviceWorker.register` asks for a trusted address, and that is a policy
+of its own.
 
 **Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 87 KB, styles 2 KB, page 1 KB, fonts
 66 KB; all files kept offline 160 KB. `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for
@@ -157,6 +162,85 @@ browser of the tests; run it after a change to the drawing.
 
 **Tests of the built app in a browser** lie in `tests/e2e/shipped/`, one file per subject. The worker answers before
 Playwright's `page.route` does: a test that changes or blocks an answer needs `test.use({ serviceWorkers: "block" })`.
+
+## Publishing the app
+
+The app stands at the address of the platform `web` in `app.config.ts`. Cloudflare hands out its files from a Worker without
+any code, `hoglit-app`. After each green CI on `main` the workflow `.github/workflows/publish.yml` publishes that commit.
+
+| Command | What it does |
+|---|---|
+| `pnpm publish:app` | builds the app, uploads what is new, publishes it, compares every live file with the build, and puts the old version back when one differs |
+| `pnpm publish:app --dry-run` | builds the app and prints what would be sent: each file with hash, size and type, and the headers. Asks nobody |
+| `pnpm publish:check` | builds the app and only compares: is this commit live? Needs no settings |
+
+**How it goes** (`scripts/publish/`). The command always builds first, so it never publishes a folder somebody left behind.
+It tells Cloudflare the hash of every file and uploads those that are missing there. It remembers which version is live.
+Then one request makes the new version and shows it to everybody.
+
+**What it proves.** "Published" is Cloudflare's word. So every file is fetched from the live address: status 200, the same
+bytes, the right type, every header, and no `noindex` that the build no longer sends. The page is asked for twice, as a
+browser asks and plainly, because on 2026-12-23 the edge wrote an analytics script into it only for browsers. An address
+that does not exist has to answer 404. The edge gets one minute to show the new version, the slow answers counted. A
+charset that is missing in the type is no difference; `isSameType` says why.
+
+**When something fails,** readers get back what they had. Until the upload is complete nothing has changed for them. After
+that they can have the new version for up to a minute or so, before it is found wrong; then the one from before is shown
+again. The command looks whether every address answers as it did, also the scripts and styles that only the old version
+has, and the page as a browser asks for it. It ends as failed, with the first file that differed and what it answered. When
+the way back fails too, it says which button to press. When Cloudflare gave no clear answer and still shows the old
+version, the new one may come later: `pnpm publish:check` tells.
+
+**A second try is a new upload.** The token that completes an upload is good for one version, so `pnpm publish:app` starts
+from the beginning each time. Files that are there already are not sent again.
+
+**A new kind of file** in the build stops the command until it has a type in `scripts/publish/content-types.ts`. **A new
+header** is one line in `server-headers.ts`; the live check demands it from then on. **At the launch** take out
+`UNTIL_THE_LAUNCH` there and the test that names it: until then the app asks search engines not to list it.
+
+### The two settings
+
+| Name | What | Where on GitHub |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | a token of Cloudflare with one permission, "Workers Scripts: Edit", for this account only | Settings → Secrets and variables → Actions → Secrets |
+| `CLOUDFLARE_ACCOUNT_ID` | the 32 signs that name the account | the same page → Variables |
+
+They come from the environment and stand nowhere in the repository. The command, with every option, takes them out of its
+environment before it builds, and removes them from every message. That keeps them from being printed by accident. It is no
+wall: on Linux a hostile build package could still read the environment with which the command was started. While one is
+missing on GitHub, the workflow ends green with a notice. The account's number is no secret: GitHub shows a variable in the
+log of the run, to whoever may read the repository.
+
+That one permission reaches every Worker of the account. Since 2026-09-15 a token can be bound to a single Worker, but by the
+API description such a token may neither open an upload of files nor ask where an address leads. Attaching an address that
+leads nowhere yet also needs "Workers Routes: Edit" for the zone; `app.hoglit.com` is attached already. (Cloudflare's API
+description and "Workers roles and permissions", read on 2026-12-23; not tried.)
+
+### What Cloudflare holds that the repository does not
+
+- The address: `app.hoglit.com` leads to the Worker. The command reads this, attaches the address when it leads nowhere, and
+  never takes it from another Worker. A new address may need some minutes for its certificate: then run the command again.
+- The address of the Worker at `workers.dev` is switched off.
+- A configuration rule of the zone, `disable_rum`, for every request: Cloudflare's analytics script stays out of the page.
+  `no-transform` in our header forbids it as well.
+- The mail records of the domain, which this command never touches.
+
+### Good to know
+
+- **In a cloud session** `fetch` needs the proxy: `NODE_USE_ENV_PROXY=1 pnpm publish:check`. Only the check works here. A
+  saved credential makes that proxy replace the `Authorization` header of every request to Cloudflare, also the upload's
+  own token, which is then refused. So the app is published from GitHub.
+- **Two commits at nearly the same time:** when the CI of the older one ends last, the older one is published last. The next
+  commit repairs that, or run the workflow by hand: it takes the newest commit of `main`.
+- **"Re-run" on an old CI run of `main`** publishes that old commit when it ends green, because a repeated run also
+  reports `completed` (so GitHub's page reads; not tried). Run the workflow by hand afterwards.
+- **An address in `/assets/` that is not there** gets the same header as one that is, "keep for a year", because the rules of
+  Cloudflare do not know the status. In the seconds in which the edge changes versions a browser could keep such a 404. The
+  service worker asks past the browser's cache; a first visitor in those seconds may have to empty it.
+- **Not Wrangler:** its licence, see "The server" below. Nothing here needs a package.
+
+Read on 2026-12-23 in the sources of Cloudflare's documentation, "Direct Uploads", "Headers", "HTML handling", "Rollbacks" and
+"Origin Cache Control", and in its API description; in github/docs, "Events that trigger workflows" and concurrency.
 
 ## The server
 
@@ -313,7 +397,7 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 
 | Rule between modules | What it holds | Tests |
 |---|---|---|
-| a manifest for every module | no file of shell or feature, no `index.ts` and no named door of a package outside a module; the id is `<layer>.<folder>`, and no other module has it; no module lies inside another | obey |
+| a manifest for every module | no file of shell or feature, no `index.ts` and no named door into a layer outside a module; the id is `<layer>.<folder>`, and no other module has it; no module lies inside another | obey |
 | module doors | inside one package, another module is entered by its `index.ts`; between packages, "package doors" holds | obey |
 | separate features | nothing in one feature's folder imports from another's | obey |
 | needs | a module imports only modules named in its `needs`. `core.contracts` may be missing when another need stands there | free |
@@ -493,6 +577,9 @@ rule on `main`. GitHub writes about a red night to the person who last changed t
 notifications on; it runs only what is on `main`, may start late, and drops a night when it is very busy. Read on
 2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
 actions/cache v6.1.0.
+
+**After a green CI on `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). It is not in the
+rule on `main` either. Red means that readers still have the version from before, unless the log says otherwise.
 
 **The browser of CI** is the whole Chromium that belongs to the installed Playwright (`--no-shell`). Its small one, the
 headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browser is kept

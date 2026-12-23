@@ -16,6 +16,8 @@
     "public:write": "node scripts/public/main.ts --write",
     "public:check": "node scripts/public/main.ts --check",
     "site:build": "node scripts/public/main.ts --site",
+    "publish:app": "node scripts/publish/main.ts",
+    "publish:check": "node scripts/publish/main.ts --check",
     "build": "pnpm -r build && pnpm site:build",
     "verify": "pnpm generate --check && pnpm public:check && pnpm lint && pnpm typecheck && pnpm test && pnpm docs:check && pnpm structure && pnpm build",
     "new:module": "node scripts/new-module.ts",
@@ -34,6 +36,7 @@
     "@fontsource-variable/sofia-sans": "5.3.1"
   },
   "devDependencies": {
+    "@app/app": "workspace:^",
     "@app/core": "workspace:^",
     "@app/platform": "workspace:^",
     "@eslint/js": "10.0.1",

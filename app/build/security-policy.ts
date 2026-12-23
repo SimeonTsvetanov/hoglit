@@ -8,8 +8,8 @@ import type { Plugin } from "vite";
  * What is not named falls under `default-src 'none'`. A port that talks to a server adds its address to `connect-src`.
  *
  * @remarks
- * Three things a page cannot order by itself; the server that hands it out has to send them as headers: who may show the
- * app in a frame (`frame-ancestors`), reports of what was refused, and rules for the service worker.
+ * A page cannot say who may show it in a frame (`frame-ancestors`), and its policy does not reach the service worker. So
+ * the server sends the same policy, with that addition, as a header with every file: server-headers.ts.
  */
 export const SECURITY_POLICY: string = [
   "default-src 'none'",

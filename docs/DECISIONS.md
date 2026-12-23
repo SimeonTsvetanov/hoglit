@@ -901,3 +901,31 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Moni: "качвай го и да не е само за мен за момента никой не го знае сайта така или иначе", because he wants to see the
   progress. Search engines are asked not to list it until the launch, so nobody finds a half-built app by its name. The
   website `hoglit.com` stays unpublished: its texts promise what is not built yet, and it has no privacy page.
+- 2026-12-23 · T-26, the app on its own address. (1) `pnpm publish:app` talks to Cloudflare's API itself, with
+  what Node brings; no Wrangler. (2) It publishes, then proves, then puts the old version back when the proof fails:
+  every file is fetched from the live address and compared byte by byte, with its type and headers. (3) The page is
+  asked for as a browser asks, and plainly as well. (4) The headers are written in one place,
+  `app/build/server-headers.ts`, take the policy of the page from its own source, and are not a file of the build. (5)
+  Search engines are asked not to list the app until the launch, by one constant. (6) Cloudflare's analytics script
+  stays out of the page. (7) The token lives only in GitHub's secrets, and GitHub publishes each commit whose CI on
+  `main` is green; started by hand, the newest one of `main`. (8) Without the settings the workflow ends green, with a
+  notice. (9) The hash of a file is made of its type and its content. (10) A missing charset is no difference, another
+  one is. (11) Files whose names never change keep Cloudflare's own rule for caching, and the check demands it. (12) A
+  door of a package may lead to a file in no layer, and `pnpm structure` asks no module of it. · (1) Wrangler brings
+  LGPL-3.0, which Moni has not accepted; seven kinds of request replace it. (2) on 2026-12-23 one hash, typed by hand,
+  was cut to 16 characters: Cloudflare took it, reported a success and answered for that style file with HTTP 500; the
+  first run showed the note that something is missing, and a look at a few addresses had not found it. (3) the edge
+  had written a script into the page, but only for a request that looks like a browser's. (4) the service worker keeps
+  every built file, and one that the server does not hand out would make every installation fail. (5) the entry above.
+  (6) the app promises to send nothing. Moni was asked on 2026-12-23: it stays off until he decides otherwise,
+  together with a privacy page. (7) nobody has to keep a key on a computer, and what readers get by itself is always a
+  commit that passed. (8) `main` would be red for something no commit can repair. (9) Cloudflare does not ask again
+  for a file it has, so a corrected type would otherwise never arrive. (10) each of our texts is read as UTF-8 without
+  it, and the files uploaded by hand before this task have none. (11) it says what we want: ask before every use. (12)
+  what builds the app is no module, and `scripts/publish/` needs its headers; no layer may import such a file.
+  Not checked: a real publication, which first happens on GitHub after Moni has added the token; the way back against
+  the real service, tried only against a made-up one; the workflow on GitHub, whose form alone was checked (actionlint
+  1.7.12, by hand); whether the one permission of the token is enough, which the API description says; any browser but
+  the requests that imitate one; and the 20 minutes the job may take, worked out and not measured. Known and left so:
+  the build does not inherit the token, but a hostile build package could read it, because both run in one step; a step
+  without the token for the build would break the rule that the command publishes only what it built itself.

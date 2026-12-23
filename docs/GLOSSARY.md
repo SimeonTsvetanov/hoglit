@@ -258,6 +258,12 @@ The words after the dot, for a new event to reuse:
 | facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
 | public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |
 | kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |
+| publication | one version of the app put on its address by `pnpm publish:app`, and proved there. Not a release in a store, and not the website | STACK, "Publishing the app" |
+| live | what a reader gets from the address of the app at this moment | STACK, "Publishing the app" |
+| live check | every file of the build is fetched from the live address and compared; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
+| put back | to show readers again the version from before a publication that failed | `scripts/publish/put-back.ts` |
+| upload manifest | the list that opens an upload: each file of the build with its hash and size. Not the manifest of a module, and not the web manifest | `scripts/publish/upload-manifest.ts` |
+| fingerprint | in `scripts/publish/`: what one address answered before a publication, in short; it shows whether a put back brought the same again. The fingerprint of a book file is in the line "file" | `scripts/publish/fingerprints.ts` |
 | platform state | `available`, `soon` or `later`: whether the web app, the Android app or the iPhone app can be had. This platform is a kind of device, not the layer | DECISIONS |
 | screen matrix | every screen in every test window, look and language, checked for what is cut, covered, too pale or out of reach of the keys | PLAN §8, `tests/e2e/README.md` |
 | screen check | one question the matrix asks of every screen, such as `cut`; it answers in sentences | `matrix/screen-checks.ts` |
