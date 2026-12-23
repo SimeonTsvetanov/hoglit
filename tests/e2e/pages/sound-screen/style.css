@@ -4,12 +4,6 @@
 .tight {
   line-height: 1;
 }
-.for-screen-readers {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-}
 .cuts {
   overflow: hidden;
 }
@@ -28,6 +22,10 @@
   inline-size: fit-content;
   border-inline-start: 20px solid gold;
   overflow: hidden;
+}
+.notes {
+  block-size: 60px;
+  overflow: auto;
 }
 .vanished {
   opacity: 0;
@@ -51,12 +49,45 @@ h1 {
   color: white;
   opacity: 0.6;
 }
+/* As dark as its letters, like the arrow of a list, and wider than the 12 px between two probes. */
+.dark-end {
+  background: linear-gradient(to left, black 24px, white 24px);
+}
 .low-label {
   line-height: 20px;
 }
 .large {
   inline-size: 24px;
   block-size: 24px;
+}
+.ring-around-label:focus-within,
+.over:focus-visible + .switch,
+.for-screen-readers:focus-visible + label {
+  outline: 3px solid black;
+}
+/* Two ways to lay a field over its row, so that all of the row takes the press, and to show none of it. */
+.see-through,
+.without-look {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+}
+.see-through {
+  opacity: 0;
+}
+.without-look {
+  appearance: none;
+  border: 0;
+  background: none;
+}
+.without-look:focus-visible {
+  outline: 0;
+}
+.switch {
+  display: inline-block;
+  inline-size: 52px;
+  block-size: 32px;
+  background: #767676;
 }
 .rises {
   animation: rise 0.2s;
@@ -68,6 +99,11 @@ h1 {
   animation: rise linear;
   animation-timeline: scroll();
   margin-block-end: 8px;
+}
+/* The browser smooths such an edge anew, a little differently, when a style of a check comes or goes. */
+.round {
+  block-size: 40px;
+  border-radius: 20px;
 }
 .map {
   display: block;

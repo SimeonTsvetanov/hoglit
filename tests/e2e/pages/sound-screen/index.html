@@ -15,6 +15,12 @@
       <section data-screen="main.sound">
         <h1 tabindex="-1" class="grey-3-03">Shelf</h1>
 
+        <!-- rest: before the others, because it compares pictures of the window as the screen opens -->
+        <div class="rises"></div>
+        <div class="paused"></div>
+        <div class="moves-with-scroll"></div>
+        <input aria-label="Author" value="L. Frank Baum" class="round" />
+
         <!-- cut -->
         <div class="cuts"><div class="wide-banner"></div></div>
         <p>A word that says <em class="cuts">nothing</em> to overflow</p>
@@ -25,6 +31,13 @@
             <p>The last one</p>
           </div>
         </div>
+        <div class="notes" tabindex="0" role="region" aria-label="Notes">
+          <p>A box that keys can scroll, because it is a stop of the Tab key</p>
+          <p>The last note</p>
+        </div>
+        <p>
+          A raised number<a href="#"><sup>1</sup></a> is higher than its link
+        </p>
 
         <!-- covered -->
         <p class="tight">
@@ -50,7 +63,7 @@
         </button>
         <div class="faded-black"><p>White on faded black</p></div>
         <input aria-label="Name" placeholder="Your name" />
-        <input aria-label="Place" value="Kansas" />
+        <input aria-label="Place" value="Kansas" class="dark-end" />
         <select aria-label="Voice">
           <option>Anna</option>
         </select>
@@ -63,12 +76,27 @@
           <span class="over"></span>
         </label>
 
-        <!-- rest -->
-        <div class="rises"></div>
-        <div class="paused"></div>
-        <div class="moves-with-scroll"></div>
+        <!-- focusRing -->
+        <label class="roomy ring-around-label">
+          <input type="radio" class="for-screen-readers" /> The ring stands around the label
+        </label>
+        <label class="under roomy">
+          <input type="checkbox" class="over see-through" />
+          <span class="switch"></span> The ring stands around the switch
+        </label>
+        <label class="under roomy">
+          <input type="checkbox" class="over without-look" />
+          <span class="switch"></span> The ring of a field without a look
+        </label>
+        <div class="under">
+          <input type="radio" id="beside" class="for-screen-readers" />
+          <label for="beside" class="roomy">The ring stands around a label beside its field</label>
+        </div>
+        <p><label for="far">The ring stands around the field, far from its label</label></p>
+        <input id="far" />
 
         <!-- keyboard -->
+        <input type="time" aria-label="Remind me at" value="20:30" />
         <div role="radiogroup" aria-label="Language">
           <button type="button" role="radio" aria-checked="true">English</button>
           <button type="button" role="radio" aria-checked="false" tabindex="-1">Български</button>

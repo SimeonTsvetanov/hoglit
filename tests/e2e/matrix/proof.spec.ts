@@ -67,6 +67,16 @@ test("every check but the last leaves the screen as it found it", async ({ page 
   }
 });
 
+test("a check waits until a short movement is over", async ({ page }) => {
+  const screen = await openTestPage(page, "/sound-screen/");
+  const found = await screen.evaluate((element) => {
+    // At its beginning the whole screen stands left of the window, where `cut` would blame all of it.
+    element.animate({ transform: ["translateX(-100%)", "none"] }, 300);
+    return window.runBrowserCheck("cut", element);
+  });
+  expect(found).toEqual([]);
+});
+
 test("what a check finds turns the test red", async ({ page }) => {
   const screen = await openTestPage(page, "/bad-screens/#main.pale-text");
   // From here on, so that a page that does not open is still an error.

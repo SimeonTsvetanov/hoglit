@@ -34,6 +34,9 @@ function describeCut(drawn: Drawn): readonly string[] {
 function describeOutsideControl({ element, name, box }: Drawn): readonly string[] {
   const control = element.closest(CONTROLS);
   if (control === null) return [];
+  const { display, overflowX } = getComputedStyle(control);
+  // A link in a line is no higher than its own letters, and what a box cuts or scrolls is for `describeCut` to judge.
+  if (display === "inline" || overflowX !== "visible") return [];
   const [inner, outer] = [box(), control.getBoundingClientRect()];
   const isInside =
     inner.left >= outer.left - 1 &&

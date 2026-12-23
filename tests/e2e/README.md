@@ -42,7 +42,8 @@ line in `LOOKS`, a new language in `APP_LANGUAGES`, a new window in `TEST_WINDOW
 | `textSize` | a text that stays small when the reader asks for larger letters |
 | `keyboard` | a control that neither Tab nor an arrow key reaches, a strange order, a trap, an Escape that does not close or loses the focus |
 
-What lies below the first screenful counts too.
+What lies below the first screenful counts too. Only a change that `rest` finds by comparing pictures has to be in the
+window as the screen opens: a loop and an animation are found everywhere.
 
 **What runs.** One test for each screen × language × look × window. Within it:
 
@@ -87,7 +88,8 @@ correct the check. Never make an exception for one screen.
    pixels of the window.
 2. Add it to the list in `matrix/browser/browser-checks.ts` and to one of the two in `matrix/screen-checks.ts`.
    A check that needs Playwright itself is a function there instead, and needs no file in `browser/`.
-3. **Prove it:** draw the fault on a new screen of `pages/bad-screens` and add its line to `matrix/proofs.ts`.
+3. **Prove it:** draw the fault on a new screen of `pages/bad-screens` and add its line to `matrix/proofs.ts`. Let it miss
+   the limit by as little as it can, 23 px for 24, or nobody notices when the limit of the check slips.
    `proof.spec.ts` wants each bad screen to be blamed by its check and by no other, unless the line names a second
    one; a check without a proof fails it. What is legal and looks like the fault goes to `pages/sound-screen`.
 
@@ -104,5 +106,7 @@ correct the check. Never make an exception for one screen.
   their edge.
 - A loop that took its own copy of `requestAnimationFrame` before the check began and draws nothing. `rest` sees every
   other loop, because it draws or asks again.
+- A tick box or radio button that shows itself by a shadow or its `::before` alone. `focusRing` takes it for a clear one, for
+  which something else is drawn, and is content with a ring as long as the one around 24x24 px.
 - Text that lies half under a line or a shadow, a word broken in the middle, two buttons without a gap. A person looks.
 - A walk backwards with Shift+Tab, WCAG text spacing, a real screen reader, Safari and Firefox, a real phone.

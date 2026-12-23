@@ -14,7 +14,7 @@ interface Proof {
 
 /** In the order in which the screens stand in index.html. */
 export const PROOFS: readonly Proof[] = [
-  { check: "cut", screen: "wide-banner", says: "The screen is 380 px wide and its page only 320." },
+  { check: "cut", screen: "wide-banner", says: "The screen is 321 px wide and its page only 320." },
   {
     check: "cut",
     screen: "text-in-short-box",
@@ -89,6 +89,7 @@ export const PROOFS: readonly Proof[] = [
     screen: "gradient-over-text",
     says: "“Chapter one” lies under div.over-half.gradient.",
   },
+  { check: "covered", screen: "image-over-text", says: "“Chapter one” lies under img.over-half." },
   {
     check: "covered",
     screen: "plate-over-text",
@@ -104,6 +105,11 @@ export const PROOFS: readonly Proof[] = [
   { check: "contrast", screen: "pale-title", says: "“Shelf” has a contrast of 2.99" },
   {
     check: "contrast",
+    screen: "pale-and-nearly-large",
+    says: "“Chapter one” has a contrast of 3.03 to what is behind it and needs 4.5.",
+  },
+  {
+    check: "contrast",
     screen: "pale-on-gradient",
     says: "“A line that reaches from white to black” has a contrast of 1.",
   },
@@ -111,7 +117,7 @@ export const PROOFS: readonly Proof[] = [
   {
     check: "contrast",
     screen: "pale-icon",
-    says: "button “Search” has no text, and its shape has a contrast of 2.5",
+    says: "button “Search” has no text, and its shape has a contrast of 2.9",
   },
   { check: "contrast", screen: "text-under-its-own-veil", says: "“Chapter one” cannot be seen" },
   { check: "contrast", screen: "see-through-text", says: "“Chapter one” has a contrast of 2.8" },
@@ -133,14 +139,16 @@ export const PROOFS: readonly Proof[] = [
   },
   { check: "contrast", screen: "pale-value", says: "input “Name” has a contrast of 3.03" },
   { check: "contrast", screen: "pale-placeholder", says: "input “Name” has a contrast of 2.99" },
-  { check: "targets", screen: "small-button", says: "button “x” is 20x20 px and needs 24x24." },
+  { check: "targets", screen: "small-button", says: "button “x” is 23x23 px and needs 24x24." },
   {
     check: "targets",
     screen: "small-main-action",
     says: "button “Start” is",
   },
-  { check: "targets", screen: "narrow-button", says: "button “x” is 20x60 px and needs 24x24." },
+  { check: "targets", screen: "narrow-button", says: "button “x” is 23x60 px and needs 24x24." },
   { check: "targets", screen: "small-link-in-a-row", says: "a “Terms” is" },
+  { check: "targets", screen: "small-summary", says: "summary “x” is 23x23 px and needs 24x24." },
+  { check: "targets", screen: "small-stop", says: "span “x” is 23x23 px and needs 24x24." },
   { check: "rest", screen: "endless-animation", says: "An animation of div.endless still runs." },
   { check: "rest", screen: "frame-loop", says: "Something asks for" },
   { check: "rest", screen: "long-animation", says: "An animation of div.long still runs." },
@@ -154,12 +162,32 @@ export const PROOFS: readonly Proof[] = [
   {
     check: "focusRing",
     screen: "line-for-ring",
-    says: "button “Settings” hardly shows that it has",
+    says: "a “Settings” hardly shows that it has",
+  },
+  {
+    check: "focusRing",
+    screen: "line-under-switch",
+    says: "input “Sound” hardly shows that it has the focus: 104 of 168",
+  },
+  {
+    check: "focusRing",
+    screen: "line-under-empty-switch",
+    says: "input “Sound” hardly shows that it has the focus: 104 of 168",
+  },
+  {
+    check: "focusRing",
+    screen: "line-under-tick-box",
+    says: "input “Sound” hardly shows that it has the focus: 104 of 168",
   },
   {
     check: "focusRing",
     screen: "ring-under-bar",
     says: "button “Settings” hardly shows that it has",
+  },
+  {
+    check: "focusRing",
+    screen: "hidden-radio-without-ring",
+    says: "input “English” hardly shows that it has the focus: 0 of 96",
   },
   { check: "textSize", screen: "fixed-letters", says: "“Chapter one” stays 18 px high" },
   { check: "keyboard", screen: "heading-without-focus", says: "The focus is not in the screen" },
@@ -167,6 +195,11 @@ export const PROOFS: readonly Proof[] = [
     check: "keyboard",
     screen: "button-without-stop",
     says: "Neither Tab nor an arrow key reaches button “Settings”.",
+  },
+  {
+    check: "keyboard",
+    screen: "span-as-button",
+    says: "Neither Tab nor an arrow key reaches span “Settings”.",
   },
   {
     check: "keyboard",

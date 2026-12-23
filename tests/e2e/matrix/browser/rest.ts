@@ -6,28 +6,39 @@ import { withStyle } from "./with-style.ts";
 /** Twelve pictures of a usual display: a loop shows itself many times over. */
 const WATCHED_FOR = 200;
 
+/** Two things that the browser moves are none of ours: the line that blinks in a field, a scroll bar that fades out. */
+const NOT_OURS = "* { caret-color: transparent !important; scrollbar-width: none !important }";
+
 /** Finds a loop that asks for frames, every animation that still runs, and any other change of the whole window. */
 export async function findMovement(): Promise<readonly string[]> {
-  const before = await takeStillPicture();
-  const frames = await countFrames();
-  const after = await takeStillPicture();
+  const { frames, hasChanged } = await watch();
   const loop =
     `Something asks for ${String(frames)} frames in ${String(WATCHED_FOR)} ms at rest. ` +
     `Move things with startMovement of shell.motion: it stops asking when they are still.`;
   const known = [...(frames > 0 ? [loop] : []), ...listRunning().map(describe)];
-  if (known.length > 0 || before === after) return known;
+  if (known.length > 0 || !hasChanged) return known;
   return [
     `The window changes while nobody does anything. ` +
       `Look for a timer that moves or writes something, or an <animate> in a drawing, and let it end.`,
   ];
 }
 
-/** Two things that the browser moves are none of ours: the line that blinks in a field, a scroll bar that fades out. */
-function takeStillPicture(): Promise<string> {
-  return withStyle(
-    "* { caret-color: transparent !important; scrollbar-width: none !important }",
-    window.takePngOfWindow,
-  );
+/** What went on in the window for a moment. */
+interface Watched {
+  readonly frames: number;
+  readonly hasChanged: boolean;
+}
+
+/**
+ * Compares two pictures of the window and counts the frames between them. One style holds over both: when it goes, the
+ * browser draws a round edge anew with other pixels, and the check would find the change that it made itself.
+ */
+function watch(): Promise<Watched> {
+  return withStyle(NOT_OURS, async () => {
+    const before = await window.takePngOfWindow();
+    const frames = await countFrames();
+    return { frames, hasChanged: before !== (await window.takePngOfWindow()) };
+  });
 }
 
 async function countFrames(): Promise<number> {

@@ -822,8 +822,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   old link would miss the first run. (17) a book divides both pages itself, a stand-in does not.
 - 2026-12-23 · T-17, the screen matrix. (1) The checks run inside the page, as modules that Vite builds beside the test
   pages; a test gives them a camera and a keyboard. (2) A screen check takes the element of a screen, not its name. (3)
-  Every fault is drawn on a bad screen of its own, which its check has to blame and no other may unless the proof names
-  it, and one sound screen holds what would alarm a careless check. (4) Contrast is measured on pictures, with and
+  Every fault is drawn, close to its limit, on a bad screen of its own, which its check has to blame and no other
+  may unless the proof names it, and one sound screen holds what would alarm a careless check.
+  (4) Contrast is measured on pictures, with and
   without the letters. (5) A main action is a `Button` of `kind="main"` and has to be 44x44 px; everything else 24x24.
   (6) One test for each screen, language, look and window; text at 100 and 115 % in each, at 200 % in the smallest window
   only; `rest`, `focusRing`, `textSize` and `keyboard` at 100 % only. (7) Browser tests are never tried a second time.
@@ -835,13 +836,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   changes neither the order of the keys nor what moves, and the smallest window has the least room. (7) a test that
   passes only sometimes hides a fault in itself or in the app. (8) it is under MPL-2.0, which Moni has to accept by
   name.
-  the bar of the phone needs one flat colour out of the ground of the page. (4) the first run and Settings stand on the same
-  water. (5) the personal switches had the rule for a damaged record already, and the language and the first run need the
-  same. (6) a release in the middle of the first visit would otherwise mix two versions. (7) a wrong address that answers
-  as if it were right hides the mistake from the reader and from search engines. (8) 88 KB that the app itself never
-  shows. (9) the reader got what they asked for last. (10) English is what most of the others can read. (11) T-18 has a
-  section for Settings and no Settings to put it into; it still needs Moni's word, like T-24, because his approval names
-  T-01 to T-23. (12) they were written by the builder.
 - 2026-12-23 · T-18 and T-25, the first run and Settings. (1) The first run is one screen: "Welcome", the language,
   Start. The drawn title ("Read and listen. The hedgehog grows with you."), "Step 1 of 3" and "I already have a
   hedgehog" wait for wave 1. (2) What is kept about the first run counts as done when it cannot be read. (3) Start

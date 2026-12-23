@@ -19,10 +19,10 @@
 - SPEC and PLAN approved by Moni on 2026-12-22. T-01 to T-03 · the first documents, the workspace, `pnpm verify`; CI on every push. The rule on `main` that makes a red check block merging is not set yet (`docs/STACK.md`, "CI").
 
 ## Next
-1. T-26: `app.hoglit.com` is published from `main` by a command. Then the task list of wave 1, for Moni to approve.
+1. T-26: `app.hoglit.com` is live since 2026-12-23, uploaded by hand; a command that publishes `main` and proves it is in review. Then the task list of wave 1, for Moni to approve.
 
 ## Open for Moni
-- The permanent internal id: `pagenest` is proposed; it can change until the first public build.
+- The permanent internal id: `pagenest` is proposed; only Moni has the live app, so it can still change now.
 - Wrangler, needed to deploy the server, brings LGPL-3.0 build tools: accept them or not (`docs/STACK.md`).
 - Training bots of AI companies: allow or refuse. The public texts are drafts to read (`site/`, `store/`).
 

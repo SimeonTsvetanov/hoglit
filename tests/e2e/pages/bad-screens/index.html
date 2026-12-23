@@ -103,6 +103,16 @@
           <div class="over-half gradient"></div>
         </div>
       </section>
+      <section hidden data-screen="main.image-over-text">
+        <div class="under">
+          <p>Chapter one</p>
+          <img
+            class="over-half"
+            alt=""
+            src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>"
+          />
+        </div>
+      </section>
       <section hidden data-screen="main.plate-over-text">
         <div class="under">
           <p>Chapter one</p>
@@ -125,6 +135,9 @@
       </section>
       <section hidden data-screen="main.pale-title">
         <h1 tabindex="-1" class="grey-2-99">Shelf</h1>
+      </section>
+      <section hidden data-screen="main.pale-and-nearly-large">
+        <p class="grey-3-03 nearly-large">Chapter one</p>
       </section>
       <section hidden data-screen="main.pale-on-gradient">
         <p class="on-gradient">A line that reaches from white to black</p>
@@ -179,6 +192,14 @@
           <a href="#main.shelf">Terms</a> <a href="#main.shelf" class="roomy">Privacy</a>
         </div>
       </section>
+      <section hidden data-screen="main.small-summary">
+        <details>
+          <summary class="tiny">x</summary>
+        </details>
+      </section>
+      <section hidden data-screen="main.small-stop">
+        <span tabindex="0" class="tiny">x</span>
+      </section>
 
       <!-- rest -->
       <section hidden data-screen="main.endless-animation">
@@ -201,13 +222,25 @@
         <button type="button" class="pale-ring">Settings</button>
       </section>
       <section hidden data-screen="main.line-for-ring">
-        <button type="button" class="line-for-ring">Settings</button>
+        <a href="#main.shelf" class="roomy line-for-ring">Settings</a>
+      </section>
+      <section hidden data-screen="main.line-under-switch">
+        <input type="checkbox" class="switch filled line-for-ring" aria-label="Sound" />
+      </section>
+      <section hidden data-screen="main.line-under-empty-switch">
+        <input type="checkbox" class="switch edged line-for-ring" aria-label="Sound" />
+      </section>
+      <section hidden data-screen="main.line-under-tick-box">
+        <input type="checkbox" class="switch line-for-ring" aria-label="Sound" />
       </section>
       <section hidden data-screen="main.ring-under-bar">
         <div class="nearly-full"></div>
         <button type="button">Settings</button>
         <div class="room-for-bar"></div>
         <div class="bar">Now playing</div>
+      </section>
+      <section hidden data-screen="main.hidden-radio-without-ring">
+        <label class="roomy"><input type="radio" class="for-screen-readers" /> English</label>
       </section>
 
       <!-- textSize -->
@@ -221,6 +254,9 @@
       </section>
       <section hidden data-screen="main.button-without-stop">
         <button type="button" tabindex="-1">Settings</button>
+      </section>
+      <section hidden data-screen="main.span-as-button">
+        <span role="button" class="roomy">Settings</span>
       </section>
       <section hidden data-screen="main.order-turned-round">
         <div class="turned-round">

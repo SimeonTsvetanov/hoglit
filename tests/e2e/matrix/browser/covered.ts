@@ -106,7 +106,8 @@ function paintsAround(element: Element): boolean {
   });
 }
 
-function hasGround({ backgroundImage, backgroundColor }: CSSStyleDeclaration): boolean {
+/** Says whether a style paints a ground, be it one colour, a gradient or a picture. */
+export function hasGround({ backgroundImage, backgroundColor }: CSSStyleDeclaration): boolean {
   return backgroundImage !== "none" || readColour(backgroundColor).alpha > 0;
 }
 
