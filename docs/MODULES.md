@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 17 built, 65 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 18 built, 64 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -15,7 +15,7 @@ Pure rules and calculations. No screen, no storage, no network.
 | `core.text` | planned | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
 | `core.pagebreak` | planned | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.text` | 1 |
 | `core.library` | [built](../packages/core/src/library/) | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | 1 |
-| `core.sessions` | planned | What counts as active reading or listening; reading speed and time left | `core.contracts` | 1 |
+| `core.sessions` | [built](../packages/core/src/sessions/) | What counts as active reading and, from wave 2, listening; reading speed and time left | `core.contracts` | 1 |
 | `core.metrics` | planned | One small named query per number: day, week, month, year, total, book, author, hour, mode | `core.sessions`, `core.companion` | 1 |
 | `core.companion` | planned | Growth curve, 100 levels and stars after them, six ages; the highest level reached never falls; from wave 4 it alone decides the gift of each level, the finds from the sea between levels and the earned currency | `core.sessions` | 1 |
 | `core.items` | planned | Only the catalogue of things for the room: permanent code, kind of place, how it is received | `core.contracts` | 4 |

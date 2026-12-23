@@ -1,0 +1,140 @@
+// A session while it goes on: a value that counts the time it is told of. Which time and which words count is decided here
+// and in continue-session.ts, which also cuts it at midnight.
+import type { Locator, Session } from "../contracts/index.ts";
+import { localTimeOf, type Moment } from "./moment.ts";
+
+const MS_PER_SECOND = 1_000;
+
+/** How long time counts as reading after the last touch: 5 minutes, enough for a slow page (`docs/SPEC.md` DEF-11). */
+export const COUNTS_AFTER_TOUCH_MS = 5 * 60 * MS_PER_SECOND;
+
+/** What somebody begins to read. */
+export interface SessionStart {
+  /** A new random id. The stored session will have it. */
+  readonly id: string;
+  readonly editionId: string;
+  /** Where the book was opened. */
+  readonly from: Locator;
+  readonly appVersion: string;
+}
+
+/** A page that was left before its words counted, and the active time it had until then. */
+interface UnfinishedPage {
+  readonly place: Locator;
+  readonly onPageMs: number;
+}
+
+/**
+ * A session that goes on, in memory. It is not stored as it is: what is stored has the fields of a finished session
+ * ({@link toRecord}), so that after a crash it becomes one unchanged. Whoever holds one changes nothing in it and hands it
+ * back to the functions that do.
+ */
+export interface RunningSession extends SessionStart {
+  /** The id of the part before midnight, when there is one. */
+  readonly continues?: string;
+  readonly startedAt: Moment;
+  /** Up to when the time has been counted. */
+  readonly countedTo: number;
+  readonly activeMs: number;
+  readonly idleMs: number;
+  /**
+   * How much longer time counts without another touch. Kept instead of the moment of the touch: when somebody sets the
+   * clock back an hour, that moment would lie in the future, and the hour would count.
+   */
+  readonly countsForMs: number;
+  /** The active time on the page that is open now. */
+  readonly onPageMs: number;
+  /** So that a look back, or at a footnote, takes nothing from the page it interrupted. Only the last such page is kept. */
+  readonly unfinishedPage: UnfinishedPage | undefined;
+  /** Where the reader is now. */
+  readonly to: Locator;
+  readonly words: number;
+  /** The active time on the pages whose words are in `words`. */
+  readonly wordMs: number;
+}
+
+/** A session as it is stored: under `id`, as `openSession` while it goes on and as `session` once it has ended. */
+export interface SessionRecord {
+  readonly id: string;
+  readonly fields: Session;
+}
+
+/** Begins a session. To open a book is a touch. */
+export function startSession(start: SessionStart, now: Moment): RunningSession {
+  return {
+    ...start,
+    startedAt: now,
+    countedTo: now.at,
+    activeMs: 0,
+    idleMs: 0,
+    countsForMs: COUNTS_AFTER_TOUCH_MS,
+    onPageMs: 0,
+    unfinishedPage: undefined,
+    to: start.from,
+    words: 0,
+    wordMs: 0,
+  };
+}
+
+/**
+ * Counts the time up to a moment: active as long as the last touch reaches, then idle.
+ *
+ * A clock that was set back adds nothing, and the count goes on from where it stands.
+ */
+export function countUpTo(session: RunningSession, at: number): RunningSession {
+  const passed = Math.max(0, at - session.countedTo);
+  const active = Math.min(passed, session.countsForMs);
+  return {
+    ...session,
+    countedTo: at,
+    activeMs: session.activeMs + active,
+    idleMs: session.idleMs + passed - active,
+    countsForMs: session.countsForMs - active,
+    onPageMs: session.onPageMs + active,
+  };
+}
+
+/** Lets a part begin at another moment, with nothing counted. The last touch and the page go on, because the reader does. */
+export function beginAt(part: RunningSession, startedAt: Moment): RunningSession {
+  return {
+    ...part,
+    startedAt,
+    countedTo: startedAt.at,
+    activeMs: 0,
+    idleMs: 0,
+    words: 0,
+    wordMs: 0,
+  };
+}
+
+/** Begins the part after midnight, where the reader is now. */
+export function continueAfterMidnight(
+  part: RunningSession,
+  startedAt: Moment,
+  id: string,
+): RunningSession {
+  return { ...beginAt(part, startedAt), id, continues: part.id, from: part.to };
+}
+
+/** Returns what is stored about a session as it stands now. Seconds are rounded down: never more than have passed. */
+export function toRecord(session: RunningSession): SessionRecord {
+  const { id, editionId, startedAt, from, to, words, appVersion, continues } = session;
+  const fields: Session = {
+    editionId,
+    mode: "read",
+    startedAt: startedAt.at,
+    endedAt: session.countedTo,
+    ...localTimeOf(startedAt),
+    activeSeconds: Math.floor(session.activeMs / MS_PER_SECOND),
+    idleSeconds: Math.floor(session.idleMs / MS_PER_SECOND),
+    from,
+    to,
+    words,
+    wordSeconds: Math.floor(session.wordMs / MS_PER_SECOND),
+    audioSeconds: 0,
+    playbackSpeed: null,
+    appVersion,
+    ...(continues === undefined ? {} : { continues }),
+  };
+  return { id, fields };
+}

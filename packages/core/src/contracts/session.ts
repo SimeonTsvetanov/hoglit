@@ -44,6 +44,12 @@ export interface Session {
   readonly to: Locator;
   /** Words of the book that were read or heard. Words that were only skipped do not count. */
   readonly words: number;
+  /**
+   * The active seconds on the pages whose words are in `words`: both together give the speed. Not all of `activeSeconds`,
+   * because a page that was opened and never turned has time and no words. A page that was open over midnight counts whole on
+   * the day it was turned, like its words, so there this may be more than `activeSeconds`.
+   */
+  readonly wordSeconds: number;
   /** Seconds of the recording that were played: at double speed, twice the seconds on the clock. 0 without sound. */
   readonly audioSeconds: number;
   /** The average speed of what was played, 1 for the speed of the recording. `null` when nothing was played. */
@@ -78,6 +84,7 @@ export const SESSION_FIELDS = {
   from: locatorField("from"),
   to: locatorField("to"),
   words: wholeNumberField("words", { min: 0 }),
+  wordSeconds: wholeNumberField("wordSeconds", { min: 0 }),
   audioSeconds: wholeNumberField("audioSeconds", { min: 0 }),
   playbackSpeed: z.nullable(z.number(SPEED_REFUSAL).check(z.gt(0, SPEED_REFUSAL))),
   appVersion: filledTextField("appVersion"),

@@ -90,7 +90,7 @@ One line per name; a name used in several layers has one line that covers them a
 | registry | `shell.registry` | the list of modules and their switches; loads a module when first needed |
 | relay | `edge.relay` | fetches for the website from approved free catalogues that refuse browsers |
 | reminder | `feature.reminder` | one local reminder a day at a time the reader picks |
-| sessions | `core.sessions` | what counts as active reading or listening; reading speed and time left |
+| sessions | `core.sessions` | what counts as active reading and, from wave 2, listening; reading speed and time left |
 | settings | `feature.settings` | all settings; every module adds its own section |
 | speech | `engine.speech` | reads sentence by sentence with a phone voice or a cloud voice |
 | stage | `engine.stage` | plays the hedgehog animation. In the plan, "stage 0" is the skeleton built before wave 1 |
@@ -150,15 +150,22 @@ The words after the dot, for a new event to reuse:
 | `Locator` | how a place is written: chapter, characters before it, the words around it, progress inside the chapter, and the version of the counting rule | ARCHITECTURE §2, `locator.ts` |
 | counting rule | which characters of a text count, so that a number of characters means the same everywhere; it has a version | `adr/001-what-a-reader-keeps.md` |
 | outline | what the app knows of a counted text without opening the file: the length of each chapter and the contents | `edition.ts` |
+| point | a place reduced to chapter and characters, counted by the rule of the outline at hand; only to measure with, never stored | `sessions/text-length.ts` |
 | position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |
 | note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §5, EVENTS |
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
 | session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
+| running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
 | arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |
 | earlier growth | the growth units of sessions that the reader has deleted, as one sum | `adr/001-what-a-reader-keeps.md` |
 | state | a stored record of which only the latest form is kept, such as a place; the opposite is a fact | `adr/001-what-a-reader-keeps.md` |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
+| recorded event | an event that becomes a fact, one of `RECORDED_EVENTS` | `sessions/recorded-events.ts` |
+| moment | one look at the clock and the time zone of the device; in a stored record only the milliseconds of it | `sessions/moment.ts`, `adr/001-what-a-reader-keeps.md` |
+| touch | whatever shows that the reader is there: a touch, a key, a turned page, or the page coming back to the front | SPEC DEF-11, `sessions/continue-session.ts` |
+| active, idle | active time counts as reading: at most 5 minutes after the last touch. The rest of a session is idle | SPEC DEF-11, `sessions/continue-session.ts` |
+| speed | how many words a minute this reader reads, learned from the sessions; `playbackSpeed` is that of a recording | `sessions/speed.ts` |
 | kind | the description of one sort of stored record or fact: its permanent name, its version and its fields; made with `defineRecord` or `defineFact` | `record.ts` |
 | unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
@@ -208,7 +215,7 @@ The words after the dot, for a new event to reuse:
 | screen | what the reader opens and closes as a whole, such as the shelf or Settings; it has a name, a heading and an entry in the address | ARCHITECTURE §7 |
 | home screen | a screen that is always there, below the others; closing it only puts it back there | `shell.layers` |
 | layer | in the window: what decides which screen lies over which: companion, main, full or sheet, from bottom to top. In the code: core, platform and so on, see Layers above | ARCHITECTURE §7 |
-| part | what the shell loads from a module and draws in its place: a screen, or a section of one | `shell.layers` |
+| part | what the shell loads from a module and draws in its place: a screen, or a section of one. Of a session: what midnight leaves on one day; all its parts count as one session | `shell.layers`, `sessions/continue-session.ts` |
 | movement | something that code moves frame by frame, until it says that it is still; what the style files move is a transition | L11, `shell.motion` |
 | quiet numbers | one switch that hides minutes, days and the calendar | C2, W6 |
 | first screen | what is drawn when the app opens and nothing is remembered: the shelf, for a new reader under the first run. Its script has a limit | PLAN §9.4 |

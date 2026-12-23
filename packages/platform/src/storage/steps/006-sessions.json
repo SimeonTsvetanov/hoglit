@@ -1,0 +1,121 @@
+{
+  "openSession": [
+    {
+      "id": "7f3e9d1c-4b60-4a28-9c57-e0d8b2a6f135",
+      "version": 6,
+      "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "mode": "read",
+      "startedAt": 1798052700000,
+      "endedAt": 1798053330000,
+      "day": "2026-12-23",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "activeSeconds": 570,
+      "idleSeconds": 60,
+      "from": {
+        "chapter": 1,
+        "charactersBefore": 1150,
+        "countingRule": 1,
+        "around": {
+          "before": "wn a large rabbit-hole under the hedge. ",
+          "after": "In another moment down went Alice after it, never once consi"
+        },
+        "progress": 0.1009
+      },
+      "to": {
+        "chapter": 1,
+        "charactersBefore": 10560,
+        "countingRule": 1,
+        "around": {
+          "before": " would be of very little use without my ",
+          "after": "shoulders. Oh, how I wish I could shut up like a telescope! "
+        },
+        "progress": 0.9263
+      },
+      "words": 1760,
+      "wordSeconds": 440,
+      "audioSeconds": 0,
+      "playbackSpeed": null,
+      "appVersion": "0.1.0"
+    }
+  ],
+  "session": [
+    {
+      "id": "296ba7ee-a9f5-417c-8c95-ac44b29f5e0d",
+      "version": 6,
+      "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "mode": "read",
+      "startedAt": 1798062540000,
+      "endedAt": 1798063200000,
+      "day": "2026-12-23",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "activeSeconds": 600,
+      "idleSeconds": 60,
+      "from": {
+        "chapter": 1,
+        "charactersBefore": 1150,
+        "countingRule": 1,
+        "around": {
+          "before": "wn a large rabbit-hole under the hedge. ",
+          "after": "In another moment down went Alice after it, never once consi"
+        },
+        "progress": 0.1009
+      },
+      "to": {
+        "chapter": 2,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": "\"Curiouser and curiouser!\" cried Alice (she was so much surp"
+        },
+        "progress": 0
+      },
+      "words": 1915,
+      "wordSeconds": 480,
+      "audioSeconds": 0,
+      "playbackSpeed": null,
+      "appVersion": "0.1.0"
+    },
+    {
+      "id": "d05b8e27-91fc-4376-a3c4-6e7f1b2d9a08",
+      "version": 6,
+      "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "mode": "read",
+      "startedAt": 1798063200000,
+      "endedAt": 1798063380000,
+      "day": "2026-12-24",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "activeSeconds": 180,
+      "idleSeconds": 0,
+      "from": {
+        "chapter": 2,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": "\"Curiouser and curiouser!\" cried Alice (she was so much surp"
+        },
+        "progress": 0
+      },
+      "to": {
+        "chapter": 2,
+        "charactersBefore": 3320,
+        "countingRule": 1,
+        "around": {
+          "before": "of nine feet high, ",
+          "after": "Poor Alice! It was as much as she could do, lying down on on"
+        },
+        "progress": 0.3046
+      },
+      "words": 620,
+      "wordSeconds": 155,
+      "audioSeconds": 0,
+      "playbackSpeed": null,
+      "appVersion": "0.1.0",
+      "continues": "296ba7ee-a9f5-417c-8c95-ac44b29f5e0d"
+    }
+  ]
+}

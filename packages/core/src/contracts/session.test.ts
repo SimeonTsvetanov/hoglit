@@ -20,6 +20,7 @@ const WRONG_VALUES = listWrongValues({
   from: [undefined, null, "chapter 3"],
   to: [undefined, null, 4],
   words: NO_COUNT,
+  wordSeconds: NO_COUNT,
   audioSeconds: NO_COUNT,
   playbackSpeed: [undefined, 0, -1, "1.5"],
   appVersion: [undefined, ""],

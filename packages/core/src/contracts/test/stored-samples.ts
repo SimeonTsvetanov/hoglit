@@ -76,6 +76,7 @@ export const GOOD_SESSION = {
   from: LOCATOR,
   to: { ...LOCATOR, charactersBefore: 9_731, progress: 0.8 },
   words: 1_510,
+  wordSeconds: 1_080,
   audioSeconds: 0,
   playbackSpeed: null,
   appVersion: "0.1.0",

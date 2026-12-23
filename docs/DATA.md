@@ -30,6 +30,21 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `cover` | may be missing | `{"type":"object","properties":{"fingerprint":{"type":"string","minLength":1},"mediaType":{"type":"string","pattern":"^image\\/[\\w.+-]+$"}},"required":["fingerprint","mediaType"]}` |
 | `outline` | may be missing | `{"type":"object","properties":{"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"chapters":{"minItems":1,"type":"array","items":{"type":"object","properties":{"characters":{"type":"integer","minimum":0,"maximum":9007199254740991},"words":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["characters","words"]}},"contents":{"type":"array","items":{"type":"object","properties":{"title":{"type":"string"},"depth":{"type":"integer","minimum":0,"maximum":9007199254740991},"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"printedPage":{"type":"string","minLength":1}},"required":["title","depth","chapter","charactersBefore"]}}},"required":["countingRule","chapters","contents"]}` |
 
+## `fact`
+
+`FACT` of `core.sessions`, version 5 · a fact: every one is kept, none is changed
+
+| Field | Present | Form |
+|---|---|---|
+| `what` | always | `{"type":"string","minLength":1}` |
+| `at` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `day` | always | `{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]\|\\d\\d[13579][26]\|\\d\\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\\d\|30)\|(?:02)-(?:0[1-9]\|1\\d\|2[0-8])))$"}` |
+| `timeZone` | always | `{"type":"string","minLength":1}` |
+| `utcOffsetMinutes` | always | `{"type":"integer","minimum":-1439,"maximum":1439}` |
+| `details` | always | `{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"$ref":"#/$defs/__schema0"}}` |
+
+`#/$defs/__schema0` is `{"anyOf":[{"type":"string"},{"type":"number"},{"type":"boolean"},{"type":"null"},{"type":"array","items":{"$ref":"#/$defs/__schema0"}},{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"$ref":"#/$defs/__schema0"}}]}`
+
 ## `file`
 
 `FILE` of `core.library`, version 4 · a record: only the latest state is kept
@@ -54,6 +69,30 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `language` | always | `{"type":"string","enum":["en","bg"]}` |
 
+## `openSession`
+
+`OPEN_SESSION` of `core.sessions`, version 6 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `editionId` | always | `{"type":"string","minLength":1}` |
+| `mode` | always | `{"type":"string","enum":["read","listen","readaloud","linked","gamebook"]}` |
+| `startedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `endedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `day` | always | `{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]\|\\d\\d[13579][26]\|\\d\\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\\d\|30)\|(?:02)-(?:0[1-9]\|1\\d\|2[0-8])))$"}` |
+| `timeZone` | always | `{"type":"string","minLength":1}` |
+| `utcOffsetMinutes` | always | `{"type":"integer","minimum":-1439,"maximum":1439}` |
+| `activeSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `idleSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `from` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `to` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `words` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `wordSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `audioSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `playbackSpeed` | always | `{"anyOf":[{"type":"number","exclusiveMinimum":0},{"type":"null"}]}` |
+| `appVersion` | always | `{"type":"string","minLength":1}` |
+| `continues` | may be missing | `{"type":"string","minLength":1}` |
+
 ## `personalSwitch`
 
 `PERSONAL_SWITCH` of `shell.registry`, version 1 · a record: only the latest state is kept
@@ -61,3 +100,27 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | Field | Present | Form |
 |---|---|---|
 | `isOn` | always | `{"type":"boolean"}` |
+
+## `session`
+
+`SESSION` of `core.sessions`, version 6 · a fact: every one is kept, none is changed
+
+| Field | Present | Form |
+|---|---|---|
+| `editionId` | always | `{"type":"string","minLength":1}` |
+| `mode` | always | `{"type":"string","enum":["read","listen","readaloud","linked","gamebook"]}` |
+| `startedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `endedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `day` | always | `{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]\|\\d\\d[13579][26]\|\\d\\d0[48]\|[02468][048]00\|[13579][26]00)-02-29\|\\d{4}-(?:(?:0[13578]\|1[02])-(?:0[1-9]\|[12]\\d\|3[01])\|(?:0[469]\|11)-(?:0[1-9]\|[12]\\d\|30)\|(?:02)-(?:0[1-9]\|1\\d\|2[0-8])))$"}` |
+| `timeZone` | always | `{"type":"string","minLength":1}` |
+| `utcOffsetMinutes` | always | `{"type":"integer","minimum":-1439,"maximum":1439}` |
+| `activeSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `idleSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `from` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `to` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `words` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `wordSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `audioSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `playbackSpeed` | always | `{"anyOf":[{"type":"number","exclusiveMinimum":0},{"type":"null"}]}` |
+| `appVersion` | always | `{"type":"string","minLength":1}` |
+| `continues` | may be missing | `{"type":"string","minLength":1}` |

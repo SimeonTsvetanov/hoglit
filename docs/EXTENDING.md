@@ -581,6 +581,60 @@ Without step 2, pnpm generate says: tea.finished
 Without step 5, pnpm structure says: shell.look
 ```
 
+### A kind of recorded fact
+
+**When.** Something that happens has to be known years later, for a number or for the hedgehog. It is an event first (the
+recipe above), and here `shell.recorder` begins to keep it. All such facts are one kind of record, `fact`, so there is no
+storage step and an older app keeps what it does not know. Reading itself is no such fact: it is a session. A real one to
+read: any name in [recorded-events.ts](../packages/core/src/sessions/recorded-events.ts).
+
+**Step 1.** Its name in the list. It never leaves it again, because facts with it lie on the devices of readers.
+
+```diff
++++ packages/core/src/sessions/recorded-events.ts
+   "look.changed",
++  "tea.finished",
+ ] as const satisfies readonly EventName[];
+```
+
+**Step 2.** One fact as it is stored from today on. The line never changes. An event that later loses or changes a field
+does not compile against it, so whoever reads old facts can rely on their fields.
+
+```diff
++++ packages/core/src/sessions/test/saved-facts.ts
+ export const SAVED_FACTS = {
++  "tea.finished": { cups: 1 },
+```
+
+**Step 3.** Who writes it: the recorder hears the event, in the module plan first.
+
+```diff
++++ docs/architecture/modules.mjs
+-      'companion.renamed', 'look.changed'] }), // answer 1
++      'companion.renamed', 'look.changed', 'tea.finished'] }), // answer 1
+```
+
+```sh
+pnpm generate
+```
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/core/src/sessions app/test/recorded-events
+pnpm generate --check
+```
+
+**Forgotten.** Nothing turns red when the recorder itself does not hear the event before its wave is finished
+([STACK.md](STACK.md), "The generator").
+
+```text
+Without step 1, pnpm typecheck says: '"tea.finished"' does not exist in type
+Without step 2, pnpm typecheck says: Property '"tea.finished"' is missing
+Without step 3, pnpm test app/test/recorded-events says: tea.finished
+```
+
 ### A failure
 
 **When.** Something can go wrong that the reader has to know about. A mistake in our own code is not one: it is thrown and
@@ -1017,7 +1071,6 @@ These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. The interfaces of th
 | A book format | `engine.epub` | 1 |
 | A way to lay out pages | `engine.pages` | 1 |
 | A statistic | `core.metrics` | 1 |
-| A kind of recorded fact | `core.sessions` | 1 |
 | A sound format | `engine.audiofile` | 2 |
 | A voice | `engine.speech` | 3 |
 | A dictionary format | `engine.dictionary` | 3 |

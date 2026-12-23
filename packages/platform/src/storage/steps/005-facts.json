@@ -1,0 +1,64 @@
+{
+  "fact": [
+    {
+      "id": "1def0f04-0efc-4a99-a4a4-f89c43211e34",
+      "version": 5,
+      "what": "book.added",
+      "at": 1797753600000,
+      "day": "2026-12-20",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "details": {
+        "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
+      }
+    },
+    {
+      "id": "5b0c9a3e-2f64-4d0b-9a51-7c1e8f3d2b60",
+      "version": 5,
+      "what": "companion.renamed",
+      "at": 1797753720000,
+      "day": "2026-12-20",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "details": {
+        "name": "Таралежко"
+      }
+    },
+    {
+      "id": "c1d7f0a2-9e35-4b86-8f12-3a6b5d4c7e81",
+      "version": 5,
+      "what": "look.changed",
+      "at": 1797786000000,
+      "day": "2026-12-20",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "details": {
+        "look": "dusk"
+      }
+    },
+    {
+      "id": "83e2b6d4-0a7f-4c19-b5e8-d2f1a9c6047b",
+      "version": 5,
+      "what": "book.finished",
+      "at": 1798345800000,
+      "day": "2026-12-26",
+      "timeZone": "America/New_York",
+      "utcOffsetMinutes": -300,
+      "details": {
+        "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
+      }
+    },
+    {
+      "id": "f94a1c7e-6d28-4e53-a0b7-15c8e3f2d96a",
+      "version": 5,
+      "what": "book.removed",
+      "at": 1798349400000,
+      "day": "2026-12-27",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "details": {
+        "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
+      }
+    }
+  ]
+}

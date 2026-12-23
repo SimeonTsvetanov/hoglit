@@ -2,8 +2,9 @@
 // tables and samples into code; until then it is the only home of most kinds. Its numbers: stored-records-numbers.test.ts.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { defineRecord, EVENTS, locatorField, SESSION_FIELDS } from "@app/core/contracts";
+import { defineRecord, EVENTS, locatorField } from "@app/core/contracts";
 import { BOOK, EDITION, FILE } from "@app/core/library";
+import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
 import { isObject } from "../../scripts/shared/json.ts";
@@ -84,20 +85,13 @@ describe("the page about all stored data", () => {
   });
 });
 
-// Beside the kinds of built modules those whose fields are in core.contracts already, as their owners will describe them.
+// Beside the kinds of built modules the one whose field is in core.contracts already, as its owner will describe it.
 const PLACE = defineRecord({
   name: "place",
   version: 1,
   fields: { locator: locatorField("locator"), movedAt: z.int() },
 });
-const CHECKED_KINDS = [
-  BOOK,
-  EDITION,
-  FILE,
-  defineRecord({ name: "session", version: 1, fields: SESSION_FIELDS }),
-  defineRecord({ name: "openSession", version: 1, fields: SESSION_FIELDS }),
-  PLACE,
-];
+const CHECKED_KINDS = [BOOK, EDITION, FILE, OPEN_SESSION, SESSION, FACT, PLACE];
 
 type Fields = Readonly<Record<string, unknown>>;
 

@@ -228,10 +228,11 @@ One stretch of reading or listening, first while it is open, then closed. Both h
 | `timeZone` | text, such as "Europe/Sofia" | explains the day |
 | `utcOffsetMinutes` | whole number, minutes to add to UTC | gives the local hour without asking a clock |
 | `activeSeconds` | whole number, seconds | the length: nearly every number and all growth come from it |
-| `idleSeconds` | whole number, seconds | shows later whether the rule of 5 minutes was right |
+| `idleSeconds` | whole number, seconds | the time in which the book was open and nothing counted, also while the page was hidden |
 | `from` | place | which part was read |
 | `to` | place | which part was read |
 | `words` | whole number, words really read; skipped ones do not count | the speed, and pages |
+| `wordSeconds` | whole number, seconds | the active time on the pages of those `words`, for the speed: the page that is open at the end has time and no words |
 | `audioSeconds` | whole number, seconds of the recording | how much was heard: at double speed twice `activeSeconds` |
 | `playbackSpeed` | number, 1 for the speed of the recording; null when nothing was played | the average speed of listening |
 | `appVersion` | text | finds what a mistake of ours has touched |
@@ -243,6 +244,7 @@ One stretch of reading or listening, first while it is open, then closed. Both h
   reading in it ("Two windows, and a crash at any moment"). Only an app that dies between the step and the event sends no
   event; no number is lost, because numbers come from the fact.
 - **Midnight.** The session is closed and the next one opened at once with `continues`. So a session never spans two days.
+  Days on which the book only lay open make no session: the next one then begins with today, and their idle time is not kept.
 
 ```json openSession
 {
@@ -278,6 +280,7 @@ One stretch of reading or listening, first while it is open, then closed. Both h
     "progress": 0.9263
   },
   "words": 1760,
+  "wordSeconds": 440,
   "audioSeconds": 0,
   "playbackSpeed": null,
   "appVersion": "0.1.0"
@@ -315,6 +318,7 @@ One stretch of reading or listening, first while it is open, then closed. Both h
     "progress": 0
   },
   "words": 1915,
+  "wordSeconds": 480,
   "audioSeconds": 0,
   "playbackSpeed": null,
   "appVersion": "0.1.0"
@@ -481,7 +485,7 @@ W1-32.
 | `books.abandoned` | started, with neither a `book.finished` nor `book.isFinished`: `session.editionId`, `edition.bookId`, `session.day`, `fact.what`, `fact.details` | yes |
 | `words.read` | `session.words` | yes |
 | `pages.estimated` | `session.words` | yes |
-| `speed.words` | `session.words`, `session.activeSeconds`, `session.mode` | yes |
+| `speed.words` | `session.words`, `session.wordSeconds`, `session.mode` | yes |
 | `speed.playback` | `session.playbackSpeed`, `session.audioSeconds` | 0 until listening, wave 2 |
 | `sessions.count` | `session.id`, `session.continues`: parts of one count once | yes |
 | `sessions.longest` | `session.id`, `session.continues`, `session.activeSeconds` | yes |
@@ -491,7 +495,7 @@ W1-32.
 | `notes.made` | `fact.what` = `note.changed`, `fact.details` | 0 until notes, wave 3 |
 | `book.daysToFinish` | the first `session.day` of the book: `session.editionId`, `edition.bookId`; and the first `fact.day` of its `book.finished`: `fact.what`, `fact.details` | yes |
 | `book.timeSpent` | `session.activeSeconds`, `session.editionId`, `edition.bookId` | yes |
-| `book.timeLeft` | `edition.outline`, `place.locator`, and the speed: `session.words`, `session.activeSeconds`, `session.mode` | yes |
+| `book.timeLeft` | `edition.outline`, `place.locator`, and the speed: `session.words`, `session.wordSeconds`, `session.mode` | yes |
 | `growth.units` | `session.activeSeconds`, `session.day`, `earlierGrowth.tenths` | yes |
 | `growth.level` | as `growth.units`: `session.activeSeconds`, `session.day`, `earlierGrowth.tenths` | yes |
 
@@ -616,7 +620,7 @@ take two bytes. As JSON text:
 
 | What | How many | Bytes each | Bytes a year |
 |---|---|---|---|
-| `session` | 3 × 365 = 1,095 | 950, of them 400 for the words around two places | 1,040,000 |
+| `session` | 3 × 365 = 1,095 | 970, of them 400 for the words around two places | 1,060,000 |
 | `edition` | 50 | 400 + 40 chapters × 35 + 40 entries × 105 = 6,000 | 300,000 |
 | `fact` | 50 × 3: added, finished, removed | 250 | 37,500 |
 | `book`, `file`, `place`, `readingSettings` | 50 of each | 270 + 100 + 380 + 210 = 960 | 48,000 |
@@ -633,7 +637,8 @@ as much, if each is as small as the plain "Alice" (190 KB): the books fill the s
 | Sample | Checked by | Why |
 |---|---|---|
 | book, edition, file | the kinds of `core.library` | W1-10 has built them |
-| open session, session, and the `Locator` of the place | the schemas of `core.contracts`, which also has the fields of an edition | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
+| open session, session, fact | the kinds of `core.sessions` | W1-22 has built them |
+| the `Locator` of the place | its schema in `core.contracts`, which also has the fields of an edition and of a session | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
 | all others | their table on this page, field by field | each belongs to one module of a later task. A schema in `core.contracts` now would be a second home for it |
 
 A later task copies its table into a `defineRecord` or `defineFact` and its sample into the saved copy of its storage

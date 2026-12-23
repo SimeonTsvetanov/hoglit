@@ -123,7 +123,7 @@ list. Interface names other than `BookOpener` and `PageRenderer` are working nam
 | a place to export to | `ExportTarget` | `features/noteexport/targets/` | export kit: 100 notes out and compared, against recorded answers of the service |
 | a file for another reader | `Converter` | `core.convert` | converter kit (the file is valid and complete); by hand before a release: opened on the Picco and the Kindle |
 | a statistic | `Metric` | `core.metrics/<name>.ts` | metric kit: same facts, same number, any order |
-| a kind of recorded fact | fact schema | `core.sessions` | old facts still read (§5) |
+| a kind of recorded fact | a name in `RECORDED_EVENTS` | `core.sessions` | one saved fact of each still fits its event (type check, §5) |
 | a hedgehog item or gift | item row (data, not code) | `core.items` | item kit: has art, name in every language, a way to earn it |
 | a look (day, evening, E-ink) | token file, a word in `LOOKS`, an `@import` | `shell.look` | same names as every other look, no colour outside a look file; contrast check on every screen |
 | a language | its code in `APP_LANGUAGES`; per module `words/<lang>.json` and one line in its `defineWords` | each module | a missing file or text does not compile |

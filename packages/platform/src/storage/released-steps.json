@@ -5,7 +5,9 @@
     "002-language.json": "10de73eb2265eb084b75fbc20e08971835293a51605db3d211ba95de01f40ff0",
     "002-language.ts": "aeac86b8fb1bb24fd5b3bb61b2eeb06398b21ad6801ae4adad1b7a9c1e92660b",
     "003-first-run.json": "c5fbd2f861824e995a109cfb12fcf48a3515d87d6ede64bc876ae5dc539546d4",
-    "003-first-run.ts": "3940d8a7f58d4fbbb64f76e502b52714c04cdeb3dd7e89a433e2a1763dca4a0d"
+    "003-first-run.ts": "3940d8a7f58d4fbbb64f76e502b52714c04cdeb3dd7e89a433e2a1763dca4a0d",
+    "005-facts.json": "924104d505abf01b006d1c316dbe4fc8dab6656613b5403a08d329f96f514cb8",
+    "005-facts.ts": "bb58d6a98962ec2462137855be6b26e3cb452138156e31e97cbb3d627e5853e1"
   },
-  "waitForFirstBook": ["004-books"]
+  "waitForFirstBook": ["004-books", "006-sessions"]
 }

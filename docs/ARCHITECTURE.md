@@ -267,7 +267,7 @@ Three parts that do not know each other:
 
 **What one session holds:** id, edition, mode (`read`, `listen`, `readaloud`, `linked`, `gamebook`),
 start and end time, the local day and time zone at that moment, active seconds, idle seconds,
-`Locator` from and to, words and audio seconds passed, playback speed, app version, format version of
+`Locator` from and to, words and the seconds spent on them, audio seconds passed, playback speed, app version, format version of
 the record. It is saved every 30 seconds while open, so a crash loses at most half a minute. Which
 device it was is not stored: all sessions of one storage come from one device. The first backup or
 sync makes a random number for the device and writes it into the copies that leave it. In the storage a missing number means

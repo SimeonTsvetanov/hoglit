@@ -85,7 +85,7 @@ export const MODULES = [
   m('core.text', 'Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5', ['core.contracts']), // answer 16
   m('core.pagebreak', 'Decides where a page may end: plain fill first, sentence or clause ends from wave 3', ['core.text']),
   m('core.library', 'Metadata clean-up, series, text and audio editions of one book, sorting, search', ['core.contracts']),
-  m('core.sessions', 'What counts as active reading or listening; reading speed and time left', ['core.contracts']),
+  m('core.sessions', 'What counts as active reading and, from wave 2, listening; reading speed and time left', ['core.contracts']),
   m('core.metrics', 'One small named query per number: day, week, month, year, total, book, author, hour, mode', ['core.sessions', 'core.companion']), // answer 1
   m('core.companion', 'Growth curve, 100 levels and stars after them, six ages; the highest level reached never falls; from wave 4 it alone decides the gift of each level, the finds from the sea between levels and the earned currency', ['core.sessions']), // answer 16
   m('core.items', 'Only the catalogue of things for the room: permanent code, kind of place, how it is received', ['core.contracts'], { wave: 4 }),
@@ -131,7 +131,9 @@ export const MODULES = [
   // ── Shell ─────────────────────────────────────────────────────────────────
   m('shell.registry', 'List of modules and their switches; loads a module when first needed', ['core.contracts', 'core.entitlements', 'shell.events']),
   m('shell.events', 'The event bus', ['core.contracts']),
-  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { emits: ['session.ended'], hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed from wave 3', 'companion.grew from wave 4', 'room.changed from wave 4', 'companion.renamed', 'look.changed'] }), // answer 1
+  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { emits: ['session.ended'],
+    hears: ['session.ended', 'book.added', 'book.removed', 'book.finished', 'note.changed from wave 3', 'companion.grew from wave 4', 'room.changed from wave 4',
+      'companion.renamed', 'look.changed'] }), // answer 1
   m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.registry', 'shell.events'], { emits: ['book.added'] }), // answer 1
   m('shell.panes', 'One page or two, and where each stands in the window; the hinge between them, swapping the sides', ['platform.window', 'platform.storage']),
   m('shell.layers', 'Library below, reader and player above, sheets on top; the Back button', ['shell.registry', 'shell.motion', 'shell.panes', 'shell.look', 'shell.words']),

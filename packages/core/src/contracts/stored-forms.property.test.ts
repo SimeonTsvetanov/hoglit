@@ -96,6 +96,7 @@ const anySession = {
   from: anyLocator,
   to: anyLocator,
   words: count,
+  wordSeconds: count,
   audioSeconds: count,
   playbackSpeed: fc.option(
     fc.double({ min: 0, minExcluded: true, noNaN: true, noDefaultInfinity: true }),

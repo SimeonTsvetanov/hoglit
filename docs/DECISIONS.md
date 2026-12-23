@@ -1125,3 +1125,49 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   because its page is cut off half-way. Seen in 3 of about 90 tries on one busy processor, always within half a second
   after the last old window closed. It made a test hang, which now asks the worker and opens no window; the app is
   unchanged. W1-24, which changes the version in every open window, has to look at this.
+- 2026-12-23 · W1-10, `core.library` and the lock on storage steps. (1) A title is made fit to be shown: one line, at most 500
+  characters, without control characters, characters that change the direction of writing, and HTML signs and tags left in.
+  Without one the book is called as its file, without the ending of its format, and as a last resort "?". (2) "Tolstoy, Leo"
+  stays as the file writes it. (3) The order of titles is that of the letters in Unicode after capitals, accents and
+  punctuation are taken away, not that of `Intl.Collator`: numbers by their size, Latin, then Cyrillic; "ѝ" is "и", "ё" is "е",
+  "й" is a letter of its own, "ø" is "o" and "æ" is "ae". "The", "A" and "An" as a word in front do not count. (4) A series stands where its name belongs, its books
+  by their number, those without one last. (5) The search wants each typed word as a part of the title, an author or the
+  series, in any order, compared in the same form. (6) Order and search leave out what was taken off the shelf. (7) `book`,
+  `edition` and `file` begin with one storage step, 004. (8) A released step has its fingerprint in `released-steps.json`, by
+  `pnpm steps:record`; a step that is not there and no empty draft fails the tests. Steps that only a book makes anyone write, today
+  004, stand there in a list of their own and may change until a format engine wakes up; then the tests are red until they
+  are recorded, and the privacy page has to name their kinds. (9) `app/test/stored-kinds.test.ts` looked for the saved copies
+  under keys that the storage does not use, so it opened none of them. It is repaired and now counts what it opens.
+  · (1) core has no words, and the name of the file is the only one the reader knows. (2) "Peter Smith, John Doe" are two
+  people, "Martin Luther King, Jr." is one: no rule about the comma holds. (3) a collator differs between browsers, versions
+  and languages, so the shelf would change by itself; no language is asked for the articles, because many files name a wrong
+  one. (4) otherwise a series would lie all over the shelf. (5) nobody types accents and curly quotation marks on a phone.
+  (6) a removed book keeps its record, and one forgotten filter would show it. (7) an import writes all three. (8) WAVE-1 §4
+  says that a step is frozen by the task with which the live app first writes its kind; until then W1-02 may correct it.
+  Not checked: the speed on a real phone; the search in scripts other than Latin, Cyrillic and Greek beyond made-up texts.
+- 2026-12-23 · W1-22, `core.sessions`. (1) The count keeps how much longer time counts, not the moment of the last touch. (2)
+  A session is cut at midnight and its day never goes back; a flight into the next day cuts it where it was last counted, and
+  the days between, on which a book only lay open, make no session. (3) Time while the page is hidden is idle. (4) The words of
+  a turned page count when it was open long enough to read them at 1,000 words a minute; a jump and the way back count none. A
+  page that was left for another before its words counted goes on when the reader comes straight back to it. (5) A new reader
+  reads 238 words a minute, which weigh like ten minutes; each session of 40 to 1,000 words a minute then counts by its
+  length. (6) "To the end of the chapter" ends at the next entry of the contents, whatever its depth. (7) No session is too
+  short to be kept. (8) `RECORDED_EVENTS` names the events that become facts, and a saved fact of each has to fit its event for
+  ever, by its type. (9) `fact` begins with step 005, recorded now; the sessions with 006, which waits for the first book. The
+  privacy page names `fact` when `shell.recorder` is there (W1-25); a test then asks for it. (10) Reading only: listening
+  comes with wave 2, and the line of the module says so. (11) A session has one more field than the page of W1-04 had,
+  `wordSeconds`: the active time on the pages whose words were counted. The speed is `words` through this.
+  · (1) a clock set back would otherwise let an hour without a touch count. (2) a later journey moves no reading, and a clock
+  set wrong by years would make thousands of records. The price: a clock that is days ahead for a moment leaves the rest of
+  that session on the later day. (3) `Session` in `core.contracts` calls idle all time in which nothing counts. (4) nobody reads
+  four times as fast as the average, and a look at a footnote is no reason to lose a page. Only the last page left is
+  remembered: who looks two pages back loses the words of one. (5) the average of adults with English non-fiction in Brysbaert
+  2019, as the forge's research gives it. Fiction is 260; for Bulgarian the same research derives 230 and 215 from the length of
+  the words. So for an average reader 238 is wrong by about a tenth, and in Bulgarian the first time left is too short. No threshold
+  is needed at which the app begins to know. (6) one file often holds several chapters and one chapter several files; without
+  contents it is the end of the book (E-16). (7) what was not recorded can never be recovered. (8) one kind holds them all, so
+  its locked step cannot tell which facts exist. (9) `docs/STACK.md` asked for the step, and the page says only what is true
+  today. (10) nothing can play sound before wave 2; the line is one more case of answer 16. (11) the page that is open at the
+  end is never turned and has no words. With its minutes a reader of 238 words a minute who reads for ten and leaves the book
+  open was learned as 156, and more sessions did not correct it. Step 006 may still change, and what was not recorded cannot be
+  recovered. Not checked: the study itself, which could not be opened from here; any measured speed in Bulgarian.
