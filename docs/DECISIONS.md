@@ -1797,3 +1797,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   · (1) the reading screen, the place and the session are there. (2) One file alone could change together with its event, unseen.
   (3) the owner published the page without one, and a page that is silent about the books would be untrue. (4) removing a book is
   W1-45. (5) the owner wants a book on his phone today, and the checks afterwards.
+- 2026-12-24 · W1-45, a book leaves the shelf. (1) The whole line below a cover, "New ⋮", leads to "More", an alert with the title and
+  one action. (2) The six seconds run on the shelf alone; a second removal or an import ends them. The note waits while a pointer or
+  the keyboard is on it. (3) A removal that was cut off is finished by the next one. (4) A button in Settings asks the browser again.
+  (5) "There is nothing to set here yet" is gone: the shelf always has a section. · (1) three covers stand beside each other, and an
+  alert has a frame already; sheets have none yet. (2) the same file may be among those that are added. (4) installing alone brings
+  no promise (ADR 003), and Chrome answers at once. Known: another window that shows the shelf learns of a removal at its next start.

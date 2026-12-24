@@ -17,10 +17,11 @@ export const featureLibrary = defineModule({
     "shell.import",
     "shell.layers",
     "shell.look",
+    "shell.recorder",
     "shell.words",
   ],
   switchedOff: "never",
-  emits: [],
+  emits: ["book.removed"],
   hears: {
     "book.added": () => import("./hear-events.ts").then((file) => file.showNewBook),
     "position.changed": () => import("./hear-events.ts").then((file) => file.showNewPlace),
@@ -28,8 +29,10 @@ export const featureLibrary = defineModule({
   },
   slots: {
     "main.shelf": () => import("./ui/shelf-screen.tsx").then((file) => file.ShelfScreen),
+    "alert.book": () => import("./ui/book-alert.tsx").then((file) => file.BookAlert),
     "app.has-book": () => import("./has-book.ts").then((file) => file.hasBook),
   },
+  settings: () => import("./ui/space-section.tsx").then((file) => file.SpaceSection),
   words: libraryWords,
   publicWords: { sentence: "public.sentence", questions: [] },
 } satisfies Feature);

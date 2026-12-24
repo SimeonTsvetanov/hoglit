@@ -1,12 +1,5 @@
 /* The progress and the answers of an import (import-panel.tsx). */
 @layer components {
-  /* On top of the bar with the buttons and not in it: the bar cannot rise above the upper edge of the water. */
-  .library-import-place {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 100%;
-  }
-
   .library-import {
     /* Its buttons stand on a panel, and not on the water. */
     --look-alt: var(--look-alt-on-panel);

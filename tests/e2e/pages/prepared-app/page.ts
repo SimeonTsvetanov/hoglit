@@ -5,8 +5,9 @@
 import "../../../../app/src/app.css";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
-import { eraserPort, type StorageBody, storagePort } from "@app/platform/storage";
+import { eraserPort, type StorageBody, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
+import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
 import { DORMANT } from "../../../../app/src/dormant.ts";
@@ -81,6 +82,7 @@ const registry = startRegistry({
     filesPort.bind(createWebFiles()),
     storagePort.bind(storage),
     eraserPort.bind(storage),
+    storedFilesPort.bind(createMemoryFiles()),
     windowPort.bind(createWebWindow()),
   ],
   dormant: DORMANT,

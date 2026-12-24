@@ -1,9 +1,6 @@
 // The texts of a failure with its values in their places. Which code has which values: VALUES_IN_WORDS of core.contracts.
 import type { AppLanguage, Failure, SentenceValues } from "@app/core/contracts";
-
-const KILOBYTE = 1024;
-/** The units a size is written in, from the smallest. The browser knows their names. */
-const UNITS = ["kilobyte", "megabyte", "gigabyte"] as const;
+import { writeBytes } from "../words/index.ts";
 
 /** How a language puts a name into a sentence. */
 const QUOTES = {
@@ -62,20 +59,4 @@ function writeNames(names: readonly string[], language: AppLanguage): string {
   const [before, after] = QUOTES[language];
   const quoted = names.map((name) => `${before}${name === "" ? NAMELESS : name}${after}`);
   return new Intl.ListFormat(language).format(quoted);
-}
-
-/** Writes a size as "12.6 MB". One of a few bytes counts as 0.1 kB: "0 kB" would say that there is nothing. */
-function writeBytes(bytes: number, language: AppLanguage): string {
-  let size = bytes === 0 ? 0 : Math.max(bytes / KILOBYTE, 0.1);
-  let unit = 0;
-  // Compared as it will be written, with one decimal: else a little less than 1 GB would stand there as "1,024 MB".
-  while (Math.round(size * 10) / 10 >= KILOBYTE && unit < UNITS.length - 1) {
-    size /= KILOBYTE;
-    unit += 1;
-  }
-  return new Intl.NumberFormat(language, {
-    style: "unit",
-    unit: UNITS[unit],
-    maximumFractionDigits: 1,
-  }).format(size);
 }

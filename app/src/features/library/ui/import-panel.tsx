@@ -43,7 +43,7 @@ export function ImportPanel({
   return (
     // Always there, and empty most of the time: a screen reader only speaks of what changes in a place it knows already.
     // Not atomic: with every new file it would say the heading and the button again.
-    <div className="library-import-place" role="status" aria-atomic="false">
+    <div role="status" aria-atomic="false">
       {isShown && (
         <section
           className={`library-import${leaves ? " library-import--leaves" : ""}`}

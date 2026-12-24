@@ -34,6 +34,10 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `NO_SPACE_FOR_BOOK` | `shell.import` | bg | Няма достатъчно място за тази книга и тя не е добавена. Нужни са ѝ {needed}, а книгите в приложението вече заемат {used}. | Освободи място на устройството и я добави отново. Каквото имаше досега, не е засегнато. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | en | The app was closed while it was adding books. These did not arrive: {names}. | Add them again. What was added before is still there. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | bg | Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}. | Добави ги отново. Добавеното преди тях си е на място. |
+| `BOOK_STILL_OPEN` | `feature.library` | en | This book is open in another window, so it stays on your shelf. | Close it there and remove it again. |
+| `BOOK_STILL_OPEN` | `feature.library` | bg | Тази книга е отворена в друг прозорец и затова остава на рафта ти. | Затвори я там и я махни отново. |
+| `BOOK_NOT_REMOVED` | `feature.library` | en | The book is still on your shelf, because something went wrong in the app. | Close the app, open it again and try once more. |
+| `BOOK_NOT_REMOVED` | `feature.library` | bg | Книгата още е на рафта ти, защото нещо в приложението се обърка. | Затвори приложението, отвори го отново и опитай пак. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |

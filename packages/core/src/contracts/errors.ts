@@ -41,6 +41,10 @@ export const ERROR_CODES = {
   NO_SPACE_FOR_BOOK: "shell.import",
   /** The app was closed in the middle of an import, and these files have to be added again. */
   BOOKS_NOT_ARRIVED: "shell.import",
+  /** The book stays on the shelf, because a window has it open. */
+  BOOK_STILL_OPEN: "feature.library",
+  /** The book stays on the shelf, because of a mistake of ours. */
+  BOOK_NOT_REMOVED: "feature.library",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** There is no connection, and this page beside the app was never opened here before (app/build/not-kept-note.ts). */

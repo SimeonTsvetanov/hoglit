@@ -1,26 +1,25 @@
 # shell.import
 
 ## What it is for
-The one way in for every book. It takes picked or dropped files one after another, finds the engine that knows each by
-its content, keeps the original and the cover, counts the text, writes the records, and says what became of each. A file
-that is refused changes nothing, and what a killed app has left is finished or named at the next start. It draws
-nothing: it answers with codes.
+The one way in for every book. It takes picked or dropped files one after another, finds the engine that knows each by its
+content, keeps the original and the cover, counts the text, writes the records, and says what became of each. A refused file
+changes nothing; what a killed app has left is finished or named at the next start. It draws nothing: it answers with codes.
 
 ## Its door
 `app/src/shell/import/index.ts`.
 - `importBooks`: files in, one `ImportAnswer` for each out: added, already there, or refused with a failure. `ImportOptions`:
   a screen can hear the `ImportProgress` and stop after the file that is under way.
-- `useCanImport`: whether any engine that is on opens a book. Without one, offer no way to add.
-- `finishLeftImports`, for `show-app.tsx` alone: clears up at the start. `claimShelf`: keeps imports out for as long as needed.
+- `useCanImport`: whether any engine that is on opens a book. `isInstalled`: whether the app has a window of its own.
+- `finishLeftImports`, for `show-app.tsx` alone: clears up at the start. `claimShelf`, `waitForShelf`: keep imports out;
+  `removeUnnamed`, only while they are out: frees the space of files that no record names.
 - `ARRIVAL`, `PERSISTENCE_REQUEST`: the kinds, with `Arrival` and `PersistenceRequest`. `shellImport`: the manifest.
 
 ## Hears and sends
 Sends `book.added`, once for each book that is new on the shelf or back on it, after all of it is kept.
 
 ## Data it owns
-The kinds `arrival`, a file on its way, and `persistenceRequest`
-([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `book`, `edition` and `file` of
-`core.library`, and the bytes in `platform.storage`.
+The kinds `arrival`, a file on its way, and `persistenceRequest` ([why](../../../../docs/adr/001-what-a-reader-keeps.md)). It
+also writes `book`, `edition` and `file` of `core.library`, and the bytes in `platform.storage`.
 
 **The order of writing** keeps the shelf whole, whenever the app ends: arrival, bytes, fingerprint in the arrival,
 cover, `edition`, `book`, `file`, event, arrival away. A failure takes back what came before it, and the arrival says

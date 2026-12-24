@@ -27,8 +27,8 @@ The component is a `<section>` with an `<h2>`, named by it (`aria-labelledby`), 
 a failure itself, beside what was pressed. `feature.onboarding` has the example to copy.
 
 The sections stand in the order of `MODULES`, which has to follow W5: Look, Numbers, Reading, E-ink reader, Language;
-Privacy is last. A module that is off has none. One that fails to load leaves a note with "Try
-again" in its place, and the others stay.
+Privacy is last, and the space that the books use comes first so far (`feature.library`). A module that is off has
+none. One that fails to load leaves a note with "Try again" in its place, and the others stay.
 
 ## How to remove it
 Delete the folder, its spec `tests/e2e/pages/prepared-app/settings.spec.ts` and its two lines in `app/src/modules.ts`,

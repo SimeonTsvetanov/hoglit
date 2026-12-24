@@ -19,7 +19,6 @@ test("the language is chosen in its own section, in every open screen, and is ke
   await openSettings(page);
   const section = settings(page).getByRole("region", { name: "Language" });
   await expect(section.getByRole("heading", { level: 2, name: "Language" })).toBeVisible();
-  await expect(settings(page)).not.toContainText("There is nothing to set here yet.");
   await section.getByRole("button", { name: "Български" }).click();
   await expect(settings(page).locator("h1")).toHaveText("Настройки");
   await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Рафт");
@@ -47,12 +46,6 @@ test("a section that does not load says so in its place, and can be tried again"
   await expect(settings(page).getByRole("alert")).toHaveCount(0);
 });
 
-test("without any section Settings says that there is nothing to set", async ({ page }) => {
-  await openSettings(page, "?without=feature.onboarding&without=feature.help");
-  await expect(settings(page)).toContainText("There is nothing to set here yet.");
-  await expect(settings(page).locator("[data-part]")).toHaveCount(1); // the screen itself
-});
-
 test("a build without Settings has no button that leads there", async ({ page }) => {
   await page.goto("/prepared-app/?without=feature.settings#main.shelf");
   await expect(title(page)).toHaveText("Shelf");
@@ -69,5 +62,5 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
   await page.getByRole("button", { name: "Settings" }).click();
   // First the section, which loads after the screen: a count that looks earlier would miss one too many.
   await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();
-  await expect(settings(page).locator("[data-part]")).toHaveCount(2); // the screen itself and Privacy
+  await expect(settings(page).locator("[data-part]")).toHaveCount(3); // the screen itself, Space and Privacy
 });

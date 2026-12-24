@@ -9,7 +9,8 @@ book, and a killed app loses at most 30 seconds of it. What counts as reading is
 - `openBook(context, { editionId, from })`: for a reading screen, with the context of this module
   (`context.contextOf("shell.recorder")`). Its `OpenBook` has `tell`, for each `ReaderMove`, `msOnPage` and `close`. None waits or fails.
 - `deleteHistory(context)`: "Delete my reading history". Only `feature.help` calls it, which asks first; lint keeps it so.
-- `startRecorder`: for `show-app.tsx` alone. `shellRecorder`: the manifest.
+- `isBeingRead(context, editionIds)`: whether any window reads in them. `startRecorder`: for `show-app.tsx` alone.
+  `shellRecorder`: the manifest.
 
 ## Hears and sends
 Hears every name in [`RECORDED_EVENTS`](../../../../packages/core/src/sessions/recorded-events.ts): each becomes one fact.
@@ -32,8 +33,7 @@ None: what was not recorded can never be recovered.
 - **Something else a reader does:** a kind of `Seen` in `core.sessions`, and in `ReaderMove`.
 
 Files: `open-book.ts` the timer, `session-keeper.ts` the count, `open-session.ts` the stores, `session-claims.ts` their claims,
-`left-sessions.ts` the next start, `delete-history.ts` the deletion, `what-goes.ts` its choice, `deletion-count.ts` how often,
-`tools.ts` clock and ids. `test/reader-window.ts`: a window with a clock for tests.
+`left-sessions.ts` the next start, `delete-history.ts` the deletion, `what-goes.ts` its choice, `deletion-count.ts` how often.
 
 ## How to remove it
 It cannot be removed: growth and every number come from what it writes.

@@ -12,7 +12,7 @@ at once. No library stands behind it: the texts are flat, and looking up a key n
   shows a failure. `Say`: the type of `say`.
 - For the shell only: `startWords` and `WordsContext`, which `show-app.tsx` uses once; `useAppWords` and `Words`, with
   which `shell.layers` loads the texts of a part beside its code. `LANGUAGE`: how the choice is stored.
-- `shellWords`: the manifest. `wordsWords`: its own texts.
+- `writeBytes(bytes, language)`: a size, such as "12.6 MB". `shellWords`: the manifest. `wordsWords`: its own texts.
 
 ## Hears and sends
 Nothing. Its own failure is `WORDS_NOT_LOADED`: some texts did not come, and nothing has changed.
@@ -32,7 +32,7 @@ from the thing to its key. `pnpm test` finds a key that nobody uses, a failure w
 loads another file than its own.
 **A language.** Its code in `APP_LANGUAGES` (`core.contracts`). The compiler then asks every `defineWords` for its line, and
 each line for its file and its texts.
-**Numbers, dates, plurals.** Not needed yet. They come with the first screen that has one, from the browser's own `Intl`.
+**Dates, plurals.** Not needed yet. They come from the browser's own `Intl`, as in `write-bytes.ts`.
 
 `words-store.ts` decides, `loaded-texts.ts` remembers, `language.ts` names the languages, `use-words.ts` is all of React.
 

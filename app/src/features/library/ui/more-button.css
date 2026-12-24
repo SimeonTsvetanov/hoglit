@@ -1,0 +1,43 @@
+/* The line below a cover (more-button.tsx). */
+@layer components {
+  .library-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--space-1);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block-end: var(--library-covered-height);
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 2px;
+    }
+
+    & > span {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .library-more-dots {
+    flex: none;
+    block-size: 1rem;
+    /* A little away from the edge, under the corner of the cover. */
+    margin-inline-end: var(--space-1);
+    fill: currentcolor;
+  }
+}

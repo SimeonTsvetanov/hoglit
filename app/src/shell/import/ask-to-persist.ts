@@ -36,6 +36,6 @@ function wasAsked(
 }
 
 /** Tells whether the app runs in a window of its own and not in a tab, as `display` in the web manifest asks. */
-function isInstalled(): boolean {
+export function isInstalled(): boolean {
   return matchMedia("(display-mode: standalone)").matches;
 }

@@ -32,7 +32,17 @@ export interface ShelfStore {
   readonly reload: () => Promise<void>;
   /** Reads the place of one edition anew, and nothing else: this comes with every page that is turned. */
   readonly reloadPlace: (editionId: string) => Promise<void>;
+  /** Arranges what is known anew, without reading: a book was hidden, or shows again. */
+  readonly rearrange: () => void;
 }
+
+/** The books that no shelf shows, although their records say that they stand there: the reader has just removed them. */
+const hiddenBooks = new Set<string>();
+
+const withoutHidden = (records: ShelfRecords): ShelfRecords => ({
+  ...records,
+  books: records.books.filter(({ id }) => !hiddenBooks.has(id)),
+});
 
 /** Creates the store. It has read nothing before the first `reload`. */
 export function createShelfStore(storage: StoragePort): ShelfStore {
@@ -41,13 +51,11 @@ export function createShelfStore(storage: StoragePort): ShelfStore {
   let failures: readonly Failure[] = [];
   let underWay: Promise<void> | undefined;
   let isOutdated = false;
-  const subscribers = createSubscribers((cause) => {
-    console.error("A function given to subscribe of the shelf failed. Repair it:", cause);
-  });
+  const subscribers = createSubscribers(reportSubscriber);
 
   const show = (next: ShelfRecords): void => {
     records = next;
-    const shelf = arrangeShelf(next);
+    const shelf = arrangeShelf(withoutHidden(next));
     view = {
       state: "read",
       shelf: view.state === "read" ? keepUnchanged(shelf, view.shelf) : shelf,
@@ -100,7 +108,14 @@ export function createShelfStore(storage: StoragePort): ShelfStore {
     });
   };
 
-  return { current: () => view, subscribe: subscribers.add, reload, reloadPlace };
+  const rearrange = (): void => {
+    if (records !== undefined) show(records);
+  };
+  return { current: () => view, subscribe: subscribers.add, reload, reloadPlace, rearrange };
+}
+
+function reportSubscriber(cause: unknown): void {
+  console.error("A function given to subscribe of the shelf failed. Repair it:", cause);
 }
 
 /** Reads all that the shelf is made of, or returns `undefined` when the storage refuses a part of it. */
@@ -159,4 +174,11 @@ export function followChanges(shelf: ShelfStore): () => void {
 /** Tells every drawn shelf of a change, and waits until each has read it. */
 export async function tellShelves(change: (shelf: ShelfStore) => Promise<void>): Promise<void> {
   await Promise.all([...drawnShelves].map(change));
+}
+
+/** Takes a book out of sight on every shelf, or shows it again. Nothing is stored. */
+export function hideBook(bookId: string, isHidden: boolean): void {
+  if (isHidden) hiddenBooks.add(bookId);
+  else hiddenBooks.delete(bookId);
+  for (const shelf of drawnShelves) shelf.rearrange();
 }

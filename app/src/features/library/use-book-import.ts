@@ -4,6 +4,7 @@ import { filesPort } from "@app/platform/files";
 import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { openScreen } from "../../shell/layers/index.ts";
 import { type BookImport, createBookImport, type ImportView } from "./book-import.ts";
+import { endRemoval } from "./removal.ts";
 
 /** What the screen needs to let the reader add books. */
 interface BookImportControls extends Pick<BookImport, "stop" | "close"> {
@@ -34,7 +35,7 @@ export function useBookImport(
       receive: (delivery) => {
         // The answers stand on the shelf, and something may have been dropped on Settings.
         if (shelfPart.current?.closest("[inert]")) openScreen("main.shelf");
-        void bookImport.add(delivery);
+        void endRemoval().then(() => bookImport.add(delivery));
       },
       hover: setIsDropNear,
     });
@@ -43,9 +44,10 @@ export function useBookImport(
     view: useSyncExternalStore(bookImport.subscribe, bookImport.current),
     isDropNear,
     pick: () => {
-      void files
-        .pick({ several: true })
-        .then((picked) => bookImport.add({ files: picked, refused: [] }));
+      void files.pick({ several: true }).then(async (picked) => {
+        await endRemoval();
+        return bookImport.add({ files: picked, refused: [] });
+      });
     },
     stop: bookImport.stop,
     close: bookImport.close,

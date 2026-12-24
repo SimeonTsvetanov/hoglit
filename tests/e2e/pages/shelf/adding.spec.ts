@@ -73,7 +73,7 @@ test("each of several files gets its own answer, the refused one first", async (
   await expect(answersOn(shelf).nth(2)).toContainText("On your shelf");
 
   // The panel around them says it all in its turn; an alert of its own would interrupt that, without the name of the file.
-  await expect(shelf.getByRole("status")).toContainText("cannot open this kind of file");
+  await expect(shelf.getByRole("status").first()).toContainText("cannot open this kind of file");
   await expect(shelf.getByRole("alert")).toHaveCount(0);
 
   await shelf.getByRole("button", { name: "Close" }).click();

@@ -8,8 +8,8 @@ import { openBook } from "../open-book.ts";
 import { useCoverPicture } from "../use-cover-picture.ts";
 import { libraryWords } from "../words.ts";
 import { BookCover } from "./book-cover.tsx";
-import { BookState } from "./book-state.tsx";
 import { CoverButton } from "./cover-button.tsx";
+import { MoreButton } from "./more-button.tsx";
 import "./book-to-continue.css";
 
 /** From so many letters on a title gets smaller ones, or beside the cover it would fill the whole window of a phone. */
@@ -27,7 +27,7 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
   const say = useWords(libraryWords);
   const titleId = useId();
   const cover = useCoverPicture(book.cover, context);
-  const { id, title, authors, language, reading } = book;
+  const { id, title, authors, language } = book;
   return (
     <section className="library-continue" data-book={id} aria-labelledby={titleId}>
       {/* While it is no button, it is hidden from a screen reader: the words beside it say all that stands on it. */}
@@ -47,7 +47,7 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
         </h2>
         {authors.length > 0 && <p className="library-continue-authors">{authors.join(", ")}</p>}
         <p className="library-continue-state">
-          <BookState reading={reading} />
+          <MoreButton book={book} canOpen={canOpen} />
         </p>
       </div>
       {canOpen && (

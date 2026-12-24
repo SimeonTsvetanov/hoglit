@@ -81,7 +81,8 @@
   }
 
   .library-continue-state {
-    margin-block-start: var(--space-3);
+    max-inline-size: 9rem; /* so that the dots stand near the word */
+    margin-block-start: var(--space-1);
     font-size: var(--text-lead);
     font-weight: 800;
   }

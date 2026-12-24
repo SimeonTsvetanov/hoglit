@@ -6,6 +6,8 @@
     --library-actions-height: calc(7rem + var(--safe-bottom));
     /* The most that the answers of an import take above them. Then they scroll, and the shelf stays in sight. */
     --library-panel-height: min(60cqb, 100cqb - var(--library-actions-height));
+    /* The same for the note about a removed book. */
+    --library-note-height: min(14rem, var(--library-panel-height));
 
     /* Two rows of buttons, as in .library-actions. */
     @container page (width < 19.5rem) and (height >= 26rem) {
@@ -28,6 +30,10 @@
     &:has(+ .library-foot .library-import) {
       --library-covered-height: calc(var(--library-actions-height) + var(--library-panel-height));
       padding-block-end: var(--library-panel-height);
+    }
+    &:has(+ .library-foot .library-removed) {
+      --library-covered-height: calc(var(--library-actions-height) + var(--library-note-height));
+      padding-block-end: var(--library-note-height);
     }
   }
 
@@ -111,6 +117,16 @@
       box-shadow: 0 var(--space-6) 0 var(--look-water-deep);
       pointer-events: none;
     }
+  }
+
+  /* What the shelf has to say stands on top of the bar with the buttons and not in it: the bar cannot rise above the upper
+     edge of the water. */
+  .library-news {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    display: grid;
+    gap: var(--space-3);
   }
 
   /* Beside each other, of the same width as long as the longer word has room, and below each other where both have none. */

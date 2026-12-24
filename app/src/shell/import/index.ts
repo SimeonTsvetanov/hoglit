@@ -1,9 +1,11 @@
 // The door of shell.import, the one file others import. What others may use is named here, one by one.
+export { isInstalled } from "./ask-to-persist.ts";
 export { finishLeftImports } from "./finish-left-imports.ts";
 export { importBooks } from "./import-books.ts";
 export type { ImportAnswer, ImportOptions, ImportProgress } from "./import-books.ts";
 export { shellImport } from "./module.ts";
 export { ARRIVAL, PERSISTENCE_REQUEST } from "./records.ts";
 export type { Arrival, PersistenceRequest } from "./records.ts";
-export { claimShelf } from "./shelf-claim.ts";
+export { claimShelf, waitForShelf } from "./shelf-claim.ts";
+export { removeUnnamed } from "./unnamed-files.ts";
 export { useCanImport } from "./use-can-import.ts";

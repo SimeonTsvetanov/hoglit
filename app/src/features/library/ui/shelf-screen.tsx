@@ -20,6 +20,7 @@ import { BookGrid } from "./book-grid.tsx";
 import { BookToContinue } from "./book-to-continue.tsx";
 import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
+import { RemovalNote } from "./removal-note.tsx";
 import "./shelf-screen.css";
 
 /** Shows the reader's books, and lets them add more while an engine can open one. */
@@ -33,6 +34,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const hasContinue = canOpen && view.state === "read" && view.shelf.toContinue !== undefined;
   const foot = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
+  const focusAdd = (): void => add.current?.focus();
   const showBook = useShowBook();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   return (
@@ -42,19 +44,22 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
           <Books view={view} context={context} canImport={canImport} canOpen={canOpen} />
         </div>
         <div className="library-foot" ref={foot}>
-          <ImportPanel
-            view={imported}
-            onStop={stop}
-            onClose={() => {
-              close();
-              add.current?.focus();
-            }}
-            onShow={(bookId) => {
-              close(); // or the answers would lie over the book
-              showBook(bookId);
-            }}
-            onLeave={close}
-          />
+          <div className="library-news">
+            <ImportPanel
+              view={imported}
+              onStop={stop}
+              onClose={() => {
+                close();
+                focusAdd();
+              }}
+              onShow={(bookId) => {
+                close(); // or the answers would lie over the book
+                showBook(bookId);
+              }}
+              onLeave={close}
+            />
+            <RemovalNote onUndo={showBook} onFocusLost={focusAdd} />
+          </div>
           <div className="library-actions">
             {canImport && (
               // A screen has one main button, and to go on reading comes before adding.

@@ -21,7 +21,6 @@ export function SettingsScreen(): ReactNode {
         {sections.map(({ of, load }) => (
           <Part key={of.id} of={of} load={load} />
         ))}
-        {sections.length === 0 && <p className="settings-empty">{say("settings.empty")}</p>}
       </div>
     </Screen>
   );

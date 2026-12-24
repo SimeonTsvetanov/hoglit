@@ -8,8 +8,8 @@ import { useCoverPicture } from "../use-cover-picture.ts";
 import { useGrowingCount } from "../use-growing-count.ts";
 import { libraryWords } from "../words.ts";
 import { BookCover } from "./book-cover.tsx";
-import { BookState } from "./book-state.tsx";
 import { CoverButton } from "./cover-button.tsx";
+import { MoreButton } from "./more-button.tsx";
 import "./book-grid.css";
 
 interface BookGridProps {
@@ -42,7 +42,7 @@ const GridBook = memo(function GridBook({
 }: Omit<BookGridProps, "books"> & { readonly book: ShelfBook }): ReactNode {
   const say = useWords(libraryWords);
   const cover = useCoverPicture(book.cover, context);
-  const { id, language, reading } = book;
+  const { id, language } = book;
   return (
     // "Show" finds it by its id (use-show-book.ts).
     <li className="library-book" data-book={id}>
@@ -50,7 +50,7 @@ const GridBook = memo(function GridBook({
         <BookCover book={book} {...cover} />
       </CoverButton>
       <p className="library-book-state">
-        <BookState reading={reading} />
+        <MoreButton book={book} canOpen={canOpen} />
       </p>
       {cover.picture === "none" && !fitWords(book).isWhole && (
         <details className="library-whole-title">
