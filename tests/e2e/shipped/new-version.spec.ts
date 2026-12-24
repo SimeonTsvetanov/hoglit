@@ -120,7 +120,7 @@ test.describe("a new version", () => {
 
     // Each window is whole, also without the server.
     server.close();
-    await shelf.getByRole("button", { name: "Settings 2" }).click();
+    await openFromMenu(shelf, "Settings 2");
     await expect(shelf.getByRole("heading", { name: "Settings 2" })).toBeVisible();
   });
 
