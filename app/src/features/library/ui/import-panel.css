@@ -1,0 +1,122 @@
+/* The progress and the answers of an import (import-panel.tsx). */
+@layer components {
+  /* On top of the bar with the buttons and not in it: the bar cannot rise above the upper edge of the water. */
+  .library-import-place {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+  }
+
+  .library-import {
+    /* Its buttons stand on a panel, and not on the water. */
+    --look-alt: var(--look-alt-on-panel);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    max-block-size: var(--library-panel-height);
+    overflow: hidden auto;
+    padding: var(--space-4) var(--space-4) var(--space-5);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-panel);
+    box-shadow: var(--look-shadow-cover);
+    overflow-wrap: anywhere;
+    animation: library-rise var(--look-time-short) var(--look-ease-sheet);
+
+    & > * {
+      flex: none;
+    }
+    & p {
+      margin: 0;
+    }
+  }
+
+  /* Six seconds to read it. Not a time of the look: those are 0 for a reader who wants less motion, and the answers would be
+     gone at once. Somebody who points at it or stands in it wants it to stay. */
+  .library-import--leaves {
+    animation: library-leave 6s step-end;
+
+    &:focus-within {
+      animation-play-state: paused;
+    }
+    @media (hover: hover) {
+      &:hover {
+        animation-play-state: paused;
+      }
+    }
+  }
+
+  .library-import-title {
+    margin: 0;
+    font: 900 var(--text-lead) / 1.2 var(--look-title-font);
+  }
+
+  .library-import-line {
+    inline-size: 100%;
+    block-size: var(--space-2);
+    appearance: none;
+    border: 0;
+    border-radius: var(--space-1);
+    overflow: hidden;
+    background: var(--look-shade);
+
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
+    &::-webkit-progress-value {
+      background: var(--look-main);
+    }
+    &::-moz-progress-bar {
+      background: var(--look-main);
+    }
+  }
+
+  /* Many answers scroll in here, so that Close stays in sight. */
+  .library-answers {
+    flex: 0 1 auto;
+    display: grid;
+    gap: var(--space-4);
+    min-block-size: 0;
+    overflow: hidden auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    /* In a low window hardly a line would be left between the heading and Close: there the whole panel scrolls. */
+    @container page (height < 26rem) {
+      flex: none;
+    }
+  }
+
+  /* The name on the left, what became of it on the right, or below each other where one is long. */
+  .library-answer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+
+    /* The note has a panel of its own elsewhere, and here it stands on one. */
+    & > [data-note] {
+      flex-basis: 100%;
+      padding: 0;
+    }
+  }
+
+  .library-answer-name {
+    font-weight: 800;
+  }
+}
+
+@keyframes library-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes library-leave {
+  to {
+    visibility: hidden;
+  }
+}

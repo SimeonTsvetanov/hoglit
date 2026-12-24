@@ -1,38 +1,120 @@
 // The shelf: the home screen of the app.
-import type { ReactNode } from "react";
-import { openScreen, Screen, useHasScreen } from "../../../shell/layers/index.ts";
+import { type ReactNode, useRef } from "react";
+import { useCanImport } from "../../../shell/import/index.ts";
+import {
+  FailureNote,
+  openScreen,
+  type PartProps,
+  Screen,
+  useHasScreen,
+} from "../../../shell/layers/index.ts";
 import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
+import type { ShelfView } from "../shelf-store.ts";
+import { useBookImport } from "../use-book-import.ts";
+import { useShelf } from "../use-shelf.ts";
+import { useShowBook } from "../use-show-book.ts";
 import { libraryWords } from "../words.ts";
+import { BookGrid } from "./book-grid.tsx";
+import { BookToContinue } from "./book-to-continue.tsx";
+import { DropSign } from "./drop-sign.tsx";
+import { ImportPanel } from "./import-panel.tsx";
 import "./shelf-screen.css";
 
-/** Shows the reader's books; so far there are none, only the empty covers of the first ones. */
-export function ShelfScreen(): ReactNode {
+/** Shows the reader's books, and lets them add more while an engine can open one. */
+export function ShelfScreen({ context }: PartProps): ReactNode {
   const say = useWords(libraryWords);
+  const view = useShelf(context);
+  const canImport = useCanImport();
   // Settings can be missing in a build; a button that leads nowhere would be worse than none.
   const hasSettings = useHasScreen("main.settings");
+  const foot = useRef<HTMLDivElement>(null);
+  const add = useRef<HTMLButtonElement>(null);
+  const showBook = useShowBook();
+  const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   return (
     <Screen title={say("shelf.title")}>
       <Water>
-        <div className="library-empty-covers" aria-hidden="true">
-          <span className="library-empty-cover" />
-          <span className="library-empty-cover" />
-          <span className="library-empty-cover" />
+        <div className="library-shelf">
+          <Books view={view} context={context} canImport={canImport} />
         </div>
-        <p className="library-empty">{say("shelf.empty")}</p>
-        {/* TODO(wave 1): the way to Settings moves to the page of the hedgehog. */}
-        {hasSettings && (
+        <div className="library-foot" ref={foot}>
+          <ImportPanel
+            view={imported}
+            onStop={stop}
+            onClose={() => {
+              close();
+              add.current?.focus();
+            }}
+            onShow={(bookId) => {
+              close(); // or the answers would lie over the book
+              showBook(bookId);
+            }}
+            onLeave={close}
+          />
           <div className="library-actions">
-            <Button
-              onClick={() => {
-                openScreen("main.settings");
-              }}
-            >
-              {say("shelf.settings")}
-            </Button>
+            {canImport && (
+              <Button ref={add} kind="main" onClick={pick}>
+                {say("shelf.add")}
+              </Button>
+            )}
+            {/* TODO(wave 1): the way to Settings moves to the page of the hedgehog. */}
+            {hasSettings && (
+              <Button
+                onClick={() => {
+                  openScreen("main.settings");
+                }}
+              >
+                {say("shelf.settings")}
+              </Button>
+            )}
           </div>
-        )}
+        </div>
       </Water>
+      <DropSign isShown={isDropNear} />
     </Screen>
+  );
+}
+
+interface BooksProps extends PartProps {
+  readonly view: ShelfView;
+  readonly canImport: boolean;
+}
+
+function Books({ view, context, canImport }: BooksProps): ReactNode {
+  const say = useWords(libraryWords);
+  // The storage answers within a moment, and "no books" would be untrue until then.
+  if (view.state === "reading") return null;
+  if (view.state === "unreadable") {
+    return <p className="library-empty">{say("shelf.unreadable")}</p>;
+  }
+  const { shelf, failures } = view;
+  const { toContinue, others } = shelf;
+  return (
+    <>
+      {failures.map((failure) => (
+        <FailureNote key={failure.code} failure={failure} />
+      ))}
+      {toContinue && <BookToContinue key={toContinue.id} book={toContinue} context={context} />}
+      <BookGrid books={others} context={context} />
+      {toContinue === undefined && others.length === 0 && <EmptyShelf canImport={canImport} />}
+    </>
+  );
+}
+
+function EmptyShelf({ canImport }: Pick<BooksProps, "canImport">): ReactNode {
+  const say = useWords(libraryWords);
+  return (
+    <>
+      <div className="library-empty-covers" aria-hidden="true">
+        <span className="library-empty-cover" />
+        <span className="library-empty-cover" />
+        <span className="library-empty-cover" />
+      </div>
+      <div className="library-empty-words">
+        <p className="library-empty">{say("shelf.empty")}</p>
+        {canImport && <p className="library-invite">{say("shelf.invite")}</p>}
+      </div>
+    </>
   );
 }

@@ -243,7 +243,8 @@ files is a technical choice and stands above.
   W1-25 measures it, before W1-30 freezes the forms.
 - **Covers in the folder:** the prototype kept the small covers in the database in both ways. What a second file for
   each book costs at an import (a file took 64.2 ms on the phone), and how fast 500 covers are read from the folder, was
-  not measured. W1-27 opens and scrolls a shelf whose covers come from there.
+  not measured. On a computer W1-27 opened and scrolled 500 books with covers of the usual sizes from there with no work
+  over 50 ms (`tests/e2e/pages/shelf/many-books.spec.ts`); on the phone nobody has yet.
 - **The tablet** was not measured: page [002](002-how-a-page-of-a-book-is-shown.md), "Not known".
 
 **We decide again**, for the database, when the storage kit fails in a browser we support, when W1-20 loses a book, or

@@ -20,6 +20,11 @@ function wordsOf(id: ModuleId, { modules }: Registry): WordFiles | undefined {
 
 interface FailureNoteProps {
   readonly failure: Failure;
+  /**
+   * `true` when it stands in a place with `role="status"`, which says it together with what it is about. As an alert of its
+   * own it would interrupt that, and one of several notes the other.
+   */
+  readonly isInStatus?: boolean;
   /** What the reader can do about it here, such as a button "Try again". */
   readonly children?: ReactNode;
 }
@@ -36,7 +41,11 @@ interface FailureNoteProps {
  * };
  * return <>{failure && <FailureNote failure={failure} />}</>;
  */
-export function FailureNote({ failure, children }: FailureNoteProps): ReactNode {
+export function FailureNote({
+  failure,
+  isInStatus = false,
+  children,
+}: FailureNoteProps): ReactNode {
   const { load, subscribe, textsOf, language } = useAppWords();
   const registry = useRegistry();
   // The code and not a yes or no: the next failure in the same note may well have its words.
@@ -59,7 +68,7 @@ export function FailureNote({ failure, children }: FailureNoteProps): ReactNode 
   const { sentence, nextStep } = errorWordKeys(code);
   const fill = (text = ""): string => fillFailureText(text, failure, languageNow);
   return (
-    <div className="layers-note" data-note="" role="alert">
+    <div className="layers-note" data-note="" role={isInStatus ? undefined : "alert"}>
       {texts && (
         <>
           <p>{fill(texts[sentence])}</p>

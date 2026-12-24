@@ -1,0 +1,158 @@
+// The app with every module awake, over the real storage of the browser, so that a book outlives a reload. A spec fills the
+// shelf through `window.shelfPage`, and tells it what the reading screen will tell it from W1-28 on.
+import "../../../../app/src/app.css";
+import { defineModule, type Edition, type Locator } from "@app/core/contracts";
+import { valueOf } from "@app/core/contracts/kit";
+import { type Book, BOOK, EDITION } from "@app/core/library";
+import { PLACE } from "@app/core/locator";
+import { filesPort } from "@app/platform/files";
+import { createWebFiles } from "@app/platform/files/web";
+import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
+import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
+import { createPrivateFolder } from "@app/platform/storage/private-folder";
+import { windowPort } from "@app/platform/window";
+import { createWebWindow } from "@app/platform/window/web";
+import { FIRST_RUN } from "../../../../app/src/features/onboarding/first-run.ts";
+import { MODULES } from "../../../../app/src/modules.ts";
+import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
+import { showApp } from "../../../../app/src/show-app.tsx";
+import { type CoverSize, drawCover } from "./made-up-covers.ts";
+
+const storage = createIndexedDbStorage();
+const storedFiles = createPrivateFolder();
+
+/** While a spec holds the import, the file that is under way does not get into the folder. */
+let mayKeep = Promise.resolve();
+let releaseImport = (): void => undefined;
+
+/** Stands for the reading screen, which sends these two. */
+const madeUpReader = defineModule({
+  id: "shell.made-up-reader",
+  wave: 1,
+  what: "Made up for a test",
+  needs: [],
+  switchedOff: "never",
+  emits: ["position.changed", "book.finished"],
+  hears: {},
+});
+
+const registry = startRegistry({
+  modules: [...MODULES, madeUpReader],
+  bodies: [
+    filesPort.bind(createWebFiles()),
+    storagePort.bind(storage),
+    storedFilesPort.bind({
+      ...storedFiles,
+      keep: async (file) => {
+        await mayKeep;
+        return storedFiles.keep(file);
+      },
+    }),
+    windowPort.bind(createWebWindow()),
+  ],
+  dormant: new Set(),
+  hasPro: true,
+  personalOff: new Set(),
+  savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),
+});
+const reader = registry.contextOf(madeUpReader.id);
+
+/** A book as a spec describes it. What is missing is as in a book that has just been added. */
+interface BookToPut extends Partial<Pick<Book, "authors" | "language" | "addedAt" | "isFinished">> {
+  readonly id: string;
+  readonly title: string;
+  /** The cover is drawn with this number on it. */
+  readonly cover?: CoverSize & {
+    readonly number: number;
+    /** `true`: the file says that it is a picture, and it is none. */
+    readonly isDamaged?: boolean;
+  };
+  /** How far it is read, from 0 to 1, and when. */
+  readonly place?: { readonly progress: number; readonly movedAt: number };
+  /** `false`: nobody has counted its text yet. */
+  readonly isCounted?: boolean;
+}
+
+/** How long every counted book is. */
+const LENGTH = { characters: 1000, words: 200 };
+
+const locatorAt = (progress: number): Locator => ({
+  chapter: 0,
+  charactersBefore: Math.round(progress * LENGTH.characters),
+  countingRule: 1,
+  around: { before: "", after: "" },
+  progress,
+});
+
+async function keepCover({ cover }: BookToPut): Promise<Edition["cover"]> {
+  if (cover === undefined) return undefined;
+  const picture = cover.isDamaged ? new Blob(["No picture"]) : await drawCover(cover.number, cover);
+  const kept = await storedFiles.keep(fileOfBlob(picture));
+  return { fingerprint: valueOf(kept).fingerprint, mediaType: "image/jpeg" };
+}
+
+async function putBook(book: BookToPut): Promise<void> {
+  const { id, title, authors = [], language, addedAt = 0, isFinished = false, place } = book;
+  const cover = await keepCover(book);
+  const outline = { countingRule: 1, chapters: [LENGTH], contents: [] };
+  valueOf(
+    await storage.change(BOOK, id, () => ({
+      title,
+      authors,
+      language,
+      addedAt,
+      isOnShelf: true,
+      isFinished,
+    })),
+  );
+  valueOf(
+    await storage.change(EDITION, id, () => ({
+      bookId: id,
+      medium: "text" as const,
+      format: "epub",
+      cover,
+      outline: book.isCounted === false ? undefined : outline,
+    })),
+  );
+  if (place === undefined) return;
+  const { progress, movedAt } = place;
+  valueOf(await storage.change(PLACE, id, () => ({ locator: locatorAt(progress), movedAt })));
+}
+
+const shelfPage = {
+  /** Lays books into the storage, as if they had been added before the next start. */
+  put: async (books: readonly BookToPut[]): Promise<void> => {
+    for (const book of books) await putBook(book);
+  },
+  /** Lets the import go no further than the file that is under way, until `releaseImport`. */
+  holdImport: (): void => {
+    mayKeep = new Promise((resolve) => {
+      releaseImport = resolve;
+    });
+  },
+  releaseImport: (): void => {
+    releaseImport();
+  },
+  /** Reads on in a book. */
+  read: async (id: string, progress: number): Promise<void> => {
+    const locator = locatorAt(progress);
+    valueOf(await storage.change(PLACE, id, () => ({ locator, movedAt: Date.now() })));
+    reader.send("position.changed", { editionId: id });
+  },
+  /** Reads a book to its end. */
+  finish: (id: string): void => {
+    reader.send("book.finished", { bookId: id });
+  },
+};
+
+declare global {
+  interface Window {
+    /** What a spec may call inside the browser. */
+    shelfPage: typeof shelfPage;
+  }
+}
+
+window.shelfPage = shelfPage;
+// The reader has been here before, or every start would open the first run over the shelf.
+valueOf(await storage.change(FIRST_RUN, "app", () => ({ isDone: true })));
+await showApp({ registry, failures: [] });

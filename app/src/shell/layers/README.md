@@ -28,7 +28,7 @@ None. When another module goes off, its open screens close.
 
 ## How to extend it
 **A new screen** is one line under `slots` in the manifest of its feature: `"main.notes": () => import(…)`. Draw it with
-`Screen`, as `feature.library` does. **A new alert** is the same with `"alert.…"` and `Alert`. **A screen that shows a
+`Screen`; `feature.settings` is the smallest example. **A new alert** is the same with `"alert.…"` and `Alert`. **A screen that shows a
 book**, as all of the layer `full` do, is opened with `{ bookId }`, never by an address alone. It reads the id with
 `useBookId` and guards the taps inside the frame of the book (`double-tap.ts`). `app.has-book` says which books exist.
 **The first screen** is the slot `app.opening`. **A home screen** is a word in `HOME_SCREENS` (`screen-list.ts`), a

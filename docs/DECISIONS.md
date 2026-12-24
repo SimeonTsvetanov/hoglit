@@ -1587,3 +1587,24 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   `max-height` in % counts as the height of the page; text behind a box of a fixed height that scrolls in the book can lie on
   its end; a picture whose file has another size than its attributes moves the text when the styles of the book take no
   notice of them (`width: auto`).
+- 2026-12-24 · W1-27, the shelf with books. (1) Covers stay as the file gives them; the import makes no small ones. (2) The
+  shelf is built 24 books at a time, and a cover is opened when it is less than a window away. No `content-visibility`.
+  (3) Below a cover stands only how far it is read, as drawn: "New", per cent, "Finished", and "Started" while nobody has
+  counted the text. (4) A picture cover shows no title beside it; a drawn one that has to cut the title has "Whole title"
+  below. (5) Drawn covers have six colours of the look, chosen by the id of the book. (6) Answers leave by themselves after
+  six seconds only when every file became a new book; "Show" takes them away too. (7) A drop on another screen brings the
+  shelf to the top. (8) The shelf hears "finished" and writes it into the record of the book. (9) "Add" stays at the lower
+  edge in every window. With large letters in a low one the wave of the water is lower, so that it has room there, and on a
+  narrow page "Settings" waits below the edge until the end of the shelf.
+  · (1) 500 books, 400 with covers of 600×900 to 1600×2400 from the private folder, 58 MB, in Chromium on a computer: in
+  four runs the longest work of the page took 15 ms of the processor while the shelf opened and 20 while it scrolled;
+  the browser decodes the pictures beside the page. On a quiet computer no frame took more than 50 ms by the clock, in
+  three runs before (2) had its second half. With covers of 1600×2400 alone, 90 MB, one of three runs had four frames of
+  67 to 83 ms by the clock; if the Poco shows the same, the import makes a small cover. The test counts the time of the
+  processor, because by the clock a frame is long whenever other tests run. (2) all at once took 1,316 ms on the phone
+  (ADR 003). Opening all covers at the start took four times the work of the scripts, 2.2 s against 0.55 with the
+  processor slowed four times; `content-visibility` gave the browser more to lay out, not less. (3) a guess would be
+  untrue. (6) a refusal has to be read, and what went well needs no tap; "Show" stands below every refusal, and on a
+  small phone the answers would lie over the book. (8) page 001 gives it to `feature.library`. (9) with letters twice as
+  large "Add" stood 29 windows down.
+  Not checked: a phone, so the Poco has to be looked at by hand, also with covers of 1600×2400.

@@ -1,0 +1,81 @@
+// A full shelf before the checks of the screen matrix, which itself sees only an empty one: every colour of a drawn cover,
+// long titles, pictures, and the answers of an import.
+import { FIELD_COUNT } from "../../../../app/src/features/library/drawn-cover.ts";
+import { LOOKS } from "../../../../app/src/shell/look/index.ts";
+import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
+import { runChecks } from "../../matrix/run-checks.ts";
+import { DRAWING_CHECKS, loadBrowserChecks, SCREEN_CHECKS } from "../../matrix/screen-checks.ts";
+import { expect, test } from "../../support/test.ts";
+import { setWindow, TEST_WINDOWS } from "../../support/windows.ts";
+import { answersOn, letter, pick, sample } from "./given-files.ts";
+import { type BookToPut, fillShelf } from "./shelf.ts";
+
+const LONG_TITLE =
+  "Необикновените приключения на един беден, но много любопитен таралеж из градините на стария град";
+
+const BOOKS: readonly BookToPut[] = [
+  {
+    id: "read",
+    title: LONG_TITLE,
+    authors: ["Неизвестен автор", "Още един човек"],
+    language: "bg",
+    place: { progress: 0.4, movedAt: 9 },
+  },
+  { id: "picture", title: "Magi", cover: { width: 600, height: 900, number: 1 }, addedAt: 8 },
+  { id: "square", title: "Garden", cover: { width: 800, height: 800, number: 2 }, addedAt: 7 },
+  // Ids that follow each other give colours that do: a long title on each, down to where the sun stands.
+  ...Array.from({ length: FIELD_COUNT }, (_, number) => ({
+    id: `long${String(number)}`,
+    title: LONG_TITLE,
+    authors: ["Алеко Константинов"],
+    language: "bg",
+  })),
+  ...["Под игото", "Франкенщайн", "The Gift of the Magi", "1984", "Walden"].map((title, index) => ({
+    id: `short${String(index)}`,
+    title,
+    authors: ["Алеко Константинов"],
+    language: "bg",
+    place: { progress: index / 6, movedAt: index },
+  })),
+];
+
+/** The least room, the usual, and a wide page. The other windows of the matrix lie between them. */
+const WINDOWS = TEST_WINDOWS.filter(({ name }) =>
+  ["smallest phone", "phone", "open Fold", "lying tablet"].includes(name),
+);
+
+test.describe("a full shelf", () => {
+  test.use({ locale: "bg" }); // the longer words
+  for (const look of LOOKS) {
+    for (const window of WINDOWS) {
+      test(`${look}, ${window.name}`, async ({ page }) => {
+        test.setTimeout(90_000); // because every text is compared with the picture behind it, and here are many
+        await setWindow(page, window.shape);
+        const shelf = await fillShelf(page, BOOKS);
+        await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);
+        await expect(shelf.locator("img")).toHaveCount(2);
+        await loadBrowserChecks(page);
+        for (const size of window === SMALLEST_WINDOW ? [115, 200] : [115]) {
+          await setTextSize(page, size);
+          await runChecks(DRAWING_CHECKS, shelf, `text at ${String(size)} %`);
+        }
+        await setTextSize(page, 100);
+        await runChecks(SCREEN_CHECKS, shelf, "in use");
+        // One answer of each kind, with their buttons. They lie over the shelf until the reader takes them away, so only
+        // they are looked at; what stands above them is a matter of in-sight.spec.ts.
+        await pick(page, [sample("alice"), letter(), sample("alice")]);
+        await expect(answersOn(shelf)).toHaveCount(3);
+        const { focusRing } = SCREEN_CHECKS;
+        const panel = shelf.locator(".library-import");
+        await runChecks({ ...DRAWING_CHECKS, focusRing }, panel, "after an import");
+      });
+    }
+  }
+});
+
+test("a title that is cut on its cover can be read whole below it", async ({ page }) => {
+  const shelf = await fillShelf(page, [{ id: "long", title: LONG_TITLE, language: "bg" }]);
+  await expect(shelf.locator(".library-drawn-title")).toHaveText(/^Необикновените .*…$/);
+  await shelf.getByText("Whole title").click();
+  await expect(shelf.getByText(LONG_TITLE)).toBeVisible();
+});

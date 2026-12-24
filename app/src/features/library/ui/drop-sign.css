@@ -1,0 +1,31 @@
+/* The sign that something can be dropped (drop-sign.tsx). */
+@layer components {
+  /* Only while it is open: a display of its own would show it always. */
+  .library-drop-sign:popover-open {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: var(--space-5);
+    border: 0;
+    background: var(--look-shade);
+    /* The browser gives a popover its own ink. */
+    color: var(--look-ink);
+    /* What is held has to reach the window below, which decides what happens with it. */
+    pointer-events: none;
+  }
+
+  .library-drop-words {
+    margin: 0;
+    padding: var(--space-6);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-panel);
+    box-shadow: var(--look-shadow-cover);
+    font: 900 var(--text-lead) / 1.2 var(--look-title-font);
+    text-align: center;
+  }
+}

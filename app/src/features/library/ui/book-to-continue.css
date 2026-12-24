@@ -1,0 +1,66 @@
+/* The book to continue (book-to-continue.tsx). */
+@layer components {
+  .library-continue {
+    display: grid;
+    --cover-width: min(9rem, 40cqi);
+    grid-template-columns: var(--cover-width) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+    max-inline-size: 36rem;
+    scroll-margin-block-end: var(--library-covered-height);
+
+    &:focus {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 6px;
+      border-radius: var(--look-corner-cover);
+    }
+
+    @container page (width >= 600px) {
+      --cover-width: 10.5rem;
+    }
+    /* With large letters no word would fit beside the cover. */
+    @container page (width < 17rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Turned a little, as somebody lays down the book that they will take up again. */
+  .library-continue-cover {
+    max-inline-size: min(10.5rem, 55cqi);
+    /* Beside a long title it stays at the top, where the first window shows it. */
+    align-self: start;
+    transform: rotate(-4deg);
+  }
+
+  .library-continue-words {
+    overflow-wrap: anywhere;
+
+    & > * {
+      margin: 0;
+    }
+  }
+
+  .library-continue-kind,
+  .library-continue-authors {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--look-soft);
+  }
+
+  .library-continue-title {
+    font: 900 calc(var(--text-lead) * 1.2) / 1.12 var(--look-title-font);
+    letter-spacing: var(--look-title-spacing);
+    text-wrap: balance;
+    hyphens: auto;
+  }
+  .library-continue-title--long {
+    font-size: var(--text-body);
+    line-height: 1.2;
+  }
+
+  .library-continue-state {
+    margin-block-start: var(--space-3);
+    font-size: var(--text-lead);
+    font-weight: 800;
+  }
+}

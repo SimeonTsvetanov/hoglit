@@ -3,6 +3,7 @@
 // is really drawn.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { FIELD_COUNT } from "../../../app/src/features/library/drawn-cover.ts";
 import { type Look, LOOKS } from "../../../app/src/shell/look/index.ts";
 import { brightnessOf, type Colour, contrastOf, mix } from "../matrix/browser/colour.ts";
 import { readLookValue } from "./look-values.ts";
@@ -51,11 +52,40 @@ function lowestContrast(look: Look, text: string, grounds: readonly Colour[]): n
   );
 }
 
-/** The same grounds, seen through a button. */
-const underButton = (look: Look, grounds: readonly Colour[]): readonly Colour[] =>
-  paintsIn(look, "--look-alt").flatMap(({ colour, alpha }) =>
+/** The same grounds, seen through each colour of a value. */
+const underPaint = (look: Look, name: string, grounds: readonly Colour[]): readonly Colour[] =>
+  paintsIn(look, name).flatMap(({ colour, alpha }) =>
     grounds.map((ground) => mix(colour, ground, alpha)),
   );
+
+const underButton = (look: Look, grounds: readonly Colour[]): readonly Colour[] =>
+  underPaint(look, "--look-alt", grounds);
+
+/** The colours of the drawn covers. */
+const FIELDS = Array.from({ length: FIELD_COUNT }, (_, index) => index + 1);
+const COVER_STYLES = readFileSync(
+  new URL("../../../app/src/features/library/ui/book-cover.css", import.meta.url),
+  "utf8",
+);
+
+/** Returns what a class of the drawn covers sets. */
+function coverRule(name: string): string {
+  const [, rule] = new RegExp(`\\.${name} \\{([^}]*)\\}`).exec(COVER_STYLES) ?? [];
+  if (rule === undefined) {
+    throw new Error(`book-cover.css has no class ${name}. Add it, or correct FIELD_COUNT.`);
+  }
+  return rule;
+}
+
+/** Returns the name of the ink on one of the colours: its own, or else the one that every drawn cover has. */
+function inkOnField(field: number): string {
+  const rules = coverRule(`library-drawn--${String(field)}`) + coverRule("library-drawn");
+  const [, ink] = /--cover-ink: var\(([\w-]+)\)/.exec(rules) ?? [];
+  if (ink === undefined) {
+    throw new Error("book-cover.css sets no --cover-ink. Correct the name in the test.");
+  }
+  return ink;
+}
 
 describe.each(LOOKS)("every text of %s can be read", (look) => {
   it.each(["--look-ink", "--look-soft"])("%s on the ground", (text) => {
@@ -75,6 +105,11 @@ describe.each(LOOKS)("every text of %s can be read", (look) => {
     );
   });
 
+  it("the ink on a button, on a panel", () => {
+    const grounds = underPaint(look, "--look-alt-on-panel", groundsIn(look, "--look-panel"));
+    expect(lowestContrast(look, "--look-ink", grounds)).toBeGreaterThanOrEqual(NEEDED);
+  });
+
   it.each(["--look-on-water", "--look-soft-on-water"])("%s on the bare water", (text) => {
     expect(lowestContrast(look, text, groundsIn(look, "--look-water"))).toBeGreaterThanOrEqual(
       NEEDED,
@@ -90,6 +125,20 @@ describe.each(LOOKS)("every text of %s can be read", (look) => {
     expect(
       lowestContrast(look, "--look-on-main", groundsIn(look, "--look-main")),
     ).toBeGreaterThanOrEqual(NEEDED);
+  });
+});
+
+describe.each(LOOKS)("the words on a cover that the app draws in %s can be read", (look) => {
+  const HILLS = ["--look-cover-hill-far", "--look-cover-hill-near"];
+
+  it.each(FIELDS)("on colour %i, on its sun and on its hills", (field) => {
+    const bare = groundsIn(look, `--look-cover-${String(field)}`);
+    // One after the other as they are drawn, so the darkest ground has the sun and both hills on it.
+    const grounds = ["--look-cover-sun", ...HILLS].reduce(
+      (so, picture) => [...so, ...underPaint(look, picture, so)],
+      bare,
+    );
+    expect(lowestContrast(look, inkOnField(field), grounds)).toBeGreaterThanOrEqual(NEEDED);
   });
 });
 

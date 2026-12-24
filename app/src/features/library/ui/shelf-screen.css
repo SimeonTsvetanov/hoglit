@@ -1,9 +1,40 @@
 /* The styles of the shelf (shelf-screen.tsx). */
 @layer components {
-  /* Three to a row, like the books that will stand here. */
+  .library-shelf,
+  .library-foot {
+    /* How much of the window the buttons at the lower edge take, with the fade above and the room below them. */
+    --library-actions-height: calc(7rem + var(--safe-bottom));
+    /* The most that the answers of an import take above them. Then they scroll, and the shelf stays in sight. */
+    --library-panel-height: min(60cqb, 100cqb - var(--library-actions-height));
+
+    /* Two rows of buttons, as in .library-actions. */
+    @container page (width < 19.5rem) and (height >= 26rem) {
+      --library-actions-height: calc(11.25rem + var(--safe-bottom));
+    }
+    /* A lying phone with large letters, or a high note above the page: the fade takes no room of its own there. */
+    @container page (height < 16rem) {
+      --library-actions-height: calc(6rem + var(--safe-bottom));
+    }
+  }
+
+  .library-shelf {
+    /* What takes the focus keeps so far away from the lower edge, or it would stand behind all that (WCAG 2.4.11). */
+    --library-covered-height: var(--library-actions-height);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+
+    /* The answers lie over the shelf. With as much room below it, the last book can be scrolled out from behind them. */
+    &:has(+ .library-foot .library-import) {
+      --library-covered-height: calc(var(--library-actions-height) + var(--library-panel-height));
+      padding-block-end: var(--library-panel-height);
+    }
+  }
+
+  /* Three to a row, and no larger than the books that will stand here. */
   .library-empty-covers {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 8.5rem));
     gap: var(--space-4);
   }
 
@@ -21,6 +52,11 @@
     }
   }
 
+  .library-empty-words {
+    display: grid;
+    gap: var(--space-2);
+  }
+
   .library-empty {
     margin: 0;
     font-size: var(--text-lead);
@@ -28,9 +64,64 @@
     text-wrap: balance;
   }
 
-  /* At the lower edge, where the thumb is. */
+  .library-invite {
+    margin: 0;
+    color: var(--look-soft);
+  }
+
+  /* At the lower edge, where the thumb is, and it stays there while the books pass behind it. */
+  .library-foot {
+    /* How far above this bar the books begin to sink. */
+    --library-fade-above: var(--space-4);
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    margin-block-start: auto;
+    /* Room for the fade, which begins below the last row of books. */
+    padding-block-start: var(--space-4);
+
+    /* Every line has to find a place between the title and the buttons. */
+    @container page (height < 16rem) {
+      --library-fade-above: 0rem;
+    }
+
+    /* Large letters in a low window: two rows would take the room that the books need. "Add" stays, and the button below
+       it waits under the edge, one button and a gap deep, until the reader has scrolled to the end. */
+    @container page (width < 19.5rem) and (height < 26rem) {
+      inset-block-end: -4.175rem;
+    }
+
+    /* The bar cannot rise out of the water, and the lowest window has hardly more than a button there. */
+    @container page (width < 19.5rem) and (height < 16rem) {
+      padding-block-start: 0;
+    }
+
+    /* The books sink into the water before they reach the buttons. The shadow is the depth below, as in water.css. */
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-block: calc(-1 * var(--library-fade-above)) 0;
+      inset-inline: calc(50% - 50cqi);
+      background: linear-gradient(
+        transparent,
+        var(--look-water-deep) calc(var(--library-fade-above) + var(--space-5)),
+        var(--look-water-deep)
+      );
+      box-shadow: 0 var(--space-6) 0 var(--look-water-deep);
+      pointer-events: none;
+    }
+  }
+
+  /* Beside each other, of the same width as long as the longer word has room, and below each other where both have none. */
   .library-actions {
     display: grid;
-    margin-block-start: auto;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: var(--space-3);
+
+    @container page (width < 19.5rem) {
+      grid-auto-flow: row;
+    }
   }
 }

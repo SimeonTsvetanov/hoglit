@@ -1,0 +1,64 @@
+/* The books of the shelf (book-grid.tsx). */
+@layer components {
+  /* As many to a row as have room, three on every usual phone. */
+  .library-books {
+    /* The second value: with letters twice as large two stand in a row, and not one that fills the window. */
+    --book-width: min(5.5rem, 37cqi);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--book-width), 100%), 1fr));
+    gap: var(--space-5) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    /* So narrow that beside another cover a line of a title would have four letters. */
+    @container page (width < 11rem) {
+      --book-width: 100%;
+    }
+    @container page (width >= 600px) {
+      --book-width: min(8rem, 37cqi);
+      gap: var(--space-6) var(--space-5);
+    }
+  }
+
+  .library-book {
+    min-inline-size: 0;
+    border-radius: var(--look-corner-cover);
+    scroll-margin-block-end: var(--library-covered-height);
+
+    &:focus {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 6px;
+    }
+  }
+
+  .library-book-state {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .library-whole-title {
+    font-size: var(--text-small);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+
+    & > summary {
+      padding-block: var(--space-1);
+      scroll-margin-block-end: var(--library-covered-height);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+
+      &:focus-visible {
+        outline: 3px solid var(--look-ink);
+        outline-offset: 2px;
+        border-radius: var(--space-1);
+      }
+    }
+    & > p {
+      margin: 0;
+      font-weight: 700;
+    }
+  }
+}

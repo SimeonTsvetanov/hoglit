@@ -2,7 +2,7 @@
 @layer components {
   .water {
     /* What usually stands above it: the space over the title, the title and the space under it. */
-    --water-above: calc(10rem + var(--safe-top));
+    --water-above: calc(8.5rem + var(--water-wave) + var(--safe-top));
     --water-wave: 1.5rem;
     /* From edge to edge of the page, while what stands on the water keeps the line of the title. */
     --water-side: calc(50% - 50cqi);
@@ -20,6 +20,12 @@
     margin-block-start: calc(var(--water-wave) + var(--space-2));
     padding-block-start: var(--space-6);
     min-block-size: calc(100cqb - var(--water-above));
+
+    /* A lying phone with large letters, or a high note above the page: the wave gives its room to what stands on the water. */
+    @container page (height < 16rem) {
+      --water-wave: 0.5rem;
+      padding-block-start: var(--space-2);
+    }
 
     /* The water itself. The shadow is the depth below it: unlike a taller box it never makes the page scroll. */
     &::before {

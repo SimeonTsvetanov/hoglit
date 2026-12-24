@@ -32,6 +32,13 @@
       transform: scale(0.95);
     }
 
+    /* It keeps the focus, but a press does nothing now. */
+    &[aria-disabled="true"] {
+      opacity: 0.7;
+      transform: none;
+      cursor: default;
+    }
+
     &:focus-visible {
       outline: 3px solid var(--look-ink);
       outline-offset: 3px;

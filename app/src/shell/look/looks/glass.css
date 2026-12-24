@@ -34,6 +34,8 @@
     --look-shadow-alt:
       inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 14px 24px -14px rgba(40, 6, 30, 0.55);
     --look-panel: #fff3e6;
+    /* A button on a panel. Ours, darker than the panel: --look-alt can hardly be seen there. */
+    --look-alt-on-panel: rgba(58, 20, 40, 0.12);
     /* What an alert lays over everything beside it: the ink, half as strong. Darker than the ground in every look. */
     --look-shade: rgba(58, 20, 40, 0.5);
     /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings
@@ -44,6 +46,31 @@
       rgba(255, 255, 255, 0.34) 4%,
       rgba(255, 255, 255, 0.2) 9%
     );
+
+    /* The covers that the app draws for books without one. Six flat fields: 1 to 4 are dark and carry the light ink, 5 and 6
+       are light and carry the dark one. On each stand the same sun and the same hills. Ours, in the colours of the drawn
+       covers. A book keeps its colour in the evening, so every look has the same values. */
+    --look-cover-1: #8a2140;
+    --look-cover-2: #1c5a9c;
+    --look-cover-3: #14695f;
+    --look-cover-4: #4b3590;
+    --look-cover-5: #ffc561;
+    --look-cover-6: #fae6d3;
+    --look-cover-ink-light: #ffffff;
+    --look-cover-ink-dark: #3a1428;
+    --look-cover-sun: rgba(255, 214, 150, 0.2);
+    --look-cover-hill-near: rgba(40, 6, 30, 0.2);
+    --look-cover-hill-far: rgba(40, 6, 30, 0.13);
+    /* What makes a cover a book: the spine, which catches the light, and the shadow. How far it is read, on every picture. */
+    --look-cover-spine: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.26),
+      rgba(255, 255, 255, 0.28) 4%,
+      transparent 9%
+    );
+    --look-shadow-cover: 0 14px 26px -6px rgba(40, 6, 30, 0.42);
+    --look-cover-read: #fff3e6;
+    --look-cover-unread: rgba(40, 6, 30, 0.72);
 
     /* The tide (L9): the water, a wave in front of it and one behind, the light on them, and the depth below.
        Ours: where one colour of the water goes over into the next, because the drawings count from the page. */

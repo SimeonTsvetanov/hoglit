@@ -184,6 +184,8 @@ The words after the dot, for a new event to reuse:
 | item | a thing for the room, with one permanent code that is never renamed or reused. In `engine.epub` a `PackageItem` is one file that the package document lists | ARCHITECTURE §6, L6 |
 | private folder | where the files of books, their covers and own fonts lie. On the web it is OPFS, which only our address can see; in the Android app it is the app's own folder | ARCHITECTURE §8, ADR 003; its body for the web is `createPrivateFolder` in `platform.storage` |
 | shelf | the reader's books as the library shows them | MODULES |
+| drawn cover | the cover that the app makes from the title and the authors for a book without a picture: one flat field, a sun and two hills | `feature.library`, `drawn-cover.ts` |
+| book to continue | the one read last, unless it is finished; it stands large on top of the shelf | `feature.library`, `arrange-shelf.ts` |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
 | My data | everything we hold about the reader, as a file, free | R8 |
 | internal id | the permanent name of the storage, the backup files and the Android package; not the brand name. It is `pagenest`, `INTERNAL_ID` in code | PLAN §5, DECISIONS |

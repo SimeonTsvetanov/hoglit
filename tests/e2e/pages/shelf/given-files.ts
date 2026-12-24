@@ -1,0 +1,32 @@
+// Files that a spec hands over to the shelf, and the way through the file window.
+import type { Locator, Page } from "@playwright/test";
+import { readBook, type SoundBookName } from "@app/samples";
+
+/** A file for the file window. */
+export interface FileToPick {
+  readonly name: string;
+  readonly mimeType: string;
+  readonly buffer: Buffer;
+}
+
+const fileOf = (name: string, content: Uint8Array | string): FileToPick => ({
+  name,
+  mimeType: "",
+  buffer: Buffer.from(content),
+});
+
+/** Returns the file of a sample book. */
+export const sample = (name: SoundBookName): FileToPick => fileOf(`${name}.epub`, readBook(name));
+
+/** Returns a file that no engine knows, so the shelf refuses it. */
+export const letter = (name = "letter.txt"): FileToPick => fileOf(name, "Dear reader");
+
+/** Picks files as a reader does: with "Add", in the language that the page has. */
+export async function pick(page: Page, files: readonly FileToPick[]): Promise<void> {
+  const opened = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: /^(Add|Добави)$/ }).click();
+  await (await opened).setFiles([...files]);
+}
+
+/** Returns the answers that the shelf shows, one for each file. */
+export const answersOn = (shelf: Locator): Locator => shelf.locator(".library-answer");

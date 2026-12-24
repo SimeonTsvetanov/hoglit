@@ -1,0 +1,146 @@
+/* The cover of a book (book-cover.tsx). */
+@layer components {
+  /* Every cover stands on the same line, and its spine catches the same light. */
+  .library-cover {
+    position: relative;
+    /* Not a grid: only so does a drawn cover get higher when its words need more room than this shape has. */
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 2 / 3;
+    /* The letters of a drawn cover grow with it. */
+    container: library-cover / inline-size;
+  }
+
+  /* As large as the cover will be, so nothing moves when the picture comes. */
+  .library-cover-waiting {
+    flex: 1;
+    border-radius: var(--look-corner-cover);
+    background: var(--look-empty-cover);
+  }
+
+  /* A picture keeps its own shape and stands on the line. One that is higher than a cover loses a little at both ends. */
+  .library-cover-picture {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: grid;
+    align-content: center;
+    max-block-size: 100%;
+    overflow: clip;
+    border-radius: var(--look-corner-cover);
+    box-shadow: var(--look-shadow-cover);
+
+    & > img {
+      display: block;
+      inline-size: 100%;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--look-cover-spine);
+    }
+  }
+
+  .library-drawn {
+    --cover-ink: var(--look-cover-ink-light);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex: 1 0 auto;
+    /* More at the spine, which is no place for letters. */
+    padding: 9cqi 7cqi 9cqi 13cqi;
+    border-radius: var(--look-corner-cover);
+    /* From the front to the back: the light on the spine, two hills, and the sun that stands behind them. */
+    background:
+      var(--look-cover-spine),
+      radial-gradient(
+        110% 34% at 88% 104%,
+        var(--look-cover-hill-near) calc(100% - 1px),
+        transparent
+      ),
+      radial-gradient(
+        120% 42% at 10% 106%,
+        var(--look-cover-hill-far) calc(100% - 1px),
+        transparent
+      ),
+      radial-gradient(
+        circle at 66% 62%,
+        var(--look-cover-sun) calc(24cqi - 1px),
+        transparent 24cqi
+      ),
+      var(--cover-field);
+    box-shadow: var(--look-shadow-cover);
+    color: var(--cover-ink);
+  }
+  .library-drawn--1 {
+    --cover-field: var(--look-cover-1);
+  }
+  .library-drawn--2 {
+    --cover-field: var(--look-cover-2);
+  }
+  .library-drawn--3 {
+    --cover-field: var(--look-cover-3);
+  }
+  .library-drawn--4 {
+    --cover-field: var(--look-cover-4);
+  }
+  .library-drawn--5 {
+    --cover-field: var(--look-cover-5);
+    --cover-ink: var(--look-cover-ink-dark);
+  }
+  .library-drawn--6 {
+    --cover-field: var(--look-cover-6);
+    --cover-ink: var(--look-cover-ink-dark);
+  }
+
+  .library-drawn-title,
+  .library-drawn-authors {
+    margin: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .library-drawn-title {
+    font: 900 1em / 1.1 var(--look-title-font);
+    letter-spacing: var(--look-title-spacing);
+  }
+  .library-drawn-title--large {
+    font-size: max(1.125rem, 18cqi);
+  }
+  .library-drawn-title--medium {
+    font-size: max(1rem, 14cqi);
+  }
+  .library-drawn-title--small {
+    font-size: max(0.875rem, 11cqi);
+  }
+  .library-drawn-authors {
+    font-size: max(0.75rem, 9cqi);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .library-cover-read {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    inline-size: 100%;
+    block-size: 5px;
+    appearance: none;
+    border: 0;
+    background: var(--look-cover-unread);
+    /* It ends where the corners of the cover end. The height above it only makes room for their curve. */
+    clip-path: inset(-2rem 0 0 round var(--look-corner-cover));
+
+    &::-webkit-progress-bar {
+      background: var(--look-cover-unread);
+    }
+    &::-webkit-progress-value {
+      background: var(--look-cover-read);
+    }
+    &::-moz-progress-bar {
+      background: var(--look-cover-read);
+    }
+  }
+}

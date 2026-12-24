@@ -33,6 +33,7 @@
     --look-shadow-alt:
       inset 0 1.5px 0 rgba(255, 255, 255, 0.2), 0 14px 24px -14px rgba(40, 6, 30, 0.55);
     --look-panel: #3a1238;
+    --look-alt-on-panel: rgba(255, 255, 255, 0.16);
     /* What an alert lays over everything beside it. Ours: the ink of this look is light and would brighten it. */
     --look-shade: rgba(14, 4, 18, 0.6);
     /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings
@@ -43,6 +44,28 @@
       rgba(255, 255, 255, 0.14) 4%,
       rgba(255, 255, 255, 0.08) 9%
     );
+
+    /* The covers that the app draws, and what makes every cover a book: the same as by day. */
+    --look-cover-1: #8a2140;
+    --look-cover-2: #1c5a9c;
+    --look-cover-3: #14695f;
+    --look-cover-4: #4b3590;
+    --look-cover-5: #ffc561;
+    --look-cover-6: #fae6d3;
+    --look-cover-ink-light: #ffffff;
+    --look-cover-ink-dark: #3a1428;
+    --look-cover-sun: rgba(255, 214, 150, 0.2);
+    --look-cover-hill-near: rgba(40, 6, 30, 0.2);
+    --look-cover-hill-far: rgba(40, 6, 30, 0.13);
+    --look-cover-spine: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.26),
+      rgba(255, 255, 255, 0.28) 4%,
+      transparent 9%
+    );
+    --look-shadow-cover: 0 14px 26px -6px rgba(40, 6, 30, 0.42);
+    --look-cover-read: #fff3e6;
+    --look-cover-unread: rgba(40, 6, 30, 0.72);
 
     /* The tide (L9): the water, a wave in front of it and one behind, the light on them, and the depth below.
        Ours: where one colour of the water goes over into the next, the same as by day. */
