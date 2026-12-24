@@ -9,6 +9,9 @@ const FIRST_FACT = "keeps the first fact when a record turns into one with its i
 const UNKNOWN_FIELDS =
   "hands the fields it does not know on to what has the id of the record, and nothing else";
 const UNREADABLE = "turns no record that it cannot read";
+/** A promise of `test/erasures.ts`: a session that ends while the history is deleted does not come back. */
+const DELETED_ONCE =
+  "deletes and counts a record once while another open body turns it into a fact";
 const OLDER = "turns an older record into the forms of today";
 const WRONG_FIELD = "rejects a successor with a wrong field, and leaves the record";
 const WRONG_KINDS = [
@@ -37,7 +40,15 @@ export const WRONG_ABOUT_TURNS: readonly BrokenBody[] = [
         return { ok: true, value: "done" };
       },
     })),
-    breaks: [ONLY_ONE, UNKNOWN_FIELDS, WRONG_FIELD, ...WRONG_KINDS, ...REFUSED, ALL_OR_NOTHING],
+    breaks: [
+      ONLY_ONE,
+      UNKNOWN_FIELDS,
+      WRONG_FIELD,
+      DELETED_ONCE,
+      ...WRONG_KINDS,
+      ...REFUSED,
+      ALL_OR_NOTHING,
+    ],
   },
   {
     fault: "writes the successors of a record that is gone",
@@ -50,7 +61,7 @@ export const WRONG_ABOUT_TURNS: readonly BrokenBody[] = [
         return turned;
       },
     })),
-    breaks: [GONE, ONLY_ONE, UNREADABLE],
+    breaks: [GONE, ONLY_ONE, UNREADABLE, DELETED_ONCE],
   },
   {
     fault: "says that it turned a record which was gone",
@@ -105,7 +116,7 @@ export const WRONG_ABOUT_TURNS: readonly BrokenBody[] = [
         return storage.turnInto(kind, id, into);
       },
     })),
-    breaks: [UNKNOWN_FIELDS, ...REFUSED],
+    breaks: [UNKNOWN_FIELDS, DELETED_ONCE, ...REFUSED],
   },
   {
     fault: "does not mind a misspelt field of a successor",

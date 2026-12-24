@@ -6,7 +6,7 @@ import { createMemoryDevice } from "../../memory-device.ts";
 import { createMemoryStorage } from "../../memory.ts";
 import { keyOf } from "../../keys.ts";
 import type { AnyKind } from "../../kind-rules.ts";
-import type { StoragePort } from "../../port.ts";
+import type { StorageBody } from "../../eraser-port.ts";
 import type { RawRecord, StorageStep } from "../../step.ts";
 import type { OpenOverCells } from "../memory-bench.ts";
 
@@ -23,7 +23,7 @@ export interface BrokenBody {
 export const DONE = { ok: true, value: undefined } as const;
 
 /** Returns the calls that are wrong. `cells` is what lies on the device. */
-type BreakStorage = (storage: StoragePort, cells: Map<string, string>) => Partial<StoragePort>;
+type BreakStorage = (storage: StorageBody, cells: Map<string, string>) => Partial<StorageBody>;
 
 /** Breaks the memory body: what `breakIt` does not return works as before. */
 export function brokenStorage(breakIt: BreakStorage): OpenOverCells {
@@ -97,9 +97,9 @@ export function editCell(
  * @param only - The one call that is silent; all when it is left out. A kit that forgets to try this call with such
  * a mistake does not find the body.
  */
-export function silentAbout(words: string, only?: keyof StoragePort): OpenOverCells {
+export function silentAbout(words: string, only?: keyof StorageBody): OpenOverCells {
   const hide = <Value>(
-    name: keyof StoragePort,
+    name: keyof StorageBody,
     call: Promise<Value>,
     instead: Value,
   ): Promise<Value> =>
@@ -114,5 +114,6 @@ export function silentAbout(words: string, only?: keyof StoragePort): OpenOverCe
     turnInto: (kind, id, into) =>
       hide("turnInto", storage.turnInto(kind, id, into), { ok: true, value: "done" }),
     claim: (kind, id) => hide("claim", storage.claim(kind, id), DONE),
+    erase: (choose) => hide("erase", storage.erase(choose), DONE),
   }));
 }

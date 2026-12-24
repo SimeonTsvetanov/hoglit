@@ -2,9 +2,11 @@
 import type { BoundBody, Failure } from "@app/core/contracts";
 import { type FilesPort, filesPort } from "@app/platform/files";
 import {
+  eraserPort,
   type StoredFilesPort,
   storedFilesPort,
   saveChoice,
+  type StorageBody,
   type StoragePort,
   storagePort,
 } from "@app/platform/storage";
@@ -22,7 +24,8 @@ import {
 export interface AppBodies {
   readonly files: FilesPort;
   readonly storedFiles: StoredFilesPort;
-  readonly storage: StoragePort;
+  /** Bound to both ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
+  readonly storage: StorageBody;
   readonly window: WindowPort;
 }
 
@@ -46,10 +49,11 @@ export async function startApp(
   switches: Partial<SwitchStates> = {},
 ): Promise<StartedApp> {
   // A record and not a list: the compiler then asks for a line here as soon as `AppBodies` gains a port.
-  const boundBodies: Readonly<Record<keyof AppBodies, BoundBody>> = {
+  const boundBodies: Readonly<Record<keyof AppBodies | "eraser", BoundBody>> = {
     files: filesPort.bind(bodies.files),
     storedFiles: storedFilesPort.bind(bodies.storedFiles),
     storage: storagePort.bind(bodies.storage),
+    eraser: eraserPort.bind(bodies.storage),
     window: windowPort.bind(bodies.window),
   };
   const { personalOff, failures } = await readPersonalSwitches(bodies.storage);

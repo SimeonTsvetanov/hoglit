@@ -12,11 +12,20 @@ import {
   type Session,
 } from "@app/core/contracts";
 import { type Moment, OPEN_SESSION, RECORDED_EVENTS, SESSION } from "@app/core/sessions";
-import { platformStorage, type StoragePort, storagePort } from "@app/platform/storage";
+import { filesPort, platformFiles } from "@app/platform/files";
+import {
+  eraserPort,
+  platformStorage,
+  type StoragePort,
+  storagePort,
+  storedFilesPort,
+} from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
+import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { vi } from "vitest";
 import { shellEvents } from "../../events/index.ts";
-import { startRegistry } from "../../registry/index.ts";
+import { shellImport } from "../../import/index.ts";
+import { shellRegistry, startRegistry } from "../../registry/index.ts";
 import { type OpenBook, openBook, shellRecorder, startRecorder } from "../index.ts";
 
 /** What a device keeps: full key → JSON text. A copy of it is the device after the app was killed. */
@@ -87,7 +96,7 @@ export interface ReaderWindow {
   readonly started: Promise<void>;
 }
 
-/** Opens a window over a device. `spoil` makes its storage refuse something. */
+/** Opens a window over a device. `spoil` makes its storage refuse something; the deletion of the history is never spoiled. */
 export function openWindow(
   cells: Cells,
   spoil: (sound: StoragePort) => StoragePort = (sound) => sound,
@@ -106,9 +115,23 @@ export function openWindow(
     emits: RECORDED_EVENTS,
     hears: { "session.ended": () => Promise.resolve(listener) },
   });
+  const sound = createMemoryStorage({ cells });
   const registry = startRegistry({
-    modules: [platformStorage, shellEvents, shellRecorder, other],
-    bodies: [storagePort.bind(spoil(createMemoryStorage({ cells })))],
+    modules: [
+      platformFiles,
+      platformStorage,
+      shellEvents,
+      shellRegistry,
+      shellImport, // only for its claim of the shelf
+      shellRecorder,
+      other,
+    ],
+    bodies: [
+      filesPort.bind({ pick: () => Promise.resolve([]), receiveWith: () => () => undefined }),
+      storagePort.bind(spoil(sound)),
+      eraserPort.bind(sound),
+      storedFilesPort.bind(createMemoryFiles()),
+    ],
     dormant: new Set(),
     hasPro: false,
     personalOff: new Set(),

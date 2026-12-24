@@ -11,7 +11,7 @@ nothing: it answers with codes.
 - `importBooks`: files in, one `ImportAnswer` for each out: added, already there, or refused with a failure. `ImportOptions`:
   a screen can hear the `ImportProgress` and stop after the file that is under way.
 - `useCanImport`: whether any engine that is on opens a book. Without one, offer no way to add.
-- `finishLeftImports`, for `show-app.tsx` alone: clears up at the start.
+- `finishLeftImports`, for `show-app.tsx` alone: clears up at the start. `claimShelf`: keeps imports out for as long as needed.
 - `ARRIVAL`, `PERSISTENCE_REQUEST`: the kinds, with `Arrival` and `PersistenceRequest`. `shellImport`: the manifest.
 
 ## Hears and sends

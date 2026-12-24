@@ -3,6 +3,7 @@
 import { defineFact, defineRecord } from "@app/core/contracts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as z from "zod/mini";
+import { type EraserPort, eraserPort } from "./eraser-port.ts";
 import { createMemoryStorage } from "./memory.ts";
 import { type StoragePort, storagePort } from "./port.ts";
 import type { StorageStep } from "./step.ts";
@@ -12,6 +13,21 @@ const place = defineRecord({ name: "place", version: 1, fields: { chapter: z.num
 const steps: readonly StorageStep[] = [
   { number: 1, creates: { finish: "all", place: "latest" }, changes: {} },
 ];
+
+describe("the port that deletes facts", () => {
+  it("is another one than the storage port, so whoever asks for that one cannot delete a fact", () => {
+    expect(eraserPort).not.toBe(storagePort);
+    expectTypeOf<keyof EraserPort>().toEqualTypeOf<"erase">();
+    expectTypeOf<StoragePort>().not.toExtend<EraserPort>();
+  });
+
+  it("writes no fact in the place of those that go", async () => {
+    const stays = { kind: finish, id: "f", fields: { bookId: "b" } };
+    // @ts-expect-error -- what stays is a kind of record
+    const erased = createMemoryStorage({ steps }).erase(() => ({ gone: [], stays }));
+    await expect(erased).rejects.toThrow("a fact is never changed");
+  });
+});
 
 describe("the storage port", () => {
   it("has the id of its module", () => {

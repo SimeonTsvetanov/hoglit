@@ -550,7 +550,19 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
   decides otherwise: forgetting to decide then deletes too much and never keeps what a reader wanted gone. For the same
   reason a session or fact that this version cannot read goes too.
 - **It is one step of the database,** the sum included: all or nothing. It is the only exception to "facts are only added".
-  Facts are deleted there, but still never changed.
+  Facts are deleted there, but still never changed. `app/test/deleted-history.test.ts` compares the code with this table and
+  asks the same of every new kind.
+- **It holds the shelf meanwhile,** like an import, and does not wait for one: an import may be bringing back the very book whose
+  records go, and would leave it without its edition. The reader then hears that books are being added.
+- **When there is growth to add, a damaged sum is written over.** Its growth is lost already, and it must not keep the history.
+  A sum that a newer app has written is not: then nothing is deleted, and the reader hears `RECORD_NEWER`. When nothing was
+  earned, the sum is not touched and stops nothing.
+- **A session that this version cannot read goes with its growth,** because nobody can count it. One that a newer app has
+  written is there only while an old window is still open beside an updated one. The level then falls, but by no
+  more than those sessions have earned.
+- **A book that cannot be read stays,** because nobody can tell whether it is on the shelf, and so do its edition and its
+  place. An edition that cannot be read does not name its book: it goes when it has the id of a book off the shelf, or when
+  no book stays that it could belong to. An edition or a place without any book goes, because no later deletion would find it.
 - **The day itself** begins again: who reads on after deleting can earn the full units of that day a second time, at
   most 78, and the day counts twice in `days`. Preventing it would mean to store the day.
 - **`days.active` and the other numbers begin again.** `days` serves only the finds; no list of numbers shows it, or the
@@ -568,9 +580,11 @@ knows which windows live, so it is asked. For a session:
 2. A start closes a session only when it gets that lock at once, and holds it while it does so. A session whose lock is
    taken is left alone. With the lock in hand it reads the record again, because the other window may have finished since
    the records were listed. A record that is gone needs nothing more.
-3. A window that finds its open session gone, because the history was deleted in another window, never writes that id
+3. A window that finds its open session gone, because the history was deleted, there or in another window, never writes that id
    again, neither as an open session nor as a fact. Looking and writing are one step of the database, for each save as for
-   the closing: between two steps a deletion would fit. Who is still reading then begins a new session with a new id.
+   the closing: between two steps a deletion would fit. Who is still reading then begins a new session with a new id. A
+   session that the storage has refused so far has no record that could be gone. So a window also counts its own deletions;
+   of one in another window such a session does not learn (`DECISIONS.md`, 2026-12-24, W1-57).
 
 **An import holds one lock for all of it,** not one for each arrival (W1-20). Two windows can bring the same file, or two
 books with one cover, and when one of them fails it takes back what it wrote: with a lock for each arrival it would take
@@ -678,6 +692,7 @@ real phone is still to be measured, before W1-30 releases the forms.
 | book, edition, file | the kinds of `core.library` | W1-10 has built them |
 | open session, session, fact | the kinds of `core.sessions` | W1-22 has built them |
 | place | the kind of `core.locator` | W1-16 has built it |
+| earlier growth | the kind of `core.companion` | W1-57 has built it |
 | arrival, persistence request | the kinds of `shell.import` | W1-15 has built them |
 | the `Locator` in a place, an open session and a session | its schema in `core.contracts`, which also has the fields of an edition and of a session | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
 | all others | their table on this page, field by field | each belongs to one module of a later task. A schema in `core.contracts` now would be a second home for it |
@@ -706,7 +721,8 @@ stands in the code and in `DATA.md`, not here.
   on a real phone by W1-25, before the forms are frozen, because W1-03 did not count them.
 - **Two lines of the approved module list become longer** when their task is built. `feature.library` also needs
   `core.locator`, because the shelf is sorted by `place.movedAt` (W1-27). `shell.recorder` also needs `core.companion` for
-  the sums that stay, and `core.library` and `core.locator` for the books off the shelf (W1-57, answer 1 below).
+  the sums that stay, `core.library` and `core.locator` for the books off the shelf, and `shell.import` for the hold of the
+  shelf (W1-57, answer 1 below).
 - **Later waves change it by one step each:** a place in a recording is a second form of the `Locator` with seconds
   instead of characters (wave 2). `outline` gets a sister for the length of a recording, an optional field. A recording
   made of many files needs a rule for its fingerprint. Shelves that a reader names himself are an optional field of the

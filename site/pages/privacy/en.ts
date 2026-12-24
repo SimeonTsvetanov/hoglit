@@ -27,6 +27,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       heading: "How to delete it",
       paragraphs: [
         "Delete the data of {appHost} in your browser's settings. The app then begins again from the first screen. Your browser may also delete the data by itself when space runs out.",
+        "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read.",
       ],
     },
     reachesUs: {

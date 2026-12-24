@@ -1,8 +1,8 @@
-// The body of the storage port in a browser: everything is still there after the page has closed.
+// The body of the storage in a browser: everything is still there after the page has closed.
 import { INTERNAL_ID } from "@app/core/contracts";
 import { createStorage } from "./create-storage.ts";
+import type { StorageBody } from "./eraser-port.ts";
 import { createIndexedDbDevice } from "./indexed-db-device.ts";
-import type { StoragePort } from "./port.ts";
 import type { StorageStep } from "./step.ts";
 import { STORAGE_STEPS } from "./steps/list.ts";
 
@@ -23,6 +23,6 @@ interface IndexedDbStorageOptions {
  */
 export function createIndexedDbStorage({
   steps = STORAGE_STEPS,
-}: IndexedDbStorageOptions = {}): StoragePort {
+}: IndexedDbStorageOptions = {}): StorageBody {
   return createStorage(createIndexedDbDevice(INTERNAL_ID), steps);
 }

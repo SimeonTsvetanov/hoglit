@@ -1,5 +1,12 @@
 {
   "public.sentence": "One page says in plain words what the app keeps and what reaches us.",
   "privacy.title": "Privacy",
-  "privacy.link": "What the app keeps, and what reaches us"
+  "privacy.link": "What the app keeps, and what reaches us",
+  "deletion.open": "Delete my reading history",
+  "deletion.question": "Delete your reading history?",
+  "deletion.goes": "This deletes the hours, the days, what you read and when, and everything about books that are no longer on the shelf. It cannot be undone.",
+  "deletion.stays": "The books on your shelf stay, each with its place, when it was last read and whether it is finished. The hedgehog keeps its level, and of the days only their number stays, without dates.",
+  "deletion.delete": "Delete",
+  "deletion.running": "Deleting…",
+  "deletion.done": "Your reading history is deleted."
 }

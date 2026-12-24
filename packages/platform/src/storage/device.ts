@@ -25,9 +25,11 @@ export interface StorageDevice {
    * `next` gets what is kept under each of the keys, `undefined` where nothing is, and returns at once what to write. It
    * never throws. Call it exactly once, because it runs code of the caller. All of it is written or nothing: when the
    * device refuses, what was kept before is still there.
+   *
+   * @param keys - `"all"` for every key that is kept.
    */
   readonly replace: (
-    keys: readonly string[],
+    keys: readonly string[] | "all",
     next: (kept: ReadonlyMap<string, unknown>) => Writes,
   ) => Promise<void>;
   /** Removes what is kept under a key, if anything is. */

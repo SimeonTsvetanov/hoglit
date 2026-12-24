@@ -66,6 +66,7 @@ export const WRONG_ABOUT_THE_DEVICE: readonly BrokenBody[] = [
         }),
     })),
     breaks: [
+      "deletes nothing when the device refuses what stays",
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
       "writes nothing at all when the device refuses the second of two records",

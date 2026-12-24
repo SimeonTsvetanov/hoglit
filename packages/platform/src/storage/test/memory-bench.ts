@@ -1,7 +1,7 @@
 // The bench of the memory body, for the tests of that body and of the kit itself.
 import { keyOf } from "../keys.ts";
+import type { StorageBody } from "../eraser-port.ts";
 import { createMemoryStorage } from "../memory.ts";
-import type { StoragePort } from "../port.ts";
 import type { StorageStep } from "../step.ts";
 import { deviceError, type StorageBench } from "./bench.ts";
 
@@ -9,7 +9,7 @@ import { deviceError, type StorageBench } from "./bench.ts";
 export type OpenOverCells = (options: {
   readonly cells: Map<string, string>;
   readonly steps: readonly StorageStep[];
-}) => StoragePort;
+}) => StorageBody;
 
 /** Cells that a test can close for writing. */
 class DeviceCells extends Map<string, string> {

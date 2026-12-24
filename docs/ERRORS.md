@@ -46,5 +46,9 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `ENGINE_NOT_LOADED` | `shell.registry` | bg | Частта от приложението, която отваря тази книга, не се зареди. | Провери връзката с интернет и опитай отново. |
 | `SESSION_DAMAGED` | `shell.recorder` | en | The record of your last reading session is damaged and could not be kept. | You need to do nothing. What you read from now on is recorded as always. |
 | `SESSION_DAMAGED` | `shell.recorder` | bg | Записът на последното ти четене е повреден и не можа да се запази. | Не е нужно да правиш нищо. Това, което четеш оттук нататък, се записва както винаги. |
+| `BOOKS_ARRIVING` | `shell.recorder` | en | Nothing was deleted yet: books are being added right now. | Wait until they are on the shelf and try again. If the app is open in another window too, close that one. |
+| `BOOKS_ARRIVING` | `shell.recorder` | bg | Още нищо не е изтрито: в момента се добавят книги. | Изчакай ги да се появят на рафта и опитай отново. Ако приложението е отворено и в друг прозорец, затвори го там. |
+| `HISTORY_NOT_DELETED` | `shell.recorder` | en | Nothing was deleted, because something went wrong in the app. | Close the app, open it again and try once more. |
+| `HISTORY_NOT_DELETED` | `shell.recorder` | bg | Нищо не е изтрито, защото нещо в приложението се обърка. | Затвори приложението, отвори го отново и опитай пак. |
 | `WORDS_NOT_LOADED` | `shell.words` | en | Some texts did not load. | Check the connection and try again. |
 | `WORDS_NOT_LOADED` | `shell.words` | bg | Някои текстове не се заредиха. | Провери връзката и опитай отново. |

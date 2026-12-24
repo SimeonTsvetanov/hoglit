@@ -7,10 +7,12 @@ import { attempt, type StorageDevice, type Writes } from "./device.ts";
  *
  * What `decide` refuses or throws is carried around the device and not through it: a database would report a bug of the
  * caller as an error of its own, and the reader would hear of a full or blocked storage.
+ *
+ * @param keys - What `decide` gets to see, as in `replace` of the device: `"all"` for everything that is stored.
  */
 export async function writeInOneStep(
   device: StorageDevice,
-  keys: readonly string[],
+  keys: readonly string[] | "all",
   decide: (kept: ReadonlyMap<string, unknown>) => Result<Writes>,
 ): Promise<Result<void>> {
   // Two lists of at most one, because the compiler does not see that a callback gives a variable its value.

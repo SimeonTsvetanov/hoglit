@@ -18,6 +18,29 @@ function rangeOf(keyPrefix: string): IDBKeyRange {
   return IDBKeyRange.bound(keyPrefix, end, false, true);
 }
 
+/** Reads all records of a range, or of everything, by full key. */
+async function readRange(
+  records: IDBObjectStore,
+  range?: IDBKeyRange,
+): Promise<ReadonlyMap<string, unknown>> {
+  // Both lists are sorted by key and come from one transaction, so they fit together.
+  const [keys, values] = await Promise.all([
+    answerOf(records.getAllKeys(range)),
+    answerOf<unknown[]>(records.getAll(range)),
+  ]);
+  // because keys.ts makes every key, and it makes texts
+  return new Map(keys.map((key, index) => [key as string, values[index]]));
+}
+
+/** Reads what is kept under each of the keys. */
+async function readKeys(
+  records: IDBObjectStore,
+  keys: readonly string[],
+): Promise<ReadonlyMap<string, unknown>> {
+  const kept = keys.map(async (key) => [key, await answerOf<unknown>(records.get(key))] as const);
+  return new Map(await Promise.all(kept));
+}
+
 /**
  * Waits for the end of a transaction. Returns why the browser kept nothing of it, or `undefined` when it kept everything.
  *
@@ -85,24 +108,13 @@ export function createIndexedDbDevice(databaseName: string): StorageDevice {
   return {
     get: (key) => inTransaction("readonly", (records) => answerOf<unknown>(records.get(key))),
     getAll: (keyPrefix) =>
-      inTransaction("readonly", async (records) => {
-        const range = rangeOf(keyPrefix);
-        // Both lists are sorted by key and come from one transaction, so they fit together.
-        const [keys, values] = await Promise.all([
-          answerOf(records.getAllKeys(range)),
-          answerOf<unknown[]>(records.getAll(range)),
-        ]);
-        // because a range between two texts holds only texts
-        return new Map(keys.map((key, index) => [key as string, values[index]]));
-      }),
+      inTransaction("readonly", (records) => readRange(records, rangeOf(keyPrefix))),
     // A transaction that writes keeps every other one out, also those of other tabs, until it ends.
     // When one of its writes is refused, the ones before are taken back.
     replace: (keys, next) =>
       inTransaction("readwrite", async (records) => {
-        const kept = await Promise.all(
-          keys.map(async (key) => [key, await answerOf<unknown>(records.get(key))] as const),
-        );
-        for (const [key, record] of next(new Map(kept))) {
+        const kept = await (keys === "all" ? readRange(records) : readKeys(records, keys));
+        for (const [key, record] of next(kept)) {
           if (record === undefined) await answerOf(records.delete(key));
           else await answerOf(records.put(record, key));
         }

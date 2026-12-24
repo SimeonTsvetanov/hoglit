@@ -4,7 +4,7 @@
 import "../../../../app/src/app.css";
 import { tierOf } from "@app/core/entitlements";
 import { createWebFiles } from "@app/platform/files/web";
-import type { StoragePort } from "@app/platform/storage";
+import type { StorageBody } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { createWebWindow } from "@app/platform/window/web";
@@ -26,7 +26,7 @@ function switchOff(id: string): Partial<SwitchStates> {
 }
 
 /** A storage that a browser refuses, as in some private windows. */
-function createBlockedStorage(): StoragePort {
+function createBlockedStorage(): StorageBody {
   const refuse = () => Promise.resolve({ ok: false, error: { code: "STORAGE_BLOCKED" } } as const);
   return {
     read: refuse,
@@ -36,6 +36,7 @@ function createBlockedStorage(): StoragePort {
     add: refuse,
     turnInto: refuse,
     claim: refuse,
+    erase: refuse,
   };
 }
 

@@ -4,19 +4,18 @@
 import { readFileSync, globSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APP_LANGUAGES, INTERNAL_ID } from "@app/core/contracts";
+import { APP_LANGUAGES } from "@app/core/contracts";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { describe, expect, it } from "vitest";
 import { loadBuiltModules } from "../../scripts/generate/built-modules.ts";
 import { PRIVACY_TEXTS } from "../../scripts/public/privacy-page.ts";
 import { readReleaseRecord } from "../../scripts/released-steps/step-files.ts";
-import { isObject } from "../../scripts/shared/json.ts";
 import { CONFIG_FILE, parseConfig } from "../../scripts/structure/config.ts";
 import { MODULES } from "../src/modules.ts";
 import { hasSwitch, PERSONAL_SWITCH } from "../src/shell/registry/index.ts";
+import { prefixOf, readSavedCopies } from "./saved-copies.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const COPIES = "packages/platform/src/storage/steps/*.json";
 
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8");
 
@@ -25,26 +24,7 @@ const { layers } = parseConfig(read(CONFIG_FILE));
 const modules = await loadBuiltModules({ root: ROOT, paths, layers });
 const kinds = modules.flatMap((module) => module.kinds.map(({ kind }) => kind));
 
-/** The beginning of the key of every record of a kind, as `keyPrefixOf` of the storage writes it. */
-const prefixOf = (kindName: string): string => `${INTERNAL_ID}:${kindName}:`;
-
-/** Returns the cells of a device that holds a saved copy: `<INTERNAL_ID>:<kind>:<id>` → JSON text. */
-function cellsOf(copy: unknown): Map<string, string> {
-  const lists = Object.entries(isObject(copy) ? copy : {});
-  return new Map(
-    lists.flatMap(([kindName, records]) =>
-      (Array.isArray(records) ? records : [])
-        .filter(isObject)
-        .map(
-          (record) => [prefixOf(kindName) + String(record["id"]), JSON.stringify(record)] as const,
-        ),
-    ),
-  );
-}
-
-const copies = globSync(COPIES, { cwd: ROOT })
-  .sort()
-  .map((path) => ({ path, cells: cellsOf(JSON.parse(read(path))) }));
+const copies = readSavedCopies(ROOT);
 
 describe("the kinds of records of all modules", () => {
   it("are found, so that the tests below look at something", () => {
@@ -67,7 +47,7 @@ describe("the kinds of records of all modules", () => {
         .filter((key) => key.startsWith(prefixOf(kind.name)))
         .map((key) => ({ id: key.slice(prefixOf(kind.name).length) }));
       // The ids too: with keys that the storage does not know it would find nothing, and nothing would be unread.
-      expect(await createMemoryStorage({ cells }).list(kind)).toMatchObject({
+      expect(await createMemoryStorage({ cells: new Map(cells) }).list(kind)).toMatchObject({
         ok: true,
         value: { records: ids, unread: [] },
       });

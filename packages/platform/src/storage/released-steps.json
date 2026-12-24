@@ -9,5 +9,11 @@
     "005-facts.json": "924104d505abf01b006d1c316dbe4fc8dab6656613b5403a08d329f96f514cb8",
     "005-facts.ts": "bb58d6a98962ec2462137855be6b26e3cb452138156e31e97cbb3d627e5853e1"
   },
-  "waitForFirstBook": ["004-books", "006-sessions", "007-places", "008-import"]
+  "waitForFirstBook": [
+    "004-books",
+    "006-sessions",
+    "007-places",
+    "008-import",
+    "009-earlier-growth"
+  ]
 }

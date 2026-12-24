@@ -66,7 +66,8 @@ export function createMemoryDevice(cells: Map<string, string>): StorageDevice {
       }),
     replace: (keys, next) =>
       soon(() => {
-        writeAll(cells, next(new Map(keys.map((key) => [key, get(key)]))));
+        const asked = keys === "all" ? [...cells.keys()] : keys;
+        writeAll(cells, next(new Map(asked.map((key) => [key, get(key)]))));
       }),
     remove: (key) =>
       soon(() => {

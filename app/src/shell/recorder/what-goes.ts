@@ -1,0 +1,91 @@
+// What "Delete my reading history" deletes and what it leaves. The table that this file follows, and the reason of each line:
+// docs/adr/001-what-a-reader-keeps.md, "What stays when something is deleted". What it leaves alone is not named here:
+// app/test/deleted-history.test.ts asks about every kind that the app can store.
+import {
+  EARLIER_GROWTH,
+  EARLIER_GROWTH_ID,
+  type Growth,
+  growthOf,
+  NO_GROWTH,
+} from "@app/core/companion";
+import type { Session, Stored } from "@app/core/contracts";
+import { BOOK, EDITION } from "@app/core/library";
+import { PLACE } from "@app/core/locator";
+import { FACT, OPEN_SESSION, type RecordedEvent, SESSION } from "@app/core/sessions";
+import type { ErasedRecords, Erasure, StorageView, RecordList } from "@app/platform/storage";
+
+/**
+ * The facts that say nothing about reading. The list names what stays and not what goes: whoever records a new event and
+ * forgets this line deletes too much, and never keeps what a reader wanted gone.
+ */
+const STAYING_FACTS: ReadonlySet<string> = new Set([
+  "companion.renamed",
+  "look.changed",
+] satisfies RecordedEvent[]);
+
+/** Chooses from everything that is stored what goes, and adds up the growth that stays. */
+export function chooseWhatGoes({ list }: StorageView): Erasure<Growth> {
+  const sessions = list(SESSION);
+  const openSessions = list(OPEN_SESSION);
+  const facts = list(FACT);
+  const gone: ErasedRecords[] = [
+    { kind: SESSION, ids: idsOf(sessions) },
+    { kind: OPEN_SESSION, ids: idsOf(openSessions) },
+    {
+      kind: FACT,
+      ids: idsOf({
+        ...facts,
+        records: facts.records.filter(({ what }) => !STAYING_FACTS.has(what)),
+      }),
+    },
+    ...chooseTakenBooks({ list }),
+  ];
+  // The damaged one is not in the list. Its growth is lost already, and that must not keep the history.
+  const earlier = list(EARLIER_GROWTH).records.find(({ id }) => id === EARLIER_GROWTH_ID);
+  const growth = growthOf(eachOnce(openSessions.records, sessions.records), earlier ?? NO_GROWTH);
+  // Who has never read for a minute has nothing to keep: a record of zeros would only show that somebody has deleted.
+  if (growth.days === 0) return { gone };
+  return { gone, stays: { kind: EARLIER_GROWTH, id: EARLIER_GROWTH_ID, fields: growth } };
+}
+
+/**
+ * Everything but the books on the shelf: the title and the places of one that was taken off earlier say what was read. An
+ * edition or a place that belongs to no book goes too, because no later deletion would find it either.
+ */
+function chooseTakenBooks({ list }: StorageView): readonly ErasedRecords[] {
+  const [books, editions, places] = [list(BOOK), list(EDITION), list(PLACE)];
+  const taken = new Set(books.records.filter(({ isOnShelf }) => !isOnShelf).map(({ id }) => id));
+  // With the books that cannot be read: nobody can tell whether they are on the shelf.
+  const staying = new Set(idsOf(books).filter((id) => !taken.has(id)));
+  const stayingEditions = new Set(
+    [
+      ...editions.records.filter(({ bookId }) => staying.has(bookId)),
+      // One that cannot be read does not say which book it belongs to. Mostly it has the id of the book that began with it;
+      // any other may belong to a book on the shelf, as long as there is one.
+      ...editions.unread.filter(({ id }) => staying.size > 0 && !taken.has(id)),
+    ].map(({ id }) => id),
+  );
+  const withoutBook = (id: string): boolean => !stayingEditions.has(id);
+  return [
+    { kind: BOOK, ids: [...taken] },
+    { kind: EDITION, ids: idsOf(editions).filter(withoutBook) },
+    // A place has the id of its edition.
+    { kind: PLACE, ids: idsOf(places).filter(withoutBook) },
+  ];
+}
+
+/** The ids of a list, also of what cannot be read: a history that a newer app has written, or a damaged one, goes too. */
+function idsOf({ records, unread }: RecordList<unknown>): readonly string[] {
+  return [...records, ...unread].map(({ id }) => id);
+}
+
+/**
+ * All sessions, each once. One that lies there both open and closed counts as closed: a `Map` keeps the last of two with one
+ * id, so the closed ones come last.
+ */
+function eachOnce(
+  open: readonly Stored<Session>[],
+  closed: readonly Stored<Session>[],
+): readonly Stored<Session>[] {
+  return [...new Map([...open, ...closed].map((session) => [session.id, session])).values()];
+}

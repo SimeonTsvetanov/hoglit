@@ -1,7 +1,7 @@
 // The body of the storage port that keeps its records with {{name}}. What it shares with every other body is in
 // create-storage.ts; what only {{name}} can do is in {{name}}-device.ts.
 import { createStorage } from "./create-storage.ts";
-import type { StoragePort } from "./port.ts";
+import type { StorageBody } from "./eraser-port.ts";
 import { create{{pascalName}}Device } from "./{{name}}-device.ts";
 import type { StorageStep } from "./step.ts";
 import { STORAGE_STEPS } from "./steps/list.ts";
@@ -18,6 +18,6 @@ interface {{pascalName}}StorageOptions {
 export function create{{pascalName}}Storage({
   cells = new Map(),
   steps = STORAGE_STEPS,
-}: {{pascalName}}StorageOptions = {}): StoragePort {
+}: {{pascalName}}StorageOptions = {}): StorageBody {
   return createStorage(create{{pascalName}}Device(cells), steps);
 }

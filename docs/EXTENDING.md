@@ -337,7 +337,16 @@ commit that writes the first record.
 pnpm public:write
 ```
 
-**Step 6.** The lock. From `main` the step reaches readers, and what it did to their records can never be taken back. So its
+**Step 6.** What becomes of it when the reader deletes the reading history. A kind that says what was read, or when, goes: then
+`what-goes.ts` of `shell.recorder` names it too. The tea says neither, so it stays.
+
+```diff
++++ app/test/deleted-history.test.ts
+   session: () => false,
++  teaCup: () => true,
+```
+
+**Step 7.** The lock. From `main` the step reaches readers, and what it did to their records can never be taken back. So its
 fingerprint is written down, last of all: afterwards a change of the step or of its saved copy fails.
 
 One exception: when nobody can write the kind before the app opens its first book, put the name of the step into
@@ -351,7 +360,7 @@ pnpm steps:record
 **Proof.**
 
 ```sh
-pnpm test packages/platform/src/storage/steps app/test/stored-kinds scripts/released-steps
+pnpm test packages/platform/src/storage/steps app/test/stored-kinds app/test/deleted-history scripts/released-steps
 pnpm generate --check
 pnpm public:check
 ```
@@ -364,7 +373,8 @@ Without step 2, pnpm test app/test/stored-kinds says: teaCup fits the storage st
 Without step 3, pnpm typecheck says: Cannot find module './tea-cup.ts'
 Without step 4, pnpm structure says: app/src/features/tea/tea-cup.ts is imported by nothing
 Without step 5, pnpm test app/test/stored-kinds says: Name each kind under keptRecords
-Without step 6, pnpm test scripts/released-steps says: is not recorded. When it is finished, run `pnpm steps:record`
+Without step 6, pnpm test app/test/deleted-history says: Does the new kind say what was read
+Without step 7, pnpm test scripts/released-steps says: is not recorded. When it is finished, run `pnpm steps:record`
 ```
 
 ### An opening step
@@ -586,7 +596,8 @@ Without step 5, pnpm structure says: shell.look
 
 **When.** Something that happens has to be known years later, for a number or for the hedgehog. It is an event first (the
 recipe above), and here `shell.recorder` begins to keep it: it hears every name in the list by itself. All such facts are
-one kind of record, `fact`, so there is no storage step and an older app keeps what it does not know. Reading itself is no
+one kind of record, `fact`, so there is no storage step and an older app keeps what it does not know. "Delete my reading
+history" takes it along, unless `STAYING_FACTS` in `what-goes.ts` of the recorder names it. Reading itself is no
 such fact: it is a session. A real one to read: any name in
 [recorded-events.ts](../packages/core/src/sessions/recorded-events.ts).
 

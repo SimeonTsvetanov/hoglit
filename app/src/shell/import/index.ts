@@ -5,4 +5,5 @@ export { finishLeftImports } from "./left-arrivals.ts";
 export { shellImport } from "./module.ts";
 export { ARRIVAL, PERSISTENCE_REQUEST } from "./records.ts";
 export type { Arrival, PersistenceRequest } from "./records.ts";
+export { claimShelf } from "./shelf-claim.ts";
 export { useCanImport } from "./use-can-import.ts";

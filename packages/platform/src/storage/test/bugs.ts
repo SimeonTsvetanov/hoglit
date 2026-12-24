@@ -2,8 +2,8 @@
 import { defineFact, defineRecord, type FactKind } from "@app/core/contracts";
 import { assertEqual, assertRejects, valueOf } from "@app/core/contracts/kit";
 import * as z from "zod/mini";
+import type { StorageBody } from "../eraser-port.ts";
 import type { AnyKind } from "../kind-rules.ts";
-import type { StoragePort } from "../port.ts";
 import { type StorageCheck, storageCheck } from "./bench.ts";
 import { ALL_STEPS, FINISH_V1, FIRST_STEP, PLACE_COUNT, PLACE_V1 } from "./fixtures.ts";
 
@@ -13,12 +13,21 @@ const NO_RECORDS = { records: [], unread: [] };
 
 /** Makes every call that takes this kind, one after the other. Each has to reject. */
 async function assertAllReject(
-  storage: StoragePort,
+  storage: StorageBody,
   kind: AnyKind<typeof FIELDS>,
   bug: string,
 ): Promise<void> {
   await assertRejects(storage.read(kind, "a"), `Reading ${bug}`);
   await assertRejects(storage.list(kind), `Listing ${bug}`);
+  const looking = storage.erase(({ list }) => {
+    list(kind);
+    return { gone: [] };
+  });
+  await assertRejects(looking, `Looking at ${bug} before deleting`);
+  await assertRejects(
+    storage.erase(() => ({ gone: [{ kind, ids: ["a"] }] })),
+    `Deleting ${bug}`,
+  );
   if (kind.keeps === "all") {
     await assertRejects(storage.add(kind, "a", FIELDS), `Adding ${bug}`);
     const turned = storage.turnInto(PLACE_COUNT, "a", { factKind: kind, facts: [] });
@@ -30,6 +39,10 @@ async function assertAllReject(
   await assertRejects(storage.remove(kind, "a"), `Removing ${bug}`);
   const turned = storage.turnInto(kind, "a", { factKind: FINISH_V1, facts: [] });
   await assertRejects(turned, `Turning ${bug}`);
+  await assertRejects(
+    storage.erase(() => ({ gone: [], stays: { kind, id: "a", fields: FIELDS } })),
+    `Leaving ${bug} after deleting`,
+  );
   await assertRejects(storage.claim(kind, "a"), `Claiming ${bug}`);
 }
 

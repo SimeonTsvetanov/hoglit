@@ -23,6 +23,11 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "hands the fields it does not know on to what has the id of the record, and nothing else",
       "turns an older record into the forms of today",
       "rejects a successor with a wrong field, and leaves the record",
+      "deletes the chosen facts, also those it cannot read, and writes what stays",
+      "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
+      "deletes nothing when the device refuses what stays",
+      "writes what stays over a damaged record, and deletes nothing when that one is newer",
+      "rejects a mistake in what it is told to delete, and deletes nothing",
       "reads the saved copy of step 1 when the app has later steps",
       "leaves a record and a fact as they are stored when it only reads them",
       "shows `next` an older record in its new form, and stores that form",
@@ -44,6 +49,8 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "writes nothing when the record to turn is gone",
       "keeps the first fact when a record turns into one with its id",
       "claims one record and no other, and keeps nobody from reading or writing it",
+      "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
+      "writes what stays over a damaged record, and deletes nothing when that one is newer",
       "rejects a kind of record in `add`",
       "rejects a field that neither the kind nor the stored record knows",
       "rejects a `next` that returns a promise",
@@ -76,6 +83,7 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
     })),
     breaks: [
       "shows `next` the stored record, and keeps only the fields it returns",
+      "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
       "shows `next` an older record in its new form, and stores that form",
     ],
   },
@@ -162,6 +170,10 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "lets only one of two open bodies turn a record when both do it at once",
       "gives a record to one at a time, and again once it is free",
       "claims one record and no other, and keeps nobody from reading or writing it",
+      "deletes the chosen facts, also those it cannot read, and writes what stays",
+      "deletes nothing when the device refuses what stays",
+      "deletes and counts a record once while another open body turns it into a fact",
+      "writes what stays over a damaged record, and deletes nothing when that one is newer",
       "shows `next` an older record in its new form, and stores that form",
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",
@@ -176,6 +188,7 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "counts all of 100 changes made by two open bodies at once",
       "keeps the first of two facts added at once under one id",
       "lets only one of two open bodies turn a record when both do it at once",
+      "deletes and counts a record once while another open body turns it into a fact",
     ],
   },
   {
@@ -193,6 +206,9 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
         },
       };
     }),
-    breaks: ["hands out and keeps copies, so a later change to an object changes nothing stored"],
+    breaks: [
+      "hands out and keeps copies, so a later change to an object changes nothing stored",
+      "writes what stays over a damaged record, and deletes nothing when that one is newer",
+    ],
   },
 ];

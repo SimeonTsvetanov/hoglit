@@ -29,6 +29,7 @@ export const WRONG_ABOUT_VERSIONS: readonly BrokenBody[] = [
     ),
     breaks: [
       "turns an older record into the forms of today",
+      "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
       "reads the saved copy of step 1 when the app has later steps",
       "leaves a record and a fact as they are stored when it only reads them",
       "shows `next` an older record in its new form, and stores that form",

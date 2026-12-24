@@ -1,4 +1,8 @@
 {
   "error.SESSION_DAMAGED.sentence": "The record of your last reading session is damaged and could not be kept.",
-  "error.SESSION_DAMAGED.nextStep": "You need to do nothing. What you read from now on is recorded as always."
+  "error.SESSION_DAMAGED.nextStep": "You need to do nothing. What you read from now on is recorded as always.",
+  "error.BOOKS_ARRIVING.sentence": "Nothing was deleted yet: books are being added right now.",
+  "error.BOOKS_ARRIVING.nextStep": "Wait until they are on the shelf and try again. If the app is open in another window too, close that one.",
+  "error.HISTORY_NOT_DELETED.sentence": "Nothing was deleted, because something went wrong in the app.",
+  "error.HISTORY_NOT_DELETED.nextStep": "Close the app, open it again and try once more."
 }

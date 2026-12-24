@@ -1,0 +1,27 @@
+// The whole app over a device in memory, without a screen. For tests only.
+import { createMemoryStorage } from "@app/platform/storage/memory";
+import { createMemoryDisk, createMemoryFiles } from "@app/platform/storage/memory-files";
+import { type StartedApp, startApp } from "../src/start-app.ts";
+
+/** What lies on the device: the cells of `createMemoryStorage` and the disk of `createMemoryFiles`. */
+interface MemoryDevice {
+  readonly cells: Map<string, string>;
+  /** An empty one by default. */
+  readonly disk?: ReturnType<typeof createMemoryDisk>;
+}
+
+/** Starts the app that ships, with every module it has. Nobody picks a file there, and its window is that of a phone. */
+export function startInMemory({
+  cells,
+  disk = createMemoryDisk(),
+}: MemoryDevice): Promise<StartedApp> {
+  return startApp({
+    storage: createMemoryStorage({ cells }),
+    storedFiles: createMemoryFiles({ disk }),
+    files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
+    window: {
+      current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),
+      subscribe: () => () => undefined,
+    },
+  });
+}

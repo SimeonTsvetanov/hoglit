@@ -131,7 +131,7 @@ export const MODULES = [
   // ── Shell ─────────────────────────────────────────────────────────────────
   m('shell.registry', 'List of modules and their switches; loads a module when first needed', ['core.contracts', 'core.entitlements', 'shell.events']),
   m('shell.events', 'The event bus', ['core.contracts']),
-  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'core.sessions', 'platform.storage'], { emits: ['session.ended'],
+  m('shell.recorder', 'Writes every reading fact in the background, whether or not a screen shows it', ['shell.events', 'shell.import', 'core.sessions', 'core.companion', 'core.library', 'core.locator', 'platform.storage'], { emits: ['session.ended'],
     hears: ['book.added', 'book.removed', 'book.finished', 'note.changed from wave 3', 'companion.grew from wave 4', 'room.changed from wave 4',
       'companion.renamed', 'look.changed'] }), // answer 1
   m('shell.import', 'The one way in for every book: recognises the file, keeps the original and its record, says that a book was added', ['core.library', 'platform.files', 'platform.storage', 'shell.registry', 'shell.events'], { emits: ['book.added'] }), // answer 1
@@ -149,7 +149,7 @@ export const MODULES = [
   m('feature.nowbar', 'The small bar that shows what is playing', ['engine.player', 'shell.layers'], { tier: 'free', wave: 2, hears: ['position.changed'], slot: 'above the bottom edge', off: 'No mini player; the player still works' }),
   m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.files', 'platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }), // answer 1
   m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.panes', 'shell.look', 'shell.words', 'shell.layers'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }), // answer 1
-  m('feature.help', 'Help, privacy, licences, report a problem', ['shell.layers', 'shell.look', 'shell.words'], { tier: 'free', slot: '⋯ menu' }), // answer 1
+  m('feature.help', 'Help, privacy, licences, report a problem', ['shell.recorder', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', slot: '⋯ menu' }), // answer 1; the deletion of the history: W1-57
   m('feature.notes', 'Bookmarks, highlights, notes; export to a file', ['engine.marks', 'platform.storage', 'platform.files'], { tier: 'free', wave: 3, emits: ['note.changed'], slot: 'text selection, reader ⋯', off: 'No highlights or notes; existing ones stay saved' }),
   m('feature.lookup', 'Dictionary and translation of the selected word', ['engine.dictionary', 'platform.net'], { tier: 'free', wave: 3, slot: 'text selection', off: 'No Define or Translate button' }),
   m('feature.readaloud', 'The Listen button when there is no audiobook', ['engine.speech', 'engine.marks', 'core.sessions', 'shell.recorder'], { tier: 'free', wave: 3, emits: ['position.changed', 'book.finished'], slot: 'reader bar', off: 'No read-aloud' }),

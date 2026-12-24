@@ -65,7 +65,10 @@ export function keepSession(context: ModuleContext, openedAt: OpenedAt): Session
     else ended = ended.slice(given.length);
   }
 
-  /** The history was deleted in another window. Nothing of it may come back, but who still reads has a new session. */
+  /**
+   * The history was deleted meanwhile, here or in another window. Nothing of it may come back, but who still reads has a new
+   * session.
+   */
   async function beginAnew(deleted: RunningSession): Promise<void> {
     ended = [];
     running = closedAt === undefined ? startAnew(deleted, makeId(), now()) : undefined;

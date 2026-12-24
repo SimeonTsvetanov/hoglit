@@ -275,7 +275,8 @@ this device ([`adr/001-what-a-reader-keeps.md`](adr/001-what-a-reader-keeps.md),
 
 **Rules**
 
-- Facts are only added. A correction is a new fact that points at the old one.
+- Facts are only added. A correction is a new fact that points at the old one. The one exception is "Delete my reading
+  history": it deletes them, in one step, and still changes none.
 - The local day is stored, not recalculated, so travelling never moves yesterday's reading.
 - Derived daily sums are a cache for speed. Deleting the cache must give the same numbers again;
   a test proves it.

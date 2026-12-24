@@ -1,9 +1,10 @@
-// The kit of the storage port: what every body promises, whatever keeps its records. For tests only.
+// The kit of the storage, both of its ports: what every body promises, whatever keeps its records. For tests only.
 import type { KitCheck } from "@app/core/contracts";
 import type { StorageBench } from "./bench.ts";
 import { BUG_CHECKS } from "./bugs.ts";
 import { CLAIM_CHECKS } from "./claims.ts";
 import { DEVICE_CHECKS } from "./device.ts";
+import { ERASURE_CHECKS } from "./erasures.ts";
 import { FACT_CHECKS } from "./facts.ts";
 import { RECORD_CHECKS } from "./records.ts";
 import { TURN_CHECKS } from "./turns.ts";
@@ -27,6 +28,7 @@ export const STORAGE_KIT: readonly KitCheck<StorageBench>[] = [
   ...FACT_CHECKS,
   ...TURN_CHECKS,
   ...CLAIM_CHECKS,
+  ...ERASURE_CHECKS,
   ...VERSION_CHECKS,
   ...UNREAD_CHECKS,
   ...BUG_CHECKS,

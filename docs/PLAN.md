@@ -174,8 +174,9 @@ in its `needs` cannot be removed alone; the report says so.
   record at a time: a crash leaves no half-moved storage, and one bad record blocks no library.
 - **One file per storage step** (`steps/NNN-<what-it-does>.ts` of `platform.storage`), each with a test that opens a saved
   copy of the previous version. Steps are never edited after release.
-- **Facts are only ever added.** A wrong fact is corrected by a newer fact. Numbers are always recalculated from
-  facts (`ARCHITECTURE.md` rule 6), so a new statistic works on reading done years earlier.
+- **Facts are only ever added,** and go only when the reader deletes the history. A wrong fact is corrected by a newer
+  fact. Numbers are always recalculated from facts (`ARCHITECTURE.md` rule 6), so a new statistic works on reading done
+  years earlier.
 - **What we do not understand, we keep.** A backup or a synced record with fields from a newer version is stored
   and sent back untouched. An old phone never damages a new phone's data.
 - **Places stay `Locator`s** (rule 5), versioned like everything else.
@@ -272,7 +273,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | old data still opens | a saved copy of every released storage version is opened in a test |
 | released storage steps never change | their fingerprints are recorded at release, `pnpm steps:record`; a changed one fails, and so does a new one that nobody has recorded (`docs/STACK.md`, "The lock on storage steps") |
 | unknown fields survive | property test: a record with extra fields goes in, out and through sync unchanged |
-| facts are only added | the storage port has no way to change or delete a fact; the kit proves it |
+| facts are only added | the storage port has no way to change or delete a fact; the kit proves it. "Delete my reading history" has a port of its own, which lint refuses to all but one file, and the call of that file to all but the screen that asks first |
 | event payloads only grow | samples of every payload saved at each release are read by the next version |
 | website and app read each other one version back | the previous release's backup and sync files are opened in a test |
 | rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |

@@ -42,7 +42,9 @@ code in a `Failure` leads to a sentence and a next step in every language, in
 functions are all the app knows about keeping records; files have a port of their own beside it,
 [files/port.ts](../packages/platform/src/storage/files/port.ts). Read the comment of `change`: it says why reading and
 writing are one step, and what happens to a field that a newer version wrote. Then look for the function that deletes a
-fact. There is none, and that is the design: what the reader has read is only ever added to.
+fact. There is none, and that is the design: what the reader has read is only ever added to. The one exception,
+"Delete my reading history", has a door of its own, [eraser-port.ts](../packages/platform/src/storage/eraser-port.ts),
+and lint lets one file through it.
 
 **7. [packages/platform/src/storage/test/kit.ts](../packages/platform/src/storage/test/kit.ts): the promises of that door.**
 A **kit** is a list of promises, each with the code that tries it, and every body has to keep them all. The same list runs

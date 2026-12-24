@@ -2,7 +2,7 @@
 import { INTERNAL_ID, type Result } from "@app/core/contracts";
 import { tierOf } from "@app/core/entitlements";
 import type { FilesPort } from "@app/platform/files";
-import { storedFilesPort, type StoragePort, storagePort } from "@app/platform/storage";
+import { type StorageBody, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -199,7 +199,7 @@ describe("a storage that is full", () => {
 
 describe("a storage that cannot be read", () => {
   it("still starts the app, with every switch on, and is reported", async () => {
-    const storage: StoragePort = {
+    const storage: StorageBody = {
       ...createMemoryStorage(),
       list: () => Promise.resolve(BLOCKED),
     };

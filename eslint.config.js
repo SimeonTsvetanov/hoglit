@@ -7,6 +7,7 @@ import reactX from "eslint-plugin-react-x";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { deletionBlocks, NO_LATER_DELETION } from "./scripts/lint/deletion-of-facts.js";
 
 /** Files whose tool requires `export default`. */
 const TOOL_CONFIG_FILES = ["**/*.config.{js,ts}"];
@@ -127,6 +128,7 @@ const NO_STYLE_PROP = {
 const APP_SYNTAX = [
   NO_STAR_EXPORT,
   NO_DEFAULT_EXPORT,
+  NO_LATER_DELETION,
   NO_HTML_ATTRIBUTE,
   ...NO_TEXT_IN_COMPONENTS,
   ...NO_OWN_COLOUR,
@@ -285,6 +287,14 @@ export default defineConfig(
       ],
     },
   },
+  deletionBlocks({ ignores: [...TEST_FILES, "**/test/**"] }),
+  {
+    // The app has the same in its longer list, APP_SYNTAX.
+    files: ["packages/{engines,platform}/src/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", NO_STAR_EXPORT, NO_DEFAULT_EXPORT, NO_LATER_DELETION],
+    },
+  },
   {
     files: ["tests/e2e/**"],
     rules: {
@@ -299,7 +309,13 @@ export default defineConfig(
   {
     files: ["app/src/features/**/module.ts"],
     rules: {
-      "no-restricted-syntax": ["error", NO_STAR_EXPORT, NO_DEFAULT_EXPORT, FEATURE_TYPE],
+      "no-restricted-syntax": [
+        "error",
+        NO_STAR_EXPORT,
+        NO_DEFAULT_EXPORT,
+        NO_LATER_DELETION,
+        FEATURE_TYPE,
+      ],
     },
   },
   {

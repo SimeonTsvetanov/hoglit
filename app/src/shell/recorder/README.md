@@ -7,33 +7,33 @@ book, and a killed app loses at most 30 seconds of it. What counts as reading is
 ## Its door
 `app/src/shell/recorder/index.ts`.
 - `openBook(context, { editionId, from })`: for a reading screen, with the context of this module
-  (`context.contextOf("shell.recorder")`). It gives back an `OpenBook`: `tell` for each `ReaderMove` (a touch, a turn, a jump,
-  the page hidden or shown again), `close` when the screen closes. Nothing in it waits, and nothing fails.
+  (`context.contextOf("shell.recorder")`). Its `OpenBook` has `tell`, for each `ReaderMove`, and `close`. Neither waits or fails.
+- `deleteHistory(context)`: "Delete my reading history". Only `feature.help` calls it, which asks first; lint keeps it so.
 - `startRecorder`: for `show-app.tsx` alone. `shellRecorder`: the manifest.
 
 ## Hears and sends
 Hears every name in [`RECORDED_EVENTS`](../../../../packages/core/src/sessions/recorded-events.ts): each becomes one fact.
-Sends `session.ended` for each session once its fact is stored, also for one that a killed app has left. **A reading screen
-does not send it itself:** it would count twice.
+Sends `session.ended` once a session is stored, also one that a killed app has left. **No reading screen sends it:** it would count twice.
 
 ## Data it owns
-None: it writes the kinds of `core.sessions` ([every field, and why](../../../../docs/adr/001-what-a-reader-keeps.md)).
-`openSession` is saved at the start, every 30 seconds and when the page is hidden; at the end it becomes `session`, in one step.
-A claim of the browser tells another window that somebody still reads in it.
-
-What the storage refuses the reader hears once, in a note above all screens, and reading goes on. A session is tried again with
-the next save; a refused fact is lost. A session of a killed app that is damaged is removed, and told as `SESSION_DAMAGED`.
+None: it writes the kinds of `core.sessions`, and `earlierGrowth` of `core.companion`
+([every field, and why](../../../../docs/adr/001-what-a-reader-keeps.md)). `openSession` is saved at the start, every 30 seconds
+and when the page is hidden; at the end it becomes `session`, in one step. A claim tells other windows that it is still read.
+What the storage refuses the reader hears once, and reading goes on. A session is tried again with the next save; a refused fact
+is lost. A damaged session of a killed app is removed, and told as `SESSION_DAMAGED`. **The deletion** is one step: all or nothing.
+While an import holds the shelf it answers `BOOKS_ARRIVING`, because a book that would go may be coming back.
 
 ## Switches
 None: what was not recorded can never be recovered.
 
 ## How to extend it
-- **A kind of recorded fact:** a name in `RECORDED_EVENTS` ([recipe](../../../../docs/EXTENDING.md)). Nothing changes here.
+- **A kind of recorded fact:** a name in `RECORDED_EVENTS` ([recipe](../../../../docs/EXTENDING.md)). It goes with the history,
+  unless `STAYING_FACTS` in `what-goes.ts` names it. For a new kind of record `app/test/deleted-history.test.ts` asks.
 - **Something else a reader does:** a kind of `Seen` in `core.sessions`, and in `ReaderMove`.
 
-`open-book.ts` has the timer, `session-keeper.ts` the count and the order of the stores, `open-session.ts` the stored side,
-`session-claims.ts` its claims, `left-sessions.ts` the next start, `tools.ts` clock and ids. `test/reader-window.ts` is a window
-whose clock a test moves.
+Files: `open-book.ts` the timer, `session-keeper.ts` the count, `open-session.ts` the stores, `session-claims.ts` their claims,
+`left-sessions.ts` the next start, `delete-history.ts` the deletion, `what-goes.ts` its choice, `deletion-count.ts` how often,
+`tools.ts` clock and ids. `test/reader-window.ts`: a window with a clock for tests.
 
 ## How to remove it
 It cannot be removed: growth and every number come from what it writes.

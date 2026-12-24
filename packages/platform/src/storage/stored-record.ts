@@ -1,7 +1,9 @@
 // How a record comes out of the storage and goes back in. Every body shares these rules, so an old, a damaged and a
 // newer record are treated alike on every device.
 import type { Result, Stored, StoredRecord } from "@app/core/contracts";
+import { keyPrefixOf } from "./keys.ts";
 import type { AnyKind } from "./kind-rules.ts";
+import type { RecordList, UnreadRecord } from "./port.ts";
 import type { RawRecord, StorageStep } from "./step.ts";
 
 /** What {@link openRecord} needs. */
@@ -83,6 +85,23 @@ export function openIfKept<Fields>(
   options: OpenOptions<Fields>,
 ): Result<Stored<Fields> | undefined> {
   return options.stored === undefined ? { ok: true, value: undefined } : openRecord(options);
+}
+
+/** Opens every record of a kind, by full key. One that cannot be opened goes to `unread` and stops no other. */
+export function openAll<Fields>(
+  kind: AnyKind<Fields>,
+  storedByKey: ReadonlyMap<string, unknown>,
+  steps: readonly StorageStep[],
+): RecordList<Fields> {
+  const records: Stored<Fields>[] = [];
+  const unread: UnreadRecord[] = [];
+  for (const [key, stored] of storedByKey) {
+    const id = key.slice(keyPrefixOf(kind.name).length);
+    const opened = openRecord({ kind, id, stored, steps });
+    if (opened.ok) records.push(opened.value);
+    else unread.push({ id, error: opened.error });
+  }
+  return { records, unread };
 }
 
 /**

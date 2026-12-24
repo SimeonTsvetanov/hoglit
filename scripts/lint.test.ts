@@ -26,6 +26,10 @@ const FEATURE_PART = "app/src/features/library/ui/shelf-screen.tsx";
 const LAYERS_PART = "app/src/shell/layers/ui/layers.tsx";
 const LAYERS_KIT = "app/src/shell/layers/test/made-up-features.tsx";
 const FRAME_LOOP = "app/src/shell/motion/movement.ts";
+const DELETION = "app/src/shell/recorder/delete-history.ts";
+const DELETION_CALLER = "app/src/features/help/deletion.ts";
+const RECORDER_PART = "app/src/shell/recorder/open-book.ts";
+const ENGINE = "packages/engines/src/formats/epub/index.ts";
 const BROWSER_TEST = "tests/e2e/shipped/offline.spec.ts";
 
 const eslint = new ESLint({
@@ -230,6 +234,67 @@ describe("the frame loop", () => {
       "2 no-restricted-properties",
     ]);
     expect(await lint(text, FRAME_LOOP)).toEqual([]);
+  });
+});
+
+describe("the deletion of facts", () => {
+  const RULE = "1 no-restricted-imports";
+  const LATER = "1 no-restricted-syntax";
+
+  it.each([
+    'import { eraserPort } from "@app/platform/storage"; eraserPort;',
+    'import * as storage from "@app/platform/storage"; storage;',
+    'export { eraserPort } from "@app/platform/storage";',
+  ])("is refused to the rest of the app: %s", async (text) => {
+    for (const path of [FEATURE_PART, LAYERS_PART, RECORDER_PART, ENGINE]) {
+      expect(await lint(text, path), path).toEqual([RULE]);
+    }
+    expect(await lint(text, DELETION)).toEqual([]);
+  });
+
+  it.each([
+    ["packages/platform/src/files/web.ts", "../storage/index.ts"],
+    ["packages/platform/src/storage/save-choice.ts", "./index.ts"],
+    ["packages/platform/src/storage/save-choice.ts", "./eraser-port.ts"],
+  ])("is refused to the other services of the device: %s from %s", async (path, door) => {
+    expect(await lint(`import { eraserPort } from "${door}"; eraserPort;`, path)).toEqual([RULE]);
+  });
+
+  it.each([
+    [FEATURE_MANIFEST, "../../shell/recorder/index.ts"],
+    ["app/src/start-app.ts", "./shell/recorder/index.ts"],
+    [LAYERS_PART, "../../recorder/index.ts"],
+    [RECORDER_PART, "./index.ts"],
+    [RECORDER_PART, "./delete-history.ts"],
+  ])("is started by nobody else, whatever the path: %s from %s", async (path, door) => {
+    const text = `import { deleteHistory } from "${door}"; deleteHistory;`;
+    expect(await lint(text, path)).toEqual([RULE]);
+  });
+
+  it.each([
+    [FEATURE_MANIFEST, "@app/platform/storage"],
+    [FEATURE_MANIFEST, "../../shell/recorder/index.ts"],
+    [LAYERS_PART, "../../recorder/index.ts"],
+    [RECORDER_PART, "./delete-history.ts"],
+    [RECORDER_PART, "./index.ts"],
+    [ENGINE, "@app/platform/storage"],
+    [PLATFORM, "./eraser-port.ts"],
+  ])("cannot be reached by a later import: %s from %s", async (path, door) => {
+    expect(await lint(`void import("${door}");`, path)).toEqual([LATER]);
+  });
+
+  it("is started by the feature that asks first, which makes no deletion of its own", async () => {
+    const start = 'import { deleteHistory } from "../../shell/recorder/index.ts"; deleteHistory;';
+    expect(await lint(start, DELETION_CALLER)).toEqual([]);
+    const own = 'import { eraserPort } from "@app/platform/storage"; eraserPort;';
+    expect(await lint(own, DELETION_CALLER)).toEqual([RULE]);
+  });
+
+  it("leaves the rest of both doors open", async () => {
+    const text =
+      'import { storagePort } from "@app/platform/storage"; storagePort;' +
+      'import { openBook } from "../../shell/recorder/index.ts"; openBook;';
+    expect(await lint(text, FEATURE_MANIFEST)).toEqual([]);
   });
 });
 

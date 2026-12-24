@@ -1,4 +1,5 @@
 // The door of shell.recorder, the one file others import. What others may use is named here, one by one.
+export { deleteHistory } from "./delete-history.ts";
 export { shellRecorder } from "./module.ts";
 export { openBook } from "./open-book.ts";
 export type { OpenBook, ReaderMove } from "./open-book.ts";

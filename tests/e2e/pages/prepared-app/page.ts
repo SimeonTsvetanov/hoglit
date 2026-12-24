@@ -5,7 +5,7 @@
 import "../../../../app/src/app.css";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
-import { type StoragePort, storagePort } from "@app/platform/storage";
+import { eraserPort, type StorageBody, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
@@ -30,7 +30,7 @@ const REFUSED = { ok: false, error: { code: "STORAGE_BLOCKED" } } as const;
 const refuse = () => Promise.resolve(REFUSED);
 
 /** Refuses the first write, but only once the second has begun, as a slow disk does. The second is kept. */
-function refuseFirstWriteLate(storage: StoragePort): StoragePort {
+function refuseFirstWriteLate(storage: StorageBody): StorageBody {
   const second = Promise.withResolvers<undefined>();
   let writes = 0;
   return {
@@ -48,10 +48,10 @@ function refuseFirstWriteLate(storage: StoragePort): StoragePort {
 }
 
 /** The storages a spec can ask for by name. */
-const STORAGES = new Map<string, (sound: StoragePort) => StoragePort>([
+const STORAGES = new Map<string, (sound: StorageBody) => StorageBody>([
   ["sound", (sound) => sound],
   ["unreadable", (sound) => ({ ...sound, read: refuse })],
-  ["unwritable", (sound) => ({ ...sound, change: refuse })],
+  ["unwritable", (sound) => ({ ...sound, change: refuse, erase: refuse })],
   ["stuck", (sound) => ({ ...sound, change: () => new Promise(() => undefined) })],
   ["late-refusal", refuseFirstWriteLate],
 ]);
@@ -80,6 +80,7 @@ const registry = startRegistry({
   bodies: [
     filesPort.bind(createWebFiles()),
     storagePort.bind(storage),
+    eraserPort.bind(storage),
     windowPort.bind(createWebWindow()),
   ],
   dormant: DORMANT,

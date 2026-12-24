@@ -1,7 +1,7 @@
-// The body of the storage port that keeps everything in memory, for tests. In a browser indexed-db.ts takes its place.
+// The body of the storage that keeps everything in memory, for tests. In a browser indexed-db.ts takes its place.
 import { createStorage } from "./create-storage.ts";
+import type { StorageBody } from "./eraser-port.ts";
 import { createMemoryDevice } from "./memory-device.ts";
-import type { StoragePort } from "./port.ts";
 import type { StorageStep } from "./step.ts";
 import { STORAGE_STEPS } from "./steps/list.ts";
 
@@ -24,6 +24,6 @@ interface MemoryStorageOptions {
 export function createMemoryStorage({
   cells = new Map(),
   steps = STORAGE_STEPS,
-}: MemoryStorageOptions = {}): StoragePort {
+}: MemoryStorageOptions = {}): StorageBody {
   return createStorage(createMemoryDevice(cells), steps);
 }

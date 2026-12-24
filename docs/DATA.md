@@ -30,6 +30,15 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `isOnShelf` | always | `{"type":"boolean"}` |
 | `isFinished` | always | `{"type":"boolean"}` |
 
+## `earlierGrowth`
+
+`EARLIER_GROWTH` of `core.companion`, version 9 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `tenths` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `days` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `edition`
 
 `EDITION` of `core.library`, version 4 · a record: only the latest state is kept

@@ -162,13 +162,15 @@ The words after the dot, for a new event to reuse:
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
 | running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
 | arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |
-| shelf claim | the right to change the shelf, which one import at a time holds, in all windows together; a claim of the storage | `import/shelf-claim.ts`, `adr/001-what-a-reader-keeps.md` |
+| shelf claim | the right to change the shelf, which one import at a time holds, or the deletion of the history, in all windows together; a claim of the storage | `import/shelf-claim.ts`, `adr/001-what-a-reader-keeps.md` |
 | values | of a failure: what its words say besides themselves, such as the name of a format; in the texts their names stand in braces | `contracts/errors.ts`, `layers/failure-text.ts` |
 | answer | what became of one file of an import: added, already there, or refused with a code | `shell.import` |
 | persistence request | the record that the browser was asked to promise that it keeps the data, and where: in a tab or in the installed app | `adr/001-what-a-reader-keeps.md` |
-| earlier growth | the growth of sessions that the reader has deleted; new growth is added to it | `adr/001-what-a-reader-keeps.md`, `companion/units.ts` |
+| earlier growth | the growth of sessions that the reader has deleted; new growth is added to it. Stored as `earlierGrowth` | `adr/001-what-a-reader-keeps.md`, `companion/records.ts` |
 | state | a stored record of which only the latest form is kept, such as a place; the opposite is a fact | `adr/001-what-a-reader-keeps.md` |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
+| reading history | the sessions, the open one too, and the facts about books. The reader deletes it with "Delete my reading history", and with it everything about books off the shelf | SPEC S-072, `recorder/what-goes.ts` |
+| eraser | the port of the storage that can delete facts, for the reading history alone; `erase` does it in one step: it shows a `StorageView`, all that is stored at that moment, and is answered with an `Erasure`, what goes and what stays | `storage/eraser-port.ts` |
 | recorded event | an event that becomes a fact, one of `RECORDED_EVENTS` | `sessions/recorded-events.ts` |
 | moment | one look at the clock and the time zone of the device; in a stored record only the milliseconds of it | `sessions/moment.ts`, `adr/001-what-a-reader-keeps.md` |
 | touch | whatever shows that the reader is there: a touch, a key, a turned page, or the page coming back to the front | SPEC DEF-11, `sessions/continue-session.ts` |

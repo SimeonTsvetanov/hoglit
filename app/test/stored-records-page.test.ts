@@ -2,6 +2,7 @@
 // tables and samples into code; until then it is the only home of most kinds. Its numbers: stored-records-numbers.test.ts.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { EARLIER_GROWTH } from "@app/core/companion";
 import { EVENTS } from "@app/core/contracts";
 import { BOOK, EDITION, FILE } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
@@ -88,7 +89,7 @@ describe("the page about all stored data", () => {
 
 const CHECKED_KINDS = [
   ...[BOOK, EDITION, FILE, ARRIVAL, PERSISTENCE_REQUEST],
-  ...[OPEN_SESSION, SESSION, FACT, PLACE],
+  ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH],
 ];
 
 type Fields = Readonly<Record<string, unknown>>;

@@ -1,5 +1,5 @@
-// The recorder in real tabs: one that is gone without a word, and two at once. Everything that needs only a clock is tested
-// beside the code, in app/src/shell/recorder.
+// The recorder in real tabs: one that is gone without a word, and two at once, also while the history is deleted.
+// Everything that needs only a clock is tested beside the code, in app/src/shell/recorder.
 import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 
@@ -46,4 +46,44 @@ test("a tab that starts leaves the session alone that another tab still reads in
   await reading.evaluate(() => window.recorderPage.close());
   await expect.poll(() => look(reading)).toMatchObject({ open: [], closed: [{ id }], heard: [id] });
   expect((await look(other)).heard).toEqual([]);
+});
+
+test("a history that is deleted in one tab does not come back from the one that reads", async ({
+  context,
+}) => {
+  const reading = await openTab(context);
+  const id = await openBook(reading);
+  const other = await openTab(context);
+  await other.evaluate(() => window.recorderPage.deleteHistory());
+  expect(await look(other)).toMatchObject({ open: [], closed: [] });
+  await reading.evaluate(() => window.recorderPage.close());
+  const left = await look(reading);
+  expect(left.heard).toEqual([]);
+  expect([...left.open, ...left.closed].map((session) => session.id)).not.toContain(id);
+});
+
+// Every hour earns 45 units, so nothing is lost and nothing counted twice exactly when each session either lies there or
+// is in the sum. The tab is closed at several moments, because nobody can hit the middle of a transaction on purpose.
+test("a tab that is killed while it deletes leaves all of it or nothing", async ({ context }) => {
+  test.setTimeout(120_000);
+  const [PAST, TENTHS] = [2_000, 450];
+  const witness = await openTab(context);
+  await openBook(witness);
+  await witness.evaluate((count) => window.recorderPage.addPast(count), PAST);
+  const seen = new Set<string>();
+  for (const wait of [0, 5, 20, 60, 150, 400, 5_000]) {
+    const killed = await openTab(context);
+    void killed.evaluate(() => window.recorderPage.deleteHistory()).catch(() => undefined);
+    await witness.waitForTimeout(wait);
+    await killed.close();
+    const { closed, earlier } = await look(witness);
+    seen.add(closed.length === 0 ? "all" : "nothing");
+    if (closed.length === 0) {
+      expect(earlier).toMatchObject({ tenths: PAST * TENTHS, days: PAST });
+    } else {
+      expect(closed).toHaveLength(PAST);
+      expect(earlier).toBeUndefined();
+    }
+  }
+  expect(seen).toContain("all");
 });

@@ -1510,3 +1510,21 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   sample; slowed four times 18 to 34, once 96. A chapter ten times as long may need one. (8) a chapter may hold no
   address, and no way to ask for a font exists; it can be added like that of a picture. Not checked: Firefox and WebKit; a
   phone; a real KEPUB from the shop.
+- 2026-12-24 · W1-57, "Delete my reading history". (1) The button stands in the section Privacy of `feature.help`, not in
+  `feature.settings`. (2) Facts are deleted through a second port of the storage, `eraserPort`; `StoragePort` keeps its
+  seven calls. Lint refuses it to all but one file, and the deletion to all but the feature that asks first, also as a
+  later `import()`. (3) The deletion holds the shelf like an import. While an import does, nothing is deleted, and the reader
+  hears it at once.
+  (4) When there is growth to add, a damaged sum is written over, and a sum of a newer app stops the deletion. A session of a
+  newer app goes uncounted. (5) Nothing is written when nothing was earned, so step 9 waits for the first book. (6) An
+  edition or a place that belongs to no book goes too. (7) The alert also names the number of days that stays. (8) When
+  Settings was closed meanwhile, only a failure is told later.
+  · (1) the section is there, and `feature.settings` knows no other module; `WAVE-1.md` now names the folder. (2) so the
+  type still says that nobody else can delete a fact. (3) an import may bring back the book whose records go. (4) its
+  growth is lost already, and a reader's wish to delete weighs more; nobody can count what a newer app has written. (5) a
+  record of zeros would only show that somebody deleted. (6) no later deletion would find it. (7) it would otherwise say that
+  the days go, and hide that their number stays. (8) "is deleted" would be wrong for who has read on.
+  Known: a window learns of a deletion in another one by the record that is gone. A session whose first save was refused has
+  none: when the history is deleted in another window before a save succeeds, it is stored with the time from before. That
+  needs a full device, two windows and a book opened in the first; to tell all windows would need a channel between them,
+  open as long as the app.

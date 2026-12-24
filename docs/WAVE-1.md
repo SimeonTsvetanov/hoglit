@@ -357,7 +357,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: every other task but W1-52; W1-53 may still be open, and AC-19 is then named as open (answer 8)
 ### W1-57 · "Delete my reading history"
 - Goal: a reader can delete what the app has recorded about the reading, and keep the books
-- Files: `app/src/features/settings/*`, `app/src/shell/recorder/*`, `packages/core/src/companion/*`, `packages/platform/src/storage/*`, `docs/architecture/modules.mjs`
+- Files: `app/src/features/help/*`, `app/src/shell/recorder/*`, `packages/core/src/companion/*`, `packages/platform/src/storage/*`, `docs/architecture/modules.mjs`
 - Reading list: SPEC S-072, AC-58; ARCH §5, "Rules"; DEC, 2026-12-23, "T-07 and T-11", the open point about deleting a fact; the page of W1-04
 - Acceptance: it asks first and says in plain words what goes (the hours, the days, what was read and when) and what stays (the books on the shelf, each with its place, when it was last read and whether it is finished) · the sessions and the facts that say what was read and when are gone from the storage, not only hidden, and every body passes a kit promise for it; the books on the shelf, their places and the settings stay; a book that was taken off the shelf earlier goes with everything about it · two sums stay, without a book and without a date: the units, so that the level of wave 4 is the same and never falls (AC-58), and the number of days with a book, for the finds (L16) · killed in the middle: either all of it is gone or nothing · an open session does not come back · nothing else in the app can delete a fact
 - Depends on: W1-25, W1-31

@@ -4,12 +4,11 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { INTERNAL_ID } from "@app/core/contracts";
-import { createMemoryStorage } from "@app/platform/storage/memory";
-import { createMemoryDisk, createMemoryFiles } from "@app/platform/storage/memory-files";
+import { createMemoryDisk } from "@app/platform/storage/memory-files";
 import { expect, it } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
 import { finishLeftImports } from "../src/shell/import/index.ts";
-import { startApp } from "../src/start-app.ts";
+import { startInMemory } from "./start-in-memory.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -47,16 +46,9 @@ it("the start after a cut-off import removes no file whose fingerprint stands in
   disk.files.set(pathOf(nobodys), new Blob(["a"]));
 
   // The saved copies hold files on their way too, so there is something to clear up.
-  const { registry } = await startApp({
-    storage: createMemoryStorage({
-      cells: new Map([...records].map(([key, text]) => [`${INTERNAL_ID}:${key}`, text])),
-    }),
-    storedFiles: createMemoryFiles({ disk }),
-    files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
-    window: {
-      current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),
-      subscribe: () => () => undefined,
-    },
+  const { registry } = await startInMemory({
+    cells: new Map([...records].map(([key, text]) => [`${INTERNAL_ID}:${key}`, text])),
+    disk,
   });
   await finishLeftImports(registry.contextOf("shell.import"), () => undefined);
 

@@ -53,6 +53,10 @@ export const ERROR_CODES = {
   ENGINE_NOT_LOADED: "shell.registry",
   /** An open session that a killed app has left cannot be read, and was removed. */
   SESSION_DAMAGED: "shell.recorder",
+  /** The history was not deleted: an import holds the shelf, in this window or in another one. */
+  BOOKS_ARRIVING: "shell.recorder",
+  /** The history was not deleted, because of a mistake of ours. */
+  HISTORY_NOT_DELETED: "shell.recorder",
   /** The texts of a language could not be loaded. */
   WORDS_NOT_LOADED: "shell.words",
 } as const satisfies Readonly<Record<Uppercase<string>, ModuleId<Exclude<LayerName, "edge">>>>;
