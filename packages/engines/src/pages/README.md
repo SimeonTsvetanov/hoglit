@@ -1,8 +1,8 @@
 # engine.pages
 
 ## What it is for
-Shows an opened book of any format in columns, page by page. Of the dress, the files of a font (W1-37) and the gap between two pages (W1-43) do not
-count yet. **Colours of a book:** `page-inks.ts`; a ground always goes, an ink under 4.5:1 on this paper becomes ours. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
+Shows an opened book of any format in columns, page by page. Of the dress, the gap between two pages (W1-43) does not count yet. **Which font a text
+has:** `fit-families.ts`, the whole rule. **The language of a page:** `prepare-chapter.ts`; also the browser's own hyphens go by it. **Colours of a book:** `page-inks.ts`; a ground always goes, an ink under 4.5:1 on this paper becomes ours. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
 `near-chapters.ts` has the chapter, `prepare-chapter.ts` cleans it, cuts it into **pieces** and fits its styles; `page-turner.ts` shows a piece,
 `near-pictures.ts` draws what is near. **The place** is a letter, moved only by a turn or a jump: the beginning of the sentence in which the page
 begins, or the first letter of the page when that sentence began over 700 characters before or fills the page before. `choose-place.ts` chooses it,

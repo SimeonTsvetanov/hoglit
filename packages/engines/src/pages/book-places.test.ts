@@ -12,6 +12,7 @@ const createPiece = (text: string): ReadyPiece => ({
   },
   fill: () => [],
   inks: [],
+  language: "en",
 });
 
 const OLD = ["The sea is wide. ", "We go to the shore. There we sit."];

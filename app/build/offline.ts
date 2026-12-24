@@ -28,10 +28,10 @@ const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
 const FIRST_VISIT_LIMIT = 330_000;
 
 /**
- * The same for all later parts together, which only somebody who uses every one of them pays. It has room for the four
- * reading fonts, upright and italic, Latin and Cyrillic: 668 KB in the packages of @fontsource-variable, 2026-12-24.
+ * The same for all later parts together, which only somebody who uses every one of them pays. The four reading fonts, upright
+ * and italic, Latin and Cyrillic, have 602 KB of it beside the letters of the app; all parts had 693 KB on 2026-12-24.
  */
-const LATER_PARTS_LIMIT = 700_000;
+const LATER_PARTS_LIMIT = 750_000;
 
 /** Only the phone asks for the pictures in this folder, when it installs the app, and then it has a connection. */
 const FOR_THE_PHONE = "/icons/";

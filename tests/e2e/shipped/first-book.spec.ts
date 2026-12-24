@@ -39,6 +39,13 @@ async function openOnlyBook(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
+/** Returns the font of the page that is open, as the frame of the book has it. */
+const readFont = (page: Page): Promise<string> | undefined =>
+  page
+    .frames()
+    .find((one) => one.url() === "about:srcdoc")
+    ?.evaluate(() => getComputedStyle(document.body).fontFamily);
+
 test("after one visit a book is added, read and opened again at its page, all without a connection", async ({
   playwright,
   browserName,
@@ -63,6 +70,27 @@ test("after one visit a book is added, read and opened again at its page, all wi
   await tomorrow.setOffline(true);
   expect(await openOnlyBook(await openApp(tomorrow))).toBe(left);
   await tomorrow.close();
+});
+
+test("the font of the pages comes with the first book, alone, and is there without a connection", async ({
+  context,
+}) => {
+  const page = await openApp(context);
+  await passFirstRunByHand(page);
+  await waitUntilKept(page);
+  const listKept = () =>
+    page.evaluate(async () => (await caches.keys()).filter((name) => name.includes(":part:font-")));
+  expect(await listKept()).toEqual([]);
+  await pick(page, [sample(PREPARED_BOOK)]);
+  await openOnlyBook(page);
+  await expect.poll(() => readFont(page)).toBe('"Source Serif", serif');
+  await expect.poll(listKept).toEqual([expect.stringContaining("font-source-serif")]);
+  await page.close();
+
+  await context.setOffline(true);
+  const later = await openApp(context);
+  await openOnlyBook(later);
+  expect(await readFont(later)).toBe('"Source Serif", serif');
 });
 
 test("of two windows without a connection, the one that turned last says where the book opens", async ({

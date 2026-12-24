@@ -2,13 +2,14 @@
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { ReadingSettings } from "@app/core/library";
 import { useEffect, useState } from "react";
+import { fetchFont, readingFontFor } from "./reading-fonts.ts";
 import { openTextSettings, type TextSettings } from "./text-settings.ts";
 
 /** What the sheet shows, and how it changes that. */
 interface TextSettingsInUse {
   readonly settings: ReadingSettings;
   readonly choose: (change: ReadingSettings) => void;
-  /** Why the last choice was not kept. The pages show it all the same, until they are closed. */
+  /** Why the last choice was not kept: the pages show it all the same, until they are closed. Or why its font has not come. */
   readonly failure: Failure | undefined;
 }
 
@@ -37,6 +38,9 @@ export function useTextSettings(
     setFailure(undefined); // gone before the new try: a note that comes again is also read out again
     const kept = await opened.from.choose(change);
     if (!kept.ok) setFailure(kept.error);
+    if (change.font === undefined) return;
+    const font = await fetchFont(readingFontFor(change.font)); // the same try as that of the pages
+    if (!font.ok) setFailure(font.error);
   };
   return { settings: opened.settings, choose: (change) => void choose(change), failure };
 }

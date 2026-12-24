@@ -6,6 +6,7 @@ import { useWords } from "../../../shell/words/index.ts";
 import { LINE_SPACINGS, MARGINS, SIZES, USUAL, usualSize } from "../text-steps.ts";
 import { useTextSettings } from "../use-text-settings.ts";
 import { readerWords } from "../words.ts";
+import { FontChoice } from "./font-choice.tsx";
 import { PageColours } from "./page-colours.tsx";
 import { StepRow } from "./step-row.tsx";
 import { YesNoRow } from "./yes-no-row.tsx";
@@ -42,6 +43,13 @@ function Choices({ settings, choose }: ChoicesProps): ReactNode {
         chosen={settings.pageColour}
         onChoose={(pageColour) => {
           choose({ pageColour });
+        }}
+      />
+      <FontChoice
+        chosen={settings.font}
+        isBookFirst={settings.usesPublisherStyle ?? USUAL.usesPublisherStyle}
+        onChoose={(font) => {
+          choose({ font });
         }}
       />
       <StepRow

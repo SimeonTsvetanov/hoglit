@@ -3,7 +3,7 @@
 **Updated:** 2026-12-24 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`)
 
 ## Done in wave 1
-Tasks W1-01 to W1-36, W1-38, W1-39, W1-45, W1-57 to W1-59. What each decided stands under its number in
+Tasks W1-01 to W1-39, W1-45, W1-57 to W1-59. What each decided stands under its number in
 `docs/DECISIONS.md`, what each built in the card of its module (`docs/MODULES.md`). To know without looking further:
 - All stored data has one design, `docs/adr/001-what-a-reader-keeps.md`. Released storage steps are locked (`docs/STACK.md`).
 - A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
@@ -12,7 +12,7 @@ Tasks W1-01 to W1-36, W1-38, W1-39, W1-45, W1-57 to W1-59. What each decided sta
 - The app reports nothing to Cloudflare and carries the licence texts of its packages.
 
 ## Next
-The reading fonts (W1-37), then the order of `docs/WAVE-1.md` §4.
+The order of `docs/WAVE-1.md` §4.
 
 ## Waiting for Moni
 - A lawyer for the open points of the legal check; W1-48 to W1-51 cannot be finished without the answers, and W1-56 waits

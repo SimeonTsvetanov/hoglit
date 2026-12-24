@@ -5,6 +5,7 @@ import type { ReadyPiece } from "./prepare-chapter.ts";
 
 const createPiece = (): ReadyPiece => ({
   text: "",
+  language: "en",
   findSentenceStart: (offset) => offset,
   fill: () => [],
   inks: [],

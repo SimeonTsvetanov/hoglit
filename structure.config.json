@@ -64,7 +64,10 @@
   ],
   "documents": { "AGENTS.md": 60, "STATUS.md": 30 },
   "libraries": {
+    "@fontsource-variable/lora": ["app/src/features/reader"],
+    "@fontsource-variable/merriweather": ["app/src/features/reader"],
     "@fontsource-variable/sofia-sans": ["app/src"],
+    "@fontsource-variable/source-serif-4": ["app/src/features/reader"],
     "@zip.js/zip.js/lib/zip-core-custom.js": ["packages/engines/src/formats/epub"],
     "hono": ["edge/src"],
     "node:crypto": ["app/build"],

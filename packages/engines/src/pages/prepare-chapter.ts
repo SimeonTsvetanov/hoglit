@@ -1,7 +1,8 @@
 // Makes a chapter ready to be shown: cleaned, cut into pieces, and its styles fitted to a page.
 import type { ChapterDocument } from "@app/core/contracts";
+import { isBulgarianTag, isBulgarianText, isWrongTag } from "@app/core/text";
 import type { ChapterFrameDocument } from "../vendor/foliate-js/paginator.js";
-import { cleanChapter, type StyledElement } from "./cleaning/clean-chapter.ts";
+import { type CleanChapter, cleanChapter, type StyledElement } from "./cleaning/clean-chapter.ts";
 import { type CutPiece, cutChapter } from "./cut-chapter.ts";
 import { listInks } from "./page-inks.ts";
 import { fitStyle } from "./page-styles.ts";
@@ -11,6 +12,8 @@ import { findSentenceStart } from "./paragraphs.ts";
 export interface ReadyPiece {
   /** All its text. Those of the pieces, one after another, are the text of the chapter, letter by letter. */
   readonly text: string;
+  /** The language of its page: what the book says, or Bulgarian where the letters say that. */
+  readonly language: string;
   /** Returns the offset at which the sentence around a character begins: at its first letter, or at a space in front of it. */
   readonly findSentenceStart: (offset: number) => number;
   /**
@@ -28,7 +31,8 @@ export interface ReadyPiece {
 /**
  * Cleans a chapter, cuts it and makes its pieces ready. There is at least one.
  *
- * @param bookLanguage - The language of the book, for a chapter that names none.
+ * @param bookLanguage - The language of the book, for a chapter that names none, or a wrong one and has too few letters to
+ * tell.
  */
 export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): readonly ReadyPiece[] {
   const clean = cleanChapter(chapter);
@@ -37,15 +41,37 @@ export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): rea
     [...clean.ownStyles].map(([element, style]) => [element, fitStyle(style)]),
   );
   const inks = listInks([...styles, ...ownStyles.values()]);
-  // Without a language the browser breaks lines, hyphenates and draws Cyrillic letters by the language of the app.
-  const language = clean.root.lang === "" ? bookLanguage : clean.root.lang;
+  const language = findLanguage(clean, bookLanguage);
+  if (isBulgarianTag(language)) removeWrongTags(clean.body);
   return cutChapter({ ...clean, ownStyles }).map((piece) => ({
     text: piece.body.textContent,
+    language,
     findSentenceStart: (offset) => findSentenceStart(piece.body, offset, language),
     fill: (frame, usesPublisherStyle) =>
       fillFrame(frame, usesPublisherStyle ? { ...piece, styles } : withoutStyles(piece), language),
     inks,
   }));
+}
+
+/**
+ * Returns the language of a chapter. Without a right one the browser breaks lines, divides words and draws Cyrillic letters by
+ * the language of the app.
+ */
+function findLanguage({ root, body }: CleanChapter, bookLanguage: string): string {
+  const said = root.lang === "" ? bookLanguage : root.lang;
+  if (isBulgarianTag(said)) return said;
+  const isBulgarian = isBulgarianText(body.textContent);
+  // A title page has too few letters. When the chapters before it were Bulgarian, `bookLanguage` says so.
+  const isLikeBook = isBulgarian === undefined && isBulgarianTag(bookLanguage);
+  return isBulgarian === true || (isLikeBook && isWrongTag(body.textContent, said)) ? "bg" : said;
+}
+
+/** Lets Cyrillic text take the language of the page where the book says that it is English or the like. */
+function removeWrongTags(body: HTMLElement): void {
+  for (const element of [body, ...body.querySelectorAll("[lang]")]) {
+    const tag = element.getAttribute("lang");
+    if (tag !== null && isWrongTag(element.textContent, tag)) element.removeAttribute("lang");
+  }
 }
 
 /** Leaves out what the publisher says about the look. The classes stay: they mean nothing any more. */

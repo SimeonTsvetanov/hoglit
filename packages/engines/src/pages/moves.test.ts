@@ -9,6 +9,7 @@ const pieceOf = (text: string): ReadyPiece => ({
   findSentenceStart: () => 0,
   fill: () => [],
   inks: [],
+  language: "en",
 });
 /** Two chapters of one page each. The second one is shorter than the place in the first. */
 const CHAPTERS = [[pieceOf("The sea is wide and blue.")], [pieceOf("End.")]];

@@ -1,5 +1,5 @@
 // The parts of the app that are kept when they are first used, in two versions of the built app. Two made-up fonts stand in
-// for the reading fonts, which come with W1-37. The privacy page is such a part too: privacy.spec.ts. How the service worker
+// for the reading fonts, because no release has changed one yet; a real one is tried in first-book.spec.ts. The privacy page is such a part too: privacy.spec.ts. How the service worker
 // decides is tested without a browser in app/test/later-parts.test.ts.
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -15,7 +15,7 @@ import {
   WORDS_OF_TOMORROW,
 } from "./versions.ts";
 
-/** Real font files that the app does not ship: the slanted letters of its own font. */
+/** Real font files that the app does not ship: the letters of other languages in its own font. */
 const LETTERS = fileURLToPath(
   new URL("../../../node_modules/@fontsource-variable/sofia-sans/files/", import.meta.url),
 );
@@ -33,7 +33,7 @@ function addFont(name: string, files: Readonly<Record<string, string>>): Plugin 
         this.emitFile({
           type: "asset",
           name: `${name}-${file}.woff2`,
-          source: await readFile(join(LETTERS, `sofia-sans-${source}-wght-italic.woff2`)),
+          source: await readFile(join(LETTERS, `sofia-sans-${source}.woff2`)),
         });
       }
     },
@@ -41,15 +41,18 @@ function addFont(name: string, files: Readonly<Record<string, string>>): Plugin 
 }
 
 /** The same in both versions. */
-const STEADY = addFont("steady", { latin: "latin", cyrillic: "cyrillic" });
+const STEADY = addFont("steady", {
+  latin: "latin-ext-wght-normal",
+  cyrillic: "cyrillic-ext-wght-normal",
+});
 
 let today = "";
 let tomorrow = "";
 test.beforeAll(async () => {
-  today = await buildVersion([STEADY, addFont("changing", { latin: "greek" })]);
+  today = await buildVersion([STEADY, addFont("changing", { latin: "greek-wght-normal" })]);
   tomorrow = await buildVersion([
     STEADY,
-    addFont("changing", { latin: "latin-ext" }),
+    addFont("changing", { latin: "greek-wght-italic" }),
     WORDS_OF_TOMORROW,
   ]);
 });

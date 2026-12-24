@@ -56,6 +56,28 @@
     }
   }
 
+  .reader-fonts {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .reader-fonts-names {
+    display: grid;
+    gap: var(--space-2);
+
+    /* Two beside each other where the longest name fits, also with large letters. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+
+    & > button {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  .reader-fonts-note {
+    margin: 0;
+    font: 400 var(--text-small) / 1.4 var(--look-font);
+  }
+
   .reader-row {
     display: flex;
     flex-wrap: wrap;

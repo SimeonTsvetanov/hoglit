@@ -6,5 +6,6 @@ export {
   countWords,
   offsetAfter,
 } from "./counting.ts";
+export { isBulgarianTag, isBulgarianText, isWrongTag } from "./language.ts";
 export { coreText } from "./module.ts";
 export { splitSentences } from "./sentences.ts";

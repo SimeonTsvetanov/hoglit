@@ -67,6 +67,58 @@ test("each choice is seen at once above the sheet, begins with the same sentence
   expect((await wordsOn(page)).startsWith(firstWords)).toBe(true);
 });
 
+test("a chosen font is seen at once with the same words, is fetched alone, and is there after a restart", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const [, font] = /assets\/([a-z]+).*\.woff2$/.exec(request.url()) ?? [];
+    if (font !== undefined) asked.push(font);
+  });
+  await openBook(page);
+  await expect.poll(async () => (await lookOf(page)).font).toBe('"Source Serif", serif');
+  const firstWords = (await turnForward(page, 4)).slice(0, 12);
+  const sheet = await openText(page);
+  await expect(sheet.getByRole("button", { name: "Source Serif" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const lora = sheet.getByRole("button", { name: "Lora" });
+  await lora.click();
+  await expect(lora).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(() => lookOf(page))
+    .toMatchObject({ font: "Lora, serif", fonts: ["Source Serif", "Lora"] });
+  await expect.poll(async () => (await wordsOn(page)).startsWith(firstWords)).toBe(true);
+  expect(new Set(asked)).toEqual(new Set(["source", "lora"]));
+
+  await page.goto("/reader/");
+  await shelfOf(page).getByRole("button", { name: "Continue" }).click();
+  await waitForPage(page);
+  await expect.poll(() => lookOf(page)).toMatchObject({ font: "Lora, serif", fonts: ["Lora"] });
+  expect((await wordsOn(page)).startsWith(firstWords)).toBe(true);
+});
+
+test("a font that cannot come leaves the page as it is, and the sheet says what to do", async ({
+  page,
+}) => {
+  page.removeAllListeners("console"); // the browser writes there that a file did not come
+  await openBook(page);
+  await expect.poll(async () => (await lookOf(page)).font).toBe('"Source Serif", serif');
+  const words = await wordsOn(page);
+  const sheet = await openText(page);
+  await page.route(/merriweather/, (route) => route.abort());
+  await sheet.getByRole("button", { name: "Merriweather" }).click();
+  await expect(sheet.getByRole("alert")).toContainText("choose the font again");
+  expect(await lookOf(page)).toMatchObject({ font: '"Source Serif", serif' });
+  expect(await wordsOn(page)).toBe(words);
+
+  await page.unroute(/merriweather/);
+  await sheet.getByRole("button", { name: "Merriweather" }).click();
+  await expect.poll(async () => (await lookOf(page)).font).toBe("Merriweather, serif");
+  await expect(sheet.getByRole("alert")).toHaveCount(0);
+});
+
 test("a tap on the page above closes the sheet, and on the lowest window all of it can be reached", async ({
   page,
 }) => {

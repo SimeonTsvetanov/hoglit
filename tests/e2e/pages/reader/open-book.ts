@@ -25,9 +25,12 @@ export async function openBook(page: Page, title = TITLE): Promise<void> {
   await waitForPage(page);
 }
 
-/** Waits until the page of a book can be read and turned, however it was opened. */
+/** Waits until the page of a book can be read and turned, however it was opened, and has its font: that moves the words. */
 export async function waitForPage(page: Page): Promise<void> {
   await waitUntilTapsCount(page);
+  await expect
+    .poll(() => page.evaluate(() => window.readerPage.pageLook().fonts.length))
+    .toBeGreaterThan(0);
   await expect.poll(() => wordsOn(page)).not.toBe("");
 }
 

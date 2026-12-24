@@ -12,7 +12,7 @@ Pure rules and calculations. No screen, no storage, no network.
 |---|---|---|---|---|
 | `core.contracts` | [built](../packages/core/src/contracts/) | Shared types and checks: Publication, Locator, Edition, Session, events, module manifest | — | 1 |
 | `core.locator` | [built](../packages/core/src/locator/) | A place in a book that survives font, screen and engine changes; maps text to audio from wave 6 | `core.contracts`, `core.text` | 1 |
-| `core.text` | [built](../packages/core/src/text/) | Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
+| `core.text` | [built](../packages/core/src/text/) | Sentences, Bulgarian abbreviations and dialogue dashes, telling a Bulgarian text by its letters; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
 | `core.pagebreak` | [built](../packages/core/src/pagebreak/) | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.contracts` | 1 |
 | `core.library` | [built](../packages/core/src/library/) | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | 1 |
 | `core.sessions` | [built](../packages/core/src/sessions/) | What counts as active reading and, from wave 2, listening; reading speed and time left | `core.contracts` | 1 |

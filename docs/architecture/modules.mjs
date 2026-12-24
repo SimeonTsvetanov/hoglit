@@ -82,7 +82,7 @@ export const MODULES = [
   // ── Core ──────────────────────────────────────────────────────────────────
   m('core.contracts', 'Shared types and checks: Publication, Locator, Edition, Session, events, module manifest'),
   m('core.locator', 'A place in a book that survives font, screen and engine changes; maps text to audio from wave 6', ['core.contracts', 'core.text']), // answer 16; W1-16: core.text, the home of the counting rule
-  m('core.text', 'Sentences, Bulgarian abbreviations and dialogue dashes, hyphenation points; Cyrillic charset detection from wave 5', ['core.contracts']), // answer 16
+  m('core.text', 'Sentences, Bulgarian abbreviations and dialogue dashes, telling a Bulgarian text by its letters; Cyrillic charset detection from wave 5', ['core.contracts']), // answer 16
   m('core.pagebreak', 'Decides where a page may end: plain fill first, sentence or clause ends from wave 3', ['core.contracts']), // W1-17: core.text comes back with the rule of wave 3
   m('core.library', 'Metadata clean-up, series, text and audio editions of one book, sorting, search', ['core.contracts']),
   m('core.sessions', 'What counts as active reading and, from wave 2, listening; reading speed and time left', ['core.contracts']),

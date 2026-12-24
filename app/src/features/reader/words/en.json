@@ -24,6 +24,8 @@
   "colour.sepia": "Sepia",
   "colour.graphite": "Graphite",
   "colour.night": "Night",
+  "text.font": "Font",
+  "font.ofBook": "If the book has a font of its own, that one stays while “Use the book's own style” is “Yes”.",
   "text.size": "Letters",
   "size.less": "Smaller letters",
   "size.more": "Larger letters",
@@ -50,5 +52,7 @@
   "margins.4": "Very wide",
   "text.ownStyle": "Use the book's own style",
   "ownStyle.on": "Yes",
-  "ownStyle.off": "No"
+  "ownStyle.off": "No",
+  "error.FONT_NOT_LOADED.sentence": "This font is not on your device yet, so the page keeps its letters.",
+  "error.FONT_NOT_LOADED.nextStep": "Check the connection and choose the font again."
 }

@@ -39,7 +39,10 @@ the computer that runs the check are checked; none is listed here.
 | @eslint/js | 10.0.1 | MIT |
 | @eslint/object-schema | 3.0.5 | Apache-2.0 |
 | @eslint/plugin-kit | 0.7.3 | Apache-2.0 |
+| @fontsource-variable/lora | 5.3.1 | OFL-1.1 |
+| @fontsource-variable/merriweather | 5.3.1 | OFL-1.1 |
 | @fontsource-variable/sofia-sans | 5.3.1 | OFL-1.1 |
+| @fontsource-variable/source-serif-4 | 5.3.1 | OFL-1.1 |
 | @humanfs/core | 0.19.2 | Apache-2.0 |
 | @humanfs/node | 0.16.8 | Apache-2.0 |
 | @humanfs/types | 0.15.0 | Apache-2.0 |

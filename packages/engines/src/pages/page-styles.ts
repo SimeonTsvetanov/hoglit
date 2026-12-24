@@ -4,6 +4,7 @@
 // columns, is made smaller in fit-boxes.ts.
 import type { PageDress } from "@app/core/contracts";
 import { OPENED_TABLE } from "./divide-tables.ts";
+import { fitFamilies, READING_FONT } from "./fit-families.ts";
 import { fitLetters, letterMeasures } from "./fit-letters.ts";
 import { nameInks, styleOfInks } from "./page-inks.ts";
 
@@ -53,6 +54,7 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   // A browser takes the last of these that it knows; `-moz-available` is the word of Firefox. For a picture in a table
   // fit-boxes.ts goes back to `100%`, and WebKit 26 gets it for all of them: held by its own word, a picture gets narrower there
   // and stays as high as it was.
+  // The browser divides words by the language of the page, where it knows how; in a heading or a line of code nobody wants it.
   // `:where` weighs nothing, so whatever the book says wins. The other side of a picture follows from its shape
   // (`aspect-ratio`, near-pictures.ts), also when it is made narrower.
   `:root { --widest: 100%; }
@@ -61,6 +63,8 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   @supports (max-width: stretch) { :root, img, svg { --widest: stretch; } }
   :where(img[width][height]) { height: auto; }
   :where(body *) { max-width: ${WIDEST}; }
+  :where(html) { hyphens: auto; }
+  :where(h1, h2, h3, h4, h5, h6, pre, code, kbd, samp) { hyphens: manual; }
   :where(img, svg) { max-height: ${PICTURE_HEIGHT}; }`,
   // A box that scrolls or hides what is too much for it is never divided between two pages: the end of a long one would be
   // seen on none. A box that is wider than the page would reach into the next one. And a part of a table that holds more than
@@ -88,19 +92,22 @@ const OUR_STYLES: readonly [before: string, after: string] = [
  * Returns all styles of a page that are not of the book: those that yield to it, and those that do not.
  *
  * @remarks
- * Of the font it uses only the name: the files come with W1-37. The margins are the engine's own (page-margins.ts), and whether
+ * The files of the font come into the frame by themselves (page-fonts.ts). The margins are the engine's own (page-margins.ts), and whether
  * the styles of the book are used is decided where a piece is put into its frame (prepare-chapter.ts).
  */
 export function styleOfPages(dress: PageDress): readonly [before: string, after: string] {
   const { font, size, lineSpacing } = dress;
   const [before, after] = OUR_STYLES;
   const [inks, papers] = styleOfInks(dress);
-  // Escaped, a name with spaces or quotes is still one name, and "serif" is still the font of the device.
+  // Escaped, a name with spaces or quotes is still one name, and "serif" is still the font of the device. That one follows
+  // also for the letters that a font does not have.
   const letters = `html {
-    font: ${String(size)}px/${String(lineSpacing)} ${CSS.escape(font.name)};
+    ${READING_FONT}: ${CSS.escape(font.name)}, serif;
+    font: ${String(size)}px/${String(lineSpacing)} var(${READING_FONT});
     ${letterMeasures(lineSpacing)}
   }
-  :where(font[size]) { font-size: inherit; }`;
+  :where(font[size]) { font-size: inherit; }
+  :where(font[face]) { font-family: inherit; }`;
   return [
     `${letters}\n${inks}\n${before}`,
     // In a layer, because there our `!important` wins over that of the book, however much its rule weighs. The size on the root
@@ -140,7 +147,7 @@ export function fitStyle(style: string): string {
     (text, { found, fitted: length }) => text.replace(found, length),
     fitted,
   );
-  return nameInks(fitLetters(inPages));
+  return nameInks(fitFamilies(fitLetters(inPages)));
 }
 
 /** Keeps the limit of the book where it is narrower than ours. A word such as `none` asks for more than a page has. */

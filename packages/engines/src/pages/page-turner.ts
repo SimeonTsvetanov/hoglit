@@ -6,18 +6,18 @@ import type {
   ChapterLoadEvent,
   PageAnchor,
   Paginator,
-  PaginatorSection,
 } from "../vendor/foliate-js/paginator.js";
 import type { PageStart } from "./book-places.ts";
+import { dressUp, renderAfter, setMargins, setUp } from "./dress-paginator.ts";
 import { findFirstOnPage } from "./first-on-page.ts";
 import { createBoxFitter } from "./fit-boxes.ts";
+import { extentOf, writeMeasures } from "./frame-measures.ts";
 import { firstBox } from "./frame-text.ts";
 import { replaceInks } from "./page-inks.ts";
 import { createKeptPlace, type KeptPlace } from "./kept-place.ts";
-import { gapFor } from "./page-margins.ts";
+import { letFontIn } from "./page-fonts.ts";
 import { chooseTabStop } from "./pass-on-input.ts";
 import type { ReadyPiece } from "./prepare-chapter.ts";
-import { PAGE_LENGTH, PAGE_WIDTH, styleOfPages } from "./page-styles.ts";
 
 /** Turns the pages of the piece that it shows. */
 export interface PageTurner {
@@ -55,21 +55,12 @@ interface TurnerOptions {
   readonly onShown: () => void;
 }
 
-/**
- * A chapter, as the paginator knows it. Two of them, because it shows one anew only under another number than before. It never
- * opens the address (change `empty-frame` of the copied engine), and "no" says that no turn leads from the one to the other.
- */
-const SECTION: PaginatorSection = {
-  load: () => Promise.resolve("the piece is put in by us"),
-  linear: "no",
-};
-
 /** Puts a paginator into the host. It shows nothing before the first `show`. */
 export function createPageTurner(options: TurnerOptions): PageTurner {
   const { paginator } = options;
   const layout = followLayout(options);
   let section = 0;
-  setUp(options);
+  setUp(paginator, options);
 
   const isLastPage = (): boolean => paginator.page >= paginator.pages - 2; // it counts an empty page at each end too
   const turnOnce = async (way: TurnWay): Promise<boolean> => {
@@ -112,18 +103,7 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
         : turnInOldWindow(paginator, layout.window, () => turnOnce(way));
     },
     letter: layout.place.letter,
-    wear: async (dress) => {
-      const { usesPublisherStyle } = layout.dress;
-      layout.dress = dress;
-      dressUp(paginator, dress);
-      // The styles of the book cannot be taken off a page that stands: the piece comes anew, at the same letter.
-      if (layout.piece !== undefined && dress.usesPublisherStyle !== usesPublisherStyle) {
-        await show(layout.piece, layout.place.letter());
-      } else {
-        layout.dressInks();
-        paginator.render();
-      }
-    },
+    wear: (dress) => wearDress({ paginator, layout, show }, dress),
     page: () => paginator.page,
     isLastPage,
     pageOf: (element) => pageOfElement(paginator, element),
@@ -132,6 +112,30 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
       paginator.remove();
     },
   };
+}
+
+/** What a new dress changes. */
+interface Wearer extends Pick<PageTurner, "show"> {
+  readonly paginator: Paginator;
+  readonly layout: Layout;
+}
+
+/** Lays the piece out in a new dress, once its font can be used: so the letters change once, and never by themselves. */
+async function wearDress({ paginator, layout, show }: Wearer, dress: PageDress): Promise<void> {
+  layout.wanted = dress;
+  const font = layout.frame && letFontIn(layout.frame, dress.font);
+  if (font !== undefined) await font;
+  if (layout.wanted !== dress) return; // another one was asked for meanwhile
+  const { usesPublisherStyle } = layout.dress;
+  layout.dress = dress;
+  dressUp(paginator, dress);
+  // The styles of the book cannot be taken off a page that stands: the piece comes anew, at the same letter.
+  if (layout.piece !== undefined && dress.usesPublisherStyle !== usesPublisherStyle) {
+    await show(layout.piece, layout.place.letter());
+  } else {
+    dressInks(layout);
+    paginator.render();
+  }
 }
 
 /** Returns the page on which an element begins, or nothing when it is not drawn. */
@@ -164,8 +168,9 @@ async function turnInOldWindow(
 /** What is known of the layout of now. */
 interface Layout {
   dress: PageDress;
-  /** Gives the inks of the book that cannot be read on this paper the ink of the page. */
-  readonly dressInks: () => void;
+  /** The dress that was asked for last. Its font can still be on its way. */
+  wanted: PageDress;
+  frame?: ChapterFrameDocument;
   /** The piece that is shown, or on its way into the frame. */
   piece?: ReadyPiece;
   /** From where the piece is wanted. */
@@ -187,21 +192,23 @@ interface Layout {
   readonly followReader: () => void;
 }
 
+/** Gives the inks of the book that cannot be read on this paper the ink of the page. */
+function dressInks({ frame, piece, dress }: Layout): void {
+  if (frame !== undefined) replaceInks(frame, piece?.inks ?? [], dress);
+}
+
 /** Fills the frame whenever the paginator asks for it, and keeps what is known of its layout. */
 function followLayout({ paginator, dress, onFrame, onFilled, onShown }: TurnerOptions): Layout {
-  let frame: ChapterFrameDocument | undefined;
   const pageAt = (box: DOMRect): number => paginator.pageAt(box);
   const findBetterPlace = (seen: Range) => findFirstOnPage(seen, paginator.page, pageAt);
   const layout: Layout = {
     dress,
-    dressInks: () => {
-      if (frame !== undefined) replaceInks(frame, layout.piece?.inks ?? [], layout.dress);
-    },
+    wanted: dress,
     from: "start",
     pageWidth: 0,
     window: { width: 0, height: 0 },
     extent: "",
-    readExtent: () => (frame === undefined ? "" : extentOf(frame)),
+    readExtent: () => (layout.frame === undefined ? "" : extentOf(layout.frame)),
     place: createKeptPlace({ width: () => layout.pageWidth, pageAt }),
     followReader: () => {
       const { seen, place } = layout;
@@ -212,16 +219,17 @@ function followLayout({ paginator, dress, onFrame, onFilled, onShown }: TurnerOp
   let isArriving = false;
   const beforeLayout = (): Range | undefined => {
     measureWindow(paginator, layout);
-    if (frame !== undefined) writeMeasures(frame, layout.pageWidth);
+    if (layout.frame !== undefined) writeMeasures(layout.frame, layout.pageWidth);
     return layout.place.beforeLayout();
   };
   const fill = ({ detail: { doc } }: ChapterLoadEvent): void => {
-    frame = doc;
+    layout.frame = doc;
     isArriving = true;
     const { piece, from } = layout;
+    renderAfter(letFontIn(doc, layout.dress.font), paginator);
     if (piece === undefined) return;
     onFilled(piece.fill(doc, layout.dress.usesPublisherStyle));
-    layout.dressInks();
+    dressInks(layout);
     chooseTabStop(doc);
     layout.place.enter(piece, doc.body, typeof from === "number" ? from : undefined);
     layout.firstLetter = beforeLayout();
@@ -243,27 +251,11 @@ function followLayout({ paginator, dress, onFrame, onFilled, onShown }: TurnerOp
   paginator.arrange = beforeLayout;
   const fitBoxes = createBoxFitter();
   paginator.fit = () => {
-    if (frame !== undefined) fitBoxes(frame.body);
+    if (layout.frame !== undefined) fitBoxes(layout.frame.body);
     layout.extent = layout.readExtent();
   };
   paginator.anchorFor = findBetterPlace;
   return layout;
-}
-
-/** Returns how much room the text takes. */
-function extentOf({ body, documentElement: root }: Document): string {
-  // The body has a rectangle on each page. A box that the browser cannot divide makes the pages higher and not more.
-  return `${String(body.getClientRects().length)} pages, ${String(root.scrollHeight)} px`;
-}
-
-/** Writes down for our styles what they cannot know by themselves: how large one page is. */
-function writeMeasures(
-  { documentElement: root, body, defaultView }: Document,
-  width: number,
-): void {
-  const isAcross = defaultView?.getComputedStyle(body).writingMode === "horizontal-tb";
-  root.style.setProperty(PAGE_WIDTH, `${String(width)}px`);
-  root.style.setProperty(PAGE_LENGTH, isAcross ? "100vh" : "100vw");
 }
 
 /** Sets the margins for the window of now, and keeps how large it is. */
@@ -271,27 +263,4 @@ function measureWindow(paginator: Paginator, layout: Layout): void {
   setMargins(paginator, layout.dress);
   layout.pageWidth = paginator.size;
   layout.window = paginator.getBoundingClientRect();
-}
-
-/** Tells the paginator how we want it, before it shows anything. */
-function setUp({ host, paginator, dress }: TurnerOptions): void {
-  paginator.setAttribute("no-swipe", ""); // because a finger or a mouse that is dragged turns no page: only `turn` does
-  paginator.open({ sections: [SECTION, SECTION] });
-  host.append(paginator); // before the dress, because the margins are a share of its width
-  dressUp(paginator, dress);
-}
-
-/** Tells the paginator how the pages look, from the next layout on. */
-function dressUp(paginator: Paginator, dress: PageDress): void {
-  for (const name of ["max-column-count", "max-column-count-portrait"]) {
-    paginator.setAttribute(name, String(dress.columns.count));
-  }
-  setMargins(paginator, dress);
-  paginator.setStyles(styleOfPages(dress));
-}
-
-/** Sets the space beside the text. Before each layout anew, because the engine takes it as a share of its width. */
-function setMargins(paginator: Paginator, { margins }: PageDress): void {
-  const { width } = paginator.getBoundingClientRect();
-  if (width > 0) paginator.setAttribute("gap", `${gapFor(width, margins).toFixed(4)}%`);
 }

@@ -1,6 +1,7 @@
 // The pages of a book in the element that the screen has for them, in the dress that the reader has chosen, until it closes.
 import type { ModuleContext, Outline, PageDress, PagesShown } from "@app/core/contracts";
 import { followLook, type PageColour, pageColourFor } from "../../shell/look/index.ts";
+import { followFont } from "./follow-font.ts";
 import { readDress } from "./page-dress.ts";
 import { type Reading, type ReadingView, startReading } from "./reading.ts";
 import { openTextSettings } from "./text-settings.ts";
@@ -32,6 +33,7 @@ export function readInDress(
   host.className = "reader-host";
   box.append(host);
   const settings = openTextSettings(context, bookId);
+  const font = followFont(() => settings.current().font);
   let reading: Reading | undefined;
   let isLeft = false;
 
@@ -40,23 +42,27 @@ export function readInDress(
     const colour = colourNow();
     host.dataset["pageColour"] = colour;
     onPageColour(colour);
-    return readDress(host, settings.current());
+    return readDress(host, settings.current(), font.now());
   };
   const wear = (): void => {
     void reading?.wear(dressHost());
+  };
+  const followChoice = async (): Promise<void> => {
+    wear();
+    if ((await font.follow()) && !isLeft) wear();
   };
   const followVisibility = (): void => {
     if (document.hidden) reading?.hide();
     else reading?.show();
   };
 
-  void settings.ready.then(() => {
+  void settings.ready.then(font.begin).then(() => {
     if (isLeft) return;
     void settings.keepForBook();
     reading = startReading(context, { bookId, host, dress: dressHost(), onView, onShown, onTouch });
     followVisibility(); // a book can be opened again in a tab that nobody looks at
   });
-  const endSettings = settings.subscribe(wear);
+  const endSettings = settings.subscribe(() => void followChoice());
   // In the evening the look changes by itself, and the page of a reader who has chosen no colour with it.
   const endLook = followLook(() => {
     if (colourNow() !== host.dataset["pageColour"]) wear();

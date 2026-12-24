@@ -192,8 +192,9 @@ test("the dress gives font, size and line spacing, and what the book sets itself
     });
   });
   expect(looks).toEqual([
-    [`"My 'own" font"`, "20px", "40px"],
-    ["serif", "15px", "50px"], // 12 and 30 px of the 16 that a book counts on, and lines as much wider as asked
+    [`"My 'own" font", serif`, "20px", "40px"],
+    // "serif" names no font. 12 and 30 px of the 16 that a book counts on, and lines as much wider as asked.
+    [`"My 'own" font", serif`, "15px", "50px"],
   ]);
 });
 

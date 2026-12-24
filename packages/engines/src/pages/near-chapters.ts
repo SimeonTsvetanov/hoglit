@@ -1,5 +1,6 @@
 // The chapters around the reader, ready to be shown: the one he reads and at most the two beside it.
 import type { Publication, Result, TurnWay } from "@app/core/contracts";
+import { isBulgarianTag } from "@app/core/text";
 import type { prepareChapter, ReadyPiece } from "./prepare-chapter.ts";
 
 /** A piece and where in the book it stands. */
@@ -36,9 +37,16 @@ export function createNearChapters(
 ): NearChapters {
   const chapters = new Map<number, Promise<Result<readonly ReadyPiece[]>>>();
 
+  /** Bulgarian as soon as the letters of one chapter have said so: a book often names another language, or none. */
+  let bookLanguage = language;
+
   const read = async (chapter: number): Promise<Result<readonly ReadyPiece[]>> => {
     const loaded = await loadChapter(chapter);
-    return loaded.ok ? { ok: true, value: prepare(loaded.value, language) } : loaded;
+    if (!loaded.ok) return loaded;
+    const pieces = prepare(loaded.value, bookLanguage);
+    const found = pieces[0]?.language ?? "";
+    if (isBulgarianTag(found)) bookLanguage = found;
+    return { ok: true, value: pieces };
   };
 
   const get = async (chapter: number): Promise<Result<readonly ReadyPiece[]>> => {

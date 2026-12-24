@@ -1823,3 +1823,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   (4) 0, repetitions and ended rows are not shown. (5) The boat rocks once, on opening. (6) The drawings are a later part. ·
   (1) a deletion of the history keeps one record more easily than one fact among many. (2) no measurement asks for them. (4) an
   ended row must not read as blame. (5) nothing in the app moves for ever. (6) the first visit had 6 KB left. Open: the numbers of Pro.
+- 2026-12-24 · The reading fonts (W1-37). (1) The rule: `fit-families.ts`: "serif", "Times" and a name that the device lacks
+  lead to the reader's font. (2) A book waits 300 ms for its font, then opens in that of the device. (3) A Bulgarian page is
+  told by its letters, `language.ts`. (4) No soft hyphens from patterns. (5) All later parts may weigh 750 KB, not 700. · (1)
+  such a word is no choice of the book. (2) text goes before beauty. (4) Chrome on Android divides Bulgarian and English itself
+  (`STACK.md`). (5) with the hedgehog they have 693. Not checked: a phone; Firefox, WebKit.

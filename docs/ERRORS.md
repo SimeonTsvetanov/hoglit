@@ -34,6 +34,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `NO_SPACE_FOR_BOOK` | `shell.import` | bg | Няма достатъчно място за тази книга и тя не е добавена. Нужни са ѝ {needed}, а книгите в приложението вече заемат {used}. | Освободи място на устройството и я добави отново. Каквото имаше досега, не е засегнато. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | en | The app was closed while it was adding books. These did not arrive: {names}. | Add them again. What was added before is still there. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | bg | Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}. | Добави ги отново. Добавеното преди тях си е на място. |
+| `FONT_NOT_LOADED` | `feature.reader` | en | This font is not on your device yet, so the page keeps its letters. | Check the connection and choose the font again. |
+| `FONT_NOT_LOADED` | `feature.reader` | bg | Този шрифт още не е на устройството ти и страницата остава с досегашните букви. | Провери връзката и избери шрифта отново. |
 | `BOOK_STILL_OPEN` | `feature.library` | en | This book is open in another window, so it stays on your shelf. | Close it there and remove it again. |
 | `BOOK_STILL_OPEN` | `feature.library` | bg | Тази книга е отворена в друг прозорец и затова остава на рафта ти. | Затвори я там и я махни отново. |
 | `BOOK_NOT_REMOVED` | `feature.library` | en | The book is still on your shelf, because something went wrong in the app. | Close the app, open it again and try once more. |

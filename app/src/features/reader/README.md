@@ -17,23 +17,23 @@ faster than anybody reads. The whole rule stands at the top of `what-was-read.ts
 `unshownBook`: a book that is being opened and has shown no page yet. `hint`: that the bands over the first book were shown
 ([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator` and `readingSettings` of
 `core.library`, and reads `book`, `edition` and `session`.
-**A book remembers** size, line spacing and whether its own style counts. **Page colour and margins** are the same for all books.
+**A book remembers** font, size, line spacing and whether its own style counts. **Page colour and margins** are the same for all books.
 
 ## Switches
 None: a reader cannot be without it. When the engine of a book is off, the screen says so and leads back.
 
 ## How to extend it
 The way of a book: `open-for-reading.ts` opens the pages, `read-open-book.ts` turns them, `keep-place.ts` writes the place,
-`record-session.ts` tells the recorder and sends the ends, `reading.ts` holds it from the first moment to the last,
-`read-in-dress.ts` dresses it, `use-reading.ts` joins that to React, `ui/reader-screen.tsx` draws it.
+`record-session.ts` sends the ends, `reading.ts` holds it from first to last, `read-in-dress.ts` dresses it, `ui/` draws it.
 **A sheet over the page** asks `useOpenPage` (`open-page.ts`) where the reader is, and goes to a place with its `goTo`: Back then
 returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch or key** calls
 `touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`.
-**How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Another
-choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in `.reader-middle`, so that no word
-moves (`shownPlaces` of the tests), and only when asked for: the screen matrix finds what lies over `[data-book-pages]`.
-**A book that ends the app** is marked by `mark-unshown.ts` before it opens. `find-held-back.ts` finds the mark at the next
-start, and the shell then shows the shelf with a note.
+**How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**
+`reading-fonts.ts`, each with a line in `app/vite.config.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
+letters. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in
+`.reader-middle`, so that no word moves (`shownPlaces` of the tests), and only when asked for: the matrix finds what covers
+`[data-book-pages]`.
+**A book that ends the app** is marked by `mark-unshown.ts` before it opens; `find-held-back.ts` finds the mark at the next start.
 
 ## How to remove it
 It cannot be removed: the app is of no use without it, so the removal test leaves it out.

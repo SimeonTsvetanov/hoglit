@@ -41,6 +41,8 @@ export const ERROR_CODES = {
   NO_SPACE_FOR_BOOK: "shell.import",
   /** The app was closed in the middle of an import, and these files have to be added again. */
   BOOKS_NOT_ARRIVED: "shell.import",
+  /** A reading font is not on the device yet, and there is no connection to fetch it. The page keeps its letters. */
+  FONT_NOT_LOADED: "feature.reader",
   /** The book stays on the shelf, because a window has it open. */
   BOOK_STILL_OPEN: "feature.library",
   /** The book stays on the shelf, because of a mistake of ours. */

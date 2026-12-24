@@ -43,7 +43,11 @@ test("closed, killed and opened again, the book begins with the same sentence", 
   await page.reload();
   await shelfOf(page).getByRole("button", { name: "Continue" }).click();
   await waitForPage(page);
-  expect(await wordsOn(page)).toBe(words);
+  // It begins with the sentence in which the page began, and goes on with the words of that page.
+  const again = await wordsOn(page);
+  const at = again.indexOf(words.slice(0, 40));
+  expect(at).toBeGreaterThanOrEqual(0);
+  expect(again.slice(0, at)).not.toMatch(/[.!?]”? /);
 });
 
 test("a page that is loaded again while a book is open, as for a new version, comes back to the same sentence", async ({

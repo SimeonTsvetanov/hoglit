@@ -5,7 +5,7 @@ import type { PageRenderer } from "@app/core/contracts";
  * Shows a book in an element of the page.
  *
  * @remarks
- * Two things of the dress do not count yet: the files of a font come with W1-37, and the gap between two pages with W1-43.
+ * One thing of the dress does not count yet: the gap between two pages comes with W1-43.
  */
 export const pageRenderer: PageRenderer<HTMLElement> = {
   open: (options) =>

@@ -24,6 +24,8 @@
   "colour.sepia": "Сепия",
   "colour.graphite": "Графит",
   "colour.night": "Нощ",
+  "text.font": "Шрифт",
+  "font.ofBook": "Ако книгата има свой шрифт, той остава, докато „Със стила на книгата“ е „Да“.",
   "text.size": "Букви",
   "size.less": "По-дребни букви",
   "size.more": "По-едри букви",
@@ -50,5 +52,7 @@
   "margins.4": "Много широки",
   "text.ownStyle": "Със стила на книгата",
   "ownStyle.on": "Да",
-  "ownStyle.off": "Не"
+  "ownStyle.off": "Не",
+  "error.FONT_NOT_LOADED.sentence": "Този шрифт още не е на устройството ти и страницата остава с досегашните букви.",
+  "error.FONT_NOT_LOADED.nextStep": "Провери връзката и избери шрифта отново."
 }

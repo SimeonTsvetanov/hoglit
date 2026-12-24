@@ -8,6 +8,7 @@ import { makeSheet } from "../../../../packages/engines/src/pages/prepare-chapte
 export const prepareRaw: Walls["prepare"] = (chapter) => [
   {
     text: "",
+    language: "",
     findSentenceStart: (offset) => offset,
     fill: (frame) => fillRaw(frame, chapter),
     inks: [],
