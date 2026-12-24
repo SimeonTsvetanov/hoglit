@@ -167,6 +167,13 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
   await expect(menu).toHaveCount(0);
   await expect(hedgehog(page)).toContainText("Спи и те чака с книга.");
   await expect(hedgehog(page)).toContainText("Ниво");
+  // The bar ends where the line below it ends, and does not run out of the page.
+  const right = async (one: Locator): Promise<number> => {
+    const box = await one.boundingBox();
+    return box === null ? Number.NaN : box.x + box.width;
+  };
+  const line = hedgehog(page).locator(".companion-health-line");
+  expect(await right(line.locator("svg").last())).toBeCloseTo(await right(line.locator("p")), 0);
 });
 
 test("an old hedgehog has its own drawing, and nothing rocks for who asked for less motion", async ({

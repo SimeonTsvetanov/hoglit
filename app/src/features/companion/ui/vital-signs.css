@@ -17,6 +17,7 @@
 
   .companion-health-line {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
 
     & > p {
@@ -25,7 +26,8 @@
   }
 
   .companion-health-bar {
-    /* Its own width would be a hundred times its height. */
+    /* Its own width would be a hundred times its height, and what stands around it would grow with it. */
+    inline-size: 3rem;
     flex: 1 1 3rem;
     min-inline-size: 0;
     block-size: 0.875rem;
