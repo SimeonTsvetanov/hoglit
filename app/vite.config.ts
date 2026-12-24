@@ -21,13 +21,13 @@ import { DORMANT } from "./src/dormant.ts";
 const REPOSITORY = join(import.meta.dirname, "..");
 
 /**
- * Keeps the screen of the hedgehog apart from the first visit, with the drawings of its later ages. The button on the shelf is
- * kept at once, or a reader who loses the connection right after the first visit would have a shelf without the hedgehog. A
- * build without the module has no such part, and to name one without files is an error.
+ * Keeps the screen of the hedgehog and its room apart from the first visit, with the drawings of its later ages. The button on
+ * the shelf is kept at once, or a reader who loses the connection right after the first visit would have a shelf without the
+ * hedgehog. A build without the module has no such part, and to name one without files is an error.
  */
 function keepHedgehogLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.companion")))) return [];
-  const files = /^\/assets\/(hedgehog-(grown|old)|boat|companion-screen)-/;
+  const files = /^\/assets\/(hedgehog-(grown|old)|boat|companion-screen|growth-now|room)-/;
   return [keepLater({ name: "hedgehog", files })];
 }
 

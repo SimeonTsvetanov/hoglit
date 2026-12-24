@@ -1865,3 +1865,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   there without a second copy. Without a chosen folder the app's own folder holds the books, as on the web. · The owner: books belong in a
   folder on the device, not in the storage of a browser. · The web stays as it is (ADR 003), because Safari and Firefox have no such
   folder. · A book whose file was moved or removed says so and keeps its place, its notes and its hours.
+- 2026-12-24 · The room of the hedgehog is `companion.room`, its screen `companion.home` (was `main.companion`): with two pages both stand on
+  the left. `menu` of a manifest may be a list. The room has colours of its own (`room/room-colours.ts`, `room/pictures/`), for it follows
+  the sun, not the look; its words stand on panels of the look. As the one later part it carries the table of time zones again (4.5 KB).
+  · S-071, and one drawing for both looks. · Left out: "Arrange" (S-058) and things without a number behind them (gull, compass, telescope, jar). They come
+  with the gifts, when something is there to arrange.
+- 2026-12-24 · The first visit may weigh 360 KB instead of 340; the first screen keeps its limits (145 KB of script, critical path 180 KB). ·
+  What is kept at the first visit is loaded after the first screen and is needed to read without a connection; five more pieces join.

@@ -20,17 +20,19 @@ export interface MenuItem {
 }
 
 /**
- * Lists the rows of the given modules in the order of `MENU_PLACES`: each manifest names the place of its own. A row without
+ * Lists the rows of the given modules in the order of `MENU_PLACES`: each manifest names the places of its own. A row without
  * a screen behind it is left out.
  */
 export function listMenu(modules: readonly AppModule[]): readonly MenuItem[] {
   return MENU_PLACES.flatMap((place) =>
     modules.flatMap((of) => {
       // Only the manifest of a feature has this field.
-      const row = "menu" in of ? of.menu : undefined;
-      if (row?.place !== place || !isScreenName(row.opens)) return [];
-      const { label, opens } = row;
-      return findScreen(opens, modules) === undefined ? [] : [{ of, place, label, opens }];
+      const rows = "menu" in of ? [of.menu].flat() : [];
+      return rows.flatMap(({ place: own, label, opens }) =>
+        own === place && isScreenName(opens) && findScreen(opens, modules) !== undefined
+          ? [{ of, place, label, opens }]
+          : [],
+      );
     }),
   );
 }

@@ -38,7 +38,8 @@ export function GrowthNow({ growth }: { readonly growth: Growth }): ReactNode {
   );
 }
 
-function WhatIsMissing({ next: { level, missing } }: Pick<Growth, "next">): ReactNode {
+/** Says how much reading is missing to the next level or star. */
+export function WhatIsMissing({ next: { level, missing } }: Pick<Growth, "next">): ReactNode {
   const say = useWords(companionWords);
   const [language] = useLanguage();
   const values = {

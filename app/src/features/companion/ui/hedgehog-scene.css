@@ -15,6 +15,24 @@
     animation: companion-rock calc(2 * var(--look-time-sheet)) ease-out;
   }
 
+  /* Over the hedgehog, down to where the water begins. */
+  .companion-way-in {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0 30%;
+    inset-inline: 18% 12%;
+    padding: 0;
+    border: 0;
+    border-radius: 2rem;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+  }
+
   .companion-boat,
   .companion-hedgehog {
     position: absolute;

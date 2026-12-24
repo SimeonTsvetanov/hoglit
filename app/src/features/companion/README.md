@@ -1,12 +1,13 @@
 # feature.companion
 
 ## What it is for
-The hedgehog in its boat: its name, how far it has grown, and what the reader has read. It is the accent of the app: large on the
-water of the shelf and on top of the menu, with its level and its health. Everything is worked out from what was recorded. Gifts, the room and the growth trail come with wave 4.
+The hedgehog in its boat, with its name and all that was read, and its room, where every thing stands for something real: the
+calendar for the month, the bookcase for the shelf. It is the accent of the app: large on the water of the shelf and on top of
+the menu, with its level and its health. Everything is worked out from what was recorded.
 
 ## Its door
-`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The shell finds the screen there, under the slot
-`main.companion`, and what the shelf and the menu show of it under `shelf.companion` and `menu.companion`.
+`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home` and `companion.room`, each
+with a row in the menu; what the shelf and the menu show of it is under `shelf.companion` and `menu.companion`.
 
 ## Hears and sends
 Hears `session.ended` and `book.finished`: whatever is drawn reads anew. Sends `companion.renamed` when a name was kept, also
@@ -28,6 +29,8 @@ Free. Switch: release. When it is off, the reader notices: no hedgehog anywhere;
 - **Where the hedgehog sits:** `ui/hedgehog-scene.css`. Its box has the measures of the drawing, and the wave of the water covers
   only the hull. Words stand above the box or below the wave, never beside it.
 - **How well it is:** `health-now.ts`; the rule itself is `healthOf` of `core.companion`.
+- **A thing in the room:** its place in `room/places.ts`, its drawing in `room/pictures/`, its words in `room/ui/describe.tsx`, its
+  button in `room/ui/spots.tsx`. **A book there leads somewhere else:** `room/ui/use-ways.ts`; a way without its screen shows no button.
 - **What the next level needs, in words:** `next-step.ts`. **Amounts in words:** `write-amount.ts`, until `shell.words` has them.
 
 ## How to remove it

@@ -1,8 +1,8 @@
 // The screen of the hedgehog: the hedgehog on the water, how far it has grown, and what the reader has read.
 import { ageOf } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { FailureNote, type PartProps, Screen } from "../../../shell/layers/index.ts";
-import { Water } from "../../../shell/look/index.ts";
+import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
+import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { healthNow } from "../health-now.ts";
 import { growthNow } from "../next-step.ts";
@@ -35,6 +35,13 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
       <Water>
         <HealthLine now={healthNow(records)} />
         <GrowthNow growth={growth} />
+        <Button
+          onClick={() => {
+            openScreen("companion.room");
+          }}
+        >
+          {say("room.open")}
+        </Button>
         <CompanionName context={context} name={name} />
         <ReadingNumbers records={records} />
       </Water>

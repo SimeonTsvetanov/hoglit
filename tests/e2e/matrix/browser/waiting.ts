@@ -17,13 +17,16 @@ export async function becomesTrue(isTrue: () => boolean): Promise<boolean> {
 /** The longest movement that a check waits for, in milliseconds. One that takes longer is for the check "rest" to name. */
 const LONGEST_MOVEMENT = 1_000;
 
+/** The water of a screen, and the hedgehog in its room (feature.companion). */
+const CALM_IN_THE_END = ["water-sway", "room-breathe"];
+
 /**
  * The water of a screen (shell/look/ui/water.css) sways for some seconds when the screen opens or is touched, and then rests.
  * Every check would have to wait for that, so it is led to its end. One without an end throws here.
  */
 function calmWater(): void {
   for (const animation of document.getAnimations()) {
-    if (animation instanceof CSSAnimation && animation.animationName === "water-sway") {
+    if (animation instanceof CSSAnimation && CALM_IN_THE_END.includes(animation.animationName)) {
       animation.finish();
     }
   }

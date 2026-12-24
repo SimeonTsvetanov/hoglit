@@ -9,7 +9,7 @@ interface CompanionCornerProps {
 
 /** Draws what the module of the hedgehog has for a place, once its code has come. Nothing while its screen is missing. */
 export function CompanionCorner({ slot }: CompanionCornerProps): ReactNode {
-  const hasScreen = useHasScreen("main.companion");
+  const hasScreen = useHasScreen("companion.home");
   const modules = useRunningModules();
   if (!hasScreen) return null;
   return (

@@ -108,6 +108,9 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "menu.companion"?: LoadComponent;
 };
 
+/** A row of the menu that opens a screen of the shell. */
+type ScreenRow = Omit<MenuEntry, "opens"> & { readonly opens: ScreenName };
+
 /**
  * A feature whose parts the shell can draw. Lint asks for it in every manifest of a feature.
  *
@@ -121,5 +124,5 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
 export type Feature = Omit<FeatureManifest, "slots" | "settings" | "menu"> & {
   readonly slots: ShellSlots;
   readonly settings?: Omit<SettingsEntry, "load"> & { readonly load: LoadComponent };
-  readonly menu?: Omit<MenuEntry, "opens"> & { readonly opens: ScreenName };
+  readonly menu?: ScreenRow | readonly ScreenRow[];
 };

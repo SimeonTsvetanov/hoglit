@@ -1,0 +1,283 @@
+// What each place of the room says when it is near, and where its button leads. A number that does not exist yet is not said.
+import type { ReactNode } from "react";
+import {
+  fillText,
+  useLanguage,
+  useSayCount,
+  useSayPercent,
+  useWords,
+} from "../../../../shell/words/index.ts";
+import { WhatIsMissing } from "../../ui/growth-now.tsx";
+import { companionWords } from "../../words.ts";
+import { writeHour, writeSeconds } from "../../write-amount.ts";
+import type { NearPlace } from "../places.ts";
+import type { RoomFacts } from "../room-facts.ts";
+import type { RoomTime } from "./use-room-light.ts";
+import type { Ways } from "./use-ways.ts";
+
+/** The words on the panel. */
+export interface NearWords {
+  readonly title: string;
+  readonly lines: readonly { readonly id: string; readonly text: ReactNode }[];
+  /** The one button that leads on. Missing where nothing is behind the thing. */
+  readonly lead: { readonly label: string; readonly go: () => void } | undefined;
+}
+
+/** All that a description is made of. */
+interface Told {
+  readonly facts: RoomFacts;
+  readonly time: RoomTime;
+  readonly ways: Ways;
+}
+
+/** Numbers its lines and leaves out those that have nothing to say. */
+function wordsOf(
+  title: string,
+  lines: readonly (ReactNode | undefined)[],
+  label = "",
+  go?: () => void,
+): NearWords {
+  return {
+    title,
+    lines: lines.flatMap((text, index) =>
+      text === undefined ? [] : [{ id: String(index), text }],
+    ),
+    lead: go && { label, go },
+  };
+}
+
+function useKit() {
+  const say = useWords(companionWords);
+  const sayCount = useSayCount(companionWords);
+  const sayPercent = useSayPercent();
+  const [language] = useLanguage();
+  const fill = (text: string, values: Readonly<Record<string, string>>): string =>
+    fillText(text, values);
+  return { say, sayCount, sayPercent, language, fill };
+}
+
+type Kit = ReturnType<typeof useKit>;
+type Describe = (told: Told, kit: Kit) => NearWords;
+
+/** Writes the time as the phone does: "10:15", "10:15 AM". */
+export function writeClock(
+  { hours, minutes }: Pick<RoomTime, "hours" | "minutes">,
+  language: string,
+): string {
+  return new Intl.DateTimeFormat(language, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2026, 0, 1, hours, minutes)));
+}
+
+const writeMonth = (today: string, language: string): string =>
+  new Intl.DateTimeFormat(language, { month: "long", timeZone: "UTC" }).format(new Date(today));
+
+const clock: Describe = ({ facts, time }, { say, fill, language }) =>
+  wordsOf(fill(say("room.clock.title"), { clock: writeClock(time, language) }), [
+    facts.secondsToday >= 60
+      ? fill(say("room.clock.today"), { time: writeSeconds(facts.secondsToday, language) })
+      : undefined,
+    facts.favouriteHour === undefined
+      ? say("room.clock.hands")
+      : fill(say("room.clock.hour"), { hour: writeHour(facts.favouriteHour, language) }),
+  ]);
+
+const PARTS = {
+  day: "room.window.day",
+  sunset: "room.window.sunset",
+  night: "room.window.night",
+} as const;
+
+const window: Describe = ({ time }, { say }) =>
+  wordsOf(say(PARTS[time.partOfDay]), [say("room.window.follows")]);
+
+const calendar: Describe = ({ facts: { month, today }, ways }, { say, sayCount, fill, language }) =>
+  wordsOf(
+    month.daysWithBook === 0
+      ? say("room.calendar.empty")
+      : sayCount("room.calendar.days", month.daysWithBook),
+    [
+      month.seconds >= 60
+        ? fill(say("room.calendar.time"), {
+            time: writeSeconds(month.seconds, language),
+            month: writeMonth(today, language),
+          })
+        : undefined,
+      say("room.calendar.dots"),
+    ],
+    say("room.calendar.open"),
+    ways.month,
+  );
+
+const year: Describe = ({ facts, ways }, { say, sayCount, fill }) =>
+  wordsOf(
+    fill(say("room.year.title"), { year: facts.year.name }),
+    [
+      facts.year.finished > 0 ? sayCount("room.year.finished", facts.year.finished) : undefined,
+      say("room.year.hangs"),
+    ],
+    say("room.year.open"),
+    ways.year,
+  );
+
+const bookcase: Describe = ({ facts: { shelf }, ways }, { say, sayCount }) =>
+  shelf.books === 0
+    ? wordsOf(
+        say("room.bookcase.empty"),
+        [say("room.bookcase.first")],
+        say("room.bookcase.open"),
+        ways.shelf,
+      )
+    : wordsOf(
+        sayCount("room.bookcase.books", shelf.books),
+        [
+          shelf.finished > 0
+            ? sayCount("room.bookcase.finished", shelf.finished)
+            : say("room.bookcase.band"),
+        ],
+        say("room.bookcase.open"),
+        ways.shelf,
+      );
+
+const ruler: Describe = ({ facts: { growth }, ways }, { say, fill }) =>
+  wordsOf(
+    fill(say("growth.level"), { level: String(growth.level) }),
+    [say("room.ruler.climbs")],
+    say("room.ruler.open"),
+    ways.growth,
+  );
+
+const gift: Describe = ({ facts: { growth }, ways }, { say, sayPercent, fill }) => {
+  const { next, share } = growth;
+  const done = Math.floor(share * 100);
+  return wordsOf(
+    next.level === undefined
+      ? say("room.gift.star")
+      : fill(say("room.gift.level"), { level: String(next.level) }),
+    [
+      <WhatIsMissing key="missing" next={next} />,
+      done > 0 ? fill(say("room.gift.done"), { percent: sayPercent(done) }) : undefined,
+    ],
+    say("room.ruler.open"),
+    ways.growth,
+  );
+};
+
+const desk: Describe = ({ facts: { toRead, secondsLeft }, ways }, { say, fill, language }) => {
+  if (toRead === undefined) {
+    return wordsOf(
+      say("room.desk.empty"),
+      [say("room.desk.first")],
+      say("room.bookcase.open"),
+      ways.shelf,
+    );
+  }
+  const { read } = ways;
+  return wordsOf(
+    toRead.title,
+    [
+      secondsLeft === undefined || secondsLeft < 60
+        ? say("room.desk.waits")
+        : fill(say("room.desk.left"), { time: writeSeconds(secondsLeft, language) }),
+    ],
+    say("room.desk.read"),
+    read &&
+      (() => {
+        read(toRead.id);
+      }),
+  );
+};
+
+const gramophone: Describe = ({ facts: { toHear }, ways }, { say }) => {
+  if (toHear === undefined) {
+    return wordsOf(
+      say("room.gramophone.empty"),
+      [say("room.gramophone.first")],
+      say("room.bookcase.open"),
+      ways.shelf,
+    );
+  }
+  const { listen } = ways;
+  return wordsOf(
+    toHear.title,
+    [say(toHear.isBegun ? "room.gramophone.goesOn" : "room.gramophone.new")],
+    say("room.gramophone.listen"),
+    listen &&
+      (() => {
+        listen(toHear.id);
+      }),
+  );
+};
+
+const bed: Describe = ({ facts: { toHear }, ways: { listen } }, { say }) =>
+  wordsOf(
+    say("room.bed.title"),
+    [say("room.bed.timer")],
+    say("room.gramophone.listen"),
+    toHear &&
+      listen &&
+      (() => {
+        listen(toHear.id);
+      }),
+  );
+
+const aloe: Describe = ({ facts: { month } }, { say, sayCount }) =>
+  wordsOf(
+    month.daysWithBook === 0 ? say("room.aloe") : sayCount("room.aloe.leaves", month.daysWithBook),
+    [say("room.aloe.grows")],
+  );
+
+const leftWall: Describe = (_told, { say }) =>
+  wordsOf(say("room.leftWall"), [say("room.leftWall.touch")]);
+const rightWall: Describe = (_told, { say }) =>
+  wordsOf(say("room.rightWall"), [say("room.rightWall.touch")]);
+
+const DESCRIBE: Readonly<Record<NearPlace, Describe>> = {
+  leftWall,
+  rightWall,
+  bookcase,
+  year,
+  calendar,
+  clock,
+  window,
+  ruler,
+  desk,
+  gift,
+  gramophone,
+  aloe,
+  bed,
+};
+
+const NAMES = {
+  bookcase: "room.bookcase",
+  year: "room.year",
+  calendar: "room.calendar",
+  clock: "room.clock",
+  window: "room.window",
+  ruler: "room.ruler",
+  desk: "room.desk",
+  gift: "room.gift",
+  gramophone: "room.gramophone",
+  aloe: "room.aloe",
+  bed: "room.bed",
+  leftWall: "room.leftWall",
+  rightWall: "room.rightWall",
+} as const satisfies Readonly<Record<NearPlace, string>>;
+
+/** Returns what a place says, and its name with its number for whoever does not see the picture. */
+export function useDescribe(told: Told): {
+  readonly describe: (place: NearPlace) => NearWords;
+  readonly nameOf: (place: NearPlace) => string;
+} {
+  const kit = useKit();
+  const describe = (place: NearPlace): NearWords => DESCRIBE[place](told, kit);
+  return {
+    describe,
+    nameOf: (place) => {
+      const [name, title] = [kit.say(NAMES[place]), describe(place).title];
+      return name === title ? name : `${name}: ${title}`;
+    },
+  };
+}

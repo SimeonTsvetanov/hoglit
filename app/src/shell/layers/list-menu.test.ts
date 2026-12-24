@@ -21,6 +21,18 @@ it("a feature brings its row with its manifest alone, in the order that was deci
   expect(opensOf([madeUpExtra])).toEqual([]);
 });
 
+it("a feature with two screens has a row for each, wherever their places are", () => {
+  const two: AppModule = {
+    ...madeUpExtra,
+    slots: { "main.notes": load, "main.room": load },
+    menu: [
+      { place: "notes", label: "notes", opens: "main.notes" },
+      { place: "room", label: "room", opens: "main.room" },
+    ],
+  };
+  expect(opensOf([two])).toEqual(["main.room", "main.notes"]);
+});
+
 it("a row without a screen behind it is left out", () => {
   const lost: AppModule = {
     ...madeUpExtra,

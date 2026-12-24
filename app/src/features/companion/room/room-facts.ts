@@ -1,0 +1,66 @@
+// Every number that the room shows. All of them come from `core.metrics` or from the records of the shelf; one that does not
+// exist is `undefined` or 0, and whoever draws leaves it out.
+import { measure, type ReadingRecords } from "@app/core/metrics";
+import { type GrowthNow, growthNow } from "../next-step.ts";
+import { type Spine, spinesOf } from "./bookcase.ts";
+import { lastBook, type ReadyBook } from "./last-books.ts";
+import { daysOfMonth, type MonthDay } from "./month-dots.ts";
+
+/** What the room knows of the reader. */
+export interface RoomFacts {
+  readonly today: string;
+  readonly shelf: {
+    readonly spines: readonly Spine[];
+    readonly books: number;
+    readonly finished: number;
+  };
+  readonly year: { readonly name: string; readonly finished: number };
+  readonly month: {
+    readonly days: readonly MonthDay[];
+    readonly daysWithBook: number;
+    readonly seconds: number;
+  };
+  readonly secondsToday: number;
+  /** 0 to 23, once there is one. */
+  readonly favouriteHour: number | undefined;
+  readonly growth: GrowthNow;
+  /** The book on the desk, and how long the rest of it takes when that can be known. */
+  readonly toRead: ReadyBook | undefined;
+  readonly secondsLeft: number | undefined;
+  readonly toHear: ReadyBook | undefined;
+}
+
+/** Gathers what the things in the room show. */
+export function gatherFacts(records: ReadingRecords): RoomFacts {
+  const { today, books } = records;
+  const [year, month] = [today.slice(0, 4), today.slice(0, 7)];
+  const ofMonth = { days: { from: `${month}-01`, to: `${month}-31` } };
+  const onShelf = books.filter(({ isOnShelf }) => isOnShelf);
+  const toRead = lastBook(records, "text", false);
+  return {
+    today,
+    shelf: {
+      spines: spinesOf(books),
+      books: onShelf.length,
+      finished: onShelf.filter(({ isFinished }) => isFinished).length,
+    },
+    year: {
+      name: year,
+      finished:
+        measure("books.finished", records, {
+          days: { from: `${year}-01-01`, to: `${year}-12-31` },
+        }) ?? 0,
+    },
+    month: {
+      days: daysOfMonth(records),
+      daysWithBook: measure("days.active", records, ofMonth) ?? 0,
+      seconds: measure("time.total", records, ofMonth) ?? 0,
+    },
+    secondsToday: measure("time.total", records, { days: { from: today, to: today } }) ?? 0,
+    favouriteHour: measure("hour.favourite", records),
+    growth: growthNow(records),
+    toRead,
+    secondsLeft: toRead && measure("book.timeLeft", records, { bookId: toRead.id }),
+    toHear: lastBook(records, "audio", true),
+  };
+}

@@ -131,8 +131,8 @@ export interface FeatureManifest extends ManifestBase<"feature">, SwitchFields, 
   readonly slots: Readonly<Record<`${string}.${string}`, LoadPart>>;
   /** The feature's section in Settings, when it has one. */
   readonly settings?: SettingsEntry;
-  /** The row that leads to the feature from the menu, when it has one. */
-  readonly menu?: MenuEntry;
+  /** The row that leads to the feature from the menu, when it has one, or a list of them: each has a place of its own. */
+  readonly menu?: MenuEntry | readonly MenuEntry[];
   /** Never missing: `publicWords` are keys in these files. */
   readonly words: WordFiles;
   readonly publicWords: PublicWords;

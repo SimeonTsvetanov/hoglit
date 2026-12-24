@@ -2,77 +2,12 @@
 // counted, is tested beside the code. The name of this file is the id of the module, so it goes with the module.
 import { COMPANION_NAME, EARLIER_GROWTH } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
-import { FACT, SESSION } from "@app/core/sessions";
+import { FACT } from "@app/core/sessions";
 import type { Locator, Page } from "@playwright/test";
-import { PHONE, setWindow } from "../../support/windows.ts";
 import { expect, test } from "../../support/test.ts";
+import { hedgehog, openHome, openShelf, readFor, shelf } from "./feature.companion.reader.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
-
-const hedgehog = (page: Page): Locator => page.locator('[data-screen="main.companion"]');
-const shelf = (page: Page): Locator => page.locator('[data-screen="main.shelf"]');
-
-type Cell = readonly [key: string, record: Readonly<Record<string, unknown>>];
-
-const HOUR = 3_600_000;
-const DAY = 24 * HOUR;
-/** 2026-12-23, 20:00 in Sofia. */
-const EVENING = Date.UTC(2026, 11, 23, 18);
-const PLACE = {
-  chapter: 0,
-  charactersBefore: 0,
-  countingRule: 1,
-  around: { before: "", after: "" },
-  progress: 0,
-};
-
-/** A session at eight in the evening, so many days before {@link EVENING}. */
-function readFor(minutes: number, daysAgo: number): Cell {
-  const startedAt = EVENING - daysAgo * DAY;
-  const id = `s${String(daysAgo)}`;
-  const record = {
-    id,
-    version: SESSION.version,
-    editionId: "alice",
-    mode: "read",
-    startedAt,
-    endedAt: startedAt + minutes * 60_000,
-    day: new Date(startedAt).toISOString().slice(0, 10),
-    timeZone: "Europe/Sofia",
-    utcOffsetMinutes: 120,
-    activeSeconds: minutes * 60,
-    idleSeconds: 0,
-    from: PLACE,
-    to: PLACE,
-    words: minutes * 200,
-    wordSeconds: minutes * 60,
-    audioSeconds: 0,
-    playbackSpeed: null,
-    appVersion: "0.1.0",
-  };
-  return [`${INTERNAL_ID}:${SESSION.name}:${id}`, record];
-}
-
-/** As `feature.onboarding` keeps it: whoever has done the first run begins on the shelf. */
-const FIRST_RUN_DONE: Cell = [
-  `${INTERNAL_ID}:firstRun:app`,
-  { id: "app", version: 3, isDone: true },
-];
-
-/** Opens the shelf of a reader for whom these records are kept. */
-async function openShelf(page: Page, cells: readonly Cell[] = []): Promise<void> {
-  await page.clock.setFixedTime(EVENING + HOUR);
-  await setWindow(page, PHONE);
-  await page.goto("/prepared-app/#main.shelf");
-  await expect(shelf(page)).toBeAttached();
-  await page.evaluate(
-    (all) => {
-      for (const [key, record] of all) sessionStorage.setItem(key, JSON.stringify(record));
-    },
-    [FIRST_RUN_DONE, ...cells],
-  );
-  await page.reload();
-}
 
 const factsKept = (page: Page): Promise<readonly string[]> =>
   page.evaluate(
@@ -90,7 +25,7 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   await shelf(page).getByRole("button", { name: "Твоят таралеж, ниво 1" }).click();
   const screen = hedgehog(page);
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Твоят таралеж");
-  await expect(screen.getByRole("img", { name: "Таралеж с книга" })).toBeVisible();
+  await expect(screen.getByRole("button", { name: "Влез в стаята" }).last()).toBeVisible();
   await expect(screen).toContainText("Още около 4 мин четене до ниво 2.");
   await expect(screen).toContainText("Отвори книга и почети минута-две.");
   await expect(screen.locator("dl")).toHaveCount(0);
@@ -127,7 +62,7 @@ test("who has read sees the level and the numbers, and the others on demand", as
     ...[9, 10, 11].map((daysAgo) => readFor(20, daysAgo)),
     [`${INTERNAL_ID}:${COMPANION_NAME.name}:app`, { id: "app", version: 13, name: "Бодли" }],
   ]);
-  await shelf(page).getByRole("button", { name: "Бодли, ниво 6" }).click();
+  await openHome(page, "Бодли, ниво 6");
   const screen = hedgehog(page);
   await expect(screen).toContainText("Ниво 6");
   await expect(screen).toContainText("Таралежче бебе");
@@ -200,7 +135,7 @@ test("an old hedgehog has its own drawing, and nothing rocks for who asked for l
 });
 
 test("a device that refuses to write says so, and keeps what was typed", async ({ page }) => {
-  await page.goto("/prepared-app/?storage=unwritable#main.companion");
+  await page.goto("/prepared-app/?storage=unwritable#companion.home");
   const field = hedgehog(page).getByRole("textbox");
   await field.fill("Гошо");
   await field.press("Enter");

@@ -1,0 +1,34 @@
+// The colours of all that the reading of the reader draws into the room: spines, dots, hands, leaves. They are those of the
+// pictures in `pictures/`, which bring their own. The room follows the sun of the phone (`room-light.ts`) and not the look, so
+// none of them is a value of the look; whatever has words stands on a panel of the look.
+
+/** The backs and covers of books. */
+export const BOOK_COLOURS = [
+  "#E8503A",
+  "#2A6FC4",
+  "#FFC93D",
+  "#C2559A",
+  "#3F8F62",
+  "#FF8E6E",
+  "#36A89F",
+] as const;
+
+/** The leaves of the aloe, one after the other. */
+export const LEAF_COLOURS = ["#3F9A5F", "#57B377", "#2F7F4C"] as const;
+
+/** The colours of what the reading draws into the room. */
+export const ROOM_COLOURS = {
+  /** What is written or drawn with a pen. */
+  ink: "#3A1428",
+  /** The dots of the days, the arrow of the ruler, the long hand, the hearts. */
+  ember: "#F0592C",
+  /** A day without a book. */
+  pale: "#DCC6B3",
+  paper: "#FFF3DE",
+  light: "#FFFFFF",
+  gold: "#FFD84F",
+  goldLight: "#FFF6CF",
+  /** The shadow under a small cover. */
+  shadow: "#B9834F",
+  leafLight: "#A8E0B4",
+} as const;

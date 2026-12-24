@@ -33,7 +33,7 @@ const ICON_OF = {
 /** Shows a row for each screen. The menu closes before the screen opens, so Back leads past it. */
 export function MenuSheet(): ReactNode {
   const say = useWords(libraryWords);
-  const hasCompanion = useHasScreen("main.companion");
+  const hasCompanion = useHasScreen("companion.home");
   // The hedgehog stands on top of the menu and is the way to its screen: a row for that would say it twice.
   const rows = useMenuRows().filter(({ place }) => place !== "growth");
   const settings = listMenuSettings(useRunningModules());

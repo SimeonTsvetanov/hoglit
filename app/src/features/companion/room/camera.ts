@@ -1,0 +1,144 @@
+// Where the room stands on its page, and what moves when something comes near: the whole picture for a thing on the floor, one
+// wall for a thing that hangs on it. Only places and sizes; `ui/scene.tsx` turns them into transforms.
+import {
+  type Box,
+  isWall,
+  type NearPlace,
+  PLACE_OF,
+  SEEN_OF_WALL,
+  type Wall,
+  wallOf,
+} from "./places.ts";
+
+/** How a drawing lies on what it stands on: its upper left corner, and how much larger it is. */
+export interface Placing {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+/** The sizes that were measured, in pixels of the page. */
+export interface RoomSizes {
+  readonly page: Pick<Box, "width" | "height">;
+  /** The name of the hedgehog in the upper corner. It lies over no thing. */
+  readonly name: Box;
+  /** The words that stand over the room, or `undefined` while there are none. */
+  readonly panel: Box | undefined;
+}
+
+/** What the reader sees of the room now. */
+export interface RoomView {
+  /** Where the picture of 390 by 844 lies on the page. */
+  readonly room: Placing;
+  /** The wall that faces the reader, and where it lies in the picture. */
+  readonly wall: (Placing & { readonly name: Wall }) | undefined;
+}
+
+const PICTURE = { width: 390, height: 844 };
+/** The middle of what matters on the picture: from the name of the lights down to the tip of the floor. */
+const MIDDLE = { x: 195, y: 424 };
+/** A page that is much lower than wide shows the middle of the room, larger than it would fit. */
+const LYING = { most: 480, width: 0.5, height: 0.8, middle: 440 };
+const AIR = 12;
+/** So much of the bare wall may be seen beside what hangs on it, in the units of the wall. */
+const BESIDE = 30;
+
+/** From the highest thing on a wall to the lowest on the floor, and the thing farthest to the left. */
+const THINGS_FROM = { x: 8, y: 130, height: 552 };
+
+/** Lays the room on its page: as wide as the page, and on a wide one as high as leaves the sea around it. */
+export function placeRoom({ page: { width, height }, name }: Omit<RoomSizes, "panel">): Placing {
+  const isLying = height < LYING.most && width > height;
+  if (isLying) {
+    const scale = Math.min(width * LYING.width, height * LYING.height) / PICTURE.width;
+    return { x: width / 2 - MIDDLE.x * scale, y: height / 2 - LYING.middle * scale, scale };
+  }
+  const usual = Math.min(width, height * 0.6) / PICTURE.width;
+  const nameEnds = name.y + name.height + AIR / 2;
+  const isBesideName = width / 2 + (THINGS_FROM.x - MIDDLE.x) * usual > name.x + name.width;
+  const scale = isBesideName ? usual : Math.min(usual, (height - nameEnds) / THINGS_FROM.height);
+  const middle = height / 2 - MIDDLE.y * scale;
+  return {
+    x: width / 2 - MIDDLE.x * scale,
+    y: isBesideName ? middle : Math.max(middle, nameEnds - THINGS_FROM.y * scale),
+    scale,
+  };
+}
+
+/** Returns the part of the page that the words leave free: above them, or on their left where they stand beside the room. */
+function freePart({ page, panel }: RoomSizes): Box {
+  const whole = { x: 0, y: 0, ...page };
+  if (panel === undefined) return whole;
+  const isBeside = panel.x > page.width * 0.4 && page.height < LYING.most;
+  return isBeside ? { ...whole, width: panel.x } : { ...whole, height: panel.y };
+}
+
+const between = (least: number, value: number, most: number): number =>
+  least > most ? (least + most) / 2 : Math.max(least, Math.min(value, most));
+
+/** Works out how the room and its walls lie while `near` is near. */
+export function viewRoom(sizes: RoomSizes, near: NearPlace | undefined): RoomView {
+  const room = placeRoom(sizes);
+  if (near === undefined) return { room, wall: undefined };
+  const free = freePart(sizes);
+  const wall = wallOf(near);
+  if (wall === undefined) {
+    return isWall(near)
+      ? { room, wall }
+      : { room: placeNear(PLACE_OF[near].box, free, room.scale), wall };
+  }
+  const flat = placeWall(wall, near, free);
+  // The wall lies on the picture, which keeps its place on the page.
+  return {
+    room,
+    wall: {
+      name: wall,
+      x: (flat.x - room.x) / room.scale,
+      y: (flat.y - room.y) / room.scale,
+      scale: flat.scale / room.scale,
+    },
+  };
+}
+
+/** Puts something from the floor into the free part, about twice as large. */
+function placeNear(thing: Box, free: Box, scale: number): Placing {
+  const largest = Math.min(
+    (free.width - 2 * AIR) / thing.width,
+    (free.height - 2 * AIR) / thing.height,
+  );
+  const near = Math.min(scale * 1.9, largest);
+  // A little towards the hedgehog, or a thing at the edge would stand before the sea alone.
+  const leaning = (at: number, middle: number): number => at + (middle - at) * 0.22;
+  const x = leaning(thing.x + thing.width / 2, MIDDLE.x);
+  const y = leaning(thing.y + thing.height / 2, 500);
+  return centre({ x, y, width: 0, height: 0 }, free, near);
+}
+
+function placeWall(wall: Wall, near: NearPlace, free: Box): Placing {
+  const seen = SEEN_OF_WALL[wall];
+  const whole = Math.min(free.width / seen.width, free.height / seen.height, 2.2);
+  if (isWall(near)) return centre(seen, free, whole);
+  const thing = PLACE_OF[near].box;
+  const fits = Math.min(
+    (free.width - 2 * AIR) / thing.width,
+    (free.height - 2 * AIR) / thing.height,
+  );
+  const scale = Math.min(whole * 1.4, fits, 2.9);
+  // In the middle, but never so far that the edge of what hangs on the wall wanders to the middle too.
+  const middleOf = (from: number, length: number, at: number, room: number): number => {
+    const half = room / scale / 2;
+    return between(from + half - BESIDE, at, from + length - half + BESIDE);
+  };
+  const x = middleOf(seen.x, seen.width, thing.x + thing.width / 2, free.width);
+  const y = middleOf(seen.y, seen.height, thing.y + thing.height / 2, free.height);
+  return centre({ x, y, width: 0, height: 0 }, free, scale);
+}
+
+/** Lays the middle of a part of a drawing onto the middle of a part of the page. */
+function centre(part: Box, on: Box, scale: number): Placing {
+  return {
+    x: on.x + on.width / 2 - (part.x + part.width / 2) * scale,
+    y: on.y + on.height / 2 - (part.y + part.height / 2) * scale,
+    scale,
+  };
+}

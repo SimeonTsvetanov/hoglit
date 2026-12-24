@@ -54,7 +54,8 @@ function Shown({ view: { name, records }, place }: ShownProps): ReactNode {
       aria-label={[fillText(say("hero.label"), values), feels].join(" ")}
       onClick={() => {
         if (place === "menu") closeScreen("sheet.menu");
-        openScreen("main.companion");
+        // One without a name gets it on its screen first; from then on its room is its home.
+        openScreen(name === undefined ? "companion.home" : "companion.room");
       }}
     >
       <span className="companion-hero-picture">

@@ -1,0 +1,75 @@
+// What stands on the floor of the room, in three layers: behind the hedgehog, the hedgehog itself, and before it.
+import type { Age } from "@app/core/companion";
+import type { ReactNode } from "react";
+import { drawingOf } from "../../drawing.ts";
+import type { RoomFacts } from "../room-facts.ts";
+import { Hearts, Leaves } from "./drawings/measures.tsx";
+import { Picture } from "./drawings/picture.tsx";
+import { Shade } from "./drawings/shade.tsx";
+
+const ROOM = "0 0 390 844";
+
+interface FloorProps {
+  readonly darkness: number;
+  readonly facts: RoomFacts;
+}
+
+/** Everything behind the hedgehog: the rug, the desk with the book that is being read, the bed and the lamps. */
+export function BehindHedgehog({ darkness, facts }: FloorProps): ReactNode {
+  return (
+    <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
+      <Shade darkness={darkness}>
+        <Picture of="behind" />
+        <Picture of={facts.toRead === undefined ? "closedBook" : "openBook"} />
+      </Shade>
+      {/* The lamps light themselves. */}
+      <Shade darkness={darkness * 0.35}>
+        <Picture of="lamps" />
+      </Shade>
+    </svg>
+  );
+}
+
+/** Everything before the hedgehog: the box, the gramophone, the aloe and a pile of books. */
+export function BeforeHedgehog({ darkness, facts }: FloorProps): ReactNode {
+  return (
+    <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
+      <Shade darkness={darkness * 0.8}>
+        <Picture of="front" />
+        <Leaves count={facts.month.daysWithBook} />
+        <Picture of="aloePot" />
+      </Shade>
+    </svg>
+  );
+}
+
+interface HedgehogProps {
+  readonly age: Age;
+  /** How often it was petted: each time it hops anew. */
+  readonly pets: number;
+}
+
+/** The hedgehog on its rug. It hops when it is petted. */
+export function Hedgehog({ age, pets }: HedgehogProps): ReactNode {
+  return (
+    <>
+      <img
+        key={pets} // a new one hops
+        className="room-hedgehog"
+        data-hops={pets > 0}
+        src={drawingOf(age)}
+        alt=""
+      />
+      {pets > 0 && (
+        <svg
+          key={`hearts-${String(pets)}`}
+          className="room-hearts"
+          viewBox="0 0 100 60"
+          aria-hidden="true"
+        >
+          <Hearts />
+        </svg>
+      )}
+    </>
+  );
+}

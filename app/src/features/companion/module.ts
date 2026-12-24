@@ -16,6 +16,7 @@ export const featureCompanion = defineModule({
     "core.sessions",
     "platform.storage",
     "shell.daylight",
+    "shell.import",
     "shell.layers",
     "shell.look",
     "shell.words",
@@ -27,12 +28,16 @@ export const featureCompanion = defineModule({
     "book.finished": () => import("./companion-store.ts").then((file) => file.tellCompanions),
   },
   slots: {
-    "main.companion": () =>
+    "companion.home": () =>
       import("./ui/companion-screen.tsx").then((file) => file.CompanionScreen),
     "shelf.companion": () => import("./ui/hero.tsx").then((file) => file.ShelfHero),
     "menu.companion": () => import("./ui/hero.tsx").then((file) => file.MenuHero),
+    "companion.room": () => import("./room/room-entry.ts").then((file) => file.loadRoom()),
   },
-  menu: { place: "growth", label: "screen.title", opens: "main.companion" },
+  menu: [
+    { place: "room", label: "room.title", opens: "companion.room" },
+    { place: "growth", label: "screen.title", opens: "companion.home" },
+  ],
   words: companionWords,
   publicWords: { sentence: "public.sentence", questions: [] },
 } satisfies Feature);

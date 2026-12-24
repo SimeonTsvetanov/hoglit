@@ -1,0 +1,159 @@
+/* The words of the room (room-panel.tsx), its name, and the way out (room-screen.tsx). All on the panel of the look. */
+@layer components {
+  .room-panel,
+  .room-name,
+  .room-leave {
+    --look-alt: var(--look-alt-on-panel);
+    position: absolute;
+    box-sizing: border-box;
+    background: var(--look-panel);
+    color: var(--look-ink);
+    box-shadow: var(--look-shadow-alt);
+  }
+
+  .room-panel {
+    inset-block-end: calc(var(--space-3) + var(--safe-bottom));
+    inset-inline: max(var(--room-left-edge), 50% - 15rem) max(var(--room-right-edge), 50% - 15rem);
+    max-block-size: 62cqb;
+    overflow-y: auto;
+    padding: var(--space-5);
+    border-radius: var(--look-corner-panel);
+    animation: room-panel-in var(--look-time-sheet) var(--look-ease-sheet);
+
+    h2 {
+      margin: 0;
+      font-size: var(--text-lead);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      outline: none;
+    }
+
+    p {
+      margin-block: var(--space-1) 0;
+    }
+
+    .button {
+      inline-size: 100%;
+      margin-block-start: var(--space-4);
+    }
+
+    /* A lying phone: beside the room, because below it nothing would be left of either. */
+    @container page (height < 480px) and (aspect-ratio > 1) {
+      inset-inline: 52cqi var(--room-right-edge);
+      inset-block-end: calc(var(--space-3) + var(--safe-bottom));
+      max-block-size: calc(100cqb - 2 * var(--space-3) - var(--safe-bottom));
+    }
+  }
+
+  .room-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    h2 {
+      flex: 1;
+      min-inline-size: 0;
+      /* As high as the X beside it. */
+      padding-block: calc((2.75rem - 1.2em) / 2);
+    }
+  }
+
+  .room-name {
+    inset-block-start: calc(var(--space-3) + var(--page-safe-top, var(--safe-top)));
+    inset-inline-start: var(--room-left-edge);
+    /* The room is drawn after it and the X, so that a screen reader hears the name first. */
+    z-index: 1;
+    max-inline-size: calc(
+      100% - var(--room-left-edge) - var(--room-right-edge) - 2.75rem - min(var(--space-3), 3.5cqi)
+    ); /* beside the X */
+    /* With large letters on a small phone the words need the width more than the edge does. */
+    padding: var(--space-2) min(var(--space-4), 3.5cqi);
+    border-radius: 1.2rem;
+
+    h1 {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      outline: none;
+    }
+
+    p {
+      margin: 0 0 var(--space-1);
+      font-size: var(--text-small);
+      line-height: 1.3;
+    }
+
+    .companion-health {
+      gap: 0 min(var(--space-2), 2cqi);
+    }
+
+    .companion-health-bar {
+      inline-size: min(3rem, 14cqi);
+      flex: 1 1 min(3rem, 14cqi);
+    }
+
+    /* All of it answers a tap. */
+    button {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      border: 0;
+      border-radius: inherit;
+      background: none;
+      cursor: pointer;
+
+      /* A light ring and a dark one, for every colour of the sky. */
+      &:focus-visible {
+        outline: 3px solid var(--look-panel);
+        outline-offset: 3px;
+        box-shadow:
+          0 0 0 3px var(--look-ink),
+          0 0 0 8px var(--look-ink);
+      }
+    }
+  }
+
+  /* Out of the way while words stand below and the room is large. */
+  .room-name[data-hidden="true"] {
+    opacity: 0;
+  }
+
+  /* Only said. */
+  .room-told {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* The way out, where every screen has it. */
+  .room-leave {
+    z-index: 1;
+    inset-block-start: calc(var(--space-3) + var(--page-safe-top, var(--safe-top)));
+    inset-inline-end: var(--room-right-edge);
+    border-radius: 50%;
+
+    .icon-button {
+      background: none;
+
+      /* A light ring and a dark one, for every colour of the sky. */
+      &:focus-visible {
+        outline-color: var(--look-panel);
+        box-shadow:
+          0 0 0 3px var(--look-ink),
+          0 0 0 8px var(--look-ink);
+      }
+    }
+  }
+}
+
+@keyframes room-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}

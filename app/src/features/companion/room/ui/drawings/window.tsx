@@ -1,0 +1,84 @@
+// What is seen through the window: the sky as it is now, the sun or the moon in its real shape, and the sea.
+import type { ReactNode } from "react";
+import { ROOM_COLOURS } from "../../room-colours.ts";
+import type { RoomLight } from "../../room-light.ts";
+import { Picture } from "./picture.tsx";
+
+const ARCH = "M85 208V130Q85 80 134 80Q183 80 183 130V208Z";
+const STARS = [
+  [99, 120, 1.6],
+  [115, 100, 1.3],
+  [145, 112, 1.7],
+  [167, 126, 1.3],
+  [127, 136, 1.2],
+  [157, 98, 1.3],
+  [107, 150, 1.3],
+  [172, 146, 1.5],
+  [139, 92, 1],
+] as const;
+const CLOUDS =
+  "M96 132a5 5 0 0 1 6-5a8 8 0 0 1 15 0a5 5 0 0 1 5 5ZM148 116a4 4 0 0 1 5-4a7 7 0 0 1 12 0a4 4 0 0 1 5 4Z";
+/** The window hangs so far to the left of the place that `room-light.ts` counts with. */
+const ASIDE = 15;
+
+interface OutsideProps {
+  readonly light: RoomLight;
+  /** The age of the moon, from 0 to 1. */
+  readonly moonPhase: number;
+}
+
+/** Draws the panes with all that is behind them. The evening of the room does not reach it. */
+export function Outside({ light, moonPhase }: OutsideProps): ReactNode {
+  const { pane, sea, inSky, isSunUp, darkness, at } = light;
+  const { light: white } = ROOM_COLOURS;
+  return (
+    <>
+      <defs>
+        <clipPath id="room-pane">
+          <path d={ARCH} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#room-pane)">
+        <path d="M80 76H190V210H80Z" fill={pane} />
+        <g fill={white} opacity={darkness}>
+          {STARS.map(([x, y, r]) => (
+            <circle key={x} cx={x} cy={y} r={r} />
+          ))}
+        </g>
+        <g transform={`translate(${(at.x - ASIDE).toFixed(1)} ${at.y.toFixed(1)})`}>
+          <circle r="20" fill={inSky} opacity=".28" />
+          {isSunUp ? <circle r="12" fill={inSky} /> : <Moon phase={moonPhase} colour={inSky} />}
+        </g>
+        <path d={CLOUDS} fill={white} opacity={(1 - darkness) * 0.85} />
+        <path d="M75 184Q87 177 99 184T123 184T147 184T171 184T195 184V210H75Z" fill={sea} />
+        <path
+          d="M75 194Q87 188 99 194T123 194T147 194T171 194T195 194V210H75Z"
+          fill={white}
+          opacity=".14"
+        />
+      </g>
+      <Picture of="window" />
+    </>
+  );
+}
+
+const RADIUS = 12;
+
+/** Draws the lit part of the moon as it is seen north of the equator: a young moon is lit on its right side. */
+function Moon({ phase, colour }: { readonly phase: number; readonly colour: string }): ReactNode {
+  const isGrowing = phase < 0.5;
+  // The line between light and dark is half an ellipse, as wide as the cosine of the age says.
+  const width = Math.cos(phase * 2 * Math.PI) * RADIUS;
+  const outer = isGrowing ? 1 : 0;
+  const inner = width > 0 === isGrowing ? 0 : 1;
+  const r = String(RADIUS);
+  return (
+    <>
+      <circle r={r} fill={colour} opacity=".16" />
+      <path
+        d={`M0 -${r}A${r} ${r} 0 0 ${String(outer)} 0 ${r}A${Math.abs(width).toFixed(1)} ${r} 0 0 ${String(inner)} 0 -${r}Z`}
+        fill={colour}
+      />
+    </>
+  );
+}

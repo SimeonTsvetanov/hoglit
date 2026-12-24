@@ -1,0 +1,205 @@
+// The room of the hedgehog as a reader meets it: the ways in and out, the things that come near, and where they lead. Which
+// numbers they show, and where they stand, is tested beside the code.
+import { COMPANION_NAME } from "@app/core/companion";
+import { INTERNAL_ID } from "@app/core/contracts";
+import { BOOK, EDITION } from "@app/core/library";
+import { PLACE } from "@app/core/locator";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "../../support/test.ts";
+import { OPEN_FOLD } from "../../support/windows.ts";
+import {
+  type Cell,
+  DAY,
+  EVENING,
+  hedgehog,
+  openHome,
+  HOUR,
+  openShelf,
+  readFor,
+  shelf,
+} from "./feature.companion.reader.ts";
+
+test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
+
+const room = (page: Page): Locator => page.locator('[data-screen="companion.room"]');
+const thing = (page: Page, name: RegExp): Locator => room(page).getByRole("button", { name });
+
+/** Opens the app anew with these screens. Another address after the # alone would load nothing, so it leaves the app first. */
+async function openAt(page: Page, screens: string): Promise<void> {
+  await page.goto("about:blank");
+  await page.goto(`/prepared-app/#${screens}`);
+}
+
+/** A book on the shelf, open last an hour ago. */
+function shelve(id: string, title: string, medium: "text" | "audio"): readonly Cell[] {
+  const of = (kind: string): string => `${INTERNAL_ID}:${kind}:${id}`;
+  const recording = {
+    seconds: 3_600,
+    chapters: [],
+    parts: [{ from: 0, to: 100, mediaType: "audio/mpeg", seconds: 3_600 }],
+  };
+  const locator = {
+    chapter: 0,
+    charactersBefore: 0,
+    countingRule: 1,
+    around: { before: "", after: "" },
+    progress: 0.4,
+  };
+  return [
+    [
+      of(BOOK.name),
+      {
+        id,
+        version: BOOK.version,
+        title,
+        authors: [],
+        addedAt: EVENING - 9 * DAY,
+        isOnShelf: true,
+        isFinished: false,
+      },
+    ],
+    [
+      of(EDITION.name),
+      {
+        id,
+        version: EDITION.version,
+        bookId: id,
+        medium,
+        format: medium === "text" ? "epub" : "mp3",
+        ...(medium === "audio" && { recording }),
+      },
+    ],
+    [of(PLACE.name), { id, version: PLACE.version, locator, movedAt: EVENING - HOUR }],
+  ];
+}
+
+/** On a phone nothing but the wall is here, below the picture of the boat. */
+const WALL_BY_THE_WINDOW = { x: 232, y: 385 };
+
+const READER: readonly Cell[] = [
+  readFor(35, 0),
+  readFor(70, 1),
+  readFor(20, 5),
+  [`${INTERNAL_ID}:${COMPANION_NAME.name}:app`, { id: "app", version: 13, name: "Бодли" }],
+  ...shelve("alice", "Алиса", "text"),
+  ...shelve("dick", "Моби Дик", "audio"),
+];
+
+test("a tap on the hedgehog leads into its room, wherever it stands, and one tap leads out", async ({
+  page,
+}) => {
+  await openShelf(page, READER);
+  // From the shelf into the room, from its name there to all that was read, and back in.
+  await openHome(page, "Бодли, ниво");
+  await hedgehog(page)
+    .getByRole("button", { name: /^Таралеж с книга/ })
+    .click();
+  await expect(room(page).getByRole("heading", { level: 1 })).toHaveText("Бодли");
+  // The room was open already: the focus is where the reader left it.
+  await expect(thing(page, /^Бодли, ниво \d+, здраве \d+ от 100\./)).toBeFocused();
+  await thing(page, /^Погали таралежа$/).click();
+  await expect(room(page).getByRole("status")).toHaveText("Това му харесва.");
+  await thing(page, /^Затвори$/).click();
+  await expect(room(page)).toHaveCount(0);
+  await expect(hedgehog(page).getByRole("heading", { level: 1 })).toHaveText("Бодли");
+});
+
+test("every thing says its name and its number, and has its words when it is near", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // so that the test need not wait for eleven ways there and back
+  await openShelf(page, READER);
+  await shelf(page).getByRole("button", { name: "Меню" }).click();
+  await page.getByRole("button", { name: "Стаята", exact: true }).click();
+  const panel = room(page).locator(".room-panel");
+  const things = [
+    [/^Табло на годината: Твоята 2026$/, "Всяка книга, която дочетеш тази година"],
+    [/^Календар: 3 дни с книга$/, "2 ч 5 мин през декември."],
+    [/^Библиотека: 2 книги на рафта$/, "Прочетената книга получава златна лента."],
+    [/^Часовник: Сега е 21:00/, "Днес вече имаш 35 мин с книга."],
+    [/^Прозорец: Навън е тъмно$/, "не пита къде си"],
+    [/^Метър: Ниво \d+$/, "Стрелката се качва с всяко ниво"],
+    [/^Кутия с панделка: До ниво \d+$/, "от пътя."],
+    [/^Бюро: Алиса$/, "Отваря се там, докъдето стигна."],
+    [/^Грамофон: Моби Дик$/, "Продължава оттам, където спря."],
+    [/^Алое: 3 листа$/, "По едно листо за всеки ден"],
+    [/^Легло: Слушане в леглото$/, "докато заспиваш"],
+  ] as const;
+  for (const [name, words] of things) {
+    await thing(page, name).click();
+    await expect(panel).toContainText(words);
+    await expect(panel.getByRole("heading", { level: 2 })).toBeFocused();
+    await panel.getByRole("button", { name: "Назад в стаята" }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(thing(page, name)).toBeFocused();
+  }
+});
+
+test("a wall turns to the reader, and what hangs on it can still be tapped", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openShelf(page, READER);
+  await openAt(page, "companion.room");
+  const panel = room(page).locator(".room-panel h2");
+  await expect(thing(page, /^Часовник/)).toBeVisible(); // a click of the mouse alone waits for nothing
+  await page.mouse.click(WALL_BY_THE_WINDOW.x, WALL_BY_THE_WINDOW.y);
+  await expect(panel).toHaveText("Стената с прозореца");
+  // With less motion it is there at once.
+  expect(await room(page).evaluate((one) => one.getAnimations({ subtree: true }).length)).toBe(0);
+  await thing(page, /^Часовник/).click();
+  await expect(panel).toHaveText(/^Сега е/);
+  await page.goBack();
+  await expect(panel).toHaveCount(0);
+  // A tap beside everything goes back too, as it closes a sheet.
+  await thing(page, /^Бюро/).click();
+  await expect(panel).toBeVisible();
+  await room(page).click({ position: { x: 20, y: 20 } });
+  await expect(panel).toHaveCount(0);
+  await thing(page, /^Календар/).press("Enter");
+  await expect(panel).toHaveText("3 дни с книга");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(room(page)).toHaveCount(0);
+});
+
+test("the book on the desk opens where it was left, and the bookcase leads to the shelf", async ({
+  page,
+}) => {
+  await openShelf(page, READER);
+  await openAt(page, "companion.home/companion.room");
+  await thing(page, /^Библиотека/).click();
+  await room(page).getByRole("button", { name: "Отвори рафта" }).click();
+  await expect(room(page)).toHaveCount(0);
+  await expect(hedgehog(page)).toHaveCount(0);
+  await expect(shelf(page).getByRole("heading", { level: 1 })).toBeVisible();
+
+  await openAt(page, "companion.room");
+  await thing(page, /^Бюро/).click();
+  await room(page).getByRole("button", { name: "Чети" }).click();
+  await expect(page).toHaveURL(/full\.reader/);
+});
+
+test("with two pages the room stays on the left, and the bookcase brings the shelf at once", async ({
+  page,
+}) => {
+  await openShelf(page, READER, { window: OPEN_FOLD, at: EVENING - 9 * HOUR });
+  await openAt(page, "companion.room/main.settings");
+  await expect(thing(page, /^Прозорец: Навън е ден$/)).toBeVisible();
+  await expect(page.locator('[data-screen="main.settings"]')).toBeVisible();
+  await thing(page, /^Библиотека/).click();
+  await expect(shelf(page).getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(thing(page, /^Библиотека/)).toBeVisible();
+  await expect(room(page).locator(".room-panel")).toHaveCount(0);
+});
+
+test("the room of a new reader is whole and promises nothing that is not there", async ({
+  page,
+}) => {
+  await openShelf(page);
+  await openAt(page, "companion.room");
+  await expect(thing(page, /^Библиотека: Библиотеката е празна$/)).toBeVisible();
+  await expect(thing(page, /^Бюро: Бюрото е свободно$/)).toBeVisible();
+  await expect(thing(page, /^Легло/)).toHaveCount(0);
+  await thing(page, /^Грамофон: Още няма аудиокнига$/).click();
+  await expect(room(page).getByRole("button", { name: "Отвори рафта" })).toBeVisible();
+});
