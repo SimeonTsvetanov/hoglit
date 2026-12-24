@@ -1,0 +1,5 @@
+# What a build writes. `dist`, the pages it packs, is in the .gitignore of the repository.
+.gradle/
+.kotlin/
+build/
+local.properties

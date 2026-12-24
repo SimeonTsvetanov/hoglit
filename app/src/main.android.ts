@@ -1,22 +1,25 @@
-// The composition root of the Android app. It chooses the bodies and does nothing else.
-// No page starts it yet: how the Android build will choose it is in docs/DECISIONS.md, 2026-12-23, T-11.
+// The composition root of the Android app. It chooses the bodies and does nothing else. `vite build --mode android` starts it.
+//
+// What the reader keeps lies in the web view of the app itself. No browser has it, and it goes only with the app. A folder that
+// the reader can choose comes with the Android body of `platform.files` (docs/WAVE-1.md, W1-53).
 import { createWebFiles } from "@app/platform/files/web";
 import { createWebKeys } from "@app/platform/keys/web";
 import { createWebMedia } from "@app/platform/media/web";
-import { createMemoryStorage } from "@app/platform/storage/memory";
-import { createMemoryFiles } from "@app/platform/storage/memory-files";
+import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
+import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createWebWindow } from "@app/platform/window/web";
+import { colourSystemBars } from "./android-bars.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
 
-// TODO(T-22): the first Android bodies. The two that keep something forget it when the app closes.
 await showApp(
   await startApp({
-    files: createWebFiles(), // until W1-53
-    keys: createWebKeys(), // the volume keys come with T-22
-    media: createWebMedia(),
-    storedFiles: createMemoryFiles(),
-    storage: createMemoryStorage(),
+    files: createWebFiles(), // books from other apps: W1-53
+    keys: createWebKeys(), // the volume keys: W1-53
+    media: createWebMedia(), // the web view has no lock screen: docs/ARCHITECTURE.md §8
+    storedFiles: createPrivateFolder(),
+    storage: createIndexedDbStorage(),
     window: createWebWindow(),
   }),
 );
+colourSystemBars();

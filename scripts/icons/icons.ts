@@ -27,3 +27,13 @@ export const ICONS: readonly Icon[] = [
   // The Home Screen of an iPhone takes this one and not those of the manifest.
   { file: "apple-touch-icon.png", size: 180, corners: "full", namedIn: "page" },
 ];
+
+/**
+ * The upper layer of the icon in the Android app. Android gives the two layers 108 parts and shows at least the middle 66 of
+ * them, so the picture is drawn smaller than its file: what matters in it then fills those 66. Around it is nothing.
+ */
+export const ANDROID_LAYER = {
+  file: "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+  size: 432, // 108 parts at the finest screen, which has 4 pixels for each
+  drawnSize: 330,
+} as const;

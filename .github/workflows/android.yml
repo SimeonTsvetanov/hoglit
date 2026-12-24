@@ -1,0 +1,102 @@
+# Builds the Android app and tries it on an emulator. On `main` it also puts the installable file under "Releases", where a
+# phone can fetch it: android/README.md. It is apart from ci.yml, because most changes do not touch the shell and it takes long.
+name: Android
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      [
+        android/**,
+        app/src/main.android.ts,
+        app/src/android-bars.ts,
+        tests/e2e/android/**,
+        .github/workflows/android.yml,
+      ]
+  workflow_dispatch: # by hand, from the Actions tab, for a file with the newest screens
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIAL: android/app/build/outputs/apk/trial/app-trial.apk
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no later step talks to GitHub, so none gets the token
+      - uses: ./.github/actions/setup
+      - run: pnpm -F @app/app build:android
+      # What Gradle has downloaded: it changes with the build files.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/**', 'pnpm-lock.yaml') }}
+          restore-keys: gradle-
+      # The key that signs the trial. Android puts a new version over an old one only when both have the same key, so it is kept.
+      # It protects nothing and never signs an app for the store. When GitHub forgets it, the trial has to be installed anew.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.android/debug.keystore
+          key: trial-key-1
+      - run: ./gradlew lintTrial assembleDebug assembleTrial --console=plain
+        working-directory: android
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
+      - run: ls -l android/app/build/outputs/apk/*/
+      # Lets the emulator use the processor directly. Without it a phone needs many minutes to start.
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: android/try-on-emulator.sh
+        timeout-minutes: 12
+      # Small pictures of the emulator in the log, on a branch only: nobody else sees them, and the log is the one place that
+      # can be read without a phone. Cut a block out and decode it as Base64 to look at it.
+      - if: always() && github.ref != 'refs/heads/main'
+        run: |
+          pip install --quiet pillow
+          for picture in test-results/android/hoglit/*.png; do
+            python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((400, 900)); i.save("small.jpg", quality=70)' "$picture"
+            echo "picture $(basename "$picture") $(base64 -w0 small.jpg)"
+          done
+      # Hands the file to the next job, which runs no code of ours and alone may write.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ env.TRIAL }}
+          key: trial-${{ github.run_id }}-${{ github.run_attempt }}
+
+  offer:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # a release, and nothing else
+    steps:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TRIAL }}
+          key: trial-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      # One release that always has the newest file, under one address. Who may see the repository may fetch it.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cp "$TRIAL" hoglit-trial.apk
+          gh release view android-trial >/dev/null 2>&1 ||
+            gh release create android-trial --prerelease --target "$GITHUB_SHA" --title "Hoglit for Android, trial" \
+              --notes "The newest app from main, to install on a phone by hand. It is not the app of the store."
+          gh release upload android-trial hoglit-trial.apk --clobber

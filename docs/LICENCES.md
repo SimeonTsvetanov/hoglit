@@ -26,6 +26,8 @@ the computer that runs the check are checked; none is listed here.
 | @borewit/text-codec | 0.2.3 | MIT |
 | @cacheable/memory | 2.2.2 | MIT |
 | @cacheable/utils | 2.5.2 | MIT |
+| @capacitor/android | 9.2.0 | MIT |
+| @capacitor/core | 9.2.1 | MIT |
 | @eslint-community/eslint-utils | 4.10.1 | MIT |
 | @eslint-community/regexpp | 4.12.4 | MIT |
 | @eslint-react/ast | 5.30.9 | MIT |
@@ -176,6 +178,7 @@ the computer that runs the check are checked; none is listed here.
 | token-types | 6.2.1 | MIT |
 | ts-api-utils | 2.5.0 | MIT |
 | ts-pattern | 5.9.2 | MIT |
+| tslib | 2.9.1 | 0BSD |
 | type-check | 0.4.0 | MIT |
 | typescript | 6.0.3 | Apache-2.0 |
 | typescript | 7.1.2 | Apache-2.0 |

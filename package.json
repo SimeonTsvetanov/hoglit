@@ -33,7 +33,8 @@
     "steps:record": "node scripts/released-steps/main.ts",
     "copied:write": "node scripts/copied-libraries/main.ts",
     "icons:write": "node scripts/icons/main.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:android": "playwright test --config tests/e2e/android/playwright.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/sofia-sans": "5.3.1"

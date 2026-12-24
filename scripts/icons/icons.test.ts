@@ -1,7 +1,7 @@
 // The icons as they lie in app/public, beside what the manifest and the page say about them.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ICONS } from "./icons.ts";
+import { ANDROID_LAYER, ICONS } from "./icons.ts";
 
 const read = (path: string): Buffer => readFileSync(new URL(`../../app/${path}`, import.meta.url));
 
@@ -23,6 +23,16 @@ describe("the icons", () => {
       width: size,
       height: size,
       corners,
+    });
+  });
+
+  it("have a layer for the Android app, with nothing around the picture", () => {
+    const { file, size } = ANDROID_LAYER;
+    expect(readHead(readFileSync(new URL(`../../${file}`, import.meta.url)))).toEqual({
+      kind: "PNG",
+      width: size,
+      height: size,
+      corners: "round",
     });
   });
 

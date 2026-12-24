@@ -2,6 +2,7 @@
 import { platformStorage } from "@app/platform/storage";
 import { describe, expect, it, vi } from "vitest";
 import page from "../index.html?raw";
+import settings from "../vite.config.ts?raw";
 import { shellEvents } from "./shell/events/index.ts";
 import { shellRegistry, startRegistry } from "./shell/registry/index.ts";
 
@@ -9,6 +10,7 @@ import { shellRegistry, startRegistry } from "./shell/registry/index.ts";
 vi.mock("./shell/registry/index.ts", { spy: true });
 // Node has no window: the browser tests show the drawing.
 vi.mock("./show-app.tsx", () => ({ showApp: () => Promise.resolve() }));
+vi.mock("./android-bars.ts", () => ({ colourSystemBars: () => undefined }));
 vi.mock("@app/platform/files/web", () => ({ createWebFiles: () => ({}) }));
 vi.mock("@app/platform/keys/web", () => ({ createWebKeys: () => ({}) }));
 vi.mock("@app/platform/window/web", () => ({ createWebWindow: () => ({}) }));
@@ -26,8 +28,12 @@ describe("a composition root starts the registry with the modules of the app", (
 });
 
 describe("the page", () => {
-  it("runs the web root and nothing else", () => {
+  it("runs the root that the mode of the build names, and nothing else", () => {
     const scripts = [...page.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag);
-    expect(scripts).toEqual(['<script type="module" src="/src/main.web.ts">']);
+    expect(scripts).toEqual(['<script type="module" src="/src/main.%MODE%.ts">']);
+  });
+
+  it("is that of the web app when a build names no mode", () => {
+    expect(settings).toContain('  mode: "web",');
   });
 });

@@ -12,6 +12,9 @@
     { "name": "edge", "path": "edge", "mayImport": ["core"] }
   ],
   "noLayer": [
+    "android",
+    "app/src/android-bars.ts",
+    "app/src/android-bars.test.ts",
     "app/build",
     "app/index.html",
     "app/public",

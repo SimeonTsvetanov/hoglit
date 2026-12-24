@@ -1895,3 +1895,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   sheet and the question before the history is deleted are later parts. · (1) five things do not fit a question. (2) after "Delete my
   reading history" there is no way back, and the row says so. (3) on a shelf of new books it would stand on every cover. (6) the first visit
   had 2.6 KB too much.
+- 2026-12-24 · T-22, the Android shell. (1) Capacitor without its command line tool: MainActivity holds the settings, and a step of
+  Gradle packs the pages. (2) Its pages are built into `android/dist`; the web app stays in `app/dist`, not in a folder `web` as planned on
+  2026-12-23. (3) Records and books lie in the web view of the app, with the same bodies as on the web, until W1-53 brings a folder that
+  the reader chooses. (4) The app asks for no permission, not even for the internet. (5) Android may copy nothing to a server
+  (`allowBackup`). (6) The id is `com.hoglit.app`; the trial and the debug build have an ending of their own. (7) The trial is signed with a
+  key that is worth nothing and lies in GitHub's cache. (8) `.github/workflows/android.yml` runs only when the shell changes, or by
+  hand. · (1) the tool brings about a hundred packages for copying one folder and writing one file. (2) five scripts and tests name
+  `app/dist`. (4) "sends nothing to anyone" is then a fact that Android itself enforces; catalogues will need the permission. (6) can change
+  until the first upload to the store, and never after. (7) no secret in the repository; when it is lost, only a trial is installed anew.
+  · Not checked: a real phone. The web view has no lock screen and may be stopped with the screen off.

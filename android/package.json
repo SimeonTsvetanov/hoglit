@@ -1,0 +1,9 @@
+{
+  "name": "@app/android",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "dependencies": {
+    "@capacitor/android": "9.2.0"
+  }
+}

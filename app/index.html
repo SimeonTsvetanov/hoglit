@@ -2,7 +2,7 @@
 <!-- The page of the app. The build adds the security policy, the note for an app that does not open and two small scripts: one
      loads the page again when its files are gone, one chooses the look before the first paint; until that has run, the look is
      Glass. Beside this one it puts the privacy page in every language and the note for a page that is not on the device yet:
-     app/build. -->
+     app/build. `%MODE%` is "web" or "android": the composition root that starts. -->
 <html lang="en" data-look="glass">
   <head>
     <meta charset="utf-8" />
@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/app.css" />
-    <script type="module" src="/src/main.web.ts"></script>
+    <script type="module" src="/src/main.%MODE%.ts"></script>
   </head>
   <body>
     <div id="app"></div>

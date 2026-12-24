@@ -903,6 +903,13 @@ second line exists, it is the commit. Dependabot moves the commit and the versio
 pnpm comes from corepack, not from `pnpm/action-setup` as in the forge template: one outside action less, and the same
 command as on a developer's computer. Node 26 has no corepack, so moving `.node-version` to 26 needs that action.
 
+### The Android app
+
+Read on 2026-12-24 in the npm packages of Capacitor 9.2.0 and in its guide "Updating to 9.0": Gradle 9.8.2, the Android build tools
+9.4.1, Java 21, `compileSdk` and `targetSdk` 37, `minSdk` 26. The build tools and the two `androidx` versions of
+`android/app/build.gradle.kts` are the ones Capacitor names: move them together with it. Dependabot does not look there. What the
+job does and where the file lies: `android/README.md`. It is not part of the rule on `main`, because it does not run for every push.
+
 ### The rule on `main`
 
 A red check blocks merging only with this rule, which is a setting on GitHub and not a file. **Not set yet.**

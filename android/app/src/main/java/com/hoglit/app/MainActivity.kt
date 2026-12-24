@@ -1,0 +1,47 @@
+package com.hoglit.app
+
+import android.os.Bundle
+import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
+import com.getcapacitor.BridgeActivity
+import com.getcapacitor.CapConfig
+import org.json.JSONObject
+
+/**
+ * The one window of the app. Capacitor shows the pages in it, from the files that came with the app.
+ *
+ * Nothing of what the app does is decided here: that is all in the pages, which are the same on the web.
+ */
+class MainActivity : BridgeActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        config = settings()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
+        letBackLeaveTheScreen()
+    }
+
+    /**
+     * What Capacitor would else read from a file that its own tool writes. We do without that tool: docs/DECISIONS.md, T-22.
+     *
+     * The address of the pages, `https://localhost`, is Capacitor's own. Never change it: everything that the reader keeps
+     * belongs to that address and would be gone.
+     */
+    private fun settings(): CapConfig =
+        CapConfig.Builder(this)
+            .setLoggingEnabled(BuildConfig.DEBUG)
+            .setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+            // Our page reaches under the bars. Said ahead, so that it does not jump when it is there.
+            .setPluginsConfiguration(JSONObject("""{ "SystemBars": { "initialViewportFitValueHint": "cover" } }"""))
+            .create()
+
+    /**
+     * The Back of the phone goes the way of the pages, which know what lies over what. On the first screen the app goes to the
+     * background and stays as it is, so that a book that is being read aloud goes on.
+     */
+    private fun letBackLeaveTheScreen() {
+        onBackPressedDispatcher.addCallback(this) {
+            val pages = bridge?.webView
+            if (pages != null && pages.canGoBack()) pages.goBack() else moveTaskToBack(true)
+        }
+    }
+}

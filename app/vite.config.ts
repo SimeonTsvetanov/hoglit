@@ -1,4 +1,5 @@
-// Builds the web app into app/dist, with the privacy page beside it.
+// Builds the web app into app/dist, with the privacy page beside it, and the pages of the Android app into android/dist
+// (`pnpm -F @app/app build:android`). The mode of the build names the composition root: app/index.html.
 // The target equals "target" in tsconfig.base.json, so the code that is type-checked is the code that ships.
 // The browsers that can run it: docs/STACK.md, How the workspace is set up.
 import { existsSync } from "node:fs";
@@ -80,6 +81,7 @@ function keepRecordingsLater(): Plugin[] {
 }
 
 export default defineConfig({
+  mode: "web",
   build: {
     target: "es2024",
     // Vite would write a small font or picture into the style file as a `data:` address, which the security policy refuses.
