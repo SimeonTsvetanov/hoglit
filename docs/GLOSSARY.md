@@ -233,6 +233,8 @@ The words after the dot, for a new event to reuse:
 | translate | what a format engine does to a chapter: it becomes HTML with names for its addresses, and what no reader sees is left out before the text is counted | `engine.epub`, `chapter/translate-chapter.ts` |
 | clean | what `engine.pages` does to every chapter before it is shown: takes out what could run or fetch, never a text | ADR 002 |
 | link name | what stands in `data-link` in the place of an address, for `findLink` | `publication.ts` |
+| veil | a transparent element of our page over the pages of a book, which takes the taps where the frame is deaf; not a layer of `shell.layers` | ADR 002, `veil.ts` in `engine.pages` |
+| deaf | of a frame: the browser calls no listener of ours in it, as Safari does while it may run no script | ADR 002, `veil.ts` |
 | wall | one of the three things that stand between a book and the reader: the cleaning, the locked frame, the policy | ADR 002 |
 | sentence rule | a sentence that begins within two lines of the bottom of a page moves to the next page (wave 3) | A1, ADR 002 |
 | hinge | the fold that divides the window of a foldable. It runs down, between left and right, and then nothing lies on it but a book, which takes both pages, or across, between top and bottom | L15, S8 |

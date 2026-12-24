@@ -15,8 +15,10 @@ the file exactly once at that moment: take a neighbour with you when they do not
 ### no-scripts-in-frame
 
 A book may not run a script. The engine lets it, because in WebKit a tap in a frame without scripts did not arrive
-(WebKit bug 218086). The attribute `frame-scripts`, set on the paginator before a chapter is shown, brings the old
-behaviour back, to try the other walls alone. Nothing that ships may set it.
+(WebKit bug 218086). We keep the frame locked, and `engine.pages` lays a veil over it in such a browser.
+
+The attribute `frame-scripts`, set on the paginator before a chapter is shown, brings the old behaviour back, to try the
+other walls alone. Nothing that ships may set it.
 
 ```diff
 -        // `allow-scripts` is needed for events because of WebKit bug

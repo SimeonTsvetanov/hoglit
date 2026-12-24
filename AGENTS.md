@@ -5,7 +5,7 @@ as an Android app, later on iPhone. The repository is private. The owner is Moni
 
 ## Read first (in this order, only what the task needs)
 1. `STATUS.md` — where we are, what is next, what waits for Moni.
-2. `docs/PLAN.md` — how the code is written and checked · `docs/WAVE-1.md` §3 — the tasks of wave 1, W1-01 … W1-58;
+2. `docs/PLAN.md` — how the code is written and checked · `docs/WAVE-1.md` §3 — the tasks of wave 1, W1-01 … W1-59;
    those of stage 0, T-01 … T-26, are in PLAN §12. Read your task's reading list.
 3. `docs/DECISIONS.md` — decisions already taken. It wins over every other document. Never re-decide silently.
 4. `docs/ARCHITECTURE.md` — layers, rules, data, waves · `docs/MODULES.md`, `docs/EVENTS.md` — every module and

@@ -73,12 +73,10 @@ test("two taps within 20 ms both count, also where a chapter ends", async ({ pag
   const wanted = await shownWords(page);
 
   await openBook(page, files);
-  // Made inside the page: Playwright cannot promise so short a time between two fingers.
   await page.evaluate(async () => {
     window.bookPages.turnOnTap();
     const tap = (): void => {
-      const { body } = window.bookPages.shownPage();
-      body.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 300 }));
+      window.bookPages.tapAt(300, 400);
     };
     for (let pair = 0; pair < 15; pair += 1) {
       tap();

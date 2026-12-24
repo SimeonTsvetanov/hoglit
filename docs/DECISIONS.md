@@ -1672,3 +1672,19 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   placed itself opens where they lie. Who turns back into a chapter whose last page holds only such numbers has its
   beginning as the place until the next turn.
   Not checked: a phone (W1-30).
+- 2026-12-24 · W1-59, taps in Safari. The question of WAVE-1 §2 and of W1-14 is answered without the owner, because neither of its two
+  ways is needed: the frame stays locked in every browser, and books open in Safari. (1) Where a frame calls no listener of
+  ours, a transparent element of our page, the veil, lies over it and takes the taps. (2) Whether it does is asked with an event
+  of ours, not read from the name of the browser. (3) The frame itself is not made `pointer-events: none`. (4) The four
+  events of a drag are passed on from the frame, and `platform.files` hovers on `dragover` too. (5) In a deaf frame the page
+  follows the focus, once each time that it is given. (6) A locked frame that hears nothing is played in every browser of the tests.
+  · (1) scripts in the frame would leave the policy alone against those of a book. (2) it ends by itself: the source of WebKit has
+  the repair on `main` and in 2.55.1, not in 2.54.1 or the branch of Safari 7626 (read on 2026-12-24). (3) the source of WebKit
+  looks into a frame for touches and drags all the same. (4) a file that is dropped on an open book would be lost. (5) Tab left the
+  pages between two of them, and following it more often holds whoever moves the pages without a turn. (6) else only GitHub would see it.
+  Tried by hand in WebKitGTK 2.52.6, which has the bug: before, nothing was heard; now taps, links, `<summary>` and keys are.
+  Playwright's WebKit 27.2 has the repair: on GitHub it heard keys, the mouse and a selection in the locked frame, and no
+  finger. There a finger becomes a click only over an element that listens for one, and ours listened on the document; now it
+  is the root element. That this helps is read in the source of both and not seen yet.
+  Not checked: an iPhone, VoiceOver when a finger explores the page (it may find the veil and not the text; swiping reads the
+  text), a real drag of a file and a real pinch in Safari. Known limits stand in ADR 002, "Safari".

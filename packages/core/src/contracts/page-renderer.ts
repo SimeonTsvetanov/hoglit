@@ -58,7 +58,10 @@ export interface PagesShown {
 
 /** What a renderer needs to show a book. */
 export interface PagesOptions<Host> {
-  /** Filled by the pages, and empty again after `close`. A key pressed inside them goes on from here, as if pressed on it. */
+  /**
+   * Filled by the pages, and empty again after `close`. Listen for keys on the window and not here: a key that is pressed in
+   * the pages goes on from here in most browsers, and in Safari it lands on the body of our page.
+   */
   readonly host: Host;
   /** It has to stay open as long as the pages. They read from it and never close it. */
   readonly publication: Publication;

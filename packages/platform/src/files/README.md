@@ -33,8 +33,8 @@ that breaks it. Older broken bodies that break it too name it in their `breaks`;
 **A new reason to refuse** is a code in `ERROR_CODES`, its two texts in every word file, its case in `read-drop.ts` with a
 line in `read-drop.test.ts`, and `pnpm generate`.
 
-**A frame** alone hears a drag over it: a file dropped there is lost, a link opens. Whoever puts one on a screen (W1-14) has
-to pass on the four events of a drag.
+**A frame** alone hears a drag over it: a file dropped there is lost, a link opens. Whoever puts one on a screen has to pass
+on the four events of a drag, as `passOnDrags` of `engine.pages` does.
 
 ## How to remove it
 It cannot be removed. A body can: delete its file and its entry, and choose another one in the composition root.

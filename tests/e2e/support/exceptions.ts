@@ -57,13 +57,23 @@ export const EXCEPTIONS: readonly Exception[] = [
   },
   ...[
     "a finger that is dragged over the page moves nothing",
+    "a finger that is dragged over a frame that hears nothing moves nothing",
+    "two fingers zoom in over the page, and a tap then has the right place",
+    "two fingers zoom in over a frame that hears nothing, and a tap then has the right place",
     "a mouse that selects text beyond the page turns nothing",
+    "a mouse that is dragged across the page over a frame that hears nothing is no tap",
+    "a mouse that is dragged a little to the side over a frame that hears nothing is no tap",
+    "a mouse that is dragged a little down over a frame that hears nothing is no tap",
+    "a mouse that is dragged from a frame that hears nothing to a text of the app selects none of it",
+    "a file from the desktop that is dropped on the frame of this browser arrives, and nothing is opened",
+    "a file from the desktop that is dropped on a frame that hears nothing arrives, and nothing is opened",
   ].map((test): Exception => ({
     test,
     browsers: ["firefox", "webkit"],
     reason:
-      "Only the DevTools protocol of Chromium can drag something over a frame that runs no script. So it is not known that " +
-      "a drag moves nothing in Safari or in Firefox.",
+      "Only the DevTools protocol of Chromium can drag or zoom over a frame that runs no script, or drop a file from " +
+      "outside. So none of this is known of Safari or Firefox; book-pages/dragging.spec.ts plays the events of a dropped " +
+      "file in every browser.",
   })),
   {
     test: "a break of paper begins a page, in the sheets and in the elements",

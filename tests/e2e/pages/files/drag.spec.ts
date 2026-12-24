@@ -40,7 +40,7 @@ interface Place {
  */
 const play = (
   page: Page,
-  type: "dragenter" | "drop",
+  type: "dragenter" | "dragover" | "drop",
   place: Place,
   held: Readonly<Record<string, string>>,
 ): Promise<boolean> =>
@@ -91,7 +91,10 @@ for (const [what, place, held, isKept] of [
   test(`${what} is ${isKept ? "kept from the browser" : "left to the field"}`, async ({ page }) => {
     await page.goto("/files/");
     const received = await page.evaluateHandle(() => window.filesPage.listen());
-    expect(await play(page, "dragenter", place, held)).toBe(isKept);
+    // Each of the two could show the reader that it can be dropped here.
+    for (const type of ["dragenter", "dragover"] as const) {
+      expect(await play(page, type, place, held)).toBe(isKept);
+    }
     expect(await received.evaluate(({ hovers }) => hovers)).toEqual(isKept ? [true] : []);
     expect(await play(page, "drop", place, held)).toBe(isKept);
   });

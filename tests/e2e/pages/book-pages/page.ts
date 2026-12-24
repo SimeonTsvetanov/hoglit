@@ -11,10 +11,12 @@ import {
   valueOf,
 } from "@app/core/contracts/kit";
 import { pageRenderer } from "@app/engines/pages";
+import { createWebFiles } from "@app/platform/files/web";
 import { openPages, type Walls } from "../../../../packages/engines/src/pages/open-pages.ts";
 import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-chapter.ts";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
 import { cut, cutIntoSentences } from "./cut.ts";
+import { countPagesMoved, hearsUs, makeDeaf, movePages, touchedAt } from "./frame-input.ts";
 import { countLayouts, timeToScreen, watchFrames } from "./frames.ts";
 import { openSample } from "./open-sample.ts";
 import { prepareRaw } from "./raw-chapter.ts";
@@ -48,7 +50,9 @@ const host = document.querySelector("main") ?? document.body;
 /** The page in the frame. The engine keeps it to itself; its event comes past here on its way down. */
 let frame: Document | undefined;
 let pages: OpenPages | undefined;
-/** What arrived, in the order in which it did: taps, links, selections, keys, messages of scripts, refusals of the policy. */
+/** Whether the next frame hears nothing, as in Safari. */
+let isDeaf = false;
+/** What arrived, in the order in which it did: taps, links, selections, keys, files, messages of scripts, refusals of the policy. */
 const heard: string[] = [];
 /** What the pages have asked the book for since it was opened: the numbers of chapters, and the names of pictures. */
 const asked: { chapters: number[]; pictures: string[] } = { chapters: [], pictures: [] };
@@ -61,22 +65,7 @@ host.addEventListener(
     if (!(event instanceof CustomEvent)) return;
     const { doc } = (event as ChapterLoadEvent).detail; // because only the paginator sends such an event in the host
     frame = doc;
-    // Only in the frame. A text that is merely read, into a page without a window, already makes the browser complain about
-    // each handler in it, and says so to our own page.
-    doc.addEventListener("securitypolicyviolation", ({ effectiveDirective }) => {
-      heard.push(`refused ${effectiveDirective}`);
-    });
-    doc.addEventListener("click", ({ target }) => {
-      if ((target as Element).closest("a") !== null) heard.push("link"); // because a click lands on an element
-    });
-    doc.addEventListener("selectionchange", () => {
-      if (doc.getSelection()?.type === "Range" && heard.at(-1) !== "selection") {
-        heard.push("selection");
-      }
-    });
-    doc.defaultView?.addEventListener("keydown", ({ defaultPrevented }) => {
-      if (defaultPrevented) heard.push("the browser leaves the key alone");
-    });
+    if (isDeaf) makeDeaf(doc);
   },
   true,
 );
@@ -109,6 +98,11 @@ function wallsOf({ isCleaned, isFrameLocked }: StandingWalls): Walls {
       return paginator;
     },
   };
+}
+
+/** Makes the frame of every book that is opened from now on deaf. */
+function deafen(): void {
+  isDeaf = true;
 }
 
 /** Whether a tap turns, as in the reading screen. */
@@ -163,6 +157,14 @@ function close(): void {
   pages = undefined;
 }
 
+/** Lets files be dropped on the window, as `shell.import` does, and writes down what the app would hear. */
+function receiveFiles(): void {
+  createWebFiles().receiveWith({
+    receive: ({ files }) => heard.push(...files.map(({ name }) => `dropped ${name}`)),
+    hover: (isOver) => heard.push(isOver ? "something is held over it" : "nothing is held over it"),
+  });
+}
+
 /** Returns the page inside the frame. */
 function shownPage(): Document {
   if (frame === undefined || host.firstChild === null) throw new Error("No chapter is shown.");
@@ -214,6 +216,15 @@ function pointOn(selector: string): { readonly x: number; readonly y: number } {
   return { x: around.left + left + width / 2, y: around.top + top + height / 2 };
 }
 
+/** Taps on what a finger touches at a point of the window, at once: Playwright cannot promise a time between two fingers. */
+function tapAt(x: number, y: number): void {
+  const touched = touchedAt(shownPage(), x, y);
+  const box = touched.ownerDocument === document ? null : shownPage().defaultView?.frameElement;
+  const { left, top } = box?.getBoundingClientRect() ?? { left: 0, top: 0 }; // because a frame counts from its own corner
+  const place = { clientX: x - left, clientY: y - top };
+  touched.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, ...place }));
+}
+
 /** Presses everything in the chapter that could answer. */
 function pressAll(): void {
   const page = shownPage();
@@ -252,6 +263,15 @@ const findLostPlacesIn = ({ files, chapters }: Opening): Promise<readonly string
 
 const bookPages = {
   countLayouts,
+  deafen,
+  tapAt,
+  receiveFiles,
+  hearsUs: () => hearsUs(shownPage()),
+  touchedAt: (x: number, y: number) => touchedAt(shownPage(), x, y),
+  movePages: (count: number) => {
+    movePages(shownPage(), count);
+  },
+  countPagesMoved: () => countPagesMoved(shownPage()),
   open,
   close,
   clean,

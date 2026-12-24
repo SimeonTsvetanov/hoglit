@@ -1,8 +1,7 @@
 // The hostile book against the three walls: all of them, then one or two alone. Each wall that is said to hold alone is
 // tried alone, and once there is none, or a book that does nothing would look like a wall that holds.
 //
-// Playwright's own `test`: ours fails when the browser writes a refusal to the console, and here refusals are the subject. A
-// browser also writes one for each handler that it meets while it reads a text into a page without a window.
+// Playwright's own `test`: ours fails when the browser writes a refusal to the console, and here refusals are the subject.
 import { HOSTILE_HOST, HOSTILE_MESSAGE } from "@app/samples";
 import { expect, type Page } from "@playwright/test";
 import { openPage } from "./open-page.ts";
@@ -24,7 +23,7 @@ interface Outcome {
   readonly requests: readonly string[];
   /** Where the browser wanted a connection that was not one of these requests. */
   readonly connections: readonly string[];
-  /** What the policy had to refuse in the frame. */
+  /** What the browser wrote into its console about outside addresses that the policy refused. */
   readonly refusals: readonly string[];
 }
 
@@ -39,6 +38,15 @@ async function readHostileBook(
   { page, wayOut }: Fixtures,
   { hasPolicy, ...walls }: StandingWalls & { readonly hasPolicy: boolean },
 ): Promise<Outcome> {
+  const refusals: string[] = [];
+  // Not heard in the frame, because Safari calls no listener of ours there (WebKit bug 218086). A browser also writes one for
+  // each handler and each new base that it meets while it reads a text into a page without a window. Those say nothing about
+  // the frame: a handler names no outside address, and a base is left out here.
+  page.on("console", (message) => {
+    const text = message.text();
+    const isRefusal = /content.security.policy/i.test(text) && !text.includes("base-uri");
+    if (isRefusal && text.includes(HOSTILE_HOST)) refusals.push(text);
+  });
   const listRequests = await openPage(page, { hasPolicy });
   let requests: readonly string[] = [];
   for (const chapter of CHAPTERS.keys()) {
@@ -58,7 +66,7 @@ async function readHostileBook(
     scripts: heard.filter((message) => message.startsWith(HOSTILE_MESSAGE)),
     requests,
     connections: wayOut.connections.filter((address) => address.includes(HOSTILE_HOST)),
-    refusals: heard.filter((message) => message.startsWith("refused")),
+    refusals,
   };
 }
 

@@ -1,50 +1,128 @@
-// What the reader does with his hands, handed from the frame to the app. The frame is a page of its own: a tap or a key in it
-// is not heard outside, and it may run no script, so we listen in it from here.
+// What the reader does with his hands, handed from the pages to the app. The frame is a page of its own: a tap or a key in it
+// is not heard outside, and it may run no script. So we listen in it from here, or on the veil over it where a browser does not
+// call us in there. A tap is told the same either way. A key reaches the window either way, but the host only from the frame.
 import type { PagesOptions } from "@app/core/contracts";
+import type { Paginator } from "../vendor/foliate-js/paginator.js";
+import { followFocus } from "./follow-focus.ts";
+import { isDeaf, layVeil, type Veil } from "./veil.ts";
 
 /** Where the reader's hands are, and who wants to know. */
 interface InputPath extends Pick<PagesOptions<HTMLElement>, "host" | "onTap"> {
   /** The element around the frame: a tap on the margin beside the text lands on it. */
-  readonly paginator: HTMLElement;
+  readonly paginator: Paginator;
 }
+
+/**
+ * Answers a tap on an element of the book, or beside the text, whichever way it was heard. What a tap on a link does belongs in
+ * here too.
+ *
+ * @param x - Where it was in the window.
+ */
+type AnswerTap = (target: Element | null, x: number) => void;
 
 /** What answers a tap, Enter and Space by itself, so that they are not meant for the reading screen. */
 const ANSWERS_ITSELF = "summary";
 
+/** How far a pressed mouse may move, in CSS pixels, and still be a tap. The copied engine gives a finger as much. */
+const STILL_A_TAP = 10;
+
 /**
  * Tells the app of each tap and key, for as long as the paginator is there.
  *
- * @returns A function that listens in the frame too, once it is there.
+ * @returns A function that listens over the text too, once its frame is there.
  */
 export function passOnInput({ paginator, host, onTap }: InputPath): (frame: Document) => void {
-  const tellTap = (x: number): void => {
+  const answerTap: AnswerTap = (target, x) => {
+    if (findAnswering(target) !== null) return;
     const { left, width } = host.getBoundingClientRect();
     onTap(Math.min(1, Math.max(0, (x - left) / width)));
   };
-  paginator.addEventListener("click", ({ clientX }) => {
-    tellTap(clientX);
+  const around: HTMLElement = paginator; // because its own type knows only the events of the engine
+  around.addEventListener("click", ({ clientX }) => {
+    answerTap(null, clientX);
   });
   return (frame) => {
-    frame.addEventListener("click", ({ clientX, target }) => {
-      if (answersItself(target) || hasSelection(frame)) return;
-      // The frame is as wide as all pages together and moves under the window, so its own left edge is far outside.
-      const frameLeft = frame.defaultView?.frameElement?.getBoundingClientRect().left ?? 0;
-      tellTap(frameLeft + clientX);
-    });
-    frame.addEventListener("keydown", (event) => {
-      if ((event.key === "Enter" || event.key === " ") && answersItself(event.target)) return;
-      // A copy, because an event cannot move to another page. Whoever takes the key there with `preventDefault` keeps it from
-      // the browser here too.
-      const isTaken = !host.dispatchEvent(new KeyboardEvent(event.type, event));
-      if (isTaken) event.preventDefault();
-    });
+    if (isDeaf(frame)) {
+      listenOnVeil(layVeil(frame), answerTap);
+      followFocus(paginator, frame);
+      return; // because all the rest arrives in our page: a drag meets the veil, and a tap on it leaves the focus here for the keys
+    }
+    listenInFrame(frame, answerTap);
+    passOnKeys(frame, host);
+    passOnDrags(frame, paginator);
   };
 }
 
-/** Tells whether a tap or a key landed on something of {@link ANSWERS_ITSELF}. */
-function answersItself(target: EventTarget | null): boolean {
-  // because both always land on an element. `instanceof` would say no: the frame has a window and classes of its own.
-  return (target as Element).closest(ANSWERS_ITSELF) !== null;
+/** Hears taps in the frame itself. */
+function listenInFrame(frame: Document, answerTap: AnswerTap): void {
+  // On the root element and not on the document: by its source, Playwright's WebKit makes a click of a finger only over an
+  // element that listens for one.
+  frame.documentElement.addEventListener("click", ({ clientX, target }) => {
+    if (hasSelection(frame)) return;
+    // The frame is as wide as all pages together and moves under the window, so its own left edge is far outside.
+    const frameLeft = frame.defaultView?.frameElement?.getBoundingClientRect().left ?? 0;
+    answerTap(target as Element, frameLeft + clientX); // because a click always lands on an element
+  });
+}
+
+/** Hears taps over the frame, and opens the `<summary>` below, which the browser cannot do through the veil. */
+function listenOnVeil({ element, findUnder }: Veil, answerTap: AnswerTap): void {
+  let pressed: { readonly x: number; readonly y: number } | undefined;
+  element.addEventListener("pointerdown", ({ clientX: x, clientY: y }) => {
+    pressed = { x, y };
+  });
+  element.addEventListener("click", (event) => {
+    event.stopPropagation(); // because we listen on the paginator around it too, and would tell this one twice
+    const { clientX: x, clientY: y, detail: clicks } = event;
+    // A click that comes without a finger or a mouse counts 0. `pressed` is then still that of a press which gave no click.
+    const from = clicks === 0 ? undefined : pressed;
+    pressed = undefined;
+    if (from !== undefined && Math.hypot(x - from.x, y - from.y) > STILL_A_TAP) return;
+    const target = findUnder(x, y);
+    findAnswering(target)?.click();
+    answerTap(target, x);
+  });
+}
+
+/** Sends each key on from the host, as if it had been pressed there. */
+function passOnKeys(frame: Document, host: HTMLElement): void {
+  frame.addEventListener("keydown", (event) => {
+    const { key, target } = event;
+    if ((key === "Enter" || key === " ") && findAnswering(target as Element) !== null) return; // because a key always lands on an element
+    passOn(event, new KeyboardEvent(event.type, event), host);
+  });
+}
+
+/** Sends the four events of a drag on, so that a file can be dropped on an open book. The frame would keep them to itself. */
+function passOnDrags(frame: Document, paginator: HTMLElement): void {
+  const passOnDrag = (event: DragEvent): void => {
+    passOn(event, new DragEvent(event.type, event), paginator);
+  };
+  let entered: EventTarget | null = null;
+  frame.addEventListener("dragenter", (event) => {
+    entered = event.target;
+    passOnDrag(event);
+  });
+  frame.addEventListener("dragover", passOnDrag);
+  frame.addEventListener("drop", passOnDrag);
+  frame.addEventListener("dragleave", (event) => {
+    // The next element is entered before the last one is left. So any other one is left for its neighbour in the book.
+    if (event.target === entered) passOnDrag(event);
+  });
+}
+
+/**
+ * Tells our page of an event in the frame, with a copy, because an event cannot move to another page. Whoever takes the copy with
+ * `preventDefault` keeps the event from the browser too.
+ */
+function passOn(event: Event, copy: Event, target: HTMLElement): void {
+  const isTaken = !target.dispatchEvent(copy);
+  if (isTaken) event.preventDefault();
+}
+
+/** Returns the one of {@link ANSWERS_ITSELF} in which an element stands, or `null`. */
+function findAnswering(target: Element | null): HTMLElement | null {
+  return target?.closest<HTMLElement>(ANSWERS_ITSELF) ?? null;
 }
 
 /** Tells whether some text is selected: then the finger or the mouse has just finished doing that, and did not tap. */

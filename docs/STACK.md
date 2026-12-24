@@ -98,6 +98,9 @@ Chromium (`NoModificationAllowedError`), so looking and moving happen under one 
   `Intl.Segmenter`; `core.text` has a rule of its own since W1-12 and does not call it. The styles need less: their size
   containers came with 105, 16 and 110, and Vite writes nested rules out. Read on 2026-12-23 in MDN's compatibility data,
   8.1.14. Tried are the newest Chromium, Firefox and WebKit that Playwright brings, not the oldest ones named here.
+  Safari calls no listener of ours in a frame that runs no script (WebKit bug 218086), so `engine.pages` lays a veil over
+  the pages there. Playwright's WebKit 27.2 has the repair, no Safari yet (read on 2026-12-24). A test makes the frame of
+  any browser as deaf: `makeDeaf` in `tests/e2e/pages/book-pages/frame-input.ts`.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its

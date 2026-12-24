@@ -73,7 +73,8 @@ Inline styles stayed forbidden, although books carry their own; the engine was c
 wave 1 asked the phone to confirm.
 
 A locked frame could also swallow the reader's finger. In Chrome on the phone a tap, a link and a selected word arrived.
-On the computer a key arrived too; the phone had no keyboard.
+On the computer a key arrived too; the phone had no keyboard. In Safari none of it arrives; what we do about that stands
+under "Safari".
 
 ### Does the book open at the same sentence?
 
@@ -208,7 +209,7 @@ browser knows where a page ends, and only after the layout.
 - **Saving the page breaks:** comes with the sentence rule in wave 3 ([`WAVE-1.md`](../WAVE-1.md) §7). It saves the
   search for them, not the layout, and the layout is what is slow.
 - **Scripts allowed in the frame**, as the engine does today because of a fault of WebKit (bug 218086): not needed in
-  Chrome. For Safari see "Not known".
+  Chrome, and in Safari there is another way: see "Safari".
 
 ### What is copied, and what is changed
 
@@ -236,6 +237,29 @@ with the lines of each, is `packages/engines/src/vendor/foliate-js/CHANGES.md`.
 | `only-a-swipe-snaps` | after a tap, too, the engine moved to the nearest page, and so jumped back |
 | `one-movement-at-a-time` | a touch during a turn started a second movement beside the first, and a turn was lost |
 | `one-chapter-at-a-time` | a swipe and a tap at the end of a chapter asked for two chapters at once, and then no turn worked |
+
+### Safari
+
+Added on 2026-12-24 by W1-59. In a frame that may run no script, WebKit calls no listener of ours: not on the document, not
+on an element, and not for an event that we send ourselves (its bug 218086). So no tap and no key would reach the app, and no
+page would turn. Everything else that W1-59 tried works there: the walls, the columns, the turns, and what a tap does by itself.
+
+The frame stays locked all the same. When it has loaded, we ask it with one event of ours whether we are called. If not, a
+transparent element of our page, the **veil**, lies over it and takes the taps; the browser still tells us what of the book
+lies under a point. Keys arrive because the focus stays in our page. Not a line asks for the name of the browser, so the veil
+is gone by itself once WebKit is repaired. That has begun: its source on `main` and WebKitGTK 2.55.1 have the repair, 2.54.1
+and the newest branch of Safari that we found, 7626, have not (read on 2026-12-24). The WebKit 27.2 of Playwright calls our
+listeners too (GitHub, the same day), so there the veil is seen only in a frame that a test has made deaf.
+
+What it costs in Safari:
+
+- A reader cannot drag over a text to select it. For notes that needs a way of our own ([`WAVE-1.md`](../WAVE-1.md) §7).
+- A key is lost while a `<summary>` of the book has the focus.
+- Who moves the pages past the engine, as a screen reader does, can be led back once to a `<summary>` that has the focus.
+- VoiceOver may find the veil and not the text when a finger explores the page. Swiping reads the text. Nobody has tried it.
+
+The two ways that were asked before gave up more: scripts allowed in the frame would leave
+the policy alone against the scripts of a book, and "no books in Safari yet" would leave out every iPhone.
 
 ## Consequences
 
@@ -268,8 +292,8 @@ Four traps that the prototype fell into, for whoever writes `engine.pages`:
 
 **Already settled,** by the fallback he approved ([`WAVE-1.md`](../WAVE-1.md) §2) and by his answers: chapters are cut
 and the next piece is read ahead; the sentence rule is no setting; the strict policy, since the phone confirmed answer
-5; the page begins with the saved sentence (answer 4). **A question that may still come:** if a tap does not arrive in
-WebKit, W1-14 brings him the choice that the plan names for Safari.
+5; the page begins with the saved sentence (answer 4). The question about Safari that the plan named is answered
+by the veil ("Safari", above).
 
 ### Not known
 
@@ -288,7 +312,8 @@ WebKit, W1-14 brings him the choice that the plan names for Safari.
   Pieces with it off, which is what W1-19 builds, stand in the card of `engine.pages`. A miss there does not reopen the
   decision.
 - **Safari on an iPhone and an open Fold:** not tried; both would have to be borrowed. **WebKit** did not run any of
-  this. W1-14 tests it with Playwright; W1-43 looks at the Fold.
+  this. Since then a WebKit with the bug of Safari has: 2.52.6 on Linux shows, turns and hears a book (W1-59), and
+  Playwright runs the same tests on GitHub. That is the engine of Safari and not an iPhone. W1-43 looks at the Fold.
 - **Text before pictures** is a conclusion, not a measurement: the prototype does not have it.
 - **What cutting costs:** the prototype worked out the cuts before the clock started. W1-19 measured it with the rest: it is inside its
   numbers for a new chapter.
@@ -299,5 +324,5 @@ WebKit, W1-14 brings him the choice that the plan names for Safari.
   the browser took the Bulgarian forms in all four fonts.
 - **A faster beat of the phone's screen:** the browser ran at 60; at a higher beat nothing was measured.
 
-**We decide again** when WebKit cannot keep the frame locked, when W1-19 at normal speed, or W1-30 on the phone, misses
+**We decide again** when an iPhone hears no tap through the veil, when W1-19 at normal speed, or W1-30 on the phone, misses
 its lines, when wave 3 finds that the rule alone is slow in pieces, or when a place is not found again in a real book.

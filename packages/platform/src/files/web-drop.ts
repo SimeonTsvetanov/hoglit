@@ -46,7 +46,11 @@ export function takeDrops({ isAnyone, setHover, deliver }: Receivers): void {
     entered?.addEventListener("dragleave", leave);
     setHover(claim(event));
   });
-  listen("dragover", claim);
+  // It hovers here too, because the window may not hear that something was entered: the pages of a book keep it to themselves
+  // when the pointer goes from the text to the margin.
+  listen("dragover", (event) => {
+    setHover(claim(event));
+  });
   listen("drop", (event) => {
     const isOurs = claim(event); // first: a receiver that throws must not give the drop back to the browser
     setHover(false);
