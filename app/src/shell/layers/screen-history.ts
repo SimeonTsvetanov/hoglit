@@ -23,7 +23,7 @@ export interface OpenScreens {
 }
 
 /** The open screens of one page. */
-export interface ScreenHistory extends Pick<HistoryEntries, "addStep"> {
+export interface ScreenHistory extends Pick<HistoryEntries, "addStep" | "dropStep"> {
   /** The same object until something opens or closes, as React's `useSyncExternalStore` asks. */
   readonly current: () => OpenScreens;
   /** Calls back after something has opened or closed. Returns the function that ends it. */
@@ -106,7 +106,7 @@ export function createScreenHistory({
   const openedBooks: string[] = [];
 
   const begun = tidy(first);
-  const { follow, addStep } = createHistoryEntries({
+  const { follow, ...steps } = createHistoryEntries({
     browser,
     begun: begun.length,
     onBack: (kept) => {
@@ -158,7 +158,7 @@ export function createScreenHistory({
     close: (name) => {
       show(without(name));
     },
-    addStep,
+    ...steps,
     closeNote: () => {
       show(shown.screens);
     },

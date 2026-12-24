@@ -106,6 +106,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `language` | always | `{"type":"string","enum":["en","bg"]}` |
 
+## `look`
+
+`LOOK` of `shell.look`, version 14 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `look` | always | `{"type":"string","minLength":1}` |
+
 ## `openSession`
 
 `OPEN_SESSION` of `core.sessions`, version 6 · a record: only the latest state is kept

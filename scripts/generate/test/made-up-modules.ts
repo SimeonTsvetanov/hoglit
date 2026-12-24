@@ -17,7 +17,7 @@ export const lending = defineModule({
     "book.added": () => Promise.resolve(() => undefined),
   },
   slots: { "shelf.menu": () => Promise.resolve() },
-  settings: () => Promise.resolve(),
+  settings: { place: "reading", load: () => Promise.resolve() },
   words: { en: () => Promise.resolve({ default: {} }), bg: () => Promise.resolve({ default: {} }) },
   publicWords: { sentence: "public.sentence", questions: [] },
 });

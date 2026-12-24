@@ -1,0 +1,56 @@
+/* The field over the shelf (search-field.tsx). */
+@layer components {
+  .library-search {
+    display: grid;
+    gap: var(--space-2);
+
+    & > label {
+      font-weight: 800;
+    }
+    & > p {
+      margin: 0;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+
+      &:empty {
+        display: none;
+      }
+    }
+  }
+
+  /* The button goes below the field where both have no room. */
+  .library-search-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .library-search-field {
+    flex: 1 1 10rem;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--size-target);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: var(--look-alt);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-ink);
+    font: 700 var(--text-body) / 1.4 var(--look-font);
+
+    &::placeholder {
+      color: var(--look-ink);
+      font-weight: 500;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid FieldText;
+    }
+  }
+}

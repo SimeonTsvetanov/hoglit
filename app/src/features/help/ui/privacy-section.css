@@ -1,11 +1,5 @@
 /* The styles of the section in Settings (privacy-section.tsx). */
 @layer components {
-  .help-section {
-    display: grid;
-    /* For a link that takes two lines, on a small phone or with large letters. */
-    gap: var(--space-1);
-  }
-
   .help-deletion {
     display: grid;
     justify-items: start;
@@ -14,11 +8,5 @@
 
   .help-outcome {
     margin: 0;
-  }
-
-  /* Like `onboarding-title`: one shared look of a section comes with W1-41. */
-  .help-title {
-    margin: 0;
-    font: 800 var(--text-small) / 1.4 var(--look-font);
   }
 }

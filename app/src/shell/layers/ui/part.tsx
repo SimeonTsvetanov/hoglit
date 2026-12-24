@@ -46,11 +46,8 @@ class PartBoundary extends Component<BoundaryProps, { readonly hasFailed: boolea
  * app stays as it was.
  *
  * @example
- * // Every module that has a section in Settings, in list order.
- * modules.map((module) => {
- *   const load = "settings" in module ? module.settings : undefined;
- *   return load && <Part key={module.id} of={module} load={load} />;
- * });
+ * // Every section of Settings.
+ * listSections(modules).map(({ of, load }) => <Part key={of.id} of={of} load={load} />);
  */
 export function Part({
   of,

@@ -3,14 +3,22 @@
 // file of its own of this one and what it needs, and the page waits for it: it runs after the styles have come and before the
 // first paint, long before the app itself. So the app needs no copy of the table of time zones, which is most of the file.
 import { type Daylight, daylightAt, followDaylight, readMoment } from "../daylight/index.ts";
-import { DEFAULT_CHOICE, lookFor } from "./look-choice.ts";
+import { hearChoice, readCopy } from "./look-copy.ts";
+import { lookFor } from "./look-choice.ts";
 import { showLook } from "./show-look.ts";
 
-// TODO(W1-41): the choice of the reader, in the place of DEFAULT_CHOICE. It has to be known here at once, and IndexedDB
-// answers only after the first paint: docs/DECISIONS.md, 2026-12-23, W1-26.
+let choice = readCopy();
+
 const showLookAt = (daylight: Daylight): void => {
-  showLook(lookFor(DEFAULT_CHOICE, daylight));
+  showLook(lookFor(choice, daylight));
+};
+const showLookNow = (): void => {
+  showLookAt(daylightAt(readMoment()));
 };
 
-showLookAt(daylightAt(readMoment())); // also in a window that nobody sees yet, which is not told of the daylight
+showLookNow(); // also in a window that nobody sees yet, which is not told of the daylight
+hearChoice((next) => {
+  choice = next;
+  showLookNow();
+});
 followDaylight(showLookAt);

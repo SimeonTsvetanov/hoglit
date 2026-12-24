@@ -1,4 +1,5 @@
 // The door of shell.recorder, the one file others import. What others may use is named here, one by one.
+export { appVersionOf } from "./app-version.ts";
 export { deleteHistory } from "./delete-history.ts";
 export { isBeingRead } from "./left-sessions.ts";
 export { shellRecorder } from "./module.ts";

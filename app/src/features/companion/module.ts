@@ -31,6 +31,7 @@ export const featureCompanion = defineModule({
       import("./ui/companion-screen.tsx").then((file) => file.CompanionScreen),
     "shelf.companion": () => import("./ui/shelf-button.tsx").then((file) => file.ShelfButton),
   },
+  menu: { place: "growth", label: "screen.title", opens: "main.companion" },
   words: companionWords,
   publicWords: { sentence: "public.sentence", questions: [] },
 } satisfies Feature);

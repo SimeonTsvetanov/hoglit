@@ -1,5 +1,11 @@
 // What a feature may show, with React's types: core keeps them `unknown`, because it does not know React.
-import type { FeatureManifest, LoadPart, ModuleContext } from "@app/core/contracts";
+import type {
+  FeatureManifest,
+  LoadPart,
+  MenuEntry,
+  ModuleContext,
+  SettingsEntry,
+} from "@app/core/contracts";
 import type { ComponentType } from "react";
 
 /** What the shell gives to every part it draws. */
@@ -111,7 +117,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
  *   slots: { "main.notes": () => import("./ui/notes-screen.tsx").then((file) => file.NotesScreen) },
  * } satisfies Feature);
  */
-export type Feature = Omit<FeatureManifest, "slots" | "settings"> & {
+export type Feature = Omit<FeatureManifest, "slots" | "settings" | "menu"> & {
   readonly slots: ShellSlots;
-  readonly settings?: LoadComponent;
+  readonly settings?: Omit<SettingsEntry, "load"> & { readonly load: LoadComponent };
+  readonly menu?: Omit<MenuEntry, "opens"> & { readonly opens: ScreenName };
 };

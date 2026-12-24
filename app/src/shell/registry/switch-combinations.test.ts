@@ -54,7 +54,7 @@ function startAt([build, release, pro, personal]: Positions): {
   const everything = (id: string) => ({
     hears: { "book.added": () => Promise.resolve(() => void heard.push(id)) },
     slots: { "home.top": part },
-    settings: part,
+    settings: { place: "numbers", load: part } as const,
   });
   const tested = featureModule(TESTED, {
     ...everything(TESTED),

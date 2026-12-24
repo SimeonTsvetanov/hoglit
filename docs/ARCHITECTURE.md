@@ -169,7 +169,8 @@ export const featureNotes = defineModule({
   emits: ["note.changed"],
   hears: {},
   slots: { "reader.selection": () => import("./ui/selection-actions.tsx") },
-  settings: () => import("./ui/settings-section.tsx"),
+  settings: { place: "reading", load: () => import("./ui/settings-section.tsx") },
+  menu: { place: "notes", label: "menu.notes", opens: "main.notes" },
   publicWords: { sentence: "public.sentence", questions: [] },
 });
 ```
@@ -321,8 +322,8 @@ it. Everything the home screen and the room show is free.
 follows F9 and is confirmed number by number in SPEC. `growth.level` is the highest level ever reached (R1).
 
 Storage uses IndexedDB for records and small settings, and OPFS for files. The forge keeps small settings in
-`localStorage`; here they are records like all others, so `localStorage` is not used (`DECISIONS.md`, 2026-12-23,
-wave 1, answer 1). The forge's library Dexie is not used either (`DECISIONS.md`, T-24). SQLite-WASM is not needed
+`localStorage`; here they are records like all others, so nothing is kept in `localStorage` alone (`DECISIONS.md`, 2026-12-23,
+wave 1, answer 1). It holds one word, a copy of the chosen look, because the first paint cannot wait for IndexedDB. The forge's library Dexie is not used either (`DECISIONS.md`, T-24). SQLite-WASM is not needed
 at this size of data.
 
 ## 6. How the important things happen

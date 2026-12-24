@@ -7,7 +7,7 @@ import { type OpenScreen, withoutRepeats } from "./open-screen.ts";
 
 /**
  * The screens that are always there, from bottom to top. They lie below all others until one is opened over another
- * screen; closing it then only puts it back. The hedgehog's home joins them in wave 1.
+ * screen; closing it then only puts it back. The hedgehog's home joins them in wave 4.
  */
 export const HOME_SCREENS: readonly ScreenName[] = ["main.shelf"];
 

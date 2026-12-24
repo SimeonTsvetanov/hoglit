@@ -171,24 +171,23 @@ Without step 4, pnpm generate --check says: docs/MODULES.md
 **When.** The reader can choose something about a feature. The section belongs to that feature and disappears with it.
 A real one to read: the language, in [onboarding](../app/src/features/onboarding/module.ts).
 
-**Step 1.** The component: a `section` with an `h2` that names it.
+**Step 1.** The component: a `Section`, which has the heading and the look of all sections.
 
 ```diff
 +++ app/src/features/tea/ui/tea-section.tsx
 +// The section of this module in Settings.
-+import { type ReactNode, useId } from "react";
++import type { ReactNode } from "react";
++import { Section } from "../../../shell/look/index.ts";
 +import { useWords } from "../../../shell/words/index.ts";
 +import { teaWords } from "../words.ts";
 +
 +/** Says which tea there is. */
 +export function TeaSection(): ReactNode {
 +  const say = useWords(teaWords);
-+  const titleId = useId();
 +  return (
-+    <section aria-labelledby={titleId}>
-+      <h2 id={titleId}>{say("section.title")}</h2>
++    <Section title={say("section.title")}>
 +      <p>{say("section.kind")}</p>
-+    </section>
++    </Section>
 +  );
 +}
 ```
@@ -209,30 +208,36 @@ A real one to read: the language, in [onboarding](../app/src/features/onboarding
 +  "section.kind": "Липов, с мед.",
 ```
 
-**Step 3.** One field in the manifest. The screen Settings draws the sections of all modules that are on, in the order of
-`MODULES`.
+**Step 3.** One field in the manifest, and the module that brings `Section` under `needs`. The `place` of the section is one of `SETTINGS_PLACES`
+([places.ts](../packages/core/src/contracts/places.ts)), which has the order of the sections. A row in the menu is the field
+`menu` in the same way.
+
+```diff
++++ app/src/features/tea/module.ts
+-  needs: ["shell.layers", "shell.words"],
++  needs: ["shell.layers", "shell.look", "shell.words"],
+```
 
 ```diff
 +++ app/src/features/tea/module.ts
    words: teaWords,
-+  settings: () => import("./ui/tea-section.tsx").then((file) => file.TeaSection),
++  settings: {
++    place: "reading",
++    load: () => import("./ui/tea-section.tsx").then((file) => file.TeaSection),
++  },
 ```
 
-**Step 4.** The way to the privacy page stays the last section: the draft put the new module behind it.
+**Step 4.** The documents that list what each module needs.
 
-```diff
-+++ app/src/modules.ts
-+  featureTea,
-   // Last, against the alphabet: Settings shows the sections in this order, and what can be set comes before what is read.
-   featureHelp,
--  featureTea,
+```sh
+pnpm generate
 ```
 
 **Proof.**
 
 ```sh
 pnpm typecheck
-pnpm test scripts/words app/test/settings-order
+pnpm test scripts/words
 ```
 
 **Forgotten.**
@@ -241,7 +246,7 @@ pnpm test scripts/words app/test/settings-order
 Without step 1, pnpm test scripts/words says: section.title
 Without step 2, pnpm typecheck says: "section.kind"
 Without step 3, pnpm structure says: app/src/features/tea/ui/tea-section.tsx is imported by nothing
-Without step 4, pnpm test app/test/settings-order says: Move its line in app/src/modules.ts above the comment there
+Without step 4, pnpm generate --check says: docs/MODULES.md
 ```
 
 ### A kind of record
@@ -426,8 +431,8 @@ module in the order of `MODULES`, and the first answer counts. A real one to rea
 
 ```diff
 +++ app/src/features/tea/module.ts
--  needs: ["shell.layers", "shell.words"],
-+  needs: ["platform.storage", "shell.layers", "shell.words"],
+-  needs: ["shell.layers", "shell.look", "shell.words"],
++  needs: ["platform.storage", "shell.layers", "shell.look", "shell.words"],
 ```
 
 ```diff
@@ -562,7 +567,7 @@ hears itself, so that the example stays in one folder; as a rule it is another m
 +  },
 ```
 
-**Step 6.** What the button says, its module `shell.look` under `needs`, the card and the documents.
+**Step 6.** What the button says, the card and the documents.
 
 ```diff
 +++ app/src/features/tea/words/en.json
@@ -574,12 +579,6 @@ hears itself, so that the example stays in one folder; as a rule it is another m
 +++ app/src/features/tea/words/bg.json
    "screen.title": "Чай",
 +  "screen.drink": "Изпивам го",
-```
-
-```diff
-+++ app/src/features/tea/module.ts
--  needs: ["platform.storage", "shell.layers", "shell.words"],
-+  needs: ["platform.storage", "shell.layers", "shell.look", "shell.words"],
 ```
 
 ```diff
@@ -607,7 +606,6 @@ is then never sent, or nobody reacts. Write a test of the sender and one of the 
 Without step 1, pnpm typecheck says: "tea.finished"
 Without step 2, pnpm typecheck says: Property '"tea.finished"' is missing
 Without step 3, pnpm generate says: tea.finished
-Without step 6, pnpm structure says: shell.look
 ```
 
 ### A kind of recorded fact

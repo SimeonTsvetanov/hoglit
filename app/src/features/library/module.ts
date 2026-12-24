@@ -30,10 +30,15 @@ export const featureLibrary = defineModule({
   },
   slots: {
     "main.shelf": () => import("./ui/shelf-screen.tsx").then((file) => file.ShelfScreen),
+    "sheet.menu": () => import("./ui/menu-sheet.tsx").then((file) => file.MenuSheet),
     "alert.book": () => import("./ui/book-alert.tsx").then((file) => file.BookAlert),
     "app.has-book": () => import("./has-book.ts").then((file) => file.hasBook),
   },
-  settings: () => import("./ui/space-section.tsx").then((file) => file.SpaceSection),
+  settings: {
+    place: "space",
+    load: () => import("./ui/space-section.tsx").then((file) => file.SpaceSection),
+  },
+  menu: { place: "shelf", label: "shelf.title", opens: "main.shelf" },
   words: libraryWords,
   publicWords: { sentence: "public.sentence", questions: [] },
 } satisfies Feature);

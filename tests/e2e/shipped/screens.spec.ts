@@ -2,6 +2,7 @@
 // tests/e2e/pages/layers, with made-up screens.
 import type { WindowShape } from "@app/platform/window";
 import type { Page } from "@playwright/test";
+import { openFromMenu } from "../support/open-from-menu.ts";
 import { expect, test } from "../support/test.ts";
 import { setWindow } from "../support/windows.ts";
 
@@ -28,12 +29,11 @@ test("a new reader chooses a language, starts, and finds the shelf and the setti
   await page.getByRole("button", { name: "Старт" }).click();
   await expect(screens(page)).toHaveCount(1);
 
-  // With a key: a click at once would count as a double tap on Start, which has lain in the same place.
-  await page.getByRole("button", { name: "Настройки" }).press("Enter");
+  await openFromMenu(page, "Настройки");
   await expect(screen(page, "main.settings").getByText("English")).toBeVisible();
   await page.goBack();
   await expect(screens(page)).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "Настройки" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Меню" })).toBeFocused();
 });
 
 test("unfolding keeps the screen, its scrolling and the focus, and asks for no frame", async ({

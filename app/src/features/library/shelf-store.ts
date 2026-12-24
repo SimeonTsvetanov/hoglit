@@ -7,7 +7,7 @@ import {
   type Result,
   type Stored,
 } from "@app/core/contracts";
-import { BOOK, EDITION } from "@app/core/library";
+import { BOOK, createShelfSearch, EDITION, type ShelfSearch } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import type { RecordList, StoragePort } from "@app/platform/storage";
 import { arrangeShelf, keepUnchanged, type Shelf, type ShelfRecords } from "./arrange-shelf.ts";
@@ -20,9 +20,14 @@ export type ShelfView =
   | {
       readonly state: "read";
       readonly shelf: Shelf;
+      /** Finds the books that fit what the reader has typed. What it needs is prepared with the first question. */
+      readonly find: ShelfSearch;
       /** Why some records cannot be shown, each reason once. */
       readonly failures: readonly Failure[];
     };
+
+/** The view once the storage has answered. */
+type ReadView = Extract<ShelfView, { readonly state: "read" }>;
 
 /** The shelf of one screen. */
 export interface ShelfStore {
@@ -44,6 +49,16 @@ const withoutHidden = (records: ShelfRecords): ShelfRecords => ({
   books: records.books.filter(({ id }) => !hiddenBooks.has(id)),
 });
 
+/** Arranges the records for the screen. What has not changed since the view before stays the same object. */
+function viewOf(
+  records: ShelfRecords,
+  { before, ...rest }: Pick<ReadView, "find" | "failures"> & { readonly before: ShelfView },
+): ReadView {
+  const shelf = arrangeShelf(withoutHidden(records));
+  const isFirst = before.state !== "read";
+  return { state: "read", shelf: isFirst ? shelf : keepUnchanged(shelf, before.shelf), ...rest };
+}
+
 /** Creates the store. It has read nothing before the first `reload`. */
 export function createShelfStore(storage: StoragePort): ShelfStore {
   let view: ShelfView = { state: "reading" };
@@ -51,16 +66,12 @@ export function createShelfStore(storage: StoragePort): ShelfStore {
   let failures: readonly Failure[] = [];
   let underWay: Promise<void> | undefined;
   let isOutdated = false;
+  const searchIn = keepSearch();
   const subscribers = createSubscribers(reportSubscriber);
 
   const show = (next: ShelfRecords): void => {
     records = next;
-    const shelf = arrangeShelf(withoutHidden(next));
-    view = {
-      state: "read",
-      shelf: view.state === "read" ? keepUnchanged(shelf, view.shelf) : shelf,
-      failures,
-    };
+    view = viewOf(next, { before: view, find: searchIn(next.books), failures });
     subscribers.callAll();
   };
 
@@ -112,6 +123,25 @@ export function createShelfStore(storage: StoragePort): ShelfStore {
     if (records !== undefined) show(records);
   };
   return { current: () => view, subscribe: subscribers.add, reload, reloadPlace, rearrange };
+}
+
+/**
+ * Returns the search of a list of books, the same one until the list is another: a page that is turned changes no book. To
+ * prepare it takes the most of its time, so that waits for the first question, and most openings of the shelf ask nothing.
+ */
+function keepSearch(): (books: ShelfRecords["books"]) => ShelfSearch {
+  let known: ShelfRecords["books"] | undefined;
+  let find: ShelfSearch = () => [];
+  return (books) => {
+    if (books === known) return find;
+    known = books;
+    let search: ShelfSearch | undefined;
+    find = (typed) => {
+      search ??= createShelfSearch(books);
+      return search(typed);
+    };
+    return find;
+  };
 }
 
 function reportSubscriber(cause: unknown): void {

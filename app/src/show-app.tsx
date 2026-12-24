@@ -10,6 +10,7 @@ import {
   NO_NEW_VERSION,
   openFirstScreen,
 } from "./shell/layers/index.ts";
+import { startLook } from "./shell/look/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
 import { startWords, WordsContext, wordsWords } from "./shell/words/index.ts";
@@ -40,7 +41,12 @@ export async function showApp(
   }
   const { words, failure } = await startWords(registry.contextOf("shell.words"));
   // Before the first drawing, so that the shell can always say "Close", "Try again" and that texts did not load.
-  await Promise.all([words.load(layersWords), words.load(wordsWords), openFirstScreen(registry)]);
+  const [lookFailure] = await Promise.all([
+    startLook(registry.contextOf("shell.look")),
+    words.load(layersWords),
+    words.load(wordsWords),
+    openFirstScreen(registry),
+  ]);
   const root = createRoot(container);
   const draw = (known: readonly Failure[]): void => {
     root.render(
@@ -57,7 +63,7 @@ export async function showApp(
       </StrictMode>,
     );
   };
-  let known = failure === undefined ? failures : [...failures, failure];
+  let known = [...failures, ...[failure, lookFailure].filter((one) => one !== undefined)];
   const tellReader = (later: Failure): void => {
     known = [...known, later];
     draw(known);

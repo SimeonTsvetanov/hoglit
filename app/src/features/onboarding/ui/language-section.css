@@ -1,15 +1,5 @@
 /* The styles of the choice of language (language-section.tsx). */
 @layer components {
-  .onboarding-section {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .onboarding-title {
-    margin: 0;
-    font: 800 var(--text-small) / 1.4 var(--look-font);
-  }
-
   /* Side by side when both fit, else one under the other, and always equally wide. */
   .onboarding-languages {
     display: grid;

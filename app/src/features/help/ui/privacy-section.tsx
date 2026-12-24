@@ -1,7 +1,7 @@
 // The section of this module in Settings: the way to the privacy page, and the deletion of the reading history.
 import { privacyPath } from "@app/core/contracts";
-import { type ReactNode, useId } from "react";
-import { TextLink } from "../../../shell/look/index.ts";
+import type { ReactNode } from "react";
+import { Section, TextLink } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { helpWords } from "../words.ts";
 import { HistoryDeletion } from "./history-deletion.tsx";
@@ -14,14 +14,10 @@ import "./privacy-section.css";
 export function PrivacySection(): ReactNode {
   const say = useWords(helpWords);
   const [language] = useLanguage();
-  const titleId = useId();
   return (
-    <section className="help-section" aria-labelledby={titleId}>
-      <h2 className="help-title" id={titleId}>
-        {say("privacy.title")}
-      </h2>
+    <Section title={say("privacy.title")}>
       <TextLink href={privacyPath(language)}>{say("privacy.link")}</TextLink>
       <HistoryDeletion />
-    </section>
+    </Section>
   );
 }

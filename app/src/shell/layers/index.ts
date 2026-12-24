@@ -1,5 +1,5 @@
 // The door of shell.layers.
-export { addBackStep, closeScreen, openFirstScreen, openScreen } from "./address.ts";
+export { addBackStep, closeScreen, dropBackStep, openFirstScreen, openScreen } from "./address.ts";
 export {
   createAppVersions,
   type NewVersion,
@@ -25,5 +25,6 @@ export { Layers } from "./ui/layers.tsx";
 export { Part } from "./ui/part.tsx";
 export { Screen } from "./ui/screen.tsx";
 export { Sheet } from "./ui/sheet.tsx";
+export { type MenuRow, useMenuRows } from "./use-menu-rows.ts";
 export { useFrame } from "./use-frame.ts";
 export { layersWords } from "./words.ts";

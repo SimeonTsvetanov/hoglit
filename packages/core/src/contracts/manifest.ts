@@ -4,6 +4,7 @@ import type { OpensBooks } from "./book-opener.ts";
 import type { ListenerOf } from "./context.ts";
 import type { EventName } from "./events.ts";
 import type { LayerName, ModuleId, NeededModuleId } from "./layers.ts";
+import type { MenuPlace, SettingsPlace } from "./places.ts";
 import type { WordFiles } from "./words.ts";
 
 /** The build step in which a module is finished (`docs/ARCHITECTURE.md` §11). */
@@ -55,6 +56,23 @@ export interface SwitchedOff {
 export interface PublicWords {
   readonly sentence: string;
   readonly questions: readonly { readonly question: string; readonly answer: string }[];
+}
+
+/** The section of a feature in Settings. */
+export interface SettingsEntry {
+  /** Where it stands among the others. */
+  readonly place: SettingsPlace;
+  readonly load: LoadPart;
+}
+
+/** The row of a feature in the menu. It is there as long as the screen behind it is. */
+export interface MenuEntry {
+  /** Where it stands among the others. */
+  readonly place: MenuPlace;
+  /** The key of its text, in the word files of the feature. */
+  readonly label: string;
+  /** The screen that it opens, by its slot, such as `main.notes`. */
+  readonly opens: `${string}.${string}`;
 }
 
 /** The fields of every manifest. */
@@ -110,7 +128,9 @@ export interface FeatureManifest extends ManifestBase<"feature">, SwitchFields, 
   /** What the feature shows, by the named place on a screen where it appears, such as `reader.selection`. */
   readonly slots: Readonly<Record<`${string}.${string}`, LoadPart>>;
   /** The feature's section in Settings, when it has one. */
-  readonly settings?: LoadPart;
+  readonly settings?: SettingsEntry;
+  /** The row that leads to the feature from the menu, when it has one. */
+  readonly menu?: MenuEntry;
   /** Never missing: `publicWords` are keys in these files. */
   readonly words: WordFiles;
   readonly publicWords: PublicWords;
@@ -151,7 +171,8 @@ export type ModuleManifest = ManifestOf<LayerName>;
  *   emits: ["note.changed"],
  *   hears: {},
  *   slots: { "reader.selection": () => import("./ui/selection-actions.tsx") },
- *   settings: () => import("./ui/settings-section.tsx"),
+ *   settings: { place: "reading", load: () => import("./ui/settings-section.tsx") },
+ *   menu: { place: "notes", label: "menu.notes", opens: "main.notes" },
  *   words: notesWords,
  *   publicWords: { sentence: "public.sentence", questions: [] },
  * });

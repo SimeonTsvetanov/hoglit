@@ -116,6 +116,8 @@ export interface HistoryEntries {
    * nobody knows `onBack` any more, and that Back closes the screen.
    */
   readonly addStep: (onBack: () => void) => void;
+  /** Takes the entry of the last step away again, without calling its `onBack`. Nothing happens when there is none. */
+  readonly dropStep: () => void;
 }
 
 /** The entry of the history where the reader is. */
@@ -160,6 +162,30 @@ function holdEntry({ history, location }: HistoryWindow, begun: number): HeldEnt
   };
 }
 
+/** Our own way back in the history. */
+interface Trip {
+  readonly isGoingBack: () => boolean;
+  /** Goes back by so many entries. */
+  readonly goBack: (count: number) => void;
+  /** The browser has answered. */
+  readonly end: () => void;
+}
+
+/** `history.go` acts later. Until then the history waits, and the open screens are ahead of it. */
+function createTrip(history: HistoryWindow["history"]): Trip {
+  let isGoingBack = false;
+  return {
+    isGoingBack: () => isGoingBack,
+    goBack: (count) => {
+      isGoingBack = true; // so the answer is known as our own
+      history.go(-count);
+    },
+    end: () => {
+      isGoingBack = false;
+    },
+  };
+}
+
 /** Takes over the history of the page, which after a reload still holds our entries. */
 export function createHistoryEntries({
   browser,
@@ -169,11 +195,10 @@ export function createHistoryEntries({
 }: HistoryEntriesOptions): HistoryEntries {
   const { current, write, arrive } = holdEntry(browser, begun);
   let open: readonly OpenScreen[] = [];
-  /** `history.go` acts later. Until then the history waits, and the open screens are ahead of it. */
-  let isGoingBack = false;
+  const trip = createTrip(browser.history);
   const steps = createBackSteps<Entry>({
     current,
-    isGoingBack: () => isGoingBack,
+    ...trip,
     push: (next) => {
       write("pushState", next, open);
     },
@@ -184,12 +209,11 @@ export function createHistoryEntries({
 
   /** Takes away the entries that are too many, or adds the ones that are missing. */
   function align(): void {
-    if (isGoingBack) return;
+    if (trip.isGoingBack()) return;
     const [entry, depth] = [current(), open.length];
     const tooMany = Math.min(entry.depth - depth, entry.below);
     if (tooMany > 0) {
-      isGoingBack = true;
-      browser.history.go(-tooMany);
+      trip.goBack(tooMany);
     } else if (entry.depth >= depth) {
       write("replaceState", { ...entry, depth }, open);
     } else {
@@ -203,16 +227,16 @@ export function createHistoryEntries({
 
   browser.addEventListener("popstate", ({ state }) => {
     const { before, isOurs } = arrive(state);
-    const isAnswer = isOurs && isGoingBack; // to our own `history.go`, and not a wish of the reader
+    const isAnswer = isOurs && trip.isGoingBack(); // to our own `history.go`, and not a wish of the reader
     // Until the answer comes we go on waiting, whatever address was written in between.
-    if (isOurs) isGoingBack = false;
+    if (isOurs) trip.end();
     const entry = current();
     if (isAnswer) {
       align();
       steps.addWaiting();
     } else if (isOurs && isStepBack(before, entry)) {
       align();
-      steps.goBack();
+      steps.takeBack();
     } else if (isOurs && entry.run === before.run && entry.depth < before.depth) {
       // Back counts, and does not read the entry: a screen below may have been closed or raised since it was written.
       onBack(entry.depth);
@@ -227,5 +251,6 @@ export function createHistoryEntries({
       align();
     },
     addStep: steps.add,
+    dropStep: steps.drop,
   };
 }

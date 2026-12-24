@@ -3,6 +3,7 @@
 import { writeFile } from "node:fs/promises";
 import type { Locator, TestInfo } from "@playwright/test";
 import { SOUND_BOOKS } from "@app/samples";
+import { openFromMenu } from "../../support/open-from-menu.ts";
 import { dropFromOutside } from "../../support/outside-drag.ts";
 import { expect, test } from "../../support/test.ts";
 import { answersOn, type FileToPick, letter, pick, sample } from "../../support/given-files.ts";
@@ -137,7 +138,7 @@ test("a drop on Settings brings the shelf with the answers to the top", async ({
   page,
 }, testInfo) => {
   const shelf = await openShelf(page);
-  await shelf.getByRole("button", { name: "Settings" }).click();
+  await openFromMenu(page, "Settings");
   await expect(page.locator('[data-screen="main.settings"] h1')).toBeVisible();
   await expect(shelf).toHaveAttribute("inert");
   const paths = await writeFiles([letter()], testInfo);

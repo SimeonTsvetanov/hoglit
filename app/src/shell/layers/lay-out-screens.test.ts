@@ -4,7 +4,7 @@ import { SCREEN_LAYERS, type ScreenName } from "./feature.ts";
 import { layOutScreens, sortByLayer } from "./lay-out-screens.ts";
 import type { OpenScreen } from "./open-screen.ts";
 
-/** As in wave 1: the shelf, and the hedgehog's home above it, because that is the one a phone shows first. */
+/** As in wave 4: the shelf, and the hedgehog's home above it, because that is the one a phone shows first. */
 const HOME: readonly ScreenName[] = ["main.shelf", "companion.home"];
 
 const asScreens = (names: readonly ScreenName[]): readonly OpenScreen[] =>

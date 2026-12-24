@@ -2,12 +2,12 @@
 
 ## What it is for
 The shelf: the screen under all others, with the reader's books. On top the one to continue, then the others, the last used
-first; below them "Add". A tap on a cover opens the book, the line below it leads to "Remove from the shelf". A book without a
+first; below them "Add" and "Menu", which leads to every other screen. From eight books on there is a field to find one. A tap on a cover opens the book, the line below it leads to "Remove from the shelf". A book without a
 cover gets one that is drawn from its title. In Settings: how much space the books use, and what the browser has promised.
 
 ## Its door
 `app/src/features/library/index.ts`: `featureLibrary`, the manifest. Nobody else needs more: the shell finds the screen
-there, under the slots `main.shelf` and `alert.book` ("More"), and under `app.has-book` the answer whether a book is on the shelf.
+there, under the slots `main.shelf`, `sheet.menu` and `alert.book` ("More"), and under `app.has-book` the answer whether a book is on the shelf.
 
 ## Hears and sends
 Hears `book.added` (reads the shelf anew), `position.changed` (moves one book to the top) and `book.finished` (writes
@@ -28,7 +28,8 @@ The way of a book onto the screen: `shelf-store.ts` reads the records, `arrange-
 **A tap on a cover:** in `open-book.ts`. While the reading screen or every engine is off, a cover is a picture and no button.
 **The per cent** comes by itself as soon as an `edition` has its `outline`. Until then the shelf says "Started".
 **A colour for drawn covers:** a value in every look, a class with its ink in `ui/book-cover.css`, the count in `drawn-cover.ts`.
-**Something else to do with a book:** in `ui/book-alert.tsx`. **A text:** its key in both files of `words/`. The button to Settings is here only until the hedgehog's page has it.
+**Something else to do with a book:** in `ui/book-alert.tsx`. **A text:** its key in both files of `words/`. **A row in the menu**
+belongs to its feature: the field `menu` of its manifest. **Finding a book:** `use-search.ts`; what fits, `core.library` decides.
 **The hedgehog beside the title** comes from the slot `shelf.companion` of its module (`ui/companion-corner.tsx`).
 `tests/e2e/pages/shelf/` holds the app with books in the real storage. A list that grows long is built in steps
 (`use-growing-count.ts`). `many-books.spec.ts` holds each piece of work of the page with 500 books under 50 ms of the

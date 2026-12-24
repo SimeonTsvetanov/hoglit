@@ -517,6 +517,9 @@ new one.
 { "id": "app", "version": 1, "look": "automatic" }
 ```
 
+A copy of this one word lies in `localStorage`, for the first paint: the storage answers only after it. The record is the
+truth, and each start brings the copy in line with it (`look-copy.ts`).
+
 **`swappedPages`.** Which side the two pages of a large window stand on.
 
 | Field | Type and unit | Why it is stored |

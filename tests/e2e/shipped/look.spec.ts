@@ -17,7 +17,7 @@ test.describe("does not move for a reader who asks for less motion:", () => {
     test(look, async ({ page }) => {
       await page.clock.setFixedTime(now);
       await page.goto("/#main.shelf");
-      const button = page.getByRole("button", { name: "Settings" });
+      const button = page.getByRole("button", { name: "Menu" });
       const timeOf = () =>
         button.evaluate((element) => getComputedStyle(element).transitionDuration);
       expect(await timeOf()).toBe("0.26s");

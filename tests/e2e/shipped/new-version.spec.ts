@@ -1,6 +1,7 @@
 // Two versions of the app: how a new one comes to a device that has an old one, and that no window ever mixes them.
 import { rm } from "node:fs/promises";
 import type { BrowserContext, Page, Worker } from "@playwright/test";
+import { openFromMenu } from "../support/open-from-menu.ts";
 import { expect, test } from "../support/test.ts";
 import {
   buildVersion,
@@ -77,7 +78,7 @@ test.describe("a new version", () => {
     const { server, shelf, settings, worker } = await openTwoAndRelease(context);
     await stateOf(worker).toBe("installed");
     // The settings come into the first window only now, and the server no longer has the old ones.
-    await shelf.getByRole("button", { name: "Settings" }).click();
+    await openFromMenu(shelf, "Settings");
     for (const page of [shelf, settings]) {
       await expect(page.getByRole("heading", { name: "Settings" })).toHaveText("Settings");
       await expectSame(page);
@@ -89,7 +90,7 @@ test.describe("a new version", () => {
     const third = await openWindow(context, `${server.address}/#main.shelf`);
     await expect(titleOf(third)).toHaveText("Shelf 2");
     await expect(lineOf(third)).toHaveCount(0);
-    await third.getByRole("button", { name: "Settings 2" }).click();
+    await openFromMenu(third, "Settings 2");
     await expect(third.getByRole("heading", { name: "Settings 2" })).toBeVisible();
     // Nothing of the old version stays on the device.
     expect(await versionsKept(third)).toHaveLength(1);
@@ -230,7 +231,7 @@ test.describe("a window that opens in the moment of the change", () => {
     await markSame(page);
     await page
       .locator('[data-screen="main.shelf"]')
-      .getByRole("button", { name: "Settings" })
+      .getByRole("button", { name: "Menu" })
       .press("Enter");
     await expect(page.getByRole("alert")).toContainText("This part of the app did not open.");
     await expectSame(page);

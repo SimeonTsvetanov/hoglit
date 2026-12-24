@@ -1,14 +1,13 @@
 // The section of the library in Settings: how much space the books use, and whether the browser has promised to keep them.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { storedFilesPort } from "@app/platform/storage";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { isInstalled } from "../../../shell/import/index.ts";
 import { FailureNote, type PartProps } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeBytes } from "../../../shell/words/index.ts";
 import { useRemoval } from "../removal.ts";
 import { libraryWords } from "../words.ts";
-import "./space-section.css";
 
 /** What the device answers. */
 type Space =
@@ -23,7 +22,6 @@ async function measureSpace({ bodyOf }: ModuleContext): Promise<Space> {
 /** Says what is true now. "Kept" would be a promise, and only the browser can give one. */
 export function SpaceSection({ context }: PartProps): ReactNode {
   const say = useWords(libraryWords);
-  const titleId = useId();
   const [space, setSpace] = useState<Space>();
   const { ended } = useRemoval();
   useEffect(() => {
@@ -36,13 +34,10 @@ export function SpaceSection({ context }: PartProps): ReactNode {
     };
   }, [context, ended]);
   return (
-    <section className="library-space" aria-labelledby={titleId}>
-      <h2 className="library-space-title" id={titleId}>
-        {say("space.title")}
-      </h2>
+    <Section title={say("space.title")}>
       {space && "failure" in space && <FailureNote failure={space.failure} />}
       {space && "bytes" in space && <SpaceInUse {...space} context={context} />}
-    </section>
+    </Section>
   );
 }
 

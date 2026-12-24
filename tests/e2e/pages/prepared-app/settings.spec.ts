@@ -1,6 +1,7 @@
 // Settings in the running app: its sections come and go with their modules. Which ones it lists, and in what order, is
 // tested without a browser in app/src/features/settings/list-sections.test.ts.
 import type { Page } from "@playwright/test";
+import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 
 const settings = (page: Page) => page.locator('[data-screen="main.settings"]');
@@ -9,7 +10,7 @@ const title = (page: Page) => page.getByRole("heading", { level: 1 });
 /** Opens Settings from the shelf, as a reader who has finished the first run does. */
 async function openSettings(page: Page, search = ""): Promise<void> {
   await page.goto(`/prepared-app/${search}#main.shelf`);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openFromMenu(page, "Settings");
   await expect(settings(page).locator("h1")).toBeFocused();
 }
 
@@ -31,6 +32,37 @@ test("the language is chosen in its own section, in every open screen, and is ke
   );
 });
 
+const look = (page: Page, name: RegExp) =>
+  settings(page).getByRole("region", { name: "Look" }).getByRole("button", { name });
+
+/** Reads which looks were recorded, in the storage of the tab. */
+const looksRecorded = (page: Page): Promise<readonly string[]> =>
+  page.evaluate(() =>
+    Object.entries(sessionStorage)
+      .map(([, text]) => String(text))
+      .filter((text) => text.includes('"look.changed"'))
+      .map((text) => /"look":\s*"(\w+)"/.exec(text)?.[1] ?? text)
+      .sort(),
+  );
+
+test("each other look is recorded once, and the same one again is not", async ({ page }) => {
+  await openSettings(page);
+  await look(page, /^Dusk/).press("Enter");
+  await expect(look(page, /^Dusk/)).toHaveAttribute("aria-pressed", "true");
+  await look(page, /^Dusk/).press("Enter");
+  await look(page, /^Glass/).press("Enter");
+  await expect.poll(() => looksRecorded(page)).toEqual(["dusk", "glass"]);
+});
+
+test("a look that cannot be kept stays chosen all the same, and the reader hears what to do", async ({
+  page,
+}) => {
+  await openSettings(page, "?storage=unwritable");
+  await look(page, /^Dusk/).press("Enter");
+  await expect(look(page, /^Dusk/)).toHaveAttribute("aria-pressed", "true");
+  await expect(settings(page).getByRole("alert")).toBeVisible();
+});
+
 test("a section that does not load says so in its place, and can be tried again", async ({
   page,
 }) => {
@@ -46,11 +78,27 @@ test("a section that does not load says so in its place, and can be tried again"
   await expect(settings(page).getByRole("alert")).toHaveCount(0);
 });
 
-test("a build without Settings has no button that leads there", async ({ page }) => {
-  await page.goto("/prepared-app/?without=feature.settings#main.shelf");
+test("the menu has a row for each screen of the build, in its order, and none for a missing one", async ({
+  page,
+}) => {
+  await page.goto("/prepared-app/#main.shelf");
+  const menu = page.locator('[data-screen="sheet.menu"]');
+  const rows = menu.getByRole("navigation").getByRole("button");
+  await page.getByRole("button", { name: "Menu" }).press("Enter");
+  await expect(rows).toHaveText(["Your hedgehog", "Shelf", "Settings", "Help"]);
+  // The row of the screen that lies below only puts the menu away, and Back then leads out of nothing else.
+  await rows.nth(1).press("Enter");
+  await expect(menu).toHaveCount(0);
   await expect(title(page)).toHaveText("Shelf");
-  await expect(page.getByRole("button", { name: "Add" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Settings" })).toHaveCount(0);
+  await openFromMenu(page, "Help");
+  await expect(title(page).last()).toHaveText("Help");
+  await page.goBack();
+  await expect(title(page)).toHaveText("Shelf");
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+
+  await page.goto("/prepared-app/?without=feature.settings#main.shelf");
+  await page.getByRole("button", { name: "Menu" }).press("Enter");
+  await expect(rows).toHaveText(["Your hedgehog", "Shelf", "Help"]);
 });
 
 // On the test page `app`, the only one that can use the release switch: here a module can only be missing from the
@@ -60,8 +108,8 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
 }) => {
   await page.goto("/app/?off=feature.onboarding");
   await expect(title(page)).toHaveText("Shelf");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openFromMenu(page, "Settings");
   // First the section, which loads after the screen: a count that looks earlier would miss one too many.
   await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();
-  await expect(settings(page).locator("[data-part]")).toHaveCount(3); // the screen itself, Space and Privacy
+  await expect(settings(page).locator("[data-part]")).toHaveCount(4); // the screen itself, Look, Space and Privacy
 });

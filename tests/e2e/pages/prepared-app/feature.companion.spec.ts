@@ -182,6 +182,6 @@ test("a device that refuses to write says so, and keeps what was typed", async (
 
 test("without the module the shelf has no such button", async ({ page }) => {
   await page.goto("/prepared-app/?without=feature.companion#main.shelf");
-  await expect(shelf(page).getByRole("button", { name: "Настройки" })).toBeVisible();
+  await expect(shelf(page).getByRole("button", { name: "Меню" })).toBeVisible();
   await expect(shelf(page).getByRole("button", { name: /ниво/ })).toHaveCount(0);
 });

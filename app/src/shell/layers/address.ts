@@ -64,6 +64,14 @@ export function addBackStep(onBack: () => void): void {
   startedHistory().addStep(onBack);
 }
 
+/**
+ * Takes the last step of {@link addBackStep} away, because the reader has gone back by other means: a field was emptied by
+ * hand. Otherwise the next Back would do nothing that anybody sees.
+ */
+export function dropBackStep(): void {
+  startedHistory().dropStep();
+}
+
 /** Takes away the note about a book that did not open: it is missing, or it was held back. */
 export function closeBookNote(): void {
   startedHistory().closeNote();

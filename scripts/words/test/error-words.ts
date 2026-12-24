@@ -96,7 +96,9 @@ function listPublicWords(manifests: readonly ModuleManifest[]): readonly OwnedKe
     if (!("publicWords" in manifest) || manifest.publicWords === "none") return [];
     const { sentence, questions } = manifest.publicWords;
     const asked = questions.flatMap(({ question, answer }) => [question, answer]);
-    return [{ owner: manifest.id, keys: [sentence, ...asked] }];
+    // A feature alone can have a row in the menu.
+    const row = "menu" in manifest ? [manifest.menu.label] : [];
+    return [{ owner: manifest.id, keys: [sentence, ...asked, ...row] }];
   });
 }
 

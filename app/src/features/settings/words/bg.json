@@ -1,4 +1,11 @@
 {
   "public.sentence": "Всички настройки са на едно място.",
-  "settings.title": "Настройки"
+  "settings.title": "Настройки",
+  "look.title": "Изглед",
+  "look.automatic": "Автоматично",
+  "look.automaticMeaning": "Стъкло през деня, Здрач вечер",
+  "look.glass": "Стъкло",
+  "look.glassMeaning": "Винаги светло, като през деня",
+  "look.dusk": "Здрач",
+  "look.duskMeaning": "Винаги тъмно, като вечер"
 }

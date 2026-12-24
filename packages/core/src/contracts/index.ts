@@ -25,9 +25,11 @@ export type {
   HeardEvents,
   LoadPart,
   ManifestOf,
+  MenuEntry,
   ModuleManifest,
   PlatformManifest,
   PublicWords,
+  SettingsEntry,
   ShellManifest,
   SwitchedOff,
   SwitchName,
@@ -44,6 +46,8 @@ export type {
   PagesShown,
   TurnWay,
 } from "./page-renderer.ts";
+export { MENU_PLACES, SETTINGS_PLACES } from "./places.ts";
+export type { MenuPlace, SettingsPlace } from "./places.ts";
 export { definePort } from "./port.ts";
 export type { BoundBody, Port } from "./port.ts";
 export { privacyPath } from "./privacy-path.ts";

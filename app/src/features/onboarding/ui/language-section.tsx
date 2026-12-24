@@ -1,8 +1,8 @@
 // Choosing the language: the section of this module in Settings, and the one question of the first run.
 import { APP_LANGUAGES, type AppLanguage, type Failure } from "@app/core/contracts";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, Section } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { onboardingWords } from "../words.ts";
 import "./language-section.css";
@@ -20,8 +20,7 @@ const NAME_OF = { en: "language.en", bg: "language.bg" } as const satisfies Reco
  * It takes nothing from outside, so the first run and Settings show the same section.
  *
  * @example
- * // in module.ts, for Settings
- * settings: () => import("./ui/language-section.tsx").then((file) => file.LanguageSection),
+ * <LanguageSection />
  */
 export function LanguageSection(): ReactNode {
   const say = useWords(onboardingWords);
@@ -29,7 +28,6 @@ export function LanguageSection(): ReactNode {
   const [failure, setFailure] = useState<Failure>();
   /** Counts the presses, so that each one can tell whether it is still the last. */
   const presses = useRef(0);
-  const titleId = useId();
   const change = async (next: AppLanguage): Promise<void> => {
     const press = ++presses.current;
     // Gone before the new try: a note that comes again is also read out again.
@@ -39,10 +37,7 @@ export function LanguageSection(): ReactNode {
     if (!result.ok && press === presses.current) setFailure(result.error);
   };
   return (
-    <section className="onboarding-section" aria-labelledby={titleId}>
-      <h2 className="onboarding-title" id={titleId}>
-        {say("language.title")}
-      </h2>
+    <Section title={say("language.title")}>
       <div className="onboarding-languages">
         {APP_LANGUAGES.map((one) => (
           <Button
@@ -59,7 +54,7 @@ export function LanguageSection(): ReactNode {
         ))}
       </div>
       {failure && <FailureNote failure={failure} />}
-    </section>
+    </Section>
   );
 }
 

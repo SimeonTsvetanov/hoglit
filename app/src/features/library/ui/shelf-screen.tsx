@@ -1,18 +1,13 @@
 // The shelf: the home screen of the app.
 import { type ReactNode, useRef } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
-import {
-  FailureNote,
-  openScreen,
-  type PartProps,
-  Screen,
-  useHasScreen,
-} from "../../../shell/layers/index.ts";
+import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
 import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
 import { useCanOpen } from "../open-book.ts";
 import { useBookImport } from "../use-book-import.ts";
+import { useSearch } from "../use-search.ts";
 import { useShelf } from "../use-shelf.ts";
 import { useShowBook } from "../use-show-book.ts";
 import { libraryWords } from "../words.ts";
@@ -21,6 +16,7 @@ import { BookToContinue } from "./book-to-continue.tsx";
 import { CompanionCorner } from "./companion-corner.tsx";
 import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
+import { SearchField } from "./search-field.tsx";
 import { RemovalNote } from "./removal-note.tsx";
 import "./shelf-screen.css";
 
@@ -30,8 +26,6 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const view = useShelf(context);
   const canImport = useCanImport();
   const canOpen = useCanOpen();
-  // Settings can be missing in a build; a button that leads nowhere would be worse than none.
-  const hasSettings = useHasScreen("main.settings");
   const hasContinue = canOpen && view.state === "read" && view.shelf.toContinue !== undefined;
   const foot = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
@@ -68,16 +62,13 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
                 {say("shelf.add")}
               </Button>
             )}
-            {/* TODO(wave 1): the way to Settings moves to the page of the hedgehog. */}
-            {hasSettings && (
-              <Button
-                onClick={() => {
-                  openScreen("main.settings");
-                }}
-              >
-                {say("shelf.settings")}
-              </Button>
-            )}
+            <Button
+              onClick={() => {
+                openScreen("sheet.menu");
+              }}
+            >
+              {say("shelf.menu")}
+            </Button>
           </div>
         </div>
       </Water>
@@ -94,23 +85,27 @@ interface BooksProps extends PartProps {
 
 function Books({ view, context, canImport, canOpen }: BooksProps): ReactNode {
   const say = useWords(libraryWords);
+  const search = useSearch(view);
   // The storage answers within a moment, and "no books" would be untrue until then.
   if (view.state === "reading") return null;
   if (view.state === "unreadable") {
     return <p className="library-empty">{say("shelf.unreadable")}</p>;
   }
   const { shelf, failures } = view;
+  const { hasField, typed, type, found } = search;
   const { toContinue, others } = shelf;
+  const isEmpty = toContinue === undefined && others.length === 0;
   return (
     <>
       {failures.map((failure) => (
         <FailureNote key={failure.code} failure={failure} />
       ))}
-      {toContinue && (
+      {hasField && <SearchField typed={typed} onType={type} found={found?.length} />}
+      {toContinue && found === undefined && (
         <BookToContinue key={toContinue.id} book={toContinue} context={context} canOpen={canOpen} />
       )}
-      <BookGrid books={others} context={context} canOpen={canOpen} />
-      {toContinue === undefined && others.length === 0 && <EmptyShelf canImport={canImport} />}
+      <BookGrid books={found ?? others} context={context} canOpen={canOpen} />
+      {isEmpty && found === undefined && <EmptyShelf canImport={canImport} />}
     </>
   );
 }

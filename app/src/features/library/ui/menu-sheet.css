@@ -1,0 +1,7 @@
+/* The menu (menu-sheet.tsx). */
+@layer components {
+  .library-menu {
+    display: grid;
+    gap: var(--space-3);
+  }
+}

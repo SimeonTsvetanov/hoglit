@@ -66,3 +66,31 @@ it("closes the screen after a reload, when nobody knows the way back any more", 
   page.browser.travel(-1);
   expect(page.browser.hasLeft).toBe(true);
 });
+
+it("leaves no dead Back behind when a step is dropped, also when a screen opens in the same moment", () => {
+  const page = open();
+  const goBack = vi.fn();
+  page.screens.addStep(goBack);
+  page.screens.dropStep();
+  page.screens.open("full.reader", "a1");
+  page.browser.settle();
+  expectOpen(page, "full.reader:a1");
+  page.browser.travel(-1);
+  expectOpen(page);
+  page.browser.travel(-1);
+  expect(goBack).not.toHaveBeenCalled();
+  expect(page.browser.hasLeft).toBe(true);
+});
+
+it("adds a step again while a dropped one is still on its way out", () => {
+  const page = open();
+  const goBack = vi.fn();
+  page.screens.addStep(vi.fn());
+  page.screens.dropStep();
+  page.screens.addStep(goBack);
+  page.browser.settle();
+  page.browser.travel(-1);
+  expect(goBack).toHaveBeenCalledOnce();
+  page.browser.travel(-1);
+  expect(page.browser.hasLeft).toBe(true);
+});

@@ -115,7 +115,7 @@ test("Close stays in sight beside many answers", async ({ page }) => {
   const shelf = await openShelf(page);
   await pick(page, REFUSED);
   await expect(answersOn(shelf)).toHaveCount(REFUSED.length);
-  for (const name of ["Close", "Add", "Settings"]) {
+  for (const name of ["Close", "Add", "Menu"]) {
     expect(await isInSight(shelf.getByRole("button", { name }))).toBe(true);
   }
 });

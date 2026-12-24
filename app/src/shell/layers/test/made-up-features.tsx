@@ -151,7 +151,7 @@ function SectionsScreen(): ReactNode {
   return (
     <Screen title="main.sections">
       {useRunningModules().map((module) => {
-        const load = "settings" in module ? module.settings : undefined;
+        const load = "settings" in module ? module.settings.load : undefined;
         return load && <Part key={module.id} of={module} load={load} />;
       })}
       <Button
@@ -239,7 +239,10 @@ export const madeUpFeature = defineModule({
     "companion.late": lateScreen,
     "full.late": lateScreen,
   },
-  settings: () => import("./late-section.tsx").then((file) => file.LateSection),
+  settings: {
+    place: "reading",
+    load: () => import("./late-section.tsx").then((file) => file.LateSection),
+  },
 } satisfies Feature);
 
 /** Describes a feature with a switch, which can go while its screen is open. Its words come late. */

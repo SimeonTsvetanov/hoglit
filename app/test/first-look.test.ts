@@ -18,8 +18,8 @@ describe("the first look", async () => {
   const [tag = "", path = ""] = TAG.exec(page) ?? [];
   const script = files.get(path) ?? "";
 
-  /** Runs the script on a page of the day, at this moment, and returns what it has done to it. */
-  function runAt(now: string) {
+  /** Runs the script on a page of the day, at this moment, with this copy of the choice, and returns what it has done. */
+  function runAt(now: string, copy: string | null = null) {
     const dataset = { look: "glass" };
     const colours: string[] = [];
     const meta = { setAttribute: (_name: string, colour: string) => colours.push(colour) };
@@ -36,6 +36,7 @@ describe("the first look", async () => {
         querySelector: () => meta,
         addEventListener: () => undefined,
       },
+      localStorage: { getItem: () => copy },
       setInterval: () => 0, // that it follows the evening is shown in a browser
       clearInterval: () => undefined,
       getComputedStyle: () => ({ getPropertyValue: () => ` colour of ${dataset.look}` }),
@@ -61,6 +62,12 @@ describe("the first look", async () => {
   it("changes the look and the colour of the phone in the evening, and nothing by day", () => {
     expect(runAt("2026-12-23T22:00:00Z")).toEqual({ look: "dusk", colours: ["colour of dusk"] });
     expect(runAt("2026-12-23T12:00:00Z")).toEqual({ look: "glass", colours: [] });
+  });
+
+  it("shows what the reader has chosen at any hour, and follows the day when it does not know the word", () => {
+    expect(runAt("2026-12-23T22:00:00Z", "glass").look).toBe("glass");
+    expect(runAt("2026-12-23T12:00:00Z", "dusk").look).toBe("dusk");
+    expect(runAt("2026-12-23T22:00:00Z", "aurora").look).toBe("dusk");
   });
 
   it("alone knows the time zones, so that the app does not carry the table a second time", () => {

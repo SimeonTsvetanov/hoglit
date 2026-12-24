@@ -1,38 +1,52 @@
 // Which sections Settings lists. How one is drawn, and what stands in the place of one that fails, needs a browser:
 // tests/e2e/pages/prepared-app/settings.spec.ts.
-import type { FeatureManifest, ModuleId } from "@app/core/contracts";
+import { type FeatureManifest, type ModuleId, SETTINGS_PLACES } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { startRegistry } from "../../shell/registry/index.ts";
 import { shellWords } from "../../shell/words/index.ts";
 import { listSections } from "./list-sections.ts";
-import { featureSettings } from "./module.ts";
+import { settingsWords } from "./words.ts";
 
-/** A made-up feature that the reader can turn off: this module under another name. */
+/** A made-up feature that the reader can turn off. */
 const featureOf = (
   id: ModuleId<"feature">,
   own: Pick<FeatureManifest, "settings"> = {},
 ): FeatureManifest => ({
-  ...featureSettings,
+  id,
+  wave: 1,
+  what: "Made up for a test",
   needs: [],
   switchedOff: { by: ["personal"], readerNotices: "Nothing" },
+  emits: [],
+  hears: {},
+  slots: {},
+  words: settingsWords,
+  publicWords: { sentence: "public.sentence", questions: [] },
   ...own,
-  id,
 });
 
-const HELP = featureOf("feature.help", { settings: () => Promise.resolve() });
+const load = () => Promise.resolve();
+const HELP = featureOf("feature.help", { settings: { place: "privacy", load } });
 const NOTES = featureOf("feature.notes");
-const STATS = featureOf("feature.stats", { settings: () => Promise.resolve() });
+const STATS = featureOf("feature.stats", { settings: { place: "numbers", load } });
 
 const idsOf = (sections: ReturnType<typeof listSections>) => sections.map(({ of }) => of.id);
 
 describe("listSections", () => {
-  it("keeps the order of the module list", () => {
-    expect(idsOf(listSections([HELP, STATS]))).toEqual(["feature.help", "feature.stats"]);
-    expect(idsOf(listSections([STATS, HELP]))).toEqual(["feature.stats", "feature.help"]);
+  it("puts each section where its manifest says, in whatever order the modules come", () => {
+    const lent = featureOf("feature.lending", { settings: { place: "reading", load } });
+    const inOrder = ["feature.stats", "feature.lending", "feature.help"];
+    expect(idsOf(listSections([HELP, lent, STATS]))).toEqual(inOrder);
+    expect(idsOf(listSections([STATS, HELP, lent]))).toEqual(inOrder);
+  });
+
+  it("has the order that was decided: W5, then the space and the privacy", () => {
+    const five = ["look", "numbers", "reading", "e-ink", "language"];
+    expect(SETTINGS_PLACES).toEqual([...five, "space", "privacy"]);
   });
 
   it("gives each section with its own module, so that it gets the right context and words", () => {
-    expect(listSections([STATS])).toEqual([{ of: STATS, load: STATS.settings }]);
+    expect(listSections([STATS])).toEqual([{ of: STATS, load }]);
   });
 
   it("leaves out a module without a section, also one of another layer", () => {
@@ -41,9 +55,10 @@ describe("listSections", () => {
   });
 
   it("loads nothing: a section is loaded only when it is drawn", () => {
-    const load = vi.fn(() => Promise.resolve());
-    expect(listSections([featureOf("feature.help", { settings: load })])).toHaveLength(1);
-    expect(load).not.toHaveBeenCalled();
+    const loadLate = vi.fn(() => Promise.resolve());
+    const settings = { place: "look", load: loadLate } as const;
+    expect(listSections([featureOf("feature.help", { settings })])).toHaveLength(1);
+    expect(loadLate).not.toHaveBeenCalled();
   });
 
   it("follows the switches: the section of a module that goes off is gone, and comes back with it", async () => {
@@ -58,6 +73,6 @@ describe("listSections", () => {
     await registry.setPersonal("feature.help", false);
     expect(idsOf(listSections(registry.running()))).toEqual(["feature.stats"]);
     await registry.setPersonal("feature.help", true);
-    expect(idsOf(listSections(registry.running()))).toEqual(["feature.help", "feature.stats"]);
+    expect(idsOf(listSections(registry.running()))).toEqual(["feature.stats", "feature.help"]);
   });
 });

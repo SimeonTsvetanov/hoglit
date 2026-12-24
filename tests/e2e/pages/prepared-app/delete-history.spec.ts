@@ -3,6 +3,7 @@
 import { INTERNAL_ID } from "@app/core/contracts";
 import { FACT } from "@app/core/sessions";
 import type { Page } from "@playwright/test";
+import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 
 /** A book that was finished: a fact about reading, so it goes. */
@@ -100,7 +101,7 @@ test("what was said is gone when the reader comes back to Settings", async ({ pa
   await expect(settings(page).getByRole("status")).toHaveText("Your reading history is deleted.");
   await settings(page).getByRole("button", { name: "Close" }).click();
   await expect(settings(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await openFromMenu(page, "Settings");
   await expect(settings(page).getByRole("status")).toBeEmpty();
 });
 

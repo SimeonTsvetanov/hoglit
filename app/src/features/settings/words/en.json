@@ -1,4 +1,11 @@
 {
   "public.sentence": "All settings in one place.",
-  "settings.title": "Settings"
+  "settings.title": "Settings",
+  "look.title": "Look",
+  "look.automatic": "Automatic",
+  "look.automaticMeaning": "Glass by day, Dusk in the evening",
+  "look.glass": "Glass",
+  "look.glassMeaning": "Always light, as by day",
+  "look.dusk": "Dusk",
+  "look.duskMeaning": "Always dark, as in the evening"
 }

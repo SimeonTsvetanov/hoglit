@@ -83,7 +83,8 @@ describe("a module", () => {
     const { load, hears } = hearsAdded();
     const part = vi.fn(() => Promise.resolve("part"));
     const slots = { "home.top": part };
-    startWith({ modules: [featureModule("feature.stats", { hears, slots, settings: part })] });
+    const settings = { place: "numbers", load: part } as const;
+    startWith({ modules: [featureModule("feature.stats", { hears, slots, settings })] });
     expect(load).not.toHaveBeenCalled();
     expect(part).not.toHaveBeenCalled();
   });

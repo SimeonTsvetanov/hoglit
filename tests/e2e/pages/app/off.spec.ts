@@ -2,6 +2,7 @@
 import { MODULES } from "../../../../app/src/modules.ts";
 import { goToScreen } from "../../support/go-to-screen.ts";
 import { shelfOf, turnPage, waitUntilTapsCount } from "../../support/open-book.ts";
+import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 
 for (const { id, switchedOff } of MODULES) {
@@ -13,12 +14,11 @@ for (const { id, switchedOff } of MODULES) {
     await expect(
       page.locator('[data-screen="main.shelf"]').getByRole("heading", { level: 1 }),
     ).toBeVisible();
-    // Everyone here is new, so the first run lies over the shelf, but for the time when its own module is off. A key and no
-    // click: Settings lies where Start was, and there the guard against double taps (double-tap.ts) stops a quick one.
+    // Everyone here is new, so the first run lies over the shelf, but for the time when its own module is off.
     if (id !== "feature.onboarding") {
       await page.getByRole("button", { name: "Start" }).press("Enter");
     }
-    await page.getByRole("button", { name: "Settings" }).click();
+    await openFromMenu(page, "Settings");
     await expect(
       page.locator('[data-screen="main.settings"]').getByRole("heading", { level: 1 }),
     ).toBeVisible();

@@ -34,5 +34,6 @@ function listPlaces(manifest: ModuleManifest): string {
   return [
     ...Object.keys(manifest.slots),
     ...(manifest.settings === undefined ? [] : ["settings"]),
+    ...(manifest.menu === undefined ? [] : ["menu"]),
   ].join(", ");
 }

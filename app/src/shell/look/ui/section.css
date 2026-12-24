@@ -1,0 +1,20 @@
+/* A section with its heading (section.tsx). In the first style file, because the first run has one. */
+@layer components {
+  .section {
+    display: grid;
+    gap: var(--space-3);
+
+    /* A text and a single button are as wide as what stands in them; what needs the whole line asks for it. */
+    & > p {
+      margin: 0;
+    }
+    & > .button {
+      justify-self: start;
+    }
+  }
+
+  .section-title {
+    margin: 0;
+    font: 800 var(--text-small) / 1.4 var(--look-font);
+  }
+}

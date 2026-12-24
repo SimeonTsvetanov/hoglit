@@ -2,6 +2,7 @@
 // and which stay is tested without a browser in app/src/features/library/take-off-shelf.test.ts.
 import type { Locator, Page } from "@playwright/test";
 import { readRecord } from "@app/samples";
+import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 import { answersOn, pick, sample } from "../../support/given-files.ts";
 import { waitOutDoubleTap } from "../../support/open-book.ts";
@@ -38,9 +39,9 @@ async function removeBook(page: Page, shelf: Locator): Promise<void> {
 }
 
 /** Says what Settings tell about the space, and closes them. */
-async function readSpace(page: Page, shelf: Locator): Promise<string> {
+async function readSpace(page: Page): Promise<string> {
   await waitOutDoubleTap(page);
-  await shelf.getByRole("button", { name: "Settings" }).click();
+  await openFromMenu(page, "Settings");
   const section = page.getByRole("region", { name: "Space on this device" });
   await expect(section).toContainText(/\./);
   const text = await section.innerText();
@@ -55,7 +56,7 @@ test("a removed book comes back with Undo, and after six seconds its space is fr
   const [id = ""] = await idsOn(shelf);
   await page.evaluate((bookId) => window.shelfPage.read(bookId, 0.42), id);
   await expect(shelf.locator("[data-book]")).toContainText("1%"); // of its real length
-  expect(await readSpace(page, shelf)).toMatch(/Your books take up [\d.]+ kB\./);
+  expect(await readSpace(page)).toMatch(/Your books take up [\d.]+ kB\./);
 
   await removeBook(page, shelf);
   await expect(note(shelf)).toContainText(`“${TITLE}” is off the shelf.`);
@@ -69,7 +70,7 @@ test("a removed book comes back with Undo, and after six seconds its space is fr
   await removeBook(page, shelf);
   await endWaiting(note(shelf));
   await expect(shelf).toContainText("No books here yet.");
-  await expect.poll(() => readSpace(page, shelf)).toContain("No book takes up space here yet.");
+  await expect.poll(() => readSpace(page)).toContain("No book takes up space here yet.");
   await expect(await openShelf(page)).toContainText("No books here yet.");
 
   await shelfWithAlice(page);
@@ -108,13 +109,13 @@ test.describe("a reader whose phone speaks Bulgarian", () => {
       navigator.storage.persisted = () => Promise.resolve(false);
       navigator.storage.persist = () => Promise.resolve(answers.shift() ?? true);
     });
-    const shelf = await openShelf(page);
+    await openShelf(page);
     await page.evaluate(() =>
       window.shelfPage.put([
         { id: "a", title: "Уолдън", cover: { width: 60, height: 90, number: 1 } },
       ]),
     );
-    await shelf.getByRole("button", { name: "Настройки" }).click();
+    await openFromMenu(page, "Настройки");
     const section = page.getByRole("region", { name: "Място на устройството" });
     await expect(section).toContainText("Браузърът не е обещал да ги пази");
     await expect(section).toContainText("Помага да инсталираш приложението");

@@ -41,10 +41,9 @@ export const MODULES: readonly AppModule[] = [
   shellRegistry,
   shellWords,
   featureCompanion,
+  featureHelp,
   featureLibrary,
   featureOnboarding,
   featureReader,
   featureSettings,
-  // Last, against the alphabet: Settings shows the sections in this order, and what can be set comes before what is read.
-  featureHelp,
 ];

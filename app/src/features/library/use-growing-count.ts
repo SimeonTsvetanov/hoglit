@@ -10,6 +10,8 @@ const STEP = 24;
 /** Returns how many things of a list to draw now. It grows by itself until all are there, and lets taps in between. */
 export function useGrowingCount(total: number): number {
   const [count, setCount] = useState(STEP);
+  // The list has become much shorter, as when the reader looks for a book. When it is long again, it grows in steps again.
+  if (count >= total + STEP && count > STEP) setCount(Math.max(STEP, total));
   useEffect(() => {
     if (count >= total) return;
     const timer = setTimeout(() => {

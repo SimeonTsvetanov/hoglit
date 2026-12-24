@@ -15,14 +15,18 @@ interface BackSteps {
   /** Adds one, or keeps it until {@link BackSteps.addWaiting} while the history is on its way back. */
   readonly add: (onBack: () => void) => void;
   readonly addWaiting: () => void;
+  /** Takes the last one away together with its entry, without going its way. Nothing happens when there is none. */
+  readonly drop: () => void;
   /** Takes the step that a Back has asked for. */
-  readonly goBack: () => void;
+  readonly takeBack: () => void;
 }
 
 interface BackStepsOptions<Entry extends StepEntry> {
   /** The entry where the reader is. */
   readonly current: () => Entry;
   readonly isGoingBack: () => boolean;
+  /** Goes back by so many entries, as an answer to the app and not to the reader. */
+  readonly goBack: (count: number) => void;
   /** Adds an entry above the current one. */
   readonly push: (next: Entry) => void;
   /** Closes the top screen: after a reload nobody knows the way back any more. */
@@ -39,6 +43,7 @@ export function isStepBack(before: StepEntry, now: StepEntry): boolean {
 export function createBackSteps<Entry extends StepEntry>({
   current,
   isGoingBack,
+  goBack,
   push,
   closeTop,
 }: BackStepsOptions<Entry>): BackSteps {
@@ -65,7 +70,11 @@ export function createBackSteps<Entry extends StepEntry>({
       waiting = [];
       for (const onBack of added) add(onBack);
     },
-    goBack: () => {
+    drop: () => {
+      if (isGoingBack()) waiting = waiting.slice(0, -1);
+      else if ((current().step ?? 0) > 0) goBack(1);
+    },
+    takeBack: () => {
       const goThere = ways[current().step ?? 0] ?? closeTop;
       goThere();
     },

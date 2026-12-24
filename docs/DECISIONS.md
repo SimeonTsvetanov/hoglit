@@ -1828,3 +1828,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   told by its letters, `language.ts`. (4) No soft hyphens from patterns. (5) All later parts may weigh 750 KB, not 700. · (1)
   such a word is no choice of the book. (2) text goes before beauty. (4) Chrome on Android divides Bulgarian and English itself
   (`STACK.md`). (5) with the hedgehog they have 693. Not checked: a phone; Firefox, WebKit.
+- 2026-12-24 · W1-41, W1-55, W1-49, W1-48. (1) One word is in `localStorage`, a copy of the chosen look; the record is the truth. (2) A
+  manifest names the place of its section and of its row in the menu, and the two orders stand in `places.ts`. (3) "Menu" takes the
+  place of "Settings" on the shelf. (4) The field to find a book comes with eight books. (5) The letter about a problem opens the
+  reader's own mail program. · (1) the first paint cannot wait for IndexedDB, and the other look would flash by. (2) the order of
+  `MODULES` was a hidden rule. (3) two buttons keep the shelf calm. (4) fewer are seen at a glance. (5) the app sends nothing.

@@ -24,7 +24,10 @@ export const featureOnboarding = defineModule({
     "app.opening": () => import("./choose-opening.ts").then((file) => file.chooseOpening),
     "main.first-run": () => import("./ui/first-run-screen.tsx").then((file) => file.FirstRunScreen),
   },
-  settings: () => import("./ui/language-section.tsx").then((file) => file.LanguageSection),
+  settings: {
+    place: "language",
+    load: () => import("./ui/language-section.tsx").then((file) => file.LanguageSection),
+  },
   words: onboardingWords,
   publicWords: { sentence: "public.sentence", questions: [] },
 } satisfies Feature);

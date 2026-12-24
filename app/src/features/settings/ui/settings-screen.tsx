@@ -8,7 +8,7 @@ import { settingsWords } from "../words.ts";
 import "./settings-screen.css";
 
 /**
- * Shows the section of every running module that has one, in the order of the module list.
+ * Shows the section of every running module that has one, in the place that its manifest names.
  *
  * It knows no module by name: a section comes and goes with its module. One that fails is told by `Part` in its place.
  */

@@ -30,6 +30,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   firstRun: () => true,
   hint: () => true,
   language: () => true,
+  look: () => true,
   openSession: () => false,
   persistenceRequest: () => true,
   personalSwitch: () => true,

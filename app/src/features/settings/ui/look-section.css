@@ -1,0 +1,74 @@
+/* The choice of a look (look-section.tsx). */
+@layer components {
+  .settings-looks {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .settings-look {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    text-align: start;
+  }
+
+  .settings-look-words {
+    flex: 1 1 min(6rem, 100%);
+    display: grid;
+    min-inline-size: 0;
+    /* With letters twice as large the longest word does not fit into the smallest phone. */
+    overflow-wrap: anywhere;
+  }
+
+  .settings-look-meaning {
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  /* A page as high as a phone is wide, half of it in each look when the look follows the day. */
+  .settings-look-picture {
+    display: flex;
+    flex: none;
+    overflow: hidden;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: var(--space-3);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+    }
+  }
+
+  .settings-look-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--look-ground);
+  }
+
+  .settings-look-line {
+    inline-size: 55%;
+    block-size: 0.375rem;
+    margin: var(--space-3) 0 0 var(--space-2);
+    border-radius: var(--space-1);
+    background: var(--look-ink);
+  }
+
+  .settings-look-water {
+    block-size: 45%;
+    background: var(--look-water);
+  }
+
+  .settings-look-tick {
+    flex: none;
+    inline-size: 1.5em;
+    block-size: 1.5em;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3px;
+  }
+}

@@ -12,6 +12,7 @@ import {
   type ModuleManifest,
   type PlatformManifest,
   type PublicWords,
+  type SettingsEntry,
   type ShellManifest,
   type SwitchedOff,
   type SwitchName,
@@ -90,7 +91,8 @@ describe("defineModule", () => {
   });
 
   it("accepts the fields that a module may leave out or decide otherwise", () => {
-    const settings: LoadPart = () => Promise.resolve("section");
+    const load: LoadPart = () => Promise.resolve("section");
+    const settings: SettingsEntry = { place: "numbers", load };
     const hears: HeardEvents = { "book.removed": () => Promise.resolve(() => undefined) };
     const switchedOff: SwitchedOff = { by: ["release", "personal"], readerNotices: "No hedgehog" };
     defineModule({ ...notes, id: "feature.companion", settings, hears, switchedOff });

@@ -1,0 +1,60 @@
+/* The screens Help, Licences and Report a problem. */
+@layer components {
+  .help-page {
+    margin-block-start: var(--space-4);
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .help-topics {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .help-topic {
+    & > summary {
+      min-block-size: var(--size-target);
+      box-sizing: border-box;
+      padding-block: var(--space-3);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 3px solid var(--look-ink);
+        outline-offset: 3px;
+      }
+    }
+
+    & > p {
+      margin: 0 0 var(--space-3);
+    }
+  }
+
+  .help-lead {
+    margin: 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .help-letter-line {
+    margin: 0;
+    font: 500 var(--text-small) / 1.5 var(--look-font);
+    overflow-wrap: anywhere;
+
+    /* Here the reader writes. */
+    &:first-child {
+      margin-block-end: var(--space-5);
+    }
+  }
+
+  /* A text as it was written, with its own lines, and never wider than the page. */
+  .help-verbatim {
+    margin-block: 0;
+    font: 500 var(--text-small) / 1.5 var(--look-font);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

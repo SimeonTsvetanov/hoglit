@@ -5,21 +5,22 @@ How the app looks. A look is one block of values, colours, fonts, corners, shado
 them by name, so changing the look changes every screen. It also has the pieces that all screens share.
 
 ## Its door
-`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link. `Water`: the still
-water of the tide, on which the lower part of a screen stands. `PAGE_COLOURS`, `pageColourFor`: the four papers of a book;
-`data-page-colour` paints one. `followLook`: hears of another look.
+`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link.
+`Section`: a heading with what belongs to it. `Water`: the still water of the tide, on which the lower part of a screen stands.
+`PAGE_COLOURS`, `pageColourFor`: the four papers of a book; `data-page-colour` paints one. `followLook`: hears of another look.
 `isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `LOOKS`, `Look`: the looks of
-this build. `shellLook`: the manifest.
-
-No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, a script of its own in the page. It
-shows the look before the first paint and changes it in the evening and in the morning.
+this build. `LOOK_CHOICES`, `LookChoice`: what a reader can choose; `useLookChoice()` says what is chosen, `chooseLook` shows and
+keeps another, `startLook` reads it at the start. `LOOK`: its kind. `shellLook`: the manifest.
+No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, a script of its own in the page: it
+shows the look before the first paint and changes it with the day.
 
 ## Hears and sends
-Nothing yet. `look.changed` comes with the choice between looks (W1-41).
+Nothing. `feature.settings`, which calls `chooseLook`, sends `look.changed`.
 
 ## Data it owns
-None yet. `<html data-look>` says which look is on; `showLook` alone changes it, and the colour of the phone's bar with it.
-Without a choice of the reader `DEFAULT_CHOICE` holds, "automatic": Glass by day, Dusk in the evening (`look-choice.ts`).
+The kind `look`, one record `app`, the truth. `look-copy.ts` keeps a copy of its word in `localStorage`, the only one there, for
+the first paint. `<html data-look>` says which look is on; `showLook` alone changes it, and the colour of the phone's bar with
+it. Without a choice of the reader `DEFAULT_CHOICE` holds, "automatic": Glass by day, Dusk in the evening (`look-choice.ts`).
 
 ## Switches
 None: without a look there is no colour and no font.

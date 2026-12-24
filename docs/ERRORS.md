@@ -40,6 +40,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `BOOK_STILL_OPEN` | `feature.library` | bg | Тази книга е отворена в друг прозорец и затова остава на рафта ти. | Затвори я там и я махни отново. |
 | `BOOK_NOT_REMOVED` | `feature.library` | en | The book is still on your shelf, because something went wrong in the app. | Close the app, open it again and try once more. |
 | `BOOK_NOT_REMOVED` | `feature.library` | bg | Книгата още е на рафта ти, защото нещо в приложението се обърка. | Затвори приложението, отвори го отново и опитай пак. |
+| `LICENCES_NOT_LOADED` | `feature.help` | en | The licences cannot be shown now. | Check the connection, close this screen and open it again. |
+| `LICENCES_NOT_LOADED` | `feature.help` | bg | Лицензите не могат да се покажат сега. | Провери връзката, затвори този екран и го отвори отново. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |
