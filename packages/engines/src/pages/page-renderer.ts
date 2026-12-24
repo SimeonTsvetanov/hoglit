@@ -1,17 +1,15 @@
 // What the module gives away: a renderer that weighs nothing until the first book is opened.
-import type { PagesOptions, Result } from "@app/core/contracts";
-import type { PagesSoFar } from "./open-pages.ts";
+import type { PageRenderer } from "@app/core/contracts";
 
 /**
  * Shows a book in an element of the page.
  *
  * @remarks
- * It grows into a `PageRenderer<HTMLElement>`. Today it opens at the beginning of the chapter in which `place` lies, and uses
- * of `dress` only `columns.count`: the gap comes with W1-43 and all the rest with W1-36. {@link PagesSoFar} says what else is
- * missing.
+ * Of the dress it uses today `columns.count`, the name of the font, the size and the line spacing: the gap comes with W1-43,
+ * the files of a font with W1-37, and the rest with W1-36.
  */
-export const pageRenderer = {
-  open: (options: PagesOptions<HTMLElement>): Promise<Result<PagesSoFar>> =>
+export const pageRenderer: PageRenderer<HTMLElement> = {
+  open: (options) =>
     import("./open-pages.ts").then(
       ({ openPages }) => openPages(options),
       (cause: unknown) => ({ ok: false, error: { code: "ENGINE_NOT_LOADED", cause } }),

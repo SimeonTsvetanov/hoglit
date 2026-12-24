@@ -4,9 +4,14 @@ import type { ChapterFrameDocument } from "../vendor/foliate-js/paginator.js";
 import { cleanChapter, type CleanChapter, type StyledElement } from "./cleaning/clean-chapter.ts";
 import { cutChapter } from "./cut-chapter.ts";
 import { fitStyle } from "./page-styles.ts";
+import { findSentenceStart } from "./paragraphs.ts";
 
 /** A piece of a chapter, or a whole short one, that only waits for a frame. */
 export interface ReadyPiece {
+  /** All its text. Those of the pieces, one after another, are the text of the chapter, letter by letter. */
+  readonly text: string;
+  /** Returns the offset at which the sentence around a character begins: at its first letter, or at a space in front of it. */
+  readonly findSentenceStart: (offset: number) => number;
   /**
    * Puts a copy of the piece into a frame, in the place of what stands there.
    *
@@ -24,19 +29,22 @@ export interface ReadyPiece {
 export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): readonly ReadyPiece[] {
   const clean = cleanChapter(chapter);
   const styles = clean.styles.map(fitStyle);
+  // Without a language the browser breaks lines, hyphenates and draws Cyrillic letters by the language of the app.
+  const language = clean.root.lang === "" ? bookLanguage : clean.root.lang;
   return cutChapter(clean).map((piece) => ({
-    fill: (frame) => fillFrame(frame, { ...piece, styles }, bookLanguage),
+    text: piece.body.textContent,
+    findSentenceStart: (offset) => findSentenceStart(piece.body, offset, language),
+    fill: (frame) => fillFrame(frame, { ...piece, styles }, language),
   }));
 }
 
 function fillFrame(
   frame: ChapterFrameDocument,
   { root, body, ownStyles, styles }: CleanChapter,
-  bookLanguage: string,
+  language: string,
 ): readonly Element[] {
   const page = frame.documentElement;
-  // Without a language the browser breaks lines, hyphenates and draws Cyrillic letters by the language of the app.
-  page.lang = root.lang === "" ? bookLanguage : root.lang;
+  page.lang = language;
   page.dir = root.dir;
   page.className = root.className; // the styles of the book speak of it
   // Copied and not moved: the reader may turn back to this piece.

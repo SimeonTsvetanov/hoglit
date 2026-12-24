@@ -3,4 +3,3 @@
 // `import()` in page-renderer.ts.
 export { enginePages } from "./module.ts";
 export { pageRenderer } from "./page-renderer.ts";
-export type { PagesSoFar } from "./open-pages.ts";

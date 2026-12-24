@@ -48,25 +48,25 @@ Doors to the device and to outside services. One port, several implementations.
 
 Open files, lay out pages, play sound. No buttons, no React.
 
-| Module | State | What it does | Uses | Sends | Still to come | Switched off | Wave |
-|---|---|---|---|---|---|---|---|
-| `engine.epub` | [built](../packages/engines/src/formats/epub/) | EPUB 2/3, KEPUB | `core.contracts`, `core.text` | — | — | EPUB files do not open | 1 |
-| `engine.fb2` | planned | FB2, FB2.ZIP | `core.contracts` | — | — | FB2 files do not open | 5 |
-| `engine.mobi` | planned | MOBI, AZW3 without DRM | `core.contracts` | — | — | Kindle files do not open | 5 |
-| `engine.plain` | planned | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | — | — | Plain-text files do not open | 5 |
-| `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | — | Office documents do not open | 5 |
-| `engine.pdf` | planned | PDF through PDF.js | `core.contracts` | — | — | PDF files do not open | 5 |
-| `engine.comic` | planned | CBZ, CBR, CB7, CBT | `core.contracts` | — | — | Comics do not open | 5 |
-| `engine.audiofile` | planned | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags | `core.contracts` | — | — | Audio files do not open | 2 |
-| `engine.pages` | [built](../packages/engines/src/pages/) | Lays out flowing text in pages; themes, fonts, page turns | `core.locator`, `core.text`, `core.pagebreak` | — | `core.locator`, `core.text`, `core.pagebreak` | — | 1 |
-| `engine.fixed` | planned | Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket | `core.locator` | — | — | — | 5 |
-| `engine.marks` | planned | Draws highlights, search hits and the spoken sentence over the text | `core.locator` | — | — | — | 3 |
-| `engine.player` | planned | One audio timeline over many files; speed, silence skipping, equalizer | `core.locator`, `platform.media` | — | — | — | 2 |
-| `engine.speech` | planned | Reads sentence by sentence with a phone voice or a cloud voice | `core.text`, `core.locator`, `platform.voice`, `platform.media` | — | — | — | 3 |
-| `engine.dictionary` | planned | StarDict and dictd dictionaries, offline | `platform.storage` | — | — | — | 3 |
-| `engine.stage` | planned | Plays the hedgehog animation (Rive, dotLottie as fallback) | `core.contracts` | — | — | — | 4 |
-| `engine.jobs` | planned | Long work that survives closing the app: imports, conversion, AI | `platform.storage` | `job.changed` | — | — | 5 |
-| `engine.ai` | planned | Talks to the user's own AI provider; cost estimate first | `platform.net`, `platform.storage`, `engine.jobs` | — | — | — | 7 |
+| Module | State | What it does | Uses | Sends | Switched off | Wave |
+|---|---|---|---|---|---|---|
+| `engine.epub` | [built](../packages/engines/src/formats/epub/) | EPUB 2/3, KEPUB | `core.contracts`, `core.text` | — | EPUB files do not open | 1 |
+| `engine.fb2` | planned | FB2, FB2.ZIP | `core.contracts` | — | FB2 files do not open | 5 |
+| `engine.mobi` | planned | MOBI, AZW3 without DRM | `core.contracts` | — | Kindle files do not open | 5 |
+| `engine.plain` | planned | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | — | Plain-text files do not open | 5 |
+| `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | Office documents do not open | 5 |
+| `engine.pdf` | planned | PDF through PDF.js | `core.contracts` | — | PDF files do not open | 5 |
+| `engine.comic` | planned | CBZ, CBR, CB7, CBT | `core.contracts` | — | Comics do not open | 5 |
+| `engine.audiofile` | planned | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags | `core.contracts` | — | Audio files do not open | 2 |
+| `engine.pages` | [built](../packages/engines/src/pages/) | Lays out flowing text in pages; themes, fonts, page turns | `core.locator`, `core.text`, `core.pagebreak` | — | — | 1 |
+| `engine.fixed` | planned | Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket | `core.locator` | — | — | 5 |
+| `engine.marks` | planned | Draws highlights, search hits and the spoken sentence over the text | `core.locator` | — | — | 3 |
+| `engine.player` | planned | One audio timeline over many files; speed, silence skipping, equalizer | `core.locator`, `platform.media` | — | — | 2 |
+| `engine.speech` | planned | Reads sentence by sentence with a phone voice or a cloud voice | `core.text`, `core.locator`, `platform.voice`, `platform.media` | — | — | 3 |
+| `engine.dictionary` | planned | StarDict and dictd dictionaries, offline | `platform.storage` | — | — | 3 |
+| `engine.stage` | planned | Plays the hedgehog animation (Rive, dotLottie as fallback) | `core.contracts` | — | — | 4 |
+| `engine.jobs` | planned | Long work that survives closing the app: imports, conversion, AI | `platform.storage` | `job.changed` | — | 5 |
+| `engine.ai` | planned | Talks to the user's own AI provider; cost estimate first | `platform.net`, `platform.storage`, `engine.jobs` | — | — | 7 |
 
 ## Shell — `app/src/shell`
 

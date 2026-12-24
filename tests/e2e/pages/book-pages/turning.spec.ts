@@ -175,6 +175,8 @@ test("a turn while the host is hidden loses no place", async ({ page }) => {
   await showChapter(page, numbered(6_000));
   for (let count = 0; count < 5; count += 1) await turn(page);
   const before = await shownWords(page);
+  const readPlace = () => page.evaluate(() => window.bookPages.openedPages().shown().place);
+  const place = await readPlace();
   const hide = (isHidden: boolean) =>
     page.evaluate((hidden) => {
       document.querySelector("main")?.toggleAttribute("hidden", hidden);
@@ -183,7 +185,9 @@ test("a turn while the host is hidden loses no place", async ({ page }) => {
   await page.waitForTimeout(100);
   await turn(page);
   await hide(false);
-  await expect.poll(() => shownWords(page)).toEqual(before);
+  // Laid out anew, the page begins with the sentence in which it began.
+  await expect.poll(() => shownWords(page)).toContain(before[0]);
+  expect(await readPlace()).toEqual(place);
 });
 
 test("two pages side by side show every word once", async ({ page }) => {
@@ -213,8 +217,12 @@ test("who turns back into a chapter keeps the text he sees when the window gets 
   expect(await pageInPiece()).toBeGreaterThan(1);
   const before = await shownWords(page);
   await page.setViewportSize({ width: 300, height: 250 });
-  await expect.poll(async () => (await shownWords(page)).length).toBeLessThan(before.length / 2);
-  expect(await shownWords(page)).toContain(before[0]);
+  // Both at once: for a moment the window is already small, and its pages are still the old ones.
+  const keepsText = async (): Promise<boolean> => {
+    const words = await shownWords(page);
+    return words.length < before.length && words[0] === before[0];
+  };
+  await expect.poll(keepsText).toBe(true);
 });
 
 test("a line that hangs over from the page before takes no turn back", async ({ page }) => {

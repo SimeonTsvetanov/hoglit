@@ -45,3 +45,18 @@ function nextFrame(): Promise<number> {
     });
   });
 }
+
+/** Counts how often the engine lays the piece out during some work. */
+export async function countLayouts(work: () => Promise<unknown>): Promise<number> {
+  const paginator = document.querySelector("foliate-paginator");
+  const arrange = paginator?.arrange;
+  if (!paginator || !arrange) throw new Error("No book is open.");
+  let count = 0;
+  paginator.arrange = () => {
+    count += 1;
+    return arrange();
+  };
+  await work();
+  paginator.arrange = arrange;
+  return count;
+}

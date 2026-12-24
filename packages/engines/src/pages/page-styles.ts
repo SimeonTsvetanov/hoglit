@@ -1,18 +1,49 @@
-// The styles of a page in columns: what we set for every book, and how the styles of the book are fitted. The frame is as
-// wide as all pages together, and that is what a browser takes for the window and for a sheet of paper. Its height is that of
-// one page, so `vh` is right as it is. What no style can hold, such as a table of many columns, is made smaller in fit-boxes.ts.
+// The styles of a page in columns: what we set for every book, how the dress and a break of ours look, and how the styles of
+// the book are fitted. The frame is as wide as all pages together, and that is what a browser takes for the window and for a
+// sheet of paper. Its height is that of one page, so `vh` is right as it is. What no style can hold, such as a table of many
+// columns, is made smaller in fit-boxes.ts.
+import type { PageDress } from "@app/core/contracts";
 import { OPENED_TABLE } from "./divide-tables.ts";
 
 /** The width of one page of the window, set on the root of the frame before each layout. */
 export const PAGE_WIDTH = "--page-width";
+
+/** The element with which a page begins. Where a second one follows, a whole column stays empty. */
+export const PAGE_BREAK = "page-break";
+/** The attribute of a block with which a page begins. */
+export const BEGINS_PAGE = "data-begins-page";
 
 /** As wide as there is room, less the margins of the box itself. No calculation may hold it, so `min()` takes `100%`. */
 const WIDEST = "var(--widest)";
 /** The most that a picture has of the height of a page. The copied engine sets it before each layout (`height-of-a-picture`). */
 const PICTURE_HEIGHT = "var(--picture-height)";
 
+/**
+ * How a break of ours looks to the browser. Its lengths are those of one page: `vh` is the height of the frame, however many
+ * pages it holds. Do not try a tall `padding-top` for the empty column: on a table it makes Chromium 158 lay out columns
+ * without end, until the memory is full. And no `break-after`: when a paragraph with a margin fills its page, the element
+ * lands on the next one, and that would stay empty too.
+ *
+ * Firefox 162 knows no forced break between columns. There a margin as high as the page leaves no room for the next line, and
+ * what is left of a margin is dropped at the top of a page.
+ */
+const BREAKS = `${PAGE_BREAK} {
+    display: block !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    break-before: column !important;
+  }
+  ${PAGE_BREAK} + ${PAGE_BREAK} { height: 100vh !important; break-before: auto !important; }
+  [${BEGINS_PAGE}] { break-before: column !important; margin-top: 0 !important; }
+  @supports not (break-before: column) {
+    ${PAGE_BREAK}:not(${PAGE_BREAK} + ${PAGE_BREAK}) { margin-bottom: 100vh !important; }
+    [${BEGINS_PAGE}] { margin-top: 100vh !important; }
+  }`;
+
 /** Ours that yield to the book, and ours that do not. */
-export const OUR_STYLES: readonly [before: string, after: string] = [
+const OUR_STYLES: readonly [before: string, after: string] = [
   // A browser takes the last of these that it knows; `-moz-available` is the word of Firefox. For a picture in a table
   // fit-boxes.ts goes back to `100%`, and WebKit 26 gets it for all of them: held by its own word, a picture gets narrower there
   // and stays as high as it was.
@@ -44,8 +75,27 @@ export const OUR_STYLES: readonly [before: string, after: string] = [
   pre, td, th { overflow-wrap: anywhere !important; }
   thead, tbody, tfoot { height: auto !important; min-height: 0 !important; }
   ${OPENED_TABLE}
+  ${BREAKS}
   }`,
 ];
+
+/**
+ * Returns all styles of a page that are not of the book: those that yield to it, and those that do not.
+ *
+ * @remarks
+ * Of the dress it uses the name of the font, the size and the line spacing, and a book that sets its own keeps them. The rest
+ * comes with W1-36 and W1-37.
+ */
+export function styleOfPages({
+  font,
+  size,
+  lineSpacing,
+}: PageDress): readonly [before: string, after: string] {
+  const [before, after] = OUR_STYLES;
+  // Escaped, a name with spaces or quotes is still one name, and "serif" is still the font of the device.
+  const text = `html { font: ${String(size)}px/${String(lineSpacing)} ${CSS.escape(font.name)}; }`;
+  return [`${text}\n${before}`, after];
+}
 
 const WIDTH = `var(${PAGE_WIDTH})`;
 /** The units that measure the window by its width, and what they mean on a page whose lines run across. */

@@ -1,25 +1,27 @@
 // The page of the tests of engine.pages: a window that is nothing but the host of the pages. The specs beside it call the
 // functions below inside the browser, through `window.bookPages`.
-import type { PageDress, Publication, TurnWay } from "@app/core/contracts";
+import type { Locator, OpenPages, PageDress, Publication, TurnWay } from "@app/core/contracts";
 import {
   beginningOf,
   ESCAPE_MESSAGE,
+  findLostPlaces,
   PLAIN_DRESS,
   RENDERER_KIT,
   type RendererBench,
   valueOf,
 } from "@app/core/contracts/kit";
-import { pageRenderer, type PagesSoFar } from "@app/engines/pages";
+import { pageRenderer } from "@app/engines/pages";
 import { openPages, type Walls } from "../../../../packages/engines/src/pages/open-pages.ts";
 import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-chapter.ts";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
-import { cut } from "./cut.ts";
-import { timeToScreen, watchFrames } from "./frames.ts";
+import { cut, cutIntoSentences } from "./cut.ts";
+import { countLayouts, timeToScreen, watchFrames } from "./frames.ts";
 import { openSample } from "./open-sample.ts";
 import { prepareRaw } from "./raw-chapter.ts";
 import type { SampleFiles } from "./sample-files.ts";
 import { clean, cleanAndSearch, findChangedTexts } from "./search-cleaned.ts";
 import { listAllWords, listShownWords } from "./shown-words.ts";
+import { createWalks } from "./walks.ts";
 
 /** Which of the two walls of the module stand. The third, the policy, is put into the page by the spec. */
 export interface StandingWalls {
@@ -32,16 +34,20 @@ interface Opening {
   readonly files: SampleFiles;
   readonly chapters: readonly string[];
   readonly chapter?: number;
+  /** Where to begin, in the place of the beginning of `chapter`. */
+  readonly place?: Locator;
   readonly walls?: StandingWalls;
   /** Whether its pictures never arrive. */
   readonly isWithoutPictures?: boolean;
   readonly columnCount?: PageDress["columns"]["count"];
+  /** The size of the letters in pixels. Without it that of a browser, so that `1em` is 16 pixels in every spec. */
+  readonly size?: number;
 }
 
 const host = document.querySelector("main") ?? document.body;
 /** The page in the frame. The engine keeps it to itself; its event comes past here on its way down. */
 let frame: Document | undefined;
-let pages: PagesSoFar | undefined;
+let pages: OpenPages | undefined;
 /** What arrived, in the order in which it did: taps, links, selections, keys, messages of scripts, refusals of the policy. */
 const heard: string[] = [];
 /** What the pages have asked the book for since it was opened: the numbers of chapters, and the names of pictures. */
@@ -133,13 +139,14 @@ function openAsked({ files, chapters, isWithoutPictures = false }: Opening): Pub
 
 /** Closes what is open and shows a book from a chapter on. Without `walls` it goes through the door of the module, as the app does. */
 async function open(opening: Opening): Promise<void> {
-  const { chapter = 0, walls, columnCount = 1 } = opening;
+  const { chapter = 0, place = beginningOf(chapter), walls } = opening;
+  const { columnCount = 1, size = 16 } = opening;
   close();
   const options = {
     host,
     publication: openAsked(opening),
-    place: beginningOf(chapter),
-    dress: { ...PLAIN_DRESS, columns: { count: columnCount, gap: 0 } },
+    place,
+    dress: { ...PLAIN_DRESS, size, columns: { count: columnCount, gap: 0 } },
     onTap: (across: number) => {
       heard.push(`tap ${across.toFixed(2)}`);
       if (isTurnedByTap) void turn("forward");
@@ -169,18 +176,21 @@ function shownWords(): readonly string[] {
 
 /** Turns once, and tells whether the end of the book stands on the page. */
 async function turn(way: TurnWay): Promise<boolean> {
-  if (pages === undefined) throw new Error("No book is open.");
-  return valueOf(await pages.turn(way), "the turn").isEnd;
+  return valueOf(await openedPages().turn(way), "the turn").isEnd;
 }
 
-/** Turns until the end of the book, and returns the words of each page. */
-async function walk(): Promise<readonly (readonly string[])[]> {
-  const walked = [shownWords()];
-  for (let isEnd = false; !isEnd;) {
-    isEnd = await turn("forward");
-    walked.push(shownWords());
-  }
-  return walked;
+/** Returns the open pages, so that a spec can ask them for everything that the app can. */
+function openedPages(): OpenPages {
+  if (pages === undefined) throw new Error("No book is open.");
+  return pages;
+}
+
+/** Gives the host a share of the window, and waits until the pages stand in it. */
+async function resize(shareOf: { readonly width: number; readonly height: number }): Promise<void> {
+  host.style.width = `${String(shareOf.width * 100)}vw`;
+  host.style.height = `${String(shareOf.height * 100)}vh`;
+  // The engine hears of it before the next frame, and what follows that is done in the one after it.
+  for (let frames = 0; frames < 2; frames += 1) await new Promise(requestAnimationFrame);
 }
 
 /** Returns every word of a book as its files have it, in the way of {@link shownWords}. */
@@ -218,6 +228,7 @@ const createBench = (walls?: Walls): RendererBench => ({
       ? pageRenderer.open({ ...options, host })
       : openPages({ ...options, host }, walls),
   read: () => shownWords().join(" "),
+  resize,
   isEmpty: () => host.firstChild === null,
   listEscapes: async () => {
     const requests = await window.listOutsideRequests();
@@ -235,13 +246,22 @@ async function runPromise(promise: string, renderer: "real" | "broken"): Promise
   await check.run(createBench(renderer === "broken" ? walls : undefined));
 }
 
+/** Returns the places in chapters of a sample that the pages lose, as the promise of the kit has it. */
+const findLostPlacesIn = ({ files, chapters }: Opening): Promise<readonly string[]> =>
+  findLostPlaces(createBench(), openSample(files, chapters));
+
 const bookPages = {
+  countLayouts,
   open,
   close,
   clean,
   cleanAndSearch,
   cut,
+  cutIntoSentences,
   findChangedTexts,
+  findLostPlacesIn,
+  openedPages,
+  plainDress: PLAIN_DRESS,
   runPromise,
   pointOn,
   pressAll,
@@ -249,7 +269,7 @@ const bookPages = {
   turn,
   turnOnTap,
   listWords,
-  walk,
+  ...createWalks({ shownWords, turn }),
   shownPage,
   timeToScreen,
   watchFrames,

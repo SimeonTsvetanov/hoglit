@@ -43,7 +43,14 @@ export type TurnWay = "forward" | "back";
 
 /** What stands on the pages now. */
 export interface PagesShown {
-  /** The first letter on them: the place to keep. */
+  /**
+   * The place to keep: the beginning of the sentence with which the pages begin or in which they begin. When that sentence
+   * began far before them, or fills the whole page before, it is the first letter on them.
+   *
+   * @remarks
+   * Only `open`, `turn` and `goTo` give a new one. A new layout never does, so whoever compares two places knows whether the
+   * reader has moved.
+   */
   readonly place: Locator;
   /** Whether they hold the end of the book. */
   readonly isEnd: boolean;
@@ -55,7 +62,7 @@ export interface PagesOptions<Host> {
   readonly host: Host;
   /** It has to stay open as long as the pages. They read from it and never close it. */
   readonly publication: Publication;
-  /** Where to begin. Without it, at the beginning of the book. */
+  /** Where to begin, as {@link OpenPages.goTo} does. Without it, at the beginning of the book. */
   readonly place?: Locator | undefined;
   readonly dress: PageDress;
   /** Hears of a tap that belongs to the reading screen: where it was, from 0 at the left edge of `host` to 1 at the right. */
@@ -67,7 +74,8 @@ export interface PagesOptions<Host> {
  *
  * @remarks
  * Only `turn` and `goTo` move the place. A new size of `host` or a new dress lays the text out again, and the pages then begin
- * with the same sentence.
+ * with the place; the page before it is shorter for that. Where the text cannot be broken there, as in a row of a table, the
+ * page only holds the place.
  *
  * **Memory.** They hold the chapter that is shown, its pictures, and at most the chapters beside it, until `close`.
  */
@@ -79,7 +87,11 @@ export interface OpenPages {
    * nothing moves. After a failure, such as a damaged chapter, the old pages are still there.
    */
   readonly turn: (to: TurnWay) => Promise<Result<PagesShown>>;
-  /** Goes to a place, also one that is only nearly right. After a failure the old pages are still there. */
+  /**
+   * Goes to a place, and begins the page with it. When its words have changed or are gone, the page begins with a sentence
+   * near it, or with a word of a very long one. When the book hides the place, a page near it is shown. After a failure the
+   * old pages are still there.
+   */
   readonly goTo: (place: Locator) => Promise<Result<PagesShown>>;
   /** Changes how the pages look. Resolves when they stand in the new dress. */
   readonly wear: (dress: PageDress) => Promise<void>;

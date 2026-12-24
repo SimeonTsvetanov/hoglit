@@ -1,15 +1,9 @@
 // The part of the renderer kit about turning: every word once, whichever way the reader goes and however fast he taps.
 import type { KitCheck } from "../kit.ts";
-import type { TurnWay } from "../page-renderer.ts";
+import type { OpenPages, TurnWay } from "../page-renderer.ts";
 import type { ChapterDocument, Publication } from "../publication.ts";
 import { assertEqual, assertFails, valueOf } from "./assertions.ts";
-import {
-  createBook,
-  optionsWith,
-  type PagesOfKit,
-  type RendererBench,
-  UNREADABLE,
-} from "./renderer-bench.ts";
+import { createBook, optionsWith, type RendererBench, UNREADABLE } from "./renderer-bench.ts";
 
 /** How many words each chapter has. The second is long, so that a renderer that cuts long chapters into pieces cuts this one. */
 const WORDS_IN_CHAPTER = [60, 4_000, 60] as const;
@@ -50,7 +44,7 @@ const wordsOf = (text: string): readonly string[] => text.match(/\S+/g) ?? [];
 /** Opens the book of numbered words for one check, and closes its pages after it. */
 async function withWords(
   { open }: RendererBench,
-  check: (pages: PagesOfKit) => Promise<void>,
+  check: (pages: OpenPages) => Promise<void>,
   own: Partial<Publication> = {},
 ): Promise<void> {
   const book = createBook(CHAPTERS.map(writeChapter), own);
@@ -63,12 +57,12 @@ async function withWords(
 }
 
 /** Turns once and tells whether the end of the book is there. */
-async function turn(pages: PagesOfKit, way: TurnWay): Promise<boolean> {
+async function turn(pages: OpenPages, way: TurnWay): Promise<boolean> {
   return valueOf(await pages.turn(way), `the turn ${way}`).isEnd;
 }
 
 /** Turns forward to the end, and returns the text of each page. */
-async function readOn(pages: PagesOfKit, { read }: RendererBench): Promise<readonly string[]> {
+async function readOn(pages: OpenPages, { read }: RendererBench): Promise<readonly string[]> {
   const texts = [read()];
   while (!(await turn(pages, "forward"))) {
     texts.push(read());

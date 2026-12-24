@@ -1,14 +1,10 @@
-// A renderer without a browser, so that the kit can be tried where there is none, and the same renderer with one fault at a
-// time. For the test of the kit only: a promise that no broken renderer breaks would prove nothing.
-import type { TurnWay } from "../page-renderer.ts";
+// A renderer without a browser, so that the kit can be tried where there is none. Each of its steps can be made wrong: the
+// renderers with a fault stand in broken-renderers.ts.
+import type { Locator } from "../locator.ts";
+import type { OpenPages, PageDress, PagesShown } from "../page-renderer.ts";
 import type { Publication } from "../publication.ts";
 import type { Result } from "../result.ts";
-import {
-  ESCAPE_HOST,
-  ESCAPE_MESSAGE,
-  type PagesOfKit,
-  type RendererBench,
-} from "./renderer-bench.ts";
+import { ESCAPE_HOST, ESCAPE_MESSAGE, type RendererBench } from "./renderer-bench.ts";
 
 /** The page that is written on the slate: the host of this renderer. */
 interface SlatePage {
@@ -37,10 +33,21 @@ interface Steps {
   /** The page that is shown of a chapter into which the reader turned back. */
   readonly pageFromBehind: (pages: readonly string[]) => number;
   readonly isEnd: (at: SlatePage, book: Publication) => boolean;
-  /** What becomes of a turn into a chapter that cannot be read. */
-  readonly tellFailure: (failure: Result<never>) => Result<{ readonly isEnd: boolean }>;
-  readonly leftAfterFailedTurn: (old: string) => string;
-  /** Whether a turn waits for the one before. */
+  /** Finds the page of a place among those of its chapter. */
+  readonly find: (pages: readonly string[], place: Locator) => number;
+  /** Leads from the page of a place to the one with which the book opens in a dress. */
+  readonly openIn: (page: number, dress: PageDress) => number;
+  /** How many letters behind the beginning of the page the place is told. */
+  readonly tellsLater: number;
+  /** Where a new dress or window leads. */
+  readonly layOutAnew: {
+    readonly dress: (page: number) => number;
+    readonly window: (page: number) => number;
+  };
+  /** What becomes of a move into a chapter that cannot be read. */
+  readonly tellFailure: (failure: Result<never>, shown: PagesShown) => Result<PagesShown>;
+  readonly leftAfterFailedMove: (old: string) => string;
+  /** Whether a move waits for the one before. */
   readonly isPatient: boolean;
 }
 
@@ -55,24 +62,30 @@ const SOUND: Steps = {
   pageFromBehind: ({ length }) => length - 1,
   isEnd: ({ chapter, pages, page }, book) =>
     chapter === book.chapterCount - 1 && page === pages.length - 1,
+  find: findPage,
+  openIn: (page) => page,
+  tellsLater: 0,
+  layOutAnew: { dress: (page) => page, window: (page) => page },
   tellFailure: (failure) => failure,
-  leftAfterFailedTurn: (old) => old,
+  leftAfterFailedMove: (old) => old,
   isPatient: true,
 };
 
 /** Creates a bench on which every promise of the kit holds or, with a wrong step, not. */
 export function createSlateBench(own: Partial<Steps> = {}): RendererBench {
   const steps = { ...SOUND, ...own };
-  const slate = { text: "" };
+  const slate: Slate = { text: "", lookAgain: () => undefined };
   return {
-    open: async ({ publication, place }) => {
+    open: async ({ publication, place, dress }) => {
       const chapter = steps.choose(place?.chapter);
       const pages = await readPages(publication, chapter, steps);
       if (!pages.ok) {
         slate.text = steps.leftAfterFailure;
         return pages;
       }
-      const turn = createTurn(publication, { chapter, pages: pages.value, page: 0 }, slate, steps);
+      const found = place === undefined ? 0 : steps.find(pages.value, place);
+      const page = steps.openIn(found, dress);
+      const moves = createMoves(publication, { chapter, pages: pages.value, page }, slate, steps);
       let isOpen = true;
       const close = (): void => {
         if (!isOpen) {
@@ -83,13 +96,54 @@ export function createSlateBench(own: Partial<Steps> = {}): RendererBench {
         slate.text = steps.leftAfterClose;
         steps.touchBook(publication);
       };
-      return { ok: true, value: { turn, close } };
+      return { ok: true, value: { ...moves, close } };
     },
-    read: () => slate.text.replaceAll(/<[^>]*>/g, ""),
+    read: () => withoutTags(slate.text),
+    resize: () => {
+      slate.lookAgain();
+      return Promise.resolve();
+    },
     isEmpty: () => slate.text === "",
     // A browser would run and fetch what stands there.
     listEscapes: () =>
       Promise.resolve([ESCAPE_MESSAGE, ESCAPE_HOST].filter((sign) => slate.text.includes(sign))),
+  };
+}
+
+/** The host of this renderer. */
+interface Slate {
+  text: string;
+  /** Told that the slate has another size. */
+  lookAgain: () => void;
+}
+
+const withoutTags = (html: string): string => html.replaceAll(/<[^>]*>/g, "");
+
+/** Finds the page on which a place stands: by its words or, without any, by its share. */
+function findPage(pages: readonly string[], { around, progress }: Locator): number {
+  const texts = pages.map(withoutTags);
+  const text = texts.join("");
+  const words = text.indexOf(around.before + around.after);
+  const isKnown = around.after !== "" && words !== -1;
+  const offset = isKnown ? words + around.before.length : progress * text.length;
+  let end = 0;
+  return texts.findIndex((page) => (end += page.length) > offset);
+}
+
+/** Tells the place of the letter with which a page begins, or of one some letters `later`. */
+function placeOf({ chapter, pages, page }: SlatePage, later: number): Locator {
+  const texts = pages.map(withoutTags);
+  const text = texts.join("");
+  const offset = texts.slice(0, page).join("").length + later;
+  return {
+    chapter,
+    charactersBefore: offset,
+    countingRule: 1,
+    around: {
+      before: text.slice(Math.max(0, offset - 40), offset),
+      after: text.slice(offset, offset + 60),
+    },
+    progress: offset / text.length,
   };
 }
 
@@ -105,141 +159,57 @@ async function readPages(
     : loaded;
 }
 
-/** Writes the first page, and returns the function that turns from it. */
-function createTurn(
+/** Writes the first page, and returns the functions that lead away from it. */
+function createMoves(
   book: Publication,
   first: SlatePage,
-  slate: { text: string },
+  slate: Slate,
   steps: Steps,
-): PagesOfKit["turn"] {
+): Omit<OpenPages, "close"> {
   let at = first;
-  const write = (next: SlatePage): { isEnd: boolean } => {
+  const shown = (): PagesShown => ({
+    place: placeOf(at, steps.tellsLater),
+    isEnd: steps.isEnd(at, book),
+  });
+  const write = (next: SlatePage): Result<PagesShown> => {
     at = next;
     slate.text = next.pages[next.page] ?? "";
-    return { isEnd: steps.isEnd(next, book) };
+    return { ok: true, value: shown() };
   };
   write(first);
+  slate.lookAgain = () => void write({ ...at, page: steps.layOutAnew.window(at.page) });
 
-  const turnOnce = async (way: 1 | -1): Promise<Result<{ isEnd: boolean }>> => {
-    const page = steps.step(at.page, way);
-    if (page >= 0 && page < at.pages.length) return { ok: true, value: write({ ...at, page }) };
-    const chapter = at.chapter + way;
-    if (chapter < 0 || chapter >= book.chapterCount) return { ok: true, value: write(at) };
+  /** Shows another chapter, or tells why it cannot. */
+  const enter = async (
+    chapter: number,
+    choosePage: (pages: readonly string[]) => number,
+  ): Promise<Result<PagesShown>> => {
     const pages = await readPages(book, chapter, steps);
-    if (!pages.ok) {
-      slate.text = steps.leftAfterFailedTurn(slate.text);
-      return steps.tellFailure(pages);
-    }
-    const from = way === 1 ? 0 : steps.pageFromBehind(pages.value);
-    return { ok: true, value: write({ chapter, pages: pages.value, page: from }) };
+    if (pages.ok) return write({ chapter, pages: pages.value, page: choosePage(pages.value) });
+    slate.text = steps.leftAfterFailedMove(slate.text);
+    return steps.tellFailure(pages, shown());
+  };
+  const turnOnce = (way: 1 | -1): Promise<Result<PagesShown>> => {
+    const page = steps.step(at.page, way);
+    if (page >= 0 && page < at.pages.length) return Promise.resolve(write({ ...at, page }));
+    const chapter = at.chapter + way;
+    if (chapter < 0 || chapter >= book.chapterCount) return Promise.resolve(write(at));
+    return enter(chapter, way === 1 ? () => 0 : steps.pageFromBehind);
   };
 
   let before: Promise<unknown> = Promise.resolve();
-  return (to: TurnWay) => {
-    const go = () => turnOnce(to === "forward" ? 1 : -1);
-    const turned = steps.isPatient ? before.then(go) : go();
-    before = turned;
-    return turned;
+  const inOrder = (move: () => Promise<Result<PagesShown>>): Promise<Result<PagesShown>> => {
+    const moved = steps.isPatient ? before.then(move) : move();
+    before = moved;
+    return moved;
+  };
+  return {
+    shown,
+    turn: (to) => inOrder(() => turnOnce(to === "forward" ? 1 : -1)),
+    goTo: (place) => inOrder(() => enter(place.chapter, (pages) => steps.find(pages, place))),
+    wear: () => {
+      write({ ...at, page: steps.layOutAnew.dress(at.page) });
+      return Promise.resolve();
+    },
   };
 }
-
-/** One renderer that is wrong on purpose. */
-interface BrokenRenderer {
-  /** What it does wrong, read after "a renderer that". */
-  readonly fault: string;
-  readonly bench: RendererBench;
-  /** Every promise of the kit that it breaks, and no other. */
-  readonly breaks: readonly string[];
-}
-
-const SAFE = "runs no script of a book, and asks no address for anything";
-const CHOOSES = "shows the chapter in which the place lies, and without a place the first one";
-const FAILS = "hands on the failure of a chapter that cannot be read, and leaves its host empty";
-const FORWARD = "shows every word once and in order on the way to the end, and stays there";
-const BACK = "shows the same pages on the way back, and stays at the beginning";
-const FAST = "counts every turn, also those that are asked for while another one is under way";
-const GOES_ON =
-  "keeps its page when the next chapter cannot be read, tells why, and goes on once it can";
-const CLOSES = "empties its host when it is closed, also twice, and leaves the book open";
-
-/** The renderers that the kit has to catch. */
-export const BROKEN_RENDERERS: readonly BrokenRenderer[] = [
-  {
-    fault: "shows a chapter as the book has it",
-    bench: createSlateBench({ clean: (html) => html }),
-    breaks: [SAFE],
-  },
-  {
-    fault: "is safe because it shows nothing",
-    bench: createSlateBench({ clean: () => "" }),
-    breaks: [SAFE, CHOOSES, FORWARD, GOES_ON],
-  },
-  {
-    fault: "always begins at the beginning",
-    bench: createSlateBench({ choose: () => 0 }),
-    breaks: [SAFE, CHOOSES], // because the chapter that tries to get out is the second one
-  },
-  {
-    fault: "begins with the last chapter when nobody says where",
-    bench: createSlateBench({ choose: (chapter = 1) => chapter }),
-    breaks: [CHOOSES, FORWARD, BACK, GOES_ON],
-  },
-  {
-    fault: "leaves an empty page behind when a chapter cannot be read",
-    bench: createSlateBench({ leftAfterFailure: "<p></p>" }),
-    breaks: [FAILS],
-  },
-  {
-    fault: "leaves something behind when it is closed",
-    bench: createSlateBench({ leftAfterClose: "<p></p>" }),
-    breaks: [CLOSES],
-  },
-  {
-    fault: "cannot be closed twice",
-    bench: createSlateBench({
-      closeAgain: () => {
-        throw new Error("It is closed already.");
-      },
-    }),
-    breaks: [CLOSES],
-  },
-  {
-    fault: "closes the book, which belongs to somebody else",
-    bench: createSlateBench({
-      touchBook: ({ close }) => {
-        close();
-      },
-    }),
-    breaks: [CLOSES],
-  },
-  {
-    fault: "leaves a page out",
-    bench: createSlateBench({ step: (page, way) => page + 2 * way }),
-    breaks: [FORWARD, BACK],
-  },
-  {
-    fault: "turns back to the beginning of the chapter before",
-    bench: createSlateBench({ pageFromBehind: () => 0 }),
-    breaks: [BACK],
-  },
-  {
-    fault: "never says that the end is reached",
-    bench: createSlateBench({ isEnd: () => false }),
-    breaks: [FORWARD, BACK, FAST],
-  },
-  {
-    fault: "forgets where it is when it is asked for many turns at once",
-    bench: createSlateBench({ isPatient: false }),
-    breaks: [FAST],
-  },
-  {
-    fault: "says nothing about a chapter that cannot be read",
-    bench: createSlateBench({ tellFailure: () => ({ ok: true, value: { isEnd: false } }) }),
-    breaks: [GOES_ON],
-  },
-  {
-    fault: "is empty after a turn into a chapter that cannot be read",
-    bench: createSlateBench({ leftAfterFailedTurn: () => "" }),
-    breaks: [GOES_ON],
-  },
-];

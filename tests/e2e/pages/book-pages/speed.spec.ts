@@ -1,5 +1,5 @@
-// How fast the pages turn, in Chromium. The numbers of one computer stand in the card of engine.pages. The lines here are those
-// of docs/WAVE-1.md, W1-19.
+// How fast the pages turn and a place opens, in Chromium. The numbers of one computer stand in the card of engine.pages. The
+// lines here are those of docs/WAVE-1.md, W1-19 and W1-23.
 //
 // The computer has other work beside a test, and that makes a single measurement slow now and then. What is slow by our own
 // fault is slow each time. So a line counts as missed when it is missed in all of three tries.
@@ -8,6 +8,7 @@
 //
 // In Chromium alone, as W1-19 asks: a computer of GitHub has two processors for all browsers, and its numbers mean nothing for
 // a phone. That the other two turn at all, turning.spec.ts sees.
+import { roughPlace } from "@app/core/contracts/kit";
 import type { Page } from "@playwright/test";
 import { test } from "../../support/test.ts";
 import { CHROMIUM_ALONE, RUN } from "../../support/run-settings.ts";
@@ -134,3 +135,22 @@ for (const [name, book] of [
     );
   }
 }
+
+test("a place in a chapter with 419 pictures opens in under a second", ONLY_HERE, ({ page }) =>
+  checkLine(
+    () =>
+      page.evaluate(
+        async (opening) => {
+          const { open, shownWords, timeToScreen } = window.bookPages;
+          const took = await timeToScreen(() => open(opening));
+          return { took, words: shownWords().length };
+        },
+        {
+          files: withPictures(),
+          chapters: ["first.xhtml", "second.xhtml"],
+          place: roughPlace(1, 0.7),
+        },
+      ),
+    ({ took, words }) => took < 1_000 && words > 0,
+  ),
+);

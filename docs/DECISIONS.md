@@ -1642,3 +1642,33 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   How it was found out: Firefox 162 and 125 themselves, and WebKitGTK 2.52 in the place of Safari 26. Not checked: Safari
   17.4 itself, a phone. Taps in WebKit are a task of their own. Open, for the owner: Firefox 126 as the oldest one, for it
   was the first with `zoom`.
+- 2026-12-24 · W1-23, the same sentence. (1) The page begins with the place by a break of ours in front of it, set anew
+  before each layout and taken out again; the page before is shorter. (2) The place moves only with a turn or a jump. It
+  is the beginning of the sentence in which the page begins, or the first letter of the page when the sentence began
+  over 700 characters before or fills the page before. (3) Of two pages side by side the first one begins with it, which
+  is the left one, or the right one of a text from right to left; for that one column can stay empty. (4) A layout that
+  does not reach this is tried anew twice at most, and then the page only holds the place. (5) A `<br>` ends no
+  sentence, but is a gap in it. What stands inside a line is told by the names of the elements. (6) When the words of a
+  place have changed, the page begins with the sentence near it, or with a word of one that began over 700 characters
+  before. A letter that the book hides opens a page near it, and is never told as a place: that is the first letter of
+  the sentence that is drawn. (7) A page with only a picture has as its place the first letter behind the picture. A new
+  layout keeps the picture on the screen, a new opening begins with that letter. (8) The dress gives font name, size,
+  line spacing and columns, and yields to the book; font files, margins, colours and the rest come with W1-36 and W1-37.
+  (9) A letter that the book has moved out of its lines, such as a number in the margin or a hanging first word, is
+  looked for where the next letter stands that is not moved.
+  · (1) answer 4. (2) twenty new sizes would else add up to a way back. (3) he reads from the left. (4) a browser that
+  never comes to rest would hang. (5) verse has no full stops at its line ends, and a chapter outside the page has no
+  styles to ask. (6) no page should begin in the middle of a word. (7) a place is a letter (page 001). (8) half a
+  setting is better than none in the kit. (9) all numbers of a printed edition can lie at the end of the chapter, and
+  took the reader along.
+  Known limits: a row of a table moves only as a whole, and in Firefox no cell can be broken, so there the page only
+  holds the place; a text from top to bottom only holds it too. The break costs two pages at most in running text, and
+  in a table it can cost more. A place that a style of the book hides only in a new window is not found there. A place
+  that is asked for while the app hides the pages is found once they are drawn, but when they are hidden and shown again
+  between two frames the engine hears of neither, and the page stays empty until the next new size. In 8,162 random
+  tables in random styles the break made none endless, nor, after the review had it stand before its column and not
+  behind the last one, in 2,100 others. A float that stands in no paragraph is not known as moved, so one that hangs
+  over into the next page still leads there. A chapter that begins with more than 700 characters which the book has
+  placed itself opens where they lie. Who turns back into a chapter whose last page holds only such numbers has its
+  beginning as the place until the next turn.
+  Not checked: a phone (W1-30).

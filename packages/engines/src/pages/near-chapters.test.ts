@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import { createNearChapters, findPieceBeside, isLastPiece } from "./near-chapters.ts";
 import type { ReadyPiece } from "./prepare-chapter.ts";
 
+const createPiece = (): ReadyPiece => ({
+  text: "",
+  findSentenceStart: (offset) => offset,
+  fill: () => [],
+});
 /** Chapters of 2, 1 and 3 pieces. */
-const PIECES = [2, 1, 3].map((count) =>
-  Array.from({ length: count }, (): ReadyPiece => ({ fill: () => [] })),
-);
+const PIECES = [2, 1, 3].map((count) => Array.from({ length: count }, createPiece));
 
 /** Creates a store over a made-up book, and tells which chapters were read. */
 function createStore(own: Partial<Pick<Publication, "loadChapter">> = {}) {

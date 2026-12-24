@@ -2,6 +2,7 @@
 import type { KitCheck } from "../kit.ts";
 import type { ChapterDocument } from "../publication.ts";
 import { assertEqual, assertFails, valueOf } from "./assertions.ts";
+import { PLACE_PROMISES } from "./place-promises.ts";
 import {
   beginningOf,
   createBook,
@@ -54,10 +55,10 @@ function checkShown({ read }: RendererBench, chapter: 0 | 1): void {
 }
 
 /**
- * Everything a renderer promises so far. The promises about places come with W1-23.
+ * Everything a renderer promises.
  *
  * @example
- * it.each(RENDERER_KIT)("$promise", ({ run }) => run({ open, read, isEmpty, listEscapes }));
+ * it.each(RENDERER_KIT)("$promise", ({ run }) => run({ open, read, resize, isEmpty, listEscapes }));
  */
 export const RENDERER_KIT: readonly KitCheck<RendererBench>[] = [
   {
@@ -105,4 +106,5 @@ export const RENDERER_KIT: readonly KitCheck<RendererBench>[] = [
     },
   },
   ...TURNING_PROMISES,
+  ...PLACE_PROMISES,
 ];

@@ -233,7 +233,8 @@ the place to show.
 ### measure-again
 
 A break of ours can add a page. The engine learns it only when the browser reports the new size, which is too late for a
-turn in the same moment: the last page was left out. `measure` counts the pages at once.
+turn in the same moment: the last page was left out. `measure` counts the pages at once. Nobody calls it yet: a break before
+the place is set before the layout. The sentence rule of wave 3 sets its breaks after it.
 
 ```diff
      }

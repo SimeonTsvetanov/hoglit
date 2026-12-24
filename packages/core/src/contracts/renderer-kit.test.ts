@@ -1,7 +1,8 @@
 // The test of the kit itself: it has to catch what it promises to catch. The real renderer runs it in a browser.
 import { describe, expect, it } from "vitest";
 import { listBrokenPromises } from "./test/list-broken-promises.ts";
-import { BROKEN_RENDERERS, createSlateBench } from "./test/made-up-renderer.ts";
+import { BROKEN_RENDERERS } from "./test/broken-renderers.ts";
+import { createSlateBench } from "./test/made-up-renderer.ts";
 import { RENDERER_KIT } from "./test/renderer-kit.ts";
 
 describe("the renderer kit", () => {

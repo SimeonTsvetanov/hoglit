@@ -187,7 +187,7 @@ A plain "yes" or "no" is true of the phone and of the computer.
 | new chapter, text | short ones only | short ones; long ones on the computer only | yes | yes | cut and read ahead |
 | new chapter, 419 pictures | no | phone only | no | phone only | text first; measured by W1-19 |
 | saved place, text | yes | cannot be: it is a jump | not measured, less work than whole | cannot be | cut |
-| saved place, 419 pictures | no | cannot be | not measured | cannot be | text first; to be measured by W1-23 |
+| saved place, 419 pictures | no | cannot be | not measured | cannot be | text first; measured by W1-23: 86 ms at most in six tries, Chromium 158 on the computer |
 | turns, the sentence rule off | no: 1 slow frame, on the computer 2 | – | not measured | – | cut; measured by W1-19 |
 | turns, the sentence rule on | no | – | phone only, 60 turns | – | cut, in wave 3 |
 | fast taps, the sentence rule on | computer only | – | not measured | – | cut; to be measured in wave 3 |

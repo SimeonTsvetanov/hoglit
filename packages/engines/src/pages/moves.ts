@@ -1,0 +1,118 @@
+// Leads the reader through the book: each turn, jump and change of the dress to the right piece, and one after another.
+import type {
+  Locator,
+  OpenPages,
+  PageDress,
+  PagesShown,
+  Result,
+  TurnWay,
+} from "@app/core/contracts";
+import { findOpening, type Opening, writePlace } from "./book-places.ts";
+import {
+  findPieceBeside,
+  isLastPiece,
+  type NearChapters,
+  type PieceInBook,
+} from "./near-chapters.ts";
+
+/** Shows one piece at a time, with all that belongs to it. */
+export interface PieceViewer {
+  readonly show: (opening: Opening) => Promise<void>;
+  /** Turns inside the piece. Returns false when it ends there. */
+  readonly turn: (way: TurnWay) => Promise<boolean>;
+  readonly wear: (dress: PageDress) => void;
+  /** Tells where the reader is, or nothing once it is closed. `letter` is his place in the text of the piece. */
+  readonly where: () =>
+    { readonly at: PieceInBook; readonly letter: number; readonly isLastPage: boolean } | undefined;
+  readonly close: () => void;
+}
+
+/** The answer of a move that did not fail, also when there was nothing to do. */
+const DONE: Result<undefined> = { ok: true, value: undefined };
+
+/**
+ * Moves the reader and changes the dress, one after another: each begins where the one before has led, however fast they are
+ * asked for.
+ */
+export function createMoves(
+  viewer: PieceViewer,
+  chapters: NearChapters,
+  first: Opening,
+): Omit<OpenPages, "close"> {
+  const { shown, bring } = createTeller(viewer, chapters, first);
+  const turnOnce = async (way: TurnWay): Promise<Result<unknown>> => {
+    const now = viewer.where();
+    if (now === undefined || (await viewer.turn(way))) return DONE;
+    const beside = await findPieceBeside(now.at, way, chapters);
+    if (!beside.ok) return beside;
+    const isOpen = viewer.where() !== undefined;
+    if (beside.value !== undefined && isOpen) {
+      await bring({ at: beside.value, from: way === "forward" ? "start" : "end" });
+    }
+    return DONE;
+  };
+  const goOnce = async (place: Locator): Promise<Result<unknown>> => {
+    const opening = await findOpening(place, chapters);
+    if (!opening.ok) return opening;
+    if (viewer.where() !== undefined) await bring(opening.value);
+    return DONE;
+  };
+
+  let before: Promise<unknown> = Promise.resolve();
+  const inOrder = (move: () => Promise<Result<unknown>>): Promise<Result<PagesShown>> => {
+    const moved = before
+      .then(move)
+      .catch((error: unknown) => {
+        if (viewer.where() !== undefined) throw error;
+        return DONE; // because closing pulls the pages away under a move, and nobody waits for it any more
+      })
+      .then((done): Result<PagesShown> => (done.ok ? { ok: true, value: shown() } : done));
+    before = moved.catch(() => undefined); // because a mistake of ours in one move is told to its caller, and stops no other
+    return moved;
+  };
+  return {
+    shown,
+    turn: (way) => inOrder(() => turnOnce(way)),
+    goTo: (place) => inOrder(() => goOnce(place)),
+    wear: async (dress) => {
+      await inOrder(() => {
+        viewer.wear(dress);
+        return Promise.resolve(DONE);
+      });
+    },
+  };
+}
+
+/** Tells where the reader is, also while another piece is brought into the pages. */
+function createTeller(
+  viewer: PieceViewer,
+  chapters: NearChapters,
+  { at: firstPiece, from }: Opening,
+): Pick<OpenPages, "shown"> & { readonly bring: (opening: Opening) => Promise<void> } {
+  /** What stood on the pages when somebody last asked: the answer once they are closed, and while a piece is on its way. */
+  let last: PagesShown = {
+    place: writePlace(firstPiece, typeof from === "number" ? from : 0),
+    isEnd: false,
+  };
+  /** Whether a piece is on its way into the pages. Until it stands there, nobody knows where in it the reader is. */
+  let isArriving = false;
+  const shown = (): PagesShown => {
+    const now = isArriving ? undefined : viewer.where();
+    if (now !== undefined) {
+      const isEnd = now.isLastPage && isLastPiece(now.at, chapters);
+      last = { place: writePlace(now.at, now.letter), isEnd };
+    }
+    return last;
+  };
+
+  const bring = async (opening: Opening): Promise<void> => {
+    shown(); // keeps where the reader still is: the answer until the piece stands on the pages
+    isArriving = true;
+    try {
+      await viewer.show(opening);
+    } finally {
+      isArriving = false;
+    }
+  };
+  return { shown, bring };
+}

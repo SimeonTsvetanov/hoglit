@@ -1,7 +1,7 @@
 // What a chapter looks like when it stands in its frame, and what is left when it is closed.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { showChapter } from "./made-up-chapter.ts";
+import { chapterOf, showChapter } from "./made-up-chapter.ts";
 import { openPage } from "./open-page.ts";
 import { readSampleFiles } from "./sample-files.ts";
 
@@ -173,6 +173,28 @@ test("the styles of the book are used, from its sheets in their order and on its
     return { color, marginLeft, paddingTop: defaultView.getComputedStyle(body).paddingTop };
   });
   expect(styles).toEqual({ color: "rgb(1, 2, 3)", marginLeft: "7px", paddingTop: "5px" });
+});
+
+test("the dress gives font, size and line spacing, and the book has the last word", async ({
+  page,
+}) => {
+  await showChapter(
+    page,
+    chapterOf('<p>Sea</p><p style="font: 12px serif; line-height: 30px">Sand</p>'),
+  );
+  const looks = await page.evaluate(async () => {
+    const { openedPages, plainDress, shownPage } = window.bookPages;
+    const font = { name: "My 'own\" font", files: [] };
+    await openedPages().wear({ ...plainDress, font, size: 20, lineSpacing: 1.5 });
+    return [...shownPage().querySelectorAll("p")].map((paragraph) => {
+      const { fontFamily, fontSize, lineHeight } = getComputedStyle(paragraph);
+      return [fontFamily.replaceAll("\\", ""), fontSize, lineHeight];
+    });
+  });
+  expect(looks).toEqual([
+    [`"My 'own" font"`, "20px", "30px"],
+    ["serif", "12px", "30px"],
+  ]);
 });
 
 test("the frame of the app is locked", async ({ page }) => {

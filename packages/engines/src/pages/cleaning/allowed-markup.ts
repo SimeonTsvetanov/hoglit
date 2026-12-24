@@ -1,6 +1,7 @@
 // What a chapter may bring: elements and attributes. Everything that is not named here is taken out. Nothing on these lists
 // runs a script or makes the browser fetch something; keep it so when you add a name. The one exception: an attribute of a
 // drawing can hold an address, so `isAllowedAttribute` looks at its value too.
+import { namesIn } from "../names-in.ts";
 import { hasNoAddress } from "./allowed-styles.ts";
 import { isNestedTooDeep } from "./nesting-depth.ts";
 
@@ -9,9 +10,6 @@ interface AllowedNames {
   readonly elements: ReadonlySet<string>;
   readonly attributes: ReadonlySet<string>;
 }
-
-/** Turns a list with spaces between its names into a set. */
-const namesIn = (list: string): ReadonlySet<string> => new Set(list.trim().split(/\s+/));
 
 /**
  * Allowed on every element. `name` is missing on purpose: `<img name="body">` would stand in the place of `document.body`,

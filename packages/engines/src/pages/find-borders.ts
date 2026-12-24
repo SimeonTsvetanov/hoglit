@@ -1,9 +1,8 @@
 // Finds the blocks of a long chapter before which it is cut. The cutting itself is in cut-chapter.ts.
+import { namesIn } from "./names-in.ts";
 
 /** About how many characters a piece has. A chapter that is not longer stays whole. */
 const PIECE_LENGTH = 15_000;
-
-const namesIn = (list: string): ReadonlySet<string> => new Set(list.trim().split(/\s+/));
 
 /** What may begin a piece: a block of its own. Not `dd`, which explains the `dt` before it. */
 const BLOCKS = namesIn(`
@@ -16,7 +15,8 @@ const HOLDERS = namesIn("article aside blockquote center div footer main nav sec
 const LISTS = namesIn("dl menu ol ul");
 
 const HEADINGS = "h1, h2, h3, h4, h5, h6, hgroup";
-const DRAWN = "[data-picture], svg";
+/** Finds what the reader sees though it is no text: a picture of the book, also one on its way, and a drawing. */
+export const DRAWN = "[data-picture], svg";
 
 /** The gap between two blocks, where a piece may begin. */
 interface Border {
@@ -81,11 +81,13 @@ function isCutInside({ localName, textContent, children }: Element): boolean {
   return isLongEnough && [...children].some((child) => BLOCKS.has(child.localName));
 }
 
-/** Tells whether there is a letter or a picture in it. */
+/** Tells whether there is a letter or a picture in a node, also in one of the frame. */
 export function canBeSeen(node: Node): boolean {
-  if (node instanceof Comment) return false;
+  if (node.nodeType === Node.COMMENT_NODE) return false;
   if (/\S/.test(node.textContent ?? "")) return true;
-  return node instanceof Element && (node.matches(DRAWN) || node.querySelector(DRAWN) !== null);
+  if (node.nodeType !== Node.ELEMENT_NODE) return false;
+  const element = node as Element; // because of its type; the frame has classes of its own, so `instanceof` would say no
+  return element.matches(DRAWN) || element.querySelector(DRAWN) !== null;
 }
 
 /** Tells whether the last thing in a block is a heading, also one in a box of its own. */

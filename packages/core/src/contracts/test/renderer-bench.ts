@@ -1,24 +1,23 @@
 // What the kit of the page engines works with: the renderer that is tried, and a book for it.
 import type { Locator } from "../locator.ts";
-import type { OpenPages, PageDress, PagesOptions, PagesShown, TurnWay } from "../page-renderer.ts";
+import type { OpenPages, PageDress, PagesOptions } from "../page-renderer.ts";
 import type { ChapterDocument, Publication } from "../publication.ts";
 import type { Failure, Result } from "../result.ts";
-
-/** What the kit uses of the pages today. W1-23 adds the rest of `OpenPages`. */
-export interface PagesOfKit extends Pick<OpenPages, "close"> {
-  readonly turn: (to: TurnWay) => Promise<Result<Pick<PagesShown, "isEnd">>>;
-}
 
 /** One renderer with a host for it, and eyes for the kit, which knows no browser. */
 export interface RendererBench {
   /**
-   * Opens a book with the renderer, each time in the same host, which is empty at first and as large as a page.
-   *
-   * The kit uses of the pages only what is named here, so a renderer can be tried before it does everything.
+   * Opens a book with the renderer, each time in the same host, which is empty at first and as large as a page: some hundred
+   * letters in the size of {@link PLAIN_DRESS}.
    */
-  readonly open: (options: Omit<PagesOptions<never>, "host">) => Promise<Result<PagesOfKit>>;
+  readonly open: (options: Omit<PagesOptions<never>, "host">) => Promise<Result<OpenPages>>;
   /** Returns the text that can be read on the pages now, and nothing of the pages before and after. */
   readonly read: () => string;
+  /**
+   * Gives the host another size and waits until the pages stand in it. Each share is one of the size at the beginning, from 0
+   * to 1.
+   */
+  readonly resize: (shareOf: { readonly width: number; readonly height: number }) => Promise<void>;
   /** Tells whether nothing is left in the host. */
   readonly isEmpty: () => boolean;
   /**
@@ -71,9 +70,12 @@ export function createBook(
 }
 
 /** Returns the place at the beginning of a chapter. */
-export function beginningOf(chapter: number): Locator {
+export const beginningOf = (chapter: number): Locator => roughPlace(chapter, 0);
+
+/** Returns a place without words, which only says how far into a chapter it lies, from 0 to 1: as a slider would. */
+export function roughPlace(chapter: number, progress: number): Locator {
   const around = { before: "", after: "" };
-  return { chapter, charactersBefore: 0, countingRule: 1, around, progress: 0 };
+  return { chapter, charactersBefore: 0, countingRule: 1, around, progress };
 }
 
 /** Returns the options to open a book from its beginning. */

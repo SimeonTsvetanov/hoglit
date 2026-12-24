@@ -113,7 +113,7 @@ list. Interface names other than `BookOpener` and `PageRenderer` are working nam
 | To add… | Socket | Goes in | Proven by |
 |---|---|---|---|
 | a book format | `BookOpener` | `engines/formats/<format>/` | opener kit + its files on the sample shelf |
-| a way to lay out pages | `PageRenderer` | `engines/<name>/`, a module such as `engines/pages/` | renderer kit: nothing of a book runs or asks for anything outside; every word is shown once, there and back, and no turn is lost; from W1-23 on every place survives a new font and size |
+| a way to lay out pages | `PageRenderer` | `engines/<name>/`, a module such as `engines/pages/` | renderer kit: nothing of a book runs or asks for anything outside; every word is shown once, there and back, and no turn is lost; every place survives a new font, size and window |
 | a sound format | `AudioSource` | `engines/audiofile/` | sound kit: length, chapters, jump to any second |
 | a voice | `SpeechProvider` | `engines/speech/<provider>/` | voice kit: speaks, stops, reports the word |
 | an AI service | `AiProvider` | `engines/ai/<provider>/` | provider kit against recorded answers |

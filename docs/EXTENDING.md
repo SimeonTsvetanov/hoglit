@@ -904,7 +904,8 @@ Without step 1, pnpm test packages/platform/src/storage/teapot says: No test fil
 
 **When.** Books are to be shown in another way: as fixed pages, as one long page, or by another engine in the place of ours.
 A renderer gets a `Publication`, whatever the format of the file, and an element to fill. The example shows a chapter as
-plain text, and each turn brings another one. A real one to read: [open-pages.ts](../packages/engines/src/pages/open-pages.ts).
+plain text, from the place on, and each turn brings another one. A real one to read:
+[open-pages.ts](../packages/engines/src/pages/open-pages.ts).
 
 **Step 1.** It is a module of its own, so it begins as every module does: its line in the module plan and its word in the
 glossary.
@@ -912,7 +913,7 @@ glossary.
 ```diff
 +++ docs/architecture/modules.mjs
    // ── Engines ───────────────────────────────────────────────────────────────
-+  m('engine.scroll', 'Shows a book as one long page', ['core.contracts']),
++  m('engine.scroll', 'Shows a book as one long page', ['core.locator']),
 ```
 
 ```diff
@@ -928,65 +929,77 @@ glossary.
 pnpm new:module engine.scroll
 ```
 
-**Step 3.** The renderer, its line in the door and its line on the card. It trusts no book, whoever opened it: here
-everything becomes plain text, in which nothing can run. A renderer that shows the HTML of a chapter needs the three walls
-of `engine.pages`.
+**Step 3.** The renderer, what it needs, its line in the door and its line on the card. It trusts no book, whoever opened
+it: here everything becomes plain text, in which nothing can run. A renderer that shows the HTML of a chapter needs the
+three walls of `engine.pages`.
 
 ```diff
 +++ packages/engines/src/scroll/scroll-renderer.ts
-+// Shows each chapter as plain text, one long page.
-+import type { OpenPages, PagesOptions, PagesShown, Result, TurnWay } from "@app/core/contracts";
++// Shows each chapter as plain text, one long page. The beginning of the page is the place, so it shows the text from there on.
++import type { Locator, PageRenderer, PagesShown, Result } from "@app/core/contracts";
++import { findPlace, writeLocator } from "@app/core/locator";
 +
 +/** What the renderer needs of the element it fills. */
 +type TextHost = Pick<HTMLElement, "textContent">;
 +
-+type Shown = Pick<PagesShown, "isEnd">;
++/** What a chapter has beside its text. */
++const NO_TEXT = /<(script|style|title)\b.*?<\/\1>|<[^>]*>/gs;
 +
-+/** What of `OpenPages` is built. */
-+interface ScrollPages extends Pick<OpenPages, "close"> {
-+  readonly turn: (to: TurnWay) => Promise<Result<Shown>>;
-+}
-+
-+/** Shows a book as one long page. It grows into a `PageRenderer<TextHost>`; the compiler then names what is missing. */
-+export const scrollRenderer = {
-+  open: async ({
-+    host,
-+    publication,
-+    place,
-+  }: PagesOptions<TextHost>): Promise<Result<ScrollPages>> => {
-+    let at = place?.chapter ?? 0;
++/** Shows a book as one long page. */
++export const scrollRenderer: PageRenderer<TextHost> = {
++  open: async ({ host, publication, place }) => {
 +    let isOpen = true;
-+    // Enough for an example that runs without a browser: `&amp;` stays as it is written. A real renderer lets the browser
-+    // read the chapter, `new DOMParser().parseFromString(html, "text/html")`, and takes what it needs from the document.
-+    const noText = /<(script|style|title)\b.*?<\/\1>|<[^>]*>/gs;
-+    const show = async (chapter: number): Promise<Result<Shown>> => {
-+      if (chapter >= 0 && chapter < publication.chapterCount) {
-+        const loaded = await publication.loadChapter(chapter);
-+        if (!loaded.ok) return loaded;
-+        if (isOpen) {
-+          at = chapter;
-+          host.textContent = loaded.value.html.replaceAll(noText, " ");
-+        }
-+      }
-+      return { ok: true, value: { isEnd: at === publication.chapterCount - 1 } };
++    const show = async (chapter: number, at?: Locator): Promise<Result<PagesShown>> => {
++      const loaded = await publication.loadChapter(chapter);
++      if (!loaded.ok) return loaded;
++      // Enough for an example that runs without a browser: `&amp;` stays as it is written. A real renderer lets the browser
++      // read the chapter, `new DOMParser().parseFromString(html, "text/html")`, and takes what it needs from the document.
++      const text = loaded.value.html.replaceAll(NO_TEXT, " ").trim();
++      const offset = at === undefined ? 0 : findPlace(text, at).offset;
++      if (isOpen) host.textContent = text.slice(offset);
++      const isEnd = chapter === publication.chapterCount - 1;
++      return { ok: true, value: { place: writeLocator(text, { chapter, offset }), isEnd } };
 +    };
-+    const first = await show(at);
++    const first = await show(place?.chapter ?? 0, place);
 +    if (!first.ok) return first;
++    let shown = first.value;
 +
-+    // One turn after another, however fast they are asked for.
++    // One move after another, however fast they are asked for.
 +    let before: Promise<unknown> = Promise.resolve();
-+    const turn = (to: TurnWay): Promise<Result<Shown>> => {
-+      const turned = before.then(() => show(at + (to === "forward" ? 1 : -1)));
-+      before = turned;
-+      return turned;
++    const move = (choose: () => Promise<Result<PagesShown>>): Promise<Result<PagesShown>> => {
++      const moved = before.then(choose).then((result) => {
++        if (result.ok) shown = result.value;
++        return result;
++      });
++      before = moved;
++      return moved;
 +    };
-+    const close = (): void => {
-+      isOpen = false;
-+      host.textContent = "";
++    return {
++      ok: true,
++      value: {
++        shown: () => shown,
++        turn: (to) =>
++          move(() => {
++            const chapter = shown.place.chapter + (to === "forward" ? 1 : -1);
++            const isInBook = chapter >= 0 && chapter < publication.chapterCount;
++            return isInBook ? show(chapter) : Promise.resolve({ ok: true, value: shown });
++          }),
++        goTo: (to) => move(() => show(to.chapter, to)),
++        wear: () => Promise.resolve(), // because plain text has the look of the page around it
++        close: () => {
++          isOpen = false;
++          host.textContent = "";
++        },
++      },
 +    };
-+    return { ok: true, value: { turn, close } };
 +  },
 +};
+```
+
+```diff
++++ packages/engines/src/scroll/module.ts
+-  needs: ["core.contracts"],
++  needs: ["core.contracts", "core.locator"],
 ```
 
 ```diff
@@ -1015,6 +1028,7 @@ page like [book-pages](../tests/e2e/pages/book-pages/page.ts), whose bench hears
 +  return {
 +    open: (options) => scrollRenderer.open({ ...options, host }),
 +    read: () => host.textContent,
++    resize: () => Promise.resolve(), // because a text without a layout has no size
 +    isEmpty: () => host.textContent === "",
 +    listEscapes: () => Promise.resolve([]), // because no text runs or asks for anything
 +  };
@@ -1025,8 +1039,7 @@ page like [book-pages](../tests/e2e/pages/book-pages/page.ts), whose bench hears
 +});
 ```
 
-**You write** the rest of `OpenPages`, and what every `TODO(engine.scroll)` asks for. Which renderer shows a book is decided
-by the reading screen.
+**You write** what every `TODO(engine.scroll)` asks for. Which renderer shows a book is decided by the reading screen.
 
 **Proof.**
 

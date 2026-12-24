@@ -10,7 +10,7 @@ the sockets for engines. A misspelt module name (`feature.nots`) compiles; an un
 - `OpensBooks` in the manifest of an engine, `BookOpener`, `Publication`: from a `BookFile`, known by its `FIRST_BYTES`, to an
   opened book. `PageRenderer`: shows one. `definePort`: a port as a value. `createSubscribers`: the list behind `subscribe`.
 - `KitCheck`: one promise of a kit. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `RENDERER_KIT` with `ESCAPE_HOST`,
-  `ESCAPE_MESSAGE`, `PLAIN_DRESS`, `beginningOf`; `valueOf`, `assertEqual`, `assertFails`, `assertRejects`, `listBrokenPromises`; for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
+  `ESCAPE_MESSAGE`, `PLAIN_DRESS`, `beginningOf`, `roughPlace`, and `findLostPlaces` for a book of your own; `valueOf`, `assertEqual`, `assertFails`, `assertRejects`, `listBrokenPromises`; for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
 - `Result`, `Failure`, `ERROR_CODES`, `VALUES_IN_WORDS`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, their words, their values.
 - `defineWords`: the texts of a module. `defineRecord`, `defineFact`: kinds of stored records, each with its `check`. Fields:
   `filledTextField`, `wholeNumberField`, `refusalOf`. Shared: `Locator`, `Edition`, `Session`, `locatorField`, `EDITION_FIELDS`, `SESSION_FIELDS`.
@@ -27,9 +27,8 @@ None: it is a rule of the core and every module needs it.
 ## How to extend it
 - **An event:** its row in `EVENTS` and its line in `docs/GLOSSARY.md`; a sender and a listener in `docs/architecture/modules.mjs`
   and the manifests; `pnpm generate`. **A field of a payload:** optional; after a release any other change is a new event.
-- **A promise of every format:** in `test/opener-kit.ts`, with an opener in `test/broken-openers.ts` for each check. A file it
-  needs is a field of `OpenerBench`. **A format:** its sound file joins the `foreign` of
-  the others. **Of every renderer:** in `test/renderer-kit.ts`, or `turning-promises.ts` beside it, with a broken one. **Another socket:** its own file, named in `test/kit.ts`.
+- **A promise of every format:** `test/opener-kit.ts`, broken openers in `broken-openers.ts`, files in `OpenerBench`. **A format:** its sound file joins the `foreign` of the others.
+  **A promise of every renderer:** `renderer-kit.ts`, `turning-promises.ts` or `place-promises.ts`, broken ones in `broken-renderers.ts`. **A socket:** a file named in `kit.ts`.
 - **A manifest field:** in `manifest.ts`, for every layer or for one. Without `?` the compiler lists the manifests to edit.
 - **A layer:** its row in `LayersNeededBy` (`layers.ts`). **A language:** its code in `APP_LANGUAGES` (`errors.ts`). The compiler lists what is missing.
 - **An error code:** one row in `ERROR_CODES` (`errors.ts`), with the module that can fail; for a value in its words one in `VALUES_IN_WORDS`. `pnpm test` names the texts.
