@@ -49,7 +49,7 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: trial-key-1
-      - run: ./gradlew lintTrial assembleDebug assembleTrial --console=plain --continue
+      - run: ./gradlew assembleDebug assembleTrial --console=plain
         working-directory: android
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
@@ -61,6 +61,12 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - run: android/try-on-emulator.sh
         timeout-minutes: 15
+      # After the emulator, and also when that has found something: so one run tells all that is wrong.
+      - run: ./gradlew lintTrial --console=plain
+        if: "!cancelled()"
+        working-directory: android
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       # Small pictures of the emulator in the log, on a branch only: nobody else sees them, and the log is the one place that
       # can be read without a phone. Cut a block out and decode it as Base64 to look at it.
       - if: always() && github.ref != 'refs/heads/main'

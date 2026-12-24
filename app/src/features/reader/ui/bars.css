@@ -81,10 +81,25 @@
     font-weight: 600;
   }
 
-  /* With large letters there is room for one line: where one is, and else what one reads. */
+  /* With large letters there is room for one name: where one is, and else what one reads. It wraps, and the bar grows over
+     the page for as long as it is shown. */
   @container page (width < 17rem) {
     .reader-bar-title:not(:only-child) {
       display: none;
+    }
+    .reader-bar--upper {
+      block-size: auto;
+      min-block-size: calc(var(--page-safe-top) + var(--reader-margin));
+    }
+    .reader-bar-names {
+      max-block-size: 40cqb;
+      overflow: hidden auto;
+
+      & > p {
+        overflow: visible;
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
     }
   }
 
