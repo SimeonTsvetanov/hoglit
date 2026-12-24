@@ -888,6 +888,122 @@ pnpm structure
 Without step 1, pnpm test packages/platform/src/storage/teapot says: No test files found
 ```
 
+### A way to lay out pages
+
+**When.** Books are to be shown in another way: as fixed pages, as one long page, or by another engine in the place of ours.
+A renderer gets a `Publication`, whatever the format of the file, and an element to fill. The example shows a chapter as
+plain text. A real one to read: [open-chapter.ts](../packages/engines/src/pages/open-chapter.ts).
+
+**Step 1.** It is a module of its own, so it begins as every module does: its line in the module plan and its word in the
+glossary.
+
+```diff
++++ docs/architecture/modules.mjs
+   // ── Engines ───────────────────────────────────────────────────────────────
++  m('engine.scroll', 'Shows a book as one long page', ['core.contracts']),
+```
+
+```diff
++++ docs/GLOSSARY.md
+ | Word | Modules | Meaning |
+ |---|---|---|
++| scroll | `engine.scroll` | shows a book as one long page |
+```
+
+**Step 2.** The draft.
+
+```sh
+pnpm new:module engine.scroll
+```
+
+**Step 3.** The renderer, its line in the door and its line on the card. It trusts no book, whoever opened it: here
+everything becomes plain text, in which nothing can run. A renderer that shows the HTML of a chapter needs the three walls
+of `engine.pages`.
+
+```diff
++++ packages/engines/src/scroll/scroll-renderer.ts
++// Shows a chapter as plain text, one long page.
++import type { OpenPages, PagesOptions, Result } from "@app/core/contracts";
++
++/** What the renderer needs of the element it fills. */
++type TextHost = Pick<HTMLElement, "textContent">;
++
++/** Shows a book as one long page. It grows into a `PageRenderer<TextHost>`; the compiler then names what is missing. */
++export const scrollRenderer = {
++  open: async ({
++    host,
++    publication,
++    place,
++  }: PagesOptions<TextHost>): Promise<Result<Pick<OpenPages, "close">>> => {
++    const chapter = await publication.loadChapter(place?.chapter ?? 0);
++    if (!chapter.ok) return chapter;
++    // Enough for an example that runs without a browser: `&amp;` stays as it is written. A real renderer lets the browser
++    // read the chapter, `new DOMParser().parseFromString(html, "text/html")`, and takes what it needs from the document.
++    const noText = /<(script|style|title)\b.*?<\/\1>|<[^>]*>/gs;
++    host.textContent = chapter.value.html.replaceAll(noText, " ");
++    const close = (): void => {
++      host.textContent = "";
++    };
++    return { ok: true, value: { close } };
++  },
++};
+```
+
+```diff
++++ packages/engines/src/scroll/index.ts
+ export { engineScroll } from "./module.ts";
++export { scrollRenderer } from "./scroll-renderer.ts";
+```
+
+```diff
++++ packages/engines/src/scroll/README.md
+ - `engineScroll`: the manifest.
++- `scrollRenderer`: shows a chapter as plain text.
+```
+
+**Step 4.** Its test, which runs the kit of the renderers on it. This one needs no browser. For one that does, make a test
+page like [book-pages](../tests/e2e/pages/book-pages/page.ts), whose bench hears every script and every request.
+
+```diff
++++ packages/engines/src/scroll/scroll-renderer.test.ts
++import { RENDERER_KIT, type RendererBench } from "@app/core/contracts/kit";
++import { scrollRenderer } from "@app/engines/scroll";
++import { describe, it } from "vitest";
++
++function createBench(): RendererBench {
++  const host = { textContent: "" };
++  return {
++    open: (options) => scrollRenderer.open({ ...options, host }),
++    read: () => host.textContent,
++    isEmpty: () => host.textContent === "",
++    listEscapes: () => Promise.resolve([]), // because no text runs or asks for anything
++  };
++}
++
++describe("the renderer that shows one long page", () => {
++  it.each(RENDERER_KIT)("$promise", ({ run }) => run(createBench()));
++});
+```
+
+**You write** the rest of `OpenPages`, and what every `TODO(engine.scroll)` asks for. Which renderer shows a book is decided
+by the reading screen.
+
+**Proof.**
+
+```sh
+pnpm test packages/engines/src/scroll
+pnpm typecheck
+pnpm docs:check
+pnpm structure
+```
+
+**Forgotten.** Nothing turns red without step 4: a renderer that nobody tries is not missed.
+
+```text
+Without step 1, pnpm new:module engine.scroll says: engine.scroll is not in
+Without step 3, pnpm typecheck says: scrollRenderer
+```
+
 ### A server route
 
 **When.** The app has to ask our server for something new. A route is one address and what it answers. A real one to read:
@@ -1280,13 +1396,11 @@ Without step 8, pnpm generate --check says: docs/MODULES.md
 
 ## What comes later
 
-These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. The interface of the first one is there, `PageRenderer`; the
-others come with the first module that needs them. When the module in the table is built,
-`pnpm test:recipes` is red until its recipe stands above.
+These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. They come with the first module that needs them. When the module
+in the table is built, `pnpm test:recipes` is red until its recipe stands above.
 
 | Socket | Comes with | Wave |
 |---|---|---|
-| A way to lay out pages | `engine.pages` | 1 |
 | A statistic | `core.metrics` | 1 |
 | A sound format | `engine.audiofile` | 2 |
 | A voice | `engine.speech` | 3 |

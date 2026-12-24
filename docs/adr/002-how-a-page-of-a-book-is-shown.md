@@ -55,9 +55,11 @@ Three walls stand between a book and the reader, and each was also tried without
 | **The locked frame** | the chapter stands in a frame that may run no script (`sandbox` without `allow-scripts`) | 0 scripts, but requests leave |
 | **The policy** | the browser refuses what our page did not allow (Content Security Policy) | 0 scripts, 0 requests |
 
-The last column is from the tests on the computer; without any wall the scripts run and the requests leave. The phone
-tried the three below. In each 0 scripts ran, 0 requests left for another address, and the page stayed where it was; the
-computer gave the same numbers.
+The last column is from the tests on the computer; without any wall the scripts run and the requests leave. W1-14 found
+later that Chromium still opens a connection to the server of a link, an `<iframe>` or a `refresh` before the policy
+refuses the request, so that server can see a visit. Only the cleaning stops that. The phone tried the three below. In
+each 0 scripts ran, 0 requests left for another address, and the page stayed where it was; the computer gave the same
+numbers.
 
 | What stood on the phone | What the browser had to refuse |
 |---|---|

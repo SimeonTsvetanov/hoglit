@@ -179,7 +179,7 @@ builds.
 | `first-look.ts` | builds the script of the first look and links it from the app's page; while developing, `/first-look.js` | the script does not build |
 | `load-again.ts` | puts `app/src/load-again.ts` before everything else in the page, as a file of its own: "A new version" below | — |
 | `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` of the app's page in every language, from the word files | the page has no such place, or a text is missing |
-| `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
+| `security-policy.ts` | puts the policy before everything else in the page: only our own files, and pictures from memory for the books; no inline script or style | — |
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `offline.ts` | builds the service worker with the list of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the kept files together weigh more than 300 KB (gzip) |
 

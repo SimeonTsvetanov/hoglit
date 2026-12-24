@@ -1456,3 +1456,29 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   in another way: on GitHub 15 of the tests passed, and each turned red with "Expected to fail, but passed", as the list
   promises. The other two were left out as hanging and run there next. **An exception is written from what the browser of
   the tests did, not from a relative of it.** Safari itself is still not tried.
+  Open, for W1-20: two windows that import the same file while one of them clears up (its lock); an arrival that stays
+  after a refusal, because the storage could not even remove: alone it names the file a second time, with whole bytes it
+  brings a refused book to the shelf. No task counts the outline yet.
+- 2026-12-23 · W1-14, a chapter behind three walls. (1) The cleaning lives in `engine.pages`, takes whatever an opener
+  gives, and works by our own lists, not by DOMPurify, which the forge asks for. (2) An element that is not on the list
+  goes and its text stays; `name` goes from every element. (3) The browser reads the styles of a book, and what it
+  understood is judged and written anew: only rules for elements, `@media` and `@supports` stay, and no value with an
+  unknown function. Styles with more than 10 brackets in each other are left out unread, because depth can kill the
+  browser or hold it for minutes, and so are those that hide the name of an address (`u\72l(`). A rule inside a rule for
+  elements goes too: a book that writes its styles in that way loses them. (4) A link has no address and leads nowhere; a
+  tap on it is an ordinary tap. The click that selects, and a tap, Enter or Space on a `<summary>`, are not told. (5)
+  `open` gives only `close` until W1-19 and W1-23 build the rest (`PagesSoFar`). (6) The walls are an argument of
+  `openChapter` for tests, and a test forbids `frame-scripts` in everything that ships. (7) The kit of renderers has four
+  promises, not one. (8) The policy alone gives 0 scripts and 0 requests, and yet Chromium opens a connection to the
+  server of a link, an `<iframe>` or a `refresh` before it refuses it, so the server can see that somebody came. Only the
+  cleaning stops that, and no book is shown without it.
+  · (1) one place can be tested as a whole, and a careless opener harms nobody; no new dependency, the styles have to be
+  judged by us anyway, and two more walls stand behind it. (2) places are counted in the letters of the text; an element
+  named `body` hides the real one from a script. (3) a text of our own would miss a way of writing an address, such as
+  `u\72l(`. Of 512 style sheets of web apps none goes deeper than 9. Rules inside each other multiply their names: 400
+  letters in nine levels held Chromium for more than 20 seconds. (4) what a link does is not decided yet, and an address
+  that is not there cannot be opened by mistake. (5) a half-built method would lie. (6) only so can each wall be tried
+  alone. (7) three of them cost nothing now, and every later renderer needs them. (8) found by a proxy that the tests put
+  in the way of the browser; no word of the policy helps, `frame-src` is refused already.
+  Not checked: Firefox and WebKit, which run on GitHub. Should a tap not arrive in WebKit (its bug 218086), Moni gets the
+  question about Safari of `docs/WAVE-1.md` §2.

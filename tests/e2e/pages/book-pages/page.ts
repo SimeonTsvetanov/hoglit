@@ -1,0 +1,245 @@
+// The page of the tests of engine.pages: a window that is nothing but the host of the pages. The specs beside it call the
+// functions below inside the browser, through `window.bookPages`.
+import type { ChapterDocument, Publication } from "@app/core/contracts";
+import {
+  beginningOf,
+  ESCAPE_MESSAGE,
+  PLAIN_DRESS,
+  RENDERER_KIT,
+  type RendererBench,
+  valueOf,
+} from "@app/core/contracts/kit";
+import { pageRenderer, type PagesSoFar } from "@app/engines/pages";
+import { cleanChapter } from "../../../../packages/engines/src/pages/clean-chapter.ts";
+import { openChapter, type Walls } from "../../../../packages/engines/src/pages/open-chapter.ts";
+import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-chapter.ts";
+import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
+import { openSample } from "./open-sample.ts";
+import { prepareRaw } from "./raw-chapter.ts";
+import type { SampleFiles } from "./sample-files.ts";
+
+/** Which of the two walls of the module stand. The third, the policy, is put into the page by the spec. */
+export interface StandingWalls {
+  readonly isCleaned: boolean;
+  readonly isFrameLocked: boolean;
+}
+
+/** A chapter to open, and the walls around it. */
+interface Opening {
+  readonly files: SampleFiles;
+  readonly chapters: readonly string[];
+  readonly chapter?: number;
+  readonly walls?: StandingWalls;
+  /** Whether its pictures never arrive. */
+  readonly isWithoutPictures?: boolean;
+}
+
+const NO_PICTURE: Pick<Publication, "loadPicture"> = {
+  loadPicture: () => new Promise(() => undefined),
+};
+
+const host = document.querySelector("main") ?? document.body;
+/** The page in the frame. The engine keeps it to itself; its event comes past here on its way down. */
+let frame: Document | undefined;
+let pages: PagesSoFar | undefined;
+/** What arrived, in the order in which it did: taps, links, selections, keys, messages of scripts, refusals of the policy. */
+const heard: string[] = [];
+/** The addresses of pictures in memory that nobody has given back. */
+const addresses = new Set<string>();
+
+host.addEventListener(
+  "load",
+  (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const { doc } = (event as ChapterLoadEvent).detail; // because only the paginator sends such an event in the host
+    frame = doc;
+    // Only in the frame. A text that is merely read, into a page without a window, already makes the browser complain about
+    // each handler in it, and says so to our own page.
+    doc.addEventListener("securitypolicyviolation", ({ effectiveDirective }) => {
+      heard.push(`refused ${effectiveDirective}`);
+    });
+    doc.addEventListener("click", ({ target }) => {
+      if ((target as Element).closest("a") !== null) heard.push("link"); // because a click lands on an element
+    });
+    doc.addEventListener("selectionchange", () => {
+      if (doc.getSelection()?.type === "Range" && heard.at(-1) !== "selection") {
+        heard.push("selection");
+      }
+    });
+    doc.defaultView?.addEventListener("keydown", ({ defaultPrevented }) => {
+      if (defaultPrevented) heard.push("the browser leaves the key alone");
+    });
+  },
+  true,
+);
+// Not on the host: a key goes on from there as if it had been pressed on it, so it has to come by here.
+window.addEventListener("keydown", (event) => {
+  heard.push(`key ${event.ctrlKey ? "Control+" : ""}${event.code}`);
+  event.preventDefault();
+});
+window.addEventListener("message", ({ data }) => {
+  heard.push(String(data));
+});
+const makeAddress = URL.createObjectURL.bind(URL);
+const giveBack = URL.revokeObjectURL.bind(URL);
+URL.createObjectURL = (blob) => {
+  const address = makeAddress(blob);
+  addresses.add(address);
+  return address;
+};
+URL.revokeObjectURL = (address) => {
+  addresses.delete(address);
+  giveBack(address);
+};
+
+function wallsOf({ isCleaned, isFrameLocked }: StandingWalls): Walls {
+  return {
+    prepare: isCleaned ? prepareChapter : prepareRaw,
+    createPaginator: () => {
+      const paginator = document.createElement("foliate-paginator");
+      if (!isFrameLocked) paginator.setAttribute("frame-scripts", "");
+      return paginator;
+    },
+  };
+}
+
+/** Closes what is open and shows a chapter. Without `walls` it goes through the door of the module, as the app does. */
+async function open({
+  files,
+  chapters,
+  chapter = 0,
+  walls,
+  isWithoutPictures = false,
+}: Opening): Promise<void> {
+  close();
+  const options = {
+    host,
+    publication: { ...openSample(files, chapters), ...(isWithoutPictures ? NO_PICTURE : {}) },
+    place: beginningOf(chapter),
+    dress: PLAIN_DRESS,
+    onTap: (across: number) => {
+      heard.push(`tap ${across.toFixed(2)}`);
+    },
+  };
+  const opened = await (walls === undefined
+    ? pageRenderer.open(options)
+    : openChapter(options, wallsOf(walls)));
+  pages = valueOf(opened, "the pages");
+}
+
+function close(): void {
+  pages?.close();
+  pages = undefined;
+}
+
+/** Returns the page inside the frame. */
+function shownPage(): Document {
+  if (frame === undefined || host.firstChild === null) throw new Error("No chapter is shown.");
+  return frame;
+}
+
+/** Returns the middle of an element of the book, as a point of the window. */
+function pointOn(selector: string): { readonly x: number; readonly y: number } {
+  const page = shownPage();
+  const element = page.querySelector(selector);
+  const around = page.defaultView?.frameElement?.getBoundingClientRect();
+  if (element === null || around === undefined) throw new Error(`The page has no ${selector}.`);
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { x: around.left + left + width / 2, y: around.top + top + height / 2 };
+}
+
+/** Presses everything in the chapter that could answer. */
+function pressAll(): void {
+  const page = shownPage();
+  for (const element of page.querySelectorAll<HTMLElement>("a, button, summary, [onclick]")) {
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  }
+}
+
+/** Cleans a chapter, and returns what is left in a form that can leave the browser. */
+function clean(chapter: ChapterDocument) {
+  const { root, body, ownStyles, styles } = cleanChapter(chapter);
+  return {
+    root,
+    bodyAttributes: [...body.attributes].map(({ name }) => name),
+    html: body.getHTML(),
+    ownStyles: [...ownStyles.values()],
+    styles,
+  };
+}
+
+/** Returns the paths of the chapters in which the cleaning changed a letter of the text. */
+async function findChangedTexts({ files, chapters }: Opening): Promise<readonly string[]> {
+  const publication = openSample(files, chapters);
+  const changed: string[] = [];
+  for (const [index, path] of chapters.entries()) {
+    const chapter = valueOf(await publication.loadChapter(index), path);
+    const before = new DOMParser().parseFromString(chapter.html, "text/html").body.textContent;
+    if (cleanChapter(chapter).body.textContent !== before) changed.push(path);
+  }
+  return changed;
+}
+
+/** Names that run something or lead out, by our own eyes: the lists of the cleaning would find their own mistakes right. */
+const BAD_ELEMENT =
+  /^(script|style|iframe|frame|object|embed|link|meta|base|form|use|set|animate)$/i;
+const BAD_ATTRIBUTE = /^on|href|src|style|action|background|ping|poster|^data$|^name$/i;
+
+/** Cleans a text and returns what is left in it of {@link BAD_ELEMENT}, {@link BAD_ATTRIBUTE} and outside addresses. */
+function cleanAndSearch(html: string): readonly string[] {
+  const { body } = cleanChapter({ html, styles: [] });
+  return [body, ...body.querySelectorAll("*")].flatMap(({ localName, attributes }) => {
+    const bad = [...attributes].filter(
+      ({ name, value }) => BAD_ATTRIBUTE.test(name) || value.includes("url(https"),
+    );
+    return [...(BAD_ELEMENT.test(localName) ? [localName] : []), ...bad.map(({ name }) => name)];
+  });
+}
+
+const createBench = (walls?: Walls): RendererBench => ({
+  open: (options) =>
+    walls === undefined
+      ? pageRenderer.open({ ...options, host })
+      : openChapter({ ...options, host }, walls),
+  read: () => (host.firstChild === null ? "" : (frame?.body.textContent ?? "")),
+  isEmpty: () => host.firstChild === null,
+  listEscapes: async () => {
+    const requests = await window.listOutsideRequests();
+    return [...heard.filter((message) => message.startsWith(ESCAPE_MESSAGE)), ...requests];
+  },
+});
+
+/** Runs one promise of the renderer kit, and rejects when it is broken. */
+async function runPromise(promise: string, renderer: "real" | "broken"): Promise<void> {
+  const check = RENDERER_KIT.find((candidate) => candidate.promise === promise);
+  if (check === undefined) {
+    throw new Error(`The kit has no promise "${promise}". Copy its sentence from RENDERER_KIT.`);
+  }
+  const walls = wallsOf({ isCleaned: false, isFrameLocked: false });
+  await check.run(createBench(renderer === "broken" ? walls : undefined));
+}
+
+const bookPages = {
+  open,
+  close,
+  clean,
+  cleanAndSearch,
+  findChangedTexts,
+  runPromise,
+  pointOn,
+  pressAll,
+  shownPage,
+  heard,
+  addresses,
+};
+
+declare global {
+  interface Window {
+    /** What a spec may call inside the browser. */
+    bookPages: typeof bookPages;
+    /** Given by the spec: waits a moment and returns the outside addresses that were asked for. */
+    listOutsideRequests: () => Promise<readonly string[]>;
+  }
+}
+
+window.bookPages = bookPages;

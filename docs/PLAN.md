@@ -113,7 +113,7 @@ list. Interface names other than `BookOpener` and `PageRenderer` are working nam
 | To add… | Socket | Goes in | Proven by |
 |---|---|---|---|
 | a book format | `BookOpener` | `engines/formats/<format>/` | opener kit + its files on the sample shelf |
-| a way to lay out pages | `PageRenderer` | `engines/pages/` | renderer kit: every place survives a new font and size |
+| a way to lay out pages | `PageRenderer` | `engines/<name>/`, a module such as `engines/pages/` | renderer kit: nothing of a book runs or asks for anything outside; from W1-23 on every place survives a new font and size |
 | a sound format | `AudioSource` | `engines/audiofile/` | sound kit: length, chapters, jump to any second |
 | a voice | `SpeechProvider` | `engines/speech/<provider>/` | voice kit: speaks, stops, reports the word |
 | an AI service | `AiProvider` | `engines/ai/<provider>/` | provider kit against recorded answers |
@@ -405,8 +405,11 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
    memory instead (open, T-16 decides).
 6. **A website in two languages with language addresses** (§9.2) instead of one English URL; a `site/` folder
    beside the app. Moni's decision.
-7. **The reading page allows inline styles** inside a sandboxed frame, because books carry their own
-   (`ARCHITECTURE.md` §10); scripts stay limited to our files. The forge policy allows neither.
+7. **A book is shown behind three walls** ([ADR 002](adr/002-how-a-page-of-a-book-is-shown.md); `ARCHITECTURE.md` §10): its
+   chapters are cleaned, the frame they stand in may run no script, and inline styles stay forbidden there too, as the
+   forge asks. The styles of a book become style sheets made by script. Our policy gains `img-src blob:` for the pictures
+   of the book, which the forge allows too. The departure: the chapters are cleaned by our own lists of what may stay, not
+   by DOMPurify, which the forge asks for (reason: `DECISIONS.md`, 2026-12-23, W1-14).
 8. **Real books as test files.** The forge wants tiny made-up fixtures; a reader must be tested on real
    books: public domain, CC BY 4.0 or our own. Each sits on the sample shelf with its source and licence; no personal
    file ever does.

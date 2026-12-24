@@ -2,18 +2,10 @@
 import { describe, expect, it } from "vitest";
 import type { BookOpener } from "./book-opener.ts";
 import { BROKEN_OPENERS } from "./test/broken-openers.ts";
+import { listBrokenPromises } from "./test/list-broken-promises.ts";
 import { createTaleBench } from "./test/made-up-opener.ts";
-import { OPENER_KIT, type OpenerBench } from "./test/opener-kit.ts";
+import { OPENER_KIT } from "./test/opener-kit.ts";
 import type { Publication } from "./publication.ts";
-
-/** Runs the whole kit and returns the promises that are broken. */
-async function brokenPromises(bench: OpenerBench): Promise<readonly string[]> {
-  const broken: string[] = [];
-  for (const { promise, run } of OPENER_KIT) {
-    await run(bench).catch(() => broken.push(promise));
-  }
-  return broken;
-}
 
 describe("the opener kit", () => {
   it.each(OPENER_KIT)("accepts an engine that $promise", async ({ run }) => {
@@ -21,7 +13,7 @@ describe("the opener kit", () => {
   });
 
   it.each(BROKEN_OPENERS)("catches an engine that $fault", async ({ bench, breaks }) => {
-    expect(await brokenPromises(bench)).toEqual(breaks);
+    expect(await listBrokenPromises(OPENER_KIT, bench)).toEqual(breaks);
   });
 
   it("closes every book that it opens", async () => {
@@ -43,7 +35,7 @@ describe("the opener kit", () => {
       return { ok: true, value: book };
     };
     const opener = () => Promise.resolve({ open: watched });
-    expect(await brokenPromises(createTaleBench({ opener }))).toEqual([]);
+    expect(await listBrokenPromises(OPENER_KIT, createTaleBench({ opener }))).toEqual([]);
     expect(stillOpen.size).toBe(0);
   });
 

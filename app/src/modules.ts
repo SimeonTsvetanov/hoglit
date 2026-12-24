@@ -2,6 +2,7 @@
 // the list in dormant.ts.
 // Core modules are not listed: whoever needs a core rule imports it directly.
 import { engineEpub } from "@app/engines/epub";
+import { enginePages } from "@app/engines/pages";
 import { platformFiles } from "@app/platform/files";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
@@ -26,6 +27,7 @@ export const MODULES: readonly AppModule[] = [
   platformStorage,
   platformWindow,
   engineEpub,
+  enginePages,
   shellDaylight,
   shellEvents,
   shellImport,
