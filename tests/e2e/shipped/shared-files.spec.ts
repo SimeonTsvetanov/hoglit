@@ -52,8 +52,9 @@ test("shared files come onto the shelf with their answers, also with the app clo
 
   await context.setOffline(true);
   const page = await share(context, address, [sample("alice"), letter("писмо.txt")]);
-  await expect(answersOn(shelfOf(page))).toHaveCount(2);
-  await expect(answersOn(shelfOf(page)).filter({ hasText: "писмо.txt" })).toHaveCount(1);
+  // Only what did not become a book needs an answer.
+  await expect(answersOn(shelfOf(page))).toHaveCount(1);
+  await expect(answersOn(shelfOf(page))).toContainText("писмо.txt");
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(2);
   await expect.poll(() => waiting(page)).toBe(false);
   await page.reload();
@@ -90,6 +91,5 @@ test("a book that is opened with the app comes onto the shelf", async ({ page })
     [name, [...buffer]] as const,
   );
   await page.goto("/#main.shelf");
-  await expect(answersOn(shelfOf(page))).toHaveCount(1);
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
 });
