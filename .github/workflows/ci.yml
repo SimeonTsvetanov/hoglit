@@ -98,7 +98,7 @@ jobs:
     needs: passed-before
     if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30 # three browsers took 17 minutes on 2026-12-24; the limit only ends a run that hangs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
