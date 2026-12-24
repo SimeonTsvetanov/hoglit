@@ -4,10 +4,23 @@ import type { Locator } from "../contracts/index.ts";
 
 /** One way to lay the words along a text, up to some letter of each. */
 export interface Fit {
-  /** How many letters had to be changed, added or left out so far. */
+  /** How many letters had to be changed, added or left out so far, and more when the place has slipped into a word. */
   readonly differences: number;
   /** The offset in the text at which the words before the place ended and those after it began. */
   readonly place: number;
+}
+
+/**
+ * How many letters it counts for when the place began a word and would now stand in a gap or inside a word. Without that,
+ * the place slips by some letters as soon as the words on both sides of it are new. Measured on 2026-12-24 with 1,250 places
+ * in the sample texts: of those the exact letter was found in 90 of 100 instead of 63, and when only the word at the place
+ * was new, in 99 instead of 94. More than 4 finds hardly more. A place whose space is gone is still found.
+ */
+const NO_LONGER_A_BEGINNING = 4;
+
+/** Whether a word begins between two letters. In front of the first letter nobody can tell. */
+function isBeginning(letterBefore = "", letterAfter = ""): boolean {
+  return /\s/.test(letterBefore) && /\S/.test(letterAfter);
 }
 
 /** What stands left of the first column: no way at all. */
@@ -56,10 +69,11 @@ function layWords(row: readonly Fit[], words: string, text: string): readonly Fi
 export function fitWords(text: string, { before, after }: Locator["around"]): Fit {
   // The words may begin anywhere, so the letters of the text in front of them cost nothing.
   const start = Array.from({ length: text.length + 1 }, () => ({ differences: 0, place: 0 }));
+  const beganWord = isBeginning(before.at(-1), after[0]);
   // Where the words before the place end, each way writes down that the place is there.
-  const atPlace = layWords(start, before, text).map(({ differences }, column) => ({
-    differences,
-    place: column,
-  }));
+  const atPlace = layWords(start, before, text).map(({ differences }, column) => {
+    const hasSlipped = beganWord && !isBeginning(text[column - 1], text[column]);
+    return { differences: differences + (hasSlipped ? NO_LONGER_A_BEGINNING : 0), place: column };
+  });
   return layWords(atPlace, after, text).reduce(better);
 }

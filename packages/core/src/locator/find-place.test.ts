@@ -125,11 +125,14 @@ describe.each(SAMPLE_CHAPTERS)("any place in $name", ({ text }) => {
         const found = findPlace(changed.text, locator);
 
         const { offset, word } = changed.words[place] ?? { offset: 0, word: "" };
+        const wordBefore = changed.words[place - 1]?.offset ?? 0;
         expect(found.words).not.toBe("gone");
-        // Of a word that was itself replaced no letter is left: then the answer lies in the new one.
-        const mayBeOff = newWords.has(place) ? word.length : 0;
-        expect(found.offset).toBeGreaterThanOrEqual(offset);
-        expect(found.offset).toBeLessThanOrEqual(offset + mayBeOff);
+        // Of a word that was itself replaced no letter is left: then the answer lies in the new one, or behind it. When the
+        // word before it is new as well, nothing tells which of the two is which.
+        const isNew = newWords.has(place);
+        const earliest = isNew && newWords.has(place - 1) ? wordBefore : offset;
+        expect(found.offset).toBeGreaterThanOrEqual(earliest);
+        expect(found.offset).toBeLessThanOrEqual(isNew ? offset + word.length + 1 : offset);
       }),
     );
   });

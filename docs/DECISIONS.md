@@ -1377,3 +1377,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   W1-03), and their number for the used one holds more than ours. (6) a leftover and a copy under way look the same. (7) a
   browser that cannot be asked has promised nothing. Not checked: a real iPhone, and the speed on a phone of our own SHA-256
   against that of the prototype.
+- 2026-12-24 · W1-16, corrected: a place that began a word is looked for at the beginning of a word. When the words on both
+  sides of it are new, it was found up to seven letters too early, so a sentence could be taken for the one before it.
+  · A test with random changes found it, once in some thousand runs. Of two new words side by side nobody can tell which one
+  took the place of which: then the answer can still be one word off, and the test says so now.

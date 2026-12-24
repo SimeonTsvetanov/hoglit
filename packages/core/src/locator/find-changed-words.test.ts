@@ -80,12 +80,13 @@ describe("findPlace, when some of the words have changed", () => {
     },
   );
 
-  // Letters of `ALICE` that are spread so that no snippet stays whole. 30 of the 100 may be different.
+  // Letters of `ALICE` that are spread so that no snippet stays whole. 30 of the 100 may be different. The space in front of
+  // the place is none of them, because without it the place no longer begins a word, and that counts for more.
   it.each([
     [30, "changed"],
     [31, "gone"],
   ])("calls words of which %i letters in 100 are different %s", (count, words) => {
-    const everyThird = Array.from({ length: count }, (_, index) => index * 3);
+    const everyThird = Array.from({ length: count }, (_, index) => index * 3 + 1);
     expect(findPlace(changeLetters(ALICE, KEPT, everyThird), WRITTEN).words).toBe(words);
   });
 

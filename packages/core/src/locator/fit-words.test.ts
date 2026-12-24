@@ -21,9 +21,15 @@ describe("fitWords", () => {
     ["another word at the place", "the old |dog slept on the sofa", 3],
     ["a longer word at the place", "the old |hedgehog slept on the sofa", 8],
     ["other words on both sides of the place", "the red |dog slept on the sofa", 5],
+    ["no space in front of the place any more", "the old-|cat slept on the sofa", 5],
   ])("finds the place with %s", (_what, text, differences) => {
     const { found, place } = fit("the old |cat slept on the sofa", text);
     expect(found).toEqual({ differences, place });
+  });
+
+  it("finds it at the beginning of a word, and not at the space before it, when both words are new", () => {
+    const { found, place } = fit("he sat in the |garden and read", "he sat in his |chair and read");
+    expect(found).toEqual({ differences: 9, place });
   });
 
   it.each([
@@ -35,6 +41,6 @@ describe("fitWords", () => {
   });
 
   it("counts every letter of the words when there is no text", () => {
-    expect(fitWords("", { before: "the ", after: "cat" })).toEqual({ differences: 7, place: 0 });
+    expect(fitWords("", { before: "the ", after: "cat" })).toEqual({ differences: 11, place: 0 });
   });
 });
