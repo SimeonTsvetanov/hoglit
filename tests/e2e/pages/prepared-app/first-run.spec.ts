@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import { answersOn, letter, pick, sample } from "../../support/given-files.ts";
 import { passFirstRunByHand } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
+import { PHONE, setWindow } from "../../support/windows.ts";
 
 const screen = (page: Page, name: string) => page.locator(`[data-screen="${name}"]`);
 const firstRun = (page: Page) => screen(page, "main.first-run");
@@ -95,6 +96,7 @@ const namesTold = (page: Page) =>
   );
 
 test("the hedgehog gets its name, Back asks again, and the name is told once", async ({ page }) => {
+  await setWindow(page, PHONE); // with two pages the hedgehog stands on the left one, and the shelf has no button to it
   await openApp(page);
   await button(page, "Start").press("Enter");
   const field = firstRun(page).getByLabel("Name of the hedgehog");
@@ -113,6 +115,7 @@ test("the hedgehog gets its name, Back asks again, and the name is told once", a
 });
 
 test("the usual name stays when nothing is written", async ({ page }) => {
+  await setWindow(page, PHONE);
   await openApp(page);
   await button(page, "Start").press("Enter");
   await firstRun(page).getByLabel("Name of the hedgehog").fill("  ");
@@ -236,6 +239,7 @@ test.describe("a storage", () => {
   test("that cannot be read opens the shelf, not the first run at every start", async ({
     page,
   }) => {
+    await setWindow(page, PHONE); // with two pages the hedgehog on the left one says it too, about its own numbers
     await openApp(page, "/prepared-app/?storage=unreadable");
     await expect(firstRun(page)).toHaveCount(0);
     await expect(page.getByRole("alert")).toHaveCount(1); // the start says once that nothing can be kept

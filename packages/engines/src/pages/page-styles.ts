@@ -65,6 +65,7 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   :where(body *) { max-width: ${WIDEST}; }
   :where(html) { hyphens: auto; }
   :where(h1, h2, h3, h4, h5, h6, pre, code, kbd, samp) { hyphens: manual; }
+  :where(h1, h2, h3) { text-wrap-style: balance; }
   :where(img, svg) { max-height: ${PICTURE_HEIGHT}; }`,
   // A box that scrolls or hides what is too much for it is never divided between two pages: the end of a long one would be
   // seen on none. A box that is wider than the page would reach into the next one. And a part of a table that holds more than

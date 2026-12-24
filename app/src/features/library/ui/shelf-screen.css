@@ -52,6 +52,11 @@
     }
   }
 
+  /* A note of another module gives way to what the reader has just done. */
+  .library-news:has(.library-import, .library-removed) > [data-part] {
+    display: none;
+  }
+
   /* Three to a row, and no larger than the books that will stand here. */
   .library-empty-covers {
     display: grid;
@@ -136,6 +141,7 @@
     inset-inline: 0;
     inset-block-end: 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
 

@@ -1,0 +1,38 @@
+/* The note on the shelf (shelf-news.tsx). */
+@layer components {
+  /* It stands where the answers of an import stand, and gives way to them. */
+  .about-news {
+    --look-alt: var(--look-alt-on-panel);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border-radius: 1.75rem;
+    background: var(--look-panel);
+    box-shadow: var(--look-shadow-cover);
+    animation: about-rise var(--look-time-short) var(--look-ease-sheet);
+
+    & > .row {
+      min-inline-size: 0;
+    }
+
+    /* A narrow page with large letters: the words and the way to put it away are enough. */
+    @container page (width < 17rem) {
+      & .row-icon {
+        display: none;
+      }
+      & > .icon-button {
+        flex: none;
+        inline-size: 44px;
+        block-size: 44px;
+      }
+    }
+  }
+
+  @keyframes about-rise {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+}

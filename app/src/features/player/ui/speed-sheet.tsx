@@ -2,16 +2,17 @@
 import { SPEEDS } from "@app/engines/player";
 import type { ReactNode } from "react";
 import { Sheet } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { IconButton, Segments } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
+import { MINUS } from "../drawings.ts";
 import type { Listening } from "../listening.ts";
 import { useListeningView, useOpenRecording } from "../now-listening.ts";
 import { playerWords } from "../words.ts";
 import { writeSpeed } from "../write-time.ts";
 import "./choices.css";
 
-/** The speeds that one press gives. */
-const USUAL_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+/** The speeds that one press gives. No more of them than stand beside each other on a phone. */
+const USUAL_SPEEDS: readonly number[] = [0.75, 1, 1.25, 1.5, 2];
 /** How far the buttons with minus and plus go. */
 const STEP = 0.05;
 
@@ -41,42 +42,35 @@ function SpeedChoices({ listening }: { readonly listening: Listening }): ReactNo
   return (
     <div className="player-choices">
       <div className="player-steps" role="group" aria-label={say("speed")}>
-        <Button
-          aria-label={say("speed.slower")}
+        <IconButton
+          icon={MINUS}
+          label={say("speed.slower")}
           aria-disabled={speed <= SPEEDS.least}
           onClick={() => {
             change(-STEP);
           }}
-        >
-          <span aria-hidden="true">−</span>
-        </Button>
+        />
         {/* A screen reader says the new speed after a press, because the focus stays on the button. */}
         <span className="player-steps-value" role="status">
           {writeSpeed(speed, language)}
         </span>
-        <Button
-          aria-label={say("speed.faster")}
+        <IconButton
+          icon="add"
+          label={say("speed.faster")}
           aria-disabled={speed >= SPEEDS.most}
           onClick={() => {
             change(STEP);
           }}
-        >
-          <span aria-hidden="true">+</span>
-        </Button>
+        />
       </div>
-      <div className="player-choice-grid">
-        {USUAL_SPEEDS.map((usual) => (
-          <Button
-            key={usual}
-            aria-pressed={usual === speed}
-            onClick={() => {
-              listening.setSpeed(usual);
-            }}
-          >
-            {writeSpeed(usual, language)}
-          </Button>
-        ))}
-      </div>
+      <Segments
+        label={say("speed")}
+        choices={USUAL_SPEEDS.map((usual) => ({ value: usual, text: writeSpeed(usual, language) }))}
+        chosen={speed}
+        onChoose={(usual) => {
+          listening.setSpeed(usual);
+        }}
+      />
     </div>
   );
 }

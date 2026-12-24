@@ -3,7 +3,7 @@ import { type ReactNode, useId, useState } from "react";
 import { IconButton } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";
 import { useCurrentScreen } from "../current-screen.ts";
-import { HOME_SCREENS } from "../screen-list.ts";
+import { HOME_SCREENS, LEFT_HOME } from "../screen-list.ts";
 import { useFrame } from "../use-frame.ts";
 import { layersWords } from "../words.ts";
 
@@ -44,10 +44,11 @@ export function Screen({
   children,
 }: ScreenProps): ReactNode {
   const say = useWords(layersWords);
-  const { name, isTop } = useCurrentScreen();
+  const { name, isTop, hasTwoPages } = useCurrentScreen();
   const [wasTop, setWasTop] = useState(isTop);
   if (isTop && !wasTop) setWasTop(true);
-  const canClose = hasClose && !HOME_SCREENS.includes(name);
+  const isHome = HOME_SCREENS.includes(name) || (hasTwoPages && name === LEFT_HOME);
+  const canClose = hasClose && !isHome;
   const [titleId, progressId] = [useId(), useId()];
   const isStep = progress !== undefined;
   const { first, close } = useFrame<HTMLHeadingElement>(canClose);

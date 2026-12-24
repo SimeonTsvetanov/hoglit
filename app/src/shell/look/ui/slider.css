@@ -1,0 +1,101 @@
+/* The line with a handle (slider.tsx). */
+@layer components {
+  .slider {
+    --slider-ink: var(--look-ink);
+    --slider-handle: 22px;
+    position: relative;
+    display: block;
+    flex: 1;
+    min-inline-size: 0;
+    /* As high as a finger needs, however thin the line is. In pixels: it holds no letter. */
+    block-size: 44px;
+
+    & > input {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+
+      &::-webkit-slider-runnable-track {
+        block-size: var(--slider-handle);
+        background: transparent;
+      }
+      &::-moz-range-track {
+        block-size: var(--slider-handle);
+        background: transparent;
+      }
+      &::-webkit-slider-thumb {
+        appearance: none;
+        box-sizing: border-box;
+        inline-size: var(--slider-handle);
+        block-size: var(--slider-handle);
+        border: 0;
+        border-radius: 50%;
+        background: var(--slider-ink);
+        box-shadow: 0 2px 7px var(--look-shade);
+        transition: scale var(--look-time-short) var(--look-ease-press);
+      }
+      &::-moz-range-thumb {
+        box-sizing: border-box;
+        inline-size: var(--slider-handle);
+        block-size: var(--slider-handle);
+        border: 0;
+        border-radius: 50%;
+        background: var(--slider-ink);
+        box-shadow: 0 2px 7px var(--look-shade);
+      }
+      &:active::-webkit-slider-thumb {
+        scale: 1.25;
+      }
+      &:focus-visible {
+        outline: 3px solid var(--slider-ink);
+        outline-offset: -2px;
+        border-radius: 22px;
+      }
+      /* Windows with its own strong colours drops the background of the handle. */
+      @media (forced-colors: active) {
+        &::-webkit-slider-thumb {
+          border: 3px solid ButtonText;
+        }
+        &::-moz-range-thumb {
+          border: 3px solid ButtonText;
+        }
+      }
+    }
+  }
+
+  /* The middle of the handle never comes nearer to the ends than half of itself, and so the line begins there. */
+  .slider-line {
+    position: absolute;
+    inset: calc(50% - 5px) calc(var(--slider-handle) / 2);
+    inline-size: calc(100% - var(--slider-handle));
+    block-size: 10px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--slider-ink);
+    stroke-linecap: round;
+
+    & > path {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .slider-whole {
+    opacity: 0.28;
+    stroke-width: 4px;
+  }
+  .slider-passed {
+    stroke-width: 4px;
+  }
+  .slider-marks {
+    opacity: 0.55;
+    stroke-width: 1.5px;
+  }
+}

@@ -30,6 +30,8 @@ async function openContents(page: Page): Promise<void> {
   await tapAt(page, 0.5);
   await readerOf(page).getByRole("button", { name: "Contents", exact: true }).click();
   await expect(contentsOf(page).getByRole("heading", { name: "Contents" })).toBeFocused();
+  const plate = contentsOf(page).locator(".sheet-panel");
+  await expect(plate).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)"); // or the book shines through the list
 }
 
 test("the quiet line tells the minutes to the end of the chapter and the per cent of the book", async ({
@@ -134,4 +136,37 @@ test("the contents show one entry for a book without chapters, and the line coun
   await expect(lineOf(page)).toContainText("to the end of the book");
   await openContents(page);
   await expect(contentsOf(page).getByRole("listitem")).toHaveCount(1);
+});
+
+test("the line below the page is moved with the keys, says where it stands, and Back returns to the page before", async ({
+  page,
+}) => {
+  await openShelfWithBook(page);
+  await openBook(page);
+  const before = await turnForward(page, 3);
+  await tapAt(page, 0.5);
+  const place = readerOf(page).getByRole("slider", { name: "Place in the book" });
+  await expect(place).toHaveAttribute("aria-valuetext", /Down the Rabbit-Hole/);
+  await place.focus();
+  await page.keyboard.press("End");
+  await expect(place).toHaveAttribute("aria-valuetext", /The Lobster Quadrille|Alice’s Evidence/);
+  await expect.poll(() => wordsOn(page)).not.toBe(before);
+  await waitForPage(page);
+  await page.goBack();
+  await expectPlaceOf(page, before);
+});
+
+test("the bars stand in the empty margins of the page: no line of the text lies below them", async ({
+  page,
+}) => {
+  await openShelfWithBook(page);
+  await openBook(page);
+  await turnForward(page, 3);
+  await tapAt(page, 0.5);
+  const tops = (await wordPlaces(page)).map((one) => Number(one.split(",")[1]));
+  const bars = await readerOf(page).locator(".reader-bar").all();
+  expect(bars).toHaveLength(2);
+  const [upper, lower] = await Promise.all(bars.map((bar) => bar.boundingBox()));
+  expect(Math.min(...tops)).toBeGreaterThanOrEqual((upper?.y ?? NaN) + (upper?.height ?? NaN));
+  expect(Math.max(...tops)).toBeLessThan(lower?.y ?? NaN);
 });

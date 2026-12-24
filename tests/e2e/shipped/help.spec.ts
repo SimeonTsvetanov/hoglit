@@ -1,12 +1,19 @@
-// Help in the app as it ships: its answers, the licences and the letter are there without a connection.
+// Help in the app as it ships: its answers, the licences and the letter are there without a connection; the licences are kept when they were read once.
 import { expect, test } from "../support/test.ts";
+import { waitUntilKept } from "./versions.ts";
 
-test("without a connection the answers open, the licences are readable, and the letter shows what it says", async ({
+test("without a connection the answers open, the licences are readable once they were opened, and the letter shows what it says", async ({
   page,
   context,
 }) => {
+  await page.goto("/#main.about");
+  await waitUntilKept(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Licences" }).press("Enter");
+  await expect(
+    page.locator('[data-screen="main.licences"]').locator("summary").first(),
+  ).toBeVisible();
   await page.goto("/#main.help");
-  await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
   const help = page.locator('[data-screen="main.help"]');
@@ -16,7 +23,8 @@ test("without a connection the answers open, the licences are readable, and the 
   await expect(answer).toBeVisible();
   await expect(help.getByRole("link")).toHaveAttribute("href", "/privacy/");
 
-  await help.getByRole("button", { name: "Licences" }).press("Enter");
+  await page.goto("/#main.about");
+  await page.getByRole("button", { name: "Licences" }).press("Enter");
   const licences = page.locator('[data-screen="main.licences"]');
   // With a key: a click at once would count as the second one of a double tap.
   await licences.locator("summary", { hasText: /^react-dom .*: MIT$/ }).press("Enter");
@@ -25,9 +33,11 @@ test("without a connection the answers open, the licences are readable, and the 
   ).toHaveCount(1);
   await page.goBack();
 
-  await help.getByRole("button", { name: "Report a problem" }).press("Enter");
+  await page.getByRole("button", { name: "Write to us" }).press("Enter");
   const report = page.locator('[data-screen="main.report"]');
-  const link = report.getByRole("link", { name: "Write a letter" });
+  await expect(report.locator(".help-letter")).toBeHidden(); // nothing raw before it is asked for
+  await report.getByText("Technical details in the letter").click();
+  const link = report.getByRole("link", { name: "Write to us" });
   const letter = new URL((await link.getAttribute("href")) ?? "");
   expect(letter.protocol + letter.pathname).toBe("mailto:hello@hoglit.com");
   const body = letter.searchParams.get("body")?.replaceAll("\r\n", "\n") ?? "";

@@ -1,13 +1,14 @@
-// The two bars that a tap in the middle of the page lays over the text.
-import type { Outline, TurnWay } from "@app/core/contracts";
+// The two bars that a tap in the middle of the page shows. They are as high as the empty margin above and below the text, so
+// they lie on no line of it.
+import type { TurnWay } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import type { ReactNode } from "react";
-import { layersWords, type ScreenName, useHasScreen } from "../../../shell/layers/index.ts";
-import { Button, IconButton } from "../../../shell/look/index.ts";
+import { layersWords } from "../../../shell/layers/index.ts";
+import { IconButton } from "../../../shell/look/index.ts";
 import { useSayPercent, useWords } from "../../../shell/words/index.ts";
-import type { Position } from "../describe-position.ts";
+import type { OpenPage } from "../open-page.ts";
 import { readerWords } from "../words.ts";
-import { ChapterLine } from "./chapter-line.tsx";
+import { BookLine } from "./book-line.tsx";
 import "./bars.css";
 
 interface UpperBarProps {
@@ -26,7 +27,9 @@ export function UpperBar({ book, chapterTitle, onClose }: UpperBarProps): ReactN
         <p className="reader-bar-title" aria-hidden="true">
           {book?.title}
         </p>
-        {chapterTitle !== undefined && chapterTitle !== "" && <p>{chapterTitle}</p>}
+        {chapterTitle !== undefined && chapterTitle !== "" && (
+          <p className="reader-bar-chapter">{chapterTitle}</p>
+        )}
       </div>
       <IconButton icon="close" label={say("close")} onClick={onClose} />
     </div>
@@ -34,62 +37,41 @@ export function UpperBar({ book, chapterTitle, onClose }: UpperBarProps): ReactN
 }
 
 interface LowerBarProps {
-  readonly outline: Outline | undefined;
-  readonly position: Position | undefined;
+  readonly page: OpenPage | undefined;
+  readonly percent: number | undefined;
   readonly onTurn: (way: TurnWay) => void;
-  readonly onOpen: (sheet: ScreenName) => void;
 }
 
 /**
- * Draws the bar below: where the page lies in the book, the sheets, and two buttons that turn the page for whoever cannot tap
- * at its edge. Only what acts is shown (wave 1, answer 6).
+ * Draws the bar below: the book as a line, and at its ends two buttons that turn the page for whoever cannot tap at its edge.
+ * The sheets open from the quiet line below it (quiet-line.tsx).
  */
-export function LowerBar({ outline, position, onTurn, onOpen }: LowerBarProps): ReactNode {
+export function LowerBar({ page, percent, onTurn }: LowerBarProps): ReactNode {
   const say = useWords(readerWords);
   const sayPercent = useSayPercent();
-  const hasText = useHasScreen("sheet.text");
-  const percent = position?.percent;
   return (
     <div className="reader-bar reader-bar--lower">
-      {percent !== undefined && <ChapterLine outline={outline} percent={percent} />}
+      <IconButton
+        icon="back"
+        label={say("previousPage")}
+        onClick={() => {
+          onTurn("back");
+        }}
+      />
+      {page?.outline !== undefined && percent !== undefined && (
+        <BookLine page={page} outline={page.outline} percent={percent} />
+      )}
+      <IconButton
+        icon="onward"
+        label={say("nextPage")}
+        onClick={() => {
+          onTurn("forward");
+        }}
+      />
       {/* A screen reader hears that a button has turned the page. */}
       <p className="reader-heard" role="status">
         {percent !== undefined && sayPercent(percent)}
       </p>
-      <div className="reader-bar-buttons">
-        <Button
-          onClick={() => {
-            onOpen("sheet.contents");
-          }}
-        >
-          {say("contents")}
-        </Button>
-        {hasText && (
-          <Button
-            onClick={() => {
-              onOpen("sheet.text");
-            }}
-          >
-            {say("text")}
-          </Button>
-        )}
-      </div>
-      <div className="reader-bar-buttons">
-        <Button
-          onClick={() => {
-            onTurn("back");
-          }}
-        >
-          {say("previousPage")}
-        </Button>
-        <Button
-          onClick={() => {
-            onTurn("forward");
-          }}
-        >
-          {say("nextPage")}
-        </Button>
-      </div>
     </div>
   );
 }

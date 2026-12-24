@@ -9,18 +9,18 @@ which one a screen shows only the history of this tab knows. The second tap of a
 `app/src/shell/layers/index.ts`.
 - For a feature: `openScreen`, `closeScreen`, `addBackStep` for a Back inside a screen and `dropBackStep` when it is not needed any more, `useHasScreen`, `useBookId`, `useIsTop`; `useSpread`, `useHasTwoPages`: how
   the window is divided; `bookPage`, where a cover opens; `Screen`, `Sheet` and `Alert`, the frames of a screen, a sheet and an alert; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
-  module; `Step`, the frame of one step of several; `FailureNote`; `showBar`, `useHasBar`, `useBookOverBar`, for the bar below the screens (`bar.ts`); `useMenuRows`, the rows of the menu with their texts; `listMenuSettings`, the settings that it shows too; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`, `FirstRunStepProps`.
+  module; `Step`, the frame of one step of several; `claimHint` and its kind `HINT`, for what a reader sees once; `useInstallWay`, `askToInstall`: the way to the home screen; `FailureNote`; `showBar`, `useHasBar`, `useBookOverBar`, for the bar below the screens (`bar.ts`); `useMenuRows`, the rows of the menu with their texts; `listMenuSettings`, the settings that it shows too; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`, `FirstRunStepProps`.
 - For `show-app.tsx`: `openFirstScreen`, `Layers`, `layersWords`, `NewVersion`, `NO_NEW_VERSION`. For `main.web.ts`:
-  `createAppVersions`, `VersionMessages`. For tests: `listScreens`, `needsBook`. `shellLayers`: the manifest.
+  `createAppVersions`, `VersionMessages`, `followInstall`. For tests: `listScreens`, `needsBook`. `shellLayers`: the manifest.
 
 From bottom to top: the home screens, `companion`, `main`, `full`, `sheet`, `alert`; within a layer the newest last. On two
-pages `companion` stands left, `full` takes both, or the left one beside a sheet, the others right. An alert blocks all else.
+pages `companion` stands left (`companion.home` by itself), `full` takes both, or the left one beside a sheet, the others right. Without a hinge an alert stands in the middle, and a sheet too unless a book is open. An alert blocks all else.
 
 ## Hears and sends
 Nothing. An open screen is no event: whoever draws asks `useOpenScreens`, inside this module.
 
 ## Data it owns
-Nothing stored: the state of a history entry has the books and never shows. Its failures: `PART_NOT_SHOWN`; `APP_NOT_STARTED`
+`hint`, the kind `HINT`: what was shown once. The state of a history entry has the books and never shows. Its failures: `PART_NOT_SHOWN`; `APP_NOT_STARTED`
 and `PAGE_NOT_KEPT`, whose words `app/build/failure-words.ts` writes into pages.
 
 ## Switches
@@ -33,7 +33,7 @@ None. When another module goes off, its open screens close.
 as all of the layer `full` do, is opened with `{ bookId }`, never by an address alone, reads it with `useBookId`, and guards
 the taps in the frame of the book (`double-tap.ts`). `app.has-book` says which exist, `app.held-back` which ended the app.
 **The first screen** is the slot `app.opening`. **A home screen** is a word in `HOME_SCREENS` (`screen-list.ts`), a **layer** one
-in `SCREEN_LAYERS` (`feature.ts`), a **slot on a screen** a line in `ShellSlots`, drawn with `Part` (as `shelf.companion`; `app.bar`, the bar), a **shell note** a
+in `SCREEN_LAYERS` (`feature.ts`), a **slot on a screen** a line in `ShellSlots`, drawn with `Part` (as `shelf.news`; `app.bar`, the bar), a **shell note** a
 component in `ui/` and a line in `shell-notes.tsx`. **A closed sheet** sinks: `leaving-sheet.ts`. Begin with `address.ts`. `test/` has made-up screens.
 
 ## How to remove it

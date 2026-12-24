@@ -7,6 +7,7 @@ export {
   type VersionMessages,
 } from "./app-versions.ts";
 export { showBar, useBookOverBar, useHasBar } from "./bar.ts";
+export { askToInstall, followInstall, type InstallWay, useInstallWay } from "./app-install.ts";
 export { type Spread, useBookId, useHasTwoPages, useIsTop, useSpread } from "./current-screen.ts";
 export { bookPage } from "./book-page.ts";
 export { LONGEST_PAUSE_MS } from "./double-tap.ts";
@@ -20,6 +21,7 @@ export type {
   PartProps,
   ScreenName,
 } from "./feature.ts";
+export { claimHint, HINT } from "./hints.ts";
 export { shellLayers } from "./module.ts";
 export { listScreens, useHasScreen } from "./screen-list.ts";
 export { Alert } from "./ui/alert.tsx";

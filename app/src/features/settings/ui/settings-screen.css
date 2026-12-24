@@ -24,7 +24,7 @@
       max-inline-size: 100%;
     }
     & .section-title {
-      font-size: var(--text-lead);
+      font-size: min(var(--text-lead), 8cqi);
       font-weight: 900;
       line-height: 1.2;
     }

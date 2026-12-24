@@ -8,6 +8,7 @@ import {
   openScreen,
   type PartProps,
   Screen,
+  type ScreenName,
   useBookId,
   useFrame,
   useSpread,
@@ -91,17 +92,10 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
         hint.hide();
         setHasBars(!hasBars);
       }}
-      lowerBar={(leaveFor) => (
-        <LowerBar
-          outline={page?.outline}
-          position={position}
-          onTurn={turn}
-          onOpen={(name) => {
-            leaveFor();
-            openScreen(name, { bookId });
-          }}
-        />
-      )}
+      lowerBar={<LowerBar page={page} percent={position?.percent} onTurn={turn} />}
+      onOpen={(name) => {
+        openScreen(name, { bookId });
+      }}
       note={!isOpening && view.failure && <FailureNote failure={view.failure} />}
     >
       <OpeningNote isOpening={isOpening} />
@@ -122,15 +116,15 @@ interface PageFrameProps {
   readonly position: Position | undefined;
   readonly hasBars: boolean;
   readonly onToggleBars: () => void;
-  /** Draws the bar below. It is given what hides the bars before a sheet comes, and leaves the focus where it can return. */
-  readonly lowerBar: (leaveFor: () => void) => ReactNode;
+  readonly lowerBar: ReactNode;
+  readonly onOpen: (sheet: ScreenName) => void;
   readonly note: ReactNode;
   readonly children: ReactNode;
 }
 
 /**
  * The frame of the page: like `Screen` of the shell, but its heading is only heard, and around the page stands nothing but the
- * quiet line. The bars lie over the page and take no room, so that no line of the text moves (S2).
+ * quiet line. The bars lie on the margins of the page and take no room, so that no line of the text moves (S2).
  */
 function PageFrame({
   isBusy,
@@ -140,6 +134,7 @@ function PageFrame({
   hasBars,
   onToggleBars,
   lowerBar,
+  onOpen,
   note,
   children,
 }: PageFrameProps): ReactNode {
@@ -160,15 +155,21 @@ function PageFrame({
       <div className="reader-middle">
         {hasBars && <UpperBar book={book} chapterTitle={position?.chapterTitle} onClose={close} />}
         {children}
-        {hasBars &&
-          lowerBar(() => {
-            // The button that was pressed goes with the bar. When the sheet closes, the focus comes back to the line.
-            line.current?.focus();
-            onToggleBars();
-          })}
+        {hasBars && lowerBar}
       </div>
       {note}
-      <QuietLine ref={line} position={position} hasBars={hasBars} onToggleBars={onToggleBars} />
+      <QuietLine
+        ref={line}
+        position={position}
+        hasBars={hasBars}
+        onToggleBars={onToggleBars}
+        onOpen={(sheet) => {
+          // The button that was pressed goes with the bars. When the sheet closes, the focus comes back to the line.
+          line.current?.focus();
+          onToggleBars();
+          onOpen(sheet);
+        }}
+      />
     </section>
   );
 }

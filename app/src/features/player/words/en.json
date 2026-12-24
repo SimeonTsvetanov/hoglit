@@ -21,7 +21,7 @@
   "sleep": "Sleep timer",
   "sleep.on": "on",
   "sleep.explained": "The sound fades and stops by itself. Your place is kept.",
-  "sleep.minutes": "{count} minutes",
+  "sleep.after": "Stop after this many minutes",
   "sleep.chapterEnd": "At the end of the chapter",
   "sleep.bookEnd": "At the end of the recording",
   "sleep.off": "Do not stop",

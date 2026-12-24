@@ -3,13 +3,12 @@
 // no script inside the page. So this one is a file of its own, and a script of the old kind, for which the browser waits.
 import { join } from "node:path";
 import { build, type Plugin } from "vite";
-import { APP_PAGE } from "./addresses.ts";
 
 const SOURCE = join(import.meta.dirname, "../src/shell/look/first-look.ts");
 /** Where the development server hands it out. The built one has a hash in its name. */
 const ADDRESS_WHILE_DEVELOPING = "/first-look.js";
 
-/** Puts the script into the page of the app, behind the style files: it reads a colour from them. */
+/** Puts the script into every page, behind the style files: it reads a colour from them. */
 export function addFirstLook(): Plugin {
   let address = ADDRESS_WHILE_DEVELOPING;
   let reference: string | undefined;
@@ -36,8 +35,7 @@ export function addFirstLook(): Plugin {
     },
     transformIndexHtml: {
       order: "post",
-      handler: (_page, { path }) =>
-        path === APP_PAGE ? [{ tag: "script", attrs: { src: address }, injectTo: "head" }] : [],
+      handler: () => [{ tag: "script", attrs: { src: address }, injectTo: "head" }],
     },
   };
 }

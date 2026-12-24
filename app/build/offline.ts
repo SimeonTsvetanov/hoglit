@@ -8,7 +8,7 @@ import { INTERNAL_ID } from "@app/core/contracts";
 import { type Plugin, type Rolldown, transformWithOxc } from "vite";
 import { SHARED_FILES } from "../src/shared-files.ts";
 import { VERSION_MESSAGES } from "../src/version-messages.ts";
-import { addressOf, NOT_KEPT_NOTE } from "./addresses.ts";
+import { addressOf, NOT_FOUND_PAGE, NOT_KEPT_NOTE } from "./addresses.ts";
 import {
   divideFiles,
   type FilledPart,
@@ -61,6 +61,8 @@ export function addServiceWorker(sleepingFolders: readonly string[] = []): Plugi
       async handler(_options, bundle) {
         const files = [...listBuiltFiles(bundle), ...readPublicFiles(publicFolder)];
         const asleep = new Set([...findSleepingFiles(bundle, sleepingFolders)].map(addressOf));
+        // Only the server sends its page for an address that it does not have.
+        asleep.add(NOT_FOUND_PAGE);
         const awake = files.filter(({ address }) => !asleep.has(address));
         const { first, later } = divideFiles(awake, parts);
         const problem = findPartProblem(bundle, files, parts) ?? findHeavyGroup(first, later);

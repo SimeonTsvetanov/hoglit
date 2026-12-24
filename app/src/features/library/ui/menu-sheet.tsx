@@ -9,6 +9,7 @@ import {
   Part,
   Sheet,
   useHasScreen,
+  useHasTwoPages,
   useMenuRows,
 } from "../../../shell/layers/index.ts";
 import { Icon, type IconName } from "../../../shell/look/index.ts";
@@ -28,12 +29,14 @@ const ICON_OF = {
   voices: "voices",
   settings: "settings",
   help: "help",
+  about: "info",
 } as const satisfies Record<MenuPlace, IconName>;
 
 /** Shows a row for each screen. The menu closes before the screen opens, so Back leads past it. */
 export function MenuSheet(): ReactNode {
   const say = useWords(libraryWords);
-  const hasCompanion = useHasScreen("companion.home");
+  const hasScreen = useHasScreen("companion.home");
+  const hasCompanion = !useHasTwoPages() && hasScreen; // with two, the hedgehog stands on the left one
   // The hedgehog stands on top of the menu and is the way to its screen: a row for that would say it twice.
   const rows = useMenuRows().filter(({ place }) => place !== "growth");
   const settings = listMenuSettings(useRunningModules());

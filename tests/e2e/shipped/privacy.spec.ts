@@ -9,6 +9,7 @@ import { readLookValue } from "../support/look-values.ts";
 import { RUN } from "../support/run-settings.ts";
 import { expect, test } from "../support/test.ts";
 import { OPEN_FOLD, setWindow, TEST_WINDOWS } from "../support/windows.ts";
+import { type Look, LOOKS } from "../../../app/src/shell/look/index.ts";
 import { waitUntilKept } from "./versions.ts";
 
 /** What each language calls the things that these tests press and look for. */
@@ -139,7 +140,7 @@ test("the link follows a language that is chosen in the first run", async ({ pag
 
 // The checks of the screen matrix, on a page that is no screen. `keyboard` stays out: it asks for a heading with the focus
 // and for Escape, which belong to the app. What it would find, a control that Tab does not reach, is the last test.
-// The page is one column without a script, so nothing but room changes from window to window: what is slow to look at runs
+// The page is one column that no script changes, so nothing but room changes from window to window: what is slow to look at runs
 // only where there is the least.
 test.describe("looks right", () => {
   test.use({ serviceWorkers: "block" }); // or the worker answers for the script of the checks
@@ -147,23 +148,37 @@ test.describe("looks right", () => {
   const { cut, covered, contrast, targets, rest, focusRing, textSize } = SCREEN_CHECKS;
 
   /** Opens the page with the checks, which the test pages have and the app does not. */
-  async function openWithChecks(page: Page, address: string): Promise<void> {
-    // The page itself has no script, so every script that is asked for belongs to the checks. The test pages have them.
+  async function openWithChecks(page: Page, address: string, look: Look): Promise<void> {
+    // The only script of the page itself is that of the look, which these checks do without: they choose the look themselves.
+    // Every other one belongs to the checks. The test pages have them.
     await page.route("**/*.js", async (route) => {
       const { pathname } = new URL(route.request().url());
+      if (pathname.includes("/first-look-")) {
+        await route.fulfill({ contentType: "text/javascript", body: "" });
+        return;
+      }
       await route.fulfill({ response: await page.request.get(RUN.testPages.address + pathname) });
     });
     await page.goto(address);
+    await page.locator("html").evaluate((html, one) => {
+      html.dataset["look"] = one;
+    }, look);
     await loadBrowserChecks(page);
   }
 
+  /** Each look on the device that contradicts it: the choice of the reader counts, and not that of the device. */
   for (const [colorScheme, look] of [
-    ["light", "glass"],
-    ["dark", "dusk"],
+    ["dark", "glass"],
+    ["light", "dusk"],
   ] as const) {
     test.describe(`on a ${colorScheme} device`, () => {
       test.use({ colorScheme });
-      test(`it has the values of ${look}`, async ({ page }) => {
+      test(`it has the values of ${look} when the reader has chosen that in the app`, async ({
+        page,
+      }) => {
+        await page.goto("/#main.settings");
+        const name = look === "glass" ? /^Glass/ : /^Dusk/;
+        await screen(page, "main.settings").getByRole("button", { name }).press("Enter");
         await page.goto("/privacy/");
         const valueOf = (name: string) =>
           page
@@ -177,13 +192,12 @@ test.describe("looks right", () => {
   }
 
   for (const language of APP_LANGUAGES) {
-    for (const colorScheme of ["light", "dark"] as const) {
-      test.describe(`${language}, ${colorScheme}`, () => {
-        test.use({ colorScheme });
+    for (const look of LOOKS) {
+      test.describe(`${language}, ${look}`, () => {
         for (const window of TEST_WINDOWS) {
           test(window.name, async ({ page }) => {
             await setWindow(page, window.shape);
-            await openWithChecks(page, privacyPath(language));
+            await openWithChecks(page, privacyPath(language), look);
             const body = page.locator("body");
             await runChecks({ cut, covered, contrast, targets }, body, "text at 100 %");
             if (window !== SMALLEST_WINDOW) return;
@@ -196,18 +210,21 @@ test.describe("looks right", () => {
     }
   }
 
-  for (const colorScheme of ["light", "dark"] as const) {
-    test.describe(`the note in its place, ${colorScheme}`, () => {
-      test.use({ colorScheme });
-      test("in the smallest window, also with large text", async ({ page }) => {
+  // Their own addresses, NOT_KEPT_NOTE and NOT_FOUND_PAGE in app/build/addresses.ts.
+  for (const [name, address] of [
+    ["the note in its place", "/not-kept/"],
+    ["the page for a wrong address", "/404.html"],
+  ] as const) {
+    for (const look of LOOKS) {
+      test(`${name}, ${look}, in the smallest window, also with large text`, async ({ page }) => {
         await setWindow(page, SMALLEST_WINDOW.shape);
-        await openWithChecks(page, "/not-kept/"); // its own address, NOT_KEPT_NOTE in app/build/addresses.ts
+        await openWithChecks(page, address, look);
         const body = page.locator("body");
         await runChecks({ cut, covered, contrast, targets, rest, focusRing }, body, "in use");
         await setTextSize(page, 200);
         await runChecks(DRAWING_CHECKS, body, "text at 200 %");
       });
-    });
+    }
   }
 });
 
@@ -218,4 +235,11 @@ test("Tab goes through every link, from top to bottom", async ({ page }) => {
     await page.keyboard.press("Tab");
     await expect(link).toBeFocused();
   }
+});
+
+test("the page for an address that we do not have leads into the app", async ({ page }) => {
+  await page.goto("/404.html"); // the server sends this file for such an address, which this one here does not
+  await expect(title(page)).toHaveText("This page is not here");
+  await page.getByRole("link", { name: "Open Hoglit" }).click();
+  await expect(page.getByRole("button", { name: WORDS.en.start })).toBeVisible();
 });

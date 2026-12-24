@@ -23,6 +23,8 @@
     --look-on-water: #3a1428;
     --look-soft-on-water: #4e1d35;
 
+    /* What leads somewhere, such as a link. Ours: the plum of the ink, redder. */
+    --look-accent: #8f1d4a;
     /* The one thing most readers want on a screen, and what is chosen. */
     --look-main: #3a1428;
     --look-on-main: #ffffff;

@@ -1,6 +1,7 @@
 // The small line drawings beside words and in round buttons. All are drawn on a sheet of 24 by 24 with one line, so they fit together.
 import type { ReactNode } from "react";
 
+/** Those that several parts of the app need, or the first screen. They come with the first script, so a rare one does not stand here. */
 const DRAWINGS = {
   close: "M6 6l12 12M18 6L6 18",
   play: "M8 5l12 7-12 7Z",
@@ -8,6 +9,10 @@ const DRAWINGS = {
   add: "M12 5v14M5 12h14",
   onward: "M9 5l7 7-7 7",
   back: "M15 5l-7 7 7 7",
+  list: "M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5v.1M4.5 12v.1M4.5 17.5v.1",
+  letter: "M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5",
+  shield: "M12 3.5l7.5 2.8v5.4c0 4.3-3 7.4-7.5 9-4.5-1.6-7.5-4.7-7.5-9V6.3zM8.8 12l2.3 2.3 4.2-4.4",
+  info: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 11v5.5M12 7.6v.1",
   tick: "M5 13l5 5L19 7",
   menu: "M4 7h16M4 12h16M4 17h10",
   more: "M12 5.5v.01M12 12v.01M12 18.5v.01",
@@ -31,8 +36,8 @@ const DRAWINGS = {
   help: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.6c.2-1.4 1.2-2.2 2.5-2.2 1.4 0 2.5.9 2.5 2.2 0 1.8-2.6 2-2.6 3.9M12 16.6v.1",
 } as const;
 
-/** Names a drawing. */
-export type IconName = keyof typeof DRAWINGS;
+/** Names a drawing. A rare one is its line itself, kept beside the one part of the app that shows it, in `drawings.ts`. */
+export type IconName = keyof typeof DRAWINGS | `M${string}`;
 
 /**
  * Draws an icon as high as a line of the text beside it. It says nothing by itself: the words or the button around it do.
@@ -41,9 +46,10 @@ export type IconName = keyof typeof DRAWINGS;
  * <Icon name="shelf" />
  */
 export function Icon({ name }: { readonly name: IconName }): ReactNode {
+  const line = name in DRAWINGS ? DRAWINGS[name as keyof typeof DRAWINGS] : name;
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d={DRAWINGS[name]} />
+      <path d={line} />
     </svg>
   );
 }

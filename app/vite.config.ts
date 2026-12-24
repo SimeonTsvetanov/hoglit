@@ -9,6 +9,7 @@ import { moduleFolder } from "../scripts/shared/module-folders.ts";
 import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
 import { keepLater } from "./build/later-parts.ts";
+import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
 import { namesToFetchAhead, nameChunk, RECORDING_FILES } from "./build/recording-chunks.ts";
 import { addServiceWorker } from "./build/offline.ts";
@@ -44,6 +45,10 @@ const READING_FONTS = [
   // Its upright letters are those of the app, so they are here from the first visit on.
   keepLater({ name: "font-sofia-sans", files: /^\/assets\/sofia-sans-.*-italic-/ }),
 ];
+
+/** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
+const FOR_LATER_SCREENS = /\/shell\/(look\/ui\/(row|slider)\.tsx|layers\/hints\.ts)$/;
+
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
  * stays by itself, because the version of the app is the name of that file, and so do the styles, whose order counts.
@@ -51,7 +56,9 @@ const READING_FONTS = [
 const FIRST_SCREEN = {
   name: "first-screen",
   tags: ["$initial" as const],
-  test: /(?<!\/index\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/,
+  includeDependenciesRecursively: false,
+  test: (id: string) =>
+    !FOR_LATER_SCREENS.test(id) && !/(\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/.test(id),
 };
 
 /**
@@ -74,6 +81,17 @@ const OWN_PAGES = [
   keepLater({ name: "own-fonts", files: /^\/assets\/add-fonts-/ }),
 ];
 
+/** Keeps what few readers open apart from the first visit: the screen About, the steps to install the app, the licences. */
+function keepSmallPrintLater(): Plugin[] {
+  const licences = keepLater({
+    name: "licences",
+    files: /^\/(third-party-licenses\.txt|assets\/licences-screen-)/,
+  });
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.about")))) return [licences];
+  const files = /^\/assets\/(about|about-screen|versions|install-sheet)-[\w-]{8}\.(js|css)$/;
+  return [licences, keepLater({ name: "about", files })];
+}
+
 /** Keeps all that only a listener needs apart from the first visit. It comes with the first recording. */
 function keepRecordingsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.player")))) return [];
@@ -88,6 +106,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { resolveDependencies: namesToFetchAhead },
     rolldownOptions: {
+      treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
       output: { chunkFileNames: nameChunk, codeSplitting: { groups: [FIRST_SCREEN, SHELF] } },
     },
   },
@@ -95,6 +114,7 @@ export default defineConfig({
     leaveOutZipPasswords(),
     addPrivacyPages(),
     addNotKeptNote(),
+    addNotFoundPage(),
     addStartNote(),
     addLoadAgain(),
     addFirstLook(),
@@ -105,6 +125,7 @@ export default defineConfig({
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
+    ...keepSmallPrintLater(),
     ...READING_FONTS,
     ...OWN_PAGES,
     ...keepRecordingsLater(),

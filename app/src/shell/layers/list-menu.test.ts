@@ -41,7 +41,7 @@ it("a row without a screen behind it is left out", () => {
   expect(opensOf([lost])).toEqual([]);
 });
 
-it("has the order of CF-4, with Settings and Help at the end", () => {
+it("has the order of CF-4, with Settings, Help and About at the end", () => {
   const reading = ["reading", "room", "growth", "shelf", "notes", "voices"];
-  expect(MENU_PLACES).toEqual([...reading, "settings", "help"]);
+  expect(MENU_PLACES).toEqual([...reading, "settings", "help", "about"]);
 });

@@ -62,6 +62,7 @@ export const HEADER_RULES: readonly HeaderRule[] = [
   { pattern: "/index.html", headers: PAGE_CACHING },
   { pattern: "/privacy/*", headers: PAGE_CACHING },
   { pattern: `${NOT_KEPT_NOTE}*`, headers: PAGE_CACHING },
+  { pattern: "/404", headers: PAGE_CACHING }, // Cloudflare names a page without its ending
   {
     // The name of such a file holds a hash of its content: another content is another file.
     pattern: "/assets/*",

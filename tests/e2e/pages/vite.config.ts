@@ -1,6 +1,8 @@
 // Builds what the browser tests open: the test pages, small pages that hold one part of the app and nothing else, and
 // the checks that run inside a page. Each page is a folder here with its `index.html`, its script and its specs.
 // A new page is a new folder and a line below.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
 /** Loaded by a test into any page, so its name in the browser has to stay the same. */
@@ -19,8 +21,17 @@ const madeUpLicences: Plugin = {
   },
 };
 
+/** The icon of the app, which the screen About shows. The app has it from its public folder. */
+const appIcon: Plugin = {
+  name: "app-icon",
+  generateBundle() {
+    const source = readFileSync(join(import.meta.dirname, "../../../app/public/icon.svg"));
+    this.emitFile({ type: "asset", fileName: "icon.svg", source });
+  },
+};
+
 export default defineConfig({
-  plugins: [madeUpLicences],
+  plugins: [madeUpLicences, appIcon],
   build: {
     target: "es2024", // as in app/vite.config.ts
     rolldownOptions: {

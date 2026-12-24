@@ -1,6 +1,6 @@
 // The composition roots, run as a page runs them: importing the file starts the app.
 import { platformStorage } from "@app/platform/storage";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import page from "../index.html?raw";
 import settings from "../vite.config.ts?raw";
 import { shellEvents } from "./shell/events/index.ts";
@@ -13,6 +13,12 @@ vi.mock("./show-app.tsx", () => ({ showApp: () => Promise.resolve() }));
 vi.mock("@app/platform/files/web", () => ({ createWebFiles: () => ({}) }));
 vi.mock("@app/platform/keys/web", () => ({ createWebKeys: () => ({}) }));
 vi.mock("@app/platform/window/web", () => ({ createWebWindow: () => ({}) }));
+
+// What the web root listens to and asks of the browser: whether the app runs from its icon, and the offer to install it.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.stubGlobal("window", { addEventListener: () => undefined });
+});
 
 describe("a composition root starts the registry with the modules of the app", () => {
   // A list that does not fit together, or a missing body, throws here as it would in the page.

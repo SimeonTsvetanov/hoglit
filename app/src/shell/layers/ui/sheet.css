@@ -100,6 +100,22 @@
     }
   }
 
+  /* In a wide window it stands in the middle of both pages, and comes up only a little. */
+  .layers-page[data-page="both"] .sheet {
+    justify-content: center;
+
+    & > .sheet-panel {
+      margin-block: 0;
+      animation-name: sheet-appear;
+    }
+    & > .sheet-panel > .sheet-head::before {
+      content: none;
+    }
+  }
+  .layers-leaving[data-page="both"] .sheet > .sheet-panel {
+    animation-name: sheet-disappear;
+  }
+
   /* On a low page two thirds would hold too little (E-27). */
   @container page (height < 600px) {
     .sheet > .sheet-panel {
@@ -149,6 +165,10 @@
     overflow-wrap: anywhere;
     /* As with a screen: the focus is there only for a screen reader. */
     outline: 0;
+
+    @container page (width < 17rem) {
+      font-size: min(var(--text-lead), 6.75cqi);
+    }
   }
 
   .sheet-content {
@@ -182,5 +202,19 @@
 @keyframes sheet-rise {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-appear {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes sheet-disappear {
+  to {
+    opacity: 0;
+    transform: translateY(1rem);
   }
 }

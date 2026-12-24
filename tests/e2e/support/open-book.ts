@@ -37,7 +37,8 @@ export async function passFirstRunByHand(page: Page): Promise<void> {
     await expect(firstRun.locator(".screen-progress")).toContainText(` ${String(step)} `);
     await firstRun.getByRole("button", { name: /^(Next|Напред|Later|По-късно)$/ }).press("Enter");
   }
-  await expect(page.locator("[data-screen]")).toHaveCount(1);
+  // The left page of a wide window has the hedgehog by itself.
+  await expect(page.locator('[data-screen]:not([data-screen="companion.home"])')).toHaveCount(1);
 }
 
 /**

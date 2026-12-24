@@ -57,6 +57,27 @@ describe("over the home screens the reader sees", () => {
   });
 });
 
+describe("in a wide window that nothing parts", () => {
+  const seenWhole = (open: readonly ScreenName[]): string =>
+    layOutScreens(asScreens([...HOME, ...open]), 2, false, true)
+      .filter(({ isCovered }) => !isCovered)
+      .map(({ name, page }) => `${name}:${page}`)
+      .join(" ");
+
+  it.each([
+    ["the first run fills the window", ["main.first-run"], "main.first-run:both"],
+    ["a sheet stands in the middle", ["main.month", "sheet.menu"], "sheet.menu:both"],
+    ["so does an alert, also over a book", ["full.reader", "alert.ask"], "alert.ask:both"],
+    [
+      "but a sheet of a book leaves the text in sight",
+      ["full.reader", "sheet.text"],
+      "full.reader:left sheet.text:right",
+    ],
+  ] as const)("%s", (_, open, expected) => {
+    expect(seenWhole(open)).toBe(expected);
+  });
+});
+
 /** Any screens in any order, each once. */
 const anyNames = fc
   .uniqueArray(fc.tuple(fc.constantFrom(...SCREEN_LAYERS), fc.constantFrom("a", "b", "c")), {

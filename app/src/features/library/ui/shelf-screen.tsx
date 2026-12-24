@@ -20,6 +20,7 @@ import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
 import { SearchField } from "./search-field.tsx";
 import { RemovalNote } from "./removal-note.tsx";
+import { ShelfNews } from "./shelf-news.tsx";
 import "./shelf-screen.css";
 
 /** Shows the reader's books, and lets them add more while an engine can open one. */
@@ -59,6 +60,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
               onLeave={close}
             />
             <RemovalNote onUndo={showBook} onFocusLost={focusAdd} />
+            <ShelfNews />
           </div>
           <div className="library-actions">
             {canImport && (

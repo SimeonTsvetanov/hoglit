@@ -2,6 +2,7 @@
 // the book.
 import { type ReactNode, useState } from "react";
 import { openScreen } from "../../../shell/layers/index.ts";
+import { Icon } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords } from "../../../shell/words/index.ts";
 import type { Listening } from "../listening.ts";
 import { useListeningView } from "../now-listening.ts";
@@ -62,15 +63,19 @@ function ChapterButton({ listening }: OfListening): ReactNode {
         openScreen("sheet.chapters");
       }}
     >
-      <span className="player-chapter-count">
-        {fillText(say("chapter.count"), {
-          number: String(chapter.number + 1),
-          count: String(listening.chapters.length),
-        })}
+      <Icon name="list" />
+      <span className="player-chapter-words">
+        <span className="player-chapter-count">
+          {fillText(say("chapter.count"), {
+            number: String(chapter.number + 1),
+            count: String(listening.chapters.length),
+          })}
+        </span>
+        <span className="player-chapter-name" lang={listening.opened.book?.language}>
+          {nameOf(chapter)}
+        </span>
       </span>
-      <span className="player-chapter-name" lang={listening.opened.book?.language}>
-        {nameOf(chapter)}
-      </span>
+      <Icon name="onward" />
     </button>
   );
 }

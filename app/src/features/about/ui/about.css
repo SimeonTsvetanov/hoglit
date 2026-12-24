@@ -1,0 +1,125 @@
+/* The screen About (about-screen.tsx) and the steps by hand (install-sheet.tsx). */
+@layer components {
+  .about-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    max-inline-size: 40rem;
+    margin: var(--space-2) auto 0;
+  }
+
+  .about-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .about-mark {
+    inline-size: 5rem;
+    block-size: 5rem;
+    border-radius: 1.25rem;
+    box-shadow: var(--look-shadow-cover);
+  }
+
+  .about-sentence {
+    flex: 1 1 12rem;
+    margin: 0;
+    font: 750 var(--text-lead) / 1.35 var(--look-font);
+    text-wrap: pretty;
+  }
+
+  /* One plate for each version. */
+  .about-version {
+    padding: var(--space-4);
+    border-radius: 1.5rem;
+    background: var(--look-panel);
+    box-shadow: 0 14px 28px -20px var(--look-shade);
+
+    & > h3 {
+      margin: 0 0 var(--space-2);
+      font: 850 var(--text-body) / 1.3 var(--look-font);
+    }
+    & > ul {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      margin: 0;
+      padding-inline-start: 1.25em;
+      overflow-wrap: break-word;
+    }
+    /* With large letters the longest word needs the whole line. */
+    @container page (width < 17rem) {
+      padding: var(--space-2);
+
+      & > ul {
+        padding: 0;
+        list-style-position: inside;
+      }
+    }
+  }
+
+  .about-version-day {
+    margin-inline-start: var(--space-2);
+    color: var(--look-soft);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .about-page .section-title {
+    font-size: min(var(--text-lead), 8cqi);
+  }
+
+  .about-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+
+      @container page (width < 17rem) {
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-2);
+      }
+    }
+    & p {
+      flex: 1;
+      min-inline-size: 0;
+      margin: 0;
+      font-weight: 650;
+      overflow-wrap: break-word;
+    }
+  }
+
+  .about-step-picture {
+    flex: none;
+    inline-size: 6.5rem;
+    block-size: 6.5rem;
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+    color: var(--look-ink);
+
+    @container page (width < 17rem) {
+      inline-size: 4.5rem;
+      block-size: 4.5rem;
+    }
+  }
+
+  /* What stands on the filled circle. */
+  .about-step-sign {
+    stroke: var(--look-panel);
+  }
+
+  .about-hint {
+    margin: var(--space-5) 0 0;
+    color: var(--look-soft);
+    font-size: var(--text-small);
+  }
+}

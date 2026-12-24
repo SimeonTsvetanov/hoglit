@@ -5,7 +5,8 @@ import { createWebMedia } from "@app/platform/media/web";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createWebWindow } from "@app/platform/window/web";
-import { createAppVersions } from "./shell/layers/index.ts";
+import { isInstalled } from "./shell/import/index.ts";
+import { createAppVersions, followInstall } from "./shell/layers/index.ts";
 import { SHARED_FILES } from "./shared-files.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
@@ -24,6 +25,8 @@ const versions =
         messages: VERSION_MESSAGES,
       })
     : undefined;
+
+followInstall(isInstalled);
 
 await showApp(
   await startApp({

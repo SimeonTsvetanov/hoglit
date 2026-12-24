@@ -55,7 +55,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-007 | The reading page is still: the text and one quiet line (minutes to the end of the chapter left, per cent of the book right) | Free | S1, R4 | AC-05 |
 | S-008 | Taps: the left quarter goes back, the next 37.5 % shows or hides the bars, the last 37.5 % goes forward; a page turn is immediate | Free | S1, RLF §2 | AC-06 |
 | S-009 | At the first opening three tinted bands show the tap zones for 3 seconds, or until a tap, and are never shown again | Free | RLF §2 | AC-06 |
-| S-010 | Bars and sheets lie over the text and never move it. Upper bar: Close, title, chapter, Bookmark. Lower bar: chapter line, minutes, per cent and four buttons with words: Contents, Text, Listen, More. Only what acts is shown: Contents and Text in wave 1, all four and Bookmark from wave 3 | Free | S2; DEC 2026-12-23, wave 1, answer 6 | AC-07 |
+| S-010 | Bars and sheets lie over the text and never move it. Upper bar: Close, title, chapter, Bookmark. Lower bar: line of the book with its chapters, minutes, per cent and four buttons with words: Contents, Text, Listen, More. Only what acts is shown: Contents and Text in wave 1, all four and Bookmark from wave 3 | Free | S2; DEC 2026-12-23, wave 1, answer 6 | AC-07 |
 | S-011 | Text sheet: four page colours (Paper, Sepia, Graphite, Night), size, four fonts (Source Serif 4 by default, Merriweather, Lora, Sofia Sans), spacing and margins; own fonts and own themes (their wave is not stated) | Free | S2, S3, P9, DEC Free and Pro table | AC-08 |
 | S-012 | Contents sheet: chapters with minutes, the current one marked, nested chapters; printed page numbers when the book carries them | Free | S2, C4 | AC-09 |
 | S-013 | A book remembers its own font, size, spacing and "publisher's style on or off" | Free | C4 | AC-10 |
@@ -551,7 +551,8 @@ documents are corrected.
   covers both cases. The architecture is corrected.
 - **CF-4 · The rows of the menu.** **Settled from the canvas:** eight rows — Reading, Room, Growth, Shelf, Notes,
   Voices, Settings, Help; Reading is hidden with numbers off (W6). The architecture's diagram is corrected. No row
-  for Pro is drawn: see §11.
+  for Pro is drawn: see §11. **2026-12-24:** a ninth row at the end, About; and with two pages no row leads to the hedgehog, who
+  stands on the left one.
 - **CF-5 · The hedgehog in the first run before wave 4.** **PROPOSED:** in the builds of waves 1–3, which no
   reader ever receives (the launch is after wave 7, A5), step 2 shows the name field with one still drawing of the
   hedgehog, kept inside `feature.onboarding`; the name is recorded as a fact from wave 1. From wave 4 the living

@@ -2,7 +2,6 @@
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { storedFilesPort } from "@app/platform/storage";
 import { type ReactNode, useEffect, useState } from "react";
-import { isInstalled } from "../../../shell/import/index.ts";
 import { FailureNote, type PartProps, useIsTop } from "../../../shell/layers/index.ts";
 import { Button, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeBytes } from "../../../shell/words/index.ts";
@@ -61,12 +60,7 @@ function SpaceInUse({
     <>
       <p>{fillText(say("space.used"), { size: writeBytes(bytes, language) })}</p>
       <p role="status">{say(isSafe ? "space.promised" : "space.notPromised")}</p>
-      {!isSafe && (
-        <>
-          {!isInstalled() && <p>{say("space.install")}</p>}
-          <Button onClick={() => void ask()}>{say("space.ask")}</Button>
-        </>
-      )}
+      {!isSafe && <Button onClick={() => void ask()}>{say("space.ask")}</Button>}
       <p role="status">{answer === false && say("space.refused")}</p>
     </>
   );

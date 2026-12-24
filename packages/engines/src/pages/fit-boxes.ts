@@ -2,6 +2,7 @@
 // browser knows, and only once it has laid it out. What is too high is the business of divide-tables.ts.
 import type { StyledElement } from "./cleaning/clean-chapter.ts";
 import { divideTables } from "./divide-tables.ts";
+import { findHeadings } from "./fit-headings.ts";
 import { applyRemedy, type Remedy } from "./remedy.ts";
 
 /** What is as wide as its columns, however narrow the page is. A formula is it too, but the browser calls each sign in it so. */
@@ -21,6 +22,7 @@ export function createBoxFitter(): (body: HTMLElement) => void {
     if (view === undefined) return;
     // The pictures first, because the width of the boxes around them follows from theirs.
     takeBack.push(...findPictures(body, view).map(applyRemedy));
+    takeBack.push(...findHeadings(body, view).map(applyRemedy));
     const boxes = findBoxes(body, view);
     takeBack.push(...boxes.map(applyRemedy));
     // Once more, because the spaces in a formula do not get narrower as fast as its letters.

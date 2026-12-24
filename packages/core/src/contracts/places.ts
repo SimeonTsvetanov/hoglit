@@ -11,6 +11,7 @@ export const SETTINGS_PLACES = [
   "reading",
   "e-ink",
   "language",
+  "install",
   "space",
   "privacy",
 ] as const;
@@ -28,6 +29,7 @@ export const MENU_PLACES = [
   "voices",
   "settings",
   "help",
+  "about",
 ] as const;
 
 /** Names the place of a row in the menu. */

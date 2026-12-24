@@ -1,19 +1,17 @@
-/* The styles of the privacy page (scripts/public/privacy-page.ts) and of the note in its place (not-kept-note.ts), so they are
-   kept at the first visit, unlike the page. Both have the values and the letters of the app, and none of its components: each
-   is one text that scrolls.
+/* The styles of the privacy page (scripts/public/privacy-page.ts), of the note in its place (not-kept-note.ts) and of the page
+   for an address that we do not have (not-found-page.ts), so they are kept at the first visit, unlike the pages. They have the
+   values and the letters of the app, and none of its components: each is one text that scrolls.
 
-   Without a script it cannot ask the clock, so it takes the evening look where the device is set to dark. <html> has the look
-   of the day and <body> that of the evening, whose file counts for a dark device only: there <body> has the last word. */
+   The small script of the look (first-look.ts) shows the one that the reader has chosen in the app. Without a script it stays
+   the look of the day. */
 @layer tokens, base, layout, components;
 @import "../../design/tokens.css";
 @import "../src/shell/look/looks/glass.css";
-@import "../src/shell/look/looks/dusk.css" (prefers-color-scheme: dark);
+@import "../src/shell/look/looks/dusk.css";
 @import "../src/shell/look/fonts.css";
 
 @layer base {
   html {
-    /* The browser asks <html> alone for the light of its scroll bars, and a look sets its own. */
-    color-scheme: light dark;
     font: 500 var(--text-body) / 1.5 var(--look-font);
   }
 
@@ -73,9 +71,13 @@
   }
 
   a {
-    color: inherit;
+    color: var(--look-accent);
     font-weight: 700;
-    text-underline-offset: 0.2em;
+    text-decoration: none;
+
+    @media (forced-colors: active) {
+      text-decoration: underline;
+    }
 
     &:focus-visible {
       outline: 3px solid var(--look-ink);
@@ -97,6 +99,67 @@
       display: inline-flex;
       align-items: center;
       min-block-size: var(--size-target);
+    }
+  }
+
+  /* The arrow before the way back. */
+  .ways .back {
+    gap: var(--space-2);
+
+    & > svg {
+      flex: none;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  /* A page with one thing to say and one thing to do. */
+  .one-thing {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-6);
+    min-block-size: 80dvb;
+
+    & > img {
+      inline-size: 6rem;
+      block-size: 6rem;
+      border-radius: 1.5rem;
+      box-shadow: var(--look-shadow-cover);
+    }
+    & h1,
+    & h2 {
+      margin: 0 0 var(--space-2);
+    }
+    & p {
+      margin: 0 0 var(--space-4);
+    }
+    & .back {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--size-target);
+    }
+  }
+
+  .open-app {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 3.25rem;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--look-corner-button);
+    background: var(--look-main);
+    box-shadow: var(--look-shadow-main);
+    color: var(--look-on-main);
+    font: 800 var(--text-button) / 1.2 var(--look-font);
+
+    @media (forced-colors: active) {
+      border: 1px solid LinkText;
     }
   }
 

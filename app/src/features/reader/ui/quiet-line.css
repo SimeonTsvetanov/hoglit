@@ -1,16 +1,37 @@
 /* The quiet line below the page (quiet-line.tsx). */
 @layer components {
   /* Always one line high, whatever it says: the pages above it are laid out for what is left of the window. */
-  .reader-line {
-    display: flex;
+  .reader-foot {
+    --reader-foot-edge: min(var(--space-5), 7.5cqi);
     flex: none;
+    display: flex;
+    box-sizing: content-box;
+    block-size: var(--size-target);
+    padding-block-end: var(--safe-bottom);
+    /* Above the bar, which stands on it. */
+    position: relative;
+    z-index: 1;
+
+    &[data-bars="true"] {
+      --reader-foot-edge: var(--space-3);
+      padding-inline: calc(var(--page-safe-left) + var(--space-1))
+        calc(var(--page-safe-right) + var(--space-1));
+
+      & > .reader-line {
+        padding-inline: var(--space-2);
+      }
+    }
+  }
+
+  .reader-line {
+    flex: 1;
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    box-sizing: content-box;
-    block-size: var(--size-target);
-    padding: 0 max(min(var(--space-5), 7.5cqi), var(--page-safe-right)) var(--safe-bottom)
-      max(min(var(--space-5), 7.5cqi), var(--page-safe-left));
+    min-inline-size: 0;
+    padding: 0 max(var(--reader-foot-edge), var(--page-safe-right)) 0
+      max(var(--reader-foot-edge), var(--page-safe-left));
     border: 0;
     background: transparent;
     color: var(--look-soft-on-paper);
@@ -27,6 +48,7 @@
     &:focus-visible {
       outline: 3px solid var(--look-on-paper);
       outline-offset: -3px;
+      border-radius: var(--space-3);
     }
   }
 
@@ -34,13 +56,76 @@
     display: none;
   }
 
-  /* The longest sentence and the per cent fit from here on. */
+  /* The longest sentence and the per cent fit from here on, and with the two buttons beside them from the next one on. */
   @container page (width < 24rem) {
     .reader-line-whole {
       display: none;
     }
     .reader-line-short {
       display: inline;
+    }
+  }
+  @container page (width < 36rem) {
+    .reader-foot[data-bars="true"] {
+      & .reader-line {
+        justify-content: center;
+        gap: var(--space-3);
+      }
+      & .reader-line-whole {
+        display: none;
+      }
+      & .reader-line-short {
+        display: inline;
+      }
+    }
+  }
+  /* With very large letters the two buttons need the line, and one number has room between them. */
+  @container page (width < 15rem) {
+    .reader-foot[data-bars="true"] {
+      & .reader-line-short {
+        display: none;
+      }
+      & .reader-line {
+        padding: 0;
+        font-size: min(var(--text-small), 7cqi);
+      }
+      & .reader-sheet-button {
+        min-inline-size: 44px;
+        padding-inline: 0;
+        font-size: 5cqi;
+      }
+    }
+  }
+
+  .reader-sheet-button {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    min-inline-size: max(44px, 4rem);
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--space-3);
+    background: none;
+    color: var(--look-on-paper);
+    font: 700 0.75rem / 1.15 var(--look-font);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    animation: reader-appear var(--look-time-short) both;
+    -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+    }
+    &:active {
+      transform: scale(0.92);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-on-paper);
+      outline-offset: -3px;
     }
   }
 

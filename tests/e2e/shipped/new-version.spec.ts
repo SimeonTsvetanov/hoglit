@@ -111,7 +111,7 @@ test.describe("a new version", () => {
     await expect(titleOf(shelf)).toHaveText("Shelf 2");
     await expect(settings.getByRole("heading", { name: "Settings 2" })).toBeVisible();
     expect(new URL(shelf.url()).hash).toBe("");
-    await expect(shelf.locator("[data-screen]")).toHaveCount(1);
+    await expect(shelf.locator('[data-screen]:not([data-screen="companion.home"])')).toHaveCount(1);
     expect(new URL(settings.url()).hash).toBe("#main.settings");
     for (const page of [shelf, settings]) {
       await expect(lineOf(page)).toHaveCount(0);

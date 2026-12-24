@@ -70,6 +70,22 @@
     overflow-wrap: anywhere;
   }
 
+  /* A narrow page with large letters: the words need the room, as in row.css of shell.look. */
+  @container page (width < 17rem) {
+    .library-menu-row {
+      gap: var(--space-2);
+      font-size: min(var(--text-body), 8cqi);
+    }
+    .library-menu-row > .icon {
+      display: none;
+    }
+    .library-menu-icon {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      border-radius: 0.625rem;
+    }
+  }
+
   .library-menu-settings {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -80,6 +96,10 @@
   .library-menu-setting {
     min-block-size: 5.25rem;
 
+    &[data-place="install"] {
+      grid-column: 1 / -1;
+      min-block-size: 6.75rem;
+    }
     &[data-place="look"] {
       min-block-size: 8.5rem;
     }

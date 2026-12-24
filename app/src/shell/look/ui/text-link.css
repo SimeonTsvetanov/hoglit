@@ -3,15 +3,30 @@
   .text-link {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-2);
     /* No wider than its words: the empty room beside them is no link. */
     justify-self: start;
     min-block-size: var(--size-target);
-    color: var(--look-ink);
-    font-weight: 700;
-    /* No line below it: its weight and the arrow after it say that it leads on. */
+    color: var(--look-accent);
+    font-weight: 750;
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+    /* The arrow after the words goes a little ahead. */
+    & > .icon:last-child {
+      inline-size: 1rem;
+      block-size: 1rem;
+      transition: translate var(--look-time-short) ease-out;
+    }
+    @media (hover: hover) {
+      &:hover > .icon:last-child {
+        translate: 3px 0;
+      }
+    }
 
     &:active {
       opacity: 0.7;
@@ -21,6 +36,11 @@
       outline: 3px solid var(--look-ink);
       outline-offset: 3px;
       border-radius: var(--space-1);
+    }
+
+    /* Where the browser takes the colour away, the line says that it is a link. */
+    @media (forced-colors: active) {
+      text-decoration: underline;
     }
   }
 }

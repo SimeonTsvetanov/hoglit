@@ -211,6 +211,11 @@
     overflow-wrap: anywhere;
     /* The heading has the focus only so that a screen reader begins there. It cannot be pressed. */
     outline: 0;
+
+    /* A narrow page with large letters: the longest word of a title still stands whole beside the X. */
+    @container page (width < 17rem) {
+      font-size: min(var(--text-title), 9cqi);
+    }
   }
   .layers-notes {
     position: relative;
@@ -241,6 +246,11 @@
     display: flex;
     flex-direction: column;
 
+    /* On a wide page the step is a column in the middle, and only the water goes from edge to edge. */
+    @container page (width >= 44rem) {
+      padding-inline: calc((100cqi - 32rem) / 2);
+    }
+
     & > .water {
       /* The water goes on below the buttons, to the edge of the page. */
       --water-above: 5rem;
@@ -250,6 +260,7 @@
     /* On a small phone a heading of three lines would push the buttons out of sight. */
     & .screen-title {
       font-size: max(var(--text-lead), min(var(--text-title), 6cqb));
+      text-wrap: balance;
     }
   }
   /* A step that another module draws. */

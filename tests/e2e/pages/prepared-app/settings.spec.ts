@@ -3,6 +3,7 @@
 import type { Page } from "@playwright/test";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
+import { PHONE, setWindow } from "../../support/windows.ts";
 
 const settings = (page: Page) => page.locator('[data-screen="main.settings"]');
 const title = (page: Page) => page.getByRole("heading", { level: 1 });
@@ -81,12 +82,13 @@ test("a section that does not load says so in its place, and can be tried again"
 test("the menu has a row for each screen of the build, in its order, and none for a missing one", async ({
   page,
 }) => {
+  await setWindow(page, PHONE); // with two pages the hedgehog stands on the left one and has no row
   await page.goto("/prepared-app/#main.shelf");
   const menu = page.locator('[data-screen="sheet.menu"]');
   // The rows of the hedgehog and of the numbers are left out here: their modules may go, and have specs of their own.
-  const rows = menu.getByRole("button", { name: /^(Shelf|Settings|Help)$/ });
+  const rows = menu.getByRole("button", { name: /^(Shelf|Settings|Help|About Hoglit)$/ });
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Shelf", "Settings", "Help"]);
+  await expect(rows).toHaveText(["Shelf", "Settings", "Help", "About Hoglit"]);
   // The row of the screen that lies below only puts the menu away, and Back then leads out of nothing else.
   await rows.first().press("Enter");
   await expect(menu).toHaveCount(0);
@@ -99,7 +101,7 @@ test("the menu has a row for each screen of the build, in its order, and none fo
 
   await page.goto("/prepared-app/?without=feature.settings#main.shelf");
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Shelf", "Help"]);
+  await expect(rows).toHaveText(["Shelf", "Help", "About Hoglit"]);
 });
 
 // On the test page `app`, the only one that can use the release switch: here a module can only be missing from the
@@ -108,9 +110,9 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
   page,
 }) => {
   await page.goto("/app/?off=feature.onboarding");
-  await expect(title(page)).toHaveText("Shelf");
+  await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Shelf");
   await openFromMenu(page, "Settings");
   // First the section, which loads after the screen: a count that looks earlier would miss one too many.
   await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();
-  await expect(settings(page).locator("[data-part]")).toHaveCount(5); // the screen itself, Look, Space, Reading and Privacy
+  await expect(settings(page).locator("[data-part]")).toHaveCount(6); // the screen itself, Look, Reading, Installing, Space and Privacy
 });

@@ -5,7 +5,7 @@ The reading screen: a book opens where the reader was, a tap on the edge turns t
 stands one quiet line; a tap in the middle lays two bars over it, from which the contents and the look of the text open.
 
 ## Its door
-`app/src/features/reader/index.ts`: `featureReader`, the manifest, and `UNSHOWN_BOOK` and `HINT`, its kinds, for tests.
+`app/src/features/reader/index.ts`: `featureReader`, the manifest, and `UNSHOWN_BOOK`, its kind, for tests.
 The screens are `full.reader` and, over it, `sheet.contents`, `sheet.text` and `sheet.own-colours`; all are opened with `{ bookId }`. Settings opens `sheet.text-of-new-books`, and the colours without a book.
 
 ## Hears and sends
@@ -14,7 +14,7 @@ Sends `position.changed` after a turn, once the new `place` is stored: whoever h
 faster than anybody reads. The whole rule stands at the top of `what-was-read.ts`. `session.ended` comes from `shell.recorder`.
 
 ## Data it owns
-`unshownBook`: a book that is being opened and has shown no page yet. `hint`: that the bands over the first book were shown
+`unshownBook`: a book that is being opened and has shown no page yet. `hint` of `shell.layers`: that the bands over the first book were shown
 ([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator`, `readingSettings`, `ownFont` and
 `ownPageColours` of `core.library`, and reads `book`, `edition` and `session`.
 **A book remembers** font, size, line spacing and whether its own style counts. **Page colour and margins** are the same for all books.

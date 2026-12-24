@@ -22,7 +22,7 @@ vi.mock(import("@app/engines/pages"), async (importOriginal) => ({
 
 beforeEach(() => {
   pages = createPages();
-  vi.useFakeTimers();
+  vi.useFakeTimers({ now: new Date("2026-03-02T10:00:00Z") }); // a session ends at midnight, wherever the test runs
   vi.stubGlobal("window", new EventTarget());
 });
 afterEach(() => {

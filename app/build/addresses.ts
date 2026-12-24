@@ -1,11 +1,14 @@
 // The addresses of built files that more than one file of this folder has to know.
 import { pathToFileURL } from "node:url";
 
-/** The page of the app, as Vite names it in the build and while developing. The pages beside it have no script. */
+/** The page of the app, as Vite names it in the build and while developing. The pages beside it have only the small one of the look. */
 export const APP_PAGE = "/index.html";
 
 /** Where the note lies that stands in for a page which is not on the device yet (not-kept-note.ts). Nothing leads there. */
 export const NOT_KEPT_NOTE = "/not-kept/";
+
+/** The file that the server sends for an address we do not have (not-found-page.ts). Cloudflare looks for this very name. */
+export const NOT_FOUND_PAGE = "/404.html";
 
 /**
  * Returns the address at which a browser asks for a file: for a page that of its folder, and every name as a browser writes

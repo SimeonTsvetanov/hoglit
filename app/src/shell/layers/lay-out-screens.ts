@@ -21,6 +21,9 @@ const PAGE_OF: Readonly<Record<ScreenLayer, Exclude<ScreenPage, "only">>> = {
   alert: "right",
 };
 
+/** What a new reader sees before there is a shelf. Nothing could stand beside it yet. */
+const FIRST_RUN: ScreenName = "main.first-run";
+
 const OTHER_SIDE = { left: "right", right: "left", both: "both" } as const;
 
 /** Reads the layer from the name of a screen. */
@@ -40,18 +43,28 @@ export function sortByLayer(screens: readonly OpenScreen[]): readonly OpenScreen
  * On two pages a book gives its right one to a sheet, so that the text stays readable beside its contents.
  * An alert stands on one page and covers both: nothing else can be used before it is answered.
  *
+ * Where nothing parts the two pages, an alert stands in the middle of the window, and so does a sheet that has no book beside
+ * it: at the edge of a wide window nobody looks for a question. The first run fills the window there.
+ *
  * @param screens - From bottom to top: the home screens, then the open ones as `sortByLayer` gives them.
  * @param isSwapped - Whether the reader has changed the two sides.
+ * @param isWhole - Whether nothing parts the two pages, neither a hinge nor a crease.
  */
 export function layOutScreens(
   screens: readonly OpenScreen[],
   pageCount: 1 | 2,
   isSwapped = false,
+  isWhole = false,
 ): readonly ShownScreen[] {
   const hasSheet = screens.some(({ name }) => layerOf(name) === "sheet");
+  const hasBook = screens.some(({ name }) => layerOf(name) === "full");
+  const fillsWindow = (name: ScreenName): boolean =>
+    name === FIRST_RUN || layerOf(name) === "alert" || (layerOf(name) === "sheet" && !hasBook);
   const pageOf = ({ name }: OpenScreen): ScreenPage => {
     if (pageCount === 1) return "only";
-    const page = PAGE_OF[layerOf(name)];
+    if (isWhole && fillsWindow(name)) return "both";
+    const layer = layerOf(name);
+    const page = PAGE_OF[layer];
     const side = page === "both" && hasSheet ? "left" : page;
     return isSwapped ? OTHER_SIDE[side] : side;
   };

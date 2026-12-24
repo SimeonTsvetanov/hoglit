@@ -89,7 +89,7 @@ test("the records from before the first book still open, and stay as they are", 
   await page.goto("/");
   // The language and the first run are read: the shelf is Bulgarian, and nothing lies over it.
   await expect(shelfOf(page).getByRole("heading", { level: 1 })).toHaveText("Рафт");
-  await expect(page.locator("[data-screen]")).toHaveCount(1);
+  await expect(page.locator('[data-screen]:not([data-screen="companion.home"])')).toHaveCount(1);
 
   await pick(page, [sample(PREPARED_BOOK)]);
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);

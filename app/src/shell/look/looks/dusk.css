@@ -22,6 +22,8 @@
     --look-on-water: #ffffff;
     --look-soft-on-water: #ffe9ef;
 
+    /* What leads somewhere, such as a link. Ours: the light of the main button. */
+    --look-accent: #ffd27a;
     /* The one thing most readers want on a screen, and what is chosen. */
     --look-main: #ffd27a;
     --look-on-main: #2a0d1c;

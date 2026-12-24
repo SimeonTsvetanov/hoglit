@@ -1,42 +1,85 @@
 /* What the sheets "Speed" (speed-sheet.tsx) and "Sleep timer" (sleep-sheet.tsx) offer. */
 @layer components {
-  .player-choices,
-  .player-choice-lines {
+  .player-choices {
     display: grid;
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
-  .player-explained {
+  .player-choice-lines {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .player-explained,
+  .player-choice-title {
     margin: 0;
     font-size: var(--text-small);
   }
+  .player-explained {
+    color: var(--look-soft);
+  }
+  .player-choice-title {
+    font-weight: 700;
+  }
 
-  .player-choice-grid {
+  /* One plate for the rows, as in the menu. */
+  .player-choice-rows {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-    gap: var(--space-3);
+    padding: var(--space-1);
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+  }
 
-    & > .button {
-      padding-inline: var(--space-2);
+  .player-choice-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: 3rem;
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: 1.25rem;
+    background: none;
+    color: var(--look-ink);
+    font: 650 var(--text-body) / 1.25 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-pressed="true"] {
+      font-weight: 800;
+    }
+    &:active {
+      background: var(--look-alt);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
     }
   }
 
   .player-steps {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2) var(--space-4);
+    gap: min(var(--space-5), 3cqi);
 
-    & [aria-hidden] {
-      font-size: var(--text-lead);
-      line-height: 1;
+    /* A narrow page with large letters: the value needs the room more than the round plates do. */
+    @container page (width < 17rem) {
+      & > .icon-button {
+        flex: none;
+        inline-size: max(44px, 20cqi);
+        block-size: max(44px, 20cqi);
+      }
     }
   }
 
   .player-steps-value {
-    min-inline-size: 4ch;
-    font: 900 var(--text-lead) / 1.2 var(--look-font);
+    /* As wide as the longest speed, so that the buttons stay under the finger. */
+    min-inline-size: 4.2ch;
+    font: 900 min(var(--text-title), 15cqi) / 1.1 var(--look-title-font);
+    letter-spacing: var(--look-title-spacing);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }

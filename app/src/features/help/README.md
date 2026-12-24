@@ -2,7 +2,7 @@
 
 ## What it is for
 What a reader asks about the app itself. Three screens: `main.help` with short answers, `main.licences` with the licences of
-others' work, `main.report` with a letter that the reader sends with their own mail program. In Settings the section
+others' work, to which `feature.about` leads, `main.report` with a letter that the reader sends with their own mail program. In Settings the section
 "Privacy": the way to the privacy page, and "Delete my reading history". The app itself sends nothing.
 
 ## Its door

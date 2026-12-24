@@ -94,7 +94,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `hint`
 
-`HINT` of `feature.reader`, version 11 · a record: only the latest state is kept
+`HINT` of `shell.layers`, version 11 · a record: only the latest state is kept
 
 | Field | Present | Form |
 |---|---|---|

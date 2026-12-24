@@ -16,6 +16,7 @@ import { createWebKeys } from "@app/platform/keys/web";
 import { keysPort } from "@app/platform/keys";
 import { DORMANT } from "../../../../app/src/dormant.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
+import { followInstall } from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 
@@ -96,4 +97,5 @@ const registry = startRegistry({
   personalOff: new Set(),
   savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),
 });
+followInstall(() => false);
 await showApp({ registry, failures: [] });

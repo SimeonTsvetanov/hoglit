@@ -5,7 +5,7 @@ How the app looks. A look is one block of values, colours, fonts, corners, shado
 them by name, so changing the look changes every screen. It also has the pieces that all screens share.
 
 ## Its door
-`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want, `kind="danger"` only in an alert that asks before something goes. `IconButton`: a round one with a drawing, such as the X; `Icon`: the drawing alone; `Segments`: a few answers in one strip. `TextLink`: a quiet link.
+`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want, `kind="danger"` only in an alert that asks before something goes. `IconButton`: a round one with a drawing, such as the X; `Icon`: the drawing alone; `Segments`: a few answers in one strip; `Slider`: a line with a handle. `TextLink`: a quiet link in `--look-accent`, never underlined. `Row`, `Rows`: rows with a drawing on one plate.
 `Section`: a heading with what belongs to it. `Water`: the water of the tide, on which the lower part of a screen stands; it sways after opening or a touch, then rests; `isLow` takes only the room it needs.
 `PAGE_COLOURS`, `pageColourFor`: the four papers of a book, and the pair of the reader; `paintedWith`, `paintPage` paint any; `pairOf`: its two colours. `followLook`: hears of another look. `isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `shortTime()`: how long a short movement lasts. `LOOKS`, `Look`: the looks of
 this build. `LOOK_CHOICES`, `LookChoice`: what a reader can choose; `useLookChoice()` says what is chosen, `chooseLook` shows and

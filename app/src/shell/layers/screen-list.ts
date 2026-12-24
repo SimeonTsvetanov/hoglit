@@ -11,6 +11,11 @@ import { type OpenScreen, withoutRepeats } from "./open-screen.ts";
  */
 export const HOME_SCREENS: readonly ScreenName[] = ["main.shelf"];
 
+/**
+ * The home screen of the left page, where the window has two: the hedgehog's places stand left (docs/SPEC.md S-019).
+ */
+export const LEFT_HOME: ScreenName = "companion.home";
+
 /** A screen and the module it belongs to. */
 interface FoundScreen {
   readonly of: AppModule;

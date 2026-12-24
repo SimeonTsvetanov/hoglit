@@ -1910,3 +1910,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   that something plays, and `platform.media` already says it. The two plugins tested on paper bring a player of their own, and then the
   place, the speed and the sleep timer would live twice. · The service stays while the sound pauses, or Play on the lock screen would
   start nothing. · Not checked: a real phone over an hour, a headset, a watch, a car.
+- 2026-12-24 · A window of two pages shows the hedgehog on the left one whenever nothing else stands there; without a hinge a sheet and an
+  alert stand in the middle, but a sheet of a book beside the text. · The owner's words: nothing empty, all in its place. · The app offers
+  to be installed once, after ten minutes of reading; the steps stay in the menu, in Settings and in About. · Whoever has just come does not
+  know yet whether they want it. · "Updated" is said once, never to a new reader. The text of `versions.ts` is the only list of versions.

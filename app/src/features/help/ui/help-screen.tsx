@@ -1,8 +1,8 @@
-// The screen Help: short answers, each behind its question, and the ways to the privacy page, the licences and to us.
+// The screen Help: short answers, each behind its question, and the ways to the privacy page and to us.
 import { privacyPath } from "@app/core/contracts";
 import type { ReactNode } from "react";
 import { openScreen, Screen } from "../../../shell/layers/index.ts";
-import { Button, Icon, Section, TextLink } from "../../../shell/look/index.ts";
+import { Icon, Row, Rows, Section } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { helpWords } from "../words.ts";
 import "./help-screen.css";
@@ -42,21 +42,16 @@ export function HelpScreen(): ReactNode {
           ))}
         </div>
         <Section title={say("help.more")}>
-          <Button
-            onClick={() => {
-              openScreen("main.report");
-            }}
-          >
-            {say("report.title")}
-          </Button>
-          <Button
-            onClick={() => {
-              openScreen("main.licences");
-            }}
-          >
-            {say("licences.title")}
-          </Button>
-          <TextLink href={privacyPath(language)}>{say("privacy.link")}</TextLink>
+          <Rows>
+            <Row
+              icon="letter"
+              text={say("report.title")}
+              onClick={() => {
+                openScreen("main.report");
+              }}
+            />
+            <Row icon="shield" text={say("privacy.link")} href={privacyPath(language)} />
+          </Rows>
         </Section>
       </div>
     </Screen>

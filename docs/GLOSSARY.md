@@ -26,6 +26,7 @@ One line per name; a name used in several layers has one line that covers them a
 
 | Word | Modules | Meaning |
 |---|---|---|
+| about | `feature.about` | what Hoglit is, which version runs, what is new in it, and how it comes to the home screen |
 | ads | `platform.ads` | an empty slot; no ad code is in the build (D9) |
 | ai | `engine.ai` | talks to the reader's own AI provider; the cost estimate comes first |
 | aikeys | `feature.aikeys` | adds, tests and deletes the reader's own AI key |

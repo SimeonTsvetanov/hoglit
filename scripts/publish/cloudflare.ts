@@ -82,8 +82,9 @@ export async function publishVersion(ask: AskCloudflare, completionToken: string
       jwt: completionToken,
       config: {
         html_handling: "auto-trailing-slash",
-        // An address we do not have answers 404. The app itself opens its screens at the one address it has.
-        not_found_handling: "none",
+        // An address we do not have answers 404, with our page for it (app/build/not-found-page.ts):
+        // https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/, "Custom 404 pages".
+        not_found_handling: "404-page",
         _headers: writeHeadersText(),
       },
     },

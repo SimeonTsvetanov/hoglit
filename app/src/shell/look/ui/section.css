@@ -20,5 +20,10 @@
     font: 800 var(--text-small) / 1.4 var(--look-font);
     hyphens: auto;
     overflow-wrap: anywhere;
+
+    /* With large letters on a narrow page the longest word still has its line. */
+    @container page (width < 17rem) {
+      font-size: min(var(--text-small), 8.5cqi);
+    }
   }
 }

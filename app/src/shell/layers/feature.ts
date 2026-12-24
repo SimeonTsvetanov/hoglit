@@ -123,6 +123,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "first-run.name"?: LoadPart<ComponentType<FirstRunStepProps>>;
   /** What stands below the screens while `showBar` asks for it. It loads then, and not before. */
   readonly "app.bar"?: LoadComponent;
+  /** A quiet note above the buttons of the shelf. */
+  readonly "shelf.news"?: LoadComponent;
 };
 
 /** A row of the menu that opens a screen of the shell. */

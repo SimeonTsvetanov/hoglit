@@ -7,6 +7,7 @@
     /* From edge to edge of the page, while what stands on the water keeps the line of the title. */
     --water-side: calc(50% - 50cqi);
     /* All that stands on the water takes the inks that can be read there, also a button that knows nothing of it. */
+    --look-accent: var(--look-on-water);
     --look-ink: var(--look-on-water);
     --look-soft: var(--look-soft-on-water);
 

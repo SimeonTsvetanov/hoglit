@@ -1,12 +1,13 @@
-// Sets a style of ours on one element so that it wins over everything else, and can take it back. fit-boxes.ts and
-// divide-tables.ts say which element needs one.
+// Sets a style of ours on one element so that it wins over everything else, and can take it back. fit-boxes.ts,
+// fit-headings.ts and divide-tables.ts say which element needs one.
 import type { StyledElement } from "./cleaning/clean-chapter.ts";
 
 /** An element that does not fit, and the style that makes it fit. */
 export interface Remedy {
   readonly element: StyledElement;
   /** No shorthand such as `margin`: its old value could not be read back when the book has set only a part of it. */
-  readonly property: "zoom" | "display" | "width" | "max-width" | "margin-left" | "margin-right";
+  readonly property:
+    "zoom" | "letter-spacing" | "display" | "width" | "max-width" | "margin-left" | "margin-right";
   readonly value: string;
 }
 

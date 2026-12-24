@@ -21,7 +21,7 @@
   "sleep": "Таймер за сън",
   "sleep.on": "включен",
   "sleep.explained": "Звукът затихва и спира сам. Мястото ти се пази.",
-  "sleep.minutes": "{count} минути",
+  "sleep.after": "Спри след толкова минути",
   "sleep.chapterEnd": "В края на главата",
   "sleep.bookEnd": "В края на записа",
   "sleep.off": "Без спиране",

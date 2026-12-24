@@ -232,3 +232,35 @@ test("a break of paper begins a page, in the sheets and in the elements", async 
   });
   expect(pages).toEqual([1, 2, 3]);
 });
+
+test("a long word in a heading stays whole: the space between the letters goes first, then the size", async ({
+  page,
+}) => {
+  const heading = (style: string) =>
+    `<h1 style="${style}">A Wonderlandish Adventure</h1><p>one two three</p>`;
+  /** Reads into how many lines the longest word is broken, the space between its letters, and how large they are. */
+  const readHeading = () =>
+    page.evaluate(() => {
+      const words = window.bookPages.shownPage().querySelector("h1");
+      const text = words?.firstChild;
+      if (!words || !text) throw new Error("The chapter has no heading.");
+      const range = words.ownerDocument.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 15);
+      const tops = [...range.getClientRects()].map(({ top }) => Math.round(top));
+      const { letterSpacing, zoom, fontSize } = getComputedStyle(words);
+      return {
+        lines: new Set(tops).size,
+        letterSpacing,
+        size: parseFloat(fontSize) * Number(zoom),
+      };
+    });
+  await showChapter(page, chapterOf(heading("font-size: 34px; letter-spacing: 0.5em")));
+  expect(await readHeading()).toMatchObject({ lines: 1, letterSpacing: "normal" });
+  await showChapter(page, chapterOf(heading("font-size: 90px")));
+  const large = await readHeading();
+  expect(large.lines).toBe(1);
+  expect(large.size).toBeLessThan(90);
+  await showChapter(page, chapterOf(heading("font-size: 30px; letter-spacing: 1px")));
+  expect(await readHeading()).toMatchObject({ lines: 1, letterSpacing: "1px" });
+});

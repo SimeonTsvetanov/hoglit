@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { APP_LANGUAGES, privacyPath } from "@app/core/contracts";
 import { createServer } from "vite";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { NOT_KEPT_NOTE } from "../build/addresses.ts";
+import { NOT_FOUND_PAGE, NOT_KEPT_NOTE } from "../build/addresses.ts";
 import { SECURITY_POLICY } from "../build/security-policy.ts";
 import { headersOf } from "../build/server-headers.ts";
 import { buildInMemory } from "./build-app.ts";
@@ -15,14 +15,18 @@ describe("the built app", async () => {
   /** Returns what the server answers at an address with a file name. */
   const fileAt = (address: string): string | undefined => files.get(address.slice(1));
 
+  /** Takes out the small script that shows the look chosen in the app. A page has it once. */
+  const withoutLook = (page: string): string =>
+    page.replace(/<script src="\/assets\/first-look-[\w-]+\.js"><\/script>/, "");
+
   it.each(APP_LANGUAGES)(
-    "has the page in %s, with its policy first and without a script",
+    "has the page in %s, with its policy first and no script but that of the look",
     (language) => {
       const page = fileAt(`${privacyPath(language)}index.html`) ?? "";
       const [, first = ""] = /<head>\s*(<[^>]*>)/.exec(page) ?? [];
       expect(first.replaceAll("&#39;", "'")).toContain(`content="${SECURITY_POLICY}"`);
       expect(page).toContain(`<html lang="${language}"`);
-      expect(page).not.toMatch(/<script|modulepreload|start-note/);
+      expect(withoutLook(page)).not.toMatch(/<script|modulepreload|start-note/);
     },
   );
 
@@ -39,18 +43,18 @@ describe("the built app", async () => {
     expect(page).toContain('class="start-note"');
   });
 
-  it("has the note that stands in for the page, in every language and without a script", () => {
+  it("has the note that stands in for the page, in every language and with no script but that of the look", () => {
     const note = fileAt(`${NOT_KEPT_NOTE}index.html`) ?? "";
     for (const language of APP_LANGUAGES) expect(note).toContain(`<p lang="${language}">`);
     expect(note).toContain('<a href="/">');
-    expect(note).not.toMatch(/<script|modulepreload/);
+    expect(withoutLook(note)).not.toMatch(/<script|modulepreload/);
   });
 
   it("has no page that Cloudflare may change on the way, or it would not fit its hash", () => {
     const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
-    expect(pages).toHaveLength(2 + APP_LANGUAGES.length);
+    expect(pages).toHaveLength(3 + APP_LANGUAGES.length);
     for (const page of pages) {
-      const address = `/${page.replace(/index\.html$/, "")}`;
+      const address = `/${page.replace(/index\.html$|\.html$/, "")}`;
       expect(headersOf(address)["Cache-Control"], address).toContain("no-transform");
     }
   });
@@ -64,6 +68,13 @@ describe("the built app", async () => {
       expect.arrayContaining(["/", NOT_KEPT_NOTE, ...APP_LANGUAGES.map(privacyPath)]),
     );
     expect(kept.filter((address) => address?.endsWith("index.html"))).toEqual([]);
+    expect(kept).not.toContain("/404.html"); // only the server sends it, at whatever address was asked for
+  });
+
+  it("has a page for an address that we do not have, in every language, with the way into the app", () => {
+    const page = fileAt(NOT_FOUND_PAGE) ?? "";
+    for (const language of APP_LANGUAGES) expect(page).toContain(`<section lang="${language}">`);
+    expect(page).toContain('class="open-app" href="/"');
   });
 });
 

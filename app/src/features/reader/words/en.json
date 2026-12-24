@@ -7,6 +7,7 @@
   "text": "Text",
   "previousPage": "Previous page",
   "nextPage": "Next page",
+  "line": "Place in the book",
   "minutes": "{count} min",
   "chapterEnd.one": "{count} minute to the end of the chapter",
   "chapterEnd.other": "{count} minutes to the end of the chapter",

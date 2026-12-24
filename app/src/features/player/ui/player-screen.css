@@ -88,6 +88,7 @@
 
   .player-side {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     box-sizing: border-box;
     inline-size: 100%;
@@ -117,14 +118,43 @@
     font-weight: 600;
   }
 
+  /* Two quiet ways to a sheet, each with its drawing. No plates: Play is the one button here. */
   .player-more {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--space-1) var(--space-2);
+  }
 
-    & > .button {
-      padding: var(--space-3) var(--space-2);
-      font-size: var(--text-small);
+  .player-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    border-radius: 1.25rem;
+    background: none;
+    color: var(--look-ink);
+    font: 700 var(--text-small) / 1.15 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    &[data-on="true"] {
+      background: var(--look-alt);
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 0;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
     }
   }
 

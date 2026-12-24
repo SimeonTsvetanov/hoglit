@@ -1,5 +1,8 @@
-// The one line below the page: how long to the end of the chapter, and how much of the book is read.
+// The one line below the page: how long to the end of the chapter, and how much of the book is read. While the bars are shown
+// it has the ways to the two sheets at its ends.
 import type { ReactNode, Ref } from "react";
+import { type ScreenName, useHasScreen } from "../../../shell/layers/index.ts";
+import { Icon, type IconName } from "../../../shell/look/index.ts";
 import { fillText, useSayCount, useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { Position } from "../describe-position.ts";
 import { readerWords } from "../words.ts";
@@ -11,28 +14,70 @@ interface QuietLineProps {
   readonly position: Position | undefined;
   readonly hasBars: boolean;
   readonly onToggleBars: () => void;
+  readonly onOpen: (sheet: ScreenName) => void;
 }
+
+/** A large and a small letter: the drawing for the look of the text. */
+const LETTERS =
+  "M2.5 18.5L7.5 6l5 12.5M4.2 14.5h6.6M21 11.5v7M21 15a3.2 3.5 0 1 1-6.4 0A3.2 3.5 0 0 1 21 15z";
 
 /**
  * Draws the line. It is a button too, that shows and hides the bars: a tap in the middle of the page does the same, but keys and
  * a screen reader have no middle.
  */
-export function QuietLine({ ref, position, hasBars, onToggleBars }: QuietLineProps): ReactNode {
+export function QuietLine({
+  ref,
+  position,
+  hasBars,
+  onToggleBars,
+  onOpen,
+}: QuietLineProps): ReactNode {
   const say = useWords(readerWords);
   const sayPercent = useSayPercent();
+  const hasText = useHasScreen("sheet.text");
   const percent = position?.percent;
   const hasNumbers = position?.minutesLeft !== undefined || percent !== undefined;
   return (
+    <div className="reader-foot" data-bars={hasBars}>
+      {hasBars && (
+        <SheetButton icon="list" text={say("contents")} sheet="sheet.contents" onOpen={onOpen} />
+      )}
+      <button
+        ref={ref}
+        type="button"
+        className="reader-line"
+        aria-expanded={hasBars}
+        onClick={onToggleBars}
+      >
+        <span>{position && <TimeLeft {...position} />}</span>
+        <span className={hasNumbers ? "reader-heard" : "reader-line-name"}>{say("bars")}</span>
+        <span>{percent !== undefined && sayPercent(percent)}</span>
+      </button>
+      {hasBars && hasText && (
+        <SheetButton icon={LETTERS} text={say("text")} sheet="sheet.text" onOpen={onOpen} />
+      )}
+    </div>
+  );
+}
+
+interface SheetButtonProps extends Pick<QuietLineProps, "onOpen"> {
+  readonly icon: IconName;
+  readonly text: string;
+  readonly sheet: ScreenName;
+}
+
+/** A drawing with its word below it, as in the bar of a phone. */
+function SheetButton({ icon, text, sheet, onOpen }: SheetButtonProps): ReactNode {
+  return (
     <button
-      ref={ref}
       type="button"
-      className="reader-line"
-      aria-expanded={hasBars}
-      onClick={onToggleBars}
+      className="reader-sheet-button"
+      onClick={() => {
+        onOpen(sheet);
+      }}
     >
-      <span>{position && <TimeLeft {...position} />}</span>
-      <span className={hasNumbers ? "reader-heard" : "reader-line-name"}>{say("bars")}</span>
-      <span>{percent !== undefined && sayPercent(percent)}</span>
+      <Icon name={icon} />
+      <span>{text}</span>
     </button>
   );
 }

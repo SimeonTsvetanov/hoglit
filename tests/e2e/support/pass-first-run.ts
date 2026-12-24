@@ -3,7 +3,7 @@ import { defineRecord } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
 import type { StoragePort } from "@app/platform/storage";
 import * as z from "zod/mini";
-import { HINT } from "../../../app/src/features/reader/index.ts";
+import { HINT } from "../../../app/src/shell/layers/index.ts";
 
 /** The record of `feature.onboarding`, said once more: that module can be removed, and these pages work without it too. */
 const FIRST_RUN = defineRecord({

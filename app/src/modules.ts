@@ -10,6 +10,7 @@ import { platformKeys } from "@app/platform/keys";
 import { platformMedia } from "@app/platform/media";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
+import { featureAbout } from "./features/about/index.ts";
 import { featureCompanion } from "./features/companion/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
@@ -51,6 +52,7 @@ export const MODULES: readonly AppModule[] = [
   shellRecorder,
   shellRegistry,
   shellWords,
+  featureAbout,
   featureCompanion,
   featureHelp,
   featureLibrary,

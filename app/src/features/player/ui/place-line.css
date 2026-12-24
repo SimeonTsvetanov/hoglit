@@ -2,101 +2,62 @@
 @layer components {
   .player-place {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  /* A row that leads to the list of the chapters. */
   .player-chapter {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    min-block-size: var(--size-target);
-    padding: var(--space-1) var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    padding: var(--space-2) var(--space-3);
     border: 0;
-    border-radius: var(--look-corner-panel);
-    background: transparent;
+    border-radius: 1.25rem;
+    background: var(--look-alt);
     color: var(--look-ink);
-    font: 700 var(--text-body) / 1.25 var(--look-font);
-    overflow-wrap: anywhere;
+    font: 750 var(--text-body) / 1.2 var(--look-font);
+    text-align: start;
     cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
     -webkit-tap-highlight-color: transparent;
 
+    /* It only says that the row leads somewhere. */
+    & > .icon:last-child {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      opacity: 0.55;
+    }
+
     &:active {
-      opacity: 0.7;
+      transform: scale(0.98);
     }
     &:focus-visible {
       outline: 3px solid var(--look-ink);
-      outline-offset: 0;
+      outline-offset: 2px;
     }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  .player-chapter-words {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
   }
 
   .player-chapter-count {
     color: var(--look-soft);
-    font-size: var(--text-small);
+    font-size: 0.875rem;
     font-weight: 600;
   }
 
   .player-chapter-name {
-    text-decoration: underline 2px;
-    text-underline-offset: 0.25em;
-  }
-
-  /* As high as a finger needs, however thin its line is drawn. */
-  .player-line {
-    --line-track: 6px;
-    --line-handle: 26px;
-    appearance: none;
-    box-sizing: border-box;
-    inline-size: 100%;
-    block-size: var(--size-target);
-    margin: 0;
-    background: transparent;
-    cursor: pointer;
-    touch-action: pan-y;
-
-    /* What is behind the listener is a thick line, and what lies ahead a thin one. chapter-line.tsx sets how much it is. */
-    --line-passed: 0%;
-    --line-colours:
-      linear-gradient(var(--look-ink), var(--look-ink)) left / var(--line-passed) 100% no-repeat,
-      linear-gradient(var(--look-soft), var(--look-soft)) center / 100% 2px no-repeat;
-
-    &::-webkit-slider-runnable-track {
-      block-size: var(--line-track);
-      border-radius: var(--line-track);
-      background: var(--line-colours);
-    }
-    &::-moz-range-track {
-      block-size: var(--line-track);
-      border-radius: var(--line-track);
-      background: var(--line-colours);
-    }
-    &::-webkit-slider-thumb {
-      appearance: none;
-      box-sizing: border-box;
-      inline-size: var(--line-handle);
-      block-size: var(--line-handle);
-      margin-block-start: calc((var(--line-track) - var(--line-handle)) / 2);
-      border: 0;
-      border-radius: 50%;
-      background: var(--look-main);
-      box-shadow: var(--look-shadow-main);
-    }
-    &::-moz-range-thumb {
-      box-sizing: border-box;
-      inline-size: var(--line-handle);
-      block-size: var(--line-handle);
-      border: 0;
-      border-radius: 50%;
-      background: var(--look-main);
-      box-shadow: var(--look-shadow-main);
-    }
-    &:focus-visible {
-      outline: 3px solid var(--look-ink);
-      outline-offset: 0;
-      border-radius: var(--look-corner-panel);
-    }
-    /* Windows with its own strong colours drops all backgrounds: there the browser draws the line. */
-    @media (forced-colors: active) {
-      appearance: auto;
-    }
+    overflow-wrap: break-word;
   }
 
   .player-times {

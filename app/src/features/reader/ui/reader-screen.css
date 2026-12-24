@@ -71,7 +71,7 @@
   /* Nothing with words lies on a hinge: it stands on the right page, and there the words are not cut. */
   [data-hinge="true"] > .part > .reader {
     & .reader-bar {
-      left: calc(var(--right-page) + var(--reader-bar-edge));
+      left: var(--right-page);
     }
     & .reader-opening {
       left: calc(var(--right-page) + var(--space-5));

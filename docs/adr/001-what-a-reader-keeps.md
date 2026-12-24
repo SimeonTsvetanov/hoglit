@@ -51,7 +51,7 @@ the storage step.
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `core.library`, W1-44 | `feature.reader` when a pair is made; the one before it goes |
-| `hint` | state | the module and the name of the hint | `feature.reader`, W1-34 | `feature.reader` once the hint was seen |
+| `hint` | state | the module and the name of the hint | `shell.layers`, W1-28 | the feature whose hint it is, once it was seen |
 | `look` | state | `app` | `shell.look`, W1-41 | `shell.look`, when Settings asks for it |
 | `swappedPages` | state | `app` | `shell.panes`, W1-42 | `shell.panes`, when Settings asks for it |
 

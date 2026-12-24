@@ -19,12 +19,13 @@ function renderNote(): string {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#fcbbb7" />
         <meta name="robots" content="noindex" />
         <title>${APP.name}</title>
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="stylesheet" href="/build/privacy-page.css" />
       </head>
-      <body data-look="dusk">
+      <body>
         <header class="ways"><a href="/">${APP.name}</a></header>
         <main>${writeFailure("PAGE_NOT_KEPT")}</main>
       </body>

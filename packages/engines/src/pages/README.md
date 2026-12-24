@@ -33,7 +33,7 @@ None: without it no book can be read.
 - **An element, attribute or function of a style:** `cleaning/allowed-*.ts`; none may run or fetch. **A trick:** `cleaning.spec.ts`. **Endless pages:** a rule in `cleaning/page-limits.ts`, a chapter in `endless.spec.ts`.
 - **Another input:** a field in `PagesOptions`; in `pass-on-input.ts` a function like `answerTap`, called in `listenInFrame` and `listenOnVeil`; a
   test in the loop of `input.spec.ts`. **What answers a tap or key by itself** (Tab stops there): `ANSWERS_ITSELF`; what a link does: `answerTap`.
-- **Where a chapter is cut:** `find-borders.ts`. **What fits no page:** a style, `page-styles.ts`; a box, `fit-boxes.ts`; sizes in px, `fit-letters.ts`; a table, `divide-tables.ts`.
+- **Where a chapter is cut:** `find-borders.ts`. **What fits no page:** a style, `page-styles.ts`; a box, `fit-boxes.ts`; a long word of a title, `fit-headings.ts`; sizes in px, `fit-letters.ts`; a table, `divide-tables.ts`.
   **The place:** `choose-place.ts`; how a page begins with it: `Way` in `kept-place.ts`. **Paragraphs:** `paragraphs.ts`. **Another way to lay out:** [the recipe](../../../../docs/EXTENDING.md#a-way-to-lay-out-pages).
 
 ## How to remove it

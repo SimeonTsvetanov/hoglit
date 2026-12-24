@@ -40,9 +40,9 @@ describe("listSections", () => {
     expect(idsOf(listSections([STATS, HELP, lent]))).toEqual(inOrder);
   });
 
-  it("has the order that was decided: W5, then the space and the privacy", () => {
+  it("has the order that was decided: W5, then installing, the space and the privacy", () => {
     const five = ["look", "numbers", "reading", "e-ink", "language"];
-    expect(SETTINGS_PLACES).toEqual([...five, "space", "privacy"]);
+    expect(SETTINGS_PLACES).toEqual([...five, "install", "space", "privacy"]);
   });
 
   it("gives each section with its own module, so that it gets the right context and words", () => {

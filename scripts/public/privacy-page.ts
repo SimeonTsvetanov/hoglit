@@ -1,4 +1,4 @@
-// The privacy page of the app: plain HTML that needs no script. It is no page of the website: the build of the app puts it
+// The privacy page of the app: plain HTML that can be read without a script. It is no page of the website: the build of the app puts it
 // beside the app (app/build/privacy-pages.ts), so that both have one address, one server and one policy.
 import { APP_LANGUAGES, type AppLanguage, privacyPath } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
@@ -42,7 +42,7 @@ export interface PrivacyPageSources {
  * Returns the privacy page in one language.
  *
  * Its addresses are those of the sources: the build of the app replaces the one of the style file by that of the built
- * file.
+ * file, and adds the small script that shows the look chosen in the app.
  *
  * @throws ExpectedFailure when a text is empty or does not fit the facts.
  */
@@ -55,12 +55,13 @@ export function renderPrivacyPage({ facts, language, changedOn }: PrivacyPageSou
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#fcbbb7" />
         <title>${texts.title}</title>
         <meta name="description" content="${texts.description}" />
         <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link rel="stylesheet" href="/build/privacy-page.css" />
       </head>
-      <body data-look="dusk">
+      <body>
         <header class="ways">${renderWayBack(texts)} ${renderOtherLanguages(language)}</header>
         <main>
           <h1>${texts.title}</h1>
@@ -82,7 +83,9 @@ export function renderPrivacyPage({ facts, language, changedOn }: PrivacyPageSou
 }
 
 function renderWayBack({ back }: PrivacyTexts): Html {
-  return html`<a href="/">${back}</a>`;
+  return html`<a class="back" href="/"
+    ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>${back}</a
+  >`;
 }
 
 function renderOtherLanguages(language: AppLanguage): Html {

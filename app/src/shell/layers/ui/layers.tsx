@@ -12,7 +12,7 @@ import { needsBook, type ScreenName } from "../feature.ts";
 import { letSheetSink } from "../leaving-sheet.ts";
 import { layerOf, layOutScreens, pageOfNotes, type ScreenPage } from "../lay-out-screens.ts";
 import { keyOf, type OpenScreen } from "../open-screen.ts";
-import { findScreen, HOME_SCREENS } from "../screen-list.ts";
+import { findScreen, HOME_SCREENS, LEFT_HOME } from "../screen-list.ts";
 import { useScreenFocus } from "../use-screen-focus.ts";
 import { BottomBar } from "./bottom-bar.tsx";
 import { ShellNotes } from "./shell-notes.tsx";
@@ -47,13 +47,22 @@ function spreadOf(page: ScreenPage, [first, last]: Pages, hasHinge: boolean): Sp
   return { left: first.width, between, right: last.width, hasHinge };
 }
 
+/** Tells whether a screen belongs to the module that chooses the first one. A beginning stands alone, without the left home. */
+function isBeginning(name: ScreenName, running: readonly AppModule[]): boolean {
+  const of = findScreen(name, running)?.of;
+  return of !== undefined && "slots" in of && of.slots["app.opening"] !== undefined;
+}
+
 /** Lists the home screens and what is open over them, without what has no module any more. */
 function listDrawn(
   open: readonly OpenScreen[],
   running: readonly AppModule[],
+  pageCount: number,
 ): readonly OpenScreen[] {
   const isOpen = (name: ScreenName): boolean => open.some((screen) => screen.name === name);
-  const home = HOME_SCREENS.filter((name) => !isOpen(name)).map((name) => ({ name }));
+  const hasLeftHome = pageCount === 2 && !open.some(({ name }) => isBeginning(name, running));
+  const homes = [...(hasLeftHome ? [LEFT_HOME] : []), ...HOME_SCREENS];
+  const home = homes.filter((name) => !isOpen(name)).map((name) => ({ name }));
   return [...home, ...open].filter(({ name }) => findScreen(name, running) !== undefined);
 }
 
@@ -71,7 +80,12 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
   const isSwapped = useIsSwapped();
   const running = useRunningModules();
   const open = useOpenScreens();
-  const shown = layOutScreens(listDrawn(open.screens, running), pages.length, isSwapped);
+  const shown = layOutScreens(
+    listDrawn(open.screens, running, pages.length),
+    pages.length,
+    isSwapped,
+    !hasHinge,
+  );
   const { returnFocus, ...focusProps } = useScreenFocus(shown, open.newest);
   const guardedPresses = useDoubleTapGuard();
   const top = shown.at(-1)?.name;
