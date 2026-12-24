@@ -1,19 +1,21 @@
 // The `test` and `expect` of every browser test. Import them from here and not from Playwright.
 import { expect, test as base } from "@playwright/test";
-import { whyItFails } from "./exceptions.ts";
+import { findException } from "./exceptions.ts";
 
 /**
  * Playwright's `test`, which also fails when the page itself complains: an error in the console, an error that nobody
  * caught, a file that did not load, or something that the security policy refused. A page that a test opens by itself, with
  * `context.newPage()`, is not watched.
  *
- * A test on the list of ./exceptions.ts has to fail in the browsers named there.
+ * A test on the list of ./exceptions.ts has to fail in the browsers named there, or is left out where it hangs.
  */
 export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined }>({
   exceptions: [
     async ({ browserName }, use, testInfo) => {
-      const reason = whyItFails(testInfo.title, browserName);
-      testInfo.fail(reason !== undefined, reason);
+      const exception = findException(testInfo.titlePath, browserName);
+      // eslint-disable-next-line no-restricted-properties -- the one place where it is allowed: the list gives the reason
+      testInfo.skip(exception?.hangs === true, exception?.reason);
+      testInfo.fail(exception !== undefined, exception?.reason);
       await use(undefined);
     },
     { auto: true },

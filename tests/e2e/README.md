@@ -45,7 +45,7 @@ itself. A cloud session may install no browser, so there `pnpm e2e` is Chromium 
 
 **What a browser cannot do** stands in `support/exceptions.ts`, each test with its reason. Nothing is skipped: lint
 refuses `skip` and `fixme` in this folder. Such a test still runs and has to fail. If it passes, it is red with "Expected
-to fail, but passed": then take its line out. `support/exceptions.test.ts`, a part of `pnpm verify`, asks Playwright for
+to fail, but passed": then take its line out. Only a test that hangs, with `hangs` in its line, does not run there. `support/exceptions.test.ts`, a part of `pnpm verify`, asks Playwright for
 its list of tests: it refuses an exception that names no test, and a test of the matrix or the kits that runs in Chromium
 only, except the few windows of the second look below.
 

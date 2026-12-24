@@ -138,7 +138,7 @@ const NO_OTHER_WINDOW =
   "page.screenshot() first gives the page another window, without the hinge: take takePicture(page) of tests/e2e/support/windows.ts.";
 /** A skipped test turns nothing red, so nobody would ask again whether the browser has learned it. */
 const NO_SILENT_SKIP =
-  "Nothing is skipped: name the test, its browsers and the reason in tests/e2e/support/exceptions.ts. It then runs and has to fail.";
+  "Nothing is skipped here: name the test, its browsers and the reason in tests/e2e/support/exceptions.ts. It then has to fail.";
 
 /** `defineModule` alone knows a slot only as a function, so a screen with wrong props would compile. */
 const FEATURE_TYPE = {

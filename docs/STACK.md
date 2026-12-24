@@ -143,8 +143,10 @@ test, because no browser does them on demand: a write that is refused, a transac
 fills up in the middle of a request.
 
 **What the tests of stored files do not prove.** WebKit gives a private window no private folder, and Playwright opens
-private windows. So there each of these tests opens a browser with a profile (`tests/e2e/support/profile.ts`). The answer to
-"may we keep this?" is played in every browser. A disk that is really full and a power cut are not tried.
+private windows. So there each of these tests opens a browser with a profile (`tests/e2e/support/profile.ts`). WebKit on
+Linux can read in that folder but not write: it has no `createSyncAccessHandle`, which Safari has by the tables of MDN. So
+**nobody has seen Safari keep a book.** The answer to "may we keep this?" is played in every browser. A disk that is really
+full and a power cut are not tried.
 
 **`… is already used`:** another run has the port; give this one its own with `E2E_PORT`. When none is running, a run
 was killed before it could end its server: end the process that listens there.

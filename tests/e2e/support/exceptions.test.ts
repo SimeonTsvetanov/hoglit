@@ -4,7 +4,7 @@ import { globSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LOOKS } from "../../../app/src/shell/look/index.ts";
-import { EXCEPTIONS, whyItFails } from "./exceptions.ts";
+import { EXCEPTIONS, findException } from "./exceptions.ts";
 import { BROWSERS, SPECS_FOR_EVERY_BROWSER } from "./run-settings.ts";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -60,20 +60,29 @@ describe("the browser tests", () => {
 });
 
 describe("an exception", () => {
-  it.each(EXCEPTIONS)("names one test of each of its browsers: $test", ({ test, browsers }) => {
+  it.each(EXCEPTIONS)("names one test of each of its browsers: $test", (exception) => {
+    const { test, browsers } = exception;
     for (const browser of browsers) {
       const named = TESTS.filter(
-        ({ project, title }) => project === browser && title.split(" › ").at(-1) === test,
+        ({ project, title }) =>
+          project === browser && findException(title.split(" › "), browser) === exception,
       );
       expect(named, `The line in exceptions.ts for ${browser}: "${test}"`).toHaveLength(1);
     }
   });
 
   it("holds for its browsers and for no other", () => {
-    for (const { test, browsers, reason } of EXCEPTIONS) {
-      for (const browser of browsers) expect(whyItFails(test, browser)).toBe(reason);
-      expect(whyItFails(test, "chromium")).toBeUndefined();
+    for (const exception of EXCEPTIONS) {
+      const { group = "any group", test, browsers } = exception;
+      const titles = ["a.spec.ts", group, test];
+      for (const browser of browsers) expect(findException(titles, browser)).toBe(exception);
+      expect(findException(titles, "chromium")).toBeUndefined();
+      expect(findException([...titles, "another test"], "webkit")).toBeUndefined();
     }
-    expect(whyItFails("another test", "webkit")).toBeUndefined();
+  });
+
+  it("with a group holds for no test of the same title in another one", () => {
+    const [grouped] = EXCEPTIONS.filter(({ group }) => group !== undefined);
+    expect(findException(["another group", grouped?.test ?? ""], "webkit")).toBeUndefined();
   });
 });

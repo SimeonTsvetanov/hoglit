@@ -1381,3 +1381,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   sides of it are new, it was found up to seven letters too early, so a sentence could be taken for the one before it.
   · A test with random changes found it, once in some thousand runs. Of two new words side by side nobody can tell which one
   took the place of which: then the answer can still be one word off, and the test says so now.
+- 2026-12-24 · What WebKit cannot show on Linux stands in `support/exceptions.ts`. (1) It cannot keep a file: the tests that
+  do have to fail there. (2) An exception may say `hangs`; such a test is left out, because it would use up its whole time.
+  Dragging a picture is one. (3) The test of a closed and reopened browser may save more than once until the database of a new
+  profile is there. · (1) and the first WebKit run of (2) and (3) came from a WebKit of our own on Linux, 2.52, and from
+  GitHub. In (3) the database came later than our limit of five seconds, once; in our own WebKit it came within 0.1 seconds in
+  200 new profiles, so the cause is not found. A reader would see the sentence about a blocked storage, and the next save goes
+  through. Not known: whether Safari, on a Mac or an iPhone, keeps a book. **To be tried on a real one before we say that the
+  app works there.**

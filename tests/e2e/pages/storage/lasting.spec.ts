@@ -25,7 +25,10 @@ test("what was saved is still there after the browser is closed and opened again
   const today = await openBrowser();
   const page = await today.newPage();
   await page.goto("/storage/");
-  expect(await page.evaluate(() => window.storagePage.savePlace(3))).toBe("saved");
+  // More than one try, because once WebKit took longer than the time limit of an opening to make the database of a new
+  // profile (GitHub, 2026-12-24). A later call then uses it after all; when it never comes, this still fails.
+  const save = () => page.evaluate(() => window.storagePage.savePlace(3));
+  await expect.poll(save, { timeout: 20_000 }).toBe("saved");
   await today.close();
   const tomorrow = await openBrowser();
   const samePage = await tomorrow.newPage();
