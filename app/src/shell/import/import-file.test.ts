@@ -7,7 +7,7 @@ import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { importBooks } from "./index.ts";
 import { createDevice, startOn, type Watch } from "./test/made-up-app.ts";
-import { fingerprintOf, giveTale, giveText } from "./test/made-up-tales.ts";
+import { fingerprintOf, giveTale, giveText, outlineOf } from "./test/made-up-tales.ts";
 import { createQuietDevice, known, SEA, takeOffShelf } from "./test/the-sea.ts";
 
 beforeEach(() => {
@@ -41,6 +41,7 @@ describe("a new book", () => {
           medium: "text",
           format: "tale",
           cover: { fingerprint: cover, mediaType: "image/png" },
+          outline: outlineOf(12),
         },
       ],
       files: [{ id: fingerprint, bytes: SEA.size }],
@@ -77,6 +78,13 @@ describe("a new book", () => {
     expect(editions[0]?.cover).toBeUndefined();
     expect(books[0]?.title).toBe("sea");
     expect(bytes).toHaveLength(1);
+  });
+
+  it("is added without a count when its text cannot be counted", async () => {
+    const { context, look } = startOn(createDevice());
+    const file = giveTale("sea.tale", {});
+    expect(await importBooks(context, [file])).toMatchObject([{ outcome: "added" }]);
+    expect((await look()).editions[0]?.outline).toBeUndefined();
   });
 
   it("is closed also after a mistake of its engine", async () => {
@@ -133,6 +141,17 @@ describe("a book that the shelf knows", () => {
     expect(await importBooks(context, [SEA])).toMatchObject([{ outcome: "alreadyThere" }]);
     expect(await look()).toEqual(before);
     expect(before.editions).toMatchObject([{ cover, outline }]);
+  });
+
+  it("gets the count that it misses", async () => {
+    const { context, look } = startOn(createQuietDevice());
+    await importBooks(context, [SEA]);
+    const id = await fingerprintOf(SEA);
+    await context
+      .bodyOf(storagePort)
+      .change(EDITION, id, (before) => ({ ...known(before), outline: undefined }));
+    expect(await importBooks(context, [SEA])).toMatchObject([{ outcome: "alreadyThere" }]);
+    expect((await look()).editions).toMatchObject([{ outline: outlineOf(12) }]);
   });
 
   it("comes back whole and with a new day when it was taken off, and keeps what is known of it", async () => {

@@ -1,9 +1,10 @@
 # shell.import
 
 ## What it is for
-The one way in for every book. It takes picked or dropped files one after another, finds the engine that knows each by its
-content, keeps the original and the cover, writes the records, and says what became of each. A file that is refused changes
-nothing, and what a killed app has left is finished or named at the next start. It draws nothing: it answers with codes.
+The one way in for every book. It takes picked or dropped files one after another, finds the engine that knows each by
+its content, keeps the original and the cover, counts the text, writes the records, and says what became of each. A file
+that is refused changes nothing, and what a killed app has left is finished or named at the next start. It draws
+nothing: it answers with codes.
 
 ## Its door
 `app/src/shell/import/index.ts`.

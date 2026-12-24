@@ -1404,7 +1404,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   book that turns up is better than one on the shelf that cannot be opened. (5) page 001 says so of a book that comes
   back. (6) the shelf draws one from the title; how small it has to be, W1-27 measures on the shelf. (7) one of two that
   fail could take the bytes of the other away.
-  Open: no task counts the outline yet.
+  Open then: no task counted the outline. The import does since 2026-12-24.
 - 2026-12-23 · W1-20, refusals and interruptions of `shell.import`. (1) One import at a time in all windows together:
   one claim of the storage for the whole import, and not one for each arrival as page 001 had it. The start takes the
   same one, and leaves everything alone when it is taken. (2) All files that are handed over together get their arrival
@@ -1458,7 +1458,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the tests did, not from a relative of it.** Safari itself is still not tried.
   Open, for W1-20: two windows that import the same file while one of them clears up (its lock); an arrival that stays
   after a refusal, because the storage could not even remove: alone it names the file a second time, with whole bytes it
-  brings a refused book to the shelf. No task counts the outline yet.
+  brings a refused book to the shelf.
 - 2026-12-23 · W1-14, a chapter behind three walls. (1) The cleaning lives in `engine.pages`, takes whatever an opener
   gives, and works by our own lists, not by DOMPurify, which the forge asks for. (2) An element that is not on the list
   goes and its text stays; `name` goes from every element. (3) The browser reads the styles of a book, and what it
@@ -1482,3 +1482,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   in the way of the browser; no word of the policy helps, `frame-src` is refused already.
   Not checked: Firefox and WebKit, which run on GitHub. Should a tap not arrive in WebKit (its bug 218086), Moni gets the
   question about Safari of `docs/WAVE-1.md` §2.
+- 2026-12-24 · The text of a book is counted when it is added, by `shell.import`, while the file is open to read its
+  title. A book whose text cannot be counted is added all the same, and gets its count when the same file is added
+  again.
+  · Everything that is told of reading needs the count: per cent, minutes, words. The words of a page are written into the
+  session when it is turned, so a book that is read before it was counted would lose them for good. Here on the computer
+  the slowest of our samples, 145,000 letters in 13 chapters, takes 0.06 to 0.1 seconds. Not measured: a phone, and a
+  really long book.

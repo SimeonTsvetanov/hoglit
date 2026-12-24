@@ -1,9 +1,10 @@
 // A book format that exists nowhere, so that an import can be tried without a real engine. A tale is a text of two lines:
-// the first says what it is, the second is JSON with its title and its cover. For tests only.
+// the first says what it is, the second is JSON with its title, its cover and how many words it has. For tests only.
 import {
   type BookOpener,
   defineModule,
   type EngineManifest,
+  type Outline,
   type PlainErrorCode,
   type Picture,
   type Publication,
@@ -17,6 +18,8 @@ export interface Tale {
   readonly title?: string;
   /** The cover, or `"damaged"` for one that cannot be loaded, or `"mistake"` for one that shows a mistake of the engine. */
   readonly cover?: { readonly picture: string; readonly mediaType: string } | "damaged" | "mistake";
+  /** Such as 12 words. Without it nobody can count them. */
+  readonly words?: number;
   /** Why the whole book cannot be opened. */
   readonly refusal?: PlainErrorCode;
 }
@@ -50,17 +53,30 @@ function loadCover({ cover }: Tale): Promise<Result<Picture>> {
   return Promise.resolve({ ok: true, value: { bytes, mediaType: cover.mediaType } });
 }
 
+/** Returns what a tale of so many words counts: each has five letters and a space. */
+export function outlineOf(words: number): Outline {
+  return { countingRule: 1, chapters: [{ characters: words * 6, words }], contents: [] };
+}
+
+function countOutline({ words }: Tale): Promise<Result<Outline>> {
+  return Promise.resolve(
+    words === undefined
+      ? { ok: false, error: { code: "READER_FILE_DAMAGED" } }
+      : { ok: true, value: outlineOf(words) },
+  );
+}
+
 /** Makes the engine of the tales. `onClose` hears of each book that is closed again. */
 export function createTaleEngine(onClose: () => void): EngineManifest {
   const tell = (tale: Tale): Publication => {
-    const unused = () => Promise.reject(new Error("An import does not read the text of a book."));
+    const unused = () => Promise.reject(new Error("An import does not load a chapter."));
     return {
       format: "tale",
       title: tale.title ?? "",
       authors: ["Somebody"],
       cover: tale.cover && "front",
       chapterCount: 1,
-      countOutline: unused,
+      countOutline: () => countOutline(tale),
       loadChapter: unused,
       loadPicture: () => loadCover(tale),
       close: onClose,

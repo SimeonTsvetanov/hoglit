@@ -11,6 +11,7 @@ export interface KeptBook {
   readonly description: BookDescription;
   readonly format: string;
   readonly cover: Edition["cover"];
+  readonly outline: Edition["outline"];
 }
 
 /** Where the book is now. */
@@ -49,7 +50,7 @@ const NOTHING_TO_TAKE_BACK: Result<void> = { ok: true, value: undefined };
  *
  * @remarks
  * A book that was taken off the shelf comes back with a new `addedAt`; what is known of it stays, such as a corrected title.
- * One that stands on the shelf keeps everything, and gets a cover only when it had none.
+ * One that stands on the shelf keeps everything, and gets a cover or a count only when it had none.
  */
 export async function putOnShelf(storage: StoragePort, book: KeptBook): Promise<ShelfAnswer> {
   const { fingerprint, bytes } = book.original;
@@ -66,20 +67,24 @@ export async function putOnShelf(storage: StoragePort, book: KeptBook): Promise<
   return { ok: true, value: { bookId, isNew: !stoodThere } };
 }
 
-/** Writes a new edition. One that is known stays, but gets the cover back that it lost when its book left the shelf. */
+/**
+ * Writes a new edition. One that is known stays, but gets what it misses: the cover that it lost when its book left the shelf,
+ * and the count of its text if that failed before.
+ */
 async function writeEdition(
   storage: StoragePort,
-  { original: { fingerprint }, format, cover }: KeptBook,
+  { original: { fingerprint }, format, cover, outline }: KeptBook,
 ): Promise<Result<Written<Edition>>> {
   const edition = await changeRecord(storage, EDITION, fingerprint, (before) => {
     // because every engine opens texts until wave 2 brings recordings
     const known: Edition = before ?? { bookId: fingerprint, medium: "text", format };
-    return { ...known, cover: known.cover ?? cover };
+    return { ...known, cover: known.cover ?? cover, outline: known.outline ?? outline };
   });
   if (!edition.ok) return edition;
   const before = edition.value;
   const takeBack = async (): Promise<Result<void>> => {
     if (before === undefined) return storage.remove(EDITION, fingerprint);
+    // A new count stays: it is true of these bytes, whatever becomes of the import.
     if (before.cover !== undefined) return NOTHING_TO_TAKE_BACK;
     return storage.change(EDITION, fingerprint, (now = before) =>
       now.cover?.fingerprint === cover?.fingerprint ? { ...now, cover: undefined } : now,

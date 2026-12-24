@@ -1,5 +1,6 @@
 // What a file says about itself, asked of the engine that knows it.
 import {
+  type Edition,
   EDITION_FIELDS,
   type ModuleContext,
   type Picture,
@@ -18,9 +19,17 @@ export interface BookInFile {
   readonly format: string;
   /** Missing when the file has none that can be shown. */
   readonly cover: Picture | undefined;
+  /** Its text, counted. Missing when that fails. */
+  readonly outline: Edition["outline"];
 }
 
-/** Opens a file, reads what the shelf shows of it and closes it. After a failure, the file is no book we can open. */
+/**
+ * Opens a file, reads what its records will hold and closes it. After a failure, the file is no book we can open.
+ *
+ * @remarks
+ * The text is counted now, although nobody sees it yet: a book that is read uncounted has pages without words, and no later
+ * count gives them back to the statistics.
+ */
 export async function readBook(
   context: ModuleContext,
   file: GivenFile,
@@ -35,7 +44,10 @@ export async function readBook(
   try {
     const description = describeBook(book, file.name);
     const cover = await loadCover(book);
-    return { ok: true, value: { description, format: book.format, cover } };
+    // A book is worth having without its count, so a failure is no reason to refuse it.
+    const counted = await book.countOutline();
+    const outline = counted.ok ? counted.value : undefined;
+    return { ok: true, value: { description, format: book.format, cover, outline } };
   } finally {
     book.close();
   }

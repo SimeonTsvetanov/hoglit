@@ -36,7 +36,7 @@ the storage step.
 | Kind | Kept as | Its id, and so what makes it the same | Owner, task | Written by, and when |
 |---|---|---|---|---|
 | `book` | state | the id of the edition it began with: the same file gives the same book on every device | `core.library`, W1-10 | `shell.import` when a book is added; `feature.library` when it leaves the shelf, and when it hears `book.finished` |
-| `edition` | state | the fingerprint of its original file | `core.library`, W1-10 | `shell.import`; the outline as soon as the text is counted |
+| `edition` | state | the fingerprint of its original file | `core.library`, W1-10 | `shell.import`, with the outline when the text can be counted |
 | `file` | state | the fingerprint of its bytes, so also the id of its edition | `core.library`, W1-10 | `shell.import`, only after every byte is kept |
 | `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-15 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
 | `persistenceRequest` | state | `app`: there is one | `shell.import`, W1-15 | `shell.import` after an import, before it asks the browser to promise that it keeps the data |

@@ -7,8 +7,8 @@ import { giveTale } from "./made-up-tales.ts";
 /** A cover, as a tale names it. */
 export const COVER = { picture: "waves", mediaType: "image/png" };
 
-/** A tale with a title and a cover. */
-export const SEA = giveTale("sea.tale", { title: "The sea", cover: COVER });
+/** A tale with a title, a cover and 12 words. */
+export const SEA = giveTale("sea.tale", { title: "The sea", cover: COVER, words: 12 });
 
 /** Makes a device whose persistence was promised already, so that no question comes between the calls. */
 export function createQuietDevice(): Device {
