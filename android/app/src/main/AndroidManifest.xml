@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What Android has to know before it starts the app.
-     There is no permission here, not even for the internet: the app has everything with it and sends nothing to anyone. -->
+     There is no permission for the internet: the app has everything with it and sends nothing to anyone. The three below are
+     for listening with the screen off. Android gives them at once and asks the reader nothing. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- allowBackup: Android would copy what the reader keeps to a server, and the privacy page says that nobody does. -->
     <application
@@ -22,5 +27,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".sound.SoundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>

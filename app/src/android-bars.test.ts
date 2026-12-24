@@ -24,16 +24,10 @@ beforeEach(() => {
 });
 
 it("says how light the look is, and again after every change", () => {
-  vi.stubGlobal("window", { Capacitor: { nativePromise } });
-  colourSystemBars();
+  colourSystemBars({ nativePromise });
   changeLook("dusk");
   expect(nativePromise.mock.calls).toEqual([
     ["SystemBars", "setStyle", { style: "LIGHT" }],
     ["SystemBars", "setStyle", { style: "DARK" }],
   ]);
-});
-
-it("does nothing in a page that is not in the Android app", () => {
-  vi.stubGlobal("window", {});
-  expect(colourSystemBars).not.toThrow();
 });

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_channel">Слушане</string>
+    <string name="sound_back">15 секунди назад</string>
+    <string name="sound_forward">30 секунди напред</string>
+    <string name="sound_play">Пусни</string>
+    <string name="sound_pause">Пауза</string>
+</resources>

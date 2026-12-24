@@ -30,13 +30,14 @@ whether the browser may install apps. A newer file goes over the older one and t
 ## The files
 
 - `app/src/main/java/com/hoglit/app/MainActivity.kt`: the one window, the settings of Capacitor and the Back of the phone.
+- `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
+  plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
 - `app/build.gradle.kts`: the builds, the versions and the step that packs the pages.
-- `app/src/main/AndroidManifest.xml`: what Android has to know. The app asks for no permission, not even for the internet.
+- `app/src/main/AndroidManifest.xml`: what Android has to know. The app has no permission for the internet, and the
+  reader is asked for none.
 - `try-on-emulator.sh`: starts an emulator and runs `tests/e2e/android`.
 
 ## Not there yet
 
-- Sound while the screen is off, and the buttons on the lock screen: the web view has neither
-  ([docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) §8).
 - Books from other apps, a folder that the reader chooses, and the volume keys: W1-53.
 - The licence texts of the Android libraries, which the page "Licences" has to show before anyone else gets the app.

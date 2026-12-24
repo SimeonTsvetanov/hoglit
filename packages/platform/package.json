@@ -11,6 +11,7 @@
     "./keys/kit": "./src/keys/test/kit.ts",
     "./keys/web": "./src/keys/web.ts",
     "./media": "./src/media/index.ts",
+    "./media/android": "./src/media/android.ts",
     "./media/kit": "./src/media/test/kit.ts",
     "./media/web": "./src/media/web.ts",
     "./storage": "./src/storage/index.ts",

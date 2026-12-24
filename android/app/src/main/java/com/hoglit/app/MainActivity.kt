@@ -5,6 +5,7 @@ import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
+import com.hoglit.app.sound.MediaPlugin
 import org.json.JSONObject
 
 /**
@@ -15,6 +16,7 @@ import org.json.JSONObject
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         config = settings()
+        registerPlugin(MediaPlugin::class.java) // before the page is there, or it would not know it
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
         letBackLeaveTheScreen()

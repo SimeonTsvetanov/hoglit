@@ -2,15 +2,13 @@
 // A browser reads that from the page (`theme-color`); in an Android app the page has to say it.
 import { followLook } from "./shell/look/index.ts";
 
-/** What Capacitor puts into the page, as far as it is used here. */
-interface CapacitorBridge {
+/** The way to Kotlin that Capacitor puts into the page, as far as it is used here. */
+interface BarsBridge {
   readonly nativePromise: (plugin: string, method: string, options: object) => Promise<unknown>;
 }
 
-/** Lets the signs go with the look, from now on. In a page without Capacitor it does nothing. */
-export function colourSystemBars(): void {
-  const { Capacitor: bridge } = window as { readonly Capacitor?: CapacitorBridge };
-  if (bridge === undefined) return;
+/** Lets the signs go with the look, from now on. */
+export function colourSystemBars(bridge: BarsBridge): void {
   const tell = (): void => {
     // "DARK" is what lies behind the signs.
     const style = document.documentElement.dataset["look"] === "dusk" ? "DARK" : "LIGHT";

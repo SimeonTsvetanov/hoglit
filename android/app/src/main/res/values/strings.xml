@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What Android itself shows of the app. The words of the screens are in the pages. -->
 <resources>
     <string name="app_name" translatable="false">Hoglit</string>
+    <string name="sound_channel">Listening</string>
+    <string name="sound_back">Back 15 seconds</string>
+    <string name="sound_forward">Forward 30 seconds</string>
+    <string name="sound_play">Play</string>
+    <string name="sound_pause">Pause</string>
 </resources>
