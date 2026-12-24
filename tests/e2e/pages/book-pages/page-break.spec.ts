@@ -20,7 +20,7 @@ const RICH = ((): string => {
     `<p>${words(40)} <em>${words(30)} <b>${words(20)}</b></em> ${words(30)}</p>`,
     `<ol><li>${words(30)}</li><li><p>${words(40)}</p><ul><li>${words(20)}</li></ul></li></ol>`,
     `<blockquote><p>${words(30)}</p><p style="break-inside: avoid">${words(50)}</p></blockquote>`,
-    `<div style="break-inside: avoid"><p>${words(40)}<br> ${words(9)}<br> ${words(9)}</p></div>`,
+    `<div style="break-inside: avoid"><p>${words(40)}<br/> ${words(9)}<br/> ${words(9)}</p></div>`,
     `<table><tr><td>${words(30)}</td><td>${words(20)}</td></tr><tr><td>${words(9)}</td></tr></table>`,
     `<p>${words(80)}</p>`,
   ];
@@ -69,8 +69,8 @@ for (const { columnCount, window: size } of [
       const { first, walked, layouts } = await page.evaluate(async (count) => {
         const { openedPages, plainDress, shownWords, turnToBeginning, walk } = window.bookPages;
         const first = shownWords();
-        const layouts = await window.bookPages.countLayouts(() =>
-          openedPages().wear({ ...plainDress, columns: { count, gap: 0 } }),
+        const layouts = await window.bookPages.countLayouts(
+          () => openedPages().wear({ ...plainDress, size: 16, columns: { count, gap: 0 } }), // as it was opened
         );
         await turnToBeginning();
         return { first, walked: (await walk()).flat(), layouts };
@@ -85,6 +85,18 @@ for (const { columnCount, window: size } of [
     }
   });
 }
+
+test("the lines before the break stay below the heading, where they were", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 500 });
+  const place = writeLocator(RICH_TEXT, { chapter: 0, offset: RICH_TEXT.indexOf("n30 ") });
+  await openAt(page, { place, columnCount: 1 });
+  const [first, second] = await page.evaluate(async () => {
+    await window.bookPages.turnToBeginning();
+    return window.bookPages.walk();
+  });
+  expect(first).toEqual(RICH_WORDS.slice(0, 30));
+  expect(second?.[0]).toBe("n30");
+});
 
 /** Boxes that make a break hard, each around a text of many pages. */
 const HARD_BOXES: readonly (readonly [name: string, around: (text: string) => string])[] = [
@@ -136,6 +148,24 @@ test("a text from right to left begins on the right one of two pages with the pl
     const place = writeLocator(words, { chapter: 0, offset: words.indexOf(`${word} `) });
     await openAt(page, { markup, place, columnCount: 2 });
     expect((await page.evaluate(() => window.bookPages.shownWords()))[0]).toBe(word);
+  }
+});
+
+test("a text from top to bottom begins with the place, also in a window wider than high", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1_200, height: 400 });
+  const words = Array.from({ length: 900 }, (_, index) => `w${String(index)}`).join(" ");
+  const markup = chapterOf(`<p>${words}</p>`, "<style>body { writing-mode: vertical-rl }</style>");
+  for (const word of ["w100", "w300", "w450", "w600"]) {
+    const place = writeLocator(words, { chapter: 0, offset: words.indexOf(`${word} `) });
+    await openAt(page, { markup, place, columnCount: 1 });
+    expect((await page.evaluate(() => window.bookPages.shownWords()))[0]).toBe(word);
+    const walked = await page.evaluate(async () => {
+      await window.bookPages.turnToBeginning();
+      return window.bookPages.walk();
+    });
+    expect(walked.flat()).toEqual(words.split(" "));
   }
 });
 

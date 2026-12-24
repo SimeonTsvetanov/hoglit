@@ -88,7 +88,7 @@ export const EXCEPTIONS: readonly Exception[] = [
   },
 ];
 
-/** Something that a browser writes into the console as an error although nothing is wrong. */
+/** An error that a browser writes into the console, or tells the page, although nothing is wrong. */
 interface HarmlessComplaint {
   readonly browser: OtherBrowser;
   /** The end of the address of the test page. On any other page the same words still fail the test. */
@@ -108,9 +108,18 @@ const HARMLESS_COMPLAINTS: readonly HarmlessComplaint[] = [
       "policy of the page holds there too. The styles reach the book by a script, which it allows. That nothing is refused " +
       "in the frame of the book itself is asked in every browser by pages/book-pages/walls.spec.ts.",
   },
+  {
+    browser: "webkit",
+    page: "/book-pages/",
+    text: /^ResizeObserver loop completed with undelivered notifications\.$/,
+    reason:
+      "The engine lays a chapter out anew when its text has changed its height, and fitting a table can change that height by a " +
+      "few pixels once more. The browser then tells of the second change one frame later, and says so with this error. " +
+      "WebKitGTK 2.52.6 did it for a table of 90 rows and came to rest after that frame, with the same pages.",
+  },
 ];
 
-/** Tells whether an error in the console is on the list `HARMLESS_COMPLAINTS`. */
+/** Tells whether an error of a page is one of {@link HARMLESS_COMPLAINTS}. */
 export function isHarmless(text: string, address: string, browser: Browser): boolean {
   return HARMLESS_COMPLAINTS.some(
     (one) => one.browser === browser && address.endsWith(one.page) && one.text.test(text),

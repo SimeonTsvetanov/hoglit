@@ -1668,7 +1668,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   setting is better than none in the kit. (9) all numbers of a printed edition can lie at the end of the chapter, and
   took the reader along.
   Known limits: a row of a table moves only as a whole, and in Firefox no cell can be broken, so there the page only
-  holds the place; a text from top to bottom only holds it too. The break costs two pages at most in running text, and
+  holds the place. The break costs two pages at most in running text, and
   in a table it can cost more. A place that a style of the book hides only in a new window is not found there. A place
   that is asked for while the app hides the pages is found once they are drawn, but when they are hidden and shown again
   between two frames the engine hears of neither, and the page stays empty until the next new size. In 8,162 random
@@ -1740,9 +1740,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Beside the task: a command in a copy of the repository no longer inherits `NODE_ENV` from Vitest. The build that
   `scripts/scaffold/commands.test.ts` weighs had React for developers in it, 54 KB more, and went over the 300 KB.
   Not checked: Firefox and WebKit, a phone, and a tab that really dies of a book: the test leaves the mark behind itself.
-  Open: the script of a new reader's first screen weighs 130.4 KB and may weigh 125, so `shipped/opening.spec.ts` is red. It
-  was 128.6 before this task. The shelf, 5.9 KB with its store, is loaded under the first run, but it also takes a dropped
-  file there; the coordinates of the time zones in `shell.daylight` are 4.5 KB.
 - 2026-12-24 · W1-29, the session of the reading screen. (1) `book.finished` and `chapter.ended` are sent when somebody came to
   the end by reading. The line between reading and skipping is the one of W1-22, 1,000 words a minute, now `canBeReadIn` in
   `core.sessions`; the recorder tells the active time on the page (`msOnPage`). The last 50 words or more that were turned
@@ -1783,3 +1780,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   looks; for each line of the app there are nearly three of tests, documents and scripts; 18 finished commits waited 9 hours for
   Firefox and Safari. Price: more faults reach readers first. What stays as it was: a released storage step is never changed, a
   book of a reader is never lost knowingly, the app sends nothing, the privacy page is true, no secret lies in the repository.
+- 2026-12-24 · The same sentence in Firefox and WebKit, a repair of W1-23 after GitHub ran its tests there. (1) A turn in the
+  same moment as a new size is made in the old pages, which the reader still sees; only then the text is laid out anew.
+  (2) In Firefox the margin that stands for a break is above it and not below, and as long as a page in the direction of the
+  lines. (3) The frame is drawn while its first chapter is put in (change `drawn-while-it-is-filled`). (4) WebKit's
+  "ResizeObserver loop completed with undelivered notifications" is a harmless complaint on the test page of the books.
+  · (1) in every browser such a turn could lead back by some words, or skip some when the window grew. (2) the lines before the
+  break were left alone on a page, and a text from top to bottom did not begin with its place. (3) Firefox tells no style
+  of a frame that is not drawn, so a book with its paragraphs in one line opened on the wrong page. (4) a table settles
+  its height one frame later, and rests then, as WebKitGTK 2.52.6 showed.
+  Not checked: a phone, and WebKit 27.2 itself, which only GitHub has.

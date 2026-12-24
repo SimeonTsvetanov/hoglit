@@ -8,6 +8,9 @@ import { OPENED_TABLE } from "./divide-tables.ts";
 /** The width of one page of the window, set on the root of the frame before each layout. */
 export const PAGE_WIDTH = "--page-width";
 
+/** The room of one page for lines one below the other, set there too: its height, or its width in a text from top to bottom. */
+export const PAGE_LENGTH = "--page-length";
+
 /** The element with which a page begins. Where a second one follows, a whole column stays empty. */
 export const PAGE_BREAK = "page-break";
 /** The attribute of a block with which a page begins. */
@@ -24,8 +27,10 @@ const PICTURE_HEIGHT = "var(--picture-height)";
  * without end, until the memory is full. And no `break-after`: when a paragraph with a margin fills its page, the element
  * lands on the next one, and that would stay empty too.
  *
- * Firefox 162 knows no forced break between columns. There a margin as high as the page leaves no room for the next line, and
- * what is left of a margin is dropped at the top of a page.
+ * Firefox 162 knows no forced break between columns. There a margin as long as the page leaves no room for what stands behind
+ * it, and what is left of a margin is dropped at the top of a page. It stands above the element and not below it: with the
+ * margin below, Firefox takes the whole paragraph around the break to the next page, and the lines before the break are left
+ * alone on one.
  */
 const BREAKS = `${PAGE_BREAK} {
     display: block !important;
@@ -36,10 +41,9 @@ const BREAKS = `${PAGE_BREAK} {
     break-before: column !important;
   }
   ${PAGE_BREAK} + ${PAGE_BREAK} { height: 100vh !important; break-before: auto !important; }
-  [${BEGINS_PAGE}] { break-before: column !important; margin-top: 0 !important; }
+  [${BEGINS_PAGE}] { break-before: column !important; margin-block-start: 0 !important; }
   @supports not (break-before: column) {
-    ${PAGE_BREAK}:not(${PAGE_BREAK} + ${PAGE_BREAK}) { margin-bottom: 100vh !important; }
-    [${BEGINS_PAGE}] { margin-top: 100vh !important; }
+    ${PAGE_BREAK}:not(${PAGE_BREAK} + ${PAGE_BREAK}), [${BEGINS_PAGE}] { margin-block-start: var(${PAGE_LENGTH}) !important; }
   }`;
 
 /** Ours that yield to the book, and ours that do not. */

@@ -15,7 +15,7 @@ import { firstBox } from "./frame-text.ts";
 import { createKeptPlace, type KeptPlace } from "./kept-place.ts";
 import { chooseTabStop } from "./pass-on-input.ts";
 import type { ReadyPiece } from "./prepare-chapter.ts";
-import { PAGE_WIDTH, styleOfPages } from "./page-styles.ts";
+import { PAGE_LENGTH, PAGE_WIDTH, styleOfPages } from "./page-styles.ts";
 
 /** Turns the pages of the piece that it shows. */
 export interface PageTurner {
@@ -72,6 +72,15 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
   host.append(paginator);
 
   const isLastPage = (): boolean => paginator.page >= paginator.pages - 2; // it counts an empty page at each end too
+  const turnOnce = async (way: TurnWay): Promise<boolean> => {
+    // The text has grown, by a picture that arrived or a part that the reader opened. The engine hears of it only before the
+    // next frame, and in Firefox 162 never (its bug 1832939): there the last pages would be lost.
+    if (layout.extent !== layout.readExtent()) paginator.measure();
+    if (way === "forward" ? isLastPage() : paginator.page <= 1) return false;
+    await (way === "forward" ? paginator.next() : paginator.prev());
+    layout.followReader();
+    return true;
+  };
   return {
     show: async (piece, from) => {
       layout.piece = piece;
@@ -96,15 +105,10 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
     },
     turn: async (way) => {
       if (paginator.size === 0) return true; // the app hides its host: a page that is not drawn has none beside it
-      // The window has a new size, and the engine hears of it only before the next frame. Its pages are still the old ones.
-      if (layout.pageWidth !== paginator.size) paginator.render();
-      // The text has grown, by a picture that arrived or a part that the reader opened. The engine hears of it only before the
-      // next frame, and in Firefox 162 never (its bug 1832939): there the last pages would be lost.
-      if (layout.extent !== layout.readExtent()) paginator.measure();
-      if (way === "forward" ? isLastPage() : paginator.page <= 1) return false;
-      await (way === "forward" ? paginator.next() : paginator.prev());
-      layout.followReader();
-      return true;
+      if (layout.pageWidth === 0) paginator.render(); // it hid it until now, so nobody has seen these pages
+      return paginator.size === layout.pageWidth
+        ? turnOnce(way)
+        : turnInOldWindow(paginator, layout.window, () => turnOnce(way));
     },
     letter: layout.place.letter,
     wear: (dress) => {
@@ -124,6 +128,27 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
   };
 }
 
+/**
+ * Turns when the window has a new size, of which the engine hears only before the next frame. The reader still sees the old
+ * pages, so he turns in them, and only then the text is laid out anew. The other way round the text that he left could go on
+ * over the next one of the new pages, and the turn would lead back; or a larger page would hold more than he has read, and the
+ * turn would skip it.
+ */
+async function turnInOldWindow(
+  paginator: Paginator,
+  { width, height }: Layout["window"],
+  turn: () => Promise<boolean>,
+): Promise<boolean> {
+  const { style } = paginator;
+  style.width = `${String(width)}px`;
+  style.height = `${String(height)}px`;
+  const hasTurned = await turn();
+  style.width = "";
+  style.height = "";
+  paginator.render();
+  return hasTurned;
+}
+
 /** What is known of the layout of now. */
 interface Layout {
   /** The piece that is shown, or on its way into the frame. */
@@ -136,6 +161,8 @@ interface Layout {
   seen?: Range;
   /** How wide a page was when the piece was laid out. */
   pageWidth: number;
+  /** How large the paginator was then. */
+  window: Pick<DOMRect, "width" | "height">;
   /** How much room the text took when its pages were counted. */
   extent: string;
   /** Returns how much room it takes now. It is there only to be compared. */
@@ -154,6 +181,7 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
   const layout: Layout = {
     from: "start",
     pageWidth: 0,
+    window: { width: 0, height: 0 },
     extent: "",
     readExtent: () => {
       if (frame === undefined) return "";
@@ -170,7 +198,8 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
   let isArriving = false;
   const beforeLayout = (): Range | undefined => {
     layout.pageWidth = paginator.size;
-    frame?.documentElement.style.setProperty(PAGE_WIDTH, `${String(layout.pageWidth)}px`);
+    layout.window = paginator.getBoundingClientRect();
+    if (frame !== undefined) writeMeasures(frame, layout.pageWidth);
     return layout.place.beforeLayout();
   };
   const fill = ({ detail: { doc } }: ChapterLoadEvent): void => {
@@ -205,6 +234,16 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
   };
   paginator.anchorFor = findBetterPlace;
   return layout;
+}
+
+/** Writes down for our styles what they cannot know by themselves: how large one page is. */
+function writeMeasures(
+  { documentElement: root, body, defaultView }: Document,
+  width: number,
+): void {
+  const isAcross = defaultView?.getComputedStyle(body).writingMode === "horizontal-tb";
+  root.style.setProperty(PAGE_WIDTH, `${String(width)}px`);
+  root.style.setProperty(PAGE_LENGTH, isAcross ? "100vh" : "100vw");
 }
 
 /** Tells the paginator how we want it, before it shows anything. */

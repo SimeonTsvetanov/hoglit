@@ -267,10 +267,10 @@ class View {
             const arrive = () => {
                 const doc = this.document
                 this.loaded = true
-                afterLoad?.(doc)
-
                 // it needs to be visible for Firefox to get computed style
                 this.#iframe.style.display = 'block'
+                afterLoad?.(doc)
+
                 const { vertical, rtl } = getDirection(doc)
                 const background = getBackground(doc)
                 this.#iframe.style.display = 'none'

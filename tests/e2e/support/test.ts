@@ -37,8 +37,9 @@ export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined
           errors.push(`The server answered ${String(response.status())} (${response.url()})`);
         }
       });
-      page.on("pageerror", (error) => {
-        errors.push(error.stack ?? error.message);
+      page.on("pageerror", ({ message, stack }) => {
+        if (isHarmless(message, page.url(), browserName)) return;
+        errors.push(`${message}\n${stack ?? ""}`); // both, because in WebKit an error of the browser itself has an empty stack
       });
       await use(undefined);
       expect(errors, "The page wrote errors. Open it with pnpm e2e --debug to see where.").toEqual(

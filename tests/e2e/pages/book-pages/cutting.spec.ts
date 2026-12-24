@@ -113,12 +113,11 @@ test("the first paragraph of a piece has the look that it has in the whole chapt
   );
   const first = await look("section > p");
   expect(first).toMatchObject({ textIndent: "77px", top: 40 + 90 + 16 }); // and the space above a paragraph
-  await expect
-    .poll(async () => {
-      await page.evaluate(() => window.bookPages.turn("forward"));
-      return (await look("section > p"))?.text;
-    })
-    .toMatch(/^p[1-9]/);
+  // On to the next piece, however many pages the first one has.
+  for (let isEnd = false; !isEnd && (await look("section > p"))?.text.startsWith("p0 ") === true;) {
+    isEnd = await page.evaluate(() => window.bookPages.turn("forward"));
+  }
+  expect((await look("section > p"))?.text).toMatch(/^p[1-9]/);
   expect(await look("section > p")).toMatchObject({ textIndent: "9px", top: 0 });
 });
 

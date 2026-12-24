@@ -152,9 +152,10 @@ for (const [where, text] of [
   test(`a last page that holds all numbers from ${where} the paragraphs has its place in the text`, async ({
     page,
   }) => {
-    const markup = chapterOf(text, `<style>${AT_THE_END}</style>`);
-    const [{ words, place }] = await wearAtEnd(page, markup);
-    expect(words.filter((word) => word === "7").length).toBeGreaterThan(9);
+    // With `top`, because without it each browser puts them at another height, and WebKit most of them below the page.
+    const style = `${AT_THE_END} .number { top: 0 }`;
+    const [{ words, place }] = await wearAtEnd(page, chapterOf(text, `<style>${style}</style>`));
+    expect(words.filter((word) => word === "7")).toHaveLength(60);
     expect(paragraphOf(wordBehindNumber(place))).toBe(paragraphOf(firstOfText(words)));
   });
 }

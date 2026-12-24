@@ -96,15 +96,18 @@ describe("an exception", () => {
 });
 
 describe("a harmless complaint", () => {
-  // As WebKit 27.2 wrote it on GitHub, 2026-12-24.
+  // As WebKit 27.2 wrote it on GitHub, 2026-12-24. The second one is told by WebKitGTK 2.52.6 in these words.
   const text =
     "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src " +
     "directive of the Content Security Policy.";
   const address = "http://localhost:4290/book-pages/";
 
-  it("is not told, in its browser and on its page", () => {
-    expect(isHarmless(text, address, "webkit")).toBe(true);
-  });
+  it.each([text, "ResizeObserver loop completed with undelivered notifications."])(
+    "is not told, in its browser and on its page: %s",
+    (said) => {
+      expect(isHarmless(said, address, "webkit")).toBe(true);
+    },
+  );
 
   it.each([
     ["in another browser", text, address, "chromium"],

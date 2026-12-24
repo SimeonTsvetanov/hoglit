@@ -170,9 +170,9 @@ test("the place is the beginning of a sentence that shares its page with a pictu
   page,
 }) => {
   await page.setViewportSize({ width: 412, height: 700 });
-  const picture =
-    '<p style="break-before: page"><img src="dot-0.svg" width="300" height="420"/></p>';
-  const markup = chapterOf(`${sentences(3, 9)}${picture}${sentences(1, 90)}`);
+  // It begins the second page because it finds no room on the first one. Firefox begins none where a style asks for it.
+  const picture = '<p><img src="dot-0.svg" width="300" height="420"/></p>';
+  const markup = chapterOf(`${sentences(9, 9)}${picture}${sentences(1, 90)}`);
   await showChapter(page, markup, dotFiles(1));
   const walked = await walk(page);
   // Or the sentence would not go on over the page.
@@ -181,7 +181,8 @@ test("the place is the beginning of a sentence that shares its page with a pictu
 });
 
 test("a page with only a picture stays through a new size", async ({ page }) => {
-  const picture = '<div style="break-before: page; break-after: page"><img src="dot-0.svg"/></div>';
+  // As high as a page, and in one piece: so it stands on one of its own, also in Firefox, where no style begins a page.
+  const picture = '<div style="height: 100vh; break-inside: avoid"><img src="dot-0.svg"/></div>';
   const markup = chapterOf(`${sentences(9, 15)}${picture}${sentences(9, 15)}`);
   await showChapter(page, markup, dotFiles(1));
   const counts = await page.evaluate(async () => {

@@ -1,6 +1,6 @@
 # Our changes to foliate-js
 
-Twenty-one changes in 45 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
+Twenty-two changes in 46 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
 `docs/adr/002-how-a-page-of-a-book-is-shown.md`. The other six came with W1-19: `one-frame`, `width-before-count`,
 `fit-before-count`, `height-of-a-picture`, `page-of-a-box` and `no-swipe`. Each change has a name, a reason, and what it takes
 away (`-`) and puts in (`+`). `pnpm copied:write` makes them from top to bottom in the untouched files of `original/`, and
@@ -218,6 +218,23 @@ later ones are called `refill`:
                  this.setStyles(this.#styles)
 -                this.dispatchEvent(new CustomEvent('load', { detail }))
 +                this.dispatchEvent(new CustomEvent(detail.isNew ? 'load' : 'refill', { detail }))
+```
+
+### drawn-while-it-is-filled
+
+The frame was not drawn until its chapter stood in it. While that is so Firefox tells no style of anything in it, and our
+break before the place asks for one: a book that puts its paragraphs into one line opened on a page that did not begin with
+the place. Nothing is painted in between, so nobody sees the frame empty.
+
+```diff
+                 this.loaded = true
++                // it needs to be visible for Firefox to get computed style
++                this.#iframe.style.display = 'block'
+                 afterLoad?.(doc)
+ 
+-                // it needs to be visible for Firefox to get computed style
+-                this.#iframe.style.display = 'block'
+                 const { vertical, rtl } = getDirection(doc)
 ```
 
 ### arrange-before-layout

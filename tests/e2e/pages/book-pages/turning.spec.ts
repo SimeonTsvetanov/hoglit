@@ -116,35 +116,85 @@ test("a hundred fast turns while the window changes: each leads to a later text"
   expect(lost).toEqual([]);
 });
 
-test("turns asked for at once right after a new size lead onto no empty page, also where a piece ends", async ({
-  page,
-}) => {
-  await showChapter(page, numbered(20_000));
-  const wrong = await page.evaluate(async () => {
-    const host = document.querySelector("main");
-    if (host === null) throw new Error("The test page has no host.");
-    const firstWord = () => Number(window.bookPages.shownWords()[0]);
-    const wrong: string[] = [];
-    let isEnd = false;
-    for (let count = 0; !isEnd; count += 1) {
-      const before = firstWord();
-      host.style.width = `${String(45 + ((count * 37) % 56))}vw`;
-      host.style.height = `${String(45 + ((count * 23) % 56))}vh`;
-      const turns = [1, 2, 3].map(async () => {
-        const isLast = await window.bookPages.turn("forward");
-        return { isLast, word: firstWord() };
-      });
-      const reached = await Promise.all(turns);
-      isEnd = reached.at(-1)?.isLast ?? true;
-      const words = [before, ...reached.map(({ word }) => word)];
-      if (!isEnd && words.some((word, index) => index > 0 && !(word > (words[index - 1] ?? 0)))) {
-        wrong.push(words.join(", "));
+// Which sizes lead back when something is wrong depends on how wide the letters of a browser are; a small window meets more.
+for (const [width, height] of [
+  [412, 915],
+  [330, 480],
+] as const) {
+  test(`turns asked for at once right after a new size lead back nowhere and onto no empty page, also where a piece ends, from ${String(width)} x ${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await showChapter(page, numbered(20_000));
+    const wrong = await page.evaluate(async () => {
+      const host = document.querySelector("main");
+      if (host === null) throw new Error("The test page has no host.");
+      const firstWord = () => Number(window.bookPages.shownWords()[0]);
+      const wrong: string[] = [];
+      let isEnd = false;
+      for (let count = 0; !isEnd; count += 1) {
+        const before = firstWord();
+        host.style.width = `${String(45 + ((count * 37) % 56))}vw`;
+        host.style.height = `${String(45 + ((count * 23) % 56))}vh`;
+        const turns = [1, 2, 3].map(async () => {
+          const isLast = await window.bookPages.turn("forward");
+          return { isLast, word: firstWord() };
+        });
+        const reached = await Promise.all(turns);
+        isEnd = reached.at(-1)?.isLast ?? true;
+        const words = [before, ...reached.map(({ word }) => word)];
+        if (!isEnd && words.some((word, index) => index > 0 && !(word > (words[index - 1] ?? 0)))) {
+          wrong.push(words.join(", "));
+        }
       }
-    }
-    return wrong;
+      return wrong;
+    });
+    expect(wrong).toEqual([]);
   });
-  expect(wrong).toEqual([]);
-});
+}
+
+for (const { what, from, to } of [
+  { what: "smaller", from: 90, to: 45 },
+  { what: "larger", from: 45, to: 90 },
+]) {
+  test(`a turn at once after the window became ${what} leads to the text behind the page that was seen, and skips none`, async ({
+    page,
+  }) => {
+    await showChapter(page, numbered(6_000));
+    const wrong = await page.evaluate(
+      async (shares) => {
+        const host = document.querySelector("main");
+        if (host === null) throw new Error("The test page has no host.");
+        const readWords = () => window.bookPages.shownWords().map(Number);
+        const setWidth = (share: number) => {
+          host.style.width = `${String(share)}vw`;
+        };
+        const readAtRest = async () => {
+          setWidth(shares.from);
+          // The engine hears of it before the next frame, and what follows that is done in the one after it.
+          for (let frames = 0; frames < 2; frames += 1) await new Promise(requestAnimationFrame);
+          return readWords();
+        };
+        const wrong: string[] = [];
+        let seen = await readAtRest();
+        while (seen.at(-1) !== 5_999) {
+          setWidth(shares.to);
+          await window.bookPages.turn("forward");
+          const [first = NaN] = readWords();
+          const [firstSeen = NaN, lastSeen = NaN] = [seen[0], seen.at(-1)];
+          if (!(firstSeen < first && first <= lastSeen + 1)) {
+            wrong.push(`${String(firstSeen)} to ${String(lastSeen)}, then ${String(first)}`);
+          }
+          await new Promise(requestAnimationFrame);
+          seen = await readAtRest();
+        }
+        return wrong;
+      },
+      { from, to },
+    );
+    expect(wrong).toEqual([]);
+  });
+}
 
 test("a turn at once after the page became much narrower does not lead back to the beginning", async ({
   page,
@@ -186,6 +236,26 @@ test("a turn while the host is hidden loses no place", async ({ page }) => {
   // Laid out anew, the page begins with the sentence in which it began.
   await expect.poll(() => shownWords(page)).toContain(before[0]);
   expect(await readPlace()).toEqual(place);
+});
+
+test("a turn at once after the host is shown again leads on from a place that was asked for while it was hidden", async ({
+  page,
+}) => {
+  await showChapter(page, numbered(6_000));
+  const { place, first } = await page.evaluate(async () => {
+    const { openedPages, shownWords, turn } = window.bookPages;
+    const host = document.querySelector("main");
+    for (let count = 0; count < 5; count += 1) await turn("forward");
+    const { place } = openedPages().shown();
+    host?.toggleAttribute("hidden", true);
+    await new Promise((resolve) => setTimeout(resolve, 100)); // the engine hears of a new size with the next frame
+    await openedPages().goTo(place);
+    host?.toggleAttribute("hidden", false);
+    await turn("forward");
+    return { place, first: Number(shownWords()[0]) };
+  });
+  const [word = ""] = place.around.after.split(" ");
+  expect(first).toBeGreaterThan(Number(word));
 });
 
 test("two pages side by side show every word once", async ({ page }) => {
