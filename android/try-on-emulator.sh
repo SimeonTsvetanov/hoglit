@@ -6,9 +6,13 @@ cd "$(dirname "$0")/.."
 
 readonly IMAGE="system-images;android-36;google_apis;x86_64"
 readonly TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
+# The one place for the made-up phone. Without it the tool that makes it and the emulator look in two different ones.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
 yes | "$TOOLS/sdkmanager" --install "$IMAGE" emulator platform-tools >/dev/null || true # `yes` ends with an error of its own
 echo no | "$TOOLS/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_7
+"$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone # or it stops here, and not after five minutes of waiting
 "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect &
 
 readonly ADB="$ANDROID_HOME/platform-tools/adb"
