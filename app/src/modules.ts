@@ -11,6 +11,7 @@ import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
 import { shellDaylight } from "./shell/daylight/index.ts";
 import { shellEvents } from "./shell/events/index.ts";
+import { shellImport } from "./shell/import/index.ts";
 import { shellLayers } from "./shell/layers/index.ts";
 import { shellLook } from "./shell/look/index.ts";
 import { shellMotion } from "./shell/motion/index.ts";
@@ -27,6 +28,7 @@ export const MODULES: readonly AppModule[] = [
   engineEpub,
   shellDaylight,
   shellEvents,
+  shellImport,
   shellLayers,
   shellLook,
   shellMotion,

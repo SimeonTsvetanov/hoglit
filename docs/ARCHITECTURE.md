@@ -332,16 +332,23 @@ at this size of data.
 sequenceDiagram
   participant U as User
   participant L as Library
+  participant I as Import
   participant R as Registry
   participant E as Format engine
   participant S as Storage
   U->>L: picks or shares a file
-  L->>R: which engine knows these bytes?
+  L->>I: the files
+  I->>S: a note that this file is on its way
+  I->>R: which engine knows these bytes?
   R->>E: load only that engine
-  E-->>L: title, cover, chapters, or a clear reason
-  L->>S: keep the original and the record
+  E-->>I: title, cover, or a clear reason
+  I->>S: keep the original and the cover, then the records
+  I-->>L: an answer for each file, and book.added
   L-->>U: the book is on the shelf
 ```
+
+The note, an `arrival`, goes when the file has its answer. After a crash the next start finds it and can finish the book.
+Nothing else is kept of a file that no engine opens.
 
 Files are recognised by content, not by name. The manifest of a format engine says which files it knows. The
 registry reads the first 4 KB of the file, asks every engine, those that are off too, and loads only the one that

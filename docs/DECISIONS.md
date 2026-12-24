@@ -1389,3 +1389,21 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   200 new profiles, so the cause is not found. A reader would see the sentence about a blocked storage, and the next save goes
   through. Not known: whether Safari, on a Mac or an iPhone, keeps a book. **To be tried on a real one before we say that the
   app works there.**
+- 2026-12-23 · W1-15, `shell.import`. (1) A file is recognised and read before its bytes are copied. (2) The kind
+  `arrival` is built here and not in W1-20, and a sixteenth kind joins it, `persistenceRequest`; step 8 begins both and
+  waits for the first book. (3) The browser is asked for its promise only after a book was added, and nobody waits for the
+  answer; the request is stored before the question. (4) A failed step takes back the records before it, and the bytes
+  that no record names. When that fails too, the bytes and the arrival stay, and the next start finishes the book. (5) The
+  same bytes are "already there" only while the book is on the shelf; one that was taken off comes back as added, with
+  what is known of it. One that stands there keeps its edition as it is, the cover too. (6) A cover that is damaged, empty
+  or of no known type is left out. It is kept as the file gives it, not made smaller. (7) A second import waits for the first
+  one.
+  · (1) a film dropped by mistake would fill the disk first. (2) the arrival is a part of the order of writing, and
+  without the other a reader of Firefox would be asked after each import. (3) in Firefox the question can stay open for
+  long; asked twice is worse than not at all. (4) the reader was told no, so nothing of it should turn up later; but a
+  book that turns up is better than one on the shelf that cannot be opened. (5) page 001 says so of a book that comes
+  back. (6) the shelf draws one from the title; how small it has to be, W1-27 measures on the shelf. (7) one of two that
+  fail could take the bytes of the other away.
+  Open, for W1-20: two windows that import the same file while one of them clears up (its lock); an arrival that stays
+  after a refusal, because the storage could not even remove: alone it names the file a second time, with whole bytes it
+  brings a refused book to the shelf. No task counts the outline yet.

@@ -8,6 +8,7 @@ import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
+import { ARRIVAL, PERSISTENCE_REQUEST } from "../src/shell/import/index.ts";
 import {
   type FieldRow,
   findDifferences,
@@ -37,11 +38,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists thirteen states and two facts, the session and the fact", () => {
+  it("lists fourteen states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Fifteen kinds: thirteen states and two facts.");
-    expect(keptAs).toHaveLength(15);
+    expect(page).toContain("Sixteen kinds: fourteen states and two facts.");
+    expect(keptAs).toHaveLength(16);
     expect(facts).toEqual(["session", "fact"]);
   });
 
@@ -85,7 +86,10 @@ describe("the page about all stored data", () => {
   });
 });
 
-const CHECKED_KINDS = [BOOK, EDITION, FILE, OPEN_SESSION, SESSION, FACT, PLACE];
+const CHECKED_KINDS = [
+  ...[BOOK, EDITION, FILE, ARRIVAL, PERSISTENCE_REQUEST],
+  ...[OPEN_SESSION, SESSION, FACT, PLACE],
+];
 
 type Fields = Readonly<Record<string, unknown>>;
 

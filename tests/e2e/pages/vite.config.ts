@@ -15,6 +15,7 @@ export default defineConfig({
         "bad-screens/index.html",
         "epub/index.html",
         "files/index.html",
+        "import/index.html",
         "layers/index.html",
         "prepared-app/index.html",
         "recorder/index.html",

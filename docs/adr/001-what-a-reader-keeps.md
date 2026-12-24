@@ -22,7 +22,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Fifteen kinds: thirteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Sixteen kinds: fourteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -37,7 +37,8 @@ the storage step.
 | `book` | state | the id of the edition it began with: the same file gives the same book on every device | `core.library`, W1-10 | `shell.import` when a book is added; `feature.library` when it leaves the shelf, and when it hears `book.finished` |
 | `edition` | state | the fingerprint of its original file | `core.library`, W1-10 | `shell.import`; the outline as soon as the text is counted |
 | `file` | state | the fingerprint of its bytes, so also the id of its edition | `core.library`, W1-10 | `shell.import`, only after every byte is kept |
-| `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-20 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
+| `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-15 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
+| `persistenceRequest` | state | `app`: there is one | `shell.import`, W1-15 | `shell.import` after an import, before it asks the browser to promise that it keeps the data |
 | `place` | state | the id of the edition: one place for each | `core.locator`, W1-16 | `feature.reader` after a turn by the reader |
 | `openSession` | state | the random id that the session will have | `core.sessions`, W1-22 | `shell.recorder` at the start, then every 30 seconds; removed when the session is closed |
 | `session` | **fact** | the same id: closing it twice adds it once | `core.sessions`, W1-22 | `shell.recorder` when the session ends, or at the next start after a crash |
@@ -157,12 +158,13 @@ The bytes themselves are no record. `platform.storage` keeps them under the fing
 ### `arrival`
 
 A file on its way to the shelf. When the app is killed in the middle, the next start finds this record, finishes the
-book if its bytes are whole, and otherwise says by name what did not arrive. A file that another window is importing at
-that moment it leaves alone ("Two windows, and a crash at any moment").
+book if its bytes are whole, and otherwise says by name what did not arrive. It also stays, together with the bytes,
+when a record of a refused book could not be taken back: the next start then finishes that book. A file that another
+window is importing at that moment it leaves alone ("Two windows, and a crash at any moment").
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
-| `name` | text, the file name as it was given | the only name there is before the file was opened |
+| `name` | text that may be empty, the file name as it was given | the only name there is before the file was opened |
 | *`editionId`* | text | which bytes to finish or to remove; missing until the fingerprint is known |
 
 ```json arrival
@@ -172,6 +174,20 @@ that moment it leaves alone ("Two windows, and a crash at any moment").
   "name": "alice.epub",
   "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
 }
+```
+
+### `persistenceRequest`
+
+The browser was asked to promise that it keeps the data. It is asked once, and once more in the installed app when it said no
+in the tab, because installing can change its answer ([003](003-where-the-files-of-books-lie.md), "The promise to keep the
+data"). Whether it has promised is not stored: the browser says so whenever it is asked.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `askedIn` | text: "tab" or "installedApp", where it was asked last | in Firefox each time is a question to the reader |
+
+```json persistenceRequest
+{ "id": "app", "version": 1, "askedIn": "tab" }
 ```
 
 ### `place`
@@ -583,7 +599,8 @@ No record holds one in wave 1 (`DECISIONS.md`, 2026-12-23, privacy). Later it co
 A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared for it now.
 
 **What goes into a backup or a sync** stands in [`ARCHITECTURE.md`](../ARCHITECTURE.md) §5. Of the kinds that are new here,
-`earlierGrowth` goes along; `arrival` and `openSession` do not, because they are unfinished work of one device.
+`earlierGrowth` goes along; `arrival` and `openSession` do not, because they are unfinished work of one device, nor does
+`persistenceRequest`, which is about one browser.
 
 **Open, for the backup of wave 3:** a backup that is older than a deletion still holds the deleted sessions. Restored as
 they are, they would bring the history back and count its units twice, once as sessions and once in `earlierGrowth`.
@@ -646,6 +663,7 @@ real phone is still to be measured, before W1-30 releases the forms.
 | book, edition, file | the kinds of `core.library` | W1-10 has built them |
 | open session, session, fact | the kinds of `core.sessions` | W1-22 has built them |
 | place | the kind of `core.locator` | W1-16 has built it |
+| arrival, persistence request | the kinds of `shell.import` | W1-15 has built them |
 | the `Locator` in a place, an open session and a session | its schema in `core.contracts`, which also has the fields of an edition and of a session | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |
 | all others | their table on this page, field by field | each belongs to one module of a later task. A schema in `core.contracts` now would be a second home for it |
 

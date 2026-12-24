@@ -162,6 +162,8 @@ The words after the dot, for a new event to reuse:
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
 | running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
 | arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |
+| answer | what became of one file of an import: added, already there, or refused with a code | `shell.import` |
+| persistence request | the record that the browser was asked to promise that it keeps the data, and where: in a tab or in the installed app | `adr/001-what-a-reader-keeps.md` |
 | earlier growth | the growth of sessions that the reader has deleted; new growth is added to it | `adr/001-what-a-reader-keeps.md`, `companion/units.ts` |
 | state | a stored record of which only the latest form is kept, such as a place; the opposite is a fact | `adr/001-what-a-reader-keeps.md` |
 | fact | a dated record of something that happened; only ever added, never changed | ARCHITECTURE §5, PLAN §5 |
@@ -268,7 +270,7 @@ The words after the dot, for a new event to reuse:
 | guard | a check that stands before every route of the server: headers, origin, limits. The browser's question before a request (OPTIONS) is answered by the origin guard and meets no limit | `create-server.ts` |
 | account | the scrambled account number under which the server keeps a reader's records; never the number Google or Apple gives | `sign-in.ts` |
 | address | in `edge`: the part of a URL that leads to a route. Where a caller comes from on the internet is the network address | `route.ts` |
-| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts`. In `stored-fields.ts` it is the sentence that says what a field of a stored record has to be. In `platform.files` a refused item is something handed over that the app does not take; it has a failure of `core.contracts`, with a sentence and a next step | `server-errors.ts`, `stored-fields.ts`, `files/port.ts` |
+| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts`. In `stored-fields.ts` it is the sentence that says what a field of a stored record has to be. In `platform.files` a refused item is something handed over that the app does not take; it has a failure of `core.contracts`, with a sentence and a next step. In `shell.import` a refused file is one that did not become a book; its answer has such a failure too | `server-errors.ts`, `stored-fields.ts`, `files/port.ts`, `shell.import` |
 | migration | one numbered SQL file that changes the server's database; never edited after release. On the device the word is storage step | `edge/migrations` |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | module plan | the approved list of modules in `docs/architecture/modules.mjs`. Not `PLAN.md` | STACK, "The scaffold commands" |

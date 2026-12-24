@@ -1,0 +1,22 @@
+{
+  "arrival": [
+    {
+      "id": "263620b1-78c6-41db-9784-e4e2dfdebbc6",
+      "version": 8,
+      "name": "alice.epub",
+      "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
+    },
+    {
+      "id": "0c1d6f0e-55b2-4f7a-9d3e-8a4b7c2e6f19",
+      "version": 8,
+      "name": "Дворът с кестена.epub"
+    }
+  ],
+  "persistenceRequest": [
+    {
+      "id": "app",
+      "version": 8,
+      "askedIn": "tab"
+    }
+  ]
+}

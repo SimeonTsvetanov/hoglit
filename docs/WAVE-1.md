@@ -103,7 +103,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-05, W1-06, W1-07, W1-08, answer 5
 ### W1-15 · `shell.import`: the one way in
 - Goal: recognise, keep the original, write its records, send `book.added`
-- Files: `app/src/shell/import/*`
+- Files: `app/src/shell/import/*`, `packages/platform/src/storage/steps/*`, `tests/e2e/pages/*`
 - Reading list: ARCH §6; SPEC DEF-03, IN-1; the page of W1-03
 - Acceptance, with a made-up engine: the stored fingerprint equals the original's · `book.added` is sent once and only after everything is kept · the browser is asked to keep the data after the first import and, if it said no, once more after the first import in the installed app; an import of twenty files asks once · it says whether any engine can open a file, so that nobody offers Add in vain
 - Depends on: W1-06, W1-09, W1-10, W1-11

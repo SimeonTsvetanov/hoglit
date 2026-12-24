@@ -2,6 +2,7 @@
 // `switchedOffBy` is not offered: whoever wants to know asks the registry (`offBy`).
 export type { AppModule } from "./app-module.ts";
 export { shellRegistry } from "./module.ts";
+export { opensOf } from "./openers.ts";
 export { startRegistry } from "./registry.ts";
 export type { Registry, RegistryOptions } from "./registry.ts";
 export { hasSwitch, PERSONAL_SWITCH } from "./switches.ts";

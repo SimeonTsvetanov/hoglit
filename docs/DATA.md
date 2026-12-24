@@ -4,6 +4,15 @@ Written by `pnpm generate`; never edited by hand. From the kinds that the built 
 
 Every record also has its `id` and the `version` of its kind. The form of a field is JSON Schema; `{}` means that only the code says more. A field that this version does not know is kept as it is.
 
+## `arrival`
+
+`ARRIVAL` of `shell.import`, version 8 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `name` | always | `{"type":"string"}` |
+| `editionId` | may be missing | `{"type":"string","minLength":1}` |
+
 ## `book`
 
 `BOOK` of `core.library`, version 4 · a record: only the latest state is kept
@@ -92,6 +101,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `playbackSpeed` | always | `{"anyOf":[{"type":"number","exclusiveMinimum":0},{"type":"null"}]}` |
 | `appVersion` | always | `{"type":"string","minLength":1}` |
 | `continues` | may be missing | `{"type":"string","minLength":1}` |
+
+## `persistenceRequest`
+
+`PERSISTENCE_REQUEST` of `shell.import`, version 8 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `askedIn` | always | `{"type":"string","enum":["tab","installedApp"]}` |
 
 ## `personalSwitch`
 

@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 26 built, 56 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 27 built, 55 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -77,7 +77,7 @@ Holds the modules together: switches, events, screens, theme, languages.
 | `shell.registry` | [built](../app/src/shell/registry/) | List of modules and their switches; loads a module when first needed | `core.contracts`, `core.entitlements`, `shell.events` | — | — | — | 1 |
 | `shell.events` | [built](../app/src/shell/events/) | The event bus | `core.contracts` | — | — | — | 1 |
 | `shell.recorder` | [built](../app/src/shell/recorder/) | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `core.sessions`, `platform.storage` | `session.ended` | `book.added`, `book.removed`, `book.finished`, `note.changed from wave 3`, `companion.grew from wave 4`, `room.changed from wave 4`, `companion.renamed`, `look.changed` | `note.changed`, `companion.grew`, `room.changed` | 1 |
-| `shell.import` | planned | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.registry`, `shell.events` | `book.added` | — | — | 1 |
+| `shell.import` | [built](../app/src/shell/import/) | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.registry`, `shell.events` | `book.added` | — | — | 1 |
 | `shell.panes` | [built](../app/src/shell/panes/) | One page or two, and where each stands in the window; the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | `platform.storage` | 1 |
 | `shell.layers` | [built](../app/src/shell/layers/) | Library below, reader and player above, then sheets, an alert on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes`, `shell.look`, `shell.words` | — | — | `shell.motion` | 1 |
 | `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release | `platform.storage`, `shell.daylight` | — | — | `platform.storage` | 1 |

@@ -19,8 +19,8 @@ test("the app keeps a file without a connection, also when it never kept one bef
     const requests = await (await caches.open(store)).keys();
     const address = requests.map(({ url }) => url).find((url) => url.includes("/copy-worker-"));
     if (address === undefined) return "The service worker did not keep the worker.";
-    // No screen of the app keeps a file yet, so the test speaks to the worker as the app does, about an empty file.
-    // TODO(W1-15): import a book instead.
+    // No screen of the app takes a file yet, so the test speaks to the worker as the app does, about an empty file.
+    // TODO(W1-30): import a book instead.
     const { port1, port2 } = new MessageChannel();
     return new Promise((resolve) => {
       port1.onmessage = ({ data }: MessageEvent<unknown>) => {

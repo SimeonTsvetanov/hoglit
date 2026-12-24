@@ -15,7 +15,7 @@ export type SendEvent = <Name extends EventName>(name: Name, payload: EventPaylo
  *
  * @remarks
  * A function that sends or stores takes the context of its own module. `feature.library` may not send `book.added`, so it
- * calls `importBook(context.contextOf("shell.import"), file)`.
+ * calls `importBooks(context.contextOf("shell.import"), files)`.
  */
 export interface ModuleContext {
   /** Sends an event that is in the manifest's `emits`. */

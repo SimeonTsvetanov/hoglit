@@ -8,10 +8,10 @@ what its manifest names and nothing more, says which modules are on, and finds t
 `app/src/shell/registry/index.ts`.
 - `startRegistry`, `RegistryOptions`: the start, called once by `start-app.ts`. For a wrong list it throws, with the repair.
 - `Registry`: `running` and `subscribe`, `offBy` for the reason why a module is off, `setPersonal` for Settings,
-  `contextOf` for screen parts, `modules` for the whole build.
+  `contextOf` for screen parts, `modules` for the whole build. `shellRegistry`: the manifest.
 - For components: `useRunningModules`, which draws again when a switch moves; `useRegistry`; `RegistryContext`.
 - `AppModule`: a manifest that may stand in the list. `SwitchStates`, `PERSONAL_SWITCH`: the switches, and how the
-  reader's own are stored. `hasSwitch`: whether a manifest names a switch. `shellRegistry`: the manifest.
+  reader's own are stored. `hasSwitch`: whether a manifest names a switch. `opensOf`: which files it opens, if any.
 - In the context of a module that needs it: `openerOf(file)`, the engine that opens a file, or why there is none.
 
 ## Hears and sends
