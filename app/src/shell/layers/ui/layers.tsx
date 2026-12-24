@@ -3,7 +3,8 @@ import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { CSSProperties, ReactNode } from "react";
 import { type Pages, usePages } from "../../panes/index.ts";
 import { type AppModule, useRunningModules } from "../../registry/index.ts";
-import { closeMissingBookNote, useOpenScreens } from "../address.ts";
+import { useOpenScreens } from "../address.ts";
+import type { NewVersion } from "../app-versions.ts";
 import { CurrentScreenContext } from "../current-screen.ts";
 import { useDoubleTapGuard } from "../double-tap.ts";
 import type { ScreenName } from "../feature.ts";
@@ -11,8 +12,7 @@ import { layerOf, layOutScreens, type ScreenPage } from "../lay-out-screens.ts";
 import { type OpenScreen, writeScreen } from "../open-screen.ts";
 import { findScreen, HOME_SCREENS } from "../screen-list.ts";
 import { useScreenFocus } from "../use-screen-focus.ts";
-import { BackgroundFailures } from "./background-failures.tsx";
-import { MissingBookNote } from "./missing-book-note.tsx";
+import { ShellNotes } from "./shell-notes.tsx";
 import { Part } from "./part.tsx";
 import { FailedScreen, LoadingScreen } from "./screen-stand-ins.tsx";
 
@@ -43,10 +43,11 @@ interface LayersProps {
   readonly context: ModuleContext;
   /** What could not be read at the start, and what went wrong in the background since. */
   readonly failures: readonly Failure[];
+  readonly newVersion: NewVersion;
 }
 
 /** Draws the home screens, what is open over them, and above all of it what the reader has to be told. */
-export function Layers({ context, failures }: LayersProps): ReactNode {
+export function Layers({ context, failures, newVersion }: LayersProps): ReactNode {
   const pages = usePages(context.contextOf("shell.panes"));
   const running = useRunningModules();
   const open = useOpenScreens();
@@ -56,21 +57,16 @@ export function Layers({ context, failures }: LayersProps): ReactNode {
   const top = shown.at(-1)?.name;
   const newest = shown.find(({ name }) => name === open.newest)?.name ?? top;
   const notesPage = pages.length === 1 ? "only" : "right";
-  const notes = {
-    page: notesPage,
-    place: placeOf(notesPage, pages),
-    isCovered: top !== undefined && layerOf(top) === "alert",
-  } as const;
   return (
     <div className="layers" {...guardedPresses}>
-      <BackgroundFailures {...notes} failures={failures} onClose={returnFocus} />
-      <MissingBookNote
-        {...notes}
-        isShown={open.isBookMissing}
-        onClose={() => {
-          returnFocus();
-          closeMissingBookNote();
-        }}
+      <ShellNotes
+        page={notesPage}
+        place={placeOf(notesPage, pages)}
+        isCovered={top !== undefined && layerOf(top) === "alert"}
+        isReading={shown.some(({ name }) => layerOf(name) === "full")}
+        failures={failures}
+        newVersion={newVersion}
+        returnFocus={returnFocus}
       />
       <main className="layers-pages" data-pages={pages.length} {...focusProps}>
         {shown.map(({ name, bookId, page, isCovered }) => {

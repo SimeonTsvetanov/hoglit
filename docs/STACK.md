@@ -176,6 +176,7 @@ builds.
 |---|---|---|
 | `privacy-pages.ts` | puts the privacy page beside the app in every language; "The privacy page" below tells more | a text is empty or names an unknown fact |
 | `first-look.ts` | builds the script of the first look and links it from the app's page; while developing, `/first-look.js` | the script does not build |
+| `load-again.ts` | puts `app/src/load-again.ts` before everything else in the page, as a file of its own: "A new version" below | — |
 | `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` of the app's page in every language, from the word files | the page has no such place, or a text is missing |
 | `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
@@ -183,14 +184,35 @@ builds.
 
 **The service worker** (`app/service-worker/`) keeps the whole app at the first visit, parts never opened and both
 languages too, but not the parts of a module that sleeps. It stands behind three rules. A version is kept whole or not at
-all: the browser compares each file with its hash, so a release in the middle of the download leaves nothing. Two
-versions never mix: each has its own cache, named after what is in it, and a new one waits until every window of the old
-one is closed. An address we do not have goes to the network; without one, a page address opens the app, unless a page is
-kept there. The pictures in `app/public/icons` are not kept: only the phone asks for them, when it installs the app.
+all: the browser compares each file with its hash, so a release in the middle of the download leaves nothing. Two versions
+never mix: each has its own cache, named after what is in it, and a new one waits until every window of the old one is
+closed or the reader asks for it. An address we do not have goes to the network; without one, a page address opens the
+app, unless a page is kept there. The pictures in `app/public/icons` are not kept: only the phone asks for them, when it
+installs the app.
 
 **A module that sleeps** (`app/src/dormant.ts`) is built and published, so that it can wake with one line less. No device
 fetches more of it than its manifest: `app/build/sleeping-parts.ts` leaves out of the list what only such a module would
 load. Measured with `engine.epub` on 2026-12-23: the kept files grew by 2 KB, and not by the 41 KB of its opener.
+
+**A new version.** `app/src/shell/layers/app-versions.ts` asks for one at every start, and when the app comes to the front an
+hour or more after it last asked; it has no timer, so an app that stays in front does not ask. Once all files of the new
+version are here, `shell.layers` shows "A new version is ready" above the pages, never while a book is open. The button tells
+the waiting worker to begin. It takes over every window, has each load its page again and deletes the old store. The address
+names the screens, so they are open again. The two words that window and worker say to each other stand in
+`app/src/version-messages.ts` and never change, because they are spoken between two releases.
+
+- **The change takes about a second** in Chromium: it waits that long before it lets a new worker act. When another window
+  opens at the moment of the tap, it can take half a minute, because the old worker then counts as busy until it has had
+  nothing to do for 30 s (seen after 31 s, also without Playwright). So the button says "Opening…" until the page is gone.
+  A window that is opened or loaded again in that time may stay empty until the change is over (seen for a second).
+- **A window loaded past the worker** (Shift and reload) has none until its next load, and the browser does not count it: a
+  new version begins without waiting for it and has it loaded again without a tap.
+- **A window that opens in the very moment of the change** can get its page from the old worker and then belong to none. It asks
+  the network for scripts of the old version, gets 404 and would stay empty: that was the finding of W1-05
+  (`DECISIONS.md`, 2026-12-23). `load-again.ts` hears of the missing file and loads the page once more, if a worker is
+  there to give all files of one version. A browser that still has the old files in its own cache shows the old version in
+  that window until the next start.
+- **A test cannot hit that moment**, so `tests/e2e/shipped/new-version.spec.ts` plays it: an old page whose files are gone.
 
 **What only a header can say** stands in `app/build/server-headers.ts`: the policy of the page once more with
 `frame-ancestors`, the other security headers, and how long a browser may keep each file. The server sends them with every

@@ -17,7 +17,8 @@ import {
 } from "./layers.ts";
 
 const shownBook = (page: Page) => screenOf(page, "full.reader").getByRole("textbox");
-const note = (page: Page) => page.getByRole("status");
+/** The first of the two quiet notes; the other one tells of a new version. */
+const note = (page: Page) => page.getByRole("status").first();
 const SENTENCE = "This book is not on your shelf; add its file again to read it.";
 
 test("a reload keeps the book of the address", async ({ page }) => {
@@ -54,6 +55,22 @@ test.describe("an unknown book", () => {
       await expect(headingOf(page, "main.shelf")).toBeFocused();
     });
   }
+
+  // Safari does that to every button. Here one is made to, so that each browser proves it.
+  test("gives the focus back to the shelf, also by a Close that does not keep it", async ({
+    page,
+  }) => {
+    await openPage(page, { at: "#full.reader:gone" });
+    const close = note(page).getByRole("button", { name: "Close" });
+    await close.evaluate((button) => {
+      button.addEventListener("focus", () => {
+        button.blur();
+      });
+    });
+    await close.click();
+    await expect(note(page)).toBeEmpty();
+    await expect(headingOf(page, "main.shelf")).toBeFocused();
+  });
 
   test("written over an open app is told too, and the next screen takes the note away", async ({
     page,

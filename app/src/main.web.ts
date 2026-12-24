@@ -3,8 +3,23 @@ import { createWebFiles } from "@app/platform/files/web";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createWebWindow } from "@app/platform/window/web";
+import { createAppVersions } from "./shell/layers/index.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
+import { VERSION_MESSAGES } from "./version-messages.ts";
+
+// Before anything is waited for, as `createAppVersions` asks. Only in the built app, because while developing a kept copy
+// would hide every change. A browser without service workers, or a page without https, has none.
+const versions =
+  import.meta.env.PROD && "serviceWorker" in navigator
+    ? createAppVersions({
+        workers: navigator.serviceWorker,
+        document,
+        location: window.location,
+        now: Date.now,
+        messages: VERSION_MESSAGES,
+      })
+    : undefined;
 
 await showApp(
   await startApp({
@@ -13,17 +28,8 @@ await showApp(
     storage: createIndexedDbStorage(),
     window: createWebWindow(),
   }),
+  versions,
 );
 
-// Last, so that keeping the files for later never delays the first screen; and only in the built app, because while
-// developing a kept copy would hide every change. A browser without service workers, or a page without https, has none.
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
-  try {
-    await navigator.serviceWorker.register("/service-worker.js");
-  } catch (cause: unknown) {
-    // because the app works without it as long as there is a connection, so the reader is not disturbed
-    const next =
-      "Look for /service-worker.js in the network panel: is it there, and is it a script?";
-    console.error(`The app does not open without a connection yet. ${next}`, cause);
-  }
-}
+// Last, so that keeping the files for later never delays the first screen.
+await versions?.keep();

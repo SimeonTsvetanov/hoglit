@@ -1429,3 +1429,24 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-24 · Every Bulgarian text of the app says "ти", as T-20 decided for its public page. Eight sentences that said
   "вие" are changed. · Both stood side by side, at times in one failure and its next step.
   Not checked: a reader has not read the texts.
+- 2026-12-24 · W1-24, a new version says so. (1) The line stands above the pages, where the other shell notes are, and has
+  no Close. It is away while a screen of the layer `full` is open, also under a sheet. (2) The button says "Update",
+  "Обнови", and after the tap "Opening…", until another version takes the place of the tapped one. (3) The app asks for a
+  new version at each start, and when it comes to the front an hour or more after it last asked. (4) The new worker itself
+  tells every window to load its page again; a window never decides that by its own guess. The two words between them
+  never change. (5) The worker finds older stores by their order, not by asking whether a newer build is under way. (6) A
+  small script at the head of the page, `load-again.js`, loads the page once more when a script or style is missing before
+  the app is drawn and a worker is there. (7) The code lies in `shell.layers` and is no port of `platform`.
+  · (1) nothing is covered, and closing the app brings the new version too. (2) the browser needs a second, at times half
+  a minute. (3) whoever comes back to an app that stayed open for days hears of a version then, and going to and fro costs
+  no request. (4) a window cannot tell its first worker from a new one in every case; a wrong guess would load a page
+  nobody asked for. A word is spoken by one release and heard by another. (5) the browser lists stores in the order in
+  which they were made, so a newer one cannot be hit. (6) this is the empty window that W1-05 found: not a page cut off
+  half-way, but one that has lost its worker and asks for files that are gone. (7) the task names that folder, and an app
+  from a store has no such thing.
+  Not checked: Firefox, Safari, a real phone, a real screen reader. Left, all accepted: an app that is never left does not
+  ask, because that would need a timer. A window that opens within the same instant as the tap can show the old version
+  until its next start, when the browser's own cache still has all its files. One that is loaded again while the change
+  goes on may stay empty until it is over. One that was reloaded past the worker (Shift and reload) gets the new version
+  without a tap, because the browser does not count it and its files are gone. When a release is put back, the store of
+  the withdrawn one, at most 300 KB, stays until the next version comes.

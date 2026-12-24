@@ -9,6 +9,7 @@ import { addLicenceTexts } from "./build/licence-texts.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
+import { addLoadAgain } from "./build/load-again.ts";
 import { addStartNote } from "./build/start-note.ts";
 import { DORMANT } from "./src/dormant.ts";
 
@@ -23,6 +24,7 @@ export default defineConfig({
   plugins: [
     addPrivacyPages(),
     addStartNote(),
+    addLoadAgain(),
     addFirstLook(),
     addSecurityPolicy(),
     addLicenceTexts(),

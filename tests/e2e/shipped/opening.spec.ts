@@ -59,6 +59,10 @@ test.describe("the app does not open", () => {
     }) => {
       page.removeAllListeners("console"); // the browser writes there that a file is missing
       page.removeAllListeners("pageerror");
+      let visits = 0;
+      page.on("request", (request) => {
+        if (request.isNavigationRequest()) visits += 1;
+      });
       await page.route(blocked, (route) => route.abort());
       await page.goto("/");
       const note = page.locator(".start-note");
@@ -74,6 +78,7 @@ test.describe("the app does not open", () => {
           `${String(words?.[sentence])} ${String(words?.[nextStep])}`,
         );
       }
+      expect(visits).toBe(1); // without a worker it would only fail again, so app/src/load-again.ts does nothing
       await page.unroute(blocked);
       await page.getByRole("link").first().click();
       await expect(page.locator("h1").last()).toBeVisible();

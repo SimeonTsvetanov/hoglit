@@ -1,5 +1,11 @@
 // The door of shell.layers.
 export { closeScreen, openFirstScreen, openScreen } from "./address.ts";
+export {
+  createAppVersions,
+  type NewVersion,
+  NO_NEW_VERSION,
+  type VersionMessages,
+} from "./app-versions.ts";
 export { useBookId } from "./current-screen.ts";
 export type { ChooseOpening, Feature, HasBook, PartProps, ScreenName } from "./feature.ts";
 export { shellLayers } from "./module.ts";

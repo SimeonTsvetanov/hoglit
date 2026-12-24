@@ -12,9 +12,11 @@ To look at it while you read: `pnpm install`, then `pnpm -F @app/app dev`.
 
 ## The ten files
 
-**1. [app/src/main.web.ts](../app/src/main.web.ts): the app starts here.** It chooses the **bodies**, for the records,
-the files and the window, and hands them to the app. No other file of the app may name a body. That is why the Android app can
-be the same app with one other file like this one. The lines after that let the finished app open without a connection.
+**1. [app/src/main.web.ts](../app/src/main.web.ts): the app starts here.** It chooses the **bodies**, for the records, the
+files and the window, and hands them to the app. No other file of the app may name a body. That is why the Android app can
+be the same app with one other file like this one. Around that stand the versions of the app: the first lines begin to
+listen for a new one, before anything is waited for, and the last line keeps this one on the device, so that the finished
+app opens without a connection.
 
 **2. [app/src/start-app.ts](../app/src/start-app.ts): what every start has in common.** Look at how each body is bound to
 its **port**, the interface that the rest of the code knows, and at what happens to a switch that cannot be read: it

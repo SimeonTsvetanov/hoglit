@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { addServiceWorker } from "../build/offline.ts";
+import { VERSION_MESSAGES } from "../src/version-messages.ts";
 import { buildMadeUpApp } from "./build-app.ts";
 
 const ORIGIN = "https://app.example";
@@ -52,21 +53,15 @@ async function buildWorker(files: Readonly<Record<string, string>> = {}): Promis
   return built.get("service-worker.js") ?? "";
 }
 
-/** The newer builds that a browser holds beside a worker, as far as a worker looks at them. */
-interface NewerBuilds {
-  readonly installing: object | null;
-  readonly waiting: object | null;
-}
-
-/** Runs a worker on a device that holds these stores. */
-function runWorker(
-  code: string,
-  stores = new Map<string, MadeUpStore>(),
-  registration: NewerBuilds = { installing: null, waiting: null },
-) {
+/** Runs a worker on a device that holds these stores, from the oldest to the newest. */
+function runWorker(code: string, stores = new Map<string, MadeUpStore>()) {
   type Listener = (event: object) => void;
   const listeners = new Map<string, Listener>();
   const claim = vi.fn(() => Promise.resolve());
+  const skipWaiting = vi.fn(() => Promise.resolve());
+  /** The one open window. It hears what the worker says to it. */
+  const window = { postMessage: vi.fn() };
+  const matchAll = vi.fn(() => Promise.resolve([window]));
   const fetch = vi.fn((request: MadeUpRequest) => Promise.resolve(`network ${request.url}`));
   runInNewContext(code, {
     URL,
@@ -80,27 +75,31 @@ function runWorker(
         stores.set(name, store);
         return Promise.resolve(store);
       },
+      match: (
+        request: MadeUpRequest | string,
+        options: { readonly cacheName: string; readonly ignoreSearch: boolean },
+      ) => stores.get(options.cacheName)?.match(request, options) ?? Promise.resolve(undefined),
       keys: () => Promise.resolve([...stores.keys()]),
       delete: (name: string) => Promise.resolve(stores.delete(name)),
     },
     self: {
       location: { origin: ORIGIN },
-      clients: { claim },
-      registration,
+      clients: { claim, matchAll },
+      skipWaiting,
       addEventListener: (name: string, listener: Listener) => listeners.set(name, listener),
     },
   });
 
   /** Sends an event and returns what the worker asks the browser to wait for, or to answer with. */
-  const send = (name: string, request?: MadeUpRequest): unknown => {
+  const send = (name: string, own: { request?: MadeUpRequest; data?: unknown } = {}): unknown => {
     let outcome: unknown;
     const take = (given: unknown): void => {
       outcome = given;
     };
-    listeners.get(name)?.({ request, waitUntil: take, respondWith: take });
+    listeners.get(name)?.({ ...own, waitUntil: take, respondWith: take });
     return outcome;
   };
-  return { stores, claim, fetch, send };
+  return { stores, claim, skipWaiting, window, matchAll, fetch, send };
 }
 
 /** Runs the worker of the smallest app after its first install. */
@@ -181,12 +180,16 @@ describe("install", () => {
   });
 });
 
+/** A store of ours that holds a whole build, under a made-up name. */
+function madeUpBuild(name: string): readonly [string, MadeUpStore] {
+  const store = new MadeUpStore();
+  store.kept.set(`${ORIGIN}/`, "kept /");
+  return [`${INTERNAL_ID}:${name}`, store];
+}
+
 describe("activate", () => {
   it("removes the stores of older builds, no other, and takes over the open page", async () => {
-    const stores = new Map([
-      [`${INTERNAL_ID}:old`, new MadeUpStore()],
-      ["somebody-else", new MadeUpStore()],
-    ]);
+    const stores = new Map([madeUpBuild("old"), ["somebody-else", new MadeUpStore()]]);
     const worker = runWorker(await buildWorker(), stores);
     await worker.send("install");
     expect(stores.size).toBe(3); // the old one stays as long as a window may need it
@@ -198,33 +201,58 @@ describe("activate", () => {
     expect(worker.claim).toHaveBeenCalledOnce();
   });
 
-  it.each([
-    ["is still being kept", { installing: {}, waiting: null }],
-    ["waits already", { installing: null, waiting: {} }],
-  ])("removes nothing while a newer build %s, and takes over the page", async (_, newer) => {
-    const names = [`${INTERNAL_ID}:old`, `${INTERNAL_ID}:newer`];
-    const stores = new Map(names.map((name) => [name, new MadeUpStore()]));
-    const worker = runWorker(await buildWorker(), stores, newer);
+  it("leaves a newer build alone, also one that is still being kept", async () => {
+    const worker = runWorker(await buildWorker());
     await worker.send("install");
+    worker.stores.set(`${INTERNAL_ID}:newer`, new MadeUpStore());
     await worker.send("activate");
-    expect([...stores.keys()]).toEqual(expect.arrayContaining(names));
-    expect(worker.claim).toHaveBeenCalledOnce();
+    expect(worker.stores.size).toBe(2);
   });
 
-  it("keeps the store of a build that begins while the stores are being listed", async () => {
-    const newer = `${INTERNAL_ID}:newer`;
-    const stores = new Map<string, MadeUpStore>();
-    const registration: { installing: object | null; waiting: null } = {
-      installing: null,
-      waiting: null,
-    };
-    vi.spyOn(stores, "keys").mockImplementationOnce(() => {
-      registration.installing = {};
-      stores.set(newer, new MadeUpStore());
-      return new Map(stores).keys();
+  it("has every open window loaded again that began with an older build", async () => {
+    const worker = runWorker(await buildWorker(), new Map([madeUpBuild("old")]));
+    await worker.send("install");
+    await worker.send("activate");
+    expect(worker.matchAll).toHaveBeenCalledWith({ type: "window", includeUncontrolled: true });
+    expect(worker.window.postMessage).toHaveBeenCalledExactlyOnceWith(VERSION_MESSAGES.loadAgain);
+  });
+
+  it("has them loaded again also when an older store cannot be deleted", async () => {
+    const stores = new Map([madeUpBuild("old")]);
+    vi.spyOn(stores, "delete").mockImplementation(() => {
+      throw new Error("The disk is full");
     });
-    await runWorker(await buildWorker(), stores, registration).send("activate");
-    expect(stores.has(newer)).toBe(true);
+    const worker = runWorker(await buildWorker(), stores);
+    await worker.send("install");
+    await expect(worker.send("activate")).rejects.toThrow("The disk is full");
+    expect(worker.claim).toHaveBeenCalledOnce();
+    expect(worker.window.postMessage).toHaveBeenCalledExactlyOnceWith(VERSION_MESSAGES.loadAgain);
+  });
+
+  it.each([
+    ["on a first visit", new Map<string, MadeUpStore>()],
+    ["after a first visit that kept nothing", new Map([[`${INTERNAL_ID}:old`, new MadeUpStore()]])],
+  ])("%s leaves the window as it is", async (_, stores) => {
+    const worker = runWorker(await buildWorker(), stores);
+    await worker.send("install");
+    await worker.send("activate");
+    expect(worker.stores.size).toBe(1);
+    expect(worker.window.postMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe("message", () => {
+  it("has the words of every release before, whose windows are still open", () => {
+    // Both sides of any other test take them from the same source, so only this one hears of a changed word.
+    expect(VERSION_MESSAGES).toEqual({ useNewVersion: "use-new-version", loadAgain: "load-again" });
+  });
+
+  it("lets a new build begin at once only when a window asks for it", async () => {
+    const { send, skipWaiting } = await runInstalled();
+    await send("message", { data: "another word" });
+    expect(skipWaiting).not.toHaveBeenCalled();
+    await send("message", { data: VERSION_MESSAGES.useNewVersion });
+    expect(skipWaiting).toHaveBeenCalledOnce();
   });
 });
 
@@ -234,13 +262,15 @@ describe("fetch", () => {
     ["the page with a question mark", visitTo("/?from=shortcut")],
   ])("answers %s without the network", async (_, request) => {
     const { send, fetch } = await runInstalled();
-    expect(await send("fetch", request)).toBe("kept /");
+    expect(await send("fetch", { request })).toBe("kept /");
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("lets the network answer for an address that is not kept", async () => {
     const { send } = await runInstalled();
-    expect(await send("fetch", visitTo("/robots.txt"))).toBe(`network ${ORIGIN}/robots.txt`);
+    expect(await send("fetch", { request: visitTo("/robots.txt") })).toBe(
+      `network ${ORIGIN}/robots.txt`,
+    );
   });
 
   it("without a connection finds a page beside the app, with its last slash and without it", async () => {
@@ -248,17 +278,19 @@ describe("fetch", () => {
     const { send, fetch } = runWorker(await buildWorker({ "public/privacy/index.html": page }));
     await send("install");
     fetch.mockRejectedValue(new TypeError("Failed to fetch"));
-    expect(await send("fetch", visitTo("/privacy/"))).toBe("kept /privacy/");
-    expect(await send("fetch", visitTo("/privacy"))).toBe("kept /privacy/");
-    expect(await send("fetch", visitTo("/privacy?from=store"))).toBe("kept /privacy/");
+    expect(await send("fetch", { request: visitTo("/privacy/") })).toBe("kept /privacy/");
+    expect(await send("fetch", { request: visitTo("/privacy") })).toBe("kept /privacy/");
+    expect(await send("fetch", { request: visitTo("/privacy?from=store") })).toBe("kept /privacy/");
   });
 
   it("without a connection opens the app at a wrong address, and gives no page for a missing file", async () => {
     const { send, fetch } = await runInstalled();
     fetch.mockRejectedValue(new TypeError("Failed to fetch"));
-    expect(await send("fetch", visitTo("/wrong"))).toBe("kept /");
-    expect(await send("fetch", visitTo(`${ORIGIN}//`))).toBe("kept /");
-    await expect(send("fetch", requestFor("/assets/gone.js"))).rejects.toThrow("Failed to fetch");
+    expect(await send("fetch", { request: visitTo("/wrong") })).toBe("kept /");
+    expect(await send("fetch", { request: visitTo(`${ORIGIN}//`) })).toBe("kept /");
+    await expect(send("fetch", { request: requestFor("/assets/gone.js") })).rejects.toThrow(
+      "Failed to fetch",
+    );
   });
 
   it.each([
@@ -266,7 +298,7 @@ describe("fetch", () => {
     ["what is sent, not asked for", requestFor("/", { method: "POST" })],
   ])("stays out of %s", async (_, request) => {
     const { send, fetch } = await runInstalled();
-    expect(await send("fetch", request)).toBeUndefined();
+    expect(await send("fetch", { request })).toBeUndefined();
     expect(fetch).not.toHaveBeenCalled();
   });
 });

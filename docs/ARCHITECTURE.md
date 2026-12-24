@@ -518,6 +518,8 @@ flowchart TB
 `main`, `full` (a book), `sheet` and `alert` (a question or a message over everything); within a layer the one opened
 last. Back always closes the top one. Features ask for a layer; they never place themselves. The address names the open
 screens and the book that one shows, by its id: `#full.reader:<id>`. A feature answers whether that book is on the shelf.
+Above the pages it draws the shell notes, which cover nothing: a failure that belongs to no screen, a missing book, a new
+version of the app.
 
 **One page or two (L15).** Every screen is drawn for one page. `shell.panes` shows one page in a narrow window and
 two in a wide one or across a hinge: the hedgehog's places (boat, room) on the left, everything else on the right, a

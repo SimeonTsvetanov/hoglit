@@ -234,6 +234,7 @@ The words after the dot, for a new event to reuse:
 | movement | something that code moves frame by frame, until it says that it is still; what the style files move is a transition | L11, `shell.motion` |
 | quiet numbers | one switch that hides minutes, days and the calendar | C2, W6 |
 | first screen | what is drawn when the app opens and nothing is remembered: the shelf, for a new reader under the first run. Its script has a limit | PLAN §9.4 |
+| shell note | a message above the pages that covers nothing: a failure that belongs to no screen, a missing book, a new version of the app. Not a note of the reader | `ui/shell-notes.tsx` of `shell.layers` |
 | start note | the text in the page for an app that does not open, in every language: `APP_NOT_STARTED` and a link that loads the page again. It is seen after 10 seconds, and the first drawing removes it | `app/build/start-note.ts` |
 | first run | what a new reader sees once, before the shelf: language, name the hedgehog, first book; `onboarding` in code. Until its three steps are built it is one screen with the language | S6, T-18 |
 | settings section | the part of Settings that belongs to one module: the field `settings` of its manifest. It comes and goes with the module | PLAN §4, T-25 |
@@ -315,6 +316,7 @@ The words after the dot, for a new event to reuse:
 | publication | one version of the app put on its address by `pnpm publish:app`, and proved there. Not a release in a store, not the website, and not the opened book, `Publication` | STACK, "Publishing the app" |
 | live | what a reader gets from the address of the app at this moment | STACK, "Publishing the app" |
 | live check | every file of the build is fetched from the live address and compared, and what two settings at Cloudflare do is looked for: no answer tells a browser to report, and `http` leads to `https`; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
+| new version | a build of the app that is whole on the device and waits beside the one that runs, until the reader taps "Update" or closes every window | `app-versions.ts`, STACK, "The first screen and the built app" |
 | put back | to show readers again the version from before a publication that failed | `scripts/publish/put-back.ts` |
 | upload manifest | the list that opens an upload: each file of the build with its hash and size. Not the manifest of a module, and not the web manifest | `scripts/publish/upload-manifest.ts` |
 | fingerprint | in `scripts/publish/`: what one address answered before a publication, in short; it shows whether a put back brought the same again. The fingerprint of a book file is in the line "file", that of a storage step in "release record" | `scripts/publish/fingerprints.ts` |

@@ -153,6 +153,18 @@
     /* The name of a file can be one long word. */
     overflow-wrap: anywhere;
   }
+  /* One line, as long as there is room for it: with large letters the button goes below the text. */
+  .layers-note-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    & > p {
+      margin: 0;
+    }
+  }
 }
 
 /* Not "opacity": what nobody can see could still be pressed. */

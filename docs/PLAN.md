@@ -417,8 +417,8 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
     Ours keeps **all** files at the first visit but the parts of a module that sleeps, and the build fails above 300 KB.
     The first engine probably fits into that; the reading fonts do not and bring "kept when first used" (§9.4;
     [WAVE-1.md](WAVE-1.md) §7, approved in `DECISIONS.md`, 2026-12-23).
-12. **Nobody is told of a new version in stage 0** (T-16). It waits until every window of the old one is closed. The
-    message needs a task in wave 1.
+12. **A new version is told in a quiet line with one button** (W1-24), not in the forge's toast, and never over a book.
+    Without the tap it waits until every window of the old one is closed. `STACK.md`, "The first screen and the built app".
 13. **Core may load its own word files** later (T-16), `import("./words/<language>.json")`, and nothing else in that way.
 
 ## 12. Stage 0 — the skeleton (before wave 1)
@@ -426,8 +426,9 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
 An empty app in which every promise of §8 is already checked. Wave 1 then only fills sockets. Stage 0 builds the
 first thin slice of fourteen wave-1 modules (`core.contracts`, `core.entitlements`, `platform.storage`,
 `platform.window`, `shell.registry`, `shell.events`, `shell.panes`, `shell.layers`, `shell.motion`, `shell.look`,
-`shell.words`, `feature.library`, `feature.settings`, `feature.onboarding`); their wave in `modules.mjs` stays 1, where they are finished. The
-manifest of a slice names only the modules and events the slice uses; `MODULES.md` shows the rest as still to come.
+`shell.words`, `feature.library`, `feature.settings`, `feature.onboarding`); their wave in `modules.mjs` stays 1,
+where they are finished. The manifest of a slice names only the modules and events the slice uses; `MODULES.md`
+shows the rest as still to come.
 
 ### T-01 · The repository's first documents
 - Goal: `AGENTS.md`, `STATUS.md`, `docs/DECISIONS.md` with every decision id carried over, `docs/GLOSSARY.md`,

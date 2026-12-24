@@ -3,10 +3,9 @@
 // no script inside the page. So this one is a file of its own, and a script of the old kind, for which the browser waits.
 import { join } from "node:path";
 import { build, type Plugin } from "vite";
+import { APP_PAGE } from "./app-page.ts";
 
 const SOURCE = join(import.meta.dirname, "../src/shell/look/first-look.ts");
-/** The page of the app. The pages beside it need no script. */
-const APP_PAGE = "/index.html";
 /** Where the development server hands it out. The built one has a hash in its name. */
 const ADDRESS_WHILE_DEVELOPING = "/first-look.js";
 

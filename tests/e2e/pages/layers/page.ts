@@ -1,5 +1,6 @@
 // The whole shell with two made-up features in the place of the real ones. `?failures=CODE,CODE` tells it what could not
-// be read at the start, and `?left=NAME` that the last app ended while this file was on its way to the shelf.
+// be read at the start, and `?left=NAME` that the last app ended while this file was on its way to the shelf. The events
+// "new-version" and "no-new-version", sent to the window, play that a new version of the app has arrived and that it is gone.
 import "../../../../app/src/app.css";
 import { ERROR_CODES, type PlainErrorCode, VALUES_IN_WORDS } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
@@ -15,6 +16,7 @@ import {
   madeUpExtra,
   madeUpFeature,
 } from "../../../../app/src/shell/layers/test/made-up-features.tsx";
+import type { NewVersion } from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 
@@ -44,4 +46,22 @@ const registry = startRegistry({
   personalOff: new Set(),
   savePersonal: () => Promise.resolve({ ok: true, value: undefined }),
 });
-await showApp({ registry, failures: codes.filter(isCode).map((code) => ({ code })) });
+
+let waiting: object | undefined;
+addEventListener("new-version", () => (waiting = {}));
+addEventListener("no-new-version", () => (waiting = undefined));
+const newVersion: NewVersion = {
+  waiting: () => waiting,
+  subscribe: (onChange) => {
+    const events = ["new-version", "no-new-version"];
+    for (const event of events) addEventListener(event, onChange);
+    return () => {
+      for (const event of events) removeEventListener(event, onChange);
+    };
+  },
+  use: () => {
+    document.title = "The new version is used";
+  },
+};
+
+await showApp({ registry, failures: codes.filter(isCode).map((code) => ({ code })) }, newVersion);

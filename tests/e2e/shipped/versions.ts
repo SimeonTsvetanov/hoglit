@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import type { Locator, Page } from "@playwright/test";
 import { RUN } from "../support/run-settings.ts";
 
 const APP = fileURLToPath(new URL("../../../app", import.meta.url));
@@ -38,6 +39,9 @@ export async function buildTomorrow(): Promise<string> {
   return outDir;
 }
 
+/** A folder without files, for a server that does not have what it is asked for. */
+export const NOWHERE = "/nowhere";
+
 /** The types without which a browser refuses a file. */
 const TYPES: Readonly<Record<string, string>> = {
   ".css": "text/css",
@@ -57,8 +61,11 @@ const cacheRule = (path: string): string => (path === "/" ? "max-age=600" : "no-
 interface VersionServer {
   /** Its address, without a slash at the end. */
   readonly address: string;
-  /** Returns the folder that answers a path. A test replaces it to make a release. */
-  serve: (path: string) => string;
+  /**
+   * Returns the folder that answers a path. A test replaces it to make a release. `isVisit` says that a window asks for a
+   * page; the service worker asks for the same path when it keeps the app.
+   */
+  serve: (path: string, isVisit: boolean) => string;
   readonly close: () => void;
 }
 
@@ -66,7 +73,8 @@ interface VersionServer {
 export async function startServer(folder: string): Promise<VersionServer> {
   const server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? "/", "http://localhost");
-    const file = join(running.serve(pathname), pathname.replace(/\/$/, "/index.html"));
+    const isVisit = request.headers["sec-fetch-mode"] === "navigate";
+    const file = join(running.serve(pathname, isVisit), pathname.replace(/\/$/, "/index.html"));
     if (!existsSync(file)) {
       response.writeHead(404).end();
       return;
@@ -88,3 +96,11 @@ export async function startServer(folder: string): Promise<VersionServer> {
   const { port } = server.address() as AddressInfo;
   return Object.assign(running, { address: `http://localhost:${String(port)}` });
 }
+
+/** Waits until the service worker has kept the whole app and answers for this page. */
+export async function waitUntilKept(page: Page): Promise<void> {
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+}
+
+/** The title of the shelf. For a new reader the first run lies over it. */
+export const titleOf = (page: Page): Locator => page.locator('[data-screen="main.shelf"] h1');

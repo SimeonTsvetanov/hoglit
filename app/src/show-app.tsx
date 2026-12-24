@@ -3,7 +3,13 @@ import type { Failure } from "@app/core/contracts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { finishLeftImports } from "./shell/import/index.ts";
-import { Layers, layersWords, openFirstScreen } from "./shell/layers/index.ts";
+import {
+  Layers,
+  layersWords,
+  type NewVersion,
+  NO_NEW_VERSION,
+  openFirstScreen,
+} from "./shell/layers/index.ts";
 import { followDay } from "./shell/look/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
@@ -21,10 +27,14 @@ const APP_VERSION = new URL(import.meta.url).pathname;
  * language or a wrong screen flash by. It also starts the recorder, and clears up behind the first screen what an interrupted
  * import has left. What the reader has to know of both joins the failures of the start.
  *
+ * @param newVersion - Says when a newer version of the app waits. An app from a store has none that could.
  * @throws An error, as a rejection, when the page has no `#app` or the words of the shell do not load. Nothing is drawn
  * then, and the start note stays in the page (app/build/start-note.ts).
  */
-export async function showApp({ registry, failures }: StartedApp): Promise<void> {
+export async function showApp(
+  { registry, failures }: StartedApp,
+  newVersion: NewVersion = NO_NEW_VERSION,
+): Promise<void> {
   const container = document.getElementById("app");
   if (container === null) {
     throw new Error('The page has no place to draw into: write <div id="app"></div> in its body.');
@@ -39,7 +49,11 @@ export async function showApp({ registry, failures }: StartedApp): Promise<void>
       <StrictMode>
         <RegistryContext value={registry}>
           <WordsContext value={words}>
-            <Layers context={registry.contextOf("shell.layers")} failures={known} />
+            <Layers
+              context={registry.contextOf("shell.layers")}
+              failures={known}
+              newVersion={newVersion}
+            />
           </WordsContext>
         </RegistryContext>
       </StrictMode>,

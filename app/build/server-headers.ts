@@ -23,11 +23,11 @@ const UNTIL_THE_LAUNCH: HeaderValues = { "X-Robots-Tag": "noindex" };
  * What Cloudflare itself sends with a file that no rule of ours names: ask before every use whether it is still the same
  * (https://developers.cloudflare.com/workers/static-assets/headers/, "Default headers").
  *
- * That is right for `service-worker.js`, `manifest.webmanifest`, `third-party-licenses.txt` and the icons, whose names never
- * change: a new version reaches the reader at the next question, and an unchanged file costs only that question. So they get
- * no rule of their own. For the service worker it hardly matters: a browser looks for a new one without its cache
- * (`updateViaCache` is `imports` unless `register` says otherwise). The live check demands the value, so that we notice when
- * the default changes.
+ * That is right for `service-worker.js`, `load-again.js`, `manifest.webmanifest`, `third-party-licenses.txt` and the icons,
+ * whose names never change: a new version reaches the reader at the next question, and an unchanged file costs only that
+ * question. So they get no rule of their own. For the service worker it hardly matters: a browser looks for a new one
+ * without its cache (`updateViaCache` is `imports` unless `register` says otherwise). The live check demands the value, so
+ * that we notice when the default changes.
  */
 const CLOUDFLARE_DEFAULT_CACHING = "public, max-age=0, must-revalidate";
 

@@ -1,13 +1,15 @@
-// The two plugins that write into the page: the security policy and the start note.
+// The plugins that write into the page: the security policy, the start note and the script that loads the page again.
+import { Script } from "node:vm";
 import { errorWordKeys } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { addSecurityPolicy, SECURITY_POLICY } from "../build/security-policy.ts";
+import { addLoadAgain } from "../build/load-again.ts";
 import { addStartNote, writeStartNote } from "../build/start-note.ts";
 import { buildMadeUpApp } from "./build-app.ts";
 
 /** Returns the page as it ships. */
 async function buildPage(files?: Readonly<Record<string, string>>): Promise<string> {
-  const plugins = [addStartNote(), addSecurityPolicy()];
+  const plugins = [addStartNote(), addLoadAgain(), addSecurityPolicy()];
   const built = await buildMadeUpApp(files === undefined ? { plugins } : { plugins, files });
   return built.get("index.html") ?? "";
 }
@@ -24,6 +26,21 @@ describe("the security policy", () => {
   it("allows nothing it does not name, no other address and nothing written into the page", () => {
     expect(SECURITY_POLICY).toMatch(/^default-src 'none';/);
     expect(SECURITY_POLICY).not.toMatch(/unsafe|https?:|data:|blob:|\*/);
+  });
+});
+
+describe("the script that loads the page again", () => {
+  it("stands before everything that can fail to come, in a file whose name never changes", async () => {
+    const page = await buildPage();
+    const [first] = /<(script|link)[^>]*>/.exec(page) ?? [];
+    expect(first).toBe('<script src="/load-again.js">');
+  });
+
+  it("ships as a script that a browser reads, without types", async () => {
+    const built = await buildMadeUpApp({ plugins: [addLoadAgain()] });
+    const code = built.get("load-again.js") ?? "";
+    expect(code).toContain("location.reload()");
+    expect(() => new Script(code)).not.toThrow();
   });
 });
 

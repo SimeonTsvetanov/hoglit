@@ -5,11 +5,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_LANGUAGES, type AppLanguage, errorWordKeys } from "@app/core/contracts";
 import type { Plugin } from "vite";
+import { APP_PAGE } from "./app-page.ts";
 
 /** The word files of `shell.layers`, which owns APP_NOT_STARTED. */
 const WORDS = join(import.meta.dirname, "../src/shell/layers/words");
-/** The page of the app, as Vite names it in the build and while developing. */
-const APP_PAGE = "/index.html";
 /** The place in the page that the app draws into. */
 const EMPTY_APP = '<div id="app"></div>';
 
@@ -18,7 +17,6 @@ export function addStartNote(): Plugin {
   return {
     name: "start-note",
     transformIndexHtml: (page, { path }) => {
-      // A page beside the app needs no script, so there is nothing that could fail to open.
       if (path !== APP_PAGE) return page;
       if (!page.includes(EMPTY_APP)) {
         throw new Error(

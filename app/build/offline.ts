@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { type Plugin, type Rolldown, transformWithOxc } from "vite";
+import { VERSION_MESSAGES } from "../src/version-messages.ts";
 import { findSleepingFiles } from "./sleeping-parts.ts";
 
 const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
@@ -111,7 +112,7 @@ function weigh(content: string | Uint8Array): number {
 
 const inKb = (bytes: number): string => `${(bytes / 1000).toFixed(1)} KB`;
 
-/** Translates the worker to JavaScript and fills in its three constants. */
+/** Translates the worker to JavaScript and fills in its constants. */
 async function writeWorker(files: readonly BuiltFile[]): Promise<string> {
   const keptFiles = JSON.stringify(
     files.map(({ address, content }) => ({
@@ -126,6 +127,7 @@ async function writeWorker(files: readonly BuiltFile[]): Promise<string> {
       KEPT_FILES: keptFiles,
       STORE_PREFIX: JSON.stringify(`${INTERNAL_ID}:`),
       BUILD_ID: JSON.stringify(createHash("sha256").update(keptFiles).digest("hex").slice(0, 12)),
+      VERSION_MESSAGES: JSON.stringify(VERSION_MESSAGES),
     },
   });
   return code;
