@@ -4,10 +4,10 @@ import {
   FIRST_BYTES,
   type BookOpener,
   type Bytes,
-  type ErrorCode,
   type ModuleContext,
   type ModuleId,
   type OpensBooks,
+  type PlainErrorCode,
   type Result,
 } from "@app/core/contracts";
 import type { AppModule } from "./app-module.ts";
@@ -76,6 +76,6 @@ async function loadOpener({ opens }: FormatEngine): Promise<Result<BookOpener>> 
   }
 }
 
-function failWith(code: ErrorCode, cause?: unknown): Result<never> {
+function failWith(code: PlainErrorCode, cause?: unknown): Result<never> {
   return { ok: false, error: { code, cause } };
 }

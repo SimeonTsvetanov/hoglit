@@ -1,8 +1,11 @@
 // The one way in for every book. Every screen that takes files calls this one function.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
+import { noteArrivals, removeArrivals } from "./arrivals.ts";
 import { askToPersist } from "./ask-to-persist.ts";
 import { importFile } from "./import-file.ts";
+import type { ShelfAnswer } from "./put-on-shelf.ts";
+import { waitForShelf } from "./shelf-claim.ts";
 
 /** What became of one file. */
 export type ImportAnswer = {
@@ -34,16 +37,14 @@ export interface ImportOptions {
   readonly signal?: AbortSignal;
 }
 
-/** The end of the last import of each started app. */
-const lastImports = new WeakMap<ModuleContext, Promise<unknown>>();
-
 /**
- * Brings files to the shelf, one after another, and sends `book.added` once for each new book, after all of it is kept. A
- * second import waits for the first one, so a drop during a long import does not disturb it.
+ * Brings files to the shelf, one after another, and sends `book.added` once for each new book, after all of it is kept. One
+ * import waits for the other, in this window and in all others, so a drop during a long import does not disturb it.
  *
  * @remarks
  * When a file is refused, the shelf is as before and the next file goes on. Only when the storage cannot even take a record
- * back, the book can stand there without its file until the next start finishes it.
+ * back, the book can stand there without its file until the next start finishes it. When the app ends in the middle, the next
+ * start names the files that did not arrive, also those that were refused before or not begun.
  *
  * After the first import that added a book, the browser is asked to promise that it keeps the data, and once more in the
  * installed app when it said no. The answers do not wait for that.
@@ -60,34 +61,43 @@ const lastImports = new WeakMap<ModuleContext, Promise<unknown>>();
  *   signal: stop.signal,
  * });
  */
-export function importBooks(
+export async function importBooks(
   context: ModuleContext,
   files: readonly GivenFile[],
   options: ImportOptions = {},
 ): Promise<readonly ImportAnswer[]> {
-  const answers = (lastImports.get(context) ?? Promise.resolve()).then(() =>
-    importInTurn(context, files, options),
-  );
-  // because whoever began a failed import hears of it, and the next one begins all the same
-  lastImports.set(
-    context,
-    answers.catch(() => undefined),
-  );
-  return answers;
+  if (files.length === 0 || options.signal?.aborted) return [];
+  const shelf = await waitForShelf(context, options.signal);
+  if (!shelf.ok) return files.map(({ name }) => ({ name, outcome: "refused", error: shelf.error }));
+  if (shelf.value === undefined) return []; // because it was stopped before the shelf was free
+  try {
+    return await importHoldingShelf(context, files, options);
+  } finally {
+    await shelf.value.release();
+  }
 }
 
-async function importInTurn(
+async function importHoldingShelf(
   context: ModuleContext,
   files: readonly GivenFile[],
   { onProgress, signal }: ImportOptions,
 ): Promise<readonly ImportAnswer[]> {
   const answers: ImportAnswer[] = [];
+  const notedFiles = await noteArrivals(context, files);
+  const toRemove = new Set(notedFiles.map(({ arrivalId }) => arrivalId));
   try {
-    for (const [index, file] of files.entries()) {
+    for (const noted of notedFiles) {
       if (signal?.aborted) break;
-      onProgress?.({ name: file.name, number: index + 1, count: files.length });
-      answers.push(await answerFor(context, file));
+      const { name, number } = noted.arrival;
+      onProgress?.({ name, number, count: files.length });
+      const shelved = await importFile(context, noted);
+      // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
+      if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
+      answers.push(answerOf(name, shelved));
     }
+    // Only now: of a refused file the reader hears with these answers, and before them the app can end. Those that were not
+    // begun go too, because the reader has stopped them.
+    await removeArrivals(context, [...toRemove]);
   } finally {
     // Also after a mistake of ours, because the books that were added before it stay.
     if (answers.some(({ outcome }) => outcome === "added")) {
@@ -98,9 +108,7 @@ async function importInTurn(
   return answers;
 }
 
-async function answerFor(context: ModuleContext, file: GivenFile): Promise<ImportAnswer> {
-  const { name } = file;
-  const shelved = await importFile(context, file);
+function answerOf(name: string, shelved: ShelfAnswer): ImportAnswer {
   if (!shelved.ok) return { name, outcome: "refused", error: shelved.error };
   const { bookId, isNew } = shelved.value;
   return { name, outcome: isNew ? "added" : "alreadyThere", bookId };

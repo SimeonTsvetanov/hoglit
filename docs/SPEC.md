@@ -192,7 +192,7 @@ Each row is its own acceptance line: a test produces the situation and sees exac
 | E-02 | A format on the excluded list or not recognised | A clear reason that names the format; nothing is added | ARCH §6, P10 |
 | E-03 | A file with DRM | Its own message: what it is and why it cannot open | P1, ARCH §6 |
 | E-04 | An archive over the limit of file size, unpacked size or entry count | Over a limit of §7: refused with a message before anything is unpacked. One that lies about its size is stopped while it is unpacked, as soon as more comes out than it said | ARCH §6; DEC 2026-12-23, W1-02 and W1-03 |
-| E-05 | No storage left during an import | **PROPOSED:** the import stops before the file is kept, the shelf is unchanged, and a message says how much space the app uses and how much the file needs | CODE §9.4 "on disk" |
+| E-05 | No storage left during an import | **PROPOSED:** the import of this file stops, nothing of it is left, the shelf is unchanged, and a message says how much space the app uses and how much the file needs | CODE §9.4 "on disk" |
 | E-06 | Offline | Reading, listening, growth, level gifts and finds work; changes wait in a queue; catalogues, sign-in, purchase, sync and AI wait for a connection and say so | ARCH §6, R2, ARCH §4 `platform.net` |
 | E-07 | The same book file imported twice | The file is stored once; **PROPOSED:** the book already on the shelf is shown with its place, and a line says it was already there | CODE §9.4, ARCH §5 |
 | E-08 | The same book as text and as audio | One book with two editions; the pair is confirmed once | ARCH §4 `core.library`, §6 |

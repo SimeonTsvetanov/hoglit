@@ -2,6 +2,7 @@
 import type { Failure } from "@app/core/contracts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { finishLeftImports } from "./shell/import/index.ts";
 import { Layers, layersWords, openFirstScreen } from "./shell/layers/index.ts";
 import { followDay } from "./shell/look/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
@@ -17,7 +18,8 @@ const APP_VERSION = new URL(import.meta.url).pathname;
 
 /**
  * Draws a started app into `#app`, once its language is known and its first screen chosen: the reader never sees a wrong
- * language or a wrong screen flash by. It also starts the recorder, whose failures join those of the start.
+ * language or a wrong screen flash by. It also starts the recorder, and clears up behind the first screen what an interrupted
+ * import has left. What the reader has to know of both joins the failures of the start.
  *
  * @throws An error, as a rejection, when the page has no `#app` or the words of the shell do not load. Nothing is drawn
  * then, and the start note stays in the page (app/build/start-note.ts).
@@ -44,13 +46,13 @@ export async function showApp({ registry, failures }: StartedApp): Promise<void>
     );
   };
   let known = failure === undefined ? failures : [...failures, failure];
+  const tellReader = (later: Failure): void => {
+    known = [...known, later];
+    draw(known);
+  };
   // Before the first drawing, because a screen may open a book at once. What a killed app left open is closed later.
-  void startRecorder(registry.contextOf("shell.recorder"), {
-    appVersion: APP_VERSION,
-    tellReader: (later) => {
-      known = [...known, later];
-      draw(known);
-    },
-  });
+  void startRecorder(registry.contextOf("shell.recorder"), { appVersion: APP_VERSION, tellReader });
   draw(known);
+  // After the first drawing, because nobody has to wait for it: it reads the storage, and a whole book if one was left.
+  void finishLeftImports(registry.contextOf("shell.import"), tellReader);
 }

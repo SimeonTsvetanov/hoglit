@@ -133,7 +133,8 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-14
 ### W1-20 · `shell.import`: refusals and interruptions
 - Goal: every way an import can go wrong leaves a whole shelf and a clear sentence
-- Files: `app/src/shell/import/*`, `app/src/show-app.tsx`, `packages/core/src/contracts/errors.ts`, `packages/platform/src/storage/*`, `tests/e2e/pages/*`
+- Files: `app/src/shell/import/*`, `app/src/show-app.tsx`, `app/src/shell/layers/*`, `app/test/named-files.test.ts`,
+  `packages/core/src/contracts/*`, `packages/platform/src/storage/*`, `scripts/words/*`, `tests/e2e/pages/*`
 - Reading list: SPEC §3.9 (E-01 to E-05, E-07, E-18); PLAN §6; the page of W1-03, "Two things the phone did not prove"
 - Acceptance: one test per edge, the shelf unchanged in each · E-05 says used and needed space · the same file again leads to the book with its place · killed at any step: the next start finishes every book whose file was kept whole, removes the rest and says which did not arrive; if that fails, the app opens all the same · by script, because the phone did not prove it: the process of the browser is ended in the middle of an import, and a new one with the same profile finds every book whole that was called added · a valid file of a later wave, such as a PDF, gets its own sentence, not "damaged"
 - Depends on: W1-15
@@ -176,8 +177,13 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 ### W1-27 · The shelf with books
 - Goal: Add, covers, the book to continue on top; a clear answer for each file
 - Files: `app/src/features/library/*`, `docs/architecture/modules.mjs`
-- Reading list: the page of W1-03; SPEC S-006, E-15; L9, L12; canvas FlDayShelf; DEC, T-16
-- Acceptance: engine asleep: the shelf is as today · awake: pick and drop put every sample there with title and cover, also after a reload · a book without a cover gets one drawn from its title · several files at once: an answer for each · `position.changed` moves a book to the top, a finished one leaves the place · 500 made-up books, their covers read from the real storage, open and scroll with no frame over 50 ms, by hand also under a finger on the Poco, where the prototype had one of 83.4 ms
+- Reading list: the page of W1-03; SPEC S-006, E-07, E-15; L9, L12; canvas FlDayShelf; DEC, T-16
+- Acceptance: engine asleep: the shelf is as today · awake: pick and drop put every sample there with title and cover,
+  also after a reload · a book without a cover gets one drawn from its title · several files at once: an answer for each
+  · a file whose book is on the shelf already leads to that book with its place, and a line says that it was there
+  (E-07) · `position.changed` moves a book to the top, a finished one leaves the place · 500 made-up books, their covers
+  read from the real storage, open and scroll with no frame over 50 ms, by hand also under a finger on the Poco, where
+  the prototype had one of 83.4 ms
 - Depends on: W1-13, W1-20, W1-21, answer 12
 ### W1-28 · `feature.reader`, first slice: read
 - Goal: a tap on a cover opens the book at its place; turn, close, come back (Sofia Sans until W1-37)
@@ -382,7 +388,7 @@ The number is the priority: a free builder takes the lowest number whose depende
 | shell, feature | `shell.registry` 06 · `shell.events` 25 · `shell.recorder` 25 · `shell.import` 20 · `shell.panes` 42 · `shell.layers` 49 · `shell.look` 41 · `shell.motion` 47 · `shell.daylight` 26 · `shell.words` 33 · `feature.library` 55 · `feature.reader` 44 · `feature.onboarding` 51 · `feature.settings` 42 · `feature.help` 48 |
 | stories | S-001 56 · S-002 51 · S-003 51 · S-004 51 · S-005 46 · S-006 27 · S-007 33 · S-008 34 · S-009 34 · S-010 34 · S-011 44 · S-012 39 · S-013 38 · S-014 28 · S-015 37 · S-016 26 · S-017 47 · S-018 30 · S-019 42 · S-020 43 · S-021 42 · S-022 53 · S-023 21 · S-024 32 · S-025 30 · S-026 41 · S-027 48 · S-028 30 · S-072 57 |
 | criteria | AC-01 56 · AC-02 51 · AC-03 51 · AC-04 46 · AC-05 33 · AC-06 34 · AC-07 34 · AC-08 44 · AC-09 39 · AC-10 38 · AC-11 38 · AC-12 37 · AC-13 26 · AC-14 47 · AC-15 30 · AC-16 42 · AC-17 43 · AC-18 42 · AC-19 53 · AC-20 21 · AC-21 32 · AC-22 30 · AC-23 49 · AC-24 30 · AC-58 57 |
-| edges | E-01 to E-05, E-07: 20 · E-18: 25 (its import half 20, see §7) · E-06: 30 · E-15: 27 · E-16: 39 · E-19: 43 · E-27: 38 · E-20 is built |
+| edges | E-01 to E-05: 20 · E-07: 27 (its import half 20) · E-18: 25 (its import half 20, see §7) · E-06: 30 · E-15: 27 · E-16: 39 · E-19: 43 · E-27: 38 · E-20 is built |
 
 ## 7. What this wave does not contain
 - **Later:** listening (wave 2); bookmarks, notes, search in the book, dictionary, read-aloud, pages that end with a sentence (their task measures what W1-02 could not: in a chapter in pieces 100 turns and 50 fast taps, with the rule on and off, also slowed four times, and no page less than a third full because of the rule), backup (wave 3); the living hedgehog, levels, gifts and every screen of numbers (wave 4); PDF, FB2 and other formats, free libraries (wave 5); sign-in, sync, Pro, KOReader (wave 6). No wave is named for adding a folder (IN-4). An import that goes on by itself after the app was closed (E-18, "the job continues") comes with `engine.jobs` (wave 5): a file that was not kept whole has to be picked again (answer 17). Saved page breaks (ARCH §6, step 5) come with the sentence rule in wave 3; with plain fill the browser lays the chapter out (answer 17). `platform.net` comes with its first user in wave 3 (answer 2). E-22 speaks of audiobooks and the room, so it comes with waves 2 and 4.

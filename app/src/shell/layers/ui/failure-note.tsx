@@ -11,6 +11,7 @@ import {
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { type Registry, useRegistry } from "../../registry/index.ts";
 import { useAppWords } from "../../words/index.ts";
+import { fillFailureText } from "../failure-text.ts";
 
 /** Finds the word files of a module. Core is not in the module list, but it owns codes too. */
 function wordsOf(id: ModuleId, { modules }: Registry): WordFiles | undefined {
@@ -36,13 +37,14 @@ interface FailureNoteProps {
  * return <>{failure && <FailureNote failure={failure} />}</>;
  */
 export function FailureNote({ failure, children }: FailureNoteProps): ReactNode {
-  const { load, subscribe, textsOf } = useAppWords();
+  const { load, subscribe, textsOf, language } = useAppWords();
   const registry = useRegistry();
   // The code and not a yes or no: the next failure in the same note may well have its words.
   const [codeWithoutWords, setCodeWithoutWords] = useState<ErrorCode>();
   const code = failure.code === codeWithoutWords ? "WORDS_NOT_LOADED" : failure.code;
   const files = wordsOf(ERROR_CODES[code], registry);
   const texts = useSyncExternalStore(subscribe, () => files && textsOf(files));
+  const languageNow = useSyncExternalStore(subscribe, language);
   useEffect(() => {
     if (files === undefined) return;
     load(files).catch((cause: unknown) => {
@@ -55,12 +57,13 @@ export function FailureNote({ failure, children }: FailureNoteProps): ReactNode 
     });
   }, [files, load, failure.code]);
   const { sentence, nextStep } = errorWordKeys(code);
+  const fill = (text = ""): string => fillFailureText(text, failure, languageNow);
   return (
     <div className="layers-note" data-note="" role="alert">
       {texts && (
         <>
-          <p>{texts[sentence]}</p>
-          <p>{texts[nextStep]}</p>
+          <p>{fill(texts[sentence])}</p>
+          <p>{fill(texts[nextStep])}</p>
         </>
       )}
       {children}

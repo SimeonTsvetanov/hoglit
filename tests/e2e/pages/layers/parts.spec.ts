@@ -220,4 +220,25 @@ test.describe("what could not be read at the start", () => {
     expect(box.height).toBeGreaterThan(200);
     expect(box.bottom).toBe(568);
   });
+
+  for (const [locale, sentence] of [
+    ["en", "These did not arrive: “NAME”."],
+    ["bg", "Тези не пристигнаха: „NAME“."],
+  ] as const) {
+    test.describe(`in the language ${locale}`, () => {
+      test.use({ locale });
+
+      test("names a book that did not arrive, and a long name breaks", async ({ page }) => {
+        const name = `${"alice_in_wonderland_".repeat(5)}.epub`;
+        await openPage(page, {
+          at: `?left=${name}`,
+          shape: { width: 320, height: 568, hinge: undefined, posture: "flat" },
+        });
+        const note = page.getByRole("alert");
+        await expect(note).toContainText(sentence.replace("NAME", name));
+        const overflow = await note.evaluate((box) => box.scrollWidth - box.clientWidth);
+        expect(overflow).toBe(0);
+      });
+    });
+  }
 });

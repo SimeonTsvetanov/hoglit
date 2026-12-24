@@ -1,9 +1,9 @@
 // Sorts what was dropped into files and what the app refuses.
-import type { ErrorCode } from "@app/core/contracts";
+import type { PlainErrorCode } from "@app/core/contracts";
 import { giveFile } from "./given-file.ts";
 import type { Delivery, GivenFile, RefusedItem } from "./port.ts";
 
-const refuse = (code: ErrorCode, name = ""): RefusedItem => ({ name, error: { code } });
+const refuse = (code: PlainErrorCode, name = ""): RefusedItem => ({ name, error: { code } });
 
 /**
  * Tells whether this was dragged out of a page. A browser may add a picture as a file, but always beside its address. A

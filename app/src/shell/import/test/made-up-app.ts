@@ -1,5 +1,5 @@
 // An app in memory that can take books. For tests only.
-import type { ModuleContext } from "@app/core/contracts";
+import type { ModuleContext, PlainErrorCode } from "@app/core/contracts";
 import { BOOK, EDITION, FILE } from "@app/core/library";
 import { filesPort, platformFiles } from "@app/platform/files";
 import {
@@ -51,6 +51,41 @@ export type Held = Awaited<ReturnType<typeof lookAt>>;
 /** Makes a device that holds nothing and promises nothing. */
 export function createDevice(): Device {
   return { cells: new Map(), disk: createMemoryDisk() };
+}
+
+/**
+ * Ends every app on a device in the middle of whatever it does, and returns the device as the next start finds it: what was
+ * written is there, and no window holds anything any more.
+ */
+export function endAppsOn({ cells, disk }: Device): Device {
+  const next = createDevice();
+  for (const [key, text] of cells) next.cells.set(key, text);
+  for (const [path, file] of disk.files) next.disk.files.set(path, file);
+  next.disk.isPersistent = disk.isPersistent;
+  return next;
+}
+
+/** Fails the call that writes with this number, counted from 0, as a full disk does. */
+export function failAt(failing: number, code: PlainErrorCode = "STORAGE_FULL"): Watch {
+  let count = 0;
+  return (call, run) => {
+    if (call.startsWith("list ")) return run();
+    const isFailing = count === failing;
+    count += 1;
+    // because every call of both ports that can fail answers with a `Result`
+    if (isFailing) return Promise.resolve({ ok: false, error: { code } }) as never;
+    return run();
+  };
+}
+
+/** Lets this many calls that write pass and answers none after them, as if the app had ended there. */
+export function endAfter(passing: number): Watch {
+  let count = 0;
+  return (call, run) => {
+    if (call.startsWith("list ")) return run();
+    count += 1;
+    return count <= passing ? run() : new Promise(() => undefined);
+  };
 }
 
 /** Starts an app on a device. */

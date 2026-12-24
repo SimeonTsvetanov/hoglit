@@ -35,8 +35,8 @@ describe("importBooks", () => {
       onProgress: (progress) => heard.push({ ...progress, callsBefore: calls.length }),
     });
     expect(heard).toEqual([
-      { name: "sea.tale", number: 1, count: 2, callsBefore: 0 },
-      { name: "letter.txt", number: 2, count: 2, callsBefore: 8 },
+      { name: "sea.tale", number: 1, count: 2, callsBefore: 2 },
+      { name: "letter.txt", number: 2, count: 2, callsBefore: 9 },
     ]);
   });
 

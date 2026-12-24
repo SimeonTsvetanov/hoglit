@@ -1,0 +1,12 @@
+{
+  "error.FILE_EMPTY.sentence": "There is nothing in this file.",
+  "error.FILE_EMPTY.nextStep": "Perhaps it was not downloaded to the end. Get it again and add the new one.",
+  "error.FORMAT_LATER.sentence": "This file is in the format {format}, which the app does not open yet.",
+  "error.FORMAT_LATER.nextStep": "{format} comes later. If the book also exists as an EPUB file, add that one.",
+  "error.FORMAT_NOT_TAKEN.sentence": "This file is in the format {format}, which the app does not open.",
+  "error.FORMAT_NOT_TAKEN.nextStep": "Look for the book as an EPUB file and add that one.",
+  "error.NO_SPACE_FOR_BOOK.sentence": "There is not enough space for this book, so it was not added. It needs {needed}, and the books in the app already take up {used}.",
+  "error.NO_SPACE_FOR_BOOK.nextStep": "Free up some space on the device and add the book again. What was there before has not changed.",
+  "error.BOOKS_NOT_ARRIVED.sentence": "The app was closed while it was adding books. These did not arrive: {names}.",
+  "error.BOOKS_NOT_ARRIVED.nextStep": "Add them again. What was added before is still there."
+}

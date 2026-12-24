@@ -1,10 +1,10 @@
-// The order in which an import writes, and what it is for: whatever fails and whenever the app ends, the shelf stays whole or
-// the next start can make it so.
+// The order in which an import writes, and what it is for: whatever fails, the shelf stays whole or the next start can make it
+// so. What that start does after a crash at any of these steps: left-arrivals.test.ts.
 import { INTERNAL_ID } from "@app/core/contracts";
 import { BOOK, EDITION, FILE } from "@app/core/library";
 import { storagePort } from "@app/platform/storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ARRIVAL, importBooks } from "./index.ts";
+import { ARRIVAL, finishLeftImports, importBooks } from "./index.ts";
 import { type Held, startOn, type Watch } from "./test/made-up-app.ts";
 import { fingerprintOf, giveTale } from "./test/made-up-tales.ts";
 import { COVER, createQuietDevice, known, SEA, takeOffShelf } from "./test/the-sea.ts";
@@ -29,8 +29,11 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
 });
 
-/** Fails one step of {@link ORDER} as a full disk does, found by its name and by how often that came before. */
-function failAt(step: number): Watch {
+/**
+ * Fails one step of {@link ORDER} as a full disk does, found by its name and by how often that came before. Not by its number as
+ * `failAt` of made-up-app.ts does, because a known book skips the step that keeps the cover.
+ */
+function failStep(step: number): Watch {
   const seen: string[] = [];
   const timesBefore = ORDER.slice(0, step).filter((call) => call === ORDER[step]).length;
   return (call, run) => {
@@ -51,15 +54,6 @@ function failCalls(...failing: readonly string[]): Watch {
   };
 }
 
-/** Lets this many calls pass and answers none after them, as if the app had ended there. */
-function endAfter(passing: number): Watch {
-  let count = 0;
-  return (_call, run) => {
-    count += 1;
-    return count <= passing ? run() : new Promise(() => undefined);
-  };
-}
-
 describe("a new book", () => {
   it("is said to be added once, and only after everything is kept", async () => {
     const { context, calls } = startOn(createQuietDevice());
@@ -76,9 +70,11 @@ describe("a write that fails", () => {
 
   it.each(failing)("at step %i, %s, leaves an empty shelf empty", async (index) => {
     const device = createQuietDevice();
-    const { context } = startOn(device, failAt(index));
+    const { context } = startOn(device, failStep(index));
+    // The app uses nothing yet, and nothing of what it had written before the failure counts.
+    const error = { code: "NO_SPACE_FOR_BOOK", values: { needed: SEA.size, used: 0 } };
     expect(await importBooks(context, [SEA])).toEqual([
-      { name: "sea.tale", outcome: "refused", error: { code: "STORAGE_FULL" } },
+      { name: "sea.tale", outcome: "refused", error },
     ]);
     expect(device.cells).toEqual(new Map());
     expect([...device.disk.files.keys()]).toEqual([]);
@@ -95,7 +91,7 @@ describe("a write that fails", () => {
     for (const isOff of [false, true]) {
       if (isOff) await takeOffShelf(before, id);
       const held = await before.look();
-      await importBooks(startOn(device, failAt(index)).context, [SEA]);
+      await importBooks(startOn(device, failStep(index)).context, [SEA]);
       expect(await before.look()).toEqual(held);
     }
   });
@@ -178,7 +174,7 @@ describe("a failure that cannot be taken back", () => {
       await importBooks(before.context, [SEA]);
       await takeOffShelf(before, id);
     }
-    const refusal = [{ outcome: "refused", error: { code: "STORAGE_FULL" } }];
+    const refusal = [{ outcome: "refused", error: { code: "NO_SPACE_FOR_BOOK" } }];
     const { context, look } = startOn(device, failCalls(...failing));
     expect(await importBooks(context, [SEA])).toMatchObject(refusal);
     const held = await look();
@@ -187,6 +183,16 @@ describe("a failure that cannot be taken back", () => {
     // Another try that fails takes nothing of that away.
     await importBooks(startOn(device, failCalls("change file")).context, [SEA]);
     expect(await look()).toEqual(held);
+    const next = startOn(device);
+    const tellReader = vi.fn();
+    await finishLeftImports(next.context, tellReader);
+    expect(tellReader).not.toHaveBeenCalled();
+    expect(next.calls).toContain("send book.added");
+    expect(await look()).toMatchObject({
+      books: [{ isOnShelf: true }],
+      files: [{ id }],
+      arrivals: [],
+    });
   });
 
   it("lets the next try add the book, and those who hear `book.added` learn of it", async () => {
@@ -196,22 +202,4 @@ describe("a failure that cannot be taken back", () => {
     expect(await importBooks(context, [SEA])).toMatchObject([{ outcome: "added" }]);
     expect(calls).toContain("send book.added");
   });
-});
-
-describe("an app that ends in the middle", () => {
-  const writes = ORDER.filter((call) => !call.startsWith("send"));
-
-  it.each(writes.map((call, index) => [index, call] as const).slice(1))(
-    "before step %i, %s, leaves nothing that the next start cannot tell",
-    async (passing) => {
-      const { context, look, calls } = startOn(createQuietDevice(), endAfter(passing));
-      void importBooks(context, [SEA]);
-      await vi.waitFor(() => {
-        expect(calls.filter((call) => !call.startsWith("send"))).toHaveLength(passing + 1);
-      });
-      const held = await look();
-      expect(held.arrivals).toMatchObject([{ name: "sea.tale" }]);
-      expect(findLooseEnds(held)).toEqual([]);
-    },
-  );
 });

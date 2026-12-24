@@ -1,6 +1,6 @@
 // Two made-up features with a screen for every case the browser tests need. They show their own names: they have no
 // words, and lint asks for none in a folder `test`.
-import { defineModule, defineWords, type ErrorCode } from "@app/core/contracts";
+import { defineModule, defineWords, type PlainErrorCode } from "@app/core/contracts";
 import { type ReactNode, useState } from "react";
 import { Button } from "../../look/index.ts";
 import { startMovement } from "../../motion/index.ts";
@@ -144,7 +144,7 @@ function FaultyScreen(): ReactNode {
 function SectionsScreen(): ReactNode {
   const { setPersonal } = useRegistry();
   const hasExtra = useHasScreen("sheet.extra");
-  const [failed, setFailed] = useState<ErrorCode>();
+  const [failed, setFailed] = useState<PlainErrorCode>();
   return (
     <Screen title="main.sections">
       {useRunningModules().map((module) => {

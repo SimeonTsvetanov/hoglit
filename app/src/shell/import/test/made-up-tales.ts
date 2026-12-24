@@ -4,6 +4,7 @@ import {
   type BookOpener,
   defineModule,
   type EngineManifest,
+  type PlainErrorCode,
   type Picture,
   type Publication,
   type Result,
@@ -16,13 +17,11 @@ export interface Tale {
   readonly title?: string;
   /** The cover, or `"damaged"` for one that cannot be loaded, or `"mistake"` for one that shows a mistake of the engine. */
   readonly cover?: { readonly picture: string; readonly mediaType: string } | "damaged" | "mistake";
-  /** Whether the whole book cannot be opened. */
-  readonly isDamaged?: boolean;
+  /** Why the whole book cannot be opened. */
+  readonly refusal?: PlainErrorCode;
 }
 
 const MARK = "TALE\n";
-/** No code says "this book is damaged" before W1-13, so another one stands for it. */
-const DAMAGED = { ok: false, error: { code: "RECORD_DAMAGED" } } as const;
 
 /** Makes a file of a text, as the reader gives one. */
 export function giveText(name: string, text: string): GivenFile {
@@ -44,7 +43,9 @@ export async function fingerprintOf(file: GivenFile): Promise<string> {
 
 function loadCover({ cover }: Tale): Promise<Result<Picture>> {
   if (cover === "mistake") return Promise.reject(new Error("The engine lost the cover."));
-  if (typeof cover !== "object") return Promise.resolve(DAMAGED);
+  if (typeof cover !== "object") {
+    return Promise.resolve({ ok: false, error: { code: "READER_FILE_DAMAGED" } });
+  }
   const bytes = new TextEncoder().encode(cover.picture);
   return Promise.resolve({ ok: true, value: { bytes, mediaType: cover.mediaType } });
 }
@@ -71,7 +72,8 @@ export function createTaleEngine(onClose: () => void): EngineManifest {
       if (!read.ok) return read;
       // because every tale of the tests is made by `giveTale`
       const tale = JSON.parse(new TextDecoder().decode(read.value)) as Tale;
-      return tale.isDamaged ? DAMAGED : { ok: true, value: tell(tale) };
+      if (tale.refusal !== undefined) return { ok: false, error: { code: tale.refusal } };
+      return { ok: true, value: tell(tale) };
     },
   };
   return defineModule({

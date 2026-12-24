@@ -5,9 +5,9 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | Code | Owner | Language | What happened | What to do next |
 |---|---|---|---|---|
 | `RECORD_DAMAGED` | `core.contracts` | en | Part of the saved data is damaged and cannot be shown. | Remove it and add it again. Everything else works as before. |
-| `RECORD_DAMAGED` | `core.contracts` | bg | Част от запазените данни е повредена и не може да се покаже. | Премахнете я и я добавете отново. Всичко останало работи както преди. |
+| `RECORD_DAMAGED` | `core.contracts` | bg | Част от запазените данни е повредена и не може да се покаже. | Премахни я и я добави отново. Всичко останало работи както преди. |
 | `RECORD_NEWER` | `core.contracts` | en | Part of the saved data comes from a newer version of the app. | Update the app to see it. Nothing is lost. |
-| `RECORD_NEWER` | `core.contracts` | bg | Част от запазените данни е от по-нова версия на приложението. | Обновете приложението, за да се покаже. Нищо не е изгубено. |
+| `RECORD_NEWER` | `core.contracts` | bg | Част от запазените данни е от по-нова версия на приложението. | Обнови приложението, за да се покаже. Нищо не е изгубено. |
 | `READER_FILE_DAMAGED` | `core.contracts` | en | The file of this book is damaged, so the app cannot open it. | Download the book again from where you got it, and add the new file. |
 | `READER_FILE_DAMAGED` | `core.contracts` | bg | Файлът на тази книга е повреден и приложението не може да го отвори. | Изтегли книгата отново оттам, откъдето я имаш, и добави новия файл. |
 | `READER_FILE_LOCKED` | `core.contracts` | en | This book has copy protection (DRM). Only the app of the shop that sold it can open it. | Read it in the app of that shop, or look for the book without copy protection. |
@@ -15,15 +15,25 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `READER_FILE_TOO_LARGE` | `core.contracts` | en | The file of this book is too large for the app. | Look for a smaller edition, for example one with fewer pictures. |
 | `READER_FILE_TOO_LARGE` | `core.contracts` | bg | Файлът на тази книга е твърде голям за приложението. | Потърси по-малко издание, например с по-малко картинки. |
 | `STORAGE_BLOCKED` | `platform.storage` | en | The app cannot save anything on this device. | Close the app and open it again. In a browser, close its other tabs too, and use a normal window, not a private one. |
-| `STORAGE_BLOCKED` | `platform.storage` | bg | Приложението не може да запази нищо на това устройство. | Затворете приложението и го отворете отново. В браузър затворете и другите му раздели и използвайте обикновен прозорец, а не „инкогнито“. |
+| `STORAGE_BLOCKED` | `platform.storage` | bg | Приложението не може да запази нищо на това устройство. | Затвори приложението и го отвори отново. В браузър затвори и другите му раздели и използвай обикновен прозорец, а не „инкогнито“. |
 | `STORAGE_FULL` | `platform.storage` | en | There is no space left on this device, so the last change was not saved. | Free up some space and try again. What was saved before is still there. |
-| `STORAGE_FULL` | `platform.storage` | bg | На устройството няма свободно място и последната промяна не е запазена. | Освободете място и опитайте отново. Запазеното досега не е засегнато. |
+| `STORAGE_FULL` | `platform.storage` | bg | На устройството няма свободно място и последната промяна не е запазена. | Освободи място и опитай отново. Запазеното досега не е засегнато. |
 | `FILE_NOT_READ` | `platform.files` | en | This file can no longer be read. | It may have been moved, changed or deleted. Find it on the device and add it again. |
 | `FILE_NOT_READ` | `platform.files` | bg | Този файл вече не може да се прочете. | Може да е преместен, променен или изтрит. Намери го на устройството и го добави отново. |
 | `FOLDER_NOT_TAKEN` | `platform.files` | en | This is a folder, and the app takes only files. | Open the folder and drop the files in it. |
 | `FOLDER_NOT_TAKEN` | `platform.files` | bg | Това е папка, а приложението приема само файлове. | Отвори папката и пусни файловете от нея. |
 | `NO_FILE_DROPPED` | `platform.files` | en | This is a link, a text or a picture from a page, not a file. | If a book is behind it, save the book on this device first. Then add the saved file. |
 | `NO_FILE_DROPPED` | `platform.files` | bg | Това е връзка, текст или картинка от страница, а не файл. | Ако зад нея има книга, първо я запази на устройството. После добави запазения файл. |
+| `FILE_EMPTY` | `shell.import` | en | There is nothing in this file. | Perhaps it was not downloaded to the end. Get it again and add the new one. |
+| `FILE_EMPTY` | `shell.import` | bg | В този файл няма нищо. | Може да не се е изтеглил докрай. Изтегли го отново и добави новия. |
+| `FORMAT_LATER` | `shell.import` | en | This file is in the format {format}, which the app does not open yet. | {format} comes later. If the book also exists as an EPUB file, add that one. |
+| `FORMAT_LATER` | `shell.import` | bg | Този файл е във формат {format}, който приложението още не отваря. | {format} идва по-късно. Ако книгата я има и като EPUB файл, добави него. |
+| `FORMAT_NOT_TAKEN` | `shell.import` | en | This file is in the format {format}, which the app does not open. | Look for the book as an EPUB file and add that one. |
+| `FORMAT_NOT_TAKEN` | `shell.import` | bg | Този файл е във формат {format}, който приложението не отваря. | Потърси книгата като EPUB файл и добави него. |
+| `NO_SPACE_FOR_BOOK` | `shell.import` | en | There is not enough space for this book, so it was not added. It needs {needed}, and the books in the app already take up {used}. | Free up some space on the device and add the book again. What was there before has not changed. |
+| `NO_SPACE_FOR_BOOK` | `shell.import` | bg | Няма достатъчно място за тази книга и тя не е добавена. Нужни са ѝ {needed}, а книгите в приложението вече заемат {used}. | Освободи място на устройството и я добави отново. Каквото имаше досега, не е засегнато. |
+| `BOOKS_NOT_ARRIVED` | `shell.import` | en | The app was closed while it was adding books. These did not arrive: {names}. | Add them again. What was added before is still there. |
+| `BOOKS_NOT_ARRIVED` | `shell.import` | bg | Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}. | Добави ги отново. Добавеното преди тях си е на място. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Проверете връзката с интернет и заредете страницата отново. |
 | `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |

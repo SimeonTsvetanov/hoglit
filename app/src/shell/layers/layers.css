@@ -150,6 +150,8 @@
     padding: var(--space-4) var(--space-5);
     background: var(--look-panel);
     border-radius: var(--look-corner-panel);
+    /* The name of a file can be one long word. */
+    overflow-wrap: anywhere;
   }
 }
 

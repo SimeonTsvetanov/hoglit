@@ -30,8 +30,8 @@ export interface BlobFile extends BookFile {
  * the file is written before the record that names it, and removed after it.
  *
  * Between the two steps no record names the file, and another window could take it for one that nobody needs. So whoever
- * keeps a file holds a lock of the browser from before `keep` until the record is written, and whoever looks for files that
- * nobody needs asks for the same lock. For a book it is the lock of its arrival (docs/adr/001-what-a-reader-keeps.md, "Two
+ * keeps or removes a file holds a lock of the browser until the records are written, and whoever looks for files that nobody
+ * needs asks for the same one. For books it is the one lock of the imports (docs/adr/001-what-a-reader-keeps.md, "Two
  * windows, and a crash at any moment"). Then no record names a file that is not there.
  *
  * @remarks
@@ -58,8 +58,8 @@ export interface StoredFilesPort {
 
   /**
    * Removes a file, and its space is free. Removing one that is not there is fine. Two records can name the same file,
-   * such as two books with one cover: ask here only when none does any more, and while no other window is between `keep` and
-   * its record; the lock that is held between the two tells.
+   * such as two books with one cover: ask here only when none does any more, and only while you hold the lock that its
+   * keeper holds. No other window is then between `keep` and its record.
    */
   readonly remove: (fingerprint: string) => Promise<Result<void>>;
 

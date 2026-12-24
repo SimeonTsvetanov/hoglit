@@ -1404,6 +1404,25 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   book that turns up is better than one on the shelf that cannot be opened. (5) page 001 says so of a book that comes
   back. (6) the shelf draws one from the title; how small it has to be, W1-27 measures on the shelf. (7) one of two that
   fail could take the bytes of the other away.
-  Open, for W1-20: two windows that import the same file while one of them clears up (its lock); an arrival that stays
-  after a refusal, because the storage could not even remove: alone it names the file a second time, with whole bytes it
-  brings a refused book to the shelf. No task counts the outline yet.
+  Open: no task counts the outline yet.
+- 2026-12-23 · W1-20, refusals and interruptions of `shell.import`. (1) One import at a time in all windows together:
+  one claim of the storage for the whole import, and not one for each arrival as page 001 had it. The start takes the
+  same one, and leaves everything alone when it is taken. (2) All files that are handed over together get their arrival
+  at the beginning, and an arrival also holds the size of its file, its place in the import, and whether it was refused.
+  (3) A failure can carry values, `{format}` in its words; the compiler asks for them. (4) A file that no engine knows
+  is compared with a list of formats in `shell.import`: `FORMAT_LATER` for those of a later wave, `FORMAT_NOT_TAKEN` for
+  those that P10 excludes, each with its name and no date. Plain text stays unknown until its engine is there. (5) A
+  full disk is told with what the file needs and what the app uses, never with what is free. (6) What did not arrive is
+  told once, by the names of the files, in the note of the start, before its arrivals are removed. A book that waits for
+  its engine or for space stays on its way. (7) A book that stands on the shelf without its file after a crash is taken
+  off it, not deleted.
+  · (1) with a claim for each file, one window that fails takes back records and bytes that the other has just written.
+  (2) else a crash hides the names of those that waited; size and place find bytes that were kept in the moment before
+  their fingerprint was noted; and the answers come at the end, so of a file refused before a crash nobody would hear.
+  (3) SPEC E-02 and E-05 ask for a name and for numbers. (4) an engine that knows a file is asked first, so the list
+  cannot stand in the way of a new one. (5) no browser says what is free. (6) told after it, a second crash would hide
+  it for ever. (7) its records can be older than the import.
+  Open: the answer to a file that is there already names its book; showing that book with its place, and the line that
+  says so (E-07), are in W1-27.
+  Not checked: a phone that freezes a window in the middle of an import. If its browser keeps the claim, other windows
+  wait until that window goes on or is closed; the reader can stop the waiting.

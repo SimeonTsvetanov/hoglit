@@ -675,6 +675,11 @@ pnpm generate
 **You write** the function that can fail. It returns `{ ok: false, error: { code: "TEA_COLD" } }`, and a screen shows that
 with `FailureNote`.
 
+**A value in the words,** such as a size or the name of a file: its name in braces in every language, `{needed}`, and a
+row in `VALUES_IN_WORDS` beside the codes. The failure then needs its `values`, and `FailureNote` writes them for the
+language. A new value gets its field in `SentenceValues`, and the compiler then asks how it is written: a line in
+`app/src/shell/layers/failure-text.ts`.
+
 **Proof.**
 
 ```sh

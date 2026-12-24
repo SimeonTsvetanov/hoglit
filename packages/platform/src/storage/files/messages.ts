@@ -25,8 +25,7 @@ export type WorkerMessage = PieceOrder | { readonly outcome: Result<StoredFile> 
 /** Makes a result fit into a message. Not every error can be copied into one; its words can. */
 export function sendable<Value>(result: Result<Value>): Result<Value> {
   if (result.ok || result.error.cause === undefined) return result;
-  const { code, cause } = result.error;
-  return { ok: false, error: { code, cause: wordsOf(cause) } };
+  return { ok: false, error: { ...result.error, cause: wordsOf(result.error.cause) } };
 }
 
 function wordsOf(cause: unknown): string {

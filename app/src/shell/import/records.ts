@@ -5,6 +5,7 @@ import {
   type RecordKind,
   refusalOf,
   type SchemasOf,
+  wholeNumberField,
 } from "@app/core/contracts";
 import * as z from "zod/mini";
 
@@ -16,6 +17,12 @@ import * as z from "zod/mini";
 export interface Arrival {
   /** The name of the file as it was given, which can be empty: the only one there is before the file was opened. */
   readonly name: string;
+  /** Its size. The app can end between "every byte is kept" and "their fingerprint is noted": the size then finds them. */
+  readonly bytes: number;
+  /** Its place among the files of its import, from 1. They are taken in this order, so it tells which one was under way. */
+  readonly number: number;
+  /** Whether it was refused, and nothing of it is left. The app can end before the reader hears of that. */
+  readonly isRefused: boolean;
   /** The fingerprint of its bytes. Missing until all of them are kept. */
   readonly editionId?: string | undefined;
 }
@@ -35,6 +42,9 @@ export const ARRIVAL: RecordKind<Arrival> = defineRecord({
   version: IMPORT_STEP,
   fields: {
     name: z.string(refusalOf("name", "a text, which may be empty")),
+    bytes: wholeNumberField("bytes", { min: 0 }),
+    number: wholeNumberField("number", { min: 1 }),
+    isRefused: z.boolean(refusalOf("isRefused", "true or false")),
     editionId: z.optional(filledTextField("editionId")),
   } satisfies SchemasOf<Arrival>,
 });

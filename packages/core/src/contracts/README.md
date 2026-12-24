@@ -11,7 +11,7 @@ the sockets for engines. A misspelt module name (`feature.nots`) compiles; an un
   opened book. `PageRenderer`: shows one. `definePort`: a port as a value. `createSubscribers`: the list behind `subscribe`.
 - `KitCheck`: one promise of a kit. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `valueOf`, `assertEqual`,
   `assertFails`, `assertRejects`, `listBrokenPromises`; and for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
-- `Result`, `Failure`, `ERROR_CODES`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, and their words.
+- `Result`, `Failure`, `ERROR_CODES`, `VALUES_IN_WORDS`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, their words, their values.
 - `defineWords`: the texts of a module. `defineRecord`, `defineFact`: kinds of stored records, each with its `check`. Fields:
   `filledTextField`, `wholeNumberField`, `refusalOf`. Shared: `Locator`, `Edition`, `Session`, `locatorField`, `EDITION_FIELDS`, `SESSION_FIELDS`.
 
@@ -32,7 +32,7 @@ None: it is a rule of the core and every module needs it.
   the others. **A kit of another socket** (renderers, W1-14): its own file in `test/`, named in `test/kit.ts`.
 - **A manifest field:** in `manifest.ts`, for every layer or for one. Without `?` the compiler lists the manifests to edit.
 - **A layer:** its row in `LayersNeededBy` (`layers.ts`). **A language:** its code in `APP_LANGUAGES` (`errors.ts`). The compiler lists what is missing.
-- **An error code:** one row in `ERROR_CODES` (`errors.ts`), with the module that can fail. `pnpm test` names the texts to write.
+- **An error code:** one row in `ERROR_CODES` (`errors.ts`), with the module that can fail; for a value in its words one in `VALUES_IN_WORDS`. `pnpm test` names the texts.
 - **A kind of record:** `defineRecord` (latest state) or `defineFact` (all kept), exported by its owner; its `version` is the
   number of its storage step. **A field:** `z.optional`, its reader has the default; any other change after a release is a step.
 

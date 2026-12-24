@@ -1,6 +1,6 @@
 // The rules are shown on made-up word files; the first test applies them to the ones of this repository.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { APP_LANGUAGES, defineModule, ERROR_CODES } from "@app/core/contracts";
+import { APP_LANGUAGES, defineModule, ERROR_CODES, VALUES_IN_WORDS } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { MODULES } from "../../app/src/modules.ts";
 import { MODULE_FOLDERS } from "../shared/module-folders.ts";
@@ -28,7 +28,7 @@ function readFiles(fits: (path: string) => boolean): ReadonlyMap<string, string>
 
 describe("the word files of this repository", () => {
   it("have the words of every failure and every public page, in every language, and nothing else", () => {
-    const users = { codes: ERROR_CODES, manifests: MODULES };
+    const users = { codes: ERROR_CODES, values: VALUES_IN_WORDS, manifests: MODULES };
     const files = readFiles(isWordFile);
     const sources = readFiles(isShippedSource);
     expect(findWordProblems({ ...users, languages: APP_LANGUAGES, files, sources })).toEqual([]);
@@ -77,6 +77,41 @@ describe("findWordProblems", () => {
     expect(
       findWordProblems({ codes, manifests: [], languages: ["en"], files, sources: new Map() }),
     ).toEqual([]);
+  });
+
+  describe("with values in the words", () => {
+    /** Checks a sentence, for a code that has the values `used` and `needed`. */
+    const problemsWith = (sentence: string): readonly string[] =>
+      findWordProblems({
+        codes: { STORAGE_FULL: "feature.notes" },
+        values: { STORAGE_FULL: ["needed", "used"] },
+        manifests: [],
+        languages: ["en"],
+        files: new Map([
+          [PATH, JSON.stringify({ ...GOOD, "error.STORAGE_FULL.sentence": sentence })],
+        ]),
+        sources: new Map(),
+      });
+
+    it("is content when each stands in the sentence or in the next step", () => {
+      expect(problemsWith("{used} are used, and {needed} needed. Yes, {used}.")).toEqual([]);
+    });
+
+    it("asks for one that the words leave out", () => {
+      expect(problemsWith("{used} are used.")).toEqual([
+        `${PATH}: the words of STORAGE_FULL do not say its value: write {needed} where it belongs.`,
+      ]);
+    });
+
+    it("reports braces that nobody fills", () => {
+      expect(problemsWith("{used}, {needed}, {need} and {need}.")).toEqual([
+        `${PATH}: STORAGE_FULL has no value for {need}: correct it, or name it in VALUES_IN_WORDS.`,
+      ]);
+      const alone = { ...GOOD, "error.STORAGE_FULL.nextStep": "Tidy {used}." };
+      expect(problemsIn({ [PATH]: JSON.stringify(alone) })).toEqual([
+        `${PATH}: STORAGE_FULL has no value for {used}: correct it, or name it in VALUES_IN_WORDS.`,
+      ]);
+    });
   });
 
   it("asks for every language", () => {

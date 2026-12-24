@@ -31,6 +31,16 @@ export const ERROR_CODES = {
   FOLDER_NOT_TAKEN: "platform.files",
   /** What was dropped is a link, a text or a picture from a page. */
   NO_FILE_DROPPED: "platform.files",
+  /** There is nothing in the file. */
+  FILE_EMPTY: "shell.import",
+  /** A format that an engine of a later wave will open, such as a PDF. */
+  FORMAT_LATER: "shell.import",
+  /** A format that the app will not open, such as a DjVu. */
+  FORMAT_NOT_TAKEN: "shell.import",
+  /** The device is full, so this file is not on the shelf. */
+  NO_SPACE_FOR_BOOK: "shell.import",
+  /** The app was closed in the middle of an import, and these files have to be added again. */
+  BOOKS_NOT_ARRIVED: "shell.import",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** A part of a screen could not be loaded or drawn. */
@@ -49,6 +59,41 @@ export const ERROR_CODES = {
 
 /** Names one failure. An unknown code does not compile. */
 export type ErrorCode = keyof typeof ERROR_CODES;
+
+/**
+ * What a sentence can have to say besides its words. In the texts it stands as its name in braces, such as `{format}`, and
+ * the screen writes it in the reader's language.
+ */
+export interface SentenceValues {
+  /** The name of a format, such as "PDF". It is the same in every language. */
+  readonly format: string;
+  /** The names of files. */
+  readonly names: readonly string[];
+  /** How many bytes a file needs. */
+  readonly needed: number;
+  /** How many bytes the app uses. */
+  readonly used: number;
+}
+
+/**
+ * The codes whose words cannot do without a value, each with the names of its values.
+ *
+ * @remarks
+ * The compiler then asks whoever makes such a failure for them. `scripts/words/error-words.test.ts` fails when a text lacks
+ * the braces of one, in any language, or has others.
+ */
+export const VALUES_IN_WORDS = {
+  FORMAT_LATER: ["format"],
+  FORMAT_NOT_TAKEN: ["format"],
+  NO_SPACE_FOR_BOOK: ["needed", "used"],
+  BOOKS_NOT_ARRIVED: ["names"],
+} as const satisfies Readonly<Partial<Record<ErrorCode, readonly (keyof SentenceValues)[]>>>;
+
+/** Names a failure whose words need a value. */
+export type ErrorCodeWithValues = keyof typeof VALUES_IN_WORDS;
+
+/** Names a failure whose words say all there is to say. */
+export type PlainErrorCode = Exclude<ErrorCode, ErrorCodeWithValues>;
 
 /** The languages of the app's own texts, not of the books. Every module has one word file for each. */
 export const APP_LANGUAGES = ["en", "bg"] as const;

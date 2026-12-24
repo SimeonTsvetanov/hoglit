@@ -23,6 +23,8 @@ type OwnerLayer = Exclude<LayerName, "edge">;
 export interface WordCheck {
   /** The failure codes, each with the module that owns it. */
   readonly codes: Readonly<Partial<Record<ErrorCode, ModuleId<OwnerLayer>>>>;
+  /** The values that the words of a code have to name in braces, such as `{format}`. Without it, none has any. */
+  readonly values?: Readonly<Partial<Record<ErrorCode, readonly string[]>>>;
   /** The modules of the app. A manifest with `publicWords` names keys that its module has to hold. */
   readonly manifests: readonly ModuleManifest[];
   readonly languages: readonly AppLanguage[];
@@ -33,7 +35,12 @@ export interface WordCheck {
 }
 
 /** Returns a sentence for each problem: the file to edit, what is wrong in it and what to do. */
-export function findWordProblems({ files, sources, ...users }: WordCheck): readonly string[] {
+export function findWordProblems({
+  files,
+  sources,
+  values = {},
+  ...users
+}: WordCheck): readonly string[] {
   const wanted = keysByFile(users);
   const paths = new Set([...wanted.keys(), ...files.keys()]);
   return [...paths].flatMap((path) => {
@@ -47,6 +54,7 @@ export function findWordProblems({ files, sources, ...users }: WordCheck): reado
     const problems = [
       ...findProblemsInFile({ wanted: wanted.get(path) ?? [], words, code }),
       ...findRepeats(text),
+      ...findWrongBraces(words, values),
     ];
     return problems.map((problem) => `${path}: ${problem}`);
   });
@@ -109,6 +117,39 @@ function findRepeats(text: string): readonly string[] {
   const keys = quoted.flatMap(([, key = "", colon]) => (colon === undefined ? [] : [key]));
   const repeated = new Set(keys.filter((key, place) => keys.indexOf(key) !== place));
   return [...repeated].map((key) => `"${key}" is written twice: remove one.`);
+}
+
+/**
+ * Compares the braces in the words of each failure with the values of its code. One without a value would stand on the
+ * screen as it is, and a value without its braces is one that the reader never hears.
+ */
+function findWrongBraces(
+  words: ReadonlyMap<string, unknown>,
+  values: NonNullable<WordCheck["values"]>,
+): readonly string[] {
+  // because the keys of a word file are any text, and most of them belong to no failure
+  const valuesOf: ReadonlyMap<string, readonly string[]> = new Map(Object.entries(values));
+  const codes = new Set(
+    [...words.keys()].flatMap((key) => /^error\.(.+)\.\w+$/.exec(key)?.[1] ?? []),
+  );
+  return [...codes].flatMap((code) => {
+    const texts = ["sentence", "nextStep"].map((part) => words.get(`error.${code}.${part}`));
+    const inBraces = [...texts.join("\n").matchAll(/\{(\w*)\}/g)].map(([, name = ""]) => name);
+    const named = valuesOf.get(code) ?? [];
+    return [
+      ...named
+        .filter((name) => !inBraces.includes(name))
+        .map(
+          (name) => `the words of ${code} do not say its value: write {${name}} where it belongs.`,
+        ),
+      ...[...new Set(inBraces)]
+        .filter((name) => !named.includes(name))
+        .map(
+          (name) =>
+            `${code} has no value for {${name}}: correct it, or name it in VALUES_IN_WORDS.`,
+        ),
+    ];
+  });
 }
 
 /** One word file beside those who use it. */

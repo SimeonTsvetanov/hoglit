@@ -1,6 +1,7 @@
 // What the first drawing is given, without a browser: the drawing itself is replaced, and all that leads to it is real.
 import { type Failure, INTERNAL_ID, type Locator } from "@app/core/contracts";
 import { SESSION } from "@app/core/sessions";
+import type { StoragePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -8,6 +9,7 @@ import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { showApp } from "./show-app.tsx";
+import { ARRIVAL, type Arrival } from "./shell/import/index.ts";
 import { Layers } from "./shell/layers/index.ts";
 import { openBook } from "./shell/recorder/index.ts";
 import { startApp } from "./start-app.ts";
@@ -39,13 +41,18 @@ beforeEach(() => {
   });
 });
 
-/** Opens the app on a device that holds these cells, and returns the failures that the first screen is told. */
+/** Opens the app on a device that holds these cells, and returns the failures that the first drawing is given. */
 async function openWith(
   cells: ReadonlyMap<string, string>,
+  {
+    breakStorage = () => undefined,
+  }: { readonly breakStorage?: (storage: StoragePort) => void } = {},
 ): Promise<readonly Failure[] | undefined> {
   const storage = createMemoryStorage({ cells: new Map(cells) });
+  breakStorage(storage);
+  vi.mocked(Layers).mockClear();
   await showApp(await startApp({ ...OTHER_BODIES, storage }));
-  return vi.mocked(Layers).mock.lastCall?.[0].failures;
+  return vi.mocked(Layers).mock.calls[0]?.[0].failures;
 }
 
 describe("showApp", () => {
@@ -68,6 +75,26 @@ describe("showApp", () => {
     await vi.waitFor(() => {
       const failures = vi.mocked(Layers).mock.lastCall?.[0].failures;
       expect(failures?.map(({ code }) => code)).toEqual(["RECORD_DAMAGED", "SESSION_DAMAGED"]);
+    });
+  });
+
+  it("tells which books did not arrive, after the first drawing and beside what is told already", async () => {
+    const fields = { name: "alice.epub", bytes: 1, number: 1, isRefused: false } satisfies Arrival;
+    const arrival = { id: "a", version: ARRIVAL.version, ...fields };
+    const left = [`${INTERNAL_ID}:arrival:a`, JSON.stringify(arrival)] as const;
+    // The recorder tells of its own, so two failures come after the first drawing, in any order.
+    const session = [`${INTERNAL_ID}:openSession:s1`, "{"] as const;
+    expect(await openWith(new Map([language, left, session]))).toHaveLength(1);
+    await vi.waitFor(() => {
+      const failures = vi.mocked(Layers).mock.lastCall?.[0].failures;
+      expect(failures).toHaveLength(3);
+      expect(failures).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: "RECORD_DAMAGED" }),
+          expect.objectContaining({ code: "SESSION_DAMAGED" }),
+          { code: "BOOKS_NOT_ARRIVED", values: { names: ["alice.epub"] } },
+        ]),
+      );
     });
   });
 
@@ -102,5 +129,19 @@ describe("showApp", () => {
     await openBook(recorder, { editionId: "e1", from }).close();
     const appVersion: unknown = expect.stringMatching(/show-app\.tsx$/);
     expect(await storage.list(SESSION)).toMatchObject({ value: { records: [{ appVersion }] } });
+  });
+
+  it.each([
+    [
+      "is refused",
+      () => Promise.resolve({ ok: false, error: { code: "STORAGE_BLOCKED" } } as const),
+    ],
+    ["throws", () => Promise.reject(new Error("made up"))],
+    ["never ends", () => new Promise<never>(() => undefined)],
+  ])("opens the app all the same when clearing up after an import %s", async (_, claim) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const breakStorage = (storage: StoragePort) =>
+      vi.spyOn(storage, "claim").mockImplementation(claim);
+    expect(await openWith(new Map(), { breakStorage })).toEqual([]);
   });
 });

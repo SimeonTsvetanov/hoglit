@@ -1,16 +1,17 @@
 // Bodies that say the wrong thing about a file that cannot be kept, or keep it all the same.
-import { type Bytes, type ErrorCode, INTERNAL_ID } from "@app/core/contracts";
+import { type Bytes, type ErrorCode, INTERNAL_ID, type PlainErrorCode } from "@app/core/contracts";
 import { createMemoryFiles, type MemoryDisk } from "../../memory-files.ts";
 import type { StoredFilesPort } from "../../port.ts";
 import type { OpenOverDisk } from "../memory-files-bench.ts";
 import { brokenFiles, type BrokenFilesBody, brokenKeep, DONE } from "./break.ts";
 
 /** Answers a refused copy with other codes. */
-const retelling = (codes: Partial<Record<ErrorCode, ErrorCode>>): OpenOverDisk =>
+const retelling = (codes: Partial<Record<ErrorCode, PlainErrorCode>>): OpenOverDisk =>
   brokenKeep(async (keep, source) => {
     const kept = await keep(source);
     if (kept.ok) return kept;
-    return { ok: false, error: { code: codes[kept.error.code] ?? kept.error.code } };
+    const code = codes[kept.error.code];
+    return code === undefined ? kept : { ok: false, error: { code } };
   });
 
 /** Makes a piece of the wrong length fit before the body sees it. */

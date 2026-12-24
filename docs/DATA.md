@@ -11,6 +11,9 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | Field | Present | Form |
 |---|---|---|
 | `name` | always | `{"type":"string"}` |
+| `bytes` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `number` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+| `isRefused` | always | `{"type":"boolean"}` |
 | `editionId` | may be missing | `{"type":"string","minLength":1}` |
 
 ## `book`

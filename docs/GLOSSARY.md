@@ -162,6 +162,8 @@ The words after the dot, for a new event to reuse:
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
 | running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
 | arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |
+| shelf claim | the right to change the shelf, which one import at a time holds, in all windows together; a claim of the storage | `import/shelf-claim.ts`, `adr/001-what-a-reader-keeps.md` |
+| values | of a failure: what its words say besides themselves, such as the name of a format; in the texts their names stand in braces | `contracts/errors.ts`, `layers/failure-text.ts` |
 | answer | what became of one file of an import: added, already there, or refused with a code | `shell.import` |
 | persistence request | the record that the browser was asked to promise that it keeps the data, and where: in a tab or in the installed app | `adr/001-what-a-reader-keeps.md` |
 | earlier growth | the growth of sessions that the reader has deleted; new growth is added to it | `adr/001-what-a-reader-keeps.md`, `companion/units.ts` |

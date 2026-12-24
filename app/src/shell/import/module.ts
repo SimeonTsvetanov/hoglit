@@ -1,5 +1,6 @@
 // The manifest of this module.
 import { defineModule } from "@app/core/contracts";
+import { importWords } from "./words.ts";
 
 /** Describes `shell.import`. */
 export const shellImport = defineModule({
@@ -17,4 +18,5 @@ export const shellImport = defineModule({
   switchedOff: "never",
   emits: ["book.added"],
   hears: {},
+  words: importWords,
 });

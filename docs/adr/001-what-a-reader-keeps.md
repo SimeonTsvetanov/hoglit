@@ -13,8 +13,9 @@ once, together, before the first module stores any of them.
 
 Fixed before this page: the records, the statistics and their rules ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §5), how data
 grow ([`PLAN.md`](../PLAN.md) §5), and how a kind is written, checked and moved to a new version
-([`record.ts`](../../packages/core/src/contracts/record.ts), [the card of the storage](../../packages/platform/src/storage/README.md)).
-New here: which records there are, what is in each, and what happens to each when a book or the history is deleted.
+([`record.ts`](../../packages/core/src/contracts/record.ts), [the card of the
+storage](../../packages/platform/src/storage/README.md)). New here: which records there are, what is in each, and what
+happens to each when a book or the history is deleted.
 
 **Four words.** A **kind** is one sort of record, such as `book`. A **state** can change, and only its latest form is kept
 (`defineRecord`). A **fact** says what happened and is only ever added (`defineFact`). A **fingerprint** is computed from
@@ -160,11 +161,16 @@ The bytes themselves are no record. `platform.storage` keeps them under the fing
 A file on its way to the shelf. When the app is killed in the middle, the next start finds this record, finishes the
 book if its bytes are whole, and otherwise says by name what did not arrive. It also stays, together with the bytes,
 when a record of a refused book could not be taken back: the next start then finishes that book. A file that another
-window is importing at that moment it leaves alone ("Two windows, and a crash at any moment").
+window is importing at that moment it leaves alone ("Two windows, and a crash at any moment"). All files that were
+handed over together get their arrival before the first one is read, so a file that was still waiting is named too. That
+of a refused file stays until the end of the import, when the reader hears of it.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
 | `name` | text that may be empty, the file name as it was given | the only name there is before the file was opened |
+| `bytes` | whole number, bytes | finds the kept bytes when the app was killed after the last of them and before their fingerprint stood here |
+| `number` | whole number, the place among the files of the import, from 1 | tells which file was under way when several have that size: they are taken in this order |
+| `isRefused` | yes or no | the app can end before the reader hears of a refused file: the next start names it, and gives it no bytes |
 | *`editionId`* | text | which bytes to finish or to remove; missing until the fingerprint is known |
 
 ```json arrival
@@ -172,6 +178,9 @@ window is importing at that moment it leaves alone ("Two windows, and a crash at
   "id": "263620b1-78c6-41db-9784-e4e2dfdebbc6",
   "version": 1,
   "name": "alice.epub",
+  "bytes": 189042,
+  "number": 1,
+  "isRefused": false,
   "editionId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
 }
 ```
@@ -552,22 +561,28 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 **Whose record is it?** An `openSession` or an `arrival` that is found at a start is left over from a crash, or belongs
 to another window that is still busy with it. The record cannot tell which. Closing a session that somebody still reads
 in would lose the rest of it without a word: the first fact of an id stays, so the longer one is dropped. The browser
-knows which windows live, so it is asked:
+knows which windows live, so it is asked. For a session:
 
-1. A window takes a lock of the browser, named after the id, before it writes the record, and holds it until the record is
-   removed. The browser frees the lock when the window is gone, however it went.
-2. A start closes a session or finishes an arrival only when it gets that lock at once, and holds it while it does so. A
-   record whose lock is taken is left alone. With the lock in hand it reads the record again, because the other window may
-   have finished since the records were listed. A record that is gone needs nothing more.
+1. A window takes a lock of the browser, named after the id of its session, before it writes the record, and holds it until
+   the record is removed. The browser frees the lock when the window is gone, however it went.
+2. A start closes a session only when it gets that lock at once, and holds it while it does so. A session whose lock is
+   taken is left alone. With the lock in hand it reads the record again, because the other window may have finished since
+   the records were listed. A record that is gone needs nothing more.
 3. A window that finds its open session gone, because the history was deleted in another window, never writes that id
    again, neither as an open session nor as a fact. Looking and writing are one step of the database, for each save as for
    the closing: between two steps a deletion would fit. Who is still reading then begins a new session with a new id.
 
+**An import holds one lock for all of it,** not one for each arrival (W1-20). Two windows can bring the same file, or two
+books with one cover, and when one of them fails it takes back what it wrote: with a lock for each arrival it would take
+the records and the bytes of the other window too. So one window at a time imports, and the next one waits. The start
+takes the same lock before it lists the arrivals, so each that it finds is left over; when the lock is taken, it leaves
+all of them to a later start. Whoever keeps or removes bytes or takes a book off the shelf (W1-45) holds this lock as well.
+
 The lock is `navigator.locks` (Web Locks), which is older than every browser we support (MDN, read on 2026-12-23).
 It lives in `platform.storage` as `claim`, and the step "only if the open session is still there" as `turnInto`; W1-25 has
-added both. Each task tests two windows, W1-25 a session and W1-20 an arrival: one window that is still busy, and one that
-finishes after the start has listed the record and before it has the lock. W1-57 tests a history that is deleted in one
-window between the last save and the closing in another.
+added both. W1-25 tests two windows with a session: one that is still busy, and one that finishes after the start has
+listed the record and before it has the lock. W1-20 tests two windows that import at once, and a start beside an import.
+W1-57 tests a history that is deleted in one window between the last save and the closing in another.
 
 **What is written first?** An event is heard in the background: `send` returns before `shell.recorder` has added the
 fact. So the order comes from the bus, which lets features hear an event only after every shell module is done with it.
@@ -591,10 +606,10 @@ No record holds one in wave 1 (`DECISIONS.md`, 2026-12-23, privacy). Later it co
 4. On another device those records arrive with a number, and are told apart from its own, which have none. A copy that
    comes back to the device that made it has this device's own number, which means the same as none.
 5. `earlierGrowth` is one record for each device. Its copy takes the number of the device as its id instead of `app`: the
-   sums of two devices then stand side by side, and `growth.units` adds them all. The same day may be in `days` of both; how
-   the finds count then is decided with them, in wave 4. A copy with this device's own number
-   belongs to the record `app`. When two forms of one record meet, the larger of each sum stays, because a sum only grows: a copy that
-   comes twice adds nothing, and an older one takes nothing away.
+   sums of two devices then stand side by side, and `growth.units` adds them all. The same day may be in `days` of both;
+   how the finds count then is decided with them, in wave 4. A copy with this device's own number belongs to the record
+   `app`. When two forms of one record meet, the larger of each sum stays, because a sum only grows: a copy that comes
+   twice adds nothing, and an older one takes nothing away.
 
 A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared for it now.
 

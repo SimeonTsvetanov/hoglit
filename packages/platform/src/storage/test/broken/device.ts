@@ -1,5 +1,5 @@
 // Bodies that are wrong about the device they stand on.
-import type { ErrorCode, Result } from "@app/core/contracts";
+import type { PlainErrorCode, Result } from "@app/core/contracts";
 import { type BrokenBody, brokenDevice, brokenStorage, DONE } from "./break.ts";
 
 /** Tells whether the device refused the write. A record that cannot be read is another failure. */
@@ -8,7 +8,7 @@ function isRefused(written: Result<void>): boolean {
 }
 
 /** Tells every refused write with one code, whatever the device said. */
-function alwaysTelling(code: ErrorCode): BrokenBody["open"] {
+function alwaysTelling(code: PlainErrorCode): BrokenBody["open"] {
   const retell = (written: Result<void>): Result<void> =>
     isRefused(written) ? { ok: false, error: { code } } : written;
   return brokenStorage((storage) => ({

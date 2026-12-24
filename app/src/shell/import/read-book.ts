@@ -9,6 +9,7 @@ import {
 import { type BookDescription, describeBook } from "@app/core/library";
 import type { GivenFile } from "@app/platform/files";
 import * as z from "zod/mini";
+import { refuseUnknown } from "./formats.ts";
 
 /** A file that is a book: what its records will hold, before anything of it is kept. */
 export interface BookInFile {
@@ -24,8 +25,10 @@ export async function readBook(
   context: ModuleContext,
   file: GivenFile,
 ): Promise<Result<BookInFile>> {
+  // Before the engines, because none knows a file without a beginning.
+  if (file.size === 0) return { ok: false, error: { code: "FILE_EMPTY" } };
   const opener = await context.openerOf(file);
-  if (!opener.ok) return opener;
+  if (!opener.ok) return opener.error.code === "FORMAT_UNKNOWN" ? refuseUnknown(file) : opener;
   const opened = await opener.value.open(file);
   if (!opened.ok) return opened;
   const book = opened.value;

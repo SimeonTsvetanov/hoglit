@@ -1,9 +1,8 @@
-// What an import leaves behind: of a new book, of one that the shelf knows and of a file that is refused. What a failure and
-// a crash leave: order-of-writing.test.ts.
-import type { ErrorCode, ModuleContext } from "@app/core/contracts";
+// What an import leaves behind: of a new book and of one that the shelf knows. What it leaves of a file that is refused:
+// refusals.test.ts; after a failure: order-of-writing.test.ts; after a crash: left-arrivals.test.ts.
+import type { ModuleContext } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
 import { EDITION } from "@app/core/library";
-import type { GivenFile } from "@app/platform/files";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { importBooks } from "./index.ts";
@@ -165,28 +164,5 @@ describe("a book that the shelf knows", () => {
       books: [{ id: "recording" }],
       editions: [{ id, bookId: "recording", cover }],
     });
-  });
-});
-
-describe("a file that is refused", () => {
-  it.each<[string, GivenFile, ErrorCode]>([
-    ["that nobody knows", giveText("letter.txt", "Dear reader"), "FORMAT_UNKNOWN"],
-    ["that cannot be opened", giveTale("torn.tale", { isDamaged: true }), "RECORD_DAMAGED"],
-  ])("%s, hands on the code and keeps nothing of it", async (_what, file, code) => {
-    const { context, calls, look } = startOn(createDevice());
-    expect(await importBooks(context, [file])).toMatchObject([
-      { outcome: "refused", error: { code } },
-    ]);
-    // Not one byte is written for it, however large it is.
-    expect(calls).toEqual(["change arrival", "remove arrival"]);
-    expect(await look()).toMatchObject({ books: [], editions: [], arrivals: [], bytes: [] });
-  });
-
-  it("because its engine is switched off, says so", async () => {
-    const { context, registry } = startOn(createDevice());
-    await registry.setPersonal("engine.tale", false);
-    expect(await importBooks(context, [SEA])).toMatchObject([
-      { outcome: "refused", error: { code: "FORMAT_OFF" } },
-    ]);
   });
 });
