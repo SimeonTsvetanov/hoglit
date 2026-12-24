@@ -12,6 +12,8 @@ mkdir -p "$ANDROID_AVD_HOME"
 
 yes | "$TOOLS/sdkmanager" --install "$IMAGE" emulator platform-tools >/dev/null || true # `yes` ends with an error of its own
 echo no | "$TOOLS/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_7
+# Its own disk of six gigabytes does not fit on the computer of GitHub. The last line of the file wins.
+echo "disk.dataPartition.size=3G" >>"$ANDROID_AVD_HOME/phone.avd/config.ini"
 "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone # or it stops here, and not after five minutes of waiting
 "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect &
 
