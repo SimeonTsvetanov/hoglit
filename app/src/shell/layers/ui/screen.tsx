@@ -17,6 +17,8 @@ interface ScreenProps {
    * drawn, and its code loaded, once the screen has been on top: the shelf below the first run does without it.
    */
   readonly beside?: ReactNode;
+  /** A small line above the heading, for a screen that is one step of several: see `Step`. */
+  readonly progress?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -34,17 +36,30 @@ interface ScreenProps {
  *   );
  * }
  */
-export function Screen({ title, hasClose = true, beside, children }: ScreenProps): ReactNode {
+export function Screen({
+  title,
+  hasClose = true,
+  beside,
+  progress,
+  children,
+}: ScreenProps): ReactNode {
   const say = useWords(layersWords);
   const { name, isTop } = useCurrentScreen();
   const [wasTop, setWasTop] = useState(isTop);
   if (isTop && !wasTop) setWasTop(true);
   const canClose = hasClose && !HOME_SCREENS.includes(name);
-  const titleId = useId();
+  const [titleId, progressId] = [useId(), useId()];
+  const isStep = progress !== undefined;
   const { first, close } = useFrame<HTMLHeadingElement>(canClose);
   const head = (
     <div className="screen-head">
-      <h1 id={titleId} className="screen-title" tabIndex={-1} ref={first}>
+      <h1
+        id={titleId}
+        className="screen-title"
+        tabIndex={-1}
+        ref={first}
+        aria-describedby={isStep ? progressId : undefined}
+      >
         {title}
       </h1>
       {wasTop && beside}
@@ -52,9 +67,15 @@ export function Screen({ title, hasClose = true, beside, children }: ScreenProps
     </div>
   );
   return (
-    <section className="screen" aria-labelledby={titleId}>
+    // `data-step` lets the guard of double taps know it: one step stands in the place of another.
+    <section className="screen" aria-labelledby={titleId} data-step={isStep ? "" : undefined}>
       {canClose && <div className="screen-bar">{head}</div>}
-      <div className="screen-content">
+      <div className={isStep ? "screen-content screen-step" : "screen-content"}>
+        {isStep && (
+          <p id={progressId} className="screen-progress">
+            {progress}
+          </p>
+        )}
         {!canClose && head}
         {children}
       </div>

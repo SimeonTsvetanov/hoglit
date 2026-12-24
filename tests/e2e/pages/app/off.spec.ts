@@ -1,7 +1,12 @@
 // The app with one module off: AC-24 of docs/SPEC.md. The list comes from MODULES, so a new module joins by itself.
 import { MODULES } from "../../../../app/src/modules.ts";
 import { goToScreen } from "../../support/go-to-screen.ts";
-import { shelfOf, turnPage, waitUntilTapsCount } from "../../support/open-book.ts";
+import {
+  passFirstRunByHand,
+  shelfOf,
+  turnPage,
+  waitUntilTapsCount,
+} from "../../support/open-book.ts";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 
@@ -15,9 +20,7 @@ for (const { id, switchedOff } of MODULES) {
       page.locator('[data-screen="main.shelf"]').getByRole("heading", { level: 1 }),
     ).toBeVisible();
     // Everyone here is new, so the first run lies over the shelf, but for the time when its own module is off.
-    if (id !== "feature.onboarding") {
-      await page.getByRole("button", { name: "Start" }).press("Enter");
-    }
+    if (id !== "feature.onboarding") await passFirstRunByHand(page);
     await openFromMenu(page, "Settings");
     await expect(
       page.locator('[data-screen="main.settings"]').getByRole("heading", { level: 1 }),

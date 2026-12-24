@@ -5,7 +5,7 @@ import type { FilesPort, GivenFile, RefusedItem } from "../port.ts";
 import { createReceivers } from "../receivers.ts";
 import type { FilesBench, HeldFile, HeldThing } from "./bench.ts";
 
-/** What a body is made of: its two calls, and what it does when the reader moves something over its window. */
+/** What a body is made of: its three calls, and what it does when the reader moves something over its window. */
 export interface BodyParts extends FilesPort {
   /** Something came over the window, or to another place of it. */
   readonly onOver: () => void;
@@ -54,6 +54,9 @@ function createParts(device: Device): BodyParts {
       });
     },
     receiveWith: receivers.add,
+    handOver: (files) => {
+      receivers.deliver({ way: "pick", files, refused: [] });
+    },
     onOver: () => {
       receivers.setHover(true);
     },
@@ -78,14 +81,14 @@ function createParts(device: Device): BodyParts {
 export function createMadeUpFiles(breakIt: BreakBody = () => ({})): FilesBench {
   const device: Device = { answer: undefined, hasLostFiles: false };
   const right = createParts(device);
-  const { pick, receiveWith, onOver, onLeave, onDrop } = { ...right, ...breakIt(right) };
+  const { pick, receiveWith, handOver, onOver, onLeave, onDrop } = { ...right, ...breakIt(right) };
   const act = <Value>(happen: () => Value): Promise<Value> => Promise.resolve(happen());
   const holdTwice = (): void => {
     onOver();
     onOver();
   };
   return {
-    body: { pick, receiveWith },
+    body: { pick, receiveWith, handOver },
     tap: act,
     choose: (files) =>
       act(() => {

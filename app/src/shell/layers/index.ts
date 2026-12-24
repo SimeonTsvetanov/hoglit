@@ -6,6 +6,7 @@ export {
   NO_NEW_VERSION,
   type VersionMessages,
 } from "./app-versions.ts";
+export { showBar, useBookOverBar, useHasBar } from "./bar.ts";
 export { type Spread, useBookId, useHasTwoPages, useIsTop, useSpread } from "./current-screen.ts";
 export { bookPage } from "./book-page.ts";
 export { LONGEST_PAUSE_MS } from "./double-tap.ts";
@@ -14,6 +15,7 @@ export type {
   ChooseOpening,
   Feature,
   FindHeldBack,
+  FirstRunStepProps,
   HasBook,
   PartProps,
   ScreenName,
@@ -27,6 +29,7 @@ export { Part } from "./ui/part.tsx";
 export { Screen } from "./ui/screen.tsx";
 export { Sheet } from "./ui/sheet.tsx";
 export { listMenuSettings, type MenuSetting } from "./list-menu.ts";
+export { Step } from "./ui/step.tsx";
 export { type MenuRow, useMenuRows } from "./use-menu-rows.ts";
 export { useFrame } from "./use-frame.ts";
 export { layersWords } from "./words.ts";

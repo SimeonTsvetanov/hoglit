@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 const DRAWINGS = {
   close: "M6 6l12 12M18 6L6 18",
+  play: "M8 5l12 7-12 7Z",
+  pause: "M8 5v14M16 5v14",
   onward: "M9 5l7 7-7 7",
   back: "M15 5l-7 7 7 7",
   tick: "M5 13l5 5L19 7",

@@ -38,6 +38,8 @@ declare const BUILD_ID: string;
 declare const VERSION_MESSAGES: Readonly<
   Record<"useNewVersion" | "loadAgain" | "keepUsed", string>
 >;
+/** Where a shared file comes in and waits for the app: app/src/shared-files.ts. */
+declare const SHARED_FILES: Readonly<Record<"address" | "field" | "store" | "failed", string>>;
 
 /** Read once, because the build writes the whole list wherever its name stands. */
 const LATER_PARTS = BUILT_PARTS;
@@ -211,6 +213,29 @@ async function answer(request: Request): Promise<Response> {
   }
 }
 
+/**
+ * Takes what another app has shared, and opens the app, which adds it to the shelf (`web-shared.ts` in platform.files). The
+ * browser sends it here as a form; nothing of it goes to the server.
+ */
+async function takeShared(request: Request): Promise<Response> {
+  const { address, field, store, failed } = SHARED_FILES;
+  const batch = `${address}/${String(Date.now())}`;
+  try {
+    const form = await request.formData();
+    const files = form.getAll(field).filter((item) => item instanceof File);
+    const waiting = await caches.open(store);
+    // One after the other: together, large books would need twice their room at once.
+    for (const [place, file] of files.entries()) {
+      const name = encodeURIComponent(file.name);
+      await waiting.put(`${batch}-${String(place)}/${name}`, new Response(file));
+    }
+    return Response.redirect(files.length > 0 ? "/" : `/${failed}`, 303);
+  } catch (cause: unknown) {
+    console.warn("A shared file was not kept, and the reader is told to add it by hand:", cause);
+    return Response.redirect(`/${failed}`, 303);
+  }
+}
+
 /** Keeps the later parts that a page has used before this worker could answer it. */
 async function keepUsed(addresses: readonly string[]): Promise<void> {
   const used = new Set(addresses.map(findPart).filter((part) => part !== undefined));
@@ -235,6 +260,10 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  const isOurs = new URL(request.url).origin === self.location.origin;
-  if (request.method === "GET" && isOurs) event.respondWith(answer(request));
+  const { origin, pathname } = new URL(request.url);
+  if (origin !== self.location.origin) return;
+  if (request.method === "GET") event.respondWith(answer(request));
+  if (request.method === "POST" && pathname === SHARED_FILES.address) {
+    event.respondWith(takeShared(request));
+  }
 });

@@ -236,7 +236,11 @@ export async function startWindow({
       { ...featureReader, needs: ["platform.storage", "shell.recorder", "shell.registry"] },
     ],
     bodies: [
-      filesPort.bind({ pick: () => Promise.resolve([]), receiveWith: () => () => undefined }),
+      filesPort.bind({
+        pick: () => Promise.resolve([]),
+        receiveWith: () => () => undefined,
+        handOver: () => undefined,
+      }),
       storagePort.bind({ ...storage, ...disturb(storage) }),
       storedFilesPort.bind(files),
     ],

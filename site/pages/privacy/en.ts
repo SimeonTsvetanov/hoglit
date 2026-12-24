@@ -12,7 +12,8 @@ export const PRIVACY_EN: PrivacyTexts = {
     "{name} has no account, no ads and no tracking. Your books, your reading and what you choose stay on this device, and we cannot see them.",
   keptRecords: {
     language: "The language you choose.",
-    firstRun: "That you have finished the first screen, so that it does not come back every time.",
+    firstRun:
+      "How far you are in the first steps, so that they go on from there, and do not come back once you are through.",
     hint: "Which hints have been shown, so that they do not come back.",
     readingSettings:
       "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side and whether a book's own style is used, for you and for each book you open.",
@@ -41,7 +42,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
-    "The files of your books, exactly as you added them (several sound files of one book become one file), and the pictures of their covers.",
+    "The files of your books, exactly as you added them (several sound files of one book become one file), and the pictures of their covers. A file that you send from another app waits here until it is on the shelf.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   sections: {
     kept: {

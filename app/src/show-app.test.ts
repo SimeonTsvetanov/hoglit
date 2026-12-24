@@ -28,7 +28,11 @@ const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefi
 /** The bodies that a test about the storage does not look at. */
 const OTHER_BODIES = {
   keys: { listen: () => () => undefined },
-  files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
+  files: {
+    pick: () => Promise.resolve([]),
+    receiveWith: () => () => undefined,
+    handOver: () => undefined,
+  },
   media: createWebMedia(),
   storedFiles: createMemoryFiles(),
   window: WINDOW,

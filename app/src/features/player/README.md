@@ -2,7 +2,8 @@
 
 ## What it is for
 The listening screen: chapters, a line to drag, steps back and forward, speed and sleep timer, on the lock screen too. It keeps
-the place and tells `shell.recorder` what was heard. `engine.player` makes the sound. Closing the screen stops it.
+the place and tells `shell.recorder` what was heard. `engine.player` makes the sound. When the screen is closed the sound goes
+on, and `feature.nowbar` shows it; one that was never heard ends, and without that module every one does.
 
 ## Its door
 `app/src/features/player/index.ts`. `featurePlayer`: the manifest, with the screen `full.player`, which takes `bookId`, and the
@@ -28,7 +29,7 @@ Free. Switch: release. When it is off, the reader notices: Audiobooks stay on th
 - **Something shown on the screen:** a file in `ui/`, which reads `useListeningView`. **A length for the sleep timer:** `SLEEP_MINUTES`.
 - **A button on the lock screen:** `shown-outside.ts`, and `platform.media` when the port does not know it.
 
-Files: `now-listening.ts` the one recording that is open, `listening.ts` what the buttons do, `open-recording.ts`,
+Files: `now-listening.ts` the recording that this module has opened (that there is only one, `openSound` of `engine.player` keeps), `listening.ts` what the buttons do, `open-recording.ts`,
 `keep-listening-place.ts`, `record-listening.ts`, `sleep-timer.ts`, `write-time.ts`.
 
 ## How to remove it

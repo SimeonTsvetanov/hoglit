@@ -3,12 +3,14 @@
   .text-link {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-1);
     /* No wider than its words: the empty room beside them is no link. */
     justify-self: start;
     min-block-size: var(--size-target);
     color: var(--look-ink);
     font-weight: 700;
-    text-underline-offset: 0.2em;
+    /* No line below it: its weight and the arrow after it say that it leads on. */
+    text-decoration: none;
     -webkit-tap-highlight-color: transparent;
 
     &:active {

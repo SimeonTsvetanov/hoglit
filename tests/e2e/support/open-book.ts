@@ -26,10 +26,17 @@ export async function tapAt(page: Page, across: number): Promise<void> {
   await page.mouse.click(box.x + across * box.width, box.y + box.height / 2);
 }
 
-/** Goes through the first run as a new reader does, in the language that the page has. */
+/** Goes through the first run as a new reader does who adds no book yet, in the language that the page has. */
 export async function passFirstRunByHand(page: Page): Promise<void> {
+  const firstRun = page.locator('[data-screen="main.first-run"]');
+  // "Step 1 of 3": a build without a module can have fewer.
+  const steps = Number((await firstRun.locator(".screen-progress").innerText()).at(-1));
   // A key and no click: what lies under the button would take a quick second tap for a double one (double-tap.ts).
-  await page.getByRole("button", { name: /^(Start|Старт)$/ }).press("Enter");
+  await firstRun.getByRole("button", { name: /^(Start|Започни)$/ }).press("Enter");
+  for (let step = 2; step <= steps; step += 1) {
+    await expect(firstRun.locator(".screen-progress")).toContainText(` ${String(step)} `);
+    await firstRun.getByRole("button", { name: /^(Next|Напред|Later|По-късно)$/ }).press("Enter");
+  }
   await expect(page.locator("[data-screen]")).toHaveCount(1);
 }
 

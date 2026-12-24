@@ -2,17 +2,24 @@
 import { defineRecord, type RecordKind } from "@app/core/contracts";
 import * as z from "zod/mini";
 
+/** What is kept of the first run. */
+export interface FirstRun {
+  readonly isDone: boolean;
+  /** The step at which it was left, while it is not done: one of `use-steps.ts`. A name that is gone counts as the first step. */
+  readonly step?: string | undefined;
+}
+
 /**
- * Whether the reader has finished the first run: one record, under the id `app`. Until then there is none.
+ * Whether the reader has finished the first run: one record, under the id `app`. Until the first step is done there is none.
  *
- * The version is the number of the storage step that begins the kind: `storage/steps/003-first-run.ts`.
+ * The version is the number of the last storage step that changed the kind: `storage/steps/017-first-run-step.ts`.
  *
  * @example
  * const kept = await context.bodyOf(storagePort).read(FIRST_RUN, "app");
  * const isDone = kept.ok && kept.value?.isDone === true;
  */
-export const FIRST_RUN: RecordKind<{ readonly isDone: boolean }> = defineRecord({
+export const FIRST_RUN: RecordKind<FirstRun> = defineRecord({
   name: "firstRun",
-  version: 3,
-  fields: { isDone: z.boolean() },
+  version: 17,
+  fields: { isDone: z.boolean(), step: z.optional(z.string()) },
 });

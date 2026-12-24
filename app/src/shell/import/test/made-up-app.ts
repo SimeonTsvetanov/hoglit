@@ -109,7 +109,11 @@ export function startOn(device: Device, watch: Watch = (_call, run) => run()): M
     ],
     bodies: [
       // No test picks or drops anything: each hands its files over itself.
-      filesPort.bind({ pick: () => Promise.resolve([]), receiveWith: () => () => undefined }),
+      filesPort.bind({
+        pick: () => Promise.resolve([]),
+        receiveWith: () => () => undefined,
+        handOver: () => undefined,
+      }),
       storagePort.bind(storage),
       storedFilesPort.bind(files),
     ],

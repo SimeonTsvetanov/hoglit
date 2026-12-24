@@ -14,5 +14,6 @@
   "error.APP_NOT_STARTED.sentence": "Hoglit has not opened yet.",
   "error.APP_NOT_STARTED.nextStep": "Check the connection and load the page again.",
   "error.PAGE_NOT_KEPT.sentence": "This page is not on this device yet.",
-  "error.PAGE_NOT_KEPT.nextStep": "Check the connection and load the page again."
+  "error.PAGE_NOT_KEPT.nextStep": "Check the connection and load the page again.",
+  "back": "Back"
 }

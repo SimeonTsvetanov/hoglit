@@ -9,7 +9,7 @@ export interface Receivers {
   readonly isAnyone: () => boolean;
   /** Tells the newest receiver when this changes, and only then. */
   readonly setHover: (isOver: boolean) => void;
-  /** Gives a delivery to the newest receiver. */
+  /** Gives a delivery to the newest receiver. While there is none it waits for the first one, unless it is a drop. */
   readonly deliver: (delivery: Delivery) => void;
 }
 
@@ -18,6 +18,7 @@ export function createReceivers(): Receivers {
   // Each call of `add` gets an object of its own, so one receiver added twice is also ended one at a time.
   const entries: { readonly receiver: FileReceiver }[] = [];
   let isHovered = false;
+  let waiting: readonly Delivery[] = [];
   const newest = (): FileReceiver | undefined => entries.at(-1)?.receiver;
   return {
     add: (receiver) => {
@@ -25,6 +26,9 @@ export function createReceivers(): Receivers {
       const entry = { receiver };
       entries.push(entry);
       if (isHovered) receiver.hover(true);
+      const early = waiting;
+      waiting = [];
+      for (const delivery of early) receiver.receive(delivery);
       return () => {
         const place = entries.indexOf(entry);
         if (place === -1) return; // ended before: `splice(-1, 1)` would end the newest one
@@ -39,6 +43,10 @@ export function createReceivers(): Receivers {
       isHovered = isOver;
       newest()?.hover(isOver);
     },
-    deliver: (delivery) => newest()?.receive(delivery),
+    deliver: (delivery) => {
+      const receiver = newest();
+      if (receiver !== undefined) receiver.receive(delivery);
+      else if (delivery.way !== "drop") waiting = [...waiting, delivery];
+    },
   };
 }

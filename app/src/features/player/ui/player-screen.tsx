@@ -1,7 +1,7 @@
 // The listening screen: what plays, how far it is, and the buttons. What plays is kept in now-listening.ts, because the sheets
 // over this screen speak of it too.
 import type { Failure, ModuleContext } from "@app/core/contracts";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useId, useState } from "react";
 import {
   FailureNote,
   layersWords,
@@ -9,13 +9,14 @@ import {
   Screen,
   useBookId,
   useFrame,
+  useHasBar,
 } from "../../../shell/layers/index.ts";
 import { Button, IconButton } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { Listening } from "../listening.ts";
 import {
+  leaveListening,
   startListening,
-  stopListening,
   useListeningView,
   useOpenRecording,
 } from "../now-listening.ts";
@@ -55,6 +56,7 @@ interface OneListeningProps {
 function OneListening({ context, bookId, onTryAgain }: OneListeningProps): ReactNode {
   const [failure, setFailure] = useState<Failure>();
   const open = useOpenRecording();
+  const leave = useEffectEvent(leaveListening.bind(undefined, useHasBar()));
   useEffect(() => {
     let isLeft = false;
     void startListening(context, bookId).then((started) => {
@@ -62,7 +64,7 @@ function OneListening({ context, bookId, onTryAgain }: OneListeningProps): React
     });
     return () => {
       isLeft = true;
-      stopListening();
+      leave();
     };
   }, [context, bookId]);
   if (failure !== undefined) return <NotOpened failure={failure} onTryAgain={onTryAgain} />;

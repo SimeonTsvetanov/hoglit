@@ -21,13 +21,15 @@ export interface RefusedItem {
 /** All that was handed over at once. It holds at least one file or one refused item. */
 export interface Delivery {
   /**
-   * How it came. Today every delivery is a `"drop"`. `"shareIn"` and `"openWith"` are the names for files from another app,
-   * which no body gives yet (W1-46, see the card).
+   * How it came. `"shareIn"`: another app has shared it with ours. `"openWith"`: the reader has opened it with ours. `"pick"`:
+   * a screen has handed over what was picked there.
    */
-  readonly way: "drop" | "shareIn" | "openWith";
+  readonly way: "drop" | "shareIn" | "openWith" | "pick";
   /** In the order in which the device gives them. */
   readonly files: readonly GivenFile[];
   readonly refused: readonly RefusedItem[];
+  /** To be called once everything in it is on the shelf or refused. Until then the body keeps it and gives it again. */
+  readonly done?: (() => void) | undefined;
 }
 
 /** The part of the app that takes what the reader did not pick in the file window. */
@@ -63,9 +65,12 @@ export interface FilesPort {
    * is asked, so that no file is added twice; when it ends, the one before it is asked again.
    *
    * While there is none, a drop is turned away. It never opens anything in the place of the app, receiver or not. What is
-   * dropped on a text field that takes it, such as a word, belongs to the field and is no delivery.
+   * dropped on a text field that takes it, such as a word, belongs to the field and is no delivery. Everything else that comes
+   * while there is no receiver waits for the first one.
    */
   readonly receiveWith: (receiver: FileReceiver) => () => void;
+  /** Gives files that were picked on one screen to the receiver, which may be another one. */
+  readonly handOver: (files: readonly GivenFile[]) => void;
 }
 
 /** Stands for the files that reach the app: a composition root binds a body to it. */

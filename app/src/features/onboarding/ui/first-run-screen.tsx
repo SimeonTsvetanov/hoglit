@@ -1,56 +1,127 @@
-// The first run: what a new reader sees before the shelf.
+// The first run: what a new reader sees before the shelf, one thing at a time.
 import { privacyPath } from "@app/core/contracts";
-import { saveChoice, storagePort } from "@app/platform/storage";
+import { filesPort } from "@app/platform/files";
 import type { ReactNode } from "react";
-import { closeScreen, type PartProps, Screen, useHasScreen } from "../../../shell/layers/index.ts";
-import { Button, TextLink, Water } from "../../../shell/look/index.ts";
+import { Part, type PartProps, Step } from "../../../shell/layers/index.ts";
+import { Button, TextLink } from "../../../shell/look/index.ts";
+import { type AppModule, useRunningModules } from "../../../shell/registry/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
-import { FIRST_RUN } from "../first-run.ts";
+import { type Steps, useSteps } from "../use-steps.ts";
 import { onboardingWords } from "../words.ts";
 import { LanguageSection } from "./language-section.tsx";
-import "./first-run-screen.css";
 
-/** Asks for the language, then gives way to the shelf that lies below it. */
+/** Finds what the module of the hedgehog has for a slot of the first run. A build can leave that module out. */
+function usePartFor(slot: "first-run.picture" | "first-run.name") {
+  const slotsOf = (of: AppModule) => ("slots" in of ? of.slots : {});
+  return useRunningModules()
+    .map((of) => ({ of, load: slotsOf(of)[slot] }))
+    .find(({ load }) => load !== undefined);
+}
+
+/** Asks for the language, then for the name of the hedgehog, then for the first book. */
 export function FirstRunScreen({ context }: PartProps): ReactNode {
   const say = useWords(onboardingWords);
+  const name = usePartFor("first-run.name");
+  const picture = usePartFor("first-run.picture");
+  const steps = useSteps(context, name !== undefined);
+  const { step, number, count, goOn, goBack } = steps;
+  const progress = say("firstRun.progress")
+    .replace("{number}", String(number))
+    .replace("{count}", String(count));
+  const shared: SharedProps = {
+    steps,
+    progress,
+    // Without it nothing is missing that a reader would have to be told.
+    picture: picture?.load && (
+      <Part of={picture.of} load={picture.load} whileLoading={null} frameNote={() => null} />
+    ),
+  };
+  if (step === undefined) return null; // for a moment: the first step would flash by for a reader who was further
+  if (step === "book") return <BookStep key={step} context={context} {...shared} />;
+  if (step === "language") return <LanguageStep key={step} {...shared} />;
+  return (
+    name?.load && (
+      <Part
+        key={step}
+        of={name.of}
+        load={name.load}
+        given={{ progress, onDone: goOn, onBack: goBack }}
+        whileLoading={null}
+        frameNote={(note) => (
+          <Step
+            title={say("firstRun.title")}
+            progress={progress}
+            onBack={goBack}
+            next={<NextButton onClick={goOn} />}
+          >
+            {note}
+          </Step>
+        )}
+      />
+    )
+  );
+}
+
+interface SharedProps {
+  readonly steps: Steps;
+  readonly progress: string;
+  readonly picture: ReactNode;
+}
+
+function NextButton({ onClick }: { readonly onClick: () => void }): ReactNode {
+  const say = useWords(onboardingWords);
+  return (
+    <Button kind="main" onClick={onClick}>
+      {say("firstRun.next")}
+    </Button>
+  );
+}
+
+function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
+  const say = useWords(onboardingWords);
   const [language] = useLanguage();
-  // Settings can be missing in a build, and the note may not promise a place that is not there.
-  const hasSettings = useHasScreen("main.settings");
-  const start = async (): Promise<void> => {
-    // First of all, and whatever the storage says: nobody waits for a save, and nobody is held here by one that fails.
-    closeScreen("main.first-run");
-    const saved = await saveChoice(context.bodyOf(storagePort), {
-      kind: FIRST_RUN,
-      id: "app",
-      fields: () => ({ isDone: true }),
-    });
-    if (!saved.ok) {
-      // Not told to the reader, who is on the shelf by now. Nothing is lost, but the first run comes again at every
-      // start until the storage can write.
-      console.warn(
-        "The storage did not keep that the first run is done, so it comes again at every start until it can. " +
-          "docs/ERRORS.md says what the code means:",
-        saved.error,
-      );
-    }
+  return (
+    <Step
+      // The hedgehog is promised only where it is.
+      title={say(picture === undefined ? "firstRun.title" : "firstRun.titleWithCompanion")}
+      progress={progress}
+      picture={picture}
+      next={
+        <Button kind="main" onClick={steps.goOn}>
+          {say("firstRun.start")}
+        </Button>
+      }
+    >
+      <LanguageSection />
+      {/* Above Start: whoever wants to know what the app keeps can read it before beginning. */}
+      <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
+    </Step>
+  );
+}
+
+/** Leads into the file window, or to the empty shelf, which says the same again. */
+function BookStep({ context, steps, progress, picture }: PartProps & SharedProps): ReactNode {
+  const say = useWords(onboardingWords);
+  const files = context.bodyOf(filesPort);
+  const pick = async (): Promise<void> => {
+    const picked = await files.pick({ several: true }); // first of all, or the browser opens no window
+    if (picked.length === 0) return; // it was closed: the question still stands
+    steps.finish();
+    files.handOver(picked); // to the shelf, which says what became of each
   };
   return (
-    <Screen title={say("firstRun.title")} hasClose={false}>
-      <Water>
-        <div>
-          <p className="onboarding-lead">{say("firstRun.lead")}</p>
-          {hasSettings && <p className="onboarding-note">{say("firstRun.note")}</p>}
-        </div>
-        {/* TODO(wave 1): here, on the water, sits the hedgehog, and the title is the drawn one (S6). */}
-        <div className="onboarding-actions">
-          <LanguageSection />
-          {/* Above Start: whoever wants to know what the app keeps can read it before beginning. */}
-          <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
-          <Button kind="main" onClick={() => void start()}>
-            {say("firstRun.start")}
-          </Button>
-        </div>
-      </Water>
-    </Screen>
+    <Step
+      title={say("book.title")}
+      progress={progress}
+      lead={say("book.lead")}
+      picture={picture}
+      onBack={steps.goBack}
+      next={
+        <Button kind="main" onClick={() => void pick()}>
+          {say("book.add")}
+        </Button>
+      }
+      other={<Button onClick={steps.finish}>{say("book.later")}</Button>}
+    />
   );
 }

@@ -58,6 +58,7 @@ const FLAT_WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => u
 const NO_FILES: FilesPort = {
   pick: () => Promise.resolve([]),
   receiveWith: () => () => undefined,
+  handOver: () => undefined,
 };
 /** The bodies that a test about the storage does not look at. */
 const OTHER_BODIES = {

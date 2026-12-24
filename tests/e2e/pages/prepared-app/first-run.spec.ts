@@ -2,12 +2,18 @@
 // app/src/features/onboarding/choose-opening.ts, whose test needs no browser.
 import { INTERNAL_ID } from "@app/core/contracts";
 import type { Page } from "@playwright/test";
+import { answersOn, letter, pick, sample } from "../../support/given-files.ts";
+import { passFirstRunByHand } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 
 const screen = (page: Page, name: string) => page.locator(`[data-screen="${name}"]`);
 const firstRun = (page: Page) => screen(page, "main.first-run");
 const shelfTitle = (page: Page) => screen(page, "main.shelf").locator("h1");
 const button = (page: Page, name: string) => page.getByRole("button", { name });
+const TITLE = {
+  en: "Read and listen. The hedgehog grows with you.",
+  bg: "Чети и слушай. Таралежът расте с теб.",
+};
 /** What the storage keeps about the language, or `null`. */
 const keptLanguage = (page: Page) =>
   page.evaluate((key) => sessionStorage.getItem(key), `${INTERNAL_ID}:language:app`);
@@ -21,32 +27,52 @@ async function openApp(page: Page, address = "/prepared-app/"): Promise<void> {
 for (const reader of [
   {
     locale: "en-GB",
-    title: "Welcome",
+    title: TITLE.en,
     privacy: "What the app keeps, and what reaches us",
-    start: "Start",
+    words: ["Start", "Hello! What is my name?", "Quill", "Next", "Which book first?", "Later"],
     shelf: "Shelf",
   },
   {
     locale: "bg-BG",
-    title: "Добре дошли",
+    title: TITLE.bg,
     privacy: "Какво се пази и какво стига до нас",
-    start: "Старт",
+    words: [
+      "Започни",
+      "Здравей! Как се казвам?",
+      "Бодли",
+      "Напред",
+      "Коя книга първо?",
+      "По-късно",
+    ],
     shelf: "Рафт",
   },
-]) {
+] as const) {
   test.describe(`a new reader whose phone speaks ${reader.locale}`, () => {
     test.use({ locale: reader.locale });
 
     test("goes through the first run with the keyboard only, and never meets it again", async ({
       page,
     }) => {
+      const [start, hello, name, next, book, later] = reader.words;
+      const progress = firstRun(page).locator(".screen-progress");
       await openApp(page);
       await expect(page.getByRole("heading", { name: reader.title })).toBeFocused();
-      for (const name of ["English", "Български", reader.privacy, reader.start]) {
+      await expect(progress).toHaveText(/1 (of|от) 3$/);
+      for (const text of ["English", "Български", reader.privacy, start]) {
         await page.keyboard.press("Tab");
-        await expect(page.locator(":focus")).toHaveText(name);
+        await expect(page.locator(":focus")).toHaveText(text);
       }
       await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { name: hello })).toBeFocused();
+      await expect(progress).toHaveText(/2 (of|от) 3$/);
+      await page.keyboard.press("Tab");
+      await expect(page.locator("input:focus")).toHaveValue(name);
+      await page.keyboard.press("Tab");
+      await expect(page.locator(":focus")).toHaveText(next);
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { name: book })).toBeFocused();
+      await expect(progress).toHaveText(/3 (of|от) 3$/);
+      await button(page, later).press("Enter");
       await expect(firstRun(page)).toHaveCount(0);
       await expect(shelfTitle(page)).toHaveText(reader.shelf);
       // The keyboard goes on from the shelf and not from the top of the window.
@@ -58,29 +84,99 @@ for (const reader of [
   });
 }
 
+/** Counts how often the app has written down that the hedgehog got a name. */
+const namesTold = (page: Page) =>
+  page.evaluate(
+    (prefix) =>
+      Object.entries(sessionStorage).filter(
+        ([key, text]) => key.startsWith(prefix) && String(text).includes("renamed"),
+      ).length,
+    `${INTERNAL_ID}:fact:`,
+  );
+
+test("the hedgehog gets its name, Back asks again, and the name is told once", async ({ page }) => {
+  await openApp(page);
+  await button(page, "Start").press("Enter");
+  const field = firstRun(page).getByLabel("Name of the hedgehog");
+  await field.fill("  Bodil  ");
+  await field.press("Enter");
+  await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
+  await button(page, "Back").press("Enter");
+  await expect(field).toHaveValue("Bodil");
+  await page.goBack(); // that of the phone
+  await expect(firstRun(page).locator("h1")).toHaveText(TITLE.en);
+  await button(page, "Start").press("Enter");
+  await button(page, "Next").press("Enter");
+  await button(page, "Later").press("Enter");
+  await expect(button(page, "Bodil, level 1")).toBeVisible();
+  expect(await namesTold(page)).toBe(1);
+});
+
+test("the usual name stays when nothing is written", async ({ page }) => {
+  await openApp(page);
+  await button(page, "Start").press("Enter");
+  await firstRun(page).getByLabel("Name of the hedgehog").fill("  ");
+  await button(page, "Next").press("Enter");
+  await button(page, "Later").press("Enter");
+  await expect(button(page, "Quill, level 1")).toBeVisible();
+  expect(await namesTold(page)).toBe(1);
+});
+
+test("the first book is added from the first run, and the shelf says what became of it", async ({
+  page,
+}) => {
+  await openApp(page);
+  await button(page, "Start").press("Enter");
+  await button(page, "Next").press("Enter");
+  await pick(page, [], "Add your first book");
+  await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
+  await pick(page, [sample("alice"), letter()], "Add your first book");
+  await expect(firstRun(page)).toHaveCount(0);
+  await expect(answersOn(screen(page, "main.shelf"))).toHaveCount(2);
+  await expect(screen(page, "main.shelf").locator("[data-book]")).toHaveCount(1);
+});
+
+test("an app that ends in the middle goes on at the same step, and Back still leads back", async ({
+  page,
+}) => {
+  await openApp(page);
+  await button(page, "Start").press("Enter");
+  await button(page, "Next").press("Enter");
+  await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
+  await page.reload();
+  await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
+  await page.goto("about:blank");
+  await openApp(page);
+  await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
+  await page.goBack();
+  await expect(firstRun(page).locator("h1")).toHaveText("Hello! What is my name?");
+  await page.goBack();
+  await expect(firstRun(page).locator("h1")).toHaveText(TITLE.en);
+});
+
+test("without the module of the hedgehog the first run speaks of none", async ({ page }) => {
+  await openApp(page, "/prepared-app/?without=feature.companion");
+  await expect(firstRun(page).locator("h1")).toHaveText("Read and listen.");
+  await expect(firstRun(page).locator(".screen-progress")).toHaveText("Step 1 of 2");
+  await button(page, "Start").press("Enter");
+  await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
+});
+
 test("a press on a language changes every open screen at once, also after a new start", async ({
   page,
 }) => {
   await openApp(page);
   await expect(button(page, "English")).toHaveAttribute("aria-pressed", "true");
   await button(page, "Български").press("Enter");
-  await expect(firstRun(page).locator("h1")).toHaveText("Добре дошли");
+  await expect(firstRun(page).locator("h1")).toHaveText(TITLE.bg);
   await expect(shelfTitle(page)).toHaveText("Рафт");
   await expect(button(page, "Български")).toBeFocused();
   await expect(button(page, "Български")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "English")).toHaveAttribute("aria-pressed", "false");
 
   await page.reload();
-  await expect(firstRun(page).locator("h1")).toHaveText("Добре дошли");
+  await expect(firstRun(page).locator("h1")).toHaveText(TITLE.bg);
   await expect(page.locator("html")).toHaveAttribute("lang", "bg");
-});
-
-test("the chosen language has a tick, so that nobody has to tell it by the colour", async ({
-  page,
-}) => {
-  await openApp(page);
-  await expect(button(page, "English").locator("svg")).toBeVisible();
-  await expect(button(page, "Български").locator("svg")).toHaveCount(0);
 });
 
 test("each language is named in its own, so that a screen reader says it right", async ({
@@ -98,7 +194,7 @@ test("a press on the language that is chosen already keeps it", async ({ page })
   await expect.poll(() => keptLanguage(page)).toContain('"en"');
 });
 
-test("Start is the only way out: no Close, and Escape does nothing", async ({ page }) => {
+test("no Close and no Escape leads past the question", async ({ page }) => {
   await openApp(page);
   await expect(firstRun(page).locator("h1")).toBeFocused();
   await expect(button(page, "Close")).toHaveCount(0);
@@ -107,34 +203,21 @@ test("Start is the only way out: no Close, and Escape does nothing", async ({ pa
   await expect(page).toHaveURL(/#main\.first-run$/);
 });
 
-test("without Settings the first run does not send anybody there", async ({ page }) => {
-  await openApp(page, "/prepared-app/?without=feature.settings");
-  await expect(firstRun(page)).toContainText("Choose a language.");
-  await expect(firstRun(page)).not.toContainText("Settings");
-});
-
-test("two quick presses on Start finish the first run once and for all", async ({ page }) => {
-  await openApp(page);
-  await button(page, "Start").dblclick();
-  await expect(firstRun(page)).toHaveCount(0);
-  await openApp(page);
-  await expect(firstRun(page)).toHaveCount(0);
-});
-
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  // The button to Settings lies on the shelf where Start was.
-  test("the second of two quick taps on Start presses nothing on the shelf", async ({ page }) => {
+  // "Next" and "Later" lie where Start was.
+  test("the second of two quick taps on Start presses nothing in the next step", async ({
+    page,
+  }) => {
     await openApp(page);
     const box = await button(page, "Start").boundingBox();
     if (box === null) throw new Error("Start is not on the screen: repair the first run.");
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     await page.touchscreen.tap(x, y);
     await page.touchscreen.tap(x, y);
-    await expect(firstRun(page)).toHaveCount(0);
-    await expect(shelfTitle(page)).toBeFocused();
-    await expect(screen(page, "main.settings")).toHaveCount(0, { timeout: 500 });
+    await expect(firstRun(page).locator("h1")).toHaveText("Hello! What is my name?");
+    await expect(firstRun(page).locator("h1")).toBeFocused();
   });
 });
 
@@ -165,21 +248,21 @@ test.describe("a storage", () => {
     // The language is there for now, and the note is already in it.
     await expect(firstRun(page).getByRole("alert")).toContainText("не може да запази");
     await expect(firstRun(page).getByRole("alert")).toContainText("отвори отново");
-    const warned = page.waitForEvent("console", (message) => message.type() === "warning");
-    await button(page, "Старт").click();
-    await expect(firstRun(page)).toHaveCount(0);
+    const warned = page.waitForEvent("console", (message) =>
+      message.text().includes("did not keep that the first run is done"),
+    );
+    await passFirstRunByHand(page);
     await expect(shelfTitle(page)).toHaveText("Рафт");
-    expect((await warned).text()).toContain("did not keep that the first run is done");
+    expect((await warned).type()).toBe("warning");
 
     // Nothing could be kept, so the next start knows nothing of this one.
     await openApp(page, "/prepared-app/?storage=unwritable");
-    await expect(firstRun(page).locator("h1")).toHaveText("Welcome");
+    await expect(firstRun(page).locator("h1")).toHaveText(TITLE.en);
   });
 
   test("that never answers holds nobody in the first run", async ({ page }) => {
     await openApp(page, "/prepared-app/?storage=stuck");
-    await button(page, "Start").click();
-    await expect(firstRun(page)).toHaveCount(0);
+    await passFirstRunByHand(page);
   });
 
   test("that refuses late does not speak of a choice that a newer one has replaced", async ({
@@ -224,7 +307,7 @@ test("a damaged language is told at the start, and choosing one again repairs it
   await openApp(page);
   await expect(page.getByRole("alert")).toHaveCount(1);
   await firstRun(page).getByRole("button", { name: "Български" }).click();
-  await expect(firstRun(page).locator("h1")).toHaveText("Добре дошли");
+  await expect(firstRun(page).locator("h1")).toHaveText(TITLE.bg);
   await expect(firstRun(page).getByRole("alert")).toHaveCount(0);
   await page.reload();
   await expect(shelfTitle(page)).toHaveText("Рафт");

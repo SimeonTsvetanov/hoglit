@@ -3,9 +3,15 @@ import { Component, createElement, type ReactNode, useRef, useState } from "reac
 import { Button } from "../../look/index.ts";
 import { useRegistry } from "../../registry/index.ts";
 import { useWords } from "../../words/index.ts";
+import type { FirstRunStepProps } from "../feature.ts";
 import { type PartToDraw, usePartComponent } from "../use-part-component.ts";
 import { layersWords } from "../words.ts";
 import { FailureNote } from "./failure-note.tsx";
+
+/** What a part gets besides its context. Only a step of the first run gets something. */
+interface Given {
+  readonly given?: Omit<FirstRunStepProps, "context"> | undefined;
+}
 
 /** What stands in the place of the part while there is none. The usual is right for everything but a whole screen. */
 interface StandIns {
@@ -17,12 +23,13 @@ interface StandIns {
 function LoadedPart({
   of,
   load,
+  given,
   whileLoading,
-}: PartToDraw & Pick<StandIns, "whileLoading">): ReactNode {
+}: PartToDraw & Given & Pick<StandIns, "whileLoading">): ReactNode {
   const component = usePartComponent({ of, load });
   const context = useRegistry().contextOf(of.id);
   // Not as JSX: the rule of hooks cannot know that a component found while drawing is the same one each time.
-  return component === undefined ? whileLoading : createElement(component, { context });
+  return component === undefined ? whileLoading : createElement(component, { ...given, context });
 }
 
 interface BoundaryProps {
@@ -52,9 +59,10 @@ class PartBoundary extends Component<BoundaryProps, { readonly hasFailed: boolea
 export function Part({
   of,
   load,
+  given,
   whileLoading = <div aria-busy="true" />,
   frameNote = (note) => note,
-}: PartToDraw & StandIns): ReactNode {
+}: PartToDraw & Given & StandIns): ReactNode {
   const say = useWords(layersWords);
   const place = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -72,7 +80,7 @@ export function Part({
     <div className="part" data-part={of.id} ref={place} tabIndex={-1}>
       {/* A new key draws the part anew: for another attempt, and when a module goes on or off that has the same screen. */}
       <PartBoundary key={`${of.id} ${String(attempt)}`} instead={frameNote(note)}>
-        <LoadedPart of={of} load={load} whileLoading={whileLoading} />
+        <LoadedPart of={of} load={load} given={given} whileLoading={whileLoading} />
       </PartBoundary>
     </div>
   );

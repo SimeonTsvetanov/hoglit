@@ -2,6 +2,7 @@
 // tests/e2e/pages/layers, with made-up screens.
 import type { WindowShape } from "@app/platform/window";
 import type { Page } from "@playwright/test";
+import { passFirstRunByHand } from "../support/open-book.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
 import { expect, test } from "../support/test.ts";
 import { setWindow } from "../support/windows.ts";
@@ -22,12 +23,11 @@ test("a new reader chooses a language, starts, and finds the shelf and the setti
 }) => {
   await setWindow(page, PHONE);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Welcome" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: /^Read and listen/ })).toBeFocused();
   await expect(screen(page, "main.shelf")).toHaveAttribute("inert");
 
   await page.getByRole("button", { name: "Български" }).click();
-  await page.getByRole("button", { name: "Старт" }).click();
-  await expect(screens(page)).toHaveCount(1);
+  await passFirstRunByHand(page);
 
   await openFromMenu(page, "Настройки");
   await expect(screen(page, "main.settings").getByText("English")).toBeVisible();

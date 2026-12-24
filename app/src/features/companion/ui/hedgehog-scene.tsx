@@ -7,25 +7,37 @@ import { BOAT, drawingOf } from "../drawing.ts";
 import { companionWords } from "../words.ts";
 import "./hedgehog-scene.css";
 
+interface HedgehogSceneProps {
+  readonly age: Age;
+  /** Whether a tap on the hedgehog leads into its room. In the first run there is no way out of the steps yet. */
+  readonly opensRoom?: boolean;
+}
+
 /**
- * Draws the hedgehog of an age. A tap on it leads into its room. The boat rocks once when the screen opens and then rests; with less motion it never moves.
+ * Draws the hedgehog of an age. The boat rocks once when the screen opens and then rests; with less motion it never moves.
  *
  * Put it straight above `Water`: the front wave then covers the lower edge of the boat, and nothing else.
  */
-export function HedgehogScene({ age }: { readonly age: Age }): ReactNode {
+export function HedgehogScene({ age, opensRoom = true }: HedgehogSceneProps): ReactNode {
   const say = useWords(companionWords);
   return (
     <div className="companion-scene">
       <img className="companion-boat" src={BOAT} alt="" />
-      <img className="companion-hedgehog" src={drawingOf(age)} alt="" />
-      <button
-        type="button"
-        className="companion-way-in"
-        aria-label={[say("screen.picture"), say("room.open")].join(" ")}
-        onClick={() => {
-          openScreen("companion.room");
-        }}
+      <img
+        className="companion-hedgehog"
+        src={drawingOf(age)}
+        alt={opensRoom ? "" : say("screen.picture")}
       />
+      {opensRoom && (
+        <button
+          type="button"
+          className="companion-way-in"
+          aria-label={[say("screen.picture"), say("room.open")].join(" ")}
+          onClick={() => {
+            openScreen("companion.room");
+          }}
+        />
+      )}
     </div>
   );
 }

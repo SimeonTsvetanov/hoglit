@@ -28,6 +28,7 @@
     "app/src/load-again.ts",
     "app/src/start-app.ts",
     "app/src/start-app.test.ts",
+    "app/src/shared-files.ts",
     "app/src/version-messages.ts",
     "app/test",
     "app/vite.config.ts",

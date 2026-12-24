@@ -5,6 +5,7 @@ import { type Pages, useIsSwapped, usePages } from "../../panes/index.ts";
 import { type AppModule, useRunningModules } from "../../registry/index.ts";
 import { useOpenScreens } from "../address.ts";
 import type { NewVersion } from "../app-versions.ts";
+import { useBar } from "../bar.ts";
 import { type CurrentScreen, CurrentScreenContext, type Spread } from "../current-screen.ts";
 import { useDoubleTapGuard } from "../double-tap.ts";
 import { needsBook, type ScreenName } from "../feature.ts";
@@ -13,6 +14,7 @@ import { layerOf, layOutScreens, pageOfNotes, type ScreenPage } from "../lay-out
 import { keyOf, type OpenScreen } from "../open-screen.ts";
 import { findScreen, HOME_SCREENS } from "../screen-list.ts";
 import { useScreenFocus } from "../use-screen-focus.ts";
+import { BottomBar } from "./bottom-bar.tsx";
 import { ShellNotes } from "./shell-notes.tsx";
 import { Part } from "./part.tsx";
 import { FailedScreen, LoadingScreen } from "./screen-stand-ins.tsx";
@@ -75,13 +77,18 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
   const top = shown.at(-1)?.name;
   const newest = shown.find(({ name }) => name === open.newest)?.name ?? top;
   const notesPage = pageOfNotes(pages.length, isSwapped);
+  const isReading = shown.some(({ name }) => needsBook(name));
+  const isAlert = top !== undefined && layerOf(top) === "alert";
+  const bar = useBar();
+  const hasBar = (page: ScreenPage): boolean =>
+    bar !== undefined && !isReading && page === notesPage;
   return (
     <div className="layers" {...guardedPresses}>
       <ShellNotes
         page={notesPage}
         place={placeOf(notesPage, pages)}
-        isCovered={top !== undefined && layerOf(top) === "alert"}
-        isReading={shown.some(({ name }) => needsBook(name))}
+        isCovered={isAlert}
+        isReading={isReading}
         failures={failures}
         newVersion={newVersion}
         returnFocus={returnFocus}
@@ -98,9 +105,19 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
             hasHinge={hasHinge}
             isTop={screen.name === top}
             takesFocus={screen.name === newest}
+            hasBar={hasBar(screen.page)}
           />
         ))}
       </main>
+      {bar && (
+        <BottomBar
+          bar={bar}
+          place={placeOf(notesPage, pages)}
+          isHidden={isReading}
+          isCovered={isAlert}
+          returnFocus={returnFocus}
+        />
+      )}
     </div>
   );
 }
@@ -109,6 +126,8 @@ interface ScreenOnPageProps extends Pick<CurrentScreen, "isTop" | "takesFocus"> 
   readonly screen: ReturnType<typeof layOutScreens>[number];
   readonly pages: Pages;
   readonly hasHinge: boolean;
+  /** Whether the bar stands below it. */
+  readonly hasBar: boolean;
 }
 
 /** Draws one screen where it stands in the window, and tells its parts what they can ask for (current-screen.ts). */
@@ -118,6 +137,7 @@ function ScreenOnPage({
   hasHinge,
   isTop,
   takesFocus,
+  hasBar,
 }: ScreenOnPageProps): ReactNode {
   const found = findScreen(name, useRunningModules());
   const standInPlace = placeOfStandIn(page, pages);
@@ -129,6 +149,7 @@ function ScreenOnPage({
       data-screen={name}
       data-page={page}
       data-hinge={spread?.hasHinge}
+      data-bar={hasBar || undefined}
       inert={isCovered}
       style={placeOf(page, pages)}
     >

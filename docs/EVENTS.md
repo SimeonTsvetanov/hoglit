@@ -7,7 +7,7 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `book.added` | A file was imported or downloaded | `shell.import` | `shell.recorder`, `feature.library`, `feature.profile` |
 | `book.removed` | A book left the library | `feature.library` | `shell.recorder`, `feature.player`, `feature.profile` |
 | `book.finished` | A book was read or heard to its end, not skipped or jumped to | `feature.reader`, `feature.player`, `feature.readaloud`, `feature.gameplay` | `shell.recorder`, `feature.library`, `feature.companion`, `feature.profile`, `feature.stats` |
-| `position.changed` | The reading or listening place moved | `feature.reader`, `feature.player`, `feature.readaloud` | `feature.library`, `feature.nowbar`, `feature.sync`, `feature.kosync`, `feature.readlisten` |
+| `position.changed` | The reading or listening place moved | `feature.reader`, `feature.player`, `feature.readaloud` | `feature.library`, `feature.sync`, `feature.kosync`, `feature.readlisten` |
 | `session.ended` | A reading or listening session closed, with its active minutes | `shell.recorder` | `feature.companion`, `feature.reminder`, `feature.profile`, `feature.stats` |
 | `chapter.ended` | A chapter was finished, by reading or by listening | `feature.reader`, `feature.player` | `feature.companion` |
 | `note.changed` | A highlight, note or bookmark was added, edited or deleted | `feature.notes` | `shell.recorder`, `feature.reader`, `feature.sync`, `feature.noteexport` |
@@ -15,5 +15,5 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `pro.changed` | Pro was bought, restored or refunded | `feature.pro` | `feature.sync` |
 | `job.changed` | A long job made progress, finished or failed | `engine.jobs` | `feature.converter`, `feature.aivoice`, `feature.gamemaker` |
 | `room.changed` | A thing in the room was placed or moved | `feature.companion` | `shell.recorder`, `feature.profile` |
-| `companion.renamed` | The hedgehog got its name, or a new one | `feature.onboarding`, `feature.companion` | `shell.recorder`, `feature.profile` |
+| `companion.renamed` | The hedgehog got its name, or a new one | `feature.companion` | `shell.recorder`, `feature.profile` |
 | `look.changed` | The look of the app was changed, or set to follow the day | `feature.settings` | `shell.recorder` |

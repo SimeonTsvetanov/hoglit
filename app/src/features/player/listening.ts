@@ -11,12 +11,12 @@ import {
   clampSecond,
   findChapter,
   openPlayer,
+  type OpenSound,
   type Player,
-  type PlayerState,
+  type SoundState,
   type TimedChapter,
   timeChapters,
 } from "@app/engines/player";
-import type { MediaCommands } from "@app/platform/media";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import { secondsToGoBack } from "./go-back-a-little.ts";
 import { createPlaceKeeper } from "./keep-listening-place.ts";
@@ -25,7 +25,6 @@ import { finishBook, ListeningRecorder } from "./record-listening.ts";
 import { placeAt } from "./recording-place.ts";
 import { ShownOutside } from "./shown-outside.ts";
 import { countSleep, secondsToSleep, type SleepTimer, volumeBefore } from "./sleep-timer.ts";
-import { STEPS } from "./steps.ts";
 
 /** While it plays, the place is kept so often: a killed app loses no more (docs/SPEC.md allows 15 seconds). */
 const KEEP_EVERY_SECONDS = 10;
@@ -34,17 +33,19 @@ const KEEP_EVERY_SECONDS = 10;
 const AT_BEGINNING_SECONDS = 3;
 
 /** What the screen draws. Never changed: a new one takes its place. */
-export interface ListeningView extends PlayerState {
-  readonly chapter: TimedChapter;
+export interface ListeningView extends SoundState {
   readonly sleep: SleepTimer | undefined;
   /** Why the sound stopped, or why the place is not kept. */
   readonly failure: Failure | undefined;
 }
 
 /** One recording that is open. */
-export class Listening {
+export class Listening implements OpenSound {
   readonly opened: OpenedRecording;
   readonly chapters: readonly TimedChapter[];
+  readonly about: OpenSound["about"];
+  /** Whether there was a sound since it was opened. */
+  wasHeard = false;
   readonly #context: ModuleContext;
   readonly #player: Player;
   readonly #recorder: ListeningRecorder;
@@ -64,13 +65,20 @@ export class Listening {
   #isJumping = false;
 
   constructor(context: ModuleContext, opened: OpenedRecording) {
-    const { edition, recording, file, startAt, speed } = opened;
+    const { edition, recording, file, startAt, speed, book, cover } = opened;
     this.opened = opened;
     this.chapters = timeChapters(recording);
+    this.about = {
+      bookId: edition.bookId,
+      title: book?.title,
+      language: book?.language,
+      cover,
+      chapterCount: this.chapters.length,
+    };
     this.#context = context;
     this.#player = openPlayer({ recording, file, startAt, speed });
     this.#recorder = new ListeningRecorder(context, edition.id);
-    this.#outside = new ShownOutside(context, opened, this.#commandsForDevice());
+    this.#outside = new ShownOutside(context, opened, this);
     this.#keptAt = startAt;
     this.#keepPlace = createPlaceKeeper(context, {
       editionId: edition.id,
@@ -86,7 +94,7 @@ export class Listening {
     });
     // The window goes: a phone may end an app that is not in front at any moment.
     const keepNow = (): void => {
-      if (this.#view.isPlaying) this.#keep();
+      this.keepNow();
     };
     document.addEventListener("visibilitychange", keepNow, { signal: this.#leaving.signal });
     window.addEventListener("pagehide", keepNow, { signal: this.#leaving.signal });
@@ -97,6 +105,7 @@ export class Listening {
   readonly subscribe = (onChange: () => void): (() => void) => this.#subscribers.add(onChange);
 
   play(): void {
+    this.wasHeard = true;
     const { position, isAtEnd, speed } = this.#player.current();
     const back = secondsToGoBack(Date.now() - this.#silentSince);
     if (back > 0 && !isAtEnd) this.#jump(position - back);
@@ -153,6 +162,11 @@ export class Listening {
     this.#show({ sleep });
   }
 
+  /** Keeps the place before its time, because nobody knows how it goes on. */
+  keepNow(): void {
+    if (this.#view.isPlaying) this.#keep();
+  }
+
   /** Stops the sound, keeps the place and ends the session. */
   close(): void {
     this.pause();
@@ -160,33 +174,6 @@ export class Listening {
     this.#recorder.end();
     this.#outside.end();
     this.#player.close();
-  }
-
-  /** The buttons outside of the app do what those on the screen do. */
-  #commandsForDevice(): MediaCommands {
-    return {
-      play: () => {
-        this.play();
-      },
-      pause: () => {
-        this.pause();
-      },
-      goBack: () => {
-        this.goBy(-STEPS.back);
-      },
-      goForward: () => {
-        this.goBy(STEPS.forward);
-      },
-      previousChapter: () => {
-        this.previousChapter();
-      },
-      nextChapter: () => {
-        this.nextChapter();
-      },
-      goTo: (seconds) => {
-        this.goTo(this.#view.chapter.startsAt + seconds);
-      },
-    };
   }
 
   #place(): Locator {

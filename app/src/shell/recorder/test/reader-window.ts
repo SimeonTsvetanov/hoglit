@@ -127,7 +127,11 @@ export function openWindow(
       other,
     ],
     bodies: [
-      filesPort.bind({ pick: () => Promise.resolve([]), receiveWith: () => () => undefined }),
+      filesPort.bind({
+        pick: () => Promise.resolve([]),
+        receiveWith: () => () => undefined,
+        handOver: () => undefined,
+      }),
       storagePort.bind(spoil(sound)),
       eraserPort.bind(sound),
       storedFilesPort.bind(createMemoryFiles()),

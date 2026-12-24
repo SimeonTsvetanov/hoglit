@@ -1,4 +1,4 @@
-// The two ways of a file onto the shelf, for the screen: the file window and a drop.
+// The ways of a file onto the shelf, for the screen: the file window, a drop, and what another app has sent.
 import type { ModuleContext } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
 import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
@@ -35,7 +35,9 @@ export function useBookImport(
       receive: (delivery) => {
         // The answers stand on the shelf, and something may have been dropped on Settings.
         if (shelfPart.current?.closest("[inert]")) openScreen("main.shelf");
-        void endRemoval().then(() => bookImport.add(delivery));
+        void endRemoval()
+          .then(() => bookImport.add(delivery))
+          .then(delivery.done);
       },
       hover: setIsDropNear,
     });

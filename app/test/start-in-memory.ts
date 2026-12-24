@@ -20,7 +20,11 @@ export function startInMemory({
     keys: { listen: () => () => undefined },
     storage: createMemoryStorage({ cells }),
     storedFiles: createMemoryFiles({ disk }),
-    files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
+    files: {
+      pick: () => Promise.resolve([]),
+      receiveWith: () => () => undefined,
+      handOver: () => undefined,
+    },
     media: createWebMedia(),
     window: {
       current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),

@@ -31,7 +31,9 @@
     "015-swapped-pages.json": "0222aec222c6513de68e156269e0c61033be27705b9028a86e075648dd1ada3f",
     "015-swapped-pages.ts": "ab79488ea3eb5c124ab10af97296f1eac75937e1aec8ffce3f2d022040aee4ff",
     "016-recordings.json": "a67a2e0cfb9504c8b4f909c540a30b8d21c7960bd5ec0c11e68a8f33b6c49186",
-    "016-recordings.ts": "67ac65b382b584b308a8156cd51c02071b0505ab2fa166101da2630f606dad2a"
+    "016-recordings.ts": "67ac65b382b584b308a8156cd51c02071b0505ab2fa166101da2630f606dad2a",
+    "017-first-run-step.json": "06c60035dbaea626a06745301c46863e297e2fae62a1a002d6e17a001377022c",
+    "017-first-run-step.ts": "b574f9beda2645b80bd99d3da493a01e40d5726cdbe6fa840628266db24378a3"
   },
   "waitForFirstBook": []
 }

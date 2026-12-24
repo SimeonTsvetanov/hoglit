@@ -35,6 +35,12 @@ function keepHedgehogLater(): Plugin[] {
   return [keepLater({ name: "hedgehog", files: NUMBERS_FILES })];
 }
 
+/** Keeps the screen for a report apart from the first visit: it ends in a letter, which needs a connection anyway. */
+function keepReportLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.help")))) return [];
+  return [keepLater({ name: "report", files: /^\/assets\/report-screen-/ })];
+}
+
 /** The reading fonts, each a part of its own: a reader fetches only the one that he has chosen. A new font is one line here. */
 const READING_FONTS = [
   keepLater({ name: "font-source-serif", files: /^\/assets\/source-serif-4-/ }),
@@ -49,6 +55,9 @@ function keepRecordingsLater(): Plugin[] {
   return [keepLater({ name: "recordings", files: RECORDING_FILES })];
 }
 
+const SMALL_FILES =
+  /\/app\/src\/.*\/(words|has-book|choose-opening|first-run|privacy-path)\.ts$|\/platform\/src\/(files|media|storage)\/port\.ts$|\/subscribers\.ts$/;
+
 export default defineConfig({
   build: {
     target: "es2024",
@@ -58,9 +67,11 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         chunkFileNames: nameChunk,
-        // The lists of the word files, a few lines in each module, as one file: apart they weigh four times as much.
+        // Files of a line or two that the first screen needs anyway: where the texts of a module are, a port, a small answer.
+        // Alone each weighs 100 to 200 bytes, together hardly more than one.
         codeSplitting: {
-          groups: [{ name: "word-lists", test: /\/src\/[^/]+\/[^/]+\/words\.ts$/ }],
+          includeDependenciesRecursively: false,
+          groups: [{ name: "small", test: SMALL_FILES }],
         },
       },
     },
@@ -76,6 +87,7 @@ export default defineConfig({
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/privacy\// }),
     ...keepHedgehogLater(),
+    ...keepReportLater(),
     ...READING_FONTS,
     ...keepRecordingsLater(),
     addServiceWorker([...DORMANT].map((id) => join(REPOSITORY, moduleFolder(id)))),

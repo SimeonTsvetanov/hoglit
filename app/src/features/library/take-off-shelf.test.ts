@@ -95,7 +95,11 @@ async function start({ hasOther = false } = {}) {
       { ...featureLibrary, needs, hears: {} },
     ],
     bodies: [
-      filesPort.bind({ pick: () => Promise.resolve([]), receiveWith: () => () => undefined }),
+      filesPort.bind({
+        pick: () => Promise.resolve([]),
+        receiveWith: () => () => undefined,
+        handOver: () => undefined,
+      }),
       storagePort.bind(storage),
       storedFilesPort.bind(createMemoryFiles({ disk })),
     ],

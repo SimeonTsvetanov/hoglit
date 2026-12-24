@@ -28,6 +28,8 @@ export const featureCompanion = defineModule({
     "book.finished": () => import("./companion-store.ts").then((file) => file.tellCompanions),
   },
   slots: {
+    "first-run.name": () => import("./ui/first-hello.tsx").then((file) => file.FirstHello),
+    "first-run.picture": () => import("./ui/first-hello.tsx").then((file) => file.FirstPicture),
     "companion.home": () =>
       import("./ui/companion-screen.tsx").then((file) => file.CompanionScreen),
     "main.growth": () => import("./trail/index.ts").then((file) => file.GrowthScreen),

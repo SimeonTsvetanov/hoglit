@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { type Plugin, type Rolldown, transformWithOxc } from "vite";
+import { SHARED_FILES } from "../src/shared-files.ts";
 import { VERSION_MESSAGES } from "../src/version-messages.ts";
 import { addressOf, NOT_KEPT_NOTE } from "./addresses.ts";
 import {
@@ -132,6 +133,7 @@ async function writeWorker(
       STORE_PREFIX: JSON.stringify(`${INTERNAL_ID}:`),
       BUILD_ID: JSON.stringify(fingerprint([keptFiles, laterParts])),
       VERSION_MESSAGES: JSON.stringify(VERSION_MESSAGES),
+      SHARED_FILES: JSON.stringify(SHARED_FILES),
     },
   });
   return code;

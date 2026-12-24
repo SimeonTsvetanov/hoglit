@@ -33,6 +33,11 @@
     }
   }
 
+  /* In a step of the first run the buttons below it have to stay in sight, also on a small phone. */
+  .screen-picture .companion-scene {
+    --companion-scene-width: min(66cqi, 32cqb, 21rem);
+  }
+
   .companion-boat,
   .companion-hedgehog {
     position: absolute;

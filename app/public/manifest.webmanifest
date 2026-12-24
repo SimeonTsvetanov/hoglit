@@ -8,6 +8,48 @@
   "display": "standalone",
   "background_color": "#fcbbb7",
   "theme_color": "#fcbbb7",
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "application/epub+zip",
+            "application/zip",
+            "application/x-zip-compressed",
+            "application/octet-stream",
+            "audio/*",
+            ".epub",
+            ".zip",
+            ".m4b",
+            ".m4a",
+            ".mp3",
+            ".opus",
+            ".ogg",
+            ".flac",
+            ".wav"
+          ]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": {
+        "application/epub+zip": [".epub"],
+        "application/zip": [".zip"],
+        "audio/mp4": [".m4b", ".m4a"],
+        "audio/mpeg": [".mp3"],
+        "audio/ogg": [".opus", ".ogg"],
+        "audio/flac": [".flac"],
+        "audio/wav": [".wav"]
+      }
+    }
+  ],
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

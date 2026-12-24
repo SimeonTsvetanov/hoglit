@@ -1,6 +1,7 @@
 // Two versions of the app: how a new one comes to a device that has an old one, and that no window ever mixes them.
 import { rm } from "node:fs/promises";
 import type { BrowserContext, Page, Worker } from "@playwright/test";
+import { passFirstRunByHand } from "../support/open-book.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
 import { expect, test } from "../support/test.ts";
 import {
@@ -55,7 +56,7 @@ async function openWindow(context: BrowserContext, address: string): Promise<Pag
 async function openTwoAndRelease(context: BrowserContext) {
   const server = await startServer(TODAY);
   const shelf = await openWindow(context, server.address);
-  await shelf.getByRole("button", { name: "Start" }).press("Enter");
+  await passFirstRunByHand(shelf);
   await waitUntilKept(shelf);
   server.serve = () => tomorrow;
   const nextWorker = context.waitForEvent("serviceworker");

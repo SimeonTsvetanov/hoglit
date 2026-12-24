@@ -10,6 +10,7 @@ import "./help-screen.css";
 /** The questions, the first ones first. An answer says only what the app does today: it changes with the app. */
 const TOPICS = [
   { question: "help.add.title", answer: "help.add.text" },
+  { question: "help.share.title", answer: "help.share.text" },
   { question: "help.turn.title", answer: "help.turn.text" },
   { question: "help.bars.title", answer: "help.bars.text" },
   { question: "help.contents.title", answer: "help.contents.text" },

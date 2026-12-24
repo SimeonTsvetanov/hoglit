@@ -9,6 +9,7 @@ It draws nothing and stores nothing: `feature.player` does, and shows on the loc
 - `openPlayer({ recording, file, startAt, speed })`: a `Player` with `current`, `subscribe`, `play`, `pause`, `goTo`, `setSpeed`,
   `setVolume` and `close`. `PlayerState` says where it is and why it stopped. `SPEEDS`: the slowest and the fastest.
 - `timeChapters`, `findChapter`, `clampSecond`: the chapters of a `Recording` with their ends, and what lies where.
+- `openSound`: the one recording that is open in the app (`OpenSound`), for its opener and for the bar; `replace` closes it.
 - `enginePlayer`: the manifest.
 
 ## Hears and sends

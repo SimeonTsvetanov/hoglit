@@ -1,21 +1,24 @@
-// The one recording that is open. There is never a second one, or two voices would speak at once.
-import { createSubscribers, type ModuleContext, type Result } from "@app/core/contracts";
+// The recording that this module has opened. That it is open, and that there is only one, `openSound` of engine.player keeps:
+// the sound goes on when the screen is closed, and the bar at the lower edge shows it then.
+import type { ModuleContext, Result } from "@app/core/contracts";
+import { openSound } from "@app/engines/player";
 import { useSyncExternalStore } from "react";
+import { showBar } from "../../shell/layers/index.ts";
 import { Listening, type ListeningView } from "./listening.ts";
 import { openRecording } from "./open-recording.ts";
 
-const subscribers = createSubscribers((cause) => {
-  console.error("A function given to subscribe of the open recording failed. Repair it:", cause);
-});
-let open: Listening | undefined;
 /** Counts the calls, because a recording that was opened late may not take the place of a later one. */
 let calls = 0;
 
-function setOpen(next: Listening | undefined): void {
-  open?.close();
-  open = next;
-  subscribers.callAll();
-}
+/** The shell has a place for the bar as long as a recording is open, whoever closes it. */
+openSound.subscribe(() => {
+  showBar(openSound.current() !== undefined);
+});
+
+const current = (): Listening | undefined => {
+  const open = openSound.current();
+  return open instanceof Listening ? open : undefined;
+};
 
 /** Opens the recording of a book, unless it is open. What was open before is closed. */
 export async function startListening(
@@ -24,28 +27,32 @@ export async function startListening(
 ): Promise<Result<void>> {
   calls += 1;
   const call = calls;
-  if (open?.opened.edition.id === bookId) return { ok: true, value: undefined };
-  setOpen(undefined);
+  if (current()?.opened.edition.id === bookId) return { ok: true, value: undefined };
+  openSound.replace();
   const opened = await openRecording(context, bookId);
   if (!opened.ok) return opened;
-  if (call === calls) setOpen(new Listening(context, opened.value));
+  if (call === calls) openSound.replace(new Listening(context, opened.value));
   return { ok: true, value: undefined };
 }
 
-/** Closes the recording that is open, also one that is still on its way. */
-export function stopListening(): void {
+/**
+ * The screen is gone. The sound goes on, or waits in the bar. One that was never heard is closed, also when it is still on its
+ * way, and so is every one in an app without the bar, where nobody could stop it.
+ */
+export function leaveListening(hasBar: boolean): void {
   calls += 1;
-  if (open !== undefined) setOpen(undefined);
+  if (!hasBar || current()?.wasHeard !== true) openSound.replace();
+  else current()?.keepNow(); // the shelf comes into sight, and says where the listener is
 }
 
 /** Closes the recording of a book that has left the shelf: no sound goes on without its book. */
 export function silenceBook({ bookId }: { readonly bookId: string }): void {
-  if (open?.opened.edition.bookId === bookId) stopListening();
+  if (openSound.current()?.about.bookId === bookId) openSound.replace();
 }
 
 /** Returns the open recording, and draws the component again when another one is opened. */
 export function useOpenRecording(): Listening | undefined {
-  return useSyncExternalStore(subscribers.add, () => open);
+  return useSyncExternalStore(openSound.subscribe, current);
 }
 
 /** Returns what a recording does now, and draws the component again with each change: a few times a second while it plays. */

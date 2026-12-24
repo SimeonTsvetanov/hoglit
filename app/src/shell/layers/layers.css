@@ -19,6 +19,7 @@
 @layer layout {
   .layers {
     --page-safe-top: var(--safe-top);
+    position: relative;
     display: flex;
     flex-direction: column;
     block-size: 100%;
@@ -63,6 +64,35 @@
     &[data-page="right"] {
       background-position: 100% 0;
     }
+  }
+  /* The bar below the screens (ui/bottom-bar.tsx). Its page ends above it, and its ground goes on behind it. */
+  .layers-page[data-bar],
+  .layers-bar {
+    --bar-height: 4rem;
+    --bar-room: calc(var(--bar-height) + var(--space-3) + max(var(--space-3), var(--safe-bottom)));
+  }
+  .layers-page[data-bar] {
+    box-sizing: border-box;
+    padding-block-end: var(--bar-room);
+  }
+  /* The bar keeps away from the edge of the phone; the screen above it has no such edge. */
+  .layers-page[data-bar] > * {
+    --safe-bottom: 0px;
+  }
+  /* It lies on the water, as deep as below the shelf: there both are one. */
+  .layers-bar:not([hidden]) {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    block-size: var(--bar-room);
+    padding: var(--space-3) max(var(--space-4), var(--safe-right)) 0
+      max(var(--space-4), var(--safe-left));
+    background: var(--look-water-deep);
+    container: bar / inline-size;
+  }
+  .layers-page[data-screen^="alert."] {
+    z-index: 2;
   }
   /* An alert leaves what lies below it in sight, but shaded: the reader sees what the question is about. The shadow carries
      the shade beyond the page: to the other page, the hinge and the notes. */
@@ -205,6 +235,63 @@
   .start-note {
     padding: var(--space-5);
     animation: layers-appear 0s 10s both;
+  }
+  /* A step (ui/step.tsx) fills its page: the picture takes the room that is left, and what leads on is where the thumb is. */
+  .screen-step {
+    display: flex;
+    flex-direction: column;
+
+    & > .water {
+      /* The water goes on below the buttons, to the edge of the page. */
+      --water-above: 5rem;
+      flex: 1 0 auto;
+      min-block-size: 0;
+    }
+    /* On a small phone a heading of three lines would push the buttons out of sight. */
+    & .screen-title {
+      font-size: max(var(--text-lead), min(var(--text-title), 6cqb));
+    }
+  }
+  /* A step that another module draws. */
+  .part:has(> [data-step]) {
+    block-size: 100%;
+  }
+  .screen-progress,
+  .screen-lead {
+    margin: 0;
+    color: var(--look-soft);
+    text-wrap: balance;
+  }
+  .screen-progress {
+    margin-block-end: var(--space-2);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+  .screen-lead {
+    margin-block-start: var(--space-2);
+  }
+  .screen-picture {
+    flex: 1000 0 auto; /* all of the room, and the water only what it needs */
+    display: grid;
+    align-content: end;
+  }
+  .screen-ways {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-start: auto;
+  }
+  /* Beside each other where both have room, else one below the other. */
+  .screen-other-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+
+    /* Words alone: a step has one main way. */
+    & > .button {
+      flex: 1 1 0;
+      background: none;
+      box-shadow: none;
+    }
   }
   .layers-note {
     padding: var(--space-4) var(--space-5);

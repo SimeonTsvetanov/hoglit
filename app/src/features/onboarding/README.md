@@ -1,33 +1,30 @@
 # feature.onboarding
 
 ## What it is for
-The first run: what a new reader sees once, before the shelf. It asks for the language and leads to the privacy page;
-the hedgehog and the first book follow in wave 1. It is also the example of a feature: read its files in this order.
+The first run: what a new reader sees once, before the shelf, one thing at a time: the language, with the way to the privacy
+page; the name of the hedgehog; the first book, or "Later". An app that ends in the middle goes on at the same step. It is also
+the example of a feature.
 
 ## Its door
 `app/src/features/onboarding/index.ts`: `featureOnboarding`, the manifest, and `FIRST_RUN`, the kind of record it owns. No
 other module imports them: the app takes the manifest, `pnpm generate` and the tests of the storage read both.
 
-| File | Holds |
-|---|---|
-| `module.ts` | the manifest: all that joins the feature to the app |
-| `words.ts`, `words/` | its texts |
-| `first-run.ts` | what it keeps |
-| `choose-opening.ts` | when the first run comes |
-| `ui/first-run-screen.tsx` | its screen |
-| `ui/language-section.tsx` | its section in Settings, which the first run shows too |
+`module.ts` joins it to the app, `first-run.ts` is what it keeps, `choose-opening.ts` says when the first run comes, `use-steps.ts`
+which steps there are, where the reader is, and Back. `ui/first-run-screen.tsx` draws them, `ui/language-section.tsx` the section
+in Settings, which the first run shows too.
 
 ## Hears and sends
-Nothing yet. It will send `companion.renamed` when the reader names the hedgehog.
+Nothing. The name belongs to `feature.companion`: it draws that step and sends `companion.renamed`.
 
 ## Data it owns
-The kind `firstRun`: one record, `app`, written when the reader leaves the first run. The language belongs to `shell.words`.
+The kind `firstRun`: one record, `app`, written at every step and when the reader is through. The language belongs to `shell.words`.
 
 ## Switches
 Release: the app opens straight into the library, and Settings has no language section. It is free.
 
 ## How to extend it
-**A new step of the first run** is a component that `ui/first-run-screen.tsx` shows after the language.
+**A new step of the first run** is a name in `use-steps.ts` and a component in `ui/first-run-screen.tsx`, drawn with `Step` of
+`shell.layers`. **One that another module draws** comes from a slot, as `first-run.name` does; without that module it is not there.
 **A feature like this one** is a folder like this one and its two lines in `app/src/modules.ts`. A screen is a line in `slots`,
 a section in Settings the line `settings`. A kind of record needs a storage step: `platform.storage`, "A new kind".
 **A language** is its word file here and its line in `words.ts`, as in every module. Here it also needs its name: a key in

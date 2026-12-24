@@ -6,6 +6,7 @@ import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createWebWindow } from "@app/platform/window/web";
 import { createAppVersions } from "./shell/layers/index.ts";
+import { SHARED_FILES } from "./shared-files.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
 import { VERSION_MESSAGES } from "./version-messages.ts";
@@ -26,7 +27,7 @@ const versions =
 
 await showApp(
   await startApp({
-    files: createWebFiles(),
+    files: createWebFiles(SHARED_FILES),
     keys: createWebKeys(),
     media: createWebMedia(),
     storedFiles: createPrivateFolder(),

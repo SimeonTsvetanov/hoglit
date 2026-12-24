@@ -1,0 +1,158 @@
+/* The bar that shows what is playing (now-bar.tsx). Its place and its height come from shell.layers. */
+@layer components {
+  .now-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: var(--bar-height);
+    max-inline-size: 34rem;
+    margin-inline: auto;
+    padding-inline: var(--space-2) var(--space-3);
+    border-radius: calc(var(--bar-height) / 2);
+    background: var(--look-main);
+    box-shadow: var(--look-shadow-main);
+    color: var(--look-on-main);
+
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  .now-bar-open,
+  .now-bar-button {
+    min-inline-size: var(--size-target);
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--look-corner-panel);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      opacity: 0.7;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-on-main);
+      outline-offset: -5px;
+    }
+  }
+
+  .now-bar-open {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    padding-inline-start: var(--space-2);
+    font: 600 var(--text-small) / 1.25 var(--look-font);
+    text-align: start;
+  }
+
+  .now-bar-button {
+    display: grid;
+    place-items: center;
+  }
+
+  .now-bar-cover {
+    flex: none;
+    position: relative;
+    inline-size: 2rem;
+    block-size: 3rem;
+    overflow: hidden;
+    border-radius: var(--look-corner-cover);
+
+    /* A book without a picture: the outline of a cover, in no colour that the shelf does not have. */
+    &:empty {
+      background: var(--look-cover-spine);
+      box-shadow: inset 0 0 0 2px currentColor;
+      opacity: 0.5;
+    }
+    & > img {
+      position: absolute;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+    & > .now-bar-fill {
+      object-fit: cover;
+      transform: scale(1.35);
+      filter: blur(5px) brightness(0.82);
+    }
+  }
+
+  .now-bar-words {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* One line each: a long title is whole in the player. */
+  .now-bar-title,
+  .now-bar-place,
+  .now-bar-chapter {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .now-bar-title {
+    font-weight: 800;
+  }
+
+  .now-bar-place:has(> .now-bar-left) {
+    display: flex;
+    gap: 0.35em;
+  }
+
+  .now-bar-left {
+    flex: none;
+  }
+  /* Between the two, and only when both are there. */
+  .now-bar-chapter:not(:empty) + .now-bar-left {
+    display: none;
+
+    &::before {
+      content: "· ";
+    }
+    /* A phone that is 380 wide, without the edges beside the bar. */
+    @container bar (width >= 340px) {
+      display: block;
+    }
+  }
+
+  .now-bar-line {
+    position: absolute;
+    inset-inline: calc(var(--bar-height) / 2);
+    inset-block-end: 0.3rem;
+    block-size: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    pointer-events: none;
+    --now-passed: 0;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: currentColor;
+    }
+    &::before {
+      transform: scaleX(var(--now-passed));
+      transform-origin: 0 50%;
+    }
+    /* The whole chapter, below what has passed. */
+    &::after {
+      opacity: 0.25;
+    }
+    @media (forced-colors: active) {
+      background: GrayText;
+      &::before {
+        background: ButtonText;
+      }
+    }
+  }
+}

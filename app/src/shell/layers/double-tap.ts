@@ -57,7 +57,9 @@ export function useDoubleTapGuard(): GuardedPresses {
     onMouseDownCapture: (event) => {
       // The element and not the name of the screen: for another book the same screen is drawn anew, as a new element.
       const met =
-        event.target instanceof Element ? event.target.closest("[data-screen], [data-note]") : null;
+        event.target instanceof Element
+          ? event.target.closest("[data-screen], [data-note], [data-step]")
+          : null;
       const tap = { at: event.timeStamp, x: event.clientX, y: event.clientY, met };
       isStopped.current = isStray(tap);
       // Here already, because the browser now moves the focus to what is pressed, and the new screen has it.

@@ -8,8 +8,8 @@ import { HINT } from "../../../app/src/features/reader/index.ts";
 /** The record of `feature.onboarding`, said once more: that module can be removed, and these pages work without it too. */
 const FIRST_RUN = defineRecord({
   name: "firstRun",
-  version: 3,
-  fields: { isDone: z.boolean() },
+  version: 17,
+  fields: { isDone: z.boolean(), step: z.optional(z.string()) },
 });
 
 /** Stores that the bands over the first book were shown. Without it they lie over the page for three seconds. */

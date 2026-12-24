@@ -13,7 +13,15 @@ export const featureOnboarding = defineModule({
   id: "feature.onboarding",
   wave: 1,
   what: "Language, meet the hedgehog, first free book",
-  needs: ["platform.storage", "shell.layers", "shell.look", "shell.words"],
+  needs: [
+    "platform.files",
+    "platform.storage",
+    "shell.import",
+    "shell.layers",
+    "shell.look",
+    "shell.registry",
+    "shell.words",
+  ],
   switchedOff: {
     by: ["release"],
     readerNotices: "The app opens straight into the library",

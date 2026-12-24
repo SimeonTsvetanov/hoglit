@@ -83,7 +83,7 @@ test("the records from before the first book still open, and stay as they are", 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Read and listen/ })).toBeVisible();
   await putRaw(page, OLD_RECORDS);
   await page.goto("about:blank"); // a reload would open the first run again, which this window has open
   await page.goto("/");

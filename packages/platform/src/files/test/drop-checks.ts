@@ -1,6 +1,6 @@
-// What a body promises about dropping.
+// What a body promises about dropping, and about whoever receives.
 import { assertEqual } from "@app/core/contracts/kit";
-import type { Delivery, FileReceiver } from "../port.ts";
+import type { Delivery, FileReceiver, GivenFile } from "../port.ts";
 import {
   describeFiles,
   type FilesCheck,
@@ -92,6 +92,22 @@ export const DROP_CHECKS: readonly FilesCheck[] = [
       assertEqual(hovers, [true, false], "What was heard after it was taken away");
       await drop([WALDEN]);
       assertEqual(hovers, [true, false, true, false], "What was heard after a drop");
+    },
+  ),
+  filesCheck(
+    "gives what one screen hands over to the receiver, and keeps it while there is none",
+    async ({ body }) => {
+      const bytes = new TextEncoder().encode(WALDEN.text);
+      const read: GivenFile["read"] = (from, to) =>
+        Promise.resolve({ ok: true, value: bytes.slice(from, to) });
+      const handOver = (): void => {
+        body.handOver([{ name: WALDEN.name, size: bytes.length, read }]);
+      };
+      handOver();
+      const { deliveries } = listenTo(body);
+      handOver();
+      const given: Described = { way: "pick", files: [WALDEN], refused: [] };
+      assertEqual(await describeAll(deliveries), [given, given], "The deliveries");
     },
   ),
   filesCheck(

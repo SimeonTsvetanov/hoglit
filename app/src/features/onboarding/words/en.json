@@ -1,10 +1,15 @@
 {
   "public.sentence": "The app speaks English and Bulgarian, and you can change the language at any time.",
-  "firstRun.title": "Welcome",
-  "firstRun.lead": "Choose a language.",
-  "firstRun.note": "You can change it later in Settings.",
+  "firstRun.title": "Read and listen.",
+  "firstRun.titleWithCompanion": "Read and listen. The hedgehog grows with you.",
+  "firstRun.progress": "Step {number} of {count}",
   "firstRun.privacy": "What the app keeps, and what reaches us",
   "firstRun.start": "Start",
+  "firstRun.next": "Next",
+  "book.title": "Which book first?",
+  "book.lead": "A book to read or an audiobook, from a file on this device.",
+  "book.add": "Add your first book",
+  "book.later": "Later",
   "language.title": "Language",
   "language.en": "English",
   "language.bg": "Български"

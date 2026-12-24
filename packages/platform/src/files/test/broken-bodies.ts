@@ -24,6 +24,7 @@ const NO_FILE = "refuses a link, a text and a picture from a page";
 const KEEPS = "never lets the window open what is dropped, whether or not anybody receives";
 const HOVERS = "says once that something is held over the window, and once that it is not any more";
 const NEWEST = "asks only the newest receiver, and the one before it again when it ends";
+const HANDED = "gives what one screen hands over to the receiver, and keeps it while there is none";
 const ENDS =
   "ends one receiver at a time, whichever it is, also one that was added twice or is ended twice";
 
@@ -183,7 +184,23 @@ const WRONG_ABOUT_DROPPING: readonly BrokenBody[] = [
         },
       };
     },
-    breaks: [NEWEST, ENDS],
+    breaks: [HANDED, NEWEST, ENDS],
+  },
+  {
+    fault: "forgets what is handed over while nobody receives",
+    breakIt: ({ handOver, receiveWith }) => {
+      let isAnyone = false;
+      return {
+        receiveWith: (receiver) => {
+          isAnyone = true;
+          return receiveWith(receiver);
+        },
+        handOver: (files) => {
+          if (isAnyone) handOver(files);
+        },
+      };
+    },
+    breaks: [HANDED],
   },
   {
     fault: "ends another receiver when one is ended twice",

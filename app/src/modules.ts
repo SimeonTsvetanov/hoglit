@@ -13,6 +13,7 @@ import { platformWindow } from "@app/platform/window";
 import { featureCompanion } from "./features/companion/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
+import { featureNowbar } from "./features/nowbar/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featurePlayer } from "./features/player/index.ts";
 import { featureReader } from "./features/reader/index.ts";
@@ -53,6 +54,7 @@ export const MODULES: readonly AppModule[] = [
   featureCompanion,
   featureHelp,
   featureLibrary,
+  featureNowbar,
   featureOnboarding,
   featurePlayer,
   featureReader,

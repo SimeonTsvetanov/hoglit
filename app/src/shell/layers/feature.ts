@@ -6,12 +6,21 @@ import type {
   ModuleContext,
   SettingsEntry,
 } from "@app/core/contracts";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 /** What the shell gives to every part it draws. */
 export interface PartProps {
   /** The context of the module the part belongs to. */
   readonly context: ModuleContext;
+}
+
+/** What a step of the first run gets that another module draws: `feature.onboarding` shows the way, the module the step. */
+export interface FirstRunStepProps extends PartProps {
+  /** Which step this is, in words. It stands above the heading. */
+  readonly progress: ReactNode;
+  /** Leads on, once the step has kept what it asked for. */
+  readonly onDone: () => void;
+  readonly onBack: () => void;
 }
 
 /** Loads a component that the shell can draw. */
@@ -97,8 +106,9 @@ export type FindHeldBack = (
 ) => Promise<HeldBackScreen | undefined>;
 
 /**
- * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, and what the hedgehog
- * shows on the shelf, beside the title, on top of the menu, and on the water below the months.
+ * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, what the hedgehog shows
+ * on the shelf, beside the title, on top of the menu, on the water below the months and in the first run, and the bar at the
+ * lower edge.
  */
 export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & {
   readonly "app.opening"?: LoadPart<ChooseOpening>;
@@ -107,6 +117,12 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "shelf.companion"?: LoadComponent;
   readonly "menu.companion"?: LoadComponent;
   readonly "stats.companion"?: LoadComponent;
+  /** A picture above the water of the first run. */
+  readonly "first-run.picture"?: LoadComponent;
+  /** The step of the first run in which the hedgehog gets its name. */
+  readonly "first-run.name"?: LoadPart<ComponentType<FirstRunStepProps>>;
+  /** What stands below the screens while `showBar` asks for it. It loads then, and not before. */
+  readonly "app.bar"?: LoadComponent;
 };
 
 /** A row of the menu that opens a screen of the shell. */

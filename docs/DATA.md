@@ -85,11 +85,12 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `firstRun`
 
-`FIRST_RUN` of `feature.onboarding`, version 3 · a record: only the latest state is kept
+`FIRST_RUN` of `feature.onboarding`, version 17 · a record: only the latest state is kept
 
 | Field | Present | Form |
 |---|---|---|
 | `isDone` | always | `{"type":"boolean"}` |
+| `step` | may be missing | `{"type":"string"}` |
 
 ## `hint`
 

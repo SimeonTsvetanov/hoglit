@@ -104,7 +104,7 @@ export function knownBook(id: string, title: string): readonly Cell[] {
 }
 
 /** As `feature.onboarding` keeps it: whoever has done the first run begins on the shelf. */
-const FIRST_RUN_DONE: Cell = cellOf("firstRun", { id: "app", version: 3, isDone: true });
+const FIRST_RUN_DONE: Cell = cellOf("firstRun", { id: "app", version: 17, isDone: true });
 
 /** The shelf of the prepared app. */
 export const shelfOf = (page: Page): Locator => page.locator('[data-screen="main.shelf"]');

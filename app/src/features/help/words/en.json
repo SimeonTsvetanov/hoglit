@@ -12,6 +12,8 @@
   "help.title": "Help",
   "help.add.title": "How do I add a book?",
   "help.add.text": "Press “Add” below the shelf and choose one or more files. The app opens books in the EPUB format and audiobooks in M4B or MP3. When an audiobook is many files, choose them together. On a computer you can also drop the files on the shelf.",
+  "help.share.title": "How do I add a book from another app?",
+  "help.share.text": "Put the app on the home screen first. On Android, with Chrome, press “Share” in the other app and choose Hoglit. On a computer, with Chrome or Edge, open the file with Hoglit. If Hoglit is not offered, as on an iPhone or iPad, save the file and press “Add” on the shelf.",
   "help.turn.title": "How do I turn the pages?",
   "help.turn.text": "Tap the right side of the page to go on, and its left edge to go back.",
   "help.bars.title": "Where are the buttons while I read?",

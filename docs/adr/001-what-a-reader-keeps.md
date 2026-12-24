@@ -59,7 +59,7 @@ the storage step.
 removes the record of a book that is off the shelf, and what a feature owns can be imported by nobody else.
 
 Two more settings and one more state are older than this page and stay as they are ([`DATA.md`](../DATA.md)): `language`,
-`personalSwitch` and `firstRun`.
+`personalSwitch` and `firstRun`. Since storage step 17 `firstRun` also says at which step a first run that is not done was left.
 
 Every record also has its `id` and its `version`, the number of the storage step that last changed its kind. The `1` in the
 samples below stands for a number that is taken when the step is merged. The samples belong together: one reader, one

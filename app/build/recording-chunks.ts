@@ -4,7 +4,7 @@ import { moduleFolder } from "../../scripts/shared/module-folders.ts";
 
 /** Where the code of a listener stands. The packages are music-metadata and what comes with it. */
 const PLACES = [
-  ...(["feature.player", "engine.player", "engine.audiofile"] as const).map(
+  ...(["feature.player", "feature.nowbar", "engine.player", "engine.audiofile"] as const).map(
     (id) => `/${moduleFolder(id)}/`,
   ),
   ..."music-metadata strtok3 token-types @tokenizer/token @borewit/text-codec media-typer obug win-guid ieee754"
@@ -41,4 +41,5 @@ export function namesToFetchAhead(_script: string, names: string[]): string[] {
 }
 
 /** Fits the address of each file that only a listener needs. The style files are named after their screens. */
-export const RECORDING_FILES = /^\/assets\/(recording-|(player-screen|chapters-sheet|choices)-)/;
+export const RECORDING_FILES =
+  /^\/assets\/(recording-|(player-screen|chapters-sheet|choices|now-bar)-)/;

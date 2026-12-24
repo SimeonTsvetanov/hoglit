@@ -1,0 +1,12 @@
+{
+  "public.sentence": "While an audiobook plays, a small bar keeps it at hand, wherever you are in the app.",
+  "bar": "Now playing",
+  "open": "Open the player: {title}, {place}",
+  "noTitle": "Audiobook",
+  "chapter": "Chapter {number}",
+  "left": "{time} left",
+  "failed": "The sound has stopped. Press here.",
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop and close the bar"
+}

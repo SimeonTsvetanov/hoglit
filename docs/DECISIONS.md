@@ -1877,3 +1877,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   level in the future says "about so many days with a book", of half an hour each, and promises no gift. (5) The hedgehog's screens
   and the months are one later part, and the word lists of all modules one file. · (3) three seconds before the shelf would delay
   opening a book. Not checked: a phone, a screen reader, Firefox, WebKit.
+- 2026-12-24 · Now bar, sharing, first run (S-034, W1-46, W1-51). (1) The bar stands on two pages too, below the right one. (2) A text that
+  is opened pauses the sound. (3) A shared file waits in a store of the browser until it is on the shelf, at most three starts. (4)
+  `companion.renamed` is sent by `feature.companion`, which draws the step of the name; `feature.onboarding` only leads. (5) Storage step 17:
+  the step at which a first run was left. · (1) S-034 leaves it out there for the home screen's own row, which comes in wave 4. (2) nobody
+  follows two books. (3) a file that ends the app must not do so for ever. (4) one owner of the name. Not checked: a phone (an installed app
+  offers sharing only after Chrome has renewed it), `file_handlers` on a real computer, a screen reader, Firefox, WebKit.

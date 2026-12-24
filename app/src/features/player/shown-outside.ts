@@ -3,7 +3,9 @@
 import type { ModuleContext } from "@app/core/contracts";
 import type { TimedChapter } from "@app/engines/player";
 import { type MediaCommands, type MediaDisplay, mediaPort } from "@app/platform/media";
+import type { Listening } from "./listening.ts";
 import type { OpenedRecording } from "./open-recording.ts";
+import { STEPS } from "./steps.ts";
 
 /** How far the sound is. */
 interface SoundState {
@@ -12,6 +14,33 @@ interface SoundState {
   /** Seconds of the whole recording. */
   readonly position: number;
   readonly speed: number;
+}
+
+/** The buttons outside of the app do what those on the screen do. */
+function commandsOf(listening: Listening): MediaCommands {
+  return {
+    play: () => {
+      listening.play();
+    },
+    pause: () => {
+      listening.pause();
+    },
+    goBack: () => {
+      listening.goBy(-STEPS.back);
+    },
+    goForward: () => {
+      listening.goBy(STEPS.forward);
+    },
+    previousChapter: () => {
+      listening.previousChapter();
+    },
+    nextChapter: () => {
+      listening.nextChapter();
+    },
+    goTo: (seconds) => {
+      listening.goTo(listening.current().chapter.startsAt + seconds);
+    },
+  };
 }
 
 /** Shows one recording from its first sound until `end`. */
@@ -24,11 +53,11 @@ export class ShownOutside {
   constructor(
     context: ModuleContext,
     opened: Pick<OpenedRecording, "book" | "cover">,
-    commands: MediaCommands,
+    listening: Listening,
   ) {
     this.#context = context;
     this.#opened = opened;
-    this.#commands = commands;
+    this.#commands = commandsOf(listening);
   }
 
   /** Shows a chapter, once there was a sound. */
