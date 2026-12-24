@@ -150,7 +150,7 @@
     & + .screen-content {
       padding-block-start: var(--space-2);
       /* What scrolls away fades below the heading: the ground is no single colour that could hide it. */
-      mask-image: linear-gradient(transparent, #000 var(--space-3));
+      mask-image: linear-gradient(transparent, var(--look-ink) var(--space-3));
     }
     & .screen-head {
       flex-wrap: nowrap;
