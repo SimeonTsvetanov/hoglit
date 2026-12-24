@@ -9,6 +9,9 @@ import { fillText } from "../fill-text.ts";
 import { libraryWords } from "../words.ts";
 import "./import-panel.css";
 
+/** The animation of `import-panel.css` that takes the answers away. */
+const LEAVING = "library-leave";
+
 interface ImportPanelProps {
   readonly view: ImportView;
   readonly onStop: () => void;
@@ -45,7 +48,10 @@ export function ImportPanel({
         <section
           className={`library-import${leaves ? " library-import--leaves" : ""}`}
           aria-labelledby={titleId}
-          onAnimationEnd={leaves ? onLeave : undefined}
+          onAnimationEnd={({ animationName }) => {
+            // A small book can be there before the panel has risen, and then that animation ends here too.
+            if (leaves && animationName === LEAVING) onLeave();
+          }}
         >
           <h2 id={titleId} className="library-import-title">
             {say("import.title")}

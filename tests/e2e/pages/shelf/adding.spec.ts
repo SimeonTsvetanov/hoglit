@@ -113,6 +113,9 @@ test("answers without a question leave by themselves, but not while somebody poi
   await pick(page, [sample("alice")]);
   await expect(answersOn(shelf)).toHaveCount(1);
   const panel = shelf.locator(".library-import");
+  // The panel rises when the import begins. When the book is there before that has ended, its end is told to the answers.
+  await panel.dispatchEvent("animationend", { animationName: "library-rise" });
+  await expect(answersOn(shelf)).toHaveCount(1);
   const finish = () =>
     panel.evaluate((element) => {
       const [leaving] = element.getAnimations();
