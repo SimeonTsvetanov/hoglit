@@ -105,6 +105,6 @@ test("a title that is cut on its cover can be read whole behind the dots beside 
 }) => {
   const shelf = await fillShelf(page, [{ id: "long", title: LONG_TITLE, language: "bg" }]);
   await expect(shelf.locator(".library-drawn-title")).toHaveText(/^Необикновените .*…$/);
-  await shelf.getByRole("button", { name: /^More/ }).click();
+  await shelf.getByRole("button", { name: /More$/ }).click();
   await expect(page.getByRole("alertdialog")).toContainText(LONG_TITLE);
 });

@@ -121,18 +121,16 @@ test("a sheet that is closed sinks, and takes no touch meanwhile", async ({ page
   await page.evaluate(() => {
     window.readerPage.openText();
   });
-  await expect(page.locator('[data-screen="sheet.text"] h1')).toBeVisible();
-  const sunk = page.evaluate(
-    () =>
-      new Promise<string | undefined>((resolve) => {
-        const seen = new MutationObserver(() => {
-          const panel = document.querySelector(".layers-leaving .sheet-panel");
-          if (panel !== null) resolve(getComputedStyle(panel).animationName);
-        });
-        seen.observe(document.body, { childList: true, subtree: true });
-      }),
-  );
+  await expect(page.locator('[data-screen="sheet.text"] h1')).toBeFocused(); // before that no key belongs to the sheet
+  // Waited for, because a key can overtake a script on its way to the page.
+  await page.evaluate(() => {
+    const seen = new MutationObserver(() => {
+      const panel = document.querySelector(".layers-leaving .sheet-panel");
+      if (panel !== null) document.body.dataset["sunkBy"] = getComputedStyle(panel).animationName;
+    });
+    seen.observe(document.body, { childList: true, subtree: true });
+  });
   await page.keyboard.press("Escape");
-  expect(await sunk).toBe("sheet-sink");
+  await expect(page.locator("body")).toHaveAttribute("data-sunk-by", "sheet-sink");
   await expect(page.locator(".layers-leaving")).toHaveCount(0);
 });

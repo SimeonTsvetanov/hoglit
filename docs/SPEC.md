@@ -226,7 +226,7 @@ growth once the file is on the device. The differences:
 | IN-1 | Picked or dropped file | `library` | yes | Every feature applies. KOReader Sync matches only a file identical to the one on the e-reader (fingerprint) | ARCH §6, KO §2.2 |
 | IN-2 | Shared in from another app | `library` | yes | As IN-1 | ARCH §4 `platform.files` |
 | IN-3 | Opened with the app | `library` | yes | As IN-1 | ARCH §4 `platform.files` |
-| IN-4 | A folder: added once, or watched in the Android app | `library` | yes | As IN-1; a watched folder exists on Android only | ARCH §7, §8 |
+| IN-4 | A folder: added once, or watched in the Android app | `library` | yes | As IN-1; a watched folder exists on Android only, and its books are read where they lie, without a copy | ARCH §7, §8 |
 | IN-5 | Downloaded from a catalogue | `catalogues` | yes | As IN-1; on the website through the relay or by hand (E-24) | P3, C6, ARCH §8 |
 | IN-6 | The first-run book | `onboarding` | yes, bundled | As IN-1; the English set also has free recordings, the Bulgarian set not yet | S6, NOW §3 |
 | IN-7 | Converted (Pro) | none | saved out of the app | The converter saves a file out; no source says the copy joins the shelf. It becomes a book only by IN-1 | ARCH §4 `feature.converter` |

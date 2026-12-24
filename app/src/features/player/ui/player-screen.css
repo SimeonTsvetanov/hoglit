@@ -37,6 +37,7 @@
     flex: 1 1 8rem;
     display: grid;
     place-items: center;
+    container-type: size; /* the drawn cover measures itself by it */
     min-block-size: 4.5rem;
 
     & > * {
@@ -68,7 +69,7 @@
 
   /* A sun between two hills, as on the covers that the shelf draws. */
   .player-cover-drawn {
-    block-size: min(100%, 20rem);
+    block-size: min(100cqb, 100cqi, 20rem);
     aspect-ratio: 1;
     background:
       radial-gradient(
@@ -142,6 +143,7 @@
     }
     .player-content {
       display: contents;
+      overflow: visible; /* without a box it cuts nothing, and the window checks read it here */
     }
     .player-cover {
       grid-area: cover;

@@ -1860,3 +1860,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-24 · With the first audiobook the first screen may have 145 KB of script instead of 135, the first visit 340 KB instead of 330,
   all later parts 950 KB instead of 750, because the room and the numbers over time come next. · Movement, keys and the ports of the sound brought the script to 139.8 KB, and every file of it
   is used; the player itself is a later part of 51 KB. · To win it back: the screens' answers to rare failures, zod in the first screen.
+- 2026-12-24 · The Android app is what everything is built towards, and its shell (T-22) comes right after the pieces of this evening. There
+  a reader can choose a folder of the phone for his books, and the app remembers it: what lies in it stands on the shelf, and is read from
+  there without a second copy. Without a chosen folder the app's own folder holds the books, as on the web. · The owner: books belong in a
+  folder on the device, not in the storage of a browser. · The web stays as it is (ADR 003), because Safari and Firefox have no such
+  folder. · A book whose file was moved or removed says so and keeps its place, its notes and its hours.
