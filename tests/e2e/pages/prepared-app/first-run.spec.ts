@@ -164,7 +164,7 @@ test.describe("a storage", () => {
     await button(page, "Български").click();
     // The language is there for now, and the note is already in it.
     await expect(firstRun(page).getByRole("alert")).toContainText("не може да запази");
-    await expect(firstRun(page).getByRole("alert")).toContainText("отворете отново");
+    await expect(firstRun(page).getByRole("alert")).toContainText("отвори отново");
     const warned = page.waitForEvent("console", (message) => message.type() === "warning");
     await button(page, "Старт").click();
     await expect(firstRun(page)).toHaveCount(0);

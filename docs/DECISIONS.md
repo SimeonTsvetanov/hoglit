@@ -1426,3 +1426,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   says so (E-07), are in W1-27.
   Not checked: a phone that freezes a window in the middle of an import. If its browser keeps the claim, other windows
   wait until that window goes on or is closed; the reader can stop the waiting.
+- 2026-12-24 · Every Bulgarian text of the app says "ти", as T-20 decided for its public page. Eight sentences that said
+  "вие" are changed. · Both stood side by side, at times in one failure and its next step.
+  Not checked: a reader has not read the texts.

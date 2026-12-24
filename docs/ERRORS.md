@@ -35,9 +35,9 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `BOOKS_NOT_ARRIVED` | `shell.import` | en | The app was closed while it was adding books. These did not arrive: {names}. | Add them again. What was added before is still there. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | bg | Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}. | Добави ги отново. Добавеното преди тях си е на място. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
-| `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Проверете връзката с интернет и заредете страницата отново. |
+| `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |
-| `PART_NOT_SHOWN` | `shell.layers` | bg | Тази част от приложението не се отвори. | Опитайте отново. Ако това не помогне, затворете приложението и го отворете отново. |
+| `PART_NOT_SHOWN` | `shell.layers` | bg | Тази част от приложението не се отвори. | Опитай отново. Ако това не помогне, затвори приложението и го отвори отново. |
 | `FORMAT_UNKNOWN` | `shell.registry` | en | The app cannot open this kind of file. | If it is a book, look for it as an EPUB file and add that one. |
 | `FORMAT_UNKNOWN` | `shell.registry` | bg | Приложението не може да отвори такъв файл. | Ако е книга, потърси я като EPUB файл и добави него. |
 | `FORMAT_OFF` | `shell.registry` | en | The part of the app that opens books of this kind is switched off. | The book is not lost. If you switched this part off in Settings, turn it on there. Otherwise see whether there is an update of the app. |
@@ -47,4 +47,4 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `SESSION_DAMAGED` | `shell.recorder` | en | The record of your last reading session is damaged and could not be kept. | You need to do nothing. What you read from now on is recorded as always. |
 | `SESSION_DAMAGED` | `shell.recorder` | bg | Записът на последното ти четене е повреден и не можа да се запази. | Не е нужно да правиш нищо. Това, което четеш оттук нататък, се записва както винаги. |
 | `WORDS_NOT_LOADED` | `shell.words` | en | Some texts did not load. | Check the connection and try again. |
-| `WORDS_NOT_LOADED` | `shell.words` | bg | Някои текстове не се заредиха. | Проверете връзката и опитайте отново. |
+| `WORDS_NOT_LOADED` | `shell.words` | bg | Някои текстове не се заредиха. | Провери връзката и опитай отново. |
