@@ -50,9 +50,16 @@ android {
     }
     lint {
         warningsAsErrors = true
+        textReport = true // into the log, which is all that can be read of a build of GitHub
         // Whether a newer version exists is for Dependabot to say; the build must not turn red overnight by itself.
         disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
+}
+
+// The libraries that are in the app, each with its version, in gradle.lockfile: app/build/licence-texts.ts reads there whose
+// licences the app has to show. The build stops when they are others.
+configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
 }
 
 dependencies {

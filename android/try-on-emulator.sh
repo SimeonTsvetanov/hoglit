@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Starts an emulator on a computer with the Android SDK, installs the debug build and runs the test of the installed app.
-# The build comes first: `./gradlew assembleDebug`. CI runs this as it stands: .github/workflows/android.yml.
+# Starts an emulator on a computer with the Android SDK, runs the test of the installed app and has a look at the trial.
+# The builds come first: `./gradlew assembleDebug assembleTrial`. CI runs this as it stands: .github/workflows/android.yml.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,6 +17,14 @@ timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)
 
 status=0
 pnpm e2e:android || status=$?
+
+# The trial is shrunk and the debug build is not, and nothing may look into it. So a look from outside: it starts and stays.
+"$ADB" install -r android/app/build/outputs/apk/trial/app-trial.apk
+"$ADB" shell am start -W -n com.hoglit.app.trial/com.hoglit.app.MainActivity
+sleep 15
+"$ADB" shell "mkdir -p /sdcard/hoglit && screencap -p /sdcard/hoglit/6-trial.png"
+"$ADB" shell pidof com.hoglit.app.trial || { echo "The trial has ended by itself." && status=1; }
+
 mkdir -p test-results/android
 "$ADB" pull /sdcard/hoglit test-results/android || true
 # What the app wrote into the log of the phone, for a run that failed.

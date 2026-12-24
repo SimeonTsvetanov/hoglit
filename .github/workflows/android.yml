@@ -49,7 +49,12 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: trial-key-1
-      - run: ./gradlew lintTrial assembleDebug assembleTrial --console=plain
+      - run: ./gradlew lintTrial assembleDebug assembleTrial --console=plain --continue
+        working-directory: android
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
+      - run: ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks --console=plain && cat app/gradle.lockfile
+        if: always()
         working-directory: android
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
@@ -60,7 +65,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: android/try-on-emulator.sh
-        timeout-minutes: 12
+        timeout-minutes: 15
       # Small pictures of the emulator in the log, on a branch only: nobody else sees them, and the log is the one place that
       # can be read without a phone. Cut a block out and decode it as Base64 to look at it.
       - if: always() && github.ref != 'refs/heads/main'
