@@ -31,6 +31,8 @@ export const SPECS_FOR_EVERY_BROWSER: readonly string[] = [
  * hardly more. Each use says what they still see. Not for a test that a browser cannot pass: that is an exception.
  */
 export const CHROMIUM_ALONE = "@chromium-alone";
+/** The mark of a test that a push does not wait for: `--grep-invert` leaves it out in ci.yml, and nightly.yml runs it. */
+export const AT_NIGHT = "@at-night";
 
 /** One run of `pnpm e2e`. */
 export interface RunSettings {

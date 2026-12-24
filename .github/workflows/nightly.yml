@@ -65,6 +65,23 @@ jobs:
         timeout-minutes: 5 # it asks a mirror that can hang
       - run: pnpm e2e
 
+  # Every screen in every language, look and window, in Chromium: a push sees the two hardest windows (matrix.spec.ts).
+  screens:
+    needs: changed
+    if: needs.changed.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # the limit only ends a run that hangs
+    env:
+      E2E_BROWSERS: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browser
+        timeout-minutes: 5 # it asks a mirror that can hang
+      - run: pnpm e2e --project matrix --grep @at-night
+
   # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
   # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
   scaffold:
@@ -81,7 +98,7 @@ jobs:
 
   # Reached only when all of the above are green, so a red commit is tried again each night until it is repaired.
   remember:
-    needs: [removal, browsers, scaffold]
+    needs: [removal, browsers, screens, scaffold]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

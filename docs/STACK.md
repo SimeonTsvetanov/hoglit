@@ -794,7 +794,7 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 | Check | Runs | Red means |
 |---|---|---|
 | `verify` | `pnpm verify`, then `pnpm licences:check` and `pnpm audit` | the step tells: the code is not right; or a package may not be used, or has a known weakness |
-| `browser`, in two halves | `pnpm e2e` in Chromium | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
+| `browser`, in two halves | `pnpm e2e` in Chromium, without the tests marked `@at-night` | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
 
 **A commit is checked once.** It is checked on its branch, and `main` then moves to the same commit. So on `main` the
 job `passed-before` first asks GitHub's API: did CI pass on this commit, in a run that a push to this repository

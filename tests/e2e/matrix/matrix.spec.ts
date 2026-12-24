@@ -4,7 +4,7 @@ import { APP_LANGUAGES } from "@app/core/contracts";
 import { MODULES } from "../../../app/src/modules.ts";
 import { listScreens } from "../../../app/src/shell/layers/index.ts";
 import { type Look, LOOKS } from "../../../app/src/shell/look/index.ts";
-import { CHROMIUM_ALONE } from "../support/run-settings.ts";
+import { AT_NIGHT, CHROMIUM_ALONE } from "../support/run-settings.ts";
 import { expect, test } from "../support/test.ts";
 import { TEST_WINDOWS, type TestWindow } from "../support/windows.ts";
 import { openScreen, setTextSize, SMALLEST_WINDOW } from "./open-screen.ts";
@@ -38,13 +38,24 @@ function isForEveryBrowser(language: string, look: Look, window: TestWindow): bo
   return look === LOOKS[0] || WINDOWS_FOR_EVERY_LOOK.has(window.name);
 }
 
+/** The windows that find nearly every fault of a drawing: the least room, and two pages with a hinge between them. */
+const WINDOWS_FOR_EVERY_PUSH: ReadonlySet<string> = new Set(["smallest phone", "open Fold"]);
+
+/** Says whether a push waits for a screen in this language and window. The whole matrix takes 14 minutes on GitHub. */
+function isForEveryPush(language: string, window: TestWindow): boolean {
+  return language === LONGEST_LANGUAGE && WINDOWS_FOR_EVERY_PUSH.has(window.name);
+}
+
 for (const language of APP_LANGUAGES) {
   test.describe(language, () => {
     test.use({ locale: language });
     for (const name of listScreens(MODULES)) {
       for (const look of LOOKS) {
         for (const window of TEST_WINDOWS) {
-          const tag = isForEveryBrowser(language, look, window) ? [] : [CHROMIUM_ALONE];
+          const tag = [
+            ...(isForEveryBrowser(language, look, window) ? [] : [CHROMIUM_ALONE]),
+            ...(isForEveryPush(language, window) ? [] : [AT_NIGHT]),
+          ];
           test(`${name}, ${look}, ${window.name}`, { tag }, async ({ page }) => {
             const screen = await openScreen(page, { name, window });
             await expect(page.locator("html")).toHaveAttribute("lang", language);

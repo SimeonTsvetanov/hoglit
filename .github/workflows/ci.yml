@@ -79,7 +79,8 @@ jobs:
         if: ${{ !cancelled() }}
 
   # Does it work in Chromium, the browser of the phone that most readers have? A job of its own, so that `pnpm verify` needs no
-  # browser on any computer, and in two halves, so that the answer comes in half the time. Firefox and WebKit answer at night.
+  # browser on any computer, and in two halves, so that the answer comes
+  # in half the time. At night follow Firefox, WebKit and the windows of the screen matrix that a push does not wait for.
   browser:
     needs: passed-before
     if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
@@ -88,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false # a red half says nothing about the other one, and both answers are wanted
       matrix:
-        projects: ["pages", "matrix shipped"] # as many minutes each; two shards of as many tests took 6 and 14
+        projects: ["pages", "matrix shipped"] # as many minutes each
     env:
       E2E_BROWSERS: chromium
     steps:
@@ -98,4 +99,4 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/browser
         timeout-minutes: 5 # it asks a mirror that can hang
-      - run: pnpm e2e --project ${{ matrix.projects }}
+      - run: pnpm e2e --project ${{ matrix.projects }} --grep-invert @at-night

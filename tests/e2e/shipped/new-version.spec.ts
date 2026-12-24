@@ -35,6 +35,10 @@ const markSame = (page: Page): Promise<void> =>
   });
 const expectSame = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-same", "yes");
 
+/** The versions of the app on the device. A part that loads later lies beside them, and is replaced when it changes itself. */
+const versionsKept = (page: Page): Promise<string[]> =>
+  page.evaluate(async () => (await caches.keys()).filter((store) => !store.includes(":part:")));
+
 /** Opens a screen in a new window. */
 async function openWindow(context: BrowserContext, address: string): Promise<Page> {
   const page = await context.newPage();
@@ -88,7 +92,7 @@ test.describe("a new version", () => {
     await third.getByRole("button", { name: "Settings 2" }).click();
     await expect(third.getByRole("heading", { name: "Settings 2" })).toBeVisible();
     // Nothing of the old version stays on the device.
-    expect(await third.evaluate(() => caches.keys())).toHaveLength(1);
+    expect(await versionsKept(third)).toHaveLength(1);
     server.close();
   });
 
@@ -109,7 +113,7 @@ test.describe("a new version", () => {
     expect(new URL(settings.url()).hash).toBe("#main.settings");
     for (const page of [shelf, settings]) {
       await expect(lineOf(page)).toHaveCount(0);
-      expect(await page.evaluate(() => caches.keys())).toHaveLength(1);
+      expect(await versionsKept(page)).toHaveLength(1);
     }
     expect(missing).toEqual([]);
 
