@@ -958,6 +958,12 @@ find app/src packages/*/src -path '*/words/en.json' | sed 'p;s/en\.json$/eo.json
 ```
 
 ```diff
++++ packages/engines/src/**/words.ts
+   bg: () => import("./words/bg.json"),
++  eo: () => import("./words/eo.json"),
+```
+
+```diff
 +++ packages/core/src/contracts/module.ts
      bg: () => import("./words/bg.json"),
 +    eo: () => import("./words/eo.json"),
