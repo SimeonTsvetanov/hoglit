@@ -1,10 +1,11 @@
-// The shell notes, above the pages: what went wrong while no screen was waiting, a book that is missing, a new version of the
-// app. A note of a reader is something else: it belongs to a book.
+// The shell notes, above the pages: what went wrong while no screen was waiting, a book that did not open, a new version of
+// the app. A note of a reader is something else: it belongs to a book.
 import type { Failure } from "@app/core/contracts";
 import type { ReactNode } from "react";
-import { closeMissingBookNote, useOpenScreens } from "../address.ts";
+import { closeBookNote, useOpenScreens } from "../address.ts";
 import type { NewVersion } from "../app-versions.ts";
 import { BackgroundFailures } from "./background-failures.tsx";
+import { HeldBackNote } from "./held-back-note.tsx";
 import { MissingBookNote } from "./missing-book-note.tsx";
 import { NewVersionNote } from "./new-version-note.tsx";
 import type { NotePlace } from "./quiet-note.tsx";
@@ -23,11 +24,12 @@ export function ShellNotes({
   isReading,
   ...place
 }: ShellNotesProps): ReactNode {
-  const { isBookMissing } = useOpenScreens();
+  const { isBookMissing, heldBack } = useOpenScreens();
   return (
     <>
       <BackgroundFailures {...place} failures={failures} />
-      <MissingBookNote {...place} isShown={isBookMissing} onClose={closeMissingBookNote} />
+      <MissingBookNote {...place} isShown={isBookMissing} onClose={closeBookNote} />
+      <HeldBackNote {...place} heldBack={heldBack} onClose={closeBookNote} />
       <NewVersionNote {...place} newVersion={newVersion} isReading={isReading} />
     </>
   );

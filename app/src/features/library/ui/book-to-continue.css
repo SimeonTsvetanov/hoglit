@@ -4,8 +4,7 @@
     display: grid;
     --cover-width: min(9rem, 40cqi);
     grid-template-columns: var(--cover-width) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-4) var(--space-5);
     max-inline-size: 36rem;
     scroll-margin-block-end: var(--library-covered-height);
 
@@ -30,13 +29,36 @@
     /* Beside a long title it stays at the top, where the first window shows it. */
     align-self: start;
     transform: rotate(-4deg);
+
+    /* Beside the words and the button. Both stand at the line between their two rows, so together in the middle of it. */
+    @container page (width >= 22.5rem) {
+      grid-row: span 2;
+    }
   }
 
   .library-continue-words {
+    align-self: center;
     overflow-wrap: anywhere;
+
+    @container page (width >= 22.5rem) {
+      align-self: end;
+    }
 
     & > * {
       margin: 0;
+    }
+  }
+
+  /* On a narrow page it stands below the cover: beside it the longest word on the button would be broken in two. */
+  .library-continue-action {
+    grid-column: 1 / -1;
+    justify-self: start;
+
+    @container page (width >= 22.5rem) {
+      grid-column: 2;
+    }
+    & > button {
+      scroll-margin-block-end: var(--library-covered-height);
     }
   }
 

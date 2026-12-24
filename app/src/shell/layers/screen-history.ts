@@ -1,10 +1,10 @@
 // The list of open screens. The address names them from bottom to top (open-screen.ts), so that a reload and a link work.
 // The browser's history closes them one by one and remembers their books (history-entries.ts).
 import { createSubscribers } from "@app/core/contracts";
-import type { ScreenName } from "./feature.ts";
+import type { HeldBackScreen, ScreenName } from "./feature.ts";
 import { createHistoryEntries, type HistoryWindow } from "./history-entries.ts";
 import type { FindMissingBooks } from "./missing-books.ts";
-import { keyOf, NO_BOOK, type OpenScreen, withoutMissingBooks } from "./open-screen.ts";
+import { keyOf, NO_BOOK, type OpenScreen, withoutBooks } from "./open-screen.ts";
 
 /** The screens the reader has opened and not closed. */
 export interface OpenScreens {
@@ -14,6 +14,8 @@ export interface OpenScreens {
   readonly newest: ScreenName | undefined;
   /** A screen did not open, because its book is not on the shelf. The reader is told until something opens or closes. */
   readonly isBookMissing: boolean;
+  /** The screen that the app has not opened by itself. The reader is told as long. */
+  readonly heldBack: HeldBackScreen | undefined;
 }
 
 /** The open screens of one page. */
@@ -26,7 +28,7 @@ export interface ScreenHistory {
   readonly open: (name: ScreenName, bookId?: string) => void;
   /** Closes a screen, wherever it lies. */
   readonly close: (name: ScreenName) => void;
-  /** Takes away the note that a book is missing. */
+  /** Takes away the note about a book that did not open. */
   readonly closeNote: () => void;
   /** Asks `tidy` again, because its answer has changed: what may no longer be open is closed. */
   readonly tidyUp: () => void;
@@ -39,6 +41,8 @@ interface ScreenHistoryOptions {
   readonly first: readonly OpenScreen[];
   /** Whether a screen is missing among them because its book is not on the shelf. */
   readonly isBookMissing: boolean;
+  /** The screen that stays closed, and that the reader is told of. */
+  readonly heldBack: HeldBackScreen | undefined;
   /** Leaves out what cannot be open and puts the rest in order, from bottom to top. */
   readonly tidy: (screens: readonly OpenScreen[]) => readonly OpenScreen[];
   readonly findMissingBooks: FindMissingBooks;
@@ -49,13 +53,21 @@ interface Change {
   /** The screen the reader asked for. Without it, the uppermost new one is the newest. */
   readonly opened?: ScreenName;
   readonly isBookMissing?: boolean;
+  readonly heldBack?: HeldBackScreen | undefined;
 }
+
+const NOTHING_OPEN: OpenScreens = {
+  screens: [],
+  newest: undefined,
+  isBookMissing: false,
+  heldBack: undefined,
+};
 
 /** Returns what is open after a change, or the same object when nothing opens, closes or shows another book. */
 function nextOf(
   before: OpenScreens,
   screens: readonly OpenScreen[],
-  { opened, isBookMissing = false }: Change,
+  { opened, isBookMissing = false, heldBack }: Change,
 ): OpenScreens {
   const known = before.screens.map(keyOf);
   const added = opened ?? screens.findLast((screen) => !known.includes(keyOf(screen)))?.name;
@@ -63,8 +75,9 @@ function nextOf(
   const isSame =
     newest === before.newest &&
     isBookMissing === before.isBookMissing &&
+    heldBack === before.heldBack &&
     screens.map(keyOf).join("/") === known.join("/");
-  return isSame ? before : { screens, newest, isBookMissing };
+  return isSame ? before : { screens, newest, isBookMissing, heldBack };
 }
 
 function reportSubscriber(cause: unknown): void {
@@ -79,12 +92,12 @@ function reportSubscriber(cause: unknown): void {
 export function createScreenHistory({
   browser,
   first,
-  isBookMissing: beginsWithoutBook,
   tidy,
   findMissingBooks,
+  ...toldAtFirst
 }: ScreenHistoryOptions): ScreenHistory {
   const subscribers = createSubscribers(reportSubscriber);
-  let shown: OpenScreens = { screens: [], newest: undefined, isBookMissing: false };
+  let shown = NOTHING_OPEN;
   /** The books that `open` was given, in this order. */
   const openedBooks: string[] = [];
 
@@ -98,7 +111,7 @@ export function createScreenHistory({
     onArrive: (screens) => {
       const tidied = tidy(screens);
       // That nobody has named a book is known without asking, so its screen is never drawn.
-      const named = withoutMissingBooks(tidied, new Set([NO_BOOK]));
+      const named = withoutBooks(tidied, new Set([NO_BOOK]));
       show(named, { isBookMissing: named.length < tidied.length });
       void closeMissingBooks();
     },
@@ -124,14 +137,14 @@ export function createScreenHistory({
     const inHand = new Set(openedBooks.slice(openedBefore));
     const gone = new Set([...missing].filter((bookId) => !inHand.has(bookId)));
     // `shown` is read a second time, after the wait: the reader may have opened or closed something.
-    const left = withoutMissingBooks(shown.screens, gone);
+    const left = withoutBooks(shown.screens, gone);
     if (left.length < shown.screens.length) show(left, { isBookMissing: true });
   }
 
   const without = (name: ScreenName): readonly OpenScreen[] =>
     shown.screens.filter((screen) => screen.name !== name);
 
-  show(begun, { isBookMissing: beginsWithoutBook });
+  show(begun, toldAtFirst);
   return {
     current: () => shown,
     subscribe: subscribers.add,
@@ -146,7 +159,7 @@ export function createScreenHistory({
       show(shown.screens);
     },
     tidyUp: () => {
-      show(shown.screens, { isBookMissing: shown.isBookMissing });
+      show(shown.screens, shown); // with its notes, which only a screen that opens or closes takes away
     },
   };
 }

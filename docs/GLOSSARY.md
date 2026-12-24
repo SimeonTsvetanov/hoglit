@@ -84,7 +84,7 @@ One line per name; a name used in several layers has one line that covers them a
 | pro | `feature.pro` | what Pro gives, buy, restore |
 | profile | `platform.profile`, `feature.profile`, `edge.profile` | what our server keeps for a signed-in reader under a scrambled account number: the app's side, the screen, the server's side |
 | readaloud | `feature.readaloud` | the Listen button when there is no audiobook |
-| reader | `feature.reader` | the reading screen. In the other documents "the reader" is also the person who uses the app |
+| reader | `feature.reader` | the reading screen: the page of a book, turned with a tap. In the other documents "the reader" is also the person who uses the app |
 | readlisten | `feature.readlisten` | Read ⇄ Listen: one place for a book and its audiobook |
 | recorder | `shell.recorder` | writes every reading fact in the background, whether or not a screen shows it |
 | registry | `shell.registry` | the list of modules and their switches; loads a module when first needed |
@@ -161,6 +161,7 @@ The words after the dot, for a new event to reuse:
 | position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |
 | note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §5, EVENTS |
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
+| reading | one book from the moment its screen opens until it closes: opening it, turning, keeping the place. Not a session, which counts the time and is a record. On the shelf `Reading` says how far a book is read | `reading.ts` of `feature.reader`, `arrange-shelf.ts` |
 | session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
 | running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
@@ -247,7 +248,9 @@ The words after the dot, for a new event to reuse:
 | movement | something that code moves frame by frame, until it says that it is still; what the style files move is a transition | L11, `shell.motion` |
 | quiet numbers | one switch that hides minutes, days and the calendar | C2, W6 |
 | first screen | what is drawn when the app opens and nothing is remembered: the shelf, for a new reader under the first run. Its script has a limit | PLAN §9.4 |
-| shell note | a message above the pages that covers nothing: a failure that belongs to no screen, a missing book, a new version of the app. Not a note of the reader | `ui/shell-notes.tsx` of `shell.layers` |
+| shell note | a message above the pages that covers nothing: a failure that belongs to no screen, a missing book, a held-back book, a new version of the app. Not a note of the reader | `ui/shell-notes.tsx` of `shell.layers` |
+| mark | the record `unshownBook`: this book is being opened and has shown no page yet. Not the marks of `engine.marks` | `mark-unshown.ts` of `feature.reader` |
+| held-back book | a book whose opening ended the app last time (it filled the memory). The next start does not open it by itself: it shows the shelf, and a shell note with "Try again" | slot `app.held-back`; the mark is the record `unshownBook` of `feature.reader` |
 | start note | the text in the page for an app that does not open, in every language: `APP_NOT_STARTED` and a link that loads the page again. It is seen after 10 seconds, and the first drawing removes it | `app/build/start-note.ts` |
 | not-kept note | the page that stands in for a page of a later part which is not on the device yet: `PAGE_NOT_KEPT` in every language, and a link that tries again | `app/build/not-kept-note.ts` |
 | first run | what a new reader sees once, before the shelf: language, name the hedgehog, first book; `onboarding` in code. Until its three steps are built it is one screen with the language | S6, T-18 |

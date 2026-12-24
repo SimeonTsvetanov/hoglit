@@ -62,15 +62,14 @@ export function withoutRepeats(screens: readonly OpenScreen[]): readonly OpenScr
 }
 
 /**
- * Leaves out a screen whose book is not on the shelf, and all that lies over it: that was opened from there.
+ * Leaves out the lowest screen that shows one of these books, and all that lies over it: that was opened from there.
  *
  * @param screens - From bottom to top.
- * @param missing - The ids of the books that are not there.
  */
-export function withoutMissingBooks(
+export function withoutBooks(
   screens: readonly OpenScreen[],
-  missing: ReadonlySet<string>,
+  bookIds: ReadonlySet<string>,
 ): readonly OpenScreen[] {
-  const lowest = screens.findIndex(({ bookId }) => bookId !== undefined && missing.has(bookId));
+  const lowest = screens.findIndex(({ bookId }) => bookId !== undefined && bookIds.has(bookId));
   return lowest === -1 ? screens : screens.slice(0, lowest);
 }

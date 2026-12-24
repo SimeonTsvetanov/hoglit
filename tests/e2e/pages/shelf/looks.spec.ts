@@ -1,13 +1,14 @@
 // A full shelf before the checks of the screen matrix, which itself sees only an empty one: every colour of a drawn cover,
 // long titles, pictures, and the answers of an import.
+import { APP_LANGUAGES } from "@app/core/contracts";
 import { FIELD_COUNT } from "../../../../app/src/features/library/drawn-cover.ts";
 import { LOOKS } from "../../../../app/src/shell/look/index.ts";
 import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
 import { runChecks } from "../../matrix/run-checks.ts";
 import { DRAWING_CHECKS, loadBrowserChecks, SCREEN_CHECKS } from "../../matrix/screen-checks.ts";
 import { expect, test } from "../../support/test.ts";
-import { setWindow, TEST_WINDOWS } from "../../support/windows.ts";
-import { answersOn, letter, pick, sample } from "./given-files.ts";
+import { PHONE, setWindow, TEST_WINDOWS } from "../../support/windows.ts";
+import { answersOn, letter, pick, sample } from "../../support/given-files.ts";
 import { type BookToPut, fillShelf } from "./shelf.ts";
 
 const LONG_TITLE =
@@ -72,6 +73,32 @@ test.describe("a full shelf", () => {
     }
   }
 });
+
+for (const language of APP_LANGUAGES) {
+  test.describe(language, () => {
+    test.use({ locale: language });
+    // Not seen by the checks above: a broken word is no text that is cut.
+    for (const [window, textSize] of [
+      [SMALLEST_WINDOW.shape, 100],
+      [PHONE, 125],
+    ] as const) {
+      test(`the word on the button to go on is not broken, ${String(window.width)} px, text at ${String(textSize)} %`, async ({
+        page,
+      }) => {
+        await setWindow(page, window);
+        const place = { progress: 0.4, movedAt: 1 };
+        const shelf = await fillShelf(page, [{ id: "walden", title: "Walden", place }]);
+        await setTextSize(page, textSize);
+        const lines = await shelf.locator(".library-continue .button").evaluate((button) => {
+          const word = document.createRange();
+          word.selectNodeContents(button);
+          return word.getClientRects().length;
+        });
+        expect(lines).toBe(1);
+      });
+    }
+  });
+}
 
 test("a title that is cut on its cover can be read whole below it", async ({ page }) => {
   const shelf = await fillShelf(page, [{ id: "long", title: LONG_TITLE, language: "bg" }]);

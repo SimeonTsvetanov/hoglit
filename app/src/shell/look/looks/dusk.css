@@ -34,6 +34,10 @@
       inset 0 1.5px 0 rgba(255, 255, 255, 0.2), 0 14px 24px -14px rgba(40, 6, 30, 0.55);
     --look-panel: #3a1238;
     --look-alt-on-panel: rgba(255, 255, 255, 0.16);
+    /* The page of a book, as in the light of a lamp: darker than by day, and still light enough for black letters. Ours. */
+    --look-paper: #ead8c7;
+    --look-on-paper: #2a0d1c;
+    --look-soft-on-paper: #5c2f45;
     /* What an alert lays over everything beside it. Ours: the ink of this look is light and would brighten it. */
     --look-shade: rgba(14, 4, 18, 0.6);
     /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings

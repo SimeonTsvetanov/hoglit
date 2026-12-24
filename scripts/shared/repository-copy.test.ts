@@ -52,6 +52,12 @@ describe("the copy of a repository", () => {
     expect(readdirSync(copies)).toEqual([]);
   });
 
+  it("hides from a command that a test has started it, or a build would not be the one that ships", () => {
+    expect(process.env["NODE_ENV"]).toBe("test");
+    const { output } = runIn(folder, process.execPath, ["-p", "process.env.NODE_ENV"]);
+    expect(output).toBe("undefined\n");
+  });
+
   it("keeps everything a command prints, also more than the 1 MB that Node allows by itself", () => {
     const code = "process.stdout.write('x'.repeat(1_500_000))";
     const { status, output } = runIn(folder, process.execPath, ["-e", code]);

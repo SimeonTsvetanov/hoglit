@@ -1,6 +1,7 @@
 // Opens one screen of the app for tests, as a reader would find it.
 import type { Locator, Page } from "@playwright/test";
-import { expect } from "../support/test.ts";
+import type { ScreenName } from "../../../app/src/shell/layers/index.ts";
+import { goToScreen } from "../support/go-to-screen.ts";
 import { setWindow, TEST_WINDOWS, type TestWindow } from "../support/windows.ts";
 
 /** The test window with the least room. */
@@ -10,18 +11,33 @@ export const SMALLEST_WINDOW: TestWindow = TEST_WINDOWS.reduce((one, other) =>
 
 /** Which screen, and in which window. */
 interface ScreenToOpen {
-  readonly name: string;
+  readonly name: ScreenName;
   readonly window: TestWindow;
 }
 
-/** Opens a screen by its address and waits until its words, its part and its fonts are there. */
+/** Opens a screen of the app with every module awake, and waits until its words, its part and its fonts are there. */
 export async function openScreen(page: Page, { name, window }: ScreenToOpen): Promise<Locator> {
   await setWindow(page, window.shape);
-  await page.goto(`/app/#${name}`);
-  const screen = page.locator(`[data-screen="${name}"]`);
-  await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  const screen = await goToScreen(page, { app: "/app/", name });
   await waitForFonts(page);
+  await waitForAppearing(screen);
   return screen;
+}
+
+/** Longer than anything may move as a screen opens. What goes on after that is for the check "rest" to find. */
+const LONGEST_APPEARING_MS = 1000;
+
+/** Waits until all that fades or slides in with the screen stands there: nobody judges the colours of half a screen. */
+async function waitForAppearing(screen: Locator): Promise<void> {
+  await screen.evaluate(async (element, longest) => {
+    const appearing = element
+      .getAnimations({ subtree: true })
+      .filter(
+        ({ playState, effect }) =>
+          playState === "running" && Number(effect?.getComputedTiming().endTime) <= longest,
+      );
+    await Promise.allSettled(appearing.map(({ finished }) => finished));
+  }, LONGEST_APPEARING_MS);
 }
 
 /** Sets the size of all text, as the browser's own setting does, and waits for the fonts that new letters ask for. */

@@ -1,17 +1,19 @@
-// The check "covered": no text and no control lies under something else at the place where it is drawn.
+// The check "covered": no text, no control and no page of a book lies under something else at the place where it is drawn.
 import { readColour } from "./colour.ts";
-import { controlsOf, type Drawn, isDrawn, linesOf, nameOf, pointsIn } from "./drawn.ts";
+import { controlsOf, type Drawn, isDrawn, linesOf, nameOf, pagesOf, pointsIn } from "./drawn.ts";
 import { bringIntoView, keepScroll } from "./holders.ts";
 import { withStyle } from "./with-style.ts";
 
-/** Finds each text and control with something over it, and each control whose taps something else would catch. */
+/**
+ * Finds each text, control and page of a book with something over it, and each control whose taps something else would catch.
+ */
 export function findCovered(screen: Element): Promise<readonly string[]> {
   const controls = controlsOf(screen);
   const lines = linesOf(screen);
   return keepScroll(screen, async () => {
     const caught = new Map(controls.map((control) => [control, describeCaught(control)]));
     const covered = await withEverythingInReach(() =>
-      [...lines, ...controls].flatMap((drawn) => {
+      [...lines, ...controls, ...pagesOf(screen)].flatMap((drawn) => {
         const found = describeCovered(drawn);
         // What covers a control mostly catches its taps too: one sentence about it is enough.
         return found.length > 0 ? found : (caught.get(drawn) ?? []);
@@ -80,8 +82,8 @@ function findCover({ element, kind }: Drawn, point: DOMPoint): string | undefine
   // Not there at all: it is cut off at this point, which is for the check "cut" to say.
   const above = stack.slice(0, Math.max(own, 0));
   const cover = above.find((one) => {
-    // What a control holds is its own label. For a text, whatever lies over it is foreign.
-    if (kind === "control" && element.contains(one)) return false;
+    // What a control holds is its own label, and what a page holds is the book. For a text, whatever lies over it is foreign.
+    if (kind !== "line" && element.contains(one)) return false;
     // Something that comes twice stands below with its box and above with its ::before or ::after alone.
     return stack.lastIndexOf(one) > own ? paintsAround(one) : paintsAt(one, point);
   });

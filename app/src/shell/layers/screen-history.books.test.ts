@@ -183,6 +183,16 @@ describe("a book that is not on the shelf", () => {
     expect(isTold()).toBe(false);
   });
 
+  it("is told as long when it was held back, and only at the start", () => {
+    const heldBack = { name: "full.reader", bookId: "a1", title: "Walden" } as const;
+    const screens = start(new MadeUpBrowser(), [], heldBack);
+    screens.tidyUp();
+    expect(screens.current().heldBack).toBe(heldBack);
+    screens.open("full.reader", "a1");
+    screens.close("full.reader");
+    expect(screens.current().heldBack).toBeUndefined();
+  });
+
   it("does not take along what the reader has opened before the answer came", async () => {
     const page = open();
     page.browser.writeAddress("#full.reader");

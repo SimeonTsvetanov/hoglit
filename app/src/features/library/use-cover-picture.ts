@@ -11,7 +11,7 @@ export type CoverPicture = "waiting" | "none" | { readonly address: string };
 interface CoverPictureInUse {
   readonly picture: CoverPicture;
   /** Belongs on the box of the cover: the picture is opened when that comes near. */
-  readonly box: RefObject<HTMLDivElement | null>;
+  readonly box: RefObject<HTMLSpanElement | null>;
   /** Call it when the browser cannot draw the picture. */
   readonly giveUp: () => void;
 }
@@ -26,7 +26,7 @@ export function useCoverPicture(
 ): CoverPictureInUse {
   // The parts and not the object: that is a new one each time the shelf is read, and the picture is still the same.
   const { fingerprint, mediaType } = cover ?? {};
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLSpanElement>(null);
   const [picture, setPicture] = useState<CoverPicture>(
     fingerprint === undefined ? "none" : "waiting",
   );

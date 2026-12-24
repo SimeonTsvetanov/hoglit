@@ -19,6 +19,7 @@ export default defineConfig({
         "import/index.html",
         "layers/index.html",
         "prepared-app/index.html",
+        "reader/index.html",
         "recorder/index.html",
         "shelf/index.html",
         "sound-screen/index.html",

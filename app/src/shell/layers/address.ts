@@ -54,8 +54,8 @@ export function closeScreen(name: ScreenName): void {
   startedHistory().close(name);
 }
 
-/** Takes away the note that a book is missing. */
-export function closeMissingBookNote(): void {
+/** Takes away the note about a book that did not open: it is missing, or it was held back. */
+export function closeBookNote(): void {
   startedHistory().closeNote();
 }
 

@@ -1,9 +1,10 @@
-// What a person sees on a screen: lines of text, and controls. Everything a check looks at comes from here.
+// What a person sees on a screen: lines of text, controls, and the page of a book. Everything a check looks at comes from
+// here.
 
-/** One line of text, or one control, at the place where it is drawn. */
+/** One line of text, one control, or the page of a book, at the place where it is drawn. */
 export interface Drawn {
-  readonly kind: "line" | "control";
-  /** The control itself, or the element that holds the text. */
+  readonly kind: "line" | "control" | "page";
+  /** The control or the page itself, or the element that holds the text. */
   readonly element: Element;
   /** How a message calls it. */
   readonly name: string;
@@ -97,6 +98,19 @@ export function controlsOf(screen: Element): readonly Drawn[] {
       name: nameOf(element),
       box: () => element.getBoundingClientRect(),
     }));
+}
+
+/**
+ * Lists the pages of books that a screen shows. Their text stands in a frame that nobody can look into from here, so a check
+ * judges the page as one thing.
+ */
+export function pagesOf(screen: Element): readonly Drawn[] {
+  return [...screen.querySelectorAll("[data-book-pages]")].filter(isDrawn).map((element) => ({
+    kind: "page",
+    element,
+    name: "The page of the book",
+    box: () => element.getBoundingClientRect(),
+  }));
 }
 
 /** Says whether an element belongs to a control that cannot be used now. WCAG asks for no contrast there. */

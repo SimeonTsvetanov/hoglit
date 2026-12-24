@@ -22,6 +22,9 @@ const isUsable = <Kind extends Element>(element: Kind | null | undefined): eleme
  * A new screen takes it by itself, with its heading or, in an alert, with its first button (`use-frame.ts`). This hook
  * looks after the other cases.
  *
+ * A screen may move what had the focus while another one covered it, such as the cover of the book that was read just now.
+ * Drawn anew, it is another element: give it an `id`, and the focus finds it again.
+ *
  * @param shown - All screens, from bottom to top.
  * @param newest - The screen opened last. It can be closed by now.
  */
@@ -32,6 +35,11 @@ export function useScreenFocus(
   const ref = useRef<HTMLElement>(null);
   /** Screen → what had the focus in it. The screen that had it last stands last. */
   const lastUsed = useRef(new Map<Element, HTMLElement>());
+
+  function findLastUsed(screen: Element): HTMLElement | null | undefined {
+    const used = lastUsed.current.get(screen);
+    return used?.isConnected === false ? document.getElementById(used.id) : used;
+  }
 
   /** Lists where the focus can go, the best place first. */
   function findPlaces(): readonly HTMLElement[] {
@@ -44,7 +52,7 @@ export function useScreenFocus(
     );
     return [...loading, ...used, ...fromTheTop]
       .flatMap((screen) => [
-        lastUsed.current.get(screen),
+        findLastUsed(screen),
         screen.querySelector<HTMLElement>("h1"),
         screen.querySelector<HTMLElement>("[data-part]"), // while the screen loads, only its place can take it
       ])

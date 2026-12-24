@@ -7,7 +7,7 @@ import {
   NO_BOOK,
   type OpenScreen,
   readAddress,
-  withoutMissingBooks,
+  withoutBooks,
   withoutRepeats,
   writeAddress,
 } from "./open-screen.ts";
@@ -62,7 +62,7 @@ it("a screen that is there twice stands where it was first and shows the later b
   expect(withoutRepeats(screens).map(keyOf)).toEqual(["full.reader:b2", "main.a"]);
 });
 
-describe("withoutMissingBooks", () => {
+describe("withoutBooks", () => {
   it.each([
     ["leaves everything when no book is missing", "a1", "b2", 4],
     ["takes the screen and what lies over it", "gone", "b2", 1],
@@ -74,7 +74,7 @@ describe("withoutMissingBooks", () => {
       { name: "sheet.menu" },
       { name: "alert.ask", bookId: askedBookId },
     ];
-    expect(withoutMissingBooks(screens, new Set(["gone"]))).toEqual(screens.slice(0, left));
+    expect(withoutBooks(screens, new Set(["gone"]))).toEqual(screens.slice(0, left));
   });
 });
 

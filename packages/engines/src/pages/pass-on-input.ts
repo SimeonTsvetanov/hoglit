@@ -53,6 +53,21 @@ export function passOnInput({ paginator, host, onTap }: InputPath): (frame: Docu
   };
 }
 
+/**
+ * Lets Tab stop in the frame only while something there answers a key by itself. Else the focus would go into the frame, where
+ * nobody can see it. A tap still brings it there, and the keys go on to the app from there too.
+ */
+export function chooseTabStop(frame: Document): void {
+  const element = frameOf(frame);
+  if (element === undefined) return;
+  element.tabIndex = frame.querySelector(ANSWERS_ITSELF) === null ? -1 : 0;
+}
+
+/** Returns the element of the app in which a frame stands. */
+function frameOf({ defaultView }: Document): HTMLElement | undefined {
+  return (defaultView?.frameElement as HTMLElement | null | undefined) ?? undefined; // because it is an <iframe>
+}
+
 /** Hears taps in the frame itself. */
 function listenInFrame(frame: Document, answerTap: AnswerTap): void {
   // On the root element and not on the document: by its source, Playwright's WebKit makes a click of a finger only over an
@@ -60,7 +75,7 @@ function listenInFrame(frame: Document, answerTap: AnswerTap): void {
   frame.documentElement.addEventListener("click", ({ clientX, target }) => {
     if (hasSelection(frame)) return;
     // The frame is as wide as all pages together and moves under the window, so its own left edge is far outside.
-    const frameLeft = frame.defaultView?.frameElement?.getBoundingClientRect().left ?? 0;
+    const frameLeft = frameOf(frame)?.getBoundingClientRect().left ?? 0;
     answerTap(target as Element, frameLeft + clientX); // because a click always lands on an element
   });
 }

@@ -103,6 +103,8 @@ const endNextTransactionAfter = (page: Page, method: "put" | "delete") =>
     methods[name] = function (this: IDBObjectStore, ...given) {
       methods[name] = original;
       const request = original.apply(this, given);
+      // A browser can still end a transaction that was told to finish. A script cannot, so here nobody tells it that.
+      this.transaction.commit = () => undefined;
       // After the answer of the last request, when only the end of the transaction can still tell.
       request.addEventListener("success", () => {
         this.transaction.abort();

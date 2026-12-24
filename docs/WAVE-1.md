@@ -187,7 +187,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-13, W1-20, W1-21, answer 12
 ### W1-28 · `feature.reader`, first slice: read
 - Goal: a tap on a cover opens the book at its place; turn, close, come back (Sofia Sans until W1-37)
-- Files: `app/src/features/reader/*`, `app/src/features/library/*`, `tests/e2e/support/*`, `tests/e2e/matrix/*`, `tests/e2e/removed/*`, `tests/e2e/shipped/*`
+- Files: `app/src/features/reader/*`, `app/src/features/library/*`, `tests/e2e/support/*`, `tests/e2e/matrix/*`, `tests/e2e/removed/*`, `tests/e2e/shipped/*`, `app/src/shell/layers/*`, `packages/platform/src/storage/*`
 - Reading list: RLF §2; SPEC S-007, S-008, S-014
 - Acceptance: taps at 10 and 80 % turn, the turn shows in the next frame · closed, killed, reopened: the same first sentence · a book that does not open says why and offers the way back · the reader stands in the matrix with a prepared book, and a covered line on its page fails · no address opens a screen of the layer `full` (W1-58), so the matrix, `removed/` and `shipped/security-policy` open that book by a press
 - Depends on: W1-23, W1-27
@@ -225,7 +225,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: the middle tap shows the bars over the text; the three bands show once
 - Files: `app/src/features/reader/*`, `packages/platform/src/storage/steps/*`
 - Reading list: S2; RLF §2; SPEC S-008 to S-010, E-16; canvas RdBars, RdHint
-- Acceptance: AC-06 · AC-07, with the buttons of answer 6; the positions of all lines are compared, by a helper that later sheets use · the chapter line has a tick per chapter, none in a book without chapters · the hint does not return after a kill, and a screen reader hears it once
+- Acceptance: AC-06 · AC-07, with the buttons of answer 6; the positions of all lines are compared, by a helper that later sheets use · the chapter line has a tick per chapter, none in a book without chapters · the hint does not return after a kill, and a screen reader hears it once · a screen reader on a phone turns the page both ways with buttons that have a name: it cannot tap at an edge
 - Depends on: W1-33, answer 6
 ### W1-35 · Kept when first used
 - Goal: large parts, first the reading fonts, are kept offline apart from the app

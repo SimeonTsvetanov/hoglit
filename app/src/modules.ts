@@ -9,6 +9,7 @@ import { platformWindow } from "@app/platform/window";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
+import { featureReader } from "./features/reader/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
 import { shellDaylight } from "./shell/daylight/index.ts";
 import { shellEvents } from "./shell/events/index.ts";
@@ -40,6 +41,7 @@ export const MODULES: readonly AppModule[] = [
   shellWords,
   featureLibrary,
   featureOnboarding,
+  featureReader,
   featureSettings,
   // Last, against the alphabet: Settings shows the sections in this order, and what can be set comes before what is read.
   featureHelp,

@@ -36,6 +36,11 @@
     --look-panel: #fff3e6;
     /* A button on a panel. Ours, darker than the panel: --look-alt can hardly be seen there. */
     --look-alt-on-panel: rgba(58, 20, 40, 0.12);
+    /* The page of a book, and the inks of the app on it. Ours, until the reader can choose between four papers (S3, W1-36).
+       The letters of the book are black until then, so the paper is light in every look. */
+    --look-paper: #fffaf3;
+    --look-on-paper: #3a1428;
+    --look-soft-on-paper: #6a3a50;
     /* What an alert lays over everything beside it: the ink, half as strong. Darker than the ground in every look. */
     --look-shade: rgba(58, 20, 40, 0.5);
     /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings

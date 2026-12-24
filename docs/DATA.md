@@ -162,3 +162,11 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `playbackSpeed` | always | `{"anyOf":[{"type":"number","exclusiveMinimum":0},{"type":"null"}]}` |
 | `appVersion` | always | `{"type":"string","minLength":1}` |
 | `continues` | may be missing | `{"type":"string","minLength":1}` |
+
+## `unshownBook`
+
+`UNSHOWN_BOOK` of `feature.reader`, version 10 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `bookId` | always | `{"type":"string","minLength":1}` |

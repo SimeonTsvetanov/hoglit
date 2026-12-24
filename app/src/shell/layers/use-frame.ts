@@ -1,4 +1,5 @@
-// What the two frames share, that of a screen and that of an alert: where the focus begins, and how Escape closes.
+// What every frame shares, that of a screen, that of an alert and one that a feature draws itself (feature.reader): where the
+// focus begins, and how Escape closes.
 import { type RefObject, useEffect, useEffectEvent, useRef } from "react";
 import { closeScreen } from "./address.ts";
 import { useCurrentScreen } from "./current-screen.ts";

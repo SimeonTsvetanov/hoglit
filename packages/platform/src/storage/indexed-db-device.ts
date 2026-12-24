@@ -119,7 +119,14 @@ export function createIndexedDbDevice(databaseName: string): StorageDevice {
           else await answerOf(records.put(record, key));
         }
       }),
-    remove: (key) => inTransaction("readwrite", (records) => answerOf(records.delete(key))),
+    remove: (key) =>
+      inTransaction("readwrite", (records) => {
+        const removed = answerOf(records.delete(key));
+        // Said at once: a page that is being left does not live until the browser sees by itself that nothing follows, and
+        // the record would still be there.
+        records.transaction.commit();
+        return removed;
+      }),
     claim: claimInBrowser,
   };
 }

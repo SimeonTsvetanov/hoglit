@@ -230,6 +230,18 @@ test("a selected word can be found, and selecting it is no tap", async ({ page }
   expect(await heardOn(page)).toEqual([await tapAt(page, x)]);
 });
 
+test("Tab stops in the book only where something answers a key", async ({ page }) => {
+  const tabIndexOfFrame = () =>
+    page.evaluate(() => {
+      const frame = window.bookPages.shownPage().defaultView?.frameElement;
+      return (frame as HTMLElement | null | undefined)?.tabIndex; // because it is an <iframe>
+    });
+  await showChapter(page, CHAPTER);
+  expect(await tabIndexOfFrame()).toBe(0);
+  await showChapter(page, CHAPTER.replace(/<details>.*<\/details>/, ""));
+  expect(await tabIndexOfFrame()).toBe(-1);
+});
+
 test("a key in a part of the text that has the focus goes on from the host", async ({ page }) => {
   await showChapter(page, CHAPTER);
   await page.evaluate(() => {

@@ -11,6 +11,7 @@ import {
 import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
+import { useCanOpen } from "../open-book.ts";
 import { useBookImport } from "../use-book-import.ts";
 import { useShelf } from "../use-shelf.ts";
 import { useShowBook } from "../use-show-book.ts";
@@ -26,8 +27,10 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const say = useWords(libraryWords);
   const view = useShelf(context);
   const canImport = useCanImport();
+  const canOpen = useCanOpen();
   // Settings can be missing in a build; a button that leads nowhere would be worse than none.
   const hasSettings = useHasScreen("main.settings");
+  const hasContinue = canOpen && view.state === "read" && view.shelf.toContinue !== undefined;
   const foot = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
   const showBook = useShowBook();
@@ -36,7 +39,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
     <Screen title={say("shelf.title")}>
       <Water>
         <div className="library-shelf">
-          <Books view={view} context={context} canImport={canImport} />
+          <Books view={view} context={context} canImport={canImport} canOpen={canOpen} />
         </div>
         <div className="library-foot" ref={foot}>
           <ImportPanel
@@ -54,7 +57,8 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
           />
           <div className="library-actions">
             {canImport && (
-              <Button ref={add} kind="main" onClick={pick}>
+              // A screen has one main button, and to go on reading comes before adding.
+              <Button ref={add} kind={hasContinue ? "plain" : "main"} onClick={pick}>
                 {say("shelf.add")}
               </Button>
             )}
@@ -79,9 +83,10 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
 interface BooksProps extends PartProps {
   readonly view: ShelfView;
   readonly canImport: boolean;
+  readonly canOpen: boolean;
 }
 
-function Books({ view, context, canImport }: BooksProps): ReactNode {
+function Books({ view, context, canImport, canOpen }: BooksProps): ReactNode {
   const say = useWords(libraryWords);
   // The storage answers within a moment, and "no books" would be untrue until then.
   if (view.state === "reading") return null;
@@ -95,8 +100,10 @@ function Books({ view, context, canImport }: BooksProps): ReactNode {
       {failures.map((failure) => (
         <FailureNote key={failure.code} failure={failure} />
       ))}
-      {toContinue && <BookToContinue key={toContinue.id} book={toContinue} context={context} />}
-      <BookGrid books={others} context={context} />
+      {toContinue && (
+        <BookToContinue key={toContinue.id} book={toContinue} context={context} canOpen={canOpen} />
+      )}
+      <BookGrid books={others} context={context} canOpen={canOpen} />
       {toContinue === undefined && others.length === 0 && <EmptyShelf canImport={canImport} />}
     </>
   );

@@ -1,8 +1,9 @@
 // Which screens the app begins with.
+import type { ModuleContext } from "@app/core/contracts";
 import type { Registry } from "../registry/index.ts";
-import type { ChooseOpening } from "./feature.ts";
+import type { ChooseOpening, FindHeldBack, HeldBackScreen, ScreenName } from "./feature.ts";
 import type { FindMissingBooks } from "./missing-books.ts";
-import { type OpenScreen, withoutMissingBooks } from "./open-screen.ts";
+import { type OpenScreen, withoutBooks } from "./open-screen.ts";
 import { HOME_SCREENS, tidyScreens } from "./screen-list.ts";
 
 /** What the choice depends on. */
@@ -19,6 +20,8 @@ export interface FirstScreens {
   readonly first: readonly OpenScreen[];
   /** Whether the reader is told that a screen did not open, because its book is not on the shelf. */
   readonly isBookMissing: boolean;
+  /** The screen that is not opened by itself, and that the reader is told of. */
+  readonly heldBack: HeldBackScreen | undefined;
 }
 
 /**
@@ -32,33 +35,72 @@ export async function chooseFirstScreens({
   findMissingBooks,
 }: Start): Promise<FirstScreens> {
   const named = tidyScreens(asked, registry);
-  const there = withoutMissingBooks(named, await findMissingBooks(named));
+  const [missing, heldBack] = await Promise.all([
+    findMissingBooks(named),
+    askForHeldBack(registry, named.find(({ bookId }) => bookId !== undefined)?.bookId),
+  ]);
+  const there = withoutBooks(named, missing);
+  const opens = heldBack === undefined ? there : withoutBooks(there, new Set([heldBack.bookId]));
   const namesHome = asked.some(({ name }) => HOME_SCREENS.includes(name));
   const opening = there.length > 0 || namesHome ? [] : await askForOpening(registry);
+  // Neither is said over the first run: a new reader has no shelf yet on which a book could be missing.
+  const isFirstRun = opening.length > 0;
   return {
-    first: [...there, ...opening],
-    // Not said over the first run: a new reader has no shelf yet on which a book could be missing.
-    isBookMissing: there.length < named.length && opening.length === 0,
+    first: [...opens, ...opening],
+    isBookMissing: there.length < named.length && !isFirstRun,
+    heldBack: isFirstRun ? undefined : heldBack,
   };
 }
 
-/** Asks each module in list order; the first answer counts. */
 async function askForOpening(registry: Registry): Promise<readonly OpenScreen[]> {
+  const name = await askModules<ChooseOpening, ScreenName>(registry, {
+    slot: "app.opening",
+    ask: (chooseOpening, context) => chooseOpening(context),
+    // Not told to the reader: the home screens are a good place to start, and nothing of theirs is lost.
+    whenItFails: "failed to say which screen comes first, so the app opens without its answer",
+  });
+  return name === undefined ? [] : [{ name }];
+}
+
+function askForHeldBack(
+  registry: Registry,
+  openingBookId: string | undefined,
+): Promise<HeldBackScreen | undefined> {
+  return askModules<FindHeldBack, HeldBackScreen>(registry, {
+    slot: "app.held-back",
+    ask: (findHeldBack, context) => findHeldBack(openingBookId, context),
+    whenItFails:
+      "failed to say whether a book has to stay closed, so the app opens it like any other",
+  });
+}
+
+/** A question that the shell asks at the start through a slot. */
+interface Question<Answerer, Answer> {
+  readonly slot: "app.opening" | "app.held-back";
+  /** Asks one module. `undefined` leaves the answer to the next one. */
+  readonly ask: (answerer: Answerer, context: ModuleContext) => Promise<Answer | undefined>;
+  /** What the console says after the name of a module that fails: what it did not do, and how the app goes on. */
+  readonly whenItFails: string;
+}
+
+/** Asks each module that has the slot, in list order; the first answer counts. */
+async function askModules<Answerer, Answer>(
+  registry: Registry,
+  { slot, ask, whenItFails }: Question<Answerer, Answer>,
+): Promise<Answer | undefined> {
   for (const module of registry.running()) {
-    const load = "slots" in module ? module.slots["app.opening"] : undefined;
+    const load = "slots" in module ? module.slots[slot] : undefined;
     if (load === undefined) continue;
     try {
-      const chooseOpening = (await load()) as ChooseOpening; // because `Feature` has checked the slot
-      const name = await chooseOpening(registry.contextOf(module.id));
-      if (name !== undefined) return [{ name }];
+      const answerer = (await load()) as Answerer; // because `Feature` has checked the slot
+      const answer = await ask(answerer, registry.contextOf(module.id));
+      if (answer !== undefined) return answer;
     } catch (cause: unknown) {
-      // Not told to the reader: the home screens are a good place to start, and nothing of theirs is lost.
       console.error(
-        `${module.id} failed to say which screen comes first, so the app opens without its answer. ` +
-          'The cause follows; repair the function in its slot "app.opening".',
+        `${module.id} ${whenItFails}. The cause follows; repair the function in its slot "${slot}".`,
         cause,
       );
     }
   }
-  return [];
+  return undefined;
 }

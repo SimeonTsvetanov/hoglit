@@ -2,7 +2,7 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import type { ScreenName } from "./feature.ts";
-import { keyOf, withoutMissingBooks } from "./open-screen.ts";
+import { keyOf, withoutBooks } from "./open-screen.ts";
 import type { ScreenHistory } from "./screen-history.ts";
 import {
   answerBooks,
@@ -116,7 +116,7 @@ it("whatever happens, the address names what is open and no book, a reload keeps
       let hasWrittenOver = false;
       for (const step of steps) {
         const before = keysOf(screens);
-        const kept = withoutMissingBooks(screens.current().screens, LOST_BOOKS).map(keyOf);
+        const kept = withoutBooks(screens.current().screens, LOST_BOOKS).map(keyOf);
         const wasWaiting = browser.isWaiting;
         // Over open screens a hand can write the same ones once more. Back then returns to the same, and that is right.
         // So it is when anything loads an address while our own way back has not arrived: its entry gets the same screens.

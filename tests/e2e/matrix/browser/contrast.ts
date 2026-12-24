@@ -1,7 +1,15 @@
 // The check "contrast": every text of the page and every control stands out from what is behind it (WCAG 2.2 AA, 1.4.3
 // and 1.4.11).
 import { brightnessOf, contrastOf, mix, readColour } from "./colour.ts";
-import { controlsOf, type Drawn, isField, isTurnedOff, linesOf, pointsIn } from "./drawn.ts";
+import {
+  controlsOf,
+  type Drawn,
+  isField,
+  isTurnedOff,
+  linesOf,
+  pagesOf,
+  pointsIn,
+} from "./drawn.ts";
 import { bringIntoView, isInView, keepScroll } from "./holders.ts";
 import {
   brightnessAt,
@@ -21,11 +29,12 @@ interface Pictures {
   readonly withoutLetters: Picture;
 }
 
-/** Finds each text that is too pale, and each control without a text that is hard to find. */
+/** Finds each text that is too pale, each control without a text that is hard to find, and a page of a book without any. */
 export function findPale(screen: Element): Promise<readonly string[]> {
   const waiting = new Set([
     ...linesOf(screen).filter(({ element }) => !isTurnedOff(element)),
     ...controlsOf(screen).filter(({ element }) => linesOf(element).length === 0),
+    ...pagesOf(screen),
   ]);
   return keepScroll(screen, async () => {
     const faults: string[] = [];
@@ -48,8 +57,9 @@ export function findPale(screen: Element): Promise<readonly string[]> {
   });
 }
 
-/** Judges the letters of a line or a field, and the shape of a control that shows none. */
+/** Judges the letters of a line or a field, the shape of a control that shows none, and a page of a book. */
 function judge(drawn: Drawn, pictures: Pictures): readonly string[] {
+  if (drawn.kind === "page") return judgePage(drawn, pictures);
   const letters = drawn.kind === "line" ? lettersOfLine(drawn) : lettersInField(drawn.element);
   return letters === undefined
     ? judgeShape(drawn, pictures)
@@ -160,17 +170,35 @@ function isSeen(box: DOMRect, { asSeen, withoutLetters }: Pictures): boolean {
 function judgeShape({ element, name, box }: Drawn, { asSeen }: Pictures): readonly string[] {
   // In the box of a round button the page shows at the corners. That contrast is not the one of the icon.
   const shape = element.querySelector("svg, img")?.getBoundingClientRect() ?? box();
-  const brightnesses = pixelsIn(shape).flatMap((pixel) => brightnessAt(asSeen, pixel) ?? []);
+  const contrast = findStrongest(shape, asSeen);
   // Not in the picture at all: that is for the check "cut" to say.
-  if (brightnesses.length === 0) return [];
-  const highest = brightnesses.reduce((one, other) => Math.max(one, other));
-  const lowest = brightnesses.reduce((one, other) => Math.min(one, other));
-  const contrast = contrastOf(highest, lowest);
-  if (contrast >= CONTROL_NEEDS) return [];
+  if (contrast === undefined || contrast >= CONTROL_NEEDS) return [];
   return [
     `${name} has no text, and its shape has a contrast of ${shorten(contrast)} and needs ${String(CONTROL_NEEDS)}. ` +
       `Give the icon or the edge a stronger colour.`,
   ];
+}
+
+/**
+ * The letters of a book cannot be found one by one from outside its frame. But where some stand, the darkest and the
+ * brightest pixel are as far apart as a text needs.
+ */
+function judgePage({ name, box }: Drawn, { asSeen }: Pictures): readonly string[] {
+  const contrast = findStrongest(box(), asSeen);
+  if (contrast === undefined || contrast >= TEXT_NEEDS) return [];
+  return [
+    `${name} shows nothing that can be read: its strongest contrast is ${shorten(contrast)}. ` +
+      `Look whether the book has opened, and whether its letters have the colour of the paper.`,
+  ];
+}
+
+/** The contrast between the brightest and the darkest pixel of a box, or `undefined` outside the picture. */
+function findStrongest(box: DOMRect, asSeen: Picture): number | undefined {
+  const brightnesses = pixelsIn(box).flatMap((pixel) => brightnessAt(asSeen, pixel) ?? []);
+  if (brightnesses.length === 0) return undefined;
+  const highest = brightnesses.reduce((one, other) => Math.max(one, other));
+  const lowest = brightnesses.reduce((one, other) => Math.min(one, other));
+  return contrastOf(highest, lowest);
 }
 
 /** Rounds down, so that 4.496 is not said to be 4.5. */

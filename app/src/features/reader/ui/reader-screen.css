@@ -1,0 +1,92 @@
+/* The reading screen (reader-screen.tsx). */
+@layer components {
+  .reader {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    background: var(--look-paper);
+    color: var(--look-on-paper);
+    /* From the ground of the app to the paper without a jump. */
+    animation: reader-appear var(--look-time-short) both;
+  }
+
+  /* Heard by a screen reader and not seen: over a page stands nothing. */
+  .reader-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    outline: 0;
+  }
+
+  /* It leaves the edges of the phone free; the margins around the text come from the pages themselves. */
+  .reader-pages {
+    flex: 1;
+    min-block-size: 0;
+    padding: var(--page-safe-top) var(--page-safe-right) 0 var(--page-safe-left);
+  }
+
+  /* The size, the line height and the colours of a page: page-dress.ts reads them here. */
+  .reader-host {
+    block-size: 100%;
+    background: var(--look-paper);
+    color: var(--look-on-paper);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    /* A page is paper in every look. In the dark scheme the browser would lay a white ground under the frame of the book. */
+    color-scheme: light;
+  }
+
+  .reader-foot {
+    display: grid;
+    justify-content: center;
+    padding: 0 var(--page-safe-right) var(--safe-bottom) var(--page-safe-left);
+  }
+
+  /* Only a word: quiet beside the text, and still as large as a finger needs. */
+  .reader-close {
+    min-block-size: var(--size-target);
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: transparent;
+    color: var(--look-soft-on-paper);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      opacity: 0.7;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-on-paper);
+      outline-offset: -3px;
+    }
+  }
+
+  .reader-opening {
+    position: absolute;
+    inset-block-start: 40%;
+    inset-inline: var(--space-5);
+    margin: 0;
+    text-align: center;
+  }
+
+  /* A note about a failure takes at most so much from the page, however large its letters are. The rest of it scrolls. */
+  .reader > .layers-note {
+    flex: none;
+    max-block-size: 45%;
+    margin: 0 calc(var(--page-safe-right) + var(--space-3)) 0
+      calc(var(--page-safe-left) + var(--space-3));
+    overflow-y: auto;
+  }
+}
+
+@keyframes reader-appear {
+  from {
+    opacity: 0;
+  }
+}

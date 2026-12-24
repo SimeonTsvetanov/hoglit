@@ -103,6 +103,11 @@ export const PROOFS: readonly Proof[] = [
     screen: "inert-over-text",
     says: "“Chapter one” lies under div.over-half.gold.",
   },
+  {
+    check: "covered",
+    screen: "strip-over-book",
+    says: "The page of the book lies under div.over-half.gold.",
+  },
   { check: "covered", screen: "lines-on-each-other", says: "The lines of “A text that wraps" },
   { check: "contrast", screen: "pale-text", says: "“Chapter one” has a contrast of 4.47" },
   { check: "contrast", screen: "pale-title", says: "“Shelf” has a contrast of 2.99" },
@@ -142,6 +147,7 @@ export const PROOFS: readonly Proof[] = [
   },
   { check: "contrast", screen: "pale-value", says: "input “Name” has a contrast of 3.03" },
   { check: "contrast", screen: "pale-placeholder", says: "input “Name” has a contrast of 2.99" },
+  { check: "contrast", screen: "empty-book", says: "The page of the book shows nothing" },
   { check: "targets", screen: "small-button", says: "button “x” is 23x23 px and needs 24x24." },
   {
     check: "targets",

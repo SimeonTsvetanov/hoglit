@@ -26,6 +26,14 @@
     border-radius: var(--look-corner-cover);
     scroll-margin-block-end: var(--library-covered-height);
 
+    /* Alone in its row, a cover would be higher than the room above the buttons, and nobody could see all of it at once. */
+    @container page (width < 11rem) {
+      max-inline-size: max(
+        5.5rem,
+        (100cqb - var(--library-actions-height) - var(--space-4)) * 2 / 3
+      );
+    }
+
     &:focus {
       outline: 3px solid var(--look-ink);
       outline-offset: 6px;

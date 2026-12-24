@@ -260,7 +260,7 @@ get there.
 Not in place: Trusted Types are not switched on. `serviceWorker.register` asks for a trusted address, and that is a policy
 of its own.
 
-**Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 120 KB, styles 6 KB, page 1 KB,
+**Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 122 KB, styles 6 KB, page 1 KB,
 fonts 66 KB. Everybody keeps 219 KB at the first visit, 3 of them the licence texts, and the privacy page, 5 KB, when it
 is first read. With `engine.epub` awake it is 252 KB, and with the reader and the session of W1-28 and W1-29 as they stood on
 that day 284 KB; of the 300 then 16 are left.

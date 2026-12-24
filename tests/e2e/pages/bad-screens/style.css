@@ -114,6 +114,9 @@ img.over-half {
 }
 
 /* contrast */
+.blank-page {
+  block-size: 100px;
+}
 .grey-4-48 {
   color: #777777;
 }

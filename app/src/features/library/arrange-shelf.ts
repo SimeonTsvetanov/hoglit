@@ -22,6 +22,10 @@ export interface ShelfBook extends Pick<Book, "title" | "authors" | "language"> 
   readonly reading: Reading;
 }
 
+/** Returns what a book is called in full: its title and its authors. */
+export const fullNameOf = ({ title, authors }: Pick<ShelfBook, "title" | "authors">): string =>
+  [title, ...authors].join(", ");
+
 /** The books of the reader in the order of the screen. Each stands in it once. */
 export interface Shelf {
   /** The one read last, unless it is finished. Missing while no book has been begun. */

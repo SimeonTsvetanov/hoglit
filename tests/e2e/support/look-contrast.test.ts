@@ -121,6 +121,12 @@ describe.each(LOOKS)("every text of %s can be read", (look) => {
     expect(lowestContrast(look, "--look-on-water", grounds)).toBeGreaterThanOrEqual(NEEDED);
   });
 
+  it.each(["--look-on-paper", "--look-soft-on-paper"])("%s on the page of a book", (text) => {
+    expect(lowestContrast(look, text, groundsIn(look, "--look-paper"))).toBeGreaterThanOrEqual(
+      NEEDED,
+    );
+  });
+
   it("the words on the main button", () => {
     expect(
       lowestContrast(look, "--look-on-main", groundsIn(look, "--look-main")),

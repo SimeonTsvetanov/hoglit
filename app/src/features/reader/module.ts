@@ -1,0 +1,33 @@
+// The manifest of this module.
+import { defineModule } from "@app/core/contracts";
+import type { Feature } from "../../shell/layers/index.ts";
+import { readerWords } from "./words.ts";
+
+/**
+ * Describes `feature.reader`. The screen is loaded when the first book is opened, and the engines behind it with it.
+ * `find-held-back.ts` is loaded at every start, before anything is drawn, so it stays small and imports no component.
+ */
+export const featureReader = defineModule({
+  id: "feature.reader",
+  wave: 1,
+  what: "Reading screen: pages, contents, Aa; search inside from wave 3",
+  needs: [
+    "core.library",
+    "core.locator",
+    "engine.pages",
+    "platform.storage",
+    "shell.layers",
+    "shell.look",
+    "shell.registry",
+    "shell.words",
+  ],
+  switchedOff: "never",
+  emits: ["position.changed"],
+  hears: {},
+  slots: {
+    "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),
+    "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),
+  },
+  words: readerWords,
+  publicWords: { sentence: "public.sentence", questions: [] },
+} satisfies Feature);

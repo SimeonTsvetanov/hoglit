@@ -98,7 +98,6 @@
 
   .library-drawn-title,
   .library-drawn-authors {
-    margin: 0;
     hyphens: auto;
     overflow-wrap: anywhere;
   }

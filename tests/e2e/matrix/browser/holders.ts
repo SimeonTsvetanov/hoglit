@@ -110,13 +110,28 @@ export function findWhatCuts(drawn: Drawn): Element | undefined {
   return findCutAlong("across", drawn) ?? findCutAlong("down", drawn);
 }
 
-/** Scrolls all that a person can scroll until a drawn thing stands in the middle, where it would be read. */
+/** What a thing asks to have in view with it (`scroll-margin`), such as the height of a bar that lies over the lower edge. */
+function withRoom({ start, end }: Span, { element }: Drawn, direction: Direction): Span {
+  const { scrollMarginTop, scrollMarginBottom, scrollMarginLeft, scrollMarginRight } =
+    getComputedStyle(element);
+  const [before, after] =
+    direction === "across"
+      ? [scrollMarginLeft, scrollMarginRight]
+      : [scrollMarginTop, scrollMarginBottom];
+  return { start: start - Number.parseFloat(before), end: end + Number.parseFloat(after) };
+}
+
+/**
+ * Scrolls all that a person can scroll until a drawn thing stands in the middle, where it would be read. The browser counts
+ * the room it asks for in the same way when it brings a control with the focus into view.
+ */
 export function bringIntoView(drawn: Drawn): void {
   const middleOf = ({ start, end }: Span): number => (start + end) / 2;
   for (const holder of holdersOf(drawn)) {
     const distance = (direction: Direction): number =>
       holder.edges[direction] === "scrolls"
-        ? middleOf(spanOf(drawn.box(), direction)) - middleOf(insideOf(holder, direction))
+        ? middleOf(withRoom(spanOf(drawn.box(), direction), drawn, direction)) -
+          middleOf(insideOf(holder, direction))
         : 0;
     holder.element.scrollBy({
       left: distance("across"),

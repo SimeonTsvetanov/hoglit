@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Sixteen kinds: fourteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Seventeen kinds: fifteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -41,6 +41,7 @@ the storage step.
 | `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-15 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
 | `persistenceRequest` | state | `app`: there is one | `shell.import`, W1-15 | `shell.import` after an import, before it asks the browser to promise that it keeps the data |
 | `place` | state | the id of the edition: one place for each | `core.locator`, W1-16 | `feature.reader` after a turn by the reader |
+| `unshownBook` | state | a random id for each opening, so that one of two at once does not remove the mark of the other | `feature.reader`, W1-28 | `feature.reader` before it opens a book; removed when the first page is shown, or the reader was told why not |
 | `openSession` | state | the random id that the session will have | `core.sessions`, W1-22 | `shell.recorder` at the start, then every 30 seconds; removed when the session is closed |
 | `session` | **fact** | the same id: closing it twice adds it once | `core.sessions`, W1-22 | `shell.recorder` when the session ends, or at the next start after a crash |
 | `fact` | **fact** | a random id | `core.sessions`, W1-22 | `shell.recorder` when it hears one of its events |
@@ -235,6 +236,26 @@ most emoji are two or more.
     "progress": 0
   },
   "movedAt": 1798053360000
+}
+```
+
+### `unshownBook`
+
+A book that is being opened. A book can fill the memory of the browser, and then the tab ends in the middle; the browser
+would open the same book again with the page, and end again. So this record is written before a book is opened and removed
+once its first page is shown. A start that finds one which no window holds any more opens the shelf instead, says that the
+book could not be shown, and removes the record. It says something about this device and not about the reader, so it does
+not travel to another one.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `bookId` | text | the note names the book, and "Try again" opens it |
+
+```json unshownBook
+{
+  "id": "0b7f6a52-3c1e-4d7a-9a4e-2f5d8c61e0b3",
+  "version": 1,
+  "bookId": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
 }
 ```
 
@@ -570,8 +591,8 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 
 ### Two windows, and a crash at any moment
 
-**Whose record is it?** An `openSession` or an `arrival` that is found at a start is left over from a crash, or belongs
-to another window that is still busy with it. The record cannot tell which. Closing a session that somebody still reads
+**Whose record is it?** An `openSession`, an `arrival` or an `unshownBook` that is found at a start is left over from a crash,
+or belongs to another window that is still busy with it. The record cannot tell which. Closing a session that somebody still reads
 in would lose the rest of it without a word: the first fact of an id stays, so the longer one is dropped. The browser
 knows which windows live, so it is asked. For a session:
 
@@ -628,8 +649,8 @@ No record holds one in wave 1 (`DECISIONS.md`, 2026-12-23, privacy). Later it co
 A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared for it now.
 
 **What goes into a backup or a sync** stands in [`ARCHITECTURE.md`](../ARCHITECTURE.md) §5. Of the kinds that are new here,
-`earlierGrowth` goes along; `arrival` and `openSession` do not, because they are unfinished work of one device, nor does
-`persistenceRequest`, which is about one browser.
+`earlierGrowth` goes along; `arrival` and `openSession` do not, because they are unfinished work of one device, nor do
+`persistenceRequest` and `unshownBook`, which are about one browser.
 
 **Open, for the backup of wave 3:** a backup that is older than a deletion still holds the deleted sessions. Restored as
 they are, they would bring the history back and count its units twice, once as sessions and once in `earlierGrowth`.
@@ -692,6 +713,7 @@ real phone is still to be measured, before W1-30 releases the forms.
 | book, edition, file | the kinds of `core.library` | W1-10 has built them |
 | open session, session, fact | the kinds of `core.sessions` | W1-22 has built them |
 | place | the kind of `core.locator` | W1-16 has built it |
+| unshown book | the kind of `feature.reader` | W1-28 has built it |
 | earlier growth | the kind of `core.companion` | W1-57 has built it |
 | arrival, persistence request | the kinds of `shell.import` | W1-15 has built them |
 | the `Locator` in a place, an open session and a session | its schema in `core.contracts`, which also has the fields of an edition and of a session | engines, recorder and statistics all need these forms, so they belong to the module that every layer shares |

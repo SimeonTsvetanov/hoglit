@@ -13,6 +13,7 @@ import { findFirstOnPage } from "./first-on-page.ts";
 import { createBoxFitter } from "./fit-boxes.ts";
 import { firstBox } from "./frame-text.ts";
 import { createKeptPlace, type KeptPlace } from "./kept-place.ts";
+import { chooseTabStop } from "./pass-on-input.ts";
 import type { ReadyPiece } from "./prepare-chapter.ts";
 import { PAGE_WIDTH, styleOfPages } from "./page-styles.ts";
 
@@ -178,6 +179,7 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
     const { piece, from } = layout;
     if (piece === undefined) return;
     onFilled(piece.fill(doc));
+    chooseTabStop(doc);
     layout.place.enter(piece, doc.body, typeof from === "number" ? from : undefined);
     layout.firstLetter = beforeLayout();
   };

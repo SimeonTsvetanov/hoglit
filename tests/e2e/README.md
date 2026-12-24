@@ -30,8 +30,8 @@ E2E_SLOWED=4 pnpm e2e speed --project pages --workers 1
 
 | Folder | Holds |
 |---|---|
-| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `profile.ts`, a browser with a profile, as readers have one. `outside-drag.ts`, a file from the desktop dropped on a page, in Chromium only. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
-| `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `book-pages` shows chapters of books, also of the hostile one, with each wall alone, and turns their pages; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
+| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `profile.ts`, a browser with a profile, as readers have one. `outside-drag.ts`, a file from the desktop dropped on a page, in Chromium only. `given-files.ts`, samples picked in the file window. `go-to-screen.ts`, the way to any screen, also to one that needs a book. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
+| `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `reader` is the app with one prepared book whose place outlives a reload; `book-pages` shows chapters of books, also of the hostile one, with each wall alone, and turns their pages; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
 | `matrix/` | the **screen matrix**, below |
 | `shipped/` | specs of the app as it ships: security policy, offline, a new version and what is kept when it is first used (each with two builds), size |
 
@@ -73,13 +73,16 @@ with the real ones.
 `matrix/matrix.spec.ts` opens every screen of every module and runs the **screen checks** on it. The list comes from
 `MODULES`, so **a new screen joins by itself**, with its line in the `slots` of its manifest; a new look joins with its
 line in `LOOKS`, a new language in `APP_LANGUAGES`, a new window in `TEST_WINDOWS`. The matrix opens a screen by its address.
-That opens none of the layer `full`, because a screen of a book needs one: W1-28 teaches the matrix to open a prepared book.
+An address names no book, so for a screen of the layer `full` it adds the prepared book, `alice` of the sample shelf, and
+presses its cover (`support/go-to-screen.ts`). `removed/` and `shipped/security-policy.spec.ts` go the same way. **The page of a
+book** stands in a frame that no check can look into. So its element has the attribute `data-book-pages`, and the checks ask
+two things of it: nothing lies over it, and something on it can be read.
 
 | Check | Finds |
 |---|---|
 | `cut` | a screen wider than its page; a text or control over the edge of a box where nobody can scroll to it; a label that sticks out of its button |
-| `covered` | a text or control under something else, seen or not; lines of one text that lie on each other |
-| `contrast` | a text, also in a field, below 4.5:1 (large text 3:1) to the pixels behind it, looked at every 12 px at most; a control without a text below 3:1; a text that is not in the picture at all |
+| `covered` | a text, a control or the page of a book under something else, seen or not; lines of one text that lie on each other |
+| `contrast` | a text, also in a field, below 4.5:1 (large text 3:1) to the pixels behind it, looked at every 12 px at most; a control without a text below 3:1; a page of a book on which nothing reaches 4.5:1; a text that is not in the picture at all |
 | `targets` | a control smaller than 24x24 px, a main action smaller than 44x44 |
 | `rest` | a frame asked for, an animation, or any other change of the window, while nobody does anything |
 | `focusRing` | a control on which one cannot see the focus, also because a fixed bar lies over it |

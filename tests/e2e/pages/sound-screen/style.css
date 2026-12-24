@@ -4,6 +4,11 @@
 .tight {
   line-height: 1;
 }
+/* In the middle of the smallest window its lower end would lie behind the bar. */
+.tall-cover {
+  block-size: 400px;
+  scroll-margin-block-end: 100px;
+}
 .cuts {
   overflow: hidden;
 }

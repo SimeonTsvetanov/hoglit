@@ -1,0 +1,35 @@
+/* The cover as a button (cover-button.tsx). It moves like every button of the look, but has the form of the book. */
+@layer components {
+  .library-cover-button {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--look-corner-cover);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+    /* Beside the keyboard's focus the bar at the lower edge may not lie (shelf-screen.css). */
+    scroll-margin-block-end: var(--library-covered-height);
+
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-2px);
+      }
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+  }
+}

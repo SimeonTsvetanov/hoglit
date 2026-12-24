@@ -67,10 +67,34 @@ export type ChooseOpening = (context: ModuleContext) => Promise<ScreenName | und
  */
 export type HasBook = (bookId: string, context: ModuleContext) => Promise<boolean>;
 
-/** The slots of the shell: a screen under its name, and the answers to two questions that the shell asks. */
+/** A screen that the app does not open by itself, because it never came to show its book the last time. */
+export interface HeldBackScreen {
+  readonly name: ScreenName;
+  readonly bookId: string;
+  /** What the reader calls the book. It is shown to them and gets nowhere else. Missing when nobody can read it. */
+  readonly title?: string | undefined;
+}
+
+/**
+ * Answers which screen the app must not open by itself, or `undefined` when there is none. Asked at every start, before
+ * anything is drawn, so it has to be quick.
+ *
+ * A book can end the tab in which it opens. The history of the browser would open it again after the reload, and end the
+ * next tab too, for ever.
+ *
+ * @param openingBookId - The book with which the app is about to begin, when there is one. Only this one is asked about then:
+ * what happened to another can be told at the next start.
+ */
+export type FindHeldBack = (
+  openingBookId: string | undefined,
+  context: ModuleContext,
+) => Promise<HeldBackScreen | undefined>;
+
+/** The slots of the shell: a screen under its name, and the answers to three questions that the shell asks. */
 export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & {
   readonly "app.opening"?: LoadPart<ChooseOpening>;
   readonly "app.has-book"?: LoadPart<HasBook>;
+  readonly "app.held-back"?: LoadPart<FindHeldBack>;
 };
 
 /**

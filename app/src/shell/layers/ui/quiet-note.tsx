@@ -1,4 +1,5 @@
-// The frame of a note that tells of something without a failure: a missing book, a new version of the app.
+// The frame of a note that tells of something without a failure: a missing book, a held-back book, a new version of the
+// app.
 import { type CSSProperties, type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
 import type { ScreenPage } from "../lay-out-screens.ts";
 

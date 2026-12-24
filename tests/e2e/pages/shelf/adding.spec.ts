@@ -5,7 +5,7 @@ import type { Locator, TestInfo } from "@playwright/test";
 import { SOUND_BOOKS } from "@app/samples";
 import { dropFromOutside } from "../../support/outside-drag.ts";
 import { expect, test } from "../../support/test.ts";
-import { answersOn, type FileToPick, letter, pick, sample } from "./given-files.ts";
+import { answersOn, type FileToPick, letter, pick, sample } from "../../support/given-files.ts";
 import { openShelf } from "./shelf.ts";
 
 /** Writes files to the disk, because only from there can they be dropped. Returns their paths. */
@@ -114,7 +114,11 @@ test("answers without a question leave by themselves, but not while somebody poi
   await expect(answersOn(shelf)).toHaveCount(1);
   const panel = shelf.locator(".library-import");
   // The panel rises when the import begins. When the book is there before that has ended, its end is told to the answers.
-  await panel.dispatchEvent("animationend", { animationName: "library-rise" });
+  await panel.evaluate((element) => {
+    // Not `dispatchEvent` of Playwright: it sends a plain event, and the name of the animation is lost.
+    const animationName = "library-rise";
+    element.dispatchEvent(new AnimationEvent("animationend", { animationName, bubbles: true }));
+  });
   await expect(answersOn(shelf)).toHaveCount(1);
   const finish = () =>
     panel.evaluate((element) => {

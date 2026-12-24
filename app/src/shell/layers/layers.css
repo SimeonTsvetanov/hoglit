@@ -149,6 +149,8 @@
   .layers-note {
     padding: var(--space-4) var(--space-5);
     background: var(--look-panel);
+    /* Its own ink, because it can stand on a ground with another one, such as the paper of a book. */
+    color: var(--look-ink);
     border-radius: var(--look-corner-panel);
     /* The name of a file can be one long word. */
     overflow-wrap: anywhere;

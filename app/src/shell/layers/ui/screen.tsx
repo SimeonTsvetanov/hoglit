@@ -1,4 +1,4 @@
-// The frame of every screen but an alert, which has its own (alert.tsx).
+// The frame of a screen. An alert has its own (alert.tsx), and so has the reading screen.
 import { type ReactNode, useId } from "react";
 import { Button } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";

@@ -19,7 +19,7 @@ export interface Tap {
  * Two taps with a longer pause are two wishes. Ours: long enough for a slow double click, and shorter than it takes to read
  * a new screen, find a button on it and press.
  */
-const LONGEST_PAUSE_MS = 500;
+export const LONGEST_PAUSE_MS = 500;
 /** A finger does not hit the same spot twice. Further away than the height of a button (--size-target), it means another. */
 const FARTHEST_PX = 44;
 

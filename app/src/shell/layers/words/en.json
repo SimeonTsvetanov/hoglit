@@ -6,6 +6,8 @@
   "notOpened": "Something is missing",
   "newVersion": "A new version is ready",
   "useNewVersion": "Update",
+  "bookHeldBack": "“{title}” could not be shown last time: the app stopped while it was opening the book.",
+  "unnamedBookHeldBack": "A book could not be shown last time: the app stopped while it was opening it.",
   "bookMissing": "This book is not on your shelf; add its file again to read it.",
   "error.PART_NOT_SHOWN.sentence": "This part of the app did not open.",
   "error.PART_NOT_SHOWN.nextStep": "Try again. If that does not help, close the app and open it again.",

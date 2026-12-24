@@ -7,7 +7,7 @@ import { Button } from "../../../app/src/shell/look/index.ts";
 import { expect, test } from "../support/test.ts";
 import { setWindow } from "../support/windows.ts";
 import { MAIN_ACTION } from "./browser/targets.ts";
-import { SMALLEST_WINDOW } from "./open-screen.ts";
+import { openScreen, SMALLEST_WINDOW } from "./open-screen.ts";
 import { PROOFS } from "./proofs.ts";
 import { runChecks } from "./run-checks.ts";
 import { loadBrowserChecks, SCREEN_CHECKS, type ScreenCheckName } from "./screen-checks.ts";
@@ -43,6 +43,23 @@ for (const { check, screen, says, also } of PROOFS) {
     expect(found[check]?.[0]?.slice(0, says.length)).toBe(says);
   });
 }
+
+test("a line of a book that something covers is found on the real reading screen", async ({
+  page,
+}) => {
+  const reader = await openScreen(page, { name: "full.reader", window: SMALLEST_WINDOW });
+  await loadBrowserChecks(page);
+  expect(await SCREEN_CHECKS.covered(reader)).toEqual([]);
+  await reader.evaluate((screen) => {
+    const bar = document.createElement("div");
+    bar.className = "bar-on-purpose";
+    bar.style.cssText = "position: absolute; inset: 60% 0 auto; block-size: 20px; background: gold";
+    screen.append(bar);
+  });
+  expect(await SCREEN_CHECKS.covered(reader)).toEqual([
+    expect.stringContaining("The page of the book lies under div.bar-on-purpose."),
+  ]);
+});
 
 test("a sound screen that looks suspicious passes every check", async ({ page }) => {
   expect(await findFaults(await openTestPage(page, "/sound-screen/"))).toEqual({});

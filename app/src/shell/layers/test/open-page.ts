@@ -1,13 +1,13 @@
 // A page of the app as far as the open screens go: a made-up browser and the history that listens to it.
 import { expect } from "vitest";
-import type { ScreenName } from "../feature.ts";
+import type { HeldBackScreen, ScreenName } from "../feature.ts";
 import { sortByLayer } from "../lay-out-screens.ts";
 import { readScreens } from "../history-entries.ts";
 import {
   keyOf,
   NO_BOOK,
   type OpenScreen,
-  withoutMissingBooks,
+  withoutBooks,
   withoutRepeats,
   writeAddress,
 } from "../open-screen.ts";
@@ -25,18 +25,24 @@ export const LOST_BOOK = "lost";
 /** All that are not there. Every other id is. */
 export const LOST_BOOKS: ReadonlySet<string> = new Set([LOST_BOOK, NO_BOOK]);
 
-/** Starts the history of a page, as `openFirstScreen` does: with `asked`, or with what the history says. */
+/**
+ * Starts the history of a page, as `openFirstScreen` does: with `asked`, or with what the history says.
+ *
+ * @param heldBack - The screen that the app has not opened by itself. It is not among `asked`.
+ */
 export function start(
   browser: MadeUpBrowser,
   asked: readonly OpenScreen[] = readScreens(browser.window),
+  heldBack?: HeldBackScreen,
 ): ScreenHistory {
   const tidy = (screens: readonly OpenScreen[]) => sortByLayer(withoutRepeats(screens));
   const named = tidy(asked);
-  const first = withoutMissingBooks(named, LOST_BOOKS);
+  const first = withoutBooks(named, LOST_BOOKS);
   return createScreenHistory({
     browser: browser.window,
     first,
     isBookMissing: first.length < named.length,
+    heldBack,
     tidy,
     findMissingBooks: () => Promise.resolve(LOST_BOOKS),
   });

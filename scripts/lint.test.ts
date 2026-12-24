@@ -29,7 +29,7 @@ const FRAME_LOOP = "app/src/shell/motion/movement.ts";
 const DELETION = "app/src/shell/recorder/delete-history.ts";
 const DELETION_CALLER = "app/src/features/help/deletion.ts";
 const RECORDER_PART = "app/src/shell/recorder/open-book.ts";
-const ENGINE = "packages/engines/src/formats/epub/index.ts";
+const ENGINE = "packages/engines/src/pages/index.ts";
 const BROWSER_TEST = "tests/e2e/shipped/offline.spec.ts";
 
 const eslint = new ESLint({

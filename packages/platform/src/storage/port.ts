@@ -78,7 +78,12 @@ export interface StoragePort {
     next: (before: Stored<Fields> | undefined) => NoInfer<Fields>,
   ) => Promise<Result<void>>;
 
-  /** Removes a record, also one that cannot be read. Removing one that is not there is fine. */
+  /**
+   * Removes a record, also one that cannot be read. Removing one that is not there is fine.
+   *
+   * It can still be asked for while the page is being left (`pagehide`). `change` cannot: it reads first, and no answer comes
+   * to a page that is gone.
+   */
   readonly remove: (kind: RecordKind<unknown>, id: string) => Promise<Result<void>>;
 
   /** Adds a fact. When its id is already used the first fact stays, so repeating an interrupted add is safe. */

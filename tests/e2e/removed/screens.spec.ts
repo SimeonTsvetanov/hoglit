@@ -3,7 +3,7 @@
 import type { Locator } from "@playwright/test";
 import { DORMANT } from "../../../app/src/dormant.ts";
 import { MODULES } from "../../../app/src/modules.ts";
-import { listScreens } from "../../../app/src/shell/layers/index.ts";
+import { goToScreen, listReachable } from "../support/go-to-screen.ts";
 import { expect, test } from "../support/test.ts";
 
 /** The modules that are left and run in the built app. */
@@ -26,9 +26,8 @@ test("the app opens", async ({ page }) => {
   await expectWholeScreen(page.locator(isAsked ? "[data-screen]" : '[data-screen="main.shelf"]'));
 });
 
-for (const name of listScreens(RUNNING)) {
+for (const name of listReachable(RUNNING)) {
   test(`${name} opens`, async ({ page }) => {
-    await page.goto(`/#${name}`);
-    await expectWholeScreen(page.locator(`[data-screen="${name}"]`));
+    await expectWholeScreen(await goToScreen(page, { app: "/", name }));
   });
 }

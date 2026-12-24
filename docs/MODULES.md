@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 28 built, 54 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 29 built, 53 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -92,7 +92,7 @@ What the user sees. A feature never imports another feature.
 | Module | State | What it does | Uses | Sends | Hears | Still to come | Tier | Appears in | Switched off | Wave |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `feature.library` | [built](../app/src/features/library/) | The home screen: the book to continue, shelf, import, search | `core.library`, `core.locator`, `core.sessions`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `book.removed` | `book.added`, `position.changed`, `book.finished` | `book.removed` | Free | main.shelf, app.has-book | — | 1 |
-| `feature.reader` | planned | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.locator`, `core.library`, `core.sessions`, `platform.storage`, `platform.files`, `platform.keys`, `shell.registry`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.words` | `position.changed`, `chapter.ended`, `book.finished` | `note.changed from wave 3` | — | Free | full screen | — | 1 |
+| `feature.reader` | [built](../app/src/features/reader/) | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.locator`, `core.library`, `core.sessions`, `platform.storage`, `platform.files`, `platform.keys`, `shell.registry`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.words` | `position.changed`, `chapter.ended`, `book.finished` | `note.changed from wave 3` | `core.sessions`, `platform.files`, `platform.keys`, `shell.recorder`, `chapter.ended`, `book.finished`, `note.changed` | Free | full.reader, app.held-back | — | 1 |
 | `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.recorder`, `shell.layers` | `position.changed`, `chapter.ended`, `book.finished` | — | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
 | `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | — | Free | above the bottom edge | No mini player; the player still works | 2 |
 | `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `platform.files`, `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |

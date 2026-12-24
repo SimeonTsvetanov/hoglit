@@ -77,11 +77,16 @@ function createPieceViewer(
 ): PieceViewer {
   let at: PieceInBook | undefined;
   let pictures: NearPictures | undefined;
+  const listenIn = passOnInput({ paginator, host, onTap });
   const turner = createPageTurner({
     host,
     paginator,
     dress,
-    onFrame: passOnInput({ paginator, host, onTap }),
+    onFrame: (frame) => {
+      // A screen reader says it on the way into the frame.
+      frame.defaultView?.frameElement?.setAttribute("aria-label", publication.title);
+      listenIn(frame);
+    },
     onFilled: (elements) => {
       pictures?.release();
       pictures = createNearPictures(publication, elements, turner);

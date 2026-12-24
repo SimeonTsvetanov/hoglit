@@ -6,7 +6,7 @@ import { SOUND_BOOKS } from "@app/samples";
 import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
 import { expect, test } from "../../support/test.ts";
 import { PHONE, setWindow } from "../../support/windows.ts";
-import { answersOn, letter, pick, sample } from "./given-files.ts";
+import { answersOn, letter, pick, sample } from "../../support/given-files.ts";
 import { type BookToPut, fillShelf, openShelf } from "./shelf.ts";
 
 const LONG_TITLE =
@@ -34,10 +34,7 @@ test("Show leads to a book with its state, however many answers there were", asy
   const known = SOUND_BOOKS.map(sample);
   await pick(page, known);
   await expect(answersOn(shelf)).toHaveCount(known.length);
-  // A tap on a cover does nothing yet, so it must not look as if something had been chosen.
   const alice = shelf.locator("li[data-book]", { hasText: "Alice's Adventures" });
-  await alice.click();
-  await expect(alice).not.toBeFocused();
   await page.evaluate(
     (id) => window.shelfPage.read(id, 0.42),
     (await alice.getAttribute("data-book")) ?? "",
@@ -62,13 +59,13 @@ test("whatever the Tab key reaches stands above the buttons, and above the answe
 }) => {
   await setWindow(page, PHONE);
   const shelf = await fillShelf(page, MANY_BOOKS);
-  const titles = shelf.getByText("Whole title");
+  const stops = shelf.locator("[data-book]").locator("button, summary");
   const expectAllInSight = async (): Promise<void> => {
     await shelf.locator("h1").focus();
-    for (const title of await titles.all()) {
+    for (const stop of await stops.all()) {
       await page.keyboard.press("Tab");
-      await expect(title).toBeFocused();
-      expect(await isInSight(title)).toBe(true);
+      await expect(stop).toBeFocused();
+      expect(await isInSight(stop)).toBe(true);
     }
   };
   await expectAllInSight();

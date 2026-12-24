@@ -1,5 +1,5 @@
 // The app with every module awake, over the real storage of the browser, so that a book outlives a reload. A spec fills the
-// shelf through `window.shelfPage`, and tells it what the reading screen will tell it from W1-28 on.
+// shelf through `window.shelfPage`, and tells it what the reading screen tells it when a page is turned.
 import "../../../../app/src/app.css";
 import { defineModule, type Edition, type Locator } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
@@ -12,10 +12,10 @@ import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
-import { FIRST_RUN } from "../../../../app/src/features/onboarding/first-run.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
+import { passFirstRun } from "../../support/pass-first-run.ts";
 import { type CoverSize, drawCover } from "./made-up-covers.ts";
 
 const storage = createIndexedDbStorage();
@@ -153,6 +153,5 @@ declare global {
 }
 
 window.shelfPage = shelfPage;
-// The reader has been here before, or every start would open the first run over the shelf.
-valueOf(await storage.change(FIRST_RUN, "app", () => ({ isDone: true })));
+await passFirstRun(storage);
 await showApp({ registry, failures: [] });

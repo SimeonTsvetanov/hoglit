@@ -1710,3 +1710,27 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   font of the list. For W1-48: its privacy page is there offline once it was read, and its acceptance now says so. Not
   checked: Firefox and Safari with later parts, a phone, a browser that is ended in the middle of a download, which the unit
   test plays, and the wording of the standard about Deflate64, whose site could not be reached.
+  Open: no task counts the outline; W1-28 has the book open and can.
+- 2026-12-24 · W1-28, the reading screen. (1) Each opening of a book is marked by a record of its own, `unshownBook`, with a
+  claim (Web Locks) for as long as its window lives. A start that finds a mark without a claim opens the shelf, says so
+  once in a shell note with the title and "Try again", and takes the mark away; the shell asks through the slot
+  `app.held-back`. When the mark cannot be written, the book opens all the same. (2) The place is written at once after every
+  turn. One that was refused is tried again when the page is hidden or comes back, at the next turn and at closing, but not at
+  `pagehide`; nothing is written until a page was turned. (3) A place that is out of
+  reach keeps the book closed, with the reason; a damaged one does not, and the next turn replaces it. (4) A page is light
+  paper in Dusk too, one column in every window, in the serif of the device. (5) On top of the shelf stands "Continue", and
+  "Add" is then the quieter button. A cover is a button only while a book can be opened. (6) The reading screen draws its own
+  frame: a heading that is only heard, and "Close" as one quiet word below the page. (7) Until W1-34 a screen reader on a
+  phone cannot turn a page. The acceptance of W1-34 now asks for buttons with a name that turn it both ways.
+  · (1) without the claim a second window would take a book that opens in the first for one that ended it. A mark that stayed
+  would keep a sound book closed for ever, and a full disk must keep nobody from reading. It says no more than the records of
+  the shelf, so the privacy page stays as it is. (2) an app can be killed without a word, and whoever only looks in has not begun
+  to read. A page that is being left can still remove a record, but `change` reads first, and no answer comes any more: tried
+  in Chromium with the real database, five times of five nothing was kept. (3) the next turn would write over a place that is only locked for a moment; nothing can be lost of a damaged one.
+  (4) the pages take the colours of the letters with W1-36, the fonts with W1-37 and two columns with W1-43. Until then a text
+  can lie across a hinge, and a book that paints its own ground, as `alice` does, stays white. (5) S-056 asks for it as the
+  largest button; the drawing `FlDayShelf` was not at hand. (6) the frame of the other screens has a title and a panel, and
+  here is only the page. (7) a turn is a tap at an edge, and a screen reader has none; such buttons belong to the bars.
+  Beside the task: a command in a copy of the repository no longer inherits `NODE_ENV` from Vitest. The build that
+  `scripts/scaffold/commands.test.ts` weighs had React for developers in it, 54 KB more, and went over the 300 KB.
+  Not checked: Firefox and WebKit, a phone, and a tab that really dies of a book: the test leaves the mark behind itself.

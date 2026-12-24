@@ -21,6 +21,9 @@ const PLACES_OF_GIT: ReadonlySet<string> = new Set([
   "GIT_WORK_TREE",
 ]);
 
+/** Says that a test is running. A build that inherits it from Vitest takes in what React has for developers, 54 KB more. */
+const MODE_OF_THE_TEST = "NODE_ENV";
+
 /** Empty in the copy: inside it, this test would make a copy of its own, and that one another. */
 const TEST_WITH_A_COPY = "scripts/scaffold/commands.test.ts";
 
@@ -101,7 +104,7 @@ export function succeed({ command, status, output }: Finished): string {
 
 /**
  * Runs a command in a folder and waits for it. Nothing appears on the screen: what it printed is in the answer. Git there
- * finds the repository of that folder, and no other.
+ * finds the repository of that folder, and no other, and a build there is the build that ships.
  */
 export function runIn(folder: string, command: string, words: readonly string[]): Finished {
   const { status, stdout, stderr, error } = spawnSync(command, words, {
@@ -109,7 +112,9 @@ export function runIn(folder: string, command: string, words: readonly string[])
     encoding: "utf8",
     maxBuffer: Infinity, // because Node kills a command after 1 MB of output, and a red check prints the most
     env: Object.fromEntries(
-      Object.entries(process.env).filter(([name]) => !PLACES_OF_GIT.has(name)),
+      Object.entries(process.env).filter(
+        ([name]) => !PLACES_OF_GIT.has(name) && name !== MODE_OF_THE_TEST,
+      ),
     ),
   });
   return {

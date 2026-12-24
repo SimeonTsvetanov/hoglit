@@ -3,13 +3,12 @@
 import { type Page, test as bare } from "@playwright/test";
 import { DORMANT } from "../../../app/src/dormant.ts";
 import { MODULES } from "../../../app/src/modules.ts";
-import { listScreens } from "../../../app/src/shell/layers/index.ts";
+import { goToScreen, listReachable } from "../support/go-to-screen.ts";
 import { expect, test } from "../support/test.ts";
 
-for (const screen of listScreens(MODULES.filter(({ id }) => !DORMANT.has(id)))) {
-  test(`allows all that ${screen} needs`, async ({ page }) => {
-    await page.goto(`/#${screen}`);
-    await expect(page.locator(`[data-screen="${screen}"] h1`)).toBeVisible();
+for (const name of listReachable(MODULES.filter(({ id }) => !DORMANT.has(id)))) {
+  test(`allows all that ${name} needs`, async ({ page }) => {
+    await goToScreen(page, { app: "/", name });
   });
 }
 
