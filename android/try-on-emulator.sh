@@ -16,7 +16,9 @@ echo no | "$TOOLS/avdmanager" create avd --force --name phone --package "$IMAGE"
 sed -i -e '/^disk.dataPartition.size/d' -e '1i disk.dataPartition.size=3G' "$ANDROID_AVD_HOME/phone.avd/config.ini"
 df -h "$ANDROID_AVD_HOME"
 "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone # or it stops here, and not after five minutes of waiting
-"$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect &
+# It draws without a graphics card. With `swiftshader_indirect` the emulator 37.3.10 ended with a segmentation fault as soon as
+# the app drew: https://github.com/expo/eas-cli/issues/4928.
+"$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect &
 readonly EMULATOR=$!
 sleep 20
 kill -0 "$EMULATOR" || { echo "The emulator has ended by itself. Its reason stands above." && exit 1; }

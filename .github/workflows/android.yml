@@ -61,6 +61,9 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       # The disk of the emulator needs more room than this computer has left. Its kits for C++ take gigabytes, and we have no C++.
       - run: sudo rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" && df -h /
+      # Two of Gradle's helpers wait for more work, with gigabytes of memory that the emulator needs.
+      - run: ./gradlew --stop
+        working-directory: android
       - run: android/try-on-emulator.sh
         timeout-minutes: 15
       # After the emulator, and also when that has found something: so one run tells all that is wrong.
@@ -74,6 +77,7 @@ jobs:
       - if: always() && github.ref != 'refs/heads/main'
         run: |
           pip install --quiet pillow
+          shopt -s nullglob
           for picture in test-results/android/hoglit/*.png; do
             python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((400, 900)); i.save("small.jpg", quality=70)' "$picture"
             echo "picture $(basename "$picture") $(base64 -w0 small.jpg)"
