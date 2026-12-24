@@ -25,15 +25,18 @@ const CALLS_OF_PAGINATOR = {
   next: true,
   open: true,
   page: true,
+  pageAt: true,
   pages: true,
   prev: true,
   render: true,
+  scrollToAnchor: true,
   setStyles: true,
+  size: true,
 } as const;
 
 /** Everything else, by the file that sets or reads it. */
 const NAMES_IN_PAGINATOR = [
-  { ...CALLS_OF_PAGINATOR, anchorFor: true, arrange: true } satisfies NamesBeyond<
+  { ...CALLS_OF_PAGINATOR, anchorFor: true, arrange: true, fit: true } satisfies NamesBeyond<
     HTMLElement,
     Required<Paginator>
   >,
@@ -116,11 +119,14 @@ describe("the types of the copied engine", () => {
     paginator.addEventListener("relocate", ({ detail }) => heard.push(detail.index), end);
     paginator.addEventListener("relocate", onRelocate);
     paginator.removeEventListener("relocate", onRelocate);
+    paginator.addEventListener("refill", onLoad);
+    paginator.removeEventListener("refill", onLoad);
     const send = (type: string, index: number): boolean =>
       paginator.dispatchEvent(new CustomEvent(type, { detail: { index } }));
 
     send("load", 1);
     send("load", 2);
+    send("refill", 2);
     send("relocate", 3);
     end.abort();
     send("relocate", 4);

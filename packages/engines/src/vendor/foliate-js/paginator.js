@@ -264,7 +264,7 @@ class View {
     async load(src, afterLoad, beforeRender) {
         if (typeof src !== 'string') throw new Error(`${src} is not string`)
         return new Promise(resolve => {
-            this.#iframe.addEventListener('load', () => {
+            const arrive = () => {
                 const doc = this.document
                 this.loaded = true
                 afterLoad?.(doc)
@@ -282,6 +282,7 @@ class View {
                 const layout = beforeRender?.({ vertical, rtl, background })
                 this.#iframe.style.display = 'block'
                 this.render(layout)
+                this.#observer.disconnect()
                 this.#observer.observe(doc.body)
 
                 // the resize observer above doesn't work in Firefox
@@ -290,7 +291,9 @@ class View {
                 doc.fonts.ready.then(() => this.expand())
 
                 resolve()
-            }, { once: true })
+            }
+            if (this.loaded) return arrive()
+            this.#iframe.addEventListener('load', arrive, { once: true })
             this.#iframe.srcdoc = '<!doctype html><title>.</title><body></body>'
         })
     }
@@ -318,7 +321,7 @@ class View {
         this.setImageSize()
         this.expand()
     }
-    columnize({ width, height, gap, columnWidth }) {
+    columnize({ width, height, margin, gap, columnWidth }) {
         const vertical = this.#vertical
         this.#size = vertical ? height : width
 
@@ -331,6 +334,7 @@ class View {
             ...(vertical
                 ? { 'width': `${width}px` }
                 : { 'height': `${height}px` }),
+            '--picture-height': `${height - margin * 2}px`,
             'padding': vertical ? `${gap / 2}px 0` : `0 ${gap / 2}px`,
             'overflow': 'hidden',
             // force wrap long words
@@ -351,16 +355,13 @@ class View {
         this.expand()
     }
     setImageSize() {
-        const { width, height, margin } = this.#layout
+        const { width, margin } = this.#layout
         const vertical = this.#vertical
         const doc = this.document
         for (const el of doc.body.querySelectorAll('img, svg, video')) {
             // preserve max size if they are already set
-            const { maxHeight, maxWidth } = doc.defaultView.getComputedStyle(el)
+            const { maxWidth } = doc.defaultView.getComputedStyle(el)
             setStylesImportant(el, {
-                'max-height': vertical
-                    ? (maxHeight !== 'none' && maxHeight !== '0px' ? maxHeight : '100%')
-                    : `${height - margin * 2}px`,
                 'max-width': vertical
                     ? `${width - margin * 2}px`
                     : (maxWidth !== 'none' && maxWidth !== '0px' ? maxWidth : '100%'),
@@ -377,6 +378,8 @@ class View {
         if (this.#column) {
             const side = this.#vertical ? 'height' : 'width'
             const otherSide = this.#vertical ? 'width' : 'height'
+            documentElement.style[side] = `${this.#size}px`
+            this.container.fit?.()
             const contentRect = this.#contentRange.getBoundingClientRect()
             const rootRect = documentElement.getBoundingClientRect()
             // offset caused by column break at the start of the page
@@ -391,7 +394,6 @@ class View {
             this.#element.style[side] = `${expandedSize + this.#size * 2}px`
             this.#iframe.style[otherSide] = '100%'
             this.#element.style[otherSide] = '100%'
-            documentElement.style[side] = `${this.#size}px`
             if (this.#overlayer) {
                 this.#overlayer.element.style.margin = '0'
                 this.#overlayer.element.style.left = this.#vertical ? '0' : `${this.#size}px`
@@ -600,7 +602,7 @@ export class Paginator extends HTMLElement {
             }
         })
         const checkPointerSelection = debounce((range, sel) => {
-            if (!sel.rangeCount) return
+            if (!sel.rangeCount || this.hasAttribute('no-swipe')) return
             const selRange = sel.getRangeAt(0)
             const backward = selectionIsBackward(sel)
             if (backward && selRange.compareBoundaryPoints(Range.START_TO_START, range) < 0)
@@ -854,6 +856,7 @@ export class Paginator extends HTMLElement {
         }
     }
     #onTouchMove(e) {
+        if (this.hasAttribute('no-swipe')) return
         const state = this.#touchState
         if (state.pinched || !this.#view?.loaded) return
         state.pinched = globalThis.visualViewport.scale > 1
@@ -907,13 +910,16 @@ export class Paginator extends HTMLElement {
                 ? ({ top, bottom }) => ({ left: top, right: bottom })
                 : f => f
     }
+    pageAt(rect) {
+        const offset = this.#getRectMapper()(rect).left + 1
+        return Math.floor(offset / this.size) + (this.#rtl ? -1 : 1)
+    }
     async #scrollToRect(rect, reason) {
         if (this.scrolled) {
             const offset = this.#getRectMapper()(rect).left - this.#margin
             return this.#scrollTo(offset, reason)
         }
-        const offset = this.#getRectMapper()(rect).left
-        return this.#scrollToPage(Math.floor(offset / this.size) + (this.#rtl ? -1 : 1), reason)
+        return this.#scrollToPage(this.pageAt(rect), reason)
     }
     async #scrollTo(offset, reason, smooth) {
         const element = this.#container
@@ -1003,7 +1009,8 @@ export class Paginator extends HTMLElement {
         this.#index = index
         const hasFocus = this.#view?.document?.hasFocus()
         if (src) {
-            const view = this.#createView()
+            const isNew = !this.#view
+            const view = this.#view ?? this.#createView()
             const afterLoad = doc => {
                 const { CSSStyleSheet: Sheet } = doc.defaultView
                 const before = new Sheet()
@@ -1011,7 +1018,7 @@ export class Paginator extends HTMLElement {
                 this.#styleMap.set(doc, [before, after])
                 doc.setBookSheets = sheets => doc.adoptedStyleSheets = [before, ...sheets, after]
                 doc.setBookSheets([])
-                onLoad?.({ doc, index })
+                onLoad?.({ doc, index, isNew })
             }
             const beforeRender = this.#beforeRender.bind(this)
             await view.load(src, afterLoad, beforeRender)
@@ -1041,7 +1048,7 @@ export class Paginator extends HTMLElement {
             const onLoad = detail => {
                 this.sections[oldIndex]?.unload?.()
                 this.setStyles(this.#styles)
-                this.dispatchEvent(new CustomEvent('load', { detail }))
+                this.dispatchEvent(new CustomEvent(detail.isNew ? 'load' : 'refill', { detail }))
             }
             await this.#display(Promise.resolve(this.sections[index].load())
                 .then(src => ({ index, src, anchor, onLoad, select }))

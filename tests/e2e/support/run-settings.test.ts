@@ -48,6 +48,17 @@ describe("readRunSettings", () => {
     );
   });
 
+  it("checks the lines of speed, or measures at the chosen speed", () => {
+    expect(readRunSettings({}).slowed).toBeUndefined();
+    expect(readRunSettings({ E2E_SLOWED: "4" }).slowed).toBe(4);
+  });
+
+  it.each(["", "fast", "0.5"])('refuses to be slowed "%s" times', (times) => {
+    expect(() => readRunSettings({ E2E_SLOWED: times })).toThrow(
+      `E2E_SLOWED is "${times}". Give a number from 1`,
+    );
+  });
+
   it.each(["", "safari", "firefox safari", "firefox firefox"])(
     'refuses the browsers "%s"',
     (names) => {

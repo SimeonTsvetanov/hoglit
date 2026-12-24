@@ -51,7 +51,7 @@ it("nobody but the tests unlocks the frame of a book", () => {
   const cwd = fileURLToPath(new URL("../..", import.meta.url));
   const paths = globSync("{app/index.html,{app/src,packages/*/src}/**/*.{ts,tsx}}", { cwd });
   // One of each kind, or a mistake in the pattern would look like a clean repository.
-  expect(paths).toContain(join("packages", "engines", "src", "pages", "open-chapter.ts"));
+  expect(paths).toContain(join("packages", "engines", "src", "pages", "open-pages.ts"));
   expect(paths).toContain(join("app", "index.html"));
   expect(paths).toContainEqual(expect.stringMatching(/\.tsx$/));
   const unlocking = paths.filter((path) =>

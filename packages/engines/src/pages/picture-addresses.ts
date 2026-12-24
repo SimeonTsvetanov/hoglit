@@ -1,20 +1,20 @@
-// The pictures of the chapter that is shown. A browser draws a picture only from an address, so each gets one that leads into
-// memory (`blob:`), and that memory is given back when the chapter closes.
+// The pictures of the piece that is shown. A browser draws a picture only from an address, so each gets one that leads into
+// memory (`blob:`), and that memory is given back when the piece closes.
 import type { Publication } from "@app/core/contracts";
 
-/** Draws the pictures of one chapter, until they are released. */
+/** Draws the pictures of one piece, until they are released. */
 export interface PictureAddresses {
-  /** Draws them one after another, so that at most one is on its way. A picture that cannot be read leaves its `alt` text. */
-  readonly draw: (elements: readonly Element[]) => Promise<void>;
+  /** Draws one picture. One that cannot be read leaves its `alt` text. */
+  readonly draw: (element: Element) => Promise<void>;
   /** Gives the memory back. What is still on its way is not drawn any more. */
   readonly release: () => void;
 }
 
-/** Creates the addresses for the pictures of one chapter. */
+/** Creates the addresses for the pictures of one piece. */
 export function createPictureAddresses({
   loadPicture,
 }: Pick<Publication, "loadPicture">): PictureAddresses {
-  /** By the name of the picture: a chapter often shows the same one many times. `undefined` for one that cannot be read. */
+  /** By the name of the picture: a piece often shows the same one many times. `undefined` for one that cannot be read. */
   const addresses = new Map<string, string | undefined>();
   let isReleased = false;
 
@@ -32,24 +32,21 @@ export function createPictureAddresses({
     addresses.set(name, URL.createObjectURL(new Blob([bytes], { type: mediaType })));
   };
 
-  const draw = async (elements: readonly Element[]): Promise<void> => {
-    for (const element of elements) {
-      const name = element.getAttribute("data-picture") ?? "";
-      try {
-        await makeAddress(name);
-      } catch (error: unknown) {
-        if (isReleased) return;
-        addresses.set(name, undefined);
-        // Not told to the reader: he sees the text that stands in for the picture, and the book goes on.
-        console.warn(`Picture "${name}" of a book is not drawn.`, error);
-      }
+  const draw = async (element: Element): Promise<void> => {
+    const name = element.getAttribute("data-picture") ?? "";
+    try {
+      await makeAddress(name);
+    } catch (error: unknown) {
       if (isReleased) return;
-      const address = addresses.get(name);
-      if (address !== undefined) {
-        // `img` stands in the text, `image` in a drawing.
-        element.setAttribute(element.localName === "img" ? "src" : "href", address);
-      }
+      addresses.set(name, undefined);
+      // Not told to the reader: he sees the text that stands in for the picture, and the book goes on.
+      console.warn(`Picture "${name}" of a book is not drawn.`, error);
     }
+    if (isReleased) return;
+    const address = addresses.get(name);
+    if (address === undefined) return;
+    // `img` stands in the text, `image` in a drawing.
+    element.setAttribute(element.localName === "img" ? "src" : "href", address);
   };
 
   const release = (): void => {

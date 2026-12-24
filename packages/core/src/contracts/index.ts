@@ -42,6 +42,7 @@ export type {
   PageRenderer,
   PagesOptions,
   PagesShown,
+  TurnWay,
 } from "./page-renderer.ts";
 export { definePort } from "./port.ts";
 export type { BoundBody, Port } from "./port.ts";

@@ -1545,12 +1545,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   The price: a link or a bookmark to a book opens the shelf, and says that the book is not there, also when it is. The
   browser keeps the state on the device, with the tab. Open: a sentence of its own for a link that names no book.
   Not checked: a tab that a browser restores after it was closed; the history of Safari and Firefox on other devices.
-- 2026-12-24 · Pages without an end, `engine.pages`. Found while W1-23 was built: a table whose padding or border is as high
-  as the page makes Chromium add pages until the memory is full. `<table border="2000">` is enough, and nothing can stop it
-  from outside, because the page, its frame and all our code wait for that one layout. (1) The cleaning limits every element:
-  its padding to 40 % of the shorter side of the page, its borders and the gaps of a table to 10 %, and nothing is pulled up
-  by more than 40 %. (2) Columns of the book's own, `zoom`, `aspect-ratio` and a `display` that makes a part of a table out
-  of something else are left out. (3) `thead`, `tbody` and `tfoot` are always as high as their rows. (4) An old `border` or
+- 2026-12-24 · Pages without an end, `engine.pages`. Found while W1-23 was built: a table whose padding or border is as
+  high as the page makes Chromium add pages until the memory is full. `<table border="2000">` is enough, and nothing can
+  stop it from outside, because the page, its frame and all our code wait for that one layout. (1) The cleaning limits
+  every element: its padding to 40 % of the shorter side of the page, its borders and the gaps of a table to 10 %, and
+  nothing is pulled up by more than 40 %, or to the left or the right by more than half the width of the page. (2) Columns
+  of the book's own, `zoom`, `aspect-ratio` and a `display` that makes a part of a table out of something else are left
+  out. (3) `thead`, `tbody` and `tfoot` are always as high as their rows, by our styles of W1-19. (4) An old `border` or
   `cellspacing` has at most two digits.
   · (1) a rule does not say for which element it is, and any element can be made a table. No ordinary book reaches these
   limits; one with a larger gap above a title loses a part of the gap, not a letter. (2) no text needs them. (3) a part that
@@ -1561,3 +1562,28 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   that book by itself again.
   Not checked: Firefox and WebKit, where the same tests run on GitHub; Firefox lists the gaps of a table under another name,
   so there they have no limit. A phone.
+- 2026-12-24 · W1-19, columns and turns. (1) A chapter over 15,000 characters is cut near even shares, only between two blocks,
+  not after a heading; a table never, a list only when it alone is longer, a chapter whose styles count something
+  (`counter-increment`) never. (2) The copied engine sees one piece at a time, in one frame that is used again (change
+  `one-frame`), and never loads or changes a chapter itself. (3) A finger or a mouse that is dragged turns nothing, also not
+  when it selects text beyond the page (change `no-swipe`). (4) Turns wait for each other in a queue of ours; a chapter that
+  cannot be read comes back as the failure of the turn, and the old page stays. (5) A picture gets its room before the layout,
+  is read when its page is near, and stays until its piece closes. One without a size on the page before is left out. (6) The
+  styles of a book are fitted to one page: lengths by the window, page breaks, boxes that scroll. A table, a grid or a formula
+  that is still too wide is made smaller with `zoom` (change `fit-before-count`). The book may keep a picture smaller than
+  the page, never larger (change `height-of-a-picture`). (7) `turn` gives only `isEnd` until W1-23;
+  `openPages` stands in the place of `openChapter`, and the kit of renderers has four promises about turning. (8) The lines of
+  speed are tests: one is missed when three tries in a row miss it.
+  · (1) even pieces leave no page of three lines, half a table cannot be read, and each piece would count from 1 again.
+  (2) a browser needs about 40 ms for an empty frame, the window was blank meanwhile, and a tap on it could be lost. (3) W1-14
+  already tells the app of each tap, and one movement must not count twice; W1-47 decides about swipes. (4) no tap is lost, and
+  the reader hears of it. (5) it would push the text that he reads. (6) the frame is as wide as all pages together, and a
+  browser divides no box that scrolls between two pages; the width of a table is known only once it is laid out. (7) half a
+  place would lie. (8) other work of the computer makes one try slow, our own fault makes each one slow.
+  Not checked: Firefox and WebKit, which run on GitHub, and a phone (W1-30). Known limits: `@media` sees the frame, not one
+  page; a chapter of line breaks alone, or one that counts, stays whole and is slow when it is long; what a book places with
+  `position: absolute`, a space inside a box that is wider than the page, and a wide table in a text from top to bottom can
+  leave their page, and so can the margin of a box whose `max-width` is a length near the width of the page or larger; a
+  `max-height` in % counts as the height of the page; text behind a box of a fixed height that scrolls in the book can lie on
+  its end; a picture whose file has another size than its attributes moves the text when the styles of the book take no
+  notice of them (`width: auto`).

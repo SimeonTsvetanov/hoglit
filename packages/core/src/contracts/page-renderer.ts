@@ -38,6 +38,9 @@ export interface PageDress {
   readonly columns: { readonly count: 1 | 2; readonly gap: number };
 }
 
+/** Which way a turn goes: towards the end of the book, or towards its beginning. */
+export type TurnWay = "forward" | "back";
+
 /** What stands on the pages now. */
 export interface PagesShown {
   /** The first letter on them: the place to keep. */
@@ -75,7 +78,7 @@ export interface OpenPages {
    * Turns once, also into the next chapter. Two turns that are asked for at once both count. At either end of the book
    * nothing moves. After a failure, such as a damaged chapter, the old pages are still there.
    */
-  readonly turn: (to: "forward" | "back") => Promise<Result<PagesShown>>;
+  readonly turn: (to: TurnWay) => Promise<Result<PagesShown>>;
   /** Goes to a place, also one that is only nearly right. After a failure the old pages are still there. */
   readonly goTo: (place: Locator) => Promise<Result<PagesShown>>;
   /** Changes how the pages look. Resolves when they stand in the new dress. */

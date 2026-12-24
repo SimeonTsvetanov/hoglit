@@ -39,6 +39,11 @@ export interface RunSettings {
   readonly testPages: ServedFolder;
   /** The same for the app as it ships. */
   readonly shippedApp: ServedFolder;
+  /**
+   * How many times slower the processor is made for pages/book-pages/speed.spec.ts, which then writes its numbers down and
+   * checks no line. 1 measures at full speed. Without it the lines are checked.
+   */
+  readonly slowed: number | undefined;
   /** Where Playwright writes pictures. It empties this folder at the start. */
   readonly results: string;
 }
@@ -81,6 +86,7 @@ export function readRunSettings(environment: NodeJS.ProcessEnv): RunSettings {
     browsers: readBrowsers(environment["E2E_BROWSERS"]) ?? usualBrowsers(environment["CI"]),
     testPages: serveAt(port, pathOf(`dist/${run}/pages`)),
     shippedApp: serveAt(port + 1, pathOf(`dist/${run}/app`)),
+    slowed: readSlowed(environment["E2E_SLOWED"]),
     results: pathOf(`../../test-results/${run}`),
   };
 }
@@ -105,6 +111,16 @@ function readPort(text = String(FIRST_PORT)): number {
   throw new Error(
     `E2E_PORT is "${text}". The run takes this port and the next one, but not every browser opens a page ` +
       `at port ${String(blocked)}. Give another number, such as ${String(FIRST_PORT + 100)}.`,
+  );
+}
+
+function readSlowed(text: string | undefined): number | undefined {
+  if (text === undefined) return undefined;
+  const times = Number(text);
+  if (Number.isFinite(times) && times >= 1) return times;
+  throw new Error(
+    `E2E_SLOWED is "${text}". Give a number from 1, how many times slower the processor shall be: 4, or 1 to measure ` +
+      "at full speed.",
   );
 }
 

@@ -77,16 +77,26 @@ const ENDLESS: readonly (readonly [what: string, body: string, style?: string])[
     "an empty box that is pulled up by a page",
     '<table><tr style="display: grid"><td style="margin-bottom: -100vh"></table>',
   ],
+  [
+    "the same by the direction of the text",
+    '<table><tr style="display: grid"><td style="margin-block: 0 -100vh"></table>',
+  ],
+  [
+    "the same in text that runs from top to bottom",
+    '<div style="display: grid"><p style="margin-left: -3000px"></p></div><p>a</p>',
+    "body { writing-mode: vertical-rl }",
+  ],
   ["a length that is made bigger", '<table style="zoom: 5; padding-top: 40vh"><tr><td>a</table>'],
 ];
 
 for (const [what, body, style] of ENDLESS) {
   test(`comes to an end with ${what}`, async ({ page }) => {
     await expectAnEnd(page, body, style);
-    const width = await page.evaluate(
-      () => window.bookPages.shownPage().documentElement.scrollWidth,
-    );
-    expect(width, "of all pages side by side").toBeLessThan(20_000);
+    const length = await page.evaluate(() => {
+      const { scrollWidth, scrollHeight } = window.bookPages.shownPage().documentElement;
+      return Math.max(scrollWidth, scrollHeight);
+    });
+    expect(length, "of all pages behind each other").toBeLessThan(20_000);
   });
 }
 

@@ -36,7 +36,10 @@ export function openSample(files: SampleFiles, chapters: readonly string[]): Pub
       return Promise.resolve({ ok: true, value });
     },
     loadPicture: (name) => {
-      const path = paths[Number(name.replace("file-", ""))] ?? "";
+      const path = paths[Number(name.replace("file-", ""))];
+      if (path === undefined) {
+        return Promise.resolve({ ok: false, error: { code: "STORAGE_BLOCKED" } });
+      }
       const mediaType = path.endsWith(".svg") ? "image/svg+xml" : "image/png";
       return Promise.resolve({ ok: true, value: { bytes: bytesOf(path), mediaType } });
     },
@@ -54,8 +57,9 @@ function parsePage(text: string): Document {
 /** Writes the name of each picture that the sample has beside its address, which stays. */
 function namePictures(page: Document, nameOf: (address: string) => string): void {
   for (const element of page.querySelectorAll("img, image")) {
-    const name = nameOf(element.getAttribute("src") ?? element.getAttribute("href") ?? "");
-    if (name !== "file--1") element.setAttribute("data-picture", name);
+    const address = element.getAttribute("src") ?? element.getAttribute("href");
+    const name = address === null ? undefined : nameOf(address);
+    if (name !== undefined && name !== "file--1") element.setAttribute("data-picture", name);
   }
 }
 

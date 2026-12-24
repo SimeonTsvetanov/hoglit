@@ -27,6 +27,8 @@ export function cleanOwnStyle(text: string): string {
   const { style } = document.createElement("span"); // it never stands in the page, so nothing is fetched
   style.cssText = text;
   cleanDeclarations(style);
+  // Without its `!important`: on an element that would win even over ours, which keep the text on the page.
+  for (const property of [...style]) style.setProperty(property, style.getPropertyValue(property));
   return style.cssText;
 }
 

@@ -3,12 +3,7 @@ export { assertEqual, assertFails, assertRejects, valueOf } from "./assertions.t
 export { listBrokenPromises } from "./broken-promises.ts";
 export { OPENER_KIT } from "./opener-kit.ts";
 export type { OpenerBench } from "./opener-kit.ts";
-export {
-  beginningOf,
-  ESCAPE_HOST,
-  ESCAPE_MESSAGE,
-  PLAIN_DRESS,
-  RENDERER_KIT,
-} from "./renderer-kit.ts";
-export type { RendererBench } from "./renderer-kit.ts";
+export { beginningOf, ESCAPE_HOST, ESCAPE_MESSAGE, PLAIN_DRESS } from "./renderer-bench.ts";
+export type { PagesOfKit, RendererBench } from "./renderer-bench.ts";
+export { RENDERER_KIT } from "./renderer-kit.ts";
 export { assertRefused, listWrongValues, putInto } from "./wrong-values.ts";

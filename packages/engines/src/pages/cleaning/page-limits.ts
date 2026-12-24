@@ -11,7 +11,10 @@
  * width. No text needs them.
  */
 const NOT_ON_A_PAGE = /^(?:column-(?:count|fill|span|width)|zoom|aspect-ratio)$/;
-/** Makes a part of a table out of another element. {@link STYLE_OF_TABLES} could not know it for one. */
+/**
+ * Makes a part of a table out of another element. Such a part never ends when it has a height and holds more than that.
+ * page-styles.ts takes the height from the real ones, and could not know this one.
+ */
 const PART_OF_TABLE = /^table-(?:header|footer|row)-group$/;
 
 /**
@@ -27,22 +30,14 @@ const LIMITS = [
     of: /^-webkit-border-(?:horizontal|vertical)-spacing$/,
     limit: (length: string) => `min(${length}, 10vmin)`,
   },
-  // Pulled up by a whole page, an empty box in a flexible one gets 66,000 pages.
-  { of: /^margin-/, limit: (length: string) => `max(${length}, -40vmin)` },
+  // Pulled up by a whole page, an empty box in a flexible one gets 66,000 pages. To the left and the right that is so only
+  // in text that runs from top to bottom, and there books do pull a box to the edge of the window by `-50vw`.
+  {
+    of: /^margin-(?:top|bottom|block-.+)$/,
+    limit: (length: string) => `max(${length}, -40vmin)`,
+  },
+  { of: /^margin-(?:left|right)$/, limit: (length: string) => `max(${length}, -50vw)` },
 ];
-
-/** Where {@link STYLE_OF_TABLES} has to win. */
-const HEIGHT = /^(?:min-|max-)?(?:height|block-size)$/;
-
-/**
- * A style sheet to put behind those of the book. A part of a table with a height of its own never ends when it holds more than
- * that. It is as high as its rows without it.
- */
-export const STYLE_OF_TABLES = `thead, tbody, tfoot {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-}`;
 
 /** Changes a block of declarations so that the pages of its chapter come to an end. Ordinary lengths stay what they are. */
 export function limitToPages(style: CSSStyleDeclaration): void {
@@ -52,8 +47,6 @@ export function limitToPages(style: CSSStyleDeclaration): void {
     const isOut = property === "display" ? PART_OF_TABLE.test(value) : NOT_ON_A_PAGE.test(property);
     if (isOut) {
       style.removeProperty(property);
-    } else if (HEIGHT.test(property)) {
-      style.setProperty(property, value);
     } else if (/\d/.test(value)) {
       // A word such as `auto` or `thin` has no number in it, and is never too long.
       const limited = LIMITS.find(({ of }) => of.test(property))?.limit(value);

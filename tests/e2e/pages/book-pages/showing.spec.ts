@@ -57,7 +57,7 @@ test("the pictures are given back when the chapter closes, also one that is stil
   page,
 }) => {
   await showCover(page);
-  await expect.poll(() => countAddresses(page)).toBe(1);
+  await expect.poll(() => countAddresses(page)).toBe(2); // the cover, and the pixel that keeps the room of a picture
   await page.evaluate(() => {
     window.bookPages.close();
   });

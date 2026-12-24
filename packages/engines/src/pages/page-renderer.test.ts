@@ -4,7 +4,7 @@ import { enginePages, pageRenderer } from "@app/engines/pages";
 import { expect, it, vi } from "vitest";
 
 // The engine behind the door cannot be fetched, as after an update of the app while there is no connection.
-vi.mock("./open-chapter.ts", () => {
+vi.mock("./open-pages.ts", () => {
   throw new Error("Failed to fetch dynamically imported module.");
 });
 

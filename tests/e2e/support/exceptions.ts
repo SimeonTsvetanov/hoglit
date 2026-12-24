@@ -55,6 +55,16 @@ export const EXCEPTIONS: readonly Exception[] = [
       "Only the DevTools protocol of Chromium can clear a site while a page of it is open. A database that another tab " +
       "deletes is tried in every browser.",
   },
+  ...[
+    "a finger that is dragged over the page moves nothing",
+    "a mouse that selects text beyond the page turns nothing",
+  ].map((test): Exception => ({
+    test,
+    browsers: ["firefox", "webkit"],
+    reason:
+      "Only the DevTools protocol of Chromium can drag something over a frame that runs no script. So it is not known that " +
+      "a drag moves nothing in Safari or in Firefox.",
+  })),
 ];
 
 /**

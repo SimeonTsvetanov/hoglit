@@ -185,10 +185,10 @@ A plain "yes" or "no" is true of the phone and of the computer.
 | Line | Whole | Read ahead only | Cut only | Cut and read ahead | What the app builds |
 |---|---|---|---|---|---|
 | new chapter, text | short ones only | short ones; long ones on the computer only | yes | yes | cut and read ahead |
-| new chapter, 419 pictures | no | phone only | no | phone only | text first; to be measured by W1-19 |
+| new chapter, 419 pictures | no | phone only | no | phone only | text first; measured by W1-19 |
 | saved place, text | yes | cannot be: it is a jump | not measured, less work than whole | cannot be | cut |
 | saved place, 419 pictures | no | cannot be | not measured | cannot be | text first; to be measured by W1-23 |
-| turns, the sentence rule off | no: 1 slow frame, on the computer 2 | – | not measured | – | cut; to be measured by W1-19 |
+| turns, the sentence rule off | no: 1 slow frame, on the computer 2 | – | not measured | – | cut; measured by W1-19 |
 | turns, the sentence rule on | no | – | phone only, 60 turns | – | cut, in wave 3 |
 | fast taps, the sentence rule on | computer only | – | not measured | – | cut; to be measured in wave 3 |
 
@@ -218,7 +218,8 @@ browser knows where a page ends, and only after the layout.
 | Its files | three: `paginator.js` lays out pages, `epub.js` reads an EPUB, `epubcfi.js` is needed by `epub.js`; not `view.js`. W1-13 took the last two out again: `engine.epub` reads a book without the page of a browser, which `epub.js` needs |
 | Zip reader | the package `@zip.js/zip.js` 2.28.0 of 2026-12-20, BSD-3-Clause, its part without WebAssembly, `zip-core-native.js`. Not the built copy inside the engine: that cannot be compared with anything |
 
-Fifteen changes to the engine, made in 27 places. Their names are those of the prototype.
+Fifteen changes to the engine, made in 27 places. Their names are those of the prototype. W1-19 added more; the list of today,
+with the lines of each, is `packages/engines/src/vendor/foliate-js/CHANGES.md`.
 
 | Change | Why |
 |---|---|
@@ -284,11 +285,13 @@ WebKit, W1-14 brings him the choice that the plan names for Safari.
   with the rule on, the whole chapter had 52 slow frames in 100 turns. But it had 3 with the rule off as well, so not all
   of them come from the rule. W1-19 and wave 3 measure it again. **W1-19 writes these numbers down without a pass
   line:** the prototype missed the lines for turns there, in pieces with the rule on and in a whole chapter with it off.
-  Pieces with it off, which is what W1-19 builds, nobody has measured. A miss there does not reopen the decision.
+  Pieces with it off, which is what W1-19 builds, stand in the card of `engine.pages`. A miss there does not reopen the
+  decision.
 - **Safari on an iPhone and an open Fold:** not tried; both would have to be borrowed. **WebKit** did not run any of
   this. W1-14 tests it with Playwright; W1-43 looks at the Fold.
 - **Text before pictures** is a conclusion, not a measurement: the prototype does not have it.
-- **What cutting costs:** the prototype worked out the cuts before the clock started. W1-19 measures it with the rest.
+- **What cutting costs:** the prototype worked out the cuts before the clock started. W1-19 measured it with the rest: it is inside its
+  numbers for a new chapter.
 - **Fast taps with the sentence rule in a cut chapter**, and 100 turns there instead of 60: wave 3, which builds the
   rule.
 - **The three nearly empty pages that the rule added:** in which books, and why, stood in the part that is missing.

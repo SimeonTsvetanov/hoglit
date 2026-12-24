@@ -29,7 +29,7 @@ None: it is a rule of the core and every module needs it.
   and the manifests; `pnpm generate`. **A field of a payload:** optional; after a release any other change is a new event.
 - **A promise of every format:** in `test/opener-kit.ts`, with an opener in `test/broken-openers.ts` for each check. A file it
   needs is a field of `OpenerBench`. **A format:** its sound file joins the `foreign` of
-  the others. **Of every renderer:** in `test/renderer-kit.ts`, with a broken one. **Another socket:** its own file, named in `test/kit.ts`.
+  the others. **Of every renderer:** in `test/renderer-kit.ts`, or `turning-promises.ts` beside it, with a broken one. **Another socket:** its own file, named in `test/kit.ts`.
 - **A manifest field:** in `manifest.ts`, for every layer or for one. Without `?` the compiler lists the manifests to edit.
 - **A layer:** its row in `LayersNeededBy` (`layers.ts`). **A language:** its code in `APP_LANGUAGES` (`errors.ts`). The compiler lists what is missing.
 - **An error code:** one row in `ERROR_CODES` (`errors.ts`), with the module that can fail; for a value in its words one in `VALUES_IN_WORDS`. `pnpm test` names the texts.

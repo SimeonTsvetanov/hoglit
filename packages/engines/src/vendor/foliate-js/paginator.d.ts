@@ -24,7 +24,10 @@ export interface ChapterFrameDocument extends Document {
   readonly setBookSheets: (sheets: readonly CSSStyleSheet[]) => void;
 }
 
-/** The chapter stands in its frame and is not laid out yet: the moment to put the text in. */
+/**
+ * `load`: the frame is there and empty. `refill`: another chapter comes into the same frame (change `one-frame`). Each is the
+ * moment to put the text in, before it is laid out.
+ */
 export type ChapterLoadEvent = CustomEvent<{
   readonly doc: ChapterFrameDocument;
   readonly index: number;
@@ -52,17 +55,21 @@ export type RelocateEvent = CustomEvent<{
  * The element `<foliate-paginator>`, which lays out one chapter in pages.
  *
  * Its attributes: `flow` ("paginated" or "scrolled"), `animated`, `gap` (in %), `margin`, `max-inline-size` and
- * `max-block-size` (in px), `max-column-count` and `max-column-count-portrait`.
+ * `max-block-size` (in px), `max-column-count` and `max-column-count-portrait`, `no-swipe` (change `no-swipe`).
  */
 export class Paginator extends HTMLElement {
   /** Sets the breaks of the next layout and returns the place to show (change `arrange-before-layout`). */
   arrange?: (() => PageAnchor | undefined) | null;
+  /** Makes smaller what is wider than a page, each time before the pages are counted (change `fit-before-count`). */
+  fit?: (() => void) | null;
   /** Names a better place of the reader than the text that can be seen (change `anchor-on-this-page`). */
   anchorFor?: ((visible: Range) => PageAnchor | undefined) | null;
   /** The page that is shown. Page 0 and the last one are empty, for the way into the neighbours. */
   readonly page: number;
   /** How many there are, with the two empty ones. Throws before the first chapter is shown. */
   readonly pages: number;
+  /** How wide a page is, in CSS pixels, by the window of now: the pages can still be those of the window before. */
+  readonly size: number;
   readonly atStart: boolean;
   /** Throws before {@link Paginator.open}. */
   readonly atEnd: boolean;
@@ -80,6 +87,10 @@ export class Paginator extends HTMLElement {
   next(): Promise<void>;
   /** Turns back. Does nothing while a page turns. */
   prev(): Promise<void>;
+  /** Shows the page with a place of this chapter, and keeps that place through every new layout. */
+  scrollToAnchor(anchor: PageAnchor): Promise<void>;
+  /** Returns the page on which a box of the chapter begins, whichever way its text runs (change `page-of-a-box`). */
+  pageAt(box: DOMRect): number;
   /** Sets the styles of the reader: one text, which wins over the book, or two, the first of which yields to it. */
   setStyles(styles: string | readonly [before: string, after: string]): void;
   /** Lays the chapter out anew. */
@@ -93,7 +104,7 @@ export class Paginator extends HTMLElement {
   /** Lets go of the chapter. Fails when none was ever shown. */
   destroy(): void;
   addEventListener(
-    type: "load",
+    type: "load" | "refill",
     listener: (event: ChapterLoadEvent) => void,
     options?: boolean | AddEventListenerOptions,
   ): void;
@@ -108,7 +119,7 @@ export class Paginator extends HTMLElement {
     options?: boolean | AddEventListenerOptions,
   ): void;
   removeEventListener(
-    type: "load",
+    type: "load" | "refill",
     listener: (event: ChapterLoadEvent) => void,
     options?: boolean | EventListenerOptions,
   ): void;

@@ -8,7 +8,7 @@ import { isAllowedAttribute, judgeElement } from "./allowed-markup.ts";
 import { cleanOwnStyle, cleanStyleSheet } from "./clean-styles.ts";
 
 /** An element that can have a style of its own. */
-type StyledElement = Element & ElementCSSInlineStyle;
+export type StyledElement = Element & ElementCSSInlineStyle;
 
 /** A chapter in which nothing runs and nothing leads anywhere. */
 export interface CleanChapter {
@@ -18,8 +18,6 @@ export interface CleanChapter {
   readonly body: HTMLElement;
   /** What stood in `style` attributes. Apart, because the policy refuses the attribute itself. */
   readonly ownStyles: ReadonlyMap<StyledElement, string>;
-  /** Its elements with a picture of the book, whose name is in `data-picture`. */
-  readonly pictures: readonly Element[];
   /** The style sheets of the publisher. */
   readonly styles: readonly string[];
 }
@@ -55,7 +53,6 @@ export function cleanChapter({ html, styles }: ChapterDocument): CleanChapter {
     root: { lang: languageOf(root), dir: root.dir, className: root.className },
     body,
     ownStyles,
-    pictures: [...body.querySelectorAll("[data-picture]")],
     styles: styles.map(cleanStyleSheet),
   };
 }

@@ -11,3 +11,8 @@ export function readSampleFiles(name: BookName): SampleFiles {
     readZip(readBook(name)).map(({ path, bytes }) => [path, Buffer.from(bytes).toString("base64")]),
   );
 }
+
+/** Returns the paths of the chapters of a sample, without its contents. */
+export function listChapters(files: SampleFiles): readonly string[] {
+  return Object.keys(files).filter((path) => /(?<!toc|contents)\.x?html$/.test(path));
+}

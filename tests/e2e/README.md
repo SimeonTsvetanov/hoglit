@@ -19,12 +19,19 @@ E2E_PORT=4390 pnpm e2e                     # without it: 4290 and 4291
 E2E_BROWSERS="firefox webkit" pnpm e2e     # other browsers; first `pnpm exec playwright install firefox webkit`
 ```
 
+**How fast do the pages turn?** `book-pages/speed.spec.ts` checks that a line is reached. With a number it writes down what it
+measures instead, on a processor made so many times slower: 4 as in the card of `engine.pages`, 1 for full speed.
+
+```bash
+E2E_SLOWED=4 pnpm e2e speed --project pages --workers 1
+```
+
 ## What lies where
 
 | Folder | Holds |
 |---|---|
 | `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `profile.ts`, a browser with a profile, as readers have one. `outside-drag.ts`, a file from the desktop dropped on a page, in Chromium only. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
-| `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `book-pages` shows chapters of books, also of the hostile one, with each wall alone; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
+| `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `book-pages` shows chapters of books, also of the hostile one, with each wall alone, and turns their pages; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
 | `matrix/` | the **screen matrix**, below |
 | `shipped/` | specs of the app as it ships: security policy, offline, a new version (with two builds), size |
 

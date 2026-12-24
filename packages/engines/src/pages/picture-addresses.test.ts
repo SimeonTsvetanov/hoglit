@@ -32,7 +32,8 @@ describe("createPictureAddresses", () => {
     const pictures = createPictureAddresses({ loadPicture });
     const [first, second] = [makeElement("p1"), makeElement("p1", "image")];
 
-    await pictures.draw([first.element, second.element]);
+    await pictures.draw(first.element);
+    await pictures.draw(second.element);
     const address: unknown = first.setAttribute.mock.calls[0]?.[1];
     expect(address).toMatch(/^blob:/);
     expect(first.setAttribute).toHaveBeenCalledExactlyOnceWith("src", address);
@@ -57,8 +58,8 @@ describe("createPictureAddresses", () => {
       const [wrong, right] = [makeElement("wrong"), makeElement("right")];
 
       // The wrong one stands there twice, and is asked for and told of once.
-      const elements = [wrong.element, wrong.element, right.element];
-      await createPictureAddresses({ loadPicture }).draw(elements);
+      const { draw } = createPictureAddresses({ loadPicture });
+      for (const { element } of [wrong, wrong, right]) await draw(element);
       expect(loadPicture).toHaveBeenCalledTimes(2);
       expect(wrong.setAttribute).not.toHaveBeenCalled();
       expect(right.setAttribute).toHaveBeenCalledOnce();
@@ -75,17 +76,15 @@ describe("createPictureAddresses", () => {
   ] as readonly (readonly [string, Publication["loadPicture"]])[])(
     "draws nothing and says nothing when the picture %s after the end",
     async (_, loadPicture) => {
-      const asked = vi.fn(loadPicture);
-      const pictures = createPictureAddresses({ loadPicture: asked });
+      const pictures = createPictureAddresses({ loadPicture });
       const { element, setAttribute } = makeElement("p1");
 
-      const drawing = pictures.draw([element, makeElement("p2").element]);
+      const drawing = pictures.draw(element);
       pictures.release();
       await drawing;
       expect(spies.create).not.toHaveBeenCalled();
       expect(setAttribute).not.toHaveBeenCalled();
       expect(spies.warn).not.toHaveBeenCalled();
-      expect(asked).toHaveBeenCalledOnce(); // the second one is not even asked for
     },
   );
 });

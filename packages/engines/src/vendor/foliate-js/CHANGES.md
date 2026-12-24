@@ -1,9 +1,10 @@
 # Our changes to foliate-js
 
-Fifteen changes in 27 places. W1-02 tried them on a real phone; the numbers behind them stand in
-`docs/adr/002-how-a-page-of-a-book-is-shown.md`. Each change has a name, a reason, and what it takes away (`-`) and puts in
-(`+`). `pnpm copied:write` makes them from top to bottom in the untouched files of `original/`, and writes the result beside
-this document. A test fails when a file there is anything else.
+Twenty-one changes in 44 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
+`docs/adr/002-how-a-page-of-a-book-is-shown.md`. The other six came with W1-19: `one-frame`, `width-before-count`,
+`fit-before-count`, `height-of-a-picture`, `page-of-a-box` and `no-swipe`. Each change has a name, a reason, and what it takes
+away (`-`) and puts in (`+`). `pnpm copied:write` makes them from top to bottom in the untouched files of `original/`, and
+writes the result beside this document. A test fails when a file there is anything else.
 
 **To change something,** edit or add a place here, then run `pnpm copied:write`. A place is a `diff` of whole lines, each
 with its sign in front: `-`, `+`, or a space for a line that stays. The lines that stay and those that go have to stand in
@@ -151,6 +152,63 @@ And `render` asks for it:
          this.#view.render(this.#beforeRender({
 ```
 
+### one-frame
+
+The engine made a new frame for each chapter. A browser needs about 40 ms for an empty one, and meanwhile the window was
+blank and a tap of the reader landed on nothing. Now the next chapter takes the place of the one before in the same frame,
+within one picture of the screen. What was done when a frame was ready gets a name:
+
+```diff
+         return new Promise(resolve => {
+-            this.#iframe.addEventListener('load', () => {
++            const arrive = () => {
+                 const doc = this.document
+```
+
+It is done at once when the frame is there already:
+
+```diff
+                 resolve()
+-            }, { once: true })
+-            this.#iframe.srcdoc = '<!doctype html><title>.</title><body></body>'
++            }
++            if (this.loaded) return arrive()
++            this.#iframe.addEventListener('load', arrive, { once: true })
++            this.#iframe.srcdoc = '<!doctype html><title>.</title><body></body>'
+```
+
+The size that is watched is that of the new body:
+
+```diff
+                 this.render(layout)
++                this.#observer.disconnect()
+                 this.#observer.observe(doc.body)
+```
+
+The view is made once:
+
+```diff
+         if (src) {
+-            const view = this.#createView()
++            const isNew = !this.#view
++            const view = this.#view ?? this.#createView()
+```
+
+And the event `load` comes once for each frame, or everybody who listens to it would listen twice in the same document. The
+later ones are called `refill`:
+
+```diff
+                 doc.setBookSheets([])
+-                onLoad?.({ doc, index })
++                onLoad?.({ doc, index, isNew })
+```
+
+```diff
+                 this.setStyles(this.#styles)
+-                this.dispatchEvent(new CustomEvent('load', { detail }))
++                this.dispatchEvent(new CustomEvent(detail.isNew ? 'load' : 'refill', { detail }))
+```
+
 ### arrange-before-layout
 
 "Start here" and the sentence rule set breaks of their own between the pages. These belong to one layout: before the next
@@ -174,6 +232,98 @@ turn in the same moment: the last page was left out. `measure` counts the pages 
 +        this.#view?.expand()
 +    }
      get scrolled() {
+```
+
+### width-before-count
+
+After a new size of the window the engine counted the pages while the chapter still had its old width, and set the new one
+only then. For a moment there were too many pages, and a turn could lead onto one without text. Now the width comes first:
+
+```diff
+             const otherSide = this.#vertical ? 'width' : 'height'
++            documentElement.style[side] = `${this.#size}px`
+             const contentRect = this.#contentRange.getBoundingClientRect()
+```
+
+And not after the counting:
+
+```diff
+             this.#element.style[otherSide] = '100%'
+-            documentElement.style[side] = `${this.#size}px`
+             if (this.#overlayer) {
+                 this.#overlayer.element.style.margin = '0'
+```
+
+### fit-before-count
+
+A table with many columns is wider than a page, whatever its styles say, and that is known only once it is laid out. It
+also grows when a picture in it arrives. The function `fit`, given to the paginator, may make such things smaller each time
+before the pages are counted.
+
+```diff
+             documentElement.style[side] = `${this.#size}px`
++            this.container.fit?.()
+             const contentRect = this.#contentRange.getBoundingClientRect()
+```
+
+### height-of-a-picture
+
+The engine wrote the height of the page over the `max-height` of each picture, so an ornament that the book keeps small was
+drawn at its full size. Now it only tells the styles how high a picture may be, and `page-styles.ts` keeps the smaller one.
+
+```diff
+                 : { 'height': `${height}px` }),
++            '--picture-height': `${height - margin * 2}px`,
+             'padding': vertical ? `${gap / 2}px 0` : `0 ${gap / 2}px`,
+```
+
+The engine lays out with a margin already, and now needs it here:
+
+```diff
+-    columnize({ width, height, gap, columnWidth }) {
++    columnize({ width, height, margin, gap, columnWidth }) {
+```
+
+And it leaves the `max-height` alone:
+
+```diff
+-        const { width, height, margin } = this.#layout
++        const { width, margin } = this.#layout
+         const vertical = this.#vertical
+```
+
+```diff
+-            const { maxHeight, maxWidth } = doc.defaultView.getComputedStyle(el)
++            const { maxWidth } = doc.defaultView.getComputedStyle(el)
+             setStylesImportant(el, {
+-                'max-height': vertical
+-                    ? (maxHeight !== 'none' && maxHeight !== '0px' ? maxHeight : '100%')
+-                    : `${height - margin * 2}px`,
+```
+
+### page-of-a-box
+
+Only the engine knows from which side the pages are counted: from the right in Hebrew, from the top in Japanese. The function
+`pageAt` tells on which page a box begins. A box lies up to a pixel beside its page, because the browser gives parts of one.
+
+```diff
+     async #scrollToRect(rect, reason) {
+         if (this.scrolled) {
+             const offset = this.#getRectMapper()(rect).left - this.#margin
+             return this.#scrollTo(offset, reason)
+         }
+-        const offset = this.#getRectMapper()(rect).left
+-        return this.#scrollToPage(Math.floor(offset / this.size) + (this.#rtl ? -1 : 1), reason)
++        return this.#scrollToPage(this.pageAt(rect), reason)
+     }
+```
+
+```diff
++    pageAt(rect) {
++        const offset = this.#getRectMapper()(rect).left + 1
++        return Math.floor(offset / this.size) + (this.#rtl ? -1 : 1)
++    }
+     async #scrollToRect(rect, reason) {
 ```
 
 ### anchor-on-this-page
@@ -248,6 +398,27 @@ not asked to.
 +        if (!this.#touchScrolled && Math.hypot(dx, dy) < 10) return
 +        if (e.cancelable) e.preventDefault()
          const dt = e.timeStamp - state.t
+```
+
+### no-swipe
+
+A finger that moves over the page drags it along. In our pages only a tap or a key turns, because the reader's place may
+change only when he asks for it, and a drag ends where a piece of a chapter ends. The attribute `no-swipe` leaves the page
+where it is:
+
+```diff
+     #onTouchMove(e) {
++        if (this.hasAttribute('no-swipe')) return
+         const state = this.#touchState
+```
+
+Also when the drag selects text beyond the page, after which the engine turned by itself:
+
+```diff
+         const checkPointerSelection = debounce((range, sel) => {
+-            if (!sel.rangeCount) return
++            if (!sel.rangeCount || this.hasAttribute('no-swipe')) return
+             const selRange = sel.getRangeAt(0)
 ```
 
 ### one-movement-at-a-time

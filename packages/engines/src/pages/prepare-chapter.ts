@@ -1,37 +1,61 @@
-// Puts a cleaned chapter into its empty frame.
+// Makes a chapter ready to be shown: cleaned, cut into pieces, and its styles fitted to a page.
 import type { ChapterDocument } from "@app/core/contracts";
 import type { ChapterFrameDocument } from "../vendor/foliate-js/paginator.js";
-import { cleanChapter } from "./clean-chapter.ts";
-import { STYLE_OF_TABLES } from "./page-limits.ts";
+import { cleanChapter, type CleanChapter, type StyledElement } from "./cleaning/clean-chapter.ts";
+import { cutChapter } from "./cut-chapter.ts";
+import { fitStyle } from "./page-styles.ts";
 
-/** A chapter that only waits for its frame. */
-export interface ReadyChapter {
-  /** Puts it into the frame, which has to be empty. Once: the elements move there. */
-  readonly fill: (frame: ChapterFrameDocument) => void;
-  /** Its elements that show a picture of the book, in the order of the text. `data-picture` holds the name. */
-  readonly pictures: readonly Element[];
+/** A piece of a chapter, or a whole short one, that only waits for a frame. */
+export interface ReadyPiece {
+  /**
+   * Puts a copy of the piece into a frame, in the place of what stands there.
+   *
+   * @returns The elements in the frame that show a picture of the book, in the order of the text. `data-picture` holds the
+   * name.
+   */
+  readonly fill: (frame: ChapterFrameDocument) => readonly Element[];
 }
 
 /**
- * Cleans a chapter and makes it ready for its frame.
+ * Cleans a chapter, cuts it and makes its pieces ready. There is at least one.
  *
  * @param bookLanguage - The language of the book, for a chapter that names none.
  */
-export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): ReadyChapter {
-  const { root, body, ownStyles, pictures, styles } = cleanChapter(chapter);
-  const fill = (frame: ChapterFrameDocument): void => {
-    const page = frame.documentElement;
-    // Without a language the browser breaks lines, hyphenates and draws Cyrillic letters by the language of the app.
-    page.lang = root.lang === "" ? bookLanguage : root.lang;
-    page.dir = root.dir;
-    page.className = root.className; // the styles of the book speak of it
-    // Moved and not copied: `ownStyles` and `pictures` speak of these very elements.
-    frame.body.replaceWith(frame.adoptNode(body));
-    // The policy refuses a `style` that is written into the page, but not one that a script sets.
-    for (const [element, style] of ownStyles) element.style.cssText = style;
-    frame.setBookSheets([...styles, STYLE_OF_TABLES].map((text) => makeSheet(frame, text)));
-  };
-  return { fill, pictures };
+export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): readonly ReadyPiece[] {
+  const clean = cleanChapter(chapter);
+  const styles = clean.styles.map(fitStyle);
+  return cutChapter(clean).map((piece) => ({
+    fill: (frame) => fillFrame(frame, { ...piece, styles }, bookLanguage),
+  }));
+}
+
+function fillFrame(
+  frame: ChapterFrameDocument,
+  { root, body, ownStyles, styles }: CleanChapter,
+  bookLanguage: string,
+): readonly Element[] {
+  const page = frame.documentElement;
+  // Without a language the browser breaks lines, hyphenates and draws Cyrillic letters by the language of the app.
+  page.lang = root.lang === "" ? bookLanguage : root.lang;
+  page.dir = root.dir;
+  page.className = root.className; // the styles of the book speak of it
+  // Copied and not moved: the reader may turn back to this piece.
+  const copy = frame.importNode(body, true);
+  const copies = listAll(copy);
+  // The policy refuses a `style` that is written into the page, but not one that a script sets.
+  for (const [index, element] of listAll(body).entries()) {
+    const style = ownStyles.get(element);
+    const twin = copies[index];
+    if (style !== undefined && twin !== undefined) twin.style.cssText = fitStyle(style);
+  }
+  frame.body.replaceWith(copy);
+  frame.setBookSheets(styles.map((text) => makeSheet(frame, text)));
+  return [...copy.querySelectorAll("[data-picture]")];
+}
+
+/** Returns an element and all in it, in the order of the text: so an element and its copy have the same number. */
+function listAll(element: HTMLElement): readonly StyledElement[] {
+  return [element, ...element.querySelectorAll<StyledElement>("*")];
 }
 
 /** Makes a style sheet by script. A page takes only one that was made in its own window. */

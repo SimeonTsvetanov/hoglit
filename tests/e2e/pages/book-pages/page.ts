@@ -1,6 +1,6 @@
 // The page of the tests of engine.pages: a window that is nothing but the host of the pages. The specs beside it call the
 // functions below inside the browser, through `window.bookPages`.
-import type { ChapterDocument, Publication } from "@app/core/contracts";
+import type { PageDress, Publication, TurnWay } from "@app/core/contracts";
 import {
   beginningOf,
   ESCAPE_MESSAGE,
@@ -10,13 +10,16 @@ import {
   valueOf,
 } from "@app/core/contracts/kit";
 import { pageRenderer, type PagesSoFar } from "@app/engines/pages";
-import { cleanChapter } from "../../../../packages/engines/src/pages/clean-chapter.ts";
-import { openChapter, type Walls } from "../../../../packages/engines/src/pages/open-chapter.ts";
+import { openPages, type Walls } from "../../../../packages/engines/src/pages/open-pages.ts";
 import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-chapter.ts";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
+import { cut } from "./cut.ts";
+import { timeToScreen, watchFrames } from "./frames.ts";
 import { openSample } from "./open-sample.ts";
 import { prepareRaw } from "./raw-chapter.ts";
 import type { SampleFiles } from "./sample-files.ts";
+import { clean, cleanAndSearch, findChangedTexts } from "./search-cleaned.ts";
+import { listAllWords, listShownWords } from "./shown-words.ts";
 
 /** Which of the two walls of the module stand. The third, the policy, is put into the page by the spec. */
 export interface StandingWalls {
@@ -32,11 +35,8 @@ interface Opening {
   readonly walls?: StandingWalls;
   /** Whether its pictures never arrive. */
   readonly isWithoutPictures?: boolean;
+  readonly columnCount?: PageDress["columns"]["count"];
 }
-
-const NO_PICTURE: Pick<Publication, "loadPicture"> = {
-  loadPicture: () => new Promise(() => undefined),
-};
 
 const host = document.querySelector("main") ?? document.body;
 /** The page in the frame. The engine keeps it to itself; its event comes past here on its way down. */
@@ -44,6 +44,8 @@ let frame: Document | undefined;
 let pages: PagesSoFar | undefined;
 /** What arrived, in the order in which it did: taps, links, selections, keys, messages of scripts, refusals of the policy. */
 const heard: string[] = [];
+/** What the pages have asked the book for since it was opened: the numbers of chapters, and the names of pictures. */
+const asked: { chapters: number[]; pictures: string[] } = { chapters: [], pictures: [] };
 /** The addresses of pictures in memory that nobody has given back. */
 const addresses = new Set<string>();
 
@@ -103,27 +105,49 @@ function wallsOf({ isCleaned, isFrameLocked }: StandingWalls): Walls {
   };
 }
 
-/** Closes what is open and shows a chapter. Without `walls` it goes through the door of the module, as the app does. */
-async function open({
-  files,
-  chapters,
-  chapter = 0,
-  walls,
-  isWithoutPictures = false,
-}: Opening): Promise<void> {
+/** Whether a tap turns, as in the reading screen. */
+let isTurnedByTap = false;
+
+/** Lets every tap turn forward from now on. */
+function turnOnTap(): void {
+  isTurnedByTap = true;
+}
+
+/** Opens a sample that writes down what it is asked for. */
+function openAsked({ files, chapters, isWithoutPictures = false }: Opening): Publication {
+  const sample = openSample(files, chapters);
+  asked.chapters = [];
+  asked.pictures = [];
+  return {
+    ...sample,
+    loadChapter: (chapter) => {
+      asked.chapters.push(chapter);
+      return sample.loadChapter(chapter);
+    },
+    loadPicture: (name) => {
+      asked.pictures.push(name);
+      return isWithoutPictures ? new Promise(() => undefined) : sample.loadPicture(name);
+    },
+  };
+}
+
+/** Closes what is open and shows a book from a chapter on. Without `walls` it goes through the door of the module, as the app does. */
+async function open(opening: Opening): Promise<void> {
+  const { chapter = 0, walls, columnCount = 1 } = opening;
   close();
   const options = {
     host,
-    publication: { ...openSample(files, chapters), ...(isWithoutPictures ? NO_PICTURE : {}) },
+    publication: openAsked(opening),
     place: beginningOf(chapter),
-    dress: PLAIN_DRESS,
+    dress: { ...PLAIN_DRESS, columns: { count: columnCount, gap: 0 } },
     onTap: (across: number) => {
       heard.push(`tap ${across.toFixed(2)}`);
+      if (isTurnedByTap) void turn("forward");
     },
   };
   const opened = await (walls === undefined
     ? pageRenderer.open(options)
-    : openChapter(options, wallsOf(walls)));
+    : openPages(options, wallsOf(walls)));
   pages = valueOf(opened, "the pages");
 }
 
@@ -136,6 +160,38 @@ function close(): void {
 function shownPage(): Document {
   if (frame === undefined || host.firstChild === null) throw new Error("No chapter is shown.");
   return frame;
+}
+
+/** Returns the words that can be read now. */
+function shownWords(): readonly string[] {
+  return frame === undefined || host.firstChild === null ? [] : listShownWords(frame);
+}
+
+/** Turns once, and tells whether the end of the book stands on the page. */
+async function turn(way: TurnWay): Promise<boolean> {
+  if (pages === undefined) throw new Error("No book is open.");
+  return valueOf(await pages.turn(way), "the turn").isEnd;
+}
+
+/** Turns until the end of the book, and returns the words of each page. */
+async function walk(): Promise<readonly (readonly string[])[]> {
+  const walked = [shownWords()];
+  for (let isEnd = false; !isEnd;) {
+    isEnd = await turn("forward");
+    walked.push(shownWords());
+  }
+  return walked;
+}
+
+/** Returns every word of a book as its files have it, in the way of {@link shownWords}. */
+async function listWords({ files, chapters }: Opening): Promise<readonly string[]> {
+  const publication = openSample(files, chapters);
+  const words: string[] = [];
+  for (const [index, path] of chapters.entries()) {
+    const { html } = valueOf(await publication.loadChapter(index), path);
+    words.push(...listAllWords(html));
+  }
+  return words;
 }
 
 /** Returns the middle of an element of the book, as a point of the window. */
@@ -156,52 +212,12 @@ function pressAll(): void {
   }
 }
 
-/** Cleans a chapter, and returns what is left in a form that can leave the browser. */
-function clean(chapter: ChapterDocument) {
-  const { root, body, ownStyles, styles } = cleanChapter(chapter);
-  return {
-    root,
-    bodyAttributes: [...body.attributes].map(({ name }) => name),
-    html: body.getHTML(),
-    ownStyles: [...ownStyles.values()],
-    styles,
-  };
-}
-
-/** Returns the paths of the chapters in which the cleaning changed a letter of the text. */
-async function findChangedTexts({ files, chapters }: Opening): Promise<readonly string[]> {
-  const publication = openSample(files, chapters);
-  const changed: string[] = [];
-  for (const [index, path] of chapters.entries()) {
-    const chapter = valueOf(await publication.loadChapter(index), path);
-    const before = new DOMParser().parseFromString(chapter.html, "text/html").body.textContent;
-    if (cleanChapter(chapter).body.textContent !== before) changed.push(path);
-  }
-  return changed;
-}
-
-/** Names that run something or lead out, by our own eyes: the lists of the cleaning would find their own mistakes right. */
-const BAD_ELEMENT =
-  /^(script|style|iframe|frame|object|embed|link|meta|base|form|use|set|animate)$/i;
-const BAD_ATTRIBUTE = /^on|href|src|style|action|background|ping|poster|^data$|^name$/i;
-
-/** Cleans a text and returns what is left in it of {@link BAD_ELEMENT}, {@link BAD_ATTRIBUTE} and outside addresses. */
-function cleanAndSearch(html: string): readonly string[] {
-  const { body } = cleanChapter({ html, styles: [] });
-  return [body, ...body.querySelectorAll("*")].flatMap(({ localName, attributes }) => {
-    const bad = [...attributes].filter(
-      ({ name, value }) => BAD_ATTRIBUTE.test(name) || value.includes("url(https"),
-    );
-    return [...(BAD_ELEMENT.test(localName) ? [localName] : []), ...bad.map(({ name }) => name)];
-  });
-}
-
 const createBench = (walls?: Walls): RendererBench => ({
   open: (options) =>
     walls === undefined
       ? pageRenderer.open({ ...options, host })
-      : openChapter({ ...options, host }, walls),
-  read: () => (host.firstChild === null ? "" : (frame?.body.textContent ?? "")),
+      : openPages({ ...options, host }, walls),
+  read: () => shownWords().join(" "),
   isEmpty: () => host.firstChild === null,
   listEscapes: async () => {
     const requests = await window.listOutsideRequests();
@@ -224,12 +240,21 @@ const bookPages = {
   close,
   clean,
   cleanAndSearch,
+  cut,
   findChangedTexts,
   runPromise,
   pointOn,
   pressAll,
+  shownWords,
+  turn,
+  turnOnTap,
+  listWords,
+  walk,
   shownPage,
+  timeToScreen,
+  watchFrames,
   heard,
+  asked,
   addresses,
 };
 
