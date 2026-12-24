@@ -36,6 +36,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `BOOKS_NOT_ARRIVED` | `shell.import` | bg | Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}. | Добави ги отново. Добавеното преди тях си е на място. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
+| `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |
+| `PAGE_NOT_KEPT` | `shell.layers` | bg | Тази страница още не е на устройството ти. | Провери връзката с интернет и зареди страницата отново. |
 | `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |
 | `PART_NOT_SHOWN` | `shell.layers` | bg | Тази част от приложението не се отвори. | Опитай отново. Ако това не помогне, затвори приложението и го отвори отново. |
 | `FORMAT_UNKNOWN` | `shell.registry` | en | The app cannot open this kind of file. | If it is a book, look for it as an EPUB file and add that one. |

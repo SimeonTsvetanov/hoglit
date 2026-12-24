@@ -13,4 +13,9 @@ export const VERSION_MESSAGES = {
   useNewVersion: "use-new-version",
   /** The new worker to a window of an older version: load the page again. */
   loadAgain: "load-again",
+  /**
+   * A window to the worker that has begun to serve it, first in a list with the addresses of files that the page has asked for
+   * without it: keep the later parts among them.
+   */
+  keepUsed: "keep-used",
 } as const satisfies VersionMessages;

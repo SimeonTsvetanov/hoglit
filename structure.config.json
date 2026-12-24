@@ -65,7 +65,7 @@
   "documents": { "AGENTS.md": 60, "STATUS.md": 30 },
   "libraries": {
     "@fontsource-variable/sofia-sans": ["app/src"],
-    "@zip.js/zip.js/lib/zip-core-native.js": ["packages/engines/src/formats/epub"],
+    "@zip.js/zip.js/lib/zip-core-custom.js": ["packages/engines/src/formats/epub"],
     "hono": ["edge/src"],
     "node:crypto": ["app/build"],
     "node:fs": ["app/build"],

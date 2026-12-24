@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "vite";
+import { build, type Plugin } from "vite";
 import type { Locator, Page } from "@playwright/test";
 import { RUN } from "../support/run-settings.ts";
 
@@ -15,29 +15,30 @@ const APP = fileURLToPath(new URL("../../../app", import.meta.url));
 /** The version that ships, already built for the other tests. */
 export const TODAY: string = RUN.shippedApp.folder;
 
-/**
- * Builds the next version into a folder of its own and returns the folder. In it the English word files say "Shelf 2" and
- * "Settings 2", so that a test sees of which version a screen is.
- */
-export async function buildTomorrow(): Promise<string> {
+/** Builds the app with these plugins beside its own, into a folder of its own, and returns the folder. */
+export async function buildVersion(plugins: readonly Plugin[]): Promise<string> {
   // Playwright sets it to "test", and Vite would then build in the code that only a developer sees.
   process.env["NODE_ENV"] = "production";
-  const outDir = await mkdtemp(join(tmpdir(), "tomorrow-"));
+  const outDir = await mkdtemp(join(tmpdir(), "version-"));
   await build({
     root: APP,
     logLevel: "error",
     build: { outDir, emptyOutDir: true },
-    plugins: [
-      {
-        name: "words-of-tomorrow",
-        enforce: "pre",
-        transform: (code, id) =>
-          id.endsWith("/words/en.json") ? code.replace(/"(Shelf|Settings)"/g, '"$1 2"') : undefined,
-      },
-    ],
+    plugins: [...plugins],
   });
   return outDir;
 }
+
+/**
+ * Makes the next version out of a build: in it the English word files say "Shelf 2" and "Settings 2", so that a test sees of
+ * which version a screen is.
+ */
+export const WORDS_OF_TOMORROW: Plugin = {
+  name: "words-of-tomorrow",
+  enforce: "pre",
+  transform: (code, id) =>
+    id.endsWith("/words/en.json") ? code.replace(/"(Shelf|Settings)"/g, '"$1 2"') : undefined,
+};
 
 /** A folder without files, for a server that does not have what it is asked for. */
 export const NOWHERE = "/nowhere";
@@ -66,6 +67,8 @@ interface VersionServer {
    * page; the service worker asks for the same path when it keeps the app.
    */
   serve: (path: string, isVisit: boolean) => string;
+  /** Says for which files the connection breaks in the middle. */
+  breaksAt: (path: string) => boolean;
   readonly close: () => void;
 }
 
@@ -81,11 +84,19 @@ export async function startServer(folder: string): Promise<VersionServer> {
     }
     const type = TYPES[extname(file)] ?? "application/octet-stream";
     response.writeHead(200, { "content-type": type, "cache-control": cacheRule(pathname) });
-    void readFile(file).then((content) => response.end(content));
+    readFile(file).then(
+      (content) => {
+        if (!running.breaksAt(pathname)) response.end(content);
+        else response.write(content.subarray(0, content.length / 2), () => response.destroy());
+      },
+      // The test is over, and its version was deleted while a window still asked for files.
+      () => response.destroy(),
+    );
   });
   const running: VersionServer = {
     address: "",
     serve: () => folder,
+    breaksAt: () => false,
     close: () => {
       server.close();
       server.closeAllConnections();

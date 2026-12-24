@@ -9,10 +9,14 @@ import { readLookValue } from "../support/look-values.ts";
 import { RUN } from "../support/run-settings.ts";
 import { expect, test } from "../support/test.ts";
 import { OPEN_FOLD, setWindow, TEST_WINDOWS } from "../support/windows.ts";
+import { waitUntilKept } from "./versions.ts";
 
 /** What each language calls the things that these tests press and look for. */
 const WORDS: Readonly<
-  Record<AppLanguage, Readonly<Record<"title" | "back" | "link" | "start" | "settings", string>>>
+  Record<
+    AppLanguage,
+    Readonly<Record<"title" | "back" | "link" | "start" | "settings" | "missing", string>>
+  >
 > = {
   en: {
     title: "What Hoglit keeps, and what reaches us",
@@ -20,6 +24,7 @@ const WORDS: Readonly<
     link: "What the app keeps, and what reaches us",
     start: "Start",
     settings: "Settings",
+    missing: "This page is not on this device yet. Check the connection and load the page again.",
   },
   bg: {
     title: "Какво пази Hoglit и какво стига до нас",
@@ -27,10 +32,17 @@ const WORDS: Readonly<
     link: "Какво се пази и какво стига до нас",
     start: "Старт",
     settings: "Настройки",
+    missing:
+      "Тази страница още не е на устройството ти. Провери връзката с интернет и зареди страницата отново.",
   },
 };
 
 const title = (page: Page) => page.getByRole("heading", { level: 1 });
+/** Opens the app and waits until it is kept for use without a connection. */
+async function visitApp(page: Page): Promise<void> {
+  await page.goto("/");
+  await waitUntilKept(page);
+}
 const screen = (page: Page, name: string) => page.locator(`[data-screen="${name}"]`);
 
 for (const language of APP_LANGUAGES) {
@@ -72,12 +84,12 @@ for (const language of APP_LANGUAGES) {
       await expect(screen(page, "main.settings").locator("h1")).toHaveText(words.settings);
     });
 
-    test("without a connection it opens after one visit of the app, also without its last slash", async ({
+    test("without a connection it opens once it was read, also without its last slash", async ({
       page,
       context,
     }) => {
-      await page.goto("/");
-      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await visitApp(page);
+      await page.goto(privacyPath(language));
       await context.setOffline(true);
       for (const address of [privacyPath(language), privacyPath(language).slice(0, -1)]) {
         await page.goto(address);
@@ -92,6 +104,28 @@ for (const language of APP_LANGUAGES) {
         .toBe(true);
       await page.getByRole("link", { name: words.back }).last().click();
       await expect(page.getByRole("button", { name: words.start })).toBeVisible();
+    });
+
+    test("without a connection, never read before: a note says so, tries again and leads back", async ({
+      page,
+      context,
+    }) => {
+      page.removeAllListeners("console"); // the browser writes there that a file is missing
+      await visitApp(page);
+      await context.setOffline(true);
+      await page.getByRole("link", { name: words.link }).click();
+      const note = page.locator(`p[lang="${language}"]`);
+      await expect(note).toHaveText(words.missing);
+      await expect(page).toHaveURL(privacyPath(language));
+      await note.getByRole("link").click();
+      await expect(note).toBeVisible();
+      await page.getByRole("link", { name: "Hoglit" }).click();
+      await expect(page.getByRole("button", { name: words.start })).toBeVisible();
+
+      await page.goBack();
+      await context.setOffline(false);
+      await note.getByRole("link").click();
+      await expect(title(page)).toHaveText(words.title);
     });
   });
 }
@@ -113,13 +147,13 @@ test.describe("looks right", () => {
   const { cut, covered, contrast, targets, rest, focusRing, textSize } = SCREEN_CHECKS;
 
   /** Opens the page with the checks, which the test pages have and the app does not. */
-  async function openWithChecks(page: Page, language: AppLanguage): Promise<void> {
+  async function openWithChecks(page: Page, address: string): Promise<void> {
     // The page itself has no script, so every script that is asked for belongs to the checks. The test pages have them.
     await page.route("**/*.js", async (route) => {
       const { pathname } = new URL(route.request().url());
       await route.fulfill({ response: await page.request.get(RUN.testPages.address + pathname) });
     });
-    await page.goto(privacyPath(language));
+    await page.goto(address);
     await loadBrowserChecks(page);
   }
 
@@ -149,7 +183,7 @@ test.describe("looks right", () => {
         for (const window of TEST_WINDOWS) {
           test(window.name, async ({ page }) => {
             await setWindow(page, window.shape);
-            await openWithChecks(page, language);
+            await openWithChecks(page, privacyPath(language));
             const body = page.locator("body");
             await runChecks({ cut, covered, contrast, targets }, body, "text at 100 %");
             if (window !== SMALLEST_WINDOW) return;
@@ -160,6 +194,20 @@ test.describe("looks right", () => {
         }
       });
     }
+  }
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test.describe(`the note in its place, ${colorScheme}`, () => {
+      test.use({ colorScheme });
+      test("in the smallest window, also with large text", async ({ page }) => {
+        await setWindow(page, SMALLEST_WINDOW.shape);
+        await openWithChecks(page, "/not-kept/"); // its own address, NOT_KEPT_NOTE in app/build/addresses.ts
+        const body = page.locator("body");
+        await runChecks({ cut, covered, contrast, targets, rest, focusRing }, body, "in use");
+        await setTextSize(page, 200);
+        await runChecks(DRAWING_CHECKS, body, "text at 200 %");
+      });
+    });
   }
 });
 

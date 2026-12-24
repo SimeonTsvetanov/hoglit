@@ -8,7 +8,8 @@ import { errorWordKeys } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { addSecurityPolicy, SECURITY_POLICY } from "../build/security-policy.ts";
 import { addLoadAgain } from "../build/load-again.ts";
-import { addStartNote, writeStartNote } from "../build/start-note.ts";
+import { addStartNote } from "../build/start-note.ts";
+import { writeFailure } from "../build/failure-words.ts";
 import { buildMadeUpApp } from "./build-app.ts";
 
 /** Returns the page as it ships. */
@@ -83,24 +84,26 @@ describe("the start note", () => {
     expect(app).toMatch(/<p lang="bg">[^<]*[а-я][^<]* <a href="">[^<]+<\/a><\/p><\/div>$/is);
   });
 
-  it("shows a text as it is written, whatever signs it holds", () => {
-    const { sentence, nextStep } = errorWordKeys("APP_NOT_STARTED");
-    const texts = { [sentence]: "Here & <now>.", [nextStep]: "Try <b>again</b>." };
-    expect(writeStartNote(() => texts)).toContain(
-      '<p lang="en">Here &amp; &lt;now>. <a href="">Try &lt;b>again&lt;/b>.</a></p>',
-    );
-  });
-
-  it("names the word file that lacks a text", () => {
-    expect(() => writeStartNote(() => ({}))).toThrow(
-      /shell\/layers\/words\/en\.json has no "error\.APP_NOT_STARTED\.sentence"\. Add it/,
-    );
-  });
-
   it("stops the build when the page has no place for it", async () => {
     const page = '<!doctype html><html><head></head><body><div id="App"></div></body></html>';
     await expect(buildPage({ "index.html": page })).rejects.toThrow(
       "Write it in app/index.html exactly like this.",
+    );
+  });
+});
+
+describe("a failure that is written into a page", () => {
+  it("shows a text as it is written, whatever signs it holds", () => {
+    const { sentence, nextStep } = errorWordKeys("APP_NOT_STARTED");
+    const texts = { [sentence]: "Here & <now>.", [nextStep]: "Try <b>again</b>." };
+    expect(writeFailure("APP_NOT_STARTED", () => texts).markup).toContain(
+      '<p lang="en">Here &amp; &lt;now&gt;. <a href="">Try &lt;b&gt;again&lt;/b&gt;.</a></p>',
+    );
+  });
+
+  it("names the word file that lacks a text", () => {
+    expect(() => writeFailure("PAGE_NOT_KEPT", () => ({}))).toThrow(
+      /shell\/layers\/words\/en\.json has no "error\.PAGE_NOT_KEPT\.sentence"\. Add it/,
     );
   });
 });

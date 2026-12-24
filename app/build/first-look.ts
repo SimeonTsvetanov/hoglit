@@ -3,7 +3,7 @@
 // no script inside the page. So this one is a file of its own, and a script of the old kind, for which the browser waits.
 import { join } from "node:path";
 import { build, type Plugin } from "vite";
-import { APP_PAGE } from "./app-page.ts";
+import { APP_PAGE } from "./addresses.ts";
 
 const SOURCE = join(import.meta.dirname, "../src/shell/look/first-look.ts");
 /** Where the development server hands it out. The built one has a hash in its name. */

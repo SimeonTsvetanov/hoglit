@@ -48,6 +48,34 @@ export class MadeUpRegistration extends EventTarget {
   }
 }
 
+/** A file that the page has loaded, and when it asked for it. */
+interface MadeUpFile {
+  readonly name: string;
+  readonly startTime: number;
+}
+
+/** The files that a page has loaded, and the part of the browser that tells of them. */
+function createLoadedFiles() {
+  const loaded: MadeUpFile[] = [];
+  let tell: ((files: readonly MadeUpFile[]) => void) | undefined;
+  return {
+    /** Stands in for a new `PerformanceObserver`. */
+    createObserver: (onFiles: (list: { getEntries: () => readonly MadeUpFile[] }) => void) => ({
+      observe: ({ type, buffered }: PerformanceObserverInit): void => {
+        if (type !== "resource") return;
+        tell = (files) => {
+          onFiles({ getEntries: () => files });
+        };
+        if (buffered === true) tell([...loaded]);
+      },
+    }),
+    add: (file: MadeUpFile): void => {
+      loaded.push(file);
+      tell?.([file]);
+    },
+  };
+}
+
 /** A window of the app, with its versions and its clock. */
 export class MadeUpVersions {
   readonly registration = new MadeUpRegistration();
@@ -55,13 +83,18 @@ export class MadeUpVersions {
   reloads = 0;
   now = 0;
   register: () => Promise<unknown> = () => Promise.resolve(this.registration);
-  readonly #workers = new EventTarget();
+  readonly #files = createLoadedFiles();
+  readonly #workers = Object.assign(new EventTarget(), {
+    register: () => this.register(),
+    controller: null as MadeUpWorker | null,
+  });
   readonly #document = Object.assign(new EventTarget(), { visibilityState: "visible" });
 
   /** The side that the app sees. */
   readonly browser = {
-    workers: Object.assign(this.#workers, { register: () => this.register() }),
+    workers: this.#workers,
     document: this.#document,
+    createFileObserver: this.#files.createObserver,
     location: {
       reload: () => {
         this.reloads += 1;
@@ -73,6 +106,17 @@ export class MadeUpVersions {
   /** The worker says a word to this window. */
   say(word: unknown): void {
     this.#workers.dispatchEvent(Object.assign(new Event("message"), { data: word }));
+  }
+
+  /** A file has arrived that the page had asked for before a worker answered it, or after. */
+  load(name: string, asked: "before" | "after" = "before"): void {
+    this.#files.add({ name, startTime: asked === "before" ? 0 : Infinity });
+  }
+
+  /** A worker begins to answer for this window. */
+  serve(worker: MadeUpWorker): void {
+    this.#workers.controller = worker;
+    this.#workers.dispatchEvent(new Event("controllerchange"));
   }
 
   /** The reader leaves the app, or comes back to it. */

@@ -6,6 +6,8 @@ import { defineConfig } from "vite";
 import { moduleFolder } from "../scripts/shared/module-folders.ts";
 import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
+import { keepLater } from "./build/later-parts.ts";
+import { addNotKeptNote } from "./build/not-kept-note.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
@@ -23,11 +25,13 @@ export default defineConfig({
   },
   plugins: [
     addPrivacyPages(),
+    addNotKeptNote(),
     addStartNote(),
     addLoadAgain(),
     addFirstLook(),
     addSecurityPolicy(),
     addLicenceTexts(),
+    keepLater({ name: "privacy", files: /^\/privacy\// }),
     addServiceWorker([...DORMANT].map((id) => join(REPOSITORY, moduleFolder(id)))),
   ],
 });

@@ -1688,3 +1688,25 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   is the root element. That this helps is read in the source of both and not seen yet.
   Not checked: an iPhone, VoiceOver when a finger explores the page (it may find the veil and not the text; swiping reads the
   text), a real drag of a file and a real pinch in Safari. Known limits stand in ADR 002, "Safari".
+- 2026-12-24 · W1-35, kept when first used. (1) A later part is one line, `keepLater`, and is fetched and kept as a whole at
+  the first request for one of its files. (2) Its store is named after its content, so it outlives an update that does not
+  change it, and an update brings the changed form of a part that was used. (3) All later parts together may weigh 700 KB;
+  the 300 of the first visit stay. (4) The zip package comes in without its own unpacker: `zip-core-custom.js`, in place of
+  the `zip-core-native.js` of ADR 002. (5) The privacy page is the first later part, both languages together. In its place,
+  without a connection and never read, stands a note with a link that tries again, `PAGE_NOT_KEPT`. What an earlier release
+  kept for everybody and this one names as a later part is gone from a device after the update, until it is used again. (6)
+  The fonts of the app, the words of the other language and the licence texts stay in the first visit. (7) The download of
+  a part is ended after 30 seconds, also while an update brings it along: the update then goes on without it, and the next
+  use fetches it anew.
+  · (1) half a font is worse than none, and with one download for all nothing is asked for twice. (2) nobody has to compare
+  versions, and nothing is copied. (3) the four reading fonts of P9 have 668 KB with their slanted letters. (4) every
+  browser we support unpacks by itself: 13.7 KB less for everybody, and nothing is lost but Deflate64, which the standard of
+  EPUB forbids. (5) 4 KB less, and who needs that page has nearly always come for the first time with a connection. To bring
+  a moved part along for everybody would save nobody anything. (6) `STACK.md`, "Kept when first used", has the numbers; the
+  licence texts would be a question of law. (7) a font that hangs may hold back neither a version that is whole nor its own
+  next use. The price: below 45 kbit/s a font of 170 KB is never kept. With the engine awake and the reader and the session
+  as they stood on this day the first visit has 284 KB; without (4) and (5) it would have had 302.
+  For W1-37: a reader who goes offline after one visit has no reading font yet, also not the default one, and sees the next
+  font of the list. For W1-48: its privacy page is there offline once it was read, and its acceptance now says so. Not
+  checked: Firefox and Safari with later parts, a phone, a browser that is ended in the middle of a download, which the unit
+  test plays, and the wording of the standard about Deflate64, whose site could not be reached.

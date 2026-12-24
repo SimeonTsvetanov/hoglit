@@ -52,6 +52,17 @@ describe("an archive within the limits", () => {
     expect(codeOf(refused)).toBe("READER_FILE_DAMAGED");
   });
 
+  it("answers for a file with damage when it is packed in a way that the standard forbids", async () => {
+    const book = makeEpub();
+    findListLine(book, "OEBPS/one.xhtml").setUint16(10, 9, true); // how it is packed: 9 is Deflate64
+    const archive = await open(book);
+    expect(await archive.read("OEBPS/one.xhtml")).toMatchObject({
+      ok: false,
+      error: { code: "READER_FILE_DAMAGED" },
+    });
+    expect(await archive.read("OEBPS/book.opf")).toMatchObject({ ok: true });
+  });
+
   it("is locked when one of its files asks for a password", async () => {
     const book = makeEpub();
     findListLine(book, "OEBPS/one.xhtml").setUint16(8, 1, true); // the flags, of which the first says "encrypted"

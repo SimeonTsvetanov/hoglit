@@ -2,11 +2,19 @@
 import { rm } from "node:fs/promises";
 import type { BrowserContext, Page, Worker } from "@playwright/test";
 import { expect, test } from "../support/test.ts";
-import { buildTomorrow, NOWHERE, startServer, titleOf, TODAY, waitUntilKept } from "./versions.ts";
+import {
+  buildVersion,
+  NOWHERE,
+  startServer,
+  titleOf,
+  TODAY,
+  waitUntilKept,
+  WORDS_OF_TOMORROW,
+} from "./versions.ts";
 
 let tomorrow = "";
 test.beforeAll(async () => {
-  tomorrow = await buildTomorrow();
+  tomorrow = await buildVersion([WORDS_OF_TOMORROW]);
 });
 test.afterAll(async () => {
   await rm(tomorrow, { recursive: true });
@@ -196,7 +204,12 @@ test.describe("a window that opens in the moment of the change", () => {
 
   test("does so once, and then says that the app has not opened", async ({ page }) => {
     const visits = await openCutOff(page, () => tomorrow, Infinity);
-    await expect.poll(visits).toBe(2);
+    // Asked in the window: the server counts the second visit while the first page is still shown.
+    await page.waitForFunction(() =>
+      performance
+        .getEntriesByType("navigation")
+        .some((entry) => (entry as PerformanceNavigationTiming).type === "reload"),
+    );
     await page.waitForLoadState();
     await page.evaluate(() => {
       for (const waiting of document.getAnimations()) waiting.finish();

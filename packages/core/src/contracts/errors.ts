@@ -43,6 +43,8 @@ export const ERROR_CODES = {
   BOOKS_NOT_ARRIVED: "shell.import",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
+  /** There is no connection, and this page beside the app was never opened here before (app/build/not-kept-note.ts). */
+  PAGE_NOT_KEPT: "shell.layers",
   /** A part of a screen could not be loaded or drawn. */
   PART_NOT_SHOWN: "shell.layers",
   /** No engine of this build knows the content of the file. */

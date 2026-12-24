@@ -35,7 +35,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | react · react-dom | 19.3.1 | the screens | MIT. In `app/` only; `react-dom` in `show-app.tsx` alone. Vite builds JSX by itself, so there is no `@vitejs/plugin-react` and, while developing, a change loads the whole page again. |
 | @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it ("Licences" under "CI"). `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
-| @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.epub` only, and only `@zip.js/zip.js/lib/zip-core-native.js`: 40.7 KB gzipped, unpacked by the browser itself. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
+| @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.epub` only, and only `@zip.js/zip.js/lib/zip-core-custom.js`: 27 KB gzipped, unpacked by the browser itself (`DecompressionStream`, in every browser we support). `zip-core-native.js` is the same with 13.7 KB of an unpacker in JavaScript, for older browsers and for Deflate64, which the standard of EPUB forbids. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
 | foliate-js | commit 78914ae of 2026-05-01 | lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `paginator.js` 8.2 KB. |
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
@@ -184,25 +184,59 @@ builds.
 | `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` of the app's page in every language, from the word files | the page has no such place, or a text is missing |
 | `security-policy.ts` | puts the policy before everything else in the page: only our own files, and pictures from memory for the books; no inline script or style | — |
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
-| `offline.ts` | builds the service worker with the list of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the kept files together weigh more than 300 KB (gzip) |
+| `not-kept-note.ts` | adds the not-kept note, the page that stands in for one which is not on the device yet: `PAGE_NOT_KEPT` in every language, a link that tries again and one to the app | a text is missing |
+| `later-parts.ts` | `keepLater` names files that are kept only when they are first used: "Kept when first used" below | — |
+| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 300 KB (gzip), or all later parts more than 700; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
 
-**The service worker** (`app/service-worker/`) keeps the whole app at the first visit, parts never opened and both
-languages too, but not the parts of a module that sleeps. It stands behind three rules. A version is kept whole or not at
-all: the browser compares each file with its hash, so a release in the middle of the download leaves nothing. Two versions
-never mix: each has its own cache, named after what is in it, and a new one waits until every window of the old one is
-closed or the reader asks for it. An address we do not have goes to the network; without one, a page address opens the
-app, unless a page is kept there. The pictures in `app/public/icons` are not kept: only the phone asks for them, when it
-installs the app.
+**The service worker** (`app/service-worker/`) keeps the app at the first visit, screens never opened and both languages
+too, but not the parts of a module that sleeps and not the later parts. It stands behind three rules. A version is kept
+whole or not at all: the browser compares each file with its hash, so a release in the middle of the download leaves
+nothing. Two versions never mix: each has its own cache, named after what is in it, and a new one waits until every window
+of the old one is closed or the reader asks for it. An address we do not have goes to the network; without one, a page
+address opens the app, unless a page is kept there. The pictures in `app/public/icons` are not kept: only the phone asks for
+them, when it installs the app.
 
 **A module that sleeps** (`app/src/dormant.ts`) is built and published, so that it can wake with one line less. No device
 fetches more of it than its manifest: `app/build/sleeping-parts.ts` leaves out of the list what only such a module would
 load. Measured with `engine.epub` on 2026-12-23: the kept files grew by 2 KB, and not by the 41 KB of its opener.
 
+**Kept when first used.** A **later part** is a group of files that is large or that few readers need, such as one reading
+font. One line among the plugins in `app/vite.config.ts` makes one, `keepLater({ name, files })`; its place in the list does
+not matter. The first request for one of its files fetches them all, and the answer waits for that; so a part is what
+somebody uses at one time. The rules:
+
+- **Whole or not at all.** The browser puts all files into the store of the part or none, each compared with its hash, and
+  the worker asks for every one before it believes the store. When something fails, the reader gets the file from the
+  network, and the next use tries again. A download is ended after 30 seconds, because every later use would wait for one
+  that stalls; so a part that needs longer is never kept. A device without room is no error, but it costs: after each load
+  of the page the first use fetches the whole part in vain, past the browser's own cache, and then the one file.
+- **Its store is named after its content,** `…:part:<name>:<hash>`. Two versions with the same part share the store, so it
+  is not fetched again, and a version with another part never looks into it.
+- **An update brings along what was used.** While a new version is being kept, it also fetches the parts whose name has a
+  store on this device and whose content is another one now. When one fails, or stalls until its 30 seconds are over, the
+  update goes on without it, and its next use fetches it. Once the new version serves the app, it deletes every part that
+  it does not name, or leaves that to a still newer version when one stands behind it already.
+- **Used before the worker was there.** On a first visit the page loads its files past the worker. When the worker begins to
+  answer, the page tells it which files it had asked for before, each as soon as it is here, and the worker keeps the parts
+  among them.
+- **Nobody stands before an empty place.** A page of a part gives way to the not-kept note, `PAGE_NOT_KEPT`, at its own
+  address. A text shows in the next font of its list. A part of a screen says `PART_NOT_SHOWN`.
+
+What is one: the privacy page, both languages together. What is not, although a reader could wait for it (gzip, 2026-12-24):
+the two fonts of the app, 66 KB, because nobody writes Bulgarian without the Latin one, which has the digits and the full
+stop, and the first run shows every reader a Cyrillic word; the words of the other language, 4 to 6 KB, because the language
+can be changed without a connection; the licence texts, 3 KB ("Licence texts" under "CI").
+
+**Known and left so.** Whoever opens the privacy page on a first visit before the worker is there has to open it once more:
+that page has no script to tell of it. A reader who has never read the privacy page and has no connection sees the note. So
+does one who read it in a release that still kept it at the first visit: what moves into a later part has to be used once
+more after that update.
+
 **A new version.** `app/src/shell/layers/app-versions.ts` asks for one at every start, and when the app comes to the front an
 hour or more after it last asked; it has no timer, so an app that stays in front does not ask. Once all files of the new
 version are here, `shell.layers` shows "A new version is ready" above the pages, never while a book is open. The button tells
 the waiting worker to begin. It takes over every window, has each load its page again and deletes the old store. The address
-names the screens, so they are open again. The two words that window and worker say to each other stand in
+names the screens, so they are open again. The words that window and worker say to each other stand in
 `app/src/version-messages.ts` and never change, because they are spoken between two releases.
 
 - **The change takes about a second** in Chromium: it waits that long before it lets a new worker act. When another window
@@ -227,7 +261,9 @@ Not in place: Trusted Types are not switched on. `serviceWorker.register` asks f
 of its own.
 
 **Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 120 KB, styles 6 KB, page 1 KB,
-fonts 66 KB; all files kept offline 218 KB, 5 of them the privacy page and 3 the licence texts.
+fonts 66 KB. Everybody keeps 219 KB at the first visit, 3 of them the licence texts, and the privacy page, 5 KB, when it
+is first read. With `engine.epub` awake it is 252 KB, and with the reader and the session of W1-28 and W1-29 as they stood on
+that day 284 KB; of the 300 then 16 are left.
 `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
@@ -247,7 +283,8 @@ lead there.
 
 **It needs no script.** It has to open also where the app does not start. `scripts/public/privacy-page.ts` makes it from
 the texts in `site/pages/privacy/` and the facts, and `app/build/privacy-pages.ts` hands it to Vite as one more entry.
-So the policy, the fonts, the headers and the offline copy are those of the app, with no way of its own for any of them.
+So the policy, the fonts and the headers are those of the app, with no way of its own for any of them. It is
+kept when it is first read ("Kept when first used" above).
 Its styles, `privacy-page.css`, take their values from the two looks. Without a script the page cannot ask the clock, so it
 shows Dusk where the device is set to dark: `<body>` has that look, and its file counts for such a device only.
 
@@ -595,7 +632,7 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 | `noLayer` | files and folders in no layer: they may import every layer; no layer may import them, but the tests of a layer may import `samples/` by its door | something new builds, checks or starts the app |
 | `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
 | `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
-| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4. With a longer name, `@zip.js/zip.js/lib/zip-core-native.js`, only this part of the package is open. A copied library stands there by the paths of its files | a package is added to what ships, or a library copied |
+| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4. With a longer name, `@zip.js/zip.js/lib/zip-core-custom.js`, only this part of the package is open. A copied library stands there by the paths of its files | a package is added to what ships, or a library copied |
 | `awaited` | a finding about a whole file, never about an import, with what settles it, a task or a drafted module: it is printed as `WAIT` and fails nothing | a file is written before what uses it; `pnpm new:module` writes the line for a server module, which no route imports yet. When the finding is gone the line itself fails until it is removed |
 
 **A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
@@ -826,8 +863,8 @@ OFL-1.1 all ask for it. So each build writes `third-party-licenses.txt` (`app/bu
 packages from the files that are really in the app: scripts, workers, style files, fonts and pictures. Nobody keeps a list.
 `pnpm publish:app` serves it as plain text beside the page.
 
-- **It is kept for use without a connection,** like every other file: the app on the device is the copy that the licences
-  speak of. It costs 2.5 KB of the 300.
+- **It is kept for use without a connection,** and at the first visit: the app on the device is the copy that the licences
+  speak of. It costs 3 KB of the 300. To keep it only when it is first used would be a question of law, so it was not done.
 - **The licence page inside the app** (task W1-48) fetches this same file, so it needs no list of its own. `vite` alone,
   while developing, does not write it; `pnpm build` does.
 - **Vite's own option,** `build.license`, was read first (types and code of 8.4.5). It leaves out every

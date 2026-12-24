@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import { writeMadeUpFiles } from "./made-up-files.ts";
 
 /** The smallest app our plugins accept: a page with a place to draw into, one script and one copied file. */
-const SMALLEST_APP = {
+export const SMALLEST_APP = {
   "index.html":
     '<!doctype html><html lang="en"><head><title>Made up</title>' +
     '<script type="module" src="/main.ts"></script></head><body><div id="app"></div></body></html>',

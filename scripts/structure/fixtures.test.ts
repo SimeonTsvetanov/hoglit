@@ -73,7 +73,7 @@ const ROWS = [
 
 /** Where the copied engine lies, and the one part of the zip package that is open. */
 const COPY = "packages/engines/src/vendor/foliate-js";
-const ZIP_READER = "@zip.js/zip.js/lib/zip-core-native.js";
+const ZIP_READER = "@zip.js/zip.js/lib/zip-core-custom.js";
 
 /** What the fixtures stand among: the modules they are in and reach for, and settings that a later task cannot change. */
 const SURROUNDINGS = {

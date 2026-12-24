@@ -1,111 +1,27 @@
-// The service worker as it ships, run in Node with stand-ins for what the browser gives it. That a browser agrees is
-// shown by tests/e2e/shipped/offline.spec.ts.
+// The service worker as it ships, on a made-up device: how it keeps a version, answers for it and gives way to the next.
+// The parts that are kept when they are first used: later-parts.test.ts. That a browser agrees is shown by
+// tests/e2e/shipped/offline.spec.ts.
 import { createHash } from "node:crypto";
-import { runInNewContext } from "node:vm";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { addServiceWorker } from "../build/offline.ts";
 import { VERSION_MESSAGES } from "../src/version-messages.ts";
 import { buildMadeUpApp } from "./build-app.ts";
-
-const ORIGIN = "https://app.example";
-
-/** What our worker asks for: a request as far as it looks at one. */
-interface MadeUpRequest {
-  readonly url: string;
-  readonly method: string;
-  readonly mode: string;
-  readonly integrity?: string;
-}
-
-const requestFor = (address: string, own: Partial<MadeUpRequest> = {}): MadeUpRequest => ({
-  url: new URL(address, ORIGIN).href,
-  method: "GET",
-  mode: "cors",
-  ...own,
-});
-const visitTo = (address: string): MadeUpRequest => requestFor(address, { mode: "navigate" });
-
-/** A store that holds the address itself as the answer. */
-class MadeUpStore {
-  readonly kept = new Map<string, string>();
-  requests: readonly MadeUpRequest[] = [];
-
-  addAll(requests: readonly MadeUpRequest[]): Promise<void> {
-    this.requests = requests;
-    for (const { url } of requests) this.kept.set(url, `kept ${new URL(url).pathname}`);
-    return Promise.resolve();
-  }
-
-  match(
-    request: MadeUpRequest | string,
-    options?: { readonly ignoreSearch: boolean },
-  ): Promise<string | undefined> {
-    const address = new URL(typeof request === "string" ? request : request.url, ORIGIN);
-    if (options?.ignoreSearch === true) address.search = "";
-    return Promise.resolve(this.kept.get(address.href));
-  }
-}
-
-/** Builds the smallest app and returns its worker. */
-async function buildWorker(files: Readonly<Record<string, string>> = {}): Promise<string> {
-  const built = await buildMadeUpApp({ plugins: [addServiceWorker()], files });
-  return built.get("service-worker.js") ?? "";
-}
-
-/** Runs a worker on a device that holds these stores, from the oldest to the newest. */
-function runWorker(code: string, stores = new Map<string, MadeUpStore>()) {
-  type Listener = (event: object) => void;
-  const listeners = new Map<string, Listener>();
-  const claim = vi.fn(() => Promise.resolve());
-  const skipWaiting = vi.fn(() => Promise.resolve());
-  /** The one open window. It hears what the worker says to it. */
-  const window = { postMessage: vi.fn() };
-  const matchAll = vi.fn(() => Promise.resolve([window]));
-  const fetch = vi.fn((request: MadeUpRequest) => Promise.resolve(`network ${request.url}`));
-  runInNewContext(code, {
-    URL,
-    fetch,
-    Request: function (address: string, options: object) {
-      return requestFor(address, options);
-    },
-    caches: {
-      open: (name: string) => {
-        const store = stores.get(name) ?? new MadeUpStore();
-        stores.set(name, store);
-        return Promise.resolve(store);
-      },
-      match: (
-        request: MadeUpRequest | string,
-        options: { readonly cacheName: string; readonly ignoreSearch: boolean },
-      ) => stores.get(options.cacheName)?.match(request, options) ?? Promise.resolve(undefined),
-      keys: () => Promise.resolve([...stores.keys()]),
-      delete: (name: string) => Promise.resolve(stores.delete(name)),
-    },
-    self: {
-      location: { origin: ORIGIN },
-      clients: { claim, matchAll },
-      skipWaiting,
-      addEventListener: (name: string, listener: Listener) => listeners.set(name, listener),
-    },
-  });
-
-  /** Sends an event and returns what the worker asks the browser to wait for, or to answer with. */
-  const send = (name: string, own: { request?: MadeUpRequest; data?: unknown } = {}): unknown => {
-    let outcome: unknown;
-    const take = (given: unknown): void => {
-      outcome = given;
-    };
-    listeners.get(name)?.({ ...own, waitUntil: take, respondWith: take });
-    return outcome;
-  };
-  return { stores, claim, skipWaiting, window, matchAll, fetch, send };
-}
+import {
+  buildWorker,
+  makeHeavy,
+  MadeUpStore,
+  ORIGIN,
+  requestFor,
+  runWorker,
+  visitTo,
+} from "./made-up-device.ts";
 
 /** Runs the worker of the smallest app after its first install. */
 async function runInstalled() {
   const worker = runWorker(await buildWorker());
   await worker.send("install");
+  worker.fetch.mockClear();
   return worker;
 }
 
@@ -129,11 +45,15 @@ describe("install", () => {
   });
 
   it("writes the name of a file as a browser asks for it", async () => {
-    const files = { "public/a#b?c d@é.svg": "<svg/>" };
-    const { stores, send } = runWorker(await buildWorker(files));
-    await send("install");
-    const [store] = stores.values();
-    expect([...(store?.kept.keys() ?? [])]).toContain(`${ORIGIN}/a%23b%3Fc%20d@%C3%A9.svg`);
+    const files = {
+      "public/a#b?c d@é.svg": "<svg/>",
+      "main.ts": 'document.title = new URL("./my pen é.svg", import.meta.url).href;',
+      "my pen é.svg": "<svg/>",
+    };
+    // In the worker itself: the store of a browser would write a space as `%20` in any case.
+    const worker = await buildWorker(files);
+    expect(worker).toContain("/a%23b%3Fc%20d@%C3%A9.svg");
+    expect(worker).toMatch(/\/assets\/my%20pen%20%C3%A9-[^/]*\.svg/);
   });
 
   it("asks for each file past the browser's cache and with the hash of its content", async () => {
@@ -244,7 +164,11 @@ describe("activate", () => {
 describe("message", () => {
   it("has the words of every release before, whose windows are still open", () => {
     // Both sides of any other test take them from the same source, so only this one hears of a changed word.
-    expect(VERSION_MESSAGES).toEqual({ useNewVersion: "use-new-version", loadAgain: "load-again" });
+    expect(VERSION_MESSAGES).toEqual({
+      useNewVersion: "use-new-version",
+      loadAgain: "load-again",
+      keepUsed: "keep-used",
+    });
   });
 
   it("lets a new build begin at once only when a window asks for it", async () => {
@@ -305,9 +229,7 @@ describe("fetch", () => {
 
 describe("the weight of the kept files", () => {
   it("stops the build above the limit and names the heaviest file first", async () => {
-    // Hashes, because nothing makes them smaller: compression only takes back what base64 adds to their 64 bytes.
-    const hashes = Array.from({ length: 4700 }, (_, i) => createHash("sha512").update(String(i)));
-    const files = { "public/heavy.txt": hashes.map((hash) => hash.digest("base64")).join("") };
+    const files = { "public/heavy.txt": makeHeavy(4700) };
     const build = buildMadeUpApp({ plugins: [addServiceWorker()], files });
     await expect(build).rejects.toThrow(
       /weigh 3\d\d\.\d KB, more than 300\.0 KB\. The heaviest: \/heavy\.txt 3\d\d\.\d KB, .*Make them smaller/,

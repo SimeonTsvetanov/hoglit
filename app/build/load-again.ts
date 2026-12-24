@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Plugin, transformWithOxc } from "vite";
-import { APP_PAGE } from "./app-page.ts";
+import { APP_PAGE } from "./addresses.ts";
 
 const SCRIPT = join(import.meta.dirname, "../src/load-again.ts");
 const FILE = "load-again.js";

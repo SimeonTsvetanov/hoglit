@@ -15,7 +15,7 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   const EPUB = "packages/engines/src/formats/epub";
   const PAGES = "packages/engines/src/pages";
   const COPY = "packages/engines/src/vendor/foliate-js";
-  const ZIP_READER = "@zip.js/zip.js/lib/zip-core-native.js";
+  const ZIP_READER = "@zip.js/zip.js/lib/zip-core-custom.js";
   const HOSTS = [
     { library: `${COPY}/paginator.js`, host: PAGES },
     { library: ZIP_READER, host: EPUB },
@@ -36,7 +36,7 @@ describe("the host folders of the copied engine and the zip reader, in the real 
     expect(allowed).toEqual([host]);
   });
 
-  it("open nothing else: no original, no part with WebAssembly, no second folder", () => {
+  it("open nothing else: no original, no part with an unpacker of its own, no second folder", () => {
     const { libraries } = parseConfig(readFileSync(SETTINGS, "utf8"));
     const open = [...libraries].filter(
       ([name]) =>
@@ -95,8 +95,12 @@ describe("the host folders of the copied engine and the zip reader, in the real 
     expect(rulesBrokenBy(`${PAGES}/a.ts`, 'import.meta.glob("../formats/*/a.ts");')).toEqual([]);
   });
 
-  it.each(["@zip.js/zip.js", "@zip.js/zip.js/lib/zip-core.js"])(
-    "keep the parts of the zip package with WebAssembly out, even at home: %s",
+  it.each([
+    "@zip.js/zip.js",
+    "@zip.js/zip.js/lib/zip-core.js",
+    "@zip.js/zip.js/lib/zip-core-native.js",
+  ])(
+    "keep the parts of the zip package that bring an unpacker of their own out, even at home: %s",
     (address) => {
       expect(rulesBrokenBy(`${EPUB}/a.ts`, `import "${address}";`)).toEqual(["host folders"]);
     },

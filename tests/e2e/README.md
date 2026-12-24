@@ -33,7 +33,7 @@ E2E_SLOWED=4 pnpm e2e speed --project pages --workers 1
 | `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `profile.ts`, a browser with a profile, as readers have one. `outside-drag.ts`, a file from the desktop dropped on a page, in Chromium only. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
 | `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `book-pages` shows chapters of books, also of the hostile one, with each wall alone, and turns their pages; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
 | `matrix/` | the **screen matrix**, below |
-| `shipped/` | specs of the app as it ships: security policy, offline, a new version (with two builds), size |
+| `shipped/` | specs of the app as it ships: security policy, offline, a new version and what is kept when it is first used (each with two builds), size |
 
 **A test is quicker than a finger.** A click within half a second and 44 px of the one before presses nothing when another
 screen, another book or another note lies there now: `shell.layers` takes both for a double tap. Press with a key, or wait

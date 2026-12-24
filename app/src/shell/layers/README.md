@@ -21,7 +21,7 @@ Nothing. An open screen is no event: whoever draws asks `useOpenScreens`, inside
 
 ## Data it owns
 Nothing stored. The address of a history entry names the screens, its state has their books and never shows. Its failures:
-`PART_NOT_SHOWN` and `APP_NOT_STARTED`, whose words `app/build/start-note.ts` writes into the page itself.
+`PART_NOT_SHOWN`; `APP_NOT_STARTED` and `PAGE_NOT_KEPT`, whose words `app/build/failure-words.ts` writes into pages.
 
 ## Switches
 None. When another module goes off, its open screens close.

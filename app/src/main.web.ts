@@ -15,6 +15,7 @@ const versions =
     ? createAppVersions({
         workers: navigator.serviceWorker,
         document,
+        createFileObserver: (onFiles) => new PerformanceObserver(onFiles),
         location: window.location,
         now: Date.now,
         messages: VERSION_MESSAGES,

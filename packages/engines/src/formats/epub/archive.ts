@@ -1,7 +1,8 @@
 // The ZIP that an EPUB is, opened within limits: first only its list of files, then one file at a time. This is the only
-// file that knows the zip package.
+// file that knows the zip package. Of that it takes the part without an unpacker: every browser we support unpacks
+// "deflate", and the standard of EPUB allows nothing else but files that are not packed at all.
 import type { BookFile, Bytes, Failure, Result } from "@app/core/contracts";
-import { type FileEntry, Reader, ZipReader } from "@zip.js/zip.js/lib/zip-core-native.js";
+import { type FileEntry, Reader, ZipReader } from "@zip.js/zip.js/lib/zip-core-custom.js";
 import { failDamaged, failLocked, failTooLarge } from "./failures.ts";
 import { EPUB_LIMITS, type EpubLimits } from "./limits.ts";
 import { loosenPath } from "./paths.ts";

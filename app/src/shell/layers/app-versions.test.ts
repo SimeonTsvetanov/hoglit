@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import { createAppVersions } from "./app-versions.ts";
 import { MadeUpVersions, MadeUpWorker } from "./test/made-up-versions.ts";
 
-const MESSAGES = { useNewVersion: "made up: use it", loadAgain: "made up: load again" };
+const MESSAGES = {
+  useNewVersion: "made up: use it",
+  loadAgain: "made up: load again",
+  keepUsed: "made up: keep these",
+};
 const HOUR = 60 * 60 * 1000;
 
 /** Starts a window on a device that has a version already, or on one that has none. `prepare` runs before that. */
@@ -166,6 +170,22 @@ describe("a new version is asked for", () => {
     expect(registration.timesAsked).toBe(3);
     expect(told).not.toHaveBeenCalled();
   });
+});
+
+it("tells a worker that begins to serve the page what the page has loaded without it", () => {
+  const made = new MadeUpVersions();
+  createAppVersions({ ...made.browser, messages: MESSAGES });
+  made.load("https://app.example/assets/a.js");
+  made.load("https://app.example/assets/b.woff2");
+  const worker = new MadeUpWorker();
+  made.serve(worker);
+  // Still on its way when the worker began, so the worker has not seen it either.
+  made.load("https://app.example/assets/late.woff2");
+  made.load("https://app.example/assets/seen.woff2", "after");
+  expect(worker.heard).toEqual([
+    [MESSAGES.keepUsed, "https://app.example/assets/a.js", "https://app.example/assets/b.woff2"],
+    [MESSAGES.keepUsed, "https://app.example/assets/late.woff2"],
+  ]);
 });
 
 it("tells the developer when the app cannot be kept, and the app goes on", async () => {

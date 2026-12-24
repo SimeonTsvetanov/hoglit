@@ -1,5 +1,6 @@
 // What the server sends with every file of the app: the orders that a page cannot give by itself, and how long a browser
 // may keep a file. `pnpm publish:app` hands them to Cloudflare, and its live check demands them from the live address.
+import { NOT_KEPT_NOTE } from "./addresses.ts";
 import { SECURITY_POLICY } from "./security-policy.ts";
 
 /** Header name → value. */
@@ -33,7 +34,8 @@ const CLOUDFLARE_DEFAULT_CACHING = "public, max-age=0, must-revalidate";
 
 /**
  * `no-cache`: the page names the files of one version, so a browser may not show an old one unasked. `no-transform`:
- * Cloudflare then leaves the page as we built it. Without it, its edge wrote an analytics script into the page.
+ * Cloudflare then leaves the page as we built it. Without it, its edge wrote an analytics script into the page. For a page
+ * that everybody keeps this would be worse: it no longer fits its hash, and no device could keep the app any more.
  */
 const PAGE_CACHING: HeaderValues = { "Cache-Control": "no-cache, no-transform" };
 
@@ -59,6 +61,7 @@ export const HEADER_RULES: readonly HeaderRule[] = [
   { pattern: "/", headers: PAGE_CACHING },
   { pattern: "/index.html", headers: PAGE_CACHING },
   { pattern: "/privacy/*", headers: PAGE_CACHING },
+  { pattern: `${NOT_KEPT_NOTE}*`, headers: PAGE_CACHING },
   {
     // The name of such a file holds a hash of its content: another content is another file.
     pattern: "/assets/*",

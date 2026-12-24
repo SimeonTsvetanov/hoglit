@@ -279,7 +279,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |
 | real books work | the sample shelf: every format, both languages, the ugly cases; a sample without licence or source fails a test, and none is in the built app |
 | nothing is cut, covered or too pale | screen matrix (phone, Fold, tablet × day, evening, E-ink), overlap and contrast checks — the ones used on the drawings |
-| it stays fast | first screen ≤ 125 KB of script; files kept offline ≤ 300 KB; every later part loads on first use; frame lines from the prototypes kept as tests |
+| it stays fast | first screen ≤ 125 KB of script; files kept at the first visit ≤ 300 KB, all that are kept when they are first used ≤ 700 KB; what the first screen does not need loads on first use; frame lines from the prototypes kept as tests |
 | books cannot attack | security policy test on every screen, sheet, language and offline |
 | the server keeps readers apart | a test that tries to read and change another reader's data |
 | everyone can use it | axe with every WCAG 2.x A and AA tag and a keyboard walk on every screen and sheet; no serious finding |
@@ -351,12 +351,12 @@ checks below) and **a store language** (one folder, proven by the length checks)
 | website page | plain HTML and CSS; script ≤ 20 KB (proposal); largest content shown ≤ 2.5 s, nothing jumps (≤ 0.1) | Lighthouse in CI, slow phone profile |
 | app, first screen | script ≤ 125 KB gzip, whole critical path ≤ 170 KB | `tests/e2e/shipped/opening.spec.ts` |
 | app, response to a tap | ≤ 200 ms; anything over 50 ms of work runs in a worker or yields | lab run with the processor slowed four times |
-| later parts | every format, engine and second-level screen loads on first use, then works offline | build report: no such part in the first load |
+| loaded on first use | every format, engine and second-level screen: its script runs only then, and works offline | build report: no such part in the first load |
 | coming back | the page returns instantly from the browser's back cache | test: no `unload` listeners |
 | standing still | **0 frames asked for while nothing moves** (measured on the drawings already) | frame counter test on every screen |
 | in the pocket | the screen is kept awake only while a page is open; sound uses the system player; no timers when hidden | Android shell prototype, then a test per rule |
 | on disk | a book is stored once; the app says how much space it uses and never stores a file twice | storage kit |
-| download | size of the Android file and of each later part reported on every change; a jump over 10 % needs a reason | CI comment |
+| download | size of the Android file and of each script that is loaded on first use, reported on every change; a jump over 10 % needs a reason | CI comment |
 | fonts and pictures | own fonts, Latin and Cyrillic parts only; pictures at shown size with space reserved | `perf-check` |
 
 Field numbers win over lab numbers once there are readers; lab numbers are compared only on the same machine.
@@ -418,9 +418,9 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
 10. **No router, i18n or style library, and no React Compiler** (T-16). The address names the open screens, the texts are
     flat, and a look is a block of CSS values. Each job is small, and the first screen keeps its room under 125 KB.
 11. **Our own service worker** instead of `vite-plugin-pwa` (T-16): its `workbox-build` does not pass our supply-chain rule.
-    Ours keeps **all** files at the first visit but the parts of a module that sleeps, and the build fails above 300 KB.
-    The first engine probably fits into that; the reading fonts do not and bring "kept when first used" (§9.4;
-    [WAVE-1.md](WAVE-1.md) §7, approved in `DECISIONS.md`, 2026-12-23).
+    Ours keeps all files at the first visit but the parts of a module that sleeps and those that are kept when they are first
+    used, and the build fails above 300 KB. The first engine fits into that; the reading fonts do not and are such parts,
+    W1-35 (§9.4; [WAVE-1.md](WAVE-1.md) §7, approved in `DECISIONS.md`, 2026-12-23).
 12. **A new version is told in a quiet line with one button** (W1-24), not in the forge's toast, and never over a book.
     Without the tap it waits until every window of the old one is closed. `STACK.md`, "The first screen and the built app".
 13. **Core may load its own word files** later (T-16), `import("./words/<language>.json")`, and nothing else in that way.

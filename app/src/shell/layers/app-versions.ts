@@ -26,12 +26,16 @@ interface AppVersions extends NewVersion {
 }
 
 /** The words between a window and the service worker; app/src/version-messages.ts says what each means. */
-export type VersionMessages = Readonly<Record<"useNewVersion" | "loadAgain", string>>;
+export type VersionMessages = Readonly<Record<"useNewVersion" | "loadAgain" | "keepUsed", string>>;
 
 /** What this file uses of the browser. A test hands over a made-up one. */
 export interface VersionBrowser {
-  readonly workers: Pick<ServiceWorkerContainer, "addEventListener" | "register">;
+  readonly workers: Pick<ServiceWorkerContainer, "addEventListener" | "register" | "controller">;
   readonly document: Pick<Document, "addEventListener" | "visibilityState">;
+  /** Makes what tells which files the page has loaded: a new `PerformanceObserver`. */
+  readonly createFileObserver: (
+    onFiles: PerformanceObserverCallback,
+  ) => Pick<PerformanceObserver, "observe">;
   readonly location: Pick<Location, "reload">;
   /** The time in milliseconds, on a clock that also goes on while the device sleeps: `Date.now`. */
   readonly now: () => number;
@@ -92,6 +96,7 @@ async function register(
 export function createAppVersions({
   workers,
   document,
+  createFileObserver,
   location,
   now,
   messages,
@@ -103,6 +108,21 @@ export function createAppVersions({
   workers.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
     if (data === messages.loadAgain) location.reload();
   });
+  // On a first visit the page asks for its files before a worker can see it. A part that is kept when it is first used would
+  // then count as never used. Some files are still on their way when the worker begins, so the browser tells of those that
+  // are here (`buffered`) and then of each that arrives.
+  workers.addEventListener(
+    "controllerchange",
+    ({ timeStamp }) => {
+      createFileObserver((list) => {
+        // The worker has seen every later request itself.
+        const early = list.getEntries().filter(({ startTime }) => startTime < timeStamp);
+        if (early.length === 0) return;
+        workers.controller?.postMessage([messages.keepUsed, ...early.map(({ name }) => name)]);
+      }).observe({ type: "resource", buffered: true });
+    },
+    { once: true },
+  );
 
   async function askForNewVersion(): Promise<void> {
     pause.begin();

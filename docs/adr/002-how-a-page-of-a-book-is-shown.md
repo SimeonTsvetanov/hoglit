@@ -217,7 +217,7 @@ browser knows where a page ends, and only after the layout.
 |---|---|
 | Engine | `foliate-js`, commit `78914aef4466eb960965702401634c2cb348e9b1` of 2026-05-01, MIT, © 2022 John Factotum |
 | Its files | three: `paginator.js` lays out pages, `epub.js` reads an EPUB, `epubcfi.js` is needed by `epub.js`; not `view.js`. W1-13 took the last two out again: `engine.epub` reads a book without the page of a browser, which `epub.js` needs |
-| Zip reader | the package `@zip.js/zip.js` 2.28.0 of 2026-12-20, BSD-3-Clause, its part without WebAssembly, `zip-core-native.js`. Not the built copy inside the engine: that cannot be compared with anything |
+| Zip reader | the package `@zip.js/zip.js` 2.28.0 of 2026-12-20, BSD-3-Clause, its part without WebAssembly, `zip-core-native.js`; W1-35 took `zip-core-custom.js` instead, the same without an unpacker in JavaScript. Not the built copy inside the engine: that cannot be compared with anything |
 
 Fifteen changes to the engine, made in 27 places. Their names are those of the prototype. W1-19 added more; the list of today,
 with the lines of each, is `packages/engines/src/vendor/foliate-js/CHANGES.md`.

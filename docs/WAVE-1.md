@@ -229,7 +229,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-33, answer 6
 ### W1-35 · Kept when first used
 - Goal: large parts, first the reading fonts, are kept offline apart from the app
-- Files: `app/build/offline.ts`, `app/service-worker/*`, `tests/e2e/shipped/*`, `docs/STACK.md`
+- Files: `app/build/*`, `app/vite.config.ts`, `app/service-worker/*`, `app/src/shell/layers/*`, `app/src/version-messages.ts`, `packages/engines/src/formats/epub/archive.ts`, `tests/e2e/shipped/*`, `docs/STACK.md`
 - Reading list: PLAN §9.4, §11 point 11; `STACK.md`, "The first screen and the built app"
 - Acceptance: the 300 KB hold for the first visit, the later group has a limit of its own · a part used once opens offline, also after an update of the app · interrupted: whole or not at all · two versions never mix
 - Depends on: W1-24
@@ -309,7 +309,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: help, privacy, licences, "report a problem"; as early as the legal review has answered
 - Files: `app/src/features/help/*`, `scripts/licences/*`
 - Reading list: SPEC S-027, §8; ARCH §10; the page of W1-04
-- Acceptance: four parts, readable offline · until the menu exists, a section in Settings leads there · the licence page shows `third-party-licenses.txt`, with engine and fonts, and later books · the privacy text names everything the app keeps, and the review has answered in writing · a report shows its content before it is sent and holds no book title
+- Acceptance: four parts, readable offline; the privacy page once it was read with a connection (W1-35), before that the note `PAGE_NOT_KEPT` · until the menu exists, a section in Settings leads there · the licence page shows `third-party-licenses.txt`, with engine and fonts, and later books · the privacy text names everything the app keeps, and the review has answered in writing · a report shows its content before it is sent and holds no book title
 - Depends on: W1-04, W1-08, answer 11, legal review
 ### W1-49 · The menu
 - Goal: one place that leads to Shelf, Settings and Help; later screens add their row themselves

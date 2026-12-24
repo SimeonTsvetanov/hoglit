@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { APP_LANGUAGES, privacyPath } from "@app/core/contracts";
 import { createServer } from "vite";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { NOT_KEPT_NOTE } from "../build/addresses.ts";
 import { SECURITY_POLICY } from "../build/security-policy.ts";
+import { headersOf } from "../build/server-headers.ts";
 import { buildInMemory } from "./build-app.ts";
 
 const APP_ROOT = join(import.meta.dirname, "..");
@@ -37,12 +39,30 @@ describe("the built app", async () => {
     expect(page).toContain('class="start-note"');
   });
 
-  it("keeps both on the device, under the addresses that a reader opens", () => {
+  it("has the note that stands in for the page, in every language and without a script", () => {
+    const note = fileAt(`${NOT_KEPT_NOTE}index.html`) ?? "";
+    for (const language of APP_LANGUAGES) expect(note).toContain(`<p lang="${language}">`);
+    expect(note).toContain('<a href="/">');
+    expect(note).not.toMatch(/<script|modulepreload/);
+  });
+
+  it("has no page that Cloudflare may change on the way, or it would not fit its hash", () => {
+    const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
+    expect(pages).toHaveLength(2 + APP_LANGUAGES.length);
+    for (const page of pages) {
+      const address = `/${page.replace(/index\.html$/, "")}`;
+      expect(headersOf(address)["Cache-Control"], address).toContain("no-transform");
+    }
+  });
+
+  it("knows them all in the service worker, under the addresses that a reader opens", () => {
     const worker = fileAt("/service-worker.js") ?? "";
     const kept = [...worker.matchAll(/"address":\s*"([^"]*)"|address:\s*[`"]([^`"]*)[`"]/g)].map(
       ([, one, other]) => one ?? other,
     );
-    expect(kept).toEqual(expect.arrayContaining(["/", ...APP_LANGUAGES.map(privacyPath)]));
+    expect(kept).toEqual(
+      expect.arrayContaining(["/", NOT_KEPT_NOTE, ...APP_LANGUAGES.map(privacyPath)]),
+    );
     expect(kept.filter((address) => address?.endsWith("index.html"))).toEqual([]);
   });
 });

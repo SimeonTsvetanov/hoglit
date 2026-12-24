@@ -76,7 +76,7 @@ describe("the licence texts of what opens a book", () => {
     const engines = join(import.meta.dirname, "../../packages/engines");
     const paths = [
       "src/vendor/foliate-js/paginator.js",
-      "node_modules/@zip.js/zip.js/lib/zip-core-native.js",
+      "node_modules/@zip.js/zip.js/lib/zip-core-custom.js",
     ].map((path) => JSON.stringify(join(engines, path)));
     const source = join(engines, "src/vendor/foliate-js/source.json");
     const { version } = parseCopiedLibrary(readFileSync(source, "utf8"), source);
