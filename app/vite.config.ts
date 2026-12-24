@@ -35,12 +35,6 @@ function keepHedgehogLater(): Plugin[] {
   return [keepLater({ name: "hedgehog", files: NUMBERS_FILES })];
 }
 
-/** Keeps the screen for a report apart from the first visit: it ends in a letter, which needs a connection anyway. */
-function keepReportLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.help")))) return [];
-  return [keepLater({ name: "report", files: /^\/assets\/report-screen-/ })];
-}
-
 /** The reading fonts, each a part of its own: a reader fetches only the one that he has chosen. A new font is one line here. */
 const READING_FONTS = [
   keepLater({ name: "font-source-serif", files: /^\/assets\/source-serif-4-/ }),
@@ -96,7 +90,6 @@ export default defineConfig({
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/privacy\// }),
     ...keepHedgehogLater(),
-    ...keepReportLater(),
     ...READING_FONTS,
     ...OWN_PAGES,
     ...keepRecordingsLater(),
