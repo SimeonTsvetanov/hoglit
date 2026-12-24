@@ -18,6 +18,7 @@ import { useShowBook } from "../use-show-book.ts";
 import { libraryWords } from "../words.ts";
 import { BookGrid } from "./book-grid.tsx";
 import { BookToContinue } from "./book-to-continue.tsx";
+import { CompanionCorner } from "./companion-corner.tsx";
 import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
 import { RemovalNote } from "./removal-note.tsx";
@@ -38,7 +39,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const showBook = useShowBook();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   return (
-    <Screen title={say("shelf.title")}>
+    <Screen title={say("shelf.title")} beside={<CompanionCorner />}>
       <Water>
         <div className="library-shelf">
           <Books view={view} context={context} canImport={canImport} canOpen={canOpen} />

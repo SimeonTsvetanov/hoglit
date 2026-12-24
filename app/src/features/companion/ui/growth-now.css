@@ -1,0 +1,40 @@
+/* The level and the way to the next one (growth-now.tsx). */
+@layer components {
+  .companion-growth {
+    display: grid;
+    gap: var(--space-2);
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .companion-level {
+    font-size: var(--text-lead);
+    font-weight: 800;
+  }
+
+  .companion-age {
+    font-weight: 700;
+  }
+
+  .companion-way {
+    inline-size: 100%;
+    block-size: var(--space-3);
+    border-radius: var(--look-corner-button);
+    background: var(--look-alt);
+    box-shadow: var(--look-shadow-alt);
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  .companion-way-done {
+    fill: var(--look-ink);
+
+    @media (forced-colors: active) {
+      fill: Highlight;
+    }
+  }
+}

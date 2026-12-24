@@ -30,6 +30,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `isOnShelf` | always | `{"type":"boolean"}` |
 | `isFinished` | always | `{"type":"boolean"}` |
 
+## `companionName`
+
+`COMPANION_NAME` of `core.companion`, version 13 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `name` | always | `{"type":"string","minLength":1}` |
+
 ## `earlierGrowth`
 
 `EARLIER_GROWTH` of `core.companion`, version 9 · a record: only the latest state is kept

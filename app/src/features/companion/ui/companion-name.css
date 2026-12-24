@@ -1,0 +1,47 @@
+/* The name of the hedgehog and the question for it (companion-name.tsx). */
+@layer components {
+  .companion-name {
+    display: grid;
+    gap: var(--space-3);
+
+    & > label {
+      font-weight: 800;
+    }
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .companion-name-field {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: var(--look-alt);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-ink);
+    font: 700 var(--text-body) / 1.4 var(--look-font);
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid FieldText;
+    }
+  }
+
+  /* Beside each other where both have room, else one below the other. */
+  .companion-name-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+
+    & > * {
+      flex: 1 1 auto;
+    }
+  }
+}

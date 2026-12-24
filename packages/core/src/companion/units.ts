@@ -78,3 +78,27 @@ export function growthOf(sessions: readonly ActiveTime[], earlier: Growth): Grow
 export function unitsOf({ tenths }: Growth): number {
   return tenths / TENTHS_PER_UNIT;
 }
+
+/**
+ * Returns how many more minutes of today earn so many units, or `undefined` when today cannot earn them any more.
+ *
+ * @param minutesToday - The whole active minutes that today has already: after the first 30 a minute earns less.
+ *
+ * @example
+ * minutesToEarn(10, 0); // 10
+ * minutesToEarn(10, 25); // 15: five whole units, and ten halves
+ * minutesToEarn(100, 0); // undefined
+ */
+export function minutesToEarn(units: number, minutesToday: number): number | undefined {
+  const wanted = tenthsOfDay(minutesToday) + units * TENTHS_PER_UNIT;
+  const mostMinutes = TENTHS_BY_MINUTE.at(-1)?.upToMinute ?? 0;
+  for (let minutes = minutesToday; minutes <= mostMinutes; minutes += 1) {
+    if (tenthsOfDay(minutes) >= wanted) return minutes - minutesToday;
+  }
+  return undefined;
+}
+
+/** Returns how many days earn so many units, with half an hour on each: the part of a day that counts in full. */
+export function halfHoursToEarn(units: number): number {
+  return Math.ceil(units / 30);
+}

@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Seventeen kinds: fifteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Eighteen kinds: sixteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -46,6 +46,7 @@ the storage step.
 | `session` | **fact** | the same id: closing it twice adds it once | `core.sessions`, W1-22 | `shell.recorder` when the session ends, or at the next start after a crash |
 | `fact` | **fact** | a random id | `core.sessions`, W1-22 | `shell.recorder` when it hears one of its events |
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
+| `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `ownFont` | state | the fingerprint of the font file | `feature.reader`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `feature.reader`, W1-44 | `feature.reader` when a pair is added |
@@ -386,7 +387,7 @@ recorder sends it itself, once the `session` is stored.
 | `details` | object, what the event carried | which book, which name; the recorder needs no change for a new event |
 
 In wave 1 `what` is `book.added`, `book.finished`, `book.removed`, `companion.renamed` or `look.changed`. The name of the
-hedgehog is the newest `companion.renamed`. "Started" is the first session of a book and has no fact. A correction is a new
+hedgehog is the `companionName` below; the event only says that it changed. "Started" is the first session of a book and has no fact. A correction is a new
 fact whose `details` name the wrong one.
 
 ```json fact
@@ -417,6 +418,19 @@ exactly. A sum of fractions such as 0.2 does not, and could end a hair below the
 
 ```json earlierGrowth
 { "id": "app", "version": 1, "tenths": 1385, "days": 9 }
+```
+
+### `companionName`
+
+The name of the hedgehog. It exists only after the reader has given one: until then the app suggests one in the language of
+the app, and the suggestion is not stored.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `name` | text, 1 to 24 characters as the app writes it; an older app takes any length | the reader chose it |
+
+```json companionName
+{ "id": "app", "version": 1, "name": "Quill" }
 ```
 
 ### The settings
@@ -516,8 +530,8 @@ new one.
 ### The 24 numbers, and the fields each comes from
 
 "Day" is `session.day`; per book, author or language leads from `session.editionId` through `edition.bookId` to the
-`book`. A number is calculated when it is asked for and never stored as the only copy. The exact rule of each belongs to
-W1-32.
+`book`. A number is calculated when it is asked for and never stored as the only copy. The exact rule of each is
+beside its code, in `packages/core/src/metrics/numbers/`.
 
 | Number | From these fields | In wave 1 |
 |---|---|---|

@@ -35,6 +35,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       "Each time you read: which book, from where to where, when and in which time zone, how long you read and how long the book only lay open, how many words, and with which version of the app.",
     earlierGrowth:
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date.",
+    companionName: "The name that you have given the hedgehog.",
   },
   keptBookFiles:
     "The files of your books, exactly as you added them, and the pictures of their covers.",

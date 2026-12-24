@@ -1818,3 +1818,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   of building goes first now. The script of
   the first screen may weigh 135 KB instead of 125: removing a book brought it to 127. To win it back: the zip
   reader brings code for passwords that we never use.
+- 2026-12-24 · W1-32 and the hedgehog's screen, begun before wave 4. (1) The name is a state, `companionName`. (2) No daily sums. (3)
+  Ours: 250 words a page, abandoned after 90 days, a session from 60 seconds, a row of days stands until the end of the next day.
+  (4) 0, repetitions and ended rows are not shown. (5) The boat rocks once, on opening. (6) The drawings are a later part. ·
+  (1) a deletion of the history keeps one record more easily than one fact among many. (2) no measurement asks for them. (4) an
+  ended row must not read as blame. (5) nothing in the app moves for ever. (6) the first visit had 6 KB left. Open: the numbers of Pro.

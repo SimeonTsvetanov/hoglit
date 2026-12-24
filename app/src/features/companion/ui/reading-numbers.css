@@ -1,0 +1,40 @@
+/* "Your reading" (reading-numbers.tsx). */
+@layer components {
+  .companion-numbers {
+    display: grid;
+    gap: var(--space-4);
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .companion-numbers-title {
+    margin: 0;
+    font: 800 var(--text-lead) / 1.2 var(--look-font);
+  }
+
+  /* As many beside each other as have room for their words, on a small phone with large letters one. */
+  .companion-number-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin: 0;
+  }
+
+  .companion-number {
+    display: flex;
+    /* Read as "Today: 35 min", drawn with the number on top. */
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+
+    & > dt {
+      color: var(--look-soft);
+    }
+    & > dd {
+      margin: 0;
+      font-size: var(--text-lead);
+      font-weight: 800;
+    }
+  }
+}

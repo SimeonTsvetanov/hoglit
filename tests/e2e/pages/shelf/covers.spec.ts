@@ -9,7 +9,7 @@ test("a cover that is no picture gives way to a drawn one", async ({ page }) => 
     { id: "walden", title: "Walden", cover: { ...COVER, isDamaged: true } },
   ]);
   await expect(shelf.locator(".library-drawn")).toContainText("Walden");
-  await expect(shelf.locator("img")).toHaveCount(0);
+  await expect(shelf.locator("[data-book] img")).toHaveCount(0);
 });
 
 declare global {
@@ -44,9 +44,9 @@ test("a cover that leaves the page gives its address back, so its picture can go
   const openAddresses = () => page.evaluate(() => [...window.openAddresses].toSorted());
   const shownAddresses = () =>
     shelf
-      .locator("img")
+      .locator("[data-book] img")
       .evaluateAll((images) => images.map((image) => (image as HTMLImageElement).src).toSorted());
-  await expect(shelf.locator("img")).toHaveCount(2);
+  await expect(shelf.locator("[data-book] img")).toHaveCount(2);
   const [atFirst] = await shownAddresses();
   // It moves to the top, where another component draws it.
   await page.evaluate(() => window.shelfPage.read("alice", 0.5));

@@ -18,6 +18,7 @@ export const featureLibrary = defineModule({
     "shell.layers",
     "shell.look",
     "shell.recorder",
+    "shell.registry",
     "shell.words",
   ],
   switchedOff: "never",

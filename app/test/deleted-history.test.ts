@@ -22,6 +22,7 @@ type Fields = Readonly<Record<string, unknown>>;
 const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) => boolean)>> = {
   arrival: () => true,
   book: (id) => ON_SHELF.test(id),
+  companionName: () => true,
   earlierGrowth: "counted",
   edition: (_id, { bookId }) => ON_SHELF.test(String(bookId)),
   fact: (_id, { what }) => what === "companion.renamed" || what === "look.changed",

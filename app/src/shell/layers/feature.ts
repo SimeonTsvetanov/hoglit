@@ -90,11 +90,15 @@ export type FindHeldBack = (
   context: ModuleContext,
 ) => Promise<HeldBackScreen | undefined>;
 
-/** The slots of the shell: a screen under its name, and the answers to three questions that the shell asks. */
+/**
+ * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, and what the hedgehog
+ * shows on the shelf, beside the title.
+ */
 export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & {
   readonly "app.opening"?: LoadPart<ChooseOpening>;
   readonly "app.has-book"?: LoadPart<HasBook>;
   readonly "app.held-back"?: LoadPart<FindHeldBack>;
+  readonly "shelf.companion"?: LoadComponent;
 };
 
 /**

@@ -10,13 +10,16 @@ sea and the earned currency are not here yet: they come with wave 4, the first t
 - `growthOf`: the `Growth` that sessions have earned, on top of an earlier one: units, in tenths, and days with a book. Of each
   session it needs only the `ActiveTime`. `NO_GROWTH`: the earlier growth of a reader who has never deleted anything.
 - `unitsOf`: the growth in units. `levelOf`: 1 to 100. `starsOf`: 0 until the first one after level 100.
-- `ageOf`: the `Age` at a level. `EARLIER_GROWTH`, with its one id `EARLIER_GROWTH_ID`: the kind below.
+- `wayToNext`: the units that are missing for the next level or star, and the share that is done. `minutesToEarn`: the minutes
+  of today that earn them; `halfHoursToEarn`: the days with half an hour each.
+- `ageOf`: the `Age` at a level. The kinds below, each with its one id: `COMPANION_NAME`,
+  `COMPANION_NAME_ID`, `EARLIER_GROWTH`, `EARLIER_GROWTH_ID`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kind `earlierGrowth` ([its fields](../../../../docs/adr/001-what-a-reader-keeps.md)): the `Growth` of deleted sessions.
+The kind `companionName`: the name that the reader gave the hedgehog; `feature.companion` writes it. The kind `earlierGrowth` ([its fields](../../../../docs/adr/001-what-a-reader-keeps.md)): the `Growth` of deleted sessions.
 `shell.recorder` writes it, in the step that deletes them. Who reads on that day begins the day again and can earn its units a
 second time; preventing it would mean to store the day.
 
@@ -33,4 +36,4 @@ None: a rule of the core is always there.
 
 ## How to remove it
 Not alone: `shell.recorder` keeps the growth with it, `edge.profile` names it in its needs, and `core.metrics` and
-`feature.companion` will use it. Its storage step stays for ever.
+`feature.companion` use it. Its storage steps stay for ever.

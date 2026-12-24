@@ -1,0 +1,48 @@
+/* The hedgehog in its boat (hedgehog-scene.tsx). The box has the measures of the drawing: 434 wide, and 400 high, so that also
+   the wreath of the old hedgehog has room. */
+@layer components {
+  .companion-scene {
+    /* As large as it may be without pushing the words out of a small window. */
+    --companion-scene-width: min(66cqi, 46cqb, 21rem);
+    position: relative;
+    inline-size: var(--companion-scene-width);
+    aspect-ratio: 434 / 400;
+    margin-inline: auto;
+    margin-block-start: var(--space-2);
+    /* Down to the front wave of the water, which covers a third of the hull. The words begin below the wave. */
+    margin-block-end: calc(-1 * (var(--space-5) + var(--space-2) + var(--space-1)));
+    transform-origin: 50% 100%;
+    animation: companion-rock calc(2 * var(--look-time-sheet)) ease-out;
+  }
+
+  .companion-boat,
+  .companion-hedgehog {
+    position: absolute;
+    block-size: auto;
+  }
+
+  .companion-boat {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+  }
+
+  /* Where the hedgehog sits in the approved drawing of the boat. */
+  .companion-hedgehog {
+    inset-block-start: 0.75%;
+    inset-inline-start: 18%;
+    inline-size: 70%;
+  }
+
+  @keyframes companion-rock {
+    0% {
+      transform: rotate(-2.5deg);
+    }
+    35% {
+      transform: rotate(1.8deg);
+    }
+    70% {
+      transform: rotate(-0.8deg);
+    }
+  }
+}

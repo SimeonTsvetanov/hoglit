@@ -32,7 +32,7 @@ None. When another module goes off, its open screens close.
 as all of the layer `full` do, is opened with `{ bookId }`, never by an address alone, reads it with `useBookId`, and guards
 the taps in the frame of the book (`double-tap.ts`). `app.has-book` says which exist, `app.held-back` which ended the app.
 **The first screen** is the slot `app.opening`. **A home screen** is a word in `HOME_SCREENS` (`screen-list.ts`), a **layer** one
-in `SCREEN_LAYERS` (`feature.ts`), a **slot on a screen** a line in `ShellSlots`, drawn with `Part`, a **shell note** a
+in `SCREEN_LAYERS` (`feature.ts`), a **slot on a screen** a line in `ShellSlots`, drawn with `Part` (as `shelf.companion`, in `beside` of `Screen`), a **shell note** a
 component in `ui/` and a line in `shell-notes.tsx`. Begin with `address.ts`. `test/` has made-up screens.
 
 ## How to remove it

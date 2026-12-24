@@ -1,6 +1,12 @@
-// What the record of the earlier growth may hold. app/test/stored-records-page.test.ts compares it with the page that describes
+// What the records of the earlier growth and of the name may hold. app/test/stored-records-page.test.ts compares it with the page that describes
 // it, and app/test/stored-kinds.test.ts opens the saved copy of its storage step.
-import { EARLIER_GROWTH, EARLIER_GROWTH_ID, type Growth, NO_GROWTH } from "@app/core/companion";
+import {
+  COMPANION_NAME,
+  EARLIER_GROWTH,
+  EARLIER_GROWTH_ID,
+  type Growth,
+  NO_GROWTH,
+} from "@app/core/companion";
 import { assertRefused, listWrongValues, putInto } from "@app/core/contracts/kit";
 import { describe, expect, it } from "vitest";
 
@@ -24,5 +30,18 @@ describe("the record of the earlier growth", () => {
 
   it.each(WRONG_VALUES)("is refused when its %s is %j", (path, value) => {
     assertRefused(EARLIER_GROWTH, putInto(GOOD, path, value), path);
+  });
+});
+
+describe("the record of the name", () => {
+  const named = { id: "app", version: COMPANION_NAME.version, name: "Бодли" };
+
+  it("holds the name and nothing else", () => {
+    expect(COMPANION_NAME.check(named)).toMatchObject({ ok: true, value: named });
+    expect(Object.keys(COMPANION_NAME.fields)).toEqual(["name"]);
+  });
+
+  it.each([undefined, "", 7])("is refused when the name is %j", (name) => {
+    assertRefused(COMPANION_NAME, { ...named, name }, "name");
   });
 });

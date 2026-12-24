@@ -61,9 +61,9 @@ test("whatever the Tab key reaches stands above the buttons, and above the answe
   const shelf = await fillShelf(page, MANY_BOOKS);
   const stops = shelf.locator("[data-book]").locator("button, summary");
   const expectAllInSight = async (): Promise<void> => {
-    await shelf.locator("h1").focus();
-    for (const stop of await stops.all()) {
-      await page.keyboard.press("Tab");
+    for (const [place, stop] of (await stops.all()).entries()) {
+      // Another module may have a button above the books, so the way begins at the first of them.
+      await (place === 0 ? stop.focus() : page.keyboard.press("Tab"));
       await expect(stop).toBeFocused();
       expect(await isInSight(stop)).toBe(true);
     }

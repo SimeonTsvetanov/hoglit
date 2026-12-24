@@ -6,6 +6,7 @@ import { enginePages } from "@app/engines/pages";
 import { platformFiles } from "@app/platform/files";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
+import { featureCompanion } from "./features/companion/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
@@ -39,6 +40,7 @@ export const MODULES: readonly AppModule[] = [
   shellRecorder,
   shellRegistry,
   shellWords,
+  featureCompanion,
   featureLibrary,
   featureOnboarding,
   featureReader,

@@ -1,5 +1,5 @@
 // What a day of reading earns, and what stays of a history that is deleted.
-import { growthOf, NO_GROWTH, unitsOf } from "@app/core/companion";
+import { growthOf, minutesToEarn, NO_GROWTH, unitsOf } from "@app/core/companion";
 import type { Locator } from "@app/core/contracts";
 import { endSession, type Moment, startSession } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
@@ -70,5 +70,18 @@ describe("earlier growth", () => {
     const half = { day: TODAY, activeSeconds: 30 * MINUTE };
     expect(growthOf([half, half], NO_GROWTH)).toEqual({ tenths: 450, days: 1 });
     expect(growthOf([half], growthOf([half], NO_GROWTH))).toEqual({ tenths: 600, days: 2 });
+  });
+});
+
+describe("the minutes that earn something today", () => {
+  it.each([
+    [10, 0, 10],
+    [10, 25, 15],
+    [0.5, 30, 1],
+    [18, 90, 90],
+    [18, 91, undefined],
+    [1, 200, undefined],
+  ])("%d units after %i minutes: %s", (units, minutesToday, minutes) => {
+    expect(minutesToEarn(units, minutesToday)).toBe(minutes);
   });
 });

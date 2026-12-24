@@ -188,7 +188,7 @@ stage 0 — is in `PLAN.md` (approved 2026-12-22).
 | Replace the EPUB engine | the implementation behind `BookOpener` and `PageRenderer` | saved places, notes, screens |
 | Add a language | its code in `APP_LANGUAGES`; one `<lang>.json` per module and its line in `defineWords`; the compiler lists what is missing | components |
 | Add a statistic | one file in `core.metrics`, one line in its list | recording, screens, other statistics |
-| Show a statistic somewhere new | the screen: `metrics.get('time.read', { by: 'month' })` | `core.metrics`, recording |
+| Show a statistic somewhere new | the screen: `measure('time.read', records, { days })` | `core.metrics`, recording |
 | Move a feature between Free and Pro | one row in `core.entitlements` | the feature itself |
 | Add a voice or AI provider | one adapter in `engine.speech` or `engine.ai` | screens and jobs |
 

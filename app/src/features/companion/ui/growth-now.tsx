@@ -1,0 +1,57 @@
+// The level of the hedgehog, its age, and the way to the next level.
+import { type Age, ageOf } from "@app/core/companion";
+import type { ReactNode } from "react";
+import { useLanguage, useWords } from "../../../shell/words/index.ts";
+import { fillText } from "../fill-text.ts";
+import type { GrowthNow as Growth } from "../next-step.ts";
+import { companionWords } from "../words.ts";
+import { writeCount, writeDays, writeMinutes } from "../write-amount.ts";
+import "./growth-now.css";
+
+const AGE_WORDS = {
+  baby: "age.baby",
+  littleOne: "age.littleOne",
+  explorer: "age.explorer",
+  bookLover: "age.bookLover",
+  storyteller: "age.storyteller",
+  sage: "age.sage",
+} as const satisfies Readonly<Record<Age, string>>;
+
+/** Says in words how far the hedgehog has grown, with a bar that shows the same. */
+export function GrowthNow({ growth }: { readonly growth: Growth }): ReactNode {
+  const say = useWords(companionWords);
+  const [language] = useLanguage();
+  const { level, stars, share, next } = growth;
+  return (
+    <div className="companion-growth">
+      <p className="companion-level">{fillText(say("growth.level"), { level: String(level) })}</p>
+      <p className="companion-age">{say(AGE_WORDS[ageOf(level)])}</p>
+      {stars > 0 && <p>{fillText(say("growth.stars"), { count: writeCount(stars, language) })}</p>}
+      {/* Only for the eye: the sentence below says it better than a per cent. */}
+      <svg className="companion-way" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden>
+        <rect className="companion-way-done" width={share * 100} height="1" />
+      </svg>
+      <p>
+        <WhatIsMissing next={next} />
+      </p>
+    </div>
+  );
+}
+
+function WhatIsMissing({ next: { level, missing } }: Pick<Growth, "next">): ReactNode {
+  const say = useWords(companionWords);
+  const [language] = useLanguage();
+  const values = {
+    level: String(level),
+    ...("minutes" in missing
+      ? { time: writeMinutes(missing.minutes, language) }
+      : { days: writeDays(missing.days, language) }),
+  };
+  if ("minutes" in missing) {
+    return fillText(
+      say(level === undefined ? "growth.minutesToStar" : "growth.minutesToLevel"),
+      values,
+    );
+  }
+  return fillText(say(level === undefined ? "growth.daysToStar" : "growth.daysToLevel"), values);
+}

@@ -106,7 +106,8 @@ test("a font that was used once is there without a connection, with all its file
   expect(await countKept(page, "steady")).toBe(0);
 
   expect(await loadFont(page, latin)).toBe(true);
-  expect(asked.toSorted()).toEqual([cyrillic, latin]);
+  const askedFonts = asked.filter((path) => path.endsWith(".woff2"));
+  expect(askedFonts.toSorted()).toEqual([cyrillic, latin]);
   server.close();
   await page.reload();
   await expect(titleOf(page)).toHaveText("Shelf");

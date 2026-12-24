@@ -29,6 +29,7 @@ The way of a book onto the screen: `shelf-store.ts` reads the records, `arrange-
 **The per cent** comes by itself as soon as an `edition` has its `outline`. Until then the shelf says "Started".
 **A colour for drawn covers:** a value in every look, a class with its ink in `ui/book-cover.css`, the count in `drawn-cover.ts`.
 **Something else to do with a book:** in `ui/book-alert.tsx`. **A text:** its key in both files of `words/`. The button to Settings is here only until the hedgehog's page has it.
+**The hedgehog beside the title** comes from the slot `shelf.companion` of its module (`ui/companion-corner.tsx`).
 `tests/e2e/pages/shelf/` holds the app with books in the real storage. A list that grows long is built in steps
 (`use-growing-count.ts`). `many-books.spec.ts` holds each piece of work of the page with 500 books under 50 ms of the
 processor; frames by the clock are looked at by hand.

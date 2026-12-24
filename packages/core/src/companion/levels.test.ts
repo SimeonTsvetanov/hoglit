@@ -1,5 +1,5 @@
 // The curve of the levels, compared number by number with its formula, and the stars after it.
-import { growthOf, levelOf, NO_GROWTH, starsOf } from "@app/core/companion";
+import { growthOf, levelOf, NO_GROWTH, starsOf, wayToNext } from "@app/core/companion";
 import { describe, expect, it } from "vitest";
 
 /** The formula of S-052 in docs/SPEC.md. */
@@ -67,5 +67,20 @@ describe("the stars after level 100", () => {
       expect(starsAt(needed - 1)).toBe(stars - 1);
       expect(starsAt(needed)).toBe(stars);
     }
+  });
+});
+
+describe("the way to the next level", () => {
+  const wayAt = (tenths: number) => wayToNext({ tenths, days: 1 });
+
+  it("says how many units are left, and how much of the way is done", () => {
+    expect(wayToNext(NO_GROWTH)).toEqual({ unitsLeft: 4, share: 0 });
+    expect(wayAt(3)).toEqual({ unitsLeft: 3.7, share: 0.075 });
+    expect(wayAt(40)).toEqual({ unitsLeft: 13, share: 0 });
+  });
+
+  it("leads from star to star after level 100", () => {
+    expect(wayAt(tenthsForLevel(100))).toEqual({ unitsLeft: 1_125, share: 0 });
+    expect(wayAt(tenthsForLevel(100) + 11_250)).toEqual({ unitsLeft: 1_125, share: 0 });
   });
 });

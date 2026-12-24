@@ -1,5 +1,5 @@
 // The frame of a screen. An alert has its own (alert.tsx), and so has the reading screen.
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { Button } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";
 import { useCurrentScreen } from "../current-screen.ts";
@@ -12,6 +12,11 @@ interface ScreenProps {
   readonly title: string;
   /** `false` for a screen with its own way out, such as the first run. Escape then does nothing either. */
   readonly hasClose?: boolean;
+  /**
+   * Something small at the end of the line of the heading, such as a button. It goes below where both have no room. It is
+   * drawn, and its code loaded, once the screen has been on top: the shelf below the first run does without it.
+   */
+  readonly beside?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -29,18 +34,23 @@ interface ScreenProps {
  *   );
  * }
  */
-export function Screen({ title, hasClose = true, children }: ScreenProps): ReactNode {
+export function Screen({ title, hasClose = true, beside, children }: ScreenProps): ReactNode {
   const say = useWords(layersWords);
-  const { name } = useCurrentScreen();
+  const { name, isTop } = useCurrentScreen();
+  const [wasTop, setWasTop] = useState(isTop);
+  if (isTop && !wasTop) setWasTop(true);
   const canClose = hasClose && !HOME_SCREENS.includes(name);
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(canClose);
   return (
     <section className="screen" aria-labelledby={titleId}>
       <div className="screen-content">
-        <h1 id={titleId} className="screen-title" tabIndex={-1} ref={first}>
-          {title}
-        </h1>
+        <div className="screen-head">
+          <h1 id={titleId} className="screen-title" tabIndex={-1} ref={first}>
+            {title}
+          </h1>
+          {wasTop && beside}
+        </div>
         {children}
       </div>
       {canClose && (

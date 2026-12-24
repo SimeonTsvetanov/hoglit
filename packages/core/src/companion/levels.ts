@@ -44,3 +44,27 @@ export function levelOf(growth: Growth): number {
 export function starsOf(growth: Growth): number {
   return Math.max(0, Math.floor((unitsOf(growth) - LAST_LEVEL_UNITS) / UNITS_PER_STAR));
 }
+
+/** What lies between this growth and the next level, or after level 100 the next star. */
+export interface WayToNext {
+  /** Growth units that are still missing, with at most one digit behind the point. Always more than 0. */
+  readonly unitsLeft: number;
+  /** How much of the way is done, from 0 to 1. */
+  readonly share: number;
+}
+
+/** Measures the way from this growth to the next level, or to the next star. */
+export function wayToNext(growth: Growth): WayToNext {
+  const units = unitsOf(growth);
+  const begun = UNITS_FOR_LEVEL.findLast((needed) => needed <= units) ?? 0;
+  const next = UNITS_FOR_LEVEL.find((needed) => needed > units);
+  const [from, to] =
+    next === undefined
+      ? [
+          LAST_LEVEL_UNITS + starsOf(growth) * UNITS_PER_STAR,
+          LAST_LEVEL_UNITS + (starsOf(growth) + 1) * UNITS_PER_STAR,
+        ]
+      : [begun, next];
+  // Tenths again: 4 - 0.3 is not 3.7 for a computer.
+  return { unitsLeft: Math.round((to - units) * 10) / 10, share: (units - from) / (to - from) };
+}

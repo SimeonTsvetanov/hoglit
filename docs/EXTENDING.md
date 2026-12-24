@@ -656,6 +656,61 @@ Without step 1, pnpm test app/test/recorded-events says: tea.finished
 Without step 2, pnpm test app/test/recorded-events says: tea.finished
 ```
 
+### A statistic
+
+**When.** A screen wants a number about reading that nobody calculates yet. What it counts has to be recorded already: a
+session, or a fact (the recipe above). Real ones to read: any file in
+[numbers/](../packages/core/src/metrics/numbers/).
+
+**Step 1.** The number: its name for ever, its unit, and how it is calculated from the records. They are only those of the
+days or the book that somebody asked for, in no order that you may rely on.
+
+```diff
++++ packages/core/src/metrics/numbers/tea.ts
++// How much tea there was with the books.
++import { defineMetric } from "../metric.ts";
++
++/** How often the tea was finished. */
++export const teaFinished = defineMetric({
++  id: "tea.finished",
++  unit: "times",
++  calculate: ({ facts }) => facts.filter(({ what }) => what === "tea.finished").length,
++});
+```
+
+**Step 2.** Its line in the list. From now on every screen can ask `measure("tea.finished", records)`, and the kit of the
+numbers asks yours what it asks all: the same number in any order, never an endless one, 0 for a new reader.
+
+```diff
++++ packages/core/src/metrics/measure.ts
++import { teaFinished } from "./numbers/tea.ts";
+ import { timeListened, timeRead, timeTotal } from "./numbers/time.ts";
+```
+
+```diff
++++ packages/core/src/metrics/measure.ts
+   growthLevel,
++  teaFinished,
+ ] as const;
+```
+
+**You write** a test with a reader whose days can be counted by hand, as in `numbers.test.ts`.
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/core/src/metrics
+pnpm structure
+```
+
+**Forgotten.**
+
+```text
+Without step 1, pnpm typecheck says: Cannot find module './numbers/tea.ts'
+Without step 2, pnpm structure says: packages/core/src/metrics/numbers/tea.ts is imported by nothing
+```
+
 ### A failure
 
 **When.** Something can go wrong that the reader has to know about. A mistake in our own code is not one: it is thrown and
@@ -1462,7 +1517,6 @@ in the table is built, `pnpm test:recipes` is red until its recipe stands above.
 
 | Socket | Comes with | Wave |
 |---|---|---|
-| A statistic | `core.metrics` | 1 |
 | A sound format | `engine.audiofile` | 2 |
 | A voice | `engine.speech` | 3 |
 | A dictionary format | `engine.dictionary` | 3 |
