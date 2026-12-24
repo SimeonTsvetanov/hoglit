@@ -1,5 +1,6 @@
-// An open screen, and how the address writes it: `#main.settings/full.reader:4f2a/sheet.contents`, from bottom to top.
-import { isScreenName, type ScreenName } from "./feature.ts";
+// An open screen, and how the address names it: `#main.settings/full.reader/sheet.contents`, from bottom to top. Which book
+// a screen shows never stands there; history-entries.ts keeps it beside the address.
+import { isScreenName, needsBook, type ScreenName } from "./feature.ts";
 
 /** A screen that is open, and the book it shows. */
 export interface OpenScreen {
@@ -8,42 +9,51 @@ export interface OpenScreen {
   readonly bookId?: string | undefined;
 }
 
-// Whoever sees the address, such as someone who reads the history of the browser, must not learn a title from it. An id has
-// no space and no Cyrillic, so most titles are refused. The longest one of ours, a fingerprint, has 64 characters.
+// A browser writes the state of a tab to its disk, and nobody who looks there may read a title. An id has no space and no
+// Cyrillic, so most titles are refused. The longest one of ours, a fingerprint, has 64 characters.
 const BOOK_ID = /^[A-Za-z\d-]{1,128}$/;
 
-/** Tells whether a text can stand in the address as the id of a book. */
+/** Tells whether a text can be the id of a book. */
 export function isBookId(text: string): boolean {
   return BOOK_ID.test(text);
 }
 
 /**
- * Stands for a book whose id cannot be one, such as a title that a hand has written into the address. No record has it, so
- * the book counts as missing and the reader is told, and the text itself is not kept.
+ * Stands for the book of an address that nobody has said anything about: written by hand, opened from a link, or older than
+ * this rule. No record has this id, so the book counts as missing and the reader is told.
  */
 export const NO_BOOK = "0";
 
-/** Returns the screens that an address names, and leaves out what is no screen. */
+/**
+ * Returns the screens that an address names, and leaves out what is no screen. One that needs a book gets {@link NO_BOOK},
+ * because no address says which; `readScreens` of history-entries.ts knows more.
+ */
 export function readAddress(hash: string): readonly OpenScreen[] {
   return hash.slice(1).split("/").flatMap(readScreen);
 }
 
 function readScreen(text: string): readonly OpenScreen[] {
-  const [name = "", ...rest] = text.split(":");
+  // An address from before 2026-12-24 has the id of a book after a ":". It says that there was one. The id itself is not
+  // taken: a link that opens a book would tell whoever sees it which one.
+  const [name = "", ...oldId] = text.split(":");
   if (!isScreenName(name)) return [];
-  if (rest.length === 0) return [{ name }];
-  const bookId = rest.join(":");
-  return [{ name, bookId: isBookId(bookId) ? bookId : NO_BOOK }];
+  return [oldId.length > 0 || needsBook(name) ? { name, bookId: NO_BOOK } : { name }];
 }
 
-/** Writes one screen as the address does. Two screens with the same text are the same one. */
-export function writeScreen({ name, bookId }: OpenScreen): string {
-  return bookId === undefined ? name : `${name}:${bookId}`;
-}
-
-/** Writes what stands after the page in the address: `#main.a/sheet.menu`, or nothing when no screen is open. */
+/**
+ * Writes what stands after the page in the address: `#main.a/sheet.menu`, or nothing when no screen is open. It leaves out
+ * the books: a browser keeps every address in its history, and may send that to its maker.
+ */
 export function writeAddress(screens: readonly OpenScreen[]): string {
-  return screens.length === 0 ? "" : `#${screens.map(writeScreen).join("/")}`;
+  return screens.length === 0 ? "" : `#${screens.map(({ name }) => name).join("/")}`;
+}
+
+/**
+ * Returns a text that two screens share only when they have the same name and show the same book. It is there to compare
+ * them: it holds the id of the book, so it must not get into an address, a title or the console.
+ */
+export function keyOf({ name, bookId }: OpenScreen): string {
+  return bookId === undefined ? name : `${name}:${bookId}`;
 }
 
 /** Keeps each screen once. One that is named twice shows the book that it was asked for last. */

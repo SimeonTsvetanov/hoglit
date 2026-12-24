@@ -1,5 +1,6 @@
-// The book in the address, and a double tap, as a real browser does both. The rules are tested in Node, in open-screen.test.ts,
-// screen-history.books.test.ts and double-tap.test.ts of app/src/shell/layers.
+// The book of a screen, which the history keeps and no address says, and a double tap, as a real browser does both. The rules
+// are tested in Node, in open-screen.test.ts, history-entries.test.ts, screen-history.books.test.ts and double-tap.test.ts of
+// app/src/shell/layers.
 import type { Locator, Page } from "@playwright/test";
 import { runChecks } from "../../matrix/run-checks.ts";
 import { DRAWING_CHECKS, loadBrowserChecks } from "../../matrix/screen-checks.ts";
@@ -21,18 +22,71 @@ const shownBook = (page: Page) => screenOf(page, "full.reader").getByRole("textb
 const note = (page: Page) => page.getByRole("status").first();
 const SENTENCE = "This book is not on your shelf; add its file again to read it.";
 
-test("a reload keeps the book of the address", async ({ page }) => {
+test("Back, Forward and a reload show the same book, and no address, title or line of the console has its id", async ({
+  page,
+}) => {
+  const told: string[] = [];
+  page.on("console", (message) => told.push(message.text()));
+  // Also those that stand there for a moment only: a browser remembers them too.
+  page.on("framenavigated", (frame) => told.push(frame.url()));
+  const expectBook = async (id: string, address: string): Promise<void> => {
+    await expect(shownBook(page)).toHaveAttribute("placeholder", `book ${id}`);
+    await expect.poll(() => new URL(page.url()).hash).toBe(address);
+    told.push(await page.title());
+  };
   await openPage(page);
   await press(page, "read a1");
-  await expect(shownBook(page)).toHaveAttribute("placeholder", "book a1");
+  await expectBook("a1", "#full.reader");
+  await press(page, "open sheet.menu");
   await page.reload();
-  await expect(shownBook(page)).toHaveAttribute("placeholder", "book a1");
-  await expectSeen(page, ["full.reader"], "#full.reader:a1");
+  await expectBook("a1", "#full.reader/sheet.menu");
+  await page.goBack();
+  await expectBook("a1", "#full.reader");
+  await page.goBack();
+  await expectSeen(page, ["main.shelf"], "");
+  await page.goForward();
+  await expectBook("a1", "#full.reader");
+  await page.goForward();
+  await expectBook("a1", "#full.reader/sheet.menu");
+  await page.goBack();
+  await press(page, "read b2"); // in the place of the first one
+  await expectBook("b2", "#full.reader");
+  await page.reload();
+  await expectBook("b2", "#full.reader");
   await expect(note(page)).toBeEmpty();
+  expect(told.some((text) => text.endsWith("#full.reader/sheet.menu"))).toBe(true); // it has listened
+  expect(told.filter((text) => /a1|b2/.test(text))).toEqual([]);
 });
 
+for (const [how, load] of [
+  ["by hand", (page: Page) => page.goto(page.url())],
+  [
+    "by a link",
+    (page: Page) =>
+      page.evaluate(() => {
+        location.assign(location.href); // does the same as a tap on a link
+      }),
+  ],
+] as const) {
+  test(`the address that is there already, loaded once more ${how}, leaves the book open`, async ({
+    page,
+  }) => {
+    await openPage(page);
+    await press(page, "read a1");
+    await expectSeen(page, ["full.reader"], "#full.reader");
+    await load(page);
+    // What the browser tells the page of it comes a moment later.
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    await expect(shownBook(page)).toHaveAttribute("placeholder", "book a1");
+    await expect(note(page)).toBeEmpty();
+    await press(page, "Close");
+    await expectSeen(page, ["main.shelf"], "");
+  });
+}
+
 test("another book begins anew: what was typed beside the first one is gone", async ({ page }) => {
-  await openPage(page, { at: "#full.reader:a1" });
+  await openPage(page);
+  await press(page, "read a1");
   await shownBook(page).fill("half a sentence");
   await press(page, "read b2");
   await expect(shownBook(page)).toHaveAttribute("placeholder", "book b2");
@@ -40,13 +94,13 @@ test("another book begins anew: what was typed beside the first one is gone", as
   await expect(headingOf(page, "full.reader")).toBeFocused();
 });
 
-test.describe("an unknown book", () => {
-  for (const [book, id] of [
-    ["that is not there", "gone"],
-    ["whose id cannot be one", "Dr.%20No"],
+test.describe("a book that nobody has named", () => {
+  for (const [link, reader] of [
+    ["a link", "full.reader"],
+    ["an old link, which still has the id", "full.reader:a1"],
   ] as const) {
-    test(`${book} opens the shelf with one sentence, which can be closed`, async ({ page }) => {
-      await openPage(page, { at: `#full.reader:${id}/sheet.menu` });
+    test(`${link} opens the shelf with one sentence, which can be closed`, async ({ page }) => {
+      await openPage(page, { at: `#${reader}/sheet.menu` });
       await expectSeen(page, ["main.shelf"], "");
       await expect(note(page).getByRole("paragraph")).toHaveText([SENTENCE]);
       await expect(headingOf(page, "main.shelf")).toBeFocused();
@@ -60,7 +114,7 @@ test.describe("an unknown book", () => {
   test("gives the focus back to the shelf, also by a Close that does not keep it", async ({
     page,
   }) => {
-    await openPage(page, { at: "#full.reader:gone" });
+    await openPage(page, { at: "#full.reader" });
     const close = note(page).getByRole("button", { name: "Close" });
     await close.evaluate((button) => {
       button.addEventListener("focus", () => {
@@ -76,7 +130,7 @@ test.describe("an unknown book", () => {
     page,
   }) => {
     await openPage(page);
-    await writeAddress(page, "#full.reader:gone");
+    await writeAddress(page, "#full.reader");
     await expect(note(page)).toHaveText(new RegExp(SENTENCE));
     await expectSeen(page, ["main.shelf"], "");
     await press(page, "open main.a");
@@ -87,7 +141,7 @@ test.describe("an unknown book", () => {
     test.use({ locale: "bg-BG" });
 
     test("is told as a friend would", async ({ page }) => {
-      await openPage(page, { at: "#full.reader:gone" });
+      await openPage(page, { at: "#full.reader" });
       await expect(note(page).getByRole("paragraph")).toHaveText(
         "Тази книга не е на рафта ти; добави файла ѝ отново, за да я четеш.",
       );
@@ -97,7 +151,7 @@ test.describe("an unknown book", () => {
   });
 
   test("is told on the right one of two pages, beside the hinge", async ({ page }) => {
-    await openPage(page, { at: "#full.reader:gone", shape: OPEN_FOLD });
+    await openPage(page, { at: "#full.reader", shape: OPEN_FOLD });
     expect(await reachOf(note(page))).toEqual([430, 841]);
   });
 });
@@ -144,7 +198,8 @@ test.describe("two quick taps", () => {
   });
 
   test("press nothing in the book that the first one has opened", async ({ page }) => {
-    await openPage(page, { at: "#full.reader:a1" });
+    await openPage(page);
+    await press(page, "read a1");
     await tapTwice(page, buttonOf(page, "read b2"));
     await expect(shownBook(page)).toHaveAttribute("placeholder", "book b2");
     // The second one would have moved the focus to what it pressed.

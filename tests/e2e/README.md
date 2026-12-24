@@ -61,7 +61,8 @@ with the real ones.
 
 `matrix/matrix.spec.ts` opens every screen of every module and runs the **screen checks** on it. The list comes from
 `MODULES`, so **a new screen joins by itself**, with its line in the `slots` of its manifest; a new look joins with its
-line in `LOOKS`, a new language in `APP_LANGUAGES`, a new window in `TEST_WINDOWS`.
+line in `LOOKS`, a new language in `APP_LANGUAGES`, a new window in `TEST_WINDOWS`. The matrix opens a screen by its address.
+That opens none of the layer `full`, because a screen of a book needs one: W1-28 teaches the matrix to open a prepared book.
 
 | Check | Finds |
 |---|---|

@@ -2,12 +2,14 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
 import type { ScreenName } from "./feature.ts";
-import { writeScreen } from "./open-screen.ts";
+import { keyOf, withoutMissingBooks } from "./open-screen.ts";
 import type { ScreenHistory } from "./screen-history.ts";
 import {
   answerBooks,
   expectOpen,
+  keysOf,
   LOST_BOOK,
+  LOST_BOOKS,
   open,
   type OpenPage,
   start,
@@ -29,6 +31,7 @@ type Step =
   | { readonly does: "open"; readonly name: ScreenName; readonly bookId: string | undefined }
   | { readonly does: "close"; readonly name: ScreenName }
   | { readonly does: "settle" | "reload" | "Back" | "Forward" | "answer" }
+  | { readonly repeatsBy: "address bar" | "link" }
   | { readonly writes: string };
 /** Everything that can happen, in any order. */
 const anyStep: fc.Arbitrary<Step> = fc.oneof(
@@ -51,14 +54,18 @@ const anyStep: fc.Arbitrary<Step> = fc.oneof(
   },
   {
     weight: 1,
+    arbitrary: fc.record({ repeatsBy: fc.constantFrom("address bar" as const, "link" as const) }),
+  },
+  {
+    weight: 1,
     arbitrary: fc.record({
-      // Without a name it is an address that names no screen. A hand can also name a book that is not on the shelf.
+      // Without a name it is an address that names no screen. An old one still has the ids of books.
       writes: fc
         .uniqueArray(
           fc.record({ name: anyName, bookId: fc.oneof(anyBook, fc.constant(LOST_BOOK)) }),
           { selector: ({ name }) => name },
         )
-        .map((screens) => `#${screens.map(writeScreen).join("/") || "nonsense"}`),
+        .map((screens) => `#${screens.map(keyOf).join("/") || "nonsense"}`),
     }),
   },
 );
@@ -66,8 +73,12 @@ const anyStep: fc.Arbitrary<Step> = fc.oneof(
 /** Takes one step and returns the screens of the page, which a reload replaces. */
 async function take(step: Step, { browser, screens }: OpenPage): Promise<ScreenHistory> {
   if ("writes" in step) {
-    // A browser takes the address that is there already for a reload.
-    if (step.writes !== browser.address) browser.writeAddress(step.writes);
+    browser.writeAddress(step.writes);
+    return screens;
+  }
+  if ("repeatsBy" in step) {
+    // Without an address after the page there is nothing to repeat: a browser loads the whole page again.
+    if (browser.address !== "") browser.repeatAddress(step.repeatsBy);
     return screens;
   }
   switch (step.does) {
@@ -96,21 +107,22 @@ async function take(step: Step, { browser, screens }: OpenPage): Promise<ScreenH
   return screens;
 }
 
-const writtenIn = (screens: ScreenHistory): readonly string[] =>
-  screens.current().screens.map(writeScreen);
-
 // A failure prints its seed and path: repeat it with fc.assert(property, { seed, path, endOnFailure: true }).
-it("whatever happens, the address names what is open, no Back is dead, and none leaves the app too early", () =>
+it("whatever happens, the address names what is open and no book, a reload keeps the books, no Back is dead, and none leaves the app too early", () =>
   fc.assert(
     fc.property(anyStart, fc.array(anyStep, { maxLength: 30 }), async (asked, steps) => {
       const { browser, screens: started } = open("", asked);
       let screens = started;
       let hasWrittenOver = false;
       for (const step of steps) {
-        const before = writtenIn(screens);
+        const before = keysOf(screens);
+        const kept = withoutMissingBooks(screens.current().screens, LOST_BOOKS).map(keyOf);
+        const wasWaiting = browser.isWaiting;
         // Over open screens a hand can write the same ones once more. Back then returns to the same, and that is right.
-        // So it is when the hand writes while our own way back has not arrived: that entry then gets the same screens.
-        hasWrittenOver ||= "writes" in step && (before.length > 0 || browser.isWaiting);
+        // So it is when anything loads an address while our own way back has not arrived: its entry gets the same screens.
+        hasWrittenOver ||=
+          ("writes" in step && (before.length > 0 || wasWaiting)) ||
+          ("repeatsBy" in step && (step.repeatsBy === "address bar" || wasWaiting));
         screens = await take(step, { browser, screens });
         const isBack = "does" in step && step.does === "Back";
         if (browser.hasLeft) {
@@ -119,12 +131,14 @@ it("whatever happens, the address names what is open, no Back is dead, and none 
           expect(before.length).toBeLessThanOrEqual(asked.length);
           return;
         }
-        if (isBack && !hasWrittenOver) expect(writtenIn(screens)).not.toEqual(before);
+        if ("does" in step && step.does === "reload") expect(keysOf(screens)).toEqual(kept);
+        if ("repeatsBy" in step && !wasWaiting) expect(keysOf(screens)).toEqual(before);
+        if (isBack && !hasWrittenOver) expect(keysOf(screens)).not.toEqual(before);
       }
       await answerBooks();
       browser.settle();
-      expectOpen({ browser, screens }, ...writtenIn(screens));
-      expect(browser.address).not.toContain(LOST_BOOK);
+      expectOpen({ browser, screens }, ...keysOf(screens));
+      expect(browser.askedAddresses.filter((address) => address.includes(":"))).toEqual([]);
     }),
     { numRuns: 2000 },
   ));

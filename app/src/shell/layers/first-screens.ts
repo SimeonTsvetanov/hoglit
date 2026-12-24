@@ -2,13 +2,13 @@
 import type { Registry } from "../registry/index.ts";
 import type { ChooseOpening } from "./feature.ts";
 import type { FindMissingBooks } from "./missing-books.ts";
-import { type OpenScreen, readAddress, withoutMissingBooks } from "./open-screen.ts";
+import { type OpenScreen, withoutMissingBooks } from "./open-screen.ts";
 import { HOME_SCREENS, tidyScreens } from "./screen-list.ts";
 
 /** What the choice depends on. */
 interface Start {
-  /** What stands after the page in the address. */
-  readonly hash: string;
+  /** The screens of the history entry with which the page begins. */
+  readonly asked: readonly OpenScreen[];
   readonly registry: Registry;
   readonly findMissingBooks: FindMissingBooks;
 }
@@ -17,7 +17,7 @@ interface Start {
 export interface FirstScreens {
   /** From bottom to top, without the home screens below them. */
   readonly first: readonly OpenScreen[];
-  /** Whether the reader is told that the address names a book which is not on the shelf. */
+  /** Whether the reader is told that a screen did not open, because its book is not on the shelf. */
   readonly isBookMissing: boolean;
 }
 
@@ -27,11 +27,10 @@ export interface FirstScreens {
  * still gets the first run.
  */
 export async function chooseFirstScreens({
-  hash,
+  asked,
   registry,
   findMissingBooks,
 }: Start): Promise<FirstScreens> {
-  const asked = readAddress(hash);
   const named = tidyScreens(asked, registry);
   const there = withoutMissingBooks(named, await findMissingBooks(named));
   const namesHome = asked.some(({ name }) => HOME_SCREENS.includes(name));

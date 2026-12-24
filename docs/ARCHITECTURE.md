@@ -518,7 +518,8 @@ flowchart TB
 `shell.layers` owns the order, from bottom to top: the home screens, then `companion` (the hedgehog's places),
 `main`, `full` (a book), `sheet` and `alert` (a question or a message over everything); within a layer the one opened
 last. Back always closes the top one. Features ask for a layer; they never place themselves. The address names the open
-screens and the book that one shows, by its id: `#full.reader:<id>`. A feature answers whether that book is on the shelf.
+screens and never a book, `#full.reader`: a browser lists addresses and may send them on. Which book a screen shows stands
+in the state of the history entry, which a reload keeps. A feature answers whether that book is on the shelf.
 Above the pages it draws the shell notes, which cover nothing: a failure that belongs to no screen, a missing book, a new
 version of the app.
 

@@ -146,24 +146,28 @@ describe("Forward, reload and links", () => {
   });
 
   it("an address in another order, with a name twice or with other texts is put right", () => {
-    expectOpen(open("#sheet.menu/full.reader//full.reader/nonsense"), "full.reader", "sheet.menu");
+    expectOpen(open("#sheet.menu/main.a//main.a/nonsense"), "main.a", "sheet.menu");
     expectOpen(open("#%E0%A4%A"));
   });
 
-  // Taken for ours, the last two would send the app three entries back, out of its own history.
-  it.each([null, "main.a", { depth: 4, below: 3 }, { depth: 4, below: 3, run: "1" }])(
-    "a state that another page has left behind counts as none: %j",
-    (state) => {
-      const browser = new MadeUpBrowser("#main.a");
-      browser.window.history.replaceState(state, "", "#main.a");
-      const page = { browser, screens: start(browser) };
-      browser.settle();
-      page.screens.open("main.b");
-      expectOpen(page, "main.a", "main.b");
-      browser.travel(-1);
-      expectOpen(page, "main.a");
-    },
-  );
+  // Taken for ours, all but the first two would send the app three entries back, out of its own history.
+  it.each([
+    null,
+    "main.a",
+    { depth: 4, below: 3 },
+    { depth: 4, below: 3, run: "1" },
+    { depth: 4, below: 3, run: 1, books: "a1" },
+    { depth: 4, below: 3, run: 1, books: { "full.reader": "Под игото" } },
+  ])("a state that another page has left behind counts as none: %j", (state) => {
+    const browser = new MadeUpBrowser("#main.a");
+    browser.window.history.replaceState(state, "", "#main.a");
+    const page = { browser, screens: start(browser) };
+    browser.settle();
+    page.screens.open("main.b");
+    expectOpen(page, "main.a", "main.b");
+    browser.travel(-1);
+    expectOpen(page, "main.a");
+  });
 });
 
 describe("an address written by hand", () => {

@@ -45,7 +45,7 @@ afterEach(() => {
   expect(reports.splice(0)).toEqual([]);
 });
 
-/** Starts the page at this address, over the given modules. */
+/** Opens the page at this address in a new browser, over the given modules. */
 async function openPage(
   hash = "",
   modules: readonly AppModule[] = [library, notes],
@@ -53,6 +53,14 @@ async function openPage(
 ): Promise<Registry> {
   browser = new MadeUpBrowser(hash);
   vi.stubGlobal("window", browser.window);
+  return startApp(modules, personalOff);
+}
+
+/** Starts the app in the browser that is there; a second time it is a reload. */
+async function startApp(
+  modules: readonly AppModule[],
+  personalOff: RegistryOptions["personalOff"] = new Set(),
+): Promise<Registry> {
   const registry = startRegistry({
     modules,
     bodies: [],
@@ -174,21 +182,27 @@ describe("a screen that cannot be drawn is not opened", () => {
   });
 });
 
-describe("a book in the address", () => {
+describe("a screen with a book", () => {
+  const FINGERPRINT = "9f".repeat(32);
   const reader = featureWith("feature.reader", {
     "full.reader": () => Promise.resolve(() => null),
-    "app.has-book": () => Promise.resolve(() => Promise.resolve(true)),
+    "app.has-book": () =>
+      Promise.resolve((bookId: string) => Promise.resolve(bookId === FINGERPRINT)),
   });
 
-  it("stays there, also when the app starts again", async () => {
+  it("is there again when the app starts anew, and the address does not say which book", async () => {
     await openPage("", [library, reader]);
-    openScreen("full.reader", { bookId: "a1" });
-    expect(browser.address).toBe("#full.reader:a1");
+    openScreen("full.reader", { bookId: FINGERPRINT });
+    expect(browser.address).toBe("#full.reader");
+    await startApp([library, reader]);
+    browser.settle(); // a book that is missing would be closed by a way back, which acts later
+    expect(browser.address).toBe("#full.reader");
+    // The same address without the state of the entry, as whoever is sent the link has it.
     await openPage(browser.address, [library, reader]);
-    expect(browser.address).toBe("#full.reader:a1");
+    expect(browser.address).toBe("");
   });
 
-  it("cannot be its title, and the message does not repeat that", async () => {
+  it("cannot be opened with a title for the id, and the message does not repeat that", async () => {
     await openPage("", [library, reader]);
     expect(() => {
       openScreen("full.reader", { bookId: "Под игото" });

@@ -11,6 +11,7 @@ import {
   expectSeen,
   brightnessOf,
   headingOf,
+  openBookAndSheet,
   openPage,
   press,
   putOnLook,
@@ -25,9 +26,9 @@ const buttonOf = (page: Page, alert: string, name: string) =>
 
 /** AC-20: what is open before each press, from the top down, and the address that belongs to it. */
 const LAYERS = [
-  { layer: "an alert", top: "alert.ask", address: "#full.reader:a1/sheet.menu/alert.ask" },
-  { layer: "a sheet", top: "sheet.menu", address: "#full.reader:a1/sheet.menu" },
-  { layer: "a full screen", top: "full.reader", address: "#full.reader:a1" },
+  { layer: "an alert", top: "alert.ask", address: "#full.reader/sheet.menu/alert.ask" },
+  { layer: "a sheet", top: "sheet.menu", address: "#full.reader/sheet.menu" },
+  { layer: "a full screen", top: "full.reader", address: "#full.reader" },
   { layer: "the library", top: "main.shelf", address: "" },
 ] as const;
 
@@ -58,9 +59,9 @@ test("a reload keeps an alert, and Back still closes only that", async ({ page }
   await press(page, "read a1");
   await press(page, "open alert.ask");
   await page.reload();
-  await expectSeen(page, ["alert.ask"], "#full.reader:a1/alert.ask");
+  await expectSeen(page, ["alert.ask"], "#full.reader/alert.ask");
   await page.goBack();
-  await expectSeen(page, ["full.reader"], "#full.reader:a1");
+  await expectSeen(page, ["full.reader"], "#full.reader");
 });
 
 test("a screen reader hears that it is an alert, its question and what follows from it", async ({
@@ -85,8 +86,8 @@ test.describe("the focus", () => {
   });
 
   test("reaches nothing beside the alert: not the other page, and no note", async ({ page }) => {
-    // One note is about a failure of the start, the other about the book of the second alert.
-    const at = "?failures=RECORD_NEWER#companion.room/alert.ask/alert.tell:gone";
+    // One note is about a failure of the start, the other about a book: an old address gives one to the second alert.
+    const at = "?failures=RECORD_NEWER#companion.room/alert.ask/alert.tell:a1";
     await openPage(page, { at, shape: OPEN_FOLD });
     await expect(page.locator("[data-note]")).toHaveCount(2);
     await expect(buttonOf(page, "alert.ask", "Cancel")).toBeFocused();
@@ -146,7 +147,7 @@ test("an alert that did not open can be read and closed like any screen", async 
 });
 
 test("on two pages it stands on the right one, and no screen moves", async ({ page }) => {
-  await openPage(page, { at: "#full.reader:a1/sheet.menu", shape: OPEN_FOLD });
+  await openBookAndSheet(page, { shape: OPEN_FOLD });
   const before = await reachOf(screenOf(page, "full.reader"));
   await press(page, "open alert.ask");
   const [left, right] = await reachOf(page.getByRole("alertdialog"));
@@ -160,10 +161,7 @@ for (const look of LOOKS) {
   test(`${look}: it shades everything beside its panel, both pages, the hinge and a note`, async ({
     page,
   }) => {
-    await openPage(page, {
-      at: "?failures=RECORD_NEWER#full.reader:a1/sheet.menu",
-      shape: OPEN_FOLD,
-    });
+    await openBookAndSheet(page, { at: "?failures=RECORD_NEWER", shape: OPEN_FOLD });
     await putOnLook(page, look);
     const beside = [
       { x: 8, y: 640 }, // the left page

@@ -84,6 +84,16 @@ export async function press(page: Page, button: string, on?: string): Promise<vo
   await page.keyboard.press("Enter");
 }
 
+/** Opens the test page with the book "a1" on its shelf open, and a sheet beside it. No address can do that. */
+export async function openBookAndSheet(
+  page: Page,
+  at: Parameters<typeof openPage>[1] = {},
+): Promise<void> {
+  await openPage(page, at);
+  await press(page, "read a1");
+  await press(page, "open sheet.menu");
+}
+
 /** Writes another address over the one that is there, as a hand or a link does. */
 export async function writeAddress(page: Page, hash: string): Promise<void> {
   await page.evaluate((next) => {

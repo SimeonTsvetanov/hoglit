@@ -13,6 +13,8 @@ const PAGE_BEFORE: MadeUpEntry = { url: new URL("https://before.test/"), state: 
 /** A browser whose reader is the test. `window` is the side that the app sees. */
 export class MadeUpBrowser {
   readonly window: HistoryWindow;
+  /** Every address that the app has asked for, also one that stood there for a moment only: a browser remembers it. */
+  readonly askedAddresses: string[] = [];
   #entries: readonly MadeUpEntry[];
   /** Where the reader is. -1 is the page before the app. */
   #place = 0;
@@ -47,9 +49,11 @@ export class MadeUpBrowser {
           this.#waiting.push(steps);
         },
         pushState: (state, _, address) => {
+          this.askedAddresses.push(String(address));
           this.#push({ state, url: this.#resolve(address) });
         },
         replaceState: (state, _, address) => {
+          this.askedAddresses.push(String(address));
           this.#entries = this.#entries.with(this.#place, { state, url: this.#resolve(address) });
         },
       },
@@ -91,6 +95,17 @@ export class MadeUpBrowser {
   /** Writes another address over the one that is there, as a hand or a link does. */
   writeAddress(hash: string): void {
     this.#push({ url: this.#resolve(hash), state: null });
+    this.#tellAll();
+  }
+
+  /**
+   * Loads the address that is there already. In Chromium the address bar adds an entry for it, and a link takes the place
+   * of the one that is there. Both tell the page that the entry has no state.
+   */
+  repeatAddress(by: "address bar" | "link"): void {
+    const entry = { url: this.#here().url, state: null };
+    if (by === "address bar") this.#push(entry);
+    else this.#entries = this.#entries.with(this.#place, entry);
     this.#tellAll();
   }
 

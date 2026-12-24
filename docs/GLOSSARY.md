@@ -232,7 +232,8 @@ The words after the dot, for a new event to reuse:
 | sentence rule | a sentence that begins within two lines of the bottom of a page moves to the next page (wave 3) | A1, ADR 002 |
 | hinge | the fold that divides the window of a foldable. It runs down, between left and right, and then nothing lies on it but a book, which takes both pages, or across, between top and bottom | L15, S8 |
 | posture | how a foldable is held: flat, or half open like a book or on a table | L15, `platform.window` |
-| screen | what the reader opens and closes as a whole, such as the shelf or Settings; it has a name, a heading and an entry in the address | ARCHITECTURE §7 |
+| screen | what the reader opens and closes as a whole, such as the shelf or Settings; it has a name, a heading and a place in the address | ARCHITECTURE §7 |
+| history entry | one step of the browser's Back, with an address, which the browser lists and may send on, and a state, which only the app reads. The address names the open screens, the state says which books they show | `history-entries.ts` of `shell.layers` |
 | home screen | a screen that is always there, below the others; closing it only puts it back there | `shell.layers` |
 | layer | in the window: what decides which screen lies over which: companion, main, full, sheet or alert, from bottom to top. In the code: core, platform and so on, see Layers above | ARCHITECTURE §7 |
 | part | what the shell loads from a module and draws in its place: a screen, or a section of one. Of a session: what midnight leaves on one day; all its parts count as one session | `shell.layers`, `sessions/continue-session.ts` |

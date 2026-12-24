@@ -1,5 +1,5 @@
 # WAVE 1 — "First book": the task list
-> **Status: APPROVED by Moni on 2026-12-23**, with the recommended answer to each of the 17 questions in §8 (`DECISIONS.md`, 2026-12-23, wave 1). This file is the home of the tasks of the wave: 56 tasks, W1-01 to W1-57; the number W1-52 fell away, and W1-57 came with the three privacy changes of the same day (`DECISIONS.md`, 2026-12-23, wave 1 and privacy).
+> **Status: APPROVED by Moni on 2026-12-23**, with the recommended answer to each of the 17 questions in §8 (`DECISIONS.md`, 2026-12-23, wave 1). This file is the home of the tasks of the wave: 57 tasks, W1-01 to W1-58; the number W1-52 fell away, W1-57 came with the three privacy changes of the same day (`DECISIONS.md`, 2026-12-23, wave 1 and privacy), and W1-58 on 2026-12-24 from a point that W1-21 had left open.
 > Short names: **DEC** `DECISIONS.md` · **ARCH** `ARCHITECTURE.md` · forge reports as at the head of `SPEC.md` (PROTO, RLF, LARGE, GROW, NOW, KO). **Study**: tests of the reading engine made for this plan on 2026-12-23, in Chromium on Linux only. It is not in this repository; W1-02 repeats what matters on real devices and writes it down.
 
 ## 1. What Moni can do at the end
@@ -187,9 +187,9 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-13, W1-20, W1-21, answer 12
 ### W1-28 · `feature.reader`, first slice: read
 - Goal: a tap on a cover opens the book at its place; turn, close, come back (Sofia Sans until W1-37)
-- Files: `app/src/features/reader/*`, `app/src/features/library/*`, `tests/e2e/support/*`
+- Files: `app/src/features/reader/*`, `app/src/features/library/*`, `tests/e2e/support/*`, `tests/e2e/matrix/*`, `tests/e2e/removed/*`, `tests/e2e/shipped/*`
 - Reading list: RLF §2; SPEC S-007, S-008, S-014
-- Acceptance: taps at 10 and 80 % turn, the turn shows in the next frame · closed, killed, reopened: the same first sentence · a book that does not open says why and offers the way back · the reader stands in the matrix with a prepared book, and a covered line on its page fails
+- Acceptance: taps at 10 and 80 % turn, the turn shows in the next frame · closed, killed, reopened: the same first sentence · a book that does not open says why and offers the way back · the reader stands in the matrix with a prepared book, and a covered line on its page fails · no address opens a screen of the layer `full` (W1-58), so the matrix, `removed/` and `shipped/security-policy` open that book by a press
 - Depends on: W1-23, W1-27
 ### W1-29 · `feature.reader`, second slice: the session
 - Goal: tell the recorder that a session is open; send the three events of its line; `session.ended` comes from the recorder
@@ -202,7 +202,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Files: `app/src/modules.ts`, `tests/e2e/shipped/*`, `tests/e2e/pages/app/off.spec.ts`, `packages/platform/src/storage/*`, `packages/core/src/contracts/*`
 - Reading list: SPEC AC-15, AC-22, AC-24; PLAN §5, §8
 - Acceptance: AC-22 in the built app: one visit, network off, pick, read, close, reopen, same sentence · AC-15 with a book open, in both looks · AC-24, for `engine.epub` as answer 7 says · their storage steps are recorded (W1-10) · a sample of every event payload is saved, and a payload that loses or changes a field fails the build (PLAN §8) · if the build is over 300 KB, W1-35 comes first · by hand: the same on the Poco, in Chrome and installed, once with the battery saver on; the lines of §2 for the code of W1-19 and W1-23, also in the calculus book of 002: a new chapter in under 300 ms, a saved place in under 1 s, 100 turns with no frame over 50 ms; a book added in Chrome stands in the installed app, and if not, the reader is told
-- Depends on: W1-24, W1-26, W1-29, W1-48, W1-57, answer 9
+- Depends on: W1-24, W1-26, W1-29, W1-48, W1-57, W1-58, answer 9
 ### W1-31 · `core.companion`, rules only
 - Goal: units, 100 levels, stars and ages from sessions
 - Files: `packages/core/src/companion/*`
@@ -361,9 +361,15 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Reading list: SPEC S-072, AC-58; ARCH §5, "Rules"; DEC, 2026-12-23, "T-07 and T-11", the open point about deleting a fact; the page of W1-04
 - Acceptance: it asks first and says in plain words what goes (the hours, the days, what was read and when) and what stays (the books on the shelf, each with its place, when it was last read and whether it is finished) · the sessions and the facts that say what was read and when are gone from the storage, not only hidden, and every body passes a kit promise for it; the books on the shelf, their places and the settings stay; a book that was taken off the shelf earlier goes with everything about it · two sums stay, without a book and without a date: the units, so that the level of wave 4 is the same and never falls (AC-58), and the number of days with a book, for the finds (L16) · killed in the middle: either all of it is gone or nothing · an open session does not come back · nothing else in the app can delete a fact
 - Depends on: W1-25, W1-31
+### W1-58 · The address names no book
+- Goal: nobody who sees an address, a history or a shared link learns from it which book was read
+- Files: `app/src/shell/layers/*`, `tests/e2e/pages/layers/*`
+- Reading list: ARCH §7; DEC, 2026-12-23, "W1-21", its open point; the card of `shell.layers`
+- Acceptance: the address has the names of the screens and nothing else, also for a moment, and neither the title nor the console has the id of a book · Back, Forward and a reload show the same book, each entry its own, and a second book takes the place of the first in the same screen · an address by hand, a link or an old one with an id counts as a book that is not there · the address that is there already, loaded once more, leaves the book open · a state that an older version of the app or another page has left never breaks the start · the property test of the history runs with books · `openScreen`, `useBookId` and `app.has-book` keep their form
+- Depends on: W1-21
 
 ## 4. The order, and what runs side by side
-The number is the priority: a free builder takes the lowest number whose dependencies are on `main`; W1-54 comes right after W1-05. One of the longest chains to the first book is W1-01, 04, 06, 13, 18, 23, 28, 29, 30. A schedule for four builders, computed as if all tasks were equally long and nobody waited for Moni (so an order, not a time plan), in tasks W1-NN, without W1-53, which waits for T-22:
+The number is the priority: a free builder takes the lowest number whose dependencies are on `main`; W1-54 comes right after W1-05. One of the longest chains to the first book is W1-01, 04, 06, 13, 18, 23, 28, 29, 30. A schedule for four builders, computed as if all tasks were equally long and nobody waited for Moni (so an order, not a time plan), in tasks W1-NN, without W1-53, which waits for T-22, and without W1-58, which came later and is done before 30:
 - Rounds 1 to 6: 01 02 03 | 04 05 07 08 | 54 06 09 10 | 11 12 13 14 | 15 16 17 18 | 19 20 21 22
 - Rounds 7 to 11: 23 24 25 26 | 27 31 35 36 | 28 37 48 57 | 29 41 50 | **30** 49 · Rounds 12 to 16: 32 33 40 42 | 34 45 46 | 38 39 47 51 | 43 44 55 | 56
 - **Nothing waits for Look 1:** on 2026-12-23, after the runs on the phone, Moni approved all following changes in advance.

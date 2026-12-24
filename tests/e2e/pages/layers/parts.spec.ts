@@ -141,7 +141,8 @@ test("a book that loads or did not open says so on one page, and nothing of it l
     expect(await reachOf(headingOf(page, "full.late"))).toEqual([454, 817]);
     await route.abort();
   });
-  await openPage(page, { at: "#full.late", shape: OPEN_FOLD });
+  await openPage(page, { shape: OPEN_FOLD });
+  await press(page, "open full.late");
   await expect(page.getByRole("alert")).toContainText("did not open");
   expect(await reachOf(screenOf(page, "full.late"))).toEqual([0, 841]);
   expect(await reachOf(headingOf(page, "full.late"))).toEqual([454, 817]);

@@ -1,16 +1,10 @@
-// The list of open screens. The address names them from bottom to top (open-screen.ts), so that a reload and a link work,
-// and the browser's history closes them one by one (history-entries.ts).
+// The list of open screens. The address names them from bottom to top (open-screen.ts), so that a reload and a link work.
+// The browser's history closes them one by one and remembers their books (history-entries.ts).
 import { createSubscribers } from "@app/core/contracts";
 import type { ScreenName } from "./feature.ts";
 import { createHistoryEntries, type HistoryWindow } from "./history-entries.ts";
 import type { FindMissingBooks } from "./missing-books.ts";
-import {
-  type OpenScreen,
-  readAddress,
-  withoutMissingBooks,
-  writeAddress,
-  writeScreen,
-} from "./open-screen.ts";
+import { keyOf, NO_BOOK, type OpenScreen, withoutMissingBooks } from "./open-screen.ts";
 
 /** The screens the reader has opened and not closed. */
 export interface OpenScreens {
@@ -63,13 +57,13 @@ function nextOf(
   screens: readonly OpenScreen[],
   { opened, isBookMissing = false }: Change,
 ): OpenScreens {
-  const known = new Set(before.screens.map(writeScreen));
-  const added = opened ?? screens.findLast((screen) => !known.has(writeScreen(screen)))?.name;
+  const known = before.screens.map(keyOf);
+  const added = opened ?? screens.findLast((screen) => !known.includes(keyOf(screen)))?.name;
   const newest = added ?? before.newest;
   const isSame =
     newest === before.newest &&
     isBookMissing === before.isBookMissing &&
-    writeAddress(screens) === writeAddress(before.screens);
+    screens.map(keyOf).join("/") === known.join("/");
   return isSame ? before : { screens, newest, isBookMissing };
 }
 
@@ -98,12 +92,14 @@ export function createScreenHistory({
   const entries = createHistoryEntries({
     browser,
     begun: begun.length,
-    onTravel: (kept) => {
-      if (kept !== undefined) {
-        show(shown.screens.slice(0, kept));
-        return;
-      }
-      show(readAddress(browser.location.hash));
+    onBack: (kept) => {
+      show(shown.screens.slice(0, kept));
+    },
+    onArrive: (screens) => {
+      const tidied = tidy(screens);
+      // That nobody has named a book is known without asking, so its screen is never drawn.
+      const named = withoutMissingBooks(tidied, new Set([NO_BOOK]));
+      show(named, { isBookMissing: named.length < tidied.length });
       void closeMissingBooks();
     },
   });
@@ -112,13 +108,13 @@ export function createScreenHistory({
     const next = nextOf(shown, tidy(asked), change);
     const isSame = next === shown;
     shown = next;
-    // Also when nothing has changed: the reader may have gone to an entry whose address says something else.
+    // Also when nothing has changed: the reader may have gone to an entry that says something else.
     entries.follow(next.screens);
     if (!isSame) subscribers.callAll();
   }
 
   /**
-   * The screens of an address open at once, and close again when the answer is that their book is not there. To wait for it
+   * The screens of an entry open at once, and close again when the answer is that their book is not there. To wait for it
    * first would hold up every Forward, and Back and Close would meet screens that are neither open nor closed.
    */
   async function closeMissingBooks(): Promise<void> {

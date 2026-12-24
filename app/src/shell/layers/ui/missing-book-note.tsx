@@ -1,4 +1,4 @@
-// What the reader hears when an address names a book that is not on the shelf.
+// What the reader hears when a screen did not open, because its book is not on the shelf or nobody has said which one it is.
 import type { ReactNode } from "react";
 import { Button } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";

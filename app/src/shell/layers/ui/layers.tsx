@@ -7,9 +7,9 @@ import { useOpenScreens } from "../address.ts";
 import type { NewVersion } from "../app-versions.ts";
 import { CurrentScreenContext } from "../current-screen.ts";
 import { useDoubleTapGuard } from "../double-tap.ts";
-import type { ScreenName } from "../feature.ts";
+import { needsBook, type ScreenName } from "../feature.ts";
 import { layerOf, layOutScreens, type ScreenPage } from "../lay-out-screens.ts";
-import { type OpenScreen, writeScreen } from "../open-screen.ts";
+import { keyOf, type OpenScreen } from "../open-screen.ts";
 import { findScreen, HOME_SCREENS } from "../screen-list.ts";
 import { useScreenFocus } from "../use-screen-focus.ts";
 import { ShellNotes } from "./shell-notes.tsx";
@@ -63,7 +63,7 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
         page={notesPage}
         place={placeOf(notesPage, pages)}
         isCovered={top !== undefined && layerOf(top) === "alert"}
-        isReading={shown.some(({ name }) => layerOf(name) === "full")}
+        isReading={shown.some(({ name }) => needsBook(name))}
         failures={failures}
         newVersion={newVersion}
         returnFocus={returnFocus}
@@ -77,7 +77,7 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
             // element, with its scrolling, its focus and what was typed into it. For another book it is a new one: nothing
             // that belongs to the one before may stay behind.
             <div
-              key={writeScreen({ name, bookId })}
+              key={keyOf({ name, bookId })}
               className="layers-page"
               data-screen={name}
               data-page={page}

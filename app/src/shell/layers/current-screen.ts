@@ -31,10 +31,12 @@ export function useCurrentScreen(): CurrentScreen {
 }
 
 /**
- * Returns the id of the book that this screen shows. It stands in the address, so a reload keeps it.
+ * Returns the id of the book that this screen shows. The history of the browser keeps it, so a reload does too. It never
+ * stands in the address: do not put it there, nor into a title or the console.
  *
- * It is `undefined` when the screen was opened without one, as a hand-written address can do. A screen that shows nothing but
- * a book then has to say so, as it does for a book that does not open.
+ * It is `undefined` when the screen was opened without one. A hand-written address does that too, but not with a screen of
+ * the layer `full`: that one does not open. A screen that shows nothing but a book then has to say so, as it does for a book
+ * that does not open.
  *
  * @example
  * openScreen("full.reader", { bookId }); // on the shelf

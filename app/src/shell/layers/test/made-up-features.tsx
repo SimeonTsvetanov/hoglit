@@ -25,6 +25,9 @@ const LINKED: readonly ScreenName[] = [
   "alert.ask",
 ];
 
+/** Where those buttons lead. The last one is a book that loads late; an address without one cannot open it. */
+const LINKS: readonly ScreenName[] = [...LINKED, "full.late"];
+
 /** The books that the test page has on its shelf. */
 const BOOKS: readonly string[] = ["a1", "b2"];
 const hasBook: HasBook = (bookId) => Promise.resolve(BOOKS.includes(bookId));
@@ -44,7 +47,7 @@ function LinkedScreen(): ReactNode {
           }}
         >{`read ${one}`}</Button>
       ))}
-      {LINKED.flatMap((one) => [
+      {LINKS.flatMap((one) => [
         <Button
           key={one}
           onClick={() => {

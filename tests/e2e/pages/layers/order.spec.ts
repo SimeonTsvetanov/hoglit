@@ -60,10 +60,10 @@ const ROWS: readonly Row[] = [
   },
   {
     what: "an address in another order is put right",
-    at: "#sheet.menu/full.reader",
+    at: "#sheet.menu/main.a",
     steps: [],
     seen: ["sheet.menu"],
-    address: "#full.reader/sheet.menu",
+    address: "#main.a/sheet.menu",
   },
   {
     what: "a linked screen closes without leaving the app",

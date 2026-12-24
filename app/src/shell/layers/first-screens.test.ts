@@ -1,14 +1,19 @@
-// What the app begins with when the address names a book. Without one it is tested through openFirstScreen, in
+// What the app begins with when the history brings back a book. Without one it is tested through openFirstScreen, in
 // address.test.ts.
 import { describe, expect, it } from "vitest";
 import { startRegistry } from "../registry/index.ts";
 import type { ScreenName } from "./feature.ts";
 import { chooseFirstScreens } from "./first-screens.ts";
-import { NO_BOOK, writeAddress } from "./open-screen.ts";
+import { keyOf, NO_BOOK, type OpenScreen } from "./open-screen.ts";
 import { featureWith } from "./test/feature-with.ts";
 
-/** Chooses for an address in which the book "gone" is not on the shelf. `opening` is what a module asks for. */
-async function choose(hash: string, opening?: ScreenName) {
+const SHELF: OpenScreen = { name: "main.shelf" };
+const LOWER: OpenScreen = { name: "main.a" };
+const CONTENTS: OpenScreen = { name: "sheet.contents" };
+const reader = (bookId: string): OpenScreen => ({ name: "full.reader", bookId });
+
+/** Chooses when the book "gone" is not on the shelf. `opening` is what a module asks for. */
+async function choose(asked: readonly OpenScreen[], opening?: ScreenName) {
   const screen = () => Promise.resolve(() => null);
   const feature = featureWith("feature.made-up", {
     "main.shelf": screen,
@@ -19,7 +24,7 @@ async function choose(hash: string, opening?: ScreenName) {
     "app.opening": () => Promise.resolve(() => Promise.resolve(opening)),
   });
   const { first, isBookMissing } = await chooseFirstScreens({
-    hash,
+    asked,
     registry: startRegistry({
       modules: [feature],
       bodies: [],
@@ -30,29 +35,29 @@ async function choose(hash: string, opening?: ScreenName) {
     }),
     findMissingBooks: () => Promise.resolve(new Set(["gone", NO_BOOK])),
   });
-  return [writeAddress(first), isBookMissing];
+  return [first.map(keyOf), isBookMissing];
 }
 
-describe("an address with a book", () => {
+describe("a book that the history brings back", () => {
   it.each([
     [
-      "on the shelf opens it",
-      "#full.reader:a1/sheet.contents",
-      "#full.reader:a1/sheet.contents",
+      "opens when it is on the shelf",
+      [reader("a1"), CONTENTS],
+      ["full.reader:a1", "sheet.contents"],
       false,
     ],
-    ["that nobody has opens the shelf and says so", "#full.reader:gone/sheet.contents", "", true],
-    ["with a title for an id does the same", "#full.reader:Dr.%20No/sheet.contents", "", true],
-    ["that nobody has leaves what lay below", "#main.a/full.reader:gone", "#main.a", true],
-  ])("%s", async (_, hash, first, isBookMissing) => {
-    expect(await choose(hash)).toEqual([first, isBookMissing]);
+    ["opens the shelf and a sentence when nobody has it", [reader("gone"), CONTENTS], [], true],
+    ["does the same when nobody has named it", [reader(NO_BOOK), CONTENTS], [], true],
+    ["leaves what lay below when nobody has it", [LOWER, reader("gone")], ["main.a"], true],
+  ])("%s", async (_, asked, first, isBookMissing) => {
+    expect(await choose(asked)).toEqual([first, isBookMissing]);
   });
 
-  it("that nobody has gives a new reader the first run, without a word about the shelf", async () => {
-    expect(await choose("#full.reader:gone", "main.first-run")).toEqual(["#main.first-run", false]);
+  it("gives a new reader the first run when nobody has it, without a word about the shelf", async () => {
+    expect(await choose([reader("gone")], "main.first-run")).toEqual([["main.first-run"], false]);
   });
 
-  it("that nobody has does not begin the first run when the address names the shelf too", async () => {
-    expect(await choose("#main.shelf/full.reader:gone", "main.first-run")).toEqual(["", true]);
+  it("does not begin the first run when the address names the shelf too", async () => {
+    expect(await choose([SHELF, reader("gone")], "main.first-run")).toEqual([[], true]);
   });
 });

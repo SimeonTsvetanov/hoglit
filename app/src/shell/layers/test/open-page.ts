@@ -2,11 +2,14 @@
 import { expect } from "vitest";
 import type { ScreenName } from "../feature.ts";
 import { sortByLayer } from "../lay-out-screens.ts";
+import { readScreens } from "../history-entries.ts";
 import {
+  keyOf,
+  NO_BOOK,
   type OpenScreen,
-  readAddress,
   withoutMissingBooks,
   withoutRepeats,
+  writeAddress,
 } from "../open-screen.ts";
 import { createScreenHistory, type ScreenHistory } from "../screen-history.ts";
 import { MadeUpBrowser } from "./made-up-browser.ts";
@@ -17,14 +20,15 @@ export interface OpenPage {
   readonly screens: ScreenHistory;
 }
 
-/** The one book that is not on the shelf. Every other id is. */
+/** A book that is not on the shelf. */
 export const LOST_BOOK = "lost";
-const LOST_BOOKS: ReadonlySet<string> = new Set([LOST_BOOK]);
+/** All that are not there. Every other id is. */
+export const LOST_BOOKS: ReadonlySet<string> = new Set([LOST_BOOK, NO_BOOK]);
 
-/** Starts the history of a page, as `openFirstScreen` does: with `asked`, or with what the address names. */
+/** Starts the history of a page, as `openFirstScreen` does: with `asked`, or with what the history says. */
 export function start(
   browser: MadeUpBrowser,
-  asked: readonly OpenScreen[] = readAddress(browser.window.location.hash),
+  asked: readonly OpenScreen[] = readScreens(browser.window),
 ): ScreenHistory {
   const tidy = (screens: readonly OpenScreen[]) => sortByLayer(withoutRepeats(screens));
   const named = tidy(asked);
@@ -58,9 +62,17 @@ export async function answerBooks(): Promise<void> {
   for (let turn = 0; turn < 3; turn += 1) await Promise.resolve();
 }
 
-/** Expects these screens to be open, each written as in the address, and the address to name them. */
-export function expectOpen({ browser, screens }: OpenPage, ...written: readonly string[]): void {
-  const address = written.length === 0 ? "" : `#${written.join("/")}`;
-  expect(screens.current().screens).toEqual(readAddress(address));
-  expect(browser.address).toBe(address);
+/** The open screens in short, from bottom to top: `full.reader:a1` is one with a book. */
+export const keysOf = (screens: ScreenHistory): readonly string[] =>
+  screens.current().screens.map(keyOf);
+
+/**
+ * Expects these screens to be open, each in short as in {@link keysOf}, the address to name them without their books, and
+ * the entry of the history to know those.
+ */
+export function expectOpen({ browser, screens }: OpenPage, ...keys: readonly string[]): void {
+  expect(keysOf(screens)).toEqual(keys);
+  expect(readScreens(browser.window).map(keyOf)).toEqual(keys);
+  expect(browser.address).toBe(writeAddress(screens.current().screens));
+  expect(browser.address).not.toContain(":");
 }

@@ -1528,3 +1528,20 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   none: when the history is deleted in another window before a save succeeds, it is stored with the time from before. That
   needs a full device, two windows and a book opened in the first; to tell all windows would need a channel between them,
   open as long as the app.
+- 2026-12-24 · W1-58, `shell.layers`: the address names no book. This answers the open point of W1-21 about the fingerprint
+  in the history of the browser. (1) The address has only the names of the screens, `#full.reader`. The state of the
+  history entry says which book each shows. (2) A screen of the layer `full` needs a book. When the state says nothing, as
+  after an address by hand or a link, its book counts as one that is not there; no module is asked. (3) The
+  same holds for any screen that an old address gives an id, `#alert.ask:<id>`; the id is not read. (4) A state without
+  books, from an older version, still counts for Back; one whose books are no ids, or with a count below zero, counts as
+  none. (5) The address that is there already, loaded once more, keeps its books. (6) W1-30 waits for this task.
+  · (1) Chromium sends the address and the title of a page to the other devices of a reader, and no state (its public
+  `tab_navigation.proto` and `history_specifics.proto`, read today). The id is the fingerprint of the file, so whoever has
+  the same file knows the book. A random id would need a second name for every book, and would still say that it was the
+  same one. (2) the layer is there for books and nothing else, so its name is enough and no manifest needs a new field.
+  (3) a link that opens a book would say which one. (4) the counts keep a Back from leading out of the app; no book has yet
+  been opened in the live app. (5) the reader has not moved. Chromium gives the page no state then, whether the address
+  bar adds an entry or a link takes the place of the old one (tried in 158). (6) from then on the live app has books.
+  The price: a link or a bookmark to a book opens the shelf, and says that the book is not there, also when it is. The
+  browser keeps the state on the device, with the tab. Open: a sentence of its own for a link that names no book.
+  Not checked: a tab that a browser restores after it was closed; the history of Safari and Firefox on other devices.

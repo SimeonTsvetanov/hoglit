@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { Registry } from "../registry/index.ts";
 import type { ScreenName } from "./feature.ts";
 import { chooseFirstScreens } from "./first-screens.ts";
+import { readScreens } from "./history-entries.ts";
 import { createFindMissingBooks } from "./missing-books.ts";
 import { isBookId, type OpenScreen } from "./open-screen.ts";
 import { createScreenHistory, type OpenScreens, type ScreenHistory } from "./screen-history.ts";
@@ -27,7 +28,7 @@ function startedHistory(): ScreenHistory {
  * Nothing happens when the module of the screen is off: ask {@link useHasScreen} before you offer the button.
  *
  * @param book - Which book it shows, for a screen that shows one. The screen reads it with {@link useBookId}.
- * @throws Error when `bookId` cannot be the id of a book. A title must not get into the address.
+ * @throws Error when `bookId` cannot be the id of a book. A title must not get into the history of the browser.
  *
  * @example
  * // From a menu to a screen: close your own, then open the other. Back then leads past the menu.
@@ -72,7 +73,7 @@ export async function openFirstScreen(registry: Registry): Promise<void> {
   const findMissingBooks = createFindMissingBooks(registry);
   screenHistory = createScreenHistory({
     browser: window,
-    ...(await chooseFirstScreens({ hash: window.location.hash, registry, findMissingBooks })),
+    ...(await chooseFirstScreens({ asked: readScreens(window), registry, findMissingBooks })),
     tidy: (screens) => tidyScreens(screens, registry),
     findMissingBooks,
   });

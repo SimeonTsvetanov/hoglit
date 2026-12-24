@@ -26,13 +26,18 @@ export type ScreenLayer = (typeof SCREEN_LAYERS)[number];
  */
 export type ScreenName = `${ScreenLayer}.${string}`;
 
-// Stricter than the type can be: a "/" in a name would divide the address in the wrong place, and a ":" stands before the
-// book of a screen (open-screen.ts).
+// Stricter than the type can be: a "/" in a name would divide the address in the wrong place, and what follows a ":" is
+// not read (open-screen.ts).
 const SCREEN_NAME = new RegExp(String.raw`^(${SCREEN_LAYERS.join("|")})\.[A-Za-z\d-]+$`);
 
 /** Tells a screen from other texts, such as a part of the address or the slot `app.opening`. */
 export function isScreenName(text: string): text is ScreenName {
   return SCREEN_NAME.test(text);
+}
+
+/** Tells whether a screen is nothing without a book. That is what the layer `full` is for, so its name is enough. */
+export function needsBook(name: ScreenName): boolean {
+  return name.startsWith("full.");
 }
 
 /**
@@ -46,7 +51,7 @@ export function isScreenName(text: string): text is ScreenName {
 export type ChooseOpening = (context: ModuleContext) => Promise<ScreenName | undefined>;
 
 /**
- * Answers whether a book is on the shelf, so that its screen may open. Asked when an address names one: at a start, after a
+ * Answers whether a book is on the shelf, so that its screen may open. Asked when the history brings one back: after a
  * reload, after Forward. `openScreen` does not ask, because whoever calls it has the book in hand.
  *
  * At a start nothing is drawn before the answer, so it has to be quick: read the one record and not the whole shelf.

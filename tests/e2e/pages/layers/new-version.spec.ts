@@ -6,7 +6,15 @@ import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
 import { DRAWING_CHECKS, loadBrowserChecks } from "../../matrix/screen-checks.ts";
 import { expect, test } from "../../support/test.ts";
 import { OPEN_FOLD } from "../../support/windows.ts";
-import { expectSeen, headingOf, openPage, press, reachOf, screenOf } from "./layers.ts";
+import {
+  expectSeen,
+  headingOf,
+  openBookAndSheet,
+  openPage,
+  press,
+  reachOf,
+  screenOf,
+} from "./layers.ts";
 
 /** The second of the two quiet notes; the first one tells of a missing book. */
 const line = (page: Page) => page.getByRole("status").last();
@@ -67,11 +75,11 @@ test("covers nothing: the screens make room", async ({ page }) => {
 test("is not there over a book, also under a sheet, and comes when the book closes", async ({
   page,
 }) => {
-  await openPage(page, { at: "#full.reader:a1/sheet.menu", shape: OPEN_FOLD });
+  await openBookAndSheet(page, { shape: OPEN_FOLD });
   await arrive(page);
   await expect(line(page)).toBeEmpty();
   await page.keyboard.press("Escape");
-  await expectSeen(page, ["full.reader"], "#full.reader:a1");
+  await expectSeen(page, ["full.reader"], "#full.reader");
   await expect(line(page)).toBeEmpty();
   await page.keyboard.press("Escape");
   await expect(line(page)).toContainText("A new version is ready");
