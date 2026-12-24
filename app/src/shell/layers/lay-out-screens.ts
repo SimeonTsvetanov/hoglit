@@ -24,6 +24,9 @@ const PAGE_OF: Readonly<Record<ScreenLayer, Exclude<ScreenPage, "only">>> = {
 /** What a new reader sees before there is a shelf. Nothing could stand beside it yet. */
 const FIRST_RUN: ScreenName = "main.first-run";
 
+/** The one screen with a text that has to stay readable beside a sheet. */
+const TEXT: ScreenName = "full.reader";
+
 const OTHER_SIDE = { left: "right", right: "left", both: "both" } as const;
 
 /** Reads the layer from the name of a screen. */
@@ -40,10 +43,10 @@ export function sortByLayer(screens: readonly OpenScreen[]): readonly OpenScreen
 /**
  * Gives each screen its page and says which ones are covered.
  *
- * On two pages a book gives its right one to a sheet, so that the text stays readable beside its contents.
+ * On two pages a text gives its right one to a sheet, so that it stays readable beside its contents.
  * An alert stands on one page and covers both: nothing else can be used before it is answered.
  *
- * Where nothing parts the two pages, an alert stands in the middle of the window, and so does a sheet that has no book beside
+ * Where nothing parts the two pages, an alert stands in the middle of the window, and so does a sheet that has no text beside
  * it: at the edge of a wide window nobody looks for a question. The first run fills the window there.
  *
  * @param screens - From bottom to top: the home screens, then the open ones as `sortByLayer` gives them.
@@ -57,15 +60,17 @@ export function layOutScreens(
   isWhole = false,
 ): readonly ShownScreen[] {
   const hasSheet = screens.some(({ name }) => layerOf(name) === "sheet");
-  const hasBook = screens.some(({ name }) => layerOf(name) === "full");
+  const hasSheetInTheMiddle = isWhole && !screens.some(({ name }) => name === TEXT);
   const fillsWindow = (name: ScreenName): boolean =>
-    name === FIRST_RUN || layerOf(name) === "alert" || (layerOf(name) === "sheet" && !hasBook);
+    name === FIRST_RUN ||
+    layerOf(name) === "alert" ||
+    (layerOf(name) === "sheet" && hasSheetInTheMiddle);
   const pageOf = ({ name }: OpenScreen): ScreenPage => {
     if (pageCount === 1) return "only";
     if (isWhole && fillsWindow(name)) return "both";
     const layer = layerOf(name);
     const page = PAGE_OF[layer];
-    const side = page === "both" && hasSheet ? "left" : page;
+    const side = page === "both" && hasSheet && !hasSheetInTheMiddle ? "left" : page;
     return isSwapped ? OTHER_SIDE[side] : side;
   };
   return screens.map((screen, index) => {

@@ -202,6 +202,16 @@
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
   }
+  /* The X keeps its place, also beside a heading of two lines. */
+  :is(.screen-head, .sheet-head) > .icon-button {
+    align-self: flex-start;
+  }
+  /* The X of a screen with another one over it or beside it (ui/close-button.tsx), and that of a sheet that sinks already:
+     what it uncovers has one of its own. */
+  .icon-button[data-rests],
+  .layers-leaving :is(.sheet-head, .screen-head) > .icon-button {
+    visibility: hidden;
+  }
   .screen-title {
     flex: 1 1 auto; /* the whole line when nothing stands beside it */
     margin: 0;

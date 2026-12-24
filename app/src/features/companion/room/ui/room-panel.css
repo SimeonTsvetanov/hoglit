@@ -137,6 +137,10 @@
     inset-inline-end: var(--room-right-edge);
     border-radius: 50%;
 
+    /* Its ground goes with the X (shell/layers/ui/close-button.tsx). */
+    &:has([data-rests]) {
+      visibility: hidden;
+    }
     .icon-button {
       background: none;
 

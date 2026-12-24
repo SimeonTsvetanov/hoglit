@@ -67,6 +67,11 @@ describe("in a wide window that nothing parts", () => {
   it.each([
     ["the first run fills the window", ["main.first-run"], "main.first-run:both"],
     ["a sheet stands in the middle", ["main.month", "sheet.menu"], "sheet.menu:both"],
+    [
+      "a sheet over the player, which has no text to read beside it",
+      ["full.player", "sheet.speed"],
+      "sheet.speed:both",
+    ],
     ["so does an alert, also over a book", ["full.reader", "alert.ask"], "alert.ask:both"],
     [
       "but a sheet of a book leaves the text in sight",

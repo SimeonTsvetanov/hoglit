@@ -2,7 +2,12 @@
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { storedFilesPort } from "@app/platform/storage";
 import { type ReactNode, useEffect, useState } from "react";
-import { FailureNote, type PartProps, useIsTop } from "../../../shell/layers/index.ts";
+import {
+  FailureNote,
+  type PartProps,
+  useInstallWay,
+  useIsTop,
+} from "../../../shell/layers/index.ts";
 import { Button, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeBytes } from "../../../shell/words/index.ts";
 import { useRemoval } from "../removal.ts";
@@ -50,7 +55,18 @@ function SpaceInUse({
   const say = useWords(libraryWords);
   const [language] = useLanguage();
   const [answer, setAnswer] = useState<boolean>();
+  const isOutOfStore = useInstallWay() === "none";
   if (bytes === 0) return <p>{say("space.none")}</p>;
+  const used = <p>{fillText(say("space.used"), { size: writeBytes(bytes, language) })}</p>;
+  if (isOutOfStore) {
+    // No browser has them there, so there is none to ask.
+    return (
+      <>
+        {used}
+        <p>{say("space.inApp")}</p>
+      </>
+    );
+  }
   const ask = async (): Promise<void> => {
     setAnswer(undefined); // so that a second "no" is read out again
     setAnswer(await context.bodyOf(storedFilesPort).askToPersist());
@@ -58,7 +74,7 @@ function SpaceInUse({
   const isSafe = isPromised || answer === true;
   return (
     <>
-      <p>{fillText(say("space.used"), { size: writeBytes(bytes, language) })}</p>
+      {used}
       <p role="status">{say(isSafe ? "space.promised" : "space.notPromised")}</p>
       {!isSafe && <Button onClick={() => void ask()}>{say("space.ask")}</Button>}
       <p role="status">{answer === false && say("space.refused")}</p>

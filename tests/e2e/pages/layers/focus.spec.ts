@@ -41,12 +41,14 @@ test("a new screen gets the focus also when it lies beside or below the top one"
   await expect(headingOf(page, "companion.room")).toBeFocused();
 });
 
-test("a slow screen that replaces the button with the focus takes it, although another is newer", async ({
+test("a slow screen that replaces the heading with the focus takes it, although another is newer", async ({
   page,
 }) => {
   const letGo = await holdBack(page, "**/late-screen-*.js");
   await openPage(page, { at: "#companion.late/main.a", shape: OPEN_FOLD });
-  await screenOf(page, "companion.late").getByRole("button", { name: "Close" }).focus();
+  // Until the screen is there, its heading says that it opens. Its X rests: another screen is on top.
+  await expect(headingOf(page, "companion.late")).toBeVisible();
+  await headingOf(page, "companion.late").focus();
   letGo();
   await expect(headingOf(page, "companion.late")).toHaveText("companion.late");
   await expect(headingOf(page, "companion.late")).toBeFocused();

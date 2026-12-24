@@ -1,11 +1,9 @@
 // The frame of a screen. An alert has its own (alert.tsx), and so has the reading screen.
 import { type ReactNode, useId, useState } from "react";
-import { IconButton } from "../../look/index.ts";
-import { useWords } from "../../words/index.ts";
 import { useCurrentScreen } from "../current-screen.ts";
 import { HOME_SCREENS, LEFT_HOME } from "../screen-list.ts";
 import { useFrame } from "../use-frame.ts";
-import { layersWords } from "../words.ts";
+import { CloseButton } from "./close-button.tsx";
 
 interface ScreenProps {
   /** The heading. A screen reader says it when the screen opens. */
@@ -43,7 +41,6 @@ export function Screen({
   progress,
   children,
 }: ScreenProps): ReactNode {
-  const say = useWords(layersWords);
   const { name, isTop, hasTwoPages } = useCurrentScreen();
   const [wasTop, setWasTop] = useState(isTop);
   if (isTop && !wasTop) setWasTop(true);
@@ -64,7 +61,7 @@ export function Screen({
         {title}
       </h1>
       {wasTop && beside}
-      {canClose && <IconButton icon="close" label={say("close")} onClick={close} />}
+      {canClose && <CloseButton onClick={close} />}
     </div>
   );
   return (

@@ -1,10 +1,8 @@
 // The frame of a sheet: a panel at the lower edge of its page, over which what it is about can still be seen.
 import { type ReactNode, useId, useRef } from "react";
-import { IconButton } from "../../look/index.ts";
-import { useWords } from "../../words/index.ts";
 import { useFrame } from "../use-frame.ts";
 import { useSheetDrag } from "../use-sheet-drag.ts";
-import { layersWords } from "../words.ts";
+import { CloseButton } from "./close-button.tsx";
 
 interface SheetProps {
   /** The heading. A screen reader says it when the sheet opens. */
@@ -43,7 +41,6 @@ export function Sheet({
   crown,
   children,
 }: SheetProps): ReactNode {
-  const say = useWords(layersWords);
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const panel = useRef<HTMLElement>(null);
@@ -62,7 +59,7 @@ export function Sheet({
           <h1 id={titleId} className="sheet-title" tabIndex={-1} ref={first}>
             {title}
           </h1>
-          <IconButton icon="close" label={say("close")} onClick={close} />
+          <CloseButton onClick={close} />
         </div>
         {crown !== undefined && (
           <div className="sheet-crown" {...drag}>

@@ -12,6 +12,7 @@ type Step =
   | `${string} instead`
   | `close ${string}`
   | `write ${string}`
+  | "leave companion.room for main.a"
   | "Back"
   | "Forward"
   | "reload";
@@ -44,7 +45,7 @@ const ROWS: readonly Row[] = [
     steps: [
       "open companion.room",
       "open main.a",
-      "close companion.room",
+      "leave companion.room for main.a",
       "close main.a",
       "open sheet.menu",
       "Back",
@@ -123,6 +124,9 @@ async function take(page: Page, step: Step): Promise<void> {
   else if (step === "Forward") await page.goForward();
   else if (step === "reload") await page.reload();
   else if (step.startsWith("write ")) await writeAddress(page, step.slice("write ".length));
+  else if (step === "leave companion.room for main.a") {
+    await press(page, "main.a instead", "companion.room");
+  } // the X of a screen that is not on top rests
   else if (step.startsWith("close ")) await press(page, "Close", step.slice("close ".length));
   else await press(page, step);
   await settle(page);

@@ -8,13 +8,13 @@ which one a screen shows only the history of this tab knows. The second tap of a
 ## Its door
 `app/src/shell/layers/index.ts`.
 - For a feature: `openScreen`, `closeScreen`, `addBackStep` for a Back inside a screen and `dropBackStep` when it is not needed any more, `useHasScreen`, `useBookId`, `useIsTop`; `useSpread`, `useHasTwoPages`: how
-  the window is divided; `bookPage`, where a cover opens; `Screen`, `Sheet` and `Alert`, the frames of a screen, a sheet and an alert; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
+  the window is divided; `bookPage`, where a cover opens; `Screen`, `Sheet` and `Alert`, the frames of a screen, a sheet and an alert; `CloseButton`, their one X, which only the screen on top shows; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
   module; `Step`, the frame of one step of several; `claimHint` and its kind `HINT`, for what a reader sees once; `useInstallWay`, `askToInstall`: the way to the home screen; `FailureNote`; `showBar`, `useHasBar`, `useBookOverBar`, for the bar below the screens (`bar.ts`); `useMenuRows`, the rows of the menu with their texts; `listMenuSettings`, the settings that it shows too; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`, `FirstRunStepProps`.
 - For `show-app.tsx`: `openFirstScreen`, `Layers`, `layersWords`, `NewVersion`, `NO_NEW_VERSION`. For `main.web.ts`:
   `createAppVersions`, `VersionMessages`, `followInstall`. For tests: `listScreens`, `needsBook`. `shellLayers`: the manifest.
 
 From bottom to top: the home screens, `companion`, `main`, `full`, `sheet`, `alert`; within a layer the newest last. On two
-pages `companion` stands left (`companion.home` by itself), `full` takes both, or the left one beside a sheet, the others right. Without a hinge an alert stands in the middle, and a sheet too unless a book is open. An alert blocks all else.
+pages `companion` stands left (`companion.home` by itself), `full` takes both, or the left one beside a sheet, the others right. Without a hinge an alert stands in the middle, and a sheet too unless a text is read. An alert blocks all else.
 
 ## Hears and sends
 Nothing. An open screen is no event: whoever draws asks `useOpenScreens`, inside this module.

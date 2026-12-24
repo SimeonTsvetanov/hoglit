@@ -35,6 +35,7 @@
   "help.install.text": "Open the menu of the browser and choose “Install” or “Add to Home screen”. On an iPhone and iPad this is behind the Share button.",
   "help.keep.title": "Where are my books, and how can they be lost?",
   "help.keep.text": "They are only on this device, and we have no copy. They go when you delete the data of the browser, and the browser may delete them itself when space runs out. So keep the files of your books somewhere else as well.",
+  "help.keep.inApp": "They are only on this device, inside the app, and we have no copy. They go when you delete the app or its data. So keep the files of your books somewhere else as well.",
   "help.more": "More",
   "licences.title": "Licences",
   "licences.lead": "The app contains work by others. These are their licences, in English, as their authors wrote them.",

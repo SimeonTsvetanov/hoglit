@@ -80,6 +80,18 @@ test("a book is added, is still there at its page after the app was ended, and B
   await openFromMenu(tomorrow, "Settings");
   await tomorrow.getByRole("region", { name: "Space on this device" }).scrollIntoViewIfNeeded();
   await takePicture(device, "7-space");
+  await expect(tomorrow.getByRole("region", { name: "Space on this device" })).toContainText(
+    "inside the app",
+  );
+  // For the log of the run: what the web view of this phone promises.
+  console.warn(
+    "storage:",
+    await tomorrow.evaluate(async () => [
+      await navigator.storage.persisted(),
+      await navigator.storage.persist(),
+      await navigator.storage.estimate(),
+    ]),
+  );
   await run(device, "input keyevent KEYCODE_BACK");
   await expect(tomorrow.locator('[data-screen="main.settings"]')).toHaveCount(0);
 

@@ -48,8 +48,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `BOOK_NOT_REMOVED` | `feature.library` | bg | Книгата още е на рафта ти, защото нещо в приложението се обърка. | Затвори приложението, отвори го отново и опитай пак. |
 | `LICENCES_NOT_LOADED` | `feature.help` | en | The licences cannot be shown now. | Check the connection, close this screen and open it again. |
 | `LICENCES_NOT_LOADED` | `feature.help` | bg | Лицензите не могат да се покажат сега. | Провери връзката, затвори този екран и го отвори отново. |
-| `SOUND_NOT_PLAYED` | `feature.player` | en | This recording cannot be played now. | Press Play once more. If it stays silent, this browser does not play such files: add the book as MP3 or M4B. |
-| `SOUND_NOT_PLAYED` | `feature.player` | bg | Този запис не може да се пусне сега. | Натисни „Пусни“ още веднъж. Ако пак не се чуе нищо, този браузър не пуска такива файлове: добави книгата като MP3 или M4B. |
+| `SOUND_NOT_PLAYED` | `feature.player` | en | This recording cannot be played now. | Press Play once more. If it stays silent, this device does not play such files: add the book as MP3 or M4B. |
+| `SOUND_NOT_PLAYED` | `feature.player` | bg | Този запис не може да се пусне сега. | Натисни „Пусни“ още веднъж. Ако пак не се чуе нищо, това устройство не пуска такива файлове: добави книгата като MP3 или M4B. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |

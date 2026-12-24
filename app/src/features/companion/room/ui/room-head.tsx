@@ -1,7 +1,6 @@
 // The upper edge of the room: the hedgehog's name with how it is, which lead to all that was read, and the way out.
 import type { ReactNode, Ref } from "react";
-import { layersWords, openScreen } from "../../../../shell/layers/index.ts";
-import { IconButton } from "../../../../shell/look/index.ts";
+import { CloseButton, openScreen } from "../../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import type { HealthNow } from "../../health-now.ts";
 import { HealthBar, useHealthWords } from "../../ui/vital-signs.tsx";
@@ -21,7 +20,6 @@ interface RoomHeadProps {
 export function RoomHead(props: RoomHeadProps): ReactNode {
   const { name, level, health, isHidden, refs, onLeave } = props;
   const say = useWords(companionWords);
-  const sayInShell = useWords(layersWords);
   const feels = useHealthWords(health);
   const values = { name, level: String(level), health: String(health.health) };
   return (
@@ -42,7 +40,7 @@ export function RoomHead(props: RoomHeadProps): ReactNode {
       </div>
       {!isHidden && (
         <div className="room-leave">
-          <IconButton icon="close" label={sayInShell("close")} onClick={onLeave} />
+          <CloseButton onClick={onLeave} />
         </div>
       )}
     </>

@@ -4,6 +4,7 @@
     max-inline-size: 34rem;
     margin: var(--space-2) 0 var(--space-4);
     color: var(--look-soft);
+    text-wrap: balance;
 
     & > strong {
       color: var(--look-ink);

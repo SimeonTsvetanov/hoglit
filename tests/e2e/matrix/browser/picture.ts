@@ -54,17 +54,21 @@ export function readWindowWithoutLetters(): Promise<Picture> {
   return withStyle(NO_LETTERS, readWindow);
 }
 
-/** Lists the middles of all pixels in a box. */
-export function pixelsIn({ left, top, right, bottom }: DOMRect): readonly DOMPoint[] {
-  const pixels: DOMPoint[] = [];
+/** A place in the window. */
+export interface Pixel {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Gives the middles of all pixels in a box, one by one: a long page has millions, and mostly the first few are enough. */
+export function* pixelsIn({ left, top, right, bottom }: DOMRect): Generator<Pixel, undefined> {
   for (let y = Math.floor(top); y < bottom; y += 1) {
-    for (let x = Math.floor(left); x < right; x += 1) pixels.push(new DOMPoint(x + 0.5, y + 0.5));
+    for (let x = Math.floor(left); x < right; x += 1) yield { x: x + 0.5, y: y + 0.5 };
   }
-  return pixels;
 }
 
 /** Returns how bright a place is, or `undefined` outside the picture. */
-export function brightnessAt({ colourAt }: Picture, { x, y }: DOMPoint): number | undefined {
+export function brightnessAt({ colourAt }: Picture, { x, y }: Pixel): number | undefined {
   const colour = colourAt(x, y);
   return colour && brightnessOf(colour);
 }

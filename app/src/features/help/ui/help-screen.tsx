@@ -1,7 +1,7 @@
 // The screen Help: short answers, each behind its question, and the ways to the privacy page and to us.
 import { privacyPath } from "@app/core/contracts";
 import type { ReactNode } from "react";
-import { openScreen, Screen } from "../../../shell/layers/index.ts";
+import { openScreen, Screen, useInstallWay } from "../../../shell/layers/index.ts";
 import { Icon, Row, Rows, Section } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { helpWords } from "../words.ts";
@@ -19,19 +19,27 @@ const TOPICS = [
   { question: "help.colours.title", answer: "help.colours.text" },
   { question: "help.hedgehog.title", answer: "help.hedgehog.text" },
   { question: "help.offline.title", answer: "help.offline.text" },
+] as const;
+
+/** What only a page in a browser has to explain: how it comes to the home screen, and what the browser may delete. */
+const IN_A_BROWSER = [
   { question: "help.install.title", answer: "help.install.text" },
   { question: "help.keep.title", answer: "help.keep.text" },
 ] as const;
+
+/** The same for the app out of a store. */
+const IN_AN_APP = [{ question: "help.keep.title", answer: "help.keep.inApp" }] as const;
 
 /** Shows the questions. A press on one opens its answer below it, and more than one can be open. */
 export function HelpScreen(): ReactNode {
   const say = useWords(helpWords);
   const [language] = useLanguage();
+  const topics = [...TOPICS, ...(useInstallWay() === "none" ? IN_AN_APP : IN_A_BROWSER)];
   return (
     <Screen title={say("help.title")}>
       <div className="help-page">
         <div className="help-topics">
-          {TOPICS.map(({ question, answer }) => (
+          {topics.map(({ question, answer }) => (
             <details key={question} className="help-topic">
               <summary>
                 <span>{say(question)}</span>

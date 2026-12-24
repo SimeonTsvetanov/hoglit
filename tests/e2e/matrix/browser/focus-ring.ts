@@ -3,7 +3,7 @@ import { contrastOf } from "./colour.ts";
 import { hasGround } from "./covered.ts";
 import { CONTROLS, isDrawn, isField, nameOf } from "./drawn.ts";
 import { keepScroll } from "./holders.ts";
-import { brightnessAt, type Picture, pixelsIn, readWindow } from "./picture.ts";
+import { brightnessAt, type Picture, type Pixel, pixelsIn, readWindow } from "./picture.ts";
 import { isStop, type Stop, walkWithTab } from "./tab-walk.ts";
 import { settle } from "./waiting.ts";
 
@@ -39,7 +39,7 @@ async function judge(control: Stop): Promise<readonly string[]> {
   await settle();
   const plain = await readWindow();
   control.focus({ preventScroll: true });
-  const changed = pixelsIn(placeOfRing(control)).filter((pixel) =>
+  const changed = [...pixelsIn(placeOfRing(control))].filter((pixel) =>
     isStrongChange(pixel, focused, plain),
   ).length;
   const needed = isDrawn(control) && !isClear(control) ? lengthAround(control) : SMALLEST_RING;
@@ -75,7 +75,7 @@ function lengthAround(control: Stop): number {
   return Math.round(2 * (width + height));
 }
 
-function isStrongChange(pixel: DOMPoint, focused: Picture, plain: Picture): boolean {
+function isStrongChange(pixel: Pixel, focused: Picture, plain: Picture): boolean {
   const [now, before] = [brightnessAt(focused, pixel), brightnessAt(plain, pixel)];
   if (now === undefined || before === undefined) return false;
   return contrastOf(now, before) >= NEEDED_CONTRAST;

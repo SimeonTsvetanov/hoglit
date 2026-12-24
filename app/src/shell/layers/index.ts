@@ -25,6 +25,7 @@ export { claimHint, HINT } from "./hints.ts";
 export { shellLayers } from "./module.ts";
 export { listScreens, useHasScreen } from "./screen-list.ts";
 export { Alert } from "./ui/alert.tsx";
+export { CloseButton } from "./ui/close-button.tsx";
 export { FailureNote } from "./ui/failure-note.tsx";
 export { Layers } from "./ui/layers.tsx";
 export { Part } from "./ui/part.tsx";

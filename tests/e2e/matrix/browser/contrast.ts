@@ -37,14 +37,12 @@ export function findPale(screen: Element): Promise<readonly string[]> {
     ...pagesOf(screen),
   ]);
   return keepScroll(screen, async () => {
+    await letGoodOnesPass(waiting);
     const faults: string[] = [];
     // Two pictures serve all that is in view with the first one that waits; the loop skips what was deleted.
     for (const first of waiting) {
       bringIntoView(first);
-      const pictures = {
-        asSeen: await readWindow(),
-        withoutLetters: await readWindowWithoutLetters(),
-      };
+      const pictures = await takePictures();
       for (const one of [...waiting].filter((drawn) => drawn === first || isInView(drawn))) {
         const found = judge(one, pictures);
         // In a picture made for another one a fixed bar can lie over it. It is judged again in the middle.
@@ -55,6 +53,27 @@ export function findPale(screen: Element): Promise<readonly string[]> {
     }
     return faults;
   });
+}
+
+/**
+ * Takes away what stands out well, a window at a time, because on a long page nearly everything does. What does not is left
+ * for a closer look: something fixed may lie over it at the place where it stands now.
+ */
+async function letGoodOnesPass(waiting: Set<Drawn>): Promise<void> {
+  for (const first of waiting) {
+    bringIntoView(first);
+    // The window above the first one is done already. With the last one in the middle, the window below it is seen too.
+    const last = [...waiting].findLast(isInView);
+    if (last !== undefined) bringIntoView(last);
+    const pictures = await takePictures();
+    for (const one of [...waiting].filter(isInView)) {
+      if (judge(one, pictures).length === 0) waiting.delete(one);
+    }
+  }
+}
+
+async function takePictures(): Promise<Pictures> {
+  return { asSeen: await readWindow(), withoutLetters: await readWindowWithoutLetters() };
 }
 
 /** Judges the letters of a line or a field, the shape of a control that shows none, and a page of a book. */
@@ -133,7 +152,7 @@ function calculateContrast(
  * the box of a field the browser draws more than letters: an arrow, a cross, round corners with the page behind them.
  */
 function readContrast(box: DOMRect, { asSeen, withoutLetters }: Pictures): number {
-  return pixelsIn(box).reduce((highest, pixel) => {
+  return [...pixelsIn(box)].reduce((highest, pixel) => {
     const [seen, behind] = [brightnessAt(asSeen, pixel), brightnessAt(withoutLetters, pixel)];
     if (seen === undefined || behind === undefined) return highest;
     return Math.max(highest, contrastOf(seen, behind));
@@ -161,9 +180,10 @@ function isLarge({ fontSize, fontWeight }: CSSStyleDeclaration): boolean {
 }
 
 function isSeen(box: DOMRect, { asSeen, withoutLetters }: Pictures): boolean {
-  return pixelsIn(box).some(
-    (pixel) => brightnessAt(asSeen, pixel) !== brightnessAt(withoutLetters, pixel),
-  );
+  for (const pixel of pixelsIn(box)) {
+    if (brightnessAt(asSeen, pixel) !== brightnessAt(withoutLetters, pixel)) return true;
+  }
+  return false;
 }
 
 /** An icon, or a field without one, has no letters to measure: something in its box has to stand out from the rest. */
@@ -194,7 +214,7 @@ function judgePage({ name, box }: Drawn, { asSeen }: Pictures): readonly string[
 
 /** The contrast between the brightest and the darkest pixel of a box, or `undefined` outside the picture. */
 function findStrongest(box: DOMRect, asSeen: Picture): number | undefined {
-  const brightnesses = pixelsIn(box).flatMap((pixel) => brightnessAt(asSeen, pixel) ?? []);
+  const brightnesses = [...pixelsIn(box)].flatMap((pixel) => brightnessAt(asSeen, pixel) ?? []);
   if (brightnesses.length === 0) return undefined;
   const highest = brightnesses.reduce((one, other) => Math.max(one, other));
   const lowest = brightnesses.reduce((one, other) => Math.min(one, other));

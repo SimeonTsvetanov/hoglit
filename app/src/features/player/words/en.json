@@ -26,5 +26,5 @@
   "sleep.bookEnd": "At the end of the recording",
   "sleep.off": "Do not stop",
   "error.SOUND_NOT_PLAYED.sentence": "This recording cannot be played now.",
-  "error.SOUND_NOT_PLAYED.nextStep": "Press Play once more. If it stays silent, this browser does not play such files: add the book as MP3 or M4B."
+  "error.SOUND_NOT_PLAYED.nextStep": "Press Play once more. If it stays silent, this device does not play such files: add the book as MP3 or M4B."
 }

@@ -3,6 +3,7 @@
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { type ReactNode, useEffect, useEffectEvent, useId, useState } from "react";
 import {
+  CloseButton,
   FailureNote,
   layersWords,
   type PartProps,
@@ -11,7 +12,7 @@ import {
   useFrame,
   useHasBar,
 } from "../../../shell/layers/index.ts";
-import { Button, IconButton } from "../../../shell/look/index.ts";
+import { Button } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { Listening } from "../listening.ts";
 import {
@@ -74,7 +75,6 @@ function OneListening({ context, bookId, onTryAgain }: OneListeningProps): React
 /** The frame of the player. Its heading is the title of the book, and the X stands above it as on every screen. */
 function PlayerFrame({ listening }: { readonly listening: Listening | undefined }): ReactNode {
   const say = useWords(playerWords);
-  const sayInShell = useWords(layersWords);
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const book = listening?.opened.book;
@@ -92,7 +92,7 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
           </div>
           {/* It stands at the upper right. Here, because Tab goes on from the heading. */}
           <div className="player-close">
-            <IconButton icon="close" label={sayInShell("close")} onClick={close} />
+            <CloseButton onClick={close} />
           </div>
           {listening && <Playing listening={listening} />}
         </div>

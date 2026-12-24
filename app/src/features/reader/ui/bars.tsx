@@ -3,7 +3,7 @@
 import type { TurnWay } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import type { ReactNode } from "react";
-import { layersWords } from "../../../shell/layers/index.ts";
+import { CloseButton } from "../../../shell/layers/index.ts";
 import { IconButton } from "../../../shell/look/index.ts";
 import { useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { OpenPage } from "../open-page.ts";
@@ -18,8 +18,9 @@ interface UpperBarProps {
 }
 
 /** Draws the bar above: what is being read, and the way out. */
-export function UpperBar({ book, chapterTitle, onClose }: UpperBarProps): ReactNode {
-  const say = useWords(layersWords);
+export function UpperBar({ book, chapterTitle = "", onClose }: UpperBarProps): ReactNode {
+  // The title page of a book mostly has the name of the book.
+  const hasChapter = chapterTitle !== "" && !isSameName(chapterTitle, book?.title);
   return (
     <div className="reader-bar reader-bar--upper">
       <div className="reader-bar-names" lang={book?.language}>
@@ -27,13 +28,21 @@ export function UpperBar({ book, chapterTitle, onClose }: UpperBarProps): ReactN
         <p className="reader-bar-title" aria-hidden="true">
           {book?.title}
         </p>
-        {chapterTitle !== undefined && chapterTitle !== "" && (
-          <p className="reader-bar-chapter">{chapterTitle}</p>
-        )}
+        {hasChapter && <p className="reader-bar-chapter">{chapterTitle}</p>}
       </div>
-      <IconButton icon="close" label={say("close")} onClick={onClose} />
+      <CloseButton onClick={onClose} />
     </div>
   );
+}
+
+/** Compares two names as a reader does, for whom a straight and a curly quotation mark are one. */
+function isSameName(one: string, other = ""): boolean {
+  const plain = (name: string): string =>
+    name
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim()
+      .toLowerCase();
+  return plain(one) === plain(other);
 }
 
 interface LowerBarProps {

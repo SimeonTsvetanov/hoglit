@@ -1918,3 +1918,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   name and the address of a file, and the page reads it. · A long recording would else go through the bridge as text. (2) The volume keys
   turn pages only while the page of a book is in front, and change the volume while a book is being listened to. · The reader has no
   other way to change it then. · Not checked: a Bluetooth page turner, and files of cloud apps.
+- 2026-12-24 · One X at a time. Only what the reader opened last shows its X (`CloseButton` of `shell.layers`): that of a screen behind or beside
+  it rests, and so does that of a sheet that sinks. · The owner saw two of them: while a sheet went down, its X and the one of the screen
+  below were both in sight. · On two pages the left screen therefore closes after the right one. · A sheet over the player stands in the
+  middle of a wide window; only a text that is read keeps its place beside a sheet.
+- 2026-12-24 · Where the app is not a page in a browser (`useInstallWay` answers `none`), Help and Settings speak of the app and never of
+  a browser. · Not known yet: whether the web view of Android ever deletes the books by itself when space runs out. Until it is, neither
+  text says anything about it.
