@@ -468,7 +468,23 @@ read: any row of [events.ts](../packages/core/src/contracts/events.ts).
 +  "tea.finished": describeEvent<{ cups: number }>("The reader has drunk the tea"),
 ```
 
-**Step 2.** Who sends it and who hears it, in the module plan, and its line in the glossary. The plan refuses an event that
+**Step 2.** The payload that it is released with, saved twice: once for the compiler, and once so that nobody changes it
+unseen. From `main` on it only gains optional fields; each gets a saved payload of its own behind the old one.
+
+```diff
++++ packages/core/src/contracts/test/saved-payloads.ts
+ export const SAVED_PAYLOADS = {
++  "tea.finished": [{ cups: 1 }],
+```
+
+```diff
++++ packages/core/src/contracts/released-payloads.json
+ {
++  "tea.finished": [{ "cups": 1 }],
+   "book.added": [{ "bookId": "b1" }],
+```
+
+**Step 3.** Who sends it and who hears it, in the module plan, and its line in the glossary. The plan refuses an event that
 nobody sends or nobody hears. The code may lag behind the plan until the wave of the module is finished. If the first
 sender comes in a later wave than a listener, the line of the listener has to say so, as in `'note.changed from wave 3'`
 ([STACK.md](STACK.md), "The generator").
@@ -486,7 +502,7 @@ sender comes in a later wave than a listener, the line of the listener has to sa
 +| `tea.finished` | the reader has drunk the tea |
 ```
 
-**Step 3.** The sender: its manifest names the event, and its code sends it.
+**Step 4.** The sender: its manifest names the event, and its code sends it.
 
 ```diff
 +++ app/src/features/tea/module.ts
@@ -519,7 +535,7 @@ sender comes in a later wave than a listener, the line of the listener has to sa
 +      </Button>
 ```
 
-**Step 4.** The listener: a function of the module that wants to know, loaded when the event first comes. Here the sender
+**Step 5.** The listener: a function of the module that wants to know, loaded when the event first comes. Here the sender
 hears itself, so that the example stays in one folder; as a rule it is another module.
 
 ```diff
@@ -546,7 +562,7 @@ hears itself, so that the example stays in one folder; as a rule it is another m
 +  },
 ```
 
-**Step 5.** What the button says, its module `shell.look` under `needs`, the card and the documents.
+**Step 6.** What the button says, its module `shell.look` under `needs`, the card and the documents.
 
 ```diff
 +++ app/src/features/tea/words/en.json
@@ -584,13 +600,14 @@ pnpm generate --check
 pnpm test packages/core/src/contracts
 ```
 
-**Forgotten.** Nothing turns red when the code of step 3 does not call `context.send`, or when step 4 is missing: the event
+**Forgotten.** Nothing turns red when the code of step 4 does not call `context.send`, or when step 5 is missing: the event
 is then never sent, or nobody reacts. Write a test of the sender and one of the listener.
 
 ```text
 Without step 1, pnpm typecheck says: "tea.finished"
-Without step 2, pnpm generate says: tea.finished
-Without step 5, pnpm structure says: shell.look
+Without step 2, pnpm typecheck says: Property '"tea.finished"' is missing
+Without step 3, pnpm generate says: tea.finished
+Without step 6, pnpm structure says: shell.look
 ```
 
 ### A kind of recorded fact
@@ -602,7 +619,8 @@ history" takes it along, unless `STAYING_FACTS` in `what-goes.ts` of the recorde
 such fact: it is a session. A real one to read: any name in
 [recorded-events.ts](../packages/core/src/sessions/recorded-events.ts).
 
-**Step 1.** Its name in the list. It never leaves it again, because facts with it lie on the devices of readers.
+**Step 1.** Its name in the list. It never leaves it again, because facts with it lie on the devices of readers. What they
+hold is the payload that you have saved with the event.
 
 ```diff
 +++ packages/core/src/sessions/recorded-events.ts
@@ -611,16 +629,7 @@ such fact: it is a session. A real one to read: any name in
  ] as const satisfies readonly EventName[];
 ```
 
-**Step 2.** One fact as it is stored from today on. The line never changes. An event that later loses or changes a field
-does not compile against it, so whoever reads old facts can rely on their fields.
-
-```diff
-+++ packages/core/src/sessions/test/saved-facts.ts
- export const SAVED_FACTS = {
-+  "tea.finished": { cups: 1 },
-```
-
-**Step 3.** The module plan says that the recorder hears it. Its code needs no line.
+**Step 2.** The module plan says that the recorder hears it. Its code needs no line.
 
 ```diff
 +++ docs/architecture/modules.mjs
@@ -643,9 +652,8 @@ pnpm generate --check
 **Forgotten.**
 
 ```text
-Without step 1, pnpm typecheck says: '"tea.finished"' does not exist in type
-Without step 2, pnpm typecheck says: Property '"tea.finished"' is missing
-Without step 3, pnpm test app/test/recorded-events says: tea.finished
+Without step 1, pnpm test app/test/recorded-events says: tea.finished
+Without step 2, pnpm test app/test/recorded-events says: tea.finished
 ```
 
 ### A failure

@@ -1,9 +1,9 @@
-// Every recorded event becomes a fact. That an event still fits its old facts is held by the types: test/saved-facts.ts.
-import { assertRefused, listWrongValues, putInto } from "@app/core/contracts/kit";
+// Every recorded event becomes a fact. What a fact holds is the payload of its event, and no released payload may change
+// (released-payloads.test.ts of core.contracts). So whoever reads an old fact can rely on its fields.
+import { assertRefused, listWrongValues, putInto, SAVED_PAYLOADS } from "@app/core/contracts/kit";
 import { FACT, type Fact, factOf, RECORDED_EVENTS } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
 import { minutesLater } from "./test/made-up-sessions.ts";
-import { SAVED_FACTS } from "./test/saved-facts.ts";
 
 const GOOD_FACT = {
   id: "f1",
@@ -33,8 +33,10 @@ describe("a fact", () => {
   });
 
   it.each(RECORDED_EVENTS)("about %s can be stored", (what) => {
-    const fact = factOf(what, SAVED_FACTS[what], minutesLater(2));
-    expect(FACT.check({ ...fact, id: "f1", version: FACT.version })).toMatchObject({ ok: true });
+    for (const payload of SAVED_PAYLOADS[what]) {
+      const fact = factOf(what, payload, minutesLater(2));
+      expect(FACT.check({ ...fact, id: "f1", version: FACT.version })).toMatchObject({ ok: true });
+    }
   });
 
   it("of a later wave is read too, whatever it is called and whatever it holds", () => {

@@ -1,8 +1,8 @@
 # 001 · What a reader keeps: one design for all stored data of wave 1
 
 - **Date:** 2026-12-23
-- **Status:** proposed. It may still be corrected until its forms are frozen: books, places and reading by W1-30, each
-  setting by the task that first stores it
+- **Status:** the forms of books, places and reading are frozen since W1-30 (2026-12-24): a change is a new storage step.
+  Each setting may still be corrected until the task that first stores it
 - **Decision id:** `DECISIONS.md`, 2026-12-23, W1-04
 
 ## Context
@@ -704,7 +704,7 @@ Measured again with the storage and the count that the app has now (W1-25, the s
 other work): sessions as `core.sessions` makes them, with other words in each, read after the browser was closed and opened
 again. One year takes 1.9 MB and is read in 0.05 seconds, ten years take 8.9 MB, of 11.2 MB as JSON, and are read in 0.2
 seconds. The browser packs old records together at a time of its own choice, so between 9 and 16 MB may lie on a device. A
-real phone is still to be measured, before W1-30 releases the forms.
+real phone was not measured before W1-30 released the forms. It still has to be; a later storage step can change a form.
 
 ### Which checks are code now
 

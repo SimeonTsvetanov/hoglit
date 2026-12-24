@@ -14,3 +14,4 @@ export type { RendererBench } from "./renderer-bench.ts";
 export { findLostPlaces } from "./place-promises.ts";
 export { RENDERER_KIT } from "./renderer-kit.ts";
 export { assertRefused, listWrongValues, putInto } from "./wrong-values.ts";
+export { SAVED_PAYLOADS } from "./saved-payloads.ts";

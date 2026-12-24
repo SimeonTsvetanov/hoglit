@@ -9,12 +9,32 @@ export const PRIVACY_EN: PrivacyTexts = {
   back: "Back to {name}",
   changedOn: "Last updated:",
   inShort:
-    "{name} has no account, no ads and no tracking. What you choose stays on this device, and we cannot see it.",
+    "{name} has no account, no ads and no tracking. Your books, your reading and what you choose stay on this device, and we cannot see them.",
   keptRecords: {
     language: "The language you choose.",
     firstRun: "That you have finished the first screen, so that it does not come back every time.",
-    fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone.",
+    fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
+    book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
+    edition:
+      "About the file of each book: its format, its cover, its contents and how long each chapter is.",
+    file: "Which of these files are on this device, and how large they are.",
+    arrival:
+      "While a book is being added: the name, the size and the fingerprint of its file, a code that only the same file has. It is deleted once the book is on your shelf or the app has told you why it is not.",
+    persistenceRequest:
+      "That the app has asked your browser to keep all this for good, so that it does not ask every time.",
+    unshownBook:
+      "Which book is being opened, until its first page is there. If a book makes the app stop, the app then knows which one it was.",
+    place:
+      "Where you are in each book, with a few words of the text around that place, and when you last turned a page.",
+    openSession:
+      "The reading that is going on now: the same as below, saved every 30 seconds until you close the book.",
+    session:
+      "Each time you read: which book, from where to where, when and in which time zone, how long you read and how long the book only lay open, how many words, and with which version of the app.",
+    earlierGrowth:
+      "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date.",
   },
+  keptBookFiles:
+    "The files of your books, exactly as you added them, and the pictures of their covers.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   sections: {
     kept: {
@@ -27,6 +47,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       heading: "How to delete it",
       paragraphs: [
         "Delete the data of {appHost} in your browser's settings. The app then begins again from the first screen. Your browser may also delete the data by itself when space runs out.",
+        "Your books are part of this data, so keep their files somewhere else as well. Safari may also delete everything when you have not opened the app for seven days. A single book cannot be deleted yet: its file goes only together with all the data of {appHost}.",
         "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read.",
       ],
     },

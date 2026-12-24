@@ -1790,3 +1790,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   of a frame that is not drawn, so a book with its paragraphs in one line opened on the wrong page. (4) a table settles
   its height one frame later, and rests then, as WebKitGTK 2.52.6 showed.
   Not checked: a phone, and WebKit 27.2 itself, which only GitHub has.
+- 2026-12-24 · W1-30, the first book, live. (1) `engine.epub` is awake, and the storage steps 004 and 006 to 010 are recorded.
+  (2) What an event carried at its release is saved twice, in `saved-payloads.ts` and `released-payloads.json`. (3) The privacy
+  page names all that the app now stores, without a review by a lawyer; W1-48 stays open. (4) The page warns that a single book
+  cannot be deleted yet. (5) Handed over before these were done: measuring slowed four times, ten years of sessions, the phone.
+  · (1) the reading screen, the place and the session are there. (2) One file alone could change together with its event, unseen.
+  (3) the owner published the page without one, and a page that is silent about the books would be untrue. (4) removing a book is
+  W1-45. (5) the owner wants a book on his phone today, and the checks afterwards.

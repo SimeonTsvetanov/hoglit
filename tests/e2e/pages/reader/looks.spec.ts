@@ -4,9 +4,10 @@ import { LOOKS } from "../../../../app/src/shell/look/index.ts";
 import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
 import { runChecks } from "../../matrix/run-checks.ts";
 import { DRAWING_CHECKS, loadBrowserChecks } from "../../matrix/screen-checks.ts";
+import { readerOf } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import { setWindow } from "../../support/windows.ts";
-import { openBook, openShelfWithBook, readerOf, turnOnFullDisk } from "./open-book.ts";
+import { openBook, openShelfWithBook, turnOnFullDisk } from "./open-book.ts";
 
 test.use({ locale: "bg" }); // the longer words
 

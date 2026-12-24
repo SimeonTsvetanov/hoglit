@@ -1,18 +1,13 @@
 // What the specs of the reading screen have in common: a shelf with the prepared book, opening it, and tapping its page.
 import { readBook, readRecord, type SoundBookName } from "@app/samples";
-import type { Locator, Page } from "@playwright/test";
-import { LONGEST_PAUSE_MS } from "../../../../app/src/shell/layers/index.ts";
+import type { Page } from "@playwright/test";
 import { PREPARED_BOOK } from "../../support/go-to-screen.ts";
+import { readerOf, shelfOf, tapAt, waitUntilTapsCount } from "../../support/open-book.ts";
 import { expect } from "../../support/test.ts";
 import { BOOK_FILE } from "./book-file.ts";
 
 /** The title on the cover. */
 export const { title: TITLE } = readRecord(PREPARED_BOOK);
-
-/** Returns the shelf, which is always there. */
-export const shelfOf = (page: Page): Locator => page.locator('[data-screen="main.shelf"]');
-/** Returns the reading screen, which is there only while a book is open. */
-export const readerOf = (page: Page): Locator => page.locator('[data-screen="full.reader"]');
 
 /** Opens the app with one book on its shelf: the prepared one, or another sample. */
 export async function openShelfWithBook(
@@ -36,26 +31,9 @@ export async function waitForPage(page: Page): Promise<void> {
   await expect.poll(() => wordsOn(page)).not.toBe("");
 }
 
-/** The same for a book that begins with a picture, and so without a word. */
-export async function waitUntilTapsCount(page: Page): Promise<void> {
-  await expect(readerOf(page).locator('[aria-busy="false"]')).toBeVisible();
-  await waitOutDoubleTap(page);
-}
-
-/** Waits until the next tap is one of its own and not the second half of a double tap (double-tap.ts). */
-export const waitOutDoubleTap = (page: Page): Promise<void> =>
-  page.waitForTimeout(LONGEST_PAUSE_MS + 100);
-
 /** Returns the words of the book that can be read now. */
 export const wordsOn = (page: Page): Promise<string> =>
   page.evaluate(() => window.readerPage.shownWords());
-
-/** Taps the page of the book at this share of its width, from 0 at the left. */
-export async function tapAt(page: Page, across: number): Promise<void> {
-  const box = await readerOf(page).locator("[data-book-pages]").boundingBox();
-  if (box === null) throw new Error("No book is open, so there is no page to tap.");
-  await page.mouse.click(box.x + across * box.width, box.y + box.height / 2);
-}
 
 /** Turns forward so many times, and waits for each page. Returns the words of the last one. */
 export async function turnForward(page: Page, times: number): Promise<string> {

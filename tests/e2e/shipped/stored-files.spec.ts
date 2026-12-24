@@ -1,37 +1,47 @@
-// The worker that keeps files, in the app as it ships: it is among the files for use without a connection, and the
-// security policy lets it start. What it does in detail is tried in ../pages/storage.
+// The files of books in the app as it ships: the worker that writes them is among the files for use without a connection,
+// and the security policy lets it start. What it does in detail is tried in ../pages/storage.
+import { answersOn, pick, sample } from "../support/given-files.ts";
+import { PREPARED_BOOK } from "../support/go-to-screen.ts";
+import { passFirstRunByHand, shelfOf } from "../support/open-book.ts";
 import { expect, test } from "../support/test.ts";
+import { waitUntilKept } from "./versions.ts";
 
-/** The SHA-256 of nothing, from the published examples. */
-const OF_NOTHING = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-
-test("the app keeps a file without a connection, also when it never kept one before", async ({
+test("the app keeps a book without a connection, also when it never kept one before", async ({
   page,
   context,
 }) => {
-  await page.goto("/#main.shelf");
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.goto("/");
+  await passFirstRunByHand(page);
+  await waitUntilKept(page);
   await context.setOffline(true);
   await page.reload();
-  const outcome = await page.evaluate(async () => {
-    // Its address has a hash in it, so it is looked up where the service worker keeps it.
-    const [store = ""] = await caches.keys();
-    const requests = await (await caches.open(store)).keys();
-    const address = requests.map(({ url }) => url).find((url) => url.includes("/copy-worker-"));
-    if (address === undefined) return "The service worker did not keep the worker.";
-    // No screen of the app takes a file yet, so the test speaks to the worker as the app does, about an empty file.
-    // TODO(W1-30): import a book instead.
-    const { port1, port2 } = new MessageChannel();
-    return new Promise((resolve) => {
-      port1.onmessage = ({ data }: MessageEvent<unknown>) => {
-        resolve(data);
-      };
-      const worker = new Worker(address, { type: "module" });
-      worker.onerror = () => {
-        resolve("The worker did not start.");
-      };
-      worker.postMessage({ size: 0, line: port2 }, [port2]);
+  await pick(page, [sample(PREPARED_BOOK)]);
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  await page.reload();
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+});
+
+test.describe("a browser that cannot keep a file", () => {
+  test.use({ serviceWorkers: "block" }); // or it answers with the worker as we ship it
+
+  for (const [what, breakIt] of [
+    [
+      "has no private folder",
+      'StorageManager.prototype.getDirectory = () => Promise.reject(new DOMException("", "SecurityError"));',
+    ],
+    ["cannot write in it", "delete FileSystemFileHandle.prototype.createSyncAccessHandle;"],
+  ] as const) {
+    test(`says so before the book is on the shelf: it ${what}`, async ({ page }) => {
+      await page.route("**/copy-worker-*.js", async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: `${breakIt}\n${await response.text()}` });
+      });
+      await page.goto("/#main.shelf");
+      await pick(page, [sample(PREPARED_BOOK)]);
+      const answer = answersOn(shelfOf(page));
+      await expect(answer).toContainText("The app cannot save anything on this device.");
+      await expect(answer).toContainText("use a normal window, not a private one");
+      await expect(shelfOf(page).locator("[data-book]")).toHaveCount(0);
     });
-  });
-  expect(outcome).toEqual({ outcome: { ok: true, value: { fingerprint: OF_NOTHING, bytes: 0 } } });
+  }
 });

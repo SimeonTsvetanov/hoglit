@@ -23,7 +23,7 @@ None: a rule of the core is always there.
 
 ## How to extend it
 - **A field:** `z.optional` in `records.ts`. Any other change of a released kind is a storage step
-  ([recipe](../../../../docs/EXTENDING.md)); this one is released with the first book, W1-30.
+  ([recipe](../../../../docs/EXTENDING.md)); this one is released.
 - **What is taken out of a title:** an HTML sign is a row of `ENTITIES`; a tag is a name in `TAG_IN_LINE`, or in
   `TAG_OF_BLOCK` when it begins a new line (all in `shown-text.ts`). Each gets a row in `describe-book.test.ts`.
 - **What does not count in the order and the search:** `foldText`, for both. Another order: a function in `shelf.ts`.

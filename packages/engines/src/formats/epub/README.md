@@ -21,7 +21,7 @@ None. An open book holds the list of its files; every part is unpacked anew when
 a time; slowed four times 18 to 34, and once 96. So there is no worker; a chapter ten times as long may need one.
 
 ## Switches
-Free. Release: it sleeps in `DORMANT` until the app can keep where somebody reads (W1-30). When it is off, EPUB files do
+Free. Release: it is awake since W1-30. When it is off, EPUB files do
 not open: the shelf stays and says why.
 
 ## How to extend it

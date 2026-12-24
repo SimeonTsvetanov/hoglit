@@ -2,17 +2,14 @@
 // are tested beside the code, in app/src/features/reader.
 import { readRecord, type SoundBookName } from "@app/samples";
 import type { Page } from "@playwright/test";
+import { readerOf, shelfOf, tapAt, waitUntilTapsCount } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import {
   openBook,
   openShelfWithBook,
-  readerOf,
   setHidden,
-  shelfOf,
-  tapAt,
   turnForward,
   waitForPage,
-  waitUntilTapsCount,
   wordsOn,
 } from "./open-book.ts";
 

@@ -1,5 +1,7 @@
-// The app with one module off. The list comes from MODULES, so a new module joins by itself.
+// The app with one module off: AC-24 of docs/SPEC.md. The list comes from MODULES, so a new module joins by itself.
 import { MODULES } from "../../../../app/src/modules.ts";
+import { goToScreen } from "../../support/go-to-screen.ts";
+import { shelfOf, turnPage, waitUntilTapsCount } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 
 for (const { id, switchedOff } of MODULES) {
@@ -22,4 +24,18 @@ for (const { id, switchedOff } of MODULES) {
     ).toBeVisible();
     await expect(page.locator(`[data-part="${id}"]`)).toHaveCount(0);
   });
+
+  if (id === "engine.epub") continue; // the one exception: without the only format no book opens
+  test(`without ${id} a book is added, opened and turned`, async ({ page }) => {
+    await goToScreen(page, { app: `/app/?off=${id}`, name: "full.reader" });
+    await waitUntilTapsCount(page);
+    expect(await turnPage(page)).not.toBe("");
+  });
 }
+
+// What the shelf says of a book that is on it already: ../reader/opening.spec.ts.
+test("without engine.epub the shelf takes no book", async ({ page }) => {
+  await page.goto("/app/?off=engine.epub#main.shelf");
+  await expect(shelfOf(page).getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(shelfOf(page).getByRole("button", { name: "Add" })).toHaveCount(0);
+});

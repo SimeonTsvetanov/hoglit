@@ -1,16 +1,14 @@
 // What the reader sees while a book opens, and when it does not.
 import type { Page } from "@playwright/test";
 import { APP_LANGUAGES, type AppLanguage } from "@app/core/contracts";
+import { readerOf, shelfOf, waitOutDoubleTap } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import {
   openBook,
   openShelfWithBook,
-  readerOf,
-  shelfOf,
   TITLE,
   turnForward,
   waitForPage,
-  waitOutDoubleTap,
   wordsOn,
 } from "./open-book.ts";
 

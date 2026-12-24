@@ -1,17 +1,14 @@
 // A book from its cover to its pages and back: turning, the place, the ways out.
+import { readerOf, shelfOf, tapAt, waitOutDoubleTap } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import {
   openBook,
   openShelfWithBook,
-  readerOf,
   setHidden,
-  shelfOf,
-  tapAt,
   TITLE,
   turnForward,
   turnOnFullDisk,
   waitForPage,
-  waitOutDoubleTap,
   wordsOn,
 } from "./open-book.ts";
 

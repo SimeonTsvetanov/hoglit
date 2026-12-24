@@ -261,9 +261,8 @@ Not in place: Trusted Types are not switched on. `serviceWorker.register` asks f
 of its own.
 
 **Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 122 KB, styles 6 KB, page 1 KB,
-fonts 66 KB. Everybody keeps 219 KB at the first visit, 3 of them the licence texts, and the privacy page, 5 KB, when it
-is first read. With `engine.epub` awake it is 252 KB, and with the reader and the session of W1-28 and W1-29 as they stood on
-that day 284 KB; of the 300 then 16 are left.
+fonts 66 KB. Everybody keeps 283 KB at the first visit, 3 of them the licence texts, and the privacy page when it is first
+read. The limit is 300 KB, so 17 are left. While `engine.epub` slept it was 219 KB.
 `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
@@ -296,7 +295,7 @@ texts in the same commit, in every language, and runs `pnpm public:write`, which
 | a new kind of record | `app/test/stored-kinds.test.ts`: each kind that the app can write has its words under `keptRecords`. Not yet asked of a kind whose storage step waits for the first book ("The lock on storage steps") |
 | a kind that the page names and the storage never had | the same test |
 | a kind that nobody writes any more | nobody: take its words out of `keptRecords`. A test would also fail where a module is only tried without |
-| something kept that is no record, such as a book file or a font | nobody: give it words beside `keptFiles`, in the commit that first keeps one |
+| something kept that is no record, such as a book file or a font | nobody: give it words beside `keptFiles`, as `keptBookFiles` has, in the commit that first keeps one |
 | the first module with a personal switch | the same test, which then asks for `personalSwitch`; today nothing can write one |
 | an event that becomes a `fact`, now that a feature sends it | nobody: the kind has its words already, and they speak of a change such as a new look. Whoever sends the first `book.…` event adds the books to them |
 | a new address the app talks to | nobody. The policy refuses the address until it stands at `connect-src` in `security-policy.ts`, and the comment there names the page |
@@ -519,7 +518,8 @@ step `packages/platform/src/storage/released-steps.json` holds the SHA-256 of it
   compares these numbers with `STORAGE_STEPS`, the list that the app runs.
 - **The one exception** is the list `waitForFirstBook`: steps whose kinds nobody can write before the app opens a book,
   such as `004-books`. They reach `main` and may still change. When a format engine leaves `DORMANT` (W1-30), the test is
-  red until the list is empty and they are recorded; then the privacy page has to name their kinds too. A kind that is
+  red until the list is empty and they are recorded; then the privacy page has to name their kinds too. That was on
+  2026-12-24, and the list stays empty. A kind that is
   written without a book does not belong there. `fact` is one: it also holds `look.changed` (W1-41). So it has a step of
   its own, `005-facts`, apart from `006-sessions`, and was recorded at once, before anybody writes one. The privacy page
   names it since `shell.recorder` is there.

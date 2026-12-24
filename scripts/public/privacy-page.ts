@@ -91,8 +91,9 @@ function renderOtherLanguages(language: AppLanguage): Html {
 }
 
 /** The one section with a list: what is on the device, one line for each thing. */
-function renderKept({ keptRecords, keptFiles, sections }: PrivacyTexts): Html {
-  const items = [...Object.values(keptRecords), keptFiles].map((item) => html`<li>${item}</li>`);
+function renderKept({ keptRecords, keptBookFiles, keptFiles, sections }: PrivacyTexts): Html {
+  const kept = [...Object.values(keptRecords), keptBookFiles, keptFiles];
+  const items = kept.map((item) => html`<li>${item}</li>`);
   const { heading, paragraphs } = sections.kept;
   return html`<section>
     <h2>${heading}</h2>

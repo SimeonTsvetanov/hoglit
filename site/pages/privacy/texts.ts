@@ -35,6 +35,8 @@ export interface PrivacyTexts {
   readonly inShort: string;
   /** Kind of record → what it is for the reader. `app/test/stored-kinds.test.ts` asks for each kind the app can write. */
   readonly keptRecords: Readonly<Record<string, string>>;
+  /** The files of the books and their covers. They are no records either, so no check asks for this one. */
+  readonly keptBookFiles: string;
   /** The files that the service worker keeps. They are no record, so no check asks for this one. */
   readonly keptFiles: string;
   readonly sections: Readonly<Record<PrivacySectionId, Section>>;

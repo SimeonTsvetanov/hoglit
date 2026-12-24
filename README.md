@@ -10,7 +10,7 @@ One library for ebooks and audiobooks, with a hedgehog that grows as you read.
 
 <!-- /gen:about -->
 
-**Status:** private repository, wave 1, "First book". The empty app stands and is checked; it cannot open a book yet.
+**Status:** private repository, wave 1, "First book". The app opens EPUB files and keeps the place in them.
 Start with `corepack enable && pnpm install && pnpm verify`. `STATUS.md` says what is next.
 
 ## What it will do

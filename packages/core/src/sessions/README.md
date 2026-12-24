@@ -20,7 +20,7 @@ arrives as an argument. It stores nothing and does not know what a level or a st
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kinds `session` and `openSession`, which wait for the first book, and `fact`
+The kinds `session`, `openSession` and `fact`
 ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)).
 
 ## Switches

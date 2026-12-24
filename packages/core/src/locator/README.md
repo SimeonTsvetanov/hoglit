@@ -18,7 +18,7 @@ Both functions take the whole chapter of the file, with or without soft hyphens;
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kind `place`, whose storage step waits for the first book
+The kind `place`, whose storage step is released
 ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)).
 
 ## Switches

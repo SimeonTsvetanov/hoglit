@@ -5,35 +5,6 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 // The door does not offer this one: events are added in events.ts and nowhere else.
 import { describeEvent } from "./events.ts";
 
-/**
- * The payloads of the first events, written out a second time: changing one of them has to be done on purpose.
- *
- * A later event need not be added, so that it stays one row in one place. Until it is released its payload may change;
- * after that the samples saved at each release guard it (`docs/PLAN.md` §8).
- */
-interface AgreedPayloads {
-  "book.added": { readonly bookId: string };
-  "book.removed": { readonly bookId: string };
-  "book.finished": { readonly bookId: string };
-  "position.changed": { readonly editionId: string };
-  "session.ended": {
-    readonly sessionId: string;
-    readonly editionId: string;
-    readonly activeSeconds: number;
-  };
-  "chapter.ended": { readonly editionId: string };
-  "note.changed": { readonly noteId: string; readonly change: "added" | "edited" | "deleted" };
-  "companion.grew":
-    | { readonly kind: "growth"; readonly sessionId: string }
-    | { readonly kind: "level"; readonly level: number }
-    | { readonly kind: "find" };
-  "pro.changed": { readonly change: "bought" | "restored" | "refunded" };
-  "job.changed": { readonly jobId: string; readonly change: "progressed" | "finished" | "failed" };
-  "room.changed": { readonly itemCode: string; readonly place: string };
-  "companion.renamed": { readonly name: string };
-  "look.changed": { readonly look: string };
-}
-
 /** Stands for what the shell gives a module; the listeners of this file ask it for nothing. */
 const context: ModuleContext = {
   send: () => undefined,
@@ -56,10 +27,14 @@ async function send<Name extends EventName>(
 }
 
 describe("the event map", () => {
-  it("carries exactly the agreed payloads, read-only", () => {
-    expectTypeOf<{
-      [Name in keyof AgreedPayloads]: EventPayload<Name>;
-    }>().toEqualTypeOf<AgreedPayloads>();
+  // What each event carries is held by released-payloads.test.ts.
+  it("hands every payload out read-only", () => {
+    expectTypeOf<EventPayload<"book.added">>().toEqualTypeOf<{ readonly bookId: string }>();
+    expectTypeOf<EventPayload<"companion.grew">>().toEqualTypeOf<
+      | { readonly kind: "growth"; readonly sessionId: string }
+      | { readonly kind: "level"; readonly level: number }
+      | { readonly kind: "find" }
+    >();
   });
 
   it("refuses a row that does not say what the event carries", () => {

@@ -29,7 +29,7 @@ export interface Fact extends LocalTime {
 
 /** The storage step that began the facts. */
 const FACTS_STEP = 5;
-/** The storage step that began the sessions. It waits for the first book, so it is another one. */
+/** The storage step that began the sessions. It is another one than that of the facts. */
 const SESSIONS_STEP = 6;
 
 const DETAILS_REFUSAL = refusalOf("details", "an object with what the event carried");

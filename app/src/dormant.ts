@@ -8,6 +8,5 @@ import type { ModuleId } from "@app/core/contracts";
  * (app/build/sleeping-parts.ts).
  */
 export const DORMANT: ReadonlySet<ModuleId> = new Set<ModuleId>([
-  // Until the app keeps where somebody reads and for how long, W1-30: nothing that is read may be lost.
-  "engine.epub",
+  // One line for each, with what it waits for. No line: everything in the app is awake.
 ]);

@@ -6,15 +6,20 @@
     "002-language.ts": "aeac86b8fb1bb24fd5b3bb61b2eeb06398b21ad6801ae4adad1b7a9c1e92660b",
     "003-first-run.json": "c5fbd2f861824e995a109cfb12fcf48a3515d87d6ede64bc876ae5dc539546d4",
     "003-first-run.ts": "3940d8a7f58d4fbbb64f76e502b52714c04cdeb3dd7e89a433e2a1763dca4a0d",
+    "004-books.json": "1fc8fe85d4e3ab0f7c3cebd75d1f9c87de5707a4c8ee43c356f8eaac38d42dd8",
+    "004-books.ts": "dfd0add613642f67662d8aec9062d3ce36150ec9fca880cf9424d81a367de8ef",
     "005-facts.json": "924104d505abf01b006d1c316dbe4fc8dab6656613b5403a08d329f96f514cb8",
-    "005-facts.ts": "bb58d6a98962ec2462137855be6b26e3cb452138156e31e97cbb3d627e5853e1"
+    "005-facts.ts": "bb58d6a98962ec2462137855be6b26e3cb452138156e31e97cbb3d627e5853e1",
+    "006-sessions.json": "2f72e8b0ec4c768d437c6d2d99aadb5b52e1ab8f2f3a8c89c2ca23fa323da0f6",
+    "006-sessions.ts": "735b9a2f715ca86c8a2d85a7deb54ed8da0799d8b380abf2cffc2503cec4c9a9",
+    "007-places.json": "c2e46f24c942938924f3a856b10413b9acc37613a3787b854d46dae255c15288",
+    "007-places.ts": "c7dabc0336007772c6d36b4a05d770acb7c3deac4bd62101ccd8faca1add5503",
+    "008-import.json": "c194d0355bce009e281487e2ce98e82d8d580ad7eed2c8b111bd6d44ae17c281",
+    "008-import.ts": "18899aef88c0b5202f50c06ec444bf10517bf0f9ba929b4ab4a0953e7f3e92f4",
+    "009-earlier-growth.json": "23557078c12128a1f1a0ac0c2ae86405283102a3d6ba904aadf5d49075c5e174",
+    "009-earlier-growth.ts": "46c3b4f4ee674b53bbd1b7b09c744b4c5dfa998dc44702ab8174ec25f251a4fd",
+    "010-unshown-book.json": "97464ae6c2b5ea7cc19c26fb3041da60522a8a37d176a8198e5aab6643cc4790",
+    "010-unshown-book.ts": "772da62f706613eefd638c0429934dd81e0a03aa2a6c278264550d378b45251e"
   },
-  "waitForFirstBook": [
-    "004-books",
-    "006-sessions",
-    "007-places",
-    "008-import",
-    "009-earlier-growth",
-    "010-unshown-book"
-  ]
+  "waitForFirstBook": []
 }

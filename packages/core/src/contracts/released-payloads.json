@@ -1,0 +1,27 @@
+{
+  "book.added": [{ "bookId": "b1" }],
+  "book.removed": [{ "bookId": "b1" }],
+  "book.finished": [{ "bookId": "b1" }],
+  "position.changed": [{ "editionId": "e1" }],
+  "session.ended": [{ "sessionId": "s1", "editionId": "e1", "activeSeconds": 600 }],
+  "chapter.ended": [{ "editionId": "e1" }],
+  "note.changed": [
+    { "noteId": "n1", "change": "added" },
+    { "noteId": "n1", "change": "edited" },
+    { "noteId": "n1", "change": "deleted" }
+  ],
+  "companion.grew": [
+    { "kind": "growth", "sessionId": "s1" },
+    { "kind": "level", "level": 2 },
+    { "kind": "find" }
+  ],
+  "pro.changed": [{ "change": "bought" }, { "change": "restored" }, { "change": "refunded" }],
+  "job.changed": [
+    { "jobId": "j1", "change": "progressed" },
+    { "jobId": "j1", "change": "finished" },
+    { "jobId": "j1", "change": "failed" }
+  ],
+  "room.changed": [{ "itemCode": "armchair", "place": "window" }],
+  "companion.renamed": [{ "name": "Бодил" }],
+  "look.changed": [{ "look": "automatic" }]
+}
