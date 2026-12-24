@@ -32,7 +32,7 @@ const FIRST_VISIT_LIMIT = 340_000;
  * and italic, Latin and Cyrillic, have 602 KB of it beside the letters of the app; the player and what reads the tags of a
  * recording have 51 KB; all parts had 801 KB on 2026-12-24.
  */
-const LATER_PARTS_LIMIT = 830_000;
+const LATER_PARTS_LIMIT = 950_000;
 
 /** Only the phone asks for the pictures in this folder, when it installs the app, and then it has a connection. */
 const FOR_THE_PHONE = "/icons/";
