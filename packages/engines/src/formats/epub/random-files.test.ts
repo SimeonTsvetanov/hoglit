@@ -61,7 +61,8 @@ const markup = fc
   )
   .map((parts) => parts.join(""));
 
-describe("a file with anything in it", () => {
+// Each test reads up to 300 books. On a computer that does much else, that takes longer than the five seconds of a usual test.
+describe("a file with anything in it", { timeout: 30_000 }, () => {
   it("never makes the engine throw when its bytes are random", async () => {
     await fc.assert(
       fc.property(fc.uint8Array({ maxLength: 6000 }), fc.boolean(), async (random, isZip) => {

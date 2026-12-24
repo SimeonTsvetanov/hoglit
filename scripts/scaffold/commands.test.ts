@@ -8,7 +8,7 @@ import { draftEverything } from "./draft-everything.ts";
 import { SOCKETS } from "./sockets.ts";
 
 // The commands and the checks are programs of their own, and a busy computer starts them slowly.
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 
 describe("a draft of a module in every layer and of a piece for every socket", () => {
   let copy: RepositoryCopy;

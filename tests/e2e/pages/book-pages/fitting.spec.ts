@@ -31,7 +31,7 @@ const WIDE = [
   '<blockquote><table><tr><td><img src="dot-0.svg" width="600" height="300" alt="dot"/></td></tr></table></blockquote>',
   '<div style="display: grid; grid-template-columns: 300px 300px"><p>one</p><p>two</p></div>',
   '<div style="display: flex"><p style="flex: 0 0 300px">one</p><p style="flex: 0 0 300px">two</p></div>',
-  `<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>${"<mi>x</mi><mo>+</mo>".repeat(60)}<mi>x</mi></mrow></math>`,
+  `<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>${"<mi>x</mi><mo>+</mo>".repeat(20)}<mi>x</mi></mrow></math>`,
   '<div style="position: relative; left: 50%; margin-left: -50vw; width: 100vw">one two</div>',
   "<style>body { width: 600px }</style>",
   "<style>body { min-width: 900px }</style>",

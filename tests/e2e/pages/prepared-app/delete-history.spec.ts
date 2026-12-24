@@ -28,6 +28,8 @@ const isKept = (page: Page) =>
 /** Opens Settings on a device that holds one fact about reading. */
 async function openSettings(page: Page, search = ""): Promise<void> {
   await page.goto("/prepared-app/#main.shelf");
+  // An app that is still starting writes its own address, and the next one can be lost over it: then the first run is shown.
+  await expect(page.locator('[data-screen="main.shelf"]')).toBeAttached();
   await page.evaluate(({ key, record }) => {
     sessionStorage.setItem(key, JSON.stringify(record));
   }, FINISHED);
