@@ -11,7 +11,7 @@
 import { roughPlace } from "@app/core/contracts/kit";
 import type { Page } from "@playwright/test";
 import { test } from "../../support/test.ts";
-import { CHROMIUM_ALONE, RUN } from "../../support/run-settings.ts";
+import { AT_NIGHT, CHROMIUM_ALONE, RUN } from "../../support/run-settings.ts";
 import type { Frames } from "./frames.ts";
 import { chapterOf, dotFiles } from "./made-up-chapter.ts";
 import { openPage } from "./open-page.ts";
@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const TRIES = 3;
-const ONLY_HERE = { tag: CHROMIUM_ALONE };
+const ONLY_HERE = { tag: [CHROMIUM_ALONE, AT_NIGHT] };
 
 const files = readSampleFiles("walden-economy");
 const LONGEST = { files, chapters: listChapters(files) };

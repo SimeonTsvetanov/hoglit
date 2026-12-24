@@ -66,6 +66,7 @@ jobs:
       - run: pnpm e2e
 
   # Every screen in every language, look and window, in Chromium: a push sees the two hardest windows (matrix.spec.ts).
+  # And how smoothly pages turn: a busy computer of GitHub misses that line by a few milliseconds, and no push waits for luck.
   screens:
     needs: changed
     if: needs.changed.outputs.passed != 'true'
@@ -80,7 +81,7 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/browser
         timeout-minutes: 5 # it asks a mirror that can hang
-      - run: pnpm e2e --project matrix --grep @at-night
+      - run: pnpm e2e --grep @at-night
 
   # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
   # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
