@@ -1850,6 +1850,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   beside it, by Back and by a pull downwards. Every screen has the same X instead of the word Close at the lower edge. The menu has rows with
   drawings and shows the look and the language too (`isInMenu`). · The owner's words of the same evening, and the rules of the forge
   (design, "Dialogs" and "Sheets and menus"). · Only the sheet "Text" shades nothing: each press is seen on the page above it.
+- 2026-12-24 · The hedgehog is the accent of the app: large in its boat on the water of the shelf, and on top of the menu, where it looks
+  out over the edge of the panel, each time with its name, its level and its health. It is no button among others, and it has no row in the
+  menu any more. · The owner: it is what the app is for, and what keeps readers. · The health is worked out from the days that were read
+  and stored nowhere (`healthOf`). It never gets to 0, and nothing is lost with it: "the companion never dies" (2026-12-21) holds.
 - 2026-12-24 · Every cover has the same shape, 2 to 3. A picture with quite another one, such as the square of an audiobook, stands whole in
   the middle, and itself, large and blurred, fills the rest. · The owner's words: standard size, neither stretched nor cut. · This takes the
   place of "a picture keeps its own shape and stands on the line".

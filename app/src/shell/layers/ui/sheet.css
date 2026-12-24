@@ -48,6 +48,49 @@
     max-block-size: 88cqb;
   }
 
+  /* What reaches above its edge needs room there. */
+  .sheet[data-crowned="true"] > .sheet-panel {
+    max-block-size: calc(100cqb - var(--page-safe-top) - 5.5rem);
+  }
+  .sheet[data-crowned="true"] {
+    /* So wide is what looks out, at the beginning of the line. The heading stands beside it. */
+    --sheet-crown-width: min(48cqi, 29cqb, 12.5rem);
+
+    & .sheet-head {
+      padding-inline-start: calc(
+        var(--sheet-edge) + var(--page-safe-left) + var(--sheet-crown-width) + var(--space-2)
+      );
+    }
+
+    /* Large letters or a low window: nothing looks out, and the heading has its whole line. */
+    @container page (width < 19.5rem) or (height < 32rem) {
+      --sheet-crown-width: 0rem;
+
+      /* What does not scroll would leave no room for the rest: here all of it scrolls together. */
+      & > .sheet-panel {
+        max-block-size: calc(100cqb - var(--page-safe-top));
+        overflow: hidden auto;
+      }
+      & .sheet-content {
+        flex: none;
+        overflow: visible;
+      }
+      & .sheet-crown {
+        touch-action: auto;
+      }
+
+      & .sheet-head {
+        padding-inline-start: calc(var(--sheet-edge) + var(--page-safe-left));
+      }
+    }
+  }
+  .sheet-crown {
+    flex: none;
+    touch-action: none; /* as the head */
+    padding: 0 calc(var(--sheet-edge) + var(--page-safe-right)) var(--space-3)
+      calc(var(--sheet-edge) + var(--page-safe-left));
+  }
+
   /* On a large page it is no wider than its lines need, and lies free. */
   @container page (width >= 40rem) {
     .sheet-panel {

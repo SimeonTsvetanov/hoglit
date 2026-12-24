@@ -29,7 +29,8 @@ export const featureCompanion = defineModule({
   slots: {
     "main.companion": () =>
       import("./ui/companion-screen.tsx").then((file) => file.CompanionScreen),
-    "shelf.companion": () => import("./ui/shelf-button.tsx").then((file) => file.ShelfButton),
+    "shelf.companion": () => import("./ui/hero.tsx").then((file) => file.ShelfHero),
+    "menu.companion": () => import("./ui/hero.tsx").then((file) => file.MenuHero),
   },
   menu: { place: "growth", label: "screen.title", opens: "main.companion" },
   words: companionWords,

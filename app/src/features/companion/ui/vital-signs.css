@@ -1,0 +1,51 @@
+/* The heart with its bar (vital-signs.tsx). */
+@layer components {
+  .companion-health {
+    display: flex;
+    flex-wrap: wrap; /* with large letters the bar gets a line of its own */
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    font: 800 var(--text-small) / 1.2 var(--look-font);
+
+    & > .icon {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+      color: var(--look-heart);
+      fill: currentcolor;
+    }
+  }
+
+  .companion-health-line {
+    display: grid;
+    gap: var(--space-2);
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .companion-health-bar {
+    /* Its own width would be a hundred times its height. */
+    flex: 1 1 3rem;
+    min-inline-size: 0;
+    block-size: 0.875rem;
+    border-radius: 1rem;
+    background: var(--look-alt);
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  .companion-health-left {
+    fill: var(--look-heart);
+
+    @media (forced-colors: active) {
+      fill: Highlight;
+    }
+  }
+
+  .companion-health-number {
+    font-variant-numeric: tabular-nums;
+  }
+}

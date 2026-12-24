@@ -56,3 +56,12 @@ goes to the forge through `/learn`, with his approval.
   each control is held against ui-patterns
 - Evidence: `docs/DECISIONS.md`, 2026-12-24, "What lies over a screen"; `tests/e2e/pages/reader/movement.spec.ts`
 - Scope guess: general
+
+## L-2026-12-24-03 · What the app is for stands first, and large
+- Said by the owner on his phone: the hedgehog is the goal of the app and what keeps its users. "Not as a button": it looks out
+  over the top of the menu, with its level and its health
+- What went wrong: the screens were built one by one, so the one thing that sets the app apart was a row among the other rows
+- Expected: before the first screen, write down what the app is remembered for, and give it the first and largest place on the
+  home screen and in the menu; every later screen is held against that sentence
+- Evidence: `docs/DECISIONS.md`, 2026-12-24, "The hedgehog is the accent of the app"
+- Scope guess: general

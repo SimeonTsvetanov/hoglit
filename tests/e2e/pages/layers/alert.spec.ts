@@ -173,7 +173,8 @@ for (const look of LOOKS) {
     await press(page, "open alert.ask");
     await expect(buttonOf(page, "alert.ask", "Cancel")).toBeFocused();
     for (const [index, brightness] of (await brightnessOf(page, beside)).entries()) {
-      expect(brightness, JSON.stringify(beside[index])).toBeLessThan(0.8 * (before[index] ?? 0));
+      // The blur mixes a letter with the page around it, so the lightest place before is the measure.
+      expect(brightness, JSON.stringify(beside[index])).toBeLessThan(0.8 * Math.max(...before));
     }
   });
 }

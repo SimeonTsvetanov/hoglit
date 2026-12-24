@@ -79,9 +79,6 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
   const authors = book?.authors.join(", ") ?? "";
   return (
     <section className="player" aria-labelledby={titleId} aria-busy={listening === undefined}>
-      <div className="player-head">
-        <IconButton icon="close" label={sayInShell("close")} onClick={close} />
-      </div>
       <div className="player-content">
         <CoverPicture cover={listening?.opened.cover} />
         <div className="player-side">
@@ -90,6 +87,10 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
               {book?.title ?? say("title")}
             </h1>
             {authors !== "" && <p className="player-authors">{authors}</p>}
+          </div>
+          {/* It stands at the upper right. Here, because Tab goes on from the heading. */}
+          <div className="player-close">
+            <IconButton icon="close" label={sayInShell("close")} onClick={close} />
           </div>
           {listening && <Playing listening={listening} />}
         </div>

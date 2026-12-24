@@ -9,7 +9,7 @@ calculates and nothing else: it does not read the storage, record, choose what a
 - `measure(id, records, { days, bookId })`: one number. 0 when there is nothing yet; `undefined` when there is no answer, such
   as a favourite hour before the first session. `measureByDay`: the same for each day with reading.
 - `ReadingRecords`: what a caller hands over, all stored records at once, with the growth of a deleted history and today.
-- `weekOf`: the days from Monday to Sunday around a day. `Days`, `Selection`: how a part is chosen.
+- `weekOf`: the days from Monday to Sunday around a day. `numberOfDay`: a day as a number, for counting between two. `Days`, `Selection`: how a part is chosen.
 - `METRICS`: the list, with the unit of each. `MetricId`, `Metric`, `Unit`: their types.
 
 ## Hears and sends

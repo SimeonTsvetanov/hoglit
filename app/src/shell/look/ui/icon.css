@@ -16,8 +16,9 @@
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+    /* It grows with the letters, but slower: it takes the room beside a heading. */
+    inline-size: max(44px, 2rem);
+    block-size: max(44px, 2rem);
     padding: 0;
     border: 0;
     border-radius: 50%;

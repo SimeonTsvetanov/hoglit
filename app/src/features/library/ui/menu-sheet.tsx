@@ -8,12 +8,14 @@ import {
   openScreen,
   Part,
   Sheet,
+  useHasScreen,
   useMenuRows,
 } from "../../../shell/layers/index.ts";
 import { Icon, type IconName } from "../../../shell/look/index.ts";
 import { useRunningModules } from "../../../shell/registry/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { libraryWords } from "../words.ts";
+import { CompanionCorner } from "./companion-corner.tsx";
 import "./menu-sheet.css";
 
 /** The drawing before each row, by its place. */
@@ -31,10 +33,16 @@ const ICON_OF = {
 /** Shows a row for each screen. The menu closes before the screen opens, so Back leads past it. */
 export function MenuSheet(): ReactNode {
   const say = useWords(libraryWords);
-  const rows = useMenuRows();
+  const hasCompanion = useHasScreen("main.companion");
+  // The hedgehog stands on top of the menu and is the way to its screen: a row for that would say it twice.
+  const rows = useMenuRows().filter(({ place }) => place !== "growth");
   const settings = listMenuSettings(useRunningModules());
   return (
-    <Sheet title={say("shelf.menu")} isTall>
+    <Sheet
+      title={say("shelf.menu")}
+      isTall
+      crown={hasCompanion ? <CompanionCorner slot="menu.companion" /> : undefined}
+    >
       <nav className="library-menu" aria-label={say("shelf.menu")}>
         {rows.map(({ opens, place, text }) => (
           <button

@@ -34,7 +34,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const showBook = useShowBook();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   return (
-    <Screen title={say("shelf.title")} beside={<CompanionCorner />}>
+    <Screen title={say("shelf.title")} beside={<CompanionCorner slot="shelf.companion" />}>
       <Water>
         <div className="library-shelf">
           <Books view={view} context={context} canImport={canImport} canOpen={canOpen} />

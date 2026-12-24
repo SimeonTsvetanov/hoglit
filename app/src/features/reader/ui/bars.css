@@ -25,7 +25,8 @@
 
   .reader-bar--upper {
     display: flex;
-    align-items: center;
+    /* Safe: a long title in large letters is scrolled to from its first line. */
+    align-items: safe center;
     gap: var(--space-3);
     padding-inline-start: var(--space-4);
     inset-block-start: calc(var(--page-safe-top) + var(--reader-bar-edge));

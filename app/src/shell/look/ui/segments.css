@@ -12,6 +12,11 @@
   .segment {
     /* As wide as its word at least, and all together as wide as the strip. */
     flex: 1 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
     max-inline-size: 100%;
     min-block-size: 2.75rem;
     padding: var(--space-2) var(--space-3);
@@ -24,6 +29,12 @@
     cursor: pointer;
     transition: transform var(--look-time-short) var(--look-ease-press);
     -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      stroke-width: 3px;
+    }
 
     &[aria-pressed="true"] {
       background: var(--look-main);

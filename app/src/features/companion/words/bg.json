@@ -20,6 +20,13 @@
   "growth.minutesToStar": "Още около {time} четене до следващата звезда.",
   "growth.daysToLevel": "С половин час четене на ден до ниво {level} остават около {days}.",
   "growth.daysToStar": "С половин час четене на ден до следващата звезда остават около {days}.",
+  "health.label": "Здраве: {health} от 100.",
+  "health.lively": "В чудесна форма.",
+  "health.fine": "Добре е.",
+  "health.hungry": "Гладен е за приказка.",
+  "health.asleep": "Спи и те чака с книга.",
+  "health.missing": "Още {time} с книга и здравето му е пълно.",
+  "hero.label": "{name}, ниво {level}, здраве {health} от 100.",
   "numbers.title": "Твоето четене",
   "numbers.beginning": "Отвори книга и почети минута-две. Таралежът расте от четенето, а тук ще виждаш колко четеш.",
   "numbers.about": "около {number}",
@@ -35,6 +42,5 @@
   "numbers.started": "Започнати книги",
   "numbers.hour": "Час, в който четеш най-много",
   "numbers.more": "Още числа",
-  "numbers.fewer": "По-малко числа",
-  "shelf.button": "{name}, ниво {level}"
+  "numbers.fewer": "По-малко числа"
 }

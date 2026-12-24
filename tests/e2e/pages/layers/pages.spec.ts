@@ -75,13 +75,13 @@ test("a camera or a rounded corner covers nothing, and between two pages no room
 }) => {
   await openPage(page, { at: "#companion.room/main.a", shape: OPEN_FOLD });
   await coverEdges(page);
-  // 24 is the usual space at the edge of a page, --space-5.
+  // 16 above the heading, --space-4, and beside it the X with its 44 and a gap of 16.
   await expect
     .poll(() => boxOf(headingOf(page, "companion.room")))
-    .toEqual({ left: 60, right: 386, top: 74 });
+    .toEqual({ left: 60, right: 326, top: 66 });
   await expect
     .poll(() => boxOf(headingOf(page, "main.a")))
-    .toEqual({ left: 454, right: 771, top: 74 });
+    .toEqual({ left: 454, right: 711, top: 66 });
   const close = screenOf(page, "main.a").getByRole("button", { name: "Close" });
   expect(await close.evaluate((button) => button.getBoundingClientRect().bottom)).toBeLessThan(
     673 - 40,
@@ -97,7 +97,7 @@ test("nor does it cover a note of the start, and the screen below keeps away fro
   const note = page.getByRole("alert");
   await expect.poll(() => boxOf(note)).toEqual({ left: 60, right: 730, top: 50 });
   const bottom = await note.evaluate((one) => one.getBoundingClientRect().bottom);
-  expect((await boxOf(headingOf(page, "main.a"))).top).toBe(bottom + 24);
+  expect((await boxOf(headingOf(page, "main.a"))).top).toBe(bottom + 16);
   // On two pages it stands on the right one, where nothing covers its left side.
   await setWindow(page, OPEN_FOLD);
   await expect.poll(() => boxOf(note)).toEqual({ left: 430, right: 771, top: 50 });

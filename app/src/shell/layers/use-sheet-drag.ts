@@ -1,5 +1,5 @@
 // Pulling a sheet down with a finger closes it, as everywhere on a phone.
-import { type PointerEvent, type RefObject, useRef } from "react";
+import { type DragEvent, type PointerEvent, type RefObject, useRef } from "react";
 import { shortTime } from "../look/index.ts";
 
 /** So far down it closes when the finger lets go, in CSS pixels. */
@@ -7,6 +7,8 @@ const FAR = 110;
 /** Or so fast, in CSS pixels a millisecond, once it has gone a little way. */
 const FAST = 0.5;
 const A_LITTLE = 24;
+/** From here on it is a pull. Before that it may be a press on a button that stands there. */
+const A_PRESS = 8;
 
 /** A pull that is going on. */
 interface Pull {
@@ -14,12 +16,13 @@ interface Pull {
   readonly since: number;
 }
 
-/** What the head of the sheet needs, where it is taken hold of. */
+/** What the upper part of the sheet needs, where it is taken hold of. */
 interface SheetDrag {
   readonly onPointerDown: (event: PointerEvent<HTMLElement>) => void;
   readonly onPointerMove: (event: PointerEvent<HTMLElement>) => void;
   readonly onPointerUp: (event: PointerEvent<HTMLElement>) => void;
   readonly onPointerCancel: (event: PointerEvent<HTMLElement>) => void;
+  readonly onDragStart: (event: DragEvent<HTMLElement>) => void;
 }
 
 /**
@@ -47,13 +50,16 @@ export function useSheetDrag(panel: RefObject<HTMLElement | null>, close: () => 
 
   return {
     onPointerDown: (event) => {
-      const isOnButton = (event.target as Element).closest("button") !== null; // because only elements are pressed
-      if (!event.isPrimary || event.button !== 0 || isOnButton) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      if (!event.isPrimary || event.button !== 0) return;
       pull.current = { from: event.clientY, since: event.timeStamp };
     },
     onPointerMove: (event) => {
+      if (event.buttons === 0) pull.current = undefined; // the mouse let go beside it, before it was a pull
       if (pull.current === undefined || panel.current === null) return;
+      const isPulled = event.currentTarget.hasPointerCapture(event.pointerId);
+      if (!isPulled && wayOf(event) < A_PRESS) return;
+      // From now on a button under the finger is not pressed when it lets go.
+      if (!isPulled) event.currentTarget.setPointerCapture(event.pointerId);
       panel.current.style.translate = `0 ${String(wayOf(event))}px`;
     },
     onPointerUp: (event) => {
@@ -69,6 +75,10 @@ export function useSheetDrag(panel: RefObject<HTMLElement | null>, close: () => 
     },
     onPointerCancel: (event) => {
       letGo(wayOf(event));
+    },
+    // Or the mouse would carry away a copy of the picture, and the sheet would stay.
+    onDragStart: (event) => {
+      event.preventDefault();
     },
   };
 }

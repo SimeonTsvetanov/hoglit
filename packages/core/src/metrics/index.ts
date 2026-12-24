@@ -1,5 +1,5 @@
 // The door of core.metrics, imported as "@app/core/metrics". What others may use is named here, one by one.
-export { weekOf } from "./calendar.ts";
+export { numberOfDay, weekOf } from "./calendar.ts";
 export type { Days } from "./calendar.ts";
 export { METRICS, measure, measureByDay } from "./measure.ts";
 export type { MetricId } from "./measure.ts";

@@ -90,7 +90,7 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   await shelf(page).getByRole("button", { name: "Твоят таралеж, ниво 1" }).click();
   const screen = hedgehog(page);
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Твоят таралеж");
-  await expect(screen.getByRole("img")).toBeVisible();
+  await expect(screen.getByRole("img", { name: "Таралеж с книга" })).toBeVisible();
   await expect(screen).toContainText("Още около 4 мин четене до ниво 2.");
   await expect(screen).toContainText("Отвори книга и почети минута-две.");
   await expect(screen.locator("dl")).toHaveCount(0);
@@ -148,6 +148,27 @@ test("who has read sees the level and the numbers, and the others on demand", as
   await expect(numbers).toHaveCount(7);
 });
 
+test("who stayed away finds the hedgehog asleep on top of the menu, and a tap leads to it", async ({
+  page,
+}) => {
+  await openShelf(page, [readFor(20, 30)]);
+  await shelf(page).getByRole("button", { name: "Меню" }).click();
+  const menu = page.locator('[data-screen="sheet.menu"]');
+  const inMenu = menu.getByRole("button", { name: "здраве 20 от 100. Спи и те чака с книга." });
+  await expect(inMenu).toBeVisible();
+  // It looks out over the edge of the panel.
+  const top = async (one: Locator): Promise<number> => (await one.boundingBox())?.y ?? Number.NaN;
+  await expect
+    .poll(
+      async () => (await top(menu.locator(".sheet-panel"))) - (await top(inMenu.locator("img"))),
+    )
+    .toBeGreaterThan(20);
+  await inMenu.click();
+  await expect(menu).toHaveCount(0);
+  await expect(hedgehog(page)).toContainText("Спи и те чака с книга.");
+  await expect(hedgehog(page)).toContainText("Ниво");
+});
+
 test("an old hedgehog has its own drawing, and nothing rocks for who asked for less motion", async ({
   page,
 }) => {
@@ -159,7 +180,7 @@ test("an old hedgehog has its own drawing, and nothing rocks for who asked for l
     ],
   ]);
   await shelf(page)
-    .getByRole("button", { name: /ниво 100$/ })
+    .getByRole("button", { name: /ниво 100,/ })
     .click();
   const screen = hedgehog(page);
   await expect(screen).toContainText("Стар мъдрец");

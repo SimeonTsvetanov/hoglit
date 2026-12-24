@@ -60,6 +60,8 @@
     --look-soft-on-paper: #6a3a50;
     --look-link-on-paper: #8a2140;
     /* What an alert lays over everything beside it: the ink, half as strong. Darker than the ground in every look. */
+    /* The health of the hedgehog. */
+    --look-heart: #c2184b;
     --look-shade: rgba(58, 20, 40, 0.5);
     /* A cover that is not there yet: thin glass with a spine, fainter than all that can be pressed. Ours: the drawings
        have no empty shelf. */

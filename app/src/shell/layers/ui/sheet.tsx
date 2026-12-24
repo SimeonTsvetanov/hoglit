@@ -13,6 +13,8 @@ interface SheetProps {
   readonly isTall?: boolean;
   /** `true` when each press changes what lies above the sheet: then that is neither shaded nor blurred. */
   readonly showsBehind?: boolean;
+  /** What stands between the heading and the content and does not scroll. It may reach above the edge of the panel. */
+  readonly crown?: ReactNode | undefined;
   readonly children: ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function Sheet({
   title,
   isTall = false,
   showsBehind = false,
+  crown,
   children,
 }: SheetProps): ReactNode {
   const say = useWords(layersWords);
@@ -46,7 +49,12 @@ export function Sheet({
   const panel = useRef<HTMLElement>(null);
   const drag = useSheetDrag(panel, close);
   return (
-    <div className="sheet" data-tall={isTall} data-shows-behind={showsBehind}>
+    <div
+      className="sheet"
+      data-tall={isTall}
+      data-shows-behind={showsBehind}
+      data-crowned={crown !== undefined}
+    >
       {/* Only for a finger: a key and a screen reader have the button. */}
       <div className="sheet-beside" aria-hidden="true" onClick={close} />
       <section className="sheet-panel" aria-labelledby={titleId} ref={panel}>
@@ -56,6 +64,11 @@ export function Sheet({
           </h1>
           <IconButton icon="close" label={say("close")} onClick={close} />
         </div>
+        {crown !== undefined && (
+          <div className="sheet-crown" {...drag}>
+            {crown}
+          </div>
+        )}
         <div className="sheet-content">{children}</div>
       </section>
     </div>

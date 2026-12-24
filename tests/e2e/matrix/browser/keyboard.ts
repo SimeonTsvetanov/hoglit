@@ -89,7 +89,10 @@ function standsBefore(element: Element, start: Stop): boolean {
 async function findEscapeFaults(screen: Element): Promise<readonly string[]> {
   const labels = await readCloseLabels();
   const findClose = (): string | undefined => {
-    const texts = controlsOf(screen).map(({ element }) => element.textContent.trim());
+    const texts = controlsOf(screen).map(
+      // The X has its word only for a screen reader.
+      ({ element }) => element.getAttribute("aria-label") ?? element.textContent.trim(),
+    );
     return labels.find((label) => texts.includes(label));
   };
   let close = findClose();

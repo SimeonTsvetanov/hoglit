@@ -2,6 +2,8 @@
 @layer components {
   .section {
     display: grid;
+    /* Never wider than its place, however long a word on a button is. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
 
     /* A text and a single button are as wide as what stands in them; what needs the whole line asks for it. */
@@ -16,5 +18,7 @@
   .section-title {
     margin: 0;
     font: 800 var(--text-small) / 1.4 var(--look-font);
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 }

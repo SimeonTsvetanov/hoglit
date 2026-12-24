@@ -98,13 +98,14 @@ export type FindHeldBack = (
 
 /**
  * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, and what the hedgehog
- * shows on the shelf, beside the title.
+ * shows on the shelf, beside the title, and on top of the menu.
  */
 export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & {
   readonly "app.opening"?: LoadPart<ChooseOpening>;
   readonly "app.has-book"?: LoadPart<HasBook>;
   readonly "app.held-back"?: LoadPart<FindHeldBack>;
   readonly "shelf.companion"?: LoadComponent;
+  readonly "menu.companion"?: LoadComponent;
 };
 
 /**

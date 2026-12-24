@@ -20,6 +20,13 @@
   "growth.minutesToStar": "About {time} of reading to the next star.",
   "growth.daysToLevel": "With half an hour of reading a day, level {level} is about {days} away.",
   "growth.daysToStar": "With half an hour of reading a day, the next star is about {days} away.",
+  "health.label": "Health: {health} of 100.",
+  "health.lively": "It is in great shape.",
+  "health.fine": "It is well.",
+  "health.hungry": "It is hungry for a story.",
+  "health.asleep": "It sleeps and waits for you with a book.",
+  "health.missing": "{time} more with a book and its health is full.",
+  "hero.label": "{name}, level {level}, health {health} of 100.",
   "numbers.title": "Your reading",
   "numbers.beginning": "Open a book and read for a minute or two. The hedgehog grows from reading, and here you will see how much you have read.",
   "numbers.about": "about {number}",
@@ -35,6 +42,5 @@
   "numbers.started": "Books begun",
   "numbers.hour": "Hour you read most",
   "numbers.more": "More numbers",
-  "numbers.fewer": "Fewer numbers",
-  "shelf.button": "{name}, level {level}"
+  "numbers.fewer": "Fewer numbers"
 }

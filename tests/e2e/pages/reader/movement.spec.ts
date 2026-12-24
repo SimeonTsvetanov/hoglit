@@ -94,7 +94,7 @@ test("a sheet rises to its place without a jump beyond it, and a pull downwards 
         const look = (): void => {
           const panel = document.querySelector(".sheet-panel");
           if (panel !== null) seen.push(Math.round(panel.getBoundingClientRect().top));
-          const isDone = panel?.getAnimations().length === 0;
+          const isDone = panel?.getAnimations().every(({ playState }) => playState === "finished");
           if (isDone && seen.length > 3) resolve(seen);
           else requestAnimationFrame(look);
         };

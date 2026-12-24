@@ -12,6 +12,7 @@ sea and the earned currency are not here yet: they come with wave 4, the first t
 - `unitsOf`: the growth in units. `levelOf`: 1 to 100. `starsOf`: 0 until the first one after level 100.
 - `wayToNext`: the units that are missing for the next level or star, and the share that is done. `minutesToEarn`: the minutes
   of today that earn them; `halfHoursToEarn`: the days with half an hour each.
+- `healthOf`: how well it is, from `LOWEST_HEALTH`, where it sleeps, to `FULL_HEALTH`; `minutesToFullHealth`. It never dies.
 - `ageOf`: the `Age` at a level. The kinds below, each with its one id: `COMPANION_NAME`,
   `COMPANION_NAME_ID`, `EARLIER_GROWTH`, `EARLIER_GROWTH_ID`.
 

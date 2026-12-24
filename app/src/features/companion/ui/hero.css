@@ -1,0 +1,164 @@
+/* The hedgehog on the shelf and on top of the menu (hero.tsx). */
+@layer components {
+  .companion-hero {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--look-ink);
+    font: 600 var(--text-small) / 1.3 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+      border-radius: 1.25rem;
+    }
+  }
+
+  .companion-hero-picture {
+    position: absolute;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+
+    .companion-hero:active & {
+      transform: scale(0.96);
+    }
+  }
+
+  .companion-hero-boat,
+  .companion-hero-hedgehog {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .companion-hero-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .companion-hero-name {
+    font-size: var(--text-body);
+    font-weight: 900;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .companion-hero-level {
+    font-weight: 800;
+  }
+
+  /* It rests: a little paler, and one sees that it sleeps. */
+  .companion-hero[data-feeling="asleep"] .companion-hero-hedgehog {
+    filter: saturate(0.6);
+  }
+  .companion-hero[data-feeling="asleep"] .companion-hero-picture::after {
+    content: "z z z";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    font-size: var(--text-lead);
+    font-weight: 900;
+    font-style: italic;
+  }
+
+  /* On the shelf: the words below the title, and the boat on the right, as high as both, down to the front wave. */
+  .companion-hero[data-place="shelf"] {
+    --hero-width: min(42cqi, 34cqb, 13rem);
+
+    @container page (width < 19.5rem) {
+      --hero-width: 32cqi;
+    }
+
+    min-block-size: 6rem;
+    padding-inline-end: calc(var(--hero-width) + var(--space-2));
+
+    & > .companion-hero-picture {
+      inset-block-end: -1.9rem;
+      inset-inline-end: calc(-1 * var(--space-2));
+      inline-size: var(--hero-width);
+      aspect-ratio: 434 / 400;
+      transform-origin: 50% 100%;
+      animation: companion-rock calc(2 * var(--look-time-sheet)) ease-out;
+    }
+    & .companion-hero-boat {
+      position: absolute;
+      inset-block-end: 0;
+    }
+    /* Where it sits in the approved drawing of the boat. */
+    & .companion-hero-hedgehog {
+      position: absolute;
+      inset-block-start: 0.75%;
+      inset-inline-start: 18%;
+      inline-size: 70%;
+    }
+  }
+
+  /* In the menu: it stands on its plate and looks out over the edge of the panel. */
+  .companion-hero[data-place="menu"] {
+    --hero-width: var(--sheet-crown-width);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    padding-inline-start: calc(var(--hero-width) + var(--space-2));
+    min-block-size: 7.5rem;
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt);
+
+    & > .companion-hero-picture {
+      /* The heading of the panel is 5 rem high: it looks out about two more. */
+      inset-block-start: -7.5rem;
+      inset-inline-start: calc(-1 * var(--space-2));
+      inline-size: var(--hero-width);
+      transform-origin: 50% 100%;
+      /* It comes up when the panel is almost there. */
+      animation: companion-hop var(--look-time-sheet) calc(var(--look-time-short) / 2)
+        var(--look-ease-sheet) both;
+    }
+
+    /* As sheet.css: with large letters or in a low window it sits on the plate, small. */
+    @container page (width < 19.5rem) or (height < 32rem) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-4);
+      min-block-size: 0;
+      padding-inline-start: var(--space-4);
+
+      & > .companion-hero-picture {
+        position: static;
+        inline-size: 4rem;
+      }
+      & > .companion-hero-words {
+        flex: 1 1 9rem;
+      }
+    }
+  }
+
+  @keyframes companion-hop {
+    from {
+      transform: translateY(35%) scale(0.8);
+      opacity: 0;
+    }
+    60% {
+      transform: translateY(-5%) scale(1.03);
+      opacity: 1;
+    }
+  }
+
+  @keyframes companion-rock {
+    0% {
+      transform: rotate(-2.5deg);
+    }
+    35% {
+      transform: rotate(1.8deg);
+    }
+    70% {
+      transform: rotate(-0.8deg);
+    }
+  }
+}

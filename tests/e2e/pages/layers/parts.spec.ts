@@ -138,14 +138,14 @@ test("a book that loads or did not open says so on one page, and nothing of it l
 }) => {
   await page.route("**/late-screen-*.js", async (route) => {
     await expect(headingOf(page, "full.late")).toBeVisible();
-    expect(await reachOf(headingOf(page, "full.late"))).toEqual([454, 817]);
+    expect(await reachOf(headingOf(page, "full.late"))).toEqual([454, 757]); // beside the X
     await route.abort();
   });
   await openPage(page, { shape: OPEN_FOLD });
   await press(page, "open full.late");
   await expect(page.getByRole("alert")).toContainText("did not open");
   expect(await reachOf(screenOf(page, "full.late"))).toEqual([0, 841]);
-  expect(await reachOf(headingOf(page, "full.late"))).toEqual([454, 817]);
+  expect(await reachOf(headingOf(page, "full.late"))).toEqual([454, 757]);
   expect(await reachOf(page.getByRole("alert"))).toEqual([454, 817]);
 });
 

@@ -85,9 +85,9 @@ test("the menu has a row for each screen of the build, in its order, and none fo
   const menu = page.locator('[data-screen="sheet.menu"]');
   const rows = menu.getByRole("navigation").getByRole("button");
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Your hedgehog", "Shelf", "Settings", "Help"]);
+  await expect(rows).toHaveText(["Shelf", "Settings", "Help"]);
   // The row of the screen that lies below only puts the menu away, and Back then leads out of nothing else.
-  await rows.nth(1).press("Enter");
+  await rows.first().press("Enter");
   await expect(menu).toHaveCount(0);
   await expect(title(page)).toHaveText("Shelf");
   await openFromMenu(page, "Help");
@@ -98,7 +98,7 @@ test("the menu has a row for each screen of the build, in its order, and none fo
 
   await page.goto("/prepared-app/?without=feature.settings#main.shelf");
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Your hedgehog", "Shelf", "Help"]);
+  await expect(rows).toHaveText(["Shelf", "Help"]);
 });
 
 // On the test page `app`, the only one that can use the release switch: here a module can only be missing from the

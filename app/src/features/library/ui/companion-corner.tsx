@@ -1,15 +1,23 @@
-// The hedgehog beside the title of the shelf. It belongs to another module, which a build can leave out.
+// The hedgehog beside the title of the shelf and on top of the menu. It belongs to another module, which a build can leave out.
 import type { ReactNode } from "react";
 import { Part, useHasScreen } from "../../../shell/layers/index.ts";
 import { useRunningModules } from "../../../shell/registry/index.ts";
 
-/** Draws what the module of the hedgehog has for the shelf, once its code has come. Nothing while its screen is missing. */
-export function CompanionCorner(): ReactNode {
+interface CompanionCornerProps {
+  readonly slot: "shelf.companion" | "menu.companion";
+}
+
+/** Draws what the module of the hedgehog has for a place, once its code has come. Nothing while its screen is missing. */
+export function CompanionCorner({ slot }: CompanionCornerProps): ReactNode {
   const hasScreen = useHasScreen("main.companion");
   const modules = useRunningModules();
   if (!hasScreen) return null;
-  return modules.map((of) => {
-    const load = "slots" in of ? of.slots["shelf.companion"] : undefined;
-    return load && <Part key={of.id} of={of} load={load} />;
-  });
+  return (
+    <div className="library-companion">
+      {modules.map((of) => {
+        const load = "slots" in of ? of.slots[slot] : undefined;
+        return load && <Part key={of.id} of={of} load={load} />;
+      })}
+    </div>
+  );
 }

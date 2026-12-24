@@ -1,5 +1,20 @@
 /* The styles of the shelf (shelf-screen.tsx). */
 @layer components {
+  /* A line of its own below the title: the hedgehog reaches up beside both. */
+  .library-companion {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+
+    /* A lying phone: beside the title, or the books would have no room. */
+    @container page (height < 26rem) {
+      flex: 1 1 12rem;
+    }
+    /* With large letters in it not even that fits. The hedgehog is still in the menu. */
+    @container page (height < 16rem) {
+      display: none;
+    }
+  }
+
   .library-shelf,
   .library-foot {
     /* How much of the window the buttons at the lower edge take, with the fade above and the room below them. */

@@ -1,6 +1,7 @@
 // The door of core.companion, imported as "@app/core/companion". What others may use is named here, one by one.
 export { ageOf } from "./ages.ts";
 export type { Age } from "./ages.ts";
+export { FULL_HEALTH, healthOf, LOWEST_HEALTH, minutesToFullHealth } from "./health.ts";
 export { levelOf, starsOf, wayToNext } from "./levels.ts";
 export type { WayToNext } from "./levels.ts";
 export { coreCompanion } from "./module.ts";

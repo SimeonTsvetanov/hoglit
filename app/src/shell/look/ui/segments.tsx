@@ -1,5 +1,6 @@
 // A few answers in one strip, of which exactly one holds. Its styles are in segments.css.
 import type { ReactNode } from "react";
+import { Icon } from "./icon.tsx";
 
 /** One answer. */
 export interface Segment<Value> {
@@ -44,6 +45,8 @@ export function Segments<Value>({
             onChoose(value);
           }}
         >
+          {/* Of two answers nobody could tell by the colour alone which one holds. */}
+          {value === chosen && <Icon name="tick" />}
           {text}
         </button>
       ))}

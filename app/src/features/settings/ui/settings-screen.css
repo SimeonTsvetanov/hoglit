@@ -2,6 +2,7 @@
 @layer components {
   .settings-sections {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     max-inline-size: 40rem;
     margin: var(--space-2) auto var(--space-6);
@@ -10,7 +11,7 @@
       /* A button lies on the plate here, and not on the ground. */
       --look-alt: var(--look-alt-on-panel);
       gap: var(--space-3);
-      padding: var(--space-4);
+      padding: min(var(--space-4), 5cqi);
       border-radius: var(--look-corner-panel);
       background: var(--look-panel);
       box-shadow: 0 14px 28px -20px var(--look-shade);

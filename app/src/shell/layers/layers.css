@@ -158,6 +158,11 @@
     & .screen-title {
       flex: 1;
       min-inline-size: 0;
+      /* Smaller before a word would have to break beside the X. */
+
+      @container page (width < 19.5rem) {
+        font-size: var(--text-lead);
+      }
     }
   }
   .screen-head {

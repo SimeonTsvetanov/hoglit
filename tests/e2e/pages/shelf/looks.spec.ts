@@ -54,7 +54,7 @@ test.describe("a full shelf", () => {
         await setWindow(page, window.shape);
         const shelf = await fillShelf(page, BOOKS);
         await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);
-        await expect(shelf.locator("[data-book] img")).toHaveCount(2);
+        await expect(shelf.locator("[data-book] .library-cover-whole")).toHaveCount(2);
         await loadBrowserChecks(page);
         for (const size of window === SMALLEST_WINDOW ? [115, 200] : [115]) {
           await setTextSize(page, size);
@@ -100,9 +100,11 @@ for (const language of APP_LANGUAGES) {
   });
 }
 
-test("a title that is cut on its cover can be read whole below it", async ({ page }) => {
+test("a title that is cut on its cover can be read whole behind the dots beside it", async ({
+  page,
+}) => {
   const shelf = await fillShelf(page, [{ id: "long", title: LONG_TITLE, language: "bg" }]);
   await expect(shelf.locator(".library-drawn-title")).toHaveText(/^Необикновените .*…$/);
-  await shelf.getByText("Whole title").click();
-  await expect(shelf.getByText(LONG_TITLE)).toBeVisible();
+  await shelf.getByRole("button", { name: /^More/ }).click();
+  await expect(page.getByRole("alertdialog")).toContainText(LONG_TITLE);
 });

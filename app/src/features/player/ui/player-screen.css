@@ -5,6 +5,9 @@
     --player-edge: min(var(--space-5), 7.5cqi);
     --player-left: max(var(--player-edge), var(--page-safe-left));
     --player-right: max(var(--player-edge), var(--page-safe-right));
+    /* So high is the line in which the X stands. */
+    --player-head: calc(var(--space-3) + var(--page-safe-top) + 2.75rem);
+    position: relative;
     display: flex;
     flex-direction: column;
     block-size: 100%;
@@ -18,14 +21,15 @@
     gap: var(--space-4);
     min-block-size: 0;
     overflow: hidden auto;
+    margin-block-start: var(--player-head);
     padding: var(--space-2) var(--player-right) calc(var(--space-5) + var(--safe-bottom))
       var(--player-left);
   }
 
-  .player-head {
-    display: grid;
-    justify-items: end;
-    padding: calc(var(--space-3) + var(--page-safe-top)) var(--player-right) 0 var(--player-left);
+  .player-close {
+    position: absolute;
+    inset-block-start: calc(var(--space-3) + var(--page-safe-top));
+    inset-inline-end: var(--player-right);
   }
 
   /* It takes the room that the buttons leave, so that on a small phone they are all in reach without scrolling. */
@@ -132,7 +136,9 @@
   @container page (width >= 37rem) and (aspect-ratio > 1) {
     .player {
       display: grid;
-      grid-template: "cover head" auto "cover side" minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+      grid-template:
+        "cover ." var(--player-head) "cover side" minmax(0, 1fr) / minmax(0, 2fr)
+        minmax(0, 3fr);
     }
     .player-content {
       display: contents;
@@ -151,10 +157,6 @@
       overflow: hidden auto;
       padding: 0 var(--player-right) calc(min(var(--space-5), 4cqb) + var(--safe-bottom))
         var(--space-4);
-    }
-    .player-head {
-      grid-area: head;
-      padding-inline-start: 0;
     }
   }
 }
