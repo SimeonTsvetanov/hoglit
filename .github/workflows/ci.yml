@@ -78,33 +78,19 @@ jobs:
       - run: pnpm audit
         if: ${{ !cancelled() }}
 
-  # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
-  # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
-  scaffold:
-    needs: passed-before
-    if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm test:recipes # with the drafts of `pnpm test:scaffold`, so that `pnpm verify` runs once for both
-
-  # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer. In two halves of
-  # about the same length, each in a job: together they took more than half an hour. One more half would cost two minutes.
+  # Does it work in Chromium, the browser of the phone that most readers have? A job of its own, so that `pnpm verify` needs no
+  # browser on any computer, and in two halves, so that the answer comes in half the time. Firefox and WebKit answer at night.
   browser:
     needs: passed-before
     if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # the limit only ends a run that hangs
+    timeout-minutes: 20 # the limit only ends a run that hangs
     strategy:
       fail-fast: false # a red half says nothing about the other one, and both answers are wanted
       matrix:
-        browsers: ["chromium", "firefox webkit"]
+        half: ["1/2", "2/2"]
     env:
-      E2E_BROWSERS: ${{ matrix.browsers }}
+      E2E_BROWSERS: chromium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,4 +98,4 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/browser
         timeout-minutes: 5 # it asks a mirror that can hang
-      - run: pnpm e2e
+      - run: pnpm e2e --shard=${{ matrix.half }}

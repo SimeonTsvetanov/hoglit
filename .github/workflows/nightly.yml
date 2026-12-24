@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # Kept in GitHub's cache under the commit that passed. The file is empty; that it is there is the message.
-  PASSED: removal-passed
+  PASSED: night-passed
 
 jobs:
   # Did this very commit pass on an earlier night? A quiet night then costs one minute and not a whole test.
@@ -29,7 +29,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.PASSED }}
-          key: removal-${{ github.sha }}
+          key: night-${{ github.sha }}
           lookup-only: true
 
   # Can each module that has a switch still be deleted?
@@ -46,9 +46,47 @@ jobs:
       - uses: ./.github/actions/browser
         timeout-minutes: 5 # it asks a mirror that can hang
       - run: pnpm test:removal
-      # Reached only when every module could go, so a red commit is tried again each night until it is repaired.
+
+  # Does it work in Firefox and Safari too? They take 17 minutes, so nobody waits for them by day: a red night is repaired
+  # the day after, and until then readers of these two browsers may meet the fault.
+  browsers:
+    needs: changed
+    if: needs.changed.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # the limit only ends a run that hangs
+    env:
+      E2E_BROWSERS: firefox webkit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browser
+        timeout-minutes: 5 # it asks a mirror that can hang
+      - run: pnpm e2e
+
+  # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
+  # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
+  scaffold:
+    needs: changed
+    if: needs.changed.outputs.passed != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:recipes # with the drafts of `pnpm test:scaffold`, so that `pnpm verify` runs once for both
+
+  # Reached only when all of the above are green, so a red commit is tried again each night until it is repaired.
+  remember:
+    needs: [removal, browsers, scaffold]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
       - run: touch "$PASSED"
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.PASSED }}
-          key: removal-${{ github.sha }}
+          key: night-${{ github.sha }}

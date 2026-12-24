@@ -1773,3 +1773,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Open, for Moni: a book is read to the end of its story, but the file goes on with notes or advertising. Who leaves it there,
   or skips the rest, has not finished it, and there is no button that says so.
   Not checked: a phone, Firefox and WebKit; a page that is really hidden, because every page of the test browser is in front.
+- 2026-12-24 · Speed before completeness, asked for by Moni in the evening ("more than 24 hours on one spot … at least 20 times
+  faster … checks and repairs afterwards"). From now on: (1) one builder takes several tasks that belong together, writes the tests of
+  what a reader does, and hands over; no three reviewers, no second and third look. (2) `pnpm verify` and Chromium decide whether a
+  commit is published; Firefox, WebKit, the removal test and the recipes answer at night, and a red night is repaired the day after.
+  (3) What is finished is published the same hour, also when a later part is missing, as long as nothing in it is untrue or loses
+  what a reader has. (4) One review of the whole at the end of the wave.
+  · Measured from 2026-12-23, 15:00 UTC, on: about 29 hours of agents went into building and 55 into reviews, repairs and second
+  looks; for each line of the app there are nearly three of tests, documents and scripts; 18 finished commits waited 9 hours for
+  Firefox and Safari. Price: more faults reach readers first. What stays as it was: a released storage step is never changed, a
+  book of a reader is never lost knowingly, the app sends nothing, the privacy page is true, no secret lies in the repository.

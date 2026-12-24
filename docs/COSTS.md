@@ -44,6 +44,9 @@ screen matrix alone. So the job runs in two halves now, Chromium in one and the 
 about half as many screens as before (`tests/e2e/README.md`, "The screen matrix"). Expected, and not yet read: 15 and 17
 minutes, together 32, and 40 or 41 for a commit, 0.24 USD. Then 2,000 minutes are enough for 49 commits.
 
+Since that evening a commit runs only `verify` and Chromium, which is about 5 and 2 × 8 minutes, so some 21 instead of 40;
+Firefox, WebKit and the recipes run once a night, about 24 minutes for a night after a change. Expected, and not yet read.
+
 On the evening before, 2,000 minutes were enough for 86 commits a month instead of 55, without the nights. A push that repairs a red run
 costs nearly as much again. So several finished tasks go up with one push. `browser` grows with every screen and look, and
 fastest in WebKit: `tests/e2e/README.md`, "The screen matrix".

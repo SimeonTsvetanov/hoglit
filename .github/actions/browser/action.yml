@@ -10,8 +10,8 @@ runs:
       run: echo "version=$(pnpm exec playwright --version)" >> "$GITHUB_OUTPUT"
       shell: bash
     # Each version of Playwright brings its own browsers. The key also names them: a cache is never rewritten. A branch reads
-    # its own cache and that of `main`, where after the first night with this key nightly.yml has filled it. That is why the
-    # night installs all three, though it uses one.
+    # its own cache and that of `main`, where after the first night with this key nightly.yml has filled it. That is why
+    # every job installs all three, though it uses one or two.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/ms-playwright

@@ -794,8 +794,7 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 | Check | Runs | Red means |
 |---|---|---|
 | `verify` | `pnpm verify`, then `pnpm licences:check` and `pnpm audit` | the step tells: the code is not right; or a package may not be used, or has a known weakness |
-| `scaffold` | `pnpm test:recipes`, which also does what `pnpm test:scaffold` does | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
-| `browser`, twice | `pnpm e2e`, in Chromium, and in Firefox with WebKit | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
+| `browser`, in two halves | `pnpm e2e` in Chromium | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
 
 **A commit is checked once.** It is checked on its branch, and `main` then moves to the same commit. So on `main` the
 job `passed-before` first asks GitHub's API: did CI pass on this commit, in a run that a push to this repository
@@ -816,9 +815,17 @@ request merges", read on 2026-12-23).
   only find that one. `pnpm audit` asks the registry of the day: on `main` its answer is as old as the run of the
   branch.
 
-**At night** `.github/workflows/nightly.yml` runs `pnpm test:removal` on `main`. Red means that something uses a module
-which can be switched off, so it cannot be removed any more. A commit that passed is remembered under its hash in
-GitHub's cache and is not tested again; a red one is tried again every night. It blocks nothing, so it is not in the
+**At night** `.github/workflows/nightly.yml` checks on `main` what nobody waits for by day (2026-12-24: publishing took more than
+half an hour, and a fault that only Safari has held back every reader). A red night is repaired the day after.
+
+| Check | Runs | Red means |
+|---|---|---|
+| `removal` | `pnpm test:removal` | something uses a module which can be switched off, so it cannot be removed any more |
+| `browsers` | `pnpm e2e` in Firefox and WebKit | readers of these two may meet the fault already |
+| `scaffold` | `pnpm test:recipes`, which also does what `pnpm test:scaffold` does | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
+
+A commit that passed all three is remembered under its hash in GitHub's cache and is not tested again; a red one is tried again
+every night. It blocks nothing, so it is not in the
 rule on `main`. GitHub writes about a red night to the person who last changed the `cron` line, when that account has
 notifications on; it runs only what is on `main`, may start late, and drops a night when it is very busy. Read on
 2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
@@ -835,11 +842,9 @@ kept in GitHub's cache under Playwright's version and their names: add a browser
 System libraries are installed at every run; that step may take 5 minutes.
 
 **Few jobs, because each is paid up to a full minute** (`COSTS.md`), and each begins with the same 10 to 20 seconds of
-set-up. So licences and audit are steps of the job `verify`, and the drafts of the scaffold are checked by the `pnpm
-verify` that ends the recipes. The browsers are in two jobs since 2026-12-24, because all in one took more than 30
-minutes; the second one costs about two minutes of set-up, and the answer comes in half the time. Looked at and left: a `scaffold` that runs only when what it
-needs has changed. It needs nearly everything, for each recipe changes files of the app; only commits of documents alone
-would be spared, and a recipe can break with a document as well.
+set-up. So licences and audit are steps of the job `verify`, and the drafts of the scaffold are checked by the `pnpm verify` that ends
+the recipes. Chromium is in two halves since 2026-12-24: that costs about two minutes of set-up, and the answer comes in half the
+time.
 
 **Two tests at a time on GitHub.** Its computers for a private repository have two processors, and by itself Playwright
 then runs one test after the other. The tests wait more than they compute, so two at a time take about half as long: on

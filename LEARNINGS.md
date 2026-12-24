@@ -35,3 +35,14 @@ goes to the forge through `/learn`, with his approval.
   what the service is, how it could cost money, how much, and how to leave it
 - Evidence: the prototypes of W1-02 and W1-03
 - Scope guess: general
+
+## L-2026-12-24-01 · applied here, open for the forge
+- Trigger: Moni said that more than 24 hours on one spot is not what he wants
+- Where: the build loop (forge `flow` → build), and the check before publishing
+- What happened: "повече от 24 часа да въртиш на едно място нещо не ми харесва … да правиш всичко поне 20 пъти по-бързо. Ако
+  трябва след това ще пускаме проверки, ще ги оправяме". Every task was reviewed from three sides, repaired and looked at again;
+  nothing was published for 9 hours because of faults that only Firefox and Safari have
+- Expected: something to open on the phone within the first hours, then in short steps; checks that nobody waits for run at
+  night; the depth of review is a choice that is told with its price, and it is asked again when hours pass without a result
+- Evidence: `docs/DECISIONS.md`, 2026-12-24, "Speed before completeness", with the hours measured
+- Scope guess: general
