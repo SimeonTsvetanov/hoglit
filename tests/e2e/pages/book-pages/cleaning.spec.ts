@@ -75,6 +75,11 @@ const TRICKS: readonly (readonly [family: string, dirty: string, left: string])[
     '<img><img id="i">',
   ],
   [
+    "a name that takes the place of what we ask an element",
+    '<form><input name="before"><img id="firstChild"><p>a</p><button name="remove">b</button></form>c',
+    '<img id="firstChild"><p>a</p>bc',
+  ],
+  [
     "an element that nobody knows",
     '<x-reader onready="x()">a</x-reader><marquee onstart="x()">b</marquee><noscript><b>c</b></noscript>',
     "ab<b>c</b>",
@@ -106,6 +111,13 @@ test("keeps of the whole page its language, direction and classes, and the style
   expect(cleaned.root).toEqual({ lang: "bg", dir: "ltr", className: "k" });
   expect(cleaned.ownStyles).toEqual(["color: red;"]);
   expect(cleaned.bodyAttributes).toEqual([]);
+});
+
+test("a name of the book does not hide what the whole page says", async ({ page }) => {
+  const html = '<html lang="bg"><p>a</p><img name="documentElement" lang="fr">';
+  const cleaned = await clean(page, { html });
+  expect(cleaned.root.lang).toBe("bg");
+  expect(cleaned.html).toBe('<p>a</p><img lang="fr">');
 });
 
 test("keeps a language that is written as in XHTML", async ({ page }) => {

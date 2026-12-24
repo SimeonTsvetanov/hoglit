@@ -1570,7 +1570,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   when it selects text beyond the page (change `no-swipe`). (4) Turns wait for each other in a queue of ours; a chapter that
   cannot be read comes back as the failure of the turn, and the old page stays. (5) A picture gets its room before the layout,
   is read when its page is near, and stays until its piece closes. One without a size on the page before is left out. (6) The
-  styles of a book are fitted to one page: lengths by the window, page breaks, boxes that scroll. A table, a grid or a formula
+  styles of a book are fitted to one page: lengths by the window, page breaks, boxes that scroll. A table or a formula
   that is still too wide is made smaller with `zoom` (change `fit-before-count`). The book may keep a picture smaller than
   the page, never larger (change `height-of-a-picture`). (7) `turn` gives only `isEnd` until W1-23;
   `openPages` stands in the place of `openChapter`, and the kit of renderers has four promises about turning. (8) The lines of
@@ -1581,13 +1581,16 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the reader hears of it. (5) it would push the text that he reads. (6) the frame is as wide as all pages together, and a
   browser divides no box that scrolls between two pages; the width of a table is known only once it is laid out. (7) half a
   place would lie. (8) other work of the computer makes one try slow, our own fault makes each one slow.
-  Not checked: Firefox and WebKit, which run on GitHub, and a phone (W1-30). Known limits: `@media` sees the frame, not one
-  page; a chapter of line breaks alone, or one that counts, stays whole and is slow when it is long; what a book places with
-  `position: absolute`, a space inside a box that is wider than the page, and a wide table in a text from top to bottom can
-  leave their page, and so can the margin of a box whose `max-width` is a length near the width of the page or larger; a
-  `max-height` in % counts as the height of the page; text behind a box of a fixed height that scrolls in the book can lie on
-  its end; a picture whose file has another size than its attributes moves the text when the styles of the book take no
-  notice of them (`width: auto`).
+  Not checked: a phone (W1-30). Firefox and WebKit have their own entry below, of the same day. Known limits: `@media` sees
+  the frame, not one page; a chapter of line breaks alone, or one that counts, stays whole and is slow when it is long;
+  what a book places with `position: absolute`, a space inside a box that is wider than the page, and a wide table in a
+  text from top to bottom can leave their page, and so can the margin of a box whose `max-width` is a length near the width
+  of the page or larger; a `max-height` in % counts as the height of the page; text behind a box of a fixed height that
+  scrolls in the book can lie on its end; a picture whose file has another size than its attributes moves the text when the
+  styles of the book take no notice of them (`width: auto`). Only in Firefox: no page begins where a style of the book asks
+  for one (its bug 1675322), and in a table that is higher than a page the space between two rows is lost, and a cell that
+  reaches over several rows makes the first of them as high as itself. In Firefox 125, which has no `zoom`, a table that is
+  too wide reaches over the next page, and at the end of a chapter its right side is not seen.
 - 2026-12-24 · W1-27, the shelf with books. (1) Covers stay as the file gives them; the import makes no small ones. (2) The
   shelf is built 24 books at a time, and a cover is opened when it is less than a window away. No `content-visibility`.
   (3) Below a cover stands only how far it is read, as drawn: "New", per cent, "Finished", and "Started" while nobody has
@@ -1624,3 +1627,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   · (1) both scripts carried the table of 437 time zones, 5.5 KB each. (2) 4 KB that nobody needs before the first book. When
   the part does not load, each file is refused with a sentence that says so, and nothing is written. (3) the time was 42 ms on
   the computer of GitHub and 15 to 29 here, against 68 to 82 with all 500 drawn again: no limit fits both computers.
+- 2026-12-24 · `engine.pages` in Firefox and WebKit, a repair of W1-19 after GitHub ran its tests there. What was lost
+  there is repaired for every browser, by what a browser can do and never by its name. (1) A table that is higher than a
+  page and was not divided gets its rows as boxes of their own. (2) Each turn looks whether the text has grown since its
+  pages were counted. (3) The cleaning asks every element and page by a way that no name in the book can take. (4) An error
+  of the console can be called harmless, for one browser and one test page, with its reason
+  (`tests/e2e/support/exceptions.ts`); one is.
+  · (1) Firefox 162 divides no table: the reader saw its first page and nothing of the rest. (2) Firefox does not tell a
+  page in a frame that its text has grown (its bug 1832939), so the last pages were lost once a picture came late. (3)
+  `<img name="body">` hides the body of the page there, and `<input name="before">` in a form broke the cleaning in
+  Chromium too. (4) WebKit complains of each `style` in a chapter that is only read.
+  Still lost in Firefox, seen only in tables made by chance: text that is longer than the height the book gives to its
+  paragraph in a short table, and a wide table inside a table whose rows run from right to left when it does not itself.
+  How it was found out: Firefox 162 and 125 themselves, and WebKitGTK 2.52 in the place of Safari 26. Not checked: Safari
+  17.4 itself, a phone. Taps in WebKit are a task of their own. Open, for the owner: Firefox 126 as the oldest one, for it
+  was the first with `zoom`.

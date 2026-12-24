@@ -4,7 +4,7 @@ import type { TurnWay } from "@app/core/contracts";
 import { SOUND_BOOKS } from "@app/samples";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { chapterOf, numbered, showChapter } from "./made-up-chapter.ts";
+import { chapterOf, numbered, showChapter, wordsFrom } from "./made-up-chapter.ts";
 import { openPage } from "./open-page.ts";
 import { listChapters, readSampleFiles, type SampleFiles } from "./sample-files.ts";
 
@@ -234,6 +234,20 @@ test("a line that hangs over from the page before takes no turn back", async ({ 
     return back;
   });
   expect(goneBack).toEqual([]);
+});
+
+test("a part that the reader opens is seen to its end, also by a turn at the same moment", async ({
+  page,
+}) => {
+  const hidden = `<details><summary>0</summary><p>${wordsFrom(1, 999)}</p></details>`;
+  await showChapter(page, chapterOf(`${hidden}<p>1000</p>`));
+  const shown = await page.evaluate(() => {
+    const details = window.bookPages.shownPage().querySelector("details");
+    if (details === null) throw new Error("The chapter has no part that opens.");
+    details.open = true;
+    return window.bookPages.walk();
+  });
+  expect(shown.flat()).toEqual(Array.from({ length: 1_001 }, (_, word) => String(word)));
 });
 
 test("a page that rests asks for no frame and starts no timer", async ({ page }) => {

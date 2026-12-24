@@ -55,7 +55,8 @@ refuses `skip` and `fixme` in this folder. Such a test still runs and has to fai
 to fail, but passed": then take its line out. Only a test that hangs, with `hangs` in its line, does not run there.
 `support/exceptions.test.ts`, a part of `pnpm verify`, asks Playwright for its list of tests: it refuses an exception that
 names no test, and a test of the matrix or the kits that runs in Chromium only, except the screens that are left out
-below.
+below. An error that a browser writes into the console although nothing is wrong stands there too, in `HARMLESS_COMPLAINTS`,
+for that browser and one test page.
 
 **When a run on CI is stopped** by its time limit, look in its log for `RED`: `support/tell-at-once.ts` writes there what
 went wrong in each test as soon as it is over. The list of Playwright tells it only at the very end.

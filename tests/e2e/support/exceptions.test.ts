@@ -4,7 +4,7 @@ import { globSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LOOKS } from "../../../app/src/shell/look/index.ts";
-import { EXCEPTIONS, findException } from "./exceptions.ts";
+import { EXCEPTIONS, findException, isHarmless } from "./exceptions.ts";
 import { BROWSERS, SPECS_FOR_EVERY_BROWSER } from "./run-settings.ts";
 import { TEST_WINDOWS } from "./windows.ts";
 
@@ -92,5 +92,25 @@ describe("an exception", () => {
       expect(findException(titles, "chromium")).toBeUndefined();
       expect(findException([...titles, "another test"], "webkit")).toBeUndefined();
     }
+  });
+});
+
+describe("a harmless complaint", () => {
+  // As WebKit 27.2 wrote it on GitHub, 2026-12-24.
+  const text =
+    "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src " +
+    "directive of the Content Security Policy.";
+  const address = "http://localhost:4290/book-pages/";
+
+  it("is not told, in its browser and on its page", () => {
+    expect(isHarmless(text, address, "webkit")).toBe(true);
+  });
+
+  it.each([
+    ["in another browser", text, address, "chromium"],
+    ["on another page", text, "http://localhost:4290/window/", "webkit"],
+    ["in other words", "Refused to execute a script because …", address, "webkit"],
+  ] as const)("is told %s", (_, said, where, browser) => {
+    expect(isHarmless(said, where, browser)).toBe(false);
   });
 });

@@ -74,6 +74,9 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
       if (paginator.size === 0) return true; // the app hides its host: a page that is not drawn has none beside it
       // The window has a new size, and the engine hears of it only before the next frame. Its pages are still the old ones.
       if (layout.pageWidth !== paginator.size) paginator.render();
+      // The text has grown, by a picture that arrived or a part that the reader opened. The engine hears of it only before the
+      // next frame, and in Firefox 162 never (its bug 1832939): there the last pages would be lost.
+      if (layout.extent !== layout.readExtent()) paginator.measure();
       if (way === "forward" ? isLastPage() : paginator.page <= 1) return false;
       await (way === "forward" ? paginator.next() : paginator.prev());
       return true;
@@ -99,12 +102,24 @@ interface Layout {
   seen?: Range;
   /** How wide a page was when the piece was laid out. */
   pageWidth: number;
+  /** How much room the text took when its pages were counted. */
+  extent: string;
+  /** Returns how much room it takes now. It is there only to be compared. */
+  readonly readExtent: () => string;
 }
 
 /** Fills the frame whenever the paginator asks for it, and keeps what is known of its layout. */
 function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions): Layout {
-  const layout: Layout = { pageWidth: 0 };
   let frame: ChapterFrameDocument | undefined;
+  const layout: Layout = {
+    pageWidth: 0,
+    extent: "",
+    readExtent: () => {
+      if (frame === undefined) return "";
+      // The body has a rectangle on each page. A box that the browser cannot divide makes the pages higher and not more.
+      return `${String(frame.body.getClientRects().length)} pages, ${String(frame.documentElement.scrollHeight)} px`;
+    },
+  };
   const beforeLayout = (): void => {
     layout.pageWidth = paginator.size;
     frame?.documentElement.style.setProperty(PAGE_WIDTH, `${String(layout.pageWidth)}px`);
@@ -130,6 +145,7 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
   const fitBoxes = createBoxFitter();
   paginator.fit = () => {
     if (frame !== undefined) fitBoxes(frame.body);
+    layout.extent = layout.readExtent();
   };
   paginator.anchorFor = (seen) =>
     findFirstOnPage(seen, (box) => paginator.pageAt(box) >= paginator.page);

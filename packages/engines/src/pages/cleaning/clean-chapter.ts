@@ -31,7 +31,9 @@ export interface CleanChapter {
  * places counted in it stay right.
  */
 export function cleanChapter({ html, styles }: ChapterDocument): CleanChapter {
-  const { documentElement: root, body: found } = new DOMParser().parseFromString(html, "text/html");
+  const page = new DOMParser().parseFromString(html, "text/html");
+  const root = readPart(page, "documentElement");
+  const found = readPart(page, "body");
   // An old page can have a <frameset> in the place of its body. There is nothing to read in one.
   const body = found instanceof HTMLBodyElement ? found : document.createElement("body");
   const ownStyles = new Map<StyledElement, string>();
@@ -57,13 +59,31 @@ export function cleanChapter({ html, styles }: ChapterDocument): CleanChapter {
   };
 }
 
+/**
+ * Returns a part of a page of the book, by the way in which every page answers. In Firefox and Safari `page.body` itself can
+ * be a picture: that of `<img name="body">`.
+ */
+function readPart<Name extends "body" | "documentElement">(
+  page: Document,
+  name: Name,
+): Document[Name] {
+  return Reflect.get(Document.prototype, name, page);
+}
+
 /** Returns the language that an element names. An EPUB 2 writes only `xml:lang`, which means nothing in an HTML page. */
 function languageOf(element: Element): string {
   return element.getAttribute("lang") ?? element.getAttribute("xml:lang") ?? "";
 }
 
-/** Takes an element away and leaves what stood in it. */
+/**
+ * Takes an element away and leaves what stood in it. It asks nothing of the element itself: in a form a field with the name
+ * `before` takes the place of that method.
+ */
 function unwrap(element: Element): void {
-  while (element.firstChild !== null) element.before(element.firstChild);
-  element.remove();
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const content = range.extractContents();
+  range.selectNode(element);
+  range.deleteContents();
+  range.insertNode(content);
 }

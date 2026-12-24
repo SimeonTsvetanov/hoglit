@@ -65,7 +65,44 @@ export const EXCEPTIONS: readonly Exception[] = [
       "Only the DevTools protocol of Chromium can drag something over a frame that runs no script. So it is not known that " +
       "a drag moves nothing in Safari or in Firefox.",
   })),
+  {
+    test: "a break of paper begins a page, in the sheets and in the elements",
+    browsers: ["firefox"],
+    reason:
+      "Firefox 162 begins no new column where a style asks for one (its bug 1675322; the word `column` is missing in MDN's " +
+      "compatibility data 8.1.14 too). A heading that the book wants on a new page stands there below the text before it. A new " +
+      "file of the book begins a new page in every browser.",
+  },
 ];
+
+/** Something that a browser writes into the console as an error although nothing is wrong. */
+interface HarmlessComplaint {
+  readonly browser: OtherBrowser;
+  /** The end of the address of the test page. On any other page the same words still fail the test. */
+  readonly page: string;
+  readonly text: RegExp;
+  readonly reason: string;
+}
+
+/** The list. Keep it as short as it is: what stands here is heard in no test of that page any more. */
+export const HARMLESS_COMPLAINTS: readonly HarmlessComplaint[] = [
+  {
+    browser: "webkit",
+    page: "/book-pages/",
+    text: /^Refused to apply a stylesheet because .+ in the style-src directive /,
+    reason:
+      "WebKit 27.2 says so of each `style` attribute in a chapter that is only read, by `DOMParser`, before it is cleaned: the " +
+      "policy of the page holds there too. The styles reach the book by a script, which it allows. That nothing is refused " +
+      "in the frame of the book itself is asked in every browser by pages/book-pages/walls.spec.ts.",
+  },
+];
+
+/** Tells whether an error in the console is one of {@link HARMLESS_COMPLAINTS}. */
+export function isHarmless(text: string, address: string, browser: Browser): boolean {
+  return HARMLESS_COMPLAINTS.some(
+    (one) => one.browser === browser && address.endsWith(one.page) && one.text.test(text),
+  );
+}
 
 /**
  * Returns the line for a test in a browser that cannot pass it, or `undefined` when it has to pass.

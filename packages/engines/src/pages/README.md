@@ -34,7 +34,7 @@ None: without it no book can be read.
   **Pages that never end:** a rule in `cleaning/page-limits.ts`, a chapter in `endless.spec.ts`.
 - **Another input:** a listener in `pass-on-input.ts`, a field in `PagesOptions`; what answers a tap itself: `ANSWERS_ITSELF` there.
 - **Where a chapter is cut:** `find-borders.ts`; how: `cut-chapter.ts`. **A style that fits no page:** `page-styles.ts`; a box that no
-  style holds: `fit-boxes.ts`. **A kept place (W1-23):** `arrange` in `page-turner.ts`. **Another way to lay out:** [the recipe](../../../../docs/EXTENDING.md#a-way-to-lay-out-pages).
+  style holds: `fit-boxes.ts`; a table that a browser does not divide: `divide-tables.ts`. **A kept place (W1-23):** `arrange` in `page-turner.ts`. **Another way to lay out:** [the recipe](../../../../docs/EXTENDING.md#a-way-to-lay-out-pages).
 
 ## How to remove it
 Only together with `feature.reader`. To replace it, let the new renderer pass `RENDERER_KIT` first.

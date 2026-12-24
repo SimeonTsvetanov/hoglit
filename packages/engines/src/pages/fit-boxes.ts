@@ -1,37 +1,37 @@
-// Makes what no style can hold on a page smaller: a table of many columns, a long formula, a grid with columns of fixed
-// width. How wide such a box is, only the browser knows, and only once it has laid it out.
+// Makes what no style can hold on a page smaller: a table of many columns, a long formula. How wide such a box is, only the
+// browser knows, and only once it has laid it out. What is too high is the business of divide-tables.ts.
 import type { StyledElement } from "./cleaning/clean-chapter.ts";
+import { divideTables } from "./divide-tables.ts";
+import { applyRemedy, type Remedy } from "./remedy.ts";
 
 /** What is as wide as its columns, however narrow the page is. A formula is it too, but the browser calls each sign in it so. */
-const RIGID = /^(?:inline-)?(?:table|grid|flex)$/;
-
-/** What does not fit, and the style that makes it. */
-interface Remedy {
-  readonly element: StyledElement;
-  readonly property: "zoom" | "display" | "max-width";
-  readonly value: string;
-}
+const RIGID = /^(?:inline-)?table$/;
 
 /**
  * Creates a function that fits the boxes in a body to its pages. It is to be called after each layout, and first takes back
  * what it did the time before: the window or a picture may have a new size since.
  */
 export function createBoxFitter(): (body: HTMLElement) => void {
-  let takeBack: readonly (() => void)[] = [];
+  let takeBack: (() => void)[] = [];
   return (body) => {
-    for (const undo of takeBack) undo();
+    // From the last to the first, because a later one can have changed what an earlier one had set.
+    for (const undo of takeBack.toReversed()) undo();
+    takeBack = [];
+    const view = windowOf(body);
+    if (view === undefined) return;
     // The pictures first, because the width of the boxes around them follows from theirs.
-    takeBack = [...findPictures(body).map(apply), ...findBoxes(body).map(apply)];
-  };
-}
-
-/** Sets the style, and returns the function that takes it back. */
-function apply({ element: { style }, property, value }: Remedy): () => void {
-  // The element can have a style of its own there. Where it has none, "" takes ours away.
-  const before = [style.getPropertyValue(property), style.getPropertyPriority(property)] as const;
-  style.setProperty(property, value, "important");
-  return () => {
-    style.setProperty(property, ...before);
+    takeBack.push(...findPictures(body, view).map(applyRemedy));
+    const boxes = findBoxes(body, view);
+    takeBack.push(...boxes.map(applyRemedy));
+    // Once more, because the spaces in a formula do not get narrower as fast as its letters.
+    if (boxes.length > 0) takeBack.push(...findBoxes(body, view).map(applyRemedy));
+    // The height last, because a box that was made smaller is less high too.
+    // And until nothing is left to open: a table in one that was opened can have become higher by that.
+    let opened = divideTables(body, view);
+    while (opened.length > 0) {
+      takeBack.push(...opened);
+      opened = divideTables(body, view);
+    }
   };
 }
 
@@ -44,28 +44,36 @@ function windowOf(body: HTMLElement): (Window & typeof globalThis) | undefined {
 }
 
 /**
- * Finds the pictures in a box that is as wide as its columns. Only a share of the width lets such a picture get narrower
- * with its column. With the word that our styles give it, it makes the box too wide, and all of that is made smaller.
+ * Finds the pictures that need another limit than our styles give them.
+ *
+ * Only a share of the width lets a picture get narrower with the column of a table. With the word that our styles give it, it
+ * makes the box too wide, and all of that is made smaller. Where they give a share themselves (page-styles.ts says when), the
+ * margins of the picture are not counted.
  */
-function findPictures(body: HTMLElement): readonly Remedy[] {
-  const view = windowOf(body);
-  if (view === undefined) return [];
+function findPictures(body: HTMLElement, view: Window): readonly Remedy[] {
   const isInRigid = (element: Element): boolean => {
     const { parentElement: around } = element;
     if (around === null || around === body) return false;
     return RIGID.test(view.getComputedStyle(around).display) || isInRigid(around);
   };
-  return [...body.querySelectorAll<StyledElement>("img, svg:not(svg svg)")]
-    .filter((picture) => !/\d/.test(view.getComputedStyle(picture).maxWidth) && isInRigid(picture))
-    .map((element) => ({ element, property: "max-width", value: "100%" }));
+  const isFromRight = isReadFromRight(body, view);
+  const roomFor = measureRoom(body, isFromRight);
+  return [...body.querySelectorAll<StyledElement>("img, svg:not(svg svg)")].flatMap((element) => {
+    const { maxWidth, marginLeft, marginRight } = view.getComputedStyle(element);
+    const isShare = /\d/.test(maxWidth);
+    if (!isShare && isInRigid(element)) return [{ element, property: "max-width", value: "100%" }];
+    const [box] = element.getClientRects();
+    const behind = Number.parseFloat(isFromRight ? marginLeft : marginRight);
+    if (!isShare || box === undefined || box.width + behind <= roomFor(box) + 1) return [];
+    const value = `min(${maxWidth}, 100% - ${marginLeft} - ${marginRight})`;
+    return [{ element, property: "max-width", value }];
+  });
 }
 
 /** Measures every box, and only then says what to do: a change in between would make the browser lay out all of it anew. */
-function findBoxes(body: HTMLElement): readonly Remedy[] {
-  const view = windowOf(body);
-  if (view === undefined) return [];
+function findBoxes(body: HTMLElement, view: Window): readonly Remedy[] {
   const { documentElement: root } = body.ownerDocument;
-  const roomFor = measureRoom(body, view.getComputedStyle(body).direction === "rtl");
+  const roomFor = measureRoom(body, isReadFromRight(body, view));
 
   const remedies: Remedy[] = [];
   for (const element of body.querySelectorAll<StyledElement>("*")) {
@@ -77,10 +85,12 @@ function findBoxes(body: HTMLElement): readonly Remedy[] {
       remedies.push({ element, property: "display", value: display.replace("inline-", "") });
     }
     if (!RIGID.test(display) && element.localName !== "math") continue;
-    const share = roomFor(box) / Math.max(box.width, element.scrollWidth);
+    const zoom = Number(element.style.zoom) || 1; // ours, from the first time: the cleaning leaves none of the book
+    // Its own lengths are told to an element as if nothing had been made smaller.
+    const share = roomFor(box) / Math.max(box.width, element.scrollWidth * zoom);
     // Less than a hundredth too much is the rounding of the browser.
     if (share >= 0.99) continue;
-    remedies.push({ element, property: "zoom", value: share.toFixed(3) });
+    remedies.push({ element, property: "zoom", value: (zoom * share).toFixed(3) });
   }
   // Where one stands in another, the inner one is what makes the outer one too wide.
   return remedies.filter(
@@ -88,6 +98,10 @@ function findBoxes(body: HTMLElement): readonly Remedy[] {
       property === "display" ||
       !remedies.some((other) => other.element !== element && element.contains(other.element)),
   );
+}
+
+function isReadFromRight(body: HTMLElement, view: Window): boolean {
+  return view.getComputedStyle(body).direction === "rtl";
 }
 
 /** Returns a function that tells how much room there is from the beginning of a box to the edge of the text on its page. */

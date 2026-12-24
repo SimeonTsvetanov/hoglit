@@ -1,6 +1,6 @@
 // The `test` and `expect` of every browser test. Import them from here and not from Playwright.
 import { expect, test as base } from "@playwright/test";
-import { findException } from "./exceptions.ts";
+import { findException, isHarmless } from "./exceptions.ts";
 
 /**
  * Playwright's `test`, which also fails when the page itself complains: an error in the console, an error that nobody
@@ -21,13 +21,14 @@ export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined
     { auto: true },
   ],
   failOnErrors: [
-    async ({ page }, use) => {
+    async ({ page, browserName }, use) => {
       const errors: string[] = [];
       // A broken policy is written into the console too, and in Chromium and WebKit also a missing file. Firefox says
       // nothing about that one, so the answers of the server are heard as well.
       page.on("console", (message) => {
-        if (message.type() === "error") {
-          errors.push(`${message.text()} (${message.location().url})`);
+        const { url } = message.location();
+        if (message.type() === "error" && !isHarmless(message.text(), url, browserName)) {
+          errors.push(`${message.text()} (${url})`);
         }
       });
       page.on("response", (response) => {

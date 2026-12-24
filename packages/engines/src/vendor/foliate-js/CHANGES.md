@@ -1,6 +1,6 @@
 # Our changes to foliate-js
 
-Twenty-one changes in 44 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
+Twenty-one changes in 45 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
 `docs/adr/002-how-a-page-of-a-book-is-shown.md`. The other six came with W1-19: `one-frame`, `width-before-count`,
 `fit-before-count`, `height-of-a-picture`, `page-of-a-box` and `no-swipe`. Each change has a name, a reason, and what it takes
 away (`-`) and puts in (`+`). `pnpm copied:write` makes them from top to bottom in the untouched files of `original/`, and
@@ -129,6 +129,15 @@ And the layout inside the frame of one chapter:
      expand() {
 +        if (!this.document?.documentElement) return
          const { documentElement } = this.document
+```
+
+Firefox tells the page of a change of the selection when its frame is gone, and a page without a window has no selection:
+
+```diff
+                 const sel = doc.getSelection()
+-                if (!sel.rangeCount) return
++                if (!sel?.rangeCount) return
+                 if (isPointerSelecting && sel.type === 'Range')
 ```
 
 ### wait-for-the-chapter

@@ -1,6 +1,7 @@
 // The styles of a page in columns: what we set for every book, and how the styles of the book are fitted. The frame is as
 // wide as all pages together, and that is what a browser takes for the window and for a sheet of paper. Its height is that of
 // one page, so `vh` is right as it is. What no style can hold, such as a table of many columns, is made smaller in fit-boxes.ts.
+import { OPENED_TABLE } from "./divide-tables.ts";
 
 /** The width of one page of the window, set on the root of the frame before each layout. */
 export const PAGE_WIDTH = "--page-width";
@@ -12,12 +13,15 @@ const PICTURE_HEIGHT = "var(--picture-height)";
 
 /** Ours that yield to the book, and ours that do not. */
 export const OUR_STYLES: readonly [before: string, after: string] = [
-  // A browser takes the last of the three that it knows. For a picture in a table fit-boxes.ts goes back to `100%`.
+  // A browser takes the last of these that it knows; `-moz-available` is the word of Firefox. For a picture in a table
+  // fit-boxes.ts goes back to `100%`, and WebKit 26 gets it for all of them: held by its own word, a picture gets narrower there
+  // and stays as high as it was.
   // `:where` weighs nothing, so whatever the book says wins. The other side of a picture follows from its shape
   // (`aspect-ratio`, near-pictures.ts), also when it is made narrower.
   `:root { --widest: 100%; }
-  @supports (max-width: -webkit-fill-available) { :root { --widest: -webkit-fill-available; } }
-  @supports (max-width: stretch) { :root { --widest: stretch; } }
+  @supports (max-width: -webkit-fill-available) { :root { --widest: -webkit-fill-available; } img, svg { --widest: 100%; } }
+  @supports (max-width: -moz-available) { :root { --widest: -moz-available; } }
+  @supports (max-width: stretch) { :root, img, svg { --widest: stretch; } }
   :where(img[width][height]) { height: auto; }
   :where(body *) { max-width: ${WIDEST}; }
   :where(img, svg) { max-height: ${PICTURE_HEIGHT}; }`,
@@ -39,6 +43,7 @@ export const OUR_STYLES: readonly [before: string, after: string] = [
   pre { height: auto !important; white-space: pre-wrap !important; }
   pre, td, th { overflow-wrap: anywhere !important; }
   thead, tbody, tfoot { height: auto !important; min-height: 0 !important; }
+  ${OPENED_TABLE}
   }`,
 ];
 

@@ -2,7 +2,7 @@
 // stays as the book has it.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { chapterOf, dotFiles, numbered, showChapter, wordsFrom } from "./made-up-chapter.ts";
+import { chapterOf, dotFiles, showChapter, wordsFrom } from "./made-up-chapter.ts";
 import { openPage } from "./open-page.ts";
 
 test.use({ viewport: { width: 412, height: 915 } });
@@ -74,6 +74,68 @@ for (const style of UNDIVIDED) {
     expect(shown.flat()).toEqual(Array.from({ length: 1_501 }, (_, word) => String(word)));
   });
 }
+
+/** Writes the rows of a table with one number in the first cell and many in the second. */
+const rowsOf = (count: number, attributes = ""): string =>
+  Array.from({ length: count }, (_, row) => {
+    const long = wordsFrom(row * 30 + 1, 29);
+    return `<tr ${attributes}><td>${String(row * 30)}</td><td>${long}</td></tr>`;
+  }).join("");
+
+/** Tables with the words from 0 to 1499, which Firefox puts on one page, however high they are. */
+const HIGH = [
+  `<table><tr><td>${wordsFrom(0, 1_500)}</td></tr></table>`,
+  `<table><tr><td><table><tr><td>${wordsFrom(0, 1_500)}</td></tr></table></td></tr></table>`,
+  `<table>${rowsOf(50)}</table>`,
+  // For a table these heights are the least that it has, and for another box they would be all.
+  `<table height="99" style="height: 99px">${rowsOf(50, 'height="9" style="height: 9px"')}</table>`,
+  `<div style="display: table"><p style="display: table-cell">${wordsFrom(0, 1_500)}</p></div>`,
+  // The table inside becomes higher than the page only once the one around it is opened.
+  `<table width="50%" height="1000"><tr><td><table><tr><td>${wordsFrom(0, 900)}</td><td width="50%"></td></tr></table></td></tr>
+    <tr><td><table width="900"><tr><td></td></tr></table></td></tr></table><p>${wordsFrom(900, 600)}</p>`,
+  `<table><caption>${wordsFrom(0, 1_499)}</caption><tr><td>1499</td></tr></table>`,
+];
+
+test("a table that is higher than the page is seen to its end", async ({ page }) => {
+  for (const high of HIGH) {
+    await showChapter(page, chapterOf(`${high}<p>1500</p>`));
+    const shown = await page.evaluate(() => window.bookPages.walk());
+    // In a row that goes on over the page the second cell begins before the first one ends, so the order is not asked for.
+    const words = shown.flat().map(Number);
+    expect(
+      words.toSorted((one, other) => one - other),
+      high,
+    ).toEqual(Array.from({ length: 1_501 }, (_, word) => word));
+    expect(shown.at(-1), high).toContain("1500"); // it stands behind the box, and not on it
+  }
+});
+
+test("a long table keeps its columns, also beside a cell that reaches over two rows", async ({
+  page,
+}) => {
+  // The cells stand in the direction of the table. That of a row or of a cell is only for the text in it.
+  for (const [direction, inside] of [
+    ["ltr", "ltr"],
+    ["rtl", "rtl"],
+    ["ltr", "rtl"],
+  ] as const) {
+    const merged = '<tr><td rowspan="2">a</td><td>b</td></tr><tr><td class="second">c</td></tr>';
+    const rows = `<tbody dir="${inside}">${rowsOf(50)}${merged}</tbody>`;
+    const table = `<table dir="${direction}">${rows}</table>`;
+    await showChapter(page, chapterOf(table));
+    const starts = await page.evaluate(() => {
+      const width = document.querySelector("foliate-paginator")?.size ?? 0;
+      const cells = window.bookPages
+        .shownPage()
+        .querySelectorAll("td + td:not([rowspan]), .second");
+      return [...cells].flatMap((cell) =>
+        [...cell.getClientRects()].map(({ left }) => left % width),
+      );
+    });
+    expect(starts.length).toBeGreaterThan(50);
+    expect(Math.max(...starts) - Math.min(...starts), `${direction}, ${inside}`).toBeLessThan(1);
+  }
+});
 
 test("a box that hides its end by a style of its own is seen to it", async ({ page }) => {
   const style = "overflow: hidden !important; max-height: 900px !important";
@@ -183,7 +245,8 @@ test("a picture is as high as the book wants, and never higher than a page", asy
 });
 
 test("a table that was made smaller grows again with the window", async ({ page }) => {
-  const table = `<table><tr>${"<td>c</td>".repeat(60)}</tr></table>`;
+  // Too wide for the narrow page and not for the wide one, whatever letters a browser has.
+  const table = `<table><tr>${"<td>c</td>".repeat(42)}</tr></table>`;
   await showChapter(page, chapterOf(table));
   const zoom = async () => (await zoomsOf(page, "table"))[0];
   expect(Number(await zoom())).toBeLessThan(1);
@@ -191,38 +254,34 @@ test("a table that was made smaller grows again with the window", async ({ page 
   await expect.poll(zoom).toBe("");
 });
 
-test("lengths by the window and breaks of paper mean one page, in the sheets and in the elements", async ({
-  page,
-}) => {
-  const long = numbered(1_000);
-  const styled = `<p class="wide">sheet</p><p style="font-size: 5vw">element</p>
-    <h2 class="new">sheet</h2><h2 style="page-break-before: always">element</h2>`;
-  await showChapter(
-    page,
-    long
-      .replace(
-        "</head>",
-        "<style>.wide { font-size: 5vw } .new { break-before: page }</style></head>",
-      )
-      .replace("</body>", `${styled}</body>`),
-  );
-  const { pageWidth, sizes, pages } = await page.evaluate(() => {
+test("lengths by the window mean one page, in the sheets and in the elements", async ({ page }) => {
+  const styled = '<p class="wide">sheet</p><p style="font-size: 5vw">element</p>';
+  await showChapter(page, chapterOf(styled, "<style>.wide { font-size: 5vw }</style>"));
+  const { pageWidth, sizes } = await page.evaluate(() => {
     const { body, defaultView } = window.bookPages.shownPage();
     const paginator = document.querySelector("foliate-paginator");
     if (defaultView === null || paginator === null) throw new Error("No book is open.");
-    const listAll = (selector: string) => [...body.querySelectorAll(selector)];
     return {
       pageWidth: paginator.size,
-      sizes: listAll("p")
-        .slice(-2)
-        .map((one) => Number.parseFloat(defaultView.getComputedStyle(one).fontSize)),
-      pages: listAll("p:last-of-type, h2").map((one) =>
-        paginator.pageAt(one.getBoundingClientRect()),
+      sizes: [...body.querySelectorAll("p")].map((one) =>
+        Number.parseFloat(defaultView.getComputedStyle(one).fontSize),
       ),
     };
   });
+  expect(sizes).toHaveLength(2);
   for (const size of sizes) expect(size).toBeCloseTo(pageWidth / 20, 1);
-  const [text = 0] = pages;
-  expect(text).toBeGreaterThan(1);
-  expect(pages).toEqual([text, text + 1, text + 2]);
+});
+
+test("a break of paper begins a page, in the sheets and in the elements", async ({ page }) => {
+  const parts = `<p>text</p><h2 class="new">sheet</h2>
+    <h2 style="page-break-before: always">element</h2>`;
+  await showChapter(page, chapterOf(parts, "<style>.new { break-before: page }</style>"));
+  const pages = await page.evaluate(() => {
+    const paginator = document.querySelector("foliate-paginator");
+    if (paginator === null) throw new Error("No book is open.");
+    return [...window.bookPages.shownPage().body.children].map((one) =>
+      paginator.pageAt(one.getBoundingClientRect()),
+    );
+  });
+  expect(pages).toEqual([1, 2, 3]);
 });

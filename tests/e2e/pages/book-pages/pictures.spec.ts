@@ -30,18 +30,31 @@ interface SeenPicture {
 }
 
 const listPictures = (page: Page): Promise<readonly SeenPicture[]> =>
-  page.evaluate((dotWidth) => {
+  page.evaluate(async (dotWidth) => {
+    // Asked of a picture that stands nowhere: of a drawing on a page WebKit tells the width that it has there.
+    const isDot = async ({ src }: HTMLImageElement): Promise<boolean> => {
+      const alone = new Image();
+      alone.src = src;
+      await alone.decode();
+      return alone.naturalWidth === dotWidth;
+    };
     const paginator = document.querySelector("foliate-paginator");
     if (paginator === null) throw new Error("No book is open.");
     const { size, pages, page: shown } = paginator;
     const { body, images } = window.bookPages.shownPage();
     const isFromRight = getComputedStyle(body).direction === "rtl";
-    return [...images].map((image) => {
+    const seen = [...images].map((image) => {
       const { left, right } = image.getBoundingClientRect();
       const start = isFromRight ? (pages - 2) * size - right : left; // the engine counts an empty page at each end too
-      // One that waits is as wide as its attributes say, and no test here gives a dot its true width.
-      return { on: Math.floor(start / size) + 1 - shown, isDrawn: image.naturalWidth === dotWidth };
+      return { on: Math.floor(start / size) + 1 - shown, image, isLoaded: image.complete };
     });
+    // One that waits is as wide as its attributes say, and no test here gives a dot its true width.
+    return Promise.all(
+      seen.map(async ({ on, image, isLoaded }) => ({
+        on,
+        isDrawn: isLoaded && (await isDot(image)),
+      })),
+    );
   }, DOT_WIDTH);
 
 /** Returns the page of each picture that is drawn, counted from the one that is shown. */
@@ -138,6 +151,22 @@ test("a picture without a size moves no place when it arrives", async ({ page })
   }
   seen.push(...(await page.evaluate(() => window.bookPages.shownWords())));
   expect(seen).toEqual(Array.from({ length: COUNT * 50 }, (_, word) => String(word)));
+});
+
+test("a table that its pictures make higher than the page is seen to its end", async ({ page }) => {
+  const parts = Array.from(
+    { length: 6 },
+    (_, part) => `<p>${wordsFrom(part * 50, 50)}</p><img src="dot-${String(part)}.svg" alt="dot"/>`,
+  );
+  await showChapter(
+    page,
+    chapterOf(`<table><tr><td>${parts.join("")}</td></tr></table>`),
+    dotFiles(6),
+  );
+  await expect.poll(() => listDrawn(page)).toHaveLength(6);
+  const shown = await page.evaluate(() => window.bookPages.walk());
+  expect(shown.length).toBeGreaterThan(1);
+  expect(shown.flat()).toEqual(Array.from({ length: 300 }, (_, word) => String(word)));
 });
 
 test("a picture without a size on the page before is not drawn: it would push the text that he reads", async ({
