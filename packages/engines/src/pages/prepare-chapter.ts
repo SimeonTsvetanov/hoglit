@@ -2,6 +2,7 @@
 import type { ChapterDocument } from "@app/core/contracts";
 import type { ChapterFrameDocument } from "../vendor/foliate-js/paginator.js";
 import { cleanChapter } from "./clean-chapter.ts";
+import { STYLE_OF_TABLES } from "./page-limits.ts";
 
 /** A chapter that only waits for its frame. */
 export interface ReadyChapter {
@@ -28,7 +29,7 @@ export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): Rea
     frame.body.replaceWith(frame.adoptNode(body));
     // The policy refuses a `style` that is written into the page, but not one that a script sets.
     for (const [element, style] of ownStyles) element.style.cssText = style;
-    frame.setBookSheets(styles.map((text) => makeSheet(frame, text)));
+    frame.setBookSheets([...styles, STYLE_OF_TABLES].map((text) => makeSheet(frame, text)));
   };
   return { fill, pictures };
 }

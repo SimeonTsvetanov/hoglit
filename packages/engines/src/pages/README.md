@@ -8,7 +8,7 @@ locked in, with its pictures. Turning pages comes with W1-19, places and the dre
 
 | Wall | Where |
 |---|---|
-| the cleaning: what is not on our lists goes | `clean-chapter.ts`, by `allowed-markup.ts` and `allowed-styles.ts` |
+| the cleaning: what is not on our lists goes | `clean-chapter.ts`, by the lists in `allowed-*.ts` and `page-limits.ts` |
 | the locked frame: it may run no script | the copied paginator, change `no-scripts-in-frame` |
 | the policy: nothing but our own files, and pictures from memory | `app/build/security-policy.ts` |
 
@@ -29,6 +29,7 @@ None: without it no book can be read.
 ## How to extend it
 - **An element or attribute** that books need: its name in `allowed-markup.ts`; a function of a style in `allowed-styles.ts`. It
   may run nothing and fetch nothing. **A trick:** a line in `cleaning.spec.ts` of `tests/e2e/pages/book-pages`.
+- **A style whose pages never end:** a rule in `page-limits.ts`, and the smallest chapter that shows it in `endless.spec.ts`.
 - **Another input** (a selection, a link): a listener in `pass-on-input.ts`, and a field beside `onTap` in `PagesOptions`.
   What answers a tap by itself, such as `<summary>`: `ANSWERS_ITSELF` there.
 - **More chapters, pieces, near pictures (W1-19):** `open-chapter.ts` hands the paginator one section and draws all pictures.

@@ -1545,3 +1545,19 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   The price: a link or a bookmark to a book opens the shelf, and says that the book is not there, also when it is. The
   browser keeps the state on the device, with the tab. Open: a sentence of its own for a link that names no book.
   Not checked: a tab that a browser restores after it was closed; the history of Safari and Firefox on other devices.
+- 2026-12-24 · Pages without an end, `engine.pages`. Found while W1-23 was built: a table whose padding or border is as high
+  as the page makes Chromium add pages until the memory is full. `<table border="2000">` is enough, and nothing can stop it
+  from outside, because the page, its frame and all our code wait for that one layout. (1) The cleaning limits every element:
+  its padding to 40 % of the shorter side of the page, its borders and the gaps of a table to 10 %, and nothing is pulled up
+  by more than 40 %. (2) Columns of the book's own, `zoom`, `aspect-ratio` and a `display` that makes a part of a table out
+  of something else are left out. (3) `thead`, `tbody` and `tfoot` are always as high as their rows. (4) An old `border` or
+  `cellspacing` has at most two digits.
+  · (1) a rule does not say for which element it is, and any element can be made a table. No ordinary book reaches these
+  limits; one with a larger gap above a title loses a part of the gap, not a letter. (2) no text needs them. (3) a part that
+  holds more than the height it is given never ends.
+  How they were found: more than 500,000 random tables in random styles, laid out in columns as our pages are, and the small
+  ones made as small as they could be. With the final rules the last 77,000 different ones all came to an end. That is no
+  proof: a book made with bad will can perhaps still fill the memory. Then the tab dies and nothing else; W1-28 must not open
+  that book by itself again.
+  Not checked: Firefox and WebKit, where the same tests run on GitHub; Firefox lists the gaps of a table under another name,
+  so there they have no limit. A phone.

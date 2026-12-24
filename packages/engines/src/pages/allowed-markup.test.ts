@@ -37,6 +37,10 @@ describe("isAllowedAttribute", () => {
     [element("img"), "alt", "Sofia (1914) \\ a street"], // a text, although it looks like a style
     [element("rect", SVG), "fill", "url(#sky)"],
     [element("mo", MATH), "open", "("],
+    [element("table"), "border", ""],
+    [element("table"), "border", "1"],
+    [element("table"), "border", "2px"],
+    [element("table"), "cellspacing", "0"],
   ])("keeps on %o the attribute %s=%s", (owner, name, value) => {
     expect(isAllowedAttribute(owner, { name, value })).toBe(true);
   });
@@ -53,6 +57,10 @@ describe("isAllowedAttribute", () => {
     [element("rect", SVG), "fill", "url(https://hostile.invalid)"],
     [element("rect", SVG), "fill", "color-mix(in srgb,".repeat(30)],
     [element("p"), "viewBox", "0 0 1 1"],
+    [element("table"), "border", "100"],
+    [element("table"), "cellspacing", "100"],
+    [element("table"), "border", "+2000"],
+    [element("table"), "border", " 2000"],
     [element("rect", null), "x", "1"],
   ])("takes from %o the attribute %s=%s", (owner, name, value) => {
     expect(isAllowedAttribute(owner, { name, value })).toBe(false);

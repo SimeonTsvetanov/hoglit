@@ -80,6 +80,10 @@ const DROPPED = namesIn(
   "annotation-xml iframe metadata noembed noframes script style template title",
 );
 
+/** Two attributes of a table whose length has to be short, as in `border="1"`. The reason stands in page-limits.ts. */
+const SHORT = namesIn("border cellspacing");
+const SHORT_LENGTH = /^\d{0,2}(?:px)?$/;
+
 /** The two elements that can show a picture of the book: `img`, and `image` in a drawing. */
 const SHOWS_PICTURE = namesIn("img image");
 /** The form that `ChapterDocument` promises for the name of a picture. */
@@ -101,6 +105,7 @@ export function isAllowedAttribute(
 ): boolean {
   if (name === "data-picture") return SHOWS_PICTURE.has(localName) && PICTURE_NAME.test(value);
   if (EVERYWHERE.has(name)) return true;
+  if (SHORT.has(name) && !SHORT_LENGTH.test(value)) return false;
   if (ALLOWED.get(namespaceURI)?.attributes.has(name) !== true) return false;
   // In a drawing these attributes are styles. A colour or a shape can be an address, fill="url(https://…)", and it can stop
   // the browser with its depth.

@@ -2,6 +2,7 @@
 // in a way of writing that the browser reads and we do not.
 import { hasNoAddress } from "./allowed-styles.ts";
 import { isNestedTooDeep } from "./nesting-depth.ts";
+import { limitToPages } from "./page-limits.ts";
 
 /**
  * Returns a style sheet that asks for nothing outside the page.
@@ -43,7 +44,7 @@ function cleanRule(rule: CSSRule): boolean {
   return true;
 }
 
-/** Takes out each declaration that has an address, or that could get one later. */
+/** Takes out each declaration that has an address, or that could get one later, and what no page can hold. */
 function cleanDeclarations(style: CSSStyleDeclaration): void {
   for (const property of [...style]) {
     // A property of the book's own (`--x`) can hold anything, and means nothing without `var()`.
@@ -51,6 +52,7 @@ function cleanDeclarations(style: CSSStyleDeclaration): void {
       style.removeProperty(property);
     }
   }
+  limitToPages(style);
   // Should a browser ever leave a property out of its list, then all of the block goes.
   if (!hasNoAddress(style.cssText)) style.cssText = "";
 }
