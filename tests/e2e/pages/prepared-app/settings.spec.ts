@@ -56,7 +56,7 @@ test("without any section Settings says that there is nothing to set", async ({ 
 test("a build without Settings has no button that leads there", async ({ page }) => {
   await page.goto("/prepared-app/?without=feature.settings#main.shelf");
   await expect(title(page)).toHaveText("Shelf");
-  await expect(page.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("button")).toHaveText(["Add"]);
 });
 
 // On the test page `app`, the only one that can use the release switch: here a module can only be missing from the
