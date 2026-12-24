@@ -59,6 +59,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The disk of the emulator needs more room than this computer has left. Its kits for C++ take gigabytes, and we have no C++.
+      - run: sudo rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" && df -h /
       - run: android/try-on-emulator.sh
         timeout-minutes: 15
       # After the emulator, and also when that has found something: so one run tells all that is wrong.

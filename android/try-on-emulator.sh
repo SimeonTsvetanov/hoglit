@@ -12,10 +12,14 @@ mkdir -p "$ANDROID_AVD_HOME"
 
 yes | "$TOOLS/sdkmanager" --install "$IMAGE" emulator platform-tools >/dev/null || true # `yes` ends with an error of its own
 echo no | "$TOOLS/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_7
-# Its own disk of six gigabytes does not fit on the computer of GitHub. The last line of the file wins.
-echo "disk.dataPartition.size=3G" >>"$ANDROID_AVD_HOME/phone.avd/config.ini"
+# Its own disk has six gigabytes, and three are enough for this. The first line of the file wins, so the old one goes.
+sed -i -e '/^disk.dataPartition.size/d' -e '1i disk.dataPartition.size=3G' "$ANDROID_AVD_HOME/phone.avd/config.ini"
+df -h "$ANDROID_AVD_HOME"
 "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone # or it stops here, and not after five minutes of waiting
 "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect &
+readonly EMULATOR=$!
+sleep 20
+kill -0 "$EMULATOR" || { echo "The emulator has ended by itself. Its reason stands above." && exit 1; }
 
 readonly ADB="$ANDROID_HOME/platform-tools/adb"
 timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
