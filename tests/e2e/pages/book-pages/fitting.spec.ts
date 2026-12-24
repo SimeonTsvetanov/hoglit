@@ -1,8 +1,8 @@
-// The styles of a book on pages that are columns: nothing reaches out of its page, nothing is cut off, and what fits already
-// stays as the book has it.
+// The styles of a book on pages that are columns: nothing reaches out of its page, and what fits already stays as the book has
+// it. What is higher than a page is in dividing.spec.ts.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { chapterOf, dotFiles, showChapter, wordsFrom } from "./made-up-chapter.ts";
+import { chapterOf, dotFiles, showChapter } from "./made-up-chapter.ts";
 import { openPage } from "./open-page.ts";
 
 test.use({ viewport: { width: 412, height: 915 } });
@@ -17,6 +17,7 @@ const WIDE = [
   '<div style="width: 100%; padding: 30px"><div style="width: 100%; margin: 0 20px">one two</div></div>',
   // Limits of the book that leave no room for the margins of the box itself.
   '<style>img { max-width: 100%; margin: 0 1em }</style><img src="dot-0.svg" width="900" height="600" alt="dot"/>',
+  '<img style="max-width: 300px; margin: 0 5em" src="dot-0.svg" width="900" height="600" alt="dot"/>',
   '<figure style="width: 100%; max-width: 100%; margin: 1em 40px">one</figure>',
   '<div style="width: 600px; max-width: none; margin: 0 30px">one</div>',
   '<div style="min-width: 700px">one</div>',
@@ -50,106 +51,6 @@ test("a table, a box or a line that is wider than the page stays inside it", asy
     });
     expect(outside, wide).toEqual([]);
   }
-});
-
-/** Styles that make one box of all the text, in ways in which a browser divides none between two pages. */
-const UNDIVIDED = [
-  "div { overflow: auto }",
-  "div { overflow: hidden; max-height: 900px }",
-  ":root :first-child { overflow: hidden !important; max-height: 900px !important }",
-  "body { overflow-x: hidden }",
-  "div { display: inline-block; width: 100% }",
-  "div { display: inline-table }",
-];
-
-for (const style of UNDIVIDED) {
-  test(`a box that is higher than the page is seen to its end: ${style}`, async ({ page }) => {
-    const text = Array.from({ length: 30 }, (_, part) => `<p>${wordsFrom(part * 50, 50)}</p>`);
-    // What stands behind the box would lie on its text if the box ended too early.
-    const chapter = chapterOf(`<div>${text.join("")}</div>1500`, `<style>${style}</style>`);
-    await showChapter(page, chapter);
-    // The box becomes one that can be divided once it is laid out.
-    const shown = await page.evaluate(() => window.bookPages.walk());
-    expect(shown.length).toBeGreaterThan(2);
-    expect(shown.flat()).toEqual(Array.from({ length: 1_501 }, (_, word) => String(word)));
-  });
-}
-
-/** Writes the rows of a table with one number in the first cell and many in the second. */
-const rowsOf = (count: number, attributes = ""): string =>
-  Array.from({ length: count }, (_, row) => {
-    const long = wordsFrom(row * 30 + 1, 29);
-    return `<tr ${attributes}><td>${String(row * 30)}</td><td>${long}</td></tr>`;
-  }).join("");
-
-/** Tables with the words from 0 to 1499, which Firefox puts on one page, however high they are. */
-const HIGH = [
-  `<table><tr><td>${wordsFrom(0, 1_500)}</td></tr></table>`,
-  `<table><tr><td><table><tr><td>${wordsFrom(0, 1_500)}</td></tr></table></td></tr></table>`,
-  `<table>${rowsOf(50)}</table>`,
-  // For a table these heights are the least that it has, and for another box they would be all.
-  `<table height="99" style="height: 99px">${rowsOf(50, 'height="9" style="height: 9px"')}</table>`,
-  `<div style="display: table"><p style="display: table-cell">${wordsFrom(0, 1_500)}</p></div>`,
-  // The table inside becomes higher than the page only once the one around it is opened.
-  `<table width="50%" height="1000"><tr><td><table><tr><td>${wordsFrom(0, 900)}</td><td width="50%"></td></tr></table></td></tr>
-    <tr><td><table width="900"><tr><td></td></tr></table></td></tr></table><p>${wordsFrom(900, 600)}</p>`,
-  `<table><caption>${wordsFrom(0, 1_499)}</caption><tr><td>1499</td></tr></table>`,
-];
-
-test("a table that is higher than the page is seen to its end", async ({ page }) => {
-  for (const high of HIGH) {
-    await showChapter(page, chapterOf(`${high}<p>1500</p>`));
-    const shown = await page.evaluate(() => window.bookPages.walk());
-    // In a row that goes on over the page the second cell begins before the first one ends, so the order is not asked for.
-    const words = shown.flat().map(Number);
-    expect(
-      words.toSorted((one, other) => one - other),
-      high,
-    ).toEqual(Array.from({ length: 1_501 }, (_, word) => word));
-    expect(shown.at(-1), high).toContain("1500"); // it stands behind the box, and not on it
-  }
-});
-
-test("a long table keeps its columns, also beside a cell that reaches over two rows", async ({
-  page,
-}) => {
-  // The cells stand in the direction of the table. That of a row or of a cell is only for the text in it.
-  for (const [direction, inside] of [
-    ["ltr", "ltr"],
-    ["rtl", "rtl"],
-    ["ltr", "rtl"],
-  ] as const) {
-    const merged = '<tr><td rowspan="2">a</td><td>b</td></tr><tr><td class="second">c</td></tr>';
-    const rows = `<tbody dir="${inside}">${rowsOf(50)}${merged}</tbody>`;
-    const table = `<table dir="${direction}">${rows}</table>`;
-    await showChapter(page, chapterOf(table));
-    const starts = await page.evaluate(() => {
-      const width = document.querySelector("foliate-paginator")?.size ?? 0;
-      const cells = window.bookPages
-        .shownPage()
-        .querySelectorAll("td + td:not([rowspan]), .second");
-      return [...cells].flatMap((cell) =>
-        [...cell.getClientRects()].map(({ left }) => left % width),
-      );
-    });
-    expect(starts.length).toBeGreaterThan(50);
-    expect(Math.max(...starts) - Math.min(...starts), `${direction}, ${inside}`).toBeLessThan(1);
-  }
-});
-
-test("a box that hides its end by a style of its own is seen to it", async ({ page }) => {
-  const style = "overflow: hidden !important; max-height: 900px !important";
-  await showChapter(page, chapterOf(`<div style="${style}"><p>${wordsFrom(0, 900)}</p></div>`));
-  const shown = await page.evaluate(() => window.bookPages.walk());
-  expect(shown.flat()).toHaveLength(900);
-});
-
-test("a long program that scrolls in the book is seen to its end", async ({ page }) => {
-  const lines = Array.from({ length: 150 }, (_, line) => String(line)).join("\n");
-  const style = "<style>pre { overflow: auto; height: 200px }</style>";
-  await showChapter(page, chapterOf(`<pre>${lines}</pre><p>150</p>`, style));
-  const shown = await page.evaluate(() => window.bookPages.walk());
-  expect(shown.flat()).toEqual(Array.from({ length: 151 }, (_, line) => String(line)));
 });
 
 /** Returns the width of each element that a selector finds. */
@@ -210,6 +111,40 @@ test("a picture in a table gets narrower with its column, and the text beside it
   }
 });
 
+test("a picture whose margins are too wide for the page gets narrower, and is always there", async ({
+  page,
+}) => {
+  for (const [sheet, style, width] of [
+    ["", "max-width: 100px; margin-right: 300px", 100], // it fits, and where its margin ends nobody sees
+    ["p { text-indent: 150px }", "max-width: 100px; margin-left: 150px", 100],
+    ["", "max-width: 300px; margin: 0 5em", 194],
+    // Together the margins are wider than the text, 354. The picture keeps a quarter of that.
+    ["", "max-width: 300px; margin: 0 12em", 89],
+    ["", "max-width: 300px; margin: 0 60%", 89],
+    ["body { direction: rtl }", "max-width: 300px; margin: 0 12em", 89],
+  ] as const) {
+    const picture = `<img style="${style}" src="dot-0.svg" width="900" height="600" alt="dot"/>`;
+    await showChapter(page, chapterOf(`<p>${picture}</p>`, `<style>${sheet}</style>`), dotFiles(1));
+    const [found = 0] = await widthsOf(page, "img");
+    expect(Math.round(found), `${sheet} ${style}`).toBe(width);
+    const pages = await page.evaluate(() => document.querySelector("foliate-paginator")?.pages);
+    expect(pages, `${sheet} ${style}`).toBe(3); // one, and the engine counts an empty one at each end
+  }
+});
+
+test("a table in one that was made smaller is not made smaller once more", async ({ page }) => {
+  const cell = (content: string) => `<td style="padding: 0 12px">${content}</td>`;
+  const inner = `<table><tr>${"<td>word</td>".repeat(6)}</tr></table>`;
+  const table = `<table><tr>${cell("ccccc").repeat(11)}${cell(inner)}</tr></table>`;
+  await showChapter(page, chapterOf(`<p>text</p>${table}`));
+  const [outerZoom, innerZoom] = await zoomsOf(page, "table");
+  expect(Number(outerZoom)).toBeLessThan(1);
+  expect(innerZoom).toBe("");
+  // And no smaller than it has to be.
+  const [[text = 0], [outer = 0]] = [await widthsOf(page, "p"), await widthsOf(page, "table")];
+  expect(outer / text).toBeGreaterThan(0.98);
+});
+
 test("of a wide table inside another one only the inner one is made smaller", async ({ page }) => {
   const inner = `<table class="inner"><tr>${"<td>c</td>".repeat(80)}</tr></table>`;
   await showChapter(page, chapterOf(`<table><tr><td>${inner}</td></tr></table>`));
@@ -252,6 +187,18 @@ test("a table that was made smaller grows again with the window", async ({ page 
   expect(Number(await zoom())).toBeLessThan(1);
   await page.setViewportSize({ width: 1_300, height: 915 });
   await expect.poll(zoom).toBe("");
+});
+
+test("a formula that was made smaller twice grows again with the window", async ({ page }) => {
+  // Its spaces do not get narrower as fast as its letters, so in Firefox once is not enough.
+  const signs = "<mi>x</mi><mo>+</mo>".repeat(40);
+  const formula = `<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow>${signs}<mi>x</mi></mrow></math>`;
+  await showChapter(page, chapterOf(`<p>${formula}</p>`));
+  const zoom = async () => Number((await zoomsOf(page, "math"))[0] ?? 0) || 1;
+  const small = await zoom();
+  expect(small).toBeLessThan(1);
+  await page.setViewportSize({ width: 2_600, height: 915 });
+  await expect.poll(zoom).toBeGreaterThan(1.5 * small);
 });
 
 test("lengths by the window mean one page, in the sheets and in the elements", async ({ page }) => {

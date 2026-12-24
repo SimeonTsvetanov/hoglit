@@ -20,6 +20,7 @@ describe("judgeElement", () => {
     ["title", HTML, "drop"],
     ["script", HTML, "drop"],
     ["script", SVG, "drop"],
+    ["form", HTML, "unwrap"], // never another verdict: its fields can take the place of the names that are asked for here
     ["object", HTML, "unwrap"], // what stands in it is there for a reader who cannot see the object
     ["use", SVG, "unwrap"],
     ["p", SVG, "unwrap"], // because it is no paragraph there

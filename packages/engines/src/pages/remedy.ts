@@ -1,11 +1,12 @@
-// The one way in which a box that does not fit gets a style of ours. What needs one is found in fit-boxes.ts and in
-// divide-tables.ts.
+// Sets a style of ours on one element so that it wins over everything else, and can take it back. fit-boxes.ts and
+// divide-tables.ts say which element needs one.
 import type { StyledElement } from "./cleaning/clean-chapter.ts";
 
-/** What does not fit, and the style that makes it. */
+/** An element that does not fit, and the style that makes it fit. */
 export interface Remedy {
   readonly element: StyledElement;
-  readonly property: "zoom" | "display" | "max-width";
+  /** No shorthand such as `margin`: its old value could not be read back when the book has set only a part of it. */
+  readonly property: "zoom" | "display" | "width" | "max-width" | "margin-left" | "margin-right";
   readonly value: string;
 }
 

@@ -87,7 +87,13 @@ const SHOWS_PICTURE = namesIn("img image");
 /** The form that `ChapterDocument` promises for the name of a picture. */
 const PICTURE_NAME = /^[\w-]+$/;
 
-/** Decides about an element: it stays, or it goes and leaves its content, or it goes with its content. */
+/**
+ * Decides about an element: it stays, or it goes and leaves its content, or it goes with its content.
+ *
+ * @remarks
+ * A field of a form can take the place of these two names: `<input name="localName">`. The form then counts as unknown, which
+ * is what it is. So keep `form` off both lists.
+ */
 export function judgeElement({
   namespaceURI,
   localName,

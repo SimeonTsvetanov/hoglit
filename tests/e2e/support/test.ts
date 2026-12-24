@@ -4,8 +4,9 @@ import { findException, isHarmless } from "./exceptions.ts";
 
 /**
  * Playwright's `test`, which also fails when the page itself complains: an error in the console, an error that nobody
- * caught, a file that did not load, or something that the security policy refused. A page that a test opens by itself, with
- * `context.newPage()`, is not watched.
+ * caught, a file that did not load, or something that the security policy refused. An error on the list
+ * `HARMLESS_COMPLAINTS` of ./exceptions.ts does not count. A page that a test opens by itself, with `context.newPage()`, is
+ * not watched.
  *
  * A test on the list of ./exceptions.ts has to fail in the browsers named there, or is left out where it hangs.
  */

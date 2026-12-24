@@ -37,11 +37,14 @@ export function cleanChapter({ html, styles }: ChapterDocument): CleanChapter {
   // An old page can have a <frameset> in the place of its body. There is nothing to read in one.
   const body = found instanceof HTMLBodyElement ? found : document.createElement("body");
   const ownStyles = new Map<StyledElement, string>();
+  // One for all of them: the browser corrects each range that it knows at every change, so with one for each element a long
+  // chapter would take minutes.
+  const range = document.createRange();
   // The list does not change while elements go, and it needs no recursion: a hostile chapter can be nested very deep.
   for (const element of [body, ...body.querySelectorAll<StyledElement>("*")]) {
     const verdict = judgeElement(element);
     if (verdict === "drop") element.remove();
-    if (verdict === "unwrap") unwrap(element);
+    if (verdict === "unwrap") unwrap(element, range);
     if (verdict !== "keep") continue;
     const language = languageOf(element);
     if (language !== "") element.setAttribute("lang", language);
@@ -79,8 +82,7 @@ function languageOf(element: Element): string {
  * Takes an element away and leaves what stood in it. It asks nothing of the element itself: in a form a field with the name
  * `before` takes the place of that method.
  */
-function unwrap(element: Element): void {
-  const range = document.createRange();
+function unwrap(element: Element, range: Range): void {
   range.selectNodeContents(element);
   const content = range.extractContents();
   range.selectNode(element);

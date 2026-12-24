@@ -256,6 +256,31 @@ test("a part that the reader opens is seen to its end, also by a turn at the sam
   expect(shown.flat()).toEqual(Array.from({ length: 1_001 }, (_, word) => String(word)));
 });
 
+test("a turn counts the pages anew only when the text has grown", async ({ page }) => {
+  await showChapter(page, numbered(6_000));
+  const counts = await page.evaluate(async () => {
+    const paginator = document.querySelector("foliate-paginator");
+    if (paginator === null) throw new Error("No book is open.");
+    let measured = 0;
+    const measure = paginator.measure.bind(paginator);
+    paginator.measure = () => {
+      measured += 1;
+      measure();
+    };
+    const counts: number[] = [];
+    const turnTwice = async (): Promise<void> => {
+      for (let count = 0; count < 2; count += 1) await window.bookPages.turn("forward");
+      counts.push(measured);
+    };
+    await turnTwice();
+    const [first] = window.bookPages.shownPage().body.children;
+    first?.append(" more".repeat(3_000));
+    await turnTwice();
+    return counts;
+  });
+  expect(counts).toEqual([0, 1]);
+});
+
 test("a page that rests asks for no frame and starts no timer", async ({ page }) => {
   await openBook(page, readSampleFiles(LONG_BOOK));
   await turn(page);

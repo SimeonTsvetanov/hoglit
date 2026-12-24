@@ -3,6 +3,9 @@
 // A test on this list still runs and has to fail. When it passes one day, because the browser has learned it, it turns red
 // until its line is gone: ./test.ts does that. Only one that hangs does not run, because it would use up its whole time.
 // ./exceptions.test.ts refuses a line that names no test.
+//
+// Below it stands what a browser writes into the console although nothing is wrong. Nobody is told when such a line is no
+// longer needed, so look at each of them with a new version of its browser.
 import type { Browser, OtherBrowser } from "./run-settings.ts";
 
 /** One test that some browsers cannot pass. */
@@ -16,7 +19,7 @@ interface Exception {
   readonly hangs?: true;
 }
 
-/** The list. */
+/** The first list: tests. */
 export const EXCEPTIONS: readonly Exception[] = [
   {
     test: "a picture dragged out of the page is refused, and hovers until it is let go",
@@ -94,8 +97,8 @@ interface HarmlessComplaint {
   readonly reason: string;
 }
 
-/** The list. Keep it as short as it is: what stands here is heard in no test of that page any more. */
-export const HARMLESS_COMPLAINTS: readonly HarmlessComplaint[] = [
+/** The second list: complaints. Keep it as short as it is: what stands here is heard in no test of that page any more. */
+const HARMLESS_COMPLAINTS: readonly HarmlessComplaint[] = [
   {
     browser: "webkit",
     page: "/book-pages/",
@@ -107,7 +110,7 @@ export const HARMLESS_COMPLAINTS: readonly HarmlessComplaint[] = [
   },
 ];
 
-/** Tells whether an error in the console is one of {@link HARMLESS_COMPLAINTS}. */
+/** Tells whether an error in the console is on the list `HARMLESS_COMPLAINTS`. */
 export function isHarmless(text: string, address: string, browser: Browser): boolean {
   return HARMLESS_COMPLAINTS.some(
     (one) => one.browser === browser && address.endsWith(one.page) && one.text.test(text),

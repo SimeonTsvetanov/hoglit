@@ -1588,9 +1588,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   of the page or larger; a `max-height` in % counts as the height of the page; text behind a box of a fixed height that
   scrolls in the book can lie on its end; a picture whose file has another size than its attributes moves the text when the
   styles of the book take no notice of them (`width: auto`). Only in Firefox: no page begins where a style of the book asks
-  for one (its bug 1675322), and in a table that is higher than a page the space between two rows is lost, and a cell that
-  reaches over several rows makes the first of them as high as itself. In Firefox 125, which has no `zoom`, a table that is
-  too wide reaches over the next page, and at the end of a chapter its right side is not seen.
+  for one (its bug 1675322). In a table that is higher than a page the space between two rows is lost, a cell that reaches
+  over several rows makes the first of them as high as itself, and cells that stand in no row stand below each other. A turn
+  at the very moment at which text in a table grows can pass over some of it; turning back shows it. In Firefox 125, which
+  has no `zoom`, a table that is too wide reaches over the next page, and at the end of a chapter its right side is not seen.
+  In Firefox and Chromium a picture for which the book sets no `max-width` disappears when its margins together are wider
+  than the page.
 - 2026-12-24 · W1-27, the shelf with books. (1) Covers stay as the file gives them; the import makes no small ones. (2) The
   shelf is built 24 books at a time, and a cover is opened when it is less than a window away. No `content-visibility`.
   (3) Below a cover stands only how far it is read, as drawn: "New", per cent, "Finished", and "Started" while nobody has
@@ -1628,15 +1631,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the part does not load, each file is refused with a sentence that says so, and nothing is written. (3) the time was 42 ms on
   the computer of GitHub and 15 to 29 here, against 68 to 82 with all 500 drawn again: no limit fits both computers.
 - 2026-12-24 · `engine.pages` in Firefox and WebKit, a repair of W1-19 after GitHub ran its tests there. What was lost
-  there is repaired for every browser, by what a browser can do and never by its name. (1) A table that is higher than a
-  page and was not divided gets its rows as boxes of their own. (2) Each turn looks whether the text has grown since its
-  pages were counted. (3) The cleaning asks every element and page by a way that no name in the book can take. (4) An error
-  of the console can be called harmless, for one browser and one test page, with its reason
+  there is repaired for every browser, by what a browser can do and never by its name. (1) A table that reaches below its
+  page gets its rows as boxes of their own, as wide as they were. It need not be a `<table>`: a row or a cell that stands in
+  none counts too. (2) Each turn looks whether the text has grown since its pages were counted. (3) The cleaning asks a page
+  for its parts, and takes a form away, by a way that no name in the book can take. (4) No style of a book changes slowly
+  (`transition`). (5) An error of the console can be called harmless, for one browser and one test page, with its reason
   (`tests/e2e/support/exceptions.ts`); one is.
-  · (1) Firefox 162 divides no table: the reader saw its first page and nothing of the rest. (2) Firefox does not tell a
-  page in a frame that its text has grown (its bug 1832939), so the last pages were lost once a picture came late. (3)
+  · (1) Firefox 162 divides no table: the reader saw its first page and nothing of the rest. `table { display: block }` and
+  `tr { display: block }`, usual for narrow screens, leave rows and cells without a table. (2) Firefox does not tell a page
+  in a frame that its text has grown (its bug 1832939), so the last pages were lost once a picture came late. (3)
   `<img name="body">` hides the body of the page there, and `<input name="before">` in a form broke the cleaning in
-  Chromium too. (4) WebKit complains of each `style` in a chapter that is only read.
+  Chromium too. (4) The pages are counted at once: with `* { transition: all 9s allow-discrete }` Chromium lost most of a
+  chapter. (5) WebKit complains of each `style` in a chapter that is only read.
   Still lost in Firefox, seen only in tables made by chance: text that is longer than the height the book gives to its
   paragraph in a short table, and a wide table inside a table whose rows run from right to left when it does not itself.
   How it was found out: Firefox 162 and 125 themselves, and WebKitGTK 2.52 in the place of Safari 26. Not checked: Safari

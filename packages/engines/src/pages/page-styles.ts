@@ -59,8 +59,10 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   // A box that scrolls or hides what is too much for it is never divided between two pages: the end of a long one would be
   // seen on none. A box that is wider than the page would reach into the next one. And a part of a table that holds more than
   // the height it is given never ends (cleaning/page-limits.ts).
+  // And a style that changes slowly would be measured on its way, and be another one when the page is read.
   // In a layer, because there our `!important` wins over that of the book, however much its rule weighs.
   `@layer ours {
+  * { transition: none !important; }
   body { width: auto !important; }
   body, body * { min-width: 0 !important; }
   body *:not(img, svg, svg *), body {

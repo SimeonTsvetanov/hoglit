@@ -25,13 +25,10 @@ export function createBoxFitter(): (body: HTMLElement) => void {
     takeBack.push(...boxes.map(applyRemedy));
     // Once more, because the spaces in a formula do not get narrower as fast as its letters.
     if (boxes.length > 0) takeBack.push(...findBoxes(body, view).map(applyRemedy));
-    // The height last, because a box that was made smaller is less high too.
-    // And until nothing is left to open: a table in one that was opened can have become higher by that.
-    let opened = divideTables(body, view);
-    while (opened.length > 0) {
-      takeBack.push(...opened);
-      opened = divideTables(body, view);
-    }
+    // The height last, because a box that was made smaller is less high too. Again until nothing is found: a table that stands
+    // in another one is found once that is opened.
+    const open = () => divideTables(body, view);
+    for (let opened = open(); opened.length > 0; opened = open()) takeBack.push(...opened);
   };
 }
 
@@ -56,16 +53,15 @@ function findPictures(body: HTMLElement, view: Window): readonly Remedy[] {
     if (around === null || around === body) return false;
     return RIGID.test(view.getComputedStyle(around).display) || isInRigid(around);
   };
-  const isFromRight = isReadFromRight(body, view);
-  const roomFor = measureRoom(body, isFromRight);
+  const roomFor = measureRoom(body, isReadFromRight(body, view));
   return [...body.querySelectorAll<StyledElement>("img, svg:not(svg svg)")].flatMap((element) => {
     const { maxWidth, marginLeft, marginRight } = view.getComputedStyle(element);
     const isShare = /\d/.test(maxWidth);
     if (!isShare && isInRigid(element)) return [{ element, property: "max-width", value: "100%" }];
     const [box] = element.getClientRects();
-    const behind = Number.parseFloat(isFromRight ? marginLeft : marginRight);
-    if (!isShare || box === undefined || box.width + behind <= roomFor(box) + 1) return [];
-    const value = `min(${maxWidth}, 100% - ${marginLeft} - ${marginRight})`;
+    if (!isShare || box === undefined || box.width <= roomFor(box) + 1) return [];
+    // Never less than a quarter: margins that were made for a wide page can leave nothing of the picture on a narrow one.
+    const value = `min(${maxWidth}, max(25%, 100% - ${marginLeft} - ${marginRight}))`;
     return [{ element, property: "max-width", value }];
   });
 }
@@ -85,12 +81,11 @@ function findBoxes(body: HTMLElement, view: Window): readonly Remedy[] {
       remedies.push({ element, property: "display", value: display.replace("inline-", "") });
     }
     if (!RIGID.test(display) && element.localName !== "math") continue;
-    const zoom = Number(element.style.zoom) || 1; // ours, from the first time: the cleaning leaves none of the book
     // Its own lengths are told to an element as if nothing had been made smaller.
-    const share = roomFor(box) / Math.max(box.width, element.scrollWidth * zoom);
+    const share = roomFor(box) / Math.max(box.width, element.scrollWidth * measureZoom(element));
     // Less than a hundredth too much is the rounding of the browser.
     if (share >= 0.99) continue;
-    remedies.push({ element, property: "zoom", value: (zoom * share).toFixed(3) });
+    remedies.push({ element, property: "zoom", value: (ownZoomOf(element) * share).toFixed(3) });
   }
   // Where one stands in another, the inner one is what makes the outer one too wide.
   return remedies.filter(
@@ -98,6 +93,20 @@ function findBoxes(body: HTMLElement, view: Window): readonly Remedy[] {
       property === "display" ||
       !remedies.some((other) => other.element !== element && element.contains(other.element)),
   );
+}
+
+/** Returns how much smaller an element has been made itself. It is always our doing: the cleaning leaves no `zoom` of the book. */
+function ownZoomOf({ style }: StyledElement): number {
+  return Number(style.zoom) || 1;
+}
+
+/** Returns how much smaller an element is drawn, by its own zoom and by that of all the boxes around it. */
+function measureZoom(element: StyledElement): number {
+  let zoom = 1;
+  for (let one: Element | null = element; one !== null; one = one.parentElement) {
+    zoom *= ownZoomOf(one as StyledElement); // because around it stands only HTML, or a formula
+  }
+  return zoom;
 }
 
 function isReadFromRight(body: HTMLElement, view: Window): boolean {

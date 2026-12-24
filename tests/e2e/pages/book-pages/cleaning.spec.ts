@@ -244,6 +244,16 @@ test("keeps a style that only calculates, or leads to another part of the page",
   }
 });
 
+test("takes 20,000 unknown elements out of a chapter in a moment", async ({ page }) => {
+  // Word leaves an <o:p> in each paragraph. All go in 0.1 s; with a range for each of them it took longer than 10.
+  const time = await page.evaluate((html) => {
+    const start = performance.now();
+    window.bookPages.clean({ html, styles: [] });
+    return performance.now() - start;
+  }, "<p>a <o:p>b</o:p></p>".repeat(20_000));
+  expect(time).toBeLessThan(2_000);
+});
+
 test("changes no letter in any chapter of a sound book", async ({ page }) => {
   for (const book of SOUND_BOOKS) {
     const files = readSampleFiles(book);
