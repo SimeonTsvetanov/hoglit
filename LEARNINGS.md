@@ -46,3 +46,13 @@ goes to the forge through `/learn`, with his approval.
   night; the depth of review is a choice that is told with its price, and it is asked again when hours pass without a result
 - Evidence: `docs/DECISIONS.md`, 2026-12-24, "Speed before completeness", with the hours measured
 - Scope guess: general
+
+## L-2026-12-24-02 · A new screen is held against the forge's own rules before it is published
+- Said by the owner on his phone: the movement of sheets does strange things; no X, no tap beside, no blur behind; the menu is
+  plain; a square cover has another size; "do not forget everything from the forge that we have, as in Quizmage"
+- What went wrong: the rules were there (design: ui-patterns §4, §5, moni-taste), and no builder read them. The movement was only
+  tested for its end ("the sheet is gone"), never looked at: a closed sheet rose again, and an open one jumped
+- Expected: a brief for a builder names the forge chapters; what moves is filmed frame by frame and looked at before publishing;
+  each control is held against ui-patterns
+- Evidence: `docs/DECISIONS.md`, 2026-12-24, "What lies over a screen"; `tests/e2e/pages/reader/movement.spec.ts`
+- Scope guess: general

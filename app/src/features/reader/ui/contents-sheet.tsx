@@ -2,7 +2,7 @@
 import type { ContentsEntry, Outline } from "@app/core/contracts";
 import { findEntryAt, measureEntries } from "@app/core/sessions";
 import { type ReactNode, type Ref, useEffect, useMemo, useRef } from "react";
-import { closeScreen, type PartProps, Screen, useBookId } from "../../../shell/layers/index.ts";
+import { closeScreen, type PartProps, Sheet, useBookId } from "../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { toMinutes } from "../describe-position.ts";
 import { type NestedEntry, nestEntries } from "../nest-entries.ts";
@@ -23,13 +23,13 @@ export function ContentsSheet({ context }: PartProps): ReactNode {
     if (hasPage) current.current?.scrollIntoView({ block: "center" });
   }, [hasPage]);
   return (
-    <Screen title={say("contents")}>
+    <Sheet title={say("contents")} isTall>
       {page === undefined || bookId === undefined ? (
         <p>{say("contents.noBook")}</p>
       ) : (
         <Chapters context={context} bookId={bookId} page={page} current={current} />
       )}
-    </Screen>
+    </Sheet>
   );
 }
 

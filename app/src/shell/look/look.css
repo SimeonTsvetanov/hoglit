@@ -3,8 +3,10 @@
 @import "./looks/dusk.css";
 @import "./fonts.css";
 @import "./ui/button.css";
+@import "./ui/icon.css";
 @import "./ui/page-colours.css";
 @import "./ui/section.css";
+@import "./ui/segments.css";
 @import "./ui/text-link.css";
 @import "./ui/water.css";
 

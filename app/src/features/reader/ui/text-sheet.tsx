@@ -28,7 +28,7 @@ export function TextSheet({ context }: PartProps): ReactNode {
   const inUse = useTextSettings(context, useBookId());
   const isWide = useHasTwoPages();
   return (
-    <Sheet title={say("text.title")}>
+    <Sheet title={say("text.title")} showsBehind>
       {inUse && (
         <div className="reader-text">
           <Choices settings={inUse.settings} choose={inUse.choose} />

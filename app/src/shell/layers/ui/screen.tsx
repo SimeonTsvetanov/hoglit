@@ -1,6 +1,6 @@
 // The frame of a screen. An alert has its own (alert.tsx), and so has the reading screen.
 import { type ReactNode, useId, useState } from "react";
-import { Button } from "../../look/index.ts";
+import { IconButton } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";
 import { useCurrentScreen } from "../current-screen.ts";
 import { HOME_SCREENS } from "../screen-list.ts";
@@ -21,8 +21,8 @@ interface ScreenProps {
 }
 
 /**
- * Draws the frame of a screen: the heading, which gets the focus, the content, which scrolls, and below it a Close
- * button, always within reach of the thumb. A home screen has no Close: it is always there.
+ * Draws the frame of a screen: the heading, which gets the focus, beside it an X that closes, and below them the content,
+ * which scrolls. A home screen has no X: it is always there, and its heading scrolls with the rest.
  *
  * @example
  * export function NotesScreen(): ReactNode {
@@ -42,22 +42,22 @@ export function Screen({ title, hasClose = true, beside, children }: ScreenProps
   const canClose = hasClose && !HOME_SCREENS.includes(name);
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(canClose);
+  const head = (
+    <div className="screen-head">
+      <h1 id={titleId} className="screen-title" tabIndex={-1} ref={first}>
+        {title}
+      </h1>
+      {wasTop && beside}
+      {canClose && <IconButton icon="close" label={say("close")} onClick={close} />}
+    </div>
+  );
   return (
     <section className="screen" aria-labelledby={titleId}>
+      {canClose && <div className="screen-bar">{head}</div>}
       <div className="screen-content">
-        <div className="screen-head">
-          <h1 id={titleId} className="screen-title" tabIndex={-1} ref={first}>
-            {title}
-          </h1>
-          {wasTop && beside}
-        </div>
+        {!canClose && head}
         {children}
       </div>
-      {canClose && (
-        <div className="screen-foot">
-          <Button onClick={close}>{say("close")}</Button>
-        </div>
-      )}
     </section>
   );
 }

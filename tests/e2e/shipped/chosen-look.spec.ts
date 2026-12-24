@@ -17,11 +17,11 @@ test("a fixed look stays at noon, at night and after a restart, from the first p
   await page.clock.setFixedTime(NOON);
   await page.goto("/#main.settings");
   const button = (name: RegExp) => lookSection(page).getByRole("button", { name });
-  await expect(button(/^Automatic/)).toHaveAttribute("aria-pressed", "true");
+  await expect(button(/^Auto/)).toHaveAttribute("aria-pressed", "true");
   await button(/^Dusk/).click();
   await expect(root(page)).toHaveAttribute("data-look", "dusk");
   await expect(button(/^Dusk/)).toHaveAttribute("aria-pressed", "true");
-  await expect(button(/^Automatic/)).toHaveAttribute("aria-pressed", "false");
+  await expect(button(/^Auto/)).toHaveAttribute("aria-pressed", "false");
 
   // The app itself never comes, so only the first script can have shown the look.
   await page.route(/assets\/index-.*\.js/, () => undefined);
@@ -43,6 +43,6 @@ test("a fixed look stays at noon, at night and after a restart, from the first p
   await page.reload();
   await expect(button(/^Glass/)).toHaveAttribute("aria-pressed", "true");
   await expect(root(page)).toHaveAttribute("data-look", "glass");
-  await button(/^Automatic/).click();
+  await button(/^Auto/).click();
   await expect(root(page)).toHaveAttribute("data-look", "dusk");
 });

@@ -1,0 +1,50 @@
+/* The drawings (icon.tsx) and the round button (icon-button.tsx). */
+@layer components {
+  .icon {
+    flex: none;
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2px;
+  }
+
+  .icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--look-alt);
+    color: var(--look-ink);
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      transform: scale(0.9);
+    }
+
+    /* It keeps the focus, but a press does nothing now. */
+    &[aria-disabled="true"] {
+      opacity: 0.7;
+      transform: none;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+}

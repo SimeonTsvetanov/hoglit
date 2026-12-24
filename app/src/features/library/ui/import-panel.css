@@ -39,6 +39,13 @@
     }
   }
 
+  .library-import-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
   .library-import-title {
     margin: 0;
     font: 900 var(--text-lead) / 1.2 var(--look-title-font);

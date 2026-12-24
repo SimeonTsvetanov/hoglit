@@ -33,7 +33,8 @@ function useFocusAtFirst<First extends HTMLElement>(): RefObject<First | null> {
   const focusAtFirst = useEffectEvent(() => {
     // Without a holder it was on the stand-in, which this screen has just replaced: on its Close button, say.
     const isLost = document.activeElement === document.body;
-    if (takesFocus || isLost) ref.current?.focus();
+    // A sheet is still below the edge of the window now: the browser would scroll it into sight, and it would jump.
+    if (takesFocus || isLost) ref.current?.focus({ preventScroll: true });
   });
   useEffect(() => {
     focusAtFirst();

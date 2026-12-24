@@ -32,8 +32,9 @@
       content: "";
       position: absolute;
       z-index: -1;
-      /* From where the drawing of the surface ends, or a step in the colour shows there. */
-      inset-block: var(--water-wave) 0;
+      /* From where the drawing of the surface ends, or a step in the colour shows there. One pixel under it, because on a
+         real phone the edge falls between two pixels, and a thin light line showed there. */
+      inset-block: calc(var(--water-wave) - 1px) 0;
       inset-inline: var(--water-side);
       background: var(--look-water);
       box-shadow: 0 var(--water-above) 0 var(--look-water-deep);

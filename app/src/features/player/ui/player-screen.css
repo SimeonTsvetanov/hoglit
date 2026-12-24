@@ -10,7 +10,7 @@
     block-size: 100%;
   }
 
-  /* The content scrolls and not the page, so that Close below it never covers a button and never scrolls away. */
+  /* The content scrolls and not the page, so that the X above it never covers a button and never scrolls away. */
   .player-content {
     flex: 1;
     display: flex;
@@ -18,13 +18,14 @@
     gap: var(--space-4);
     min-block-size: 0;
     overflow: hidden auto;
-    padding: calc(var(--space-4) + var(--page-safe-top)) var(--player-right) var(--space-4)
+    padding: var(--space-2) var(--player-right) calc(var(--space-5) + var(--safe-bottom))
       var(--player-left);
   }
 
-  .player-foot {
-    padding: var(--space-3) var(--player-right) calc(var(--space-4) + var(--safe-bottom))
-      var(--player-left);
+  .player-head {
+    display: grid;
+    justify-items: end;
+    padding: calc(var(--space-3) + var(--page-safe-top)) var(--player-right) 0 var(--player-left);
   }
 
   /* It takes the room that the buttons leave, so that on a small phone they are all in reach without scrolling. */
@@ -127,18 +128,19 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* A lying phone or a wide window: the cover above Close, and beside both all that can be pressed, over the whole height. */
+  /* A lying phone or a wide window: the cover on the left, and on the right the X and below it all that can be pressed. */
   @container page (width >= 37rem) and (aspect-ratio > 1) {
     .player {
       display: grid;
-      grid-template: "cover side" minmax(0, 1fr) "foot side" auto / minmax(0, 2fr) minmax(0, 3fr);
+      grid-template: "cover head" auto "cover side" minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
     }
     .player-content {
       display: contents;
     }
     .player-cover {
       grid-area: cover;
-      margin: calc(var(--space-4) + var(--page-safe-top)) var(--space-4) 0 var(--player-left);
+      margin: calc(var(--space-4) + var(--page-safe-top)) var(--space-4)
+        calc(var(--space-4) + var(--safe-bottom)) var(--player-left);
     }
     .player-side {
       grid-area: side;
@@ -147,12 +149,12 @@
       max-inline-size: 36rem;
       min-block-size: 0;
       overflow: hidden auto;
-      padding: calc(min(var(--space-4), 2cqb) + var(--page-safe-top)) var(--player-right)
-        calc(min(var(--space-5), 4cqb) + var(--safe-bottom)) var(--space-4);
+      padding: 0 var(--player-right) calc(min(var(--space-5), 4cqb) + var(--safe-bottom))
+        var(--space-4);
     }
-    .player-foot {
-      grid-area: foot;
-      padding-inline-end: 0;
+    .player-head {
+      grid-area: head;
+      padding-inline-start: 0;
     }
   }
 }

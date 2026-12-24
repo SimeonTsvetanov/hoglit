@@ -27,6 +27,7 @@ export const featureOnboarding = defineModule({
   settings: {
     place: "language",
     load: () => import("./ui/language-section.tsx").then((file) => file.LanguageSection),
+    isInMenu: true,
   },
   words: onboardingWords,
   publicWords: { sentence: "public.sentence", questions: [] },

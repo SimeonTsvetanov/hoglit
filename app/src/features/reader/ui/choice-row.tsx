@@ -1,6 +1,6 @@
-// A line of settings of which one of a few answers holds, each with its own button.
+// A line of settings of which one of a few answers holds, in one strip.
 import { type ReactNode, useId } from "react";
-import { Button } from "../../../shell/look/index.ts";
+import { Segments } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { type ReaderKey, readerWords } from "../words.ts";
 
@@ -21,23 +21,16 @@ export function ChoiceRow<Value>({
   const say = useWords(readerWords);
   const nameId = useId();
   return (
-    <div className="reader-choice" role="group" aria-labelledby={nameId}>
+    <div className="reader-choice">
       <span id={nameId} className="reader-row-name">
         {say(name)}
       </span>
-      <div className="reader-choice-buttons">
-        {choices.map((choice) => (
-          <Button
-            key={choice.name}
-            aria-pressed={choice.value === chosen}
-            onClick={() => {
-              onChoose(choice.value);
-            }}
-          >
-            {say(choice.name)}
-          </Button>
-        ))}
-      </div>
+      <Segments
+        labelledBy={nameId}
+        choices={choices.map((choice) => ({ value: choice.value, text: say(choice.name) }))}
+        chosen={chosen}
+        onChoose={onChoose}
+      />
     </div>
   );
 }

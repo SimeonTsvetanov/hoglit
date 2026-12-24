@@ -1,0 +1,50 @@
+/* A strip of answers (segments.tsx). */
+@layer components {
+  .segments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: 1.6rem;
+    background: var(--look-alt);
+  }
+
+  .segment {
+    /* As wide as its word at least, and all together as wide as the strip. */
+    flex: 1 0 auto;
+    max-inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: 1.35rem;
+    background: none;
+    color: var(--look-ink);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-pressed="true"] {
+      background: var(--look-main);
+      color: var(--look-on-main);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 2px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+
+      &[aria-pressed="true"] {
+        border-width: 3px;
+      }
+    }
+  }
+}

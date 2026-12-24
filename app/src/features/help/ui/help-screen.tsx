@@ -2,7 +2,7 @@
 import { privacyPath } from "@app/core/contracts";
 import type { ReactNode } from "react";
 import { openScreen, Screen } from "../../../shell/layers/index.ts";
-import { Button, Section, TextLink } from "../../../shell/look/index.ts";
+import { Button, Icon, Section, TextLink } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { helpWords } from "../words.ts";
 import "./help-screen.css";
@@ -30,7 +30,10 @@ export function HelpScreen(): ReactNode {
         <div className="help-topics">
           {TOPICS.map(({ question, answer }) => (
             <details key={question} className="help-topic">
-              <summary>{say(question)}</summary>
+              <summary>
+                <span>{say(question)}</span>
+                <Icon name="onward" />
+              </summary>
               <p>{say(answer)}</p>
             </details>
           ))}

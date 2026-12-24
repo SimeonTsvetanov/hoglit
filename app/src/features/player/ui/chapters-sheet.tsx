@@ -1,6 +1,6 @@
 // The chapters of the open recording with their lengths, and the way to each.
 import { type ReactNode, type Ref, useEffect, useRef } from "react";
-import { closeScreen, Screen } from "../../../shell/layers/index.ts";
+import { closeScreen, Sheet } from "../../../shell/layers/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import type { Listening } from "../listening.ts";
 import { useListeningView, useOpenRecording } from "../now-listening.ts";
@@ -20,13 +20,13 @@ export function ChaptersSheet(): ReactNode {
     if (isOpen) current.current?.scrollIntoView({ block: "center" });
   }, [isOpen]);
   return (
-    <Screen title={say("chapters")}>
+    <Sheet title={say("chapters")} isTall>
       {listening === undefined ? (
         <p>{say("nothingOpen")}</p>
       ) : (
         <Chapters listening={listening} current={current} />
       )}
-    </Screen>
+    </Sheet>
   );
 }
 

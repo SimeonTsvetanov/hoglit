@@ -2,7 +2,7 @@
 import { type ReactNode, useId } from "react";
 import type { ImportAnswer } from "../../../shell/import/index.ts";
 import { FailureNote } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, IconButton } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import type { ImportView } from "../book-import.ts";
 import { libraryWords } from "../words.ts";
@@ -52,17 +52,19 @@ export function ImportPanel({
             if (leaves && animationName === LEAVING) onLeave();
           }}
         >
-          <h2 id={titleId} className="library-import-title">
-            {say("import.title")}
-          </h2>
+          <div className="library-import-head">
+            <h2 id={titleId} className="library-import-title">
+              {say("import.title")}
+            </h2>
+            {/* One button for both, so that whoever has just pressed Stop still has the focus on it. */}
+            <IconButton
+              icon="close"
+              label={say(isDone ? "import.close" : "import.stop")}
+              aria-disabled={view.state === "running" && view.isStopping}
+              onClick={isDone ? onClose : onStop}
+            />
+          </div>
           {isDone ? <Answers {...view} onShow={onShow} /> : <Progress {...view} />}
-          {/* One button for both, so that whoever has just pressed Stop still has the focus on it. */}
-          <Button
-            aria-disabled={view.state === "running" && view.isStopping}
-            onClick={isDone ? onClose : onStop}
-          >
-            {say(isDone ? "import.close" : "import.stop")}
-          </Button>
         </section>
       )}
     </div>

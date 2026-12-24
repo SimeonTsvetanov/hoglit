@@ -1,7 +1,7 @@
 /* The chapters of a recording (chapters-sheet.tsx). */
 @layer components {
   .player-chapters {
-    margin: var(--space-4) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }

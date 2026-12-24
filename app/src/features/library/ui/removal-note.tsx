@@ -1,7 +1,7 @@
 // What the shelf says after a book was removed: "Undo" for six seconds, or why the book is still there.
 import { type ReactNode, useEffect, useRef } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, IconButton } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { closeRemovalFailure, endRemoval, undoRemoval, useRemoval } from "../removal.ts";
 import { libraryWords } from "../words.ts";
@@ -24,14 +24,14 @@ export function RemovalNote({ onUndo, onFocusLost }: RemovalNoteProps): ReactNod
       {failure && (
         <div className="library-removed">
           <FailureNote failure={failure} isInStatus />
-          <Button
+          <IconButton
+            icon="close"
+            label={say("removal.close")}
             onClick={() => {
               closeRemovalFailure();
               onFocusLost();
             }}
-          >
-            {say("removal.close")}
-          </Button>
+          />
         </div>
       )}
       {undoable && (

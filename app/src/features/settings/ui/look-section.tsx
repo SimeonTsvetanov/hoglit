@@ -3,7 +3,6 @@ import type { Failure } from "@app/core/contracts";
 import { type ReactNode, useState } from "react";
 import { FailureNote, type PartProps } from "../../../shell/layers/index.ts";
 import {
-  Button,
   chooseLook,
   LOOK_CHOICES,
   type LookChoice,
@@ -22,7 +21,7 @@ const WORDS_OF = {
   dusk: { name: "look.dusk", meaning: "look.duskMeaning" },
 } as const satisfies Record<LookChoice, { readonly name: string; readonly meaning: string }>;
 
-/** Shows one button for each choice. A press shows the look at once, keeps it, and tells the app once that it is another one. */
+/** Shows a small page for each choice. A press shows the look at once, keeps it, and tells the app once that it is another one. */
 export function LookSection({ context }: PartProps): ReactNode {
   const say = useWords(settingsWords);
   const current = useLookChoice();
@@ -35,20 +34,21 @@ export function LookSection({ context }: PartProps): ReactNode {
   };
   return (
     <Section title={say("look.title")}>
-      <div className="settings-looks">
+      <div className="settings-looks" role="group" aria-label={say("look.title")}>
         {LOOK_CHOICES.map((one) => (
-          <Button key={one} aria-pressed={one === current} onClick={() => void choose(one)}>
-            <span className="settings-look">
-              <LookPicture choice={one} />
-              <span className="settings-look-words">
-                {say(WORDS_OF[one].name)}
-                <span className="settings-look-meaning">{say(WORDS_OF[one].meaning)}</span>
-              </span>
-              {one === current && <ChosenTick />}
-            </span>
-          </Button>
+          <button
+            key={one}
+            type="button"
+            className="settings-look"
+            aria-pressed={one === current}
+            onClick={() => void choose(one)}
+          >
+            <LookPicture choice={one} />
+            {say(WORDS_OF[one].name)}
+          </button>
         ))}
       </div>
+      <p className="settings-look-meaning">{say(WORDS_OF[current].meaning)}</p>
       {failure && <FailureNote failure={failure} />}
     </Section>
   );
@@ -66,14 +66,5 @@ function LookPicture({ choice }: { readonly choice: LookChoice }): ReactNode {
         </span>
       ))}
     </span>
-  );
-}
-
-/** Shows what is chosen to a reader who cannot tell it by the colour. A screen reader hears it from `aria-pressed`. */
-function ChosenTick(): ReactNode {
-  return (
-    <svg className="settings-look-tick" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 13l5 5L19 7" />
-    </svg>
   );
 }

@@ -5,7 +5,7 @@ How the app looks. A look is one block of values, colours, fonts, corners, shado
 them by name, so changing the look changes every screen. It also has the pieces that all screens share.
 
 ## Its door
-`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link.
+`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `IconButton`: a round one with a drawing, such as the X; `Icon`: the drawing alone; `Segments`: a few answers in one strip. `TextLink`: a quiet link.
 `Section`: a heading with what belongs to it. `Water`: the water of the tide, on which the lower part of a screen stands; it sways after opening or a touch, then rests.
 `PAGE_COLOURS`, `pageColourFor`: the four papers of a book; `data-page-colour` paints one. `followLook`: hears of another look.
 `isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `shortTime()`: how long a short movement lasts. `LOOKS`, `Look`: the looks of

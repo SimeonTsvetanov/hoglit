@@ -18,27 +18,37 @@
     background: var(--look-empty-cover);
   }
 
-  /* A picture keeps its own shape and stands on the line. One that is higher than a cover loses a little at both ends. */
   .library-cover-picture {
     position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    display: grid;
-    align-content: center;
-    max-block-size: 100%;
+    inset: 0;
     overflow: clip;
     border-radius: var(--look-corner-cover);
     box-shadow: var(--look-shadow-cover);
 
     & > img {
-      display: block;
+      position: absolute;
+      inset: 0;
       inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
     }
     &::after {
       content: "";
       position: absolute;
       inset: 0;
       background: var(--look-cover-spine);
+    }
+  }
+
+  /* The whole picture in the middle, and itself around it (PictureCover). */
+  .library-cover-picture--odd {
+    & > .library-cover-whole {
+      object-fit: contain;
+    }
+    & > .library-cover-fill {
+      /* Larger than the cover, or the blur would let the ground through at the edges. */
+      transform: scale(1.35);
+      filter: blur(10px) saturate(1.2) brightness(0.82);
     }
   }
 

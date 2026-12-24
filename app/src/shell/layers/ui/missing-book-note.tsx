@@ -1,6 +1,6 @@
 // What the reader hears when a screen did not open, because its book is not on the shelf or nobody has said which one it is.
 import type { ReactNode } from "react";
-import { Button } from "../../look/index.ts";
+import { IconButton } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";
 import { layersWords } from "../words.ts";
 import { QuietNote, type NotePlace } from "./quiet-note.tsx";
@@ -16,14 +16,14 @@ export function MissingBookNote({ onClose, ...frame }: MissingBookNoteProps): Re
   return (
     <QuietNote {...frame}>
       <p>{say("bookMissing")}</p>
-      <Button
+      <IconButton
+        icon="close"
+        label={say("close")}
         onClick={() => {
           frame.returnFocus(); // here too: Safari gives a button that is tapped no focus, and takes it from the screen
           onClose();
         }}
-      >
-        {say("close")}
-      </Button>
+      />
     </QuietNote>
   );
 }

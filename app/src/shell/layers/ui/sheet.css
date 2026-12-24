@@ -6,19 +6,35 @@
     flex-direction: column;
     justify-content: flex-end;
     block-size: 100%;
-    overflow: hidden;
+    position: relative;
+    /* Not "hidden": the browser could scroll that by itself, to the panel that is still below the edge. */
+    overflow: clip;
   }
 
+  /* It covers the whole page, also behind the round corners of the panel. */
   .sheet-beside {
-    flex: 1;
-    min-block-size: 0;
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--look-shade) 72%, transparent);
+    backdrop-filter: blur(10px);
+    animation: sheet-dim var(--look-time-short) ease-out both;
+
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--look-shade);
+      backdrop-filter: none;
+    }
+  }
+  /* What each press changes stays as clear as it is. */
+  .layers-page[data-page="only"] .sheet[data-shows-behind="true"] > .sheet-beside {
+    background: none;
+    backdrop-filter: none;
   }
 
   .sheet-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    /* What is seen above it is what the reader changes. */
     max-block-size: 66cqb;
     border-radius: var(--look-corner-panel) var(--look-corner-panel) 0 0;
     background: var(--look-panel);
@@ -29,27 +45,63 @@
     /* A button lies on the panel here, and not on the ground. */
     --look-alt: var(--look-alt-on-panel);
   }
+  .sheet[data-tall="true"] > .sheet-panel {
+    max-block-size: 88cqb;
+  }
+
+  /* On a large page it is no wider than its lines need, and lies free. */
+  @container page (width >= 40rem) {
+    .sheet-panel {
+      inline-size: 34rem;
+      margin: 0 auto var(--space-5);
+      border-radius: var(--look-corner-panel);
+    }
+  }
 
   /* On a low page two thirds would hold too little (E-27). */
   @container page (height < 600px) {
-    .sheet-panel {
+    .sheet > .sheet-panel {
       max-block-size: calc(100cqb - var(--page-safe-top));
     }
   }
 
+  /* Closed: leaving-sheet.ts. */
+  .layers-leaving .sheet-panel {
+    animation: sheet-sink var(--look-time-short) ease-in both;
+  }
+  .layers-leaving .sheet-beside {
+    animation: sheet-clear var(--look-time-short) ease-in both;
+  }
+
   .sheet-head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-3) calc(var(--sheet-edge) + var(--page-safe-right)) var(--space-2)
+    padding: var(--space-5) calc(var(--sheet-edge) + var(--page-safe-right)) var(--space-2)
       calc(var(--sheet-edge) + var(--page-safe-left));
+    /* A finger that pulls here moves the sheet, and the browser scrolls nothing. */
+    touch-action: none;
+    user-select: none;
+
+    /* The sign that it can be pulled. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: var(--space-2);
+      inset-inline-start: 50%;
+      inline-size: 2.5rem;
+      block-size: 5px;
+      margin-inline-start: -1.25rem;
+      border-radius: 5px;
+      background: var(--look-ink);
+      opacity: 0.25;
+    }
   }
 
   .sheet-title {
-    /* Less, and with large text it would stand beside Close letter below letter: then it gets a line of its own. */
-    flex: 1 1 5em;
+    flex: 1;
+    min-inline-size: 0;
     margin: 0;
     font: 900 var(--text-lead) / 1.2 var(--look-title-font);
     overflow-wrap: anywhere;
@@ -68,7 +120,20 @@
 
 @keyframes sheet-sink {
   to {
-    transform: translateY(100%);
+    /* With the room that it keeps below itself on a large page. */
+    transform: translateY(calc(100% + 2rem));
+  }
+}
+
+@keyframes sheet-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-clear {
+  to {
+    opacity: 0;
   }
 }
 

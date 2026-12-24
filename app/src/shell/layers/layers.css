@@ -75,6 +75,11 @@
       inset: 0;
       background: var(--look-shade);
       box-shadow: 0 0 0 100vmax var(--look-shade);
+      backdrop-filter: blur(10px);
+
+      @media (prefers-reduced-transparency: reduce) {
+        backdrop-filter: none;
+      }
     }
     & > .part {
       position: relative;
@@ -84,8 +89,8 @@
       background: var(--look-ground);
     }
   }
-  /* A sheet leaves in sight what it is about. On two pages that lies beside it, and below it only another screen. */
-  .layers-page[data-screen^="sheet."][data-page="only"] {
+  /* A sheet leaves in sight what lies behind it. */
+  .layers-page[data-screen^="sheet."] {
     background: none;
 
     /* One that fills the page, as a long list does, has the frame of a screen: nothing may shine through its words. */
@@ -105,7 +110,7 @@
     & .screen {
       background: var(--look-ground);
     }
-    & :is(.sheet-panel, .screen) {
+    & .screen {
       animation: sheet-sink var(--look-time-short) ease-in both;
     }
   }
@@ -125,7 +130,7 @@
     display: flex;
     flex-direction: column;
   }
-  /* The content scrolls and not the page, so that Close below it never covers a text and never scrolls away. */
+  /* The content scrolls and not the page, so that the X above it never covers a text and never scrolls away. */
   .screen-content {
     flex: 1;
     min-block-size: 0;
@@ -137,9 +142,23 @@
       padding-block-end: calc(var(--space-5) + var(--safe-bottom));
     }
   }
-  .screen-foot {
-    padding: var(--space-3) var(--screen-right) calc(var(--space-4) + var(--safe-bottom))
+  /* The heading and the X stay while the content scrolls below them. */
+  .screen-bar {
+    padding: calc(var(--space-4) + var(--page-safe-top)) var(--screen-right) var(--space-3)
       var(--screen-left);
+
+    & + .screen-content {
+      padding-block-start: var(--space-2);
+      /* What scrolls away fades below the heading: the ground is no single colour that could hide it. */
+      mask-image: linear-gradient(transparent, #000 var(--space-3));
+    }
+    & .screen-head {
+      flex-wrap: nowrap;
+    }
+    & .screen-title {
+      flex: 1;
+      min-inline-size: 0;
+    }
   }
   .screen-head {
     display: flex;

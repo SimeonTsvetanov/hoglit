@@ -3,7 +3,7 @@ import type { Outline, TurnWay } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import type { ReactNode } from "react";
 import { layersWords, type ScreenName, useHasScreen } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, IconButton } from "../../../shell/look/index.ts";
 import { useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { Position } from "../describe-position.ts";
 import { readerWords } from "../words.ts";
@@ -16,12 +16,11 @@ interface UpperBarProps {
   readonly onClose: () => void;
 }
 
-/** Draws the bar above: the way out, and what is being read. */
+/** Draws the bar above: what is being read, and the way out. */
 export function UpperBar({ book, chapterTitle, onClose }: UpperBarProps): ReactNode {
   const say = useWords(layersWords);
   return (
     <div className="reader-bar reader-bar--upper">
-      <Button onClick={onClose}>{say("close")}</Button>
       <div className="reader-bar-names" lang={book?.language}>
         {/* The heading of the screen has said it already. */}
         <p className="reader-bar-title" aria-hidden="true">
@@ -29,6 +28,7 @@ export function UpperBar({ book, chapterTitle, onClose }: UpperBarProps): ReactN
         </p>
         {chapterTitle !== undefined && chapterTitle !== "" && <p>{chapterTitle}</p>}
       </div>
+      <IconButton icon="close" label={say("close")} onClick={onClose} />
     </div>
   );
 }

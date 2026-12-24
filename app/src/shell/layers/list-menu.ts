@@ -1,5 +1,11 @@
 // Which rows the menu has. A pure function, so that its rules are tested without a screen.
-import { MENU_PLACES } from "@app/core/contracts";
+import {
+  type LoadPart,
+  MENU_PLACES,
+  type MenuPlace,
+  SETTINGS_PLACES,
+  type SettingsPlace,
+} from "@app/core/contracts";
 import type { AppModule } from "../registry/index.ts";
 import { isScreenName, type ScreenName } from "./feature.ts";
 import { findScreen } from "./screen-list.ts";
@@ -7,6 +13,7 @@ import { findScreen } from "./screen-list.ts";
 /** A row of the menu, and the module that it belongs to. */
 export interface MenuItem {
   readonly of: AppModule;
+  readonly place: MenuPlace;
   /** The key of its text, in the word files of its module. */
   readonly label: string;
   readonly opens: ScreenName;
@@ -23,7 +30,25 @@ export function listMenu(modules: readonly AppModule[]): readonly MenuItem[] {
       const row = "menu" in of ? of.menu : undefined;
       if (row?.place !== place || !isScreenName(row.opens)) return [];
       const { label, opens } = row;
-      return findScreen(opens, modules) === undefined ? [] : [{ of, label, opens }];
+      return findScreen(opens, modules) === undefined ? [] : [{ of, place, label, opens }];
+    }),
+  );
+}
+
+/** A setting that the menu shows too, and the module it belongs to: what `<Part>` needs to draw it. */
+export interface MenuSetting {
+  readonly of: AppModule;
+  readonly place: SettingsPlace;
+  readonly load: LoadPart;
+}
+
+/** Lists the settings that their manifests put into the menu too, in the order that they have in Settings. */
+export function listMenuSettings(modules: readonly AppModule[]): readonly MenuSetting[] {
+  return SETTINGS_PLACES.flatMap((place) =>
+    modules.flatMap((of) => {
+      const section = "settings" in of ? of.settings : undefined;
+      if (section?.place !== place || section.isInMenu !== true) return [];
+      return [{ of, place, load: section.load }];
     }),
   );
 }

@@ -46,27 +46,4 @@
     font-weight: 700;
     line-height: 1.25;
   }
-
-  .library-whole-title {
-    font-size: var(--text-small);
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-
-    & > summary {
-      padding-block: var(--space-1);
-      scroll-margin-block-end: var(--library-covered-height);
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-
-      &:focus-visible {
-        outline: 3px solid var(--look-ink);
-        outline-offset: 2px;
-        border-radius: var(--space-1);
-      }
-    }
-    & > p {
-      margin: 0;
-      font-weight: 700;
-    }
-  }
 }

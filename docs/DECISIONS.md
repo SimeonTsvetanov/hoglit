@@ -1846,6 +1846,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   The file window of Android offers every file. (7) `engine.audiofile` may use the zip reader too. · (1) one book, one fingerprint.
   (2) only it is sure to go on with the screen off. (3) 1.2 GB went in on a computer, a phone is untried. (4) there is no small player yet
   (`feature.nowbar`). (6) naming a sound type brings the question for the microphone. (7) a ZIP of sounds is a book.
+- 2026-12-24 · What lies over a screen (sheet, menu, alert) shades and blurs what is behind it, closes by an X at the upper right, by a tap
+  beside it, by Back and by a pull downwards. Every screen has the same X instead of the word Close at the lower edge. The menu has rows with
+  drawings and shows the look and the language too (`isInMenu`). · The owner's words of the same evening, and the rules of the forge
+  (design, "Dialogs" and "Sheets and menus"). · Only the sheet "Text" shades nothing: each press is seen on the page above it.
+- 2026-12-24 · Every cover has the same shape, 2 to 3. A picture with quite another one, such as the square of an audiobook, stands whole in
+  the middle, and itself, large and blurred, fills the rest. · The owner's words: standard size, neither stretched nor cut. · This takes the
+  place of "a picture keeps its own shape and stands on the line".
 - 2026-12-24 · With the first audiobook the first screen may have 145 KB of script instead of 135, the first visit 340 KB instead of 330,
   all later parts 950 KB instead of 750, because the room and the numbers over time come next. · Movement, keys and the ports of the sound brought the script to 139.8 KB, and every file of it
   is used; the player itself is a later part of 51 KB. · To win it back: the screens' answers to rare failures, zod in the first screen.

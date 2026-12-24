@@ -1,7 +1,8 @@
 /* The screens Help, Licences and Report a problem. */
 @layer components {
   .help-page {
-    margin-block-start: var(--space-4);
+    margin: var(--space-2) auto 0;
+    max-inline-size: 40rem;
     display: grid;
     gap: var(--space-5);
   }
@@ -12,11 +13,22 @@
   }
 
   .help-topic {
+    border-radius: 1.25rem;
+    background: var(--look-panel);
+    box-shadow: 0 14px 28px -20px var(--look-shade);
+
     & > summary {
-      min-block-size: var(--size-target);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      min-block-size: 3.25rem;
       box-sizing: border-box;
-      padding-block: var(--space-3);
-      font-weight: 800;
+      padding: var(--space-3) var(--space-4);
+      border-radius: inherit;
+      font-weight: 750;
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
       overflow-wrap: anywhere;
       cursor: pointer;
 
@@ -26,8 +38,23 @@
       }
     }
 
+    & > summary::-webkit-details-marker {
+      display: none;
+    }
+    & > summary > .icon {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      opacity: 0.55;
+      rotate: 90deg;
+      transition: rotate var(--look-time-short) ease-out;
+    }
+    &[open] > summary > .icon {
+      rotate: -90deg;
+    }
+
     & > p {
-      margin: 0 0 var(--space-3);
+      margin: 0;
+      padding: 0 var(--space-4) var(--space-4);
     }
   }
 

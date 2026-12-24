@@ -63,6 +63,8 @@ export interface SettingsEntry {
   /** Where it stands among the others. */
   readonly place: SettingsPlace;
   readonly load: LoadPart;
+  /** For the few that a reader changes often: the menu shows them too, below its rows. */
+  readonly isInMenu?: true;
 }
 
 /** The row of a feature in the menu. It is there as long as the screen behind it is. */

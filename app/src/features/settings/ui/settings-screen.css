@@ -1,8 +1,24 @@
-/* The styles of Settings (settings-screen.tsx). A section brings its own; here is only the space between them. */
+/* The styles of Settings (settings-screen.tsx). What a section holds brings its own; here is the plate on which each stands. */
 @layer components {
   .settings-sections {
     display: grid;
-    gap: var(--space-6);
-    margin-block: var(--space-5) var(--space-6);
+    gap: var(--space-4);
+    max-inline-size: 40rem;
+    margin: var(--space-2) auto var(--space-6);
+
+    & .section {
+      /* A button lies on the plate here, and not on the ground. */
+      --look-alt: var(--look-alt-on-panel);
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-radius: var(--look-corner-panel);
+      background: var(--look-panel);
+      box-shadow: 0 14px 28px -20px var(--look-shade);
+    }
+    & .section-title {
+      font-size: var(--text-lead);
+      font-weight: 900;
+      line-height: 1.2;
+    }
   }
 }

@@ -83,6 +83,38 @@ test("with less motion a turn, a cover and a sheet are there at once", async ({ 
   expect(await page.title()).toBe(title);
 });
 
+test("a sheet rises to its place without a jump beyond it, and a pull downwards closes it", async ({
+  page,
+}) => {
+  await openShelfWithBook(page);
+  const tops = page.evaluate(
+    () =>
+      new Promise<readonly number[]>((resolve) => {
+        const seen: number[] = [];
+        const look = (): void => {
+          const panel = document.querySelector(".sheet-panel");
+          if (panel !== null) seen.push(Math.round(panel.getBoundingClientRect().top));
+          const isDone = panel?.getAnimations().length === 0;
+          if (isDone && seen.length > 3) resolve(seen);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  await shelfOf(page).getByRole("button", { name: "Menu" }).click();
+  const seen = await tops;
+  // Focus once scrolled the panel into sight while it was still below the edge: it stood too high and fell back.
+  expect(Math.min(...seen)).toBe(seen.at(-1));
+  const head = page.locator(".sheet-head");
+  const box = await head.boundingBox();
+  if (box === null) throw new Error("The sheet has no head.");
+  await page.mouse.move(box.x + 40, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y + 200, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator(".sheet-panel")).toHaveCount(0);
+});
+
 test("a sheet that is closed sinks, and takes no touch meanwhile", async ({ page }) => {
   await openShelfWithBook(page);
   await openBook(page);
@@ -90,8 +122,17 @@ test("a sheet that is closed sinks, and takes no touch meanwhile", async ({ page
     window.readerPage.openText();
   });
   await expect(page.locator('[data-screen="sheet.text"] h1')).toBeVisible();
-  const sunk = page.locator(".layers-leaving").waitFor({ state: "attached" });
+  const sunk = page.evaluate(
+    () =>
+      new Promise<string | undefined>((resolve) => {
+        const seen = new MutationObserver(() => {
+          const panel = document.querySelector(".layers-leaving .sheet-panel");
+          if (panel !== null) resolve(getComputedStyle(panel).animationName);
+        });
+        seen.observe(document.body, { childList: true, subtree: true });
+      }),
+  );
   await page.keyboard.press("Escape");
-  await sunk;
+  expect(await sunk).toBe("sheet-sink");
   await expect(page.locator(".layers-leaving")).toHaveCount(0);
 });

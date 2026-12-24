@@ -1,5 +1,5 @@
 // The cover of a book: the picture from its file, or one that the app draws from the title.
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { fullNameOf, type ShelfBook } from "../arrange-shelf.ts";
 import { chooseField, fitWords } from "../drawn-cover.ts";
 import type { useCoverPicture } from "../use-cover-picture.ts";
@@ -26,15 +26,7 @@ export function BookCover({ book, picture, box, giveUp }: BookCoverProps): React
       )}
       {picture === "none" && <DrawnCover {...book} />}
       {typeof picture === "object" && (
-        <span className="library-cover-picture">
-          <img
-            src={picture.address}
-            alt={name}
-            decoding="async"
-            draggable={false}
-            onError={giveUp}
-          />
-        </span>
+        <PictureCover address={picture.address} name={name} giveUp={giveUp} />
       )}
       {reading.state === "started" && reading.percent !== undefined && (
         // Hidden from a screen reader, which finds the same number in words beside the cover.
@@ -45,6 +37,40 @@ export function BookCover({ book, picture, box, giveUp }: BookCoverProps): React
           aria-hidden="true"
         />
       )}
+    </span>
+  );
+}
+
+/** A picture between these shapes, width by height, fills the cover and loses hardly a finger's breadth at its edges. */
+const USUAL_SHAPES = { narrowest: 0.6, widest: 0.76 } as const;
+
+interface PictureCoverProps {
+  readonly address: string;
+  readonly name: string;
+  readonly giveUp: () => void;
+}
+
+/**
+ * Every cover has the same shape. A picture with quite another one, such as the square of an audiobook, is shown whole, neither
+ * stretched nor cut, and what it leaves free is filled with itself, large and blurred.
+ */
+function PictureCover({ address, name, giveUp }: PictureCoverProps): ReactNode {
+  const [isOdd, setIsOdd] = useState(false);
+  return (
+    <span className={`library-cover-picture${isOdd ? " library-cover-picture--odd" : ""}`}>
+      {isOdd && <img className="library-cover-fill" src={address} alt="" draggable={false} />}
+      <img
+        className="library-cover-whole"
+        src={address}
+        alt={name}
+        decoding="async"
+        draggable={false}
+        onError={giveUp}
+        onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
+          const shape = naturalWidth / naturalHeight;
+          setIsOdd(shape < USUAL_SHAPES.narrowest || shape > USUAL_SHAPES.widest);
+        }}
+      />
     </span>
   );
 }

@@ -1,0 +1,35 @@
+// The small line drawings beside words and in round buttons. All are drawn on a sheet of 24 by 24 with one line, so they fit together.
+import type { ReactNode } from "react";
+
+const DRAWINGS = {
+  close: "M6 6l12 12M18 6L6 18",
+  onward: "M9 5l7 7-7 7",
+  tick: "M5 13l5 5L19 7",
+  book: "M12 6.5C9.5 4.7 6.5 4.3 3 4.7v13.6c3.5-.4 6.5 0 9 1.8 2.5-1.8 5.5-2.2 9-1.8V4.7c-3.5-.4-6.5 0-9 1.8zM12 6.5v13.6",
+  shelf: "M4 4v16M9 4v16M4 7h5M4 17h5M13.2 5.2l3.4-.9 4.1 15-3.4.9zM3 20h18",
+  room: "M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5.5h4V20",
+  hedgehog:
+    "M3 16.5c0-6 3.6-10 8.6-10 4.6 0 7.4 3.3 7.9 7.4l1.5 1.4c.4.4.1 1.2-.5 1.2H5M6.5 9L5 6.7M10 7l-.7-2.8M14 7.2l.8-2.7M8 13l-1.6-1.4M12 11.6l-1-1.9M16.2 13.4v.1M7 16.5V19M15 16.5V19",
+  notes: "M6 3.5h9l4 4V20.5H6zM15 3.5v4h4M9.5 12h6M9.5 16h6",
+  voices: "M5 10v4M9 6.5v11M13 9v6M17 5v14M21 10v4",
+  settings:
+    "M4 7h9M18 7h2M4 17h2M11 17h9M15.5 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM8.5 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+  help: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.6c.2-1.4 1.2-2.2 2.5-2.2 1.4 0 2.5.9 2.5 2.2 0 1.8-2.6 2-2.6 3.9M12 16.6v.1",
+} as const;
+
+/** Names a drawing. */
+export type IconName = keyof typeof DRAWINGS;
+
+/**
+ * Draws an icon as high as a line of the text beside it. It says nothing by itself: the words or the button around it do.
+ *
+ * @example
+ * <Icon name="shelf" />
+ */
+export function Icon({ name }: { readonly name: IconName }): ReactNode {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={DRAWINGS[name]} />
+    </svg>
+  );
+}

@@ -18,6 +18,7 @@ export const featureSettings = defineModule({
   settings: {
     place: "look",
     load: () => import("./ui/look-section.tsx").then((file) => file.LookSection),
+    isInMenu: true,
   },
   menu: { place: "settings", label: "settings.title", opens: "main.settings" },
   words: settingsWords,

@@ -10,7 +10,7 @@ import {
   useBookId,
   useFrame,
 } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, IconButton } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { Listening } from "../listening.ts";
 import {
@@ -69,7 +69,7 @@ function OneListening({ context, bookId, onTryAgain }: OneListeningProps): React
   return <PlayerFrame listening={open?.opened.edition.id === bookId ? open : undefined} />;
 }
 
-/** The frame of the player. Its heading is the title of the book, and Close stands below as on every screen. */
+/** The frame of the player. Its heading is the title of the book, and the X stands above it as on every screen. */
 function PlayerFrame({ listening }: { readonly listening: Listening | undefined }): ReactNode {
   const say = useWords(playerWords);
   const sayInShell = useWords(layersWords);
@@ -79,6 +79,9 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
   const authors = book?.authors.join(", ") ?? "";
   return (
     <section className="player" aria-labelledby={titleId} aria-busy={listening === undefined}>
+      <div className="player-head">
+        <IconButton icon="close" label={sayInShell("close")} onClick={close} />
+      </div>
       <div className="player-content">
         <CoverPicture cover={listening?.opened.cover} />
         <div className="player-side">
@@ -90,9 +93,6 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
           </div>
           {listening && <Playing listening={listening} />}
         </div>
-      </div>
-      <div className="player-foot">
-        <Button onClick={close}>{sayInShell("close")}</Button>
       </div>
     </section>
   );

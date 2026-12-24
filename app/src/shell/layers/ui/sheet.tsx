@@ -1,22 +1,27 @@
 // The frame of a sheet: a panel at the lower edge of its page, over which what it is about can still be seen.
-import { type ReactNode, useId } from "react";
-import { Button } from "../../look/index.ts";
+import { type ReactNode, useId, useRef } from "react";
+import { IconButton } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";
 import { useFrame } from "../use-frame.ts";
+import { useSheetDrag } from "../use-sheet-drag.ts";
 import { layersWords } from "../words.ts";
 
 interface SheetProps {
   /** The heading. A screen reader says it when the sheet opens. */
   readonly title: string;
+  /** `true` for a long list: it may take almost the whole height. */
+  readonly isTall?: boolean;
+  /** `true` when each press changes what lies above the sheet: then that is neither shaded nor blurred. */
+  readonly showsBehind?: boolean;
   readonly children: ReactNode;
 }
 
 /**
- * Draws a sheet. It belongs to a screen of the layer `sheet`. On one page it takes at most two thirds of the height, so that
- * the reader sees what changes above it; where that is too little, its content scrolls. On two pages it has the right one for
- * itself.
+ * Draws a sheet. It belongs to a screen of the layer `sheet`. It takes at most two thirds of the height; where that is too
+ * little, its content scrolls. What lies behind is shaded and blurred. On two pages it stands on the right one.
  *
- * Close, Back, Escape and a tap beside it all close it. What is chosen in it holds at once, so it has no "Save".
+ * The X, Back, Escape, a tap beside it and a pull downwards all close it. What is chosen in it holds at once, so it has no
+ * "Save".
  *
  * @example
  * // "sheet.notes" in the slots of the module, opened with openScreen("sheet.notes", { bookId }).
@@ -29,20 +34,27 @@ interface SheetProps {
  *   );
  * }
  */
-export function Sheet({ title, children }: SheetProps): ReactNode {
+export function Sheet({
+  title,
+  isTall = false,
+  showsBehind = false,
+  children,
+}: SheetProps): ReactNode {
   const say = useWords(layersWords);
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(true);
+  const panel = useRef<HTMLElement>(null);
+  const drag = useSheetDrag(panel, close);
   return (
-    <div className="sheet">
+    <div className="sheet" data-tall={isTall} data-shows-behind={showsBehind}>
       {/* Only for a finger: a key and a screen reader have the button. */}
       <div className="sheet-beside" aria-hidden="true" onClick={close} />
-      <section className="sheet-panel" aria-labelledby={titleId}>
-        <div className="sheet-head">
+      <section className="sheet-panel" aria-labelledby={titleId} ref={panel}>
+        <div className="sheet-head" {...drag}>
           <h1 id={titleId} className="sheet-title" tabIndex={-1} ref={first}>
             {title}
           </h1>
-          <Button onClick={close}>{say("close")}</Button>
+          <IconButton icon="close" label={say("close")} onClick={close} />
         </div>
         <div className="sheet-content">{children}</div>
       </section>

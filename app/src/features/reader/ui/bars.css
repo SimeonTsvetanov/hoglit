@@ -25,16 +25,16 @@
 
   .reader-bar--upper {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-3);
+    padding-inline-start: var(--space-4);
     inset-block-start: calc(var(--page-safe-top) + var(--reader-bar-edge));
     max-block-size: calc(40% - var(--page-safe-top));
   }
 
   .reader-bar-names {
     flex: 1;
-    min-inline-size: min(100%, 8rem);
+    min-inline-size: 0;
     overflow-wrap: anywhere;
     font-size: var(--text-small);
     line-height: 1.25;

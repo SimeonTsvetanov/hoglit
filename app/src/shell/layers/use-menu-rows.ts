@@ -2,12 +2,14 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRunningModules } from "../registry/index.ts";
 import { useAppWords } from "../words/index.ts";
+import type { MenuPlace } from "@app/core/contracts";
 import type { ScreenName } from "./feature.ts";
 import { listMenu, type MenuItem } from "./list-menu.ts";
 
 /** One row, as it is drawn. */
 export interface MenuRow {
   readonly opens: ScreenName;
+  readonly place: MenuPlace;
   readonly text: string;
 }
 
@@ -40,5 +42,7 @@ export function useMenuRows(): readonly MenuRow[] {
     );
   }, [isWhole, items, words]);
   if (failure !== undefined) throw failure.cause;
-  return isWhole ? items.map((item) => ({ opens: item.opens, text: textOf(item) ?? "" })) : [];
+  return isWhole
+    ? items.map((item) => ({ opens: item.opens, place: item.place, text: textOf(item) ?? "" }))
+    : [];
 }

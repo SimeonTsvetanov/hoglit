@@ -1,39 +1,61 @@
 /* The choice of a look (look-section.tsx). */
 @layer components {
+  /* Three beside each other, and below each other where a name does not fit. */
   .settings-looks {
     display: grid;
-    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+    gap: var(--space-2);
   }
 
   .settings-look {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    text-align: start;
-  }
-
-  .settings-look-words {
-    flex: 1 1 min(6rem, 100%);
     display: grid;
+    justify-items: center;
+    gap: var(--space-2);
     min-inline-size: 0;
-    /* With letters twice as large the longest word does not fit into the smallest phone. */
+    padding: var(--space-2);
+    border: 0;
+    border-radius: 1.25rem;
+    background: var(--look-alt);
+    color: var(--look-ink);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
     overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-pressed="true"] {
+      background: var(--look-main);
+      color: var(--look-on-main);
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 2px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+
+      &[aria-pressed="true"] {
+        border-width: 3px;
+      }
+    }
   }
 
   .settings-look-meaning {
     font-size: var(--text-small);
-    font-weight: 600;
+    color: var(--look-soft);
   }
 
-  /* A page as high as a phone is wide, half of it in each look when the look follows the day. */
+  /* A small page of the app, half of it in each look when the look follows the day. */
   .settings-look-picture {
     display: flex;
-    flex: none;
     overflow: hidden;
-    inline-size: 3.5rem;
+    inline-size: 100%;
     block-size: 3.5rem;
-    border-radius: var(--space-3);
+    border-radius: 0.875rem;
 
     @media (forced-colors: active) {
       forced-color-adjust: none;
@@ -51,7 +73,7 @@
   .settings-look-line {
     inline-size: 55%;
     block-size: 0.375rem;
-    margin: var(--space-3) 0 0 var(--space-2);
+    margin: var(--space-2) 0 0 var(--space-2);
     border-radius: var(--space-1);
     background: var(--look-ink);
   }
@@ -59,16 +81,5 @@
   .settings-look-water {
     block-size: 45%;
     background: var(--look-water);
-  }
-
-  .settings-look-tick {
-    flex: none;
-    inline-size: 1.5em;
-    block-size: 1.5em;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 3px;
   }
 }

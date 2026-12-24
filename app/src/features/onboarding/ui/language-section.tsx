@@ -2,10 +2,9 @@
 import { APP_LANGUAGES, type AppLanguage, type Failure } from "@app/core/contracts";
 import { type ReactNode, useRef, useState } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
-import { Button, Section } from "../../../shell/look/index.ts";
+import { Section, Segments } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { onboardingWords } from "../words.ts";
-import "./language-section.css";
 
 /** The key of each language's name. The name is the same in every word file: who lost their way finds their own word. */
 const NAME_OF = { en: "language.en", bg: "language.bg" } as const satisfies Record<
@@ -14,7 +13,7 @@ const NAME_OF = { en: "language.en", bg: "language.bg" } as const satisfies Reco
 >;
 
 /**
- * Shows one button per language. A press changes every word of the app at once (N7) and keeps the choice; when one of
+ * Shows a strip with the languages. A press changes every word of the app at once (N7) and keeps the choice; when one of
  * the two fails, a note under the buttons says so.
  *
  * It takes nothing from outside, so the first run and Settings show the same section.
@@ -38,31 +37,13 @@ export function LanguageSection(): ReactNode {
   };
   return (
     <Section title={say("language.title")}>
-      <div className="onboarding-languages">
-        {APP_LANGUAGES.map((one) => (
-          <Button
-            key={one}
-            lang={one}
-            aria-pressed={one === language}
-            onClick={() => void change(one)}
-          >
-            <span className="onboarding-language">
-              {one === language && <ChosenTick />}
-              {say(NAME_OF[one])}
-            </span>
-          </Button>
-        ))}
-      </div>
+      <Segments
+        label={say("language.title")}
+        choices={APP_LANGUAGES.map((one) => ({ value: one, text: say(NAME_OF[one]), lang: one }))}
+        chosen={language}
+        onChoose={(next) => void change(next)}
+      />
       {failure && <FailureNote failure={failure} />}
     </Section>
-  );
-}
-
-/** Shows what is chosen to a reader who cannot tell it by the colour. A screen reader hears it from `aria-pressed`. */
-function ChosenTick(): ReactNode {
-  return (
-    <svg className="onboarding-tick" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 13l5 5L19 7" />
-    </svg>
   );
 }
