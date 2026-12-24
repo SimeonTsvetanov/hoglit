@@ -45,10 +45,13 @@ const holdDatabase = (tab: Page): Promise<JSHandle<IDBDatabase>> =>
         const opening = indexedDB.open("pagenest", 1);
         opening.onupgradeneeded = () => opening.result.createObjectStore("records");
         opening.onsuccess = () => {
-          const deletion = indexedDB.deleteDatabase("pagenest");
-          deletion.onblocked = () => {
-            resolve(opening.result);
+          const connection = opening.result;
+          // The deletion asks every open connection to let go, and waits for this one. No waiting for its `blocked`: Firefox
+          // did not send it in two runs of the CI, where another tab closed its own connection at the same moment.
+          connection.onversionchange = () => {
+            resolve(connection);
           };
+          indexedDB.deleteDatabase("pagenest");
         };
       }),
   );
@@ -76,18 +79,19 @@ async function expectSaveGivenUp(page: Page, chapter: number): Promise<void> {
   expect(await saving.evaluate(({ answer }) => answer)).toBe("STORAGE_BLOCKED");
 }
 
-/** Counts how often a page opens a database from now on. Returns a look at the number so far. */
-async function countOpenings(page: Page): Promise<() => Promise<number>> {
-  const counter = await page.evaluateHandle(() => {
-    const open = Reflect.get(IDBFactory.prototype, "open");
-    const state = { openings: 0 };
-    IDBFactory.prototype.open = function (this: IDBFactory, ...given) {
-      state.openings += 1;
-      return open.apply(this, given);
-    };
+/** Counts how often a page opens or closes a database from now on. Returns a look at the number so far. */
+async function countCalls(page: Page, method: "open" | "close"): Promise<() => Promise<number>> {
+  const counter = await page.evaluateHandle((name) => {
+    const owner = name === "open" ? IDBFactory.prototype : IDBDatabase.prototype;
+    const original = Reflect.get(owner, name) as (...given: unknown[]) => unknown;
+    const state = { calls: 0 };
+    Reflect.set(owner, name, function (this: unknown, ...given: unknown[]) {
+      state.calls += 1;
+      return original.apply(this, given);
+    });
     return state;
-  });
-  return () => counter.evaluate(({ openings }) => openings);
+  }, method);
+  return () => counter.evaluate(({ calls }) => calls);
 }
 
 /** Ends the next transaction of a page that uses this method, once, although every request in it went well. */
@@ -143,7 +147,7 @@ test("an opening that another tab holds up is given up after 5 seconds, and work
   page,
 }) => {
   const held = await holdDatabase(await openTab(page));
-  const openings = await countOpenings(page);
+  const openings = await countCalls(page, "open");
   await expectSaveGivenUp(page, 1);
   // The clock stands still, so this one is answered without waiting. It starts no second opening either.
   expect(await save(page, 2)).toBe("STORAGE_BLOCKED");
@@ -158,7 +162,10 @@ test("a lost connection that another tab keeps from opening again is given up af
   page,
 }) => {
   expect(await save(page, 1)).toBe("saved");
+  const closings = await countCalls(page, "close");
   const held = await holdDatabase(await openTab(page));
+  // Both tabs are asked at the same moment, and nothing says which one hears it first.
+  await expect.poll(closings).toBe(1);
   await expectSaveGivenUp(page, 2);
   await letGo(held);
   await expect.poll(() => read(page)).toBe("nothing");
@@ -192,7 +199,7 @@ test("a database that another tab deleted is made again, once for all calls that
 }) => {
   expect(await save(page, 1)).toBe("saved");
   await deleteDatabase(await openTab(page));
-  const openings = await countOpenings(page);
+  const openings = await countCalls(page, "open");
   const found = await page.evaluate(() => {
     const { readPlace } = window.storagePage;
     return Promise.all([readPlace(), readPlace(), readPlace()]);
@@ -225,7 +232,7 @@ test("a database without the store of the app answers STORAGE_BLOCKED, and is no
         };
       }),
   );
-  const openings = await countOpenings(page);
+  const openings = await countCalls(page, "open");
   expect(await save(page, 1)).toBe("STORAGE_BLOCKED");
   expect(await save(page, 1)).toBe("STORAGE_BLOCKED");
   expect(await openings()).toBe(1);
