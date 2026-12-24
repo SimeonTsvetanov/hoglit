@@ -10,7 +10,7 @@ the sockets for engines. A misspelt module name (`feature.nots`) compiles; an un
 - `OpensBooks` in the manifest of an engine, `BookOpener`, `Publication`: from a `BookFile`, known by its `FIRST_BYTES`, to an
   opened book. `PageRenderer`: shows one. `definePort`: a port as a value. `createSubscribers`: the list behind `subscribe`.
 - `KitCheck`: one promise of a kit. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `valueOf`, `assertEqual`,
-  `assertFails`, `assertRejects`; and for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
+  `assertFails`, `assertRejects`, `listBrokenPromises`; and for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
 - `Result`, `Failure`, `ERROR_CODES`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, and their words.
 - `defineWords`: the texts of a module. `defineRecord`, `defineFact`: kinds of stored records, each with its `check`. Fields:
   `filledTextField`, `wholeNumberField`, `refusalOf`. Shared: `Locator`, `Edition`, `Session`, `locatorField`, `EDITION_FIELDS`, `SESSION_FIELDS`.

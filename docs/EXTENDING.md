@@ -944,7 +944,7 @@ copies of the English ones, so that everything runs from the first minute; then 
 find app/src packages/*/src -path '*/words/en.json' | sed 'p;s/en\.json$/eo.json/' | xargs -n 2 cp
 ```
 
-**Step 4.** Their line in every `words.ts`, and in the two manifests that have texts but no screen.
+**Step 4.** Their line in every `words.ts`, and in the three manifests that have texts but no screen.
 
 ```diff
 +++ app/src/**/words.ts
@@ -954,6 +954,12 @@ find app/src packages/*/src -path '*/words/en.json' | sed 'p;s/en\.json$/eo.json
 
 ```diff
 +++ packages/core/src/contracts/module.ts
+     bg: () => import("./words/bg.json"),
++    eo: () => import("./words/eo.json"),
+```
+
+```diff
++++ packages/platform/src/files/module.ts
      bg: () => import("./words/bg.json"),
 +    eo: () => import("./words/eo.json"),
 ```

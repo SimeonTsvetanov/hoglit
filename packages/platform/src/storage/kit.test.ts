@@ -1,4 +1,5 @@
 // The test of the kit itself: it has to catch what it promises to catch. That the memory body passes is in memory.test.ts.
+import { listBrokenPromises } from "@app/core/contracts/kit";
 import { describe, expect, it } from "vitest";
 import { WRONG_ABOUT_BUGS } from "./test/broken/bugs.ts";
 import { WRONG_ABOUT_CLAIMS } from "./test/broken/claims.ts";
@@ -8,7 +9,7 @@ import { WRONG_ABOUT_RECORDS } from "./test/broken/records.ts";
 import { WRONG_ABOUT_TURNS } from "./test/broken/turns.ts";
 import { WRONG_ABOUT_UNREAD } from "./test/broken/unread.ts";
 import { WRONG_ABOUT_VERSIONS } from "./test/broken/versions.ts";
-import { createMemoryBench, type OpenOverCells } from "./test/memory-bench.ts";
+import { createMemoryBench } from "./test/memory-bench.ts";
 import { STORAGE_KIT } from "./test/kit.ts";
 
 const BROKEN_BODIES = [
@@ -22,18 +23,9 @@ const BROKEN_BODIES = [
   ...WRONG_ABOUT_THE_DEVICE,
 ];
 
-/** Runs the whole kit, every promise on a device of its own, and returns the broken ones. */
-async function brokenPromises(open: OpenOverCells): Promise<readonly string[]> {
-  const broken: string[] = [];
-  for (const { promise, run } of STORAGE_KIT) {
-    await run(createMemoryBench(open)).catch(() => broken.push(promise));
-  }
-  return broken;
-}
-
 describe("the storage kit", () => {
   it.each(BROKEN_BODIES)("catches a body that $fault", async ({ open, breaks }) => {
-    expect(await brokenPromises(open)).toEqual(breaks);
+    expect(await listBrokenPromises(STORAGE_KIT, () => createMemoryBench(open))).toEqual(breaks);
   });
 
   it("has no promise that no broken body breaks", () => {

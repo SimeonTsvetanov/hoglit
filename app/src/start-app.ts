@@ -1,5 +1,6 @@
 // What all composition roots share. A root only chooses the bodies, so this file imports none.
 import type { BoundBody, Failure } from "@app/core/contracts";
+import { type FilesPort, filesPort } from "@app/platform/files";
 import { saveChoice, type StoragePort, storagePort } from "@app/platform/storage";
 import { type WindowPort, windowPort } from "@app/platform/window";
 import { DORMANT, MODULES } from "./modules.ts";
@@ -12,6 +13,7 @@ import {
 
 /** The body of every port. A root that leaves one out does not compile. */
 export interface AppBodies {
+  readonly files: FilesPort;
   readonly storage: StoragePort;
   readonly window: WindowPort;
 }
@@ -37,6 +39,7 @@ export async function startApp(
 ): Promise<StartedApp> {
   // A record and not a list: the compiler then asks for a line here as soon as `AppBodies` gains a port.
   const boundBodies: Readonly<Record<keyof AppBodies, BoundBody>> = {
+    files: filesPort.bind(bodies.files),
     storage: storagePort.bind(bodies.storage),
     window: windowPort.bind(bodies.window),
   };

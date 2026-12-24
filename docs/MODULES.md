@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 24 built, 58 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 25 built, 57 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -31,7 +31,7 @@ Doors to the device and to outside services. One port, several implementations.
 | Module | State | What it does | Uses | Switched off | Wave |
 |---|---|---|---|---|---|
 | `platform.storage` | [built](../packages/platform/src/storage/) | Records and settings in IndexedDB, book files in OPFS | `core.contracts` | — | 1 |
-| `platform.files` | planned | Pick, drop, share-in, open-with; save-out from wave 3 | `core.contracts` | — | 1 |
+| `platform.files` | [built](../packages/platform/src/files/) | Pick, drop, share-in, open-with; save-out from wave 3 | `core.contracts` | — | 1 |
 | `platform.net` | planned | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 3 |
 | `platform.media` | planned | Lock-screen controls, background audio, keep-screen-on | `core.contracts` | — | 2 |
 | `platform.voice` | planned | The phone's own voices | `core.contracts` | — | 3 |

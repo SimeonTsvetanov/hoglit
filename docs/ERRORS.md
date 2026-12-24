@@ -12,6 +12,12 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `STORAGE_BLOCKED` | `platform.storage` | bg | Приложението не може да запази нищо на това устройство. | Затворете приложението и го отворете отново. В браузър затворете и другите му раздели и използвайте обикновен прозорец, а не „инкогнито“. |
 | `STORAGE_FULL` | `platform.storage` | en | There is no space left on this device, so the last change was not saved. | Free up some space and try again. What was saved before is still there. |
 | `STORAGE_FULL` | `platform.storage` | bg | На устройството няма свободно място и последната промяна не е запазена. | Освободете място и опитайте отново. Запазеното досега не е засегнато. |
+| `FILE_NOT_READ` | `platform.files` | en | This file can no longer be read. | It may have been moved, changed or deleted. Find it on the device and add it again. |
+| `FILE_NOT_READ` | `platform.files` | bg | Този файл вече не може да се прочете. | Може да е преместен, променен или изтрит. Намери го на устройството и го добави отново. |
+| `FOLDER_NOT_TAKEN` | `platform.files` | en | This is a folder, and the app takes only files. | Open the folder and drop the files in it. |
+| `FOLDER_NOT_TAKEN` | `platform.files` | bg | Това е папка, а приложението приема само файлове. | Отвори папката и пусни файловете от нея. |
+| `NO_FILE_DROPPED` | `platform.files` | en | This is a link, a text or a picture from a page, not a file. | If a book is behind it, save the book on this device first. Then add the saved file. |
+| `NO_FILE_DROPPED` | `platform.files` | bg | Това е връзка, текст или картинка от страница, а не файл. | Ако зад нея има книга, първо я запази на устройството. После добави запазения файл. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Проверете връзката с интернет и заредете страницата отново. |
 | `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |

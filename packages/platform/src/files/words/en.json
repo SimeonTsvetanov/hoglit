@@ -1,0 +1,8 @@
+{
+  "error.FILE_NOT_READ.sentence": "This file can no longer be read.",
+  "error.FILE_NOT_READ.nextStep": "It may have been moved, changed or deleted. Find it on the device and add it again.",
+  "error.FOLDER_NOT_TAKEN.sentence": "This is a folder, and the app takes only files.",
+  "error.FOLDER_NOT_TAKEN.nextStep": "Open the folder and drop the files in it.",
+  "error.NO_FILE_DROPPED.sentence": "This is a link, a text or a picture from a page, not a file.",
+  "error.NO_FILE_DROPPED.nextStep": "If a book is behind it, save the book on this device first. Then add the saved file."
+}

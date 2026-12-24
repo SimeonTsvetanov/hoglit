@@ -1,6 +1,7 @@
 // The build switch and the release switch, as two lists. Both stand outside the shell, which may not import a feature.
 // Core modules are not listed: whoever needs a core rule imports it directly.
 import type { ModuleId } from "@app/core/contracts";
+import { platformFiles } from "@app/platform/files";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
 import { featureHelp } from "./features/help/index.ts";
@@ -19,6 +20,7 @@ import { shellWords } from "./shell/words/index.ts";
 
 /** The modules of this app. A module without a line here is not in the built files. */
 export const MODULES: readonly AppModule[] = [
+  platformFiles,
   platformStorage,
   platformWindow,
   shellDaylight,

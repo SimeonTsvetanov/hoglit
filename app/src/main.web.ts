@@ -1,10 +1,17 @@
 // The composition root of the web app, started by app/index.html. It chooses the bodies and does nothing else.
+import { createWebFiles } from "@app/platform/files/web";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createWebWindow } from "@app/platform/window/web";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
 
-await showApp(await startApp({ storage: createIndexedDbStorage(), window: createWebWindow() }));
+await showApp(
+  await startApp({
+    files: createWebFiles(),
+    storage: createIndexedDbStorage(),
+    window: createWebWindow(),
+  }),
+);
 
 // Last, so that keeping the files for later never delays the first screen; and only in the built app, because while
 // developing a kept copy would hide every change. A browser without service workers, or a page without https, has none.

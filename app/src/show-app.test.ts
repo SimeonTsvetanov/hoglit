@@ -20,6 +20,7 @@ vi.mock(import("./shell/layers/index.ts"), async (importOriginal) => ({
 }));
 
 const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture: "flat" };
+const FILES = { pick: () => Promise.resolve([]), receiveWith: () => () => undefined };
 const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
 
 beforeEach(() => {
@@ -37,7 +38,7 @@ async function openWith(
   cells: ReadonlyMap<string, string>,
 ): Promise<readonly Failure[] | undefined> {
   const storage = createMemoryStorage({ cells: new Map(cells) });
-  await showApp(await startApp({ storage, window: WINDOW }));
+  await showApp(await startApp({ storage, files: FILES, window: WINDOW }));
   return vi.mocked(Layers).mock.lastCall?.[0].failures;
 }
 
@@ -72,7 +73,7 @@ describe("showApp", () => {
     ["never ends", () => new Promise<never>(() => undefined)],
   ])("opens the app when the look for a session left open %s", async (_, list) => {
     const storage = createMemoryStorage();
-    const app = await startApp({ storage, window: WINDOW });
+    const app = await startApp({ storage, files: FILES, window: WINDOW });
     vi.spyOn(storage, "list").mockImplementation(list);
     vi.mocked(Layers).mockClear();
     await showApp(app);
@@ -82,7 +83,7 @@ describe("showApp", () => {
   // A session without a version would not be stored, and the reader would hear nothing of it.
   it("gives every session the address of the script as the version of the app", async () => {
     const storage = createMemoryStorage();
-    const app = await startApp({ storage, window: WINDOW });
+    const app = await startApp({ storage, files: FILES, window: WINDOW });
     await showApp(app);
     const from: Locator = {
       chapter: 0,

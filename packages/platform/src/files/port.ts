@@ -1,0 +1,72 @@
+// Files as they reach the app: the reader picks them, drops them on the window, or another app hands them over.
+import { type BookFile, definePort, type Failure, type Port } from "@app/core/contracts";
+
+/**
+ * A file that was handed to the app. It is a `BookFile`, so its bytes stay on the disk until somebody reads a part of them.
+ * When it is moved or changed meanwhile, `read` answers with `FILE_NOT_READ`.
+ */
+export interface GivenFile extends BookFile {
+  /** Its name with the ending, such as "walden.epub". Names lie: what is in the file decides what it is. */
+  readonly name: string;
+}
+
+/** Something handed over that is no file the app can take, and why. */
+export interface RefusedItem {
+  /** Its name, such as that of a folder. Empty for what has none: a link, a text, a picture from a page. */
+  readonly name: string;
+  /** `FOLDER_NOT_TAKEN`, `NO_FILE_DROPPED`, or `FILE_NOT_READ` when the device names a file and does not give it. */
+  readonly error: Failure;
+}
+
+/** All that was handed over at once. It holds at least one file or one refused item. */
+export interface Delivery {
+  /**
+   * How it came. Today every delivery is a `"drop"`. `"shareIn"` and `"openWith"` are the names for files from another app,
+   * which no body gives yet (W1-46, see the card).
+   */
+  readonly way: "drop" | "shareIn" | "openWith";
+  /** In the order in which the device gives them. */
+  readonly files: readonly GivenFile[];
+  readonly refused: readonly RefusedItem[];
+}
+
+/** The part of the app that takes what the reader did not pick in the file window. */
+export interface FileReceiver {
+  /** Gets each delivery. */
+  readonly receive: (delivery: Delivery) => void;
+  /** Hears `true` when something is held over the window, and `false` when it has left or was let go. Never twice the same. */
+  readonly hover: (isOver: boolean) => void;
+}
+
+/**
+ * Brings files into the app. It sends nothing anywhere and keeps nothing: that is the work of `shell.import`. Every body
+ * keeps the promises of the kit, `test/kit.ts`.
+ *
+ * @example
+ * const files = context.bodyOf(filesPort);
+ * <button onClick={() => void files.pick({ several: true }).then(addBooks)}>…</button>
+ * useEffect(() => files.receiveWith({ receive: showAnswers, hover: setHovered }), [files]);
+ */
+export interface FilesPort {
+  /**
+   * Opens the file window of the system and answers with what the reader chose, or with an empty list when they closed it:
+   * no choice is an answer, not a failure. While the window is open, a second call answers with an empty list at once, so
+   * a double tap opens one window.
+   *
+   * @param options - `several`: whether more than one file may be chosen.
+   * @throws Error, as a rejection, when the system does not let the app open the window. In a browser only a tap may do it,
+   * so call this directly in the handler of one, before anything is awaited.
+   */
+  readonly pick: (options: { readonly several: boolean }) => Promise<readonly GivenFile[]>;
+  /**
+   * Makes this the receiver of all deliveries, until the returned function ends it. Of several receivers only the newest
+   * is asked, so that no file is added twice; when it ends, the one before it is asked again.
+   *
+   * While there is none, a drop is turned away. It never opens anything in the place of the app, receiver or not. What is
+   * dropped on a text field that takes it, such as a word, belongs to the field and is no delivery.
+   */
+  readonly receiveWith: (receiver: FileReceiver) => () => void;
+}
+
+/** Stands for the files that reach the app: a composition root binds a body to it. */
+export const filesPort: Port<FilesPort> = definePort("platform.files");

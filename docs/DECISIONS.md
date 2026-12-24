@@ -1323,3 +1323,21 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   never sent to us, but it stays in the history of the browser. Whoever sees that and has the same file can tell which book was
   read. The layer takes any id, so another one would change only its callers. Not checked: whether a browser that shares its
   history between devices sends this part of the address along; a double tap in a real Safari or Firefox.
+- 2026-12-23 · W1-11, `platform.files`, one port for files that are picked, dropped or, later, handed over by another app.
+  (1) Picking is a plain `<input type="file">` and answers with a list; an empty one means that nothing was chosen. While the
+  file window is open, a second call answers with an empty list. (2) `accept` is empty but on Android, where it is
+  `application/*,text/*,font/*` (`STACK.md`, "Gotchas", 11). (3) A drop is taken from the browser on the whole window, from
+  the start of the app on, whether or not anybody receives; only the newest receiver gets it. A text or a link stays with
+  the field that it is dropped on, but not with one for a date or a time. (4) What is refused has a failure like any other,
+  with a code of this module and words in both languages: `FOLDER_NOT_TAKEN`, `NO_FILE_DROPPED`; a file that has gone is
+  `FILE_NOT_READ`. (5) What comes at once is a *delivery*, because `arrival` is already a stored record; its `way` has names
+  for sharing and opening with. (6) The web body is the Android body until W1-53.
+  · (1) no choice is no failure, and two windows would follow each other after a double tap, the first choice lost. (2) without
+  it Chrome on Android asks for the camera before a book can be chosen, and the type of a book hides books. (3) a browser
+  opens what nobody takes, also a link on a field for a date, and with two receivers a book would be added twice. The app
+  only ever offers to copy: after a move the source could delete its own. So a link that may not be copied ends without a
+  word, but opens nothing. (4) PLAN §6 asks it of every failure that a reader can meet, and `FailureNote` then shows it
+  without code of its own. (5) one word per thing. (6) it is a web view.
+  Not tried: a real phone; Firefox and WebKit run the kit and a drag by mouse on CI only. Left for whoever puts a frame on a
+  screen (W1-14): only the frame hears a drag over it, so a file dropped there is lost and a link opens (seen in Chromium).
+  It has to pass those events on.

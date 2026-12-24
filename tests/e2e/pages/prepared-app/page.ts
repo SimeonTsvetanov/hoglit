@@ -3,6 +3,8 @@
 // The address asks for more: `?storage=<name in STORAGES>` gives the storage a fault, `?without=<module id>` builds the
 // app without that module, and can stand there more than once.
 import "../../../../app/src/app.css";
+import { filesPort } from "@app/platform/files";
+import { createWebFiles } from "@app/platform/files/web";
 import { type StoragePort, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { windowPort } from "@app/platform/window";
@@ -74,7 +76,11 @@ const storage = spoil(
 );
 const registry = startRegistry({
   modules: MODULES.filter(({ id }) => !without.has(id)),
-  bodies: [storagePort.bind(storage), windowPort.bind(createWebWindow())],
+  bodies: [
+    filesPort.bind(createWebFiles()),
+    storagePort.bind(storage),
+    windowPort.bind(createWebWindow()),
+  ],
   dormant: DORMANT,
   hasPro: false,
   personalOff: new Set(),

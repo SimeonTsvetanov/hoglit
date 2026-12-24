@@ -9,6 +9,7 @@ import { shellRegistry, startRegistry } from "./shell/registry/index.ts";
 vi.mock("./shell/registry/index.ts", { spy: true });
 // Node has no window: the browser tests show the drawing.
 vi.mock("./show-app.tsx", () => ({ showApp: () => Promise.resolve() }));
+vi.mock("@app/platform/files/web", () => ({ createWebFiles: () => ({}) }));
 vi.mock("@app/platform/window/web", () => ({ createWebWindow: () => ({}) }));
 
 describe("a composition root starts the registry with the modules of the app", () => {

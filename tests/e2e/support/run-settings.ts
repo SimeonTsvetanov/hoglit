@@ -13,12 +13,15 @@ export type OtherBrowser = Exclude<Browser, "chromium">;
 
 /**
  * The specs that the other browsers run too. They hold what depends on the browser most: how a screen is drawn, how records
- * are kept, the window that both start from, and the proof that a test hears a page which complains.
+ * are kept, how files are picked and dropped, the window that all start from, and the proof that a test hears a page which
+ * complains.
  */
 export const SPECS_FOR_EVERY_BROWSER: readonly string[] = [
   "**/matrix/*.spec.ts",
   "**/pages/storage/*.spec.ts",
   "**/pages/window/kit.spec.ts",
+  "**/pages/files/kit.spec.ts",
+  "**/pages/files/drag.spec.ts",
   "**/pages/bad-screens/page-errors.spec.ts",
 ];
 

@@ -1,6 +1,7 @@
 // What all roots share, over the memory body: a second start with the same cells is the app after a restart.
 import { INTERNAL_ID, type Result } from "@app/core/contracts";
 import { tierOf } from "@app/core/entitlements";
+import type { FilesPort } from "@app/platform/files";
 import { type StoragePort, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -48,12 +49,16 @@ const NEWER = JSON.stringify({ id: "feature.stats", version: 99, isOn: false, un
 
 const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture: "flat" };
 const FLAT_WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
+const NO_FILES: FilesPort = {
+  pick: () => Promise.resolve([]),
+  receiveWith: () => () => undefined,
+};
 const SAVED = { ok: true, value: undefined };
 const BLOCKED: Result<never> = { ok: false, error: { code: "STORAGE_BLOCKED" } };
 
 /** Starts the app on a device that holds these cells. */
 const startOn = (cells: Map<string, string>) =>
-  startApp({ storage: createMemoryStorage({ cells }), window: FLAT_WINDOW });
+  startApp({ storage: createMemoryStorage({ cells }), window: FLAT_WINDOW, files: NO_FILES });
 
 /** Returns what the registry was given at the last start. */
 const lastStart = () => vi.mocked(startRegistry).mock.lastCall?.[0];
@@ -73,7 +78,7 @@ describe("startApp", () => {
 
   it("gives each module the body that the root chose", async () => {
     const storage = createMemoryStorage();
-    const { registry } = await startApp({ storage, window: FLAT_WINDOW });
+    const { registry } = await startApp({ storage, window: FLAT_WINDOW, files: NO_FILES });
     expect(registry.contextOf("feature.stats").bodyOf(storagePort)).toBe(storage);
   });
 
@@ -156,7 +161,7 @@ describe("a personal switch that cannot be read", () => {
   it("tells whoever moved it when the damaged record cannot be removed", async () => {
     const cells = new Map([[STATS_KEY, DAMAGED]]);
     const storage = { ...createMemoryStorage({ cells }), remove: () => Promise.resolve(BLOCKED) };
-    const { registry } = await startApp({ storage, window: FLAT_WINDOW });
+    const { registry } = await startApp({ storage, window: FLAT_WINDOW, files: NO_FILES });
     expect(await registry.setPersonal("feature.stats", false)).toBe(BLOCKED);
   });
 });
@@ -185,7 +190,11 @@ describe("a storage that cannot be read", () => {
       ...createMemoryStorage(),
       list: () => Promise.resolve(BLOCKED),
     };
-    const { registry, failures } = await startApp({ storage, window: FLAT_WINDOW });
+    const { registry, failures } = await startApp({
+      storage,
+      window: FLAT_WINDOW,
+      files: NO_FILES,
+    });
     expect(registry.running()).toEqual(WITHOUT_PRO);
     expect(lastStart()?.personalOff).toEqual(new Set());
     expect(failures).toEqual([BLOCKED.error]);

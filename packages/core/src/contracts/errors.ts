@@ -19,6 +19,12 @@ export const ERROR_CODES = {
   STORAGE_BLOCKED: "platform.storage",
   /** No space is left. What was stored before is unchanged. */
   STORAGE_FULL: "platform.storage",
+  /** A file that the reader gave was moved, changed or deleted before all of it was read. */
+  FILE_NOT_READ: "platform.files",
+  /** A folder was dropped. The app takes only files. */
+  FOLDER_NOT_TAKEN: "platform.files",
+  /** What was dropped is a link, a text or a picture from a page. */
+  NO_FILE_DROPPED: "platform.files",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** A part of a screen could not be loaded or drawn. */

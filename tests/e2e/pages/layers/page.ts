@@ -2,6 +2,8 @@
 // be read at the start.
 import "../../../../app/src/app.css";
 import { ERROR_CODES, type ErrorCode } from "@app/core/contracts";
+import { filesPort } from "@app/platform/files";
+import { createWebFiles } from "@app/platform/files/web";
 import { storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { windowPort } from "@app/platform/window";
@@ -20,7 +22,11 @@ const codes = new URLSearchParams(location.search).get("failures")?.split(",") ?
 const registry = startRegistry({
   // The one with a switch comes first: so its screen "main.twin" wins over the other's while it is on.
   modules: [...MODULES.filter(({ id }) => !id.startsWith("feature.")), madeUpExtra, madeUpFeature],
-  bodies: [storagePort.bind(createMemoryStorage()), windowPort.bind(createWebWindow())],
+  bodies: [
+    filesPort.bind(createWebFiles()),
+    storagePort.bind(createMemoryStorage()),
+    windowPort.bind(createWebWindow()),
+  ],
   dormant: new Set(),
   hasPro: true,
   personalOff: new Set(),

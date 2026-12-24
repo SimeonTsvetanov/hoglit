@@ -264,7 +264,7 @@ The words after the dot, for a new event to reuse:
 | guard | a check that stands before every route of the server: headers, origin, limits. The browser's question before a request (OPTIONS) is answered by the origin guard and meets no limit | `create-server.ts` |
 | account | the scrambled account number under which the server keeps a reader's records; never the number Google or Apple gives | `sign-in.ts` |
 | address | in `edge`: the part of a URL that leads to a route. Where a caller comes from on the internet is the network address | `route.ts` |
-| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts`. In `stored-fields.ts` it is the sentence that says what a field of a stored record has to be | `server-errors.ts`, `stored-fields.ts` |
+| refusal | an answer of the server that says no: a code, a sentence and the id of the request. Its codes are the server's own, not error codes of `core.contracts`. In `stored-fields.ts` it is the sentence that says what a field of a stored record has to be. In `platform.files` a refused item is something handed over that the app does not take; it has a failure of `core.contracts`, with a sentence and a next step | `server-errors.ts`, `stored-fields.ts`, `files/port.ts` |
 | migration | one numbered SQL file that changes the server's database; never edited after release. On the device the word is storage step | `edge/migrations` |
 | kit | the ready set of tests every piece of a socket must pass | PLAN §4 |
 | module plan | the approved list of modules in `docs/architecture/modules.mjs`. Not `PLAN.md` | STACK, "The scaffold commands" |
@@ -275,6 +275,9 @@ The words after the dot, for a new event to reuse:
 | test page | a page in `tests/e2e/pages/` that holds one part of the app and nothing else, for tests that need a real browser | STACK, Browser tests |
 | module context | what the shell gives a module while the app runs: sending its events, the bodies of the ports it needs, the contexts of the modules it needs, and the engine that opens a file | `context.ts` |
 | listener | the function of a module that reacts to one event; its manifest names it under `hears` | `context.ts` |
+| file window | the window of the system in which the reader chooses files; in a browser an `<input type="file">` opens it | `files/port.ts` |
+| delivery | what reached the app at once without the file window: files, and what was refused with its reason. The stored `arrival` begins later, when `shell.import` takes a file | `files/port.ts` |
+| receiver | the part of the app that takes deliveries; of several, the newest | `files/port.ts` |
 | subscriber | a function that is called after something has changed, such as a switch, the window or the open screens; it hears no events | `createSubscribers` |
 | slot | a named place on a screen that a module may fill | PLAN §4 |
 | host folder | the one folder that may import an outside library | PLAN §4 |

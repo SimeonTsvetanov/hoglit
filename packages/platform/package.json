@@ -4,6 +4,9 @@
   "type": "module",
   "version": "0.0.0",
   "exports": {
+    "./files": "./src/files/index.ts",
+    "./files/kit": "./src/files/test/kit.ts",
+    "./files/web": "./src/files/web.ts",
     "./storage": "./src/storage/index.ts",
     "./storage/indexed-db": "./src/storage/indexed-db.ts",
     "./storage/kit": "./src/storage/test/kit.ts",

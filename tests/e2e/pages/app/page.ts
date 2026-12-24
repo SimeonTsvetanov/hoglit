@@ -3,6 +3,7 @@
 // module off, `?blocked` makes the storage refuse everything, `#<screen>` opens a screen.
 import "../../../../app/src/app.css";
 import { tierOf } from "@app/core/entitlements";
+import { createWebFiles } from "@app/platform/files/web";
 import type { StoragePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createWebWindow } from "@app/platform/window/web";
@@ -42,6 +43,7 @@ const off = asked.get("off");
 await showApp(
   await startApp(
     {
+      files: createWebFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : createMemoryStorage(),
       window: createWebWindow(),
     },

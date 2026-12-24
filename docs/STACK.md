@@ -208,7 +208,7 @@ texts in the same commit, in every language, and runs `pnpm public:write`, which
 | a new kind of record | `app/test/stored-kinds.test.ts`: each kind that the app can write has its words under `keptRecords`. Not yet asked of a kind whose storage step waits for the first book ("The lock on storage steps") |
 | a kind that the page names and the storage never had | the same test |
 | a kind that nobody writes any more | nobody: take its words out of `keptRecords`. A test would also fail where a module is only tried without |
-| something kept that is no record, such as a book file or a font (`platform.files`) | nobody: give it words beside `keptFiles`, in the commit that first keeps one |
+| something kept that is no record, such as a book file or a font | nobody: give it words beside `keptFiles`, in the commit that first keeps one |
 | the first module with a personal switch | the same test, which then asks for `personalSwitch`; today nothing can write one |
 | an event that becomes a `fact`, now that a feature sends it | nobody: the kind has its words already, and they speak of a change such as a new look. Whoever sends the first `book.…` event adds the books to them |
 | a new address the app talks to | nobody. The policy refuses the address until it stands at `connect-src` in `security-policy.ts`, and the comment there names the page |
@@ -859,3 +859,14 @@ updates skip the cooldown, so such a pull request can stay red until the version
    without `--disable-back-forward-cache`: `tests/e2e/pages/window/web.spec.ts`.
 10. **`Suspense` waits 300 ms.** Once React 19 has drawn a stand-in, it holds back what comes next. Screens load without
    it: `app/src/shell/layers/use-part-component.ts`.
+11. **`accept` hides books.** The value of an `<input type="file">` is no harmless hint. **Android, Chrome:** without it
+   the browser asks for the camera, and where the phone has a recorder for the microphone, before the first file,
+   because a picture could be taken too; so also with `*/*`. Firefox asks as well, and opens nothing when all is
+   refused. With `.epub` alone Chrome shows only what the phone itself calls `application/epub+zip`; a file whose type
+   the phone does not know is `application/octet-stream` there. So the app says `application/*,text/*,font/*`.
+   **iPhone:** a type hides all others, so a book with a wrong ending cannot be chosen; an unknown ending is passed
+   over. Without a value the reader gets a menu with "Photo Library", "Take Photo or Video" and "Choose Files".
+   **Computer:** a value hides the rest behind "All files". So the app says nothing on both. When audiobooks come,
+   `audio/*` would bring back the question about the microphone. Read on 2026-12-23 in the main branches: Chromium,
+   `SelectFileDialog.java` (also in 119, the oldest we support) and `file_select_helper.cc`; Firefox, `FilePicker.kt`
+   and `MimeType.kt`; WebKit, `WKFileUploadPanel.mm`. Not tried on a phone yet.

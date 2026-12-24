@@ -15,7 +15,7 @@ const LINE = /^ {2}\[(\w+)\] › (\S+):\d+:\d+ › (.+)$/gm;
  * to turn a test red.
  */
 const AT_LEAST =
-  /^(matrix\/|pages\/storage\/|pages\/window\/kit\.|pages\/bad-screens\/page-errors\.)/;
+  /^(matrix\/|pages\/storage\/|pages\/window\/kit\.|pages\/files\/(kit|drag)\.|pages\/bad-screens\/page-errors\.)/;
 
 /** A screen of the matrix in a look that is not the first one: `… › en › main.shelf, dusk, phone`. */
 const OTHER_LOOK = new RegExp(`^matrix/matrix\\.spec.*, (${LOOKS.slice(1).join("|")}), [^,]+$`);
