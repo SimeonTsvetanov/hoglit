@@ -53,6 +53,16 @@ const FIRST_SCREEN = {
   test: /(?<!\/index\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/,
 };
 
+/**
+ * The shelf with all that its own files share with the menu, the sheet of a book and the hedgehog: the shelf is always there
+ * before them, and apart these files of a few lines weigh more.
+ */
+const SHELF = {
+  name: "shelf",
+  includeDependenciesRecursively: false,
+  test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section)).*\.tsx?$/,
+};
+
 /** What only a reader needs who adds a font or colours of his own. */
 const OWN_PAGES = [
   // The sheets that show a sample of a page in the place of the book.
@@ -76,7 +86,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { resolveDependencies: namesToFetchAhead },
     rolldownOptions: {
-      output: { chunkFileNames: nameChunk, codeSplitting: { groups: [FIRST_SCREEN] } },
+      output: { chunkFileNames: nameChunk, codeSplitting: { groups: [FIRST_SCREEN, SHELF] } },
     },
   },
   plugins: [
