@@ -230,6 +230,10 @@ The words after the dot, for a new event to reuse:
 | E-ink look | black on white, nothing moves; chosen by hand; after the first release | C7, W7 |
 | page colour | the colour of the reading page: Paper, Sepia, Graphite or Night; separate from the look | S3, A8 |
 | sheet | a panel that lies over the page and never moves the text; only an alert lies higher | S2, ARCHITECTURE §7 |
+| quiet line | the one line below the page of a book: the minutes to the end of the chapter and the per cent of the book. Pressed, it shows the bars | S1, `feature.reader` |
+| bars | the two panels that a tap in the middle lays over the page of a book: the way out and the chapter above, the sheets and the buttons that turn the page below | S2, `feature.reader` |
+| tap bands | the three bands that show once, over the first book, where a tap does something | S-009, `tap-hint.ts` of `feature.reader` |
+| step back | a Back that returns to something inside the top screen, as to the page before a jump, and closes nothing | `back-steps.ts` of `shell.layers` |
 | alert | a question before something that cannot be undone, or a message that has to be read first; the highest layer. Its first button changes nothing | ARCHITECTURE §7, `shell.layers` |
 | now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
 | page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page. A page of the book on paper is always called a printed page | L15, ARCHITECTURE §6 |

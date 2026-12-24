@@ -26,7 +26,7 @@ test("a slow book says after a moment that it is on its way, and can be closed",
     window.readerPage.holdBook();
   });
   await pressCover(page);
-  const note = readerOf(page).getByRole("status");
+  const note = readerOf(page).locator(".reader-opening");
   await expect(note).toHaveText(""); // a word that flashes by would look like a mistake
   await expect(note).toHaveText("Opening…");
   await page.keyboard.press("Escape");
@@ -53,7 +53,7 @@ test("a book whose file is gone says why, offers another try and the way back", 
   await waitForPage(page);
 
   await page.evaluate(() => window.readerPage.loseFile());
-  await reader.getByRole("button", { name: "Close" }).click();
+  await page.keyboard.press("Escape");
   await waitOutDoubleTap(page);
   await pressCover(page);
   await reader.getByRole("button", { name: "Close" }).click();

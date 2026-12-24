@@ -3,9 +3,8 @@ import { type ReactNode, useId } from "react";
 import type { ImportAnswer } from "../../../shell/import/index.ts";
 import { FailureNote } from "../../../shell/layers/index.ts";
 import { Button } from "../../../shell/look/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { fillText, useWords } from "../../../shell/words/index.ts";
 import type { ImportView } from "../book-import.ts";
-import { fillText } from "../fill-text.ts";
 import { libraryWords } from "../words.ts";
 import "./import-panel.css";
 

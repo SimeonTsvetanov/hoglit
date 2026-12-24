@@ -1,6 +1,7 @@
 // The app with every module awake and the prepared book on its shelf. Its records lie in the real database, because what a page
 // can still write while it is being left, only the browser shows. The file of the book lies in memory and comes anew with each
-// load: the spec gives it, as `BOOK_FILE`. `?off=<module id>` turns a module off.
+// load: the spec gives it, as `BOOK_FILE`. `?off=<module id>` turns a module off,
+// `?first` lets the bands show that explain where to tap.
 import "../../../../app/src/app.css";
 import { defineModule } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
@@ -18,15 +19,17 @@ import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/f
 import { UNSHOWN_BOOK } from "../../../../app/src/features/reader/index.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { importBooks } from "../../../../app/src/shell/import/index.ts";
+import { listScreens, type ScreenName } from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
-import { passFirstRun } from "../../support/pass-first-run.ts";
-import { listShownWords } from "../book-pages/shown-words.ts";
+import { passFirstRun, passTapHint } from "../../support/pass-first-run.ts";
+import { listShownPlaces, listShownWords } from "../book-pages/shown-words.ts";
 import { BOOK_FILE } from "./book-file.ts";
 
 const storage = createIndexedDbStorage();
 const files = createMemoryFiles();
-const off = new URLSearchParams(location.search).get("off");
+const asked = new URLSearchParams(location.search);
+const off = asked.get("off");
 
 /** While a spec says so, no place can be written, as on a full disk. */
 let isFull = false;
@@ -117,6 +120,10 @@ const bookId = await layBook();
 
 const readerPage = {
   shownWords,
+  /** Returns where each word of the page stands: nothing that comes over the page may move one. */
+  shownPlaces: () => (frame === undefined ? [] : listShownPlaces(frame)),
+  /** Tells whether this build has a screen. */
+  hasScreen: (name: ScreenName) => listScreens(MODULES).includes(name),
   /** Returns what a screen reader says when it comes to the page in the frame. */
   frameName: () => frame?.defaultView?.frameElement?.ariaLabel,
   turnedInNextFrame,
@@ -177,6 +184,7 @@ declare global {
 
 window.readerPage = readerPage;
 await passFirstRun(storage);
+if (!asked.has("first")) await passTapHint(storage);
 await showApp({ registry, failures: [] });
 // After the start of the app: what counts the reading hears of a new book only from then on.
 if (valueOf(await storage.read(BOOK, bookId)) === undefined) {

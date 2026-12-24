@@ -1,5 +1,6 @@
 // The door of core.sessions, imported as "@app/core/sessions". What others may use is named here, one by one.
 export { endsChapter, hasChapters } from "./chapters.ts";
+export { findEntryAt, measureEntries } from "./entries.ts";
 export { continueSession, endSession } from "./continue-session.ts";
 export type { NextStep, Seen, SessionProgress } from "./continue-session.ts";
 export { coreSessions } from "./module.ts";

@@ -1,0 +1,31 @@
+/* The bands of the first book (tap-bands.tsx). */
+@layer components {
+  .reader-bands {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    /* The parts of the page in choose-turn.ts. */
+    grid-template-columns: 25% 37.5% 37.5%;
+    pointer-events: none;
+  }
+
+  .reader-band {
+    display: grid;
+    place-items: center;
+    margin: 0 1px;
+    background: var(--look-shade);
+    animation: reader-appear var(--look-time-short) both;
+
+    & > span {
+      margin: var(--space-1);
+      padding: var(--space-2);
+      border-radius: var(--look-corner-panel);
+      background: var(--look-panel);
+      color: var(--look-ink);
+      font: 800 var(--text-small) / 1.2 var(--look-font);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+  }
+}

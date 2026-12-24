@@ -2,7 +2,11 @@
 // The browser's history closes them one by one and remembers their books (history-entries.ts).
 import { createSubscribers } from "@app/core/contracts";
 import type { HeldBackScreen, ScreenName } from "./feature.ts";
-import { createHistoryEntries, type HistoryWindow } from "./history-entries.ts";
+import {
+  createHistoryEntries,
+  type HistoryEntries,
+  type HistoryWindow,
+} from "./history-entries.ts";
 import type { FindMissingBooks } from "./missing-books.ts";
 import { keyOf, NO_BOOK, type OpenScreen, withoutBooks } from "./open-screen.ts";
 
@@ -19,7 +23,7 @@ export interface OpenScreens {
 }
 
 /** The open screens of one page. */
-export interface ScreenHistory {
+export interface ScreenHistory extends Pick<HistoryEntries, "addStep"> {
   /** The same object until something opens or closes, as React's `useSyncExternalStore` asks. */
   readonly current: () => OpenScreens;
   /** Calls back after something has opened or closed. Returns the function that ends it. */
@@ -102,7 +106,7 @@ export function createScreenHistory({
   const openedBooks: string[] = [];
 
   const begun = tidy(first);
-  const entries = createHistoryEntries({
+  const { follow, addStep } = createHistoryEntries({
     browser,
     begun: begun.length,
     onBack: (kept) => {
@@ -122,7 +126,7 @@ export function createScreenHistory({
     const isSame = next === shown;
     shown = next;
     // Also when nothing has changed: the reader may have gone to an entry that says something else.
-    entries.follow(next.screens);
+    follow(next.screens);
     if (!isSame) subscribers.callAll();
   }
 
@@ -141,8 +145,7 @@ export function createScreenHistory({
     if (left.length < shown.screens.length) show(left, { isBookMissing: true });
   }
 
-  const without = (name: ScreenName): readonly OpenScreen[] =>
-    shown.screens.filter((screen) => screen.name !== name);
+  const without = (name: ScreenName) => shown.screens.filter((screen) => screen.name !== name);
 
   show(begun, toldAtFirst);
   return {
@@ -155,11 +158,13 @@ export function createScreenHistory({
     close: (name) => {
       show(without(name));
     },
+    addStep,
     closeNote: () => {
       show(shown.screens);
     },
+    // With its notes, which only a screen that opens or closes takes away.
     tidyUp: () => {
-      show(shown.screens, shown); // with its notes, which only a screen that opens or closes takes away
+      show(shown.screens, shown);
     },
   };
 }

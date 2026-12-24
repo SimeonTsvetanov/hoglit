@@ -25,16 +25,19 @@ export interface OpenReading {
   readonly close: () => void;
 }
 
-/**
- * Begins to read an opened book.
- *
- * @param onMoved - Hears after each move why it failed or why its place could not be kept, or `undefined`. The book stays
- * open.
- */
+/** Who hears what the moves of the reader have done. */
+interface MoveListeners {
+  /** Hears after each move why it failed or why its place could not be kept, or `undefined`. The book stays open. */
+  readonly onMoved: (failure: Failure | undefined) => void;
+  /** Hears which page has come, as soon as it is there. */
+  readonly onShown: (shown: PagesShown) => void;
+}
+
+/** Begins to read an opened book. */
 export function readOpenBook(
   context: ModuleContext,
   book: OpenedBook,
-  onMoved: (failure: Failure | undefined) => void,
+  { onMoved, onShown }: MoveListeners,
 ): OpenReading {
   const { edition, pages } = book;
   const session = recordSession(context, book);
@@ -57,6 +60,7 @@ export function readOpenBook(
       return;
     }
     tell(moved.value);
+    onShown(moved.value);
     await keep(moved.value.place);
   }
 

@@ -161,13 +161,19 @@ interface WordFileInUse {
   readonly code: string;
 }
 
+/** Tells whether a source names a key: whole, or without its form when the text is one of a number, `"minutes"`. */
+function isNamedIn(code: string, key: string): boolean {
+  const names = [key, key.replace(/\.(one|other)$/, "")];
+  return names.some((name) => code.includes(`"${name}"`));
+}
+
 /** Reports the keys a word file lacks, the keys nobody uses and the keys without a text. */
 function findProblemsInFile({ wanted, words, code }: WordFileInUse): readonly string[] {
   const missing = wanted
     .filter((key) => !words.has(key))
     .map((key) => `"${key}" is missing: add it with its text, in a new file if there is none.`);
   const unused = [...words.keys()]
-    .filter((key) => !wanted.includes(key) && !code.includes(`"${key}"`))
+    .filter((key) => !wanted.includes(key) && !isNamedIn(code, key))
     .map(
       (key) => `nobody uses "${key}" here: correct the key or the place of the file, or remove it.`,
     );

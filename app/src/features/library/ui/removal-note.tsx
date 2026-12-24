@@ -2,8 +2,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
 import { Button } from "../../../shell/look/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
-import { fillText } from "../fill-text.ts";
+import { fillText, useWords } from "../../../shell/words/index.ts";
 import { closeRemovalFailure, endRemoval, undoRemoval, useRemoval } from "../removal.ts";
 import { libraryWords } from "../words.ts";
 import "./removal-note.css";

@@ -1,0 +1,35 @@
+// The numbers of the quiet line. The made-up book has ten pages of 200 words, in three chapters of 3, 3 and 4 pages.
+import { expect, it } from "vitest";
+import { describePosition } from "./describe-position.ts";
+import { entriesAt, OUTLINE, pageStart } from "./test/made-up-reader.ts";
+
+const onPage = (page: number, isEnd = false) => ({ place: pageStart(page), isEnd });
+
+it.each([
+  ["at the beginning", onPage(0), { minutesLeft: 3, percent: 0, chapterTitle: "From 0" }],
+  ["on the last page of a chapter", onPage(5), { minutesLeft: 1, percent: 50 }],
+  ["at the end of the book", onPage(9, true), { minutesLeft: 1, percent: 100 }],
+])("counts to the end of the chapter %s", (_where, page, expected) => {
+  expect(describePosition(OUTLINE, page, 200)).toMatchObject({ ...expected, nextEnd: "chapter" });
+});
+
+it("follows the speed of the reader", () => {
+  expect(describePosition(OUTLINE, onPage(0), 100).minutesLeft).toBe(6);
+});
+
+it("counts to the end of a book without chapters", () => {
+  const whole = { ...OUTLINE, contents: entriesAt(0) };
+  expect(describePosition(whole, onPage(5), 200)).toEqual({
+    minutesLeft: 5,
+    nextEnd: "book",
+    percent: 50,
+    chapterTitle: undefined,
+  });
+});
+
+it("says nothing of a book that nobody has counted", () => {
+  expect(describePosition(undefined, onPage(5), 200)).toMatchObject({
+    minutesLeft: undefined,
+    percent: undefined,
+  });
+});

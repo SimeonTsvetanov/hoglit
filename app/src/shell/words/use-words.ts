@@ -1,6 +1,7 @@
 // How a component reads its texts and the language.
 import type { AppLanguage, WordFiles } from "@app/core/contracts";
 import { type Context, createContext, use, useSyncExternalStore } from "react";
+import { type CountedKey, formAfter, writeCount, writePercent } from "./counted-text.ts";
 import type { Words } from "./words-store.ts";
 
 /** Holds the words of the started app. `showApp` fills it. */
@@ -44,6 +45,30 @@ export function useWords<Key extends string>(files: WordFiles<Key>): Say<Key> {
     );
   }
   return (key) => texts[key];
+}
+
+/**
+ * Reads the texts of one module that count something, each in the form that its number asks for. The word files hold a text
+ * for each form, `minutes.one` and `minutes.other`, and `{count}` where the number belongs.
+ *
+ * @example
+ * const sayCount = useSayCount(readerWords);
+ * return <p>{sayCount("minutes", 21)}</p>; // "21 minutes", "21 минути"
+ */
+export function useSayCount<Key extends string>(
+  files: WordFiles<Key>,
+): (key: CountedKey<Key>, count: number) => string {
+  const say = useWords(files);
+  const [language] = useLanguage();
+  // because `CountedKey` lets only a name pass whose every form is a key
+  return (key, count) =>
+    writeCount(language, say(`${key}.${formAfter(language, count)}` as Key), count);
+}
+
+/** Returns the function that writes per cent in the reader's language: 34 becomes "34%". */
+export function useSayPercent(): (percent: number) => string {
+  const [language] = useLanguage();
+  return (percent) => writePercent(language, percent);
 }
 
 /**

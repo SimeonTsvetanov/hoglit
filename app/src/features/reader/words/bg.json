@@ -1,5 +1,21 @@
 {
   "public.sentence": "Тиха страница, която се отваря там, където четенето е спряло.",
   "title": "Четене",
-  "notOpened": "Книгата не се отвори"
+  "notOpened": "Книгата не се отвори",
+  "bars": "Съдържание и още",
+  "contents": "Съдържание",
+  "text": "Текст",
+  "previousPage": "Предишна страница",
+  "nextPage": "Следваща страница",
+  "minutes": "{count} мин",
+  "chapterEnd.one": "{count} минута до края на главата",
+  "chapterEnd.other": "{count} минути до края на главата",
+  "bookEnd.one": "{count} минута до края на книгата",
+  "bookEnd.other": "{count} минути до края на книгата",
+  "hint.title": "Къде да докоснеш",
+  "hint.back": "Назад",
+  "hint.forward": "Напред",
+  "contents.printedPage": "стр. {page}",
+  "contents.noTitle": "Без заглавие",
+  "contents.noBook": "Отвори книга от рафта и съдържанието ѝ ще е тук."
 }

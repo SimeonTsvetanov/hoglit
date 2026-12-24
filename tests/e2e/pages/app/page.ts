@@ -12,6 +12,7 @@ import { MODULES } from "../../../../app/src/modules.ts";
 import type { SwitchStates } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 import { startApp } from "../../../../app/src/start-app.ts";
+import { passTapHint } from "../../support/pass-first-run.ts";
 
 /** Turns a module off by the first switch that its manifest names. */
 function switchOff(id: string): Partial<SwitchStates> {
@@ -42,12 +43,14 @@ function createBlockedStorage(): StorageBody {
 
 const asked = new URLSearchParams(location.search);
 const off = asked.get("off");
+const storage = createMemoryStorage();
+await passTapHint(storage); // for every test but its own, which has the page `reader`
 await showApp(
   await startApp(
     {
       files: createWebFiles(),
       storedFiles: createMemoryFiles(),
-      storage: asked.has("blocked") ? createBlockedStorage() : createMemoryStorage(),
+      storage: asked.has("blocked") ? createBlockedStorage() : storage,
       window: createWebWindow(),
     },
     { dormant: new Set(), hasPro: true, ...(off === null ? {} : switchOff(off)) },

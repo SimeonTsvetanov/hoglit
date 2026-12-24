@@ -88,8 +88,19 @@ function standsBefore(element: Element, start: Stop): boolean {
 
 async function findEscapeFaults(screen: Element): Promise<readonly string[]> {
   const labels = await readCloseLabels();
-  const texts = controlsOf(screen).map(({ element }) => element.textContent.trim());
-  const close = labels.find((label) => texts.includes(label));
+  const findClose = (): string | undefined => {
+    const texts = controlsOf(screen).map(({ element }) => element.textContent.trim());
+    return labels.find((label) => texts.includes(label));
+  };
+  let close = findClose();
+  if (close === undefined) {
+    // It may stand in something folded, as in the bars over a book: one press away is offered too.
+    for (const { element } of controlsOf(screen)) {
+      if (element.ariaExpanded === "false" && element instanceof HTMLElement) element.click();
+    }
+    await becomesTrue(() => findClose() !== undefined);
+    close = findClose();
+  }
   await window.pressKey("Escape");
   if (close !== undefined) {
     const isClosed = await becomesTrue(() => !screen.isConnected);

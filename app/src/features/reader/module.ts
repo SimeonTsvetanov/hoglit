@@ -28,6 +28,7 @@ export const featureReader = defineModule({
   hears: {},
   slots: {
     "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),
+    "sheet.contents": () => import("./ui/contents-sheet.tsx").then((file) => file.ContentsSheet),
     "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),
   },
   words: readerWords,

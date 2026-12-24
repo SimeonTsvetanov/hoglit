@@ -4,7 +4,7 @@ import type { Locator, Outline, TextPoint } from "../contracts/index.ts";
 import { pointOf } from "./text-length.ts";
 
 /** Orders two points as the text runs: negative when `a` stands before `b`. */
-function comparePoints(a: TextPoint, b: TextPoint): number {
+export function comparePoints(a: TextPoint, b: TextPoint): number {
   return a.chapter - b.chapter || a.charactersBefore - b.charactersBefore;
 }
 

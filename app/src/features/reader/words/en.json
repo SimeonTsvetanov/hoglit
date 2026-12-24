@@ -1,5 +1,21 @@
 {
   "public.sentence": "A quiet page that opens where you stopped reading.",
   "title": "Reading",
-  "notOpened": "The book did not open"
+  "notOpened": "The book did not open",
+  "bars": "Contents and more",
+  "contents": "Contents",
+  "text": "Text",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "minutes": "{count} min",
+  "chapterEnd.one": "{count} minute to the end of the chapter",
+  "chapterEnd.other": "{count} minutes to the end of the chapter",
+  "bookEnd.one": "{count} minute to the end of the book",
+  "bookEnd.other": "{count} minutes to the end of the book",
+  "hint.title": "Where to tap",
+  "hint.back": "Back",
+  "hint.forward": "Forward",
+  "contents.printedPage": "p. {page}",
+  "contents.noTitle": "Without a title",
+  "contents.noBook": "Open a book from your shelf, and its contents will be here."
 }

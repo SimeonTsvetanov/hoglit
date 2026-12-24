@@ -1,0 +1,57 @@
+/* The quiet line below the page (quiet-line.tsx). */
+@layer components {
+  /* Always one line high, whatever it says: the pages above it are laid out for what is left of the window. */
+  .reader-line {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    box-sizing: content-box;
+    block-size: var(--size-target);
+    padding: 0 max(min(var(--space-5), 7.5cqi), var(--page-safe-right)) var(--safe-bottom)
+      max(min(var(--space-5), 7.5cqi), var(--page-safe-left));
+    border: 0;
+    background: transparent;
+    color: var(--look-soft-on-paper);
+    font: 600 var(--text-small) / 1.2 var(--look-font);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      opacity: 0.7;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-on-paper);
+      outline-offset: -3px;
+    }
+  }
+
+  .reader-line-short {
+    display: none;
+  }
+
+  /* The longest sentence and the per cent fit from here on. */
+  @container page (width < 24rem) {
+    .reader-line-whole {
+      display: none;
+    }
+    .reader-line-short {
+      display: inline;
+    }
+  }
+
+  /* What stands there while no number is known. Not at once: most books are open before it could be read. */
+  .reader-line-name {
+    animation: reader-line-appear 0s 1s both;
+  }
+}
+
+@keyframes reader-line-appear {
+  from {
+    visibility: hidden;
+  }
+}

@@ -9,7 +9,7 @@ import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
-import { UNSHOWN_BOOK } from "../src/features/reader/index.ts";
+import { HINT, UNSHOWN_BOOK } from "../src/features/reader/index.ts";
 import { ARRIVAL, PERSISTENCE_REQUEST } from "../src/shell/import/index.ts";
 import {
   type FieldRow,
@@ -90,7 +90,7 @@ describe("the page about all stored data", () => {
 
 const CHECKED_KINDS = [
   ...[BOOK, EDITION, FILE, ARRIVAL, PERSISTENCE_REQUEST],
-  ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH, UNSHOWN_BOOK],
+  ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH, UNSHOWN_BOOK, HINT],
 ];
 
 type Fields = Readonly<Record<string, unknown>>;

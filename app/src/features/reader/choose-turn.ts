@@ -7,9 +7,7 @@ const BACK_ENDS = 0.25;
 const FORWARD_BEGINS = 0.625;
 
 /**
- * Returns the way of the turn that a tap asks for, or `undefined` in the middle.
- *
- * TODO(W1-34): a tap in the middle shows and hides the bars.
+ * Returns the way of the turn that a tap asks for, or `undefined` in the middle, where it shows and hides the bars.
  *
  * @param across - Where the tap was, from 0 at the left edge of the page to 1 at the right.
  */

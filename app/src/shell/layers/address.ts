@@ -54,6 +54,16 @@ export function closeScreen(name: ScreenName): void {
   startedHistory().close(name);
 }
 
+/**
+ * Lets the next Back return to something inside the top screen, instead of closing that screen: to the page of a book from
+ * which a reader has jumped away. Close and Escape still close the screen at once, however many such steps there are.
+ *
+ * @param onBack - Goes there. After a reload nobody knows it any more, and Back closes the screen.
+ */
+export function addBackStep(onBack: () => void): void {
+  startedHistory().addStep(onBack);
+}
+
 /** Takes away the note about a book that did not open: it is missing, or it was held back. */
 export function closeBookNote(): void {
   startedHistory().closeNote();

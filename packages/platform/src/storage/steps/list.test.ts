@@ -18,6 +18,7 @@ import { personalSwitchStep } from "./001-personal-switch.ts";
 import copy008 from "./008-import.json";
 import copy009 from "./009-earlier-growth.json";
 import copy010 from "./010-unshown-book.json";
+import copy011 from "./011-hint.json";
 import { STORAGE_STEPS } from "./list.ts";
 
 /** What the app held after each step, in the order of the steps. A new step adds its copy here. */
@@ -32,6 +33,7 @@ const SAVED_COPIES: readonly SavedCopy[] = [
   copy008,
   copy009,
   copy010,
+  copy011,
 ];
 
 /** The kinds that a step creates or changes. */

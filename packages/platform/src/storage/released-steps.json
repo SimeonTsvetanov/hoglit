@@ -19,7 +19,9 @@
     "009-earlier-growth.json": "23557078c12128a1f1a0ac0c2ae86405283102a3d6ba904aadf5d49075c5e174",
     "009-earlier-growth.ts": "46c3b4f4ee674b53bbd1b7b09c744b4c5dfa998dc44702ab8174ec25f251a4fd",
     "010-unshown-book.json": "97464ae6c2b5ea7cc19c26fb3041da60522a8a37d176a8198e5aab6643cc4790",
-    "010-unshown-book.ts": "772da62f706613eefd638c0429934dd81e0a03aa2a6c278264550d378b45251e"
+    "010-unshown-book.ts": "772da62f706613eefd638c0429934dd81e0a03aa2a6c278264550d378b45251e",
+    "011-hint.json": "d364af0dc353a950b3895f8f0e53b2451334cddd9c0ed069ba76761488c6ca0c",
+    "011-hint.ts": "9d30ce8820f25d86bcdd78171089228e21523bf8f2321a0d6f974c08165f9ec8"
   },
   "waitForFirstBook": []
 }

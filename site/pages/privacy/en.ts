@@ -13,6 +13,7 @@ export const PRIVACY_EN: PrivacyTexts = {
   keptRecords: {
     language: "The language you choose.",
     firstRun: "That you have finished the first screen, so that it does not come back every time.",
+    hint: "Which hints have been shown, so that they do not come back.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
     edition:

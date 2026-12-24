@@ -82,6 +82,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `isDone` | always | `{"type":"boolean"}` |
 
+## `hint`
+
+`HINT` of `feature.reader`, version 11 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `isShown` | always | `{"type":"boolean"}` |
+
 ## `language`
 
 `LANGUAGE` of `shell.words`, version 2 · a record: only the latest state is kept

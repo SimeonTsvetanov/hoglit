@@ -2,9 +2,7 @@
 
 /**
  * Writes values into a text where it has their names in braces. A name of a file can hold anything, so what was written in is
- * not searched again.
- *
- * TODO(W1-33): `shell.words` writes numbers and plurals from then on, and this goes.
+ * not searched again. For a number that changes its word, "1 minute" and "2 minutes", there is `useSayCount`.
  *
  * @example
  * fillText(say("import.progress"), { number: "3", count: "20", name: "walden.epub" }); // "3 of 20: walden.epub"

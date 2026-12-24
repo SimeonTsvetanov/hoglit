@@ -87,7 +87,7 @@ two things of it: nothing lies over it, and something on it can be read.
 | `rest` | a frame asked for, an animation, or any other change of the window, while nobody does anything |
 | `focusRing` | a control on which one cannot see the focus, also because a fixed bar lies over it |
 | `textSize` | a text that stays small when the reader asks for larger letters |
-| `keyboard` | a control that neither Tab nor an arrow key reaches, a strange order, a trap, an Escape that does not close or loses the focus |
+| `keyboard` | a control that neither Tab nor an arrow key reaches, a strange order, a trap, an Escape that does not close or loses the focus. The way out may stand behind a button that is folded (`aria-expanded`) |
 
 What lies below the first screenful counts too. Only a change that `rest` finds by comparing pictures has to be in the
 window as the screen opens: a loop and an animation are found everywhere.

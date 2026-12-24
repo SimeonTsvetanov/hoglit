@@ -7,7 +7,7 @@ which one a screen shows only the history of this tab knows. The second tap of a
 
 ## Its door
 `app/src/shell/layers/index.ts`.
-- For a feature: `openScreen`, `closeScreen`, `useHasScreen`, `useBookId`; `Screen`, the frame of a screen, and `Alert`, that
+- For a feature: `openScreen`, `closeScreen`, `addBackStep` for a Back inside a screen, `useHasScreen`, `useBookId`; `Screen`, the frame of a screen, and `Alert`, that
   of an alert; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
   module; `FailureNote`; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`.
 - For `show-app.tsx`: `openFirstScreen`, `Layers`, `layersWords`, `NewVersion`, `NO_NEW_VERSION`. For `main.web.ts`:

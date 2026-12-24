@@ -1,10 +1,11 @@
-// The reading screen: the page of a book, and nothing else but a quiet way out.
+// The reading screen: the page of a book, and nothing else but one quiet line. The bars come over it when they are asked for.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   FailureNote,
   layersWords,
+  openScreen,
   type PartProps,
   Screen,
   useBookId,
@@ -12,9 +13,15 @@ import {
 } from "../../../shell/layers/index.ts";
 import { Button } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
+import { describePosition, type Position } from "../describe-position.ts";
+import { useOpenPage } from "../open-page.ts";
+import { useTapHint } from "../tap-hint.ts";
 import { useBook } from "../use-book.ts";
 import { useReading } from "../use-reading.ts";
 import { readerWords } from "../words.ts";
+import { LowerBar, UpperBar } from "./bars.tsx";
+import { QuietLine } from "./quiet-line.tsx";
+import { TapBands } from "./tap-bands.tsx";
 import "./reader-screen.css";
 
 /** Opens the book that the screen was opened with, at the place where the reader was. */
@@ -44,16 +51,49 @@ interface OneReadingProps {
 
 /** Shows one attempt to read the book: its page, or why it did not open. */
 function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode {
-  const { view, box } = useReading(context, bookId);
+  const [hasBars, setHasBars] = useState(false);
+  const { view, box, turn, touch } = useReading(context, {
+    bookId,
+    onTouch: (where) => {
+      hint.hide();
+      // Whoever turns a page at the edge goes on reading, so the bars leave with that too.
+      setHasBars(where === "middle" && !hasBars);
+    },
+  });
+  const hint = useTapHint(context, view.state === "open");
   const book = useBook(context, bookId);
+  const page = useOpenPage(bookId);
   if (view.state === "failed") return <NotOpened failure={view.failure} onTryAgain={onTryAgain} />;
   const isOpening = view.state === "opening";
+  const position = page && describePosition(page.outline, page.shown, page.wordsPerMinute);
   return (
-    <PageFrame isBusy={isOpening} book={book}>
+    <PageFrame
+      isBusy={isOpening}
+      book={book}
+      position={position}
+      hasBars={hasBars}
+      onToggleBars={() => {
+        touch();
+        hint.hide();
+        setHasBars(!hasBars);
+      }}
+      lowerBar={(leaveFor) => (
+        <LowerBar
+          outline={page?.outline}
+          position={position}
+          onTurn={turn}
+          onOpen={(name) => {
+            leaveFor();
+            openScreen(name, { bookId });
+          }}
+        />
+      )}
+      note={!isOpening && view.failure && <FailureNote failure={view.failure} />}
+    >
       <OpeningNote isOpening={isOpening} />
       {/* `data-book-pages`: the screen matrix cannot look into the book, so it asks that nothing lies over this. */}
       <div className="reader-pages" data-book-pages="" ref={box} />
-      {!isOpening && view.failure && <FailureNote failure={view.failure} />}
+      <TapBands isShown={hint.isShown} />
     </PageFrame>
   );
 }
@@ -63,32 +103,51 @@ interface PageFrameProps {
   readonly isBusy: boolean;
   /** Names the screen, once it is known. */
   readonly book: Book | undefined;
+  /** Missing until the first page is there. */
+  readonly position: Position | undefined;
+  readonly hasBars: boolean;
+  readonly onToggleBars: () => void;
+  /** Draws the bar below. It is given what hides the bars before a sheet comes, and leaves the focus where it can return. */
+  readonly lowerBar: (leaveFor: () => void) => ReactNode;
+  readonly note: ReactNode;
   readonly children: ReactNode;
 }
 
 /**
- * The frame of the page: like `Screen` of the shell, but its heading is only heard, and its way out is one quiet word on
- * the paper, below the page, where the thumb is.
- *
- * TODO(W1-34): the bars over the page, with the title of the book, and buttons that turn the page for a screen reader on a
- * phone, which cannot tap at the edge of a page.
+ * The frame of the page: like `Screen` of the shell, but its heading is only heard, and around the page stands nothing but the
+ * quiet line. The bars lie over the page and take no room, so that no line of the text moves (S2).
  */
-function PageFrame({ isBusy, book, children }: PageFrameProps): ReactNode {
+function PageFrame({
+  isBusy,
+  book,
+  position,
+  hasBars,
+  onToggleBars,
+  lowerBar,
+  note,
+  children,
+}: PageFrameProps): ReactNode {
   const say = useWords(readerWords);
-  const sayInShell = useWords(layersWords);
   const titleId = useId();
+  const line = useRef<HTMLButtonElement>(null);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   return (
     <section className="reader" aria-labelledby={titleId} aria-busy={isBusy}>
-      <h1 id={titleId} className="reader-title" lang={book?.language} tabIndex={-1} ref={first}>
+      <h1 id={titleId} className="reader-heard" lang={book?.language} tabIndex={-1} ref={first}>
         {book?.title ?? say("title")}
       </h1>
-      {children}
-      <div className="reader-foot">
-        <button type="button" className="reader-close" onClick={close}>
-          {sayInShell("close")}
-        </button>
+      <div className="reader-middle">
+        {hasBars && <UpperBar book={book} chapterTitle={position?.chapterTitle} onClose={close} />}
+        {children}
+        {hasBars &&
+          lowerBar(() => {
+            // The button that was pressed goes with the bar. When the sheet closes, the focus comes back to the line.
+            line.current?.focus();
+            onToggleBars();
+          })}
       </div>
+      {note}
+      <QuietLine ref={line} position={position} hasBars={hasBars} onToggleBars={onToggleBars} />
     </section>
   );
 }

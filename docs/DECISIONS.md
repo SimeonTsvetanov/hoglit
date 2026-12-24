@@ -1803,3 +1803,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   (5) "There is nothing to set here yet" is gone: the shelf always has a section. · (1) three covers stand beside each other, and an
   alert has a frame already; sheets have none yet. (2) the same file may be among those that are added. (4) installing alone brings
   no promise (ADR 003), and Chrome answers at once. Known: another window that shows the shelf learns of a removal at its next start.
+- 2026-12-24 · W1-33, W1-34, W1-39, bars, line and contents. (1) The quiet line is a button too: it shows the bars. (2) A page
+  turned at the edge hides the bars. (3) A sheet takes the place of the bars. (4) After a jump from the contents Back returns to
+  the page before; it is an entry of the browser of its own (`addBackStep`), and after a reload Back closes the book. (5) A begun
+  minute counts, and one speed holds for all languages. · (1) keys and a screen reader have no middle to tap. (2) who does it
+  reads on. (4) the phone's Back is what a reader presses. (5) "0 minutes" would be untrue on a last page.
+  Not checked: Firefox and WebKit, a phone, a real screen reader. Bars can lie across a hinge until W1-43.

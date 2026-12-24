@@ -1,6 +1,7 @@
 // Gives the browser's history one entry for each open screen, so that every Back has one to close. The address of an entry
 // names the screens, its state says which books they show. What Back then does to the screens is decided in
 // screen-history.ts.
+import { createBackSteps, isStepBack, type StepEntry } from "./back-steps.ts";
 import type { ScreenName } from "./feature.ts";
 import { isBookId, type OpenScreen, readAddress, writeAddress } from "./open-screen.ts";
 
@@ -18,7 +19,7 @@ export interface HistoryWindow {
 type Books = Readonly<Partial<Record<ScreenName, string>>>;
 
 /** What we keep with an entry of the browser's history: its state, which a reload and a restored tab keep too. */
-interface Entry {
+interface Entry extends StepEntry {
   /** How many screens its address names. */
   readonly depth: number;
   /** How many entries below it are ours. Going back further would leave the app. */
@@ -51,9 +52,10 @@ function isCount(value: unknown): boolean {
 function isEntry(state: unknown): state is Entry {
   if (typeof state !== "object" || state === null) return false;
   const fields = new Map<string, unknown>(Object.entries(state));
-  const books = fields.get("books");
+  const [books, step] = [fields.get("books"), fields.get("step")];
   return (
     ENTRY_COUNTS.every((count) => isCount(fields.get(count))) &&
+    (step === undefined || isCount(step)) &&
     (books === undefined || isBooks(books))
   );
 }
@@ -107,8 +109,55 @@ interface HistoryEntriesOptions {
 }
 
 /** The history of one page. Its `follow` makes the history and the address agree with the open screens. */
-interface HistoryEntries {
+export interface HistoryEntries {
   readonly follow: (screens: readonly OpenScreen[]) => void;
+  /**
+   * Adds an entry that shows the same screens. The next Back calls `onBack` instead of closing the top one. After a reload
+   * nobody knows `onBack` any more, and that Back closes the screen.
+   */
+  readonly addStep: (onBack: () => void) => void;
+}
+
+/** The entry of the history where the reader is. */
+interface HeldEntry {
+  readonly current: () => Entry;
+  /** Writes an entry for the lowest of the open screens, as many as it counts. */
+  readonly write: (
+    how: "pushState" | "replaceState",
+    next: Entry,
+    open: readonly OpenScreen[],
+  ) => void;
+  /** Takes the entry that the browser has gone to. Returns the one before, and whether the new one was ours already. */
+  readonly arrive: (state: unknown) => { readonly before: Entry; readonly isOurs: boolean };
+}
+
+/** Holds the entry of the page as it is now. */
+function holdEntry({ history, location }: HistoryWindow, begun: number): HeldEntry {
+  let entry: Entry = isEntry(history.state) ? history.state : { depth: begun, below: 0, run: 1 };
+  history.replaceState(entry, ""); // so that we know it again when we come back to it
+  /** The address of `entry`, because a popstate tells only the new one. */
+  let address = location.hash;
+  return {
+    current: () => entry,
+    write: (how, next, open) => {
+      const screens = open.slice(0, next.depth);
+      entry = { ...next, books: booksOf(screens) };
+      // Without a screen the "#" goes too, so the path has to be written: an empty text would change nothing.
+      const { pathname, search } = location;
+      history[how](entry, "", writeAddress(screens) || pathname + search);
+      address = location.hash;
+    },
+    arrive: (state) => {
+      const before = entry;
+      const isOurs = isEntry(state);
+      entry = isOurs ? state : adoptEntry(before, { from: address, to: location.hash });
+      address = location.hash;
+      // An address can be written while our own `history.go` is on its way. Its answer must find one of our entries wherever
+      // it lands, so this one is marked at once.
+      if (!isOurs) history.replaceState(entry, "");
+      return { before, isOurs };
+    },
+  };
 }
 
 /** Takes over the history of the page, which after a reload still holds our entries. */
@@ -118,62 +167,58 @@ export function createHistoryEntries({
   onBack,
   onArrive,
 }: HistoryEntriesOptions): HistoryEntries {
-  const { history, location } = browser;
-  let entry: Entry = isEntry(history.state) ? history.state : { depth: begun, below: 0, run: 1 };
-  history.replaceState(entry, ""); // so that we know it again when we come back to it
-  /** The address of `entry`, because a popstate tells only the new one. */
-  let address = location.hash;
+  const { current, write, arrive } = holdEntry(browser, begun);
   let open: readonly OpenScreen[] = [];
   /** `history.go` acts later. Until then the history waits, and the open screens are ahead of it. */
   let isGoingBack = false;
-
-  function write(how: "pushState" | "replaceState", next: Entry): void {
-    const screens = open.slice(0, next.depth);
-    entry = { ...next, books: booksOf(screens) };
-    // Without a screen the "#" goes too, so the path has to be written: an empty text would change nothing.
-    const { pathname, search } = location;
-    history[how](entry, "", writeAddress(screens) || pathname + search);
-    address = location.hash;
-  }
+  const steps = createBackSteps<Entry>({
+    current,
+    isGoingBack: () => isGoingBack,
+    push: (next) => {
+      write("pushState", next, open);
+    },
+    closeTop: () => {
+      onBack(Math.max(0, current().depth - 1));
+    },
+  });
 
   /** Takes away the entries that are too many, or adds the ones that are missing. */
   function align(): void {
     if (isGoingBack) return;
-    const depth = open.length;
-    const steps = Math.min(entry.depth - depth, entry.below);
-    if (steps > 0) {
+    const [entry, depth] = [current(), open.length];
+    const tooMany = Math.min(entry.depth - depth, entry.below);
+    if (tooMany > 0) {
       isGoingBack = true;
-      history.go(-steps);
+      browser.history.go(-tooMany);
     } else if (entry.depth >= depth) {
-      write("replaceState", { ...entry, depth });
+      write("replaceState", { ...entry, depth }, open);
     } else {
-      while (entry.depth < depth) {
-        write("pushState", { ...entry, depth: entry.depth + 1, below: entry.below + 1 });
+      for (let added = 1; added <= depth - entry.depth; added += 1) {
+        // The steps of the entry belong to the screen below, so they are left out.
+        const { run, depth: from, below } = entry;
+        write("pushState", { run, depth: from + added, below: below + added }, open);
       }
     }
   }
 
   browser.addEventListener("popstate", ({ state }) => {
-    const before = entry;
-    const isOurs = isEntry(state);
+    const { before, isOurs } = arrive(state);
     const isAnswer = isOurs && isGoingBack; // to our own `history.go`, and not a wish of the reader
-    entry = isOurs ? state : adoptEntry(before, { from: address, to: location.hash });
-    address = location.hash;
-    if (isOurs) {
-      isGoingBack = false;
-    } else {
-      // An address can be written while our own `history.go` is on its way. Its answer still comes, so we go on waiting;
-      // and it must find one of our entries wherever it lands, so this one is marked at once.
-      history.replaceState(entry, "");
-    }
+    // Until the answer comes we go on waiting, whatever address was written in between.
+    if (isOurs) isGoingBack = false;
+    const entry = current();
     if (isAnswer) {
       align();
-      return;
+      steps.addWaiting();
+    } else if (isOurs && isStepBack(before, entry)) {
+      align();
+      steps.goBack();
+    } else if (isOurs && entry.run === before.run && entry.depth < before.depth) {
+      // Back counts, and does not read the entry: a screen below may have been closed or raised since it was written.
+      onBack(entry.depth);
+    } else {
+      onArrive(readScreens(browser));
     }
-    const isBack = isOurs && entry.run === before.run && entry.depth < before.depth;
-    // Back counts, and does not read the entry: a screen below may have been closed or raised since it was written.
-    if (isBack) onBack(entry.depth);
-    else onArrive(readScreens(browser));
   });
 
   return {
@@ -181,5 +226,6 @@ export function createHistoryEntries({
       open = screens;
       align();
     },
+    addStep: steps.add,
   };
 }

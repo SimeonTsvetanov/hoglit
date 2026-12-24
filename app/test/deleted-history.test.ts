@@ -27,6 +27,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   fact: (_id, { what }) => what === "companion.renamed" || what === "look.changed",
   file: () => true,
   firstRun: () => true,
+  hint: () => true,
   language: () => true,
   openSession: () => false,
   persistenceRequest: () => true,

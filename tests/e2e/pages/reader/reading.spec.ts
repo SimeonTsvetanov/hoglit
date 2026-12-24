@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   await openShelfWithBook(page);
 });
 
-test("a tap at 80 % turns forward and one at 10 % back, each in the next frame, and one in the middle does nothing", async ({
+test("a tap at 80 % turns forward and one at 10 % back, each in the next frame, and one in the middle turns nothing", async ({
   page,
 }) => {
   await openBook(page);
@@ -77,6 +77,7 @@ test("Escape, Back and Close lead back to the cover, also with the focus inside 
   const waysOut = [
     () => page.keyboard.press("Escape"),
     () => page.goBack(),
+    // The tap in the middle has shown the bars.
     () => readerOf(page).getByRole("button", { name: "Close" }).click(),
   ];
   for (const leave of waysOut) {
@@ -107,7 +108,7 @@ test("a screen reader hears which book is open, and Tab stops only where the foc
   await expect(readerOf(page).getByRole("heading", { name: TITLE })).toBeFocused();
   expect(await page.evaluate(() => window.readerPage.frameName())).toBe(TITLE);
   await page.keyboard.press("Tab");
-  await expect(readerOf(page).getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(readerOf(page).getByRole("button", { name: "Contents and more" })).toBeFocused();
 });
 
 test("a double tap on the cover opens the book and turns no page", async ({ page }) => {

@@ -8,23 +8,32 @@ interface PlacedWord {
 }
 
 /** Returns the words that can be read on the page now, in the order of the text. */
-export function listShownWords(frame: Document): readonly string[] {
+export const listShownWords = (frame: Document): readonly string[] =>
+  listShown(frame).map(({ text }) => text);
+
+/**
+ * Returns where in the window each word stands that can be read now, as "left,top": to compare before and after something came
+ * over the page.
+ */
+export const listShownPlaces = (frame: Document): readonly string[] =>
+  listShown(frame).map(({ place }) => place.map(Math.round).join());
+
+/** Lists the words on the page now, each with its left upper corner in the window. */
+function listShown(
+  frame: Document,
+): readonly { readonly text: string; readonly place: readonly number[] }[] {
   const element = frame.defaultView?.frameElement;
   // The engine moves the frame, which is as wide as all pages, under an opening as wide as one: two boxes further out.
   const opening = element?.parentElement?.parentElement?.getBoundingClientRect();
   if (element == null || opening === undefined) return []; // the frame is gone
   const around = element.getBoundingClientRect();
-  return listWords(frame)
-    .filter(({ box }) => {
-      if (box === undefined) return false;
-      const [x, y] = [
-        around.left + box.left + box.width / 2,
-        around.top + box.top + box.height / 2,
-      ];
-      const { left, right, top, bottom } = opening;
-      return x >= left && x < right && y >= top && y < bottom;
-    })
-    .map(({ text }) => text);
+  return listWords(frame).flatMap(({ text, box }) => {
+    if (box === undefined) return [];
+    const [x, y] = [around.left + box.left + box.width / 2, around.top + box.top + box.height / 2];
+    const { left, right, top, bottom } = opening;
+    const isShown = x >= left && x < right && y >= top && y < bottom;
+    return isShown ? [{ text, place: [around.left + box.left, around.top + box.top] }] : [];
+  });
 }
 
 /** Returns every word of a chapter as the book has it, cut at the same places. */

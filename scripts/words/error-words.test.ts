@@ -188,6 +188,16 @@ describe("findWordProblems", () => {
       expect(problemsIn(files, sources)).toEqual([]);
     });
 
+    it("is used when it is a form of a number, and the source names it without the form", () => {
+      const forms = {
+        ...GOOD,
+        "minutes.one": "{count} minute",
+        "minutes.other": "{count} minutes",
+      };
+      const sources = { "app/src/features/notes/ui/notes.tsx": '{sayCount("minutes", 5)}' };
+      expect(problemsIn({ [PATH]: JSON.stringify(forms) }, sources)).toEqual([]);
+    });
+
     it.each([
       ["nowhere", {}],
       ["only in part", { "app/src/features/notes/ui/notes.tsx": 'say("notes.title.long")' }],
