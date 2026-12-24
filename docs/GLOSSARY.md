@@ -181,6 +181,10 @@ The words after the dot, for a new event to reuse:
 | active, idle | active time counts as reading: at most 5 minutes after the last touch. The rest of a session is idle | SPEC DEF-11, `sessions/continue-session.ts` |
 | skipped | of pages: turned faster than 1,000 words a minute. Their words do not count, and no chapter or book ends by them | `canBeReadIn` in `sessions/speed.ts`, `what-was-read.ts` |
 | jump | to open a place that the contents or a link name; what lies between was not read | `sessions/continue-session.ts` |
+| recording | what an audiobook holds: its length, its chapters by the second, and its parts. On a shelf one says audiobook | `contracts/edition.ts` |
+| part (of a recording) | one sound file inside the kept file, by its bytes; a book of thirty MP3 has thirty | `contracts/edition.ts` |
+| gather | find out which of the chosen sound files are one book, and make one file of them | `SoundOpener.gather`, `audiofile/gather.ts` |
+| listening | one recording from the moment its player opens until it closes; like "reading" for a text, and not a session | `player/listening.ts` of `feature.player` |
 | speed | how many words a minute this reader reads, learned from the sessions; `playbackSpeed` is that of a recording | `sessions/speed.ts` |
 | kind | the description of one sort of stored record or fact: its permanent name, its version and its fields; made with `defineRecord` or `defineFact` | `record.ts` |
 | unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |

@@ -150,8 +150,23 @@ WebKit's own source; Apple's pages could not be opened from our computer.
 | the path of the package document | 255 characters | every other path is written out from it: one of 60,000 characters made 10,000 files take 8 seconds |
 
 Too large is refused before anything is unpacked. An archive that lies about its size is let in by its list and stopped
-while it is unpacked, in the test after 1,171 bytes. The limits are of the format, so they stand in `engine.epub`; a
-recording gets its own in wave 2.
+while it is unpacked, in the test after 1,171 bytes. The limits are of the format, so they stand in `engine.epub`.
+
+### The limits of a recording
+
+| Limit | Value | Why |
+|---|---|---|
+| all files of one book together | 2 GB | a book of 40 hours at 64 kbit/s has 1.1 GB, one at 112 kbit/s 1.9 GB. One of 1.2 GB was tried, on a computer (below); **on a phone none**. The file is copied in pieces and played from the disk, never read whole, so its size costs time and room, not memory |
+| sound files in one book | 2,000 | each is opened once for its tags |
+| the list of files in a ZIP | 5 MB | as in a book |
+| one part of what a file says about itself | 24 MB | the largest is its picture, which has to lie in memory |
+| chapters in one file | 5,000 | a list that somebody can scroll through |
+
+Several files of one book become one stored file: their bytes one after another, and which of them is which in the record.
+So one book stays one file, with one fingerprint, as everywhere else. The limits stand in `engine.audiofile`.
+
+Tried once on 2026-12-24 with a made MP3 of 1.2 GB, Chromium on Linux with four cores, the built app: on the shelf after 13
+seconds, the process of the page at 524 MB at most, and the sound at nine tenths of it 3 seconds after Play.
 
 ### The promise to keep the data
 

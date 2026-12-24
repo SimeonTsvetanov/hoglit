@@ -1841,3 +1841,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - **2026-12-24 · Code for ZIP passwords stays out of the build** · `app/build/zip-passwords.ts` puts a refusal in the place of two files
   of zip.js. · The first visit was 0.4 KB over its limit, and `engine.epub` refuses a book with a password before it reads a file of it:
   4 KB less, and the limit stays 330 KB. · Raising the limit; another library.
+- 2026-12-24 · The first audiobook. (1) Several files of a book become one stored file, and the record says which bytes are which. (2)
+  One `<audio>`, no sound graph. (3) Up to 2 GB. (4) Closing the player stops the sound. (5) Storage step 16; 14 and 15 were taken. (6)
+  The file window of Android offers every file. (7) `engine.audiofile` may use the zip reader too. · (1) one book, one fingerprint.
+  (2) only it is sure to go on with the screen off. (3) 1.2 GB went in on a computer, a phone is untried. (4) there is no small player yet
+  (`feature.nowbar`). (6) naming a sound type brings the question for the microphone. (7) a ZIP of sounds is a book.
+- 2026-12-24 · With the first audiobook the first screen may have 145 KB of script instead of 135, the first visit 340 KB instead of 330,
+  all later parts 830 KB instead of 750. · Movement, keys and the ports of the sound brought the script to 139.8 KB, and every file of it
+  is used; the player itself is a later part of 51 KB. · To win it back: the screens' answers to rare failures, zod in the first screen.

@@ -5,7 +5,7 @@ import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/
 import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
-import { useCanOpen } from "../open-book.ts";
+import { type CanOpen, useCanOpen } from "../open-book.ts";
 import { useBookImport } from "../use-book-import.ts";
 import { useSearch } from "../use-search.ts";
 import { useShelf } from "../use-shelf.ts";
@@ -26,7 +26,8 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const view = useShelf(context);
   const canImport = useCanImport();
   const canOpen = useCanOpen();
-  const hasContinue = canOpen && view.state === "read" && view.shelf.toContinue !== undefined;
+  const toContinue = view.state === "read" ? view.shelf.toContinue : undefined;
+  const hasContinue = toContinue !== undefined && canOpen(toContinue);
   const foot = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
   const focusAdd = (): void => add.current?.focus();
@@ -80,7 +81,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
 interface BooksProps extends PartProps {
   readonly view: ShelfView;
   readonly canImport: boolean;
-  readonly canOpen: boolean;
+  readonly canOpen: CanOpen;
 }
 
 function Books({ view, context, canImport, canOpen }: BooksProps): ReactNode {
@@ -102,7 +103,12 @@ function Books({ view, context, canImport, canOpen }: BooksProps): ReactNode {
       ))}
       {hasField && <SearchField typed={typed} onType={type} found={found?.length} />}
       {toContinue && found === undefined && (
-        <BookToContinue key={toContinue.id} book={toContinue} context={context} canOpen={canOpen} />
+        <BookToContinue
+          key={toContinue.id}
+          book={toContinue}
+          context={context}
+          canOpen={canOpen(toContinue)}
+        />
       )}
       <BookGrid books={found ?? others} context={context} canOpen={canOpen} />
       {isEmpty && found === undefined && <EmptyShelf canImport={canImport} />}

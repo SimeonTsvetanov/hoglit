@@ -39,6 +39,7 @@
 
   .sheet-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
@@ -47,6 +48,8 @@
   }
 
   .sheet-title {
+    /* Less, and with large text it would stand beside Close letter below letter: then it gets a line of its own. */
+    flex: 1 1 5em;
     margin: 0;
     font: 900 var(--text-lead) / 1.2 var(--look-title-font);
     overflow-wrap: anywhere;

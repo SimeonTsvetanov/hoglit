@@ -83,13 +83,6 @@ const LATER: readonly KnownFormat[] = [
     fits: (beginning) =>
       beginning.startsWith("ustar", 257) && COMIC_NAME.test(beginning.split("\0", 1)[0] ?? ""),
   },
-  // With tags in one of their three versions, or at once with the sound.
-  { name: "MP3", fits: beginsWithOneOf("ID3\x02", "ID3\x03", "ID3\x04") },
-  { name: "MP3", fits: beginsWithOneOf("\xff\xf2", "\xff\xf3", "\xff\xfa", "\xff\xfb") },
-  { name: "M4A/M4B", fits: (beginning) => /^.{4}ftypM4[AB] /s.test(beginning) },
-  { name: "Ogg", fits: beginsWith("OggS") },
-  { name: "FLAC", fits: beginsWith("fLaC") },
-  { name: "WAV", fits: (beginning) => /^RIFF.{4}WAVE/s.test(beginning) },
 ];
 
 /** What the app will not open (docs/DECISIONS.md, P10). */

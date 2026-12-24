@@ -29,7 +29,9 @@
     "014-look.json": "d35e7f8b385737a52280936df6c121b5dbc492c7c9f45d86d6da898e65c7fc9f",
     "014-look.ts": "ad335201986f78fabb6b3f935b124c1ff8f2aeecf9650001342a6c5db13bc345",
     "015-swapped-pages.json": "0222aec222c6513de68e156269e0c61033be27705b9028a86e075648dd1ada3f",
-    "015-swapped-pages.ts": "ab79488ea3eb5c124ab10af97296f1eac75937e1aec8ffce3f2d022040aee4ff"
+    "015-swapped-pages.ts": "ab79488ea3eb5c124ab10af97296f1eac75937e1aec8ffce3f2d022040aee4ff",
+    "016-recordings.json": "a67a2e0cfb9504c8b4f909c540a30b8d21c7960bd5ec0c11e68a8f33b6c49186",
+    "016-recordings.ts": "67ac65b382b584b308a8156cd51c02071b0505ab2fa166101da2630f606dad2a"
   },
   "waitForFirstBook": []
 }

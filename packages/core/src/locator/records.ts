@@ -15,8 +15,8 @@ export interface Place {
   readonly movedAt: number;
 }
 
-/** The storage step that began the places: the version of a kind is the number of its last step. */
-const PLACES_STEP = 7;
+/** The storage step that gave a place in a recording its seconds. The places began with step 7. */
+const PLACES_STEP = 16;
 
 /** The kind `place`. */
 export const PLACE: RecordKind<Place> = defineRecord({

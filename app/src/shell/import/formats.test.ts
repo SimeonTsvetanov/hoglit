@@ -50,12 +50,6 @@ describe("a format of a later wave", () => {
     ["CB7 (7z)", "7z\xbc\xaf\x27\x1c\0\x04"],
     ["CBT", tarOf("001.png")],
     ["CBT", tarOf("ComicInfo.xml")],
-    ["MP3", "ID3\x04\0"],
-    ["MP3", "\xff\xfb\x90\x64"],
-    ["M4A/M4B", "\0\0\0\x20ftypM4B "],
-    ["Ogg", "OggS\0\x02"],
-    ["FLAC", "fLaC\0\0\0\x22"],
-    ["WAV", "RIFF\x24\x08\0\0WAVEfmt "],
   ])("%s has its own sentence, and is not called damaged or unknown: %j", async (format, text) => {
     expect(await refusalOf(text)).toEqual({ code: "FORMAT_LATER", values: { format } });
   });

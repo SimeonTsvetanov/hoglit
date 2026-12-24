@@ -66,6 +66,36 @@ function countOutline({ words }: Tale): Promise<Result<Outline>> {
   );
 }
 
+/** An engine for recordings that takes all of them for one book. Each begins with "SONG". */
+export const songEngine: EngineManifest = defineModule({
+  id: "engine.song",
+  wave: 1,
+  what: "Made up for a test",
+  needs: [],
+  switchedOff: { by: ["personal"], readerNotices: "Songs do not open" },
+  emits: [],
+  hears: {},
+  publicWords: "none",
+  opens: {
+    knows: (firstBytes) => new TextDecoder().decode(firstBytes.subarray(0, 4)) === "SONG",
+    medium: "audio",
+    opener: () => {
+      const recording = {
+        seconds: 60,
+        chapters: [],
+        parts: [{ from: 0, to: 4, mediaType: "audio/mpeg", seconds: 60 }],
+      };
+      const book = { format: "song", title: "", authors: [], cover: undefined, recording };
+      const [all, name] = ["SONG of all", "Song"];
+      return Promise.resolve({
+        medium: "audio",
+        open: () => Promise.resolve({ ok: true, value: book }),
+        gather: (files) => Promise.resolve([{ file: giveText(name, all), madeOf: files }]),
+      });
+    },
+  },
+});
+
 /** Makes the engine of the tales. `onClose` hears of each book that is closed again. */
 export function createTaleEngine(onClose: () => void): EngineManifest {
   const tell = (tale: Tale): Publication => {

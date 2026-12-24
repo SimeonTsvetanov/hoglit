@@ -4,13 +4,16 @@
   "type": "module",
   "version": "0.0.0",
   "exports": {
+    "./audiofile": "./src/formats/audiofile/index.ts",
     "./epub": "./src/formats/epub/index.ts",
-    "./pages": "./src/pages/index.ts"
+    "./pages": "./src/pages/index.ts",
+    "./player": "./src/player/index.ts"
   },
   "dependencies": {
     "@app/core": "workspace:^",
     "@app/platform": "workspace:^",
-    "@zip.js/zip.js": "2.28.0"
+    "@zip.js/zip.js": "2.28.0",
+    "music-metadata": "13.6.3"
   },
   "devDependencies": {
     "@app/samples": "workspace:^"

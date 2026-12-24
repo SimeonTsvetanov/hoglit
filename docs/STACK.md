@@ -36,7 +36,8 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it ("Licences" under "CI"). `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 | @fontsource-variable/source-serif-4 · merriweather · lora | 5.3.1 | the letters of a book, with Sofia Sans as the fourth | OFL-1.1. In `feature.reader` only: `reading-fonts.ts` names four files of each, Latin and Cyrillic, upright and italic, with every weight: 174, 304 and 123 KB. Each is a later part. All have Bulgarian letterforms under `lang="bg"` (`GSUB` read with fontTools 4.69.1 and drawn in Chromium, 2026-12-24). |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
-| @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.epub` only, and only `@zip.js/zip.js/lib/zip-core-custom.js`: 23 KB gzipped without its two files for passwords (`app/build/zip-passwords.ts`), unpacked by the browser itself (`DecompressionStream`, in every browser we support). `zip-core-native.js` is the same with 13.7 KB of an unpacker in JavaScript, for older browsers and for Deflate64, which the standard of EPUB forbids. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
+| @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.epub`, and in `engine.audiofile` for a ZIP of sound files; only `@zip.js/zip.js/lib/zip-core-custom.js`: 23 KB gzipped without its two files for passwords (`app/build/zip-passwords.ts`), unpacked by the browser itself (`DecompressionStream`, in every browser we support). `zip-core-native.js` is the same with 13.7 KB of an unpacker in JavaScript, for older browsers and for Deflate64, which the standard of EPUB forbids. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
+| music-metadata | 13.6.3 | reads tags, chapters, cover and length of sound files | MIT, with 9 small packages behind it. In `engine.audiofile` only, in `read-tags.ts` alone; loaded with the first recording. It asks for the bytes that it needs through a `Blob` of ours (`file-as-blob.ts`), so no recording lies in memory. |
 | foliate-js | commit 78914ae of 2026-05-01 | lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `paginator.js` 8.2 KB. |
 
 **Hyphens have no library.** The pages say `hyphens: auto`. Chrome divides English words from 55 on and Bulgarian ones from 87 on, also
@@ -45,7 +46,7 @@ browser has no patterns). So an iPhone will show a Bulgarian book without hyphen
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
 2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
-the same five operations. The first screen may have 135 KB of script. Like Dexie, our body opens the database again when
+the same five operations. The first screen may have 145 KB of script. Like Dexie, our body opens the database again when
 the browser says `InvalidStateError`, its word for a closed connection. Unlike Dexie it tries once and not twice, and it
 never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and the next one tries again.
 
@@ -191,7 +192,7 @@ builds.
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `not-kept-note.ts` | adds the not-kept note, the page that stands in for one which is not on the device yet: `PAGE_NOT_KEPT` in every language, a link that tries again and one to the app | a text is missing |
 | `later-parts.ts` | `keepLater` names files that are kept only when they are first used: "Kept when first used" below | — |
-| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 330 KB (gzip), or all later parts more than 750; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
+| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 340 KB (gzip), or all later parts more than 830; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
 
 **The service worker** (`app/service-worker/`) keeps the app at the first visit, screens never opened and both languages
 too, but not the parts of a module that sleeps and not the later parts. It stands behind three rules. A version is kept
@@ -227,7 +228,8 @@ somebody uses at one time. The rules:
 - **Nobody stands before an empty place.** A page of a part gives way to the not-kept note, `PAGE_NOT_KEPT`, at its own
   address. A text shows in the next font of its list. A part of a screen says `PART_NOT_SHOWN`.
 
-What is one: the privacy page, both languages together. What is not, although a reader could wait for it (gzip, 2026-12-24):
+What is one: the privacy page, both languages together; "recordings", all that only a listener needs (117 KB), whose files
+`app/build/recording-chunks.ts` names. What is not, although a reader could wait for it (gzip, 2026-12-24):
 the two fonts of the app, 66 KB, because nobody writes Bulgarian without the Latin one, which has the digits and the full
 stop, and the first run shows every reader a Cyrillic word; the words of the other language, 4 to 6 KB, because the language
 can be changed without a connection; the licence texts, 3 KB ("Licence texts" under "CI").
@@ -267,8 +269,8 @@ of its own.
 
 **Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 122 KB, styles 6 KB, page 1 KB,
 fonts 66 KB. Everybody keeps 283 KB at the first visit, 3 of them the licence texts, and the privacy page when it is first
-read. The limit was 300 KB until 2026-12-24 and is 330 KB since (`DECISIONS.md`). While `engine.epub` slept it was 219 KB.
-`tests/e2e/shipped/opening.spec.ts` fails above 135 KB of script and above 180 KB for script, styles and page together
+read. The limit was 300 KB until 2026-12-24 and is 340 KB since the first audiobook (`DECISIONS.md`). While `engine.epub` slept it was 219 KB.
+`tests/e2e/shipped/opening.spec.ts` fails above 145 KB of script and above 180 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
 would spare them that.
@@ -637,7 +639,7 @@ a folder that modules share, such as `edge/src/routes`, is none and has no `inde
 | `noLayer` | files and folders in no layer: they may import every layer; no layer may import them, but the tests of a layer may import `samples/` by its door | something new builds, checks or starts the app |
 | `entries` | files that a page or a command starts, so no import leads to them | a new command in `scripts/` |
 | `documents` | the most lines `AGENTS.md` and `STATUS.md` may have | — |
-| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4. With a longer name, `@zip.js/zip.js/lib/zip-core-custom.js`, only this part of the package is open. A copied library stands there by the paths of its files | a package is added to what ships, or a library copied |
+| `libraries` | each outside library that ships → the only places that may import it; one folder, except for the three of PLAN §4 and the zip reader, which has two. With a longer name, `@zip.js/zip.js/lib/zip-core-custom.js`, only this part of the package is open. A copied library stands there by the paths of its files | a package is added to what ships, or a library copied |
 | `awaited` | a finding about a whole file, never about an import, with what settles it, a task or a drafted module: it is printed as `WAIT` and fails nothing | a file is written before what uses it; `pnpm new:module` writes the line for a server module, which no route imports yet. When the finding is gone the line itself fails until it is removed |
 
 **A new rule** is one constant of the type `Rule` and one line in `scripts/structure/rules.ts`, with a test beside it.
@@ -966,10 +968,12 @@ updates skip the cooldown, so such a pull request can stay red until the version
    the browser asks for the camera, and where the phone has a recorder for the microphone, before the first file,
    because a picture could be taken too; so also with `*/*`. Firefox asks as well, and opens nothing when all is
    refused. With `.epub` alone Chrome shows only what the phone itself calls `application/epub+zip`; a file whose type
-   the phone does not know is `application/octet-stream` there. So the app says `application/*,text/*,font/*`.
+   the phone does not know is `application/octet-stream` there. Every type of a sound, not only `audio/*`, brings the
+   question about the microphone. But with `application/octet-stream` in the list Chrome drops the list and offers all
+   files, and asks for nothing. So the app says `application/octet-stream,application/*,text/*,font/*`. Firefox keeps to
+   the list: there an audiobook can be chosen only as a ZIP.
    **iPhone:** a type hides all others, so a book with a wrong ending cannot be chosen; an unknown ending is passed
    over. Without a value the reader gets a menu with "Photo Library", "Take Photo or Video" and "Choose Files".
-   **Computer:** a value hides the rest behind "All files". So the app says nothing on both. When audiobooks come,
-   `audio/*` would bring back the question about the microphone. Read on 2026-12-23 in the main branches: Chromium,
-   `SelectFileDialog.java` (also in 119, the oldest we support) and `file_select_helper.cc`; Firefox, `FilePicker.kt`
+   **Computer:** a value hides the rest behind "All files". So the app says nothing on both. Read on 2026-12-23 in the main branches: Chromium,
+   `SelectFileDialog.java` (also in 119, the oldest we support; its way with `application/octet-stream` only in the main branch, on 2026-12-24) and `file_select_helper.cc`; Firefox, `FilePicker.kt`
    and `MimeType.kt`; WebKit, `WKFileUploadPanel.mm`. Not tried on a phone yet.

@@ -3,14 +3,17 @@ import type { Failure, ModuleContext, Result } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
 import { noteArrivals, removeArrivals } from "./arrivals.ts";
 import { askToPersist } from "./ask-to-persist.ts";
+import { gatherBooks } from "./gather-books.ts";
 import type { importFile } from "./import-file.ts";
 import type { ShelfAnswer } from "./put-on-shelf.ts";
 import { waitForShelf } from "./shelf-claim.ts";
 
 /** What became of one file. */
 export type ImportAnswer = {
-  /** The name of the file as it was given. */
+  /** The name of the file as it was given. A recording of several files is called what their names have in common. */
   readonly name: string;
+  /** Of how many files the book is made. Missing when it is one. */
+  readonly fileCount?: number;
 } & (
   | {
       /** `"alreadyThere"`: these very bytes are a book on the shelf, whatever the file was called then. */
@@ -51,7 +54,8 @@ export interface ImportOptions {
  *
  * @param context - The context of `shell.import`.
  * @param files - Picked or dropped files.
- * @returns One answer for each file, in the same order. After a stop there are fewer: none for a file that was not begun.
+ * @returns One answer for each book, in the order of the files: sounds that belong together have one. After a stop there are
+ * fewer: none for a book that was not begun.
  * @throws Error, as a rejection, for a mistake of ours, such as two engines that know one file. What was added before stays.
  *
  * @example
@@ -95,17 +99,22 @@ async function importHoldingShelf(
   { onProgress, signal, importOne }: ImportOptions & { readonly importOne: typeof importFile },
 ): Promise<readonly ImportAnswer[]> {
   const answers: ImportAnswer[] = [];
-  const notedFiles = await noteArrivals(context, files);
+  const books = await gatherBooks(context, files);
+  const notedFiles = await noteArrivals(
+    context,
+    books.map(({ file }) => file),
+  );
   const toRemove = new Set(notedFiles.map(({ arrivalId }) => arrivalId));
   try {
-    for (const noted of notedFiles) {
+    for (const [at, noted] of notedFiles.entries()) {
       if (signal?.aborted) break;
       const { name, number } = noted.arrival;
-      onProgress?.({ name, number, count: files.length });
+      onProgress?.({ name, number, count: books.length });
       const shelved = await importOne(context, noted);
       // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
       if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
-      answers.push(answerOf(name, shelved));
+      const { fileCount = 1 } = books[at] ?? {};
+      answers.push({ ...answerOf(name, shelved), ...(fileCount > 1 && { fileCount }) });
     }
     // Only now: of a refused file the reader hears with these answers, and before them the app can end. Those that were not
     // begun go too, because the reader has stopped them.

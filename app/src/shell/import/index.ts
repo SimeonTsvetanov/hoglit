@@ -8,4 +8,4 @@ export { ARRIVAL, PERSISTENCE_REQUEST } from "./records.ts";
 export type { Arrival, PersistenceRequest } from "./records.ts";
 export { claimShelf, waitForShelf } from "./shelf-claim.ts";
 export { removeUnnamed } from "./unnamed-files.ts";
-export { useCanImport } from "./use-can-import.ts";
+export { useCanImport, useCanOpenTexts } from "./use-can-import.ts";

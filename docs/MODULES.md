@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 32 built, 50 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 36 built, 46 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -33,7 +33,7 @@ Doors to the device and to outside services. One port, several implementations.
 | `platform.storage` | [built](../packages/platform/src/storage/) | Records and settings in IndexedDB, book files in OPFS | `core.contracts` | — | 1 |
 | `platform.files` | [built](../packages/platform/src/files/) | Pick, drop, share-in, open-with; save-out from wave 3 | `core.contracts` | — | 1 |
 | `platform.net` | planned | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 3 |
-| `platform.media` | planned | Lock-screen controls, background audio, keep-screen-on | `core.contracts` | — | 2 |
+| `platform.media` | [built](../packages/platform/src/media/) | What plays now, on the lock screen and the buttons of a headset; keep-screen-on later | `core.contracts` | — | 2 |
 | `platform.voice` | planned | The phone's own voices | `core.contracts` | — | 3 |
 | `platform.system` | planned | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
 | `platform.keys` | [built](../packages/platform/src/keys/) | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
@@ -57,11 +57,11 @@ Open files, lay out pages, play sound. No buttons, no React.
 | `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | Office documents do not open | 5 |
 | `engine.pdf` | planned | PDF through PDF.js | `core.contracts` | — | PDF files do not open | 5 |
 | `engine.comic` | planned | CBZ, CBR, CB7, CBT | `core.contracts` | — | Comics do not open | 5 |
-| `engine.audiofile` | planned | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags | `core.contracts` | — | Audio files do not open | 2 |
+| `engine.audiofile` | [built](../packages/engines/src/formats/audiofile/) | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book | `core.contracts` | — | Audio files do not open | 2 |
 | `engine.pages` | [built](../packages/engines/src/pages/) | Lays out flowing text in pages; themes, fonts, page turns | `core.locator`, `core.text`, `core.pagebreak` | — | — | 1 |
 | `engine.fixed` | planned | Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket | `core.locator` | — | — | 5 |
 | `engine.marks` | planned | Draws highlights, search hits and the spoken sentence over the text | `core.locator` | — | — | 3 |
-| `engine.player` | planned | One audio timeline over many files; speed, silence skipping, equalizer | `core.locator`, `platform.media` | — | — | 2 |
+| `engine.player` | [built](../packages/engines/src/player/) | One audio timeline over many files; speed; silence skipping and an equalizer later | `core.contracts` | — | — | 2 |
 | `engine.speech` | planned | Reads sentence by sentence with a phone voice or a cloud voice | `core.text`, `core.locator`, `platform.voice`, `platform.media` | — | — | 3 |
 | `engine.dictionary` | planned | StarDict and dictd dictionaries, offline | `platform.storage` | — | — | 3 |
 | `engine.stage` | planned | Plays the hedgehog animation (Rive, dotLottie as fallback) | `core.contracts` | — | — | 4 |
@@ -93,7 +93,7 @@ What the user sees. A feature never imports another feature.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `feature.library` | [built](../app/src/features/library/) | The home screen: the book to continue, shelf, import, search | `core.library`, `core.locator`, `core.sessions`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.motion`, `shell.recorder`, `shell.registry`, `shell.words` | `book.removed` | `book.added`, `position.changed`, `book.finished` | — | Free | main.shelf, sheet.menu, alert.book, app.has-book, settings, menu | — | 1 |
 | `feature.reader` | [built](../app/src/features/reader/) | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.locator`, `core.library`, `core.sessions`, `platform.storage`, `platform.files`, `platform.keys`, `shell.registry`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.motion`, `shell.panes`, `shell.words` | `position.changed`, `chapter.ended`, `book.finished` | `note.changed from wave 3` | `platform.files`, `note.changed` | Free | sheet.text, full.reader, sheet.contents, app.held-back, settings | — | 1 |
-| `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.recorder`, `shell.layers` | `position.changed`, `chapter.ended`, `book.finished` | — | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
+| `feature.player` | [built](../app/src/features/player/) | Listening screen: chapters, speed, sleep timer; bookmarks later | `core.contracts`, `core.library`, `core.locator`, `engine.player`, `platform.media`, `platform.storage`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.words` | `position.changed`, `chapter.ended`, `book.finished` | `book.removed` | — | Free | full.player, sheet.chapters, sheet.speed, sheet.sleep | Audiobooks stay on the shelf but do not play | 2 |
 | `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | — | Free | above the bottom edge | No mini player; the player still works | 2 |
 | `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `platform.files`, `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |
 | `feature.settings` | [built](../app/src/features/settings/) | All settings; every module adds its own section | `shell.registry`, `shell.panes`, `shell.look`, `shell.words`, `shell.layers` | `look.changed` | — | `shell.panes` | Free | main.settings, settings, menu | — | 1 |

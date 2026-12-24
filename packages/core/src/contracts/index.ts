@@ -1,10 +1,27 @@
 // The door of core.contracts, imported as "@app/core/contracts": what every layer agrees on.
 export { FIRST_BYTES } from "./book-file.ts";
 export type { BookFile, Bytes } from "./book-file.ts";
-export type { BookOpener, OpensBooks } from "./book-opener.ts";
+export type {
+  BookOpener,
+  FileOpener,
+  GatheredFile,
+  NamedFile,
+  OpensBooks,
+  SoundBook,
+  SoundOpener,
+} from "./book-opener.ts";
 export type { ListenerOf, ModuleContext, SendEvent } from "./context.ts";
 export { EDITION_FIELDS } from "./edition.ts";
-export type { ChapterLength, ContentsEntry, Edition, Outline, TextPoint } from "./edition.ts";
+export type {
+  ChapterLength,
+  ContentsEntry,
+  Edition,
+  Outline,
+  Recording,
+  RecordingChapter,
+  RecordingPart,
+  TextPoint,
+} from "./edition.ts";
 export { APP_LANGUAGES, ERROR_CODES, errorWordKeys, VALUES_IN_WORDS } from "./errors.ts";
 export type { AppLanguage, ErrorCode, PlainErrorCode, SentenceValues } from "./errors.ts";
 export { EVENTS } from "./events.ts";

@@ -1,0 +1,189 @@
+/* The place in the recording (place-line.tsx) and the five buttons (controls.tsx). */
+@layer components {
+  .player-place {
+    display: grid;
+  }
+
+  .player-chapter {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: var(--look-corner-panel);
+    background: transparent;
+    color: var(--look-ink);
+    font: 700 var(--text-body) / 1.25 var(--look-font);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      opacity: 0.7;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 0;
+    }
+  }
+
+  .player-chapter-count {
+    color: var(--look-soft);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .player-chapter-name {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  /* As high as a finger needs, however thin its line is drawn. */
+  .player-line {
+    --line-track: 6px;
+    --line-handle: 26px;
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: var(--size-target);
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+
+    /* What is behind the listener is a thick line, and what lies ahead a thin one. chapter-line.tsx sets how much it is. */
+    --line-passed: 0%;
+    --line-colours:
+      linear-gradient(var(--look-ink), var(--look-ink)) left / var(--line-passed) 100% no-repeat,
+      linear-gradient(var(--look-soft), var(--look-soft)) center / 100% 2px no-repeat;
+
+    &::-webkit-slider-runnable-track {
+      block-size: var(--line-track);
+      border-radius: var(--line-track);
+      background: var(--line-colours);
+    }
+    &::-moz-range-track {
+      block-size: var(--line-track);
+      border-radius: var(--line-track);
+      background: var(--line-colours);
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      box-sizing: border-box;
+      inline-size: var(--line-handle);
+      block-size: var(--line-handle);
+      margin-block-start: calc((var(--line-track) - var(--line-handle)) / 2);
+      border: 0;
+      border-radius: 50%;
+      background: var(--look-main);
+      box-shadow: var(--look-shadow-main);
+    }
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      inline-size: var(--line-handle);
+      block-size: var(--line-handle);
+      border: 0;
+      border-radius: 50%;
+      background: var(--look-main);
+      box-shadow: var(--look-shadow-main);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 0;
+      border-radius: var(--look-corner-panel);
+    }
+    /* Windows with its own strong colours drops all backgrounds: there the browser draws the line. */
+    @media (forced-colors: active) {
+      appearance: auto;
+    }
+  }
+
+  .player-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-small);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .player-left {
+    margin: 0;
+    color: var(--look-soft);
+    font-size: var(--text-small);
+    text-align: center;
+  }
+
+  /* In one line, also on the narrowest phone: Play is the largest, and the thumb finds it in the middle. */
+  .player-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: min(var(--space-3), 2cqi);
+  }
+
+  .player-control {
+    display: grid;
+    place-items: center;
+    flex: 0 1 3.25rem;
+    min-inline-size: 44px;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--look-alt);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-ink);
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    & > svg {
+      inline-size: 62%;
+      block-size: 62%;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+    & text {
+      fill: currentColor;
+      stroke: none;
+      dominant-baseline: central;
+      /* It grows with the text of the reader as far as the arrow around it lets it. */
+      font: 800 min(0.5rem, 10px) var(--look-font);
+      text-anchor: middle;
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+    &[aria-disabled="true"] {
+      opacity: 0.6;
+      transform: none;
+      cursor: default;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  .player-control--main {
+    flex-basis: 5rem;
+    min-inline-size: 60px;
+    background: var(--look-main);
+    box-shadow: var(--look-shadow-main);
+    color: var(--look-on-main);
+
+    & > svg {
+      inline-size: 52%;
+      block-size: 52%;
+      stroke-width: 3;
+    }
+  }
+}

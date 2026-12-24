@@ -14,7 +14,7 @@ interface MoreButtonProps {
 }
 
 /** The whole line is the button, because beside the word there is no room for a target of its own. */
-export function MoreButton({ book: { id, reading }, canOpen }: MoreButtonProps): ReactNode {
+export function MoreButton({ book: { id, reading, medium }, canOpen }: MoreButtonProps): ReactNode {
   const say = useWords(libraryWords);
   return (
     <button
@@ -29,7 +29,7 @@ export function MoreButton({ book: { id, reading }, canOpen }: MoreButtonProps):
       }}
     >
       <span>
-        <BookState reading={reading} />
+        <BookState reading={reading} medium={medium} />
       </span>
       <svg
         className="library-more-dots"

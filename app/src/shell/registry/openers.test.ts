@@ -2,7 +2,7 @@
 // further inside, as MOBI has one.
 import {
   type BookFile,
-  type BookOpener,
+  type FileOpener,
   type Failure,
   FIRST_BYTES,
   type OpensBooks,
@@ -28,7 +28,7 @@ const LETTER = fileOf("Dear reader");
 
 /** Makes an engine that knows this mark at this place. `load` shows whether it was loaded. */
 function formatEngine(id: "engine.tale" | "engine.poem", mark: string, at: number) {
-  const opener: BookOpener = { open: () => Promise.reject(new Error("No test opens a book")) };
+  const opener: FileOpener = { open: () => Promise.reject(new Error("No test opens a book")) };
   const load = vi.fn(() => Promise.resolve(opener));
   const knows = vi.fn<OpensBooks["knows"]>(
     (firstBytes) => new TextDecoder().decode(firstBytes.subarray(at, at + mark.length)) === mark,
@@ -51,7 +51,7 @@ function start(own: Pick<Partial<RegistryOptions>, "dormant" | "personalOff"> = 
 }
 
 /** Returns the failure of a search that has to fail. */
-function failureOf(found: Result<BookOpener>): Failure {
+function failureOf(found: Result<FileOpener>): Failure {
   if (found.ok) throw new Error("An engine was found.");
   return found.error;
 }

@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Eighteen kinds: sixteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Nineteen kinds: seventeen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -48,6 +48,7 @@ the storage step.
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
+| `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of the font file | `feature.reader`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `feature.reader`, W1-44 | `feature.reader` when a pair is added |
 | `hint` | state | the module and the name of the hint | `feature.reader`, W1-34 | `feature.reader` once the hint was seen |
@@ -111,6 +112,10 @@ One text or audio version of a book. The code: [`edition.ts`](../../packages/cor
 A chapter has its length in `characters` and `words`. An entry of the contents has a `title`, its `depth`, the `chapter` and
 the `charactersBefore` where it begins, and *`printedPage`* when the file knows the page of the printed book. Characters
 decide where something is; words decide how long it takes.
+
+**Of a recording** (wave 2, storage step 16) an edition has `recording` instead of the outline: `seconds`, the length;
+`chapters`, each with its `title` and the second at which it `startsAt`; and `parts`, one for each sound file in the kept file:
+the bytes `from` and `to`, its `mediaType` and its `seconds`. So the player opens at the place without reading the file.
 
 ```json edition
 {
@@ -220,6 +225,9 @@ into the HTML of an EPUB, because cleaning the book or replacing the engine chan
 | `countingRule` | whole number, from 1 | says which characters count (a soft hyphen does not). After a new rule an old count is only a hint |
 | `around` | object: `before` text that may be empty, `after` text that may be empty; each at most 200 characters | the words win when the count disagrees |
 | `progress` | number, 0 to 1: the share of the chapter before the place | the last hint, when the words are gone as well |
+
+In a recording (wave 2) a place has a sixth field, `secondsBefore`: whole seconds from the beginning of the recording. It alone
+says where the listener is; `chapter` and `progress` stand beside it, and the characters are 0.
 
 **A character is one UTF-16 unit,** here, in `around` and in the outline of an edition. `length`, `slice` and the
 offsets of a browser count the same way, so two writers get the same number and nobody converts. A letter is one unit,
@@ -468,6 +476,20 @@ a choice in another book does not change it, also in a field that is missing in 
 This is the reader's own record. That of a book looks the same, has the id of the book, and holds only the first four
 fields.
 
+**`playbackSpeed`.** How fast a recording is played. A recording without one is played as it was recorded.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `speed` | number, times the speed of the recording | every voice wants a speed of its own (S-032) |
+
+```json playbackSpeed
+{
+  "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "version": 1,
+  "speed": 1.25
+}
+```
+
 **`ownFont`.** The record of a font that the reader has added; its bytes lie beside those of the books. When a chosen
 font or pair of colours is not there any more, the app takes the default.
 
@@ -539,7 +561,7 @@ beside its code, in `packages/core/src/metrics/numbers/`.
 | Number | From these fields | In wave 1 |
 |---|---|---|
 | `time.read` | `session.activeSeconds`, `session.mode` | yes |
-| `time.listened` | `session.activeSeconds`, `session.mode` | 0 until listening, wave 2 |
+| `time.listened` | `session.activeSeconds`, `session.mode` | yes |
 | `time.total` | `session.activeSeconds` | yes |
 | `days.active` | `session.day`, `session.activeSeconds`: at least 60 in the day | yes |
 | `days.longestRow` | as `days.active`: `session.day`, `session.activeSeconds` | yes |
@@ -550,7 +572,7 @@ beside its code, in `packages/core/src/metrics/numbers/`.
 | `words.read` | `session.words` | yes |
 | `pages.estimated` | `session.words` | yes |
 | `speed.words` | `session.words`, `session.wordSeconds`, `session.mode` | yes |
-| `speed.playback` | `session.playbackSpeed`, `session.audioSeconds` | 0 until listening, wave 2 |
+| `speed.playback` | `session.playbackSpeed`, `session.audioSeconds` | yes |
 | `sessions.count` | `session.id`, `session.continues`: parts of one count once | yes |
 | `sessions.longest` | `session.id`, `session.continues`, `session.activeSeconds` | yes |
 | `sessions.average` | `session.id`, `session.continues`, `session.activeSeconds` | yes |
@@ -572,7 +594,7 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 | `book` | stays, `isOnShelf` becomes no | stays; of a book off the shelf it **goes** |
 | `edition` | stays without `cover` | as `book` |
 | `file`, and the bytes of the book and its cover | **go**: the space is free | stay |
-| `place`, and the book's `readingSettings` | stay: the same file finds its old place | as `book` |
+| `place`, `playbackSpeed`, and the book's `readingSettings` | stay: the same file finds its old place | as `book` |
 | `session` | stays | **goes** |
 | `fact` | stays, and `book.removed` is added | **goes**, but `companion.renamed` and `look.changed` stay |
 | `openSession` | is closed first | **goes**; reading on begins a new one |

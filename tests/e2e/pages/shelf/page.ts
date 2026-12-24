@@ -7,6 +7,8 @@ import { type Book, BOOK, EDITION } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
+import { mediaPort } from "@app/platform/media";
+import { createWebMedia } from "@app/platform/media/web";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
@@ -42,6 +44,7 @@ const registry = startRegistry({
   modules: [...MODULES, madeUpReader],
   bodies: [
     filesPort.bind(createWebFiles()),
+    mediaPort.bind(createWebMedia()),
     storagePort.bind(storage),
     storedFilesPort.bind({
       ...storedFiles,

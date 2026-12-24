@@ -1,4 +1,5 @@
 // The whole app over a device in memory, without a screen. For tests only.
+import { createWebMedia } from "@app/platform/media/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryDisk, createMemoryFiles } from "@app/platform/storage/memory-files";
 import { type StartedApp, startApp } from "../src/start-app.ts";
@@ -20,6 +21,7 @@ export function startInMemory({
     storage: createMemoryStorage({ cells }),
     storedFiles: createMemoryFiles({ disk }),
     files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
+    media: createWebMedia(),
     window: {
       current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),
       subscribe: () => () => undefined,

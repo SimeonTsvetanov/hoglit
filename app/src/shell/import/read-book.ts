@@ -6,6 +6,7 @@ import {
   type Picture,
   type Publication,
   type Result,
+  type SoundOpener,
 } from "@app/core/contracts";
 import { type BookDescription, describeBook } from "@app/core/library";
 import type { GivenFile } from "@app/platform/files";
@@ -19,8 +20,10 @@ export interface BookInFile {
   readonly format: string;
   /** Missing when the file has none that can be shown. */
   readonly cover: Picture | undefined;
-  /** Its text, counted. Missing when that fails. */
+  /** Its text, counted. Missing when that fails, and for a recording. */
   readonly outline: Edition["outline"];
+  /** What the recording holds; missing for a text. */
+  readonly recording: Edition["recording"];
 }
 
 /**
@@ -38,6 +41,7 @@ export async function readBook(
   if (file.size === 0) return { ok: false, error: { code: "FILE_EMPTY" } };
   const opener = await context.openerOf(file);
   if (!opener.ok) return opener.error.code === "FORMAT_UNKNOWN" ? refuseUnknown(file) : opener;
+  if (opener.value.medium === "audio") return readSound(opener.value, file);
   const opened = await opener.value.open(file);
   if (!opened.ok) return opened;
   const book = opened.value;
@@ -47,10 +51,24 @@ export async function readBook(
     // A book is worth having without its count, so a failure is no reason to refuse it.
     const counted = await book.countOutline();
     const outline = counted.ok ? counted.value : undefined;
-    return { ok: true, value: { description, format: book.format, cover, outline } };
+    return {
+      ok: true,
+      value: { description, format: book.format, cover, outline, recording: undefined },
+    };
   } finally {
     book.close();
   }
+}
+
+/** Reads a recording. Nothing of it has to be counted or closed. */
+async function readSound(opener: SoundOpener, file: GivenFile): Promise<Result<BookInFile>> {
+  const opened = await opener.open(file);
+  if (!opened.ok) return opened;
+  const { format, cover, recording, ...named } = opened.value;
+  // The name of a sound ends in one of many ways, and none of them belongs to a title.
+  const description = describeBook({ ...named, format }, file.name.replace(/\.[a-z\d]{2,4}$/i, ""));
+  const shown = cover !== undefined && canBeStored(cover) ? cover : undefined;
+  return { ok: true, value: { description, format, cover: shown, outline: undefined, recording } };
 }
 
 /**

@@ -10,6 +10,8 @@ import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
+import { mediaPort } from "@app/platform/media";
+import { createWebMedia } from "@app/platform/media/web";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -64,6 +66,7 @@ const registry = startRegistry({
   modules: [...MODULES, listener],
   bodies: [
     filesPort.bind(createWebFiles()),
+    mediaPort.bind(createWebMedia()),
     storagePort.bind({
       ...storage,
       change: (kind, id, next) =>

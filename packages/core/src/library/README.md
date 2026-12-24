@@ -11,13 +11,14 @@ book was read or where its bytes lie, and it never guesses what a name means.
   leave out what was taken off the shelf, so they take the list of the storage as it is.
 - `settleSettings`, `changeSettings`: how the pages look, from what the reader has chosen (the record `READER_SETTINGS_ID`) and
   what one book remembers for itself (`settingsOfOneBook`).
-- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`: the kinds, with `Book`, `Series` and `OriginalFile`. `Edition` is in `core.contracts`.
+- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`: the kinds, with `Book`, `Series`, `OriginalFile`, `PlaybackSpeed`.
+  `Edition` is in `core.contracts`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kinds `book`, `edition`, `file` and `readingSettings` ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions
+The kinds `book`, `edition`, `file`, `readingSettings` and `playbackSpeed` ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions
 with one `bookId` are one book.
 
 ## Switches

@@ -5,8 +5,8 @@ import { dayNumberOf, type Moment, startOfDay } from "./moment.ts";
 import {
   beginAt,
   continueAfterMidnight,
+  countsAfterTouch,
   countUpTo,
-  COUNTS_AFTER_TOUCH_MS,
   type RunningSession,
   type SessionRecord,
   toRecord,
@@ -22,9 +22,13 @@ import { countWordsBetween } from "./text-length.ts";
  * - `turn`: the page was turned, forward or back. The outline, when there is one, says how many words that were.
  * - `jump`: another place was opened from the contents or a link. What lies between was not read.
  * - `hide`: the page is not in front any more. Nothing counts until the next touch.
+ * - `play`: the reader let the sound begin, or gave it another speed. `silence`: it stopped, for whatever reason.
+ * - `heard`: the sound has come to a place by itself. No touch.
  */
 export type Seen =
-  | { readonly kind: "check" | "touch" | "hide" }
+  | { readonly kind: "check" | "touch" | "hide" | "silence" }
+  | { readonly kind: "play"; readonly speed: number }
+  | { readonly kind: "heard"; readonly to: Locator }
   | { readonly kind: "turn"; readonly to: Locator; readonly outline: Outline | undefined }
   | { readonly kind: "jump"; readonly to: Locator };
 
@@ -106,12 +110,12 @@ function isSamePlace(a: Locator, b: Locator): boolean {
 /** Moves the reader to another page, and adds the words that he has read on the page he leaves. */
 function moveTo(session: RunningSession, to: Locator, words: number): RunningSession {
   // The page that is open already was not left, for example by a tap on its own chapter in the contents: only a touch.
-  if (isSamePlace(session.to, to)) return { ...session, countsForMs: COUNTS_AFTER_TOUCH_MS };
+  if (isSamePlace(session.to, to)) return { ...session, countsForMs: countsAfterTouch(session) };
   const { to: leftPlace, onPageMs, unfinishedPage } = session;
   const isBack = unfinishedPage !== undefined && isSamePlace(unfinishedPage.place, to);
   return {
     ...session,
-    countsForMs: COUNTS_AFTER_TOUCH_MS,
+    countsForMs: countsAfterTouch(session),
     to,
     onPageMs: isBack ? unfinishedPage.onPageMs : 0,
     unfinishedPage: words > 0 ? undefined : { place: leftPlace, onPageMs },
@@ -125,7 +129,13 @@ function applySeen(session: RunningSession, seen: Seen): RunningSession {
     case "check":
       return session;
     case "touch":
-      return { ...session, countsForMs: COUNTS_AFTER_TOUCH_MS };
+      return { ...session, countsForMs: countsAfterTouch(session) };
+    case "play":
+      return { ...session, countsForMs: countsAfterTouch(session), speed: seen.speed };
+    case "silence":
+      return { ...session, speed: 0 };
+    case "heard":
+      return { ...session, to: seen.to };
     case "hide":
       return { ...session, countsForMs: 0 };
     case "turn":
@@ -141,6 +151,9 @@ function applySeen(session: RunningSession, seen: Seen): RunningSession {
  * @remarks
  * Time counts as active for at most 5 minutes after the last touch, turn or jump; the rest is idle. As long as the
  * clock goes forward, the result is the same however often this is called: a missed check loses nothing.
+ *
+ * Listening counts while the sound plays, whether or not the page is in front, for at most 3 hours after the last touch.
+ * There a missed check does lose time: of a gap without a look only 90 seconds count, because the device was asleep.
  *
  * @example
  * const { running, ended } = continueSession(session, { seen: { kind: "touch" }, now, makeId });

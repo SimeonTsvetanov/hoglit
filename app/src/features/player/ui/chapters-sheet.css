@@ -1,0 +1,53 @@
+/* The chapters of a recording (chapters-sheet.tsx). */
+@layer components {
+  .player-chapters {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .player-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: var(--space-3);
+    border: 0;
+    border-radius: var(--look-corner-panel);
+    background: transparent;
+    color: var(--look-ink);
+    font: 600 var(--text-body) / 1.3 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &[aria-current] {
+      background: var(--look-main);
+      box-shadow: var(--look-shadow-main);
+      color: var(--look-on-main);
+    }
+    &:active {
+      opacity: 0.7;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+  }
+
+  .player-entry-title {
+    flex: 1 1 10rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .player-entry-length {
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

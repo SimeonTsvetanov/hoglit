@@ -51,7 +51,7 @@ describe("the records of the shelf", () => {
   });
 
   it("let one book have a text and a recording", () => {
-    const text = { id: "t", version: 4, bookId: ALICE.id, medium: "text", format: "epub" };
+    const text = { id: "t", version: 16, bookId: ALICE.id, medium: "text", format: "epub" };
     const audio = { ...text, id: "a", medium: "audio", format: "m4b" };
     const books = [text, audio].map((edition) => {
       const checked = EDITION.check(edition);

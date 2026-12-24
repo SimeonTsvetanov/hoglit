@@ -18,7 +18,7 @@ import {
 import { shellEvents } from "../../events/index.ts";
 import { type Registry, shellRegistry, startRegistry } from "../../registry/index.ts";
 import { ARRIVAL, PERSISTENCE_REQUEST, shellImport } from "../index.ts";
-import { createTaleEngine } from "./made-up-tales.ts";
+import { createTaleEngine, songEngine } from "./made-up-tales.ts";
 
 /**
  * Stands before the calls of an import, and may fail one or never answer it. They are "change <kind>", "remove <kind>",
@@ -105,6 +105,7 @@ export function startOn(device: Device, watch: Watch = (_call, run) => run()): M
       shellRegistry,
       shellImport,
       createTaleEngine(() => (closed += 1)),
+      songEngine,
     ],
     bodies: [
       // No test picks or drops anything: each hands its files over itself.

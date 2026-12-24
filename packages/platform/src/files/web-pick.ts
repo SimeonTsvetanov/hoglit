@@ -3,12 +3,13 @@ import { giveFile } from "./given-file.ts";
 import type { FilesPort, GivenFile } from "./port.ts";
 
 /**
- * What the file window offers on Android: all but pictures, films and sounds. Without it Chrome and Firefox there ask for
- * the camera and the microphone before a book can be chosen; with the type of a book alone, a book that the phone calls by
- * another type is greyed out. Elsewhere nothing is said, because an iPhone and a computer hide or grey out what does not
- * fit. Read at the source: `docs/STACK.md`, "Gotchas", 11.
+ * What the file window offers on Android. Without it Chrome and Firefox there ask for the camera and the microphone before a
+ * book can be chosen, and Chrome asks for the microphone with every type of a sound. The first type is the way around: with it
+ * Chrome lets every file be chosen, sounds too, and asks for nothing. Firefox offers what the list says, so an audiobook is
+ * grey there unless it lies in a ZIP. Elsewhere nothing is said, because an iPhone and a computer hide or grey out what does
+ * not fit. Read at the source: `docs/STACK.md`, "Gotchas", 11.
  */
-const ANDROID_ACCEPT = "application/*,text/*,font/*";
+const ANDROID_ACCEPT = "application/octet-stream,application/*,text/*,font/*";
 
 /**
  * Creates the one input. It stands in the page as a precaution, because nobody has tried on an iPhone whether one outside of

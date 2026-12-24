@@ -108,7 +108,11 @@ test("a call without a tap rejects and says what to do", async ({ page }) => {
 for (const [where, userAgent, accept] of [
   ["a computer", devices["Desktop Chrome"].userAgent, ""],
   ["an iPhone", devices["iPhone 15"].userAgent, ""],
-  ["a phone with Android", devices["Pixel 7"].userAgent, "application/*,text/*,font/*"],
+  [
+    "a phone with Android",
+    devices["Pixel 7"].userAgent,
+    "application/octet-stream,application/*,text/*,font/*",
+  ],
 ] as const) {
   test.describe(`on ${where}`, () => {
     test.use({ userAgent });

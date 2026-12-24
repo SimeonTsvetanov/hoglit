@@ -84,7 +84,7 @@ test("an evening with a book is one session with every field, without the time o
   expect(sessions).toEqual([
     {
       id: expect.stringMatching(/^[\da-f-]{36}$/),
-      version: 6,
+      version: 16,
       editionId: expect.stringMatching(/^[\da-f]{64}$/),
       mode: "read",
       startedAt: EVENING,

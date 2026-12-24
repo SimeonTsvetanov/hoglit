@@ -29,8 +29,8 @@ export interface Fact extends LocalTime {
 
 /** The storage step that began the facts. */
 const FACTS_STEP = 5;
-/** The storage step that began the sessions. It is another one than that of the facts. */
-const SESSIONS_STEP = 6;
+/** The storage step that gave a place in a recording its seconds. The sessions began with step 6. */
+const SESSIONS_STEP = 16;
 
 const DETAILS_REFUSAL = refusalOf("details", "an object with what the event carried");
 

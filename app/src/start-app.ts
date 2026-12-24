@@ -2,6 +2,7 @@
 import type { BoundBody, Failure } from "@app/core/contracts";
 import { type FilesPort, filesPort } from "@app/platform/files";
 import { type KeysPort, keysPort } from "@app/platform/keys";
+import { type MediaPort, mediaPort } from "@app/platform/media";
 import {
   eraserPort,
   type StoredFilesPort,
@@ -25,6 +26,7 @@ import {
 export interface AppBodies {
   readonly files: FilesPort;
   readonly keys: KeysPort;
+  readonly media: MediaPort;
   readonly storedFiles: StoredFilesPort;
   /** Bound to both ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
   readonly storage: StorageBody;
@@ -54,6 +56,7 @@ export async function startApp(
   const boundBodies: Readonly<Record<keyof AppBodies | "eraser", BoundBody>> = {
     files: filesPort.bind(bodies.files),
     keys: keysPort.bind(bodies.keys),
+    media: mediaPort.bind(bodies.media),
     storedFiles: storedFilesPort.bind(bodies.storedFiles),
     storage: storagePort.bind(bodies.storage),
     eraser: eraserPort.bind(bodies.storage),

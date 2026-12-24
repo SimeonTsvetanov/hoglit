@@ -27,7 +27,7 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
   const say = useWords(libraryWords);
   const titleId = useId();
   const cover = useCoverPicture(book.cover, context);
-  const { id, title, authors, language } = book;
+  const { id, medium, title, authors, language } = book;
   return (
     <section className="library-continue" data-book={id} aria-labelledby={titleId}>
       {/* While it is no button, it is hidden from a screen reader: the words beside it say all that stands on it. */}
@@ -37,7 +37,9 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
         </CoverButton>
       </div>
       <div className="library-continue-words">
-        <p className="library-continue-kind">{say("book.toContinue")}</p>
+        <p className="library-continue-kind">
+          {say(medium === "audio" ? "book.toListen" : "book.toContinue")}
+        </p>
         <h2
           id={titleId}
           className={`library-continue-title${title.length > LONG_TITLE ? " library-continue-title--long" : ""}`}
@@ -55,7 +57,7 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
           <Button
             kind="main"
             onClick={() => {
-              openBook(id);
+              openBook(book);
             }}
           >
             {say("book.continue")}

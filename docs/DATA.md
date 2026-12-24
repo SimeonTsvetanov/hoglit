@@ -49,7 +49,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `edition`
 
-`EDITION` of `core.library`, version 4 · a record: only the latest state is kept
+`EDITION` of `core.library`, version 16 · a record: only the latest state is kept
 
 | Field | Present | Form |
 |---|---|---|
@@ -58,6 +58,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `format` | always | `{"type":"string","minLength":1}` |
 | `cover` | may be missing | `{"type":"object","properties":{"fingerprint":{"type":"string","minLength":1},"mediaType":{"type":"string","pattern":"^image\\/[\\w.+-]+$"}},"required":["fingerprint","mediaType"]}` |
 | `outline` | may be missing | `{"type":"object","properties":{"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"chapters":{"minItems":1,"type":"array","items":{"type":"object","properties":{"characters":{"type":"integer","minimum":0,"maximum":9007199254740991},"words":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["characters","words"]}},"contents":{"type":"array","items":{"type":"object","properties":{"title":{"type":"string"},"depth":{"type":"integer","minimum":0,"maximum":9007199254740991},"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"printedPage":{"type":"string","minLength":1}},"required":["title","depth","chapter","charactersBefore"]}}},"required":["countingRule","chapters","contents"]}` |
+| `recording` | may be missing | `{"type":"object","properties":{"seconds":{"type":"number","minimum":0},"chapters":{"type":"array","items":{"type":"object","properties":{"title":{"type":"string"},"startsAt":{"type":"number","minimum":0}},"required":["title","startsAt"]}},"parts":{"minItems":1,"type":"array","items":{"type":"object","properties":{"from":{"type":"integer","minimum":0,"maximum":9007199254740991},"to":{"type":"integer","minimum":1,"maximum":9007199254740991},"mediaType":{"type":"string","pattern":"^audio\\/[\\w.+-]+$"},"seconds":{"type":"number","minimum":0}},"required":["from","to","mediaType","seconds"]}}},"required":["seconds","chapters","parts"]}` |
 
 ## `fact`
 
@@ -116,7 +117,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `openSession`
 
-`OPEN_SESSION` of `core.sessions`, version 6 · a record: only the latest state is kept
+`OPEN_SESSION` of `core.sessions`, version 16 · a record: only the latest state is kept
 
 | Field | Present | Form |
 |---|---|---|
@@ -129,8 +130,8 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `utcOffsetMinutes` | always | `{"type":"integer","minimum":-1439,"maximum":1439}` |
 | `activeSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `idleSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
-| `from` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
-| `to` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `from` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1},"secondsBefore":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `to` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1},"secondsBefore":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
 | `words` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `wordSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `audioSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
@@ -156,12 +157,20 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `place`
 
-`PLACE` of `core.locator`, version 7 · a record: only the latest state is kept
+`PLACE` of `core.locator`, version 16 · a record: only the latest state is kept
 
 | Field | Present | Form |
 |---|---|---|
-| `locator` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `locator` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1},"secondsBefore":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
 | `movedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
+## `playbackSpeed`
+
+`PLAYBACK_SPEED` of `core.library`, version 16 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `speed` | always | `{"type":"number","exclusiveMinimum":0}` |
 
 ## `readingSettings`
 
@@ -179,7 +188,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `session`
 
-`SESSION` of `core.sessions`, version 6 · a fact: every one is kept, none is changed
+`SESSION` of `core.sessions`, version 16 · a fact: every one is kept, none is changed
 
 | Field | Present | Form |
 |---|---|---|
@@ -192,8 +201,8 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `utcOffsetMinutes` | always | `{"type":"integer","minimum":-1439,"maximum":1439}` |
 | `activeSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `idleSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
-| `from` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
-| `to` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `from` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1},"secondsBefore":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `to` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1},"secondsBefore":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
 | `words` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `wordSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `audioSeconds` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |

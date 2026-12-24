@@ -4,6 +4,7 @@ import { memo, type ReactNode } from "react";
 import { useWords } from "../../../shell/words/index.ts";
 import { fullNameOf, type ShelfBook } from "../arrange-shelf.ts";
 import { fitWords } from "../drawn-cover.ts";
+import type { CanOpen } from "../open-book.ts";
 import { useCoverPicture } from "../use-cover-picture.ts";
 import { useGrowingCount } from "../use-growing-count.ts";
 import { libraryWords } from "../words.ts";
@@ -16,6 +17,11 @@ interface BookGridProps {
   readonly books: readonly ShelfBook[];
   readonly context: ModuleContext;
   /** Whether a tap on a cover opens the book. */
+  readonly canOpen: CanOpen;
+}
+
+interface GridBookProps extends Pick<BookGridProps, "context"> {
+  readonly book: ShelfBook;
   readonly canOpen: boolean;
 }
 
@@ -27,7 +33,7 @@ export function BookGrid({ books, context, canOpen }: BookGridProps): ReactNode 
   return (
     <ul className="library-books" aria-label={say("shelf.books")}>
       {books.slice(0, count).map((book) => (
-        <GridBook key={book.id} book={book} context={context} canOpen={canOpen} />
+        <GridBook key={book.id} book={book} context={context} canOpen={canOpen(book)} />
       ))}
     </ul>
   );
@@ -35,11 +41,7 @@ export function BookGrid({ books, context, canOpen }: BookGridProps): ReactNode 
 
 // `memo`, because the shelf changes with every page that is turned: a book of which nothing has changed is still the same object
 // (`keepUnchanged`) and is not drawn again.
-const GridBook = memo(function GridBook({
-  book,
-  context,
-  canOpen,
-}: Omit<BookGridProps, "books"> & { readonly book: ShelfBook }): ReactNode {
+const GridBook = memo(function GridBook({ book, context, canOpen }: GridBookProps): ReactNode {
   const say = useWords(libraryWords);
   const cover = useCoverPicture(book.cover, context);
   const { id, language } = book;

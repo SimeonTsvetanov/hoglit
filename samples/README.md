@@ -9,6 +9,7 @@ readBook("alice"); // the file that a reader would pick, as a Uint8Array
 readRecord("alice").title; // what the book says about itself: title, author, language
 readText("chestnut-yard-1"); // a chapter as plain text
 readMarkedText("magi-marked").paragraphs; // the sentences of each paragraph
+makeMp3({ seconds: 60, album: "Alice" }); // a recording of silence, with what it says about itself
 makeOversizedBook({ unpackedBytes: 301 * 1024 * 1024, claimedBytes: 1000 }); // a huge book that lies about it
 ```
 
@@ -39,6 +40,8 @@ in the folder of a sample says more: author, licence, source, what we changed. T
 `makeOversizedBook` and `makeCrowdedBook` while a test runs, because the test knows the limit.
 
 `pnpm samples:write` puts all books into `samples/dist/`, to open one by hand.
+
+A recording is never a file here: `makeMp3` and `makeWav` make a silent one while a test runs.
 
 ## Add a sample
 

@@ -8,3 +8,11 @@ import { opensOf, useRunningModules } from "../registry/index.ts";
 export function useCanImport(): boolean {
   return useRunningModules().some((module) => opensOf(module) !== undefined);
 }
+
+/** Tells in the same way whether an engine that is on opens texts. */
+export function useCanOpenTexts(): boolean {
+  return useRunningModules().some((module) => {
+    const opens = opensOf(module);
+    return opens !== undefined && opens.medium === undefined;
+  });
+}

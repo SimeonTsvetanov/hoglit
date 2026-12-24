@@ -130,6 +130,24 @@ describe("how far a book is read", () => {
     expect(reading(fields, before)).toEqual(expected);
   });
 
+  it("is, of a recording, the share of its seconds, and says that it is one", () => {
+    const place = placeIn("Alice", 1);
+    const { toContinue } = arrangeShelf({
+      books: [madeUpBook({ title: "Alice" })],
+      editions: [
+        edition("Alice", {
+          medium: "audio",
+          recording: { seconds: 1000, chapters: [], parts: [] },
+        }),
+      ],
+      places: [{ ...place, locator: { ...place.locator, secondsBefore: 290 } }],
+    });
+    expect(toContinue).toMatchObject({
+      medium: "audio",
+      reading: { state: "started", percent: 29 },
+    });
+  });
+
   it("is finished, wherever the place is", () => {
     expect(reading(COUNTED, 240, true)).toEqual({ state: "finished" });
   });

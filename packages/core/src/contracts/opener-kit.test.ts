@@ -4,7 +4,7 @@ import type { BookOpener } from "./book-opener.ts";
 import { BROKEN_OPENERS } from "./test/broken-openers.ts";
 import { listBrokenPromises } from "./test/list-broken-promises.ts";
 import { createTaleBench } from "./test/made-up-opener.ts";
-import { OPENER_KIT } from "./test/opener-kit.ts";
+import { loadTextOpener, OPENER_KIT } from "./test/opener-kit.ts";
 import type { Publication } from "./publication.ts";
 
 describe("the opener kit", () => {
@@ -18,7 +18,7 @@ describe("the opener kit", () => {
 
   it("closes every book that it opens", async () => {
     const { opens } = createTaleBench();
-    const { open } = await opens.opener();
+    const { open } = await loadTextOpener(opens);
     const stillOpen = new Set<Publication>();
     const watched: BookOpener["open"] = async (file) => {
       const opened = await open(file);

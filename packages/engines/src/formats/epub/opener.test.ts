@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type BookFile, type Bytes, FIRST_BYTES, type Publication } from "@app/core/contracts";
-import { OPENER_KIT, type OpenerBench, valueOf } from "@app/core/contracts/kit";
+import { loadTextOpener, OPENER_KIT, type OpenerBench, valueOf } from "@app/core/contracts/kit";
 import {
   DAMAGED_BOOKS,
   makeCrowdedBook,
@@ -73,7 +73,7 @@ describe.each(SOUND_BOOKS)("%s", (name) => {
 async function openKnown(file: BookFile): Promise<string> {
   const firstBytes = valueOf(await file.read(0, FIRST_BYTES), "the first bytes");
   if (!opens?.knows(firstBytes)) return "not an EPUB";
-  const opened = await (await opens.opener()).open(file);
+  const opened = await (await loadTextOpener(opens)).open(file);
   return opened.ok ? opened.value.title : opened.error.code;
 }
 

@@ -2,6 +2,7 @@
 // the structure check refuses it (rule "test code"). What lies on the shelf, and how to add to it: samples/README.md.
 export type { Files } from "./files.ts";
 export { HOSTILE_HOST, HOSTILE_MESSAGE } from "./hostile.ts";
+export { type MadeSound, makeMp3, makeWav } from "./made-sounds.ts";
 export type { MarkedText } from "./marked-text.ts";
 export {
   ALL_BOOKS,
@@ -15,7 +16,7 @@ export {
   type SoundBookName,
 } from "./names.ts";
 export type { Oversize } from "./oversized.ts";
-export { packBook } from "./pack-book.ts";
+export { packBook, packZip } from "./pack-book.ts";
 export type { SampleRecord } from "./record.ts";
 export {
   makeCrowdedBook,

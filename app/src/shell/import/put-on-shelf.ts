@@ -12,6 +12,8 @@ export interface KeptBook {
   readonly format: string;
   readonly cover: Edition["cover"];
   readonly outline: Edition["outline"];
+  /** What the recording holds; missing for a text. */
+  readonly recording: Edition["recording"];
 }
 
 /** Where the book is now. */
@@ -73,12 +75,17 @@ export async function putOnShelf(storage: StoragePort, book: KeptBook): Promise<
  */
 async function writeEdition(
   storage: StoragePort,
-  { original: { fingerprint }, format, cover, outline }: KeptBook,
+  { original: { fingerprint }, format, cover, outline, recording }: KeptBook,
 ): Promise<Result<Written<Edition>>> {
   const edition = await changeRecord(storage, EDITION, fingerprint, (before) => {
-    // because every engine opens texts until wave 2 brings recordings
-    const known: Edition = before ?? { bookId: fingerprint, medium: "text", format };
-    return { ...known, cover: known.cover ?? cover, outline: known.outline ?? outline };
+    const medium = recording === undefined ? "text" : "audio";
+    const known: Edition = before ?? { bookId: fingerprint, medium, format };
+    return {
+      ...known,
+      cover: known.cover ?? cover,
+      outline: known.outline ?? outline,
+      recording: known.recording ?? recording,
+    };
   });
   if (!edition.ok) return edition;
   const before = edition.value;

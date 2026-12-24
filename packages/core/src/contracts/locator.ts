@@ -30,6 +30,11 @@ export interface Locator {
   };
   /** The share of the chapter's characters that lies before the place, 0 to 1: the last hint when the words are gone. */
   readonly progress: number;
+  /**
+   * Only in a recording: the whole seconds of all of it, at its own speed, that lie before the place. The text fields then say
+   * nothing: no characters and no words around it. `chapter` and `progress` mean the same in both.
+   */
+  readonly secondsBefore?: number | undefined;
 }
 
 /**
@@ -81,6 +86,7 @@ export function locatorField(field: string): StoredField<Readonly<Locator>> {
         refusalOf(`${field}.around`, "the words before and after the place"),
       ),
       progress: progressField(`${field}.progress`),
+      secondsBefore: z.optional(wholeNumberField(`${field}.secondsBefore`, { min: 0 })),
     } satisfies SchemasOf<Locator>,
     refusalOf(field, "a place, an object with the fields of `Locator`"),
   );

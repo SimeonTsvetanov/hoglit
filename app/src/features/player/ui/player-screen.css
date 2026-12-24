@@ -1,0 +1,158 @@
+/* The listening screen (player-screen.tsx) and what stands on it. */
+@layer components {
+  .player {
+    /* Less on a narrow page with large text, or a long word on a button would not fit. */
+    --player-edge: min(var(--space-5), 7.5cqi);
+    --player-left: max(var(--player-edge), var(--page-safe-left));
+    --player-right: max(var(--player-edge), var(--page-safe-right));
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  /* The content scrolls and not the page, so that Close below it never covers a button and never scrolls away. */
+  .player-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-block-size: 0;
+    overflow: hidden auto;
+    padding: calc(var(--space-4) + var(--page-safe-top)) var(--player-right) var(--space-4)
+      var(--player-left);
+  }
+
+  .player-foot {
+    padding: var(--space-3) var(--player-right) calc(var(--space-4) + var(--safe-bottom))
+      var(--player-left);
+  }
+
+  /* It takes the room that the buttons leave, so that on a small phone they are all in reach without scrolling. */
+  .player-cover {
+    flex: 1 1 8rem;
+    display: grid;
+    place-items: center;
+    min-block-size: 4.5rem;
+
+    & > * {
+      box-sizing: border-box;
+      max-inline-size: 100%;
+      border-radius: var(--look-corner-cover);
+      box-shadow: var(--look-shadow-cover);
+    }
+
+    & > img {
+      position: relative;
+      display: block;
+      inline-size: auto;
+      block-size: auto;
+      max-block-size: min(100%, 24rem);
+      object-fit: contain;
+    }
+  }
+  /* The picture gives the height of its box and not the other way round, or a high cover would push the buttons away. */
+  .player-cover:has(> img) {
+    position: relative;
+
+    & > img {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+    }
+  }
+
+  /* A sun between two hills, as on the covers that the shelf draws. */
+  .player-cover-drawn {
+    block-size: min(100%, 20rem);
+    aspect-ratio: 1;
+    background:
+      radial-gradient(
+        110% 34% at 88% 104%,
+        var(--look-cover-hill-near) calc(100% - 1px),
+        transparent
+      ),
+      radial-gradient(
+        120% 42% at 10% 106%,
+        var(--look-cover-hill-far) calc(100% - 1px),
+        transparent
+      ),
+      radial-gradient(circle at 60% 56%, var(--look-cover-sun) 24%, transparent 24.5%),
+      var(--look-cover-3);
+  }
+
+  .player-side {
+    display: grid;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 30rem;
+    margin-inline: auto;
+  }
+
+  .player-names {
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .player-title {
+    margin: 0;
+    font: 900 var(--text-lead) / 1.15 var(--look-title-font);
+    letter-spacing: var(--look-title-spacing);
+    text-wrap: balance;
+    hyphens: auto;
+    /* The focus is there only for a screen reader. */
+    outline: 0;
+  }
+
+  .player-authors {
+    margin: 0;
+    color: var(--look-soft);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .player-more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    gap: var(--space-3);
+
+    & > .button {
+      padding: var(--space-3) var(--space-2);
+      font-size: var(--text-small);
+    }
+  }
+
+  .player-value {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A lying phone or a wide window: the cover above Close, and beside both all that can be pressed, over the whole height. */
+  @container page (width >= 37rem) and (aspect-ratio > 1) {
+    .player {
+      display: grid;
+      grid-template: "cover side" minmax(0, 1fr) "foot side" auto / minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .player-content {
+      display: contents;
+    }
+    .player-cover {
+      grid-area: cover;
+      margin: calc(var(--space-4) + var(--page-safe-top)) var(--space-4) 0 var(--player-left);
+    }
+    .player-side {
+      grid-area: side;
+      align-content: safe center;
+      gap: min(var(--space-4), 2cqb);
+      max-inline-size: 36rem;
+      min-block-size: 0;
+      overflow: hidden auto;
+      padding: calc(min(var(--space-4), 2cqb) + var(--page-safe-top)) var(--player-right)
+        calc(min(var(--space-5), 4cqb) + var(--safe-bottom)) var(--space-4);
+    }
+    .player-foot {
+      grid-area: foot;
+      padding-inline-end: 0;
+    }
+  }
+}

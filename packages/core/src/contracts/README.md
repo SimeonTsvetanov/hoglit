@@ -9,7 +9,7 @@ the sockets for engines. A misspelt module name (`feature.nots`) compiles; an un
 - `SETTINGS_PLACES`, `MENU_PLACES`: the order of the sections of Settings and of the rows of the menu. `EVENTS`: the event map. `ModuleContext`: what the shell gives a module. Permanent: `INTERNAL_ID`, `privacyPath`.
 - `OpensBooks` in the manifest of an engine, `BookOpener`, `Publication`: from a `BookFile`, known by its `FIRST_BYTES`, to an
   opened book. `PageRenderer`: shows one. `definePort`: a port as a value. `createSubscribers`: the list behind `subscribe`.
-- `KitCheck`: one promise of a kit. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `RENDERER_KIT` with `ESCAPE_HOST`,
+- `KitCheck`: one promise of a kit. For tests, from `@app/core/contracts/kit`: `OPENER_KIT`, `loadTextOpener`, `RENDERER_KIT` with `ESCAPE_HOST`,
   `ESCAPE_MESSAGE`, `PLAIN_DRESS`, `beginningOf`, `roughPlace`, and `findLostPlaces` for a book of your own; `valueOf`, `assertEqual`, `assertFails`, `assertRejects`, `listBrokenPromises`; what each event carried at its release, `SAVED_PAYLOADS`; for wrong values in a record `listWrongValues`, `putInto`, `assertRefused`.
 - `Result`, `Failure`, `ERROR_CODES`, `VALUES_IN_WORDS`, `errorWordKeys`, `APP_LANGUAGES`: failures a reader can meet, their words, their values.
 - `defineWords`: the texts of a module. `defineRecord`, `defineFact`: kinds of stored records, each with its `check`. Fields:

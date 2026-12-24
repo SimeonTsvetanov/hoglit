@@ -6,7 +6,7 @@ import type { ChapterDocument, Picture, Publication } from "../publication.ts";
 import type { Result } from "../result.ts";
 import { valueOf } from "./assertions.ts";
 import { createTaleBench } from "./made-up-opener.ts";
-import type { OpenerBench } from "./opener-kit.ts";
+import { loadTextOpener, type OpenerBench } from "./opener-kit.ts";
 
 type Opened = Result<Publication>;
 
@@ -14,7 +14,7 @@ type Opened = Result<Publication>;
 export function answering(change: (opened: Opened, file: BookFile) => Opened): OpenerBench {
   const sound = createTaleBench().opens;
   const open: BookOpener["open"] = async (file) =>
-    change(await (await sound.opener()).open(file), file);
+    change(await (await loadTextOpener(sound)).open(file), file);
   return createTaleBench({ opener: () => Promise.resolve({ open }) });
 }
 
@@ -23,7 +23,7 @@ export function readingAll(): OpenerBench {
   const sound = createTaleBench().opens;
   const open: BookOpener["open"] = async (file) => {
     const all = await file.read(0, file.size);
-    return all.ok ? (await sound.opener()).open(file) : all;
+    return all.ok ? (await loadTextOpener(sound)).open(file) : all;
   };
   return createTaleBench({ opener: () => Promise.resolve({ open }) });
 }

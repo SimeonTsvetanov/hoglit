@@ -47,6 +47,8 @@ export interface OriginalFile {
 
 /** The storage step that began all three kinds: the version of a kind is the number of its last step. */
 const BOOKS_STEP = 4;
+/** The storage step that gave an edition its recording. */
+const RECORDINGS_STEP = 16;
 
 function yesOrNoField(field: string): StoredField<boolean> {
   return z.boolean(refusalOf(field, "true or false"));
@@ -81,7 +83,7 @@ export const BOOK: RecordKind<Book> = defineRecord({
 /** The kind `edition`. Its fields stand in `core.contracts`, because engines and statistics read them too. */
 export const EDITION: RecordKind<Edition> = defineRecord({
   name: "edition",
-  version: BOOKS_STEP,
+  version: RECORDINGS_STEP,
   fields: EDITION_FIELDS,
 });
 

@@ -8,6 +8,9 @@ import type { Plugin } from "vite";
  * Pictures may also come from memory, `blob:`: only a script of ours can put one there, and that is how a picture gets out of a
  * book and onto the page (`engine.pages`), and a cover out of the private folder and onto the shelf (`feature.library`).
  *
+ * Sound comes from memory alone, `blob:` in `media-src`: the player gives the browser the address of a piece of the stored file
+ * (`engine.player`).
+ *
  * What is not named falls under `default-src 'none'`. A port that talks to a server adds its address to `connect-src`,
  * and what it sends to the privacy page, in the same commit.
  *
@@ -21,6 +24,7 @@ export const SECURITY_POLICY: string = [
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self' blob:",
+  "media-src blob:",
   "connect-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",

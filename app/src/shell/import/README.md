@@ -9,7 +9,7 @@ changes nothing; what a killed app has left is finished or named at the next sta
 `app/src/shell/import/index.ts`.
 - `importBooks`: files in, one `ImportAnswer` for each out: added, already there, or refused with a failure. `ImportOptions`:
   a screen can hear the `ImportProgress` and stop after the file that is under way.
-- `useCanImport`: whether any engine that is on opens a book. `isInstalled`: whether the app has a window of its own.
+- `useCanImport`: whether any engine that is on opens a book; `useCanOpenTexts`: one that is no recording. `isInstalled`: whether the app has a window of its own.
 - `finishLeftImports`, for `show-app.tsx` alone: clears up at the start. `claimShelf`, `waitForShelf`: keep imports out;
   `removeUnnamed`, only while they are out: frees the space of files that no record names.
 - `ARRIVAL`, `PERSISTENCE_REQUEST`: the kinds, with `Arrival` and `PersistenceRequest`. `shellImport`: the manifest.
@@ -33,7 +33,7 @@ None: without it there are no books. What the reader can add depends on the engi
 **A new way in** (a catalogue, sharing) makes `GivenFile`s and calls `importBooks`. **A new format** needs nothing here
 ([recipe](../../../../docs/EXTENDING.md)); its row in `formats.ts`, which says "later", is then never asked and can go.
 **A new step** goes into `import-file.ts`, `ORDER` in `order-of-writing.test.ts` and the cases of `left-arrivals.test.ts`.
-**A record that names a file** gets its line in `unnamed-files.ts`. **Recordings** (wave 2): `medium` in `put-on-shelf.ts`.
+**A record that names a file** gets its line in `unnamed-files.ts`. **Sound files** that belong together become one before all this (`gather-books.ts`): the engine says which.
 
 ## How to remove it
 It cannot be removed: every screen that takes a file calls it. Its storage step stays for ever.

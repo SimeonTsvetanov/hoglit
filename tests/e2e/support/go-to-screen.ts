@@ -4,11 +4,22 @@ import { readRecord } from "@app/samples";
 import type { Locator, Page } from "@playwright/test";
 import { listScreens, needsBook, type ScreenName } from "../../../app/src/shell/layers/index.ts";
 import { opensOf } from "../../../app/src/shell/registry/index.ts";
-import { pick, sample } from "./given-files.ts";
+import { type FileToPick, pick, recording, sample } from "./given-files.ts";
 import { expect } from "./test.ts";
 
 /** The prepared book: a whole one, in letters that every browser has. */
 export const PREPARED_BOOK = "alice";
+
+/** The prepared recording. Its chapters have titles, one of them long. */
+const PREPARED_RECORDING = "The Hedgehog at Sea";
+
+/** The screens of a recording, each with the name of the button on `full.player` that opens it. */
+const PLAYER_SCREENS: ReadonlyMap<ScreenName, RegExp | undefined> = new Map([
+  ["full.player", undefined],
+  ["sheet.chapters", /1/],
+  ["sheet.speed", /^(Speed|Скорост)/],
+  ["sheet.sleep", /^(Sleep timer|Таймер за сън)/],
+]);
 
 /** Which screen, and of which page. */
 interface Destination {
@@ -20,7 +31,18 @@ interface Destination {
 /** Opens a screen and waits until all of it is there, also the page of its book. */
 export async function goToScreen(page: Page, { app, name }: Destination): Promise<Locator> {
   const screen = page.locator(`[data-screen="${name}"]`);
-  if (needsBook(name)) {
+  if (PLAYER_SCREENS.has(name)) {
+    await page.goto(`${app}#main.shelf`);
+    await (await addPreparedRecording(page)).click();
+    const button = PLAYER_SCREENS.get(name);
+    if (button) {
+      await page
+        .locator('[data-screen="full.player"]')
+        .getByRole("button", { name: button })
+        .first()
+        .click();
+    }
+  } else if (needsBook(name)) {
     await page.goto(`${app}#main.shelf`);
     await (await addPreparedBook(page)).click();
     await expect(screen.locator('[aria-busy="true"]')).toHaveCount(0);
@@ -33,14 +55,36 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
 
 /** Adds the prepared book to the shelf that is open. Returns its cover, which is a button. */
 async function addPreparedBook(page: Page): Promise<Locator> {
-  await pick(page, [sample(PREPARED_BOOK)]);
+  await addFile(page, sample(PREPARED_BOOK));
+  return coverOf(page, readRecord(PREPARED_BOOK).title);
+}
+
+/** Adds the prepared recording in the same way. */
+async function addPreparedRecording(page: Page): Promise<Locator> {
+  const chapters = ["A letter from the lighthouse at the end of the bay", "Storm", "Home"];
+  await addFile(
+    page,
+    recording("sea.mp3", {
+      seconds: 90,
+      title: PREPARED_RECORDING,
+      author: "Somebody",
+      chapters: chapters.map((title, at) => ({ title, startsAt: at * 30 })),
+    }),
+  );
+  return coverOf(page, PREPARED_RECORDING);
+}
+
+async function addFile(page: Page, file: FileToPick): Promise<void> {
+  await pick(page, [file]);
   // The answer leaves by itself after some seconds. Nobody has to wait for that, and it would move the cover below it.
   const answer = page.locator(".library-import--leaves");
   await answer.evaluate((element) => {
     for (const animation of element.getAnimations()) animation.finish();
   });
   await expect(answer).toHaveCount(0);
-  const { title } = readRecord(PREPARED_BOOK);
+}
+
+function coverOf(page: Page, title: string): Locator {
   return page.locator('[data-screen="main.shelf"]').getByRole("button", { name: title });
 }
 

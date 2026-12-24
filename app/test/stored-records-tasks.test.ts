@@ -32,7 +32,9 @@ function filesOf(task: string): string {
 describe("the task that adds a kind", () => {
   it("is named for every kind of the page", () => {
     const kinds = readRecordsPage(page).samples.map(({ kind }) => kind);
-    expect(ROWS.map(({ kind }) => kind).toSorted()).toEqual(kinds.toSorted());
+    // Only the first wave had tasks with files of their own.
+    const later = [...page.matchAll(/^\| `(\w+)` .*, wave \d \|/gm)].map(([, kind]) => kind);
+    expect([...ROWS.map(({ kind }) => kind), ...later].toSorted()).toEqual(kinds.toSorted());
   });
 
   it.each(ROWS)("$task may describe $kind in $owner and write its storage step", (row) => {

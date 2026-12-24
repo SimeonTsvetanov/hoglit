@@ -89,6 +89,11 @@ async function showPages(
 ): Promise<Result<OpenedBook>> {
   const opener = await context.openerOf(file);
   if (!opener.ok) return opener;
+  if (opener.value.medium === "audio") {
+    throw new Error(
+      "A recording has no pages. Open it with full.player, as open-book.ts of feature.library does.",
+    );
+  }
   const opened = await opener.value.open(file);
   if (!opened.ok) return opened;
   const publication = opened.value;

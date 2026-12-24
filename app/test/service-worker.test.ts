@@ -229,10 +229,10 @@ describe("fetch", () => {
 
 describe("the weight of the kept files", () => {
   it("stops the build above the limit and names the heaviest file first", async () => {
-    const files = { "public/heavy.txt": makeHeavy(5100) };
+    const files = { "public/heavy.txt": makeHeavy(5300) };
     const build = buildMadeUpApp({ plugins: [addServiceWorker()], files });
     await expect(build).rejects.toThrow(
-      /weigh 3\d\d\.\d KB, more than 330\.0 KB\. The heaviest: \/heavy\.txt 3\d\d\.\d KB, .*Make them smaller/,
+      /weigh 3\d\d\.\d KB, more than 340\.0 KB\. The heaviest: \/heavy\.txt 3\d\d\.\d KB, .*Make them smaller/,
     );
   });
 });

@@ -17,6 +17,8 @@ export type Reading =
 /** One book as the shelf draws it. */
 export interface ShelfBook extends Pick<Book, "title" | "authors" | "language"> {
   readonly id: string;
+  /** Whether it is read or listened to: what the reader did last with it. */
+  readonly medium: Edition["medium"];
   /** Missing when the file has none: the shelf then draws one from the title. */
   readonly cover: Edition["cover"];
   readonly reading: Reading;
@@ -62,6 +64,8 @@ export function arrangeShelf({ books, editions, places }: ShelfRecords): Shelf {
 
   const describe = (book: Stored<Book>): ShelfBook => ({
     id: book.id,
+    medium:
+      (lastPlaceOfBook.get(book.id)?.edition ?? editionsOfBook.get(book.id)?.[0])?.medium ?? "text",
     title: book.title,
     authors: book.authors,
     language: book.language,
@@ -119,11 +123,19 @@ function describeReading({ isFinished }: Book, last: LastPlace | undefined): Rea
   return { state: "started", percent: measurePercent(last) };
 }
 
-/** Returns how much of an edition lies before a place, or `undefined` when nobody has counted its text. */
-function measurePercent({ edition: { outline }, place }: LastPlace): number | undefined {
-  const left = measureLeft(outline, place.locator)?.book.characters;
-  const all = outline?.chapters.reduce((sum, { characters }) => sum + characters, 0) ?? 0;
-  if (left === undefined || all === 0) return undefined;
+/** Returns how much of a text or a recording lies before a place, or `undefined` when nobody has counted the text. */
+function measurePercent({ edition, place: { locator } }: LastPlace): number | undefined {
+  const percent =
+    edition.recording === undefined
+      ? percentOfText(edition.outline, locator)
+      : ((locator.secondsBefore ?? 0) * 100) / edition.recording.seconds;
   // 0 would say that it is not begun, and 100 that it is finished; both are said in words.
-  return Math.min(Math.max(Math.floor(((all - left) * 100) / all), 1), 99);
+  return percent === undefined ? undefined : Math.min(Math.max(Math.floor(percent), 1), 99);
+}
+
+/** Multiplies before it divides: 29 of 100 is 29, and 0.29 times 100 is a little less. */
+function percentOfText(outline: Edition["outline"], locator: Place["locator"]): number | undefined {
+  const left = measureLeft(outline, locator)?.book.characters;
+  const all = outline?.chapters.reduce((sum, { characters }) => sum + characters, 0) ?? 0;
+  return left === undefined || all === 0 ? undefined : ((all - left) * 100) / all;
 }

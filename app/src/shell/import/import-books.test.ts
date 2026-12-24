@@ -28,6 +28,25 @@ describe("importBooks", () => {
     expect(books).toHaveLength(2);
   });
 
+  it("makes one book of recordings that belong together, with one answer that says how many they were", async () => {
+    const { context, look } = startOn(createDevice());
+    const first = giveText("Song 1.song", "SONG one");
+    const second = giveText("Song 2.song", "SONG two");
+    const answers = await importBooks(context, [SEA, first, LETTER, second]);
+    const { books, editions } = await look();
+    const song = books.find(({ title }) => title === "Song");
+    expect(answers).toMatchObject([
+      { name: "sea.tale", outcome: "added" },
+      { name: "Song", outcome: "added", bookId: song?.id, fileCount: 2 },
+      { name: "letter.txt", outcome: "refused" },
+    ]);
+    expect(editions.find(({ id }) => id === song?.id)).toMatchObject({
+      medium: "audio",
+      format: "song",
+      recording: { seconds: 60 },
+    });
+  });
+
   it("tells which file is next, which of how many it is, and takes one after another", async () => {
     const { context, calls } = startOn(createDevice());
     const heard: (ImportProgress & { readonly callsBefore: number })[] = [];

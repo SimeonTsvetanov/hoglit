@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { COMPANION_NAME, EARLIER_GROWTH } from "@app/core/companion";
 import { EVENTS } from "@app/core/contracts";
-import { BOOK, EDITION, FILE, READING_SETTINGS } from "@app/core/library";
+import { BOOK, EDITION, FILE, PLAYBACK_SPEED, READING_SETTINGS } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
@@ -40,11 +40,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists sixteen states and two facts, the session and the fact", () => {
+  it("lists seventeen states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Eighteen kinds: sixteen states and two facts.");
-    expect(keptAs).toHaveLength(18);
+    expect(page).toContain("Nineteen kinds: seventeen states and two facts.");
+    expect(keptAs).toHaveLength(19);
     expect(facts).toEqual(["session", "fact"]);
   });
 
@@ -92,6 +92,7 @@ const CHECKED_KINDS = [
   ...[BOOK, EDITION, FILE, ARRIVAL, PERSISTENCE_REQUEST],
   ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH, COMPANION_NAME, UNSHOWN_BOOK, HINT],
   READING_SETTINGS,
+  PLAYBACK_SPEED,
 ];
 
 type Fields = Readonly<Record<string, unknown>>;

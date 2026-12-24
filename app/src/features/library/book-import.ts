@@ -93,7 +93,8 @@ export function createBookImport(context: ModuleContext): BookImport {
       if (joined.runningCount > 0) return;
       batch = undefined;
       const { answers, givenCount } = joined;
-      show({ state: "done", answers, unanswered: givenCount - answers.length });
+      const answered = answers.reduce((sum, { fileCount = 1 }) => sum + fileCount, 0);
+      show({ state: "done", answers, unanswered: givenCount - answered });
     },
     stop: () => {
       if (batch === undefined || view.state !== "running") return;

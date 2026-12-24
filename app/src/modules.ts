@@ -1,16 +1,20 @@
 // The build switch: the list of modules. It stands outside the shell, which may not import a feature. The release switch is
 // the list in dormant.ts.
 // Core modules are not listed: whoever needs a core rule imports it directly.
+import { engineAudiofile } from "@app/engines/audiofile";
 import { engineEpub } from "@app/engines/epub";
 import { enginePages } from "@app/engines/pages";
+import { enginePlayer } from "@app/engines/player";
 import { platformFiles } from "@app/platform/files";
 import { platformKeys } from "@app/platform/keys";
+import { platformMedia } from "@app/platform/media";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
 import { featureCompanion } from "./features/companion/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
+import { featurePlayer } from "./features/player/index.ts";
 import { featureReader } from "./features/reader/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
 import { shellDaylight } from "./shell/daylight/index.ts";
@@ -28,10 +32,13 @@ import { shellWords } from "./shell/words/index.ts";
 export const MODULES: readonly AppModule[] = [
   platformFiles,
   platformKeys,
+  platformMedia,
   platformStorage,
   platformWindow,
+  engineAudiofile,
   engineEpub,
   enginePages,
+  enginePlayer,
   shellDaylight,
   shellEvents,
   shellImport,
@@ -46,6 +53,7 @@ export const MODULES: readonly AppModule[] = [
   featureHelp,
   featureLibrary,
   featureOnboarding,
+  featurePlayer,
   featureReader,
   featureSettings,
 ];

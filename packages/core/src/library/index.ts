@@ -2,6 +2,8 @@
 export { describeBook } from "./describe-book.ts";
 export type { BookDescription, SelfDescription } from "./describe-book.ts";
 export { coreLibrary } from "./module.ts";
+export { PLAYBACK_SPEED } from "./playback-speed.ts";
+export type { PlaybackSpeed } from "./playback-speed.ts";
 export {
   changeSettings,
   READER_SETTINGS_ID,

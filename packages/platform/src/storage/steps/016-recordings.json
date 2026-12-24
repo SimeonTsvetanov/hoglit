@@ -1,0 +1,152 @@
+{
+  "edition": [
+    {
+      "id": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "version": 16,
+      "bookId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "medium": "audio",
+      "format": "mp3",
+      "recording": {
+        "seconds": 1512.5,
+        "chapters": [
+          {
+            "title": "Down the Rabbit-Hole",
+            "startsAt": 0
+          },
+          {
+            "title": "The Pool of Tears",
+            "startsAt": 700.25
+          }
+        ],
+        "parts": [
+          {
+            "from": 128,
+            "to": 11204128,
+            "mediaType": "audio/mpeg",
+            "seconds": 700.25
+          },
+          {
+            "from": 11204128,
+            "to": 24200128,
+            "mediaType": "audio/mpeg",
+            "seconds": 812.25
+          }
+        ]
+      }
+    }
+  ],
+  "place": [
+    {
+      "id": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "version": 16,
+      "locator": {
+        "chapter": 1,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": ""
+        },
+        "progress": 0.5,
+        "secondsBefore": 1106
+      },
+      "movedAt": 1798138800000
+    }
+  ],
+  "session": [
+    {
+      "id": "5b8e6f0a-3d21-4c97-8a4e-91f27c60d3b8",
+      "version": 16,
+      "editionId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "mode": "listen",
+      "startedAt": 1798135200000,
+      "endedAt": 1798135860000,
+      "day": "2026-12-24",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "activeSeconds": 600,
+      "idleSeconds": 60,
+      "from": {
+        "chapter": 0,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": ""
+        },
+        "progress": 0,
+        "secondsBefore": 0
+      },
+      "to": {
+        "chapter": 1,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": ""
+        },
+        "progress": 0.0613,
+        "secondsBefore": 750
+      },
+      "words": 0,
+      "wordSeconds": 0,
+      "audioSeconds": 750,
+      "playbackSpeed": 1.25,
+      "appVersion": "0.1.0"
+    }
+  ],
+  "openSession": [
+    {
+      "id": "d2c47a95-6e18-4f3b-b0a9-4c85e7f1206d",
+      "version": 16,
+      "editionId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "mode": "listen",
+      "startedAt": 1798138500000,
+      "endedAt": 1798138800000,
+      "day": "2026-12-24",
+      "timeZone": "Europe/Sofia",
+      "utcOffsetMinutes": 120,
+      "activeSeconds": 285,
+      "idleSeconds": 15,
+      "from": {
+        "chapter": 1,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": ""
+        },
+        "progress": 0.0613,
+        "secondsBefore": 750
+      },
+      "to": {
+        "chapter": 1,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": {
+          "before": "",
+          "after": ""
+        },
+        "progress": 0.4383,
+        "secondsBefore": 1106
+      },
+      "words": 0,
+      "wordSeconds": 0,
+      "audioSeconds": 356,
+      "playbackSpeed": 1.25,
+      "appVersion": "0.1.0"
+    }
+  ],
+  "playbackSpeed": [
+    {
+      "id": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "version": 16,
+      "speed": 1.25
+    },
+    {
+      "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "version": 16,
+      "speed": 1
+    }
+  ]
+}

@@ -30,7 +30,8 @@ None: a rule of the core is always there.
 ## How to extend it
 - **A kind of recorded fact:** a name in `RECORDED_EVENTS` ([recipe](../../../../docs/EXTENDING.md)). It needs no storage step.
 - **Something else that a reader does:** a kind of `Seen` in `continue-session.ts`; the compiler asks what it counts for.
-- **Listening** (wave 2) counts by other rules (`docs/SPEC.md` DEF-11), so `SessionStart` then gets the mode.
+- **Listening** counts by other rules (`docs/SPEC.md` DEF-11): the clock while the sound plays, up to three hours after a touch.
+  The `mode` of `SessionStart` chooses them.
 - **A number about reading** belongs to `core.metrics`.
 
 ## How to remove it

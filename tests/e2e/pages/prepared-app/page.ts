@@ -5,6 +5,8 @@
 import "../../../../app/src/app.css";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
+import { mediaPort } from "@app/platform/media";
+import { createWebMedia } from "@app/platform/media/web";
 import { eraserPort, type StorageBody, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -82,6 +84,7 @@ const registry = startRegistry({
   modules: MODULES.filter(({ id }) => !without.has(id)),
   bodies: [
     filesPort.bind(createWebFiles()),
+    mediaPort.bind(createWebMedia()),
     storagePort.bind(storage),
     eraserPort.bind(storage),
     storedFilesPort.bind(createMemoryFiles()),

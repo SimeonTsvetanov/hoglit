@@ -35,6 +35,8 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   openSession: () => false,
   persistenceRequest: () => true,
   personalSwitch: () => true,
+  // The recording of the saved copy belongs to no book, so it is as one that was taken off.
+  playbackSpeed: (id) => ON_SHELF.test(id),
   place: (id) => ON_SHELF.test(id),
   readingSettings: (id) => id === "app" || ON_SHELF.test(id),
   session: () => false,

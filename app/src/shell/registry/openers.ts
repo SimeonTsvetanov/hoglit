@@ -2,8 +2,8 @@
 // is loaded. The question stands in the manifest, so asking costs the reader no download.
 import {
   FIRST_BYTES,
-  type BookOpener,
   type Bytes,
+  type FileOpener,
   type ModuleContext,
   type ModuleId,
   type OpensBooks,
@@ -68,7 +68,7 @@ function findEngine(engines: readonly FormatEngine[], firstBytes: Bytes): Format
   return knowing[0];
 }
 
-async function loadOpener({ opens }: FormatEngine): Promise<Result<BookOpener>> {
+async function loadOpener({ opens }: FormatEngine): Promise<Result<FileOpener>> {
   try {
     return { ok: true, value: await opens.opener() };
   } catch (cause) {

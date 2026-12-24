@@ -45,7 +45,7 @@ describe("a book that is read and closed", () => {
     expect(kept.closed).toEqual([
       {
         id: ANY_ID,
-        version: 6,
+        version: 16,
         editionId: "e1",
         mode: "read",
         startedAt: EVENING,

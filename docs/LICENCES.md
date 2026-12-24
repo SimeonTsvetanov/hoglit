@@ -23,6 +23,7 @@ the computer that runs the check are checked; none is listed here.
 
 | Package | Version | Licence |
 |---|---|---|
+| @borewit/text-codec | 0.2.3 | MIT |
 | @cacheable/memory | 2.2.2 | MIT |
 | @cacheable/utils | 2.5.2 | MIT |
 | @eslint-community/eslint-utils | 4.10.1 | MIT |
@@ -57,6 +58,7 @@ the computer that runs the check are checked; none is listed here.
 | @oxc-project/types | 0.163.0 | MIT |
 | @playwright/test | 1.66.1 | Apache-2.0 |
 | @rolldown/pluginutils | 1.1.2 | MIT |
+| @tokenizer/token | 1.0.0 | MIT |
 | @types/chai | 5.2.3 | MIT |
 | @types/deep-eql | 4.0.2 | MIT |
 | @types/estree | 1.0.11 | MIT |
@@ -121,6 +123,7 @@ the computer that runs the check are checked; none is listed here.
 | hono | 5.0.4 | MIT |
 | hookified | 1.15.1 | MIT |
 | hookified | 3.3.0 | MIT |
+| ieee754 | 1.2.1 | BSD-3-Clause |
 | ignore | 5.3.2 | MIT |
 | ignore | 7.0.18 | MIT |
 | imurmurhash | 0.1.4 | MIT |
@@ -134,8 +137,10 @@ the computer that runs the check are checked; none is listed here.
 | lightningcss | 1.33.0 | MPL-2.0 |
 | locate-path | 6.0.0 | MIT |
 | magic-string | 1.5.2 | MIT |
+| media-typer | 2.0.0 | MIT |
 | minimatch | 11.0.21 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
+| music-metadata | 13.6.3 | MIT |
 | nanoid | 3.3.20 | MIT |
 | natural-compare | 1.4.0 | MIT |
 | obug | 3.0.0 | MIT |
@@ -164,9 +169,11 @@ the computer that runs the check are checked; none is listed here.
 | source-map-js | 1.3.0 | BSD-3-Clause |
 | std-env | 4.3.0 | MIT |
 | string-ts | 3.0.0 | MIT |
+| strtok3 | 10.10.1 | MIT |
 | tinybench | 6.2.5 | MIT |
 | tinyexec | 1.6.0 | MIT |
 | tinyglobby | 0.2.17 | MIT |
+| token-types | 6.2.1 | MIT |
 | ts-api-utils | 2.5.0 | MIT |
 | ts-pattern | 5.9.2 | MIT |
 | type-check | 0.4.0 | MIT |
@@ -179,6 +186,7 @@ the computer that runs the check are checked; none is listed here.
 | vitest | 5.1.2 | MIT |
 | which | 2.0.2 | ISC |
 | why-is-node-running | 3.2.1 | MIT |
+| win-guid | 0.2.1 | MIT |
 | word-wrap | 1.2.5 | MIT |
 | yocto-queue | 0.1.0 | MIT |
 | zod | 4.6.7 | MIT |

@@ -98,7 +98,7 @@ export const MODULES = [
   m('platform.storage', 'Records and settings in IndexedDB, book files in OPFS', ['core.contracts']), // answer 1
   m('platform.files', 'Pick, drop, share-in, open-with; save-out from wave 3', ['core.contracts']), // answer 16
   m('platform.net', 'Requests with limits, retries and offline state; uses the relay when allowed', ['core.contracts'], { wave: 3 }), // answer 2
-  m('platform.media', 'Lock-screen controls, background audio, keep-screen-on', ['core.contracts'], { wave: 2 }),
+  m('platform.media', 'What plays now, on the lock screen and the buttons of a headset; keep-screen-on later', ['core.contracts'], { wave: 2 }),
   m('platform.voice', 'The phone\'s own voices', ['core.contracts'], { wave: 3 }),
   m('platform.system', 'Haptics, sounds, local reminder, widget data', ['core.contracts'], { wave: 4 }),
   m('platform.keys', 'Volume keys, keyboards and Bluetooth page turners as page-turn buttons', ['core.contracts']),
@@ -117,11 +117,11 @@ export const MODULES = [
   m('engine.office', 'DOCX, ODT, RTF', ['core.contracts'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
   m('engine.pdf', 'PDF through PDF.js', ['core.contracts'], { tier: 'free', wave: 5, off: 'PDF files do not open' }),
   m('engine.comic', 'CBZ, CBR, CB7, CBT', ['core.contracts'], { tier: 'free', wave: 5, off: 'Comics do not open' }),
-  m('engine.audiofile', 'MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags', ['core.contracts'], { tier: 'free', wave: 2, off: 'Audio files do not open' }),
+  m('engine.audiofile', 'MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book', ['core.contracts'], { tier: 'free', wave: 2, off: 'Audio files do not open' }),
   m('engine.pages', 'Lays out flowing text in pages; themes, fonts, page turns', ['core.locator', 'core.text', 'core.pagebreak']),
   m('engine.fixed', 'Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket', ['core.locator'], { wave: 5 }),
   m('engine.marks', 'Draws highlights, search hits and the spoken sentence over the text', ['core.locator'], { wave: 3 }),
-  m('engine.player', 'One audio timeline over many files; speed, silence skipping, equalizer', ['core.locator', 'platform.media'], { wave: 2 }),
+  m('engine.player', 'One audio timeline over many files; speed; silence skipping and an equalizer later', ['core.contracts'], { wave: 2 }),
   m('engine.speech', 'Reads sentence by sentence with a phone voice or a cloud voice', ['core.text', 'core.locator', 'platform.voice', 'platform.media'], { wave: 3 }),
   m('engine.dictionary', 'StarDict and dictd dictionaries, offline', ['platform.storage'], { wave: 3 }),
   m('engine.stage', 'Plays the hedgehog animation (Rive, dotLottie as fallback)', ['core.contracts'], { wave: 4 }),
@@ -145,7 +145,7 @@ export const MODULES = [
   // ── Features ──────────────────────────────────────────────────────────────
   m('feature.library', 'The home screen: the book to continue, shelf, import, search', ['core.library', 'core.locator', 'core.sessions', 'platform.files', 'platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.motion', 'shell.recorder', 'shell.registry', 'shell.words'], { tier: 'free', emits: ['book.removed'], hears: ['book.added', 'position.changed', 'book.finished'], slot: 'home' }), // W1-27: core.locator for the order, core.sessions for the per cent; W1-45: shell.recorder says whether a book is open
   m('feature.reader', 'Reading screen: pages, contents, Aa; search inside from wave 3', ['engine.pages', 'core.locator', 'core.library', 'core.sessions', 'platform.storage', 'platform.files', 'platform.keys', 'shell.registry', 'shell.recorder', 'shell.layers', 'shell.look', 'shell.motion', 'shell.panes', 'shell.words'], { tier: 'free', emits: ['position.changed', 'chapter.ended', 'book.finished'], hears: ['note.changed from wave 3'], slot: 'full screen' }), // answer 1
-  m('feature.player', 'Listening screen: chapters, speed, sleep timer, bookmarks', ['engine.player', 'core.sessions', 'platform.storage', 'shell.recorder', 'shell.layers'], { tier: 'free', wave: 2, emits: ['position.changed', 'chapter.ended', 'book.finished'], slot: 'full screen', off: 'Audiobooks stay on the shelf but do not play' }),
+  m('feature.player', 'Listening screen: chapters, speed, sleep timer; bookmarks later', ['core.contracts', 'core.library', 'core.locator', 'engine.player', 'platform.media', 'platform.storage', 'shell.recorder', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', wave: 2, emits: ['position.changed', 'chapter.ended', 'book.finished'], hears: ['book.removed'], slot: 'full screen', off: 'Audiobooks stay on the shelf but do not play' }),
   m('feature.nowbar', 'The small bar that shows what is playing', ['engine.player', 'shell.layers'], { tier: 'free', wave: 2, hears: ['position.changed'], slot: 'above the bottom edge', off: 'No mini player; the player still works' }),
   m('feature.onboarding', 'Language, meet the hedgehog, first free book', ['platform.files', 'platform.storage', 'shell.import', 'shell.layers', 'shell.look', 'shell.words'], { tier: 'free', emits: ['companion.renamed'], slot: 'first run', off: 'The app opens straight into the library' }), // answer 1
   m('feature.settings', 'All settings; every module adds its own section', ['shell.registry', 'shell.panes', 'shell.look', 'shell.words', 'shell.layers'], { tier: 'free', emits: ['look.changed'], slot: '⋯ menu' }), // answer 1

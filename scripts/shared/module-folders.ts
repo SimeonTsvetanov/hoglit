@@ -17,6 +17,7 @@ export const MODULE_FOLDERS: Readonly<Record<LayerName, string>> = {
  * (docs/PLAN.md §4). A new one gets its name here before its draft is made; a test compares the built ones with this list.
  */
 const BOOK_FORMATS: ReadonlySet<string> = new Set([
+  "audiofile",
   "comic",
   "epub",
   "fb2",

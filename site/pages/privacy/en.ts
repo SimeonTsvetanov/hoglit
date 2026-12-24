@@ -16,10 +16,11 @@ export const PRIVACY_EN: PrivacyTexts = {
     hint: "Which hints have been shown, so that they do not come back.",
     readingSettings:
       "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side and whether a book's own style is used, for you and for each book you open.",
+    playbackSpeed: "How fast you want each recording to be played.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
     edition:
-      "About the file of each book: its format, its cover, its contents and how long each chapter is.",
+      "About the file of each book: its format, its cover, its contents and how long each chapter is, of an audiobook also how long it plays.",
     file: "Which of these files are on this device, and how large they are.",
     arrival:
       "While a book is being added: the name, the size and the fingerprint of its file, a code that only the same file has. It is deleted once the book is on your shelf or the app has told you why it is not.",
@@ -28,11 +29,11 @@ export const PRIVACY_EN: PrivacyTexts = {
     unshownBook:
       "Which book is being opened, until its first page is there. If a book makes the app stop, the app then knows which one it was.",
     place:
-      "Where you are in each book, with a few words of the text around that place, and when you last turned a page.",
+      "Where you are in each book, with a few words of the text around that place, and when you last turned a page. In an audiobook, the second.",
     openSession:
-      "The reading that is going on now: the same as below, saved every 30 seconds until you close the book.",
+      "The reading or listening that is going on now: the same as below, saved every 30 seconds until you close the book.",
     session:
-      "Each time you read: which book, from where to where, when and in which time zone, how long you read and how long the book only lay open, how many words, and with which version of the app.",
+      "Each time you read or listen: which book, from where to where, when and in which time zone, how long you did and how long the book only lay open, how many words, how much of the recording and how fast, and with which version of the app.",
     earlierGrowth:
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date.",
     companionName: "The name that you have given the hedgehog.",
@@ -40,7 +41,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
-    "The files of your books, exactly as you added them, and the pictures of their covers.",
+    "The files of your books, exactly as you added them (several sound files of one book become one file), and the pictures of their covers.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   sections: {
     kept: {

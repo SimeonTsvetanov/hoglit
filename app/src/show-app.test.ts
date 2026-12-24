@@ -2,6 +2,7 @@
 import { type Failure, INTERNAL_ID, type Locator } from "@app/core/contracts";
 import { SESSION } from "@app/core/sessions";
 import type { StoragePort } from "@app/platform/storage";
+import { createWebMedia } from "@app/platform/media/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -28,6 +29,7 @@ const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefi
 const OTHER_BODIES = {
   keys: { listen: () => () => undefined },
   files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
+  media: createWebMedia(),
   storedFiles: createMemoryFiles(),
   window: WINDOW,
 };

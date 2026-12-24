@@ -24,7 +24,7 @@ export function CoverButton({ book, canOpen, children }: CoverButtonProps): Reac
       id={coverId(id)}
       aria-label={fullNameOf(book)}
       onClick={() => {
-        openBook(id);
+        openBook(book);
       }}
     >
       {children}

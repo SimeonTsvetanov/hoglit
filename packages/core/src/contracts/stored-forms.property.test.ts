@@ -5,6 +5,9 @@ import type {
   Edition,
   Locator,
   Outline,
+  Recording,
+  RecordingChapter,
+  RecordingPart,
   Session,
 } from "@app/core/contracts";
 import * as fc from "fast-check";
@@ -45,6 +48,7 @@ const anyLocator = withUnknownFields({
   countingRule: fc.integer({ min: 1 }),
   around: withUnknownFields({ before: fc.string(), after: fc.string() }),
   progress: fc.double({ min: 0, max: 1, noNaN: true }),
+  secondsBefore: maybe(count),
 } satisfies MakersOf<Locator>);
 
 const anyOutline = withUnknownFields({
@@ -64,6 +68,27 @@ const anyOutline = withUnknownFields({
   ),
 } satisfies MakersOf<Outline>);
 
+const seconds = fc.double({ min: 0, noNaN: true, noDefaultInfinity: true });
+
+const anyRecording = withUnknownFields({
+  seconds,
+  chapters: fc.array(
+    withUnknownFields({
+      title: fc.string(),
+      startsAt: seconds,
+    } satisfies MakersOf<RecordingChapter>),
+  ),
+  parts: fc.array(
+    withUnknownFields({
+      from: count,
+      to: fc.integer({ min: 1 }),
+      mediaType: fc.constantFrom("audio/mpeg", "audio/mp4", "audio/x-wav"),
+      seconds,
+    } satisfies MakersOf<RecordingPart>),
+    { minLength: 1 },
+  ),
+} satisfies MakersOf<Recording>);
+
 const anyEdition = {
   bookId: text,
   medium: fc.constantFrom("text", "audio"),
@@ -81,6 +106,7 @@ const anyEdition = {
     }),
   ),
   outline: maybe(anyOutline),
+  recording: maybe(anyRecording),
 } satisfies MakersOf<Edition>;
 
 const anySession = {

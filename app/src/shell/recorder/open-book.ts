@@ -12,13 +12,16 @@ const SAVE_EVERY_MS = 30_000;
  * - `touch`: any touch or key that did not turn the page.
  * - `turn`: the page was turned, forward or back. With the outline its words are counted.
  * - `jump`: another place was opened from the contents or a link.
- * - `hide`: the page is not in front any more. `show`: it is again.
+ * - `hide`: the page is not in front any more. `show`: it is again. A player says neither, because sound counts behind other
+ *   apps too.
+ * - `play`, `silence`, `heard`: what the sound does (`Seen` of `core.sessions`).
  */
 export type ReaderMove =
   | { readonly kind: "touch" }
   | { readonly kind: "hide" }
   | { readonly kind: "show" }
-  | Extract<Seen, { readonly kind: "turn" | "jump" }>;
+  | { readonly kind: "silence" }
+  | Extract<Seen, { readonly kind: "turn" | "jump" | "play" | "heard" }>;
 
 /** A book that is open, as the recorder sees it. */
 export interface OpenBook {

@@ -16,6 +16,7 @@ import { readingSettingsStep } from "./012-reading-settings.ts";
 import { companionNameStep } from "./013-companion-name.ts";
 import { lookStep } from "./014-look.ts";
 import { swappedPagesStep } from "./015-swapped-pages.ts";
+import { recordingsStep } from "./016-recordings.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -34,4 +35,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   companionNameStep,
   lookStep,
   swappedPagesStep,
+  recordingsStep,
 ];

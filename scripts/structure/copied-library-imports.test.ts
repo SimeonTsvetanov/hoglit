@@ -13,37 +13,42 @@ const rulesBrokenBy = (path: string, code: string): readonly string[] =>
 
 describe("the host folders of the copied engine and the zip reader, in the real settings", () => {
   const EPUB = "packages/engines/src/formats/epub";
+  // A ZIP of sound files is an audiobook (docs/SPEC.md S-029).
+  const SOUNDS = "packages/engines/src/formats/audiofile";
   const PAGES = "packages/engines/src/pages";
   const COPY = "packages/engines/src/vendor/foliate-js";
   const ZIP_READER = "@zip.js/zip.js/lib/zip-core-custom.js";
   const HOSTS = [
-    { library: `${COPY}/paginator.js`, host: PAGES },
-    { library: ZIP_READER, host: EPUB },
+    { library: `${COPY}/paginator.js`, hosts: [PAGES] },
+    { library: ZIP_READER, hosts: [SOUNDS, EPUB] },
   ];
   const SETTINGS = fileURLToPath(new URL("../../structure.config.json", import.meta.url));
-  const OTHERS = [EPUB, PAGES, "packages/engines/src/formats/comic", "packages/engines/src/speech"];
+  const FOLDERS = [
+    ...[SOUNDS, EPUB, PAGES],
+    ...["packages/engines/src/formats/comic", "packages/engines/src/speech"],
+  ];
 
   /** Writes the import as a file in that folder would: a package by its name, a file by its path. */
   const addressFrom = (folder: string, library: string): string =>
     library.startsWith("@") ? library : posix.relative(folder, library);
 
-  it.each(HOSTS)("only $host imports $library", ({ library, host }) => {
-    const allowed = OTHERS.filter((folder) => {
+  it.each(HOSTS)("only $hosts imports $library", ({ library, hosts }) => {
+    const allowed = FOLDERS.filter((folder) => {
       const code = `import "${addressFrom(folder, library)}";`;
       return rulesBrokenBy(`${folder}/a.ts`, code).length === 0;
     });
 
-    expect(allowed).toEqual([host]);
+    expect(allowed).toEqual(hosts);
   });
 
-  it("open nothing else: no original, no part with an unpacker of its own, no second folder", () => {
+  it("open nothing else: no original, no part with an unpacker of its own, no further folder", () => {
     const { libraries } = parseConfig(readFileSync(SETTINGS, "utf8"));
     const open = [...libraries].filter(
       ([name]) =>
         name.startsWith("@zip.js/zip.js") || name.startsWith("packages/engines/src/vendor/"),
     );
 
-    expect(new Map(open)).toEqual(new Map(HOSTS.map(({ library, host }) => [library, [host]])));
+    expect(new Map(open)).toEqual(new Map(HOSTS.map(({ library, hosts }) => [library, hosts])));
   });
 
   it.each([

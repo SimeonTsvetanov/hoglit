@@ -1,7 +1,7 @@
 // The engine for EPUB in a real browser, whose own streams unpack the books: one promise of the kit at a time. The books
 // come from the spec, because the sample shelf is on the disk.
 import type { BookFile, OpensBooks, Publication } from "@app/core/contracts";
-import { OPENER_KIT, valueOf } from "@app/core/contracts/kit";
+import { loadTextOpener, OPENER_KIT, valueOf } from "@app/core/contracts/kit";
 import { engineEpub } from "@app/engines/epub";
 
 /** Books as text in Base64, because a test can hand only plain values to a page. */
@@ -65,7 +65,7 @@ window.runEpubPromise = async (promise, { sound, large, damaged }) => {
 };
 
 window.openEpub = async (book) => {
-  const opened = await (await opens.opener()).open(fileOf(book));
+  const opened = await (await loadTextOpener(opens)).open(fileOf(book));
   if (!opened.ok) return opened.error.code;
   const { title } = opened.value;
   opened.value.close();
@@ -73,7 +73,7 @@ window.openEpub = async (book) => {
 };
 
 async function open(book: string): Promise<Publication> {
-  return valueOf(await (await opens.opener()).open(fileOf(book)), "the book");
+  return valueOf(await (await loadTextOpener(opens)).open(fileOf(book)), "the book");
 }
 
 window.readChapters = async (book) => {

@@ -37,6 +37,7 @@ describe("the security policy", () => {
       "style-src 'self'",
       "font-src 'self'",
       "img-src 'self' blob:",
+      "media-src blob:",
       "connect-src 'self'",
       "manifest-src 'self'",
       "worker-src 'self'",

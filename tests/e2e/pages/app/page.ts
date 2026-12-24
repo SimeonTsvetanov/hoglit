@@ -1,9 +1,10 @@
 // A composition root for tests, never shipped. It starts the whole app with every module awake and Pro on, so the tests
 // also reach what sleeps in the app that ships. The address asks for something else: `?off=<module id>` turns one
-// module off, `?blocked` makes the storage refuse everything, `#<screen>` opens a screen.
+// module off and can stand there twice for two engines, `?blocked` makes the storage refuse everything, `#<screen>` opens a screen.
 import "../../../../app/src/app.css";
 import { tierOf } from "@app/core/entitlements";
 import { createWebFiles } from "@app/platform/files/web";
+import { createWebMedia } from "@app/platform/media/web";
 import type { StorageBody } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -15,8 +16,16 @@ import { showApp } from "../../../../app/src/show-app.tsx";
 import { startApp } from "../../../../app/src/start-app.ts";
 import { passTapHint } from "../../support/pass-first-run.ts";
 
-/** Turns a module off by the first switch that its manifest names. */
-function switchOff(id: string): Partial<SwitchStates> {
+/** Turns modules off, each by the first switch that its manifest names. Several have to have the same one. */
+function switchOff(ids: readonly string[]): Partial<SwitchStates> {
+  const [first, ...others] = ids;
+  if (first === undefined) return {};
+  const { dormant } = switchOneOff(first);
+  if (others.length === 0) return switchOneOff(first);
+  return { dormant: new Set([...(dormant ?? []), ...(switchOff(others).dormant ?? [])]) };
+}
+
+function switchOneOff(id: string): Partial<SwitchStates> {
   const module = MODULES.find((one) => one.id === id);
   if (module === undefined) throw new Error(`MODULES has no ${id}. Correct ?off= in the address.`);
   if (module.switchedOff === "never") throw new Error(`${id} can never be off, says its manifest.`);
@@ -43,18 +52,19 @@ function createBlockedStorage(): StorageBody {
 }
 
 const asked = new URLSearchParams(location.search);
-const off = asked.get("off");
+const off = asked.getAll("off");
 const storage = createMemoryStorage();
 await passTapHint(storage); // for every test but its own, which has the page `reader`
 await showApp(
   await startApp(
     {
       files: createWebFiles(),
+      media: createWebMedia(),
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,
       keys: createWebKeys(),
       window: createWebWindow(),
     },
-    { dormant: new Set(), hasPro: true, ...(off === null ? {} : switchOff(off)) },
+    { dormant: new Set(), hasPro: true, ...switchOff(off) },
   ),
 );

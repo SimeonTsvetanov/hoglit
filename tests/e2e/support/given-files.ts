@@ -1,6 +1,6 @@
 // Files that a spec hands over to the shelf, and the way through the file window.
 import type { Locator, Page } from "@playwright/test";
-import { readBook, type SoundBookName } from "@app/samples";
+import { type MadeSound, makeMp3, readBook, type SoundBookName } from "@app/samples";
 
 /** A file for the file window. */
 export interface FileToPick {
@@ -17,6 +17,10 @@ const fileOf = (name: string, content: Uint8Array | string): FileToPick => ({
 
 /** Returns the file of a sample book. */
 export const sample = (name: SoundBookName): FileToPick => fileOf(`${name}.epub`, readBook(name));
+
+/** Returns an MP3 file of silence. */
+export const recording = (name: string, sound: MadeSound): FileToPick =>
+  fileOf(name, makeMp3(sound));
 
 /** Returns a file that no engine knows, so the shelf refuses it. */
 export const letter = (name = "letter.txt"): FileToPick => fileOf(name, "Dear reader");

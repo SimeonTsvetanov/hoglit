@@ -1,5 +1,5 @@
 // The running session of one open book: counts what is told, and stores one state after the other.
-import type { Locator, ModuleContext } from "@app/core/contracts";
+import type { Locator, ModuleContext, SessionMode } from "@app/core/contracts";
 import {
   continueSession,
   endSession,
@@ -18,6 +18,8 @@ import { toolsOf } from "./tools.ts";
 export interface OpenedAt {
   readonly editionId: string;
   readonly from: Locator;
+  /** `"read"` when left out. */
+  readonly mode?: Extract<SessionMode, "read" | "listen">;
 }
 
 /** The session of one open book. */

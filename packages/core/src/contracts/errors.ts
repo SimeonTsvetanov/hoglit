@@ -49,6 +49,8 @@ export const ERROR_CODES = {
   BOOK_NOT_REMOVED: "feature.library",
   /** The file with the licences of others' work is neither on this device nor reachable. */
   LICENCES_NOT_LOADED: "feature.help",
+  /** The browser cannot play the sound of a recording, or its file has gone. */
+  SOUND_NOT_PLAYED: "feature.player",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** There is no connection, and this page beside the app was never opened here before (app/build/not-kept-note.ts). */

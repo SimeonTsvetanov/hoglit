@@ -34,8 +34,8 @@ for (const { id, switchedOff } of MODULES) {
 }
 
 // What the shelf says of a book that is on it already: ../reader/opening.spec.ts.
-test("without engine.epub the shelf takes no book", async ({ page }) => {
-  await page.goto("/app/?off=engine.epub#main.shelf");
+test("without an engine the shelf takes no book", async ({ page }) => {
+  await page.goto("/app/?off=engine.epub&off=engine.audiofile#main.shelf");
   await expect(shelfOf(page).getByRole("heading", { level: 1 })).toBeVisible();
   await expect(shelfOf(page).getByRole("button", { name: "Add" })).toHaveCount(0);
 });

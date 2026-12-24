@@ -910,6 +910,18 @@ cp app/src/shell/look/looks/glass.css app/src/shell/look/looks/tea.css
 +export const LOOKS = ["glass", "dusk", "tea"] as const;
 ```
 
+**Step 4.** The colour of a book's page with it, for a reader who has chosen none.
+
+```diff
++++ app/src/shell/look/page-colours.ts
+-const OF_LOOK: Readonly<Record<Look, PageColour>> = { glass: "paper", dusk: "graphite" };
++const OF_LOOK: Readonly<Record<Look, PageColour>> = {
++  glass: "paper",
++  dusk: "graphite",
++  tea: "paper",
++};
+```
+
 **You write** the values. To see them, make the name the `DEFAULT_CHOICE` in `app/src/shell/look/look-choice.ts` for a
 while: "automatic" knows only Glass and Dusk. The screen matrix measures the contrast of every text (`pnpm e2e`, in the
 CI job `browser`).
@@ -928,6 +940,7 @@ pnpm build
 Without step 1, pnpm build says: looks/tea.css
 Without step 2, pnpm test app/test/styles says: has to begin with @import
 Without step 3, pnpm test app/test/styles says: belongs to no look
+Without step 4, pnpm typecheck says: Property 'tea' is missing
 ```
 
 ### A device
@@ -1508,6 +1521,52 @@ Without step 6, pnpm test packages/engines/src/formats/tale says: The manifest n
 Without step 8, pnpm generate --check says: docs/MODULES.md
 ```
 
+### A sound format
+
+**When.** Recordings of one more kind are to open. `music-metadata` reads what is in it, and the `<audio>` of the browser plays
+it, so first find out whether both know it. The example is AAC as it is, without a wrapping. The place to look:
+[sound-types.ts](../packages/engines/src/formats/audiofile/sound-types.ts).
+
+**Step 1.** How the test knows it: the first bytes of such a file.
+
+```diff
++++ packages/engines/src/formats/audiofile/knows-sound.test.ts
+     ["flac", "fLaC\0"],
++    ["aac", "\xff\xf1\x50"],
+```
+
+**Step 2.** The same for the app. The name becomes the `format` of its editions, and is the usual ending of such a file.
+
+```diff
++++ packages/engines/src/formats/audiofile/sound-types.ts
+   [/^fLaC/, { format: "flac", mediaType: "audio/flac" }],
++  [/^\xff[\xf1\xf9]/, { format: "aac", mediaType: "audio/aac" }],
+```
+
+**Step 3.** Its ending, for files in a ZIP.
+
+```diff
++++ packages/engines/src/formats/audiofile/knows-sound.ts
+-export const SOUND_ENDING = /\.(?:mp3|m4[ab]|mp4|ogg|oga|opus|flac|wav)$/i;
++export const SOUND_ENDING = /\.(?:mp3|m4[ab]|mp4|ogg|oga|opus|flac|wav|aac)$/i;
+```
+
+**You write** its name in the sentence for readers (`words/` of the engine), and you listen to a real file of this kind on a
+phone. A format that the browser does not play needs a decoder of its own: that is another piece of work.
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/engines/src/formats/audiofile
+```
+
+**Forgotten.** Nothing turns red without step 3: a ZIP of such files is then not known.
+
+```text
+Without step 2, pnpm test packages/engines/src/formats/audiofile says: aac
+```
+
 ## What comes later
 
 These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. They come with the first module that needs them. When the module
@@ -1515,7 +1574,6 @@ in the table is built, `pnpm test:recipes` is red until its recipe stands above.
 
 | Socket | Comes with | Wave |
 |---|---|---|
-| A sound format | `engine.audiofile` | 2 |
 | A voice | `engine.speech` | 3 |
 | A dictionary format | `engine.dictionary` | 3 |
 | A hedgehog item or gift | `core.items` | 4 |

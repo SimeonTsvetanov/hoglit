@@ -8,6 +8,11 @@ import { deflateFile, storeFile, writeZip, type PackedFile } from "./zip.ts";
  */
 const MIMETYPE = storeFile("mimetype", Buffer.from("application/epub+zip"));
 
+/** Returns a plain ZIP with these files, in this order. */
+export function packZip(files: Files): Uint8Array<ArrayBuffer> {
+  return writeZip([...files].map(([path, bytes]) => deflateFile(path, bytes)));
+}
+
 /**
  * Returns the EPUB that holds these files.
  *

@@ -1,7 +1,7 @@
 // The kit of the format engines: what every opener promises, whatever the format. For tests only.
 import * as z from "zod/mini";
 import { type BookFile, type Bytes, FIRST_BYTES } from "../book-file.ts";
-import type { OpensBooks } from "../book-opener.ts";
+import type { BookOpener, OpensBooks } from "../book-opener.ts";
 import { EDITION_FIELDS, type Outline } from "../edition.ts";
 import type { KitCheck } from "../kit.ts";
 import type { ChapterDocument, Publication } from "../publication.ts";
@@ -25,6 +25,13 @@ export interface OpenerBench {
   readonly foreign: readonly BookFile[];
 }
 
+/** Loads the opener of an engine for texts. */
+export async function loadTextOpener({ opener }: OpensBooks): Promise<BookOpener> {
+  const loaded = await opener();
+  if (loaded.medium === "audio") throw new Error("This engine opens recordings and no texts.");
+  return loaded;
+}
+
 const UNREADABLE: Failure = { code: "STORAGE_BLOCKED" };
 
 async function firstBytesOf(file: BookFile): Promise<Bytes> {
@@ -36,7 +43,7 @@ async function withBook(
   { opens, sound }: OpenerBench,
   check: (book: Publication) => Promise<void>,
 ): Promise<void> {
-  const opener = await opens.opener();
+  const opener = await loadTextOpener(opens);
   const book = valueOf(await opener.open(sound), "the sound book");
   try {
     await check(book);
@@ -196,7 +203,7 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
         if (part.ok) bytesRead += part.value.length;
         return part;
       };
-      const opener = await opens.opener();
+      const opener = await loadTextOpener(opens);
       valueOf(await opener.open({ size: large.size, read }), "the large book").close();
       if (bytesRead > large.size / 2) {
         throw new Error(`It read ${String(bytesRead)} of ${String(large.size)} bytes to open it.`);
@@ -241,7 +248,7 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
   {
     promise: "answers a damaged file with a failure, and does not throw",
     run: async ({ opens, damaged }: OpenerBench): Promise<void> => {
-      const opened = await (await opens.opener()).open(damaged);
+      const opened = await (await loadTextOpener(opens)).open(damaged);
       if (opened.ok) throw new Error("The damaged file was opened.");
     },
   },
@@ -252,7 +259,7 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
       const read: BookFile["read"] = (from, to) =>
         isGone ? Promise.resolve({ ok: false, error: UNREADABLE }) : sound.read(from, to);
       const file: BookFile = { size: sound.size, read };
-      assertFails(await (await opens.opener()).open(file), UNREADABLE.code);
+      assertFails(await (await loadTextOpener(opens)).open(file), UNREADABLE.code);
       isGone = false;
       await withBook({ ...bench, opens, sound: file }, async (book) => {
         const links = await namesInChapters(book, "data-link");

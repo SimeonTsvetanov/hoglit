@@ -1,0 +1,43 @@
+/* What the sheets "Speed" (speed-sheet.tsx) and "Sleep timer" (sleep-sheet.tsx) offer. */
+@layer components {
+  .player-choices,
+  .player-choice-lines {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .player-explained {
+    margin: 0;
+    font-size: var(--text-small);
+  }
+
+  .player-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    gap: var(--space-3);
+
+    & > .button {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  .player-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+
+    & [aria-hidden] {
+      font-size: var(--text-lead);
+      line-height: 1;
+    }
+  }
+
+  .player-steps-value {
+    min-inline-size: 4ch;
+    font: 900 var(--text-lead) / 1.2 var(--look-font);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}

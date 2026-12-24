@@ -1,6 +1,7 @@
 // The composition root of the web app, started by app/index.html. It chooses the bodies and does nothing else.
 import { createWebFiles } from "@app/platform/files/web";
 import { createWebKeys } from "@app/platform/keys/web";
+import { createWebMedia } from "@app/platform/media/web";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createWebWindow } from "@app/platform/window/web";
@@ -27,6 +28,7 @@ await showApp(
   await startApp({
     files: createWebFiles(),
     keys: createWebKeys(),
+    media: createWebMedia(),
     storedFiles: createPrivateFolder(),
     storage: createIndexedDbStorage(),
     window: createWebWindow(),

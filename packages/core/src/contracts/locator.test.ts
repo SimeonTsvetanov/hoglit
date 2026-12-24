@@ -12,6 +12,7 @@ const WRONG_VALUES = listWrongValues(
     countingRule: [undefined, 0, 1.5],
     around: [undefined, "down went Alice", null],
     progress: [undefined, -0.01, 1.01, "half", Number.NaN],
+    secondsBefore: [-1, 0.5, "7", null],
   } satisfies Record<keyof Locator, readonly unknown[]>,
   "locator.",
 );

@@ -642,7 +642,7 @@ engine and secondary screen loads only when first needed, then stays available o
   frame it is shown in may run no script; and the site's security policy blocks every script and every outside request
   that comes from a book. Each wall is tested alone, with a book that tries every trick we know.
 - **Inline styles stay forbidden,** also for books, which carry their own: `engine.pages` cleans them and sets them by
-  script. The policy lets pictures come from memory (`img-src blob:`), because a picture of a book has no other address,
+  script. The policy lets pictures and sound come from memory (`img-src blob:`, `media-src blob:`), because a picture of a book has no other address,
   and allows nothing else for books (`DECISIONS.md`, 2026-12-23, wave 1, answer 5).
 - **AI keys** stay on the device. Anyone who can unlock the phone can use them; Settings says so.
 - **The relay** serves only an approved list of catalogue hosts, only `GET`, with size and rate

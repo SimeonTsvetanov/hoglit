@@ -1,5 +1,13 @@
 // How an edition is stored: what each field may hold, what may be missing, and that a refusal names the field.
-import type { ChapterLength, ContentsEntry, Edition, Outline } from "@app/core/contracts";
+import type {
+  ChapterLength,
+  ContentsEntry,
+  Edition,
+  Outline,
+  Recording,
+  RecordingChapter,
+  RecordingPart,
+} from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { EDITION, GOOD_EDITION } from "./test/stored-samples.ts";
 import { assertRefused, findMistakes, listWrongValues, putInto } from "./test/wrong-values.ts";
@@ -14,6 +22,7 @@ const WRONG_VALUES = [
     format: [undefined, ""],
     cover: [null, "cover.jpg"],
     outline: [null, []],
+    recording: [null, []],
   } satisfies WrongValuesOf<Edition>),
   ...listWrongValues(
     {
@@ -49,6 +58,39 @@ const WRONG_VALUES = [
   ),
 ];
 
+/** A recording of two files. */
+const GOOD_RECORDING = {
+  seconds: 12.5,
+  chapters: [{ title: "", startsAt: 0 }],
+  parts: [
+    { from: 128, to: 4_128, mediaType: "audio/mpeg", seconds: 6 },
+    { from: 4_128, to: 9_000, mediaType: "audio/mpeg", seconds: 6.5 },
+  ],
+};
+const WRONG_RECORDINGS = [
+  ...listWrongValues(
+    {
+      seconds: [undefined, -1, Number.NaN],
+      chapters: [undefined, {}],
+      parts: [undefined, []],
+    } satisfies WrongValuesOf<Recording>,
+    "recording.",
+  ),
+  ...listWrongValues(
+    { title: [undefined, 1], startsAt: [undefined, -1] } satisfies WrongValuesOf<RecordingChapter>,
+    "recording.chapters.0.",
+  ),
+  ...listWrongValues(
+    {
+      from: [undefined, -1, 0.5],
+      to: [undefined, 0],
+      mediaType: [undefined, "mp3", "image/png"],
+      seconds: [undefined, -1],
+    } satisfies WrongValuesOf<RecordingPart>,
+    "recording.parts.0.",
+  ),
+];
+
 describe("a stored edition", () => {
   it("is good as the sample shows it, and with nothing that may be missing", () => {
     const { cover, outline, ...rest } = GOOD_EDITION;
@@ -61,6 +103,15 @@ describe("a stored edition", () => {
     "is refused with a sentence that names %s when it holds %j",
     (path, value) => {
       assertRefused(EDITION, putInto(GOOD_EDITION, path, value), path);
+    },
+  );
+
+  it.each(WRONG_RECORDINGS)(
+    "of a recording is refused with a sentence that names %s when it holds %j",
+    (path, value) => {
+      const good = { ...GOOD_EDITION, medium: "audio", recording: GOOD_RECORDING };
+      expect(findMistakes(EDITION, good)).toEqual([]);
+      assertRefused(EDITION, putInto(good, path, value), path);
     },
   );
 

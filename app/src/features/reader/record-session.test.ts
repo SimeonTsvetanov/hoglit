@@ -99,7 +99,7 @@ describe("one evening with a book", () => {
     expect(valueOf(await window.storage.list(SESSION)).records).toEqual([
       {
         id: ANY_ID,
-        version: 6,
+        version: 16,
         editionId: window.bookId,
         mode: "read",
         startedAt: EVENING,
