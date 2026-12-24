@@ -37,7 +37,7 @@ export interface StorageDevice {
 }
 
 /** The name the web standards give to the error of a full disk. */
-const FULL_DISK_ERROR = "QuotaExceededError";
+export const FULL_DISK_ERROR = "QuotaExceededError";
 
 function isFullDisk(cause: unknown): boolean {
   return (

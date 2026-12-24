@@ -12,7 +12,7 @@ function parseCell(text: string): unknown {
 }
 
 /** Runs the work a moment later, as a real device does. Within it nothing waits, so no other call comes in between. */
-function soon<Value>(work: () => Value): Promise<Value> {
+export function soon<Value>(work: () => Value): Promise<Value> {
   return Promise.resolve().then(work);
 }
 

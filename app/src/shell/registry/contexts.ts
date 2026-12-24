@@ -14,7 +14,7 @@ export function createContexts({
   send,
   openerOf,
 }: ContextOptions): Registry["contextOf"] {
-  const bodyOfPort = new Map<ModuleId, unknown>(bodies.map(({ portId, body }) => [portId, body]));
+  const bodyOfPort = new Map<object, unknown>(bodies.map(({ port, body }) => [port, body]));
   const contexts = new Map<ModuleId, ModuleContext>(
     modules.map((module) => [module.id, createContext(module)]),
   );
@@ -49,9 +49,16 @@ export function createContexts({
       },
       bodyOf: <Body>(port: Port<Body>): Body => {
         refuseUnlessNeeded(module, port.id);
-        // The compiler cannot check this cast. It holds because each port is declared once and its body is made with its
-        // own `bind`, and because the start refuses a needed port without a body.
-        return bodyOfPort.get(port.id) as Body;
+        // The start checks modules and not ports: a module with two ports passes as soon as one of them has a body. So a
+        // missing second body is found only here.
+        if (!bodyOfPort.has(port)) {
+          throw new Error(
+            `${module.id} asks for a port of ${port.id} that has no body. ` +
+              `Hand a body to startRegistry, made with the "bind" of that port.`,
+          );
+        }
+        // The compiler cannot check this cast. It holds because a body is made with the `bind` of its own port.
+        return bodyOfPort.get(port) as Body;
       },
       contextOf: (id) => {
         refuseUnlessNeeded(module, id);

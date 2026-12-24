@@ -6,6 +6,7 @@ import { tierOf } from "@app/core/entitlements";
 import { createWebFiles } from "@app/platform/files/web";
 import type { StoragePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
+import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { createWebWindow } from "@app/platform/window/web";
 import { MODULES } from "../../../../app/src/modules.ts";
 import type { SwitchStates } from "../../../../app/src/shell/registry/index.ts";
@@ -44,6 +45,7 @@ await showApp(
   await startApp(
     {
       files: createWebFiles(),
+      storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : createMemoryStorage(),
       window: createWebWindow(),
     },

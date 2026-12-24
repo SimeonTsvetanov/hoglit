@@ -1,5 +1,5 @@
 // What the registry gives to modules: who is loaded, who hears whom, and what a context allows.
-import { definePort, type ModuleContext, type Port } from "@app/core/contracts";
+import { type BoundBody, definePort, type ModuleContext, type Port } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { featureModule, platformModule, shellModule, startWith } from "./test/example-modules.ts";
 
@@ -133,6 +133,20 @@ describe("the context of a module", () => {
     const bodies = [shelfPort.bind(body), filesPort.bind("the files")];
     const registry = startWith({ modules: [storage, files, look], bodies });
     expect(registry.contextOf("shell.look").bodyOf(filesPort)).toBe("the files");
+  });
+
+  it("tells two ports of one module apart, and says when one of them has no body", () => {
+    const platesPort: Port<string> = definePort("platform.storage");
+    const look = shellModule("shell.look", { needs: ["platform.storage"] });
+    const startWithBodies = (bodies: readonly BoundBody[]) =>
+      startWith({ modules: [storage, look], bodies }).contextOf("shell.look");
+    const both = startWithBodies([shelfPort.bind(body), platesPort.bind("the plates")]);
+    expect(both.bodyOf(shelfPort)).toBe(body);
+    expect(both.bodyOf(platesPort)).toBe("the plates");
+    expect(() => startWithBodies([shelfPort.bind(body)]).bodyOf(platesPort)).toThrow(
+      "shell.look asks for a port of platform.storage that has no body. " +
+        'Hand a body to startRegistry, made with the "bind" of that port.',
+    );
   });
 
   it("refuses an event that is not in the manifest's emits, and nobody hears it", async () => {

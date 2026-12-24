@@ -12,8 +12,8 @@ To look at it while you read: `pnpm install`, then `pnpm -F @app/app dev`.
 
 ## The ten files
 
-**1. [app/src/main.web.ts](../app/src/main.web.ts): the app starts here.** It chooses two **bodies**, one for the storage
-and one for the window, and hands them to the app. No other file of the app may name a body. That is why the Android app can
+**1. [app/src/main.web.ts](../app/src/main.web.ts): the app starts here.** It chooses the **bodies**, for the records,
+the files and the window, and hands them to the app. No other file of the app may name a body. That is why the Android app can
 be the same app with one other file like this one. The lines after that let the finished app open without a connection.
 
 **2. [app/src/start-app.ts](../app/src/start-app.ts): what every start has in common.** Look at how each body is bound to
@@ -37,9 +37,10 @@ code in a `Failure` leads to a sentence and a next step in every language, in
 [ERRORS.md](ERRORS.md); a test fails when one is missing.
 
 **6. [packages/platform/src/storage/port.ts](../packages/platform/src/storage/port.ts): a door to the device.** Five
-functions are all the app knows about keeping data. Read the comment of `change`: it says why reading and writing are one
-step, and what happens to a field that a newer version wrote. Then look for the function that deletes a fact. There is
-none, and that is the design: what the reader has read is only ever added to.
+functions are all the app knows about keeping records; files have a port of their own beside it,
+[files/port.ts](../packages/platform/src/storage/files/port.ts). Read the comment of `change`: it says why reading and
+writing are one step, and what happens to a field that a newer version wrote. Then look for the function that deletes a
+fact. There is none, and that is the design: what the reader has read is only ever added to.
 
 **7. [packages/platform/src/storage/test/kit.ts](../packages/platform/src/storage/test/kit.ts): the promises of that door.**
 A **kit** is a list of promises, each with the code that tries it, and every body has to keep them all. The same list runs

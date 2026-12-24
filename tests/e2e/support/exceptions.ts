@@ -31,6 +31,13 @@ export const EXCEPTIONS: readonly Exception[] = [
       "tried yet whether this test can work with it. How Firefox itself says that the disk is full is not known.",
   },
   {
+    test: "a disk with too little room answers STORAGE_FULL, keeps nothing half, and takes a file that fits",
+    browsers: ["firefox", "webkit"],
+    reason:
+      "The test makes the disk small through the DevTools protocol, which only Chromium has. How the two others say that " +
+      "the disk is full is not known; the kit plays the three refusals of a disk in every browser.",
+  },
+  {
     test: "a database that the browser itself closed and cleared is opened again",
     browsers: ["firefox", "webkit"],
     reason:

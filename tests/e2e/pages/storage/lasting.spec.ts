@@ -1,5 +1,6 @@
 // What the storage kit does not try: loading the page again, a second tab, how the records lie in the browser, and the
 // body as the app creates it.
+import { openWithProfile } from "../../support/profile.ts";
 import { expect, test } from "../../support/test.ts";
 
 test("what was saved is still there after the page is loaded again", async ({ page }) => {
@@ -10,7 +11,6 @@ test("what was saved is still there after the page is loaded again", async ({ pa
   expect(await page.evaluate(() => window.storagePage.readPlace())).toBe(3);
 });
 
-// The other tests run in a private window, whose storage never reaches the disk. This one has a profile, as readers do.
 test("what was saved is still there after the browser is closed and opened again", async ({
   playwright,
   browserName,
@@ -18,10 +18,10 @@ test("what was saved is still there after the browser is closed and opened again
   baseURL,
 }, testInfo) => {
   const openBrowser = () =>
-    playwright[browserName].launchPersistentContext(testInfo.outputPath("profile"), {
-      ...launchOptions,
-      ...(baseURL === undefined ? {} : { baseURL }),
-    });
+    openWithProfile(
+      { playwright, browserName, launchOptions, baseURL },
+      testInfo.outputPath("profile"),
+    );
   const today = await openBrowser();
   const page = await today.newPage();
   await page.goto("/storage/");

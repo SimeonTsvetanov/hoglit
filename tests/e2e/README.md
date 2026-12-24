@@ -23,7 +23,7 @@ E2E_BROWSERS="firefox webkit" pnpm e2e     # other browsers; first `pnpm exec pl
 
 | Folder | Holds |
 |---|---|
-| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `outside-drag.ts`, a file from the desktop dropped on a page, in Chromium only. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
+| `support/` | `test.ts`, our `test` and `expect`: a page that writes an error or misses a file fails its test. `windows.ts`, the test windows and the camera. `window-tools.ts`, how each browser gets its window, with `played-foldable.ts` for those that know no hinge. `profile.ts`, a browser with a profile, as readers have one. `outside-drag.ts`, a file from the desktop dropped on a page, in Chromium only. `exceptions.ts`, what a browser cannot do. `run-settings.ts`, the ports and browsers of a run, and which specs run in all three |
 | `pages/<name>/` | a **test page**, a small page with one part of the app, and the specs that open it. `app` is the whole app with every module awake; `bad-screens` and `sound-screen` are there for the proofs of the matrix |
 | `matrix/` | the **screen matrix**, below |
 | `shipped/` | specs of the app as it ships: security policy, offline, size |

@@ -175,7 +175,7 @@ The words after the dot, for a new event to reuse:
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
 | job | one piece of long work and its finished parts | ARCHITECTURE §5 |
 | item | a thing for the room, with one permanent code that is never renamed or reused. In `engine.epub` a `PackageItem` is one file that the package document lists | ARCHITECTURE §6, L6 |
-| private folder | where the files of books, their covers and own fonts lie. On the web it is OPFS, which only our address can see; in the Android app it is the app's own folder | ARCHITECTURE §8, ADR 003 |
+| private folder | where the files of books, their covers and own fonts lie. On the web it is OPFS, which only our address can see; in the Android app it is the app's own folder | ARCHITECTURE §8, ADR 003; its body for the web is `createPrivateFolder` in `platform.storage` |
 | shelf | the reader's books as the library shows them | MODULES |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
 | My data | everything we hold about the reader, as a file, free | R8 |
@@ -293,6 +293,9 @@ The words after the dot, for a new event to reuse:
 | release record | the fingerprints of all released storage steps, in `released-steps.json`; a released step that has changed fails the tests | STACK, "The lock on storage steps" |
 | saved copy | what the storage held after one storage step, as a JSON file beside it; a test opens it with the steps of today | PLAN §5, `storage/step.ts` |
 | storage device | the part of a storage body that touches the device: it keeps plain records by key and knows no kinds, versions or checks; the rest of a body is shared | `storage/device.ts` |
+| stored file | a file that lies on the device whole, under its fingerprint; `StoredFile`. A kept file is another thing: a generated public file | `files/port.ts` in `platform.storage` |
+| unfinished file | the beginning of a file that is being copied onto the device, or was when the app ended; it is counted, never listed | `files/port.ts` in `platform.storage` |
+| piece of a file | at most 4 MB of a file, the most of it that is in memory while it is copied onto the device; `PIECE_BYTES`. Not a piece that fills a socket, which has its own line | `files/keep-file.ts` in `platform.storage` |
 | sample shelf | the folder `samples/`: test books and texts, later sounds, each with its licence and source in a `record.json`; tests ask for one by name | PLAN §2, `samples/README.md` |
 | sound book | a sample book with nothing wrong in it, which has to open; not an audiobook | `samples/src/names.ts` |
 | marked text | a chapter in which each sentence stands on a line of its own, marked by hand | `samples/README.md` |

@@ -11,6 +11,8 @@
     "./storage/indexed-db": "./src/storage/indexed-db.ts",
     "./storage/kit": "./src/storage/test/kit.ts",
     "./storage/memory": "./src/storage/memory.ts",
+    "./storage/memory-files": "./src/storage/files/memory-files.ts",
+    "./storage/private-folder": "./src/storage/files/private-folder.ts",
     "./window": "./src/window/index.ts",
     "./window/kit": "./src/window/test/kit.ts",
     "./window/web": "./src/window/web.ts"

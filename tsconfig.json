@@ -4,6 +4,7 @@
     { "path": "./samples" },
     { "path": "./packages/core" },
     { "path": "./packages/platform" },
+    { "path": "./packages/platform/src/storage/files/worker" },
     { "path": "./packages/engines" },
     { "path": "./app" },
     { "path": "./app/service-worker" },

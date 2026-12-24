@@ -11,6 +11,8 @@ import { UNREAD_CHECKS } from "./unread.ts";
 import { VERSION_CHECKS } from "./versions.ts";
 
 export type { StorageBench } from "./bench.ts";
+export { STORED_FILES_KIT } from "../files/test/kit.ts";
+export type { StoredFilesBench } from "../files/test/kit.ts";
 
 /**
  * Everything a storage body promises.

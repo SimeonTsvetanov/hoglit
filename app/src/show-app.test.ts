@@ -2,6 +2,7 @@
 import { type Failure, INTERNAL_ID, type Locator } from "@app/core/contracts";
 import { SESSION } from "@app/core/sessions";
 import { createMemoryStorage } from "@app/platform/storage/memory";
+import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import type { WindowPort, WindowShape } from "@app/platform/window";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
@@ -20,8 +21,13 @@ vi.mock(import("./shell/layers/index.ts"), async (importOriginal) => ({
 }));
 
 const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture: "flat" };
-const FILES = { pick: () => Promise.resolve([]), receiveWith: () => () => undefined };
 const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
+/** The bodies that a test about the storage does not look at. */
+const OTHER_BODIES = {
+  files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
+  storedFiles: createMemoryFiles(),
+  window: WINDOW,
+};
 
 beforeEach(() => {
   vi.stubGlobal("navigator", { languages: ["en"] });
@@ -38,7 +44,7 @@ async function openWith(
   cells: ReadonlyMap<string, string>,
 ): Promise<readonly Failure[] | undefined> {
   const storage = createMemoryStorage({ cells: new Map(cells) });
-  await showApp(await startApp({ storage, files: FILES, window: WINDOW }));
+  await showApp(await startApp({ ...OTHER_BODIES, storage }));
   return vi.mocked(Layers).mock.lastCall?.[0].failures;
 }
 
@@ -73,7 +79,7 @@ describe("showApp", () => {
     ["never ends", () => new Promise<never>(() => undefined)],
   ])("opens the app when the look for a session left open %s", async (_, list) => {
     const storage = createMemoryStorage();
-    const app = await startApp({ storage, files: FILES, window: WINDOW });
+    const app = await startApp({ ...OTHER_BODIES, storage });
     vi.spyOn(storage, "list").mockImplementation(list);
     vi.mocked(Layers).mockClear();
     await showApp(app);
@@ -83,7 +89,7 @@ describe("showApp", () => {
   // A session without a version would not be stored, and the reader would hear nothing of it.
   it("gives every session the address of the script as the version of the app", async () => {
     const storage = createMemoryStorage();
-    const app = await startApp({ storage, files: FILES, window: WINDOW });
+    const app = await startApp({ ...OTHER_BODIES, storage });
     await showApp(app);
     const from: Locator = {
       chapter: 0,

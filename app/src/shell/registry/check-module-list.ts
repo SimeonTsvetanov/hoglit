@@ -20,7 +20,7 @@ export function checkModuleList({
     }
     listed.add(id);
   }
-  const bound = new Set<ModuleId>(bodies.map(({ portId }) => portId));
+  const bound = new Set<ModuleId>(bodies.map(({ port }) => port.id));
   const formatEngines = new Set<ModuleId>(
     modules.filter((module) => opensOf(module) !== undefined).map(({ id }) => id),
   );

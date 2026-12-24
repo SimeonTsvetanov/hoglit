@@ -1,6 +1,10 @@
-// The door of platform.storage, imported as "@app/platform/storage": the port and the form of a storage step.
+// The door of platform.storage, imported as "@app/platform/storage": the port for records, the port for files beside them,
+// and the form of a storage step.
 // A body has an entry of its own, "@app/platform/storage/memory", and so has the kit, "@app/platform/storage/kit":
 // a composition root or a test takes them, and nobody else loads them.
+export { fileOfBlob } from "./files/file-of-blob.ts";
+export { storedFilesPort } from "./files/port.ts";
+export type { StoredFile, StoredFilesPort, BlobFile } from "./files/port.ts";
 export { platformStorage } from "./module.ts";
 export { storagePort } from "./port.ts";
 export type {

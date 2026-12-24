@@ -1363,3 +1363,17 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   other limits, ended the program for lack of memory or kept it busy for minutes. Different from the brief: DRM is told
   by the way of encryption alone, not by a file with rights beside it. Not checked: a real book from a shop with DRM; the
   engine on a phone; Firefox and WebKit, where GitHub runs the kit.
+- 2026-12-23 · W1-09, files in the storage. (1) A second port in `platform.storage`, `storedFilesPort`, and no new module: a
+  body is now found by its port and no longer by the id of its module. (2) A fingerprint of our own instead of a package. (3)
+  A file is written under a random name and moved to its fingerprint when it is whole. (4) The same bytes again leave the
+  first file alone; looking and moving happen under one lock of the browser for each fingerprint. (5) The space used is the
+  sum of the files, unfinished ones too, and nobody is told how much is free. (6) Unfinished files are removed only while no
+  window copies one. (7) `isPersistent` and `askToPersist` answer yes or no and never fail. (8) A browser without a private
+  folder answers `STORAGE_BLOCKED`; it has words already.
+  · (1) files and records are lost together and share their failures, but a cover needs nothing that a record needs. (2) the
+  whole standard is one short file and guards no secret. (3) so a name is the proof, and no start has to read a file again.
+  The price is `move`, which no standard has; every browser we support does. (4) somebody may be reading it, and Chromium
+  refuses the second of two moves to one name. (5) the browsers name the same free space whatever is free (the page of
+  W1-03), and their number for the used one holds more than ours. (6) a leftover and a copy under way look the same. (7) a
+  browser that cannot be asked has promised nothing. Not checked: a real iPhone, and the speed on a phone of our own SHA-256
+  against that of the prototype.

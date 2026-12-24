@@ -44,6 +44,16 @@ the same five operations. The first screen may have 125 KB of script. Like Dexie
 the browser says `InvalidStateError`, its word for a closed connection. Unlike Dexie it tries once and not twice, and it
 never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and the next one tries again.
 
+**The fingerprint of a file has no library.** `crypto.subtle.digest` takes all bytes at once and the browsers have no way to
+add them piece by piece (their types and MDN's compatibility data 8.1.14, read on 2026-12-23). So
+`packages/platform/src/storage/files/sha-256.ts` is our own SHA-256, about 110 MB a second in Node on that day. Its tests hold
+it against the published examples, against `crypto.subtle` with bytes cut at random places, and against Node for 300 MB.
+
+**Files are written in a worker,** `packages/platform/src/storage/files/worker/`, with `createSyncAccessHandle`. A file is
+written under a random name and then moved to its fingerprint, with `move` of the file handle. That method is in no
+standard and in no type of the compiler, but every browser we support has it. Two moves to one name at the same time fail in
+Chromium (`NoModificationAllowedError`), so looking and moving happen under one lock for each fingerprint.
+
 ## How the workspace is set up
 
 - **The same pnpm everywhere.** On Node 22 and 24 run `corepack enable` once. Node 26 no longer ships corepack:
@@ -65,6 +75,11 @@ never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and t
   `pnpm structure` is the only check that keeps that border (see "The structure check").
 - **`edge/` is two projects**, `edge/` and `edge/test/`. The shipped one does not list the tests, so the compiler refuses
   a server that imports a test identity.
+- **A worker of the browser is a project of its own,** as `app/service-worker/` and the one that copies files: its globals are
+  others than those of a page. `packages/platform/tsconfig.json` leaves that folder out, the root one names it.
+- **Core has no side effects** (`sideEffects` in `packages/core/package.json`), so whoever imports one constant from a door does
+  not ship the rest: the worker that copies files is 2.3 KB so and 9.2 KB, with Zod, without that line (gzip, 2026-12-23).
+  A file of core that does something when it is imported would be left out of the app.
 - **A failed type-check writes nothing** (`noEmitOnError`): no half-made declaration files are left in the tree.
 - **Unit tests** are `*.test.ts` or `*.test.tsx` beside the code, in `edge/test/` or in `scripts/`. A `*.spec.ts`
   file is a browser flow for Playwright and is not run by Vitest.
@@ -126,6 +141,10 @@ the "lost connection" on an iPhone is not tried. Nor are a real phone and a powe
 the operating system has it, before it is on the disk). A full disk is a lowered quota. Three failures are played by the
 test, because no browser does them on demand: a write that is refused, a transaction that is ended, and a disk that
 fills up in the middle of a request.
+
+**What the tests of stored files do not prove.** WebKit gives a private window no private folder, and Playwright opens
+private windows. So there each of these tests opens a browser with a profile (`tests/e2e/support/profile.ts`). The answer to
+"may we keep this?" is played in every browser. A disk that is really full and a power cut are not tried.
 
 **`… is already used`:** another run has the port; give this one its own with `E2E_PORT`. When none is running, a run
 was killed before it could end its server: end the process that listens there.
