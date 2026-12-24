@@ -114,7 +114,9 @@ test("a disk with too little room answers STORAGE_FULL, keeps nothing half, and 
   expect(await keep(page, 1_000_000)).toMatch(FINGERPRINT);
 });
 
-test("a browser without a private folder answers STORAGE_BLOCKED", async ({ page }) => {
+test("a browser without a private folder answers STORAGE_BLOCKED", async ({ context }) => {
+  // A window of its own, because Firefox writes into the console that it refuses the worker.
+  const page = await context.newPage();
   // A sandboxed page belongs to no web address, so the browser gives it no folder. Its script then counts as foreign.
   await page.route("**/*", async (route) => {
     const response = await route.fetch();

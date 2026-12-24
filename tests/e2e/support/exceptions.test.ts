@@ -73,16 +73,11 @@ describe("an exception", () => {
 
   it("holds for its browsers and for no other", () => {
     for (const exception of EXCEPTIONS) {
-      const { group = "any group", test, browsers } = exception;
-      const titles = ["a.spec.ts", group, test];
+      const { test, browsers } = exception;
+      const titles = ["a.spec.ts", "any group", test];
       for (const browser of browsers) expect(findException(titles, browser)).toBe(exception);
       expect(findException(titles, "chromium")).toBeUndefined();
       expect(findException([...titles, "another test"], "webkit")).toBeUndefined();
     }
-  });
-
-  it("with a group holds for no test of the same title in another one", () => {
-    const [grouped] = EXCEPTIONS.filter(({ group }) => group !== undefined);
-    expect(findException(["another group", grouped?.test ?? ""], "webkit")).toBeUndefined();
   });
 });

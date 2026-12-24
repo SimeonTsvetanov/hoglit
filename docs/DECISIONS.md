@@ -1450,3 +1450,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   goes on may stay empty until it is over. One that was reloaded past the worker (Shift and reload) gets the new version
   without a tap, because the browser does not count it and its files are gone. When a release is put back, the store of
   the withdrawn one, at most 300 KB, stays until the next version comes.
+- 2026-12-24 · Corrected: WebKit does keep files on Linux. The entry of this day about `support/exceptions.ts` was wrong in
+  (1). The 17 lines for the tests of stored files are gone, and with them the field `group`.
+  · It rested on the WebKit that Ubuntu ships, 2.52, which cannot write them. The one of Playwright, 27.2, is newer and built
+  in another way: on GitHub 15 of the tests passed, and each turned red with "Expected to fail, but passed", as the list
+  promises. The other two were left out as hanging and run there next. **An exception is written from what the browser of
+  the tests did, not from a relative of it.** Safari itself is still not tried.
