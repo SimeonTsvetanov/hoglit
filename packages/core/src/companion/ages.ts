@@ -1,8 +1,8 @@
 // The six ages of the hedgehog. An age is asked by level and not by growth: from wave 4 on the level that is shown is the
 // highest one ever reached. The units may have fallen behind it, but the age has to match it (R1).
 
-/** The six ages, from the first to the last. The names are for the code; what a reader sees comes with the screens of wave 4. */
-const AGES = [
+/** The six ages, from the first to the last, each with the level at which it begins. The names are for the code. */
+export const AGES = [
   { age: "baby", fromLevel: 1 },
   { age: "littleOne", fromLevel: 10 },
   { age: "explorer", fromLevel: 25 },

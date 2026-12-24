@@ -9,11 +9,6 @@
     }
   }
 
-  .companion-level {
-    font-size: var(--text-lead);
-    font-weight: 800;
-  }
-
   .companion-age {
     font-weight: 700;
   }

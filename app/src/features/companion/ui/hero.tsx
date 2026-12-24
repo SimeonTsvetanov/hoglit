@@ -1,13 +1,11 @@
 // The hedgehog where the reader meets it first: in its boat on the water of the shelf, and on top of the menu. It is what the app
 // is about, so it is no button among others: it is large, says how it is, and a tap leads to it.
-import { ageOf } from "@app/core/companion";
+import { ageOf, growthOf, levelOf } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { closeScreen, openScreen, type PartProps } from "../../../shell/layers/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { fillText, useWords } from "../../../shell/words/index.ts";
 import { BOAT, drawingOf } from "../drawing.ts";
-import { fillText } from "../fill-text.ts";
 import { healthNow } from "../health-now.ts";
-import { growthNow } from "../next-step.ts";
 import { useCompanion } from "../use-companion.ts";
 import { companionWords } from "../words.ts";
 import { HealthBar, useHealthWords } from "./vital-signs.tsx";
@@ -40,7 +38,8 @@ interface ShownProps extends Pick<HeroProps, "place"> {
 
 function Shown({ view: { name, records }, place }: ShownProps): ReactNode {
   const say = useWords(companionWords);
-  const { level } = growthNow(records);
+  // Without the way to the next level: the shelf does not say it, and the first visit is light.
+  const level = levelOf(growthOf(records.sessions, records.earlierGrowth));
   const now = healthNow(records);
   const feels = useHealthWords(now);
   const shown = { name: name ?? say("screen.title"), level: String(level) };

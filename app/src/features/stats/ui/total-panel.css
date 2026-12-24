@@ -1,0 +1,54 @@
+/* The numbers of all time (total-panel.tsx, book-spines.tsx). */
+@layer components {
+  .stats-totals {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .stats-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+
+    & > dt {
+      color: var(--look-soft);
+    }
+    & > dd {
+      margin: 0;
+      margin-inline-start: auto;
+      font-size: var(--text-lead);
+      font-weight: 900;
+    }
+  }
+
+  .stats-spines {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 8rem;
+    forced-color-adjust: none;
+  }
+
+  .stats-spine {
+    fill: var(--look-cover-1);
+
+    &:nth-child(6n + 2) {
+      fill: var(--look-cover-5);
+    }
+    &:nth-child(6n + 3) {
+      fill: var(--look-cover-3);
+    }
+    &:nth-child(6n + 4) {
+      fill: var(--look-day);
+    }
+    &:nth-child(6n + 5) {
+      fill: var(--look-cover-2);
+    }
+    &:nth-child(6n) {
+      fill: var(--look-cover-4);
+    }
+  }
+}

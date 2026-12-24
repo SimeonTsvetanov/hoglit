@@ -1,6 +1,6 @@
 // How well the hedgehog is today, from all that was read.
 import { FULL_HEALTH, healthOf, LOWEST_HEALTH, minutesToFullHealth } from "@app/core/companion";
-import { measureByDay, numberOfDay, type ReadingRecords } from "@app/core/metrics";
+import { numberOfDay, type ReadingRecords, secondsByDay } from "@app/core/metrics";
 
 /** How it feels, in the four ways for which there are words. */
 export type Feeling = "asleep" | "hungry" | "fine" | "lively";
@@ -18,8 +18,8 @@ export interface HealthNow {
 export function healthNow(records: ReadingRecords): HealthNow {
   const today = numberOfDay(records.today);
   // A clock that was set back can leave days that are still to come: they count for nothing.
-  const read = [...measureByDay("time.total", records)]
-    .map(([day, seconds = 0]) => ({ day: numberOfDay(day), minutes: Math.floor(seconds / 60) }))
+  const read = [...secondsByDay(records)]
+    .map(([day, seconds]) => ({ day: numberOfDay(day), minutes: Math.floor(seconds / 60) }))
     .filter(({ day, minutes }) => day <= today && minutes > 0);
   const first = read.reduce((earliest, { day }) => Math.min(earliest, day), today);
   const minutesByDay = new Array<number>(today - first + 1).fill(0);

@@ -1,0 +1,39 @@
+/* The large numbers (summary-line.tsx). */
+@layer components {
+  .stats-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & > li {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    & strong {
+      font-size: var(--text-lead);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    & span {
+      color: var(--look-soft);
+      font-size: var(--text-small);
+    }
+  }
+
+  /* The colour of a day on which a book was finished: this line explains it. */
+  .stats-finished::after,
+  .stats-finished-mark {
+    content: "";
+    display: inline-block;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    margin-inline-start: 0.4em;
+    border-radius: 50%;
+    background: var(--look-day-done);
+    forced-color-adjust: none;
+  }
+}

@@ -1,13 +1,13 @@
 # feature.companion
 
 ## What it is for
-The hedgehog in its boat, with its name and all that was read, and its room, where every thing stands for something real: the
-calendar for the month, the bookcase for the shelf. It is the accent of the app: large on the water of the shelf and on top of
-the menu, with its level and its health. Everything is worked out from what was recorded.
+The hedgehog in its boat, with its name and all that was read; its growth trail, a tap on the level away; and its room, where
+every thing stands for something real: the calendar for the month, the bookcase for the shelf. It is the accent of the app: large
+on the water of the shelf and on top of the menu, with its level and its health. All of it is worked out from what was recorded.
 
 ## Its door
-`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home` and `companion.room`, each
-with a row in the menu; what the shelf and the menu show of it is under `shelf.companion` and `menu.companion`.
+`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room` and
+`main.growth`; what others show of it is under `shelf.companion`, `menu.companion` and `stats.companion`, the boat of the months.
 
 ## Hears and sends
 Hears `session.ended` and `book.finished`: whatever is drawn reads anew. Sends `companion.renamed` when a name was kept, also
@@ -31,7 +31,8 @@ Free. Switch: release. When it is off, the reader notices: no hedgehog anywhere;
 - **How well it is:** `health-now.ts`; the rule itself is `healthOf` of `core.companion`.
 - **A thing in the room:** its place in `room/places.ts`, its drawing in `room/pictures/`, its words in `room/ui/describe.tsx`, its
   button in `room/ui/spots.tsx`. **A book there leads somewhere else:** `room/ui/use-ways.ts`; a way without its screen shows no button.
-- **What the next level needs, in words:** `next-step.ts`. **Amounts in words:** `write-amount.ts`, until `shell.words` has them.
+- **The growth trail:** `trail/`. `trail-steps.ts` says what there is about each level, `trail-line.ts` and `trail-row.css` how it winds.
+- **What the next level needs, in words:** `next-step.ts`. **Amounts in words:** `shell.words`.
 
 ## How to remove it
 Delete this folder and its two lines in `app/src/modules.ts`. The hedgehog on the shelf and in the menu goes with it, and the name stays stored.

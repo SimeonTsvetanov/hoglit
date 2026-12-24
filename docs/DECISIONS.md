@@ -1872,3 +1872,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   with the gifts, when something is there to arrange.
 - 2026-12-24 · The first visit may weigh 360 KB instead of 340; the first screen keeps its limits (145 KB of script, critical path 180 KB). ·
   What is kept at the first visit is loaded after the first screen and is needed to read without a connection; five more pieces join.
+- 2026-12-24 · The numbers over time. (1) One screen, three parts, in the menu as "Your reading"; a tap on the level leads to the
+  growth trail. (2) A day names its books without their time: that is Pro. (3) S-062, the month that opens by itself, waits. (4) A
+  level in the future says "about so many days with a book", of half an hour each, and promises no gift. (5) The hedgehog's screens
+  and the months are one later part, and the word lists of all modules one file. · (3) three seconds before the shelf would delay
+  opening a book. Not checked: a phone, a screen reader, Firefox, WebKit.

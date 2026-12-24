@@ -24,29 +24,45 @@ export interface GrowthNow {
   readonly next: {
     /** `undefined` after the last level: a star comes next. */
     readonly level: number | undefined;
-    /** What is missing: minutes that today can still have, or days with half an hour each. */
-    readonly missing: { readonly minutes: number } | { readonly days: number };
+    readonly missing: Missing;
   };
+}
+
+/** What is missing: minutes that today can still have, or days with half an hour each. */
+export type Missing = { readonly minutes: number } | { readonly days: number };
+
+/**
+ * Says how so many growth units can be earned.
+ *
+ * @param minutesToday - The whole active minutes that today has already.
+ */
+export function missingFor(units: number, minutesToday: number): Missing {
+  const minutes = minutesToEarn(units, minutesToday);
+  return minutes !== undefined && minutes <= MOST_MINUTES
+    ? { minutes }
+    : { days: halfHoursToEarn(units) };
+}
+
+/** Returns the whole minutes of today so far. */
+export function minutesOfToday(records: ReadingRecords): number {
+  const { today } = records;
+  const seconds = measure("time.total", records, { days: { from: today, to: today } }) ?? 0;
+  return Math.floor(seconds / 60);
 }
 
 /** Works out the growth from all that was read. */
 export function growthNow(records: ReadingRecords): GrowthNow {
-  const { sessions, earlierGrowth, today } = records;
+  const { sessions, earlierGrowth } = records;
   const growth: Growth = growthOf(sessions, earlierGrowth);
   const level = levelOf(growth);
   const { unitsLeft, share } = wayToNext(growth);
-  const secondsToday = measure("time.total", records, { days: { from: today, to: today } }) ?? 0;
-  const minutes = minutesToEarn(unitsLeft, Math.floor(secondsToday / 60));
   return {
     level,
     stars: starsOf(growth),
     share,
     next: {
       level: level < LAST_LEVEL ? level + 1 : undefined,
-      missing:
-        minutes !== undefined && minutes <= MOST_MINUTES
-          ? { minutes }
-          : { days: halfHoursToEarn(unitsLeft) },
+      missing: missingFor(unitsLeft, minutesOfToday(records)),
     },
   };
 }

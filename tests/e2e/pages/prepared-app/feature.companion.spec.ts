@@ -5,7 +5,8 @@ import { INTERNAL_ID } from "@app/core/contracts";
 import { FACT } from "@app/core/sessions";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { hedgehog, openHome, openShelf, readFor, shelf } from "./feature.companion.reader.ts";
+import { hedgehog, openHome } from "./feature.companion.reader.ts";
+import { openShelf, readFor, shelfOf as shelf } from "./kept-reading.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
 
@@ -109,6 +110,26 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
   };
   const line = hedgehog(page).locator(".companion-health-line");
   expect(await right(line.locator("svg").last())).toBeCloseTo(await right(line.locator("p")), 0);
+});
+
+test("a tap on the level opens the growth trail where the hedgehog is, and the months are one tap away", async ({
+  page,
+}) => {
+  await openShelf(page, [readFor(35, 0), readFor(70, 1), readFor(30, 9)]);
+  await shelf(page).getByRole("button", { name: /ниво/ }).click();
+  await hedgehog(page).getByRole("button", { name: /^Ниво/ }).click();
+  const trail = page.locator('[data-screen="main.growth"]');
+  await expect(trail.getByRole("heading", { level: 1 })).toHaveText("Таралежче бебе");
+  await expect(trail.getByRole("listitem")).toHaveCount(100);
+  const here = trail.locator('[aria-current="step"]');
+  await expect(here).toContainText("Тук си");
+  await expect(here).toBeInViewport({ ratio: 1 });
+  await expect(
+    trail.getByRole("listitem").filter({ hasText: "14 декември" }).first(),
+  ).toBeAttached();
+  await page.goBack();
+  await hedgehog(page).getByRole("button", { name: "Месеци и години" }).click();
+  await expect(page.locator('[data-screen="main.stats"]')).toBeVisible();
 });
 
 test("an old hedgehog has its own drawing, and nothing rocks for who asked for less motion", async ({

@@ -7,7 +7,7 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level and the numbers of the reader; its room, gifts and growth trail from wave 4",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room, and gifts from wave 4",
   needs: [
     "core.companion",
     "core.library",
@@ -30,6 +30,8 @@ export const featureCompanion = defineModule({
   slots: {
     "companion.home": () =>
       import("./ui/companion-screen.tsx").then((file) => file.CompanionScreen),
+    "main.growth": () => import("./trail/index.ts").then((file) => file.GrowthScreen),
+    "stats.companion": () => import("./trail/index.ts").then((file) => file.Afloat),
     "shelf.companion": () => import("./ui/hero.tsx").then((file) => file.ShelfHero),
     "menu.companion": () => import("./ui/hero.tsx").then((file) => file.MenuHero),
     "companion.room": () => import("./room/room-entry.ts").then((file) => file.loadRoom()),

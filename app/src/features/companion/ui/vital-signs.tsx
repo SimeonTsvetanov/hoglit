@@ -1,11 +1,9 @@
 // The level and the health of the hedgehog, as they stand beside its picture on the shelf and in the menu, and on its screen.
 import type { ReactNode } from "react";
 import { Icon } from "../../../shell/look/index.ts";
-import { useLanguage, useWords } from "../../../shell/words/index.ts";
-import { fillText } from "../fill-text.ts";
+import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/words/index.ts";
 import type { Feeling, HealthNow } from "../health-now.ts";
 import { companionWords } from "../words.ts";
-import { writeMinutes } from "../write-amount.ts";
 import "./vital-signs.css";
 
 const FEELING_WORDS = {

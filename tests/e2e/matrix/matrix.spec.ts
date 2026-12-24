@@ -16,6 +16,10 @@ const TEXT_SIZES = [100, 115];
 /** WCAG 1.4.4: text can be made twice as large. The smallest window has the least room for it. */
 const LARGEST_TEXT = 200;
 
+/** In milliseconds. A screen is looked at piece by piece: the growth trail with its 100 levels takes 20 seconds, on a busy machine 35. */
+const TIME_FOR_LONGEST_SCREEN = 90_000;
+test.describe.configure({ timeout: TIME_FOR_LONGEST_SCREEN });
+
 const textSizesIn = (window: TestWindow): readonly number[] =>
   window === SMALLEST_WINDOW ? [...TEXT_SIZES, LARGEST_TEXT] : TEXT_SIZES;
 

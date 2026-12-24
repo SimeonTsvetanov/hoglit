@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 const DRAWINGS = {
   close: "M6 6l12 12M18 6L6 18",
   onward: "M9 5l7 7-7 7",
+  back: "M15 5l-7 7 7 7",
   tick: "M5 13l5 5L19 7",
   book: "M12 6.5C9.5 4.7 6.5 4.3 3 4.7v13.6c3.5-.4 6.5 0 9 1.8 2.5-1.8 5.5-2.2 9-1.8V4.7c-3.5-.4-6.5 0-9 1.8zM12 6.5v13.6",
   shelf: "M4 4v16M9 4v16M4 7h5M4 17h5M13.2 5.2l3.4-.9 4.1 15-3.4.9zM3 20h18",

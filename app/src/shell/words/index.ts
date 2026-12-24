@@ -14,3 +14,5 @@ export {
 export { startWords, type Words } from "./words-store.ts";
 export { wordsWords } from "./words.ts";
 export { writeBytes } from "./write-bytes.ts";
+export { writeCount, writeDays, writeHour, writeMinutes, writeSeconds } from "./write-amount.ts";
+export { writeDay, writeMonth, writeShortMonth, writeWeekdays } from "./write-date.ts";

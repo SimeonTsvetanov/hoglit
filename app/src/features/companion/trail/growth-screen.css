@@ -1,0 +1,35 @@
+/* The frame of the growth trail (growth-screen.tsx). */
+@layer components {
+  .companion-trail-now {
+    max-inline-size: 34rem;
+    margin: var(--space-2) 0 var(--space-4);
+    color: var(--look-soft);
+
+    & > strong {
+      color: var(--look-ink);
+      font-weight: 800;
+    }
+  }
+
+  /* It scrolls by itself, so that the level and the way out stay in sight. From edge to edge, so that a thumb finds it. */
+  .companion-trail {
+    box-sizing: border-box;
+    block-size: max(50cqb, calc(100cqb - 12.5rem - var(--page-safe-top) - var(--safe-bottom)));
+    margin-inline: calc(-1 * var(--screen-left)) calc(-1 * var(--screen-right));
+    padding-inline: var(--screen-left) var(--screen-right);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+  }
+
+  .companion-trail-steps {
+    max-inline-size: 34rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

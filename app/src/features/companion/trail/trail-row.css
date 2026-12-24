@@ -1,0 +1,135 @@
+/* One level of the growth trail (trail-row.tsx). */
+@layer components {
+  .companion-step {
+    --step-line: min(8rem, 34cqi);
+    display: grid;
+    grid-template-columns: var(--step-line) 1fr auto;
+    align-items: center;
+    gap: 0 var(--space-3);
+    min-block-size: 3rem;
+  }
+
+  .companion-step-line {
+    position: relative;
+    align-self: stretch;
+
+    & > svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+      fill: none;
+      stroke: var(--look-alt);
+      stroke-width: 14px;
+    }
+    & polyline {
+      /* The drawing is stretched to the height of the row; its line keeps its strength. */
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .companion-step-number {
+    position: absolute;
+    inset-block-start: 50%;
+    /* On the line that trail-line.ts draws: a turn has nine levels. */
+    inset-inline-start: calc(50% + 26% * sin(var(--step-bend) * 1turn / 9));
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--look-panel);
+    color: var(--look-ink);
+    font-size: var(--text-small);
+    font-weight: 800;
+    transform: translate(-50%, -50%);
+    forced-color-adjust: none;
+  }
+
+  .companion-step-words {
+    display: grid;
+    color: var(--look-soft);
+    font-size: var(--text-small);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    & > strong {
+      color: var(--look-ink);
+      font-size: var(--text-body);
+      font-weight: 800;
+    }
+  }
+
+  /* 304 wide and 376 high. */
+  .companion-step-picture {
+    inline-size: min(5rem, 22cqi);
+    block-size: auto;
+    aspect-ratio: 304 / 376;
+    margin-block: var(--space-3);
+  }
+
+  .companion-step--far {
+    min-block-size: 2rem;
+
+    & > .companion-step-line > .companion-step-number {
+      inline-size: 1.6rem;
+    }
+  }
+
+  .companion-step--behind,
+  .companion-step--here {
+    & svg {
+      stroke: var(--look-day);
+      stroke-linecap: round; /* closes the joints between the rows */
+    }
+    & > .companion-step-line > .companion-step-number {
+      background: var(--look-day);
+      color: var(--look-on-day);
+    }
+  }
+
+  .companion-step--here {
+    min-block-size: 8rem;
+
+    & > .companion-step-line > .companion-step-number {
+      inline-size: 3.75rem;
+      background: var(--look-main);
+      box-shadow: var(--look-shadow-main);
+      color: var(--look-on-main);
+      font-size: var(--text-lead);
+      font-weight: 900;
+    }
+    & > .companion-step-picture {
+      inline-size: min(6.5rem, 26cqi);
+    }
+  }
+
+  [data-bend="0"] {
+    --step-bend: 0;
+  }
+  [data-bend="1"] {
+    --step-bend: 1;
+  }
+  [data-bend="2"] {
+    --step-bend: 2;
+  }
+  [data-bend="3"] {
+    --step-bend: 3;
+  }
+  [data-bend="4"] {
+    --step-bend: 4;
+  }
+  [data-bend="5"] {
+    --step-bend: 5;
+  }
+  [data-bend="6"] {
+    --step-bend: 6;
+  }
+  [data-bend="7"] {
+    --step-bend: 7;
+  }
+  [data-bend="8"] {
+    --step-bend: 8;
+  }
+}

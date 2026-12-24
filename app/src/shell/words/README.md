@@ -12,7 +12,8 @@ at once. No library stands behind it: the texts are flat, and looking up a key n
 - `useLanguage()`: the language and the function that changes it; a component shows its failure. `Say`: the type of `say`.
 - For the shell only: `startWords` and `WordsContext`, which `show-app.tsx` uses once; `useAppWords` and `Words`, with
   which `shell.layers` loads the texts of a part beside its code. `LANGUAGE`: how the choice is stored.
-- `writeBytes(bytes, language)`: a size, such as "12.6 MB". `shellWords`: the manifest. `wordsWords`: its own texts.
+- Values as text: `writeBytes`, `writeSeconds`, `writeMinutes`, `writeDays`, `writeHour`, `writeCount`, `writeDay`, `writeMonth`,
+  `writeShortMonth`, `writeWeekdays`. `shellWords`: the manifest. `wordsWords`: its own texts.
 
 ## Hears and sends
 Nothing. Its own failure is `WORDS_NOT_LOADED`: some texts did not come, and nothing has changed.
@@ -31,8 +32,7 @@ beside them, copied from any module, and its export under `words` in the manifes
 from the thing to its key. `pnpm test` finds an unused key, a failure without words, and a line that loads a wrong file.
 **A language.** Its code in `APP_LANGUAGES` (`core.contracts`). The compiler then asks for every line, file and text.
 **A text that counts** has a key for each form, `minutes.one` and `minutes.other`, with `{count}` in it; one without all forms
-does not compile. **Dates** come with the first screen that has one, from `Intl` too.
-
+does not compile. **A date, an amount:** `write-date.ts`, `write-amount.ts`, from `Intl`.
 `words-store.ts` decides, `loaded-texts.ts` remembers, `use-words.ts` is all of React, `counted-text.ts` writes numbers.
 
 ## How to remove it

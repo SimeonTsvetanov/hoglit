@@ -2,8 +2,7 @@
 import type { ReactNode, Ref } from "react";
 import { layersWords, openScreen } from "../../../../shell/layers/index.ts";
 import { IconButton } from "../../../../shell/look/index.ts";
-import { useWords } from "../../../../shell/words/index.ts";
-import { fillText } from "../../fill-text.ts";
+import { fillText, useWords } from "../../../../shell/words/index.ts";
 import type { HealthNow } from "../../health-now.ts";
 import { HealthBar, useHealthWords } from "../../ui/vital-signs.tsx";
 import { companionWords } from "../../words.ts";

@@ -92,6 +92,12 @@
     --look-cover-read: #fff3e6;
     --look-cover-unread: rgba(40, 6, 30, 0.72);
 
+    /* A day with a book in the calendar, and a level that was reached; one on which a book was finished. Each with its ink. */
+    --look-day: #ffad57;
+    --look-on-day: #2a0d1c;
+    --look-day-done: #ff93a6;
+    --look-on-day-done: #2a0d1c;
+
     /* The tide (L9): the water, a wave in front of it and one behind, the light on them, and the depth below.
        Ours: where one colour of the water goes over into the next, the same as by day. */
     --look-water: linear-gradient(180deg, #a8325e 0%, #7a2152 36%, #4a1440 100%);

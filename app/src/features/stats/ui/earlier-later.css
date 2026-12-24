@@ -1,0 +1,42 @@
+/* The buttons to the month or the year before and after (earlier-later.tsx). */
+@layer components {
+  .stats-ways {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .stats-way {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    border-radius: 1.35rem;
+    background: var(--look-alt);
+    color: var(--look-ink);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 2px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+}

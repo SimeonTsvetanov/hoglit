@@ -7,17 +7,16 @@ import { PLACE } from "@app/core/locator";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 import { OPEN_FOLD } from "../../support/windows.ts";
+import { hedgehog, openHome } from "./feature.companion.reader.ts";
 import {
   type Cell,
   DAY,
   EVENING,
-  hedgehog,
-  openHome,
   HOUR,
   openShelf,
   readFor,
-  shelf,
-} from "./feature.companion.reader.ts";
+  shelfOf as shelf,
+} from "./kept-reading.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
 
@@ -32,7 +31,8 @@ async function openAt(page: Page, screens: string): Promise<void> {
 
 /** A book on the shelf, open last an hour ago. */
 function shelve(id: string, title: string, medium: "text" | "audio"): readonly Cell[] {
-  const of = (kind: string): string => `${INTERNAL_ID}:${kind}:${id}`;
+  const edition = `${id}-edition`;
+  const cellOf = (kind: string, of: string): string => `${INTERNAL_ID}:${kind}:${of}`;
   const recording = {
     seconds: 3_600,
     chapters: [],
@@ -47,7 +47,7 @@ function shelve(id: string, title: string, medium: "text" | "audio"): readonly C
   };
   return [
     [
-      of(BOOK.name),
+      cellOf(BOOK.name, id),
       {
         id,
         version: BOOK.version,
@@ -59,9 +59,9 @@ function shelve(id: string, title: string, medium: "text" | "audio"): readonly C
       },
     ],
     [
-      of(EDITION.name),
+      cellOf(EDITION.name, edition),
       {
-        id,
+        id: edition,
         version: EDITION.version,
         bookId: id,
         medium,
@@ -69,7 +69,10 @@ function shelve(id: string, title: string, medium: "text" | "audio"): readonly C
         ...(medium === "audio" && { recording }),
       },
     ],
-    [of(PLACE.name), { id, version: PLACE.version, locator, movedAt: EVENING - HOUR }],
+    [
+      cellOf(PLACE.name, edition),
+      { id: edition, version: PLACE.version, locator, movedAt: EVENING - HOUR },
+    ],
   ];
 }
 

@@ -1,0 +1,23 @@
+/* The level that can be tapped (level-button.tsx). */
+@layer components {
+  .companion-level {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-block-size: var(--size-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 800 var(--text-lead) / 1.2 var(--look-font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+      border-radius: var(--space-2);
+    }
+  }
+}

@@ -7,9 +7,10 @@ calculates and nothing else: it does not read the storage, record, choose what a
 ## Its door
 `@app/core/metrics`, which is `index.ts`. `coreMetrics`: the manifest.
 - `measure(id, records, { days, bookId })`: one number. 0 when there is nothing yet; `undefined` when there is no answer, such
-  as a favourite hour before the first session. `measureByDay`: the same for each day with reading.
+  as a favourite hour before the first session. `measureByDay`, `secondsByDay` (the time alone, light enough for the shelf), `measureByMonth`: the same for each day or month with reading.
+- `firstDayOf`, `daysThatCount`: the first day of use, and how many days have passed since. `booksOn`: the books of some days.
 - `ReadingRecords`: what a caller hands over, all stored records at once, with the growth of a deleted history and today.
-- `weekOf`: the days from Monday to Sunday around a day. `numberOfDay`: a day as a number, for counting between two. `Days`, `Selection`: how a part is chosen.
+- `weekOf`, `weekdayOf`, `daysOfMonth`, `moveMonth`, `countDays`, `numberOfDay` (a day as a number): the calendar, without a clock. `Days`, `Selection`: how a part is chosen.
 - `METRICS`: the list, with the unit of each. `MetricId`, `Metric`, `Unit`: their types.
 
 ## Hears and sends
@@ -30,4 +31,4 @@ None: a rule of the core is always there. Which numbers belong to Pro is decided
   from a minute, a row of days still stands when yesterday was its last.
 
 ## How to remove it
-With `feature.companion`, which shows the numbers. Nothing stored would be lost.
+With `feature.companion` and `feature.stats`, which show the numbers. Nothing stored would be lost.

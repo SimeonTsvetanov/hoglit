@@ -109,5 +109,12 @@
   "numbers.started": "Books begun",
   "numbers.hour": "Hour you read most",
   "numbers.more": "More numbers",
-  "numbers.fewer": "Fewer numbers"
+  "numbers.fewer": "Fewer numbers",
+  "trail.title": "Growth",
+  "trail.name": "The way it grows, 100 levels",
+  "trail.here": "You are here",
+  "trail.behind": "Behind you",
+  "trail.afterMinutes": "after about {time} of reading",
+  "trail.afterDays": "after about {days} with a book",
+  "numbers.months": "Months and years"
 }

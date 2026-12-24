@@ -16,12 +16,12 @@ import { type AppBodies, startApp } from "./start-app.ts";
 // The registry works as always; the tests only look at what it starts with.
 vi.mock("./shell/registry/index.ts", { spy: true });
 
-// The modules of the app and two made-up features, which it does not have before wave 1: `feature.stats` with a personal
+// The modules of the app and two made-up features, which it does not have yet: `feature.gameplay` with a personal
 // switch, and `feature.sync`, which needs Pro.
 vi.mock(import("./modules.ts"), async (importOriginal) => {
   const { defineModule } = await import("@app/core/contracts");
   const original = await importOriginal();
-  const madeUp = (["feature.stats", "feature.sync"] as const).map((id) =>
+  const madeUp = (["feature.gameplay", "feature.sync"] as const).map((id) =>
     defineModule({
       id,
       wave: 1,
@@ -49,9 +49,9 @@ const AWAKE_AND_FREE = MODULES.filter(({ id }) => !DORMANT.has(id) && tierOf(id)
 
 /** Returns the full key under which the storage keeps the switch of a module. */
 const keyOfSwitch = (moduleId: string) => `${INTERNAL_ID}:personalSwitch:${moduleId}`;
-const STATS_KEY = keyOfSwitch("feature.stats");
-const DAMAGED = JSON.stringify({ id: "feature.stats", version: 1, isOn: "no" });
-const NEWER = JSON.stringify({ id: "feature.stats", version: 99, isOn: false, until: "monday" });
+const GAMEPLAY_KEY = keyOfSwitch("feature.gameplay");
+const DAMAGED = JSON.stringify({ id: "feature.gameplay", version: 1, isOn: "no" });
+const NEWER = JSON.stringify({ id: "feature.gameplay", version: 99, isOn: false, until: "monday" });
 
 const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture: "flat" };
 const FLAT_WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
@@ -93,7 +93,7 @@ describe("startApp", () => {
   it("gives each module the body that the root chose", async () => {
     const storage = createMemoryStorage();
     const { registry } = await startApp({ ...OTHER_BODIES, storage });
-    const { bodyOf } = registry.contextOf("feature.stats");
+    const { bodyOf } = registry.contextOf("feature.gameplay");
     expect(bodyOf(storagePort)).toBe(storage);
     expect(bodyOf(storedFilesPort)).toBe(OTHER_BODIES.storedFiles);
   });
@@ -109,13 +109,13 @@ describe("a personal switch", () => {
   it("stands after a restart where the reader left it", async () => {
     const cells = new Map<string, string>();
     const first = await startOn(cells);
-    expect(await first.registry.setPersonal("feature.stats", false)).toEqual(SAVED);
+    expect(await first.registry.setPersonal("feature.gameplay", false)).toEqual(SAVED);
 
     const second = await startOn(cells);
-    expect(lastStart()?.personalOff).toEqual(new Set(["feature.stats"]));
-    expect(second.registry.offBy("feature.stats")).toBe("personal");
+    expect(lastStart()?.personalOff).toEqual(new Set(["feature.gameplay"]));
+    expect(second.registry.offBy("feature.gameplay")).toBe("personal");
     expect(second.failures).toEqual([]);
-    expect(await second.registry.setPersonal("feature.stats", true)).toEqual(SAVED);
+    expect(await second.registry.setPersonal("feature.gameplay", true)).toEqual(SAVED);
 
     await startOn(cells);
     expect(lastStart()?.personalOff).toEqual(new Set());
@@ -139,7 +139,7 @@ describe("a personal switch that cannot be read", () => {
   ])("counts as on and is reported, and hides no other: %s", async (_, text, code) => {
     const other = JSON.stringify({ id: "feature.nowbar", version: 1, isOn: false });
     const cells = new Map([
-      [STATS_KEY, text],
+      [GAMEPLAY_KEY, text],
       [keyOfSwitch("feature.nowbar"), other],
     ]);
     const { failures } = await startOn(cells);
@@ -149,7 +149,7 @@ describe("a personal switch that cannot be read", () => {
 
   it("is reported also when it is not the only one", async () => {
     const cells = new Map([
-      [STATS_KEY, DAMAGED],
+      [GAMEPLAY_KEY, DAMAGED],
       [keyOfSwitch("feature.nowbar"), "{"],
     ]);
     const { failures } = await startOn(cells);
@@ -157,46 +157,46 @@ describe("a personal switch that cannot be read", () => {
   });
 
   it("is replaced by the reader's next move when it is damaged", async () => {
-    const cells = new Map([[STATS_KEY, DAMAGED]]);
+    const cells = new Map([[GAMEPLAY_KEY, DAMAGED]]);
     const { registry } = await startOn(cells);
-    expect(await registry.setPersonal("feature.stats", false)).toEqual(SAVED);
+    expect(await registry.setPersonal("feature.gameplay", false)).toEqual(SAVED);
 
     const { failures } = await startOn(cells);
-    expect(lastStart()?.personalOff).toEqual(new Set(["feature.stats"]));
+    expect(lastStart()?.personalOff).toEqual(new Set(["feature.gameplay"]));
     expect(failures).toEqual([]);
   });
 
   it("stays as it is when it is newer, and the reader's move is not saved", async () => {
-    const cells = new Map([[STATS_KEY, NEWER]]);
+    const cells = new Map([[GAMEPLAY_KEY, NEWER]]);
     const { registry } = await startOn(cells);
-    const answer = await registry.setPersonal("feature.stats", false);
+    const answer = await registry.setPersonal("feature.gameplay", false);
     expect(answer).toMatchObject({ ok: false, error: { code: "RECORD_NEWER" } });
-    expect(cells.get(STATS_KEY)).toBe(NEWER);
+    expect(cells.get(GAMEPLAY_KEY)).toBe(NEWER);
   });
 
   it("tells whoever moved it when the damaged record cannot be removed", async () => {
-    const cells = new Map([[STATS_KEY, DAMAGED]]);
+    const cells = new Map([[GAMEPLAY_KEY, DAMAGED]]);
     const storage = { ...createMemoryStorage({ cells }), remove: () => Promise.resolve(BLOCKED) };
     const { registry } = await startApp({ ...OTHER_BODIES, storage });
-    expect(await registry.setPersonal("feature.stats", false)).toBe(BLOCKED);
+    expect(await registry.setPersonal("feature.gameplay", false)).toBe(BLOCKED);
   });
 });
 
 describe("a storage that is full", () => {
-  const OFF = JSON.stringify({ id: "feature.stats", version: 1, isOn: false });
+  const OFF = JSON.stringify({ id: "feature.gameplay", version: 1, isOn: false });
 
   it.each([
     ["keeps the switch that is stored", OFF, OFF],
     ["says so also after a damaged switch was removed", DAMAGED, undefined],
   ])("%s", async (_, text, left) => {
-    const cells = new Map([[STATS_KEY, text]]);
+    const cells = new Map([[GAMEPLAY_KEY, text]]);
     cells.set = () => {
       throw new DOMException("No space is left", "QuotaExceededError");
     };
     const { registry } = await startOn(cells);
-    const answer = await registry.setPersonal("feature.stats", true);
+    const answer = await registry.setPersonal("feature.gameplay", true);
     expect(answer).toMatchObject({ ok: false, error: { code: "STORAGE_FULL" } });
-    expect(cells.get(STATS_KEY)).toBe(left);
+    expect(cells.get(GAMEPLAY_KEY)).toBe(left);
   });
 });
 

@@ -109,5 +109,12 @@
   "numbers.started": "Започнати книги",
   "numbers.hour": "Час, в който четеш най-много",
   "numbers.more": "Още числа",
-  "numbers.fewer": "По-малко числа"
+  "numbers.fewer": "По-малко числа",
+  "trail.title": "Растеж",
+  "trail.name": "Пътят на растежа, 100 нива",
+  "trail.here": "Тук си",
+  "trail.behind": "Зад гърба ти",
+  "trail.afterMinutes": "след около {time} четене",
+  "trail.afterDays": "след около {days} с книга",
+  "numbers.months": "Месеци и години"
 }

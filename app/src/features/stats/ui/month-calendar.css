@@ -1,0 +1,124 @@
+/* The calendar of a month (month-calendar.tsx). */
+@layer components {
+  /* A swipe to the side is ours, up and down the page scrolls. On a small phone the days take the edges of the page as well,
+     so that each is as wide as a finger. */
+  .stats-swiped {
+    --stats-over: min(0px, calc(0.25rem - var(--screen-edge)));
+    margin-inline: var(--stats-over);
+    touch-action: pan-y;
+
+    @container page (width >= 24rem) {
+      --stats-over: calc(-1 * var(--space-2));
+    }
+  }
+
+  .stats-calendar {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    & th {
+      padding: var(--space-1) 0;
+      color: var(--look-soft);
+      /* The largest letters still fit into a seventh of the smallest phone. */
+      font: 700 min(var(--text-small), 6.2cqi) / 1.2 var(--look-font);
+    }
+    & td {
+      position: relative;
+      padding: 0;
+    }
+  }
+
+  /* From the middle of a day to the middle of the next one. */
+  .stats-joined::before {
+    content: "";
+    position: absolute;
+    inset-block: 36%;
+    inset-inline: 50% -50%;
+    background: var(--look-day);
+    forced-color-adjust: none;
+  }
+
+  .stats-day {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: max(var(--size-target), min(3.25rem, 14cqi));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--look-soft);
+    font: 700 var(--text-small) / 1 var(--look-font);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stats-number {
+    position: relative;
+    display: grid;
+    place-items: center;
+    /* Not smaller than its number, not larger than its day. */
+    --stats-least: min(100cqi / 7.6, 2.75rem, 2em);
+    inline-size: var(--stats-dot, var(--stats-least));
+    aspect-ratio: 1;
+    border-radius: 50%;
+
+    /* Today: a ring, with or without a book. */
+    [aria-current="date"] > & {
+      box-shadow: 0 0 0 3px var(--look-ink);
+      color: var(--look-ink);
+    }
+  }
+
+  .stats-day--book {
+    cursor: pointer;
+
+    & > .stats-number {
+      --stats-dot: calc(
+        var(--stats-least) + var(--stats-size) * (min(100cqi / 7.4, 3.1rem) - var(--stats-least))
+      );
+      background: var(--look-day);
+      color: var(--look-on-day);
+      font-weight: 800;
+      forced-color-adjust: none;
+      transition: transform var(--look-time-short) var(--look-ease-press);
+    }
+    &.stats-day--finished > .stats-number {
+      background: var(--look-day-done);
+      color: var(--look-on-day-done);
+    }
+    &:active > .stats-number {
+      transform: scale(0.9);
+    }
+    /* The day that is told below. */
+    &[aria-pressed="true"] > .stats-number {
+      text-decoration: underline 2px;
+      text-underline-offset: 3px;
+    }
+    &[aria-current="date"] > .stats-number {
+      color: var(--look-on-day);
+    }
+    &.stats-day--finished[aria-current="date"] > .stats-number {
+      color: var(--look-on-day-done);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -1px;
+      border-radius: var(--space-3);
+    }
+  }
+
+  .stats-day-line {
+    display: grid;
+    gap: var(--space-1);
+    overflow-wrap: anywhere;
+
+    & strong {
+      font-weight: 800;
+    }
+  }
+
+  .stats-more {
+    color: var(--look-soft);
+  }
+}

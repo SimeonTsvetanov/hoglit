@@ -17,6 +17,7 @@ import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featurePlayer } from "./features/player/index.ts";
 import { featureReader } from "./features/reader/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
+import { featureStats } from "./features/stats/index.ts";
 import { shellDaylight } from "./shell/daylight/index.ts";
 import { shellEvents } from "./shell/events/index.ts";
 import { shellImport } from "./shell/import/index.ts";
@@ -56,4 +57,5 @@ export const MODULES: readonly AppModule[] = [
   featurePlayer,
   featureReader,
   featureSettings,
+  featureStats,
 ];

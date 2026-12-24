@@ -1,0 +1,8 @@
+/* The hedgehog below the months (afloat.tsx): smaller than on its own screen, because the calendar is what one came for. */
+@layer components {
+  .companion-afloat > .companion-scene {
+    --companion-scene-width: min(44cqi, 26cqb, 13rem);
+    /* The hull is smaller too, and the same wave would cover all of it. */
+    margin-block-end: calc(-1 * (var(--space-5) + var(--space-1)));
+  }
+}

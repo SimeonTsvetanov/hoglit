@@ -1,14 +1,15 @@
 // The level of the hedgehog, its age, and the way to the next level.
 import { type Age, ageOf } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { useLanguage, useWords } from "../../../shell/words/index.ts";
-import { fillText } from "../fill-text.ts";
+import { fillText, useLanguage, useWords } from "../../../shell/words/index.ts";
 import type { GrowthNow as Growth } from "../next-step.ts";
 import { companionWords } from "../words.ts";
 import { writeCount, writeDays, writeMinutes } from "../write-amount.ts";
+import { LevelButton } from "../trail/level-button.tsx";
 import "./growth-now.css";
 
-const AGE_WORDS = {
+/** The key of the name of each age. */
+export const AGE_WORDS = {
   baby: "age.baby",
   littleOne: "age.littleOne",
   explorer: "age.explorer",
@@ -24,7 +25,7 @@ export function GrowthNow({ growth }: { readonly growth: Growth }): ReactNode {
   const { level, stars, share, next } = growth;
   return (
     <div className="companion-growth">
-      <p className="companion-level">{fillText(say("growth.level"), { level: String(level) })}</p>
+      <LevelButton level={level} />
       <p className="companion-age">{say(AGE_WORDS[ageOf(level)])}</p>
       {stars > 0 && <p>{fillText(say("growth.stars"), { count: writeCount(stars, language) })}</p>}
       {/* Only for the eye: the sentence below says it better than a per cent. */}

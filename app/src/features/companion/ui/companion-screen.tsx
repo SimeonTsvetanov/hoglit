@@ -11,6 +11,7 @@ import { companionWords } from "../words.ts";
 import { CompanionName } from "./companion-name.tsx";
 import { GrowthNow } from "./growth-now.tsx";
 import { HedgehogScene } from "./hedgehog-scene.tsx";
+import { MonthsButton } from "./months-button.tsx";
 import { ReadingNumbers } from "./reading-numbers.tsx";
 import { HealthLine } from "./vital-signs.tsx";
 
@@ -44,6 +45,7 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
         </Button>
         <CompanionName context={context} name={name} />
         <ReadingNumbers records={records} />
+        <MonthsButton />
       </Water>
     </Screen>
   );

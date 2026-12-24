@@ -20,15 +20,19 @@ import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
 
+/** The screens of the hedgehog and of the months, with what only they share. The months have the hedgehog on their water. */
+const NUMBERS_FILES =
+  /^\/assets\/(hedgehog-(grown|old)|companion-screen|growth-now|trail|room|stats-screen|measure|write-date)-/;
+
 /**
- * Keeps the screen of the hedgehog and its room apart from the first visit, with the drawings of its later ages. The button on
- * the shelf is kept at once, or a reader who loses the connection right after the first visit would have a shelf without the
- * hedgehog. A build without the module has no such part, and to name one without files is an error.
+ * Keeps the screens of the hedgehog and of the months apart from the first visit, with the drawings of its later ages. What the
+ * shelf shows of the hedgehog is kept at once, or a reader who loses the connection right after the first visit would have a
+ * shelf without the hedgehog. A build without both modules has no such part, and to name one without files is an error.
  */
 function keepHedgehogLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.companion")))) return [];
-  const files = /^\/assets\/(hedgehog-(grown|old)|boat|companion-screen|growth-now|room)-/;
-  return [keepLater({ name: "hedgehog", files })];
+  const modules = ["feature.companion", "feature.stats"] as const;
+  if (!modules.some((id) => existsSync(join(REPOSITORY, moduleFolder(id))))) return [];
+  return [keepLater({ name: "hedgehog", files: NUMBERS_FILES })];
 }
 
 /** The reading fonts, each a part of its own: a reader fetches only the one that he has chosen. A new font is one line here. */
@@ -51,7 +55,15 @@ export default defineConfig({
     // Vite would write a small font or picture into the style file as a `data:` address, which the security policy refuses.
     assetsInlineLimit: 0,
     modulePreload: { resolveDependencies: namesToFetchAhead },
-    rolldownOptions: { output: { chunkFileNames: nameChunk } },
+    rolldownOptions: {
+      output: {
+        chunkFileNames: nameChunk,
+        // The lists of the word files, a few lines in each module, as one file: apart they weigh four times as much.
+        codeSplitting: {
+          groups: [{ name: "word-lists", test: /\/src\/[^/]+\/[^/]+\/words\.ts$/ }],
+        },
+      },
+    },
   },
   plugins: [
     leaveOutZipPasswords(),

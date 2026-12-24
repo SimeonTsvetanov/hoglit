@@ -1,5 +1,13 @@
 // The curve of the levels, compared number by number with its formula, and the stars after it.
-import { growthOf, levelOf, NO_GROWTH, starsOf, wayToNext } from "@app/core/companion";
+import {
+  daysOfLevels,
+  growthOf,
+  levelOf,
+  NO_GROWTH,
+  starsOf,
+  unitsToLevel,
+  wayToNext,
+} from "@app/core/companion";
 import { describe, expect, it } from "vitest";
 
 /** The formula of S-052 in docs/SPEC.md. */
@@ -82,5 +90,33 @@ describe("the way to the next level", () => {
   it("leads from star to star after level 100", () => {
     expect(wayAt(tenthsForLevel(100))).toEqual({ unitsLeft: 1_125, share: 0 });
     expect(wayAt(tenthsForLevel(100) + 11_250)).toEqual({ unitsLeft: 1_125, share: 0 });
+  });
+});
+
+describe("the way back and ahead", () => {
+  const readOn = (day: string, minutes: number) => ({ day, activeSeconds: minutes * 60 });
+
+  it("knows the day of each level, whatever the order of the sessions", () => {
+    const sessions = [readOn("2026-12-03", 30), readOn("2026-12-01", 3), readOn("2026-12-02", 20)];
+    expect([...daysOfLevels(sessions, NO_GROWTH)]).toEqual([
+      [2, "2026-12-02"],
+      [3, "2026-12-02"],
+      [4, "2026-12-03"],
+    ]);
+  });
+
+  it("has no day for what a deleted history had reached", () => {
+    const days = daysOfLevels([readOn("2026-12-01", 30)], { tenths: 400, days: 2 });
+    expect([...days.keys()]).toEqual([]);
+    expect([...daysOfLevels([readOn("2026-12-01", 60)], { tenths: 400, days: 2 }).keys()]).toEqual([
+      5,
+    ]);
+  });
+
+  it("says how much is missing for any level, and nothing for one that was reached", () => {
+    const growth = { tenths: 403, days: 2 };
+    expect(unitsToLevel(4, growth)).toBe(0);
+    expect(unitsToLevel(5, growth)).toBe(30.7);
+    expect(unitsToLevel(100, growth)).toBe(54_038.7);
   });
 });

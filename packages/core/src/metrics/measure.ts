@@ -1,4 +1,5 @@
 // The list of all numbers, and the way to ask for one by its name.
+import type { Days } from "./calendar.ts";
 import { type Metric } from "./metric.ts";
 import { booksAbandoned, booksFinished, booksStarted } from "./numbers/books.ts";
 import { daysActive, daysCurrentRow, daysLongestRow } from "./numbers/days.ts";
@@ -66,22 +67,56 @@ export function measure(
   return metric.calculate(selectRecords(records, selection));
 }
 
-/** Returns a number for each day on which something was read, by the day. */
+/** Returns a number for each day on which something was read, by the day: of all time, or of some days. */
 export function measureByDay(
   id: MetricId,
   records: ReadingRecords,
+  days?: Days,
 ): ReadonlyMap<string, number | undefined> {
-  const days = new Set(records.sessions.map(({ day }) => day));
-  const sessionsOf = Map.groupBy(records.sessions, ({ day }) => day);
-  const factsOf = Map.groupBy(records.facts, ({ day }) => day);
+  const chosen = selectRecords(records, { days });
+  return measureByGroup(id, chosen, { lists: [chosen.sessions], nameOf: ({ day }) => day });
+}
+
+/** Returns a number for each month in which something was read or finished, by the month, YYYY-MM. */
+export function measureByMonth(
+  id: MetricId,
+  records: ReadingRecords,
+  days?: Days,
+): ReadonlyMap<string, number | undefined> {
+  const chosen = selectRecords(records, { days });
+  const { sessions, facts } = chosen;
+  return measureByGroup(id, chosen, {
+    lists: [sessions, facts],
+    nameOf: ({ day }) => day.slice(0, "YYYY-MM".length),
+  });
+}
+
+interface Dated {
+  readonly day: string;
+}
+
+interface Groups {
+  /** Which records make a group. */
+  readonly lists: readonly (readonly Dated[])[];
+  readonly nameOf: (record: Dated) => string;
+}
+
+function measureByGroup(
+  id: MetricId,
+  records: ReadingRecords,
+  { lists, nameOf }: Groups,
+): ReadonlyMap<string, number | undefined> {
+  const names = new Set(lists.flatMap((list) => list.map(nameOf)));
+  const sessionsOf = Map.groupBy(records.sessions, nameOf);
+  const factsOf = Map.groupBy(records.facts, nameOf);
   return new Map(
-    [...days].map((day) => [
-      day,
+    [...names].map((name) => [
+      name,
       // Grouped once, or ten years of days would each look through ten years of sessions.
       measure(id, {
         ...records,
-        sessions: sessionsOf.get(day) ?? [],
-        facts: factsOf.get(day) ?? [],
+        sessions: sessionsOf.get(name) ?? [],
+        facts: factsOf.get(name) ?? [],
       }),
     ]),
   );

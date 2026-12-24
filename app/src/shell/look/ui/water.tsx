@@ -11,6 +11,12 @@ const NEAR_WAVE =
 /** Short lines of light on the water, as in the approved drawings. */
 const GLINTS = "M70 38H128M330 34H372M560 41H640";
 
+interface WaterProps {
+  /** `true` where the screen itself stands above the water: it is then only as high as what stands on it. */
+  readonly isLow?: boolean;
+  readonly children: ReactNode;
+}
+
 /**
  * Lets its children stand on the water, one under the other. It fills what a title leaves of the page, and grows with them.
  *
@@ -21,7 +27,7 @@ const GLINTS = "M70 38H128M330 34H372M560 41H640";
  *   <Water><p>{say("shelf.empty")}</p></Water>
  * </Screen>
  */
-export function Water({ children }: { readonly children: ReactNode }): ReactNode {
+export function Water({ isLow = false, children }: WaterProps): ReactNode {
   const surface = useRef<SVGSVGElement>(null);
   const [swaysBegun, setSwaysBegun] = useState(1);
   const sway = (): void => {
@@ -31,7 +37,7 @@ export function Water({ children }: { readonly children: ReactNode }): ReactNode
     }
   };
   return (
-    <div className="water" onPointerDown={sway}>
+    <div className={isLow ? "water water--low" : "water"} onPointerDown={sway}>
       <svg
         key={swaysBegun} // a drawing that is new sways
         ref={surface}

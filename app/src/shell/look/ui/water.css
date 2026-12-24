@@ -41,6 +41,19 @@
     }
   }
 
+  /* It is lower than its depth is thick, so several shadows lie one below the other. */
+  .water--low {
+    min-block-size: 0;
+
+    &::before {
+      box-shadow:
+        0 3rem 0 var(--look-water-deep),
+        0 6rem 0 var(--look-water-deep),
+        0 9rem 0 var(--look-water-deep),
+        0 12rem 0 var(--look-water-deep);
+    }
+  }
+
   /* The drawing hangs over the upper edge of the water: its lower half lies on it. */
   .water-surface {
     position: absolute;

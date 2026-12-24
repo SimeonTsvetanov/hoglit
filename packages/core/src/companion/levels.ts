@@ -1,5 +1,5 @@
 // Which level the growth units give, and the stars that come after the last level.
-import { type Growth, unitsOf } from "./units.ts";
+import { type ActiveTime, type Growth, growthOf, unitsOf } from "./units.ts";
 
 /**
  * The units with which each level begins, ten levels in a row. Level n stands at index n - 1.
@@ -22,6 +22,9 @@ const UNITS_FOR_LEVEL = [
   34_790, 35_696, 36_615, 37_545, 38_487, 39_442, 40_408, 41_387, 42_378, 43_381, // 81 to 90
   44_396, 45_423, 46_462, 47_514, 48_577, 49_653, 50_741, 51_841, 52_954, 54_079, // 91 to 100
 ] as const;
+
+/** The last level there is. After it come stars. */
+export const LAST_LEVEL = UNITS_FOR_LEVEL.length;
 
 /** The units with which level 100 begins, the last one. */
 const LAST_LEVEL_UNITS = UNITS_FOR_LEVEL[99];
@@ -67,4 +70,32 @@ export function wayToNext(growth: Growth): WayToNext {
       : [begun, next];
   // Tenths again: 4 - 0.3 is not 3.7 for a computer.
   return { unitsLeft: Math.round((to - units) * 10) / 10, share: (units - from) / (to - from) };
+}
+
+/** Returns the growth units that are missing for a level, or 0 when it has been reached. */
+export function unitsToLevel(level: number, growth: Growth): number {
+  const needed = UNITS_FOR_LEVEL[level - 1] ?? LAST_LEVEL_UNITS;
+  return Math.max(0, Math.round((needed - unitsOf(growth)) * 10) / 10);
+}
+
+/**
+ * Returns the day on which each level was reached, YYYY-MM-DD, by the level. One that the growth of a deleted history had
+ * reached already has no day: nobody knows it any more.
+ */
+export function daysOfLevels(
+  sessions: readonly ActiveTime[],
+  earlier: Growth,
+): ReadonlyMap<number, string> {
+  const sessionsOf = Map.groupBy(sessions, ({ day }) => day);
+  const reached = new Map<number, string>();
+  let growth = earlier;
+  let level = levelOf(earlier);
+  for (const day of [...sessionsOf.keys()].toSorted()) {
+    growth = growthOf(sessionsOf.get(day) ?? [], growth);
+    for (const now = levelOf(growth); level < now;) {
+      level += 1;
+      reached.set(level, day);
+    }
+  }
+  return reached;
 }

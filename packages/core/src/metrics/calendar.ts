@@ -47,3 +47,29 @@ export function weekOf(day: string): Days {
   const monday = numberOfDay(day) - weekdayOf(day);
   return { from: writeDay(monday), to: writeDay(monday + DAYS_PER_WEEK - 1) };
 }
+
+const MONTHS_PER_YEAR = 12;
+
+/**
+ * Moves a month, YYYY-MM, by so many months.
+ *
+ * @example
+ * moveMonth("2026-12", 1); // "2027-01"
+ */
+export function moveMonth(month: string, by: number): string {
+  const [year = 0, number = 1] = month.split("-").map(Number);
+  const months = year * MONTHS_PER_YEAR + number - 1 + by;
+  const moved = String((months % MONTHS_PER_YEAR) + 1).padStart(2, "0");
+  return `${String(Math.floor(months / MONTHS_PER_YEAR)).padStart(4, "0")}-${moved}`;
+}
+
+/** Returns the days of a month, YYYY-MM, from the first to the last. */
+export function daysOfMonth(month: string): Days {
+  const next = numberOfDay(`${moveMonth(month, 1)}-01`);
+  return { from: `${month}-01`, to: writeDay(next - 1) };
+}
+
+/** Returns how many days there are, the first and the last included. 0 when the last comes before the first. */
+export function countDays({ from, to }: Days): number {
+  return Math.max(0, numberOfDay(to) - numberOfDay(from) + 1);
+}
