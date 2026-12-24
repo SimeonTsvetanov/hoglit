@@ -1,0 +1,111 @@
+/* The fonts of the reader in the sheet "Text" (own-font-rows.tsx). */
+@layer components {
+  /* One plate for all lines, as in the menu. */
+  .reader-fonts-list {
+    display: grid;
+    padding: var(--space-1);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt);
+  }
+
+  .reader-font {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: calc(var(--look-corner-panel) - var(--space-1));
+    background: none;
+    color: var(--look-ink);
+    font: 600 var(--text-body) / 1.25 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > span {
+      flex: 1;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+
+    &[aria-pressed="true"] {
+      font-weight: 850;
+    }
+    &[aria-disabled="true"] {
+      opacity: 0.7;
+      cursor: default;
+    }
+    &:active {
+      background: var(--look-alt);
+    }
+    @media (hover: hover) {
+      &:hover {
+        background: var(--look-alt);
+      }
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+  }
+
+  .reader-own-font {
+    display: flex;
+
+    & > .reader-font {
+      flex: 1;
+      inline-size: auto;
+      min-inline-size: 0;
+    }
+    /* A quiet sign on the plate, and as large as a thumb needs all the same. */
+    & > .icon-button {
+      background: none;
+
+      & > .icon {
+        inline-size: 1rem;
+        block-size: 1rem;
+        opacity: 0.7;
+      }
+    }
+  }
+
+  .reader-font-gone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    overflow-wrap: anywhere;
+    /* Six seconds, as on the shelf. Not a time of the look: those are 0 for a reader who wants less motion. */
+    animation: reader-font-leave 6s step-end;
+
+    & > p {
+      flex: 1 1 8rem;
+      margin: 0;
+      font: 700 var(--text-small) / 1.4 var(--look-font);
+    }
+
+    /* Somebody who points at it or stands in it wants it to stay. "focus-visible": after a tap the button has the focus too. */
+    &:has(:focus-visible) {
+      animation-play-state: paused;
+    }
+    @media (hover: hover) {
+      &:hover {
+        animation-play-state: paused;
+      }
+    }
+  }
+}
+
+@keyframes reader-font-leave {
+  to {
+    visibility: hidden;
+  }
+}

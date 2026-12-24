@@ -71,6 +71,9 @@ export const READING_FONTS: readonly ReadingFont[] = [
 /** The font of the device, for as long as ours is not here. */
 export const DEVICE_FONT: PageFont = { name: "serif", files: [] };
 
+/** Tells a font of ours from the id of one that the reader has added. */
+export const isOurFont = (stored: string): boolean => READING_FONTS.some(({ id }) => id === stored);
+
 /** Finds the font for a stored setting. Without one, or with one that this version does not know, it is the usual one. */
 export function readingFontFor(stored: string | undefined): ReadingFont {
   return READING_FONTS.find(({ id }) => id === stored) ?? SOURCE_SERIF;

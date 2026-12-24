@@ -7,8 +7,7 @@ them by name, so changing the look changes every screen. It also has the pieces 
 ## Its door
 `app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `IconButton`: a round one with a drawing, such as the X; `Icon`: the drawing alone; `Segments`: a few answers in one strip. `TextLink`: a quiet link.
 `Section`: a heading with what belongs to it. `Water`: the water of the tide, on which the lower part of a screen stands; it sways after opening or a touch, then rests; `isLow` takes only the room it needs.
-`PAGE_COLOURS`, `pageColourFor`: the four papers of a book; `data-page-colour` paints one. `followLook`: hears of another look.
-`isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `shortTime()`: how long a short movement lasts. `LOOKS`, `Look`: the looks of
+`PAGE_COLOURS`, `pageColourFor`: the four papers of a book, and the pair of the reader; `paintedWith`, `paintPage` paint any; `pairOf`: its two colours. `followLook`: hears of another look. `isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `shortTime()`: how long a short movement lasts. `LOOKS`, `Look`: the looks of
 this build. `LOOK_CHOICES`, `LookChoice`: what a reader can choose; `useLookChoice()` says what is chosen, `chooseLook` shows and
 keeps another, `startLook` reads it at the start. `LOOK`: its kind. `shellLook`: the manifest.
 No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, a script of its own in the page: it
@@ -30,7 +29,7 @@ None: without a look there is no colour and no font.
 and one `@import` to `look.css`. `app/test/styles.test.ts` compares the names and refuses a colour anywhere else; the
 screen matrix shows whether every text can be read. A look that never moves sets its times to `0ms`.
 **A value.** Add it to every look; a time, `--look-time-…`, also to the block for less motion in `look.css`. A size or a space
-that no look changes belongs to `design/tokens.css`. **A page colour:** `page-colours.ts`, `ui/page-colours.css`, every look.
+that no look changes belongs to `design/tokens.css`. **A page colour:** `page-colours.ts`, `ui/page-colours.css`, every look; what is worked out from a pair: `own-paint.ts`.
 **A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no class and no style
 from outside: what a screen needs differently becomes a property.
 **A style of one feature** lies beside its component, which imports it, in `@layer components`; its classes begin with the

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastOf, listInks, nameInks, readRgb } from "./page-inks.ts";
+import { listInks, nameInks, readRgb } from "./page-inks.ts";
 
 describe("nameInks", () => {
   it.each([
@@ -21,11 +21,6 @@ describe("nameInks", () => {
 it("listInks finds each ink once, also one with commas and brackets", () => {
   const styles = ["p { color: red; } b { color: rgb(1, 2, 3); }", "color: red;"].map(nameInks);
   expect(listInks(styles)).toEqual(["red", "rgb(1, 2, 3)"]);
-});
-
-it("contrastOf gives the numbers of WCAG", () => {
-  expect(contrastOf([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
-  expect(contrastOf([255, 255, 255], [118, 118, 118])).toBeCloseTo(4.54, 2);
 });
 
 it("readRgb leaves a colour that is seen through to nobody's guess", () => {

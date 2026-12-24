@@ -1,0 +1,27 @@
+{
+  "ownFont": [
+    {
+      "id": "b0a6e9f033657ae8a47262d32fb46b7c2f79990681bf25e68358611595dfd3b2",
+      "version": 20,
+      "name": "My Garamond",
+      "files": [
+        {
+          "fingerprint": "b0a6e9f033657ae8a47262d32fb46b7c2f79990681bf25e68358611595dfd3b2",
+          "bytes": 84210,
+          "style": "normal",
+          "weight": "400"
+        },
+        {
+          "fingerprint": "1f7c02bd6e60b7aa1ab1c1b7f27cf5b0b5b1c5d8b1d0fd1c9f7d8a1c4e3b2a10",
+          "bytes": 86544,
+          "style": "italic",
+          "weight": "200 900"
+        }
+      ],
+      "hasCyrillic": false
+    }
+  ],
+  "ownPageColours": [
+    { "id": "3b2f2f-f3e9dc", "version": 20, "text": "#3b2f2f", "paper": "#f3e9dc" }
+  ]
+}

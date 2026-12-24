@@ -1,7 +1,7 @@
 // The bytes that belong to nothing. Files lie in the storage under their fingerprints, and what each one is stands in
 // records: one that no record names is only lost space.
 import type { ModuleContext, Result } from "@app/core/contracts";
-import { EDITION, FILE } from "@app/core/library";
+import { EDITION, FILE, OWN_FONT } from "@app/core/library";
 import { storagePort, type StoredFile, storedFilesPort } from "@app/platform/storage";
 import { ARRIVAL } from "./records.ts";
 
@@ -61,16 +61,20 @@ async function findNamed(
   if (!editions.ok) return editions;
   const arrivals = await storage.list(ARRIVAL);
   if (!arrivals.ok) return arrivals;
+  const fonts = await storage.list(OWN_FONT);
+  if (!fonts.ok) return fonts;
   const staysOnItsWay = ({ id }: { readonly id: string }): boolean => !except.includes(id);
   const [unread] = [
     ...originals.value.unread,
     ...editions.value.unread,
+    ...fonts.value.unread,
     ...arrivals.value.unread.filter(staysOnItsWay),
   ];
   if (unread !== undefined) return { ok: false, error: unread.error };
   const named = new Set([
     ...originals.value.records.map(({ id }) => id),
     ...editions.value.records.map(({ cover }) => cover?.fingerprint),
+    ...fonts.value.records.flatMap(({ files }) => files.map(({ fingerprint }) => fingerprint)),
     ...arrivals.value.records.filter(staysOnItsWay).map(({ editionId }) => editionId),
   ]);
   return { ok: true, value: named };

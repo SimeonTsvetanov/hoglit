@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { Spread } from "../../shell/layers/index.ts";
-import { type PageColour, pageColourFor } from "../../shell/look/index.ts";
+import { pageColourFor, type ShownColour } from "../../shell/look/index.ts";
 import { type DressedReading, readInDress } from "./read-in-dress.ts";
 import type { ReadingView } from "./reading.ts";
 import { tellOpenPage } from "./tell-open-page.ts";
@@ -17,8 +17,8 @@ import { tellOpenPage } from "./tell-open-page.ts";
 /** What the component draws, and the element that it gives to the pages. */
 interface ReadingInUse {
   readonly view: ReadingView;
-  /** The colour of the page, for `data-page-colour` on the frame around it. */
-  readonly pageColour: PageColour;
+  /** The colour of the page, for the frame around it. */
+  readonly pageColour: ShownColour;
   /** Belongs on an empty element: the pages are put into it. */
   readonly box: RefObject<HTMLDivElement | null>;
   readonly turn: (way: TurnWay) => void;

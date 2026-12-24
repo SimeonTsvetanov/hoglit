@@ -43,6 +43,12 @@ export const ERROR_CODES = {
   BOOKS_NOT_ARRIVED: "shell.import",
   /** A reading font is not on the device yet, and there is no connection to fetch it. The page keeps its letters. */
   FONT_NOT_LOADED: "feature.reader",
+  /** What the reader gave as a font is none, or it is broken. */
+  FONT_NOT_TAKEN: "feature.reader",
+  /** The part of the app that reads the files of fonts did not load. */
+  FONT_READER_NOT_LOADED: "feature.reader",
+  /** The files of a font that the reader has added are not on the device any more. */
+  OWN_FONT_GONE: "feature.reader",
   /** The book stays on the shelf, because a window has it open. */
   BOOK_STILL_OPEN: "feature.library",
   /** The book stays on the shelf, because of a mistake of ours. */
@@ -103,6 +109,7 @@ export const VALUES_IN_WORDS = {
   FORMAT_NOT_TAKEN: ["format"],
   NO_SPACE_FOR_BOOK: ["needed", "used"],
   BOOKS_NOT_ARRIVED: ["names"],
+  FONT_NOT_TAKEN: ["names"],
 } as const satisfies Readonly<Partial<Record<ErrorCode, readonly (keyof SentenceValues)[]>>>;
 
 /** Names a failure whose words need a value. */

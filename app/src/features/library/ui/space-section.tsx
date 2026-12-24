@@ -3,7 +3,7 @@ import type { Failure, ModuleContext } from "@app/core/contracts";
 import { storedFilesPort } from "@app/platform/storage";
 import { type ReactNode, useEffect, useState } from "react";
 import { isInstalled } from "../../../shell/import/index.ts";
-import { FailureNote, type PartProps } from "../../../shell/layers/index.ts";
+import { FailureNote, type PartProps, useIsTop } from "../../../shell/layers/index.ts";
 import { Button, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeBytes } from "../../../shell/words/index.ts";
 import { useRemoval } from "../removal.ts";
@@ -24,6 +24,8 @@ export function SpaceSection({ context }: PartProps): ReactNode {
   const say = useWords(libraryWords);
   const [space, setSpace] = useState<Space>();
   const { ended } = useRemoval();
+  // A sheet over Settings can add something, or take it away.
+  const isTop = useIsTop();
   useEffect(() => {
     let isOver = false;
     void measureSpace(context).then((measured) => {
@@ -32,7 +34,7 @@ export function SpaceSection({ context }: PartProps): ReactNode {
     return () => {
       isOver = true;
     };
-  }, [context, ended]);
+  }, [context, ended, isTop]);
   return (
     <Section title={say("space.title")}>
       {space && "failure" in space && <FailureNote failure={space.failure} />}

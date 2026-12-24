@@ -1,0 +1,74 @@
+/* The sliders of the picker (colour-slider.tsx): a line in the colours that it leads through, and a thumb for a thumb. */
+@layer components {
+  .reader-slider {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+
+    /* Beside each other where the line keeps enough room, and else one below the other. */
+    & > .reader-row-name {
+      flex: 1 0 7rem;
+    }
+
+    & > input {
+      --reader-thumb-size: 34px;
+      /* The component sets both. */
+      --reader-track: transparent;
+      --reader-thumb: transparent;
+      flex: 999 1 10rem;
+      min-inline-size: 0;
+      block-size: var(--size-target);
+      margin: 0;
+      border-radius: var(--look-corner-button);
+      background: transparent;
+      cursor: pointer;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+
+      &:focus-visible {
+        outline: 3px solid var(--look-ink);
+        outline-offset: -1px;
+      }
+
+      &::-webkit-slider-runnable-track {
+        block-size: 22px;
+        border-radius: 11px;
+        background: var(--reader-track);
+        box-shadow: inset 0 0 0 1px var(--look-shade);
+      }
+      &::-moz-range-track {
+        block-size: 22px;
+        border-radius: 11px;
+        background: var(--reader-track);
+        box-shadow: inset 0 0 0 1px var(--look-shade);
+      }
+
+      &::-webkit-slider-thumb {
+        box-sizing: border-box;
+        inline-size: var(--reader-thumb-size);
+        block-size: var(--reader-thumb-size);
+        margin-block-start: calc((22px - var(--reader-thumb-size)) / 2);
+        border: 5px solid var(--look-panel);
+        border-radius: 50%;
+        background: var(--reader-thumb);
+        box-shadow: 0 0 0 2px var(--look-ink);
+        appearance: none;
+      }
+      &::-moz-range-thumb {
+        box-sizing: border-box;
+        inline-size: var(--reader-thumb-size);
+        block-size: var(--reader-thumb-size);
+        border: 5px solid var(--look-panel);
+        border-radius: 50%;
+        background: var(--reader-thumb);
+        box-shadow: 0 0 0 2px var(--look-ink);
+      }
+
+      /* With the strong colours of Windows the browser draws its own. */
+      @media (forced-colors: active) {
+        appearance: auto;
+      }
+    }
+  }
+}

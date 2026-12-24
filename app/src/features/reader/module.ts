@@ -16,8 +16,10 @@ export const featureReader = defineModule({
     "core.locator",
     "core.sessions",
     "engine.pages",
+    "platform.files",
     "platform.keys",
     "platform.storage",
+    "shell.import",
     "shell.layers",
     "shell.look",
     "shell.motion",
@@ -31,6 +33,10 @@ export const featureReader = defineModule({
   hears: {},
   slots: {
     "sheet.text": () => import("./ui/text-sheet.tsx").then((file) => file.TextSheet),
+    "sheet.text-of-new-books": () =>
+      import("./ui/new-books-sheet.tsx").then((file) => file.NewBooksSheet),
+    "sheet.own-colours": () =>
+      import("./ui/own-colours-sheet.tsx").then((file) => file.OwnColoursSheet),
     "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),
     "sheet.contents": () => import("./ui/contents-sheet.tsx").then((file) => file.ContentsSheet),
     "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),

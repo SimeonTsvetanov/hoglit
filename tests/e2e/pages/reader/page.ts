@@ -5,7 +5,7 @@
 import "../../../../app/src/app.css";
 import { defineModule } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
-import { BOOK, READING_SETTINGS } from "@app/core/library";
+import { BOOK, OWN_FONT, READING_SETTINGS } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { filesPort } from "@app/platform/files";
@@ -157,6 +157,12 @@ const readerPage = {
       /** The fonts of ours that have arrived in the frame. */
       fonts: [...new Set([...frame.fonts].map(({ family }) => family.replaceAll('"', "")))],
     };
+  },
+  /** Counts what is left of the reader's own fonts: their records, and the files that are not the book or its cover. */
+  countFonts: async () => {
+    const records = valueOf(await storage.list(OWN_FONT)).records.length;
+    const first = valueOf(await Promise.all([files.list()]).then(([list]) => list));
+    return records + first.filter(({ bytes }) => bytes < 10_000).length;
   },
   turnedInNextFrame,
   /** Returns the kept place, or `undefined` while none is kept. */

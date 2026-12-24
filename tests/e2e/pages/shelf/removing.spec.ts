@@ -56,7 +56,7 @@ test("a removed book comes back with Undo, and after six seconds its space is fr
   const [id = ""] = await idsOn(shelf);
   await page.evaluate((bookId) => window.shelfPage.read(bookId, 0.42), id);
   await expect(shelf.locator("[data-book]")).toContainText("1%"); // of its real length
-  expect(await readSpace(page)).toMatch(/Your books take up [\d.]+ kB\./);
+  expect(await readSpace(page)).toMatch(/Your books and fonts take up [\d.]+ kB\./);
 
   await removeBook(page, shelf);
   await expect(note(shelf)).toContainText(`“${TITLE}” is off the shelf.`);

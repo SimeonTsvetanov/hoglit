@@ -17,6 +17,9 @@ export const PRIVACY_EN: PrivacyTexts = {
     hint: "Which hints have been shown, so that they do not come back.",
     readingSettings:
       "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side and whether a book's own style is used, for you and for each book you open.",
+    ownFont:
+      "The fonts that you add for your books: the name of each, and which files belong to it, how large they are and which letters they have.",
+    ownPageColours: "The two colours of the page that you make yourself.",
     playbackSpeed: "How fast you want each recording to be played.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
@@ -42,7 +45,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
-    "The files of your books, exactly as you added them (several sound files of one book become one file), and the pictures of their covers. A file that you send from another app waits here until it is on the shelf.",
+    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, and the files of the fonts that you add. A file that you send from another app waits here until it is on the shelf.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   sections: {
     kept: {

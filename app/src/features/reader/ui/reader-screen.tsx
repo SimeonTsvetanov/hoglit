@@ -12,7 +12,7 @@ import {
   useFrame,
   useSpread,
 } from "../../../shell/layers/index.ts";
-import { Button, type PageColour } from "../../../shell/look/index.ts";
+import { Button, paintedWith, type ShownColour } from "../../../shell/look/index.ts";
 import { dropCover, openCover } from "../../../shell/motion/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { describePosition, type Position } from "../describe-position.ts";
@@ -117,7 +117,7 @@ interface PageFrameProps {
   readonly isBusy: boolean;
   /** Names the screen, once it is known. */
   readonly book: Book | undefined;
-  readonly pageColour: PageColour;
+  readonly pageColour: ShownColour;
   /** Missing until the first page is there. */
   readonly position: Position | undefined;
   readonly hasBars: boolean;
@@ -150,7 +150,7 @@ function PageFrame({
   return (
     <section
       className="reader"
-      data-page-colour={pageColour}
+      ref={paintedWith(pageColour)}
       aria-labelledby={titleId}
       aria-busy={isBusy}
     >

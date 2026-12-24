@@ -10,6 +10,7 @@ import {
 } from "../../../shell/layers/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { LINE_SPACINGS, MARGINS, SIZES, USUAL, usualSize } from "../text-steps.ts";
+import { useBook } from "../use-book.ts";
 import { useTextSettings } from "../use-text-settings.ts";
 import { readerWords } from "../words.ts";
 import { FontChoice } from "./font-choice.tsx";
@@ -19,19 +20,26 @@ import { YesNoRow } from "./yes-no-row.tsx";
 import { WideRows } from "./wide-rows.tsx";
 import "./text-sheet.css";
 
+interface TextSheetProps extends PartProps {
+  /** Stands for the page of a book when none is open. */
+  readonly sample?: (settings: ReadingSettings) => ReactNode;
+}
+
 /**
- * Changes the page of the book that it was opened with. Opened without one, as from an address, it changes what a new book
+ * Changes the page of the book that it was opened with. Opened without one, as from Settings, it changes what a new book
  * begins with.
  */
-export function TextSheet({ context }: PartProps): ReactNode {
+export function TextSheet({ context, sample }: TextSheetProps): ReactNode {
   const say = useWords(readerWords);
-  const inUse = useTextSettings(context, useBookId());
+  const bookId = useBookId();
+  const inUse = useTextSettings(context, bookId);
   const isWide = useHasTwoPages();
   return (
-    <Sheet title={say("text.title")} showsBehind>
+    <Sheet title={say("text.title")} showsBehind={bookId !== undefined}>
       {inUse && (
         <div className="reader-text">
-          <Choices settings={inUse.settings} choose={inUse.choose} />
+          {sample?.(inUse.settings)}
+          <Choices context={context} bookId={bookId} {...inUse} />
           {isWide && <WideRows context={context} {...inUse} />}
           {inUse.failure && <FailureNote failure={inUse.failure} />}
         </div>
@@ -40,35 +48,41 @@ export function TextSheet({ context }: PartProps): ReactNode {
   );
 }
 
-interface ChoicesProps {
+interface ChoicesProps extends PartProps {
+  readonly bookId: string | undefined;
   readonly settings: ReadingSettings;
   readonly choose: (change: ReadingSettings) => void;
 }
 
-function Choices({ settings, choose }: ChoicesProps): ReactNode {
+function Choices({ context, bookId, settings, choose }: ChoicesProps): ReactNode {
+  const book = useBook(context, bookId);
   return (
     <>
       <PageColours
+        context={context}
         chosen={settings.pageColour}
         onChoose={(pageColour) => {
           choose({ pageColour });
-        }}
-      />
-      <FontChoice
-        chosen={settings.font}
-        isBookFirst={settings.usesPublisherStyle ?? USUAL.usesPublisherStyle}
-        onChoose={(font) => {
-          choose({ font });
         }}
       />
       <StepRow
         name="text.size"
         less="size.less"
         more="size.more"
+        signs="letters"
         steps={SIZES}
         value={settings.size ?? usualSize()}
         onChoose={(size) => {
           choose({ size });
+        }}
+      />
+      <FontChoice
+        context={context}
+        bookLanguage={book?.language}
+        chosen={settings.font}
+        isBookFirst={settings.usesPublisherStyle ?? USUAL.usesPublisherStyle}
+        onChoose={(font) => {
+          choose({ font });
         }}
       />
       <StepRow

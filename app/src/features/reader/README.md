@@ -6,7 +6,7 @@ stands one quiet line; a tap in the middle lays two bars over it, from which the
 
 ## Its door
 `app/src/features/reader/index.ts`: `featureReader`, the manifest, and `UNSHOWN_BOOK` and `HINT`, its kinds, for tests.
-The screens are `full.reader` and, over it, `sheet.contents` and `sheet.text`; all are opened with `{ bookId }`.
+The screens are `full.reader` and, over it, `sheet.contents`, `sheet.text` and `sheet.own-colours`; all are opened with `{ bookId }`. Settings opens `sheet.text-of-new-books`, and the colours without a book.
 
 ## Hears and sends
 Sends `position.changed` after a turn, once the new `place` is stored: whoever hears it reads the record. Hears nothing yet.
@@ -15,8 +15,8 @@ faster than anybody reads. The whole rule stands at the top of `what-was-read.ts
 
 ## Data it owns
 `unshownBook`: a book that is being opened and has shown no page yet. `hint`: that the bands over the first book were shown
-([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator` and `readingSettings` of
-`core.library`, and reads `book`, `edition` and `session`.
+([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator`, `readingSettings`, `ownFont` and
+`ownPageColours` of `core.library`, and reads `book`, `edition` and `session`.
 **A book remembers** font, size, line spacing and whether its own style counts. **Page colour and margins** are the same for all books.
 
 ## Switches
@@ -30,9 +30,9 @@ returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-p
 `touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`. **Keys:** `use-turn-keys.ts`. **Two pages:** `spread.ts`, chosen in `ui/wide-rows.tsx`; off the hinge: `[data-hinge]`.
 **How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**
 `reading-fonts.ts`, each with a line in `app/vite.config.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
-letters. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in
-`.reader-middle`, so that no word moves (`shownPlaces` of the tests), and only when asked for: the matrix finds what covers
-`[data-book-pages]`.
+letters. **Fonts of the reader:** `own-fonts.ts` has the list and "Undo"; `font-files/`, loaded by "Add a font", reads the files; a WOFF2
+says its family only by its file name where the browser cannot unpack Brotli. **Own colours:** `use-own-colours.ts`, `ui/own-colours-sheet.tsx`. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in
+`.reader-middle`, so that no word moves (`shownPlaces` of the tests), and only when asked for: the matrix finds what covers `[data-book-pages]`.
 **A book that ends the app** is marked by `mark-unshown.ts` before it opens; `find-held-back.ts` finds the mark at the next start.
 
 ## How to remove it

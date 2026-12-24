@@ -41,7 +41,7 @@
   "removal.close": "Close",
   "space.title": "Space on this device",
   "space.none": "No book takes up space here yet.",
-  "space.used": "Your books take up {size}.",
+  "space.used": "Your books and fonts take up {size}.",
   "space.promised": "The browser has promised not to delete them by itself when space runs out.",
   "space.notPromised": "The browser has not promised to keep them: when space runs out, it may delete them.",
   "space.install": "Installing the app helps: open the menu of the browser and choose “Install app” or “Add to Home screen”. Then open the app from its icon and ask here again.",

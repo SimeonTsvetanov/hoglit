@@ -6,9 +6,7 @@
 // keeps the colour of the book behind a name, `color: var(--ink-…, red)`, and the names of those that cannot be read are set on
 // the root of the frame.
 import type { PageDress } from "@app/core/contracts";
-
-/** WCAG 2.2 AA, for letters of every size. */
-const LEAST_CONTRAST = 4.5;
+import { contrastOf, LEAST_CONTRAST, type Rgb } from "@app/core/library";
 
 /** A declaration of the colour of letters, and not a condition of a `@media`. */
 const INK = /(?<=^|[{;]\s*)color: ([^;}!]+?)(?=\s*(?:[;}!]|$))/g;
@@ -55,7 +53,13 @@ export function styleOfInks({
   :where(a[data-link]) { color: ${linkColour}; text-decoration: underline; }
   :where(mark, font) { color: inherit; }
   :where(svg) { fill: currentcolor; }`,
+    // What is selected: the same two colours, the other way round, so it can be read as well as the text.
     `html { background: ${paperColour} !important; }
+  ::selection {
+    background: ${textColour} !important;
+    color: ${paperColour} !important;
+    -webkit-text-fill-color: ${paperColour} !important;
+  }
   body, body * {
     background: none !important;
     -webkit-text-fill-color: currentcolor !important;
@@ -82,9 +86,6 @@ export function replaceInks(
   }
   read.end();
 }
-
-/** Red, green and blue, each from 0 to 255. */
-export type Rgb = readonly [red: number, green: number, blue: number];
 
 /** Returns what the browser makes of a colour, or nothing for one that is seen through or stands in no `rgb()`. */
 interface ColourReader {
@@ -115,18 +116,4 @@ function createColourReader(root: HTMLElement): ColourReader {
 export function readRgb(text: string): Rgb | undefined {
   const [, red, green, blue] = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(text) ?? [];
   return blue === undefined ? undefined : [Number(red), Number(green), Number(blue)];
-}
-
-/** Returns the contrast of two colours as WCAG 2.2 calculates it, from 1 to 21. */
-export function contrastOf(one: Rgb, other: Rgb): number {
-  const [light, dark] = [brightnessOf(one), brightnessOf(other)].toSorted((a, b) => b - a);
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
-}
-
-function brightnessOf([red, green, blue]: Rgb): number {
-  const linear = (part: number): number => {
-    const share = part / 255;
-    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }

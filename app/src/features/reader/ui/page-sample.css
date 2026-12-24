@@ -1,0 +1,37 @@
+/* A page in small (page-sample.tsx). Its colours come from its `data-page-colour`, or from its own values. */
+@layer components {
+  .reader-sample {
+    --reader-sample-family: var(--look-font);
+    --reader-sample-size: var(--text-body);
+    --reader-sample-lines: 1.45;
+    padding: var(--space-4);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-paper);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-on-paper);
+    overflow-wrap: anywhere;
+
+    & > p {
+      margin: 0;
+    }
+    & ::selection {
+      background: var(--look-on-paper);
+      color: var(--look-paper);
+    }
+  }
+
+  .reader-sample-text {
+    font: 400 var(--reader-sample-size) / var(--reader-sample-lines) var(--reader-sample-family);
+  }
+
+  .reader-sample-link {
+    color: var(--look-link-on-paper);
+    text-decoration: underline;
+  }
+
+  .reader-sample > .reader-sample-line {
+    margin-block-start: var(--space-2);
+    color: var(--look-soft-on-paper);
+    font: 600 var(--text-small) / 1.2 var(--look-font);
+  }
+}

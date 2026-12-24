@@ -283,7 +283,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Depends on: W1-38, W1-39, W1-42
 ### W1-44 · Own fonts and own page colours
 - Goal: the reader adds a font file and a page of two colours, without Pro
-- Files: `app/src/features/reader/*`, `packages/platform/src/storage/steps/*`
+- Files: `app/src/features/reader/*`, `packages/core/src/library/*`, `packages/platform/src/storage/steps/*`
 - Reading list: DEC, "Free and Pro" table; SPEC S-011, DEF-17; answer 15
 - Acceptance: AC-08, with Graphite for a new reader in the evening · a broken font file is refused with a sentence · colours below 4.5:1 warn first · removing a font in use moves no place
 - Depends on: W1-38, W1-41, answer 15

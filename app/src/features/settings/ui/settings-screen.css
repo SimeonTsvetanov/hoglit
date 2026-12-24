@@ -2,6 +2,7 @@
 @layer components {
   .settings-sections {
     display: grid;
+    /* No wider than the page, however large the letters are. */
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     max-inline-size: 40rem;
@@ -10,11 +11,17 @@
     & .section {
       /* A button lies on the plate here, and not on the ground. */
       --look-alt: var(--look-alt-on-panel);
+      grid-template-columns: minmax(0, 1fr);
+      /* The longest words are wider than the smallest phone with the largest letters. */
+      overflow-wrap: anywhere;
       gap: var(--space-3);
       padding: min(var(--space-4), 5cqi);
       border-radius: var(--look-corner-panel);
       background: var(--look-panel);
       box-shadow: 0 14px 28px -20px var(--look-shade);
+    }
+    & .section > .button {
+      max-inline-size: 100%;
     }
     & .section-title {
       font-size: var(--text-lead);

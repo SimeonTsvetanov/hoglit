@@ -11,15 +11,16 @@ book was read or where its bytes lie, and it never guesses what a name means.
   leave out what was taken off the shelf, so they take the list of the storage as it is.
 - `settleSettings`, `changeSettings`: how the pages look, from what the reader has chosen (the record `READER_SETTINGS_ID`) and
   what one book remembers for itself (`settingsOfOneBook`).
-- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`: the kinds, with `Book`, `Series`, `OriginalFile`, `PlaybackSpeed`.
-  `Edition` is in `core.contracts`.
+- `contrastOf`, `nearestReadable`, `makeReadable`: whether a colour reads on another (`LEAST_CONTRAST`); `toneOf`, `colourOf`, `readHex`, `writeHex`.
+  `idOfPair`, `readPairId`: the id of own page colours says both colours.
+- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`, `OWN_FONT`, `OWN_PAGE_COLOURS`: the kinds, with `Book`, `Series`,
+  `OriginalFile`, `PlaybackSpeed`, `OwnFont`, `OwnPageColours`. `Edition` is in `core.contracts`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kinds `book`, `edition`, `file`, `readingSettings` and `playbackSpeed` ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions
-with one `bookId` are one book.
+The kinds above ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions with one `bookId` are one book.
 
 ## Switches
 None: a rule of the core is always there.

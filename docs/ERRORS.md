@@ -36,6 +36,12 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `BOOKS_NOT_ARRIVED` | `shell.import` | bg | Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}. | Добави ги отново. Добавеното преди тях си е на място. |
 | `FONT_NOT_LOADED` | `feature.reader` | en | This font is not on your device yet, so the page keeps its letters. | Check the connection and choose the font again. |
 | `FONT_NOT_LOADED` | `feature.reader` | bg | Този шрифт още не е на устройството ти и страницата остава с досегашните букви. | Провери връзката и избери шрифта отново. |
+| `FONT_NOT_TAKEN` | `feature.reader` | en | {names}: not a font, or the file is damaged. | Choose a file that ends in .ttf, .otf, .woff or .woff2, or download it again. |
+| `FONT_NOT_TAKEN` | `feature.reader` | bg | {names}: не е шрифт или файлът е повреден. | Избери файл, който завършва на .ttf, .otf, .woff или .woff2, или го изтегли отново. |
+| `FONT_READER_NOT_LOADED` | `feature.reader` | en | The part of the app that adds fonts did not load. | Check the connection and try again. |
+| `FONT_READER_NOT_LOADED` | `feature.reader` | bg | Частта за добавяне на шрифтове не се зареди. | Провери връзката с интернет и опитай пак. |
+| `OWN_FONT_GONE` | `feature.reader` | en | The file of this font is not on your device any more. | Take the font away and add it again. |
+| `OWN_FONT_GONE` | `feature.reader` | bg | Файлът на този шрифт вече не е на устройството ти. | Махни шрифта и го добави отново. |
 | `BOOK_STILL_OPEN` | `feature.library` | en | This book is open in another window, so it stays on your shelf. | Close it there and remove it again. |
 | `BOOK_STILL_OPEN` | `feature.library` | bg | Тази книга е отворена в друг прозорец и затова остава на рафта ти. | Затвори я там и я махни отново. |
 | `BOOK_NOT_REMOVED` | `feature.library` | en | The book is still on your shelf, because something went wrong in the app. | Close the app, open it again and try once more. |

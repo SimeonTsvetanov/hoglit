@@ -2,7 +2,7 @@
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { ReadingSettings } from "@app/core/library";
 import { useEffect, useState } from "react";
-import { fetchFont, readingFontFor } from "./reading-fonts.ts";
+import { bringFont } from "./bring-font.ts";
 import { openTextSettings, type TextSettings } from "./text-settings.ts";
 
 /** What the sheet shows, and how it changes that. */
@@ -39,7 +39,7 @@ export function useTextSettings(
     const kept = await opened.from.choose(change);
     if (!kept.ok) setFailure(kept.error);
     if (change.font === undefined) return;
-    const font = await fetchFont(readingFontFor(change.font)); // the same try as that of the pages
+    const font = await bringFont(context, change.font); // the same try as that of the pages
     if (!font.ok) setFailure(font.error);
   };
   return { settings: opened.settings, choose: (change) => void choose(change), failure };

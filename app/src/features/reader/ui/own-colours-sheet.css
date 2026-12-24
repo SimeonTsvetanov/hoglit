@@ -1,0 +1,26 @@
+/* The sheet "Your own colours" (own-colours-sheet.tsx). */
+@layer components {
+  .reader-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .reader-picker-sliders {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* Below the sliders, so that none of them moves under the thumb; and never out of sight. */
+  .reader-picker-warning {
+    position: sticky;
+    inset-block-end: calc(-1 * (var(--space-4) + var(--safe-bottom)));
+    background: var(--look-panel);
+
+    & > p {
+      margin: 0;
+      padding-block: var(--space-2);
+      font: 700 var(--text-small) / 1.4 var(--look-font);
+    }
+  }
+}

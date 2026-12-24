@@ -49,8 +49,8 @@ the storage step.
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
-| `ownFont` | state | the fingerprint of the font file | `feature.reader`, W1-44 | `feature.reader` when a font is added |
-| `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `feature.reader`, W1-44 | `feature.reader` when a pair is added |
+| `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
+| `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `core.library`, W1-44 | `feature.reader` when a pair is made; the one before it goes |
 | `hint` | state | the module and the name of the hint | `feature.reader`, W1-34 | `feature.reader` once the hint was seen |
 | `look` | state | `app` | `shell.look`, W1-41 | `shell.look`, when Settings asks for it |
 | `swappedPages` | state | `app` | `shell.panes`, W1-42 | `shell.panes`, when Settings asks for it |
@@ -491,24 +491,34 @@ fields.
 ```
 
 **`ownFont`.** The record of a font that the reader has added; its bytes lie beside those of the books. When a chosen
-font or pair of colours is not there any more, the app takes the default.
+font is not there any more, the app takes the default. Until W1-44 this page had one file for each font; a family has several.
+The kind is in the core, because `shell.import` has to know which files a record names.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
-| `name` | text | what the list of fonts shows |
-| `bytes` | whole number, bytes | it uses space, as a book does |
+| `name` | text, the family as the font calls itself | what the list of fonts shows, and what a new file joins |
+| `files` | list, each with `fingerprint` text, `bytes` whole number, `style` "normal" or "italic", `weight` text as in CSS | the page needs to know which file is the bold one; it uses space, as a book does |
+| `hasCyrillic` | yes or no | the reader hears that a font lacks the letters of his language |
 
 ```json ownFont
 {
   "id": "b0a6e9f033657ae8a47262d32fb46b7c2f79990681bf25e68358611595dfd3b2",
   "version": 1,
   "name": "My Garamond",
-  "bytes": 84210
+  "files": [
+    {
+      "fingerprint": "b0a6e9f033657ae8a47262d32fb46b7c2f79990681bf25e68358611595dfd3b2",
+      "bytes": 84210,
+      "style": "normal",
+      "weight": "400"
+    }
+  ],
+  "hasCyrillic": false
 }
 ```
 
-**`ownPageColours`.** Two colours. Because they are the id, the same pair is there only once, and a changed pair is a
-new one.
+**`ownPageColours`.** Two colours. They are the id too, so `pageColour` alone says how to paint the page. There is one pair: a
+changed one takes the place of the one before.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|

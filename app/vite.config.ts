@@ -49,14 +49,31 @@ const READING_FONTS = [
   // Its upright letters are those of the app, so they are here from the first visit on.
   keepLater({ name: "font-sofia-sans", files: /^\/assets\/sofia-sans-.*-italic-/ }),
 ];
+/**
+ * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
+ * stays by itself, because the version of the app is the name of that file, and so do the styles, whose order counts.
+ */
+const FIRST_SCREEN = {
+  name: "first-screen",
+  tags: ["$initial" as const],
+  test: /(?<!\/index\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/,
+};
+
+/** What only a reader needs who adds a font or colours of his own. */
+const OWN_PAGES = [
+  // The sheets that show a sample of a page in the place of the book.
+  keepLater({
+    name: "page-sample",
+    files: /^\/assets\/(own-colours-sheet|new-books-sheet|page-sample)-/,
+  }),
+  keepLater({ name: "own-fonts", files: /^\/assets\/add-fonts-/ }),
+];
+
 /** Keeps all that only a listener needs apart from the first visit. It comes with the first recording. */
 function keepRecordingsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.player")))) return [];
   return [keepLater({ name: "recordings", files: RECORDING_FILES })];
 }
-
-const SMALL_FILES =
-  /\/app\/src\/.*\/(words|has-book|choose-opening|first-run|privacy-path)\.ts$|\/platform\/src\/(files|media|storage)\/port\.ts$|\/subscribers\.ts$/;
 
 export default defineConfig({
   build: {
@@ -65,15 +82,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { resolveDependencies: namesToFetchAhead },
     rolldownOptions: {
-      output: {
-        chunkFileNames: nameChunk,
-        // Files of a line or two that the first screen needs anyway: where the texts of a module are, a port, a small answer.
-        // Alone each weighs 100 to 200 bytes, together hardly more than one.
-        codeSplitting: {
-          includeDependenciesRecursively: false,
-          groups: [{ name: "small", test: SMALL_FILES }],
-        },
-      },
+      output: { chunkFileNames: nameChunk, codeSplitting: { groups: [FIRST_SCREEN] } },
     },
   },
   plugins: [
@@ -89,6 +98,7 @@ export default defineConfig({
     ...keepHedgehogLater(),
     ...keepReportLater(),
     ...READING_FONTS,
+    ...OWN_PAGES,
     ...keepRecordingsLater(),
     addServiceWorker([...DORMANT].map((id) => join(REPOSITORY, moduleFolder(id)))),
   ],

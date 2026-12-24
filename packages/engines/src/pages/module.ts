@@ -6,7 +6,7 @@ export const enginePages = defineModule({
   id: "engine.pages",
   wave: 1,
   what: "Lays out flowing text in pages; themes, fonts, page turns",
-  needs: ["core.contracts", "core.locator", "core.pagebreak", "core.text"],
+  needs: ["core.contracts", "core.library", "core.locator", "core.pagebreak", "core.text"],
   switchedOff: "never",
   emits: [],
   hears: {},

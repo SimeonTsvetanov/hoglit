@@ -2,7 +2,7 @@
 import type { ModuleContext, Outline, PageDress, PagesShown } from "@app/core/contracts";
 import type { ReadingSettings } from "@app/core/library";
 import type { Spread } from "../../shell/layers/index.ts";
-import { followLook, type PageColour, pageColourFor } from "../../shell/look/index.ts";
+import { followLook, pageColourFor, paintPage, type ShownColour } from "../../shell/look/index.ts";
 import { followFont } from "./follow-font.ts";
 import { readDress } from "./page-dress.ts";
 import { type Reading, type ReadingView, startReading } from "./reading.ts";
@@ -13,7 +13,7 @@ import { openTextSettings } from "./text-settings.ts";
 interface Listeners {
   readonly onView: (view: ReadingView) => void;
   /** The colour of the page, also for what stands around it. */
-  readonly onPageColour: (colour: PageColour) => void;
+  readonly onPageColour: (colour: ShownColour) => void;
   /** Hears which page is open. */
   readonly onShown: (shown: PagesShown, outline: Outline | undefined) => void;
   /** Hears of each tap that counts: whether it turns the page or lies in the middle. */
@@ -35,25 +35,25 @@ export function readInDress(
 ): DressedReading {
   const host = addHost(box);
   const settings = openTextSettings(context, bookId);
-  const font = followFont(() => settings.current().font);
+  const font = followFont(context, {
+    chosen: () => settings.current().font,
+    onOther: () => {
+      wear();
+    },
+  });
   let reading: Reading | undefined;
   let isLeft = false;
   let spread: Spread | undefined;
 
-  const colourNow = (): PageColour => pageColourFor(settings.current().pageColour);
   const dressHost = (): PageDress => {
-    const colour = colourNow();
-    host.dataset["pageColour"] = colour;
+    const colour = pageColourFor(settings.current().pageColour);
+    paintPage(host, colour);
     onPageColour(colour);
     const columns = stand(host, settings.current().columns, spread);
     return readDress(host, settings.current(), { font: font.now(), columns });
   };
   const wear = (): void => {
     void reading?.wear(dressHost());
-  };
-  const followChoice = async (): Promise<void> => {
-    wear();
-    if ((await font.follow()) && !isLeft) wear();
   };
   const followVisibility = (): void => (document.hidden ? reading?.hide() : reading?.show());
 
@@ -64,11 +64,11 @@ export function readInDress(
     followVisibility(); // a book can be opened again in a tab that nobody looks at
   });
   const ends = [
-    settings.subscribe(() => void followChoice()),
-    // In the evening the look changes by itself, and the page of a reader who has chosen no colour with it.
-    followLook(() => {
-      if (colourNow() !== host.dataset["pageColour"]) wear();
-    }),
+    settings.subscribe(wear),
+    settings.subscribe(font.follow),
+    font.end,
+    settings.end,
+    followPageColour(() => settings.current().pageColour, wear),
     hearVisibility(followVisibility),
     hearTapsBeside(box, (across) => reading?.tap(across)),
   ];
@@ -83,11 +83,21 @@ export function readInDress(
     close: () => {
       isLeft = true;
       for (const end of ends) end();
-      settings.end();
       reading?.close();
       host.remove();
     },
   };
+}
+
+/** Hears when the page gets another colour by itself: in the evening the look changes, and with it a page without a choice. */
+function followPageColour(chosen: () => string | undefined, onOther: () => void): () => void {
+  let before = pageColourFor(chosen());
+  return followLook(() => {
+    const now = pageColourFor(chosen());
+    if (now === before) return;
+    before = now;
+    onOther();
+  });
 }
 
 /**

@@ -1883,3 +1883,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the step at which a first run was left. · (1) S-034 leaves it out there for the home screen's own row, which comes in wave 4. (2) nobody
   follows two books. (3) a file that ends the app must not do so for ever. (4) one owner of the name. Not checked: a phone (an installed app
   offers sharing only after Chrome has renewed it), `file_handlers` on a real computer, a screen reader, Firefox, WebKit.
+- 2026-12-24 · Own fonts and own page colours (W1-44). (1) One pair of colours is kept; a changed one takes its place. (2) The files of one
+  family are one font. (3) Hard colours are allowed: the app warns below 4.5 : 1 and offers the nearest. (4) A WOFF2 is judged by its file
+  name where the browser cannot unpack Brotli. (5) Storage step 20: steps may leave numbers out, never repeat one. (6) All that the
+  app loads at once is one script instead of thirty (`FIRST_SCREEN` in app/vite.config.ts). · (1) nobody keeps a wardrobe of papers. (4) a decoder would weigh more than the rest;
+  the name is right for the files that shops and libraries of fonts give. (5) four pieces are built at once. (6) 11 KB less at the first
+  visit, and 5 KB less script on the first screen. Not checked: a phone, a screen reader, a WOFF2 in Safari or Firefox.

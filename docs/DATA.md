@@ -140,6 +140,25 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `appVersion` | always | `{"type":"string","minLength":1}` |
 | `continues` | may be missing | `{"type":"string","minLength":1}` |
 
+## `ownFont`
+
+`OWN_FONT` of `core.library`, version 20 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `name` | always | `{"type":"string","minLength":1}` |
+| `files` | always | `{"minItems":1,"type":"array","items":{"type":"object","properties":{"fingerprint":{"type":"string","minLength":1},"bytes":{"type":"integer","minimum":1,"maximum":9007199254740991},"style":{"type":"string","enum":["normal","italic"]},"weight":{"type":"string","minLength":1}},"required":["fingerprint","bytes","style","weight"]}}` |
+| `hasCyrillic` | always | `{"type":"boolean"}` |
+
+## `ownPageColours`
+
+`OWN_PAGE_COLOURS` of `core.library`, version 20 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `text` | always | `{"type":"string","pattern":"^#[\\da-f]{6}$"}` |
+| `paper` | always | `{"type":"string","pattern":"^#[\\da-f]{6}$"}` |
+
 ## `persistenceRequest`
 
 `PERSISTENCE_REQUEST` of `shell.import`, version 8 · a record: only the latest state is kept

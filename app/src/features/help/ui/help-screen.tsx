@@ -15,6 +15,8 @@ const TOPICS = [
   { question: "help.bars.title", answer: "help.bars.text" },
   { question: "help.contents.title", answer: "help.contents.text" },
   { question: "help.letters.title", answer: "help.letters.text" },
+  { question: "help.font.title", answer: "help.font.text" },
+  { question: "help.colours.title", answer: "help.colours.text" },
   { question: "help.hedgehog.title", answer: "help.hedgehog.text" },
   { question: "help.offline.title", answer: "help.offline.text" },
   { question: "help.install.title", answer: "help.install.text" },

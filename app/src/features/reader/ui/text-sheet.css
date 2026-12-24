@@ -2,75 +2,107 @@
 @layer components {
   .reader-text {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-4);
   }
 
-  /* Fewer beside each other on the narrowest page or with large letters, or a name would not fit on its colour. */
-  .reader-colours {
-    display: grid;
-    gap: var(--space-2);
-    margin-block-end: var(--space-1);
-
-    @container page (width >= 16rem) {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    @container page (width >= 22rem) {
-      grid-template-columns: repeat(4, 1fr);
-    }
+  .reader-colours-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
   }
 
-  /* A small page: its paper and its ink. */
-  .reader-colour {
-    min-block-size: calc(var(--size-target) + var(--space-2));
-    padding: 0 var(--space-1);
+  /* A word that can be pressed, beside a heading. */
+  .reader-quiet {
+    min-block-size: var(--size-target);
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+    padding: 0 var(--space-2);
     border: 0;
     border-radius: var(--look-corner-button);
-    background: var(--look-paper);
-    box-shadow: var(--look-shadow-alt);
-    color: var(--look-on-paper);
-    font: 700 var(--text-small) / 1.2 var(--look-font);
+    background: none;
+    color: var(--look-ink);
+    font: 800 var(--text-small) / 1.25 var(--look-font);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
-    /* Not by the colour alone: a line under the name too. */
-    &[aria-pressed="true"] {
-      box-shadow:
-        0 0 0 3px var(--look-panel),
-        0 0 0 6px var(--look-main);
-      text-decoration: underline 2px;
-      text-underline-offset: 0.3em;
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
     }
+  }
+
+  /* All five beside each other, and fewer with large letters, or a name would not fit below its colour. */
+  .reader-colours {
+    display: grid;
+    /* So wide is the longest name. Five of them fill the line of a usual phone, so there is nothing left for a gap. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.875rem), 1fr));
+    row-gap: var(--space-1);
+    margin-block: var(--space-2) var(--space-1);
+  }
+
+  .reader-colour {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.375rem;
+    min-inline-size: 0;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) 0;
+    border: 0;
+    border-radius: 1rem;
+    background: none;
+    color: var(--look-ink);
+    font: 600 var(--text-small) / 1.2 var(--look-font);
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
 
     &:active {
       transform: scale(0.95);
     }
-
     &:focus-visible {
-      outline: 3px solid var(--look-on-paper);
-      outline-offset: -6px;
+      outline: 3px solid var(--look-ink);
+      outline-offset: 0;
+    }
+    /* Not by the ring alone: its name is heavier too. */
+    &[aria-pressed="true"] {
+      font-weight: 800;
+
+      & > .reader-colour-page {
+        box-shadow:
+          0 0 0 2px var(--look-panel),
+          0 0 0 5px var(--look-main);
+      }
+    }
+  }
+
+  /* A small page: its paper and its ink. */
+  .reader-colour-page {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    background: var(--look-paper);
+    box-shadow: 0 0 0 1px var(--look-alt);
+    color: var(--look-on-paper);
+    font: 700 1.125rem / 1 var(--look-font);
+
+    &[data-is-empty] {
+      background: var(--look-alt);
+      color: var(--look-ink);
     }
 
     @media (forced-colors: active) {
       border: 1px solid ButtonText;
+      forced-color-adjust: none;
     }
   }
 
   .reader-fonts {
     display: grid;
     gap: var(--space-2);
-  }
-
-  .reader-fonts-names {
-    display: grid;
-    gap: var(--space-2);
-
-    /* Two beside each other where the longest name fits, also with large letters. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
-
-    & > button {
-      padding-inline: var(--space-2);
-    }
   }
 
   .reader-fonts-note {
@@ -96,28 +128,72 @@
   }
 
   .reader-row-name {
-    font: 500 var(--text-small) / 1.25 var(--look-font);
+    font: 700 var(--text-body) / 1.25 var(--look-font);
   }
 
   .reader-row-value {
-    font: 800 var(--text-body) / 1.25 var(--look-font);
+    color: var(--look-soft);
+    font: 400 var(--text-small) / 1.25 var(--look-font);
   }
 
-  /* All four lines have the same two columns, and one under the other when the letters are large. */
+  /* All lines have the same two columns, and one under the other when the letters are large. */
   .reader-row-buttons {
+    flex: 0 1 9.5rem;
+  }
+
+  /* Two halves of one button. */
+  .reader-steps {
     display: flex;
-    flex: 0 1 calc(9rem + var(--space-2)); /* two buttons; by itself it would only be as wide as their signs */
-    flex-wrap: wrap;
-    gap: var(--space-2);
+    border-radius: 1.6rem;
+    background: var(--look-alt);
+  }
 
-    & > * {
-      flex: 1 1 4.5rem;
+  .reader-step {
+    flex: 1;
+    min-inline-size: var(--size-target);
+    min-block-size: var(--size-target);
+    padding: 0;
+    border: 0;
+    border-radius: 1.6rem;
+    background: none;
+    color: var(--look-ink);
+    font: 700 var(--text-lead) / 1 var(--look-font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    /* The line between the two. */
+    &:last-child {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+      box-shadow: inset 1px 0 0 var(--look-alt);
     }
+    &:first-child {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+    &:active {
+      background: var(--look-alt);
+    }
+    /* It keeps the focus, but a press does nothing now. */
+    &[aria-disabled="true"] {
+      opacity: 0.45;
+      background: none;
+      cursor: default;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
 
-    /* The signs, as large as they have to be to tell one from the other. */
-    & [aria-hidden] {
-      font-size: var(--text-lead);
-      line-height: 1;
+  .reader-steps[data-signs="letters"] > .reader-step {
+    font-size: 1rem;
+
+    &[data-way="more"] {
+      font-size: 1.625rem;
     }
   }
 }
