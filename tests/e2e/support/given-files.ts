@@ -36,5 +36,8 @@ export async function pick(
   await (await opened).setFiles([...files]);
 }
 
-/** Returns the answers that the shelf shows, one for each file. */
+/** Returns the note that says how many books are new. It leaves by itself. */
+export const noteOn = (shelf: Locator): Locator => shelf.locator(".library-added");
+
+/** Returns the answers on the card of the shelf, one for each file that did not become a new book. */
 export const answersOn = (shelf: Locator): Locator => shelf.locator(".library-answer");

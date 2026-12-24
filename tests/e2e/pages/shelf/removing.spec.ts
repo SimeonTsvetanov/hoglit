@@ -4,12 +4,13 @@ import type { Locator, Page } from "@playwright/test";
 import { readRecord } from "@app/samples";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
-import { answersOn, pick, sample } from "../../support/given-files.ts";
+import { noteOn, pick, sample } from "../../support/given-files.ts";
 import { waitOutDoubleTap } from "../../support/open-book.ts";
 import { openBook, openShelfWithBook } from "../reader/open-book.ts";
 import { idsOn, openShelf } from "./shelf.ts";
 
 const { title: TITLE } = readRecord("alice");
+const sheet = (page: Page) => page.locator('[data-screen="sheet.book"]').getByRole("region");
 const question = (page: Page) => page.getByRole("alertdialog");
 const note = (shelf: Locator) => shelf.locator(".library-removed");
 
@@ -17,8 +18,8 @@ const note = (shelf: Locator) => shelf.locator(".library-removed");
 async function shelfWithAlice(page: Page): Promise<Locator> {
   const shelf = await openShelf(page);
   await pick(page, [sample("alice")]);
-  await expect(answersOn(shelf)).toHaveCount(1);
-  await endWaiting(shelf.locator(".library-import--leaves"));
+  await expect(noteOn(shelf)).toBeVisible();
+  await endWaiting(noteOn(shelf));
   return shelf;
 }
 
@@ -33,9 +34,15 @@ async function endWaiting(leaving: Locator): Promise<void> {
 /** Removes the only book of the shelf. */
 async function removeBook(page: Page, shelf: Locator): Promise<void> {
   await shelf.getByRole("button", { name: "More" }).click();
-  await expect(question(page)).toHaveAccessibleName(TITLE);
+  await expect(sheet(page)).toHaveAccessibleName(TITLE);
   await waitOutDoubleTap(page);
-  await question(page).getByRole("button", { name: "Remove from the shelf" }).click();
+  await sheet(page).getByRole("button", { name: "Remove from the shelf" }).click();
+  await expect(question(page)).toHaveAccessibleName("Remove this book?");
+  await expect(question(page)).toContainText(TITLE);
+  await expect(question(page).getByRole("button", { name: "Cancel" })).toBeFocused();
+  await waitOutDoubleTap(page);
+  await question(page).getByRole("button", { name: "Remove" }).click();
+  await expect(sheet(page)).toHaveCount(0);
 }
 
 /** Says what Settings tell about the space, and closes them. */

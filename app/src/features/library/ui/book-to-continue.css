@@ -1,89 +1,113 @@
 /* The book to continue (book-to-continue.tsx). */
 @layer components {
   .library-continue {
+    --cover-width: min(7.5rem, 34cqi);
+    position: relative;
     display: grid;
-    --cover-width: min(9rem, 40cqi);
     grid-template-columns: var(--cover-width) minmax(0, 1fr);
-    gap: var(--space-4) var(--space-5);
-    max-inline-size: 36rem;
-    scroll-margin-block-end: var(--library-covered-height);
+    grid-template-rows: 1fr auto;
+    gap: var(--space-3) var(--space-4);
+    box-sizing: border-box;
+    max-inline-size: 38rem;
+    padding: min(var(--space-4), 4cqi);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt);
+    box-shadow: var(--look-shadow-alt);
+    scroll-margin-block: var(--space-5) var(--library-covered-height);
 
     &:focus {
       outline: 3px solid var(--look-ink);
-      outline-offset: 6px;
-      border-radius: var(--look-corner-cover);
+      outline-offset: 4px;
     }
 
     @container page (width >= 600px) {
-      --cover-width: 10.5rem;
+      --cover-width: 10rem;
+      gap: var(--space-4) var(--space-5);
+      padding: var(--space-5);
     }
     /* With large letters no word would fit beside the cover. */
     @container page (width < 17rem) {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    /* In its corner, where the dots of every book are looked for. */
+    & > .library-more {
+      position: absolute;
+      inset-block-start: var(--space-1);
+      inset-inline-end: var(--space-1);
+    }
   }
 
-  /* Turned a little, as somebody lays down the book that they will take up again. */
   .library-continue-cover {
-    max-inline-size: min(10.5rem, 55cqi);
-    /* Beside a long title it stays at the top, where the first window shows it. */
+    inline-size: 100%;
+    max-inline-size: var(--cover-width);
+    /* Beside a long title it stays at the top. */
     align-self: start;
-    transform: rotate(-4deg);
 
-    /* Beside the words and the button. Both stand at the line between their two rows, so together in the middle of it. */
     @container page (width >= 22.5rem) {
       grid-row: span 2;
+    }
+    @container page (width < 17rem) {
+      --cover-width: 9rem;
+    }
+    @container page (width < 12rem) {
+      --cover-width: 6rem;
     }
   }
 
   .library-continue-words {
-    align-self: center;
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
     overflow-wrap: anywhere;
-
-    @container page (width >= 22.5rem) {
-      align-self: end;
-    }
 
     & > * {
       margin: 0;
     }
   }
 
-  /* On a narrow page it stands below the cover: beside it the longest word on the button would be broken in two. */
-  .library-continue-action {
-    grid-column: 1 / -1;
-    justify-self: start;
+  .library-continue-way {
+    display: grid;
+    gap: var(--space-3);
 
-    @container page (width >= 22.5rem) {
-      grid-column: 2;
+    /* On a narrow page below the cover: beside it the word on the button would be broken in two. */
+    @container page (width < 22.5rem) {
+      grid-column: 1 / -1;
     }
-    & > button {
+    & > .button {
+      padding-inline: var(--space-3);
       scroll-margin-block-end: var(--library-covered-height);
     }
   }
 
   .library-continue-kind,
   .library-continue-authors {
-    font-size: var(--text-small);
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--look-soft);
+    line-height: 1.3;
+  }
+  .library-continue-kind {
+    /* The dots stand beside it. */
+    padding-inline-end: 2rem;
   }
 
   .library-continue-title {
-    font: 900 calc(var(--text-lead) * 1.2) / 1.12 var(--look-title-font);
+    font: 900 var(--text-lead) / 1.12 var(--look-title-font);
     letter-spacing: var(--look-title-spacing);
     text-wrap: balance;
     hyphens: auto;
+    hyphenate-limit-chars: 14 5 4;
+
+    @container page (width >= 600px) {
+      font-size: 1.75rem;
+    }
   }
   .library-continue-title--long {
-    font-size: var(--text-body);
+    font-size: 1.0625rem;
     line-height: 1.2;
-  }
 
-  .library-continue-state {
-    max-inline-size: 9rem; /* so that the dots stand near the word */
-    margin-block-start: var(--space-1);
-    font-size: var(--text-lead);
-    font-weight: 800;
+    @container page (width >= 600px) {
+      font-size: var(--text-lead);
+    }
   }
 }

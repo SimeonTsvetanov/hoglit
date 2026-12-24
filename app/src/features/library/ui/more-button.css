@@ -1,43 +1,53 @@
-/* The line below a cover (more-button.tsx). */
+/* The three dots of a book (more-button.tsx). */
 @layer components {
   .library-more {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-1);
-    inline-size: 100%;
-    min-block-size: var(--size-target);
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target);
+    block-size: var(--size-target);
     padding: 0;
     border: 0;
-    border-radius: var(--space-1);
+    border-radius: 50%;
     background: none;
-    color: inherit;
-    font: inherit;
-    text-align: start;
+    color: var(--look-ink);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     scroll-margin-block-end: var(--library-covered-height);
 
-    &:active {
-      transform: scale(0.95);
-    }
-
     &:focus-visible {
       outline: 3px solid var(--look-ink);
-      outline-offset: 2px;
-    }
-
-    & > span {
-      min-inline-size: 0;
-      overflow-wrap: anywhere;
+      outline-offset: -2px;
     }
   }
 
-  .library-more-dots {
-    flex: none;
-    block-size: 1rem;
-    /* A little away from the edge, under the corner of the cover. */
-    margin-inline-end: var(--space-1);
-    fill: currentcolor;
+  /* A cover can have any colour: of two rings beside each other one is always seen. */
+  .library-more--on-cover:focus-visible {
+    outline: 3px solid var(--look-cover-read);
+    outline-offset: -3px;
+    box-shadow:
+      0 0 0 3px var(--look-cover-unread),
+      inset 0 0 0 6px var(--look-cover-unread);
+  }
+
+  .library-more-sign {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 50%;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      stroke-width: 3.5px;
+    }
+    .library-more:active > & {
+      transform: scale(0.85);
+    }
+    .library-more--on-cover > & {
+      background: var(--look-cover-unread);
+      color: var(--look-cover-read);
+    }
   }
 }

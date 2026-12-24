@@ -2,8 +2,8 @@
 // this file is the id of the module, so it goes with the module.
 import { makeMp3, packZip } from "@app/samples";
 import type { Locator, Page } from "@playwright/test";
-import { answersOn, pick, recording } from "../../support/given-files.ts";
-import { shelfOf, waitOutDoubleTap } from "../../support/open-book.ts";
+import { noteOn, pick, recording } from "../../support/given-files.ts";
+import { shelfOf } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 
 const playerOf = (page: Page): Locator => page.locator('[data-screen="full.player"]');
@@ -20,7 +20,7 @@ const CHAPTERS = [
 async function openRecording(page: Page): Promise<Locator> {
   await page.goto("/app/#main.shelf");
   await pick(page, CHAPTERS);
-  await expect(answersOn(shelfOf(page))).toHaveCount(1);
+  await expect(noteOn(shelfOf(page))).toBeVisible();
   await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
   const player = playerOf(page);
   await expect(player.getByRole("heading", { level: 1 })).toHaveText("The Sea");
@@ -50,8 +50,9 @@ test("three files are one book with three chapters, which plays, and goes on whe
 
   await player.getByRole("button", { name: "Close" }).click();
   const shelf = shelfOf(page);
-  await expect(shelf).toContainText("You are listening to");
+  await expect(shelf).toContainText("Now listening");
   await expect(shelf).toContainText(/7\d%/);
+  await expect(shelf).toContainText("1 min left");
   await shelf.getByRole("button", { name: "Continue" }).click();
   await expect(player).toContainText("Chapter 3 of 3");
   expect(Math.abs((await placeOf(page)) - place)).toBeLessThan(2);
@@ -132,9 +133,8 @@ test("an audiobook out of a ZIP is removed like any other book", async ({ page }
   await cover.click();
   await expect(playerOf(page)).toContainText("Chapter 1 of 2");
   await playerOf(page).getByRole("button", { name: "Close" }).click();
-  await shelf.getByRole("button", { name: "More" }).click();
-  const question = page.getByRole("alertdialog");
-  await waitOutDoubleTap(page);
-  await question.getByRole("button", { name: "Remove from the shelf" }).click();
+  await shelf.getByRole("button", { name: "More" }).press("Enter");
+  await page.getByRole("button", { name: "Remove from the shelf" }).press("Enter");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).press("Enter");
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
 });

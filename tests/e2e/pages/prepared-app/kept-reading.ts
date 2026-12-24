@@ -81,7 +81,7 @@ export function finishedBook(bookId: string, daysAgo: number): Cell {
 }
 
 /** A book that has left the shelf again: its title stays with what was read in it. */
-export function knownBook(id: string, title: string): readonly Cell[] {
+export function knownBook(id: string, title: string, isFinished = false): readonly Cell[] {
   return [
     cellOf(BOOK.name, {
       id,
@@ -90,7 +90,7 @@ export function knownBook(id: string, title: string): readonly Cell[] {
       authors: [],
       addedAt: 0,
       isOnShelf: false,
-      isFinished: false,
+      isFinished,
     }),
     cellOf(EDITION.name, {
       id: `${id}-edition`,

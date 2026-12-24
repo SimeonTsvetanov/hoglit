@@ -1889,3 +1889,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   app loads at once is one script instead of thirty (`FIRST_SCREEN` in app/vite.config.ts). · (1) nobody keeps a wardrobe of papers. (4) a decoder would weigh more than the rest;
   the name is right for the files that shops and libraries of fonts give. (5) four pieces are built at once. (6) 11 KB less at the first
   visit, and 5 KB less script on the first screen. Not checked: a phone, a screen reader, a WOFF2 in Safari or Firefox.
+- 2026-12-24 · The shelf of piece M. (1) The dots of a book open a sheet, `sheet.book`; only removing asks, in an alert of its own. (2)
+  "From the start" moves the place, and the farthest `to` of the sessions leads back: no new record. (3) A new book has no mark for the eye.
+  (4) When all went well an import says one short sentence. (5) A book marked as not finished leaves the number of finished books. (6) The
+  sheet and the question before the history is deleted are later parts. · (1) five things do not fit a question. (2) after "Delete my
+  reading history" there is no way back, and the row says so. (3) on a shelf of new books it would stand on every cover. (6) the first visit
+  had 2.6 KB too much.

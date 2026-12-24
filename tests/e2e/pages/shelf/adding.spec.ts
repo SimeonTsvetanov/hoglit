@@ -6,7 +6,14 @@ import { SOUND_BOOKS } from "@app/samples";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { dropFromOutside } from "../../support/outside-drag.ts";
 import { expect, test } from "../../support/test.ts";
-import { answersOn, type FileToPick, letter, pick, sample } from "../../support/given-files.ts";
+import {
+  answersOn,
+  type FileToPick,
+  letter,
+  noteOn,
+  pick,
+  sample,
+} from "../../support/given-files.ts";
 import { openShelf } from "./shelf.ts";
 
 /** Writes files to the disk, because only from there can they be dropped. Returns their paths. */
@@ -39,8 +46,10 @@ test("every picked sample stands on the shelf with its cover, also after a reloa
 }) => {
   const shelf = await openShelf(page);
   await pick(page, SOUND_BOOKS.map(sample));
-  await expect(answersOn(shelf)).toHaveCount(SOUND_BOOKS.length);
-  await expect(answersOn(shelf).getByText("On your shelf")).toHaveCount(SOUND_BOOKS.length);
+  await expect(noteOn(shelf)).toHaveText(`${String(SOUND_BOOKS.length)} books added`);
+  // They come into sight and light up, and nobody is asked for anything.
+  await expect(shelf.locator(".library-book--new")).toHaveCount(SOUND_BOOKS.length);
+  await expect(answersOn(shelf)).toHaveCount(0);
   await expectSamples(shelf);
   await expectSamples(await openShelf(page));
 });
@@ -59,30 +68,34 @@ test("dropped books stand there too, and the window says where to let go", async
   });
   await dropFromOutside(page, { paths }, page.locator("main"));
   await expect(page).toHaveTitle("Drop your books here, open, closed");
-  await expect(answersOn(shelf)).toHaveCount(SOUND_BOOKS.length);
+  await expect(noteOn(shelf)).toHaveText(`${String(SOUND_BOOKS.length)} books added`);
   await expectSamples(shelf);
 });
 
-test("each of several files gets its own answer, the refused one first", async ({ page }) => {
+test("only what is no new book gets an answer of its own, the refused file first", async ({
+  page,
+}) => {
   const shelf = await openShelf(page);
   const alice = sample("alice");
   await pick(page, [alice, letter(), alice]);
-  await expect(answersOn(shelf)).toHaveCount(3);
-  await expect(answersOn(shelf).nth(0)).toContainText("letter.txt");
-  await expect(answersOn(shelf).nth(0)).toContainText("The app cannot open this kind of file.");
-  await expect(answersOn(shelf).nth(1)).toContainText("Already on your shelf");
-  await expect(answersOn(shelf).nth(2)).toContainText("On your shelf");
+  const card = shelf.getByRole("region", { name: "1 book added" });
+  await expect(answersOn(card)).toHaveCount(2);
+  await expect(answersOn(card).nth(0)).toContainText("letter.txt");
+  await expect(answersOn(card).nth(0)).toContainText("The app cannot open this kind of file.");
+  // A book that is known is called by its title, and not by the name of its file.
+  await expect(answersOn(card).nth(1)).toContainText("Alice's Adventures in Wonderland");
+  await expect(answersOn(card).nth(1)).toContainText("Already on your shelf");
 
   // The panel around them says it all in its turn; an alert of its own would interrupt that, without the name of the file.
   await expect(shelf.getByRole("status").first()).toContainText("cannot open this kind of file");
   await expect(shelf.getByRole("alert")).toHaveCount(0);
 
-  await shelf.getByRole("button", { name: "Close" }).click();
-  await expect(answersOn(shelf)).toHaveCount(0);
+  await card.getByRole("button", { name: "Close" }).click();
+  await expect(card).toHaveCount(0);
   await expect(shelf.getByRole("button", { name: "Add" })).toBeFocused();
 });
 
-test("Stop ends the import after the file that is under way, and the panel stays to say so", async ({
+test("Stop ends the import after the book that is under way, and the note says so", async ({
   page,
 }) => {
   const shelf = await openShelf(page);
@@ -90,48 +103,43 @@ test("Stop ends the import after the file that is under way, and the panel stays
     window.shelfPage.holdImport();
   });
   await pick(page, [sample("alice"), sample("magi"), sample("walden-economy")]);
-  const panel = shelf.locator(".library-import");
-  await expect(panel).toContainText("1 of 3: alice.epub");
-  await expect(panel.locator("progress")).toHaveJSProperty("value", 0);
+  const line = shelf.locator(".library-adding");
+  await expect(line).toContainText("Adding 1 of 3");
+  await expect(line.locator("progress")).toHaveJSProperty("value", 0);
 
-  const stop = panel.getByRole("button", { name: "Stop" });
+  const stop = line.getByRole("button", { name: "Stop" });
   await stop.click();
-  await expect(panel).toContainText("It stops after this file.");
+  await expect(line).toContainText("Stops after this one.");
   await expect(stop).toHaveAttribute("aria-disabled", "true");
 
   await page.evaluate(() => {
     window.shelfPage.releaseImport();
   });
-  await expect(panel).toContainText("Files without an answer: 2.");
-  await expect(answersOn(shelf)).toHaveCount(1);
-  await expect(panel).not.toHaveCSS("animation-name", "library-leave");
+  await expect(noteOn(shelf)).toHaveText("Stopped. 1 book added");
+  await expect(answersOn(shelf)).toHaveCount(0);
 });
 
-test("answers without a question leave by themselves, but not while somebody points at them", async ({
+test("the note leaves by itself after two and a half seconds, but not while somebody points at it", async ({
   page,
 }) => {
   const shelf = await openShelf(page);
   await pick(page, [sample("alice")]);
-  await expect(answersOn(shelf)).toHaveCount(1);
-  const panel = shelf.locator(".library-import");
-  // The panel rises when the import begins. When the book is there before that has ended, its end is told to the answers.
-  await panel.evaluate((element) => {
-    // Not `dispatchEvent` of Playwright: it sends a plain event, and the name of the animation is lost.
-    const animationName = "library-rise";
-    element.dispatchEvent(new AnimationEvent("animationend", { animationName, bubbles: true }));
-  });
-  await expect(answersOn(shelf)).toHaveCount(1);
+  const note = noteOn(shelf);
+  await expect(note).toHaveText("1 book added");
   const finish = () =>
-    panel.evaluate((element) => {
-      const [leaving] = element.getAnimations();
+    note.evaluate((element) => {
+      const leaving = element
+        .getAnimations()
+        .find((one) => one instanceof CSSAnimation && one.animationName === "library-leave");
+      const seconds = Number(leaving?.effect?.getComputedTiming().duration) / 1000;
       if (leaving?.playState === "running") leaving.finish();
-      return leaving?.playState;
+      return `${String(leaving?.playState)}, ${String(seconds)} s`;
     });
-  await panel.hover();
-  await expect.poll(finish).toBe("paused");
+  await note.hover();
+  await expect.poll(finish).toBe("paused, 2.5 s");
   await page.mouse.move(0, 0);
-  await expect.poll(finish).toBe("finished");
-  await expect(answersOn(shelf)).toHaveCount(0);
+  await expect.poll(finish).toBe("finished, 2.5 s");
+  await expect(note).toHaveCount(0);
 });
 
 test("a drop on Settings brings the shelf with the answers to the top", async ({

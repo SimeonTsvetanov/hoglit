@@ -8,15 +8,16 @@ import "./book-cover.css";
 /** The book, and what `useCoverPicture` returned for it. */
 interface BookCoverProps extends ReturnType<typeof useCoverPicture> {
   readonly book: ShelfBook;
+  /** What stands on the cover, such as its marks. */
+  readonly children?: ReactNode;
 }
 
 /**
- * Draws the cover, and along its lower edge how far the book is read. It is as wide as the box it stands in.
+ * Draws the cover. It is as wide as the box it stands in.
  *
  * It is made of spans only, because it can stand in a button (cover-button.tsx), and HTML allows no blocks there.
  */
-export function BookCover({ book, picture, box, giveUp }: BookCoverProps): ReactNode {
-  const { reading } = book;
+export function BookCover({ book, children, picture, box, giveUp }: BookCoverProps): ReactNode {
   const name = fullNameOf(book);
   return (
     <span className="library-cover" ref={box}>
@@ -28,15 +29,7 @@ export function BookCover({ book, picture, box, giveUp }: BookCoverProps): React
       {typeof picture === "object" && (
         <PictureCover address={picture.address} name={name} giveUp={giveUp} />
       )}
-      {reading.state === "started" && reading.percent !== undefined && (
-        // Hidden from a screen reader, which finds the same number in words beside the cover.
-        <progress
-          className="library-cover-read"
-          value={reading.percent}
-          max={100}
-          aria-hidden="true"
-        />
-      )}
+      {children}
     </span>
   );
 }

@@ -124,32 +124,18 @@
   .library-drawn-title--small {
     font-size: max(0.875rem, 11cqi);
   }
+  /* On the smallest covers a word of ten letters has to find its line too. */
+  .library-drawn-title--small {
+    @container library-cover (width < 6.25rem) {
+      font-size: 0.75rem;
+    }
+    @container library-cover (width < 5rem) {
+      font-size: 0.625rem;
+    }
+  }
   .library-drawn-authors {
     font-size: max(0.75rem, 9cqi);
     font-weight: 700;
     line-height: 1.15;
-  }
-
-  .library-cover-read {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    inline-size: 100%;
-    block-size: 5px;
-    appearance: none;
-    border: 0;
-    background: var(--look-cover-unread);
-    /* It ends where the corners of the cover end. The height above it only makes room for their curve. */
-    clip-path: inset(-2rem 0 0 round var(--look-corner-cover));
-
-    &::-webkit-progress-bar {
-      background: var(--look-cover-unread);
-    }
-    &::-webkit-progress-value {
-      background: var(--look-cover-read);
-    }
-    &::-moz-progress-bar {
-      background: var(--look-cover-read);
-    }
   }
 }

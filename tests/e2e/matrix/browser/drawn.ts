@@ -68,6 +68,18 @@ export function isDrawn(element: Element): boolean {
   );
 }
 
+/**
+ * Says whether a line lies below the last one that a shortened text shows. An element says with `data-shortened` that its text
+ * is cut on purpose and stands whole elsewhere: the lines after the cut are for nobody.
+ */
+function isCutOnPurpose(element: Element, { top, height }: DOMRect): boolean {
+  const holder = element.closest("[data-shortened]");
+  return (
+    holder !== null &&
+    [element, holder].some((one) => top + height / 2 > one.getBoundingClientRect().bottom)
+  );
+}
+
 /** Lists the lines of text on a screen. A text that wraps is several lines, each with a box of its own. */
 export function linesOf(screen: Element): readonly Drawn[] {
   const lines: Drawn[] = [];
@@ -78,9 +90,9 @@ export function linesOf(screen: Element): readonly Drawn[] {
     if (element === null || text === "" || !isDrawn(element)) continue;
     const range = document.createRange();
     range.selectNodeContents(walker.currentNode);
-    for (const [index, { width }] of [...range.getClientRects()].entries()) {
+    for (const [index, line] of [...range.getClientRects()].entries()) {
       // A space at the end of a line can have a box without a width.
-      if (width === 0) continue;
+      if (line.width === 0 || isCutOnPurpose(element, line)) continue;
       const box = (): DOMRect => range.getClientRects()[index] ?? new DOMRect();
       lines.push({ kind: "line", element, name: quote(text), box });
     }

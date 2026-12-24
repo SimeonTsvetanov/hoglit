@@ -47,6 +47,30 @@ test("closed, killed and opened again, the book begins with the same sentence", 
   await expectPlaceOf(page, words);
 });
 
+test("From the start opens the first page, and the sheet of the book leads back to the place", async ({
+  page,
+}) => {
+  await openBook(page);
+  const first = await wordsOn(page);
+  const words = await turnForward(page, 9);
+  const openSheet = async (): Promise<void> => {
+    await page.goBack();
+    await expect(readerOf(page)).toHaveCount(0);
+    await shelfOf(page).getByRole("button", { name: "More" }).press("Enter");
+  };
+  const row = (name: RegExp) =>
+    page.locator('[data-screen="sheet.book"]').getByRole("button", { name });
+  await openSheet();
+  await row(/^From the start.*You can come back to \d+%/).press("Enter");
+  await waitForPage(page);
+  expect(await wordsOn(page)).toBe(first);
+
+  await openSheet();
+  await row(/^Back to \d+%/).press("Enter");
+  await waitForPage(page);
+  await expectPlaceOf(page, words);
+});
+
 test("a page that is loaded again while a book is open, as for a new version, comes back to the same sentence", async ({
   page,
 }) => {

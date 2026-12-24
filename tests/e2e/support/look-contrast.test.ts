@@ -132,6 +132,13 @@ describe.each(LOOKS)("every text of %s can be read", (look) => {
     }
   });
 
+  it("the words of danger, on their button and on a row of a sheet", () => {
+    const row = underPaint(look, "--look-alt-on-panel", groundsIn(look, "--look-panel"));
+    const button = groundsIn(look, "--look-danger");
+    expect(lowestContrast(look, "--look-on-danger", button)).toBeGreaterThanOrEqual(NEEDED);
+    expect(lowestContrast(look, "--look-danger-on-panel", row)).toBeGreaterThanOrEqual(NEEDED);
+  });
+
   it("the words on the main button", () => {
     expect(
       lowestContrast(look, "--look-on-main", groundsIn(look, "--look-main")),

@@ -84,6 +84,8 @@ function findCover({ element, kind }: Drawn, point: DOMPoint): string | undefine
   const cover = above.find((one) => {
     // What a control holds is its own label, and what a page holds is the book. For a text, whatever lies over it is foreign.
     if (kind !== "line" && element.contains(one)) return false;
+    // The dots of a book lie in the corner of its cover, which stays a button all around them. Over a text they would be foreign.
+    if (kind === "control" && one.closest("[data-in-corner]") !== null) return false;
     // Something that comes twice stands below with its box and above with its ::before or ::after alone.
     return stack.lastIndexOf(one) > own ? paintsAround(one) : paintsAt(one, point);
   });

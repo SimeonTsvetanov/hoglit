@@ -59,7 +59,7 @@ export const EVENTS = {
   "book.added": describeEvent<{ bookId: string }>("A file was imported or downloaded"),
   "book.removed": describeEvent<{ bookId: string }>("A book left the library"),
   "book.finished": describeEvent<{ bookId: string }>(
-    "A book was read or heard to its end, not skipped or jumped to",
+    "A book was read or heard to its end, not skipped or jumped to, or the reader says that it is finished",
   ),
   "position.changed": describeEvent<{
     /** The edition whose place moved. The new `Locator` is in the place record of this edition. */

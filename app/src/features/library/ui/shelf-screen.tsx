@@ -2,11 +2,13 @@
 import { type ReactNode, useRef } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
 import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
-import { Button, Water } from "../../../shell/look/index.ts";
+import { Button, Icon, IconButton, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
+import { findBook } from "../arrange-shelf.ts";
 import { type CanOpen, useCanOpen } from "../open-book.ts";
 import { useBookImport } from "../use-book-import.ts";
+import { useNewBooks } from "../use-new-books.ts";
 import { useSearch } from "../use-search.ts";
 import { useShelf } from "../use-shelf.ts";
 import { useShowBook } from "../use-show-book.ts";
@@ -33,16 +35,18 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const focusAdd = (): void => add.current?.focus();
   const showBook = useShowBook();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
+  const newBooks = useNewBooks(imported);
   return (
     <Screen title={say("shelf.title")} beside={<CompanionCorner slot="shelf.companion" />}>
       <Water>
         <div className="library-shelf">
-          <Books view={view} context={context} canImport={canImport} canOpen={canOpen} />
+          <Books {...{ view, context, canImport, canOpen, newBooks }} />
         </div>
         <div className="library-foot" ref={foot}>
           <div className="library-news">
             <ImportPanel
               view={imported}
+              titleOf={(bookId) => titleOn(view, bookId)}
               onStop={stop}
               onClose={() => {
                 close();
@@ -60,16 +64,18 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
             {canImport && (
               // A screen has one main button, and to go on reading comes before adding.
               <Button ref={add} kind={hasContinue ? "plain" : "main"} onClick={pick}>
+                <Icon name="add" />
                 {say("shelf.add")}
               </Button>
             )}
-            <Button
+            <IconButton
+              icon="menu"
+              label={say("shelf.menu")}
+              isLarge
               onClick={() => {
                 openScreen("sheet.menu");
               }}
-            >
-              {say("shelf.menu")}
-            </Button>
+            />
           </div>
         </div>
       </Water>
@@ -78,13 +84,17 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   );
 }
 
+const titleOn = (view: ShelfView, bookId: string): string | undefined =>
+  view.state === "read" ? findBook(view.shelf, bookId)?.title : undefined;
+
 interface BooksProps extends PartProps {
   readonly view: ShelfView;
   readonly canImport: boolean;
   readonly canOpen: CanOpen;
+  readonly newBooks: ReadonlySet<string>;
 }
 
-function Books({ view, context, canImport, canOpen }: BooksProps): ReactNode {
+function Books({ view, context, canImport, canOpen, newBooks }: BooksProps): ReactNode {
   const say = useWords(libraryWords);
   const search = useSearch(view);
   // The storage answers within a moment, and "no books" would be untrue until then.
@@ -110,7 +120,7 @@ function Books({ view, context, canImport, canOpen }: BooksProps): ReactNode {
           canOpen={canOpen(toContinue)}
         />
       )}
-      <BookGrid books={found ?? others} context={context} canOpen={canOpen} />
+      <BookGrid books={found ?? others} {...{ context, canOpen, newBooks }} />
       {isEmpty && found === undefined && <EmptyShelf canImport={canImport} />}
     </>
   );

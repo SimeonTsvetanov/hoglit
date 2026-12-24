@@ -11,6 +11,8 @@ export type Reading =
       readonly state: "started";
       /** From 1 to 99. Missing while nobody has counted the text of the book: the shelf shows no guess. */
       readonly percent?: number | undefined;
+      /** How long a recording still plays from here at its own speed. Missing for a text. */
+      readonly secondsLeft?: number | undefined;
     }
   | { readonly state: "finished" };
 
@@ -92,6 +94,10 @@ export function keepUnchanged({ toContinue, others }: Shelf, before: Shelf): She
   return { toContinue: toContinue && keep(toContinue), others: others.map(keep) };
 }
 
+/** Returns one book of the shelf, or `undefined` when it does not stand there. */
+export const findBook = ({ toContinue, others }: Shelf, bookId: string): ShelfBook | undefined =>
+  toContinue?.id === bookId ? toContinue : others.find(({ id }) => id === bookId);
+
 const listBooks = ({ toContinue, others }: Shelf): readonly ShelfBook[] =>
   toContinue === undefined ? others : [toContinue, ...others];
 
@@ -120,11 +126,19 @@ function findLastPlaces(
 function describeReading({ isFinished }: Book, last: LastPlace | undefined): Reading {
   if (isFinished) return { state: "finished" };
   if (last === undefined) return { state: "new" };
-  return { state: "started", percent: measurePercent(last) };
+  const { edition, place } = last;
+  const { recording } = edition;
+  return {
+    state: "started",
+    percent: percentAt(edition, place.locator),
+    ...(recording && {
+      secondsLeft: Math.max(0, recording.seconds - (place.locator.secondsBefore ?? 0)),
+    }),
+  };
 }
 
 /** Returns how much of a text or a recording lies before a place, or `undefined` when nobody has counted the text. */
-function measurePercent({ edition, place: { locator } }: LastPlace): number | undefined {
+export function percentAt(edition: Edition, locator: Place["locator"]): number | undefined {
   const percent =
     edition.recording === undefined
       ? percentOfText(edition.outline, locator)

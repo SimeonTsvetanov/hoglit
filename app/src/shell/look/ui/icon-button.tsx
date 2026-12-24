@@ -9,6 +9,8 @@ interface IconButtonProps extends Omit<
   readonly icon: IconName;
   /** What a screen reader says, and what shows when a mouse rests on it. */
   readonly label: string;
+  /** `true` for one that stands beside a `Button`: as high as that. */
+  readonly isLarge?: boolean;
 }
 
 /**
@@ -17,9 +19,15 @@ interface IconButtonProps extends Omit<
  * @example
  * <IconButton icon="close" label={say("close")} onClick={close} />
  */
-export function IconButton({ icon, label, ...own }: IconButtonProps): ReactNode {
+export function IconButton({ icon, label, isLarge = false, ...own }: IconButtonProps): ReactNode {
   return (
-    <button {...own} type="button" className="icon-button" aria-label={label} title={label}>
+    <button
+      {...own}
+      type="button"
+      className={`icon-button${isLarge ? " icon-button--large" : ""}`}
+      aria-label={label}
+      title={label}
+    >
       <Icon name={icon} />
     </button>
   );

@@ -44,10 +44,11 @@ for (const reader of [
     section: "Privacy",
     open: "Delete my reading history",
     title: "Delete your reading history?",
-    goes: "This deletes the hours, the days, what you read and when",
+    goes: "Your hours, your days, what you read and when, and everything about books",
     books:
       "The books on your shelf stay, each with its place, when it was last read and whether it is finished.",
     sums: "The hedgehog keeps its level, and of the days only their number stays, without dates.",
+    stays: "What stays?",
     cancel: "Cancel",
     delete: "Delete",
     done: "Your reading history is deleted.",
@@ -60,6 +61,7 @@ for (const reader of [
     goes: "Изтриват се часовете, дните, какво и кога е четено",
     books: "Книгите на рафта остават, всяка с мястото, до което е стигнато",
     sums: "Таралежът запазва нивото си, а от дните остава само броят им, без дати.",
+    stays: "Какво остава?",
     cancel: "Отказ",
     delete: "Изтрий",
     done: "Историята на четенето ти е изтрита.",
@@ -76,11 +78,14 @@ for (const reader of [
       await open.click();
       await expect(question(page)).toHaveAccessibleName(reader.title);
       await expect(question(page)).toContainText(reader.goes);
-      await expect(question(page)).toContainText(reader.books);
-      await expect(question(page)).toContainText(reader.sums);
       // The first button leaves everything as it is.
       await expect(question(page).getByRole("button", { name: reader.cancel })).toBeFocused();
-      await page.keyboard.press("Enter");
+      // What stays is there for who asks.
+      await expect(question(page).getByText(reader.books)).toBeHidden();
+      await question(page).getByText(reader.stays).click();
+      await expect(question(page).getByText(reader.books)).toBeVisible();
+      await expect(question(page)).toContainText(reader.sums);
+      await question(page).getByRole("button", { name: reader.cancel }).click();
       await expect(question(page)).toHaveCount(0);
       expect(await isKept(page)).toBe(true);
       await expect(section.getByRole("status")).toBeEmpty();

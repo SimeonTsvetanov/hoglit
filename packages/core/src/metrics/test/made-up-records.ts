@@ -61,7 +61,12 @@ export function finished(bookId: string, day = TODAY): Stored<Fact> {
 
 /** Returns all records of a reader who has the books "alice" and "walden", with whatever is said differently. */
 export function recordsWith(other: Partial<ReadingRecords> = {}): ReadingRecords {
-  const book = { version: 4, authors: [], addedAt: 0, isOnShelf: true, isFinished: false };
+  const book = { version: 4, authors: [], addedAt: 0, isOnShelf: true };
+  // As the library keeps it: a book is finished from the moment its fact is written.
+  const isFinished = (id: string): boolean =>
+    other.facts?.some(
+      ({ what, details }) => what === "book.finished" && details["bookId"] === id,
+    ) ?? false;
   const outline = {
     countingRule: 1,
     chapters: [{ characters: 10_000, words: 2_380 }],
@@ -72,8 +77,8 @@ export function recordsWith(other: Partial<ReadingRecords> = {}): ReadingRecords
     sessions: [],
     facts: [],
     books: [
-      { ...book, id: "alice", title: "Alice" },
-      { ...book, id: "walden", title: "Walden" },
+      { ...book, id: "alice", title: "Alice", isFinished: isFinished("alice") },
+      { ...book, id: "walden", title: "Walden", isFinished: isFinished("walden") },
     ],
     editions: [
       { ...edition, id: "alice-epub", bookId: "alice" },

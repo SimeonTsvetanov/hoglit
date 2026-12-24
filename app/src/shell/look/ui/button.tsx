@@ -2,8 +2,11 @@
 import type { ComponentProps, ReactNode } from "react";
 
 interface ButtonProps extends Omit<ComponentProps<"button">, "className" | "style" | "type"> {
-  /** `"main"`: the one thing most readers want on this screen. A screen has at most one. */
-  readonly kind?: "main" | "plain";
+  /**
+   * `"main"`: the one thing most readers want on this screen. A screen has at most one. `"danger"`: it deletes something, and
+   * stands only in the alert that has asked first.
+   */
+  readonly kind?: "main" | "plain" | "danger";
 }
 
 /**

@@ -19,6 +19,8 @@ export type ImportView =
       readonly answers: readonly ImportAnswer[];
       /** How many files got none, because the reader has stopped it or the app made a mistake. */
       readonly unanswered: number;
+      /** The reader has pressed Stop, so files without an answer are no surprise. */
+      readonly wasStopped: boolean;
     };
 
 /** Brings files to the shelf and remembers what became of each until the reader has seen it. */
@@ -92,9 +94,10 @@ export function createBookImport(context: ModuleContext): BookImport {
       joined.runningCount -= 1;
       if (joined.runningCount > 0) return;
       batch = undefined;
-      const { answers, givenCount } = joined;
+      const { answers, givenCount, stopper } = joined;
       const answered = answers.reduce((sum, { fileCount = 1 }) => sum + fileCount, 0);
-      show({ state: "done", answers, unanswered: givenCount - answered });
+      const unanswered = givenCount - answered;
+      show({ state: "done", answers, unanswered, wasStopped: stopper.signal.aborted });
     },
     stop: () => {
       if (batch === undefined || view.state !== "running") return;

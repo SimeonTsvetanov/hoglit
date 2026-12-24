@@ -21,6 +21,12 @@ const PLAYER_SCREENS: ReadonlyMap<ScreenName, RegExp | undefined> = new Map([
   ["sheet.sleep", /^(Sleep timer|Таймер за сън)/],
 ]);
 
+/** The screens of one book over the shelf, each with the button on the sheet of the book that leads there. */
+const BOOK_SHEETS: ReadonlyMap<ScreenName, RegExp | undefined> = new Map([
+  ["sheet.book", undefined],
+  ["alert.remove-book", /^(Remove from the shelf|Махни от рафта)$/],
+]);
+
 /** Which screen, and of which page. */
 interface Destination {
   /** The address of the app, up to the `#`: `/` as it ships, `/app/` with every module awake. */
@@ -42,6 +48,13 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
         .first()
         .click();
     }
+  } else if (BOOK_SHEETS.has(name)) {
+    await page.goto(`${app}#main.shelf`);
+    await addPreparedBook(page);
+    await page.locator(".library-more").click();
+    const button = BOOK_SHEETS.get(name);
+    const sheet = page.locator('[data-screen="sheet.book"]');
+    if (button) await sheet.getByRole("button", { name: button }).click();
   } else if (needsBook(name)) {
     await page.goto(`${app}#main.shelf`);
     await (await addPreparedBook(page)).click();
@@ -77,7 +90,7 @@ async function addPreparedRecording(page: Page): Promise<Locator> {
 async function addFile(page: Page, file: FileToPick): Promise<void> {
   await pick(page, [file]);
   // The answer leaves by itself after some seconds. Nobody has to wait for that, and it would move the cover below it.
-  const answer = page.locator(".library-import--leaves");
+  const answer = page.locator(".library-added");
   await answer.evaluate((element) => {
     for (const animation of element.getAnimations()) animation.finish();
   });

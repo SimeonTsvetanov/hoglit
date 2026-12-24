@@ -48,4 +48,10 @@
       border: 1px solid ButtonText;
     }
   }
+
+  .icon-button--large {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    box-shadow: var(--look-shadow-alt);
+  }
 }

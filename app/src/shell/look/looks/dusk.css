@@ -28,6 +28,12 @@
     --look-shadow-main:
       inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 16px 26px -12px rgba(40, 6, 30, 0.6);
 
+    /* What deletes: the ground of its button in an alert and the word on it, and the ink of a quiet row on a panel. Ours: the
+       drawings have none. */
+    --look-danger: #ff9a8f;
+    --look-on-danger: #2a0d1c;
+    --look-danger-on-panel: #ffaea5;
+
     /* What can be pressed, and what carries a note. Separated by light and shadow, never by a line. */
     --look-alt: rgba(255, 255, 255, 0.16);
     --look-shadow-alt:

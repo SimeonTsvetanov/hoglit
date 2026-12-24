@@ -190,25 +190,32 @@ function collectFailures(lists: readonly RecordList<unknown>[]): readonly Failur
   return [...byCode.values()];
 }
 
-/** The shelves that are drawn now: one, or none while the app starts. */
-const drawnShelves = new Set<ShelfStore>();
+/** The shelves that are drawn now, one or none while the app starts, and how many components draw from each. */
+const drawnShelves = new Map<ShelfStore, number>();
 
 /** Lets a shelf hear of changes for as long as it is drawn. Returns the function that ends it. */
 export function followChanges(shelf: ShelfStore): () => void {
-  drawnShelves.add(shelf);
+  drawnShelves.set(shelf, (drawnShelves.get(shelf) ?? 0) + 1);
   return () => {
-    drawnShelves.delete(shelf);
+    const left = (drawnShelves.get(shelf) ?? 1) - 1;
+    if (left === 0) drawnShelves.delete(shelf);
+    else drawnShelves.set(shelf, left);
   };
+}
+
+/** Returns a shelf that is drawn already, so that a sheet above it has its books at once and reads nothing twice. */
+export function findDrawnShelf(): ShelfStore | undefined {
+  return drawnShelves.keys().next().value;
 }
 
 /** Tells every drawn shelf of a change, and waits until each has read it. */
 export async function tellShelves(change: (shelf: ShelfStore) => Promise<void>): Promise<void> {
-  await Promise.all([...drawnShelves].map(change));
+  await Promise.all([...drawnShelves.keys()].map(change));
 }
 
 /** Takes a book out of sight on every shelf, or shows it again. Nothing is stored. */
 export function hideBook(bookId: string, isHidden: boolean): void {
   if (isHidden) hiddenBooks.add(bookId);
   else hiddenBooks.delete(bookId);
-  for (const shelf of drawnShelves) shelf.rearrange();
+  for (const shelf of drawnShelves.keys()) shelf.rearrange();
 }

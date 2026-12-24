@@ -40,7 +40,7 @@ the storage step.
 | `file` | state | the fingerprint of its bytes, so also the id of its edition | `core.library`, W1-10 | `shell.import`, only after every byte is kept |
 | `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-15 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
 | `persistenceRequest` | state | `app`: there is one | `shell.import`, W1-15 | `shell.import` after an import, before it asks the browser to promise that it keeps the data |
-| `place` | state | the id of the edition: one place for each | `core.locator`, W1-16 | `feature.reader` after a turn by the reader |
+| `place` | state | the id of the edition: one place for each | `core.locator`, W1-16 | `feature.reader` after a turn by the reader, `feature.library` for "From the start" and back |
 | `unshownBook` | state | a random id for each opening, so that one of two at once does not remove the mark of the other | `feature.reader`, W1-28 | `feature.reader` before it opens a book; removed when the first page is shown, or the reader was told why not |
 | `openSession` | state | the random id that the session will have | `core.sessions`, W1-22 | `shell.recorder` at the start, then every 30 seconds; removed when the session is closed |
 | `session` | **fact** | the same id: closing it twice adds it once | `core.sessions`, W1-22 | `shell.recorder` when the session ends, or at the next start after a crash |
@@ -614,7 +614,7 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 - **Undo needs no record.** Nothing is written until its six seconds are over, so a kill leaves the book whole. When the
   same file is added again, `isOnShelf` becomes yes and `addedAt` is new; everything else is found by its id.
 - **All 24 numbers are the same after a book was removed,** because everything they come from stays, the outline too.
-- **A finished book stays finished,** because `isFinished` is no fact. Read again after a deletion, it counts as started
+- **A finished book stays finished,** because `isFinished` is no fact. A reader can say "finished" and "not finished" by hand too. Read again after a deletion, it counts as started
   and never as abandoned. `books.finished` does not count it and `book.daysToFinish` has no answer, because
   `book.finished` is not sent a second time.
 - **The list of facts that stay is the short one.** A fact that a later wave invents goes with the history unless its task

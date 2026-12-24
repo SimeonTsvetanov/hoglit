@@ -23,7 +23,7 @@ export const featureLibrary = defineModule({
     "shell.words",
   ],
   switchedOff: "never",
-  emits: ["book.removed"],
+  emits: ["book.removed", "book.finished", "position.changed"],
   hears: {
     "book.added": () => import("./hear-events.ts").then((file) => file.showNewBook),
     "position.changed": () => import("./hear-events.ts").then((file) => file.showNewPlace),
@@ -32,7 +32,8 @@ export const featureLibrary = defineModule({
   slots: {
     "main.shelf": () => import("./ui/shelf-screen.tsx").then((file) => file.ShelfScreen),
     "sheet.menu": () => import("./ui/menu-sheet.tsx").then((file) => file.MenuSheet),
-    "alert.book": () => import("./ui/book-alert.tsx").then((file) => file.BookAlert),
+    "sheet.book": () => import("./ui/book-sheet.tsx").then((file) => file.BookSheet),
+    "alert.remove-book": () => import("./ui/removal-alert.tsx").then((file) => file.RemovalAlert),
     "app.has-book": () => import("./has-book.ts").then((file) => file.hasBook),
   },
   settings: {

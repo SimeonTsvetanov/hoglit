@@ -1,7 +1,7 @@
 // The sound goes on while the reader looks around, and the bar shows it. The name of this file is the id of the module, so it
 // goes with the module.
 import type { Locator, Page } from "@playwright/test";
-import { answersOn, pick, recording, sample } from "../../support/given-files.ts";
+import { pick, recording, sample } from "../../support/given-files.ts";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { shelfOf, waitOutDoubleTap } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
@@ -18,8 +18,7 @@ const CHAPTERS = [
 async function openPlayer(page: Page): Promise<Locator> {
   await page.goto("/app/#main.shelf");
   await pick(page, [...CHAPTERS, sample("alice")]);
-  await expect(answersOn(shelfOf(page))).toHaveCount(2);
-  await shelfOf(page).getByRole("button", { name: "Close" }).click();
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(2);
   await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
   await expect(playerOf(page).getByRole("button", { name: "Play" })).toBeVisible();
   return playerOf(page);

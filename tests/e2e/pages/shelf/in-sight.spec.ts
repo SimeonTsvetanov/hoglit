@@ -6,7 +6,7 @@ import { SOUND_BOOKS } from "@app/samples";
 import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
 import { expect, test } from "../../support/test.ts";
 import { PHONE, setWindow } from "../../support/windows.ts";
-import { answersOn, letter, pick, sample } from "../../support/given-files.ts";
+import { answersOn, letter, noteOn, pick, sample } from "../../support/given-files.ts";
 import { type BookToPut, fillShelf, openShelf } from "./shelf.ts";
 
 const LONG_TITLE =
@@ -33,7 +33,7 @@ test("Show leads to a book with its state, however many answers there were", asy
   const shelf = await fillShelf(page, MANY_BOOKS);
   const known = SOUND_BOOKS.map(sample);
   await pick(page, known);
-  await expect(answersOn(shelf)).toHaveCount(known.length);
+  await expect(noteOn(shelf)).toBeVisible();
   const alice = shelf.locator("li[data-book]", { hasText: "Alice's Adventures" });
   await page.evaluate(
     (id) => window.shelfPage.read(id, 0.42),
@@ -47,7 +47,7 @@ test("Show leads to a book with its state, however many answers there were", asy
 
   await pick(page, [...known, ...REFUSED]);
   await expect(answersOn(shelf)).toHaveCount(known.length + REFUSED.length);
-  const answer = answersOn(shelf).filter({ hasText: "alice.epub" });
+  const answer = answersOn(shelf).filter({ hasText: "Alice's Adventures" });
   await answer.getByRole("button", { name: "Show" }).click();
   await expect(alice).toBeFocused();
   expect(await isInSight(alice)).toBe(true);
@@ -59,7 +59,7 @@ test("whatever the Tab key reaches stands above the buttons, and above the answe
 }) => {
   await setWindow(page, PHONE);
   const shelf = await fillShelf(page, MANY_BOOKS);
-  const stops = shelf.locator("[data-book]").locator("button, summary");
+  const stops = shelf.locator("[data-book]").locator("button");
   const expectAllInSight = async (): Promise<void> => {
     for (const [place, stop] of (await stops.all()).entries()) {
       // Another module may have a button above the books, so the way begins at the first of them.

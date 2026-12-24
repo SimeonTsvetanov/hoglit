@@ -21,7 +21,12 @@
     padding: var(--space-5) min(var(--space-5), 7.5cqi);
     border-radius: var(--look-corner-panel);
     background: var(--look-panel);
+    box-shadow: var(--look-shadow-cover);
     overflow-wrap: anywhere;
+    animation: alert-appear var(--look-time-short) var(--look-ease-press) both;
+
+    /* A button lies on the panel here, and not on the ground. */
+    --look-alt: var(--look-alt-on-panel);
   }
 
   .alert-title {
@@ -44,5 +49,12 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     gap: var(--space-3);
     margin-block-start: var(--space-2);
+  }
+}
+
+@keyframes alert-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
   }
 }

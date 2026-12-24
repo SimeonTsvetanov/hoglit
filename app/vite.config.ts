@@ -89,6 +89,9 @@ export default defineConfig({
     addSecurityPolicy(),
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/privacy\// }),
+    // The sheet of a book and its question: nobody needs them before there is a book.
+    keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
+    keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
     ...READING_FONTS,
     ...OWN_PAGES,

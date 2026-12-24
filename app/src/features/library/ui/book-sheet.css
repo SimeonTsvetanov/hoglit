@@ -1,0 +1,113 @@
+/* The sheet of a book (book-sheet.tsx) and its rows (book-rows.tsx). */
+@layer components {
+  .library-sheet {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .library-sheet-missing {
+    margin: 0;
+  }
+
+  .library-sheet-book {
+    display: grid;
+    grid-template-columns: min(6.5rem, 34cqi) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .library-sheet-words {
+    display: grid;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+
+    & > p {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--look-soft);
+    }
+    & > .library-sheet-authors {
+      font-size: var(--text-small);
+      font-weight: 700;
+      color: var(--look-ink);
+    }
+  }
+
+  /* One plate for what belongs together, as in the menu. */
+  .library-rows {
+    display: grid;
+    padding: var(--space-1);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt-on-panel);
+  }
+
+  .library-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+    border: 0;
+    border-radius: calc(var(--look-corner-panel) - var(--space-1));
+    background: none;
+    color: var(--look-ink);
+    font: 750 var(--text-body) / 1.25 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--look-alt-on-panel);
+      }
+    }
+    &:active {
+      background: var(--look-alt-on-panel);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+    .library-rows--danger > & {
+      color: var(--look-danger-on-panel);
+      /* On a second layer of the ground its colour could not be read: a press makes it smaller instead. */
+      background: none;
+      transition: scale var(--look-time-short) var(--look-ease-press);
+
+      &:active {
+        scale: 0.97;
+      }
+    }
+  }
+
+  .library-row-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 0.875rem;
+
+    & > .icon {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
+    }
+  }
+  .library-row-icon--main {
+    background: var(--look-main);
+    color: var(--look-on-main);
+  }
+
+  .library-row-words {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .library-row-note {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}

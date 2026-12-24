@@ -11,7 +11,7 @@ const months = (page: Page): Locator => page.locator('[data-screen="main.stats"]
 const titleOf = (page: Page): Locator => months(page).getByRole("heading", { level: 1 });
 
 const DECEMBER: readonly Cell[] = [
-  ...knownBook("alice", "Под игото"),
+  ...knownBook("alice", "Под игото", true),
   ...knownBook("walden", "Уолдън"),
   readFor(30, 0),
   readFor(24, 1),

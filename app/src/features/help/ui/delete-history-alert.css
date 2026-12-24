@@ -1,0 +1,37 @@
+/* The question before the reading history is deleted (delete-history-alert.tsx). */
+@layer components {
+  .help-stays {
+    & > summary {
+      justify-content: center;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-block-size: var(--size-target);
+      font-weight: 800;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+
+      /* The sign points down when the words are open. The one of the browser goes with "flex". */
+      &::after {
+        content: "";
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border: solid currentcolor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(-45deg);
+        transition: transform var(--look-time-short) var(--look-ease-sheet);
+      }
+      &:focus-visible {
+        outline: 3px solid var(--look-ink);
+        outline-offset: 2px;
+        border-radius: var(--space-1);
+      }
+    }
+    &[open] > summary::after {
+      transform: translateY(-0.125rem) rotate(45deg);
+    }
+    & > p {
+      margin: 0;
+    }
+  }
+}

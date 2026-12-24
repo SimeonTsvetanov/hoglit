@@ -11,6 +11,8 @@ interface AlertAction {
   readonly label: string;
   /** Called after the alert has closed. */
   readonly onClick: () => void;
+  /** `"danger"`: it deletes something, and its button has the colour that says so. */
+  readonly kind?: "danger";
 }
 
 interface AlertProps {
@@ -18,6 +20,8 @@ interface AlertProps {
   readonly title: string;
   /** What follows from it, in a sentence or two. A screen reader says it after the title. */
   readonly children: ReactNode;
+  /** What only some readers want to know first. It stands below the buttons, because the first of them has the focus. */
+  readonly more?: ReactNode;
   /** Without one the alert only tells something, and its single button closes it. */
   readonly action?: AlertAction;
 }
@@ -44,7 +48,7 @@ interface AlertProps {
  *   );
  * }
  */
-export function Alert({ title, children, action }: AlertProps): ReactNode {
+export function Alert({ title, children, more, action }: AlertProps): ReactNode {
   const say = useWords(layersWords);
   const { first, close } = useFrame<HTMLButtonElement>(true);
   const titleId = useId();
@@ -70,6 +74,7 @@ export function Alert({ title, children, action }: AlertProps): ReactNode {
           </Button>
           {action && (
             <Button
+              kind={action.kind ?? "plain"}
               onClick={() => {
                 // First, as in the first run: nobody waits here for a save, and what the action opens lies on top.
                 close();
@@ -80,6 +85,7 @@ export function Alert({ title, children, action }: AlertProps): ReactNode {
             </Button>
           )}
         </div>
+        {more}
       </div>
     </div>
   );

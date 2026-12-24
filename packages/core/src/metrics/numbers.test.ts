@@ -14,6 +14,8 @@ const reader = recordsWith({
     readFor(5, { id: "long ago", day: "2026-08-01", editionId: "walden-epub" }),
   ],
   facts: [finished("alice"), finished("alice", "2026-12-22")],
+  // The storage has forgotten the book. The fact counts, and what was read in it too.
+  books: recordsWith().books.filter(({ id }) => id !== "alice"),
 });
 
 describe("the numbers of a reader", () => {
@@ -67,6 +69,12 @@ describe("the numbers of a reader", () => {
     expect(days.get("2026-12-20")).toBe(90 * 60);
     expect(days.size).toBe(5);
   });
+});
+
+it("a book that is marked as not finished again does not count as finished", () => {
+  const books = recordsWith().books.map((book) => ({ ...book, isFinished: book.id === "walden" }));
+  const facts = [finished("alice"), finished("walden")];
+  expect(measure("books.finished", recordsWith({ books, facts }))).toBe(1);
 });
 
 describe("the days in a row", () => {

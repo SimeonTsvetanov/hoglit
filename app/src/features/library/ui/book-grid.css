@@ -4,9 +4,11 @@
   .library-books {
     /* The second value: with letters twice as large two stand in a row, and not one that fills the window. */
     --book-width: min(5.5rem, 37cqi);
+    --caption-line: 1.0625rem;
+    --caption-lines: 2;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(var(--book-width), 100%), 1fr));
-    gap: var(--space-5) var(--space-4);
+    gap: 1.125rem var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -16,34 +18,106 @@
       --book-width: 100%;
     }
     @container page (width >= 600px) {
-      --book-width: min(8rem, 37cqi);
-      gap: var(--space-6) var(--space-5);
+      --book-width: min(9.5rem, 37cqi);
+      --caption-line: 1.25rem;
+      --caption-lines: 3;
+      gap: var(--space-5);
     }
   }
 
   .library-book {
+    position: relative;
+    /* As high as its own cover, or the dots of a book beside a higher one would leave their corner. */
+    align-self: start;
     min-inline-size: 0;
     border-radius: var(--look-corner-cover);
-    scroll-margin-block-end: var(--library-covered-height);
+    scroll-margin-block: var(--space-5) var(--library-covered-height);
 
-    /* Alone in its row, a cover would be higher than the room above the buttons, and nobody could see all of it at once. */
+    /* Alone in its row, a cover with its words would be higher than the room above the buttons, and nobody could see all of it
+       at once. It is small there, and the dots stand beside it. */
     @container page (width < 11rem) {
-      max-inline-size: max(
-        5.5rem,
-        (100cqb - var(--library-actions-height) - var(--space-4)) * 2 / 3
-      );
+      inline-size: 4.75rem;
     }
 
     &:focus {
       outline: 3px solid var(--look-ink);
       outline-offset: 6px;
     }
+
+    /* Always in the corner of the cover, which ends where the words begin. */
+    & > .library-more {
+      position: absolute;
+      inset-inline-end: -0.125rem;
+      inset-block-end: calc(var(--caption-lines) * var(--caption-line) + 0.5rem);
+
+      @container page (width < 11rem) {
+        inset-inline-end: calc(-1 * var(--size-target) - var(--space-1));
+      }
+    }
+
+    /* The marks and the dots stand there. */
+    & .library-drawn {
+      padding-block-end: 2.75rem;
+
+      @container page (width < 11rem) {
+        padding-block-end: 9cqi;
+      }
+    }
+    /* The author stands below the cover, or in the sheet: a small cover is for the title. */
+    & .library-drawn-authors {
+      @container library-cover (width < 8rem) {
+        display: none;
+      }
+    }
   }
 
-  .library-book-state {
-    margin: 0;
-    font-size: var(--text-small);
+  /* Always as high, so that all rows stand in line. The author is seen when the title leaves a line. */
+  .library-caption {
+    display: block;
+    box-sizing: content-box;
+    block-size: calc(var(--caption-lines) * var(--caption-line));
+    margin-block-start: 0.5rem;
+    overflow: hidden;
+    font-size: calc(var(--caption-line) / 1.3);
     font-weight: 700;
-    line-height: 1.25;
+    line-height: var(--caption-line);
+    color: var(--look-ink);
+  }
+  .library-caption-title,
+  .library-caption-authors {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    /* Only a word that is longer than the line may be divided. */
+    hyphenate-limit-chars: 13 5 4;
+  }
+  .library-caption-authors {
+    -webkit-line-clamp: 1;
+    font-weight: 500;
+  }
+
+  /* It has just come: a light goes around its cover, once. */
+  .library-book--new .library-cover {
+    border-radius: var(--look-corner-cover);
+    animation: library-light 2s ease-out both;
+  }
+}
+
+@keyframes library-light {
+  0% {
+    outline: 0 solid var(--look-main);
+    outline-offset: 0;
+  }
+  15%,
+  60% {
+    outline: 4px solid var(--look-main);
+    outline-offset: 3px;
+  }
+  100% {
+    outline: 4px solid transparent;
+    outline-offset: 9px;
   }
 }

@@ -185,7 +185,10 @@ test("the buttons are equally wide, beside each other or below", async ({ page }
     screenOf(page, "alert.ask")
       .getByRole("button")
       .evaluateAll((all) =>
-        all.map((one) => one.getBoundingClientRect()).map(({ width, top }) => ({ width, top })),
+        all
+          .map((one) => one.getBoundingClientRect())
+          // The browser works in parts of a pixel, and two halves of an odd one differ.
+          .map(({ width, top }) => ({ width: Math.round(width * 100), top: Math.round(top) })),
       );
   const [cancel, remove] = await boxes();
   expect(cancel).toEqual(remove);

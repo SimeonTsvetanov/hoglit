@@ -64,12 +64,17 @@ export function booksReadIn({ sessions, editions }: ReadingRecords): ReadonlySet
   return new Set(sessions.map(({ editionId }) => bookOf.get(editionId) ?? editionId));
 }
 
-/** Lists the books that were read to their end, each once, by the facts that say so. */
-export function booksFinishedIn({ facts }: ReadingRecords): ReadonlySet<string> {
+/**
+ * Lists the books that were read to their end, each once, by the facts that say so. Not one that the reader has marked as not
+ * finished since: a book that is no longer known counts by its fact alone.
+ */
+export function booksFinishedIn({ facts, books }: ReadingRecords): ReadonlySet<string> {
+  const unfinished = new Set(books.filter(({ isFinished }) => !isFinished).map(({ id }) => id));
   return new Set(
     facts
       .filter(({ what }) => what === "book.finished")
       .map(({ details }) => details["bookId"])
-      .filter((bookId) => typeof bookId === "string"),
+      .filter((bookId) => typeof bookId === "string")
+      .filter((bookId) => !unfinished.has(bookId)),
   );
 }

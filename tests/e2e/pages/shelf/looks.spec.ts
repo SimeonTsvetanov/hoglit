@@ -54,7 +54,7 @@ test.describe("a full shelf", () => {
         await setWindow(page, window.shape);
         const shelf = await fillShelf(page, BOOKS);
         await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);
-        await expect(shelf.locator("[data-book] .library-cover-whole")).toHaveCount(2);
+        await expect(shelf.locator("[data-book] .library-cover:has(img)")).toHaveCount(2);
         await loadBrowserChecks(page);
         for (const size of window === SMALLEST_WINDOW ? [115, 200] : [115]) {
           await setTextSize(page, size);
@@ -62,10 +62,10 @@ test.describe("a full shelf", () => {
         }
         await setTextSize(page, 100);
         await runChecks(SCREEN_CHECKS, shelf, "in use");
-        // One answer of each kind, with their buttons. They lie over the shelf until the reader takes them away, so only
+        // One answer of each kind, with its buttons. They lie over the shelf until the reader takes them away, so only
         // they are looked at; what stands above them is a matter of in-sight.spec.ts.
         await pick(page, [sample("alice"), letter(), sample("alice")]);
-        await expect(answersOn(shelf)).toHaveCount(3);
+        await expect(answersOn(shelf)).toHaveCount(2);
         const { focusRing } = SCREEN_CHECKS;
         const panel = shelf.locator(".library-import");
         await runChecks({ ...DRAWING_CHECKS, focusRing }, panel, "after an import");
@@ -91,7 +91,7 @@ for (const language of APP_LANGUAGES) {
         await setTextSize(page, textSize);
         const lines = await shelf.locator(".library-continue .button").evaluate((button) => {
           const word = document.createRange();
-          word.selectNodeContents(button);
+          word.selectNodeContents(button.lastChild ?? button); // without the drawing before it
           return word.getClientRects().length;
         });
         expect(lines).toBe(1);
@@ -100,11 +100,25 @@ for (const language of APP_LANGUAGES) {
   });
 }
 
-test("a title that is cut on its cover can be read whole behind the dots beside it", async ({
+test("the rows stand in line whatever the length of a title, with the dots always at the same place", async ({
   page,
 }) => {
-  const shelf = await fillShelf(page, [{ id: "long", title: LONG_TITLE, language: "bg" }]);
-  await expect(shelf.locator(".library-drawn-title")).toHaveText(/^Необикновените .*…$/);
-  await shelf.getByRole("button", { name: /More$/ }).click();
-  await expect(page.getByRole("alertdialog")).toContainText(LONG_TITLE);
+  await setWindow(page, PHONE);
+  const titles = [LONG_TITLE, "1984", "Под игото"];
+  const shelf = await fillShelf(
+    page,
+    titles.map((title, index) => ({ id: String(index), title, language: "bg" })),
+  );
+  const places = await shelf.locator(".library-book").evaluateAll((books) =>
+    books.map((book) => {
+      const { left, top, height } = book.getBoundingClientRect();
+      const dots = book.querySelector(".library-more")?.getBoundingClientRect() ?? new DOMRect();
+      return [top, height, dots.left - left, dots.top - top].map(Math.round);
+    }),
+  );
+  expect(new Set(places.map(String)).size).toBe(1);
+
+  // What is cut on the shelf can be read whole on the sheet of the book.
+  await shelf.locator('[data-book="0"]').getByRole("button", { name: "More" }).click();
+  await expect(page.getByRole("region", { name: LONG_TITLE })).toBeVisible();
 });

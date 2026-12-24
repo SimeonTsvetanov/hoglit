@@ -150,7 +150,12 @@ describe("the import of the shelf", () => {
     vi.mocked(importBooks).mockRejectedValue(new Error("A mistake of ours"));
     const { bookImport } = start();
     await bookImport.add(picked(sea, land));
-    expect(bookImport.current()).toEqual({ state: "done", answers: [], unanswered: 2 });
+    expect(bookImport.current()).toEqual({
+      state: "done",
+      answers: [],
+      unanswered: 2,
+      wasStopped: false,
+    });
     expect(written).toHaveBeenCalledOnce();
     written.mockRestore();
   });

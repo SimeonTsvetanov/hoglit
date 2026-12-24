@@ -132,7 +132,8 @@ test("the first book is added from the first run, and the shelf says what became
   await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
   await pick(page, [sample("alice"), letter()], "Add your first book");
   await expect(firstRun(page)).toHaveCount(0);
-  await expect(answersOn(screen(page, "main.shelf"))).toHaveCount(2);
+  // Only of the file that was refused. The book itself is the answer about the other one.
+  await expect(answersOn(screen(page, "main.shelf"))).toHaveCount(1);
   await expect(screen(page, "main.shelf").locator("[data-book]")).toHaveCount(1);
 });
 

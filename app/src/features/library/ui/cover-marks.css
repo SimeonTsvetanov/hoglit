@@ -1,0 +1,65 @@
+/* The marks on a cover of the shelf (cover-marks.tsx). */
+@layer components {
+  .library-mark {
+    position: absolute;
+    inset-inline-start: 0.375rem;
+    inset-block-end: 0.625rem;
+    display: flex;
+    align-items: center;
+    gap: 0.1875rem;
+    min-block-size: 1.5rem;
+    box-sizing: border-box;
+    padding: 0.125rem 0.4375rem;
+    border-radius: 0.75rem;
+    background: var(--look-cover-unread);
+    color: var(--look-cover-read);
+    font: 800 0.75rem / 1.2 var(--look-font);
+    font-variant-numeric: tabular-nums;
+
+    & > .icon {
+      inline-size: 0.9375rem;
+      block-size: 0.9375rem;
+      stroke-width: 2.5px;
+    }
+
+    /* Beside the dots there is no room for the sign and a word: they stand over each other. */
+    @container library-cover (width < 6.25rem) {
+      flex-direction: column;
+      gap: 0;
+      padding-inline: 0.3125rem;
+    }
+  }
+
+  .library-marks-line {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    inline-size: 100%;
+    block-size: 4px;
+    appearance: none;
+    border: 0;
+    background: var(--look-cover-unread);
+    /* It ends where the corners of the cover end. The height above it only makes room for their curve. */
+    clip-path: inset(-2rem 0 0 round var(--look-corner-cover));
+
+    &::-webkit-progress-bar {
+      background: var(--look-cover-unread);
+    }
+    &::-webkit-progress-value {
+      background: var(--look-cover-read);
+    }
+    &::-moz-progress-bar {
+      background: var(--look-cover-read);
+    }
+  }
+
+  /* For a screen reader only. */
+  .library-unseen {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

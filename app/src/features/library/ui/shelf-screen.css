@@ -24,10 +24,6 @@
     /* The same for the note about a removed book. */
     --library-note-height: min(14rem, var(--library-panel-height));
 
-    /* Two rows of buttons, as in .library-actions. */
-    @container page (width < 19.5rem) and (height >= 26rem) {
-      --library-actions-height: calc(11.25rem + var(--safe-bottom));
-    }
     /* A lying phone with large letters, or a high note above the page: the fade takes no room of its own there. */
     @container page (height < 16rem) {
       --library-actions-height: calc(6rem + var(--safe-bottom));
@@ -45,6 +41,10 @@
     &:has(+ .library-foot .library-import) {
       --library-covered-height: calc(var(--library-actions-height) + var(--library-panel-height));
       padding-block-end: var(--library-panel-height);
+    }
+    &:has(+ .library-foot .library-adding) {
+      --library-covered-height: calc(var(--library-actions-height) + 4rem);
+      padding-block-end: 4rem;
     }
     &:has(+ .library-foot .library-removed) {
       --library-covered-height: calc(var(--library-actions-height) + var(--library-note-height));
@@ -106,30 +106,25 @@
       --library-fade-above: 0rem;
     }
 
-    /* Large letters in a low window: two rows would take the room that the books need. "Add" stays, and the button below
-       it waits under the edge, one button and a gap deep, until the reader has scrolled to the end. */
-    @container page (width < 19.5rem) and (height < 26rem) {
-      inset-block-end: -4.175rem;
-    }
-
     /* The bar cannot rise out of the water, and the lowest window has hardly more than a button there. */
     @container page (width < 19.5rem) and (height < 16rem) {
       padding-block-start: 0;
     }
 
-    /* The books sink into the water before they reach the buttons. The shadow is the depth below, as in water.css. */
+    /* The books sink into the water before they reach the buttons. They go on to the lower edge of the page, or a
+       hair of a cover would shine through where they end. */
     &::before {
       content: "";
       position: absolute;
       z-index: -1;
-      inset-block: calc(-1 * var(--library-fade-above)) 0;
+      inset-block: calc(-1 * var(--library-fade-above))
+        calc(-1 * var(--space-5) - var(--safe-bottom));
       inset-inline: calc(50% - 50cqi);
       background: linear-gradient(
         transparent,
         var(--look-water-deep) calc(var(--library-fade-above) + var(--space-5)),
         var(--look-water-deep)
       );
-      box-shadow: 0 var(--space-6) 0 var(--look-water-deep);
       pointer-events: none;
     }
   }
@@ -144,15 +139,30 @@
     gap: var(--space-3);
   }
 
-  /* Beside each other, of the same width as long as the longer word has room, and below each other where both have none. */
+  /* With the largest letters on the smallest phone there is only room for the word. */
+  .library-actions > .button > .icon,
+  .library-continue-way > .button > .icon {
+    @container page (width < 12rem) {
+      display: none;
+    }
+  }
+
+  /* "Add" takes what the round button leaves. On a wide page both stand at the side of the thumb. */
   .library-actions {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
     gap: var(--space-3);
 
-    @container page (width < 19.5rem) {
-      grid-auto-flow: row;
+    & > .button {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 3.5rem;
+      padding-inline: var(--space-3);
+
+      @container page (width >= 600px) {
+        flex: 0 1 18rem;
+      }
     }
   }
 }
