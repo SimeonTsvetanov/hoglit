@@ -13,7 +13,11 @@ export interface Coordinates {
   readonly longitude: number;
 }
 
-const CITIES: ReadonlyMap<string, readonly number[]> = new Map(Object.entries(cities));
+/**
+ * Asked through `Object.hasOwn`. A `Map` made of it would be a call while the file loads, and because of it a build would keep
+ * the whole table also where nobody asks for the daylight.
+ */
+const CITIES: Readonly<Record<string, readonly number[]>> = cities;
 
 /** The Earth turns by one degree in this many minutes. */
 const MINUTES_PER_DEGREE = 4;
@@ -25,7 +29,11 @@ const MINUTES_PER_DEGREE = 4;
  * lasts from about 6 to 18 all year, which is wrong by the least for somebody who may be anywhere.
  */
 export function coordinatesOf({ timeZone, utcOffsetMinutes }: Moment): Coordinates {
-  const [latitude = 0, longitude = utcOffsetMinutes / MINUTES_PER_DEGREE] =
-    CITIES.get(timeZone) ?? [];
+  const [latitude = 0, longitude = utcOffsetMinutes / MINUTES_PER_DEGREE] = Object.hasOwn(
+    CITIES,
+    timeZone,
+  )
+    ? (CITIES[timeZone] ?? [])
+    : [];
   return { latitude, longitude };
 }

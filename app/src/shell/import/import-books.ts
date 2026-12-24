@@ -1,9 +1,9 @@
 // The one way in for every book. Every screen that takes files calls this one function.
-import type { Failure, ModuleContext } from "@app/core/contracts";
+import type { Failure, ModuleContext, Result } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
 import { noteArrivals, removeArrivals } from "./arrivals.ts";
 import { askToPersist } from "./ask-to-persist.ts";
-import { importFile } from "./import-file.ts";
+import type { importFile } from "./import-file.ts";
 import type { ShelfAnswer } from "./put-on-shelf.ts";
 import { waitForShelf } from "./shelf-claim.ts";
 
@@ -67,20 +67,32 @@ export async function importBooks(
   options: ImportOptions = {},
 ): Promise<readonly ImportAnswer[]> {
   if (files.length === 0 || options.signal?.aborted) return [];
+  const refuseAll = (error: Failure): readonly ImportAnswer[] =>
+    files.map(({ name }) => ({ name, outcome: "refused", error }));
+  const loaded = await loadImportFile();
+  if (!loaded.ok) return refuseAll(loaded.error);
   const shelf = await waitForShelf(context, options.signal);
-  if (!shelf.ok) return files.map(({ name }) => ({ name, outcome: "refused", error: shelf.error }));
+  if (!shelf.ok) return refuseAll(shelf.error);
   if (shelf.value === undefined) return []; // because it was stopped before the shelf was free
   try {
-    return await importHoldingShelf(context, files, options);
+    return await importHoldingShelf(context, files, { ...options, importOne: loaded.value });
   } finally {
     await shelf.value.release();
   }
 }
 
+/** Loads what only an import needs, with the first one: the first screen has to come without it. */
+function loadImportFile(): Promise<Result<typeof importFile>> {
+  return import("./import-file.ts").then(
+    (file) => ({ ok: true, value: file.importFile }),
+    (cause: unknown) => ({ ok: false, error: { code: "ENGINE_NOT_LOADED", cause } }),
+  );
+}
+
 async function importHoldingShelf(
   context: ModuleContext,
   files: readonly GivenFile[],
-  { onProgress, signal }: ImportOptions,
+  { onProgress, signal, importOne }: ImportOptions & { readonly importOne: typeof importFile },
 ): Promise<readonly ImportAnswer[]> {
   const answers: ImportAnswer[] = [];
   const notedFiles = await noteArrivals(context, files);
@@ -90,7 +102,7 @@ async function importHoldingShelf(
       if (signal?.aborted) break;
       const { name, number } = noted.arrival;
       onProgress?.({ name, number, count: files.length });
-      const shelved = await importFile(context, noted);
+      const shelved = await importOne(context, noted);
       // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
       if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
       answers.push(answerOf(name, shelved));

@@ -31,7 +31,13 @@ describe("the first look", async () => {
         override getTimezoneOffset = () => 0; // a zone without a city: the sun of the equator
       },
       Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: "UTC" }) }) },
-      document: { documentElement: { dataset }, querySelector: () => meta },
+      document: {
+        documentElement: { dataset },
+        querySelector: () => meta,
+        addEventListener: () => undefined,
+      },
+      setInterval: () => 0, // that it follows the evening is shown in a browser
+      clearInterval: () => undefined,
       getComputedStyle: () => ({ getPropertyValue: () => ` colour of ${dataset.look}` }),
     });
     runInContext(script, context);
@@ -55,6 +61,11 @@ describe("the first look", async () => {
   it("changes the look and the colour of the phone in the evening, and nothing by day", () => {
     expect(runAt("2026-12-23T22:00:00Z")).toEqual({ look: "dusk", colours: ["colour of dusk"] });
     expect(runAt("2026-12-23T12:00:00Z")).toEqual({ look: "glass", colours: [] });
+  });
+
+  it("alone knows the time zones, so that the app does not carry the table a second time", () => {
+    const knowing = [...files].filter(([, text]) => text.includes("Europe/Sofia"));
+    expect(knowing.map(([name]) => name)).toEqual([path]);
   });
 
   it("never asks where the reader is, and neither does the rest of the app", () => {

@@ -166,8 +166,8 @@ clock and the time zone it puts `glass` or `dusk` on the page and gives the bar 
 no script inside the page, and the app's own script comes too late: a module waits for the whole page, and the browser
 paints meanwhile. So it is a file of its own, a script of the old kind behind the style files. The page waits for both.
 When it does not come, the page stays in Glass. Most of it is the table of the time zones, `zone-coordinates.json`, from
-the tz database (public domain, release 2026e). The app's own script holds it a second time, so both together cost 10 KB
-of the 125. What it cannot reach: the screen that a phone shows while an installed app starts has the colour of the web
+the tz database (public domain, release 2026e). So that the app does not carry it a second time, this script also stays and
+changes the look in the evening and in the morning. What it cannot reach: the screen that a phone shows while an installed app starts has the colour of the web
 manifest, which is always that of Glass.
 
 **Plugins of our own** in `app/build/` finish the pages. Each has its tests in `app/test/`, most of them with made-up
@@ -223,8 +223,8 @@ get there.
 Not in place: Trusted Types are not switched on. `serviceWorker.register` asks for a trusted address, and that is a policy
 of its own.
 
-**Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 112 KB, styles 4 KB, page 1 KB,
-fonts 66 KB; all files kept offline 199 KB, 5 of them the privacy page and 3 the licence texts.
+**Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 120 KB, styles 6 KB, page 1 KB,
+fonts 66 KB; all files kept offline 218 KB, 5 of them the privacy page and 3 the licence texts.
 `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`

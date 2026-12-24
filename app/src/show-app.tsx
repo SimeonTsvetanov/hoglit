@@ -10,7 +10,6 @@ import {
   NO_NEW_VERSION,
   openFirstScreen,
 } from "./shell/layers/index.ts";
-import { followDay } from "./shell/look/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
 import { startWords, WordsContext, wordsWords } from "./shell/words/index.ts";
@@ -39,7 +38,6 @@ export async function showApp(
   if (container === null) {
     throw new Error('The page has no place to draw into: write <div id="app"></div> in its body.');
   }
-  followDay();
   const { words, failure } = await startWords(registry.contextOf("shell.words"));
   // Before the first drawing, so that the shell can always say "Close", "Try again" and that texts did not load.
   await Promise.all([words.load(layersWords), words.load(wordsWords), openFirstScreen(registry)]);

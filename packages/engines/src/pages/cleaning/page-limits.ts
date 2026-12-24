@@ -12,10 +12,13 @@
  */
 const NOT_ON_A_PAGE = /^(?:column-(?:count|fill|span|width)|zoom|aspect-ratio)$/;
 /**
- * Makes a part of a table out of another element. Such a part never ends when it has a height and holds more than that.
- * page-styles.ts takes the height from the real ones, and could not know this one.
+ * How an element may be laid out. Left out are `flex` and `grid`: a table in such a box often never ends, and what stands in
+ * one is still read from its first word to its last without it, only not side by side. Left out are also
+ * `table-header-group` and its kind. Such a part never ends when it has a height and holds more than that; page-styles.ts takes the
+ * height from the real ones, and could not know one that is made out of another element.
  */
-const PART_OF_TABLE = /^table-(?:header|footer|row)-group$/;
+const DISPLAYS =
+  /^(?:none|contents|block|flow-root|list-item|ruby(?:-\w+)?|inline(?:-block|-table)?|table(?:-row|-cell|-caption|-column|-column-group)?)$/;
 
 /**
  * How far these lengths may go, for every element, because no rule says for which one it is. What stands above the first
@@ -23,34 +26,24 @@ const PART_OF_TABLE = /^table-(?:header|footer|row)-group$/;
  * holds in both directions.
  */
 const LIMITS = [
-  { of: /^padding-/, limit: (length: string) => `min(${length}, 40vmin)` },
-  { of: /^border-(?!image-).+-width$/, limit: (length: string) => `min(${length}, 10vmin)` },
+  { of: /^padding-/, limit: "40vmin" },
+  { of: /^border-(?!image-).+-width$/, limit: "10vmin" },
   // How Chromium and WebKit list `border-spacing`, once for each direction.
-  {
-    of: /^-webkit-border-(?:horizontal|vertical)-spacing$/,
-    limit: (length: string) => `min(${length}, 10vmin)`,
-  },
-  // Pulled up by a whole page, an empty box in a flexible one gets 66,000 pages. To the left and the right that is so only
-  // in text that runs from top to bottom, and there books do pull a box to the edge of the window by `-50vw`.
-  {
-    of: /^margin-(?:top|bottom|block-.+)$/,
-    limit: (length: string) => `max(${length}, -40vmin)`,
-  },
-  { of: /^margin-(?:left|right)$/, limit: (length: string) => `max(${length}, -50vw)` },
+  { of: /^-webkit-border-(?:horizontal|vertical)-spacing$/, limit: "10vmin" },
 ];
 
 /** Changes a block of declarations so that the pages of its chapter come to an end. Ordinary lengths stay what they are. */
 export function limitToPages(style: CSSStyleDeclaration): void {
   for (const property of [...style]) {
     const value = style.getPropertyValue(property);
-    const isImportant = style.getPropertyPriority(property);
-    const isOut = property === "display" ? PART_OF_TABLE.test(value) : NOT_ON_A_PAGE.test(property);
+    const isOut = property === "display" ? !DISPLAYS.test(value) : NOT_ON_A_PAGE.test(property);
+    const limit = LIMITS.find(({ of }) => of.test(property))?.limit;
     if (isOut) {
       style.removeProperty(property);
-    } else if (/\d/.test(value)) {
-      // A word such as `auto` or `thin` has no number in it, and is never too long.
-      const limited = LIMITS.find(({ of }) => of.test(property))?.limit(value);
-      if (limited !== undefined) style.setProperty(property, limited, isImportant);
+    } else if (limit !== undefined && /\d/.test(value)) {
+      // A word such as `thin` has no number in it, and is never too long.
+      const isImportant = style.getPropertyPriority(property);
+      style.setProperty(property, `min(${value}, ${limit})`, isImportant);
     }
   }
 }

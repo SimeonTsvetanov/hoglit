@@ -1,7 +1,7 @@
 // The door of shell.import, the one file others import. What others may use is named here, one by one.
+export { finishLeftImports } from "./finish-left-imports.ts";
 export { importBooks } from "./import-books.ts";
 export type { ImportAnswer, ImportOptions, ImportProgress } from "./import-books.ts";
-export { finishLeftImports } from "./left-arrivals.ts";
 export { shellImport } from "./module.ts";
 export { ARRIVAL, PERSISTENCE_REQUEST } from "./records.ts";
 export type { Arrival, PersistenceRequest } from "./records.ts";

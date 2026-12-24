@@ -69,28 +69,24 @@ async function scrollToEnd(page: Page, shelf: Locator): Promise<void> {
 }
 
 /**
- * Returns how long the shelf, which lies under the open book, works for one turned page, in ms. It is the middle one of five
- * pages: now and then the browser clears up its memory during one of them, and that one says nothing about the shelf.
+ * Counts the books that are drawn again while something happens. React keeps the properties of an element beside it, and
+ * makes new ones each time it draws it. That is how it works inside and no promise, so see that the count is never 0.
+ *
+ * No time is measured here: how long a page takes depends on the computer more than on the number of books.
  */
-async function measureTurnedPage(page: Page, shelf: Locator): Promise<number> {
-  const read = (percent: number): Promise<void> =>
-    page.evaluate((progress) => window.shelfPage.read("book-7", progress), percent / 100);
-  const bookToContinue = shelf.locator("section[data-book]");
-  await read(10);
-  await expect(bookToContinue).toContainText("Book 7");
-  // Four times slower stands for a phone (docs/PLAN.md §9.4).
-  const devTools = await page.context().newCDPSession(page);
-  await devTools.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  const times: number[] = [];
-  for (const percent of [20, 30, 40, 50, 60]) {
-    const time = await measureLongestWork(page, async () => {
-      await read(percent);
-      await expect(bookToContinue).toContainText(`${String(percent)}%`);
+async function countDrawnAgain(shelf: Locator, work: () => Promise<void>): Promise<number> {
+  const readProperties = (element: Element): readonly unknown[] =>
+    [...element.querySelectorAll("[data-book]")].map((book) => {
+      const key = Object.keys(book).find((name) => name.startsWith("__reactProps$"));
+      return key === undefined ? undefined : (Reflect.get(book, key) as unknown);
     });
-    times.push(time);
-  }
-  const [, , middle = Infinity] = times.sort((one, other) => one - other);
-  return middle;
+  const before = await shelf.evaluateHandle(readProperties);
+  await work();
+  const after = await shelf.evaluateHandle(readProperties);
+  return after.evaluate(
+    (now, earlier) => now.filter((properties, at) => properties !== earlier[at]).length,
+    before,
+  );
 }
 
 test("a shelf of 500 books opens and scrolls with no work over 50 ms, and a turned page draws one of them", async ({
@@ -125,6 +121,15 @@ test("a shelf of 500 books opens and scrolls with no work over 50 ms, and a turn
     .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
 
-  // Drawing all 500 again takes 50 to 70 ms here, drawing the one that has moved 11 to 24.
-  expect(await measureTurnedPage(page, shelf), "while a page is turned").toBeLessThan(35);
+  // The book that is open lies on top of all, and its pages are turned while the shelf stays underneath.
+  const read = (percent: number): Promise<void> =>
+    page.evaluate((progress) => window.shelfPage.read("book-7", progress), percent / 100);
+  const bookToContinue = shelf.locator('section[data-book="book-7"]');
+  await read(10);
+  await expect(bookToContinue).toContainText("10%");
+  const drawnAgain = await countDrawnAgain(shelf, async () => {
+    await read(20);
+    await expect(bookToContinue).toContainText("20%");
+  });
+  expect(drawnAgain, "books drawn again when a page is turned").toBe(1);
 });

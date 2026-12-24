@@ -1548,17 +1548,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-24 · Pages without an end, `engine.pages`. Found while W1-23 was built: a table whose padding or border is as
   high as the page makes Chromium add pages until the memory is full. `<table border="2000">` is enough, and nothing can
   stop it from outside, because the page, its frame and all our code wait for that one layout. (1) The cleaning limits
-  every element: its padding to 40 % of the shorter side of the page, its borders and the gaps of a table to 10 %, and
-  nothing is pulled up by more than 40 %, or to the left or the right by more than half the width of the page. (2) Columns
-  of the book's own, `zoom`, `aspect-ratio` and a `display` that makes a part of a table out of something else are left
-  out. (3) `thead`, `tbody` and `tfoot` are always as high as their rows, by our styles of W1-19. (4) An old `border` or
+  every element: its padding to 40 % of the shorter side of the page, its borders and the gaps of a table to 10 %. (2)
+  Columns of the book's own, `zoom`, `aspect-ratio`, `flex`, `grid` and a `display` that makes a part of a table out of
+  something else are left out. (3) `thead`, `tbody` and `tfoot` are always as high as their rows, by our styles of W1-19. (4) An old `border` or
   `cellspacing` has at most two digits.
   · (1) a rule does not say for which element it is, and any element can be made a table. No ordinary book reaches these
-  limits; one with a larger gap above a title loses a part of the gap, not a letter. (2) no text needs them. (3) a part that
+  limits; one with a larger space inside a box loses a part of the space, not a letter. (2) no text needs them. What stands in a flexible box or a
+  grid is read from its first word to its last without it too, only below each other and not side by side: the price. (3) a part that
   holds more than the height it is given never ends.
-  How they were found: more than 500,000 random tables in random styles, laid out in columns as our pages are, and the small
-  ones made as small as they could be. With the final rules the last 77,000 different ones all came to an end. That is no
-  proof: a book made with bad will can perhaps still fill the memory. Then the tab dies and nothing else; W1-28 must not open
+  How they were found: about 700,000 random tables in random styles, laid out in columns as our pages are, and each that
+  never ended made as small as it could be. A first form of (2) kept `flex` and `grid` and limited how far a margin pulls.
+  Tables that stand directly in such a box then broke it once in 150, and no limit helped; without the two, 96,000 random
+  tables came to an end, 43,000 of them with any margin at all, so the limit on margins went. That is no proof: a book made with bad will can perhaps still fill the memory. Then the tab dies and nothing else; W1-28 must not open
   that book by itself again.
   Not checked: Firefox and WebKit, where the same tests run on GitHub; Firefox lists the gaps of a table under another name,
   so there they have no limit. A phone.
@@ -1615,3 +1616,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   half the time of WebKit was the screen matrix, and Bulgarian words are the longest. The price: a fault that only a short
   word shows, and only outside of Chromium, is not found. (3) the list of Playwright tells it at the very end, which a
   stopped run never reaches. The numbers: `docs/COSTS.md`, "The minutes of GitHub".
+- 2026-12-24 · The first screen had grown to 128.6 KB of script, 3.6 over its limit, with the shelf of W1-27, and only GitHub
+  noticed: before a push all browser tests run here too, and this commit had only its own. Now it is 120.1. (1) The app follows
+  evening and morning in the small script of the first look, not a second time in the big one. (2) What reads a book and puts
+  it on the shelf is loaded with the first book. A start looks for books that were left on the way, and loads the rest only
+  when it finds one. (3) `pages/shelf` counts which books are drawn again when a page is turned and no longer measures it.
+  · (1) both scripts carried the table of 437 time zones, 5.5 KB each. (2) 4 KB that nobody needs before the first book. When
+  the part does not load, each file is refused with a sentence that says so, and nothing is written. (3) the time was 42 ms on
+  the computer of GitHub and 15 to 29 here, against 68 to 82 with all 500 drawn again: no limit fits both computers.

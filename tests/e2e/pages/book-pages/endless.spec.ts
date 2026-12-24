@@ -38,12 +38,12 @@ const ENDLESS: readonly (readonly [what: string, body: string, style?: string])[
   ["a border as high", '<table style="border-block-start: 100vh solid"><tr><td>a</table>'],
   ["a border in an old attribute", '<table border="2000"><tr><td>a</table>'],
   [
-    "a gap as high, under the name of a table",
-    '<div style="display: grid"><table style="border-spacing: 0 100vh"><tr><td><caption>a b c</table></div>',
+    "a gap as high",
+    '<table style="border-spacing: 0 100vh; caption-side: bottom"><caption></caption><thead style="break-inside: avoid"><td></table>',
   ],
   [
     "such a gap in an old attribute",
-    '<div style="display: grid"><table cellspacing="2000"><tr><td><caption>a b c</table></div>',
+    '<table cellspacing="2000" style="caption-side: bottom"><caption></caption><thead style="break-inside: avoid"><td></table>',
   ],
   [
     "a border of a cell",
@@ -74,17 +74,17 @@ const ENDLESS: readonly (readonly [what: string, body: string, style?: string])[
     '<div style="column-width: 100px; height: 20px"><table style="padding-top: 40px"><tr><td>a</table></div>',
   ],
   [
-    "an empty box that is pulled up by a page",
-    '<table><tr style="display: grid"><td style="margin-bottom: -100vh"></table>',
+    "a table in a flexible box",
+    '<div style="display: flex"><table><thead style="display: table-caption"><th style="line-height: 50vh">a b c d e</table></div>',
   ],
   [
-    "the same by the direction of the text",
-    '<table><tr style="display: grid"><td style="margin-block: 0 -100vh"></table>',
+    "a table in a grid, on an element that a sheet speaks of",
+    '<div><table><caption>a b c d e</caption><th style="writing-mode: vertical-lr; height: 120%"></table></div>',
+    "div { display: inline-grid !important }",
   ],
   [
-    "the same in text that runs from top to bottom",
-    '<div style="display: grid"><p style="margin-left: -3000px"></p></div><p>a</p>',
-    "body { writing-mode: vertical-rl }",
+    "a length under a name of the book",
+    '<table style="--high: 100vh; padding: var(--high)"><tr><td>a</table>',
   ],
   ["a length that is made bigger", '<table style="zoom: 5; padding-top: 40vh"><tr><td>a</table>'],
 ];

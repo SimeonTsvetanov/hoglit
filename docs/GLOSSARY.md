@@ -219,7 +219,7 @@ The words after the dot, for a new event to reuse:
 | Glass, Dusk | the look by day and the look in the evening | L1, L14 |
 | look | how the whole app looks: one block of values, in `looks/<look>.css`, chosen by `<html data-look>`: `glass` or `dusk` | PLAN §4, `shell.look` |
 | Automatic | the choice of a look for a reader who has chosen none: Glass by day, Dusk from the first orange light of the evening to sunrise | DEF-30, `look-choice.ts` |
-| first look | the look that a small script chooses before the first paint | `first-look.ts` |
+| first look | the look that a small script chooses before the first paint; the same script changes it in the evening and in the morning | `first-look.ts` |
 | token | one named value of a style. `--look-…` belongs to a look; `--text-`, `--space-`, `--size-` and `--safe-` are the same in every look | `design/tokens.css` |
 | water | the still water on which the lower part of a screen stands: the component `Water`; it belongs to the tide | `shell.look` |
 | E-ink look | black on white, nothing moves; chosen by hand; after the first release | C7, W7 |

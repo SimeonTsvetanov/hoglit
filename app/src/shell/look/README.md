@@ -8,11 +8,11 @@ them by name, so changing the look changes every screen. It also has the pieces 
 `app/src/shell/look/index.ts`.
 - `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link. `Water`: the still
   water of the tide, on which the lower part of a screen stands.
-- `followDay()`: keeps the look right while the app is open. `show-app.tsx` calls it once.
 - `isStill()`: whether nothing may move, for code that moves something. CSS does not ask: its times are 0 then.
 - `LOOKS`, `Look`: the looks of this build. `shellLook`: the manifest.
 
-No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, which runs before the first paint.
+No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, a script of its own in the page. It
+shows the look before the first paint and changes it in the evening and in the morning.
 
 ## Hears and sends
 Nothing yet. `look.changed` comes with the choice between looks (W1-41).

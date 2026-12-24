@@ -1,18 +1,20 @@
 // What the last app has left on the way, when it ended in the middle of an import: a book whose file was kept whole is
 // finished, the rest is removed and named to the reader.
-import type { ErrorCode, Failure, ModuleContext, Result, Stored } from "@app/core/contracts";
+import type { ErrorCode, ModuleContext, Result, Stored } from "@app/core/contracts";
 import { BOOK, EDITION, FILE } from "@app/core/library";
-import { storagePort, type StoredFile, storedFilesPort } from "@app/platform/storage";
+import {
+  type RecordList,
+  storagePort,
+  type StoredFile,
+  storedFilesPort,
+} from "@app/platform/storage";
 import { noteFingerprint, removeArrivals } from "./arrivals.ts";
+import type { TellReader } from "./finish-left-imports.ts";
 import type { ShelfAnswer } from "./put-on-shelf.ts";
 import { readBook } from "./read-book.ts";
-import { ARRIVAL, type Arrival } from "./records.ts";
-import { claimShelf } from "./shelf-claim.ts";
+import type { Arrival } from "./records.ts";
 import { shelveBook } from "./shelve-book.ts";
 import { findUnnamed } from "./unnamed-files.ts";
-
-/** Tells the reader of a failure that no screen has asked for. */
-type TellReader = (failure: Failure) => void;
 
 /**
  * What says nothing against the file: with a connection, a switch or some space, the same book gets in. So it stays on its
@@ -28,50 +30,16 @@ const PASSING: ReadonlySet<ErrorCode> = new Set([
 const NOTHING_TO_DO: Result<void> = { ok: true, value: undefined };
 
 /**
- * Finishes or removes what an interrupted import has left, in the background. For the start of the app, `show-app.tsx`.
+ * Finishes each book whose file was kept whole, and removes what is left of the others. Only for who holds the shelf.
  *
- * @remarks
- * A file that ends the app each time it is read cannot end every start: it was read once before its bytes were kept.
- *
- * @param context - The context of `shell.import`.
- * @param tellReader - Hears of each book that has to wait, with the reason, and once, by name, of all that did not arrive.
- * @returns When it is done. It never rejects and nobody has to wait: whatever goes wrong here, the app opens all the same.
+ * @param arrivals - All that were found, also those that cannot be read.
+ * @param tellReader - As for `finishLeftImports`.
  */
-export async function finishLeftImports(
+export async function endArrivals(
   context: ModuleContext,
+  { records, unread }: RecordList<Arrival>,
   tellReader: TellReader,
 ): Promise<void> {
-  try {
-    const shelf = await claimShelf(context);
-    if (!shelf.ok) {
-      tellReader(shelf.error);
-      return;
-    }
-    // Another window is importing, so what is on its way may be its own. A later start finds what is not.
-    if (shelf.value === undefined) return;
-    try {
-      await finishHoldingShelf(context, tellReader);
-    } finally {
-      await shelf.value.release();
-    }
-  } catch (cause: unknown) {
-    console.error(
-      "What the last import has left was not cleared up. It is still stored, and the next start tries again. The cause " +
-        "follows: a refusal of the storage is told to the reader, so this is a mistake of ours.",
-      cause,
-    );
-  }
-}
-
-async function finishHoldingShelf(context: ModuleContext, tellReader: TellReader): Promise<void> {
-  const found = await context.bodyOf(storagePort).list(ARRIVAL);
-  if (!found.ok) {
-    tellReader(found.error);
-    return;
-  }
-  const { records, unread } = found.value;
-  // Nearly every start: it asks for nothing more.
-  if (records.length + unread.length === 0) return;
   // Nobody can say any more what a damaged one was. One of a newer app waits for its app.
   const lost: Pick<Stored<Arrival>, "id" | "name">[] = unread
     .filter(({ error }) => error.code === "RECORD_DAMAGED")
