@@ -202,10 +202,14 @@ test.describe("looks right", () => {
             await runChecks({ cut, covered, contrast, targets }, body, "text at 100 %");
             if (window !== SMALLEST_WINDOW) return;
             await runChecks({ rest, focusRing, textSize }, body, "in use");
-            await setTextSize(page, 200);
-            await runChecks(DRAWING_CHECKS, body, "text at 200 %");
           });
         }
+        test(`${SMALLEST_WINDOW.name}, with large text`, async ({ page }) => {
+          await setWindow(page, SMALLEST_WINDOW.shape);
+          await openWithChecks(page, privacyPath(language), look);
+          await setTextSize(page, 200);
+          await runChecks(DRAWING_CHECKS, page.locator("body"), "text at 200 %");
+        });
       });
     }
   }
