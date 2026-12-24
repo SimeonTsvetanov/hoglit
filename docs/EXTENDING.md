@@ -1111,10 +1111,17 @@ word `TALE`, and then chapters of exactly 1000 bytes. A real one to read:
 +  "tale",
 ```
 
-**Step 4.** The draft.
+**Step 4.** The draft, and its line among the modules that sleep. A format wakes when it is ready for readers. Until then
+nobody's device fetches its opener.
 
 ```sh
 pnpm new:module engine.tale
+```
+
+```diff
++++ app/src/dormant.ts
+ export const DORMANT: ReadonlySet<ModuleId> = new Set<ModuleId>([
++  "engine.tale",
 ```
 
 **Step 5.** The opener. It reads the file part by part and keeps none of it. Whatever is in the file, it answers and does
@@ -1247,9 +1254,8 @@ pnpm generate
 ```
 
 **You write** the limits of the format, a sentence for readers in its word files, its card, and real books of this format on
-the [sample shelf](../samples/README.md). One of them joins the `foreign` files of every other format. As long as
-the format is not ready for readers, its id stands in `DORMANT` (`app/src/dormant.ts`), and nobody's device fetches the
-opener. On the day it wakes, its name goes to the facts of the website ("A public text").
+[sample shelf](../samples/README.md). One of them joins the `foreign` files of every other format. On the day it
+wakes, its line in `dormant.ts` goes and its name goes to the facts of the website ("A public text").
 
 **Proof.**
 
