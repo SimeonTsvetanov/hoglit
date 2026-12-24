@@ -32,6 +32,8 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/src/main/java/com/hoglit/app/MainActivity.kt`: the one window, the settings of Capacitor and the Back of the phone.
 - `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
   plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
+- `files/` and `keys/` beside it: a book that another app shares or opens, and the volume keys. The same division of work, with
+  [files](../packages/platform/src/files/android-handed-over.ts) and [keys](../packages/platform/src/keys/android.ts).
 - `app/build.gradle.kts`: the builds, the versions and the step that packs the pages.
 - `app/src/main/AndroidManifest.xml`: what Android has to know. The app has no permission for the internet, and the
   reader is asked for none.
@@ -39,5 +41,5 @@ whether the browser may install apps. A newer file goes over the older one and t
 
 ## Not there yet
 
-- Books from other apps, a folder that the reader chooses, and the volume keys: W1-53.
+- A folder on the phone that the reader chooses for the books. Until then they lie in the app and go with it.
 - The licence texts of the Android libraries, which the page "Licences" has to show before anyone else gets the app.

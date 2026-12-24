@@ -1,7 +1,8 @@
-// The app as it is installed on a phone: that it opens without any permission, keeps a book after it was ended, and that the
-// Back of the phone goes the way of the pages. What the screens do is tried in the browsers, with the same code.
+// The app as it is installed on a phone: what only the phone can do or take away. It keeps a book after it was ended, Back goes
+// the way of the pages, the volume keys turn, a book comes from another app, and a recording plays on with the screen off. What
+// the screens do is tried in the browsers, with the same code.
 import { _android as android, type AndroidDevice, expect, type Page, test } from "@playwright/test";
-import { pick, sample } from "../support/given-files.ts";
+import { pick, recording, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
 import {
   passFirstRunByHand,
@@ -14,6 +15,8 @@ import {
 
 /** The build with which a computer may look into the pages: android/app/build.gradle.kts. */
 const APP = "com.hoglit.app.debug";
+
+const playerOf = (page: Page) => page.locator('[data-screen="full.player"]');
 
 const run = async (device: AndroidDevice, command: string): Promise<string> =>
   (await device.shell(command)).toString();
@@ -38,21 +41,33 @@ async function openOnlyBook(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
-test("a book is added, is still there at its page after the app was ended, and Back closes it", async () => {
+/** Installs the app anew: nothing of an earlier test is left. */
+async function findDevice(): Promise<AndroidDevice> {
   // Without its own helper on the device: it is only for touching other apps.
   const [device] = await android.devices({ omitDriverInstall: true });
   if (device === undefined) throw new Error("No Android device is connected: `adb devices`.");
-
+  await run(device, "input keyevent KEYCODE_WAKEUP && wm dismiss-keyguard");
   await run(device, `pm clear ${APP}`);
+  return device;
+}
+
+test("a book is added, is still there at its page after the app was ended, and Back closes it", async () => {
+  const device = await findDevice();
   const today = await startApp(device);
   await takePicture(device, "1-first-run");
   await passFirstRunByHand(today);
   await pick(today, [sample(PREPARED_BOOK)]);
   await expect(shelfOf(today).locator("[data-book]")).toHaveCount(1);
   await takePicture(device, "2-shelf");
-  await openOnlyBook(today);
+  const first = await openOnlyBook(today);
   const left = await turnPage(today);
   await takePicture(device, "3-reader");
+
+  await run(device, "input keyevent KEYCODE_VOLUME_UP");
+  await expect.poll(() => readShownWords(today)).toBe(first);
+  await run(device, "input keyevent KEYCODE_VOLUME_DOWN");
+  await expect.poll(() => readShownWords(today)).toBe(left);
+  await waitUntilTapsCount(today);
   await run(device, `am force-stop ${APP}`);
 
   const tomorrow = await startApp(device);
@@ -68,5 +83,58 @@ test("a book is added, is still there at its page after the app was ended, and B
   expect(await run(device, `pidof ${APP}`)).not.toBe("");
 
   expect(await run(device, `dumpsys package ${APP}`)).not.toContain("android.permission.INTERNET");
+  await device.close();
+});
+
+test("a book that another app opens with ours comes onto the shelf", async () => {
+  const device = await findDevice();
+  await passFirstRunByHand(await startApp(device));
+  const { name, buffer } = sample(PREPARED_BOOK);
+  await device.push(buffer, `/sdcard/Download/${name}`);
+  await run(
+    device,
+    "content call --uri content://media --method scan_volume --arg external_primary",
+  );
+  const found = await run(
+    device,
+    `content query --uri content://media/external/file --projection _id --where "_display_name='${name}'"`,
+  );
+  const id = /_id=(\d+)/.exec(found)?.[1];
+  expect(id, found).toBeDefined();
+  await run(
+    device,
+    `am start -W -a android.intent.action.VIEW -t application/epub+zip --grant-read-uri-permission ` +
+      `-d content://media/external/file/${id ?? ""} ${APP}`,
+  );
+  const page = await (await device.webView({ pkg: APP })).page();
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  await device.close();
+});
+
+test("a recording plays on with the screen off, and the buttons outside of the app work", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pick(page, [
+    recording("Out.mp3", { seconds: 300, album: "The Sea", title: "Out", track: 1 }),
+  ]);
+  await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
+  await playerOf(page).getByRole("button", { name: "Play" }).click();
+  const place = async (): Promise<number> =>
+    Number(await playerOf(page).getByRole("slider").inputValue());
+  await expect.poll(place).toBeGreaterThan(1);
+  await takePicture(device, "4-player");
+
+  await run(device, "input keyevent KEYCODE_SLEEP");
+  const before = await place();
+  await expect.poll(place, { timeout: 60_000 }).toBeGreaterThan(before + 25);
+  await run(device, "input keyevent KEYCODE_WAKEUP");
+  await expect.poll(() => run(device, "dumpsys media_session")).toContain("The Sea");
+  await takePicture(device, "5-lock-screen");
+
+  await run(device, "input keyevent KEYCODE_MEDIA_PAUSE");
+  await expect(playerOf(page).getByRole("button", { name: "Play" })).toBeAttached();
+  await run(device, "input keyevent KEYCODE_MEDIA_PLAY");
+  await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeAttached();
   await device.close();
 });

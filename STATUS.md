@@ -23,4 +23,4 @@ The order of `docs/WAVE-1.md` §4.
 
 ## Done before: stage 0, the skeleton
 T-01 to T-21 and T-23 to T-26 (`docs/PLAN.md` §12): an empty app in which every promise is checked, on its own address.
-T-22: the Android shell is built (`android/README.md`), with sound while the screen is off; a phone has not tried it yet. Next for it: W1-53.
+T-22: the Android shell is built (`android/README.md`): sound with the screen off, opened and shared books, volume keys. No phone has tried it yet (W1-53).

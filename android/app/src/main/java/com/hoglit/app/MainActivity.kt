@@ -1,10 +1,13 @@
 package com.hoglit.app
 
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
+import com.hoglit.app.files.FilesPlugin
+import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.sound.MediaPlugin
 import org.json.JSONObject
 
@@ -16,10 +19,16 @@ import org.json.JSONObject
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         config = settings()
-        registerPlugin(MediaPlugin::class.java) // before the page is there, or it would not know it
+        // Before the page is there, or it would not know them.
+        registerPlugins(listOf(FilesPlugin::class.java, KeysPlugin::class.java, MediaPlugin::class.java))
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
         letBackLeaveTheScreen()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val keys = bridge?.getPlugin("Keys")?.instance as? KeysPlugin
+        return keys?.take(event) == true || super.dispatchKeyEvent(event)
     }
 
     /**

@@ -5,9 +5,11 @@
   "version": "0.0.0",
   "exports": {
     "./files": "./src/files/index.ts",
+    "./files/android": "./src/files/android.ts",
     "./files/kit": "./src/files/test/kit.ts",
     "./files/web": "./src/files/web.ts",
     "./keys": "./src/keys/index.ts",
+    "./keys/android": "./src/keys/android.ts",
     "./keys/kit": "./src/keys/test/kit.ts",
     "./keys/web": "./src/keys/web.ts",
     "./media": "./src/media/index.ts",

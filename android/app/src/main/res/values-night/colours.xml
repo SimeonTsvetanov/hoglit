@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same for the look of the evening: `--look-bar` of app/src/shell/look/looks/dusk.css. -->
+    <!-- The same for the look of the evening: `look-bar` of app/src/shell/look/looks/dusk.css. -->
     <color name="first_colour">#3C174A</color>
 </resources>

@@ -9,7 +9,7 @@ and keeps nothing but a shared file, until it is on the shelf. What is in a file
 ## Its door
 `@app/platform/files`: `filesPort` and `FilesPort` (`pick`, `receiveWith`, `handOver`: what was picked on one screen goes to the receiver on another); `GivenFile`, `Delivery`, `RefusedItem` and
 `FileReceiver`; the manifest `platformFiles`.
-`createWebFiles` from `./files/web`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.
+`createWebFiles` from `./files/web`, `createAndroidFiles` with `FilesBridge` from `./files/android`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.
 
 ## Hears and sends
 Nothing. A drop goes to the newest receiver alone, and an event would go to everyone.
@@ -24,9 +24,8 @@ None: without files there are no books.
 **Files from other apps.** The browser posts a shared file to the address in the manifest of the app; the worker puts it into a
 store, and `web-shared.ts` delivers it at the next start, at most three times, until `Delivery.done` is called.
 **Another kind of file** that the app opens is two entries in `app/public/manifest.webmanifest`.
-**The Android body** (W1-53). Until then the web body serves in the web view there. A real one adds what a web view does not
-hear of: a file that another app shares or opens with ours. Its test runs `FILES_KIT` on a bench like the one in
-`tests/e2e/pages/files/page.ts`. The recipe is `docs/EXTENDING.md`, "A device".
+**On Android** another app hands its file to `FilesPlugin.kt`, which tells `android-handed-over.ts`. Another kind of file is a
+line in both filters of `AndroidManifest.xml` too. Whatever else a page does is in `page-files.ts`, and the kit runs there.
 **A new promise of the kit** goes into `test/pick-checks.ts` or `test/drop-checks.ts`, with a body in `test/broken-bodies.ts`
 that breaks it. Older broken bodies that break it too name it in their `breaks`; `kit.test.ts` shows which.
 **A new reason to refuse** is a code in `ERROR_CODES`, its two texts in every word file, its case in `read-drop.ts` with a

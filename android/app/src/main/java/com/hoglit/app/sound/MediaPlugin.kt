@@ -4,11 +4,13 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.util.Log
+import android.webkit.WebView
 import androidx.core.content.ContextCompat
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.WebViewListener
 import com.getcapacitor.annotation.CapacitorPlugin
 
 /**
@@ -19,6 +21,15 @@ import com.getcapacitor.annotation.CapacitorPlugin
 class MediaPlugin : Plugin() {
     /** The open call of `begin`: every button that is pressed is one more answer to it. */
     private var listener: PluginCall? = null
+
+    override fun load() {
+        bridge.addWebViewListener(
+            object : WebViewListener() {
+                /** The page was loaded anew, and what played in the old one is silent. */
+                override fun onPageStarted(webView: WebView) = stop()
+            },
+        )
+    }
 
     /** Something new plays. The call stays open until `end`. */
     @PluginMethod(returnType = PluginMethod.RETURN_CALLBACK)

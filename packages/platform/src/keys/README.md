@@ -6,7 +6,7 @@ them; in the Android app the volume keys too. It says only which way: what a tur
 
 ## Its door
 `@app/platform/keys`: `keysPort` and `KeysPort` (`listen`); `TurnKey`; the manifest `platformKeys`.
-A body: `createWebKeys` from `./keys/web`. The kit, for tests: `KEYS_KIT`, `KeysBench` from `./keys/kit`.
+The bodies: `createWebKeys` from `./keys/web`, `createAndroidKeys` with `KeysBridge` from `./keys/android`. The kit, for tests: `KEYS_KIT`, `KeysBench` from `./keys/kit`.
 
 ## Hears and sends
 Nothing. A press is no event: only the screen that is in front may answer it, and it listens for as long as it is.
@@ -19,9 +19,9 @@ None. Nobody who does not listen is told anything, and the keys then do what the
 
 ## How to extend it
 **Another key of a browser** is a line in `WAYS` of `web.ts`. What has the focus and answers keys itself stands below it.
-**A new body,** as the one for the volume keys of Android (T-22): a file beside `web.ts` that returns a `KeysPort`, its entry
-`./keys/<body>` in `package.json`, and its line in a composition root only. While nobody listens it lets the volume keys
-through. Its test runs the kit on a bench that can press the keys of that device; `test/made-up-keys.ts` is the smallest one.
+**A new body:** a file beside `web.ts` that returns a `KeysPort`, its entry `./keys/<body>` in `package.json`, and its line in a
+composition root only. Its test runs the kit on a bench that can press the keys of that device; `android.test.ts` is one.
+**The volume keys** are taken by `KeysPlugin.kt`: only while somebody listens, and not while a book is being listened to.
 
 ## How to remove it
 Take its line out of `app/src/modules.ts`, its port out of `app/src/start-app.ts` and the roots, and `use-turn-keys.ts` out of

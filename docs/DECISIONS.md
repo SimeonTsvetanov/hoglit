@@ -1914,3 +1914,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   alert stand in the middle, but a sheet of a book beside the text. · The owner's words: nothing empty, all in its place. · The app offers
   to be installed once, after ten minutes of reading; the steps stay in the menu, in Settings and in About. · Whoever has just come does not
   know yet whether they want it. · "Updated" is said once, never to a new reader. The text of `versions.ts` is the only list of versions.
+- 2026-12-24 · W1-53, Android: books from other apps and the volume keys, each a small plugin of our own. (1) Kotlin gives the page only the
+  name and the address of a file, and the page reads it. · A long recording would else go through the bridge as text. (2) The volume keys
+  turn pages only while the page of a book is in front, and change the volume while a book is being listened to. · The reader has no
+  other way to change it then. · Not checked: a Bluetooth page turner, and files of cloud apps.
