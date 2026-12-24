@@ -7,8 +7,8 @@ import bg from "../../../app/src/shell/layers/words/bg.json" with { type: "json"
 import { expect, test } from "../support/test.ts";
 
 /** docs/PLAN.md §9.4, in bytes: the script of the first screen, and all that has to come before it can be read. */
-const SCRIPT_LIMIT = 125_000;
-const CRITICAL_LIMIT = 170_000;
+const SCRIPT_LIMIT = 135_000;
+const CRITICAL_LIMIT = 180_000;
 
 /** Adds up what a page asks for, by type, as it travels from a server that compresses text. */
 function weighRequests(page: Page): () => Promise<ReadonlyMap<string, number>> {

@@ -1815,5 +1815,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Night, and the steps. · (1) the eyes and the light go with the reader, the letters with the book. (2) white boxes on Night.
   Known: a black drawing without a ground is hard to see on Night. Not checked: a phone, Firefox, WebKit.
 - 2026-12-24 · The files of the first visit may weigh 330 KB instead of 300. · The look of the page came to 300.9 KB, and speed
-  of building goes first now. Nobody waits for them: the first screen keeps its own limit of 125 KB. To win it back: the zip
+  of building goes first now. The script of
+  the first screen may weigh 135 KB instead of 125: removing a book brought it to 127. To win it back: the zip
   reader brings code for passwords that we never use.

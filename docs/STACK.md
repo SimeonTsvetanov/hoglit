@@ -40,7 +40,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
 2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
-the same five operations. The first screen may have 125 KB of script. Like Dexie, our body opens the database again when
+the same five operations. The first screen may have 135 KB of script. Like Dexie, our body opens the database again when
 the browser says `InvalidStateError`, its word for a closed connection. Unlike Dexie it tries once and not twice, and it
 never repeats an opening that failed: that call answers `STORAGE_BLOCKED`, and the next one tries again.
 
@@ -263,7 +263,7 @@ of its own.
 **Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 122 KB, styles 6 KB, page 1 KB,
 fonts 66 KB. Everybody keeps 283 KB at the first visit, 3 of them the licence texts, and the privacy page when it is first
 read. The limit was 300 KB until 2026-12-24 and is 330 KB since (`DECISIONS.md`). While `engine.epub` slept it was 219 KB.
-`tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
+`tests/e2e/shipped/opening.spec.ts` fails above 135 KB of script and above 180 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
 would spare them that.

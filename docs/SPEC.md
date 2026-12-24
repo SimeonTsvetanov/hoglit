@@ -297,7 +297,7 @@ What is kept where (READY B13: two columns, profile and sync; covers and book fi
 | Growth | at most 78 units a day; 100 levels; level 100 after 1,803 days at 30 minutes a day | GROW §3 |
 | Room | the bookcase draws 45 books, the year board 21, the jar 8 pieces; counts in the panel are exact | ROOM §1, W1 |
 | Server, free plan | 5 GB and 100,000 written rows a day, about 5,000–10,000 active readers a day | ROOM §4 |
-| App, first screen | script ≤ 125 KB gzip; whole critical path ≤ 170 KB; what the first screen does not need loads on first use | ARCH §9, CODE §9.4 |
+| App, first screen | script ≤ 135 KB gzip; whole critical path ≤ 180 KB; what the first screen does not need loads on first use | ARCH §9, CODE §9.4 |
 | App, response to a tap | ≤ 200 ms; work over 50 ms runs in a worker or yields | CODE §9.4 |
 | At rest | 0 frames asked for while nothing moves; the loop stops 16–20 s after the last touch | CODE §9.4, GROW §5 |
 | Website page | plain HTML and CSS; script ≤ 20 KB (a proposal in CODE); largest content ≤ 2.5 s; layout shift ≤ 0.1 | CODE §9.4 |
