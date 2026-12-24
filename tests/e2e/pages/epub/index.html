@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- As strict as the app's own page: a worker made from memory, WebAssembly or an address outside would fail here. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; img-src data:"
+    />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
+    <title>The engine for EPUB</title>
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body></body>
+</html>

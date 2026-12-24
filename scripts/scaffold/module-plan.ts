@@ -7,7 +7,7 @@ import { ExpectedFailure } from "../shared/expected-failure.ts";
 import { isListOfTexts, isObject } from "../shared/json.ts";
 import { MODULE_FOLDERS, splitModuleId } from "../shared/module-folders.ts";
 import type { RepositoryFiles } from "./draft.ts";
-import { LAYER_RULES } from "./module-layers.ts";
+import { rulesOf } from "./module-layers.ts";
 import { checkName } from "./names.ts";
 
 /** Where the list is, as the messages name it. */
@@ -114,7 +114,7 @@ export function findPlanned(id: ModuleId, plan: readonly PlannedModule[]): Plann
 
 /** Writes the line to fill in, with every field that a module of the layer has. */
 function writeEmptyLine(id: ModuleId): string {
-  const { fieldGroups } = LAYER_RULES[splitModuleId(id).layer];
+  const { fieldGroups } = rulesOf(id);
   const fields = [
     `wave: 1, tier: 'none', off: '${NEVER_OFF}'`,
     ...(fieldGroups.includes("events") ? ["emits: [], hears: []"] : []),

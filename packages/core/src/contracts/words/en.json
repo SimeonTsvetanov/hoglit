@@ -2,5 +2,11 @@
   "error.RECORD_DAMAGED.sentence": "Part of the saved data is damaged and cannot be shown.",
   "error.RECORD_DAMAGED.nextStep": "Remove it and add it again. Everything else works as before.",
   "error.RECORD_NEWER.sentence": "Part of the saved data comes from a newer version of the app.",
-  "error.RECORD_NEWER.nextStep": "Update the app to see it. Nothing is lost."
+  "error.RECORD_NEWER.nextStep": "Update the app to see it. Nothing is lost.",
+  "error.READER_FILE_DAMAGED.sentence": "The file of this book is damaged, so the app cannot open it.",
+  "error.READER_FILE_DAMAGED.nextStep": "Download the book again from where you got it, and add the new file.",
+  "error.READER_FILE_LOCKED.sentence": "This book has copy protection (DRM). Only the app of the shop that sold it can open it.",
+  "error.READER_FILE_LOCKED.nextStep": "Read it in the app of that shop, or look for the book without copy protection.",
+  "error.READER_FILE_TOO_LARGE.sentence": "The file of this book is too large for the app.",
+  "error.READER_FILE_TOO_LARGE.nextStep": "Look for a smaller edition, for example one with fewer pictures."
 }

@@ -1,10 +1,11 @@
 // What differs between the drafts of modules of different layers, as a table. The rest of a draft is the same
 // everywhere, which is what makes the modules read alike.
 import type { LayerName, ModuleId } from "@app/core/contracts";
+import { isBookFormat, splitModuleId } from "../shared/module-folders.ts";
 
-/** The groups of fields that only some layers have in their manifest (`packages/core/src/contracts/manifest.ts`). */
+/** The groups of fields that only some modules have in their manifest (`packages/core/src/contracts/manifest.ts`). */
 export type FieldGroup =
-  "switchedOff" | "events" | "slots" | "noPublicWords" | "publicWords" | "words";
+  "switchedOff" | "events" | "slots" | "opens" | "noPublicWords" | "publicWords" | "words";
 
 /** The rules by which a new module of one layer is written. */
 export interface LayerRules {
@@ -50,11 +51,9 @@ export const LAYER_RULES: Readonly<Record<LayerName, LayerRules>> = {
     fieldGroups: ["switchedOff", "events", "noPublicWords"],
     package: { name: "@app/engines", folder: "packages/engines" },
     isInModuleList: true,
-    // The socket for book formats is cut in wave 1; its draft then knows the deeper folder.
     note:
-      "The module of a book format belongs in packages/engines/src/formats (docs/PLAN.md §4): move it there, change the " +
-      "file behind its door in packages/engines/package.json, and teach moduleFolder (scripts/shared/module-folders.ts) " +
-      "the deeper folder.",
+      "An engine that opens a book format is drafted otherwise: take this draft back, name the format in BOOK_FORMATS " +
+      '(scripts/shared/module-folders.ts) and begin again (docs/EXTENDING.md, "A book format").',
   },
   shell: {
     fieldGroups: ["switchedOff", "events"],
@@ -78,6 +77,18 @@ export const LAYER_RULES: Readonly<Record<LayerName, LayerRules>> = {
       'from "awaited" in structure.config.json.',
   },
 };
+
+/** What a book format has beyond the rules of its layer: readers know it by name, so it speaks to them. */
+const FORMAT_RULES: Pick<LayerRules, "fieldGroups" | "note"> = {
+  fieldGroups: ["switchedOff", "events", "opens", "words", "publicWords"],
+  note: 'Go on with step 5 of the recipe "A book format" (docs/EXTENDING.md).',
+};
+
+/** Returns the rules by which a new module is written. */
+export function rulesOf(id: ModuleId): LayerRules {
+  const rules = LAYER_RULES[splitModuleId(id).layer];
+  return isBookFormat(id) ? { ...rules, ...FORMAT_RULES } : rules;
+}
 
 /** Returns the switch with which a new module of a layer begins, when it can be switched off at all. */
 export function firstSwitchOf({ firstSwitch }: LayerRules): "release" | "build" {

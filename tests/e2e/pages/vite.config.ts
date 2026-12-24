@@ -13,6 +13,7 @@ export default defineConfig({
       input: [
         "app/index.html",
         "bad-screens/index.html",
+        "epub/index.html",
         "files/index.html",
         "layers/index.html",
         "prepared-app/index.html",

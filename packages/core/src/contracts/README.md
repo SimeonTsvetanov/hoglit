@@ -28,7 +28,7 @@ None: it is a rule of the core and every module needs it.
 - **An event:** its row in `EVENTS` and its line in `docs/GLOSSARY.md`; a sender and a listener in `docs/architecture/modules.mjs`
   and the manifests; `pnpm generate`. **A field of a payload:** optional; after a release any other change is a new event.
 - **A promise of every format:** in `test/opener-kit.ts`, with an opener in `test/broken-openers.ts` for each check. A file it
-  needs is a field of `OpenerBench`; W1-13 brings the promise about memory. **A format:** its sound file joins the `foreign` of
+  needs is a field of `OpenerBench`. **A format:** its sound file joins the `foreign` of
   the others. **A kit of another socket** (renderers, W1-14): its own file in `test/`, named in `test/kit.ts`.
 - **A manifest field:** in `manifest.ts`, for every layer or for one. Without `?` the compiler lists the manifests to edit.
 - **A layer:** its row in `LayersNeededBy` (`layers.ts`). **A language:** its code in `APP_LANGUAGES` (`errors.ts`). The compiler lists what is missing.

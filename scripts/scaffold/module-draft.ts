@@ -8,7 +8,7 @@ import { deadFiles } from "../structure/import-graph.ts";
 import { addAwaited, addDoor, addToList } from "./add-line.ts";
 import { type Draft, relativeImport, type RepositoryFiles } from "./draft.ts";
 import { writeCard } from "./module-card.ts";
-import { LAYER_RULES } from "./module-layers.ts";
+import { LAYER_RULES, rulesOf } from "./module-layers.ts";
 import { manifestName, PUBLIC_SENTENCE, wordsName, writeManifest } from "./module-manifest.ts";
 import { findPlanned, type PlannedModule } from "./module-plan.ts";
 import { fillTemplate } from "./template.ts";
@@ -30,19 +30,18 @@ export function draftModule(
   files: RepositoryFiles,
 ): Draft {
   const planned = findPlanned(id, plan);
-  const { layer, name } = splitModuleId(id);
   const folder = moduleFolder(id);
   if (files.exists(folder)) {
     throw new ExpectedFailure(
       `${id} has its folder already, ${folder}: go on there. Nothing was written.`,
     );
   }
-  const { isDoorAwaited, isInModuleList, note, package: ownPackage } = LAYER_RULES[layer];
+  const { isDoorAwaited, isInModuleList, note, package: ownPackage } = rulesOf(id);
   return {
     name: id,
     newFiles: draftFolder(planned),
     changedFiles: {
-      ...(ownPackage && openDoor(ownPackage.folder, name, files)),
+      ...(ownPackage && openDoor(ownPackage.folder, id, files)),
       ...(isInModuleList && listModule(id, files)),
       ...(isDoorAwaited && announceDoor(id, files)),
     },
@@ -53,8 +52,8 @@ export function draftModule(
 /** Writes the files of the module itself: path → text. */
 function draftFolder(planned: PlannedModule): Readonly<Record<string, string>> {
   const { id, what } = planned;
-  const { layer, name } = splitModuleId(id);
-  const { fieldGroups, testFolder, package: ownPackage } = LAYER_RULES[layer];
+  const { name } = splitModuleId(id);
+  const { fieldGroups, testFolder, package: ownPackage } = rulesOf(id);
   const folder = moduleFolder(id);
   const testPath = testFolder === undefined ? folder : `${testFolder}/${name}`;
   const door = importAddress(id, testPath);
@@ -65,7 +64,7 @@ function draftFolder(planned: PlannedModule): Readonly<Record<string, string>> {
       ...values,
       entrance: ownPackage === undefined ? "the one file others import" : `imported as "${door}"`,
     }),
-    [`${folder}/README.md`]: writeCard(planned, LAYER_RULES[layer]),
+    [`${folder}/README.md`]: writeCard(planned, rulesOf(id)),
     [`${testPath}/module.test.ts`]: fillTemplate("module/module.test.ts", {
       ...values,
       door,
@@ -77,8 +76,8 @@ function draftFolder(planned: PlannedModule): Readonly<Record<string, string>> {
 
 /** Returns the address under which a file of another folder imports the module: its package door, or a path. */
 function importAddress(id: ModuleId, fromFolder: string): string {
-  const { layer, name } = splitModuleId(id);
-  const { package: ownPackage } = LAYER_RULES[layer];
+  const { name } = splitModuleId(id);
+  const { package: ownPackage } = rulesOf(id);
   return ownPackage === undefined
     ? relativeImport(fromFolder, `${moduleFolder(id)}/index.ts`)
     : `${ownPackage.name}/${name}`;
@@ -104,11 +103,13 @@ function draftWords({ id, what }: PlannedModule, folder: string): Readonly<Recor
 
 function openDoor(
   packageFolder: string,
-  name: string,
+  id: ModuleId,
   files: RepositoryFiles,
 ): Readonly<Record<string, string>> {
   const path = `${packageFolder}/package.json`;
-  const door = { name: `./${name}`, file: `./src/${name}/index.ts` };
+  const { name } = splitModuleId(id);
+  const file = relativeImport(packageFolder, `${moduleFolder(id)}/index.ts`);
+  const door = { name: `./${name}`, file };
   return { [path]: addDoor({ path, text: files.read(path) }, door) };
 }
 

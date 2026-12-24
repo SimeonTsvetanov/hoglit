@@ -41,6 +41,7 @@
   "devDependencies": {
     "@app/app": "workspace:^",
     "@app/core": "workspace:^",
+    "@app/engines": "workspace:^",
     "@app/platform": "workspace:^",
     "@app/samples": "workspace:^",
     "@eslint/js": "10.0.1",

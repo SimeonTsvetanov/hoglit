@@ -1,4 +1,5 @@
-// A book format that exists nowhere, so that the kit can be tried before the first real engine. For the test of the kit only.
+// A book format that exists nowhere, so that the kit can be tried before the first real engine. For the test of the kit
+// only.
 import type { BookFile, Bytes } from "../book-file.ts";
 import type { BookOpener } from "../book-opener.ts";
 import type { Outline } from "../edition.ts";
@@ -8,8 +9,8 @@ import type { OpenerBench } from "./opener-kit.ts";
 
 /** The first bytes of a tale. The chapters follow, one on each line. */
 const MARK = "TALE\n";
-/** Stands for a chapter that ends in the middle. */
-const TORN = "~";
+/** Ends the chapters. The pictures follow, and only somebody who asks for one needs them. */
+const END = "\nTHE END\n";
 /** The last one has no text, like a page with only a picture. */
 const CHAPTERS = ["Once there was a sea.", "It is there still.", ""];
 
@@ -64,15 +65,19 @@ export function tellTale(chapters: readonly string[] = CHAPTERS): Publication {
   };
 }
 
+/** How many bytes the opener reads at once. */
+const PART = 40;
+
 const taleOpener: BookOpener = {
   open: async (file) => {
-    // All at once, because a tale is a few words. A real engine reads part by part, as `BookFile` asks.
-    const read = await file.read(0, file.size);
-    if (!read.ok) return read;
-    const text = String.fromCharCode(...read.value);
-    // No code says "this book is damaged" before W1-13; the kit asks only for a failure.
-    if (text.endsWith(TORN)) return { ok: false, error: { code: "RECORD_DAMAGED" } };
-    return succeed(tellTale(text.slice(MARK.length).split("\n")));
+    let text = "";
+    while (!text.includes(END)) {
+      const part = await file.read(text.length, text.length + PART);
+      if (!part.ok) return part;
+      if (part.value.length === 0) return { ok: false, error: { code: "READER_FILE_DAMAGED" } };
+      text += String.fromCharCode(...part.value);
+    }
+    return succeed(tellTale(text.slice(MARK.length, text.indexOf(END)).split("\n")));
   },
 };
 
@@ -82,8 +87,9 @@ export function createTaleBench(own: Partial<OpenerBench["opens"]> = {}): Opener
     String.fromCharCode(...firstBytes.subarray(0, MARK.length)) === MARK;
   return {
     opens: { knows, opener: () => Promise.resolve(taleOpener), ...own },
-    sound: fileOf(MARK + CHAPTERS.join("\n")),
-    damaged: fileOf(`${MARK}Once there was a s${TORN}`),
+    sound: fileOf(MARK + CHAPTERS.join("\n") + END),
+    large: fileOf(MARK + CHAPTERS.join("\n") + END + "waves".repeat(1000)),
+    damaged: fileOf(`${MARK}Once there was a s`),
     foreign: [fileOf("Once there was a tale.")],
   };
 }

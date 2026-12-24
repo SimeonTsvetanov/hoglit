@@ -15,6 +15,10 @@ export interface OpenerBench {
    * A whole book. With a cover, if the format can have one: without it, pictures are not tried once the file is gone.
    */
   readonly sound: BookFile;
+  /**
+   * A whole book that is mostly pictures, or many chapters, at least ten times larger than what has to be read to open it.
+   */
+  readonly large: BookFile;
   /** Begins like a book of this format, and cannot be opened. */
   readonly damaged: BookFile;
   /** Files that are not of this engine: a sound one of every other format that the app opens, and some that are no book. At least one. */
@@ -115,7 +119,7 @@ function checkOutline(outline: Outline, chapterCount: number): void {
  * Everything an opener promises.
  *
  * @example
- * it.each(OPENER_KIT)("$promise", ({ run }) => run({ opens, sound, damaged, foreign }));
+ * it.each(OPENER_KIT)("$promise", ({ run }) => run({ opens, sound, large, damaged, foreign }));
  */
 export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
   {
@@ -144,6 +148,22 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
       // Any answer will do here, but no throw: every engine is asked about every file, so it would stop all formats.
       for (let length = 1; length < firstBytes.length; length += 1) {
         opens.knows(firstBytes.slice(0, length));
+      }
+    },
+  },
+  {
+    promise: "opens a large book without reading most of it",
+    run: async ({ opens, large }: OpenerBench): Promise<void> => {
+      let bytesRead = 0;
+      const read: BookFile["read"] = async (from, to) => {
+        const part = await large.read(from, to);
+        if (part.ok) bytesRead += part.value.length;
+        return part;
+      };
+      const opener = await opens.opener();
+      valueOf(await opener.open({ size: large.size, read }), "the large book").close();
+      if (bytesRead > large.size / 2) {
+        throw new Error(`It read ${String(bytesRead)} of ${String(large.size)} bytes to open it.`);
       }
     },
   },

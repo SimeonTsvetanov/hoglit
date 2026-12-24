@@ -136,8 +136,6 @@ describe("the copied libraries of this repository", () => {
       licence: "MIT",
       originals: new Map([
         ["LICENSE", "5930571b73151702a913179ef5f96313ad7d25d3"],
-        ["original/epub.js", "e8bd70333accb9f9f6fb7389cb434b6805156da0"],
-        ["original/epubcfi.js", "712ead5359b3d30e4a3dbf18de4ca0b9eb37a597"],
         ["original/paginator.js", "7980c20297049e38b5e5a1d44a9eee11b1fbd68e"],
       ]),
     });

@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.0.0",
   "exports": {
-    ".": "./src/index.ts"
+    "./epub": "./src/formats/epub/index.ts"
   },
   "dependencies": {
     "@app/core": "workspace:^",

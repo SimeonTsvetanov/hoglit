@@ -15,6 +15,12 @@ export const ERROR_CODES = {
   RECORD_DAMAGED: "core.contracts",
   /** A newer version of the app wrote the record. */
   RECORD_NEWER: "core.contracts",
+  /** The file of a book is broken or not whole. Every engine that opens a format answers with this code and the next two. */
+  READER_FILE_DAMAGED: "core.contracts",
+  /** A shop has locked the book (DRM), so that only its own program can open it. */
+  READER_FILE_LOCKED: "core.contracts",
+  /** The file of a book, or what is packed in it, is over a limit of its format. */
+  READER_FILE_TOO_LARGE: "core.contracts",
   /** The device refuses to store anything. */
   STORAGE_BLOCKED: "platform.storage",
   /** No space is left. What was stored before is unchanged. */

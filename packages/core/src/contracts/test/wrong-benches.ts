@@ -18,6 +18,16 @@ export function answering(change: (opened: Opened, file: BookFile) => Opened): O
   return createTaleBench({ opener: () => Promise.resolve({ open }) });
 }
 
+/** Creates a bench on which the opener has the whole file in memory before it begins. */
+export function readingAll(): OpenerBench {
+  const sound = createTaleBench().opens;
+  const open: BookOpener["open"] = async (file) => {
+    const all = await file.read(0, file.size);
+    return all.ok ? (await sound.opener()).open(file) : all;
+  };
+  return createTaleBench({ opener: () => Promise.resolve({ open }) });
+}
+
 /** Replaces a part of a value, and leaves a failure as it is. */
 const breaking = <Value>(
   result: Result<Value>,

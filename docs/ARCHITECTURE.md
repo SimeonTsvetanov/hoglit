@@ -197,7 +197,7 @@ stage 0 — is in `PLAN.md` (approved 2026-12-22).
 | Switch | Set by | When | Example |
 |---|---|---|---|
 | **Build** | us | the code is not in the app at all | ads: no SDK, no network call |
-| **Release** | us | shipped but dormant, or turned off after a problem | gamebook maker before it is ready |
+| **Release** | us | shipped but asleep, or turned off after a problem | gamebook maker before it is ready |
 | **Pro** | the purchase | checked by `core.entitlements`; trials counted there | sync, converter |
 | **Personal** | the user | in Settings, at once | hedgehog, reminder, sounds, statistics |
 
@@ -602,7 +602,8 @@ Versions checked with `npm view` on 2026-12-21; check again at Plan.
 |---|---|---|
 | Language | TypeScript, strict | forge rule |
 | Screens | React 19.3.1, forge Level 2 | many live screens and sheets; engines stay free of React |
-| Book parsing and paging | `foliate-js`, copied at one pinned commit, behind our interfaces | the only MIT option found that already opens EPUB, MOBI, AZW3, FB2 and CBZ and also has OPDS and StarDict code |
+| Paging | `foliate-js`, copied at one pinned commit, behind our interfaces | the only MIT option found that already opens EPUB, MOBI, AZW3, FB2 and CBZ and also has OPDS and StarDict code. We copy only what earns its place |
+| EPUB | our own reader, over `@zip.js/zip.js` | also works in a worker, where a browser reads no XML; follows no entity (`DECISIONS.md`, W1-13) |
 | Not chosen | `@readium/navigator` 2.19.1 | better governed, but EPUB-side only: needs our own unpacker and gives nothing for MOBI, FB2 or CBZ. Stays the fallback |
 | PDF | `pdfjs-dist` 6.5.438 | Apache-2.0; MuPDF is AGPL |
 | CBR, CB7 | `libarchive.js` 2.0.2 | MIT; last changed January 2024, so test it early |

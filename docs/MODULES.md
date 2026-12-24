@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 25 built, 57 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 26 built, 56 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -50,7 +50,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 
 | Module | State | What it does | Uses | Sends | Switched off | Wave |
 |---|---|---|---|---|---|---|
-| `engine.epub` | planned | EPUB 2/3, KEPUB | `core.contracts`, `core.text` | — | EPUB files do not open | 1 |
+| `engine.epub` | [built](../packages/engines/src/formats/epub/) | EPUB 2/3, KEPUB | `core.contracts`, `core.text` | — | EPUB files do not open | 1 |
 | `engine.fb2` | planned | FB2, FB2.ZIP | `core.contracts` | — | FB2 files do not open | 5 |
 | `engine.mobi` | planned | MOBI, AZW3 without DRM | `core.contracts` | — | Kindle files do not open | 5 |
 | `engine.plain` | planned | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | — | Plain-text files do not open | 5 |

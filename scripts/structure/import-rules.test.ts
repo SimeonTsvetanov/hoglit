@@ -86,7 +86,7 @@ describe("the way out of a layer", () => {
   });
 
   it("is open for the file that puts the app together", () => {
-    const code = 'import "@app/engines"; import "./features/notes/index.ts";';
+    const code = 'import "@app/platform/storage"; import "./features/notes/index.ts";';
 
     expect(rulesBrokenBy("app/src/main.web.ts", code)).toEqual([]);
   });

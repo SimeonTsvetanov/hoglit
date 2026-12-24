@@ -3,7 +3,8 @@ import type { BoundBody, Failure } from "@app/core/contracts";
 import { type FilesPort, filesPort } from "@app/platform/files";
 import { saveChoice, type StoragePort, storagePort } from "@app/platform/storage";
 import { type WindowPort, windowPort } from "@app/platform/window";
-import { DORMANT, MODULES } from "./modules.ts";
+import { DORMANT } from "./dormant.ts";
+import { MODULES } from "./modules.ts";
 import {
   PERSONAL_SWITCH,
   type Registry,

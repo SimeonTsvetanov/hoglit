@@ -72,11 +72,10 @@ const USES_PEN = 'import { write } from "pen"; write();';
 
 describe("the licence texts of what opens a book", () => {
   it("are those of foliate-js, which is copied, and of the zip reader", async () => {
-    // The real files in a made-up app: the real one has none of them before engine.epub is in it.
+    // The real files in a made-up app, so that the test holds whichever engine is in the real one.
     const engines = join(import.meta.dirname, "../../packages/engines");
     const paths = [
       "src/vendor/foliate-js/paginator.js",
-      "src/vendor/foliate-js/epub.js",
       "node_modules/@zip.js/zip.js/lib/zip-core-native.js",
     ].map((path) => JSON.stringify(join(engines, path)));
     const source = join(engines, "src/vendor/foliate-js/source.json");

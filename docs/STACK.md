@@ -36,7 +36,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | @fontsource-variable/sofia-sans | 5.3.1 | the letters of the app and the website, Latin and Cyrillic | OFL-1.1: it may ship inside the app, and its licence goes with it ("Licences" under "CI"). `fonts.css` names two of its files itself; the style file of the package would bring five. The website copies the same two. The package keeps the Bulgarian letterforms: they are the default of its Cyrillic file, and only `lang="ru"` changes them (its `GSUB` table read, and drawn in Chromium, on 2026-12-23). |
 | hono | 5.0.4 | the server: guards, routes | MIT, no dependencies. In `edge/` only, imported by `create-server.ts` alone; it never reaches a phone. 5.0.5 was 14 hours old on 2026-12-22 and is refused by `minimumReleaseAge`; its one change that reaches us frees the body of a `HEAD` answer. |
 | @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.epub` only, and only `@zip.js/zip.js/lib/zip-core-native.js`: 40.7 KB gzipped, unpacked by the browser itself. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
-| foliate-js | commit 78914ae of 2026-05-01 | opens an EPUB and lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `epub.js` 10.6 KB, `paginator.js` 8.2 KB. |
+| foliate-js | commit 78914ae of 2026-05-01 | lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `paginator.js` 8.2 KB. |
 
 **IndexedDB has no library.** `packages/platform/src/storage/indexed-db*.ts` talks to the browser itself. Measured on
 2026-12-23, the whole storage module built with Vite and gzipped, without Zod: 2.8 KB so, 32.6 KB with `dexie` 4.4.7 for
@@ -158,14 +158,18 @@ builds.
 | `start-note.ts` | writes `APP_NOT_STARTED` into `<div id="app">` of the app's page in every language, from the word files | the page has no such place, or a text is missing |
 | `security-policy.ts` | puts the policy before everything else in the page: only our own files, no inline script or style | — |
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
-| `offline.ts` | builds the service worker with the list of all files and their SHA-256 | all files together weigh more than 300 KB (gzip) |
+| `offline.ts` | builds the service worker with the list of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the kept files together weigh more than 300 KB (gzip) |
 
 **The service worker** (`app/service-worker/`) keeps the whole app at the first visit, parts never opened and both
-languages too. It stands behind three rules. A version is kept whole or not at all: the browser compares each file with
-its hash, so a release in the middle of the download leaves nothing. Two versions never mix: each has its own cache,
-named after what is in it, and a new one waits until every window of the old one is closed. An address we do not have
-goes to the network; without one, a page address opens the app, unless a page is kept there. The pictures in
-`app/public/icons` are not kept: only the phone asks for them, when it installs the app.
+languages too, but not the parts of a module that sleeps. It stands behind three rules. A version is kept whole or not at
+all: the browser compares each file with its hash, so a release in the middle of the download leaves nothing. Two
+versions never mix: each has its own cache, named after what is in it, and a new one waits until every window of the old
+one is closed. An address we do not have goes to the network; without one, a page address opens the app, unless a page is
+kept there. The pictures in `app/public/icons` are not kept: only the phone asks for them, when it installs the app.
+
+**A module that sleeps** (`app/src/dormant.ts`) is built and published, so that it can wake with one line less. No device
+fetches more of it than its manifest: `app/build/sleeping-parts.ts` leaves out of the list what only such a module would
+load. Measured with `engine.epub` on 2026-12-23: the kept files grew by 2 KB, and not by the 41 KB of its opener.
 
 **What only a header can say** stands in `app/build/server-headers.ts`: the policy of the page once more with
 `frame-ancestors`, the other security headers, and how long a browser may keep each file. The server sends them with every
@@ -175,8 +179,8 @@ get there.
 Not in place: Trusted Types are not switched on. `serviceWorker.register` asks for a trusted address, and that is a policy
 of its own.
 
-**Sizes** in the built app on 2026-12-23, gzip, for a new reader's first screen: script 102 KB, styles 3 KB, page 1 KB,
-fonts 66 KB; all files kept offline 188 KB, 6 of them the privacy page and 2.5 the licence texts.
+**Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 112 KB, styles 4 KB, page 1 KB,
+fonts 66 KB; all files kept offline 199 KB, 5 of them the privacy page and 3 the licence texts.
 `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
@@ -345,7 +349,7 @@ created with the EU setting, which cannot be added later; what is logged and for
 
 ## Copied libraries
 
-`foliate-js` has no releases, so three files of one commit lie in `packages/engines/src/vendor/foliate-js/`. Its `README.md`
+`foliate-js` has no releases, so one file of one commit lies in `packages/engines/src/vendor/foliate-js/`. Its `README.md`
 says what each file there is, who may import it, how to change something and how to take a newer commit.
 
 - **What is kept is the original and our changes**, not a file in which nobody can tell the two apart: `original/` holds the
@@ -358,10 +362,10 @@ says what each file there is, who may import it, how to change something and how
 - **Free from our rules** on lint, format, size, TSDoc, cited files and dead files is every `.js` file in the folder of a
   copied library, and nothing else. What we write there is TypeScript or Markdown, and a `.js` file that is not the author's
   fails the tests.
-- **The types are ours,** `paginator.d.ts` and `epub.d.ts`, and hold only what we call. `declared-names.test.ts` asks the
-  copied code whether it has each name, and does not compile while a declared name is missing in its lists; whether a type
-  is right, only reading tells. `packages/engines/tsconfig.json` sets `skipLibCheck` to `false`: the base setting passes
-  over every declaration file, ours too, and a misspelt type in one would then behave like `any`.
+- **The types are ours,** `paginator.d.ts`, and hold only what we call. `declared-names.test.ts` asks the copied code
+  whether it has each name, and does not compile while a declared name is missing in its lists; whether a type is right,
+  only reading tells. `packages/engines/tsconfig.json` sets `skipLibCheck` to `false`: the base setting passes over every
+  declaration file, ours too, and a misspelt type in one would then behave like `any`.
 - **Another library to copy** gets a folder of the same form beside it, and a line under `libraries` for each file that is
   imported ("The structure check"); `scripts/structure/copied-library-imports.test.ts` lists what is open. The proofs,
   licence list and licence texts find it by themselves.
@@ -586,9 +590,9 @@ build never see them; Prettier does.
 **What it does not see:** which files a pattern of `import.meta.glob` matches. Only the folder of the pattern is
 judged: a file loaded only that way is called dead, and a circle or a test behind it is missed, so write a list of
 imports instead. Also `@import` in style files, `vi.mock("…")` in tests, an import inside a text that is run later; a need
-that no import uses; what comes through the door "." of a package (`@app/core`, `@app/platform`, `@app/engines`,
-`@app/edge`), which belongs to no module; a folder in `packages/` or `edge/` with neither `module.ts` nor a door, which
-counts as shared; and a body without a door of its own that an `index.ts` gives away, so every body gets its door.
+that no import uses; what comes through the door "." of a package (`@app/core`, `@app/platform`, `@app/edge`), which
+belongs to no module; a folder in `packages/` or `edge/` with neither `module.ts` nor a door, which counts as shared; and
+a body without a door of its own that an `index.ts` gives away, so every body gets its door.
 
 ## The scaffold commands
 
@@ -601,6 +605,10 @@ halfway.
 **A module** needs its line in the module plan, `docs/architecture/modules.mjs`, first; a new one is a decision. From that
 line come what it does, its wave and what the reader notices without it. Its needs, events and slots stand as TODOs beside
 their fields, because a manifest says only what the code does, and a draft uses nothing but `core.contracts`.
+
+**A book format** lies one folder deeper than other engines, has words for its readers, and is asked for its opener. The
+command knows it by its name in `BOOK_FORMATS` (`scripts/shared/module-folders.ts`); the recipe "A book format" leads
+through the rest.
 
 **`MODULES`** in `app/src/modules.ts` is in the order platform, engine, shell, feature, and by the alphabet within a
 layer. The command puts a new line after the last one that belongs before it and moves no other. It reads the file with

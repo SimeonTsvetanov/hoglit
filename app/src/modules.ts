@@ -1,6 +1,7 @@
-// The build switch and the release switch, as two lists. Both stand outside the shell, which may not import a feature.
+// The build switch: the list of modules. It stands outside the shell, which may not import a feature. The release switch is
+// the list in dormant.ts.
 // Core modules are not listed: whoever needs a core rule imports it directly.
-import type { ModuleId } from "@app/core/contracts";
+import { engineEpub } from "@app/engines/epub";
 import { platformFiles } from "@app/platform/files";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
@@ -23,6 +24,7 @@ export const MODULES: readonly AppModule[] = [
   platformFiles,
   platformStorage,
   platformWindow,
+  engineEpub,
   shellDaylight,
   shellEvents,
   shellLayers,
@@ -38,6 +40,3 @@ export const MODULES: readonly AppModule[] = [
   // Last, against the alphabet: Settings shows the sections in this order, and what can be set comes before what is read.
   featureHelp,
 ];
-
-/** The release switch: modules that ship but sleep. */
-export const DORMANT: ReadonlySet<ModuleId> = new Set();

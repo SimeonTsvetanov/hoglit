@@ -145,9 +145,9 @@ Three things make this hold:
    passes it or is not merged.
    Replacing `foliate-js` one day means passing the opener and renderer kits with another engine.
 2. **One library, one host folder.** An outside library is imported from one named folder, which wraps it: the
-   Capacitor plugins only in the Android bodies. The copied `foliate-js` lies in
-   `packages/engines/src/vendor/foliate-js/`, and each of its files has a host folder of its own: `engine.pages` the one that
-   lays out pages, `engine.epub` the ones that open an EPUB (`STACK.md`, "Copied libraries"). The list library → folder is
+   Capacitor plugins only in the Android bodies. The copied file of `foliate-js`
+   that lays out pages lies in `packages/engines/src/vendor/foliate-js/` and has `engine.pages` as its host folder
+   (`STACK.md`, "Copied libraries"). An EPUB is opened by code of ours. The list library → folder is
    `libraries` in `structure.config.json`, held by the structure check. Three libraries are part of the language of a
    layer and are listed as such, not hidden: React in `app/`, the schema library wherever records are checked, the state
    library inside features.
@@ -195,8 +195,9 @@ typed results with stable codes for expected failures, pure functions in core). 
 - **Every long job can be cancelled** and reports progress through `engine.jobs`; nothing heavy runs on the screen's
   thread (import, layout of a long chapter, conversion run in workers).
 - **Every failure a reader can meet has a code, a sentence and a next step.** The code is declared in core by the
-  module that can fail (`READER_FILE_DAMAGED`); its sentence and next step live in that module's word files, in
+  module that can fail (`STORAGE_FULL`); its sentence and next step live in that module's word files, in
   every language; a code without both fails the build. The list is generated into `docs/ERRORS.md` and the help.
+  A failure that every piece of a socket shares, such as `READER_FILE_DAMAGED`, belongs to `core.contracts`.
 - **One word per thing.** `docs/GLOSSARY.md` fixes the words (book, edition, place, session, fact, metric, shelf,
   look, slot…). Code, word keys, style names and documents use the same one.
 - **State lives with its feature.** No store shared by all features; what two features both need is a fact in
@@ -413,9 +414,9 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
 10. **No router, i18n or style library, and no React Compiler** (T-16). The address names the open screens, the texts are
     flat, and a look is a block of CSS values. Each job is small, and the first screen keeps its room under 125 KB.
 11. **Our own service worker** instead of `vite-plugin-pwa` (T-16): its `workbox-build` does not pass our supply-chain rule.
-    Ours keeps **all** files at the first visit, and the build fails above 300 KB. The first engine probably fits into
-    that; the reading fonts do not and bring "kept when first used" (§9.4; [WAVE-1.md](WAVE-1.md) §7, approved in
-    `DECISIONS.md`, 2026-12-23).
+    Ours keeps **all** files at the first visit but the parts of a module that sleeps, and the build fails above 300 KB.
+    The first engine probably fits into that; the reading fonts do not and bring "kept when first used" (§9.4;
+    [WAVE-1.md](WAVE-1.md) §7, approved in `DECISIONS.md`, 2026-12-23).
 12. **Nobody is told of a new version in stage 0** (T-16). It waits until every window of the old one is closed. The
     message needs a task in wave 1.
 13. **Core may load its own word files** later (T-16), `import("./words/<language>.json")`, and nothing else in that way.

@@ -1,7 +1,8 @@
 # foliate-js, copied
 
-The engine that reads an EPUB and lays a chapter out in pages. It has no releases and its interface may change at any time,
-so a copy of three of its files lies here, with changes of ours.
+The engine that lays a chapter out in pages. It has no releases and its interface may change at any time, so a copy of one of
+its files lies here, with changes of ours. Its reader of EPUB, `epub.js`, is not used: `engine.epub` reads the files itself
+(`docs/DECISIONS.md`, W1-13).
 
 | | |
 |---|---|
@@ -12,17 +13,15 @@ so a copy of three of its files lies here, with changes of ours.
 | File | What it is | May be imported by |
 |---|---|---|
 | `paginator.js` | lays out one chapter in pages | `engine.pages` |
-| `epub.js` | reads what an EPUB says about itself, its contents and its chapters | `engine.epub` |
-| `epubcfi.js` | addresses inside a book; `epub.js` needs it | `engine.epub` |
-| `paginator.d.ts`, `epub.d.ts` | their types, written by us, only for what we call | comes with the import |
+| `paginator.d.ts` | its types, written by us, only for what we call | comes with the import |
 | `declared-names.test.ts` | asks the copy for every name in those types | — |
-| `original/` | the three files as their author wrote them | nobody |
+| `original/` | the file as its author wrote it | nobody |
 | `CHANGES.md` | our changes, each with its reason | — |
 | `source.json` | the commit, and the id that Git gives to each file of the author | — |
 
-`original/` with `CHANGES.md` is what we keep; the three files beside them are made from it by `pnpm copied:write`. Two tests
-hold that (`scripts/copied-libraries/`): an original has the id of the author's file, and a file that the app uses is its
-original with these changes and nothing else. Why the changes are needed, and how they were tried on a phone:
+`original/` with `CHANGES.md` is what we keep; the file beside them is made from it by `pnpm copied:write`. Two tests hold
+that (`scripts/copied-libraries/`): an original has the id of the author's file, and a file that the app uses is its original
+with these changes and nothing else. Why the changes are needed, and how they were tried on a phone:
 `docs/adr/002-how-a-page-of-a-book-is-shown.md`.
 
 **Rules.** What is imported here stands under "libraries" in `structure.config.json`. The rules on size, TSDoc, dead files,

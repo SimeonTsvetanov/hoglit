@@ -10,6 +10,7 @@ import {
   givingChapters,
   givingPictures,
   misplacing,
+  readingAll,
   THROWING_WHEN_GONE,
 } from "./wrong-benches.ts";
 
@@ -24,6 +25,7 @@ interface BrokenOpener {
 
 const KNOWS = "knows its files by their first bytes, a damaged one too";
 const FOREIGN = "says no to a file that is not its own and to an empty one, and bears a short one";
+const LARGE = "opens a large book without reading most of it";
 const CHAPTERS =
   "gives each chapter, the same however often it is asked for, and refuses one that is not there";
 const PICTURES =
@@ -68,7 +70,7 @@ const closingOnce = (): OpenerBench =>
 
 const KEPT_BYTES = Uint8Array.of(1, 2, 3);
 
-/** Openers with a wrong `knows`. */
+/** Openers with a wrong `knows`, and one that reads too much. */
 const WRONG_ABOUT_FILES: readonly BrokenOpener[] = [
   {
     fault: "does not know its own files",
@@ -106,6 +108,7 @@ const WRONG_ABOUT_FILES: readonly BrokenOpener[] = [
     }),
     breaks: [FOREIGN],
   },
+  { fault: "reads the whole file to open it", bench: readingAll(), breaks: [LARGE] },
 ];
 
 /** Openers of books with wrong chapters or pictures. */
@@ -228,7 +231,7 @@ const WRONG_ABOUT_FAILURES: readonly BrokenOpener[] = [
   {
     fault: "calls every failure damage",
     bench: answering((opened) =>
-      opened.ok ? opened : { ok: false, error: { code: "RECORD_DAMAGED" } },
+      opened.ok ? opened : { ok: false, error: { code: "READER_FILE_DAMAGED" } },
     ),
     breaks: [UNREADABLE],
   },
@@ -243,7 +246,7 @@ const WRONG_ABOUT_FAILURES: readonly BrokenOpener[] = [
       loadChapter: async (chapter) =>
         (await file.read(0, 1)).ok
           ? loadChapter(chapter)
-          : { ok: false, error: { code: "RECORD_DAMAGED" } },
+          : { ok: false, error: { code: "READER_FILE_DAMAGED" } },
     })),
     breaks: [UNREADABLE],
   },

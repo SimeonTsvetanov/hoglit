@@ -1,7 +1,8 @@
 // The security policy of app/build/security-policy.ts, enforced by a real browser. Every other test of the built app also
 // runs under it, and a refusal the app causes itself fails that test (tests/e2e/support/test.ts).
 import { type Page, test as bare } from "@playwright/test";
-import { DORMANT, MODULES } from "../../../app/src/modules.ts";
+import { DORMANT } from "../../../app/src/dormant.ts";
+import { MODULES } from "../../../app/src/modules.ts";
 import { listScreens } from "../../../app/src/shell/layers/index.ts";
 import { expect, test } from "../support/test.ts";
 

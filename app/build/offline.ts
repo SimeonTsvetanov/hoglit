@@ -1,5 +1,5 @@
 // What makes the app open without a connection: writes service-worker.js, our worker (app/service-worker) with the list of
-// the files it keeps: every file of the build but the icons for the phone.
+// the files it keeps: every file of the build but the icons for the phone and the parts of modules that sleep.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { type Plugin, type Rolldown, transformWithOxc } from "vite";
+import { findSleepingFiles } from "./sleeping-parts.ts";
 
 const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
 
@@ -26,8 +27,12 @@ interface BuiltFile {
   readonly content: string | Uint8Array;
 }
 
-/** Adds the service worker to the build. Fails the build when the files it would keep are too heavy. */
-export function addServiceWorker(): Plugin {
+/**
+ * Adds the service worker to the build. Fails the build when the files it would keep are too heavy.
+ *
+ * @param sleepingFolders - The folders of the modules that sleep, as full paths. What only they load is not kept.
+ */
+export function addServiceWorker(sleepingFolders: readonly string[] = []): Plugin {
   let publicFolder = "";
   return {
     name: "service-worker",
@@ -40,7 +45,8 @@ export function addServiceWorker(): Plugin {
       // the scripts have the addresses of the styles that Vite writes into them last.
       order: "post",
       async handler(_options, bundle) {
-        const files = [...listBuiltFiles(bundle), ...readPublicFiles(publicFolder)];
+        const asleep = findSleepingFiles(bundle, sleepingFolders);
+        const files = [...listBuiltFiles(bundle, asleep), ...readPublicFiles(publicFolder)];
         const problem = findWeightProblem(files);
         if (problem !== undefined) this.error(problem);
         const source = await writeWorker(files);
@@ -50,12 +56,17 @@ export function addServiceWorker(): Plugin {
   };
 }
 
-/** Lists what Vite has built. */
-function listBuiltFiles(bundle: Rolldown.OutputBundle): readonly BuiltFile[] {
-  return Object.values(bundle).map((file) => ({
-    address: addressOf(`/${file.fileName}`),
-    content: file.type === "chunk" ? file.code : file.source,
-  }));
+/** Lists what Vite has built, but not the files whose names are left out. */
+function listBuiltFiles(
+  bundle: Rolldown.OutputBundle,
+  leftOut: ReadonlySet<string>,
+): readonly BuiltFile[] {
+  return Object.values(bundle)
+    .filter(({ fileName }) => !leftOut.has(fileName))
+    .map((file) => ({
+      address: addressOf(`/${file.fileName}`),
+      content: file.type === "chunk" ? file.code : file.source,
+    }));
 }
 
 /** Reads the files that Vite will copy as they are, after this plugin has run. */

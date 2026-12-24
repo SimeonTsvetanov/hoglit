@@ -1,13 +1,18 @@
 // Builds the web app into app/dist, with the privacy page beside it.
 // The target equals "target" in tsconfig.base.json, so the code that is type-checked is the code that ships.
 // The browsers that can run it: docs/STACK.md, How the workspace is set up.
+import { join } from "node:path";
 import { defineConfig } from "vite";
+import { moduleFolder } from "../scripts/shared/module-folders.ts";
 import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
 import { addStartNote } from "./build/start-note.ts";
+import { DORMANT } from "./src/dormant.ts";
+
+const REPOSITORY = join(import.meta.dirname, "..");
 
 export default defineConfig({
   build: {
@@ -21,6 +26,6 @@ export default defineConfig({
     addFirstLook(),
     addSecurityPolicy(),
     addLicenceTexts(),
-    addServiceWorker(),
+    addServiceWorker([...DORMANT].map((id) => join(REPOSITORY, moduleFolder(id)))),
   ],
 });

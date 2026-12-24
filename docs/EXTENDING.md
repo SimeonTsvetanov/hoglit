@@ -1069,15 +1069,206 @@ Without step 3, pnpm test scripts/words says: words/eo.json
 Without step 5, pnpm test scripts/public says: fit the store in eo
 ```
 
+### A book format
+
+**When.** The app is to open files of one more kind. One engine opens one format, or a few that are close to each other. It
+is found by what is in a file, never by its name, so nothing else in the app has to hear of it. The example is a tale: the
+word `TALE`, and then chapters of exactly 1000 bytes. A real one to read:
+[engine.epub](../packages/engines/src/formats/epub/README.md), from its `opener.ts` on.
+
+**Step 1.** Its line in the module plan. Only what stands there may be used.
+
+```diff
++++ docs/architecture/modules.mjs
+   // ── Engines ───────────────────────────────────────────────────────────────
++  m('engine.tale', 'Tales', ['core.contracts', 'core.text'], { tier: 'free', off: 'Tales do not open' }),
+```
+
+**Step 2.** Its word in the glossary.
+
+```diff
++++ docs/GLOSSARY.md
+ | epub | `engine.epub` | opens EPUB 2/3 and KEPUB |
++| tale | `engine.tale` | opens tales |
+```
+
+**Step 3.** Its name in the list of formats: they lie together in `packages/engines/src/formats/`.
+
+```diff
++++ scripts/shared/module-folders.ts
+   "plain",
++  "tale",
+```
+
+**Step 4.** The draft.
+
+```sh
+pnpm new:module engine.tale
+```
+
+**Step 5.** The opener. It reads the file part by part and keeps none of it. Whatever is in the file, it answers and does
+not throw: `READER_FILE_DAMAGED`, `READER_FILE_LOCKED` and `READER_FILE_TOO_LARGE` have their words already.
+
+```diff
++++ packages/engines/src/formats/tale/opener.ts
++// Opens a tale: the word "TALE", and then chapters of exactly 1000 bytes.
++import type { BookFile, BookOpener, Publication, Result } from "@app/core/contracts";
++import { countCharacters, countWords, COUNTING_RULE } from "@app/core/text";
++
++const MARK_LENGTH = 4;
++/** In bytes, not in characters: a Cyrillic letter has two. */
++const CHAPTER_LENGTH = 1000;
++
++/** Opens tales. */
++export const taleOpener: BookOpener = {
++  open: async (file) => {
++    const mark = await file.read(0, MARK_LENGTH);
++    if (!mark.ok) return mark;
++    const chapterCount = (file.size - MARK_LENGTH) / CHAPTER_LENGTH;
++    if (chapterCount < 1 || !Number.isInteger(chapterCount)) {
++      return { ok: false, error: { code: "READER_FILE_DAMAGED" } };
++    }
++    return { ok: true, value: createTale(file, chapterCount) };
++  },
++};
++
++function createTale(file: BookFile, chapterCount: number): Publication {
++  let isOpen = true;
++  const readChapter = async (chapter: number): Promise<Result<string>> => {
++    if (!isOpen) throw new Error("The tale is closed. Open its file again.");
++    if (!Number.isInteger(chapter) || chapter < 0 || chapter >= chapterCount) {
++      throw new Error(`The tale has no chapter ${String(chapter)}.`);
++    }
++    const from = MARK_LENGTH + chapter * CHAPTER_LENGTH;
++    const part = await file.read(from, from + CHAPTER_LENGTH);
++    return part.ok ? { ok: true, value: new TextDecoder().decode(part.value) } : part;
++  };
++  return {
++    format: "tale",
++    title: "",
++    authors: [],
++    chapterCount,
++    countOutline: async () => {
++      const chapters = [];
++      for (let chapter = 0; chapter < chapterCount; chapter += 1) {
++        const text = await readChapter(chapter);
++        if (!text.ok) return text;
++        chapters.push({ characters: countCharacters(text.value), words: countWords(text.value) });
++      }
++      return { ok: true, value: { countingRule: COUNTING_RULE, chapters, contents: [] } };
++    },
++    loadChapter: async (chapter) => {
++      const text = await readChapter(chapter);
++      if (!text.ok) return text;
++      const safe = text.value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
++      return { ok: true, value: { html: `<html><body><p>${safe}</p></body></html>`, styles: [] } };
++    },
++    loadPicture: (name) => Promise.reject(new Error(`The tale has no picture "${name}".`)),
++    close: () => {
++      isOpen = false;
++    },
++  };
++}
+```
+
+**Step 6.** What the manifest says: which files are its own, and where the opener is. `knows` comes with the
+first screen, so it is a few comparisons; the opener comes with the first tale.
+
+```diff
++++ packages/engines/src/formats/tale/module.ts
+-  // TODO(engine.tale): the module plan names core.text. Add each together with the code that uses it.
+-  needs: ["core.contracts"],
++  needs: ["core.contracts", "core.text"],
+```
+
+```diff
++++ packages/engines/src/formats/tale/module.ts
+-  // TODO(engine.tale): say here which files are its own, and load its opener: docs/EXTENDING.md, "A book format".
++  opens: {
++    knows: (firstBytes) => String.fromCharCode(...firstBytes.subarray(0, 4)) === "TALE",
++    opener: () => import("./opener.ts").then((file) => file.taleOpener),
++  },
+```
+
+**Step 7.** Its test: the kit with everything that an opener promises, tried on files of this format. Among the `foreign`
+ones is a sound book of every other format that the app opens.
+
+```diff
++++ packages/engines/src/formats/tale/opener.test.ts
++// The promises of every opener, tried on tales.
++import type { BookFile, Bytes } from "@app/core/contracts";
++import { OPENER_KIT, type OpenerBench } from "@app/core/contracts/kit";
++import { readBook } from "@app/samples";
++import { describe, it } from "vitest";
++import { engineTale } from "./module.ts";
++
++const fileOf = (bytes: Bytes): BookFile => ({
++  size: bytes.length,
++  read: (from, to) => Promise.resolve({ ok: true, value: bytes.slice(from, to) }),
++});
++const tellTale = (chapterCount: number): Bytes =>
++  new TextEncoder().encode(`TALE${"Once there was a sea.".padEnd(1000).repeat(chapterCount)}`);
++
++describe("engine.tale", () => {
++  it.each(OPENER_KIT)("$promise", async ({ run }) => {
++    const { opens } = engineTale;
++    if (opens === undefined) throw new Error("The manifest names no opener.");
++    const bench: OpenerBench = {
++      opens,
++      sound: fileOf(tellTale(2)),
++      large: fileOf(tellTale(100)),
++      damaged: fileOf(tellTale(2).slice(0, -1)),
++      foreign: [fileOf(readBook("alice"))],
++    };
++    await run(bench);
++  });
++});
+```
+
+```sh
+rm packages/engines/src/formats/tale/module.test.ts
+```
+
+**Step 8.** The documents that list what each module needs.
+
+```sh
+pnpm generate
+```
+
+**You write** the limits of the format, a sentence for readers in its word files, its card, and real books of this format on
+the [sample shelf](../samples/README.md). One of them joins the `foreign` files of every other format. As long as
+the format is not ready for readers, its id stands in `DORMANT` (`app/src/dormant.ts`), and nobody's device fetches the
+opener. On the day it wakes, its name goes to the facts of the website ("A public text").
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/engines/src/formats/tale scripts/shared/module-folders
+pnpm structure
+pnpm generate --check
+```
+
+**Forgotten.** Nothing turns red when `knows` takes a file that also another engine knows, unless that file is among the
+`foreign` ones: the registry throws only when a reader opens it.
+
+```text
+Without step 1, pnpm new:module engine.tale says: engine.tale is not in
+Without step 2, pnpm docs:check says: engine.tale
+Without step 3, pnpm structure says: packages/engines/src/formats/tale/opener.ts is imported by nothing
+Without step 5, pnpm typecheck says: Cannot find module './opener.ts'
+Without step 6, pnpm test packages/engines/src/formats/tale says: The manifest names no opener.
+Without step 8, pnpm generate --check says: docs/MODULES.md
+```
+
 ## What comes later
 
-These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. The interfaces of the first two are there, `BookOpener` and
-`PageRenderer`; the others come with the first module that needs them. When the module in the table is built,
+These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. The interface of the first one is there, `PageRenderer`; the
+others come with the first module that needs them. When the module in the table is built,
 `pnpm test:recipes` is red until its recipe stands above.
 
 | Socket | Comes with | Wave |
 |---|---|---|
-| A book format | `engine.epub` | 1 |
 | A way to lay out pages | `engine.pages` | 1 |
 | A statistic | `core.metrics` | 1 |
 | A sound format | `engine.audiofile` | 2 |

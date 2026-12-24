@@ -9,7 +9,8 @@ import { type StoragePort, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
-import { DORMANT, MODULES } from "../../../../app/src/modules.ts";
+import { DORMANT } from "../../../../app/src/dormant.ts";
+import { MODULES } from "../../../../app/src/modules.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 

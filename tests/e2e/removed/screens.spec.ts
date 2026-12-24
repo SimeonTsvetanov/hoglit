@@ -1,7 +1,8 @@
 // The app after a module was deleted. Run by `pnpm test:removal` in a copy of the repository, with the settings in
 // scripts/removal/playwright.config.ts. `pnpm e2e` leaves it out: with every module there it would say nothing new.
 import type { Locator } from "@playwright/test";
-import { DORMANT, MODULES } from "../../../app/src/modules.ts";
+import { DORMANT } from "../../../app/src/dormant.ts";
+import { MODULES } from "../../../app/src/modules.ts";
 import { listScreens } from "../../../app/src/shell/layers/index.ts";
 import { expect, test } from "../support/test.ts";
 

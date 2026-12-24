@@ -1,5 +1,6 @@
 // The door of the sample shelf: books and texts for the tests of every layer, by name. Nothing that ships may enter here;
 // the structure check refuses it (rule "test code"). What lies on the shelf, and how to add to it: samples/README.md.
+export type { Files } from "./files.ts";
 export { HOSTILE_HOST, HOSTILE_MESSAGE } from "./hostile.ts";
 export type { MarkedText } from "./marked-text.ts";
 export {
@@ -14,6 +15,7 @@ export {
   type SoundBookName,
 } from "./names.ts";
 export type { Oversize } from "./oversized.ts";
+export { packBook } from "./pack-book.ts";
 export type { SampleRecord } from "./record.ts";
 export {
   makeCrowdedBook,

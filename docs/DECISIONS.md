@@ -1341,3 +1341,25 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Not tried: a real phone; Firefox and WebKit run the kit and a drag by mouse on CI only. Left for whoever puts a frame on a
   screen (W1-14): only the frame hears a drag over it, so a file dropped there is lost and a link opens (seen in Chromium).
   It has to pass those events on.
+- 2026-12-23 · W1-13, is it a book? (1) `engine.epub` reads `container.xml` and the package document with a small reader of
+  ours, and the copied `epub.js` with `epubcfi.js` goes; its commit stays in Git. (2) `READER_FILE_DAMAGED`, `_LOCKED` and
+  `_TOO_LARGE` belong to `core.contracts`. (3) An archive that lies about its size is damaged, not too large. (4) An
+  EPUB is known by its first files, `mimetype` or `META-INF/container.xml`, and never by its name. (5) A book is locked
+  when `encryption.xml` names a way that is not one of the two for fonts, or a file asks for a password; the file with the
+  rights is not asked. (6) A chapter that is missing is left out, and a book without any is damaged. (7) Checksums are not
+  compared. (8) What only a sleeping module would load is not kept on the device, and `DORMANT` has a file of its own.
+  (9) The scaffold knows the book formats by a list of their names. (10) The kit has one more promise: a large book opens
+  without most of it being read. (11) Until W1-18 a chapter is its bare text. (12) Three limits more than ADR 003 had: the
+  list of the files, each file that says how the book is made, and the path of the package document.
+  · (1) `epub.js` needs the `DOMParser` of a page: a worker and our tests have none, it gives up at one wrong sign, and a
+  book can make it follow entities. Ours has about 320 lines of code, half of them for XML. (2) every format fails in
+  these three ways, and an engine that is off still has its words. (3) the zip reader stops as soon as more comes out than
+  the list says, and cannot tell how much it would have been; the reader has to get another file either way. (4) names are
+  often wrong; books packed by hand have `mimetype` anywhere. (5) shops name that file differently, and an open book can
+  still carry one. (6) one lost page is no reason to refuse a book. (7) a wrong byte in a picture is better than no book.
+  (8) else everybody would download 41 KB for an engine that opens nothing yet. The build runs in Node, which cannot load
+  the screens in `modules.ts`. (9) the folder of a module follows from its id alone, before the module exists. (10)
+  `BookFile` asks for it, and only a kit holds the next format to it. (12) without them a small book, far within the
+  other limits, ended the program for lack of memory or kept it busy for minutes. Different from the brief: DRM is told
+  by the way of encryption alone, not by a file with rights beside it. Not checked: a real book from a shop with DRM; the
+  engine on a phone; Firefox and WebKit, where GitHub runs the kit.

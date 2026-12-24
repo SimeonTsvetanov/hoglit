@@ -195,6 +195,9 @@ importers:
       '@app/core':
         specifier: workspace:^
         version: link:packages/core
+      '@app/engines':
+        specifier: workspace:^
+        version: link:packages/engines
       '@app/platform':
         specifier: workspace:^
         version: link:packages/platform

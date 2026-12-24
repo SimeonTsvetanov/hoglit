@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+import type { BookFile, Bytes } from "@app/core/contracts";
+import { valueOf } from "@app/core/contracts/kit";
+import { makeCrowdedBook, makeOversizedBook, packBook, readBook } from "@app/samples";
+import { type Archive, openArchive } from "./archive.ts";
+import { EPUB_LIMITS } from "./limits.ts";
+import { fileOf, findListLine, makeEpub, makeNoise, watchFile } from "./test/epub-files.ts";
+
+const MEGABYTE = 1024 * 1024;
+const open = async (book: Bytes): Promise<Archive> =>
+  valueOf(await openArchive(fileOf(book)), "the archive");
+
+/** Finds the code of a failure, or says that there was none. */
+const codeOf = (result: Awaited<ReturnType<typeof openArchive>>): string =>
+  result.ok ? "opened" : result.error.code;
+
+describe("an archive within the limits", () => {
+  it("says which files it has, and unpacks one at a time", async () => {
+    const archive = await open(makeEpub({ files: { "a/b.txt": "море" } }));
+    expect(archive.has("a/b.txt")).toBe(true);
+    const bytes = valueOf(await archive.read("a/b.txt"), "the file");
+    expect(new TextDecoder().decode(bytes)).toBe("море");
+  });
+
+  it("answers for a missing file with damage", async () => {
+    const archive = await open(makeEpub());
+    expect(archive.has("no.txt")).toBe(false);
+    expect(await archive.read("no.txt")).toMatchObject({
+      ok: false,
+      error: { code: "READER_FILE_DAMAGED" },
+    });
+  });
+
+  it("opens with words behind its end, which some shops add", async () => {
+    const book = makeEpub();
+    const longer = new Uint8Array(book.length + 20).fill(32);
+    longer.set(book);
+    expect((await open(longer)).has("OEBPS/book.opf")).toBe(true);
+  });
+
+  it("is damaged, and not too large, when it ends before its list, as an unfinished download does", async () => {
+    const book = makeEpub({ files: { "OEBPS/sea.png": makeNoise(300_000) } });
+    const listBytes = 150_000; // more than the 128 KB in which the end is looked for, and less than the file
+    const cut = fileOf(book.slice(0, 200_000));
+    const refused = await openArchive(cut, { ...EPUB_LIMITS, listBytes });
+    expect(codeOf(refused)).toBe("READER_FILE_DAMAGED");
+  });
+
+  it("is locked when one of its files asks for a password", async () => {
+    const book = makeEpub();
+    findListLine(book, "OEBPS/one.xhtml").setUint16(8, 1, true); // the flags, of which the first says "encrypted"
+    expect(codeOf(await openArchive(fileOf(book)))).toBe("READER_FILE_LOCKED");
+  });
+});
+
+describe("an archive over a limit", () => {
+  it("is refused by the size of the file, before anything is read, and one of just this size opens", async () => {
+    const file = watchFile(fileOf(makeEpub()));
+    const refused = await openArchive(file, { ...EPUB_LIMITS, fileBytes: file.size - 1 });
+    expect(codeOf(refused)).toBe("READER_FILE_TOO_LARGE");
+    expect(file.parts).toEqual([]);
+    const limits = { ...EPUB_LIMITS, fileBytes: file.size };
+    expect(codeOf(await openArchive(file, limits))).toBe("opened");
+  });
+
+  it("is refused by the number of its files, and one with just as many opens", async () => {
+    const { fileCount } = EPUB_LIMITS;
+    expect(codeOf(await openArchive(fileOf(makeCrowdedBook(fileCount + 1))))).toBe(
+      "READER_FILE_TOO_LARGE",
+    );
+    expect(codeOf(await openArchive(fileOf(makeCrowdedBook(fileCount))))).toBe("opened");
+  });
+
+  it("is refused by the number of its files also when only folders are too many", async () => {
+    const files = { "a/": "", "b/": "", "c/": "" };
+    const book = fileOf(makeEpub({ files }));
+    const all = 7; // the mark in front, the container, the package document, the chapter and the folders
+    expect(codeOf(await openArchive(book, { ...EPUB_LIMITS, fileCount: all }))).toBe("opened");
+    const refused = await openArchive(book, { ...EPUB_LIMITS, fileCount: all - 1 });
+    expect(codeOf(refused)).toBe("READER_FILE_TOO_LARGE");
+  });
+
+  it("is refused by the size of its list, before that is read", async () => {
+    // Longer than the 64 KB in which every list is looked for first: 100 files with long names.
+    const names = Array.from({ length: 100 }, (_, index) => `${String(index)}${"-".repeat(1000)}`);
+    const book = makeEpub({ files: Object.fromEntries(names.map((name) => [name, ""])) });
+    const listBytes = new DataView(book.buffer).getUint32(book.length - 10, true); // it stands near the end of a ZIP
+    const file = watchFile(fileOf(book));
+    const refused = await openArchive(file, { ...EPUB_LIMITS, listBytes: listBytes - 1 });
+    expect(codeOf(refused)).toBe("READER_FILE_TOO_LARGE");
+    expect(Math.max(...file.parts.map(({ length }) => length))).toBeLessThan(listBytes);
+    expect(codeOf(await openArchive(file, { ...EPUB_LIMITS, listBytes }))).toBe("opened");
+  });
+
+  it("is refused by the size of one file before that is unpacked, and one of just this size opens", async () => {
+    const { unpackedBytesOfOne } = EPUB_LIMITS;
+    const book = watchFile(fileOf(makeOversizedBook({ unpackedBytes: unpackedBytesOfOne + 1 })));
+    expect(codeOf(await openArchive(book))).toBe("READER_FILE_TOO_LARGE");
+    // Only the end of the archive was fetched, where its list is: at most 64 KB and a few bytes.
+    const firstByte = Math.min(...book.parts.map(({ from }) => from));
+    expect(firstByte).toBeGreaterThan(book.size - 66_000);
+    const allowed = fileOf(makeOversizedBook({ unpackedBytes: unpackedBytesOfOne }));
+    expect(codeOf(await openArchive(allowed))).toBe("opened");
+  });
+
+  it("is refused by the size of all its files together", async () => {
+    const content = new Uint8Array(600);
+    const files = new Map([
+      ["a.txt", content],
+      ["b.txt", content],
+    ]);
+    const book = fileOf(packBook(files));
+    const unpackedBytes = 1220; // both, and the 20 of the media type in front
+    expect(codeOf(await openArchive(book, { ...EPUB_LIMITS, unpackedBytes }))).toBe("opened");
+    const refused = await openArchive(book, { ...EPUB_LIMITS, unpackedBytes: unpackedBytes - 1 });
+    expect(codeOf(refused)).toBe("READER_FILE_TOO_LARGE");
+  });
+
+  it("unpacks no file that has more than was asked for", async () => {
+    const archive = await open(makeEpub({ files: { "a.txt": "waves" } }));
+    expect(await archive.read("a.txt", 5)).toMatchObject({ ok: true });
+    expect(await archive.read("a.txt", 4)).toMatchObject({
+      ok: false,
+      error: { code: "READER_FILE_TOO_LARGE" },
+    });
+  });
+
+  it("has the limits of docs/adr/003-where-the-files-of-books-lie.md", () => {
+    expect(EPUB_LIMITS).toEqual({
+      fileBytes: 300 * MEGABYTE,
+      fileCount: 10_000,
+      unpackedBytesOfOne: 100 * MEGABYTE,
+      unpackedBytes: 1024 * MEGABYTE,
+      listBytes: 5 * MEGABYTE,
+      documentBytes: 5 * MEGABYTE,
+      packagePathLength: 255,
+    });
+  });
+});
+
+describe("an archive that lies about its size", () => {
+  it("is stopped after a small part of the file, however much is packed there", async () => {
+    const path = "OEBPS/sea.png";
+    const book = makeEpub({ files: { [path]: makeNoise(5 * MEGABYTE) } });
+    findListLine(book, path).setUint32(24, 1000, true); // the size that it claims to have
+    const file = watchFile(fileOf(book));
+    const archive = valueOf(await openArchive(file), "the archive");
+    file.parts.length = 0;
+    expect(await archive.read(path)).toMatchObject({
+      ok: false,
+      error: { code: "READER_FILE_DAMAGED" },
+    });
+    const bytesRead = file.parts.reduce((sum, { length }) => sum + length, 0);
+    // It reads one or two megabytes ahead of what it unpacks.
+    expect(bytesRead).toBeLessThan(book.length / 2);
+  });
+});
+
+describe("a file that cannot be read any more", () => {
+  it("is a failure of its own, before and after it was opened", async () => {
+    const book = fileOf(readBook("magi"));
+    let isGone = false;
+    const file: BookFile = {
+      size: book.size,
+      read: (from, to) =>
+        isGone
+          ? Promise.resolve({ ok: false, error: { code: "STORAGE_BLOCKED" } })
+          : book.read(from, to),
+    };
+    const archive = valueOf(await openArchive(file), "the archive");
+    isGone = true;
+    const failure = { ok: false, error: { code: "STORAGE_BLOCKED" } };
+    expect(await archive.read("META-INF/container.xml")).toEqual(failure);
+    expect(await openArchive(file)).toEqual(failure);
+  });
+});

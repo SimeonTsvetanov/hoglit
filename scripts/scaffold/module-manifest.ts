@@ -3,7 +3,7 @@
 import type { ModuleId } from "@app/core/contracts";
 import { WAVE_MARK } from "../generate/planned-listener.ts";
 import { splitModuleId } from "../shared/module-folders.ts";
-import { type FieldGroup, firstSwitchOf, LAYER_RULES } from "./module-layers.ts";
+import { type FieldGroup, firstSwitchOf, rulesOf } from "./module-layers.ts";
 import type { PlannedModule } from "./module-plan.ts";
 import { toCamelCase } from "./names.ts";
 import { fillTemplate } from "./template.ts";
@@ -29,7 +29,7 @@ export function wordsName(id: ModuleId): string {
 export function writeManifest(planned: PlannedModule): string {
   const { id, wave, what } = planned;
   const { layer } = splitModuleId(id);
-  const { fieldGroups, form } = LAYER_RULES[layer];
+  const { fieldGroups, form } = rulesOf(id);
   const imports = [
     ...(form === undefined ? [] : [`import type { ${form.type} } from "${form.address}";`]),
     ...(fieldGroups.includes("words") ? [`import { ${wordsName(id)} } from "./words.ts";`] : []),
@@ -52,7 +52,7 @@ export function writeManifest(planned: PlannedModule): string {
  * body.
  */
 function writeNeeds({ id, needs }: PlannedModule): readonly string[] {
-  const { form } = LAYER_RULES[splitModuleId(id).layer];
+  const { form } = rulesOf(id);
   const used: readonly ModuleId[] = [USED_BY_ALL, ...(form === undefined ? [] : [form.from])];
   const later = needs.filter((need) => !used.some((id) => id === need));
   return [
@@ -66,7 +66,7 @@ function writeNeeds({ id, needs }: PlannedModule): readonly string[] {
 }
 
 function writeLayerFields(planned: PlannedModule): readonly string[] {
-  const { fieldGroups } = LAYER_RULES[splitModuleId(planned.id).layer];
+  const { fieldGroups } = rulesOf(planned.id);
   return fieldGroups.flatMap((group) => FIELD_WRITERS[group](planned));
 }
 
@@ -74,7 +74,7 @@ function writeLayerFields(planned: PlannedModule): readonly string[] {
 const FIELD_WRITERS: Readonly<Record<FieldGroup, (planned: PlannedModule) => readonly string[]>> = {
   switchedOff: ({ id, off }) => {
     if (off === undefined) return ['switchedOff: "never",'];
-    const firstSwitch = firstSwitchOf(LAYER_RULES[splitModuleId(id).layer]);
+    const firstSwitch = firstSwitchOf(rulesOf(id));
     return [
       note(
         id,
@@ -106,9 +106,18 @@ const FIELD_WRITERS: Readonly<Record<FieldGroup, (planned: PlannedModule) => rea
     ),
     "slots: {},",
   ],
+  opens: ({ id }) => [
+    note(
+      id,
+      'say here which files are its own, and load its opener: docs/EXTENDING.md, "A book format".',
+    ),
+  ],
   words: ({ id }) => [`words: ${wordsName(id)},`],
   noPublicWords: ({ id }) => [
-    note(id, "an engine that opens a book format has a public page and names its words here."),
+    note(
+      id,
+      "an engine that readers know by name, such as a sound format, has a public page and names its words here.",
+    ),
     'publicWords: "none",',
   ],
   publicWords: ({ id }) => [

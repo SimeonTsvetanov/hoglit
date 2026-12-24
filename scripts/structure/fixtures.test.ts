@@ -31,7 +31,7 @@ const ROWS = [
     layer: "platform",
     path: "packages/platform/src/example.ts",
     line:
-      'FAIL  layer boundaries — packages/platform/src/example.ts:2 imports "@app/engines": ' +
+      'FAIL  layer boundaries — packages/platform/src/example.ts:2 imports "@app/engines/epub": ' +
       `platform may not import engine; it may import core. ${SHARE}`,
   },
   {
@@ -89,7 +89,6 @@ const SURROUNDINGS = {
     libraries: {
       zod: ["packages/core", "app/src"],
       [ZIP_READER]: ["packages/engines/src/formats/epub"],
-      [`${COPY}/epub.js`]: ["packages/engines/src/formats/epub"],
       [`${COPY}/paginator.js`]: ["packages/engines/src/pages"],
     },
   }),
@@ -173,13 +172,6 @@ const COPIED = [
       `"../../vendor/foliate-js/paginator.js": only packages/engines/src/pages may import ${COPY}/paginator.js. ${WRAP}`,
   },
   {
-    fixture: "engine-imports-the-epub-reader",
-    path: "packages/engines/src/pages/example.ts",
-    line:
-      'FAIL  host folders — packages/engines/src/pages/example.ts:2 imports "../vendor/foliate-js/epub.js": ' +
-      `only packages/engines/src/formats/epub may import ${COPY}/epub.js. ${WRAP}`,
-  },
-  {
     fixture: "engine-imports-the-zip-reader",
     path: "packages/engines/src/formats/comic/example.ts",
     line:
@@ -200,7 +192,7 @@ const COPIED = [
     line:
       "FAIL  host folders — packages/engines/src/pages/example.ts:2 imports " +
       '"../vendor/foliate-js/original/paginator.js": only these parts of the library may be imported, each in its own ' +
-      `folder: ${COPY}/epub.js (in packages/engines/src/formats/epub); ${COPY}/paginator.js ` +
+      `folder: ${COPY}/paginator.js ` +
       '(in packages/engines/src/pages). See "libraries" in structure.config.json.',
   },
 ];

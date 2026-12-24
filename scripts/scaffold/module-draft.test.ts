@@ -1,5 +1,5 @@
-// What a draft takes from the module plan, and what it leaves to the author. That the files are right code is shown for every
-// layer in commands.test.ts.
+// What a draft takes from the module plan, and what it leaves to the author. That the files are right code is shown for
+// every layer in commands.test.ts.
 import { APP_LANGUAGES, type ModuleId } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { CONFIG_FILE } from "../structure/config.ts";
@@ -132,8 +132,28 @@ describe("the other parts of a draft", () => {
 
   it("are what the command cannot do for the layer", () => {
     expect(draft({ id: "platform.net" }).note).toContain("its port needs a body in AppBodies");
-    expect(draft({ id: "engine.epub" }).note).toContain("teach moduleFolder");
+    expect(draft({ id: "engine.pages" }).note).toContain("BOOK_FORMATS");
     expect(draft({ id: "feature.notes" }).note).toBeUndefined();
+  });
+});
+
+describe("the draft of a book format", () => {
+  it("lies among the formats, and its door leads there", () => {
+    const { newFiles, changedFiles } = draft({ id: "engine.fb2" });
+    expect(Object.keys(newFiles)).toContain("packages/engines/src/formats/fb2/module.ts");
+    expect(JSON.parse(changedFiles["packages/engines/package.json"] ?? "")).toEqual({
+      exports: { "./fb2": "./src/formats/fb2/index.ts" },
+    });
+  });
+
+  it("speaks to readers, and asks for its opener", () => {
+    const planned = draft({ id: "engine.fb2" });
+    expect(Object.keys(planned.newFiles)).toContain(
+      "packages/engines/src/formats/fb2/words/bg.json",
+    );
+    expect(manifestOf(planned)).toContain('publicWords: { sentence: "public.sentence"');
+    expect(manifestOf(planned)).toContain("load its opener");
+    expect(planned.note).toContain("A book format");
   });
 });
 

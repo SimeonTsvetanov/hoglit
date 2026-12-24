@@ -174,7 +174,7 @@ The words after the dot, for a new event to reuse:
 | unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |
 | job | one piece of long work and its finished parts | ARCHITECTURE §5 |
-| item | a thing for the room, with one permanent code that is never renamed or reused | ARCHITECTURE §6, L6 |
+| item | a thing for the room, with one permanent code that is never renamed or reused. In `engine.epub` a `PackageItem` is one file that the package document lists | ARCHITECTURE §6, L6 |
 | private folder | where the files of books, their covers and own fonts lie. On the web it is OPFS, which only our address can see; in the Android app it is the app's own folder | ARCHITECTURE §8, ADR 003 |
 | shelf | the reader's books as the library shows them | MODULES |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
@@ -258,6 +258,10 @@ The words after the dot, for a new event to reuse:
 | opener | the part of a format engine that opens a file: a `BookOpener`. "To know" a file is to say by its first bytes that it is one's own | `book-opener.ts` |
 | `Publication` | an opened book, as a format engine gives it, until it is closed. Not a publication of the app, which has its own line | `publication.ts` |
 | first bytes | the beginning of a file, at most 4 KB, by which the engine for it is found | `book-file.ts` |
+| archive | the ZIP that an EPUB is, opened within limits; one file of it is unpacked at a time | `epub/archive.ts` |
+| package document | the file of an EPUB (`.opf`) that lists its files, their reading order and what the book says of itself | `epub/package-document.ts` |
+| spine | the files of the chapters in their reading order, as the package document lists them | `epub/package-document.ts` |
+| lock | the encryption with which a shop closes a book (DRM); scrambled fonts are none | `epub/find-lock.ts` |
 | renderer | the part of a page engine that shows a `Publication`: a `PageRenderer`. The place on the screen that it fills is its host | `page-renderer.ts` |
 | dress | how the pages of a book look: font, size, spacing, margins, colours, columns. Not the look, which is that of the app | `page-renderer.ts` |
 | route | one address of the server and what it answers; the socket `ServerRoute`, one file in `edge/src/routes` | PLAN §4 |
@@ -294,6 +298,7 @@ The words after the dot, for a new event to reuse:
 | marked text | a chapter in which each sentence stands on a line of its own, marked by hand | `samples/README.md` |
 | switch | one of four ways to turn a module off: build, release, Pro, personal | ARCHITECTURE §3 |
 | switchable | said of a module that a switch can turn off: its manifest names the switches in `switchedOff`. The opposite is "never off", `switchedOff: "never"` | ARCHITECTURE §3 |
+| sleeping module | a module that ships but is off for everybody, because its id stands in `DORMANT`; the opposite is awake | `app/src/dormant.ts` |
 | build-off | said of a module outside core whose folder is in the repository but which `MODULES` does not list; nothing of it may be in the built files | PLAN §8 |
 | switch-off test | CI starts the app once per switchable module with it off; reading a book must still work, except with `engine.epub` off (DECISIONS, 2026-12-23, wave 1, answer 7) | ARCHITECTURE §3, PLAN §4 |
 | removal test | `pnpm test:removal`: each switchable module is deleted in turn from a copy of the repository, and the rest is type-checked, built, tested and opened, screen by screen. CI runs it at night | PLAN §4; STACK, "The removal test" |

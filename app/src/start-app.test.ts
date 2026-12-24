@@ -6,7 +6,8 @@ import { type StoragePort, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import type { WindowPort, WindowShape } from "@app/platform/window";
 import { describe, expect, it, vi } from "vitest";
-import { DORMANT, MODULES } from "./modules.ts";
+import { DORMANT } from "./dormant.ts";
+import { MODULES } from "./modules.ts";
 import { startRegistry } from "./shell/registry/index.ts";
 import { type AppBodies, startApp } from "./start-app.ts";
 
@@ -38,8 +39,11 @@ vi.mock(import("./modules.ts"), async (importOriginal) => {
   return { ...original, MODULES: [...original.MODULES, ...madeUp] };
 });
 
-/** What runs while nothing can be bought. Asked of the Free/Pro table, so that a row there never breaks a test here. */
-const WITHOUT_PRO = MODULES.filter(({ id }) => tierOf(id) !== "pro");
+/**
+ * What runs while nothing can be bought: every module that is awake and free. Asked of the two lists, so that a line there
+ * never breaks a test here.
+ */
+const AWAKE_AND_FREE = MODULES.filter(({ id }) => !DORMANT.has(id) && tierOf(id) !== "pro");
 
 /** Returns the full key under which the storage keeps the switch of a module. */
 const keyOfSwitch = (moduleId: string) => `${INTERNAL_ID}:personalSwitch:${moduleId}`;
@@ -67,7 +71,7 @@ describe("startApp", () => {
   it("starts the registry with the modules of the app, without Pro", async () => {
     const { registry, failures } = await startOn(new Map());
     expect(registry.modules).toBe(MODULES);
-    expect(registry.running()).toEqual(WITHOUT_PRO);
+    expect(registry.running()).toEqual(AWAKE_AND_FREE);
     expect(startRegistry).toHaveBeenCalledOnce();
     // The very same set: an empty one made elsewhere would look equal as long as no module sleeps.
     expect(lastStart()?.dormant).toBe(DORMANT);
@@ -110,7 +114,7 @@ describe("a personal switch", () => {
     const text = JSON.stringify({ id: "feature.fromTomorrow", version: 1, isOn: false });
     const cells = new Map([[key, text]]);
     const { registry, failures } = await startOn(cells);
-    expect(registry.running()).toEqual(WITHOUT_PRO);
+    expect(registry.running()).toEqual(AWAKE_AND_FREE);
     expect(failures).toEqual([]);
     expect(cells.get(key)).toBe(text);
   });
@@ -195,7 +199,7 @@ describe("a storage that cannot be read", () => {
       window: FLAT_WINDOW,
       files: NO_FILES,
     });
-    expect(registry.running()).toEqual(WITHOUT_PRO);
+    expect(registry.running()).toEqual(AWAKE_AND_FREE);
     expect(lastStart()?.personalOff).toEqual(new Set());
     expect(failures).toEqual([BLOCKED.error]);
   });

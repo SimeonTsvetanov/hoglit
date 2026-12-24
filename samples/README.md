@@ -12,6 +12,8 @@ readMarkedText("magi-marked").paragraphs; // the sentences of each paragraph
 makeOversizedBook({ unpackedBytes: 301 * 1024 * 1024, claimedBytes: 1000 }); // a huge book that lies about it
 ```
 
+A test that needs a book of a shape of its own packs it with `packBook`, from a map of paths and bytes.
+
 Nothing here ships. The structure check refuses the import in code that does (rule "test code"), and
 `app/test/shipped-samples.test.ts` looks for samples in the built app. In a browser test, read the book in the test, which
 runs in Node, and give its bytes to the page.

@@ -2,7 +2,8 @@
 // steps that it would find a change.
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DORMANT, MODULES } from "../../app/src/modules.ts";
+import { DORMANT } from "../../app/src/dormant.ts";
+import { MODULES } from "../../app/src/modules.ts";
 import { STORAGE_STEPS } from "../../packages/platform/src/storage/steps/list.ts";
 import {
   addSteps,

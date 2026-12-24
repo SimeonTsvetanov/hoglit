@@ -2,7 +2,6 @@
 // is made up or misspelt, or that a newer commit no longer has, is found here and not by the reader. Each list below has to
 // name everything that is declared, or it does not compile.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { EPUB, EpubArchive, EpubContentsEntry, EpubSection } from "./epub.js";
 import type {
   ChapterFrameDocument,
   ChapterLoadEvent,
@@ -17,13 +16,6 @@ type NamesOf<Type> = Readonly<Record<keyof Type, true>>;
 type NamesBeyond<Base, Type> = NamesOf<Omit<Type, keyof Base>>;
 
 /** What stands in the class itself. */
-const CALLS_OF_EPUB = {
-  destroy: true,
-  getCover: true,
-  init: true,
-  isExternal: true,
-  resolveHref: true,
-} as const;
 const CALLS_OF_PAGINATOR = {
   atEnd: true,
   atStart: true,
@@ -40,25 +32,6 @@ const CALLS_OF_PAGINATOR = {
 } as const;
 
 /** Everything else, by the file that sets or reads it. */
-const NAMES_IN_EPUB = [
-  {
-    ...CALLS_OF_EPUB,
-    dir: true,
-    metadata: true,
-    pageList: true,
-    sections: true,
-    toc: true,
-  } satisfies NamesOf<EPUB>,
-  { getSize: true, loadBlob: true, loadText: true } satisfies NamesOf<EpubArchive>,
-  {
-    createDocument: true,
-    id: true,
-    linear: true,
-    resolveHref: true,
-    size: true,
-  } satisfies NamesOf<EpubSection>,
-  { href: true, label: true, subitems: true } satisfies NamesOf<Required<EpubContentsEntry>>,
-];
 const NAMES_IN_PAGINATOR = [
   { ...CALLS_OF_PAGINATOR, anchorFor: true, arrange: true } satisfies NamesBeyond<
     HTMLElement,
@@ -112,14 +85,6 @@ describe("the types of the copied engine", () => {
     vi.resetModules();
   });
 
-  it("declare no call that the reader of EPUB does not have", async () => {
-    const { EPUB } = await import("./epub.js");
-
-    expect(Object.getOwnPropertyNames(EPUB.prototype)).toEqual(
-      expect.arrayContaining(Object.keys(CALLS_OF_EPUB)),
-    );
-  });
-
   it("declare no call that the paginator does not have, which is there under the name of its element", async () => {
     const { Paginator } = await import("./paginator.js");
 
@@ -129,11 +94,8 @@ describe("the types of the copied engine", () => {
     expect(define).toHaveBeenCalledWith("foliate-paginator", Paginator);
   });
 
-  it.each([
-    { file: "./epub.js", names: NAMES_IN_EPUB },
-    { file: "./paginator.js", names: NAMES_IN_PAGINATOR },
-  ])("declare no name that does not stand in $file", async ({ file, names }) => {
-    expect(findUnknown(names, await readCode(file))).toEqual([]);
+  it("declare no name that does not stand in its code", async () => {
+    expect(findUnknown(NAMES_IN_PAGINATOR, await readCode("./paginator.js"))).toEqual([]);
   });
 
   it("declare no reason for a new page that the paginator does not give", async () => {

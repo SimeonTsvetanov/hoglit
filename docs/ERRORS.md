@@ -8,6 +8,12 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `RECORD_DAMAGED` | `core.contracts` | bg | Част от запазените данни е повредена и не може да се покаже. | Премахнете я и я добавете отново. Всичко останало работи както преди. |
 | `RECORD_NEWER` | `core.contracts` | en | Part of the saved data comes from a newer version of the app. | Update the app to see it. Nothing is lost. |
 | `RECORD_NEWER` | `core.contracts` | bg | Част от запазените данни е от по-нова версия на приложението. | Обновете приложението, за да се покаже. Нищо не е изгубено. |
+| `READER_FILE_DAMAGED` | `core.contracts` | en | The file of this book is damaged, so the app cannot open it. | Download the book again from where you got it, and add the new file. |
+| `READER_FILE_DAMAGED` | `core.contracts` | bg | Файлът на тази книга е повреден и приложението не може да го отвори. | Изтегли книгата отново оттам, откъдето я имаш, и добави новия файл. |
+| `READER_FILE_LOCKED` | `core.contracts` | en | This book has copy protection (DRM). Only the app of the shop that sold it can open it. | Read it in the app of that shop, or look for the book without copy protection. |
+| `READER_FILE_LOCKED` | `core.contracts` | bg | Тази книга е със защита срещу копиране (DRM). Отваря я само приложението на магазина, който я е продал. | Чети я в приложението на магазина или потърси книгата без защита. |
+| `READER_FILE_TOO_LARGE` | `core.contracts` | en | The file of this book is too large for the app. | Look for a smaller edition, for example one with fewer pictures. |
+| `READER_FILE_TOO_LARGE` | `core.contracts` | bg | Файлът на тази книга е твърде голям за приложението. | Потърси по-малко издание, например с по-малко картинки. |
 | `STORAGE_BLOCKED` | `platform.storage` | en | The app cannot save anything on this device. | Close the app and open it again. In a browser, close its other tabs too, and use a normal window, not a private one. |
 | `STORAGE_BLOCKED` | `platform.storage` | bg | Приложението не може да запази нищо на това устройство. | Затворете приложението и го отворете отново. В браузър затворете и другите му раздели и използвайте обикновен прозорец, а не „инкогнито“. |
 | `STORAGE_FULL` | `platform.storage` | en | There is no space left on this device, so the last change was not saved. | Free up some space and try again. What was saved before is still there. |

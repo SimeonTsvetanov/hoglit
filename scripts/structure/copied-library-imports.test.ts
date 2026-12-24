@@ -1,4 +1,5 @@
-// The rule "host folders" for the copied engine and the zip reader, with the real settings: who may import which part of them.
+// The rule "host folders" for the copied engine and the zip reader, with the real settings: who may import which part of
+// them.
 import { readFileSync } from "node:fs";
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,8 +17,6 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   const COPY = "packages/engines/src/vendor/foliate-js";
   const ZIP_READER = "@zip.js/zip.js/lib/zip-core-native.js";
   const HOSTS = [
-    { library: `${COPY}/epub.js`, host: EPUB },
-    { library: `${COPY}/epubcfi.js`, host: EPUB },
     { library: `${COPY}/paginator.js`, host: PAGES },
     { library: ZIP_READER, host: EPUB },
   ];
@@ -48,14 +47,20 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   });
 
   it.each([
-    { name: "without its ending", code: 'import "../vendor/foliate-js/epub";' },
-    { name: "for its types", code: 'import type {} from "../vendor/foliate-js/epub.js";' },
-    { name: "later", code: 'void import("../vendor/foliate-js/epub.js");' },
-    { name: "by its address", code: 'new URL("../vendor/foliate-js/epub.js", import.meta.url);' },
-    { name: "through a file beside it", code: 'export { a } from "../vendor/foliate-js/door.ts";' },
-    { name: "with the whole folder", code: 'import.meta.glob("../vendor/foliate-js/*.js");' },
+    { name: "without its ending", code: 'import "../../vendor/foliate-js/paginator";' },
+    { name: "for its types", code: 'import type {} from "../../vendor/foliate-js/paginator.js";' },
+    { name: "later", code: 'void import("../../vendor/foliate-js/paginator.js");' },
+    {
+      name: "by its address",
+      code: 'new URL("../../vendor/foliate-js/paginator.js", import.meta.url);',
+    },
+    {
+      name: "through a file beside it",
+      code: 'export { a } from "../../vendor/foliate-js/door.ts";',
+    },
+    { name: "with the whole folder", code: 'import.meta.glob("../../vendor/foliate-js/*.js");' },
   ])("no other import of it passes unseen: $name", ({ code }) => {
-    expect(rulesBrokenBy(`${PAGES}/a.ts`, code)).toEqual(["host folders"]);
+    expect(rulesBrokenBy(`${EPUB}/a.ts`, code)).toEqual(["host folders"]);
   });
 
   it.each([
@@ -113,13 +118,13 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   });
 
   it("say nothing more about a path out of a layer, which is for the rule about layers", () => {
-    const code = 'import "../../engines/src/vendor/foliate-js/epub.js";';
+    const code = 'import "../../engines/src/vendor/foliate-js/paginator.js";';
 
     expect(rulesBrokenBy("packages/core/src/a.ts", code)).toEqual(["layer boundaries"]);
   });
 
   it("leave the files of the library alone, which import each other", () => {
-    expect(rulesBrokenBy(`${COPY}/original/epub.js`, "import './epubcfi.js'")).toEqual([]);
+    expect(rulesBrokenBy(`${COPY}/original/paginator.js`, "import './other.js'")).toEqual([]);
   });
 
   it("ask who may import a library that was copied since", () => {
