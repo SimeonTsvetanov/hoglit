@@ -15,12 +15,11 @@
   .sheet-beside {
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--look-shade) 72%, transparent);
+    background: var(--look-shade);
     backdrop-filter: blur(10px);
     animation: sheet-dim var(--look-time-short) ease-out both;
 
     @media (prefers-reduced-transparency: reduce) {
-      background: var(--look-shade);
       backdrop-filter: none;
     }
   }
