@@ -53,16 +53,20 @@ async function loadChapters(book: Publication): Promise<readonly ChapterDocument
   return chapters;
 }
 
-/** Returns the names of all pictures that the book gives, on its cover and in its chapters. */
-async function pictureNames(book: Publication): Promise<ReadonlySet<string>> {
-  const names = new Set(book.cover === undefined ? [] : [book.cover]);
+/** Returns the names that the chapters give in an attribute, each once. */
+async function namesInChapters(
+  book: Publication,
+  attribute: "data-picture" | "data-link",
+): Promise<ReadonlySet<string>> {
+  const names = new Set<string>();
+  // Finds the attribute however it is written, and its name only when it is written as `ChapterDocument` says.
+  const written = new RegExp(`${attribute}(?:="([\\w-]+)")?`, "g");
   for (const { html } of await loadChapters(book)) {
-    // Finds the attribute however it is written, and its name only when it is written as `ChapterDocument` says.
-    for (const [, name] of html.matchAll(/data-picture(?:="([\w-]+)")?/g)) {
+    for (const [, name] of html.matchAll(written)) {
       if (name === undefined) {
         throw new Error(
-          "A chapter names a picture in a way that not everyone can read. " +
-            'Write data-picture="p3": double quotes, and only letters, digits, "-" and "_".',
+          `A chapter has a ${attribute} that not everyone can read. ` +
+            `Write ${attribute}="p3": double quotes, and only letters, digits, "-" and "_".`,
         );
       }
       names.add(name);
@@ -71,12 +75,44 @@ async function pictureNames(book: Publication): Promise<ReadonlySet<string>> {
   return names;
 }
 
+/** Returns the names of all pictures that the book gives, on its cover and in its chapters. */
+async function pictureNames(book: Publication): Promise<ReadonlySet<string>> {
+  const names = await namesInChapters(book, "data-picture");
+  return book.cover === undefined ? names : new Set([book.cover, ...names]);
+}
+
+/** Returns what finds a link. A format without links may leave it out, but not one whose chapters name some. */
+function linkFinderOf({ findLink }: Publication): NonNullable<Publication["findLink"]> {
+  if (findLink !== undefined) return findLink;
+  throw new Error(
+    'A chapter names a link, and nothing can find it. Give the publication "findLink".',
+  );
+}
+
+async function checkLinks(book: Publication): Promise<void> {
+  const names = await namesInChapters(book, "data-link");
+  if (names.size === 0) return;
+  const findLink = linkFinderOf(book);
+  const { chapters } = valueOf(await book.countOutline(), "the outline");
+  for (const name of names) {
+    const { chapter, charactersBefore } = valueOf(await findLink(name), `link ${name}`);
+    const length = chapters[chapter]?.characters;
+    if (length === undefined || !(charactersBefore >= 0 && charactersBefore <= length)) {
+      throw new Error(`Link ${name} leads to where the book has no text.`);
+    }
+  }
+  await assertRejects(findLink("no-such-link"), "Asking for an unknown link");
+}
+
 /**
  * Asks for every kind of part once the file is gone; the cover stands for all pictures. What the engine has in memory
  * already it may still give.
+ *
+ * @param links - The names of links that the chapters gave while the file was there.
  */
-async function checkWithoutFile(book: Publication): Promise<void> {
+async function checkWithoutFile(book: Publication, links: ReadonlySet<string>): Promise<void> {
   const answers: Result<unknown>[] = [await book.countOutline()];
+  for (const name of links) answers.push(await linkFinderOf(book)(name));
   if (book.cover !== undefined) answers.push(await book.loadPicture(book.cover));
   for (let chapter = 0; chapter < book.chapterCount; chapter += 1) {
     answers.push(await book.loadChapter(chapter));
@@ -192,6 +228,10 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
       }),
   },
   {
+    promise: "leads every link of a chapter to a letter of the book, and refuses any other name",
+    run: (bench: OpenerBench): Promise<void> => withBook(bench, checkLinks),
+  },
+  {
     promise: "counts an outline that fits the chapters",
     run: (bench: OpenerBench): Promise<void> =>
       withBook(bench, async (book) => {
@@ -215,8 +255,9 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
       assertFails(await (await opens.opener()).open(file), UNREADABLE.code);
       isGone = false;
       await withBook({ ...bench, opens, sound: file }, async (book) => {
+        const links = await namesInChapters(book, "data-link");
         isGone = true;
-        await checkWithoutFile(book);
+        await checkWithoutFile(book, links);
       });
     },
   },
@@ -234,11 +275,15 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
     run: (bench: OpenerBench): Promise<void> =>
       withBook(bench, async (book) => {
         const names = await pictureNames(book);
+        const links = await namesInChapters(book, "data-link");
         book.close(); // and `withBook` closes it the second time
         await assertRejects(book.loadChapter(0), "Reading a chapter of a closed book");
         await assertRejects(book.countOutline(), "Counting the outline of a closed book");
         for (const name of names) {
           await assertRejects(book.loadPicture(name), `Reading picture ${name} of a closed book`);
+        }
+        for (const name of links) {
+          await assertRejects(linkFinderOf(book)(name), `Finding link ${name} of a closed book`);
         }
       }),
   },

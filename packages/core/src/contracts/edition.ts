@@ -10,8 +10,19 @@ export interface ChapterLength {
   readonly words: number;
 }
 
-/** One line of the contents: a title, and the letter where its part of the book begins. */
-export interface ContentsEntry {
+/**
+ * One letter of the book, counted by the rule of its outline. A `Locator` says more, because it has to find its letter again
+ * after a new rule.
+ */
+export interface TextPoint {
+  /** The number of the chapter in the reading order, from 0, as in a `Locator`. */
+  readonly chapter: number;
+  /** The characters of that chapter before the letter. */
+  readonly charactersBefore: number;
+}
+
+/** One line of the contents: a title, and the letter where its part of the book begins. Several can begin in one chapter. */
+export interface ContentsEntry extends TextPoint {
   /**
    * As the book says it. May be empty. The screen then needs a name of its own, and not the number in `chapter`: a title
    * page is counted there too, so it is seldom the number that the reader expects.
@@ -19,10 +30,6 @@ export interface ContentsEntry {
   readonly title: string;
   /** How deep it is nested: 0 at the top, 1 for an entry inside another, and so on. */
   readonly depth: number;
-  /** The number of the chapter in the reading order, from 0, as in a `Locator`. */
-  readonly chapter: number;
-  /** The characters of that chapter before the entry. More than 0 when several entries begin in one chapter. */
-  readonly charactersBefore: number;
   /** The page of the printed book on which the entry begins, as the file names it: "12", "xii". Many files name none. */
   readonly printedPage?: string | undefined;
 }

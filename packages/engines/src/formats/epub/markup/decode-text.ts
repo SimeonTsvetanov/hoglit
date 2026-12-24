@@ -13,10 +13,12 @@ const FIRST_LINE_LENGTH = 300;
  * Reads bytes as text. The EPUB standard knows UTF-8 and UTF-16 only, but old Bulgarian files are often in Windows-1251,
  * and say so in their first line.
  *
- * @returns The text. It never throws: what is no character in the encoding becomes "�".
+ * @returns The text. It never throws: what is no character in the encoding becomes "�". A line ends with one "\n", as every
+ * reader of XML and of HTML has it, so that the lines of a file from Windows count no more than others.
  */
 export function decodeText(bytes: Bytes): string {
-  return createDecoder(findEncoding(bytes)).decode(bytes);
+  const text = createDecoder(findEncoding(bytes)).decode(bytes);
+  return text.replace(/\r\n?/g, "\n").replaceAll("\0", "\ufffd");
 }
 
 function findEncoding(bytes: Bytes): string {

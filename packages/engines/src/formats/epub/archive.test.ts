@@ -17,14 +17,20 @@ const codeOf = (result: Awaited<ReturnType<typeof openArchive>>): string =>
 describe("an archive within the limits", () => {
   it("says which files it has, and unpacks one at a time", async () => {
     const archive = await open(makeEpub({ files: { "a/b.txt": "море" } }));
-    expect(archive.has("a/b.txt")).toBe(true);
+    expect(archive.find("a/b.txt")).toBe("a/b.txt");
     const bytes = valueOf(await archive.read("a/b.txt"), "the file");
     expect(new TextDecoder().decode(bytes)).toBe("море");
   });
 
+  it("finds a file by its own path before one that only has other capitals, and else the first of these", async () => {
+    const archive = await open(makeEpub({ files: { "A.txt": "1", "a.txt": "2" } }));
+    const found = ["a.txt", "A.txt", "a.TXT"].map(archive.find);
+    expect(found).toEqual(["a.txt", "A.txt", "A.txt"]);
+  });
+
   it("answers for a missing file with damage", async () => {
     const archive = await open(makeEpub());
-    expect(archive.has("no.txt")).toBe(false);
+    expect(archive.find("no.txt")).toBeUndefined();
     expect(await archive.read("no.txt")).toMatchObject({
       ok: false,
       error: { code: "READER_FILE_DAMAGED" },
@@ -35,7 +41,7 @@ describe("an archive within the limits", () => {
     const book = makeEpub();
     const longer = new Uint8Array(book.length + 20).fill(32);
     longer.set(book);
-    expect((await open(longer)).has("OEBPS/book.opf")).toBe(true);
+    expect((await open(longer)).find("OEBPS/book.opf")).toBeDefined();
   });
 
   it("is damaged, and not too large, when it ends before its list, as an unfinished download does", async () => {

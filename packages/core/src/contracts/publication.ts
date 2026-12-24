@@ -1,7 +1,7 @@
 // An opened book, as every format engine gives it: plain values and texts, so that whoever shows, keeps or converts a book
 // does not know its format, and so that core, which knows no browser, can describe and test it.
 import type { Bytes } from "./book-file.ts";
-import type { Outline } from "./edition.ts";
+import type { Outline, TextPoint } from "./edition.ts";
 import type { Result } from "./result.ts";
 
 /** A picture out of a book. It belongs to whoever asked for it: the publication keeps no copy. */
@@ -26,6 +26,9 @@ export interface ChapterDocument {
    * It holds no script and no address. A picture has its name in `data-picture` in the place of its address, on an `img` as
    * on an `image` of an SVG: `<img data-picture="p3" alt="The sea">`. The name is made up by the engine, of
    * letters, digits, "-" and "_" only, and stands in double quotes: so it can also be found without a browser.
+   *
+   * A link to another place in the book has a name of the same form in `data-link`, for {@link Publication.findLink}:
+   * `<a data-link="l7">`. One that leads out of the book has none, and is only a text.
    */
   readonly html: string;
   /** The publisher's style sheets in their order, without an address. Apart, because a reader can switch them off. */
@@ -40,7 +43,7 @@ export interface ChapterDocument {
  * list of files in a ZIP, and gives chapters and pictures away one at a time.
  *
  * **Failures.** So the file is read as long as the book is open, and can go away meanwhile. Then `countOutline`,
- * `loadChapter` and `loadPicture` answer with the failure that the file gave. They do not reject for that.
+ * `loadChapter`, `loadPicture` and `findLink` answer with the failure that the file gave. They do not reject for that.
  *
  * What a file says about itself is given as it stands there. `core.library` makes it fit to be shown.
  */
@@ -70,6 +73,13 @@ export interface Publication {
    * of the caller, and rejects.
    */
   readonly loadPicture: (name: string) => Promise<Result<Picture>>;
+  /**
+   * Finds the letter to which a link leads, by its name in a chapter. A name that the book did not give is a mistake of the
+   * caller, and rejects. It reads the chapter to which the link leads, so ask when the link is tapped.
+   *
+   * Missing when no chapter of this format names a link.
+   */
+  readonly findLink?: ((name: string) => Promise<Result<TextPoint>>) | undefined;
   /**
    * Lets go of everything the publication holds. Whoever opened it closes it, once nobody shows it any more; a second time
    * does nothing. What was given away before stays good, and every later call rejects. What is under way at that moment may

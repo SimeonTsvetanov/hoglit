@@ -2,6 +2,8 @@
 // nothing.
 import type { Publication } from "../publication.ts";
 import { createTaleBench, tellTale } from "./made-up-opener.ts";
+import { WRONG_ABOUT_LINKS } from "./broken-links.ts";
+import { type BrokenOpener, PROMISES } from "./opener-promises.ts";
 import type { OpenerBench } from "./opener-kit.ts";
 import {
   answering,
@@ -14,28 +16,19 @@ import {
   THROWING_WHEN_GONE,
 } from "./wrong-benches.ts";
 
-/** One opener that is wrong on purpose. */
-interface BrokenOpener {
-  /** What it does wrong, read after "an engine that". */
-  readonly fault: string;
-  readonly bench: OpenerBench;
-  /** Every promise of the kit that it breaks, and no other. */
-  readonly breaks: readonly string[];
-}
-
-const KNOWS = "knows its files by their first bytes, a damaged one too";
-const FOREIGN = "says no to a file that is not its own and to an empty one, and bears a short one";
-const LARGE = "opens a large book without reading most of it";
-const CHAPTERS =
-  "gives each chapter, the same however often it is asked for, and refuses one that is not there";
-const PICTURES =
-  "gives every picture that the cover or a chapter names, keeps none, and refuses any other name";
-const OUTLINE = "counts an outline that fits the chapters";
-const DAMAGED = "answers a damaged file with a failure, and does not throw";
-const UNREADABLE =
-  "hands on the failure of a file that cannot be read, also while the book is open";
-const APART = "keeps two open books apart";
-const CLOSED = "refuses every call once it is closed, and can be closed twice";
+const {
+  KNOWS,
+  FOREIGN,
+  LARGE,
+  CHAPTERS,
+  PICTURES,
+  LINKS,
+  OUTLINE,
+  DAMAGED,
+  UNREADABLE,
+  APART,
+  CLOSED,
+} = PROMISES;
 
 /** Creates a bench on which every open book gives the chapters of the one that was opened last. */
 function mixingBooks(): OpenerBench {
@@ -189,7 +182,7 @@ const WRONG_ABOUT_OUTLINE: readonly BrokenOpener[] = [
   {
     fault: "forgets a chapter in the outline",
     bench: counting(({ chapters }) => ({ chapters: chapters.slice(1), contents: [] })),
-    breaks: [OUTLINE],
+    breaks: [LINKS, OUTLINE], // because a link leads to it
   },
   {
     fault: "counts a chapter too many",
@@ -275,6 +268,11 @@ const WRONG_ABOUT_CLOSING: readonly BrokenOpener[] = [
     breaks: [CLOSED],
   },
   {
+    fault: "goes on finding links of a closed book",
+    bench: giving(() => ({ findLink: tellTale().findLink })),
+    breaks: [CLOSED],
+  },
+  {
     fault: "cannot be closed twice",
     bench: closingOnce(),
     breaks: [CLOSED],
@@ -285,6 +283,7 @@ const WRONG_ABOUT_CLOSING: readonly BrokenOpener[] = [
 export const BROKEN_OPENERS: readonly BrokenOpener[] = [
   ...WRONG_ABOUT_FILES,
   ...WRONG_ABOUT_PARTS,
+  ...WRONG_ABOUT_LINKS,
   ...WRONG_ABOUT_OUTLINE,
   ...WRONG_ABOUT_FAILURES,
   ...WRONG_ABOUT_CLOSING,

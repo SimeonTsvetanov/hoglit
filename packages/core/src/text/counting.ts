@@ -18,12 +18,13 @@ export const COUNTING_RULE = 1;
 
 const SOFT_HYPHEN = "\u00ad";
 
+/** What makes a word, and where it begins: a dash alone is none. */
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/gu;
 /**
- * One match for each word: from its first letter or digit to the next gap. It does not look for the gap in front, because
- * a pattern that begins with "anything up to a letter" would try 100,000 quotation marks in a row from each one of them.
- * Old files write a dash as "--" and an ellipsis as "...". A gap is not \s, which also takes U+FEFF, without width.
+ * What ends a word. Old files write a dash as "--" and an ellipsis as "...". A gap is not \s, which also takes U+FEFF, without
+ * width.
  */
-const WORD = /[\p{L}\p{N}](?:(?!--|\.\.)[^\p{White_Space}–—―…])*/gu;
+const GAP = /[\p{White_Space}–—―…]|--|\.\./gu;
 
 /** Returns the text without the characters that do not count: the text into which a stored number of characters points. */
 export function countedText(text: string): string {
@@ -72,5 +73,20 @@ export function offsetAfter(
  * the last word of the first and the first word of the second are counted as one.
  */
 export function countWords(text: string): number {
-  return countedText(text).match(WORD)?.length ?? 0;
+  const counted = countedText(text);
+  let words = 0;
+  // Two searches in turn, and no pattern for a whole word: that one runs out of memory in a word of ten million letters.
+  let letter = findBehind(LETTER_OR_DIGIT, counted, 0);
+  while (letter !== undefined) {
+    words += 1;
+    const gap = findBehind(GAP, counted, letter);
+    letter = gap === undefined ? undefined : findBehind(LETTER_OR_DIGIT, counted, gap);
+  }
+  return words;
+}
+
+/** Returns the place behind the next match of a pattern, or `undefined` when there is none. */
+function findBehind(pattern: RegExp, text: string, from: number): number | undefined {
+  pattern.lastIndex = from;
+  return pattern.test(text) ? pattern.lastIndex : undefined;
 }

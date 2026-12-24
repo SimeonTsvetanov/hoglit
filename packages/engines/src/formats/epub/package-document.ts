@@ -7,7 +7,7 @@ import { resolvePath } from "./paths.ts";
 export interface PackageItem {
   /** The name by which other parts of the document speak of it. */
   readonly id: string;
-  /** Its path in the archive, which may hold no such file. */
+  /** Its path in the archive, as the list has it. `keepHeld` leaves only items whose file is there, by its own path. */
   readonly path: string;
   /** In small letters, such as "image/jpeg". Empty when it is not said. */
   readonly mediaType: string;
@@ -21,7 +21,7 @@ export interface PackageDocument {
   readonly metadata: MarkupElement;
   /** Every listed file that lies in the book, by its id. */
   readonly items: ReadonlyMap<string, PackageItem>;
-  /** The files of the chapters in their reading order, each once. */
+  /** The files of the chapters in their reading order. */
   readonly spine: readonly PackageItem[];
 }
 
@@ -48,11 +48,9 @@ export function readPackage(document: MarkupElement, path: string): PackageDocum
       .flatMap((element) => readItem(element, path) ?? [])
       .map((item) => [item.id, item]),
   );
-  const chapters = elementsIn(partOf("spine"), "itemref").flatMap(
+  const spine = elementsIn(partOf("spine"), "itemref").flatMap(
     (element) => items.get(attributeOf(element, "idref") ?? "") ?? [],
   );
-  // By path and once, as the standard asks: a hostile book could name one long chapter a million times.
-  const spine = [...new Map(chapters.map((item) => [item.path, item])).values()];
   return { metadata: partOf("metadata"), items, spine };
 }
 

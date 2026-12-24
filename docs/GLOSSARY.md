@@ -154,7 +154,7 @@ The words after the dot, for a new event to reuse:
 | counting rule | which characters of a text count, so that a number of characters means the same everywhere; it has a version | `adr/001-what-a-reader-keeps.md`, `core.text` |
 | outline | what the app knows of a counted text without opening the file: the length of each chapter and the contents | `edition.ts` |
 | snippet | in a text, 20 of the characters kept around a place; one that is still whole leads back to it | `locator/find-changed-words.ts` |
-| point | a place reduced to chapter and characters, counted by the rule of the outline at hand; only to measure with, never stored | `sessions/text-length.ts` |
+| point | a place reduced to chapter and characters, counted by the rule of the outline at hand; where a link or an entry of the contents leads. A place is never stored in this form; an entry is, together with the rule | `edition.ts`, `sessions/text-length.ts` |
 | position | the word for a place in the event `position.changed` only; everywhere else, place | EVENTS |
 | note | a highlight, a note or a bookmark: `Locator`, kind, colour, text | ARCHITECTURE §5, EVENTS |
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
@@ -222,7 +222,10 @@ The words after the dot, for a new event to reuse:
 | sheet | a panel that lies over the page and never moves the text; only an alert lies higher | S2, ARCHITECTURE §7 |
 | alert | a question before something that cannot be undone, or a message that has to be read first; the highest layer. Its first button changes nothing | ARCHITECTURE §7, `shell.layers` |
 | now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
-| page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page | L15, ARCHITECTURE §6 |
+| page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page. A page of the book on paper is always called a printed page | L15, ARCHITECTURE §6 |
+| translate | what a format engine does to a chapter: it becomes HTML with names for its addresses, and what no reader sees is left out before the text is counted | `engine.epub`, `chapter/translate-chapter.ts` |
+| clean | what `engine.pages` does to every chapter before it is shown: takes out what could run or fetch, never a text | ADR 002 |
+| link name | what stands in `data-link` in the place of an address, for `findLink` | `publication.ts` |
 | wall | one of the three things that stand between a book and the reader: the cleaning, the locked frame, the policy | ADR 002 |
 | sentence rule | a sentence that begins within two lines of the bottom of a page moves to the next page (wave 3) | A1, ADR 002 |
 | hinge | the fold that divides the window of a foldable. It runs down, between left and right, and then nothing lies on it but a book, which takes both pages, or across, between top and bottom | L15, S8 |

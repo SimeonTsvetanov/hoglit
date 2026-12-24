@@ -1,10 +1,12 @@
-// Reads the XML files of a book into a small tree. It is ours, and not the browser's `DOMParser`, for three reasons: a
-// worker and a test in Node have none; that one refuses a whole file for one wrong sign, and real books are full of them;
-// and it follows what a document type declares, so that a few lines can grow to gigabytes. This one leaves such things out.
+// Reads the files of a book, its lists in XML and its chapters in HTML, into a small tree. It is ours, and not the browser's
+// `DOMParser`, for three reasons: a worker and a test in Node have none; that one refuses a whole XML file for one wrong
+// character, and real books are full of them; and it follows what a document type declares, so that a few lines can grow to
+// gigabytes. This one leaves such things out.
 //
 // Nothing here calls itself, and no text is looked through twice, because a hostile file may be nested a million deep.
 
-import { decodeEntities, type MarkupElement } from "./markup.ts";
+import { decodeEntities } from "./entities.ts";
+import type { MarkupElement } from "./markup.ts";
 
 /** An element whose end has not been seen yet. */
 interface OpenElement extends MarkupElement {
@@ -27,19 +29,49 @@ const ASIDES = [
 ] as const;
 
 const TAG_NAME = /[\p{L}_][^\s/>]*/uy;
-/** The signs inside a tag that end it, or begin a value in which a ">" is only a sign. */
+/** The characters inside a tag that end it, or begin a value in which a ">" is only a character. */
 const END_OR_QUOTE = /[>"']/g;
 
+/** Elements that hold nothing in HTML and need no end, so what follows one of them stands beside it. */
+export const EMPTY_IN_HTML: ReadonlySet<string> = new Set(
+  "area base br col embed hr img input link meta param source track wbr".split(" "),
+);
+/** Elements whose text is a program or a style: a "<" in it begins no tag. */
+const RAW_IN_HTML: ReadonlySet<string> = new Set(["script", "style"]);
+
+/** The line of a list, and what it is a line of. The last two are lists of old HTML. */
+const LINES_AND_LISTS: ReadonlySet<string> = new Set(["li", "ol", "ul", "menu", "dir"]);
+
+/** What may stand in the head of a page, by the standard of HTML. Anything else begins the body, also without a `<body>`. */
+const IN_HEAD: ReadonlySet<string> = new Set(
+  "base basefont bgsound link meta noframes noscript script style template title".split(" "),
+);
+
 /**
- * Reads a text as markup. Every text gives a tree, also one that is wrong or no markup at all: an end without a beginning
+ * Reads a text as XML. Every text gives a tree, also one that is wrong or no markup at all: an end without a beginning
  * is left out, and what is still open at the end is closed there. After a million tags it stops.
  *
  * @returns An element without a name that holds everything.
  */
 export function readMarkup(text: string): MarkupElement {
+  return readTree(text, { isHtml: false });
+}
+
+/**
+ * Reads a chapter, or the contents, as {@link readMarkup} does, and bears old HTML too, which many books hold although an
+ * EPUB may not: names in capitals, a `<br>` or a `<li>` that nobody closes, a program with a "<" in it.
+ *
+ * @returns An element without a name that holds everything. All names in it are in small letters.
+ */
+export function readHtml(text: string): MarkupElement {
+  return readTree(text, { isHtml: true });
+}
+
+function readTree(text: string, { isHtml }: { readonly isHtml: boolean }): MarkupElement {
   const root: OpenElement = { name: "", attributes: "", content: [] };
   const open: [OpenElement, ...OpenElement[]] = [root];
   const top = (): OpenElement => open.at(-1) ?? root;
+  const readRaw = createRawReader(text);
   let place = 0;
   for (let count = 0; place < text.length && count < MOST_PARTS; count += 1) {
     const start = text.indexOf("<", place);
@@ -47,17 +79,54 @@ export function readMarkup(text: string): MarkupElement {
       top().content.push(decodeEntities(text.slice(place, start === -1 ? undefined : start)));
     }
     if (start === -1) break;
-    const part = readPart(text, start);
+    const part = readPart(text, start, isHtml);
     place = part.end;
     if (part.kind === "text") top().content.push(part.text);
     if (part.kind === "end") closeElement(open, part.name);
-    if (part.kind === "start") {
-      const element: OpenElement = { name: part.name, attributes: part.attributes, content: [] };
-      top().content.push(element);
-      if (!part.isEmpty && open.length < MOST_DEPTH) open.push(element);
-    }
+    if (part.kind !== "start") continue;
+    const { name, attributes, isEmpty } = part;
+    if (isHtml) closeForgotten(open, name);
+    const element: OpenElement = { name, attributes, content: [] };
+    top().content.push(element);
+    if (isEmpty) continue;
+    if (isHtml && RAW_IN_HTML.has(name)) place = readRaw(element, place);
+    else if (open.length < MOST_DEPTH) open.push(element);
   }
   return root;
+}
+
+/**
+ * Creates what puts the text of a style or a program into its element, and returns where the text goes on. One without an
+ * end gets nothing, and the text behind it is read as usual.
+ */
+function createRawReader(text: string): (element: OpenElement, from: number) => number {
+  /** Where the search has found no end once, there is none for the next one either, and nobody looks a second time. */
+  const withoutEnd = new Set<string>();
+  return ({ name, content }, from) => {
+    if (withoutEnd.has(name)) return from;
+    const end = new RegExp(`</${name}`, "gi");
+    end.lastIndex = from;
+    const to = end.exec(text)?.index;
+    if (to === undefined) {
+      withoutEnd.add(name);
+      return from;
+    }
+    // Real books hide it from old programs in a CDATA part, whose characters would be mistakes in a style.
+    content.push(decodeEntities(text.slice(from, to).replaceAll(/<!\[CDATA\[|\]\]>/g, "")));
+    return to;
+  };
+}
+
+/** Ends what a page of HTML may leave open, when an element begins that cannot stand in it. */
+function closeForgotten(open: OpenElement[], next: string): void {
+  // Else a chapter that forgot to close its head would be one without a text.
+  if (next === "body" || (open.at(-1)?.name === "head" && !IN_HEAD.has(next))) {
+    closeElement(open, "head");
+  }
+  if (next !== "li") return;
+  // And else the second line of a list would stand in the first one. A line of a list inside that line ends nothing.
+  const around = open.findLast(({ name }) => LINES_AND_LISTS.has(name));
+  if (around?.name === "li") closeElement(open, "li");
 }
 
 /** Ends the innermost open element of this name, and with it all that nobody has ended inside it. */
@@ -79,7 +148,7 @@ type Part = { readonly end: number } & (
   | { readonly kind: "nothing" }
 );
 
-function readPart(text: string, start: number): Part {
+function readPart(text: string, start: number, isHtml: boolean): Part {
   const aside = ASIDES.find((one) => text.startsWith(one.start, start));
   if (aside !== undefined) {
     const from = start + aside.start.length;
@@ -96,13 +165,15 @@ function readPart(text: string, start: number): Part {
   const isEnd = text.startsWith("/", start + 1);
   TAG_NAME.lastIndex = start + (isEnd ? 2 : 1);
   const written = TAG_NAME.exec(text)?.[0];
-  if (written === undefined) return { kind: "text", text: "<", end: start + 1 }; // because it is a sign in a text: "a < b"
+  if (written === undefined) return { kind: "text", text: "<", end: start + 1 }; // because it is a character in a text: "a < b"
   const from = TAG_NAME.lastIndex;
   const to = findTagEnd(text, from);
-  const name = written.slice(written.indexOf(":") + 1);
+  const local = written.slice(written.indexOf(":") + 1);
+  const name = isHtml ? local.toLowerCase() : local;
   if (isEnd) return { kind: "end", name, end: to + 1 };
   const attributes = text.slice(from, to);
-  return { kind: "start", name, attributes, isEmpty: attributes.endsWith("/"), end: to + 1 };
+  const isEmpty = attributes.endsWith("/") || (isHtml && EMPTY_IN_HTML.has(name));
+  return { kind: "start", name, attributes, isEmpty, end: to + 1 };
 }
 
 /** Returns where the ">" of a tag stands, or the end of the text when it has none. */
@@ -110,10 +181,10 @@ function findTagEnd(text: string, from: number): number {
   let place = from;
   while (place !== -1) {
     END_OR_QUOTE.lastIndex = place;
-    const sign = END_OR_QUOTE.exec(text);
-    if (sign === null) break;
-    if (sign[0] === ">") return sign.index;
-    const closing = text.indexOf(sign[0], sign.index + 1);
+    const character = END_OR_QUOTE.exec(text);
+    if (character === null) break;
+    if (character[0] === ">") return character.index;
+    const closing = text.indexOf(character[0], character.index + 1);
     if (closing === -1) break;
     place = closing + 1;
   }

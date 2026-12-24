@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { attributeOf, elementsIn, type MarkupElement, textOf } from "./markup.ts";
-import { readMarkup } from "./read-markup.ts";
+import { readHtml, readMarkup } from "./read-markup.ts";
 
 const read = (text: string): MarkupElement => readMarkup(text);
 /** Writes a tree in one short line: `a(b "text")`. */
@@ -13,12 +13,12 @@ describe("readMarkup", () => {
     ["nested elements and their text", "<a>one<b>two</b>three</a>", '(a("one" b("two") "three"))'],
     ["an element that is closed at once", "<a><b/><c /></a>", "(a(b() c()))"],
     ["names without their prefix", "<dc:title>T</dc:title>", '(title("T"))'],
-    ["a closing sign in a value", `<a t="1>2" u='">'>x</a>`, '(a("x"))'],
+    ["a closing character in a value", `<a t="1>2" u='">'>x</a>`, '(a("x"))'],
     ["text that is written as it is", "<a><![CDATA[1 < 2 &amp; 3]]></a>", '(a("1 < 2 &amp; 3"))'],
     ["comments and instructions, which it leaves out", "<?xml v?><!-- <b> --><a/>", "(a())"],
     ["a document type with a list in it", '<!DOCTYPE a [<!ENTITY x "><">]><a/>', "(a())"],
     ["a document type without one", '<!DOCTYPE html PUBLIC "-//W3C"><a>[</a>', '(a("["))'],
-    ["a sign that begins no tag", "<a>1 < 2</a>", '(a("1 " "<" " 2"))'],
+    ["a character that begins no tag", "<a>1 < 2</a>", '(a("1 " "<" " 2"))'],
     ["an element that nobody closed", "<a><b>x</a><c/>", '(a(b("x")) c())'],
     ["an end that nothing began", "</b><a>x</z></a>", '(a("x"))'],
     ["a tag in Bulgarian letters", "<глава>едно</глава>", '(глава("едно"))'],
@@ -48,14 +48,14 @@ describe("readMarkup", () => {
     expect(textOf(read(bomb))).toBe("&y;");
   });
 
-  // A reader that looks through the rest of the file again at every sign needs hours for these, not milliseconds.
+  // A reader that looks through the rest of the file again at every character needs hours for these, not milliseconds.
   it.each([
     ["beginnings of comments", "<!-- <!--"],
     ["beginnings of tags", "<a "],
     ["quotes that nobody closes", `<a b="`],
     ["beginnings of a document type", "<!DOCTYPE a ["],
     ["ends of elements that are not open", "<a></b>"],
-    ["signs by name", "&#&amp"],
+    ["characters by name", "&#&amp"],
   ])("reads a long row of %s in a moment", (_, piece) => {
     const start = performance.now();
     const tree = read(piece.repeat(200_000));
@@ -64,7 +64,7 @@ describe("readMarkup", () => {
   });
 
   it("gives a tree for any text", async () => {
-    const signs = fc.constantFrom(
+    const characters = fc.constantFrom(
       "<",
       ">",
       "/",
@@ -82,7 +82,7 @@ describe("readMarkup", () => {
       "-",
     );
     await fc.assert(
-      fc.property(fc.array(signs, { maxLength: 60 }), (some) => {
+      fc.property(fc.array(characters, { maxLength: 60 }), (some) => {
         expect(() => textOf(read(some.join("")))).not.toThrow();
       }),
     );
@@ -95,10 +95,15 @@ describe("attributeOf", () => {
   it.each([
     ["in double quotes", '<a id="x">', "id", "x"],
     ["in single quotes", "<a id='x'>", "id", "x"],
-    ["with spaces and a line break around the sign", '<a id\n =  "x">', "id", "x"],
+    ["with spaces and a line break around the equals sign", '<a id\n =  "x">', "id", "x"],
     ["behind a prefix", '<a opf:role="aut">', "role", "aut"],
     ["that is empty", '<a id="">', "id", ""],
-    ["with signs written by name or number", '<a id="&lt;&#1078;&#x416;&quot;">', "id", '<жЖ"'],
+    [
+      "with characters written by name or number",
+      '<a id="&lt;&#1078;&#x416;&quot;">',
+      "id",
+      '<жЖ"',
+    ],
     ["and not one whose name only ends the same", '<a xid="n" id="x">', "id", "x"],
     ["and not one inside another value", `<a title=' id="n"' id="x">`, "id", "x"],
     ["that is missing", "<a>", "id", undefined],
@@ -106,8 +111,16 @@ describe("attributeOf", () => {
     expect(attributeOf(first(text), name)).toBe(expected);
   });
 
-  it("leaves a number that is no sign as it is written", () => {
-    expect(textOf(read("&#x110000;&#9999999;&nbsp;"))).toBe("&#x110000;&#9999999;&nbsp;");
+  it("leaves a number or a name that is no character as it is written", () => {
+    expect(textOf(read("&#x110000;&#9999999;&sea;"))).toBe("&#x110000;&#9999999;&sea;");
+  });
+
+  it.each([
+    ["by a name of HTML", "&nbsp;&mdash;&Omega;&omega;&hearts;", "\u00a0—Ωω♥"],
+    ["by a number of Windows", "&#151;&#x93;", "—“"],
+    ["as a character that cannot be one", "&#0;&#xD800;", "\ufffd\ufffd"],
+  ])("reads a character written %s", (_, text, expected) => {
+    expect(textOf(read(text))).toBe(expected);
   });
 
   it("reads one endless word in a moment", () => {
@@ -116,6 +129,67 @@ describe("attributeOf", () => {
     attributeOf(first(`<a ${"b:".repeat(500_000)}>`), "id");
     attributeOf(first(`<a b${" ".repeat(100_000)}>`), "id");
     expect(performance.now() - start).toBeLessThan(5000);
+  });
+});
+
+describe("readHtml", () => {
+  it.each([
+    ["names in capitals", "<P>a<B>b</b></P>", '(p("a" b("b")))'],
+    ["an element that needs no end", "<p>a<br>b<img src=x>c</p>", '(p("a" br() "b" img() "c"))'],
+    ["a program with a character of a tag in it", "<script>a<b</script>c", '(script("a<b") "c")'],
+    [
+      "a style that hides from old programs",
+      "<style>/*<![CDATA[*/p{}/*]]>*/</style>",
+      '(style("/**/p{}/**/"))',
+    ],
+    ["a program without an end", "<script>a<p>b</p>", '(script() "a" p("b"))'],
+    ["a head that nobody closed", "<head><title>t<body>a", '(head(title("t")) body("a"))'],
+    [
+      "a head that nobody closed, in a page without a body",
+      "<head><link><style>s</style><title>t</title><p>a",
+      '(head(link() style("s") title("t")) p("a"))',
+    ],
+    ["lines that nobody closed", "<ol><li>a<li>b</ol>c", '(ol(li("a") li("b")) "c")'],
+    [
+      "lines in a line",
+      "<ol><li>a<ol><li>b<li>c</ol><li>d",
+      '(ol(li("a" ol(li("b") li("c"))) li("d")))',
+    ],
+    [
+      "lines in a list of old HTML in a line",
+      "<ul><li>a<menu><li>b</menu>c<dir><li>d</dir>e</ul>",
+      '(ul(li("a" menu(li("b")) "c" dir(li("d")) "e")))',
+    ],
+  ])("reads %s", (_, text, expected) => {
+    expect(outline(readHtml(text))).toBe(expected);
+  });
+
+  it("reads a long row of programs without an end in a moment", () => {
+    const start = performance.now();
+    readHtml("<script>".repeat(200_000));
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
+
+  it("reads many elements deep in others about as fast as beside each other", () => {
+    /** The best of three, because a busy computer can slow down any one of them. */
+    const timeAt = (depth: number): number => {
+      const text = "<div>".repeat(depth) + "<b/>".repeat(500_000);
+      const times = [1, 2, 3].map(() => {
+        const start = performance.now();
+        readHtml(text);
+        return performance.now() - start;
+      });
+      return Math.min(...times);
+    };
+    expect(timeAt(98)).toBeLessThan(5 * timeAt(1));
+  });
+
+  it("finds a value without quotes, and an attribute without a value", () => {
+    const [element] = elementsIn(readHtml("<nav hidden id=x>"), "nav");
+    expect(element && [attributeOf(element, "hidden"), attributeOf(element, "id")]).toEqual([
+      "",
+      "x",
+    ]);
   });
 });
 

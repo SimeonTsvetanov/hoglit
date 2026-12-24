@@ -40,7 +40,11 @@ describe("decodeText", () => {
     expect(decodeText(writeNamed(name, [...new TextEncoder().encode("море")]))).toMatch(/море$/);
   });
 
-  it("writes a sign for what is no letter, and does not throw", () => {
+  it("writes � for bytes that are no character, and does not throw", () => {
     expect(decodeText(Uint8Array.of(0x61, 0xff, 0x62))).toBe("a\uFFFDb");
   });
+});
+
+it("ends every line with one character, as files from Windows and from old Macs do not", () => {
+  expect(decodeText(new TextEncoder().encode("a\r\nb\rc\nd\0"))).toBe("a\nb\nc\nd\ufffd");
 });

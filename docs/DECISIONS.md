@@ -1489,3 +1489,24 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   session when it is turned, so a book that is read before it was counted would lose them for good. Here on the computer
   the slowest of our samples, 145,000 letters in 13 chapters, takes 0.06 to 0.1 seconds. Not measured: a phone, and a
   really long book.
+- 2026-12-24 · W1-18, the chapters of an EPUB. (1) `engine.epub` translates a chapter, `engine.pages` cleans it, for every
+  format. (2) What no reader sees is left out and not counted: programs, `hidden` parts, the title of a drawing, the gaps
+  at both ends of a chapter. All other text stays, also that of an element that is renamed. (3) The style of an element
+  becomes a class and a rule, in one sheet for the chapter; what it leaves open is closed. (4) A link has a name,
+  `data-link`, and `Publication.findLink`, which a format may lack, finds its letter. (5) An entry of the contents leads
+  to the first letter in or behind its element, also a hidden one; without the element, to the beginning of the chapter. A
+  printed page without its mark is left out. (6) A damaged chapter counts 0; without a reading order the order of the list
+  is taken; a file is also found in other capitals. (7) No worker. (8) Fonts and background pictures of a book are not
+  shown.
+  · (1) six formats will need the same wall, and engines cannot share code; only this one knows where an address leads and
+  which text is counted. Its table of attributes is an allow-list all the same, so nothing that runs or fetches gets
+  through. (2) a count has to be that of the text on the page; Chromium finds the same text in all samples and in 1,000
+  chapters of random markup. The gaps are those that a KEPUB adds. (3) our policy forbids styles in elements, and many
+  pictures have their size only there. One sheet, because 3,000 of them take Chromium 230 ms and one with 3,000 rules 30.
+  When the reader switches the styles of the book off, that size goes with them. (4) an address would break the promise of
+  a chapter, and reading the goal of each link before a tap would read half the book. What a tap does is still open. (5)
+  so a heading and the page mark above it are at one point. At the beginning a lost mark would give its number to every
+  entry before the next one. (6) one lost chapter is no reason to refuse a book. (7) 5 to 28 ms at a time for the longest
+  sample; slowed four times 18 to 34, once 96. A chapter ten times as long may need one. (8) a chapter may hold no
+  address, and no way to ask for a font exists; it can be added like that of a picture. Not checked: Firefox and WebKit; a
+  phone; a real KEPUB from the shop.

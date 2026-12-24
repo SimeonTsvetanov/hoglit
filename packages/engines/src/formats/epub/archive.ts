@@ -4,14 +4,18 @@ import type { BookFile, Bytes, Failure, Result } from "@app/core/contracts";
 import { type FileEntry, Reader, ZipReader } from "@zip.js/zip.js/lib/zip-core-native.js";
 import { failDamaged, failLocked, failTooLarge } from "./failures.ts";
 import { EPUB_LIMITS, type EpubLimits } from "./limits.ts";
+import { loosenPath } from "./paths.ts";
 
 /** The files in an opened ZIP. Nothing unpacked is kept. */
 export interface Archive {
-  /** Says whether there is a file at this path. */
-  readonly has: (path: string) => boolean;
   /**
-   * Unpacks one file. One that is missing, or holds more than the list says, is damage. One that has more than `mostBytes`
-   * by the list is too large, and is not unpacked.
+   * Returns the path of a file as the archive writes it, or `undefined` when it has none there. A file is also found by a path
+   * in other capitals and the like (`loosenPath`): many books were made where these make no difference.
+   */
+  readonly find: (path: string) => string | undefined;
+  /**
+   * Unpacks one file, by any path that finds it. One that is missing, or holds more than the list says, is damage. One that has
+   * more than `mostBytes` by the list is too large, and is not unpacked.
    */
   readonly read: (path: string, mostBytes?: number) => Promise<Result<Bytes>>;
 }
@@ -92,12 +96,13 @@ export async function openArchive(
   } catch (cause) {
     return failWith(cause);
   }
+  const find = createFinder([...files.keys()]);
   return {
     ok: true,
     value: {
-      has: (path) => files.has(path),
+      find,
       read: async (path, mostBytes = limits.unpackedBytesOfOne) => {
-        const entry = files.get(path);
+        const entry = files.get(find(path) ?? "");
         if (entry === undefined) return failDamaged(`The archive holds no ${path}.`);
         const { uncompressedSize } = entry;
         if (uncompressedSize > mostBytes) return failTooLarge(sayLarge(path, uncompressedSize));
@@ -105,6 +110,13 @@ export async function openArchive(
       },
     },
   };
+}
+
+function createFinder(paths: readonly string[]): Archive["find"] {
+  const exact = new Set(paths);
+  // The first of two that differ only in their capitals wins, so it is put in last.
+  const loose = new Map(paths.toReversed().map((path) => [loosenPath(path), path]));
+  return (path) => (exact.has(path) ? path : loose.get(loosenPath(path)));
 }
 
 /** Says which limit for unpacked bytes is passed, if one is, by this file or by all up to it together. */

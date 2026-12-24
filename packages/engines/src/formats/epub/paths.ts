@@ -27,6 +27,43 @@ function decodeAddress(address: string): string {
   try {
     return decodeURIComponent(address);
   } catch {
-    return address; // because it throws for a "%" that is only a sign, as in "100%.xhtml"
+    return address; // because it throws for a "%" that is only a character, as in "100%.xhtml"
   }
+}
+
+/**
+ * Writes a path so that two are the same when a book means the same file by them: in other capitals, with "й" as one character
+ * or as two, or with "%20" for a space.
+ */
+export function loosenPath(path: string): string {
+  return decodeAddress(path).normalize("NFC").toLowerCase();
+}
+
+/**
+ * An address and the path of its file may have this many characters together. No honest book comes near. A hostile chapter can
+ * have a million addresses, and each is joined with its path.
+ */
+const MOST_CHARACTERS = 1000;
+
+/** Where an address inside the book leads. */
+export interface BookAddress {
+  /** The path of the file in the archive, as {@link resolvePath} gives it. */
+  readonly path: string;
+  /** The id of the element in it, or empty for the beginning of the file. */
+  readonly id: string;
+}
+
+/**
+ * Turns the address of a link into the file and the element that it means.
+ *
+ * @param from - The path of the file in which it is written. An address like `#note` means this same file.
+ * @returns `undefined` when the address leads out of the book, or is longer than any of an honest one.
+ */
+export function resolveAddress(from: string, address: string): BookAddress | undefined {
+  if (from.length + address.length > MOST_CHARACTERS) return undefined;
+  const written = address.trim();
+  const path = written.startsWith("#") ? from : resolvePath(from, written);
+  const start = written.indexOf("#");
+  if (path === undefined) return undefined;
+  return { path, id: start === -1 ? "" : decodeAddress(written.slice(start + 1)) };
 }

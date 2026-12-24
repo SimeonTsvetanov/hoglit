@@ -6,6 +6,7 @@ import { type Chapters, createChapters } from "./chapters.ts";
 import { describeEpub, type EpubDescription } from "./describe-epub.ts";
 import { failDamaged, failLocked, failTooLarge } from "./failures.ts";
 import { findLock } from "./find-lock.ts";
+import { keepHeld } from "./held-files.ts";
 import { EPUB_LIMITS } from "./limits.ts";
 import { decodeText } from "./markup/decode-text.ts";
 import type { MarkupElement } from "./markup/markup.ts";
@@ -23,7 +24,7 @@ async function openEpub(file: BookFile): Promise<Result<Publication>> {
   const archive = await openArchive(file);
   if (!archive.ok) return archive;
   // Asked first, because in a locked book any other file may be noise, and "damaged" would be the wrong word for it.
-  if (archive.value.has(ENCRYPTION)) {
+  if (archive.value.find(ENCRYPTION) !== undefined) {
     const encryption = await readDocument(archive.value, ENCRYPTION);
     if (!encryption.ok) return encryption;
     const lock = findLock(encryption.value);
@@ -31,7 +32,7 @@ async function openEpub(file: BookFile): Promise<Result<Publication>> {
   }
   const listed = await readPackageDocument(archive.value);
   if (!listed.ok) return listed;
-  return createPublication(archive.value, listed.value);
+  return createPublication(archive.value, keepHeld(archive.value, listed.value));
 }
 
 async function readPackageDocument(archive: Archive): Promise<Result<PackageDocument>> {
@@ -58,15 +59,14 @@ interface BookParts {
   readonly pictures: Pictures;
 }
 
+/** @param listed - Only what the archive holds, see `keepHeld`. */
 function createPublication(archive: Archive, listed: PackageDocument): Result<Publication> {
-  // A chapter that the archive does not hold is left out, so that the others can be read.
-  const spine = listed.spine.filter(({ path }) => archive.has(path));
-  if (spine.length === 0) {
+  if (listed.spine.length === 0) {
     return failDamaged("The package document names no chapter that is there.");
   }
   const said: EpubDescription = describeEpub(listed.metadata);
   const pictures = collectPictures(archive, listed);
-  const chapters = createChapters({ archive, spine, language: said.language });
+  const chapters = createChapters({ archive, listed, pictures, language: said.language });
   const cover = findCover(pictures, listed);
 
   let parts: BookParts | undefined = { chapters, pictures };
@@ -85,6 +85,7 @@ function createPublication(archive: Archive, listed: PackageDocument): Result<Pu
       countOutline: async () => requireParts().chapters.countOutline(),
       loadChapter: async (chapter) => requireParts().chapters.load(chapter),
       loadPicture: async (name) => requireParts().pictures.load(name),
+      findLink: async (name) => requireParts().chapters.findLink(name),
       close: () => {
         parts = undefined;
       },

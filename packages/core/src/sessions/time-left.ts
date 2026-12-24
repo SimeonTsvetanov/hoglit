@@ -1,12 +1,11 @@
 // How much is left to read, and how long that takes.
-import type { Locator, Outline } from "../contracts/index.ts";
+import type { Locator, Outline, TextPoint } from "../contracts/index.ts";
 import {
   lengthBetween,
   measureBefore,
   measureBook,
   pointOf,
   type TextLength,
-  type TextPoint,
 } from "./text-length.ts";
 
 /** How much text comes after a place. The words give the time, with `secondsToRead`; the characters give the share. */

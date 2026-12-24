@@ -52,12 +52,17 @@ export function tellTale(chapters: readonly string[] = CHAPTERS): Publication {
     loadChapter: (chapter) => {
       const text = chapters[chapter];
       if (text === undefined) return Promise.reject(new Error("The tale has no such chapter."));
-      const html = `<html><body><p>${text}</p><img data-picture="sea" alt=""></body></html>`;
+      const parts = `<p>${text}</p><a data-link="end"></a><img data-picture="sea" alt="">`;
+      const html = `<html><body>${parts}</body></html>`;
       return whileOpen(() => ({ html, styles: [] }));
     },
     loadPicture: (name) => {
       if (name !== "sea") return Promise.reject(new Error("The tale has no such picture."));
       return whileOpen(() => ({ bytes: bytesOf("waves"), mediaType: "image/png" }));
+    },
+    findLink: (name) => {
+      if (name !== "end") return Promise.reject(new Error("The tale has no such link."));
+      return whileOpen(() => ({ chapter: chapters.length - 1, charactersBefore: 0 }));
     },
     close: () => {
       isOpen = false;

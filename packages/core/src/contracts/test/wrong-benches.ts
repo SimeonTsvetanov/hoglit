@@ -64,6 +64,22 @@ export const counting = (breakIt: (outline: Outline) => Partial<Outline>): Opene
 export const misplacing = (wrong: Partial<ContentsEntry>): OpenerBench =>
   counting(({ contents }) => ({ contents: contents.map((entry) => ({ ...entry, ...wrong })) }));
 
+/** Finds a link of the book, as `Publication` says it. */
+type FindLink = NonNullable<Publication["findLink"]>;
+
+/** Creates a bench on which every opened book finds its links in a wrong way. */
+export function findingLinks(
+  change: (findLink: FindLink, file: BookFile) => FindLink,
+): OpenerBench {
+  return giving(({ findLink }, file) =>
+    findLink === undefined ? {} : { findLink: change(findLink, file) },
+  );
+}
+
+/** Creates a bench on which every link leads to a place that is wrong in one part. */
+export const misleading = (wrong: Partial<ContentsEntry>): OpenerBench =>
+  findingLinks((findLink) => async (name) => breaking(await findLink(name), () => wrong));
+
 /** Reads the file again before it answers, as a real engine does, but throws when that is not possible. */
 async function rereading<Value>(file: BookFile, answer: () => Promise<Value>): Promise<Value> {
   valueOf(await file.read(0, 1), "a part of the file");
@@ -81,4 +97,5 @@ export const THROWING_WHEN_GONE: Readonly<Record<string, OpenerBench>> = {
   picture: giving(({ loadPicture }, file) => ({
     loadPicture: (name) => rereading(file, () => loadPicture(name)),
   })),
+  link: findingLinks((findLink, file) => (name) => rereading(file, () => findLink(name))),
 };

@@ -17,12 +17,10 @@ export interface Pictures {
   readonly load: (name: string) => Promise<Result<Picture>>;
 }
 
-/** Collects the pictures that the package document lists and the archive holds. */
+/** Collects the pictures of a book out of the files that it holds. */
 export function collectPictures(archive: Archive, { items }: PackageDocument): Pictures {
-  const pictures = [...items.values()].filter(
-    ({ path, mediaType }) => PICTURE_TYPE.test(mediaType) && archive.has(path),
-  );
-  // The number, and not the path: a path may hold signs that a chapter would have to write in another way.
+  const pictures = [...items.values()].filter(({ mediaType }) => PICTURE_TYPE.test(mediaType));
+  // The number, and not the path: a path may hold characters that a chapter would have to write in another way.
   const names = new Map(pictures.map(({ path }, index) => [path, `p${String(index)}`]));
   const byName = new Map(pictures.map((picture) => [names.get(picture.path), picture]));
   return {

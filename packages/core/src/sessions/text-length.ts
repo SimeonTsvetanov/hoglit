@@ -1,20 +1,11 @@
 // How much text lies before a place, and so between two places, worked out from the outline alone. The file is not needed.
-import type { Locator, Outline } from "../contracts/index.ts";
+import type { Locator, Outline, TextPoint } from "../contracts/index.ts";
 
 /** A length of text. Characters say how far along something is, words how long it takes to read. */
 export interface TextLength {
   /** Counted by the `countingRule` of the outline. */
   readonly characters: number;
   readonly words: number;
-}
-
-/**
- * One letter of the book, counted by the rule of its outline, only to measure with. A `Locator` may have been counted by an
- * older rule.
- */
-export interface TextPoint {
-  readonly chapter: number;
-  readonly charactersBefore: number;
 }
 
 /** Finds the letter of a place in the outline. `undefined` when the outline has no such chapter: they do not belong together. */

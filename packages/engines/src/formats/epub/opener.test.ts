@@ -129,7 +129,7 @@ describe("a book that lies about one of its files", () => {
     expect(await epubOpener.open(fileOf(book))).toMatchObject(damaged);
   });
 
-  it("opens without a chapter, but has no outline: every place behind it would be wrong", async () => {
+  it("opens without a chapter, and counts nothing for it: the numbers of the others stay", async () => {
     const files = {
       "OEBPS/two.xhtml": "<body>Two</body>",
       "OEBPS/book.opf": `<manifest><item id="one" href="one.xhtml"/><item id="two" href="two.xhtml"/></manifest>
@@ -137,7 +137,11 @@ describe("a book that lies about one of its files", () => {
     };
     const file = fileOf(lieAbout(makeEpub({ files }), "OEBPS/two.xhtml"));
     const book = valueOf(await epubOpener.open(file), "the book");
-    expect(await book.countOutline()).toMatchObject(damaged);
+    const { chapters } = valueOf(await book.countOutline(), "the outline");
+    expect(chapters).toEqual([
+      { characters: 21, words: 5 },
+      { characters: 0, words: 0 },
+    ]);
     expect(await book.loadChapter(1)).toMatchObject(damaged);
     expect(await book.loadChapter(0)).toMatchObject({ ok: true });
   });

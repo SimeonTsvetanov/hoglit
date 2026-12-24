@@ -39,7 +39,7 @@ function spoil(book: Bytes, changes: readonly (readonly [place: number, byte: nu
 const byte = fc.integer({ min: 0, max: 255 });
 const place = fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true });
 const changes = fc.array(fc.tuple(place, byte), { minLength: 1, maxLength: 12 });
-/** Signs of markup in any order, because random letters hardly ever make a tag. */
+/** Characters of markup in any order, because random letters hardly ever make a tag. */
 const markup = fc
   .array(
     fc.constantFrom(

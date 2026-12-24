@@ -3,7 +3,7 @@
 **Updated:** 2026-12-23 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`)
 
 ## Done in wave 1
-Tasks W1-01 to W1-17, W1-20 to W1-22, W1-24 to W1-26, W1-31. What each decided stands under its number in
+Tasks W1-01 to W1-18, W1-20 to W1-22, W1-24 to W1-26, W1-31. What each decided stands under its number in
 `docs/DECISIONS.md`, what each built in the card of its module (`docs/MODULES.md`). To know without looking further:
 - All stored data has one design, `docs/adr/001-what-a-reader-keeps.md`. Released storage steps are locked (`docs/STACK.md`).
 - A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.

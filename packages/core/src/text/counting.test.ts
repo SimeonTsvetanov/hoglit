@@ -145,6 +145,11 @@ describe("any text", () => {
   });
 });
 
+// A pattern for a whole word throws, because it remembers a choice for each of its characters.
+it.each(["а", "а."])("counts one word of ten million characters, a row of %j", (piece) => {
+  expect(countWords(piece.repeat(10_000_000 / piece.length))).toBe(1);
+});
+
 it.each(["“", ".", "- ", "а", "а.", "—"])(
   "counts a long row of %j as fast as any other text",
   (piece) => {
