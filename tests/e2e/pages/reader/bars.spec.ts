@@ -23,6 +23,7 @@ async function openContents(page: Page): Promise<void> {
   await tapAt(page, 0.5);
   await readerOf(page).getByRole("button", { name: "Contents", exact: true }).click();
   await expect(contentsOf(page).getByRole("heading", { name: "Contents" })).toBeFocused();
+  await expect(contentsOf(page)).not.toHaveCSS("background-image", "none"); // or the book shines through the list
 }
 
 test("the quiet line tells the minutes to the end of the chapter and the per cent of the book", async ({

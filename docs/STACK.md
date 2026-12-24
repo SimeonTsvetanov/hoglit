@@ -186,7 +186,7 @@ builds.
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `not-kept-note.ts` | adds the not-kept note, the page that stands in for one which is not on the device yet: `PAGE_NOT_KEPT` in every language, a link that tries again and one to the app | a text is missing |
 | `later-parts.ts` | `keepLater` names files that are kept only when they are first used: "Kept when first used" below | — |
-| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 300 KB (gzip), or all later parts more than 700; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
+| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 330 KB (gzip), or all later parts more than 700; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
 
 **The service worker** (`app/service-worker/`) keeps the app at the first visit, screens never opened and both languages
 too, but not the parts of a module that sleeps and not the later parts. It stands behind three rules. A version is kept
@@ -262,7 +262,7 @@ of its own.
 
 **Sizes** in the built app on 2026-12-24, gzip, for a new reader's first screen: script 122 KB, styles 6 KB, page 1 KB,
 fonts 66 KB. Everybody keeps 283 KB at the first visit, 3 of them the licence texts, and the privacy page when it is first
-read. The limit is 300 KB, so 17 are left. While `engine.epub` slept it was 219 KB.
+read. The limit was 300 KB until 2026-12-24 and is 330 KB since (`DECISIONS.md`). While `engine.epub` slept it was 219 KB.
 `tests/e2e/shipped/opening.spec.ts` fails above 125 KB of script and above 170 KB for script, styles and page together
 (PLAN §9.4). The two fonts are not in the second number: the text is readable without them. English readers load the
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
@@ -869,7 +869,7 @@ packages from the files that are really in the app: scripts, workers, style file
 `pnpm publish:app` serves it as plain text beside the page.
 
 - **It is kept for use without a connection,** and at the first visit: the app on the device is the copy that the licences
-  speak of. It costs 3 KB of the 300. To keep it only when it is first used would be a question of law, so it was not done.
+  speak of. It costs 3 KB of the 330. To keep it only when it is first used would be a question of law, so it was not done.
 - **The licence page inside the app** (task W1-48) fetches this same file, so it needs no list of its own. `vite` alone,
   while developing, does not write it; `pnpm build` does.
 - **Vite's own option,** `build.license`, was read first (types and code of 8.4.5). It leaves out every

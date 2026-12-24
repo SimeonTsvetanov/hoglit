@@ -1,8 +1,9 @@
 // Makes a chapter ready to be shown: cleaned, cut into pieces, and its styles fitted to a page.
 import type { ChapterDocument } from "@app/core/contracts";
 import type { ChapterFrameDocument } from "../vendor/foliate-js/paginator.js";
-import { cleanChapter, type CleanChapter, type StyledElement } from "./cleaning/clean-chapter.ts";
-import { cutChapter } from "./cut-chapter.ts";
+import { cleanChapter, type StyledElement } from "./cleaning/clean-chapter.ts";
+import { type CutPiece, cutChapter } from "./cut-chapter.ts";
+import { listInks } from "./page-inks.ts";
 import { fitStyle } from "./page-styles.ts";
 import { findSentenceStart } from "./paragraphs.ts";
 
@@ -15,10 +16,13 @@ export interface ReadyPiece {
   /**
    * Puts a copy of the piece into a frame, in the place of what stands there.
    *
+   * @param usesPublisherStyle - Whether the styles of the book come along. Without them the browser's own are left.
    * @returns The elements in the frame that show a picture of the book, in the order of the text. `data-picture` holds the
    * name.
    */
-  readonly fill: (frame: ChapterFrameDocument) => readonly Element[];
+  readonly fill: (frame: ChapterFrameDocument, usesPublisherStyle: boolean) => readonly Element[];
+  /** The colours that the book gives to letters, for `replaceInks`. */
+  readonly inks: readonly string[];
 }
 
 /**
@@ -29,18 +33,32 @@ export interface ReadyPiece {
 export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): readonly ReadyPiece[] {
   const clean = cleanChapter(chapter);
   const styles = clean.styles.map(fitStyle);
+  const ownStyles = new Map(
+    [...clean.ownStyles].map(([element, style]) => [element, fitStyle(style)]),
+  );
+  const inks = listInks([...styles, ...ownStyles.values()]);
   // Without a language the browser breaks lines, hyphenates and draws Cyrillic letters by the language of the app.
   const language = clean.root.lang === "" ? bookLanguage : clean.root.lang;
-  return cutChapter(clean).map((piece) => ({
+  return cutChapter({ ...clean, ownStyles }).map((piece) => ({
     text: piece.body.textContent,
     findSentenceStart: (offset) => findSentenceStart(piece.body, offset, language),
-    fill: (frame) => fillFrame(frame, { ...piece, styles }, language),
+    fill: (frame, usesPublisherStyle) =>
+      fillFrame(frame, usesPublisherStyle ? { ...piece, styles } : withoutStyles(piece), language),
+    inks,
   }));
 }
 
+/** Leaves out what the publisher says about the look. The classes stay: they mean nothing any more. */
+const withoutStyles = (piece: CutPiece): CutPiece => ({
+  ...piece,
+  ownStyles: new Map(),
+  styles: [],
+});
+
+/** Puts a piece into the frame. Its styles are fitted already. */
 function fillFrame(
   frame: ChapterFrameDocument,
-  { root, body, ownStyles, styles }: CleanChapter,
+  { root, body, ownStyles, cutStyles, styles }: CutPiece,
   language: string,
 ): readonly Element[] {
   const page = frame.documentElement;
@@ -52,9 +70,9 @@ function fillFrame(
   const copies = listAll(copy);
   // The policy refuses a `style` that is written into the page, but not one that a script sets.
   for (const [index, element] of listAll(body).entries()) {
-    const style = ownStyles.get(element);
+    const style = [ownStyles.get(element), cutStyles.get(element)].filter(Boolean).join("; ");
     const twin = copies[index];
-    if (style !== undefined && twin !== undefined) twin.style.cssText = fitStyle(style);
+    if (style !== "" && twin !== undefined) twin.style.cssText = style;
   }
   frame.body.replaceWith(copy);
   frame.setBookSheets(styles.map((text) => makeSheet(frame, text)));

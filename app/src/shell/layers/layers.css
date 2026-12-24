@@ -1,5 +1,6 @@
 /* The styles of shell.layers: the pages of the window, the frame of a screen and the notes. */
 @import "./ui/alert.css";
+@import "./ui/sheet.css";
 
 @layer base {
   html,
@@ -77,6 +78,19 @@
       position: relative;
     }
     /* While it loads, or when it did not open, it is a screen like any other. */
+    & .stand-in {
+      background: var(--look-ground);
+    }
+  }
+  /* A sheet leaves in sight what it is about. On two pages that lies beside it, and below it only another screen. */
+  .layers-page[data-screen^="sheet."][data-page="only"] {
+    background: none;
+
+    /* One that fills the page, as a long list does, has the frame of a screen: nothing may shine through its words. */
+    &:has(.screen) {
+      background: var(--look-ground);
+    }
+
     & .stand-in {
       background: var(--look-ground);
     }

@@ -5,8 +5,7 @@ import type { PageRenderer } from "@app/core/contracts";
  * Shows a book in an element of the page.
  *
  * @remarks
- * Of the dress it uses today `columns.count`, the name of the font, the size and the line spacing: the gap comes with W1-43,
- * the files of a font with W1-37, and the rest with W1-36.
+ * Two things of the dress do not count yet: the files of a font come with W1-37, and the gap between two pages with W1-43.
  */
 export const pageRenderer: PageRenderer<HTMLElement> = {
   open: (options) =>

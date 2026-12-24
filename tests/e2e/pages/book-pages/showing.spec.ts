@@ -175,7 +175,7 @@ test("the styles of the book are used, from its sheets in their order and on its
   expect(styles).toEqual({ color: "rgb(1, 2, 3)", marginLeft: "7px", paddingTop: "5px" });
 });
 
-test("the dress gives font, size and line spacing, and the book has the last word", async ({
+test("the dress gives font, size and line spacing, and what the book sets itself grows with them", async ({
   page,
 }) => {
   await showChapter(
@@ -185,15 +185,15 @@ test("the dress gives font, size and line spacing, and the book has the last wor
   const looks = await page.evaluate(async () => {
     const { openedPages, plainDress, shownPage } = window.bookPages;
     const font = { name: "My 'own\" font", files: [] };
-    await openedPages().wear({ ...plainDress, font, size: 20, lineSpacing: 1.5 });
+    await openedPages().wear({ ...plainDress, font, size: 20, lineSpacing: 2 });
     return [...shownPage().querySelectorAll("p")].map((paragraph) => {
       const { fontFamily, fontSize, lineHeight } = getComputedStyle(paragraph);
       return [fontFamily.replaceAll("\\", ""), fontSize, lineHeight];
     });
   });
   expect(looks).toEqual([
-    [`"My 'own" font"`, "20px", "30px"],
-    ["serif", "12px", "30px"],
+    [`"My 'own" font"`, "20px", "40px"],
+    ["serif", "15px", "50px"], // 12 and 30 px of the 16 that a book counts on, and lines as much wider as asked
   ]);
 });
 

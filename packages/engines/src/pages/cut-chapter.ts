@@ -9,6 +9,18 @@ const NO_SPACE_ABOVE = "margin-top: 0 !important";
 /** For the elements in which a piece goes on: also the space inside their top was there before the cut. */
 const GOES_ON = `${NO_SPACE_ABOVE}; padding-top: 0 !important`;
 
+/** A chapter or a piece of one, with what the cut needs. */
+export interface CutPiece extends CleanChapter {
+  /** Styles of ours that hide the cut. They hold on top of those of the book, and also without them. */
+  readonly cutStyles: ReadonlyMap<StyledElement, string>;
+}
+
+/** The styles of single elements while a chapter is cut: those of the book, and ours. */
+interface ElementStyles {
+  readonly own: Map<StyledElement, string>;
+  readonly cut: Map<StyledElement, string>;
+}
+
 /**
  * Cuts a chapter into pieces of about 15,000 characters, or returns it whole when it is not longer.
  *
@@ -20,15 +32,20 @@ const GOES_ON = `${NO_SPACE_ABOVE}; padding-top: 0 !important`;
  *
  * @param chapter - It is used up: its elements move into the pieces.
  */
-export function cutChapter(chapter: CleanChapter): readonly CleanChapter[] {
-  if (isCounting(chapter)) return [chapter];
+export function cutChapter(chapter: CleanChapter): readonly CutPiece[] {
+  if (isCounting(chapter)) return [{ ...chapter, cutStyles: new Map() }];
   const { body } = chapter;
-  const ownStyles = new Map(chapter.ownStyles);
+  const styles: ElementStyles = { own: new Map(chapter.ownStyles), cut: new Map() };
   // From the last to the first, so that each element moves only once.
   const later = findBorders(body)
     .toReversed()
-    .map((block) => takeFrom(block, body, ownStyles));
-  return [body, ...later.toReversed()].map((piece) => ({ ...chapter, body: piece, ownStyles }));
+    .map((block) => takeFrom(block, body, styles));
+  return [body, ...later.toReversed()].map((piece) => ({
+    ...chapter,
+    body: piece,
+    ownStyles: styles.own,
+    cutStyles: styles.cut,
+  }));
 }
 
 /** Tells whether numbers in the text are made by its styles, such as those of headings or examples. */
@@ -40,11 +57,7 @@ function isCounting({ styles, ownStyles }: CleanChapter): boolean {
  * Moves a block and all that follows it into a new body, with copies of the elements in which it stood: the styles of the book
  * speak of them.
  */
-function takeFrom(
-  block: Element,
-  body: HTMLElement,
-  ownStyles: Map<StyledElement, string>,
-): HTMLElement {
+function takeFrom(block: Element, body: HTMLElement, styles: ElementStyles): HTMLElement {
   const first = outermostBeginningWith(block, body);
   if (first instanceof HTMLLIElement) keepNumber(first);
   const neighbours = listNeighbours(first);
@@ -56,20 +69,22 @@ function takeFrom(
   piece.append(rest.extractContents());
 
   for (const [index, copy] of listAround(first, piece).entries()) {
-    addStyle(ownStyles, { to: copy, asOn: originals[index], more: GOES_ON });
+    addStyle(styles, { to: copy, asOn: originals[index], more: GOES_ON });
   }
-  addStyle(ownStyles, { to: first, asOn: first, more: NO_SPACE_ABOVE });
-  first.before(...neighbours.map((neighbour) => makeStandIn(neighbour, ownStyles)));
+  addStyle(styles, { to: first, asOn: first, more: NO_SPACE_ABOVE });
+  first.before(...neighbours.map((neighbour) => makeStandIn(neighbour, styles)));
   return piece;
 }
 
-/** Gives an element the style that the book wrote on `asOn`, itself or the one it is a copy of, and more. */
+/** Gives an element the styles of `asOn`, itself or the one it is a copy of, and more of ours. */
 function addStyle(
-  ownStyles: Map<StyledElement, string>,
+  { own, cut }: ElementStyles,
   { to, asOn, more }: { to: StyledElement; asOn: StyledElement | undefined; more: string },
 ): void {
-  const own = asOn === undefined ? undefined : ownStyles.get(asOn);
-  ownStyles.set(to, own === undefined ? more : `${own}; ${more}`);
+  const ofBook = asOn && own.get(asOn);
+  if (ofBook !== undefined) own.set(to, ofBook);
+  const before = asOn && cut.get(asOn);
+  cut.set(to, before === undefined ? more : `${before}; ${more}`);
 }
 
 /** Returns the largest element that begins with this block. A cut inside it would leave its empty shell behind. */
@@ -134,9 +149,9 @@ function listNeighbours(first: Element): readonly Element[] {
  * Makes an empty copy of an element before the cut, which is never drawn. So the first paragraph of a piece keeps the look
  * that it has.
  */
-function makeStandIn(before: Element, ownStyles: Map<StyledElement, string>): Element {
+function makeStandIn(before: Element, { cut }: ElementStyles): Element {
   const standIn = before.cloneNode() as StyledElement; // because what stands in a chapter is HTML, a drawing or a formula
   for (const name of ["id", "data-picture"]) standIn.removeAttribute(name);
-  ownStyles.set(standIn, "display: none !important");
+  cut.set(standIn, "display: none !important");
   return standIn;
 }

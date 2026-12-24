@@ -1,0 +1,23 @@
+{
+  "readingSettings": [
+    {
+      "id": "app",
+      "version": 12,
+      "size": 24,
+      "lineSpacing": 1.5,
+      "usesPublisherStyle": false,
+      "margins": 24,
+      "pageColour": "sepia"
+    },
+    {
+      "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "version": 12,
+      "size": 24,
+      "usesPublisherStyle": false
+    },
+    {
+      "id": "5d1f0c6a2b7e4938a1c4d7f0e3b6a9582c5f8e1b4d7a0c3f6e9b2d5a8c1f4e70",
+      "version": 12
+    }
+  ]
+}

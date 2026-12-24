@@ -11,6 +11,7 @@ const createPiece = (text: string): ReadyPiece => ({
     return end === -1 ? 0 : end + 2;
   },
   fill: () => [],
+  inks: [],
 });
 
 const OLD = ["The sea is wide. ", "We go to the shore. There we sit."];

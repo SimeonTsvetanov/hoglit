@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { EARLIER_GROWTH } from "@app/core/companion";
 import { EVENTS } from "@app/core/contracts";
-import { BOOK, EDITION, FILE } from "@app/core/library";
+import { BOOK, EDITION, FILE, READING_SETTINGS } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
@@ -91,6 +91,7 @@ describe("the page about all stored data", () => {
 const CHECKED_KINDS = [
   ...[BOOK, EDITION, FILE, ARRIVAL, PERSISTENCE_REQUEST],
   ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH, UNSHOWN_BOOK, HINT],
+  READING_SETTINGS,
 ];
 
 type Fields = Readonly<Record<string, unknown>>;

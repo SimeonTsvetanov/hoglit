@@ -30,7 +30,9 @@ export interface PageDress {
   readonly margins: number;
   /** The colour of the letters, in any form of CSS. */
   readonly textColour: string;
-  /** The colour behind them. */
+  /** The colour of a link of the book. */
+  readonly linkColour: string;
+  /** The colour behind them. A colour of the book that cannot be read on it gives way to `textColour`. */
   readonly paperColour: string;
   /** Whether the styles of the book are used too. */
   readonly usesPublisherStyle: boolean;

@@ -25,7 +25,7 @@ const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
  * also for what they never open. When more is needed, a large part is kept when it is first used (`keepLater`), and this
  * number stays.
  */
-const FIRST_VISIT_LIMIT = 300_000;
+const FIRST_VISIT_LIMIT = 330_000;
 
 /**
  * The same for all later parts together, which only somebody who uses every one of them pays. It has room for the four

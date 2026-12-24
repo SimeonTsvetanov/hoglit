@@ -1809,3 +1809,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   minute counts, and one speed holds for all languages. · (1) keys and a screen reader have no middle to tap. (2) who does it
   reads on. (4) the phone's Back is what a reader presses. (5) "0 minutes" would be untrue on a last page.
   Not checked: Firefox and WebKit, a phone, a real screen reader. Bars can lie across a hinge until W1-43.
+- 2026-12-24 · The dress of the pages and the sheet "Text" (W1-36, W1-38, without the fonts). (1) A book remembers size, line
+  spacing and whether its own style counts; page colour and margins are the reader's, for every book. (2) A ground that a book
+  brings always goes, and an ink of it under 4.5:1 on the chosen paper becomes ours. (3) Ours: the values of Sepia, Graphite and
+  Night, and the steps. · (1) the eyes and the light go with the reader, the letters with the book. (2) white boxes on Night.
+  Known: a black drawing without a ground is hard to see on Night. Not checked: a phone, Firefox, WebKit.
+- 2026-12-24 · The files of the first visit may weigh 330 KB instead of 300. · The look of the page came to 300.9 KB, and speed
+  of building goes first now. Nobody waits for them: the first screen keeps its own limit of 125 KB. To win it back: the zip
+  reader brings code for passwords that we never use.

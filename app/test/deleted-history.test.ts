@@ -33,6 +33,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   persistenceRequest: () => true,
   personalSwitch: () => true,
   place: (id) => ON_SHELF.test(id),
+  readingSettings: (id) => id === "app" || ON_SHELF.test(id),
   session: () => false,
   unshownBook: () => true,
 };

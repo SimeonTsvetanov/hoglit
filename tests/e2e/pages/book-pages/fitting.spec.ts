@@ -117,11 +117,11 @@ test("a picture whose margins are too wide for the page gets narrower, and is al
   for (const [sheet, style, width] of [
     ["", "max-width: 100px; margin-right: 300px", 100], // it fits, and where its margin ends nobody sees
     ["p { text-indent: 150px }", "max-width: 100px; margin-left: 150px", 100],
-    ["", "max-width: 300px; margin: 0 5em", 194],
-    // Together the margins are wider than the text, 354. The picture keeps a quarter of that.
-    ["", "max-width: 300px; margin: 0 12em", 89],
-    ["", "max-width: 300px; margin: 0 60%", 89],
-    ["body { direction: rtl }", "max-width: 300px; margin: 0 12em", 89],
+    ["", "max-width: 300px; margin: 0 5em", 204],
+    // Together the margins are wider than the text, 364. The picture keeps a quarter of that.
+    ["", "max-width: 300px; margin: 0 12em", 91],
+    ["", "max-width: 300px; margin: 0 60%", 91],
+    ["body { direction: rtl }", "max-width: 300px; margin: 0 12em", 91],
   ] as const) {
     const picture = `<img style="${style}" src="dot-0.svg" width="900" height="600" alt="dot"/>`;
     await showChapter(page, chapterOf(`<p>${picture}</p>`, `<style>${sheet}</style>`), dotFiles(1));

@@ -24,5 +24,6 @@ export { FailureNote } from "./ui/failure-note.tsx";
 export { Layers } from "./ui/layers.tsx";
 export { Part } from "./ui/part.tsx";
 export { Screen } from "./ui/screen.tsx";
+export { Sheet } from "./ui/sheet.tsx";
 export { useFrame } from "./use-frame.ts";
 export { layersWords } from "./words.ts";

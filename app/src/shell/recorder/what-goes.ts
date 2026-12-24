@@ -9,7 +9,7 @@ import {
   NO_GROWTH,
 } from "@app/core/companion";
 import type { Session, Stored } from "@app/core/contracts";
-import { BOOK, EDITION } from "@app/core/library";
+import { BOOK, EDITION, READER_SETTINGS_ID, READING_SETTINGS } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, type RecordedEvent, SESSION } from "@app/core/sessions";
 import type { ErasedRecords, Erasure, StorageView, RecordList } from "@app/platform/storage";
@@ -71,6 +71,13 @@ function chooseTakenBooks({ list }: StorageView): readonly ErasedRecords[] {
     { kind: EDITION, ids: idsOf(editions).filter(withoutBook) },
     // A place has the id of its edition.
     { kind: PLACE, ids: idsOf(places).filter(withoutBook) },
+    // That a book has such a record says that it was opened. What the reader chose for every book names none.
+    {
+      kind: READING_SETTINGS,
+      ids: idsOf(list(READING_SETTINGS)).filter(
+        (id) => id !== READER_SETTINGS_ID && !staying.has(id),
+      ),
+    },
   ];
 }
 

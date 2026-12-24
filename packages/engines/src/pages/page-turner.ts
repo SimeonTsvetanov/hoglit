@@ -12,7 +12,9 @@ import type { PageStart } from "./book-places.ts";
 import { findFirstOnPage } from "./first-on-page.ts";
 import { createBoxFitter } from "./fit-boxes.ts";
 import { firstBox } from "./frame-text.ts";
+import { replaceInks } from "./page-inks.ts";
 import { createKeptPlace, type KeptPlace } from "./kept-place.ts";
+import { gapFor } from "./page-margins.ts";
 import { chooseTabStop } from "./pass-on-input.ts";
 import type { ReadyPiece } from "./prepare-chapter.ts";
 import { PAGE_LENGTH, PAGE_WIDTH, styleOfPages } from "./page-styles.ts";
@@ -30,8 +32,8 @@ export interface PageTurner {
   readonly turn: (way: TurnWay) => Promise<boolean>;
   /** The place of the reader: the offset of a letter in the text of the piece. No layout changes it. */
   readonly letter: () => number;
-  /** Lays the piece out in a new dress. */
-  readonly wear: (dress: PageDress) => void;
+  /** Lays the piece out in a new dress. The place stays. */
+  readonly wear: (dress: PageDress) => Promise<void>;
   /** The page that is shown, from 1. Two that stand side by side are one. */
   readonly page: () => number;
   readonly isLastPage: () => boolean;
@@ -64,12 +66,10 @@ const SECTION: PaginatorSection = {
 
 /** Puts a paginator into the host. It shows nothing before the first `show`. */
 export function createPageTurner(options: TurnerOptions): PageTurner {
-  const { host, paginator } = options;
+  const { paginator } = options;
   const layout = followLayout(options);
   let section = 0;
-  setUp(paginator);
-  dressUp(paginator, options.dress);
-  host.append(paginator);
+  setUp(options);
 
   const isLastPage = (): boolean => paginator.page >= paginator.pages - 2; // it counts an empty page at each end too
   const turnOnce = async (way: TurnWay): Promise<boolean> => {
@@ -81,28 +81,29 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
     layout.followReader();
     return true;
   };
+  const show: PageTurner["show"] = async (piece, from) => {
+    layout.piece = piece;
+    layout.from = from;
+    section = 1 - section;
+    let isExact = typeof from === "number";
+    const anchor = (): PageAnchor => {
+      if (typeof from !== "number") return from === "end" ? 1 : 0;
+      if (layout.firstLetter !== undefined && firstBox(layout.firstLetter) !== undefined) {
+        return layout.firstLetter;
+      }
+      // The book hides this letter: it has no page, so one near it is shown. But while the app hides its host no letter has
+      // a page, and that says nothing about this one: it stays the place.
+      if (paginator.size > 0) isExact = false;
+      return from / piece.text.length;
+    };
+    await paginator.goTo({ index: section, anchor });
+    // "The last page" is another one after a new layout. `followReader` makes a letter on it the place; on a page of pictures
+    // there is none, and then the paginator has to hold what stands at the top.
+    if (from === "end" && layout.seen !== undefined) await paginator.scrollToAnchor(layout.seen);
+    if (!isExact) layout.followReader();
+  };
   return {
-    show: async (piece, from) => {
-      layout.piece = piece;
-      layout.from = from;
-      section = 1 - section;
-      let isExact = typeof from === "number";
-      const anchor = (): PageAnchor => {
-        if (typeof from !== "number") return from === "end" ? 1 : 0;
-        if (layout.firstLetter !== undefined && firstBox(layout.firstLetter) !== undefined) {
-          return layout.firstLetter;
-        }
-        // The book hides this letter: it has no page, so one near it is shown. But while the app hides its host no letter has
-        // a page, and that says nothing about this one: it stays the place.
-        if (paginator.size > 0) isExact = false;
-        return from / piece.text.length;
-      };
-      await paginator.goTo({ index: section, anchor });
-      // "The last page" is another one after a new layout. `followReader` makes a letter on it the place; on a page of pictures
-      // there is none, and then the paginator has to hold what stands at the top.
-      if (from === "end" && layout.seen !== undefined) await paginator.scrollToAnchor(layout.seen);
-      if (!isExact) layout.followReader();
-    },
+    show,
     turn: async (way) => {
       if (paginator.size === 0) return true; // the app hides its host: a page that is not drawn has none beside it
       if (layout.pageWidth === 0) paginator.render(); // it hid it until now, so nobody has seen these pages
@@ -111,21 +112,32 @@ export function createPageTurner(options: TurnerOptions): PageTurner {
         : turnInOldWindow(paginator, layout.window, () => turnOnce(way));
     },
     letter: layout.place.letter,
-    wear: (dress) => {
+    wear: async (dress) => {
+      const { usesPublisherStyle } = layout.dress;
+      layout.dress = dress;
       dressUp(paginator, dress);
-      paginator.render();
+      // The styles of the book cannot be taken off a page that stands: the piece comes anew, at the same letter.
+      if (layout.piece !== undefined && dress.usesPublisherStyle !== usesPublisherStyle) {
+        await show(layout.piece, layout.place.letter());
+      } else {
+        layout.dressInks();
+        paginator.render();
+      }
     },
     page: () => paginator.page,
     isLastPage,
-    pageOf: (element) => {
-      const [box] = element.getClientRects();
-      return box === undefined ? undefined : paginator.pageAt(box);
-    },
+    pageOf: (element) => pageOfElement(paginator, element),
     close: () => {
       paginator.destroy();
       paginator.remove();
     },
   };
+}
+
+/** Returns the page on which an element begins, or nothing when it is not drawn. */
+function pageOfElement(paginator: Paginator, element: Element): number | undefined {
+  const [box] = element.getClientRects();
+  return box === undefined ? undefined : paginator.pageAt(box);
 }
 
 /**
@@ -151,6 +163,9 @@ async function turnInOldWindow(
 
 /** What is known of the layout of now. */
 interface Layout {
+  dress: PageDress;
+  /** Gives the inks of the book that cannot be read on this paper the ink of the page. */
+  readonly dressInks: () => void;
   /** The piece that is shown, or on its way into the frame. */
   piece?: ReadyPiece;
   /** From where the piece is wanted. */
@@ -173,21 +188,20 @@ interface Layout {
 }
 
 /** Fills the frame whenever the paginator asks for it, and keeps what is known of its layout. */
-function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions): Layout {
+function followLayout({ paginator, dress, onFrame, onFilled, onShown }: TurnerOptions): Layout {
   let frame: ChapterFrameDocument | undefined;
   const pageAt = (box: DOMRect): number => paginator.pageAt(box);
-  const findBetterPlace = (seen: Range): Range | undefined =>
-    findFirstOnPage(seen, paginator.page, pageAt);
+  const findBetterPlace = (seen: Range) => findFirstOnPage(seen, paginator.page, pageAt);
   const layout: Layout = {
+    dress,
+    dressInks: () => {
+      if (frame !== undefined) replaceInks(frame, layout.piece?.inks ?? [], layout.dress);
+    },
     from: "start",
     pageWidth: 0,
     window: { width: 0, height: 0 },
     extent: "",
-    readExtent: () => {
-      if (frame === undefined) return "";
-      // The body has a rectangle on each page. A box that the browser cannot divide makes the pages higher and not more.
-      return `${String(frame.body.getClientRects().length)} pages, ${String(frame.documentElement.scrollHeight)} px`;
-    },
+    readExtent: () => (frame === undefined ? "" : extentOf(frame)),
     place: createKeptPlace({ width: () => layout.pageWidth, pageAt }),
     followReader: () => {
       const { seen, place } = layout;
@@ -197,8 +211,7 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
   /** While a new piece arrives, the paginator still shows the place of the old one in it for a moment. */
   let isArriving = false;
   const beforeLayout = (): Range | undefined => {
-    layout.pageWidth = paginator.size;
-    layout.window = paginator.getBoundingClientRect();
+    measureWindow(paginator, layout);
     if (frame !== undefined) writeMeasures(frame, layout.pageWidth);
     return layout.place.beforeLayout();
   };
@@ -207,7 +220,8 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
     isArriving = true;
     const { piece, from } = layout;
     if (piece === undefined) return;
-    onFilled(piece.fill(doc));
+    onFilled(piece.fill(doc, layout.dress.usesPublisherStyle));
+    layout.dressInks();
     chooseTabStop(doc);
     layout.place.enter(piece, doc.body, typeof from === "number" ? from : undefined);
     layout.firstLetter = beforeLayout();
@@ -236,6 +250,12 @@ function followLayout({ paginator, onFrame, onFilled, onShown }: TurnerOptions):
   return layout;
 }
 
+/** Returns how much room the text takes. */
+function extentOf({ body, documentElement: root }: Document): string {
+  // The body has a rectangle on each page. A box that the browser cannot divide makes the pages higher and not more.
+  return `${String(body.getClientRects().length)} pages, ${String(root.scrollHeight)} px`;
+}
+
 /** Writes down for our styles what they cannot know by themselves: how large one page is. */
 function writeMeasures(
   { documentElement: root, body, defaultView }: Document,
@@ -246,10 +266,19 @@ function writeMeasures(
   root.style.setProperty(PAGE_LENGTH, isAcross ? "100vh" : "100vw");
 }
 
+/** Sets the margins for the window of now, and keeps how large it is. */
+function measureWindow(paginator: Paginator, layout: Layout): void {
+  setMargins(paginator, layout.dress);
+  layout.pageWidth = paginator.size;
+  layout.window = paginator.getBoundingClientRect();
+}
+
 /** Tells the paginator how we want it, before it shows anything. */
-function setUp(paginator: Paginator): void {
+function setUp({ host, paginator, dress }: TurnerOptions): void {
   paginator.setAttribute("no-swipe", ""); // because a finger or a mouse that is dragged turns no page: only `turn` does
   paginator.open({ sections: [SECTION, SECTION] });
+  host.append(paginator); // before the dress, because the margins are a share of its width
+  dressUp(paginator, dress);
 }
 
 /** Tells the paginator how the pages look, from the next layout on. */
@@ -257,5 +286,12 @@ function dressUp(paginator: Paginator, dress: PageDress): void {
   for (const name of ["max-column-count", "max-column-count-portrait"]) {
     paginator.setAttribute(name, String(dress.columns.count));
   }
+  setMargins(paginator, dress);
   paginator.setStyles(styleOfPages(dress));
+}
+
+/** Sets the space beside the text. Before each layout anew, because the engine takes it as a share of its width. */
+function setMargins(paginator: Paginator, { margins }: PageDress): void {
+  const { width } = paginator.getBoundingClientRect();
+  if (width > 0) paginator.setAttribute("gap", `${gapFor(width, margins).toFixed(4)}%`);
 }

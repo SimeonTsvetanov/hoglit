@@ -5,11 +5,11 @@ How the app looks. A look is one block of values, colours, fonts, corners, shado
 them by name, so changing the look changes every screen. It also has the pieces that all screens share.
 
 ## Its door
-`app/src/shell/look/index.ts`.
-- `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link. `Water`: the still
-  water of the tide, on which the lower part of a screen stands.
-- `isStill()`: whether nothing may move, for code that moves something. CSS does not ask: its times are 0 then.
-- `LOOKS`, `Look`: the looks of this build. `shellLook`: the manifest.
+`app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link. `Water`: the still
+water of the tide, on which the lower part of a screen stands. `PAGE_COLOURS`, `pageColourFor`: the four papers of a book;
+`data-page-colour` paints one. `followLook`: hears of another look.
+`isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `LOOKS`, `Look`: the looks of
+this build. `shellLook`: the manifest.
 
 No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, a script of its own in the page. It
 shows the look before the first paint and changes it in the evening and in the morning.
@@ -28,10 +28,10 @@ None: without a look there is no colour and no font.
 **A look.** Copy `looks/glass.css` under the new name and change its values, never their names; add the name to `LOOKS`
 and one `@import` to `look.css`. `app/test/styles.test.ts` compares the names and refuses a colour anywhere else; the
 screen matrix shows whether every text can be read. A look that never moves sets its times to `0ms`.
-**A value.** Add it to every look; a time, `--look-time-…`, also to the block for less motion in `look.css`. A size or a
-space that no look changes belongs to `design/tokens.css`.
-**A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no
-class and no style from outside: what a screen needs differently becomes a property with a name.
+**A value.** Add it to every look; a time, `--look-time-…`, also to the block for less motion in `look.css`. A size or a space
+that no look changes belongs to `design/tokens.css`. **A page colour:** `page-colours.ts`, `ui/page-colours.css`, every look.
+**A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no class and no style
+from outside: what a screen needs differently becomes a property.
 **A style of one feature** lies beside its component, which imports it, in `@layer components`; its classes begin with the
 name of the feature (`library-empty`). It asks the container `page`, never the window, how much room there is.
 

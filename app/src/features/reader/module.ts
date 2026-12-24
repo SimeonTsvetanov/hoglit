@@ -27,6 +27,7 @@ export const featureReader = defineModule({
   emits: ["position.changed", "chapter.ended", "book.finished"],
   hears: {},
   slots: {
+    "sheet.text": () => import("./ui/text-sheet.tsx").then((file) => file.TextSheet),
     "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),
     "sheet.contents": () => import("./ui/contents-sheet.tsx").then((file) => file.ContentsSheet),
     "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),

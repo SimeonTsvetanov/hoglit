@@ -16,10 +16,10 @@ describe("fitStyle", () => {
     ["p { width: 50vi; }", "p { width: calc(50 * var(--page-width) / 100); }"],
     ["p { width: 5vmin; }", "p { width: calc(5 * min(var(--page-width), 100vh) / 100); }"],
     ["p { width: 5vmax; }", "p { width: calc(5 * max(var(--page-width), 100vh) / 100); }"],
-    ["p { max-width: 120px; color: red; }", "p { max-width: min(120px, 100%); color: red; }"],
+    ["p { max-width: 120px; margin: 0px; }", "p { max-width: min(120px, 100%); margin: 0px; }"],
     ["max-width: 5em !important;", "max-width: min(5em, 100%) !important;"],
     ["max-inline-size: calc(1em + 2px);", "max-inline-size: min(calc(1em + 2px), 100%);"],
-    ["p { color: red; max-width: none; }", "p { color: red; max-width: var(--widest); }"],
+    ["p { margin: 0px; max-width: none; }", "p { margin: 0px; max-width: var(--widest); }"],
     ["max-width: 100% !important;", "max-width: var(--widest) !important;"],
     ["img { max-height: 3em; }", "img { max-height: min(3em, var(--picture-height)); }"],
     ["img { max-height: 100%; }", "img { max-height: var(--picture-height); }"],
@@ -31,11 +31,11 @@ describe("fitStyle", () => {
   });
 
   it.each([
-    ".w3vw { color: red; }",
-    ".a-5vw { color: red; }",
+    ".w3vw { margin: 0px; }",
+    ".a-5vw { margin: 0px; }",
     "p { height: 5vh; }",
-    "@media (max-width: 600px) { p { color: red; } }",
-    "@media (max-height: 600px) { p { color: red; } }",
+    "@media (max-width: 600px) { p { margin: 0px; } }",
+    "@media (max-height: 600px) { p { margin: 0px; } }",
     "page { break-after: avoid; }",
   ])("leaves %s as it is", (style) => {
     expect(fitStyle(style)).toBe(style);

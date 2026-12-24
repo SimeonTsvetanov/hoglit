@@ -9,21 +9,23 @@ book was read or where its bytes lie, and it never guesses what a name means.
 - `describeBook`: from what an opened book says about itself (`SelfDescription`) to a `BookDescription`, fit to be stored.
 - `shelfByTitle`, `shelfByLastUse`: the books on the shelf in order. `createShelfSearch`: a `ShelfSearch` in them. All three
   leave out what was taken off the shelf, so they take the list of the storage as it is.
-- `BOOK`, `EDITION`, `FILE`: the kinds, with `Book`, `Series` and `OriginalFile`. `Edition` is in `core.contracts`.
+- `settleSettings`, `changeSettings`: how the pages look, from what the reader has chosen (the record `READER_SETTINGS_ID`) and
+  what one book remembers for itself (`settingsOfOneBook`).
+- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`: the kinds, with `Book`, `Series` and `OriginalFile`. `Edition` is in `core.contracts`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kinds `book`, `edition` and `file` ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions
-with one `bookId` are one book. `readingSettings` comes with W1-38.
+The kinds `book`, `edition`, `file` and `readingSettings` ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)). Two editions
+with one `bookId` are one book.
 
 ## Switches
 None: a rule of the core is always there.
 
 ## How to extend it
 - **A field:** `z.optional` in `records.ts`. Any other change of a released kind is a storage step
-  ([recipe](../../../../docs/EXTENDING.md)); this one is released.
+  ([recipe](../../../../docs/EXTENDING.md)). **A setting of the pages:** `reading-settings.ts`, for one book or for all.
 - **What is taken out of a title:** an HTML sign is a row of `ENTITIES`; a tag is a name in `TAG_IN_LINE`, or in
   `TAG_OF_BLOCK` when it begins a new line (all in `shown-text.ts`). Each gets a row in `describe-book.test.ts`.
 - **What does not count in the order and the search:** `foldText`, for both. Another order: a function in `shelf.ts`.

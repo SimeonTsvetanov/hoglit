@@ -163,7 +163,7 @@ test("a cut writes no name of the book twice, and keeps the styles of the elemen
     100,
     (index) => `<p id="p${String(index)}" style="color: rgb(0, 0, 9)">${LINES}</p>`,
   );
-  const chapter = `<section style="background-color: rgb(9, 0, 0)">${styled}</section>`;
+  const chapter = `<section style="outline-color: rgb(9, 0, 0)">${styled}</section>`;
   for (const piece of await cut(page, chapter)) {
     const names = piece.match(/id="p\d+"/g) ?? [];
     expect(names.length).toBeGreaterThan(40);
@@ -176,11 +176,8 @@ test("a cut writes no name of the book twice, and keeps the styles of the elemen
     const section = body.querySelector("section");
     const [first, second] = [...body.querySelectorAll("p[id]")];
     if (section === null || first === undefined || second === undefined) return [];
-    const { backgroundColor } = defaultView.getComputedStyle(section);
-    return [
-      backgroundColor,
-      ...[first, second].map((one) => defaultView.getComputedStyle(one).color),
-    ];
+    const { outlineColor } = defaultView.getComputedStyle(section);
+    return [outlineColor, ...[first, second].map((one) => defaultView.getComputedStyle(one).color)];
   });
   expect(colours).toEqual(["rgb(9, 0, 0)", "rgb(0, 0, 9)", "rgb(0, 0, 9)"]);
 });

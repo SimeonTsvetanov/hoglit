@@ -4,6 +4,8 @@
 // columns, is made smaller in fit-boxes.ts.
 import type { PageDress } from "@app/core/contracts";
 import { OPENED_TABLE } from "./divide-tables.ts";
+import { fitLetters, letterMeasures } from "./fit-letters.ts";
+import { nameInks, styleOfInks } from "./page-inks.ts";
 
 /** The width of one page of the window, set on the root of the frame before each layout. */
 export const PAGE_WIDTH = "--page-width";
@@ -64,9 +66,7 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   // seen on none. A box that is wider than the page would reach into the next one. And a part of a table that holds more than
   // the height it is given never ends (cleaning/page-limits.ts).
   // And a style that changes slowly would be measured on its way, and be another one when the page is read.
-  // In a layer, because there our `!important` wins over that of the book, however much its rule weighs.
-  `@layer ours {
-  * { transition: none !important; }
+  `* { transition: none !important; }
   body { width: auto !important; }
   body, body * { min-width: 0 !important; }
   body *:not(img, svg, svg *), body {
@@ -81,26 +81,32 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   pre, td, th { overflow-wrap: anywhere !important; }
   thead, tbody, tfoot { height: auto !important; min-height: 0 !important; }
   ${OPENED_TABLE}
-  ${BREAKS}
-  }`,
+  ${BREAKS}`,
 ];
 
 /**
  * Returns all styles of a page that are not of the book: those that yield to it, and those that do not.
  *
  * @remarks
- * Of the dress it uses the name of the font, the size and the line spacing, and a book that sets its own keeps them. The rest
- * comes with W1-36 and W1-37.
+ * Of the font it uses only the name: the files come with W1-37. The margins are the engine's own (page-margins.ts), and whether
+ * the styles of the book are used is decided where a piece is put into its frame (prepare-chapter.ts).
  */
-export function styleOfPages({
-  font,
-  size,
-  lineSpacing,
-}: PageDress): readonly [before: string, after: string] {
+export function styleOfPages(dress: PageDress): readonly [before: string, after: string] {
+  const { font, size, lineSpacing } = dress;
   const [before, after] = OUR_STYLES;
+  const [inks, papers] = styleOfInks(dress);
   // Escaped, a name with spaces or quotes is still one name, and "serif" is still the font of the device.
-  const text = `html { font: ${String(size)}px/${String(lineSpacing)} ${CSS.escape(font.name)}; }`;
-  return [`${text}\n${before}`, after];
+  const letters = `html {
+    font: ${String(size)}px/${String(lineSpacing)} ${CSS.escape(font.name)};
+    ${letterMeasures(lineSpacing)}
+  }
+  :where(font[size]) { font-size: inherit; }`;
+  return [
+    `${letters}\n${inks}\n${before}`,
+    // In a layer, because there our `!important` wins over that of the book, however much its rule weighs. The size on the root
+    // is the reader's: every size of the book is a share of it (fit-letters.ts).
+    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${papers}\n${after}\n}`,
+  ];
 }
 
 const WIDTH = `var(${PAGE_WIDTH})`;
@@ -122,7 +128,7 @@ const PAPER_BREAK = /\b(break-(?:before|after|inside)): (avoid-)?page\b/g;
 const OWN_LIMIT =
   /(?<=^|[{;]\s*)max-(width|inline-size|height|block-size): ([^;}!]+?)(?=\s*(?:[;}!]|$))/g;
 
-/** Fits a style of the book, as clean-styles.ts gives it, to pages that are columns. */
+/** Fits a style of the book, as clean-styles.ts gives it, to pages that are columns, and lets it follow the dress. */
 export function fitStyle(style: string): string {
   const fitted = style
     .replace(OWN_LIMIT, (_, side: string, limit: string) => `max-${side}: ${fitLimit(side, limit)}`)
@@ -130,7 +136,11 @@ export function fitStyle(style: string): string {
       PAPER_BREAK,
       (_, property: string, avoid = "") => `${property}: ${String(avoid)}column`,
     );
-  return LENGTHS.reduce((text, { found, fitted: length }) => text.replace(found, length), fitted);
+  const inPages = LENGTHS.reduce(
+    (text, { found, fitted: length }) => text.replace(found, length),
+    fitted,
+  );
+  return nameInks(fitLetters(inPages));
 }
 
 /** Keeps the limit of the book where it is narrower than ours. A word such as `none` asks for more than a page has. */

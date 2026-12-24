@@ -147,6 +147,20 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `locator` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
 | `movedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 
+## `readingSettings`
+
+`READING_SETTINGS` of `core.library`, version 12 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `font` | may be missing | `{"type":"string","minLength":1}` |
+| `size` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
+| `lineSpacing` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
+| `usesPublisherStyle` | may be missing | `{"type":"boolean"}` |
+| `margins` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
+| `pageColour` | may be missing | `{"type":"string","minLength":1}` |
+| `columns` | may be missing | `{"type":"number","enum":[1,2]}` |
+
 ## `session`
 
 `SESSION` of `core.sessions`, version 6 · a fact: every one is kept, none is changed

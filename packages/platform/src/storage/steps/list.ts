@@ -12,6 +12,7 @@ import { importStep } from "./008-import.ts";
 import { earlierGrowthStep } from "./009-earlier-growth.ts";
 import { unshownBookStep } from "./010-unshown-book.ts";
 import { hintStep } from "./011-hint.ts";
+import { readingSettingsStep } from "./012-reading-settings.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -26,4 +27,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   earlierGrowthStep,
   unshownBookStep,
   hintStep,
+  readingSettingsStep,
 ];

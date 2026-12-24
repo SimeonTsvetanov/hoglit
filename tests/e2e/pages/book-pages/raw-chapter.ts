@@ -6,7 +6,12 @@ import { makeSheet } from "../../../../packages/engines/src/pages/prepare-chapte
 
 /** Puts a chapter into its frame as the book has it, with its head, its scripts and its addresses. */
 export const prepareRaw: Walls["prepare"] = (chapter) => [
-  { text: "", findSentenceStart: (offset) => offset, fill: (frame) => fillRaw(frame, chapter) },
+  {
+    text: "",
+    findSentenceStart: (offset) => offset,
+    fill: (frame) => fillRaw(frame, chapter),
+    inks: [],
+  },
 ];
 
 function fillRaw(frame: ChapterFrameDocument, { html, styles }: ChapterDocument): readonly [] {

@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIELD_COUNT } from "../../../app/src/features/library/drawn-cover.ts";
-import { type Look, LOOKS } from "../../../app/src/shell/look/index.ts";
+import { type Look, LOOKS, PAGE_COLOURS } from "../../../app/src/shell/look/index.ts";
 import { brightnessOf, type Colour, contrastOf, mix } from "../matrix/browser/colour.ts";
 import { readLookValue } from "./look-values.ts";
 
@@ -121,10 +121,15 @@ describe.each(LOOKS)("every text of %s can be read", (look) => {
     expect(lowestContrast(look, "--look-on-water", grounds)).toBeGreaterThanOrEqual(NEEDED);
   });
 
-  it.each(["--look-on-paper", "--look-soft-on-paper"])("%s on the page of a book", (text) => {
-    expect(lowestContrast(look, text, groundsIn(look, "--look-paper"))).toBeGreaterThanOrEqual(
-      NEEDED,
-    );
+  const PAPERS = ["--look-paper", ...PAGE_COLOURS.map((colour) => `--look-page-${colour}`)];
+  it.each(PAPERS)("the inks on %s, the page of a book", (paper) => {
+    const inks =
+      paper === "--look-paper"
+        ? ["--look-on-paper", "--look-soft-on-paper", "--look-link-on-paper"]
+        : [`${paper}-ink`, `${paper}-soft`, `${paper}-link`];
+    for (const ink of inks) {
+      expect(lowestContrast(look, ink, groundsIn(look, paper)), ink).toBeGreaterThanOrEqual(NEEDED);
+    }
   });
 
   it("the words on the main button", () => {

@@ -117,10 +117,10 @@ test("a chapter from right to left draws the pictures of its first page and of t
 });
 
 for (const [style, height] of [
-  ["", 236], // as wide as the text, 354, in the shape of the picture
+  ["", 243], // as wide as the text, 364, in the shape of the picture
   ["img { height: 1em; width: auto }", 16],
   ["img { max-height: 3em; width: auto }", 48],
-  ["img { width: auto; height: auto; max-width: 100% }", 236],
+  ["img { width: auto; height: auto; max-width: 100% }", 243],
 ] as const) {
   test(`a picture with a size has its room before it is there, whatever the book says: "${style}"`, async ({
     page,

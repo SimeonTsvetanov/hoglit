@@ -8,6 +8,7 @@ const pieceOf = (text: string): ReadyPiece => ({
   text,
   findSentenceStart: () => 0,
   fill: () => [],
+  inks: [],
 });
 /** Two chapters of one page each. The second one is shorter than the place in the first. */
 const CHAPTERS = [[pieceOf("The sea is wide and blue.")], [pieceOf("End.")]];
@@ -32,7 +33,7 @@ function createSlowViewer(first: Opening): PieceViewer & { readonly arrive: () =
       letter = 0;
     },
     turn: () => Promise.resolve(false),
-    wear: () => undefined,
+    wear: () => Promise.resolve(),
     where: () => ({ at, letter, isLastPage: true }),
     close: () => undefined,
     arrive: () => {

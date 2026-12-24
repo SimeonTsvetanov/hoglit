@@ -36,14 +36,12 @@
     padding: var(--page-safe-top) var(--page-safe-right) 0 var(--page-safe-left);
   }
 
-  /* The size, the line height and the colours of a page: page-dress.ts reads them here. */
+  /* The colours of a page: page-dress.ts reads them here. They come from its `data-page-colour`. */
   .reader-host {
     block-size: 100%;
     background: var(--look-paper);
     color: var(--look-on-paper);
-    font-size: var(--text-body);
-    line-height: 1.5;
-    /* A page is paper in every look. In the dark scheme the browser would lay a white ground under the frame of the book. */
+    /* Also on a dark page: in the dark scheme the browser would lay a white ground under the frame of the book. */
     color-scheme: light;
   }
 

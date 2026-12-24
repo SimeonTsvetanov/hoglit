@@ -1,8 +1,8 @@
 # engine.pages
 
 ## What it is for
-Shows an opened book of any format in columns, page by page. Of the dress it uses font name, size, line spacing and `columns.count`; the rest comes with
-W1-36, W1-37 and W1-43. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
+Shows an opened book of any format in columns, page by page. Of the dress, the files of a font (W1-37) and the gap between two pages (W1-43) do not
+count yet. **Colours of a book:** `page-inks.ts`; a ground always goes, an ink under 4.5:1 on this paper becomes ours. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
 `near-chapters.ts` has the chapter, `prepare-chapter.ts` cleans it, cuts it into **pieces** and fits its styles; `page-turner.ts` shows a piece,
 `near-pictures.ts` draws what is near. **The place** is a letter, moved only by a turn or a jump: the beginning of the sentence in which the page
 begins, or the first letter of the page when that sentence began over 700 characters before or fills the page before. `choose-place.ts` chooses it,
@@ -32,7 +32,7 @@ None: without it no book can be read.
 - **An element, attribute or function of a style:** `cleaning/allowed-*.ts`; none may run or fetch. **A trick:** `cleaning.spec.ts`. **Endless pages:** a rule in `cleaning/page-limits.ts`, a chapter in `endless.spec.ts`.
 - **Another input:** a field in `PagesOptions`; in `pass-on-input.ts` a function like `answerTap`, called in `listenInFrame` and `listenOnVeil`; a
   test in the loop of `input.spec.ts`. **What answers a tap or key by itself** (Tab stops there): `ANSWERS_ITSELF`; what a link does: `answerTap`.
-- **Where a chapter is cut:** `find-borders.ts`. **What fits no page:** a style, `page-styles.ts`; a box, `fit-boxes.ts`; a table, `divide-tables.ts`.
+- **Where a chapter is cut:** `find-borders.ts`. **What fits no page:** a style, `page-styles.ts`; a box, `fit-boxes.ts`; sizes in px, `fit-letters.ts`; a table, `divide-tables.ts`.
   **The place:** `choose-place.ts`; how a page begins with it: `Way` in `kept-place.ts`. **Paragraphs:** `paragraphs.ts`. **Another way to lay out:** [the recipe](../../../../docs/EXTENDING.md#a-way-to-lay-out-pages).
 
 ## How to remove it

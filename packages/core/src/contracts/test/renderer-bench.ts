@@ -39,6 +39,7 @@ export const PLAIN_DRESS: PageDress = {
   lineSpacing: 1.5,
   margins: 24,
   textColour: "#000",
+  linkColour: "#00c",
   paperColour: "#fff",
   usesPublisherStyle: true,
   columns: { count: 1, gap: 0 },

@@ -14,6 +14,8 @@ export const PRIVACY_EN: PrivacyTexts = {
     language: "The language you choose.",
     firstRun: "That you have finished the first screen, so that it does not come back every time.",
     hint: "Which hints have been shown, so that they do not come back.",
+    readingSettings:
+      "How you want the pages of your books to look: colour, size, spacing, margins and whether a book's own style is used, for you and for each book you open.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
     edition:

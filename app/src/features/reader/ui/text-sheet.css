@@ -1,0 +1,101 @@
+/* The sheet "Text" (text-sheet.tsx) and its lines. */
+@layer components {
+  .reader-text {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* Fewer beside each other on the narrowest page or with large letters, or a name would not fit on its colour. */
+  .reader-colours {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-1);
+
+    @container page (width >= 16rem) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @container page (width >= 22rem) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* A small page: its paper and its ink. */
+  .reader-colour {
+    min-block-size: calc(var(--size-target) + var(--space-2));
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: var(--look-paper);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-on-paper);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    /* Not by the colour alone: a line under the name too. */
+    &[aria-pressed="true"] {
+      box-shadow:
+        0 0 0 3px var(--look-panel),
+        0 0 0 6px var(--look-main);
+      text-decoration: underline 2px;
+      text-underline-offset: 0.3em;
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--look-on-paper);
+      outline-offset: -6px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  .reader-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  /* As wide as what the buttons leave, or the longest name would send them to the next line. */
+  .reader-row > :first-child {
+    flex: 1 1 6rem;
+  }
+
+  .reader-row-text {
+    display: grid;
+  }
+
+  .reader-row-name {
+    font: 500 var(--text-small) / 1.25 var(--look-font);
+  }
+
+  .reader-row-value {
+    font: 800 var(--text-body) / 1.25 var(--look-font);
+  }
+
+  /* All four lines have the same two columns, and one under the other when the letters are large. */
+  .reader-row-buttons {
+    display: flex;
+    flex: 0 1 calc(9rem + var(--space-2)); /* two buttons; by itself it would only be as wide as their signs */
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    & > * {
+      flex: 1 1 4.5rem;
+    }
+
+    /* The signs, as large as they have to be to tell one from the other. */
+    & [aria-hidden] {
+      font-size: var(--text-lead);
+      line-height: 1;
+    }
+  }
+}

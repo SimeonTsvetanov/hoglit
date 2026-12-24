@@ -5,7 +5,7 @@
 import "../../../../app/src/app.css";
 import { defineModule } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
-import { BOOK } from "@app/core/library";
+import { BOOK, READING_SETTINGS } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { filesPort } from "@app/platform/files";
@@ -19,7 +19,11 @@ import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/f
 import { UNSHOWN_BOOK } from "../../../../app/src/features/reader/index.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { importBooks } from "../../../../app/src/shell/import/index.ts";
-import { listScreens, type ScreenName } from "../../../../app/src/shell/layers/index.ts";
+import {
+  listScreens,
+  openScreen,
+  type ScreenName,
+} from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 import { passFirstRun, passTapHint } from "../../support/pass-first-run.ts";
@@ -31,8 +35,9 @@ const files = createMemoryFiles();
 const asked = new URLSearchParams(location.search);
 const off = asked.get("off");
 
-/** While a spec says so, no place can be written, as on a full disk. */
+/** While a spec says so, no place and no choice for the pages can be written, as on a full disk. */
 let isFull = false;
+const FILLING: ReadonlySet<string> = new Set([PLACE.name, READING_SETTINGS.name]);
 
 /** While a spec holds the book, its file cannot be opened, as on a slow disk. */
 let mayOpen = Promise.resolve();
@@ -60,7 +65,7 @@ const registry = startRegistry({
     storagePort.bind({
       ...storage,
       change: (kind, id, next) =>
-        isFull && kind.name === PLACE.name
+        isFull && FILLING.has(kind.name)
           ? Promise.resolve({ ok: false, error: { code: "STORAGE_FULL" } })
           : storage.change(kind, id, next),
     }),
@@ -126,6 +131,19 @@ const readerPage = {
   hasScreen: (name: ScreenName) => listScreens(MODULES).includes(name),
   /** Returns what a screen reader says when it comes to the page in the frame. */
   frameName: () => frame?.defaultView?.frameElement?.ariaLabel,
+  /** Opens the sheet "Text" over the book, as the button in the bars does. */
+  openText: (): void => {
+    openScreen("sheet.text", { bookId });
+  },
+  /** Returns how the page in the frame looks: its paper, the size of its letters, the width of its text. */
+  pageLook: () => {
+    if (frame === undefined) throw new Error("No book is open.");
+    return {
+      paper: getComputedStyle(frame.documentElement).backgroundColor,
+      size: Number.parseFloat(getComputedStyle(frame.documentElement).fontSize),
+      width: Math.round(frame.body.getClientRects()[0]?.width ?? 0),
+    };
+  },
   turnedInNextFrame,
   /** Returns the kept place, or `undefined` while none is kept. */
   keptPlace: async () => valueOf(await storage.read(PLACE, bookId))?.locator,

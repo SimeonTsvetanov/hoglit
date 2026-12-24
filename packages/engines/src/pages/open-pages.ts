@@ -110,8 +110,8 @@ function createPieceViewer(
       await turner.show(piece, from);
     },
     turn: turner.turn,
-    wear: (next) => {
-      if (at !== undefined) turner.wear(next);
+    wear: async (next) => {
+      if (at !== undefined) await turner.wear(next);
     },
     where: () => at && { at, letter: turner.letter(), isLastPage: turner.isLastPage() },
     close: () => {

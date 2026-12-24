@@ -1,0 +1,31 @@
+/* What stands on a page of a book takes its colours from here: whoever has the attribute `data-page-colour`, and all in it.
+   Without the attribute it is the paper of the look (looks/). */
+@layer components {
+  [data-page-colour="paper"] {
+    --look-paper: var(--look-page-paper);
+    --look-on-paper: var(--look-page-paper-ink);
+    --look-soft-on-paper: var(--look-page-paper-soft);
+    --look-link-on-paper: var(--look-page-paper-link);
+  }
+
+  [data-page-colour="sepia"] {
+    --look-paper: var(--look-page-sepia);
+    --look-on-paper: var(--look-page-sepia-ink);
+    --look-soft-on-paper: var(--look-page-sepia-soft);
+    --look-link-on-paper: var(--look-page-sepia-link);
+  }
+
+  [data-page-colour="graphite"] {
+    --look-paper: var(--look-page-graphite);
+    --look-on-paper: var(--look-page-graphite-ink);
+    --look-soft-on-paper: var(--look-page-graphite-soft);
+    --look-link-on-paper: var(--look-page-graphite-link);
+  }
+
+  [data-page-colour="night"] {
+    --look-paper: var(--look-page-night);
+    --look-on-paper: var(--look-page-night-ink);
+    --look-soft-on-paper: var(--look-page-night-soft);
+    --look-link-on-paper: var(--look-page-night-link);
+  }
+}

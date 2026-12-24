@@ -11,7 +11,7 @@ import {
   useBookId,
   useFrame,
 } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, type PageColour } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { describePosition, type Position } from "../describe-position.ts";
 import { useOpenPage } from "../open-page.ts";
@@ -52,7 +52,7 @@ interface OneReadingProps {
 /** Shows one attempt to read the book: its page, or why it did not open. */
 function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode {
   const [hasBars, setHasBars] = useState(false);
-  const { view, box, turn, touch } = useReading(context, {
+  const { view, pageColour, box, turn, touch } = useReading(context, {
     bookId,
     onTouch: (where) => {
       hint.hide();
@@ -70,6 +70,7 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
     <PageFrame
       isBusy={isOpening}
       book={book}
+      pageColour={pageColour}
       position={position}
       hasBars={hasBars}
       onToggleBars={() => {
@@ -103,6 +104,7 @@ interface PageFrameProps {
   readonly isBusy: boolean;
   /** Names the screen, once it is known. */
   readonly book: Book | undefined;
+  readonly pageColour: PageColour;
   /** Missing until the first page is there. */
   readonly position: Position | undefined;
   readonly hasBars: boolean;
@@ -120,6 +122,7 @@ interface PageFrameProps {
 function PageFrame({
   isBusy,
   book,
+  pageColour,
   position,
   hasBars,
   onToggleBars,
@@ -132,7 +135,12 @@ function PageFrame({
   const line = useRef<HTMLButtonElement>(null);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   return (
-    <section className="reader" aria-labelledby={titleId} aria-busy={isBusy}>
+    <section
+      className="reader"
+      data-page-colour={pageColour}
+      aria-labelledby={titleId}
+      aria-busy={isBusy}
+    >
       <h1 id={titleId} className="reader-heard" lang={book?.language} tabIndex={-1} ref={first}>
         {book?.title ?? say("title")}
       </h1>

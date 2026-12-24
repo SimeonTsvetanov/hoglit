@@ -46,7 +46,7 @@ the storage step.
 | `session` | **fact** | the same id: closing it twice adds it once | `core.sessions`, W1-22 | `shell.recorder` when the session ends, or at the next start after a crash |
 | `fact` | **fact** | a random id | `core.sessions`, W1-22 | `shell.recorder` when it hears one of its events |
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
-| `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen |
+| `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `ownFont` | state | the fingerprint of the font file | `feature.reader`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `feature.reader`, W1-44 | `feature.reader` when a pair is added |
 | `hint` | state | the module and the name of the hint | `feature.reader`, W1-34 | `feature.reader` once the hint was seen |
@@ -421,10 +421,11 @@ exactly. A sum of fractions such as 0.2 does not, and could end a hair below the
 
 ### The settings
 
-**`readingSettings`.** A field that is missing in the record of a book is taken from the record `app`; missing there
-too, it is the app's default. So one form serves both, and a default can improve for everyone who never chose. By S-013
-of the SPEC a book remembers `font`, `size`, `lineSpacing` and `usesPublisherStyle`; the other three belong to the
-reader. W1-38 decides what a new book begins with.
+**`readingSettings`.** One form serves the reader and every book, and a field that is missing is the app's default. So a
+default can improve for everyone who never chose. By S-013 of the SPEC a book remembers `font`, `size`, `lineSpacing` and
+`usesPublisherStyle`; the other three belong to the reader. What is chosen in a book is written into both records. A book
+that is opened for the first time gets a record of its own, with those four as they were chosen last (W1-38). From then on
+a choice in another book does not change it, also in a field that is missing in its record.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|

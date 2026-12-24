@@ -46,6 +46,8 @@ export interface Reading {
   readonly jump: (to: Locator) => Promise<void>;
   /** Something beside the page was touched, such as a bar: it counts as reading, and the page stays. */
   readonly touch: () => void;
+  /** Changes how the pages look. The place stays, also while the book is still opening. */
+  readonly wear: (dress: PageDress) => Promise<void>;
   /**
    * The page is not in front any more, and may end without a word: keeps the place, and no time counts until `show`. Also for
    * a book that is still opening.
@@ -61,9 +63,9 @@ export function startReading(
   context: ModuleContext,
   { bookId, host, dress, onView, onShown, onTouch }: ReadingOptions,
 ): Reading {
-  const openedAt = performance.now();
   let book: OpenReading | undefined;
   let isHidden = false;
+  let worn = dress;
   let isClosed = false;
 
   const show = (view: ReadingView): void => {
@@ -73,20 +75,14 @@ export function startReading(
     show(failure === undefined ? OPEN : { state: "open", failure });
   };
 
-  const onTap = (across: number): void => {
-    // The second tap of a double tap on the cover was not meant for the page, and the shell cannot hear it (double-tap.ts).
-    if (performance.now() - openedAt < LONGEST_PAUSE_MS) return;
+  const onTap = leaveOutDoubleTap((across) => {
     const way = chooseTurn(across);
     if (way === undefined) book?.touch();
     else void follow(book?.turn(way));
     onTouch?.(way === undefined ? "middle" : "edge");
-  };
+  });
 
-  /** Waits for a move. One that breaks because of a mistake of ours is told like one that failed. */
-  const follow = (move: Promise<void> | undefined): Promise<void> =>
-    Promise.resolve(move).catch((cause: unknown) => {
-      showOpen(reportMistake("A page did not turn", cause));
-    });
+  const follow = (move: Promise<void> | undefined): Promise<void> => followMove(move, show);
 
   async function open(): Promise<void> {
     const opened = await openForReading(context, bookId, { host, dress, onTap });
@@ -101,6 +97,7 @@ export function startReading(
     if (isHidden) book.hide();
     tellShown(opened.pages.shown());
     show(OPEN);
+    if (worn !== dress) void follow(book.wear(worn));
   }
 
   open().catch((cause: unknown) => {
@@ -111,6 +108,10 @@ export function startReading(
     turn: (way) => follow(book?.turn(way)),
     jump: (to) => follow(isClosed ? undefined : book?.jump(to)),
     touch: () => book?.touch(),
+    wear: (next) => {
+      worn = next;
+      return follow(book?.wear(next));
+    },
     hide: () => {
       isHidden = true;
       book?.hide();
@@ -124,6 +125,29 @@ export function startReading(
       book?.close();
     },
   };
+}
+
+/**
+ * Leaves out the second tap of a double tap on the cover: it was not meant for the page, and the shell cannot hear it
+ * (double-tap.ts).
+ */
+function leaveOutDoubleTap(onTap: (across: number) => void): (across: number) => void {
+  const openedAt = performance.now();
+  return (across) => {
+    if (performance.now() - openedAt >= LONGEST_PAUSE_MS) onTap(across);
+  };
+}
+
+/** Waits for a move. One that breaks because of a mistake of ours is told like one that failed. */
+async function followMove(
+  move: Promise<void> | undefined,
+  show: (view: ReadingView) => void,
+): Promise<void> {
+  try {
+    await move;
+  } catch (cause) {
+    show({ state: "open", failure: reportMistake("A page did not turn", cause) });
+  }
 }
 
 /** Writes a mistake of ours into the console, and returns what the reader is told of it. */

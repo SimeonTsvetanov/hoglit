@@ -47,6 +47,9 @@ const CHANGES: readonly (Partial<PageDress> & { readonly window?: readonly [numb
   { lineSpacing: 2 },
   { window: [1, 0.5] },
   { size: 14, lineSpacing: 1.2 },
+  { margins: 60 },
+  { textColour: "#eee", linkColour: "#fc8", paperColour: "#111" },
+  { usesPublisherStyle: false },
   { window: [1, 1] },
 ];
 
@@ -60,7 +63,7 @@ function beginsWith(shown: string, { around }: Locator): boolean {
 }
 
 /**
- * Goes to ten spots of a book, turns twice, and changes the pages in seven ways; then closes the book and opens it anew, as
+ * Goes to ten spots of a book, turns twice, and changes the pages in ten ways; then closes the book and opens it anew, as
  * it looks now, at the place that was told after the turns.
  *
  * @returns One line for each time that a place was lost, with what happened. None when every place survives.

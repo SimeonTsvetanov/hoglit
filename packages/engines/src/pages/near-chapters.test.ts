@@ -7,6 +7,7 @@ const createPiece = (): ReadyPiece => ({
   text: "",
   findSentenceStart: (offset) => offset,
   fill: () => [],
+  inks: [],
 });
 /** Chapters of 2, 1 and 3 pieces. */
 const PIECES = [2, 1, 3].map((count) => Array.from({ length: count }, createPiece));

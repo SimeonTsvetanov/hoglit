@@ -1,0 +1,70 @@
+/* The styles of a sheet (sheet.tsx). That one can see through the page around it stands in ../layers.css. */
+@layer components {
+  .sheet {
+    --sheet-edge: min(var(--space-5), 7.5cqi);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  .sheet-beside {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .sheet-panel {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    /* What is seen above it is what the reader changes. */
+    max-block-size: 66cqb;
+    border-radius: var(--look-corner-panel) var(--look-corner-panel) 0 0;
+    background: var(--look-panel);
+    /* Upwards: the shadow falls on the page over which it lies. */
+    box-shadow: 0 -14px 34px -18px var(--look-shade);
+    animation: sheet-rise var(--look-time-sheet) var(--look-ease-sheet) both;
+
+    /* A button lies on the panel here, and not on the ground. */
+    --look-alt: var(--look-alt-on-panel);
+  }
+
+  /* On a low page two thirds would hold too little (E-27). */
+  @container page (height < 600px) {
+    .sheet-panel {
+      max-block-size: calc(100cqb - var(--page-safe-top));
+    }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) calc(var(--sheet-edge) + var(--page-safe-right)) var(--space-2)
+      calc(var(--sheet-edge) + var(--page-safe-left));
+  }
+
+  .sheet-title {
+    margin: 0;
+    font: 900 var(--text-lead) / 1.2 var(--look-title-font);
+    overflow-wrap: anywhere;
+    /* As with a screen: the focus is there only for a screen reader. */
+    outline: 0;
+  }
+
+  .sheet-content {
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: var(--space-2) calc(var(--sheet-edge) + var(--page-safe-right))
+      calc(var(--space-4) + var(--safe-bottom)) calc(var(--sheet-edge) + var(--page-safe-left));
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}

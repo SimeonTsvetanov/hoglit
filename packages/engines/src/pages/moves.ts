@@ -20,7 +20,7 @@ export interface PieceViewer {
   readonly show: (opening: Opening) => Promise<void>;
   /** Turns inside the piece. Returns false when it ends there. */
   readonly turn: (way: TurnWay) => Promise<boolean>;
-  readonly wear: (dress: PageDress) => void;
+  readonly wear: (dress: PageDress) => Promise<void>;
   /** Tells where the reader is, or nothing once it is closed. `letter` is his place in the text of the piece. */
   readonly where: () =>
     { readonly at: PieceInBook; readonly letter: number; readonly isLastPage: boolean } | undefined;
@@ -75,9 +75,9 @@ export function createMoves(
     turn: (way) => inOrder(() => turnOnce(way)),
     goTo: (place) => inOrder(() => goOnce(place)),
     wear: async (dress) => {
-      await inOrder(() => {
-        viewer.wear(dress);
-        return Promise.resolve(DONE);
+      await inOrder(async () => {
+        await viewer.wear(dress);
+        return DONE;
       });
     },
   };

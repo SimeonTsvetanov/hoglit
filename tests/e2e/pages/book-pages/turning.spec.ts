@@ -284,11 +284,12 @@ test("who turns back into a chapter keeps the text he sees when the window gets 
   await turn(page, "back"); // the last page of the piece before
   expect(await pageInPiece()).toBeGreaterThan(1);
   const before = await shownWords(page);
+  const sentence = String(Math.floor(Number(before[0]) / 50) * 50); // each paragraph is one, and the page can begin in it
   await page.setViewportSize({ width: 300, height: 250 });
   // Both at once: for a moment the window is already small, and its pages are still the old ones.
   const keepsText = async (): Promise<boolean> => {
     const words = await shownWords(page);
-    return words.length < before.length && words[0] === before[0];
+    return words.length < before.length && words[0] === sentence;
   };
   await expect.poll(keepsText).toBe(true);
 });
