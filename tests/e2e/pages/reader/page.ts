@@ -2,9 +2,11 @@
 // can still write while it is being left, only the browser shows. The file of the book lies in memory and comes anew with each
 // load: the spec gives it, as `BOOK_FILE`. `?off=<module id>` turns a module off.
 import "../../../../app/src/app.css";
+import { defineModule } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
 import { BOOK } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
+import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
@@ -33,8 +35,23 @@ let isFull = false;
 let mayOpen = Promise.resolve();
 let releaseBook = (): void => undefined;
 
+/** The real one: a clock that is set again replaces the one before, and does not wrap it. */
+const DeviceDate = Date;
+
+/** How often a chapter was finished since the page was loaded. Nothing keeps that, so somebody has to hear it. */
+let endedChapters = 0;
+const listener = defineModule({
+  id: "shell.made-up-listener",
+  wave: 1,
+  what: "Made up for a test",
+  needs: [],
+  switchedOff: "never",
+  emits: [],
+  hears: { "chapter.ended": () => Promise.resolve(() => void (endedChapters += 1)) },
+});
+
 const registry = startRegistry({
-  modules: MODULES,
+  modules: [...MODULES, listener],
   bodies: [
     filesPort.bind(createWebFiles()),
     storagePort.bind({
@@ -105,6 +122,26 @@ const readerPage = {
   turnedInNextFrame,
   /** Returns the kept place, or `undefined` while none is kept. */
   keptPlace: async () => valueOf(await storage.read(PLACE, bookId))?.locator,
+  /**
+   * Lets the clock of this window stand at a moment; everything else goes on. `page.clock` cannot: it runs a script in every
+   * frame, and that of a book refuses all scripts.
+   */
+  setClock: (now: number): void => {
+    globalThis.Date = new Proxy(DeviceDate, {
+      construct: (target, given) =>
+        Reflect.construct(target, given.length === 0 ? [now] : given) as Date,
+      get: (target, key) => (key === "now" ? () => now : (Reflect.get(target, key) as unknown)),
+    });
+  },
+  /** Returns what is known of the reading so far. */
+  heard: async () => ({
+    endedChapters,
+    finished: valueOf(await storage.list(FACT)).records.filter(
+      ({ what }) => what === "book.finished",
+    ).length,
+    sessions: valueOf(await storage.list(SESSION)).records,
+    openSessions: valueOf(await storage.list(OPEN_SESSION)).records,
+  }),
   fillDisk: (): void => {
     isFull = true;
   },

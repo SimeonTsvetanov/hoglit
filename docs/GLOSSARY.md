@@ -112,7 +112,7 @@ An event is a message on the bus; features talk to each other only through event
 |---|---|
 | `book.added` | a file was imported or downloaded |
 | `book.removed` | a book left the library |
-| `book.finished` | the last page or minute was reached |
+| `book.finished` | a book was read or heard to its end, not skipped or jumped to |
 | `position.changed` | the reading or listening place moved |
 | `session.ended` | a reading or listening session closed, with its active minutes |
 | `chapter.ended` | a chapter was finished, by reading or by listening |
@@ -144,7 +144,7 @@ The words after the dot, for a new event to reuse:
 | series | several books that belong together, each with its number when it is known; 1.5 is one too | `library/records.ts` |
 | edition | one text or audio version of a book: format, length, cover, chapter list | ARCHITECTURE §5 |
 | file | the original file of an edition, kept unconverted, with a fingerprint | ARCHITECTURE §2, §5 |
-| chapter | in a text, one part of the file in its reading order, counted from 0; a title page is one too, and what the book itself calls a chapter is an entry of the contents. In a recording, one part of its chapter list. `chapter.ended` says it was finished | `locator.ts`, EVENTS |
+| chapter | in a text, one part of the file in its reading order, counted from 0; a title page is one too, and what the book itself calls a chapter is an entry of the contents. In a recording, one part of its chapter list. `chapter.ended` speaks of what the book calls a chapter, or of a part of the recording | `locator.ts`, EVENTS |
 | piece of a chapter | in a text, a part of a long chapter that is laid out on its own, cut between two blocks. Not a piece that fills a socket, which has its own line | `core.pagebreak`, the page of W1-02 |
 | border | in a text, a gap between two blocks of a chapter where a piece may begin | `find-borders.ts` in `engine.pages` |
 | paragraph | in a text, what stands between two edges of blocks: also a heading, a cell or an item of a list. A sentence never goes beyond it | `paragraphs.ts` in `engine.pages` |
@@ -179,6 +179,8 @@ The words after the dot, for a new event to reuse:
 | moment | one look at the clock and the time zone of the device; in a stored record only the milliseconds of it | `sessions/moment.ts`, `adr/001-what-a-reader-keeps.md` |
 | touch | whatever shows that the reader is there: a touch, a key, a turned page, or the page coming back to the front | SPEC DEF-11, `sessions/continue-session.ts` |
 | active, idle | active time counts as reading: at most 5 minutes after the last touch. The rest of a session is idle | SPEC DEF-11, `sessions/continue-session.ts` |
+| skipped | of pages: turned faster than 1,000 words a minute. Their words do not count, and no chapter or book ends by them | `canBeReadIn` in `sessions/speed.ts`, `what-was-read.ts` |
+| jump | to open a place that the contents or a link name; what lies between was not read | `sessions/continue-session.ts` |
 | speed | how many words a minute this reader reads, learned from the sessions; `playbackSpeed` is that of a recording | `sessions/speed.ts` |
 | kind | the description of one sort of stored record or fact: its permanent name, its version and its fields; made with `defineRecord` or `defineFact` | `record.ts` |
 | unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |

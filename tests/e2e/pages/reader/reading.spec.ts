@@ -4,6 +4,7 @@ import {
   openBook,
   openShelfWithBook,
   readerOf,
+  setHidden,
   shelfOf,
   tapAt,
   TITLE,
@@ -67,7 +68,7 @@ test("a place that a full disk refused is said, and kept when the page is hidden
     window.readerPage.freeDisk();
   });
   expect(await page.evaluate(() => window.readerPage.keptPlace())).toBeUndefined();
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await setHidden(page, true);
   await expect.poll(() => page.evaluate(() => window.readerPage.keptPlace())).not.toBeUndefined();
   await expect(readerOf(page).getByRole("alert")).toHaveCount(0);
 });

@@ -19,7 +19,17 @@ const FIRST_MINUTES = 10;
  * Nobody reads faster and still takes the words in: it is four times the average. A page that was turned sooner was skipped,
  * and a session that says so tells nothing about the speed.
  */
-export const FASTEST_WORDS_PER_MINUTE = 1_000;
+const FASTEST_WORDS_PER_MINUTE = 1_000;
+
+/**
+ * Tells whether somebody could have read so many words in that time. When not, they were skipped: this is the difference
+ * between reading and skipping, for the words of a session as for the end of a chapter or of the book. No words need no time.
+ *
+ * @param ms - The active time in which they could be seen.
+ */
+export function canBeReadIn(words: number, ms: number): boolean {
+  return ms >= (words / FASTEST_WORDS_PER_MINUTE) * 60_000;
+}
 
 /** Below this the book lay open while the reader did something else, for example five minutes on each page of a phone. */
 const SLOWEST_WORDS_PER_MINUTE = 40;

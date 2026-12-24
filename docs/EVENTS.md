@@ -6,7 +6,7 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 |---|---|---|---|
 | `book.added` | A file was imported or downloaded | `shell.import` | `shell.recorder`, `feature.library`, `feature.profile` |
 | `book.removed` | A book left the library | `feature.library` | `shell.recorder`, `feature.profile` |
-| `book.finished` | The last page or minute was reached | `feature.reader`, `feature.player`, `feature.readaloud`, `feature.gameplay` | `shell.recorder`, `feature.library`, `feature.companion`, `feature.profile`, `feature.stats` |
+| `book.finished` | A book was read or heard to its end, not skipped or jumped to | `feature.reader`, `feature.player`, `feature.readaloud`, `feature.gameplay` | `shell.recorder`, `feature.library`, `feature.companion`, `feature.profile`, `feature.stats` |
 | `position.changed` | The reading or listening place moved | `feature.reader`, `feature.player`, `feature.readaloud` | `feature.library`, `feature.nowbar`, `feature.sync`, `feature.kosync`, `feature.readlisten` |
 | `session.ended` | A reading or listening session closed, with its active minutes | `shell.recorder` | `feature.companion`, `feature.reminder`, `feature.profile`, `feature.stats` |
 | `chapter.ended` | A chapter was finished, by reading or by listening | `feature.reader`, `feature.player` | `feature.companion` |

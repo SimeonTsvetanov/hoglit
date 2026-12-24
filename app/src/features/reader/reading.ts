@@ -1,10 +1,10 @@
-// One book from the moment its screen opens until it closes: opening it, turning its pages, keeping the place. It knows no
-// React; use-reading.ts joins it to the screen.
-import type { Failure, ModuleContext, PageDress, TurnWay } from "@app/core/contracts";
+// One book from the moment its screen opens until it closes, also when it does not open. It knows no React; use-reading.ts
+// joins it to the screen, and read-open-book.ts holds what happens once the first page is shown.
+import type { Failure, Locator, ModuleContext, PageDress } from "@app/core/contracts";
 import { LONGEST_PAUSE_MS } from "../../shell/layers/index.ts";
 import { chooseTurn } from "./choose-turn.ts";
-import { createPlaceKeeper } from "./keep-place.ts";
-import { type OpenedBook, openForReading } from "./open-for-reading.ts";
+import { openForReading } from "./open-for-reading.ts";
+import { type OpenReading, readOpenBook } from "./read-open-book.ts";
 
 /** What the screen shows of it. */
 export type ReadingView =
@@ -29,25 +29,26 @@ interface ReadingOptions {
 
 /** A book that is being read. */
 export interface Reading {
-  /** Keeps the place now, if the storage has refused it before. */
-  readonly keepPlace: () => void;
+  /** Goes to a place that the contents or a link name. Nothing happens while the book is still opening. */
+  readonly jump: (to: Locator) => Promise<void>;
+  /**
+   * The page is not in front any more, and may end without a word: keeps the place, and no time counts until `show`. Also for
+   * a book that is still opening.
+   */
+  readonly hide: () => void;
+  readonly show: () => void;
   /** Closes the book, also one that is still opening. */
   readonly close: () => void;
 }
 
-/**
- * Begins to read a book.
- *
- * TODO(W1-29): begin the session with `openBook` of `shell.recorder` where the book has opened, tell it of each turn with
- * `edition.outline`, and send `chapter.ended` and `book.finished`.
- */
+/** Begins to read a book, and its session once the first page is shown. */
 export function startReading(
   context: ModuleContext,
   { bookId, host, dress, onView }: ReadingOptions,
 ): Reading {
   const openedAt = performance.now();
-  let book: OpenedBook | undefined;
-  let keep: ReturnType<typeof createPlaceKeeper> | undefined;
+  let book: OpenReading | undefined;
+  let isHidden = false;
   let isClosed = false;
 
   const show = (view: ReadingView): void => {
@@ -58,16 +59,17 @@ export function startReading(
     // The second tap of a double tap on the cover was not meant for the page, and the shell cannot hear it (double-tap.ts).
     if (performance.now() - openedAt < LONGEST_PAUSE_MS) return;
     const way = chooseTurn(across);
-    if (way === undefined || book === undefined) return;
-    turn(book, way).catch((cause: unknown) => {
-      show({ state: "open", failure: reportMistake("A page did not turn", cause) });
-    });
+    if (way === undefined) book?.touch();
+    else void follow(book?.turn(way));
   };
 
-  async function turn({ pages }: OpenedBook, way: TurnWay): Promise<void> {
-    const turned = await pages.turn(way);
-    if (!turned.ok) show({ state: "open", failure: turned.error });
-    else if (!isClosed) await keep?.(turned.value.place);
+  /** Waits for a move. One that breaks because of a mistake of ours is told like one that failed. */
+  async function follow(move: Promise<void> | undefined): Promise<void> {
+    try {
+      await move;
+    } catch (cause) {
+      show({ state: "open", failure: reportMistake("A page did not turn", cause) });
+    }
   }
 
   async function open(): Promise<void> {
@@ -80,14 +82,10 @@ export function startReading(
       opened.value.close();
       return;
     }
-    book = opened.value;
-    keep = createPlaceKeeper(context, {
-      editionId: book.edition.id,
-      from: book.pages.shown().place,
-      onKept: (failure) => {
-        show(failure === undefined ? OPEN : { state: "open", failure });
-      },
+    book = readOpenBook(context, opened.value, (failure) => {
+      show(failure === undefined ? OPEN : { state: "open", failure });
     });
+    if (isHidden) book.hide();
     show(OPEN);
   }
 
@@ -95,14 +93,18 @@ export function startReading(
     show({ state: "failed", failure: reportMistake("A book did not open", cause) });
   });
 
-  const keepPlace = (): void => {
-    if (book !== undefined) void keep?.(book.pages.shown().place);
-  };
   return {
-    keepPlace,
+    jump: (to) => follow(book?.jump(to)),
+    hide: () => {
+      isHidden = true;
+      book?.hide();
+    },
+    show: () => {
+      isHidden = false;
+      book?.show();
+    },
     close: () => {
       isClosed = true;
-      keepPlace();
       book?.close();
     },
   };

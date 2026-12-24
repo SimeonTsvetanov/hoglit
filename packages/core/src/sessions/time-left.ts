@@ -1,5 +1,6 @@
 // How much is left to read, and how long that takes.
-import type { Locator, Outline, TextPoint } from "../contracts/index.ts";
+import type { Locator, Outline } from "../contracts/index.ts";
+import { findNextEntry } from "./chapters.ts";
 import {
   lengthBetween,
   measureBefore,
@@ -13,21 +14,6 @@ export interface TextLeft {
   /** To the end of the chapter, as the contents of the book name its chapters. */
   readonly chapter: TextLength;
   readonly book: TextLength;
-}
-
-/** Orders two points as the text runs: negative when `a` stands before `b`. */
-function comparePoints(a: TextPoint, b: TextPoint): number {
-  return a.chapter - b.chapter || a.charactersBefore - b.charactersBefore;
-}
-
-/**
- * Finds where the next entry of the contents begins; `undefined` when none follows.
- *
- * The contents and not the files of the book decide, because one file often holds several chapters, and one chapter several
- * files. They are searched whole: nothing makes a book list its entries in the order of its text.
- */
-function findNextEntry({ contents }: Outline, point: TextPoint): TextPoint | undefined {
-  return contents.filter((entry) => comparePoints(entry, point) > 0).toSorted(comparePoints)[0];
 }
 
 /**

@@ -28,12 +28,17 @@ export function useReading(context: ModuleContext, bookId: string): ReadingInUse
       dress: readDress(host),
       onView: setView,
     });
-    // A place that a full disk has refused gets another try: before a phone ends the app that is not in front, and when the
-    // reader comes back from making room. Not at `pagehide`: a page that is being left cannot read a record any more, and
-    // without that nothing is written. So a turn writes its place at once, and does not wait for any of this.
-    document.addEventListener("visibilitychange", reading.keepPlace);
+    const followVisibility = (): void => {
+      if (document.hidden) reading.hide();
+      else reading.show();
+    };
+    followVisibility(); // a book can be opened again in a tab that nobody looks at
+    // A phone may end an app that is not in front, without a word. Not at `pagehide` too: a page that is being left cannot
+    // read a record any more, and without that nothing is written. So a turn writes its place at once, and the recorder saves
+    // the session every 30 seconds.
+    document.addEventListener("visibilitychange", followVisibility);
     return () => {
-      document.removeEventListener("visibilitychange", reading.keepPlace);
+      document.removeEventListener("visibilitychange", followVisibility);
       reading.close();
       host.remove();
     };

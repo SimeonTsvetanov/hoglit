@@ -58,7 +58,9 @@ export function describeEvent<Payload extends PlainFields>(
 export const EVENTS = {
   "book.added": describeEvent<{ bookId: string }>("A file was imported or downloaded"),
   "book.removed": describeEvent<{ bookId: string }>("A book left the library"),
-  "book.finished": describeEvent<{ bookId: string }>("The last page or minute was reached"),
+  "book.finished": describeEvent<{ bookId: string }>(
+    "A book was read or heard to its end, not skipped or jumped to",
+  ),
   "position.changed": describeEvent<{
     /** The edition whose place moved. The new `Locator` is in the place record of this edition. */
     editionId: string;

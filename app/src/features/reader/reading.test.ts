@@ -175,7 +175,7 @@ describe("the place", () => {
   it("is not kept while nobody has turned a page", async () => {
     const window = await startWindow();
     const { reading } = await beginAndWait(window);
-    reading.keepPlace();
+    reading.hide();
     reading.close();
     expect(await keptPlace(window)).toBeUndefined();
     expect(window.sent).toEqual([]);
@@ -203,7 +203,10 @@ describe("the place", () => {
     await expect.poll(() => keptPlace(window)).toEqual(pageStart(1));
   });
 
-  it("that cannot be kept is told, and tried again when the page is hidden", async () => {
+  it.each([
+    ["is hidden", "hide"],
+    ["is in front again", "show"],
+  ] as const)("that cannot be kept is told, and tried again when the page %s", async (_, move) => {
     let isFull = true;
     const window = await startWindow({ disturb: withFullDisk(() => isFull) });
     const { reading, views } = await beginAndWait(window);
@@ -211,7 +214,7 @@ describe("the place", () => {
     await expect.poll(() => views.at(-1)).toMatchObject({ failure: { code: "STORAGE_FULL" } });
     expect(window.sent).toEqual([]);
     isFull = false;
-    reading.keepPlace();
+    reading[move]();
     await expect.poll(() => keptPlace(window)).toEqual(pageStart(1));
     expect(views.at(-1)).toEqual({ state: "open", failure: undefined });
   });

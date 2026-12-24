@@ -14,15 +14,17 @@ export const featureReader = defineModule({
   needs: [
     "core.library",
     "core.locator",
+    "core.sessions",
     "engine.pages",
     "platform.storage",
     "shell.layers",
     "shell.look",
+    "shell.recorder",
     "shell.registry",
     "shell.words",
   ],
   switchedOff: "never",
-  emits: ["position.changed"],
+  emits: ["position.changed", "chapter.ended", "book.finished"],
   hears: {},
   slots: {
     "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),

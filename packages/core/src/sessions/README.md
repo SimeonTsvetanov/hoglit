@@ -11,6 +11,8 @@ arrives as an argument. It stores nothing and does not know what a level or a st
   has ended. `toRecord`: what is saved while it goes on. `startAnew`: a new one in its place, when its history was deleted.
 - `learnSpeed`: words per minute, from the sessions; `FIRST_WORDS_PER_MINUTE` for a new reader. `measureLeft`: the text to the
   end of the chapter and of the book. `secondsToRead`: how long it takes.
+- `canBeReadIn`: the line between reading and skipping. `countWordsBetween`: the words between two places;
+  `measureBook`: those of the whole book. `endsChapter`, `hasChapters`: the chapters as the contents name them.
 - `RECORDED_EVENTS`, `factOf`: which events are kept, and the fact that one becomes.
 - `SESSION`, `OPEN_SESSION`, `FACT`: the kinds. `Session` itself is in `core.contracts`.
 

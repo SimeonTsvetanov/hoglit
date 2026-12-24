@@ -24,6 +24,12 @@ export type ReaderMove =
 export interface OpenBook {
   /** Counts what was seen. While the page is hidden it also saves, because a phone may end an app that is not in front. */
   readonly tell: (move: ReaderMove) => void;
+  /**
+   * Returns how many milliseconds count as reading on the page that is open now, by the clock and the rules of the session.
+   * So whoever asks whether a page was read needs no clock beside it. Ask before you tell the turn or the jump: from then on it
+   * speaks of the new page.
+   */
+  readonly msOnPage: () => number;
   /** Ends the session. Resolves when it is stored, or when the reader was told that it could not be. Never rejects. */
   readonly close: () => Promise<void>;
 }
@@ -72,6 +78,7 @@ export function openBook(context: ModuleContext, openedAt: OpenedAt): OpenBook {
         void session.save();
       }
     },
+    msOnPage: session.msOnPage,
     close: () => {
       isClosed = true;
       stopTimer();

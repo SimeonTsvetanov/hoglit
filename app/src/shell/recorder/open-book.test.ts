@@ -101,6 +101,24 @@ describe("a book that is read and closed", () => {
   });
 });
 
+describe("the time on the open page", () => {
+  it("is active time alone, and begins anew with a turn", async () => {
+    const book = openTheBook(openWindow(new Map()).context);
+    await pass(10 * SECOND);
+    expect(book.msOnPage()).toBe(10 * SECOND);
+    book.tell({ kind: "hide" });
+    await pass(MINUTE);
+    expect(book.msOnPage()).toBe(10 * SECOND);
+    book.tell({ kind: "show" });
+    await pass(20 * MINUTE);
+    expect(book.msOnPage()).toBe(5 * MINUTE + 10 * SECOND);
+    book.tell({ kind: "turn", to: placeAt(1_000), outline: OUTLINE });
+    expect(book.msOnPage()).toBe(0);
+    await book.close();
+    expect(book.msOnPage()).toBe(0);
+  });
+});
+
 describe("a page that is hidden", () => {
   it("has no timer, and is saved at that moment and not again", async () => {
     const cells: Cells = new Map();

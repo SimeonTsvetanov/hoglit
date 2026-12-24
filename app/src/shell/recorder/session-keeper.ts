@@ -24,10 +24,27 @@ export interface OpenedAt {
 export interface SessionKeeper {
   /** Counts the time up to now, and then what was seen. */
   readonly see: (seen: Seen) => void;
+  /** Counts the time up to now, and returns how much of it was active on the page that is open. */
+  readonly msOnPage: () => number;
   /** Stores the session as it is once the stores before are done. Never rejects: a refusal is told to the reader. */
   readonly save: () => Promise<void>;
   /** Ends the session now and stores it for good. Asked again after a refusal, it stores the same. Never rejects. */
   readonly end: () => Promise<void>;
+}
+
+/** Makes the function that runs one store after the other: each has to know what the one before has left. */
+function createStoreQueue(): (store: () => Promise<void>) => Promise<void> {
+  let lastStore = Promise.resolve();
+  return (store) => {
+    lastStore = lastStore.then(store).catch((cause: unknown) => {
+      console.error(
+        "A session was not stored. The next save tries again. The cause follows: a refusal of the storage is told to the " +
+          "reader, so this is a mistake of ours.",
+        cause,
+      );
+    });
+    return lastStore;
+  };
 }
 
 /** Begins a session. It is stored with the first `save`. */
@@ -44,8 +61,7 @@ export function keepSession(context: ModuleContext, openedAt: OpenedAt): Session
   );
   /** What midnight has ended and the storage has not taken yet. */
   let ended: readonly SessionRecord[] = [];
-  /** The stores run one after the other: each has to know what the one before has left. */
-  let lastStore = Promise.resolve();
+  const afterOthers = createStoreQueue();
 
   function see(seen: Seen): void {
     if (running === undefined) return;
@@ -83,19 +99,14 @@ export function keepSession(context: ModuleContext, openedAt: OpenedAt): Session
     else tellReader(stored.error);
   }
 
-  function afterOthers(store: () => Promise<void>): Promise<void> {
-    lastStore = lastStore.then(store).catch((cause: unknown) => {
-      console.error(
-        "A session was not stored. The next save tries again. The cause follows: a refusal of the storage is told to the " +
-          "reader, so this is a mistake of ours.",
-        cause,
-      );
-    });
-    return lastStore;
+  function msOnPage(): number {
+    see({ kind: "check" });
+    return running?.onPageMs ?? 0;
   }
 
   return {
     see,
+    msOnPage,
     save: () => afterOthers(saveNow),
     end: () => {
       closedAt ??= lookAtClock();

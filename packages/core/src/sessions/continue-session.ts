@@ -11,10 +11,8 @@ import {
   type SessionRecord,
   toRecord,
 } from "./running-session.ts";
-import { FASTEST_WORDS_PER_MINUTE } from "./speed.ts";
+import { canBeReadIn } from "./speed.ts";
 import { countWordsBetween } from "./text-length.ts";
-
-const MS_PER_MINUTE = 60_000;
 
 /**
  * What the holder of a session saw.
@@ -89,8 +87,8 @@ function passTime(
 }
 
 /**
- * Returns the words on the pages just turned, or 0 when nobody could have read them in the time that counted there. That is
- * the difference between reading and skipping; going back has no words either.
+ * Returns the words on the pages just turned, or 0 when nobody could have read them in the time that counted there. Going
+ * back has no words either.
  */
 function countWordsRead(
   session: RunningSession,
@@ -98,8 +96,7 @@ function countWordsRead(
   outline: Outline | undefined,
 ): number {
   const words = countWordsBetween(outline, session.to, to);
-  const quickestMs = (words / FASTEST_WORDS_PER_MINUTE) * MS_PER_MINUTE;
-  return session.onPageMs >= quickestMs ? words : 0;
+  return canBeReadIn(words, session.onPageMs) ? words : 0;
 }
 
 function isSamePlace(a: Locator, b: Locator): boolean {

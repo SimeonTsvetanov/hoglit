@@ -1734,3 +1734,36 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Beside the task: a command in a copy of the repository no longer inherits `NODE_ENV` from Vitest. The build that
   `scripts/scaffold/commands.test.ts` weighs had React for developers in it, 54 KB more, and went over the 300 KB.
   Not checked: Firefox and WebKit, a phone, and a tab that really dies of a book: the test leaves the mark behind itself.
+  Open: the script of a new reader's first screen weighs 130.4 KB and may weigh 125, so `shipped/opening.spec.ts` is red. It
+  was 128.6 before this task. The shelf, 5.9 KB with its store, is loaded under the first run, but it also takes a dropped
+  file there; the coordinates of the time zones in `shell.daylight` are 4.5 KB.
+- 2026-12-24 · W1-29, the session of the reading screen. (1) `book.finished` and `chapter.ended` are sent when somebody came to
+  the end by reading. The line between reading and skipping is the one of W1-22, 1,000 words a minute, now `canBeReadIn` in
+  `core.sessions`; the recorder tells the active time on the page (`msOnPage`). The last 50 words or more that were turned
+  decide. A jump counts as skipping until a page from there on was read. Who looks back comes again to a page that keeps its
+  time. (2) When a book opens on its last page, or after one page that was turned at once, that last page has to be open long
+  enough to be read, and for 3 seconds at least. A chapter that ended at such a page is told with the next page that is read.
+  (3) A chapter is what the contents name, so a cover before the first entry is none, and a book with one entry has none. One
+  turn sends at most one `chapter.ended`, also when the last chapter ends with the book on that turn. (4) `book.finished` is
+  sent only while the record of the book does not say that it is finished. It is read at that moment, so a second window or a
+  second reading sends nothing. When it cannot be read, the event is sent. (5) In a book whose text could not be counted, or
+  has fewer than 50 words, to turn on to the last page is enough, also after a jump, but not to open there or to jump there.
+  · (1) one rule for the words, the chapters and the end; a second clock in the screen would know nothing of a hidden page.
+  The last page of a chapter can hold one line, and that alone would make a chapter read that was skipped. A fact is never
+  taken back, so a book that was skipped must not become one. (2) who closes the book at the end of a page turns it at once
+  the next day, and the end of a chapter is where people stop. (3) `measureLeft` ends a chapter there too (E-16), and two events
+  at one moment say no more than one. (4) a second fact changes no number, a lost one never comes back. (5) nobody can tell,
+  and a book that was read must not stay unfinished for ever.
+  Known: who jumps or skips to the last page, closes the book, opens it again and reads that page has finished it, because
+  nothing stored says how a place was reached; and so has who jumps close to the end and reads on from there, if only one page.
+  For the same reason a chapter counts as read when the book was opened on its last page and the next page is read. When a
+  day begins on the last page of a chapter and ends before a second page is turned, that end is never told.
+  Who closes the window or loads it again in the middle of a book loses the time since the last save, up to 30 seconds (S-024):
+  a page that is being left can read no record any more, so nothing it writes then arrives.
+  After a jump into a part with fewer than 50 words left, as past the foreword of a comic, the book is not finished in that
+  opening. It is when it is opened again on its last page and that stays open for 3 seconds. Who turns a page too fast just
+  after the end of a chapter, goes back over that end and reads on is told it a second time: only the hedgehog hears that
+  event, and nothing keeps it.
+  Open, for Moni: a book is read to the end of its story, but the file goes on with notes or advertising. Who leaves it there,
+  or skips the rest, has not finished it, and there is no button that says so.
+  Not checked: a phone, Firefox and WebKit; a page that is really hidden, because every page of the test browser is in front.

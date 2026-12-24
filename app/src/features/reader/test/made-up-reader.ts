@@ -1,10 +1,12 @@
-// One window of the app over a device in memory with one book on it, an engine that opens that book, and pages that are only
-// numbers. For tests only.
+// One window of the app over a device in memory with one book on it, an engine that opens that book, pages that are only
+// numbers, and the recorder. For tests only.
 import {
   defineModule,
+  type Failure,
   type Locator,
   type ModuleContext,
   type OpenPages,
+  type Outline,
   type PagesOptions,
   type Publication,
   type Result,
@@ -12,6 +14,7 @@ import {
 } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
 import { BOOK, EDITION } from "@app/core/library";
+import { filesPort, platformFiles } from "@app/platform/files";
 import {
   fileOfBlob,
   platformStorage,
@@ -23,8 +26,29 @@ import {
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { shellEvents } from "../../../shell/events/index.ts";
+import { shellImport } from "../../../shell/import/index.ts";
+import { shellRecorder, startRecorder } from "../../../shell/recorder/index.ts";
 import { shellRegistry, startRegistry } from "../../../shell/registry/index.ts";
 import { featureReader } from "../module.ts";
+
+/** The last page of the book. The first is page 0. */
+export const LAST_PAGE = 9;
+
+/** Returns the entries of a contents that name these places in the first file. */
+export const entriesAt = (...places: readonly number[]): Outline["contents"] =>
+  places.map((charactersBefore) => ({
+    title: `From ${String(charactersBefore)}`,
+    depth: 0,
+    chapter: 0,
+    charactersBefore,
+  }));
+
+/** The book has three chapters of 3, 3 and 4 pages, all in one file. Each page has 200 words: nobody reads one in less than 12 seconds. */
+export const OUTLINE: Outline = {
+  countingRule: 1,
+  chapters: [{ characters: 1_000, words: 2_000 }],
+  contents: entriesAt(0, 300, 600),
+};
 
 /** Returns the beginning of a page: each has 100 characters. */
 export const pageStart = (page: number): Locator => ({
@@ -68,7 +92,8 @@ export function createPages(onClose = (): void => undefined): MadeUpPages {
       isFailing ? { ok: false, error: { code: "READER_FILE_DAMAGED" } } : { ok: true, value },
     );
   };
-  const shown = () => ({ place, isEnd: false });
+  const pageNow = (): number => place.charactersBefore / 100;
+  const shown = () => ({ place, isEnd: pageNow() === LAST_PAGE });
   const pages: MadeUpPages = {
     turns: [],
     failNext: false,
@@ -81,13 +106,18 @@ export function createPages(onClose = (): void => undefined): MadeUpPages {
         turn: async (way) => {
           pages.turns.push(way);
           if (pages.breakNext) throw MISTAKE;
-          const page = place.charactersBefore / 100;
+          const page = pageNow();
           const turned = await answer(undefined);
           if (!turned.ok) return turned;
-          place = pageStart(way === "forward" ? page + 1 : Math.max(0, page - 1));
+          place = pageStart(
+            way === "forward" ? Math.min(LAST_PAGE, page + 1) : Math.max(0, page - 1),
+          );
           return { ok: true, value: shown() };
         },
-        goTo: () => answer(shown()),
+        goTo: (to) => {
+          place = to;
+          return answer(shown());
+        },
         wear: () => Promise.resolve(),
         close: () => {
           isClosed = true;
@@ -108,21 +138,27 @@ interface WindowOptions {
   /** Changes what the module finds of the storage, such as a method that refuses. */
   readonly disturb?: (storage: StoragePort) => Partial<StoragePort>;
   readonly isEngineOff?: boolean;
+  /** What was counted of the book: {@link OUTLINE}, or `"nothing"`. */
+  readonly outline?: Outline | "nothing";
 }
 
 /** The book of these tests, as the shelf calls it. */
 export const TITLE = "Walden";
 
-/** Puts the file of a book and its records on the device. Returns its id. */
-async function layBook(storage: StoragePort, files: StoredFilesPort): Promise<string> {
+/** Puts the file of a book and its records on the device, unless they are there. Returns its id. */
+async function layBook(
+  storage: StoragePort,
+  files: StoredFilesPort,
+  outline: Outline | "nothing",
+): Promise<string> {
   const { fingerprint } = valueOf(await files.keep(fileOfBlob(new Blob(["a book"]))));
   valueOf(
-    await storage.change(BOOK, fingerprint, () => ({
+    await storage.change(BOOK, fingerprint, (known) => ({
       title: TITLE,
       authors: [],
       addedAt: 1,
       isOnShelf: true,
-      isFinished: false,
+      isFinished: known?.isFinished ?? false,
     })),
   );
   valueOf(
@@ -130,6 +166,7 @@ async function layBook(storage: StoragePort, files: StoredFilesPort): Promise<st
       bookId: fingerprint,
       medium: "text" as const,
       format: "made-up",
+      outline: outline === "nothing" ? undefined : outline,
     })),
   );
   return fingerprint;
@@ -167,6 +204,8 @@ export interface MadeUpWindow {
   /** The events that were sent. */
   readonly sent: readonly { readonly name: string; readonly payload: unknown }[];
   readonly storage: StoragePort;
+  /** What the recorder told the reader. */
+  readonly told: readonly Failure[];
   /** How many times the engine was told to close a book. */
   readonly closedFiles: () => number;
 }
@@ -176,27 +215,43 @@ export async function startWindow({
   cells = new Map(),
   disturb = () => ({}),
   isEngineOff = false,
+  outline = OUTLINE,
 }: WindowOptions = {}): Promise<MadeUpWindow> {
   const storage = createMemoryStorage({ cells });
   const files = createMemoryFiles();
-  const bookId = await layBook(storage, files);
+  const bookId = await layBook(storage, files, outline);
   let closed = 0;
   const engine = createEngine(() => {
     closed += 1;
   });
   const registry = startRegistry({
     modules: [
+      platformFiles,
       platformStorage,
       shellEvents,
       shellRegistry,
+      shellImport, // only because the recorder needs it
+      shellRecorder,
       engine,
-      { ...featureReader, needs: ["platform.storage", "shell.registry"] },
+      { ...featureReader, needs: ["platform.storage", "shell.recorder", "shell.registry"] },
     ],
-    bodies: [storagePort.bind({ ...storage, ...disturb(storage) }), storedFilesPort.bind(files)],
+    bodies: [
+      filesPort.bind({ pick: () => Promise.resolve([]), receiveWith: () => () => undefined }),
+      storagePort.bind({ ...storage, ...disturb(storage) }),
+      storedFilesPort.bind(files),
+    ],
     dormant: new Set(isEngineOff ? [engine.id] : []),
     hasPro: false,
     personalOff: new Set(),
     savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),
+  });
+  const told: Failure[] = [];
+  await startRecorder(registry.contextOf(shellRecorder.id), {
+    appVersion: "0.1.0",
+    now: () => ({ at: Date.now(), timeZone: "Europe/Sofia", utcOffsetMinutes: 120 }),
+    tellReader: (failure) => {
+      told.push(failure);
+    },
   });
   const own = registry.contextOf(featureReader.id);
   const sent: { readonly name: string; readonly payload: unknown }[] = [];
@@ -207,5 +262,5 @@ export async function startWindow({
       own.send(name, payload);
     },
   };
-  return { bookId, cells, context, files, sent, storage, closedFiles: () => closed };
+  return { bookId, cells, context, files, sent, storage, told, closedFiles: () => closed };
 }

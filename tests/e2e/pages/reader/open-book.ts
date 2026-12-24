@@ -1,5 +1,5 @@
 // What the specs of the reading screen have in common: a shelf with the prepared book, opening it, and tapping its page.
-import { readBook, readRecord } from "@app/samples";
+import { readBook, readRecord, type SoundBookName } from "@app/samples";
 import type { Locator, Page } from "@playwright/test";
 import { LONGEST_PAUSE_MS } from "../../../../app/src/shell/layers/index.ts";
 import { PREPARED_BOOK } from "../../support/go-to-screen.ts";
@@ -14,25 +14,31 @@ export const shelfOf = (page: Page): Locator => page.locator('[data-screen="main
 /** Returns the reading screen, which is there only while a book is open. */
 export const readerOf = (page: Page): Locator => page.locator('[data-screen="full.reader"]');
 
-/** Opens the app with the prepared book on its shelf. */
-export async function openShelfWithBook(page: Page): Promise<void> {
-  await page.route(BOOK_FILE, (route) =>
-    route.fulfill({ body: Buffer.from(readBook(PREPARED_BOOK)) }),
-  );
+/** Opens the app with one book on its shelf: the prepared one, or another sample. */
+export async function openShelfWithBook(
+  page: Page,
+  book: SoundBookName = PREPARED_BOOK,
+): Promise<void> {
+  await page.route(BOOK_FILE, (route) => route.fulfill({ body: Buffer.from(readBook(book)) }));
   await page.goto("/reader/");
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
 }
 
 /** Presses the cover and waits until the first page can be read and turned. */
-export async function openBook(page: Page): Promise<void> {
-  await shelfOf(page).getByRole("button", { name: TITLE }).click();
+export async function openBook(page: Page, title = TITLE): Promise<void> {
+  await shelfOf(page).getByRole("button", { name: title }).click();
   await waitForPage(page);
 }
 
 /** Waits until the page of a book can be read and turned, however it was opened. */
 export async function waitForPage(page: Page): Promise<void> {
-  await expect(readerOf(page).locator('[aria-busy="false"]')).toBeVisible();
+  await waitUntilTapsCount(page);
   await expect.poll(() => wordsOn(page)).not.toBe("");
+}
+
+/** The same for a book that begins with a picture, and so without a word. */
+export async function waitUntilTapsCount(page: Page): Promise<void> {
+  await expect(readerOf(page).locator('[aria-busy="false"]')).toBeVisible();
   await waitOutDoubleTap(page);
 }
 
@@ -73,3 +79,10 @@ export async function turnOnFullDisk(page: Page): Promise<void> {
     /no space left|няма свободно място/,
   );
 }
+
+/** Puts the page in front, or out of sight. A test cannot really hide it: every page of the test browser is in front. */
+export const setHidden = (page: Page, isHidden: boolean): Promise<void> =>
+  page.evaluate((hidden) => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, isHidden);
