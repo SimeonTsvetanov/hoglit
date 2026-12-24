@@ -755,7 +755,7 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 |---|---|---|
 | `verify` | `pnpm verify`, then `pnpm licences:check` and `pnpm audit` | the step tells: the code is not right; or a package may not be used, or has a known weakness |
 | `scaffold` | `pnpm test:recipes`, which also does what `pnpm test:scaffold` does | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
-| `browser` | `pnpm e2e`, in three browsers | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
+| `browser`, twice | `pnpm e2e`, in Chromium, and in Firefox with WebKit | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
 
 **A commit is checked once.** It is checked on its branch, and `main` then moves to the same commit. So on `main` the
 job `passed-before` first asks GitHub's API: did CI pass on this commit, in a run that a push to this repository
@@ -795,8 +795,9 @@ kept in GitHub's cache under Playwright's version and their names: add a browser
 System libraries are installed at every run; that step may take 5 minutes.
 
 **Few jobs, because each is paid up to a full minute** (`COSTS.md`), and each begins with the same 10 to 20 seconds of
-set-up. So licences and audit are steps of the job `verify`, all browsers share one job, and the drafts of the scaffold
-are checked by the `pnpm verify` that ends the recipes. Looked at and left: a `scaffold` that runs only when what it
+set-up. So licences and audit are steps of the job `verify`, and the drafts of the scaffold are checked by the `pnpm
+verify` that ends the recipes. The browsers are in two jobs since 2026-12-24, because all in one took more than 30
+minutes; the second one costs about two minutes of set-up, and the answer comes in half the time. Looked at and left: a `scaffold` that runs only when what it
 needs has changed. It needs nearly everything, for each recipe changes files of the app; only commits of documents alone
 would be spared, and a recipe can break with a document as well.
 

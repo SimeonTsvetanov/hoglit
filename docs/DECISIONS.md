@@ -1608,3 +1608,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   small phone the answers would lie over the book. (8) page 001 gives it to `feature.library`. (9) with letters twice as
   large "Add" stood 29 windows down.
   Not checked: a phone, so the Poco has to be looked at by hand, also with covers of 1600×2400.
+- 2026-12-24 · The browser tests on GitHub, after their run was stopped by its limit of 30 minutes. (1) Two jobs, Chromium in
+  one, Firefox with WebKit in the other. (2) These two see each screen in Bulgarian in all windows, and in English on the
+  smallest phone only. (3) A run on CI writes down what went wrong in a test as soon as it is over.
+  · (1) a stopped run says nothing, and half the time is half the waiting; it costs about two minutes of set-up. (2) more than
+  half the time of WebKit was the screen matrix, and Bulgarian words are the longest. The price: a fault that only a short
+  word shows, and only outside of Chromium, is not found. (3) the list of Playwright tells it at the very end, which a
+  stopped run never reaches. The numbers: `docs/COSTS.md`, "The minutes of GitHub".

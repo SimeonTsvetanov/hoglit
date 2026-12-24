@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { LOOKS } from "../../../app/src/shell/look/index.ts";
 import { EXCEPTIONS, findException } from "./exceptions.ts";
 import { BROWSERS, SPECS_FOR_EVERY_BROWSER } from "./run-settings.ts";
+import { TEST_WINDOWS } from "./windows.ts";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 /** One line of the list: `  [firefox] › matrix/matrix.spec.ts:27:11 › en › main.shelf, glass, phone`. */
@@ -17,8 +18,14 @@ const LINE = /^ {2}\[(\w+)\] › (\S+):\d+:\d+ › (.+)$/gm;
 const AT_LEAST =
   /^(matrix\/|pages\/storage\/|pages\/window\/kit\.|pages\/files\/(kit|drag)\.|pages\/bad-screens\/page-errors\.)/;
 
-/** A screen of the matrix in a look that is not the first one: `… › en › main.shelf, dusk, phone`. */
-const OTHER_LOOK = new RegExp(`^matrix/matrix\\.spec.*, (${LOOKS.slice(1).join("|")}), [^,]+$`);
+/** A test of the matrix: `matrix/matrix.spec.ts › en › main.shelf, dusk, phone`. */
+const SCREEN = /^matrix\/matrix\.spec\.ts › \w+ › (?<screen>[^,]+), [^,]+, [^,]+$/;
+/** What each screen is seen in at least, in every browser: all windows in one language and look, and a part of the others. */
+const VIEWS: readonly (readonly [language: string, look: string, windows: number])[] = [
+  ["bg", LOOKS[0], TEST_WINDOWS.length],
+  ...LOOKS.slice(1).map((look) => ["bg", look, 3] as const),
+  ["en", LOOKS[0], 1],
+];
 
 const list = execFileSync("pnpm", ["exec", "playwright", "test", "--list"], {
   cwd: ROOT,
@@ -41,17 +48,23 @@ describe("the browser tests", () => {
     const inChromium = sharedTests("pages", "matrix");
     const here = sharedTests(browser);
     expect(inChromium.length).toBeGreaterThan(100); // or the list could not be read
-    const left = inChromium.filter((test) => !here.includes(test));
-    // Only the screens in another look than the first may be left out, and each of them is still seen in three windows.
-    const ofOtherLooks = (tests: readonly string[]) =>
-      tests.filter((test) => OTHER_LOOK.test(test));
     expect(here.filter((test) => !inChromium.includes(test))).toEqual([]);
-    expect(ofOtherLooks(left)).toEqual(left);
-    const screensOf = (tests: readonly string[]) =>
-      ofOtherLooks(tests).map((test) => test.replace(/, [^,]*$/, "")); // without the window
-    expect(screensOf(here)).toEqual(
-      [...new Set(screensOf(inChromium))].flatMap((screen) => [screen, screen, screen]),
+    const left = inChromium.filter((test) => !here.includes(test));
+    expect(left.filter((test) => !SCREEN.test(test))).toEqual([]); // only a screen may be left out, in some of its views
+
+    const screens = new Set(
+      inChromium.flatMap((test) => SCREEN.exec(test)?.groups?.["screen"] ?? []),
     );
+    expect(screens.size).toBeGreaterThan(0);
+    for (const screen of screens) {
+      for (const [language, look, windows] of VIEWS) {
+        const view = `matrix/matrix.spec.ts › ${language} › ${screen}, ${look}, `;
+        expect(
+          here.filter((test) => test.startsWith(view)),
+          view,
+        ).toHaveLength(windows);
+      }
+    }
   });
 
   it.each(SPECS_FOR_EVERY_BROWSER)("have a spec that fits %s", (pattern) => {

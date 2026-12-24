@@ -71,7 +71,7 @@ export default defineConfig({
   retries: 0,
   // By itself Playwright uses half of the processors, and a computer of GitHub has two and nothing else to do.
   ...(isCi && { workers: "100%" }),
-  reporter: isCi ? [["list"], ["github"]] : "list",
+  reporter: isCi ? [["list"], ["github"], ["./tests/e2e/support/tell-at-once.ts"]] : "list",
   use: {
     ...devices["Desktop Chrome"],
     // The channel is the whole browser. By itself Playwright takes its small one, which has no back/forward cache.

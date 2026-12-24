@@ -10,7 +10,7 @@ import tseslint from "typescript-eslint";
 import { deletionBlocks, NO_LATER_DELETION } from "./scripts/lint/deletion-of-facts.js";
 
 /** Files whose tool requires `export default`. */
-const TOOL_CONFIG_FILES = ["**/*.config.{js,ts}"];
+const TOOL_CONFIG_FILES = ["**/*.config.{js,ts}", "tests/e2e/support/tell-at-once.ts"];
 /** Tests read best as long `describe` blocks; the size limits apply to source only. */
 const TEST_FILES = ["**/*.test.{ts,tsx}", "**/*.spec.ts", "tests/**"];
 /**

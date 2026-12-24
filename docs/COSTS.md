@@ -15,7 +15,7 @@ A figure marked "not confirmed" is checked at its source before any money is spe
 |---|---|---|---|
 | Tools and packages | open source | licences: `docs/LICENCES.md` | 2026-12-22 |
 | Cloudflare: website, web app, server, mail forwarding | Workers Free plan | 100,000 requests a day; D1: 5 GB, 5 million rows read and 100,000 written a day | 2026-12-22, Cloudflare pricing pages |
-| GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | about 34 minutes a commit, "The minutes of GitHub" below. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing" |
+| GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | about 40 minutes a commit, "The minutes of GitHub" below. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing" |
 | AI voices and gamebooks | the reader uses an own key (BYOAI) | none for us | decision F2 |
 
 ### The minutes of GitHub
@@ -38,9 +38,11 @@ Read on GitHub on 2026-12-24, a day later: the second look, the tests of the fil
 `browser` 1,275 s: 22 minutes, and `verify` 258 s: 5. So a commit costs about 34 minutes, 0.20 USD, and 2,000 minutes
 are enough for 58 commits.
 
-Expected since W1-14, and not yet read on GitHub: the pages of a book add 56 tests to each of the three browsers. In
-Chromium alone they took 30 s here on 2026-12-24, two at a time; if Firefox is as fast and WebKit half as fast, that
-makes 2 minutes more. `browser` may take 30.
+Read there at noon of the same day, with the pages of a book: `browser` was stopped by its limit of 30 minutes, in the
+middle of WebKit. Chromium took 13 of them, Firefox 8, and WebKit had 8 for half of its tests, five of these for the
+screen matrix alone. So the job runs in two halves now, Chromium in one and the two others in the other, and these see
+about half as many screens as before (`tests/e2e/README.md`, "The screen matrix"). Expected, and not yet read: 15 and 17
+minutes, together 32, and 40 or 41 for a commit, 0.24 USD. Then 2,000 minutes are enough for 49 commits.
 
 On the evening before, 2,000 minutes were enough for 86 commits a month instead of 55, without the nights. A push that repairs a red run
 costs nearly as much again. So several finished tasks go up with one push. `browser` grows with every screen and look, and

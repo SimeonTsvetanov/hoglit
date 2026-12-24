@@ -92,13 +92,19 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test:recipes # with the drafts of `pnpm test:scaffold`, so that `pnpm verify` runs once for both
 
-  # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer. All browsers
-  # share it: they need the same set-up and the same two builds, and each job more would be paid up to a full minute.
+  # Does it work in a real browser? A job of its own, so that `pnpm verify` needs no browser on any computer. In two halves of
+  # about the same length, each in a job: together they took more than half an hour. One more half would cost two minutes.
   browser:
     needs: passed-before
     if: ${{ !cancelled() && needs.passed-before.outputs.answer != 'yes' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # three browsers took 17 minutes on 2026-12-24; the limit only ends a run that hangs
+    timeout-minutes: 30 # the limit only ends a run that hangs
+    strategy:
+      fail-fast: false # a red half says nothing about the other one, and both answers are wanted
+      matrix:
+        browsers: ["chromium", "firefox webkit"]
+    env:
+      E2E_BROWSERS: ${{ matrix.browsers }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

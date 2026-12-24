@@ -46,7 +46,7 @@ test("Show leads to a book with its state, however many answers there were", asy
   await expect(begun).toBeVisible();
   // Another book is read after it, so it stands far down in the grid.
   await page.evaluate(() => window.shelfPage.read("m0", 0.1));
-  await expect(alice).toContainText("Started");
+  await expect(alice).toContainText("1%"); // its text was counted when it was added
 
   await pick(page, [...known, ...REFUSED]);
   await expect(answersOn(shelf)).toHaveCount(known.length + REFUSED.length);

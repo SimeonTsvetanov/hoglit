@@ -29,9 +29,14 @@ const WINDOWS_FOR_EVERY_LOOK: ReadonlySet<string> = new Set([
   "open Fold",
   "monitor",
 ]);
+/** The language in which every browser sees all of that, because its words are the longest. The others: the smallest phone. */
+const LONGEST_LANGUAGE = "bg";
 
-const tagsOf = (look: Look, window: TestWindow): readonly string[] =>
-  look === LOOKS[0] || WINDOWS_FOR_EVERY_LOOK.has(window.name) ? [] : [CHROMIUM_ALONE];
+/** Says whether Firefox and WebKit see a screen in this language, look and window too. */
+function isForEveryBrowser(language: string, look: Look, window: TestWindow): boolean {
+  if (language !== LONGEST_LANGUAGE) return look === LOOKS[0] && window === SMALLEST_WINDOW;
+  return look === LOOKS[0] || WINDOWS_FOR_EVERY_LOOK.has(window.name);
+}
 
 for (const language of APP_LANGUAGES) {
   test.describe(language, () => {
@@ -39,7 +44,7 @@ for (const language of APP_LANGUAGES) {
     for (const name of listScreens(MODULES)) {
       for (const look of LOOKS) {
         for (const window of TEST_WINDOWS) {
-          const tag = [...tagsOf(look, window)];
+          const tag = isForEveryBrowser(language, look, window) ? [] : [CHROMIUM_ALONE];
           test(`${name}, ${look}, ${window.name}`, { tag }, async ({ page }) => {
             const screen = await openScreen(page, { name, window });
             await expect(page.locator("html")).toHaveAttribute("lang", language);

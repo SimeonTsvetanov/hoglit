@@ -54,8 +54,11 @@ files kit with a drag by a real mouse, and the proof that a test hears a page wh
 refuses `skip` and `fixme` in this folder. Such a test still runs and has to fail. If it passes, it is red with "Expected
 to fail, but passed": then take its line out. Only a test that hangs, with `hangs` in its line, does not run there.
 `support/exceptions.test.ts`, a part of `pnpm verify`, asks Playwright for its list of tests: it refuses an exception that
-names no test, and a test of the matrix or the kits that runs in Chromium only, except the few windows of the second look
+names no test, and a test of the matrix or the kits that runs in Chromium only, except the screens that are left out
 below.
+
+**When a run on CI is stopped** by its time limit, look in its log for `RED`: `support/tell-at-once.ts` writes there what
+went wrong in each test as soon as it is over. The list of Playwright tells it only at the very end.
 
 **The windows** are the same in all three. Playwright sets the size. A hinge and a posture exist in Chromium only; for
 the others `support/played-foldable.ts` puts into the page what the browser of a foldable would answer to a script. So
@@ -97,9 +100,10 @@ window as the screen opens: a loop and an animation are found everywhere.
 `targets` in every window, language and colour scheme, and in the smallest window also `rest`, `focusRing`, `textSize`
 and text at 200 %.
 
-Firefox and WebKit see Glass in every window, and each other look in three: the smallest phone, the open Fold and the
-monitor. The rest has the tag `@chromium-alone`. A look changes colours and moves nothing, and Chromium
-measures the contrast in every window.
+Firefox and WebKit see each screen in Bulgarian, whose words are the longest: Glass in every window, and each other look in
+three, the smallest phone, the open Fold and the monitor. English they see in Glass on the smallest phone. The rest has
+the tag `@chromium-alone`. A look changes colours and moves nothing, a shorter word finds room where a longer one did,
+and Chromium sees all of it.
 
 **Large text** may have 3:1 in the check `contrast`, as WCAG allows. The plan asks for 4.5:1 for every text (AC-13), so
 `support/look-contrast.test.ts` calculates that from the values of each look, for every ink where it may stand.
@@ -112,9 +116,9 @@ hour sets the clock: `shipped/look.spec.ts`.
 
 On 2026-12-23, with 3 screens, 2 languages and 1 look, these were 48 tests of about 2 s each in Chromium: 50 s, two at a
 time, on a busy computer with 4 cores; the proofs of the checks take 40 s more. On CI Firefox and WebKit run them all too;
-there one such test took 3.4 s in Chromium, 3.2 s in Firefox and 6.9 s in WebKit on the same day. With 2 looks they are 96
-in Chromium and 66 in each of the others. The time grows with every screen and look. When it hurts, the other two browsers
-can take fewer windows of Glass too, and all of them at night; `--shard=1/4` divides the tests between computers, but each
+there one such test took 3.4 s in Chromium, 3.2 s in Firefox and 6.9 s in WebKit on the same day. On 2026-12-24, with 4
+screens and 2 looks, they were 128 in Chromium and 88 in each of the others, and 48 there since then. The time grows with every
+screen and look. When it hurts again, the other two browsers can see all but the smallest window only at night; `--shard=1/4` divides the tests between computers, but each
 of these is one more job, paid up to a full minute (`docs/COSTS.md`). Do not leave a combination out without changing this
 table.
 
