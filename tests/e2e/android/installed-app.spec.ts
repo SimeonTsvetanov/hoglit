@@ -4,6 +4,7 @@
 import { _android as android, type AndroidDevice, expect, type Page, test } from "@playwright/test";
 import { pick, recording, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
+import { openFromMenu } from "../support/open-from-menu.ts";
 import {
   passFirstRunByHand,
   readerOf,
@@ -74,6 +75,13 @@ test("a book is added, is still there at its page after the app was ended, and B
   expect((await openOnlyBook(tomorrow)).slice(0, 200)).toBe(left.slice(0, 200));
   await run(device, "input keyevent KEYCODE_BACK");
   await expect(readerOf(tomorrow)).toHaveCount(0);
+
+  // What Settings says of the space: whether the phone keeps the books, which only a phone can answer.
+  await openFromMenu(tomorrow, "Settings");
+  await tomorrow.getByRole("region", { name: "Space on this device" }).scrollIntoViewIfNeeded();
+  await takePicture(device, "7-space");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(tomorrow.locator('[data-screen="main.settings"]')).toHaveCount(0);
 
   // On the shelf there is nothing to go back to: the app leaves the front and is not ended.
   await run(device, "input keyevent KEYCODE_BACK");

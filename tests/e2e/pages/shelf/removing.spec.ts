@@ -124,13 +124,12 @@ test.describe("a reader whose phone speaks Bulgarian", () => {
     );
     await openFromMenu(page, "Настройки");
     const section = page.getByRole("region", { name: "Място на устройството" });
-    await expect(section).toContainText("Браузърът не е обещал да ги пази");
-    await expect(section).toContainText("Помага да инсталираш приложението");
+    await expect(section).toContainText("браузърът може да ги изтрие");
     const ask = section.getByRole("button", { name: "Помоли браузъра да ги пази" });
     await ask.click();
-    await expect(section).toContainText("Браузърът не обеща.");
+    await expect(section).toContainText("Засега браузърът отказа");
     await ask.click();
-    await expect(section).toContainText("Браузърът обеща да не ги трие сам");
+    await expect(section).toContainText("Браузърът ги пази, дори ако мястото свърши");
     await expect(ask).toHaveCount(0);
   });
 });

@@ -53,11 +53,6 @@ jobs:
         working-directory: android
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
-      - run: ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks --console=plain && cat app/gradle.lockfile
-        if: always()
-        working-directory: android
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       - run: ls -l android/app/build/outputs/apk/*/
       # Lets the emulator use the processor directly. Without it a phone needs many minutes to start.
       - run: |

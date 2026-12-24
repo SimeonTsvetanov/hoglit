@@ -10,6 +10,7 @@ import { join } from "node:path";
 import type { Plugin } from "vite";
 import { COPIED_LIBRARIES, SOURCE_FILE } from "../../scripts/shared/copied-library.ts";
 import { isObject } from "../../scripts/shared/json.ts";
+import { CAPACITOR_FOLDER, describeAndroidLibraries } from "./android-libraries.ts";
 import { collectSourceFiles } from "./source-files.ts";
 
 /** Where the texts stand in the built app. The forge fixes the name for all apps, so it has the American spelling. */
@@ -43,22 +44,34 @@ interface PackageFacts {
 /** Adds the file with all licence texts to the build. Fails the build when a package in it brings no licence text. */
 export function addLicenceTexts(): Plugin[] {
   const files = new Set<string>();
+  let isAndroid = false;
   return [
     collectSourceFiles(files),
     {
       name: "licence-texts",
+      configResolved({ mode }) {
+        isAndroid = mode === "android";
+      },
       generateBundle() {
-        this.emitFile({ type: "asset", fileName: FILE_NAME, source: writeLicenceTexts(files) });
+        const more = isAndroid ? writeAndroidBlocks() : [];
+        const source = writeLicenceTexts(files, more);
+        this.emitFile({ type: "asset", fileName: FILE_NAME, source });
       },
     },
   ];
 }
 
+/** Writes the blocks of what is in the Android app beside the pages. */
+function writeAndroidBlocks(): readonly string[] {
+  const { title, text } = describeAndroidLibraries();
+  return [writeBlock(CAPACITOR_FOLDER), `${LINE}\n${title}\n${LINE}\n\n${text}`];
+}
+
 /** Writes one block per package, in alphabetical order. Our own files belong to no package. */
-function writeLicenceTexts(files: ReadonlySet<string>): string {
+function writeLicenceTexts(files: ReadonlySet<string>, more: readonly string[]): string {
   const folders = new Set([...files].flatMap((file) => PACKAGE_FOLDER.exec(file) ?? []));
   // pnpm keeps a version twice when its neighbours differ: the same block then comes twice, and the set drops one.
-  const blocks = new Set([...folders].map(writeBlock));
+  const blocks = new Set([...[...folders].map(writeBlock), ...more]);
   return `${[INTRODUCTION, ...[...blocks].sort()].join("\n\n")}\n`;
 }
 

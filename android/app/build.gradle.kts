@@ -50,7 +50,6 @@ android {
     }
     lint {
         warningsAsErrors = true
-        textReport = true // into the log, which is all that can be read of a build of GitHub
         // Whether a newer version exists is for Dependabot to say; the build must not turn red overnight by itself.
         disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }

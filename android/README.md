@@ -35,6 +35,9 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `files/` and `keys/` beside it: a book that another app shares or opens, and the volume keys. The same division of work, with
   [files](../packages/platform/src/files/android-handed-over.ts) and [keys](../packages/platform/src/keys/android.ts).
 - `app/build.gradle.kts`: the builds, the versions and the step that packs the pages.
+- `app/gradle.lockfile`: every library in the app with its version, for the page "Licences"
+  ([android-libraries.ts](../app/build/android-libraries.ts)). After a change of the libraries the build stops until
+  `./gradlew :app:dependencies --write-locks` has written it anew.
 - `app/src/main/AndroidManifest.xml`: what Android has to know. The app has no permission for the internet, and the
   reader is asked for none.
 - `try-on-emulator.sh`: starts an emulator and runs `tests/e2e/android`.
@@ -42,4 +45,3 @@ whether the browser may install apps. A newer file goes over the older one and t
 ## Not there yet
 
 - A folder on the phone that the reader chooses for the books. Until then they lie in the app and go with it.
-- The licence texts of the Android libraries, which the page "Licences" has to show before anyone else gets the app.

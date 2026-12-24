@@ -37,6 +37,11 @@
     flex-direction: column;
     gap: var(--space-5);
 
+    /* The note of another module, which gives way to all that follows. */
+    &:has(+ :where(.library-foot .part [role="status"] > *)) {
+      --library-covered-height: calc(var(--library-actions-height) + 6rem);
+      padding-block-end: 6rem;
+    }
     /* The answers lie over the shelf. With as much room below it, the last book can be scrolled out from behind them. */
     &:has(+ .library-foot .library-import) {
       --library-covered-height: calc(var(--library-actions-height) + var(--library-panel-height));
@@ -142,7 +147,11 @@
     inset-block-end: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+
+    /* Each note has its own distance to the buttons: what is empty takes no room and covers no book. */
+    & :is(.library-import, .library-adding, .library-removed) {
+      margin-block-end: var(--space-3);
+    }
   }
 
   /* With the largest letters on the smallest phone there is only room for the word. */

@@ -24,8 +24,6 @@ const steps = (page: Page): Locator => page.locator('[data-screen="sheet.install
 /** Opens the shelf of somebody who has read so many minutes, and has seen the news of these versions. */
 async function openShelfAfter(page: Page, minutes: number, seen: readonly string[]): Promise<void> {
   await setWindow(page, PHONE);
-  await page.goto("/prepared-app/#main.shelf");
-  await expect(shelf(page)).toBeAttached();
   const session = {
     id: "s1",
     version: SESSION.version,
@@ -54,11 +52,12 @@ async function openShelfAfter(page: Page, minutes: number, seen: readonly string
       (id) => [`${INTERNAL_ID}:hint:${id}`, { id, version: 11, isShown: true }] as const,
     ),
   ];
-  await page.evaluate((all) => {
-    sessionStorage.clear();
+  // Before the app runs and only once: an app that already runs could write down after us that the news was shown.
+  await page.addInitScript((all) => {
+    if (sessionStorage.length > 0) return;
     for (const [key, record] of all) sessionStorage.setItem(key, JSON.stringify(record));
   }, cells);
-  await page.reload();
+  await page.goto("/prepared-app/#main.shelf");
   await expect(shelf(page).getByRole("heading", { level: 1 })).toBeVisible();
 }
 
