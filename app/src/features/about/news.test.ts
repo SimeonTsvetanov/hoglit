@@ -8,10 +8,9 @@ import { describe, expect, it } from "vitest";
 import type { InstallWay } from "../../shell/layers/index.ts";
 import { startRegistry } from "../../shell/registry/index.ts";
 import { featureAbout } from "./module.ts";
+import { NEWEST_VERSION as NEWEST } from "./newest-version.ts";
 import { findNews, SECONDS_BEFORE_OFFER } from "./news.ts";
-import { VERSIONS } from "./versions.ts";
 
-const [{ number: NEWEST }] = VERSIONS;
 const UPDATE = { about: "update", number: NEWEST };
 const PLACE = {
   chapter: 0,

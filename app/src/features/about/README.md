@@ -20,8 +20,8 @@ Free. Switch: release. When it is off, the reader notices: No About in the menu,
 is unchanged.
 
 ## How to extend it
-**A new version** is one entry at the top of [versions.ts](versions.ts), in every language; its number is what the app shows,
-and a reader of an older version gets one note on the shelf. **Another note** is one word in `News` (`news.ts`) and its row in
+**A new version** is one entry at the top of [versions.ts](versions.ts), in every language, and its number in
+[newest-version.ts](newest-version.ts): the app shows it, and a reader of an older version gets one note on the shelf. **Another note** is one word in `News` (`news.ts`) and its row in
 `ui/shelf-news.tsx`. The slot `shelf.news` is drawn by the shelf, above its buttons.
 
 ## How to remove it

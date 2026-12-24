@@ -22,14 +22,12 @@ import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
 
-/** The screens of the hedgehog and of the months, with what only they share. The months have the hedgehog on their water. */
-const NUMBERS_FILES =
-  /^\/assets\/(hedgehog-(grown|old)|companion-screen|growth-now|trail|room|stats-screen|measure|write-date)-/;
+/** The room of the hedgehog, its way through the levels and the months, with the drawings of its later ages. */
+const NUMBERS_FILES = /^\/assets\/(hedgehog-(grown|old)|trail|room|stats-screen)-/;
 
 /**
- * Keeps the screens of the hedgehog and of the months apart from the first visit, with the drawings of its later ages. What the
- * shelf shows of the hedgehog is kept at once, or a reader who loses the connection right after the first visit would have a
- * shelf without the hedgehog. A build without both modules has no such part, and to name one without files is an error.
+ * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide
+ * window, or a reader who loses the connection right after the first visit would not see it. A build without both modules has no such part, and to name one without files is an error.
  */
 function keepHedgehogLater(): Plugin[] {
   const modules = ["feature.companion", "feature.stats"] as const;

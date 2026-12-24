@@ -5,6 +5,7 @@ import { SESSION } from "@app/core/sessions";
 import { storagePort } from "@app/platform/storage";
 import { useEffect, useSyncExternalStore } from "react";
 import { claimHint, type InstallWay, useInstallWay } from "../../shell/layers/index.ts";
+import { NEWEST_VERSION } from "./newest-version.ts";
 
 /** What the note says. */
 export type News =
@@ -38,10 +39,8 @@ export async function findNews({ context, way, isTouched }: Asked): Promise<News
   if (!sessions.ok) return undefined;
   const seconds = sessions.value.records.reduce((sum, { activeSeconds }) => sum + activeSeconds, 0);
   // Claimed for a new reader as well, who comes from no older version and has to hear nothing of it later.
-  const { VERSIONS } = await import("./versions.ts");
-  const [{ number }] = VERSIONS;
-  const isNewHere = await claimHint(context, `feature.about.version-${number}`);
-  if (isNewHere && seconds > 0) return { about: "update", number };
+  const isNewHere = await claimHint(context, `feature.about.version-${NEWEST_VERSION}`);
+  if (isNewHere && seconds > 0) return { about: "update", number: NEWEST_VERSION };
   const canInstall = way === "offered" || (way === "byHand" && isTouched);
   if (!canInstall || seconds < SECONDS_BEFORE_OFFER) return undefined;
   const isDue = await claimHint(context, "feature.about.install-offer");
@@ -52,11 +51,7 @@ export async function findNews({ context, way, isTouched }: Asked): Promise<News
 export function lookAgain(): Promise<void> {
   last = last.then(async () => {
     if (shown !== undefined || asked === undefined) return;
-    try {
-      shown = await findNews(asked);
-    } catch {
-      return; // because the file with the news did not come: nothing is missing without the note, and the next look tries again
-    }
+    shown = await findNews(asked);
     if (shown !== undefined) subscribers.callAll();
   });
   return last;

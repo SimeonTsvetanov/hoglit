@@ -1,7 +1,8 @@
 // What is new, version by version, in the words of a reader. This file is the only place to write it: a new version is one
-// entry at the top, with a higher number, its day and a line for each thing that a reader notices, in every language. The
-// number of the first entry is the version that the app shows, and a reader who comes from an older one is told once.
+// entry at the top, with its day and a line for each thing that a reader notices, in every language. Its number stands in
+// newest-version.ts, and the entry before it gets its own number as text.
 import type { AppLanguage } from "@app/core/contracts";
+import { NEWEST_VERSION } from "./newest-version.ts";
 
 /** One version that readers got. */
 export interface Version {
@@ -15,7 +16,7 @@ export interface Version {
 
 /** The version that runs. */
 const CURRENT: Version = {
-  number: "0.4",
+  number: NEWEST_VERSION,
   day: "2026-12-24",
   news: {
     en: [

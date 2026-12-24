@@ -3,12 +3,11 @@
 import { INTERNAL_ID } from "@app/core/contracts";
 import { SESSION } from "@app/core/sessions";
 import type { Locator, Page } from "@playwright/test";
-import { VERSIONS } from "../../../../app/src/features/about/versions.ts";
+import { NEWEST_VERSION as NEWEST } from "../../../../app/src/features/about/newest-version.ts";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 import { PHONE, setWindow } from "../../support/windows.ts";
 
-const [{ number: NEWEST }] = VERSIONS;
 const PLACE = {
   chapter: 0,
   charactersBefore: 0,
