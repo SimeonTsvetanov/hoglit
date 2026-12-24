@@ -7,8 +7,8 @@ which one a screen shows only the history of this tab knows. The second tap of a
 
 ## Its door
 `app/src/shell/layers/index.ts`.
-- For a feature: `openScreen`, `closeScreen`, `addBackStep` for a Back inside a screen and `dropBackStep` when it is not needed any more, `useHasScreen`, `useBookId`; `Screen`,
-  `Sheet` and `Alert`, the frames of a screen, a sheet and an alert; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
+- For a feature: `openScreen`, `closeScreen`, `addBackStep` for a Back inside a screen and `dropBackStep` when it is not needed any more, `useHasScreen`, `useBookId`, `useIsTop`; `useSpread`, `useHasTwoPages`: how
+  the window is divided; `bookPage`, where a cover opens; `Screen`, `Sheet` and `Alert`, the frames of a screen, a sheet and an alert; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
   module; `FailureNote`; `useMenuRows`, the rows of the menu with their texts; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`.
 - For `show-app.tsx`: `openFirstScreen`, `Layers`, `layersWords`, `NewVersion`, `NO_NEW_VERSION`. For `main.web.ts`:
   `createAppVersions`, `VersionMessages`. For tests: `listScreens`, `needsBook`. `shellLayers`: the manifest.
@@ -34,7 +34,7 @@ as all of the layer `full` do, is opened with `{ bookId }`, never by an address 
 the taps in the frame of the book (`double-tap.ts`). `app.has-book` says which exist, `app.held-back` which ended the app.
 **The first screen** is the slot `app.opening`. **A home screen** is a word in `HOME_SCREENS` (`screen-list.ts`), a **layer** one
 in `SCREEN_LAYERS` (`feature.ts`), a **slot on a screen** a line in `ShellSlots`, drawn with `Part` (as `shelf.companion`, in `beside` of `Screen`), a **shell note** a
-component in `ui/` and a line in `shell-notes.tsx`. Begin with `address.ts`. `test/` has made-up screens.
+component in `ui/` and a line in `shell-notes.tsx`. **A closed sheet** sinks: `leaving-sheet.ts`. Begin with `address.ts`. `test/` has made-up screens.
 
 ## How to remove it
 It cannot be removed: every feature that shows something is drawn by it.

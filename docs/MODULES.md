@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**82 modules: 31 built, 51 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**82 modules: 32 built, 50 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -36,7 +36,7 @@ Doors to the device and to outside services. One port, several implementations.
 | `platform.media` | planned | Lock-screen controls, background audio, keep-screen-on | `core.contracts` | — | 2 |
 | `platform.voice` | planned | The phone's own voices | `core.contracts` | — | 3 |
 | `platform.system` | planned | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
-| `platform.keys` | planned | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
+| `platform.keys` | [built](../packages/platform/src/keys/) | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
 | `platform.window` | [built](../packages/platform/src/window/) | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
 | `platform.identity` | planned | Optional Google sign-in; a second login on iPhone | `platform.net` | — | 6 |
 | `platform.profile` | planned | The app's side of the profile on our server: sends changes, keeps a queue while offline | `platform.identity`, `platform.net`, `platform.storage` | — | 6 |
@@ -78,7 +78,7 @@ Holds the modules together: switches, events, screens, theme, languages.
 | `shell.events` | [built](../app/src/shell/events/) | The event bus | `core.contracts` | — | — | — | 1 |
 | `shell.recorder` | [built](../app/src/shell/recorder/) | Writes every reading fact in the background, whether or not a screen shows it | `shell.events`, `shell.import`, `core.sessions`, `core.companion`, `core.library`, `core.locator`, `platform.storage` | `session.ended` | `book.added`, `book.removed`, `book.finished`, `note.changed from wave 3`, `companion.grew from wave 4`, `room.changed from wave 4`, `companion.renamed`, `look.changed` | `note.changed`, `companion.grew`, `room.changed` | 1 |
 | `shell.import` | [built](../app/src/shell/import/) | The one way in for every book: recognises the file, keeps the original and its record, says that a book was added | `core.library`, `platform.files`, `platform.storage`, `shell.registry`, `shell.events` | `book.added` | — | — | 1 |
-| `shell.panes` | [built](../app/src/shell/panes/) | One page or two, and where each stands in the window; the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | `platform.storage` | 1 |
+| `shell.panes` | [built](../app/src/shell/panes/) | One page or two, and where each stands in the window; the hinge between them, swapping the sides | `platform.window`, `platform.storage` | — | — | — | 1 |
 | `shell.layers` | [built](../app/src/shell/layers/) | Library below, reader and player above, then sheets, an alert on top; the Back button | `shell.registry`, `shell.motion`, `shell.panes`, `shell.look`, `shell.words` | — | — | `shell.motion` | 1 |
 | `shell.look` | [built](../app/src/shell/look/) | Replaceable looks (one value file each), fonts, motion setting; follows the day when set to Automatic; E-ink mode after the first release | `platform.storage`, `shell.daylight` | — | — | — | 1 |
 | `shell.motion` | [built](../app/src/shell/motion/) | All movement in one place: springs, the water surface, flights between screens; stops by itself, off with less motion | `shell.look` | — | — | — | 1 |
@@ -91,8 +91,8 @@ What the user sees. A feature never imports another feature.
 
 | Module | State | What it does | Uses | Sends | Hears | Still to come | Tier | Appears in | Switched off | Wave |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `feature.library` | [built](../app/src/features/library/) | The home screen: the book to continue, shelf, import, search | `core.library`, `core.locator`, `core.sessions`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.recorder`, `shell.registry`, `shell.words` | `book.removed` | `book.added`, `position.changed`, `book.finished` | — | Free | main.shelf, sheet.menu, alert.book, app.has-book, settings, menu | — | 1 |
-| `feature.reader` | [built](../app/src/features/reader/) | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.locator`, `core.library`, `core.sessions`, `platform.storage`, `platform.files`, `platform.keys`, `shell.registry`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.words` | `position.changed`, `chapter.ended`, `book.finished` | `note.changed from wave 3` | `platform.files`, `platform.keys`, `note.changed` | Free | sheet.text, full.reader, sheet.contents, app.held-back | — | 1 |
+| `feature.library` | [built](../app/src/features/library/) | The home screen: the book to continue, shelf, import, search | `core.library`, `core.locator`, `core.sessions`, `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.motion`, `shell.recorder`, `shell.registry`, `shell.words` | `book.removed` | `book.added`, `position.changed`, `book.finished` | — | Free | main.shelf, sheet.menu, alert.book, app.has-book, settings, menu | — | 1 |
+| `feature.reader` | [built](../app/src/features/reader/) | Reading screen: pages, contents, Aa; search inside from wave 3 | `engine.pages`, `core.locator`, `core.library`, `core.sessions`, `platform.storage`, `platform.files`, `platform.keys`, `shell.registry`, `shell.recorder`, `shell.layers`, `shell.look`, `shell.motion`, `shell.panes`, `shell.words` | `position.changed`, `chapter.ended`, `book.finished` | `note.changed from wave 3` | `platform.files`, `note.changed` | Free | sheet.text, full.reader, sheet.contents, app.held-back, settings | — | 1 |
 | `feature.player` | planned | Listening screen: chapters, speed, sleep timer, bookmarks | `engine.player`, `core.sessions`, `platform.storage`, `shell.recorder`, `shell.layers` | `position.changed`, `chapter.ended`, `book.finished` | — | — | Free | full screen | Audiobooks stay on the shelf but do not play | 2 |
 | `feature.nowbar` | planned | The small bar that shows what is playing | `engine.player`, `shell.layers` | — | `position.changed` | — | Free | above the bottom edge | No mini player; the player still works | 2 |
 | `feature.onboarding` | [built](../app/src/features/onboarding/) | Language, meet the hedgehog, first free book | `platform.files`, `platform.storage`, `shell.import`, `shell.layers`, `shell.look`, `shell.words` | `companion.renamed` | — | `platform.files`, `shell.import`, `companion.renamed` | Free | app.opening, main.first-run, settings | The app opens straight into the library | 1 |

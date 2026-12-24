@@ -37,6 +37,10 @@ describe("settleSettings", () => {
 it("changeSettings keeps what the choice does not name, and nothing that belongs to the storage", () => {
   const stored = { id: "app", version: 12, size: 24, margins: 40 };
   expect(changeSettings(stored, { size: 28 })).toEqual({ size: 28, margins: 40 });
+  expect(changeSettings({ ...stored, columns: 1 }, { columns: undefined })).toEqual({
+    size: 24,
+    margins: 40,
+  });
 });
 
 describe("the stored settings", () => {

@@ -17,7 +17,8 @@ import {
 
 /** Shows one piece at a time, with all that belongs to it. */
 export interface PieceViewer {
-  readonly show: (opening: Opening) => Promise<void>;
+  /** `way`: a turn has led there, and not a jump. */
+  readonly show: (opening: Opening, way?: TurnWay) => Promise<void>;
   /** Turns inside the piece. Returns false when it ends there. */
   readonly turn: (way: TurnWay) => Promise<boolean>;
   readonly wear: (dress: PageDress) => Promise<void>;
@@ -47,7 +48,7 @@ export function createMoves(
     if (!beside.ok) return beside;
     const isOpen = viewer.where() !== undefined;
     if (beside.value !== undefined && isOpen) {
-      await bring({ at: beside.value, from: way === "forward" ? "start" : "end" });
+      await bring({ at: beside.value, from: way === "forward" ? "start" : "end" }, way);
     }
     return DONE;
   };
@@ -88,7 +89,7 @@ function createTeller(
   viewer: PieceViewer,
   chapters: NearChapters,
   { at: firstPiece, from }: Opening,
-): Pick<OpenPages, "shown"> & { readonly bring: (opening: Opening) => Promise<void> } {
+): Pick<OpenPages, "shown"> & { readonly bring: PieceViewer["show"] } {
   /** What stood on the pages when somebody last asked: the answer once they are closed, and while a piece is on its way. */
   let last: PagesShown = {
     place: writePlace(firstPiece, typeof from === "number" ? from : 0),
@@ -105,11 +106,11 @@ function createTeller(
     return last;
   };
 
-  const bring = async (opening: Opening): Promise<void> => {
+  const bring: PieceViewer["show"] = async (opening, way) => {
     shown(); // keeps where the reader still is: the answer until the piece stands on the pages
     isArriving = true;
     try {
-      await viewer.show(opening);
+      await viewer.show(opening, way);
     } finally {
       isArriving = false;
     }

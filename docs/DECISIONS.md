@@ -1833,3 +1833,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   place of "Settings" on the shelf. (4) The field to find a book comes with eight books. (5) The letter about a problem opens the
   reader's own mail program. · (1) the first paint cannot wait for IndexedDB, and the other look would flash by. (2) the order of
   `MODULES` was a hidden rule. (3) two buttons keep the shelf calm. (4) fewer are seen at a glance. (5) the app sends nothing.
+- 2026-12-24 · Two pages of text, keys, movement (W1-40, W1-42, W1-43, W1-47). (1) The engine turns at once; the slide only plays
+  afterwards, so the next turn never waits. (2) A swipe turns the page. (3) The two halves of a text are equally wide: beside an uneven
+  hinge the wider one gives way. (4) The sides are swapped in Settings, "Reading", and in the sheet "Text" of a wide window. (5) The water
+  sways 6 seconds after opening or a touch; the matrix leads it to its end. · (5) no movement for ever. Known: into another part of a
+  chapter only the new page slides in. Not checked: a phone, a tablet, a real Fold, a screen reader, Firefox, WebKit.
+- **2026-12-24 · Code for ZIP passwords stays out of the build** · `app/build/zip-passwords.ts` puts a refusal in the place of two files
+  of zip.js. · The first visit was 0.4 KB over its limit, and `engine.epub` refuses a book with a password before it reads a file of it:
+  4 KB less, and the limit stays 330 KB. · Raising the limit; another library.

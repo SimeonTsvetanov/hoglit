@@ -6,9 +6,9 @@ them by name, so changing the look changes every screen. It also has the pieces 
 
 ## Its door
 `app/src/shell/look/index.ts`. `Button`: the button, `kind="main"` for the one thing most readers want. `TextLink`: a quiet link.
-`Section`: a heading with what belongs to it. `Water`: the still water of the tide, on which the lower part of a screen stands.
+`Section`: a heading with what belongs to it. `Water`: the water of the tide, on which the lower part of a screen stands; it sways after opening or a touch, then rests.
 `PAGE_COLOURS`, `pageColourFor`: the four papers of a book; `data-page-colour` paints one. `followLook`: hears of another look.
-`isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `LOOKS`, `Look`: the looks of
+`isStill()`: whether nothing may move, for code that moves something; the times of CSS are 0 then. `shortTime()`: how long a short movement lasts. `LOOKS`, `Look`: the looks of
 this build. `LOOK_CHOICES`, `LookChoice`: what a reader can choose; `useLookChoice()` says what is chosen, `chooseLook` shows and
 keeps another, `startLook` reads it at the start. `LOOK`: its kind. `shellLook`: the manifest.
 No part of the door: the styles, which `app/src/app.css` brings in, and `first-look.ts`, a script of its own in the page: it

@@ -6,6 +6,7 @@ import { findOpening } from "./book-places.ts";
 import { createMoves, type PieceViewer } from "./moves.ts";
 import { createNearChapters, type NearChapters, type PieceInBook } from "./near-chapters.ts";
 import { createNearPictures, type NearPictures } from "./near-pictures.ts";
+import { createPageSlide, type PageSlide } from "./page-slide.ts";
 import { createPageTurner } from "./page-turner.ts";
 import { passOnInput } from "./pass-on-input.ts";
 import { prepareChapter } from "./prepare-chapter.ts";
@@ -42,11 +43,17 @@ export async function openPages(
   if (!opening.ok) return opening;
 
   const paginator = createPaginator();
-  const viewer = createPieceViewer(options, paginator, chapters);
+  const slide = createPageSlide(paginator, options.slideMs);
+  const viewer = createPieceViewer(options, { paginator, slide }, chapters);
   const showing = viewer.show(opening.value);
   const moves = createMoves(viewer, chapters, opening.value);
   if (!(await isShownOnPage(showing, paginator))) viewer.close();
-  return { ok: true, value: { ...moves, close: viewer.close } };
+  const turn: OpenPages["turn"] = async (way) => {
+    const turned = await moves.turn(way);
+    slide.settle(); // when nothing has turned: at the end of the book, or after a failure
+    return turned;
+  };
+  return { ok: true, value: { ...moves, turn, close: viewer.close } };
 }
 
 /**
@@ -71,13 +78,13 @@ async function isShownOnPage(showing: Promise<void>, paginator: Paginator): Prom
 }
 
 function createPieceViewer(
-  { host, publication, dress, onTap }: PagesOptions<HTMLElement>,
-  paginator: Paginator,
+  { host, publication, dress, onTap, onSwipe }: PagesOptions<HTMLElement>,
+  { paginator, slide }: { readonly paginator: Paginator; readonly slide: PageSlide },
   chapters: NearChapters,
 ): PieceViewer {
   let at: PieceInBook | undefined;
   let pictures: NearPictures | undefined;
-  const listenIn = passOnInput({ paginator, host, onTap });
+  const listenIn = passOnInput({ paginator, host, onTap, onSwipe, slide });
   const turner = createPageTurner({
     host,
     paginator,
@@ -85,6 +92,7 @@ function createPieceViewer(
     onFrame: (frame) => {
       // A screen reader says it on the way into the frame.
       frame.defaultView?.frameElement?.setAttribute("aria-label", publication.title);
+      slide.begin(frame);
       listenIn(frame);
     },
     onFilled: (elements) => {
@@ -99,7 +107,7 @@ function createPieceViewer(
     }),
   });
   return {
-    show: async ({ at: next, from }) => {
+    show: async ({ at: next, from }, way) => {
       const piece = next.pieces[next.piece];
       if (piece === undefined) {
         throw new Error(
@@ -108,8 +116,13 @@ function createPieceViewer(
       }
       at = next;
       await turner.show(piece, from);
+      if (way !== undefined) slide.turned(way);
     },
-    turn: turner.turn,
+    turn: async (way) => {
+      const hasTurned = await turner.turn(way);
+      if (hasTurned) slide.turned(way);
+      return hasTurned;
+    },
     wear: async (next) => {
       if (at !== undefined) await turner.wear(next);
     },

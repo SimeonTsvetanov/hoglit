@@ -60,6 +60,7 @@ const NO_FILES: FilesPort = {
 };
 /** The bodies that a test about the storage does not look at. */
 const OTHER_BODIES = {
+  keys: { listen: () => () => undefined },
   files: NO_FILES,
   storedFiles: createMemoryFiles(),
   window: FLAT_WINDOW,

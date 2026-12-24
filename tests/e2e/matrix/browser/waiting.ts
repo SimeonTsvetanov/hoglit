@@ -17,8 +17,21 @@ export async function becomesTrue(isTrue: () => boolean): Promise<boolean> {
 /** The longest movement that a check waits for, in milliseconds. One that takes longer is for the check "rest" to name. */
 const LONGEST_MOVEMENT = 1_000;
 
+/**
+ * The water of a screen (shell/look/ui/water.css) sways for some seconds when the screen opens or is touched, and then rests.
+ * Every check would have to wait for that, so it is led to its end. One without an end throws here.
+ */
+function calmWater(): void {
+  for (const animation of document.getAnimations()) {
+    if (animation instanceof CSSAnimation && animation.animationName === "water-sway") {
+      animation.finish();
+    }
+  }
+}
+
 /** Waits until every short movement has come to its end: a sheet that slides in, a button that lifts. */
 export async function settle(): Promise<void> {
+  calmWater();
   const ending = document.getAnimations().filter(({ playState, currentTime, effect }) => {
     const left = Number(effect?.getComputedTiming().endTime) - Number(currentTime);
     // A paused one never ends, and one that hangs on scrolling counts no time.

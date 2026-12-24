@@ -111,5 +111,5 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
   await openFromMenu(page, "Settings");
   // First the section, which loads after the screen: a count that looks earlier would miss one too many.
   await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();
-  await expect(settings(page).locator("[data-part]")).toHaveCount(4); // the screen itself, Look, Space and Privacy
+  await expect(settings(page).locator("[data-part]")).toHaveCount(5); // the screen itself, Look, Space, Reading and Privacy
 });

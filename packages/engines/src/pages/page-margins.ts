@@ -1,21 +1,37 @@
-// The free space beside the text, in the way in which the copied engine wants it: as a share of its own width.
+// The free space beside the text and between two pages, in the way in which the copied engine wants it.
+import type { PageDress } from "@app/core/contracts";
 
-/** The widest that the pages get, and the engine's own number (`--_max-inline-size`). In a wider window they stand in the middle. */
-const WIDEST = 720;
+/** The widest that one page gets, with its margins. In a wider window the pages stand in the middle. */
+const WIDEST = 640;
+
+/** What the copied engine is told before a layout. */
+interface PageRoom {
+  /** Its `gap`, in per cent: half of it lies on each side of a text, so between two texts there is all of it. */
+  readonly gap: number;
+  /** Its `max-inline-size`, in CSS pixels: how wide one page can get. */
+  readonly page: number;
+}
 
 /**
- * Returns the `gap` of the engine, in per cent, with which the margins on the left and on the right get this wide.
+ * Returns how wide a page is and how much of it stays free.
  *
  * @remarks
- * The engine takes half of the gap away on each side of its pages, and then as much again inside of them. Once the pages have
- * reached their widest, only the inner half still counts.
+ * The engine takes the gap `g` as a share of its own kind: of pages that are `s` wide together, `g / (1 - g) * s` stays free.
+ *
+ * It lays the text out anew when the box around its pages gets another size, and that box gets no wider than `page` for each of
+ * them. So `page` is never what just fits: the engine would not hear of a window that grows. For two it has to be less than the
+ * window, or the engine makes only one.
  *
  * @param width - How wide the engine is, in CSS pixels.
- * @param margins - The free space on one side, in CSS pixels. In a wide window it is taken from the widest page.
  */
-export function gapFor(width: number, margins: number): number {
-  const text = Math.min(width, WIDEST) - 2 * margins;
-  const share = (1 - text / width) / 2;
-  const isWidest = width * (1 - share) > WIDEST;
-  return 100 * (isWidest ? (2 * margins) / (WIDEST + 2 * margins) : share);
+export function roomFor(width: number, { margins, columns }: PageDress): PageRoom {
+  const { count } = columns;
+  // Of the space between two pages each takes its half, and on its other side as much: so the middle of the engine, and with it
+  // a hinge, always lies between the two.
+  const between = count === 1 ? 0 : columns.gap;
+  const free = 2 * margins + between;
+  const widest = WIDEST + between;
+  const page = count === 1 ? widest : Math.min(widest, width - 1);
+  const pages = Math.min(width, page * count);
+  return { gap: (100 * free) / (pages + free), page };
 }

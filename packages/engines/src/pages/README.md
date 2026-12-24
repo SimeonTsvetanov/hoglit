@@ -1,7 +1,8 @@
 # engine.pages
 
 ## What it is for
-Shows an opened book of any format in columns, page by page. Of the dress, the gap between two pages (W1-43) does not count yet. **Which font a text
+Shows an opened book of any format in columns, page by page.
+**Margins and two columns:** `page-margins.ts`. **Movement:** `page-slide.ts`, after the turn; `follow-finger.ts`, a swipe. **Which font a text
 has:** `fit-families.ts`, the whole rule. **The language of a page:** `prepare-chapter.ts`; also the browser's own hyphens go by it. **Colours of a book:** `page-inks.ts`; a ground always goes, an ink under 4.5:1 on this paper becomes ours. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
 `near-chapters.ts` has the chapter, `prepare-chapter.ts` cleans it, cuts it into **pieces** and fits its styles; `page-turner.ts` shows a piece,
 `near-pictures.ts` draws what is near. **The place** is a letter, moved only by a turn or a jump: the beginning of the sentence in which the page
@@ -19,7 +20,7 @@ begins, or the first letter of the page when that sentence began over 700 charac
 `@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine.
 
 ## Hears and sends
-Nothing. A tap, also on a link, is told through `onTap`; a key, to be heard on the window, and a drag go on to our page; a selection is not told yet.
+Nothing. A tap, also on a link, is told through `onTap`; a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; a selection is not told yet.
 **In Safari** the locked frame is deaf: `veil.ts` lies over it, and `follow-focus.ts` stands in for `focusin`. To select there, begin with the frame's `caretRangeFromPoint` ([WAVE-1](../../../../docs/WAVE-1.md) §7).
 
 ## Data it owns

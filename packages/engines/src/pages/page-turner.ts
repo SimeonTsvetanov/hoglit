@@ -219,7 +219,9 @@ function followLayout({ paginator, dress, onFrame, onFilled, onShown }: TurnerOp
   let isArriving = false;
   const beforeLayout = (): Range | undefined => {
     measureWindow(paginator, layout);
-    if (layout.frame !== undefined) writeMeasures(layout.frame, layout.pageWidth);
+    if (layout.frame !== undefined) {
+      writeMeasures(layout.frame, layout.pageWidth / layout.dress.columns.count);
+    }
     return layout.place.beforeLayout();
   };
   const fill = ({ detail: { doc } }: ChapterLoadEvent): void => {

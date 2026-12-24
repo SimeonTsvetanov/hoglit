@@ -10,6 +10,7 @@ import type {
   TurnWay,
 } from "@app/core/contracts";
 import { LONGEST_PAUSE_MS } from "../../shell/layers/index.ts";
+import { shortTime } from "../../shell/look/index.ts";
 import { chooseTurn } from "./choose-turn.ts";
 import { openForReading, type OpenedBook } from "./open-for-reading.ts";
 import { type OpenReading, readOpenBook } from "./read-open-book.ts";
@@ -35,13 +36,15 @@ interface ReadingOptions {
   readonly onView: (view: ReadingView) => void;
   /** Hears which page is open: the first one, and each that a turn or a jump leads to. */
   readonly onShown?: ((shown: PagesShown, outline: Outline | undefined) => void) | undefined;
-  /** Hears of each tap that counts: whether it turns the page or lies in the middle. */
+  /** Hears of each tap that counts: whether it turns the page or lies in the middle. A swipe is one at the edge. */
   readonly onTouch?: ((where: "edge" | "middle") => void) | undefined;
 }
 
 /** A book that is being read. */
 export interface Reading {
   readonly turn: (way: TurnWay) => Promise<void>;
+  /** Does what a tap on the pages would do, for one beside them: from 0 at the left edge to 1 at the right. */
+  readonly tap: (across: number) => void;
   /** Goes to a place that the contents or a link name. Nothing happens while the book is still opening. */
   readonly jump: (to: Locator) => Promise<void>;
   /** Something beside the page was touched, such as a bar: it counts as reading, and the page stays. */
@@ -75,17 +78,12 @@ export function startReading(
     show(failure === undefined ? OPEN : { state: "open", failure });
   };
 
-  const onTap = leaveOutDoubleTap((across) => {
-    const way = chooseTurn(across);
-    if (way === undefined) book?.touch();
-    else void follow(book?.turn(way));
-    onTouch?.(way === undefined ? "middle" : "edge");
-  });
-
   const follow = (move: Promise<void> | undefined): Promise<void> => followMove(move, show);
+  const finger = hearFinger(() => book, follow, onTouch);
 
   async function open(): Promise<void> {
-    const opened = await openForReading(context, bookId, { host, dress, onTap });
+    const looks = { host, dress, slideMs: shortTime };
+    const opened = await openForReading(context, bookId, { ...looks, ...finger });
     if (!opened.ok) show({ state: "failed", failure: opened.error });
     else if (isClosed) opened.value.close();
     else begin(opened.value);
@@ -106,6 +104,7 @@ export function startReading(
 
   return {
     turn: (way) => follow(book?.turn(way)),
+    tap: finger.onTap,
     jump: (to) => follow(isClosed ? undefined : book?.jump(to)),
     touch: () => book?.touch(),
     wear: (next) => {
@@ -125,6 +124,28 @@ export function startReading(
       book?.close();
     },
   };
+}
+
+/** Makes of each tap and each swipe on the pages what it means. */
+function hearFinger(
+  current: () => OpenReading | undefined,
+  follow: (move: Promise<void> | undefined) => Promise<void>,
+  onTouch: ReadingOptions["onTouch"],
+) {
+  const turn = (way: TurnWay): void => {
+    void follow(current()?.turn(way));
+    onTouch?.("edge");
+  };
+  const onTap = leaveOutDoubleTap((across) => {
+    const way = chooseTurn(across);
+    if (way !== undefined) {
+      turn(way);
+      return;
+    }
+    current()?.touch();
+    onTouch?.("middle");
+  });
+  return { onTap, onSwipe: turn };
 }
 
 /**

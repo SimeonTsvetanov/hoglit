@@ -54,5 +54,13 @@
   "ownStyle.on": "Да",
   "ownStyle.off": "Не",
   "error.FONT_NOT_LOADED.sentence": "Този шрифт още не е на устройството ти и страницата остава с досегашните букви.",
-  "error.FONT_NOT_LOADED.nextStep": "Провери връзката и избери шрифта отново."
+  "error.FONT_NOT_LOADED.nextStep": "Провери връзката и избери шрифта отново.",
+  "wide.note": "За широк екран: таблет, разгънат телефон или компютър.",
+  "wide.columns": "Страници една до друга",
+  "wide.automatic": "Автоматично",
+  "wide.one": "Една",
+  "wide.two": "Две",
+  "wide.side": "Съдържание и настройки",
+  "wide.left": "Вляво",
+  "wide.right": "Вдясно"
 }

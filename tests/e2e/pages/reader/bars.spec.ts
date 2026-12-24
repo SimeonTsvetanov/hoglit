@@ -11,7 +11,14 @@ import {
 } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import { BOOK_FILE } from "./book-file.ts";
-import { openBook, openShelfWithBook, turnForward, waitForPage, wordsOn } from "./open-book.ts";
+import {
+  expectPlaceOf,
+  openBook,
+  openShelfWithBook,
+  turnForward,
+  waitForPage,
+  wordsOn,
+} from "./open-book.ts";
 
 /** The button that is the quiet line. */
 const lineOf = (page: Page) => readerOf(page).getByRole("button", { name: "Contents and more" });
@@ -114,7 +121,7 @@ test("the contents mark the chapter that is open, lead to another one, and Back 
   await page.goBack(); // closes the sheet
   await expect(contents).toHaveCount(0);
   await page.goBack(); // returns to the page
-  await expect.poll(() => wordsOn(page)).toBe(before);
+  await expectPlaceOf(page, before);
   await page.goBack(); // closes the book
   await expect(readerOf(page)).toHaveCount(0);
 });

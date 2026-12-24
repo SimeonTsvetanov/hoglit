@@ -37,6 +37,8 @@
   .layers-notes {
     --page-safe-left: var(--safe-left);
     --page-safe-right: var(--safe-right);
+    /* Where in a screen that has both pages the right one begins. `Layers` writes it. */
+    --right-page: 0px;
 
     /* Between two pages there is no rounded corner and no camera to keep away from. */
     &[data-page="left"] {
@@ -87,12 +89,24 @@
     background: none;
 
     /* One that fills the page, as a long list does, has the frame of a screen: nothing may shine through its words. */
-    &:has(.screen) {
-      background: var(--look-ground);
-    }
-
+    & .screen,
     & .stand-in {
       background: var(--look-ground);
+    }
+  }
+  .layers-page[data-screen^="sheet."] .screen {
+    animation: sheet-rise var(--look-time-sheet) var(--look-ease-sheet) both;
+  }
+  /* A sheet that is closed sinks (leaving-sheet.ts). */
+  .layers-page.layers-leaving {
+    overflow: hidden;
+    background: none;
+
+    & .screen {
+      background: var(--look-ground);
+    }
+    & :is(.sheet-panel, .screen) {
+      animation: sheet-sink var(--look-time-short) ease-in both;
     }
   }
   .part:focus {

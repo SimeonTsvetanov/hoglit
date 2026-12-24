@@ -11,6 +11,21 @@ export interface CurrentScreen {
   readonly isTop: boolean;
   /** Its heading, or the first button of an alert, gets the focus as soon as it is drawn. Of the screens that load at once, only one may take it. */
   readonly takesFocus: boolean;
+  /** Whether the window has two pages just now, wherever this screen stands. */
+  readonly hasTwoPages: boolean;
+  /** Missing on a screen that has one page. */
+  readonly spread?: Spread | undefined;
+}
+
+/** The two pages of a screen that has both, in CSS pixels. */
+export interface Spread {
+  /** How wide the left one is. */
+  readonly left: number;
+  /** How much lies between them: a hinge, or nothing. */
+  readonly between: number;
+  readonly right: number;
+  /** Whether something parts them, be it only a crease that is 0 wide. */
+  readonly hasHinge: boolean;
 }
 
 /** Filled by `Layers` around every screen. */
@@ -44,4 +59,22 @@ export function useCurrentScreen(): CurrentScreen {
  */
 export function useBookId(): string | undefined {
   return useCurrentScreen().bookId;
+}
+
+/**
+ * Returns how the two pages of this screen stand, or nothing when it has only one: on a phone, and beside a sheet. Only a screen
+ * of the layer `full` ever has two, and nothing it shows may lie between them when `hasHinge` is set.
+ */
+export function useSpread(): Spread | undefined {
+  return useCurrentScreen().spread;
+}
+
+/** Tells whether nothing lies over this screen: neither a sheet, beside it or above, nor an alert. */
+export function useIsTop(): boolean {
+  return useCurrentScreen().isTop;
+}
+
+/** Tells whether the window has two pages just now, wherever this screen stands. */
+export function useHasTwoPages(): boolean {
+  return useCurrentScreen().hasTwoPages;
 }

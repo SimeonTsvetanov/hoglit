@@ -17,6 +17,7 @@ export const featureLibrary = defineModule({
     "shell.import",
     "shell.layers",
     "shell.look",
+    "shell.motion",
     "shell.recorder",
     "shell.registry",
     "shell.words",

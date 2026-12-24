@@ -23,6 +23,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   arrival: () => true,
   book: (id) => ON_SHELF.test(id),
   companionName: () => true,
+  swappedPages: () => true,
   earlierGrowth: "counted",
   edition: (_id, { bookId }) => ON_SHELF.test(String(bookId)),
   fact: (_id, { what }) => what === "companion.renamed" || what === "look.changed",

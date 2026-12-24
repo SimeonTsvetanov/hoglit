@@ -6,7 +6,8 @@ export {
   NO_NEW_VERSION,
   type VersionMessages,
 } from "./app-versions.ts";
-export { useBookId } from "./current-screen.ts";
+export { type Spread, useBookId, useHasTwoPages, useIsTop, useSpread } from "./current-screen.ts";
+export { bookPage } from "./book-page.ts";
 export { LONGEST_PAUSE_MS } from "./double-tap.ts";
 export { needsBook } from "./feature.ts";
 export type {

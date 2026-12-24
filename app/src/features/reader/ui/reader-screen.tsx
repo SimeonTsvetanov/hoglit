@@ -10,14 +10,17 @@ import {
   Screen,
   useBookId,
   useFrame,
+  useSpread,
 } from "../../../shell/layers/index.ts";
 import { Button, type PageColour } from "../../../shell/look/index.ts";
+import { dropCover, openCover } from "../../../shell/motion/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { describePosition, type Position } from "../describe-position.ts";
 import { useOpenPage } from "../open-page.ts";
 import { useTapHint } from "../tap-hint.ts";
 import { useBook } from "../use-book.ts";
 import { useReading } from "../use-reading.ts";
+import { useTurnKeys } from "../use-turn-keys.ts";
 import { readerWords } from "../words.ts";
 import { LowerBar, UpperBar } from "./bars.tsx";
 import { QuietLine } from "./quiet-line.tsx";
@@ -54,15 +57,25 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
   const [hasBars, setHasBars] = useState(false);
   const { view, pageColour, box, turn, touch } = useReading(context, {
     bookId,
+    spread: useSpread(),
     onTouch: (where) => {
       hint.hide();
       // Whoever turns a page at the edge goes on reading, so the bars leave with that too.
       setHasBars(where === "middle" && !hasBars);
     },
   });
+  useTurnKeys(context, (way) => {
+    hint.hide();
+    setHasBars(false);
+    turn(way);
+  });
   const hint = useTapHint(context, view.state === "open");
   const book = useBook(context, bookId);
   const page = useOpenPage(bookId);
+  useEffect(() => {
+    if (view.state === "open") openCover();
+    if (view.state === "failed") dropCover();
+  }, [view.state]);
   if (view.state === "failed") return <NotOpened failure={view.failure} onTryAgain={onTryAgain} />;
   const isOpening = view.state === "opening";
   const position = page && describePosition(page.outline, page.shown, page.wordsPerMinute);

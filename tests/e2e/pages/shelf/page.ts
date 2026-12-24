@@ -12,6 +12,8 @@ import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
+import { createWebKeys } from "@app/platform/keys/web";
+import { keysPort } from "@app/platform/keys";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
@@ -48,6 +50,7 @@ const registry = startRegistry({
         return storedFiles.keep(file);
       },
     }),
+    keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],
   dormant: new Set(),

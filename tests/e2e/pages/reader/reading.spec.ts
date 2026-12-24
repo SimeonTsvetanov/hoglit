@@ -2,6 +2,7 @@
 import { readerOf, shelfOf, tapAt, waitOutDoubleTap } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import {
+  expectPlaceOf,
   openBook,
   openShelfWithBook,
   setHidden,
@@ -37,17 +38,13 @@ test("closed, killed and opened again, the book begins with the same sentence", 
   page,
 }) => {
   await openBook(page);
-  const words = await turnForward(page, 5);
+  const words = await turnForward(page, 4);
   await page.goBack();
   await expect(readerOf(page)).toHaveCount(0);
   await page.reload();
   await shelfOf(page).getByRole("button", { name: "Continue" }).click();
   await waitForPage(page);
-  // It begins with the sentence in which the page began, and goes on with the words of that page.
-  const again = await wordsOn(page);
-  const at = again.indexOf(words.slice(0, 40));
-  expect(at).toBeGreaterThanOrEqual(0);
-  expect(again.slice(0, at)).not.toMatch(/[.!?]”? /);
+  await expectPlaceOf(page, words);
 });
 
 test("a page that is loaded again while a book is open, as for a new version, comes back to the same sentence", async ({
@@ -57,7 +54,7 @@ test("a page that is loaded again while a book is open, as for a new version, co
   const words = await turnForward(page, 3);
   await page.reload(); // in the same moment, without a rest in which something could be saved late
   await waitForPage(page);
-  expect(await wordsOn(page)).toBe(words);
+  await expectPlaceOf(page, words);
 });
 
 test("a place that a full disk refused is said, and kept when the page is hidden", async ({

@@ -63,6 +63,12 @@
   }
 }
 
+@keyframes sheet-sink {
+  to {
+    transform: translateY(100%);
+  }
+}
+
 @keyframes sheet-rise {
   from {
     transform: translateY(100%);

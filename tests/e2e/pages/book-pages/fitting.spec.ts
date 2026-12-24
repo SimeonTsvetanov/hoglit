@@ -181,7 +181,7 @@ test("a picture is as high as the book wants, and never higher than a page", asy
 
 test("a table that was made smaller grows again with the window", async ({ page }) => {
   // Too wide for the narrow page and not for the wide one, whatever letters a browser has.
-  const table = `<table><tr>${"<td>c</td>".repeat(42)}</tr></table>`;
+  const table = `<table><tr>${"<td>c</td>".repeat(30)}</tr></table>`;
   await showChapter(page, chapterOf(table));
   const zoom = async () => (await zoomsOf(page, "table"))[0];
   expect(Number(await zoom())).toBeLessThan(1);

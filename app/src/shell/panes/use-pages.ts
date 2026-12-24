@@ -2,7 +2,14 @@
 import type { ModuleContext } from "@app/core/contracts";
 import { windowPort } from "@app/platform/window";
 import { useSyncExternalStore } from "react";
-import { divideIntoPages, type Pages } from "./pages.ts";
+import { divideIntoPages, isParted, type Pages } from "./pages.ts";
+
+/** The pages, and what lies between them. */
+interface PagesInWindow {
+  readonly pages: Pages;
+  /** Whether a hinge or a crease parts them. */
+  readonly hasHinge: boolean;
+}
 
 /**
  * Returns the pages of the window. The component draws again when they change.
@@ -12,9 +19,11 @@ import { divideIntoPages, type Pages } from "./pages.ts";
  * @param context - The context of `shell.panes`.
  *
  * @example
- * const pages = usePages(context.contextOf("shell.panes"));
+ * const { pages } = usePages(context.contextOf("shell.panes"));
  */
-export function usePages(context: ModuleContext): Pages {
+export function usePages(context: ModuleContext): PagesInWindow {
   const { subscribe, current } = context.bodyOf(windowPort);
-  return divideIntoPages(useSyncExternalStore(subscribe, current));
+  const shape = useSyncExternalStore(subscribe, current);
+  const pages = divideIntoPages(shape);
+  return { pages, hasHinge: isParted(shape, pages) };
 }

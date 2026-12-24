@@ -3,9 +3,6 @@ import type { PageRenderer } from "@app/core/contracts";
 
 /**
  * Shows a book in an element of the page.
- *
- * @remarks
- * One thing of the dress does not count yet: the gap between two pages comes with W1-43.
  */
 export const pageRenderer: PageRenderer<HTMLElement> = {
   open: (options) =>

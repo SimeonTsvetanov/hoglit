@@ -3,13 +3,16 @@
 // call us in there. A tap is told the same either way. A key reaches the window either way, but the host only from the frame.
 import type { PagesOptions } from "@app/core/contracts";
 import type { Paginator } from "../vendor/foliate-js/paginator.js";
+import { followFinger } from "./follow-finger.ts";
 import { followFocus } from "./follow-focus.ts";
+import type { PageSlide } from "./page-slide.ts";
 import { isDeaf, layVeil, type Veil } from "./veil.ts";
 
 /** Where the reader's hands are, and who wants to know. */
-interface InputPath extends Pick<PagesOptions<HTMLElement>, "host" | "onTap"> {
+interface InputPath extends Pick<PagesOptions<HTMLElement>, "host" | "onTap" | "onSwipe"> {
   /** The element around the frame: a tap on the margin beside the text lands on it. */
   readonly paginator: Paginator;
+  readonly slide: PageSlide;
 }
 
 /**
@@ -27,11 +30,12 @@ const ANSWERS_ITSELF = "summary";
 const STILL_A_TAP = 10;
 
 /**
- * Tells the app of each tap and key, for as long as the paginator is there.
+ * Tells the app of each tap, swipe and key, for as long as the paginator is there.
  *
  * @returns A function that listens over the text too, once its frame is there.
  */
-export function passOnInput({ paginator, host, onTap }: InputPath): (frame: Document) => void {
+export function passOnInput(path: InputPath): (frame: Document) => void {
+  const { paginator, host, onTap } = path;
   const answerTap: AnswerTap = (target, x) => {
     if (findAnswering(target) !== null) return;
     const { left, width } = host.getBoundingClientRect();
@@ -43,11 +47,15 @@ export function passOnInput({ paginator, host, onTap }: InputPath): (frame: Docu
   });
   return (frame) => {
     if (isDeaf(frame)) {
-      listenOnVeil(layVeil(frame), answerTap);
+      const veil = layVeil(frame);
+      listenOnVeil(veil, answerTap);
+      followFinger(veil.element, path, () => hasSelection(frame));
       followFocus(paginator, frame);
       return; // because all the rest arrives in our page: a drag meets the veil, and a tap on it leaves the focus here for the keys
     }
     listenInFrame(frame, answerTap);
+    followFinger(frame, path, () => hasSelection(frame));
+    followFinger(paginator, path, () => hasSelection(frame)); // on the margins around the text
     passOnKeys(frame, host);
     passOnDrags(frame, paginator);
   };

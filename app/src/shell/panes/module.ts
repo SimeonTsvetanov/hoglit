@@ -6,7 +6,7 @@ export const shellPanes = defineModule({
   id: "shell.panes",
   wave: 1,
   what: "One page or two, and where each stands in the window; the hinge between them, swapping the sides",
-  needs: ["platform.window"],
+  needs: ["platform.storage", "platform.window"],
   switchedOff: "never",
   emits: [],
   hears: {},

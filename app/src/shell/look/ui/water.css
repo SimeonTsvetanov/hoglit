@@ -49,7 +49,22 @@
     block-size: calc(2 * var(--water-wave));
   }
 
+  /* Slower than anything else of the look, and as still as the rest of it with less motion. It ends by itself: water that
+     never rests would cost battery all day. */
+  .water-far,
+  .water-near,
+  .water-light {
+    animation: water-sway calc(12 * var(--look-time-sheet)) ease-in-out;
+
+    /* Below an open book, or anything else that lies over it. */
+    [inert] & {
+      animation-play-state: paused;
+    }
+  }
+
   .water-far {
+    /* Against the near one. */
+    --water-way: -1;
     fill: var(--look-water-far);
     opacity: 0.6;
   }
@@ -69,5 +84,21 @@
 
   .water-glint {
     opacity: 0.6;
+  }
+}
+
+/* Each time less, until it is still. The lengths are those of the drawing, which is 800 wide and 48 high. */
+@keyframes water-sway {
+  15% {
+    transform: translate(calc(var(--water-way, 1) * 34px), 2px);
+  }
+  38% {
+    transform: translate(calc(var(--water-way, 1) * -24px), -1.5px);
+  }
+  62% {
+    transform: translate(calc(var(--water-way, 1) * 14px), 1px);
+  }
+  82% {
+    transform: translate(calc(var(--water-way, 1) * -6px), 0);
   }
 }

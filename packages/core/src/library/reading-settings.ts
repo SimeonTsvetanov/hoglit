@@ -75,11 +75,14 @@ function pick(
 export const settingsOfOneBook = (settings: ReadingSettings): ReadingSettings =>
   pick(settings, FOR_ONE_BOOK);
 
-/** Returns settings after a new choice. What the choice does not name stays. */
-export const changeSettings = (
+/** Returns settings after a new choice. What the choice does not name stays; `undefined` takes a field back to the app's own. */
+export function changeSettings(
   before: ReadingSettings | undefined,
   change: ReadingSettings,
-): ReadingSettings => ({ ...pick(before ?? {}, ALL), ...pick(change, ALL) });
+): ReadingSettings {
+  const untouched = ALL.filter((name) => !Object.hasOwn(change, name));
+  return { ...pick(before ?? {}, untouched), ...pick(change, ALL) };
+}
 
 const ALL = [...FOR_ONE_BOOK, ...FOR_EVERY_BOOK] as const;
 

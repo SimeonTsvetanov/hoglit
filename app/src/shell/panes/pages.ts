@@ -10,6 +10,10 @@ export interface PageSpan {
 /** The pages of the window, from left to right. */
 export type Pages = readonly [PageSpan] | readonly [PageSpan, PageSpan];
 
+/** Tells whether a hinge or a crease lies between two pages: then no line of a text may cross their middle. */
+export const isParted = ({ hinge }: WindowShape, pages: Pages): boolean =>
+  hinge?.runs === "down" && pages.length === 2;
+
 /**
  * How wide a page may be. Every screen is drawn for one page, so nothing is checked below 320 or above 800; only a `full`
  * screen gets both pages, and divides them itself.

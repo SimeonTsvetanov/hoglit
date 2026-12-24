@@ -10,6 +10,8 @@ import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
+import { createWebKeys } from "@app/platform/keys/web";
+import { keysPort } from "@app/platform/keys";
 import { DORMANT } from "../../../../app/src/dormant.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
@@ -83,6 +85,7 @@ const registry = startRegistry({
     storagePort.bind(storage),
     eraserPort.bind(storage),
     storedFilesPort.bind(createMemoryFiles()),
+    keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],
   dormant: DORMANT,

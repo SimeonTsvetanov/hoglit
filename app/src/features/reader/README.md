@@ -26,8 +26,8 @@ None: a reader cannot be without it. When the engine of a book is off, the scree
 The way of a book: `open-for-reading.ts` opens the pages, `read-open-book.ts` turns them, `keep-place.ts` writes the place,
 `record-session.ts` sends the ends, `reading.ts` holds it from first to last, `read-in-dress.ts` dresses it, `ui/` draws it.
 **A sheet over the page** asks `useOpenPage` (`open-page.ts`) where the reader is, and goes to a place with its `goTo`: Back then
-returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch or key** calls
-`touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`.
+returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch** calls
+`touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`. **Keys:** `use-turn-keys.ts`. **Two pages:** `spread.ts`, chosen in `ui/wide-rows.tsx`; off the hinge: `[data-hinge]`.
 **How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**
 `reading-fonts.ts`, each with a line in `app/vite.config.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
 letters. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in

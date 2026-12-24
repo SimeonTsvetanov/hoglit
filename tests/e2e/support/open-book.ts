@@ -62,7 +62,10 @@ export async function readShownWords(page: Page): Promise<string> {
 function listWordsInOpening(): string {
   const around = window.frameElement?.getBoundingClientRect();
   const opening = window.frameElement?.parentElement?.parentElement?.getBoundingClientRect();
-  if (around === undefined || opening === undefined) return "";
+  const strip = window.frameElement?.parentElement;
+  if (around === undefined || opening === undefined || strip == null) return "";
+  // A page that has just turned still slides in: what is asked is where it comes to stand.
+  const slide = new DOMMatrix(getComputedStyle(strip).transform).m41;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   const words: string[] = [];
@@ -72,7 +75,7 @@ function listWordsInOpening(): string {
       range.setStart(node, index);
       range.setEnd(node, index + word.length);
       const box = [...range.getClientRects()].find(({ width }) => width > 0);
-      const middle = box && around.left + box.left + box.width / 2;
+      const middle = box && around.left - slide + box.left + box.width / 2;
       if (middle !== undefined && middle >= opening.left && middle < opening.right) {
         words.push(word);
       }

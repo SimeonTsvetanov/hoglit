@@ -1,14 +1,15 @@
 // Draws the open screens on the pages of the window.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { CSSProperties, ReactNode } from "react";
-import { type Pages, usePages } from "../../panes/index.ts";
+import { type Pages, useIsSwapped, usePages } from "../../panes/index.ts";
 import { type AppModule, useRunningModules } from "../../registry/index.ts";
 import { useOpenScreens } from "../address.ts";
 import type { NewVersion } from "../app-versions.ts";
-import { CurrentScreenContext } from "../current-screen.ts";
+import { type CurrentScreen, CurrentScreenContext, type Spread } from "../current-screen.ts";
 import { useDoubleTapGuard } from "../double-tap.ts";
 import { needsBook, type ScreenName } from "../feature.ts";
-import { layerOf, layOutScreens, type ScreenPage } from "../lay-out-screens.ts";
+import { letSheetSink } from "../leaving-sheet.ts";
+import { layerOf, layOutScreens, pageOfNotes, type ScreenPage } from "../lay-out-screens.ts";
 import { keyOf, type OpenScreen } from "../open-screen.ts";
 import { findScreen, HOME_SCREENS } from "../screen-list.ts";
 import { useScreenFocus } from "../use-screen-focus.ts";
@@ -16,16 +17,32 @@ import { ShellNotes } from "./shell-notes.tsx";
 import { Part } from "./part.tsx";
 import { FailedScreen, LoadingScreen } from "./screen-stand-ins.tsx";
 
+/** Where a screen stands, and where in a screen that has both pages the right one begins, for its style files. */
+interface Place extends CSSProperties {
+  readonly "--right-page": string;
+}
+
 /** Says where a page stands. The hinge is measured from the left in every language, and so is this. */
-function placeOf(page: ScreenPage, [first, last = first]: Pages): CSSProperties {
+function placeOf(page: ScreenPage, [first, last = first]: Pages): Place {
   const from = page === "right" ? last : first;
   const to = page === "left" ? first : last;
-  return { left: from.start, width: to.start + to.width - from.start };
+  return {
+    left: from.start,
+    width: to.start + to.width - from.start,
+    "--right-page": `${String(last.start - first.start)}px`,
+  };
 }
 
 /** Says where on its page the stand-in of a screen stands: on the right one of a screen that has both. */
 function placeOfStandIn(page: ScreenPage, [first, last = first]: Pages): CSSProperties {
   return { marginLeft: page === "both" ? last.start - first.start : 0 };
+}
+
+/** Says how a screen that has both pages is divided. */
+function spreadOf(page: ScreenPage, [first, last]: Pages, hasHinge: boolean): Spread | undefined {
+  if (page !== "both" || last === undefined) return undefined;
+  const between = last.start - (first.start + first.width);
+  return { left: first.width, between, right: last.width, hasHinge };
 }
 
 /** Lists the home screens and what is open over them, without what has no module any more. */
@@ -48,15 +65,16 @@ interface LayersProps {
 
 /** Draws the home screens, what is open over them, and above all of it what the reader has to be told. */
 export function Layers({ context, failures, newVersion }: LayersProps): ReactNode {
-  const pages = usePages(context.contextOf("shell.panes"));
+  const { pages, hasHinge } = usePages(context.contextOf("shell.panes"));
+  const isSwapped = useIsSwapped();
   const running = useRunningModules();
   const open = useOpenScreens();
-  const shown = layOutScreens(listDrawn(open.screens, running), pages.length);
+  const shown = layOutScreens(listDrawn(open.screens, running), pages.length, isSwapped);
   const { returnFocus, ...focusProps } = useScreenFocus(shown, open.newest);
   const guardedPresses = useDoubleTapGuard();
   const top = shown.at(-1)?.name;
   const newest = shown.find(({ name }) => name === open.newest)?.name ?? top;
-  const notesPage = pages.length === 1 ? "only" : "right";
+  const notesPage = pageOfNotes(pages.length, isSwapped);
   return (
     <div className="layers" {...guardedPresses}>
       <ShellNotes
@@ -69,36 +87,62 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
         returnFocus={returnFocus}
       />
       <main className="layers-pages" data-pages={pages.length} {...focusProps}>
-        {shown.map(({ name, bookId, page, isCovered }) => {
-          const found = findScreen(name, running);
-          const standInPlace = placeOfStandIn(page, pages);
-          return (
-            // A key of its own and no parent per page: a screen that changes its page when a Fold closes stays the same
-            // element, with its scrolling, its focus and what was typed into it. For another book it is a new one: nothing
-            // that belongs to the one before may stay behind.
-            <div
-              key={keyOf({ name, bookId })}
-              className="layers-page"
-              data-screen={name}
-              data-page={page}
-              inert={isCovered}
-              style={placeOf(page, pages)}
-            >
-              <CurrentScreenContext
-                value={{ name, bookId, isTop: name === top, takesFocus: name === newest }}
-              >
-                {found && (
-                  <Part
-                    {...found}
-                    whileLoading={<LoadingScreen place={standInPlace} />}
-                    frameNote={(note) => <FailedScreen place={standInPlace}>{note}</FailedScreen>}
-                  />
-                )}
-              </CurrentScreenContext>
-            </div>
-          );
-        })}
+        {shown.map((screen) => (
+          // A key of its own and no parent per page: a screen that changes its page when a Fold closes stays the same
+          // element, with its scrolling, its focus and what was typed into it. For another book it is a new one: nothing
+          // that belongs to the one before may stay behind.
+          <ScreenOnPage
+            key={keyOf(screen)}
+            screen={screen}
+            pages={pages}
+            hasHinge={hasHinge}
+            isTop={screen.name === top}
+            takesFocus={screen.name === newest}
+          />
+        ))}
       </main>
+    </div>
+  );
+}
+
+interface ScreenOnPageProps extends Pick<CurrentScreen, "isTop" | "takesFocus"> {
+  readonly screen: ReturnType<typeof layOutScreens>[number];
+  readonly pages: Pages;
+  readonly hasHinge: boolean;
+}
+
+/** Draws one screen where it stands in the window, and tells its parts what they can ask for (current-screen.ts). */
+function ScreenOnPage({
+  screen: { name, bookId, page, isCovered },
+  pages,
+  hasHinge,
+  isTop,
+  takesFocus,
+}: ScreenOnPageProps): ReactNode {
+  const found = findScreen(name, useRunningModules());
+  const standInPlace = placeOfStandIn(page, pages);
+  const spread = spreadOf(page, pages, hasHinge);
+  return (
+    <div
+      ref={layerOf(name) === "sheet" ? letSheetSink : undefined}
+      className="layers-page"
+      data-screen={name}
+      data-page={page}
+      data-hinge={spread?.hasHinge}
+      inert={isCovered}
+      style={placeOf(page, pages)}
+    >
+      <CurrentScreenContext
+        value={{ name, bookId, isTop, takesFocus, hasTwoPages: pages.length === 2, spread }}
+      >
+        {found && (
+          <Part
+            {...found}
+            whileLoading={<LoadingScreen place={standInPlace} />}
+            frameNote={(note) => <FailedScreen place={standInPlace}>{note}</FailedScreen>}
+          />
+        )}
+      </CurrentScreenContext>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
 import { addLoadAgain } from "./build/load-again.ts";
 import { addStartNote } from "./build/start-note.ts";
+import { leaveOutZipPasswords } from "./build/zip-passwords.ts";
 import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
@@ -45,6 +46,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
   },
   plugins: [
+    leaveOutZipPasswords(),
     addPrivacyPages(),
     addNotKeptNote(),
     addStartNote(),

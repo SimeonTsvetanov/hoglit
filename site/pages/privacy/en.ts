@@ -15,7 +15,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     firstRun: "That you have finished the first screen, so that it does not come back every time.",
     hint: "Which hints have been shown, so that they do not come back.",
     readingSettings:
-      "How you want the pages of your books to look: colour, size, spacing, margins and whether a book's own style is used, for you and for each book you open.",
+      "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side and whether a book's own style is used, for you and for each book you open.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
     edition:
@@ -37,6 +37,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date.",
     companionName: "The name that you have given the hedgehog.",
     look: "The look you choose for the app, and a copy of that one word, so that it is there from the first moment.",
+    swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
     "The files of your books, exactly as you added them, and the pictures of their covers.",

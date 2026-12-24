@@ -201,7 +201,7 @@ test("our page lies over a frame that hears nothing, and only over such a one", 
     page.evaluate(() => {
       const { hearsUs, touchedAt } = window.bookPages;
       const { ariaHidden, role, tabIndex, ownerDocument, textContent } = touchedAt(
-        300,
+        500,
         300,
       ) as HTMLElement; // because no point of these pages is a drawing
       const isVeil = ownerDocument === document;

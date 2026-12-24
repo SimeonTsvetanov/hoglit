@@ -15,6 +15,8 @@ import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
+import { createWebKeys } from "@app/platform/keys/web";
+import { keysPort } from "@app/platform/keys";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
 import { UNSHOWN_BOOK } from "../../../../app/src/features/reader/index.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
@@ -76,6 +78,7 @@ const registry = startRegistry({
         return files.open(fingerprint);
       },
     }),
+    keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],
   dormant: new Set(MODULES.map(({ id }) => id).filter((id) => id === off)),
@@ -127,6 +130,11 @@ const readerPage = {
   shownWords,
   /** Returns where each word of the page stands: nothing that comes over the page may move one. */
   shownPlaces: () => (frame === undefined ? [] : listShownPlaces(frame)),
+  /** Returns how far beside its place the page is seen now, in pixels: a finger drags it, or it slides in. */
+  pageShift: () => {
+    const strip = frame?.defaultView?.frameElement?.parentElement;
+    return strip == null ? 0 : new DOMMatrix(getComputedStyle(strip).transform).m41;
+  },
   /** Tells whether this build has a screen. */
   hasScreen: (name: ScreenName) => listScreens(MODULES).includes(name),
   /** Returns what a screen reader says when it comes to the page in the frame. */

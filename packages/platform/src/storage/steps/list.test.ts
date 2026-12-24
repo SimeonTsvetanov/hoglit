@@ -22,6 +22,7 @@ import copy011 from "./011-hint.json";
 import copy012 from "./012-reading-settings.json";
 import copy013 from "./013-companion-name.json";
 import copy014 from "./014-look.json";
+import copy015 from "./015-swapped-pages.json";
 import { STORAGE_STEPS } from "./list.ts";
 
 /** What the app held after each step, in the order of the steps. A new step adds its copy here. */
@@ -40,6 +41,7 @@ const SAVED_COPIES: readonly SavedCopy[] = [
   copy012,
   copy013,
   copy014,
+  copy015,
 ];
 
 /** The kinds that a step creates or changes. */

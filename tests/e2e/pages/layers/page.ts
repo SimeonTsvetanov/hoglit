@@ -10,6 +10,8 @@ import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
+import { createWebKeys } from "@app/platform/keys/web";
+import { keysPort } from "@app/platform/keys";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { ARRIVAL } from "../../../../app/src/shell/import/index.ts";
 import {
@@ -39,6 +41,7 @@ const registry = startRegistry({
     filesPort.bind(createWebFiles()),
     storagePort.bind(storage),
     storedFilesPort.bind(createMemoryFiles()),
+    keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],
   dormant: new Set(),

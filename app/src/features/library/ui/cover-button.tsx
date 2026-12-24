@@ -1,7 +1,7 @@
 // The cover as a button that opens the book.
 import type { ReactNode } from "react";
 import { fullNameOf, type ShelfBook } from "../arrange-shelf.ts";
-import { openBook } from "../open-book.ts";
+import { coverId, openBook } from "../open-book.ts";
 import "./cover-button.css";
 
 interface CoverButtonProps {
@@ -21,7 +21,7 @@ export function CoverButton({ book, canOpen, children }: CoverButtonProps): Reac
       type="button"
       className="library-cover-button"
       // A book that was read moves to the top of the shelf, and there the focus finds its cover again (use-screen-focus.ts).
-      id={`cover-${id}`}
+      id={coverId(id)}
       aria-label={fullNameOf(book)}
       onClick={() => {
         openBook(id);

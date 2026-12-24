@@ -16,6 +16,7 @@ export function startInMemory({
   disk = createMemoryDisk(),
 }: MemoryDevice): Promise<StartedApp> {
   return startApp({
+    keys: { listen: () => () => undefined },
     storage: createMemoryStorage({ cells }),
     storedFiles: createMemoryFiles({ disk }),
     files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },

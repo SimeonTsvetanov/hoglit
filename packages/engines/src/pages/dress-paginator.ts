@@ -1,7 +1,7 @@
 // Tells the copied paginator how the pages look: its settings, the margins and the styles.
 import type { PageDress, PagesOptions } from "@app/core/contracts";
 import type { Paginator, PaginatorSection } from "../vendor/foliate-js/paginator.js";
-import { gapFor } from "./page-margins.ts";
+import { roomFor } from "./page-margins.ts";
 import { styleOfPages } from "./page-styles.ts";
 
 /**
@@ -33,10 +33,13 @@ export function dressUp(paginator: Paginator, dress: PageDress): void {
   paginator.setStyles(styleOfPages(dress));
 }
 
-/** Sets the space beside the text. Before each layout anew, because the engine takes it as a share of its width. */
-export function setMargins(paginator: Paginator, { margins }: PageDress): void {
+/** Sets the space beside the text. Before each layout anew, because it hangs on the width of the engine. */
+export function setMargins(paginator: Paginator, dress: PageDress): void {
   const { width } = paginator.getBoundingClientRect();
-  if (width > 0) paginator.setAttribute("gap", `${gapFor(width, margins).toFixed(4)}%`);
+  if (width === 0) return;
+  const { gap, page } = roomFor(width, dress);
+  paginator.setAttribute("gap", `${gap.toFixed(4)}%`);
+  paginator.setAttribute("max-inline-size", `${page.toFixed(4)}px`);
 }
 
 /** Lays the text out once more when its font could not be measured at once. */

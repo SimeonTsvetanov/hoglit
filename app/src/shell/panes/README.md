@@ -6,8 +6,8 @@ Decides whether the window holds one page or two, and where each stands. A scree
 screen gets both pages at once, and divides them itself.
 
 ## Its door
-`app/src/shell/panes/index.ts`: `usePages`, for `shell.layers` only; `Pages`, in CSS pixels from the left edge; the
-manifest `shellPanes`.
+`app/src/shell/panes/index.ts`: `usePages`, for `shell.layers` only; `Pages`, in CSS pixels from the left edge;
+`useIsSwapped`, `swapPages` and, for the start, `readSides`: the two sides changed; `SWAPPED_PAGES`, the kind behind it, for the documents; the manifest `shellPanes`.
 
 | Window | Pages |
 |---|---|
@@ -21,7 +21,7 @@ Which screen stands on which page is decided in `shell.layers`, from the layer o
 Nothing. It asks `platform.window` for the shape and draws again when that changes.
 
 ## Data it owns
-None yet. Swapping the two sides, for left-handed readers, comes in wave 1 and will be kept in the storage.
+`swappedPages`, the kind `SWAPPED_PAGES`: whether the two sides are changed, one record for the whole app.
 
 ## Switches
 None: every screen needs a page.

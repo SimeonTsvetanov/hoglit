@@ -1,8 +1,8 @@
 # Our changes to foliate-js
 
-Twenty-two changes in 46 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
-`docs/adr/002-how-a-page-of-a-book-is-shown.md`. The other six came with W1-19: `one-frame`, `width-before-count`,
-`fit-before-count`, `height-of-a-picture`, `page-of-a-box` and `no-swipe`. Each change has a name, a reason, and what it takes
+Twenty-three changes in 49 places. W1-02 tried fifteen on a real phone; the numbers behind them stand in
+`docs/adr/002-how-a-page-of-a-book-is-shown.md`. Six came with W1-19: `one-frame`, `width-before-count`,
+`fit-before-count`, `height-of-a-picture`, `page-of-a-box` and `no-swipe`; `margins-by-us` came with W1-43. Each change has a name, a reason, and what it takes
 away (`-`) and puts in (`+`). `pnpm copied:write` makes them from top to bottom in the untouched files of `original/`, and
 writes the result beside this document. A test fails when a file there is anything else.
 
@@ -398,6 +398,37 @@ And it is used:
              case 'max-column-count':
 +            case 'max-column-count-portrait':
                  this.#top.style.setProperty('--_' + name, value)
+```
+
+### margins-by-us
+
+The engine kept half of the `gap` free on each side of its pages, and then as much again inside of them. So the space between
+two pages was as wide as the margins beside them, a hinge between them took twice its width from the text, and a page that
+slides was cut off beside the text and not at the edge of the window. Now its pages begin at the edge:
+
+```diff
+             grid-template-columns:
+-                minmax(var(--_half-gap), 1fr)
++                minmax(0, 1fr)
+                 var(--_half-gap)
+```
+
+And they end there:
+
+```diff
+                 var(--_half-gap)
+-                minmax(var(--_half-gap), 1fr);
++                minmax(0, 1fr);
+```
+
+`page-margins.ts` sets the widest page together with the gap, before each layout. The engine began a layout of its own then:
+
+```diff
+             case 'max-inline-size':
+-                // needs explicit `render()` as it doesn't necessarily resize
+                 this.#top.style.setProperty('--_' + name, value)
+-                this.render()
+                 break
 ```
 
 ### only-a-swipe-snaps

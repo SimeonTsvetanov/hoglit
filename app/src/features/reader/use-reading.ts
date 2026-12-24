@@ -1,6 +1,14 @@
 // The reading of a book, for the component that shows it.
 import type { ModuleContext, TurnWay } from "@app/core/contracts";
-import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { Spread } from "../../shell/layers/index.ts";
 import { type PageColour, pageColourFor } from "../../shell/look/index.ts";
 import { type DressedReading, readInDress } from "./read-in-dress.ts";
 import type { ReadingView } from "./reading.ts";
@@ -18,9 +26,11 @@ interface ReadingInUse {
   readonly touch: () => void;
 }
 
-/** Which book, and who hears of the taps on its pages. */
+/** Which book, on what, and who hears of the taps on its pages. */
 interface UseReadingOptions {
   readonly bookId: string;
+  /** The two pages of the window, when the screen has both. */
+  readonly spread: Spread | undefined;
   readonly onTouch: (where: "edge" | "middle") => void;
 }
 
@@ -30,13 +40,16 @@ interface UseReadingOptions {
  */
 export function useReading(
   context: ModuleContext,
-  { bookId, onTouch }: UseReadingOptions,
+  { bookId, spread, onTouch }: UseReadingOptions,
 ): ReadingInUse {
   const box = useRef<HTMLDivElement>(null);
   const current = useRef<DressedReading>(undefined);
   const [view, setView] = useState<ReadingView>({ state: "opening" });
   const [pageColour, setPageColour] = useState(() => pageColourFor(undefined));
   const tellTouch = useEffectEvent(onTouch);
+  const standOnSpread = useEffectEvent((reading: DressedReading) => {
+    reading.stand(spread);
+  });
   useEffect(() => {
     if (box.current === null) return;
     const teller = tellOpenPage(context, bookId, (to) => reading.jump(to));
@@ -49,11 +62,17 @@ export function useReading(
       },
     });
     current.current = reading;
+    standOnSpread(reading);
     return () => {
       teller.close();
       reading.close();
     };
   }, [context, bookId]);
+  // Before the browser draws, or the text would be laid out for the new window in the old way first.
+  const { left, between, right, hasHinge } = spread ?? {};
+  useLayoutEffect(() => {
+    if (current.current !== undefined) standOnSpread(current.current);
+  }, [left, between, right, hasHinge]);
   return {
     view,
     pageColour,

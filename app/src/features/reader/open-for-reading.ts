@@ -30,7 +30,10 @@ export interface OpenedBook extends Pick<KeptBook, "edition"> {
 }
 
 /** Where the pages go and how they look. */
-type OpeningOptions = Pick<PagesOptions<HTMLElement>, "host" | "dress" | "onTap">;
+type OpeningOptions = Pick<
+  PagesOptions<HTMLElement>,
+  "host" | "dress" | "onTap" | "onSwipe" | "slideMs"
+>;
 
 /**
  * Opens a book at the place where the reader was, or at its beginning.

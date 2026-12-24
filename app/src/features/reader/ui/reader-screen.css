@@ -36,6 +36,12 @@
     padding: var(--page-safe-top) var(--page-safe-right) 0 var(--page-safe-left);
   }
 
+  /* The middle of two pages of text is that of the window, whatever camera one side keeps away from. */
+  .reader-pages:has(> [data-columns="2"]) {
+    --reader-side: max(var(--page-safe-left), var(--page-safe-right));
+    padding-inline: var(--reader-side);
+  }
+
   /* The colours of a page: page-dress.ts reads them here. They come from its `data-page-colour`. */
   .reader-host {
     block-size: 100%;
@@ -60,6 +66,26 @@
     margin: 0 calc(var(--page-safe-right) + var(--space-3)) 0
       calc(var(--page-safe-left) + var(--space-3));
     overflow-y: auto;
+  }
+
+  /* Nothing with words lies on a hinge: it stands on the right page, and there the words are not cut. */
+  [data-hinge="true"] > .part > .reader {
+    & .reader-bar {
+      left: calc(var(--right-page) + var(--reader-bar-edge));
+    }
+    & .reader-opening {
+      left: calc(var(--right-page) + var(--space-5));
+    }
+    & > .layers-note {
+      margin-left: calc(var(--right-page) + var(--space-3));
+    }
+    /* The middle band lies on both pages, and more of it on the right one. */
+    & .reader-band:nth-of-type(3) {
+      padding-left: calc(var(--right-page) - 25cqi);
+    }
+    & .reader-line-name {
+      margin-left: auto;
+    }
   }
 }
 

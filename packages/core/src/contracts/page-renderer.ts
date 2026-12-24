@@ -36,7 +36,10 @@ export interface PageDress {
   readonly paperColour: string;
   /** Whether the styles of the book are used too. */
   readonly usesPublisherStyle: boolean;
-  /** How many pages stand side by side, and the space between two, in CSS pixels: at least as wide as a hinge there. */
+  /**
+   * How many pages stand side by side, and the space between two, in CSS pixels: as wide as a hinge there. The margins come on
+   * top of it, and the middle of `host` lies in the middle of that space.
+   */
   readonly columns: { readonly count: 1 | 2; readonly gap: number };
 }
 
@@ -72,6 +75,16 @@ export interface PagesOptions<Host> {
   readonly dress: PageDress;
   /** Hears of a tap that belongs to the reading screen: where it was, from 0 at the left edge of `host` to 1 at the right. */
   readonly onTap: (across: number) => void;
+  /**
+   * Hears of a finger that has pushed the page aside, and answers it with {@link OpenPages.turn}. Without it a finger that is
+   * dragged moves nothing.
+   */
+  readonly onSwipe?: ((way: TurnWay) => void) | undefined;
+  /**
+   * Says before each turn how long it may be seen, in milliseconds. 0, or nobody to ask: the new page stands there at once. It
+   * can be read and turned at once either way.
+   */
+  readonly slideMs?: (() => number) | undefined;
 }
 
 /**

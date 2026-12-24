@@ -26,6 +26,7 @@ const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture:
 const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
 /** The bodies that a test about the storage does not look at. */
 const OTHER_BODIES = {
+  keys: { listen: () => () => undefined },
   files: { pick: () => Promise.resolve([]), receiveWith: () => () => undefined },
   storedFiles: createMemoryFiles(),
   window: WINDOW,

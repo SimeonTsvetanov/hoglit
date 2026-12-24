@@ -54,5 +54,13 @@
   "ownStyle.on": "Yes",
   "ownStyle.off": "No",
   "error.FONT_NOT_LOADED.sentence": "This font is not on your device yet, so the page keeps its letters.",
-  "error.FONT_NOT_LOADED.nextStep": "Check the connection and choose the font again."
+  "error.FONT_NOT_LOADED.nextStep": "Check the connection and choose the font again.",
+  "wide.note": "For a wide window: a tablet, an open foldable phone or a computer.",
+  "wide.columns": "Pages side by side",
+  "wide.automatic": "Automatic",
+  "wide.one": "One",
+  "wide.two": "Two",
+  "wide.side": "Contents and settings",
+  "wide.left": "On the left",
+  "wide.right": "On the right"
 }

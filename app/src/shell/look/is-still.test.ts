@@ -1,6 +1,6 @@
 // The rule alone. That less motion really sets the value to 0 is shown in a browser: tests/e2e/shipped/look.spec.ts.
 import { describe, expect, it, vi } from "vitest";
-import { isStill } from "./is-still.ts";
+import { isStill, shortTime } from "./is-still.ts";
 
 describe("isStill", () => {
   it.each([
@@ -16,5 +16,6 @@ describe("isStill", () => {
       getPropertyValue: (name: string) => (name === "--look-time-short" ? time : "1ms"),
     }));
     expect(isStill()).toBe(expected);
+    expect(shortTime()).toBe(expected ? 0 : 260);
   });
 });

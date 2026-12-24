@@ -8,6 +8,7 @@ import type { StorageBody } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { createWebWindow } from "@app/platform/window/web";
+import { createWebKeys } from "@app/platform/keys/web";
 import { MODULES } from "../../../../app/src/modules.ts";
 import type { SwitchStates } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
@@ -51,6 +52,7 @@ await showApp(
       files: createWebFiles(),
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,
+      keys: createWebKeys(),
       window: createWebWindow(),
     },
     { dormant: new Set(), hasPro: true, ...(off === null ? {} : switchOff(off)) },

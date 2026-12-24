@@ -5,11 +5,13 @@ Moves what a style file cannot move by itself: a spring, water, a flight from on
 shares one frame loop, which stops with the last movement; an app at rest asks for no frame.
 
 ## Its door
-`app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it; the
-manifest `shellMotion`.
+`app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it.
+`liftCover` (from the shelf), `openCover` and `dropCover` (from the reader): the cover that grows into the page and swings
+open (`flight.ts`); `FlightTarget`, where it lands. The manifest `shellMotion`.
 
 **What the style files can move stays there:** a press, a colour, a sheet that slides in, with the times of the look
-(`--look-time-short`, `--look-time-sheet`). The browser moves those without our code.
+(`--look-time-short`, `--look-time-sheet`). The browser moves those without our code, and
+the cover too: `flight.ts` only says from where to where.
 
 ## Hears and sends
 Nothing. Whoever starts a movement also stops it, when its screen closes.

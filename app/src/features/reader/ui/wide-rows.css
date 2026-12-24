@@ -1,0 +1,23 @@
+/* The lines for a wide window (wide-rows.tsx, choice-row.tsx), and the section "Reading" of Settings (reading-section.tsx). */
+@layer components {
+  .reader-choice {
+    display: grid;
+    /* No wider than the page, however large the letters are. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .reader-choice-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+
+    /* As wide as its word at least: "Автоматично" is three times as long as "Две". */
+    & > .button {
+      flex: 1 0 auto;
+      max-inline-size: 100%;
+      padding-inline: var(--space-3);
+      overflow-wrap: anywhere;
+    }
+  }
+}

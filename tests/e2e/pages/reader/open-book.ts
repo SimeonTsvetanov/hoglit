@@ -34,6 +34,19 @@ export async function waitForPage(page: Page): Promise<void> {
   await expect.poll(() => wordsOn(page)).not.toBe("");
 }
 
+/**
+ * Waits until the page has the place on which these words began. A page that is laid out anew begins with the sentence in
+ * which the old one began, so some words can stand before them, but no end of a sentence. How far it goes depends on the font.
+ */
+export const expectPlaceOf = (page: Page, words: string): Promise<void> =>
+  expect
+    .poll(async () => {
+      const now = await wordsOn(page);
+      const at = now.indexOf(words.slice(0, 20));
+      return at === -1 ? "another page" : now.slice(0, at);
+    })
+    .not.toMatch(/another page|[.!?]”? [“A-Z]/);
+
 /** Returns the words of the book that can be read now. */
 export const wordsOn = (page: Page): Promise<string> =>
   page.evaluate(() => window.readerPage.shownWords());

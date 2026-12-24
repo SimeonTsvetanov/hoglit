@@ -21,6 +21,8 @@ const PAGE_OF: Readonly<Record<ScreenLayer, Exclude<ScreenPage, "only">>> = {
   alert: "right",
 };
 
+const OTHER_SIDE = { left: "right", right: "left", both: "both" } as const;
+
 /** Reads the layer from the name of a screen. */
 export function layerOf(name: ScreenName): ScreenLayer {
   return name.slice(0, name.indexOf(".")) as ScreenLayer; // because a name begins with its layer
@@ -39,16 +41,19 @@ export function sortByLayer(screens: readonly OpenScreen[]): readonly OpenScreen
  * An alert stands on one page and covers both: nothing else can be used before it is answered.
  *
  * @param screens - From bottom to top: the home screens, then the open ones as `sortByLayer` gives them.
+ * @param isSwapped - Whether the reader has changed the two sides.
  */
 export function layOutScreens(
   screens: readonly OpenScreen[],
   pageCount: 1 | 2,
+  isSwapped = false,
 ): readonly ShownScreen[] {
   const hasSheet = screens.some(({ name }) => layerOf(name) === "sheet");
   const pageOf = ({ name }: OpenScreen): ScreenPage => {
     if (pageCount === 1) return "only";
     const page = PAGE_OF[layerOf(name)];
-    return page === "both" && hasSheet ? "left" : page;
+    const side = page === "both" && hasSheet ? "left" : page;
+    return isSwapped ? OTHER_SIDE[side] : side;
   };
   return screens.map((screen, index) => {
     const page = pageOf(screen);
@@ -60,4 +65,10 @@ export function layOutScreens(
       (page === "both" ? isTaken("left") && isTaken("right") : isTaken(page));
     return { ...screen, page, isCovered };
   });
+}
+
+/** Says on which page the notes above the screens stand: on that of the sheets. */
+export function pageOfNotes(pageCount: 1 | 2, isSwapped: boolean): "only" | "left" | "right" {
+  if (pageCount === 1) return "only";
+  return isSwapped ? "left" : "right";
 }

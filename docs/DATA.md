@@ -201,6 +201,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `appVersion` | always | `{"type":"string","minLength":1}` |
 | `continues` | may be missing | `{"type":"string","minLength":1}` |
 
+## `swappedPages`
+
+`SWAPPED_PAGES` of `shell.panes`, version 15 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `isSwapped` | always | `{"type":"boolean"}` |
+
 ## `unshownBook`
 
 `UNSHOWN_BOOK` of `feature.reader`, version 10 · a record: only the latest state is kept

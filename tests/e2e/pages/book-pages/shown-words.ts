@@ -16,7 +16,8 @@ export const listShownWords = (frame: Document): readonly string[] =>
  * over the page.
  */
 export const listShownPlaces = (frame: Document): readonly string[] =>
-  listShown(frame).map(({ place }) => place.map(Math.round).join());
+  // Not from the half: while a page slides in, the browser says 148.49999 for 148.5.
+  listShown(frame).map(({ place }) => place.map((length) => Math.round(length - 0.01)).join());
 
 /** Lists the words on the page now, each with its left upper corner in the window. */
 function listShown(
@@ -25,8 +26,11 @@ function listShown(
   const element = frame.defaultView?.frameElement;
   // The engine moves the frame, which is as wide as all pages, under an opening as wide as one: two boxes further out.
   const opening = element?.parentElement?.parentElement?.getBoundingClientRect();
-  if (element == null || opening === undefined) return []; // the frame is gone
-  const around = element.getBoundingClientRect();
+  if (element?.parentElement == null || opening === undefined) return []; // the frame is gone
+  // A page that has just turned still slides in. It has turned already: what is asked is where it comes to stand.
+  const slide = new DOMMatrix(getComputedStyle(element.parentElement).transform);
+  const { left: x0, top: y0 } = element.getBoundingClientRect();
+  const around = { left: x0 - slide.m41, top: y0 - slide.m42 };
   return listWords(frame).flatMap(({ text, box }) => {
     if (box === undefined) return [];
     const [x, y] = [around.left + box.left + box.width / 2, around.top + box.top + box.height / 2];

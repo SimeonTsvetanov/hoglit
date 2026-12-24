@@ -4,6 +4,7 @@
 import { engineEpub } from "@app/engines/epub";
 import { enginePages } from "@app/engines/pages";
 import { platformFiles } from "@app/platform/files";
+import { platformKeys } from "@app/platform/keys";
 import { platformStorage } from "@app/platform/storage";
 import { platformWindow } from "@app/platform/window";
 import { featureCompanion } from "./features/companion/index.ts";
@@ -26,6 +27,7 @@ import { shellWords } from "./shell/words/index.ts";
 /** The modules of this app. A module without a line here is not in the built files. */
 export const MODULES: readonly AppModule[] = [
   platformFiles,
+  platformKeys,
   platformStorage,
   platformWindow,
   engineEpub,

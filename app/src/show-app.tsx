@@ -11,6 +11,7 @@ import {
   openFirstScreen,
 } from "./shell/layers/index.ts";
 import { startLook } from "./shell/look/index.ts";
+import { readSides } from "./shell/panes/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
 import { startWords, WordsContext, wordsWords } from "./shell/words/index.ts";
@@ -45,6 +46,7 @@ export async function showApp(
     startLook(registry.contextOf("shell.look")),
     words.load(layersWords),
     words.load(wordsWords),
+    readSides(registry.contextOf("shell.panes")),
     openFirstScreen(registry),
   ]);
   const root = createRoot(container);

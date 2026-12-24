@@ -1,5 +1,5 @@
 // The door of shell.look.
-export { isStill } from "./is-still.ts";
+export { isStill, shortTime } from "./is-still.ts";
 export { LOOK_CHOICES, type LookChoice } from "./look-choice.ts";
 export { chooseLook, LOOK, startLook, useLookChoice } from "./look-store.ts";
 export { LOOKS } from "./looks.ts";
