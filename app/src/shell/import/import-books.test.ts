@@ -1,4 +1,5 @@
 // What a screen hears of an import: an answer for each file, how far it is, and how to stop it.
+import type { GivenFile } from "@app/platform/files";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type ImportProgress, importBooks } from "./index.ts";
 import { createDevice, startOn } from "./test/made-up-app.ts";
@@ -32,7 +33,11 @@ describe("importBooks", () => {
     const { context, look } = startOn(createDevice());
     const first = giveText("Song 1.song", "SONG one");
     const second = giveText("Song 2.song", "SONG two");
-    const answers = await importBooks(context, [SEA, first, LETTER, second]);
+    const settled: (readonly GivenFile[])[] = [];
+    const answers = await importBooks(context, [SEA, first, LETTER, second], {
+      onSettled: (files) => settled.push(files),
+    });
+    expect(settled).toEqual([[SEA], [first, second], [LETTER]]);
     const { books, editions } = await look();
     const song = books.find(({ title }) => title === "Song");
     expect(answers).toMatchObject([

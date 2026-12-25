@@ -3,6 +3,7 @@ import { valueOf } from "@app/core/contracts/kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBookFolder, type FolderBridge } from "./android-folder.ts";
 import { openPlace } from "./file-at-place.ts";
+import type { BookFolder } from "./port.ts";
 
 const TEXT = "In the woods";
 
@@ -50,6 +51,12 @@ function createFolder(names: readonly string[]) {
 
 const namesOf = (files: readonly { readonly name: string }[]) => files.map(({ name }) => name);
 
+/** Does as if every new file had come onto the shelf. */
+async function settleAll(folder: BookFolder): Promise<void> {
+  const { files, done } = await folder.findNew();
+  done(files);
+}
+
 describe("the folder for books", () => {
   it("gives what can be a book, with its place", async () => {
     const { folder } = createFolder(["Морето.EPUB", "cover.jpg", "notes.txt", "sea.m4b"]);
@@ -65,22 +72,38 @@ describe("the folder for books", () => {
     expect(namesOf(interrupted.files)).toEqual(["a.epub"]);
     const whole = await folder.findNew();
     expect(namesOf(whole.files)).toEqual(["a.epub"]);
-    whole.done();
+    whole.done(whole.files);
     expect((await folder.findNew()).files).toEqual([]);
     inIt.names = ["a.epub", "b.epub"];
     expect(namesOf((await folder.findNew()).files)).toEqual(["b.epub"]);
   });
 
+  it("gives again what was not settled, such as the files behind a Stop", async () => {
+    const { folder } = createFolder(["a.epub", "b.epub"]);
+    const { files, done } = await folder.findNew();
+    done(files.slice(0, 1));
+    expect(namesOf((await folder.findNew()).files)).toEqual(["b.epub"]);
+  });
+
+  it("remembers the files of a part that does not answer for a while", async () => {
+    const { folder, inIt } = createFolder(["a.epub", "card/b.epub"]);
+    await settleAll(folder);
+    inIt.names = ["a.epub", "c.epub"];
+    await settleAll(folder);
+    inIt.names = ["a.epub", "card/b.epub", "c.epub"];
+    expect((await folder.findNew()).files).toEqual([]);
+  });
+
   it("begins anew with another folder", async () => {
     const { folder } = createFolder(["a.epub"]);
-    (await folder.findNew()).done();
+    await settleAll(folder);
     expect(await folder.choose()).toBe(true);
     expect((await folder.findNew()).files).toHaveLength(1);
   });
 
   it("changes nothing when the window is closed without a choice", async () => {
     const { folder, nativePromise } = createFolder(["a.epub"]);
-    (await folder.findNew()).done();
+    await settleAll(folder);
     nativePromise.mockResolvedValueOnce(undefined);
     expect(await folder.choose()).toBe(false);
     expect((await folder.findNew()).files).toEqual([]);

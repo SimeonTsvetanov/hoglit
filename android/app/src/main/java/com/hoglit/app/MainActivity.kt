@@ -1,5 +1,6 @@
 package com.hoglit.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.addCallback
@@ -20,6 +21,8 @@ import org.json.JSONObject
  */
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Android has ended the app in the background and starts it anew with its old intent: that book has come already.
+        if (savedInstanceState != null) intent = Intent(Intent.ACTION_MAIN)
         config = settings()
         // Before the page is there, or it would not know them.
         registerPlugins(

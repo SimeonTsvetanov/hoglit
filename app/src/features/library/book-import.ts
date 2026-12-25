@@ -27,8 +27,12 @@ export type ImportView =
 export interface BookImport {
   readonly current: () => ImportView;
   readonly subscribe: (onChange: () => void) => () => void;
-  /** Adds files. What comes while others are on their way joins them, and all get their answers together. */
-  readonly add: (given: Pick<Delivery, "files" | "refused">) => Promise<void>;
+  /**
+   * Adds files. What comes while others are on their way joins them, and all get their answers together.
+   *
+   * @returns Those of the files that need not be given again: all but those behind a Stop, and those without space.
+   */
+  readonly add: (given: Pick<Delivery, "files" | "refused">) => Promise<readonly GivenFile[]>;
   /** Stops after the file that is under way. */
   readonly stop: () => void;
   /** Takes the answers away. While files are on their way it does nothing. */
@@ -42,6 +46,35 @@ interface Batch {
   givenCount: number;
   /** How many calls of `importBooks` have not answered. The import itself lets one wait for the other. */
   runningCount: number;
+}
+
+/** Brings some files of a batch to the shelf. Returns those that need not be given again. It never rejects. */
+async function importAll(
+  context: ModuleContext,
+  files: readonly GivenFile[],
+  { stopper: { signal }, answers }: Batch,
+  show: (view: ImportView) => void,
+): Promise<readonly GivenFile[]> {
+  const settled: GivenFile[] = [];
+  try {
+    const answered = await importBooks(context, files, {
+      onProgress: (progress) => {
+        show({ state: "running", progress, isStopping: signal.aborted });
+      },
+      onSettled: (some) => {
+        settled.push(...some);
+      },
+      signal,
+    });
+    answers.push(...answered);
+  } catch (cause: unknown) {
+    console.error(
+      "An import ended in the middle through a mistake of ours, and the reader is told how many files have no answer. " +
+        "The cause follows; repair what it names.",
+      cause,
+    );
+  }
+  return settled;
 }
 
 /**
@@ -60,22 +93,6 @@ export function createBookImport(context: ModuleContext): BookImport {
     subscribers.callAll();
   };
 
-  const importAll = async (files: readonly GivenFile[], { stopper, answers }: Batch) => {
-    const { signal } = stopper;
-    const onProgress = (progress: ImportProgress): void => {
-      show({ state: "running", progress, isStopping: signal.aborted });
-    };
-    try {
-      answers.push(...(await importBooks(context, files, { onProgress, signal })));
-    } catch (cause: unknown) {
-      console.error(
-        "An import ended in the middle through a mistake of ours, and the reader is told how many files have no answer. " +
-          "The cause follows; repair what it names.",
-        cause,
-      );
-    }
-  };
-
   const begin = (): Batch => {
     show({ state: "running", progress: undefined, isStopping: false });
     return { answers: [], stopper: new AbortController(), givenCount: 0, runningCount: 0 };
@@ -85,19 +102,20 @@ export function createBookImport(context: ModuleContext): BookImport {
     current: () => view,
     subscribe: subscribers.add,
     add: async ({ files, refused }) => {
-      if (files.length + refused.length === 0) return; // because the reader has closed the file window
+      if (files.length + refused.length === 0) return []; // because the reader has closed the file window
       const joined = (batch ??= begin());
       joined.givenCount += files.length + refused.length;
       joined.answers.push(...refused.map((item) => ({ ...item, outcome: "refused" }) as const));
       joined.runningCount += 1;
-      await importAll(files, joined);
+      const settled = await importAll(context, files, joined, show);
       joined.runningCount -= 1;
-      if (joined.runningCount > 0) return;
+      if (joined.runningCount > 0) return settled;
       batch = undefined;
       const { answers, givenCount, stopper } = joined;
-      const answered = answers.reduce((sum, { fileCount = 1 }) => sum + fileCount, 0);
-      const unanswered = givenCount - answered;
+      const unanswered =
+        givenCount - answers.reduce((sum, { fileCount = 1 }) => sum + fileCount, 0);
       show({ state: "done", answers, unanswered, wasStopped: stopper.signal.aborted });
+      return settled;
     },
     stop: () => {
       if (batch === undefined || view.state !== "running") return;

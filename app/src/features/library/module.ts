@@ -12,6 +12,7 @@ export const featureLibrary = defineModule({
     "core.library",
     "core.locator",
     "core.sessions",
+    "engine.player",
     "platform.files",
     "platform.storage",
     "shell.import",

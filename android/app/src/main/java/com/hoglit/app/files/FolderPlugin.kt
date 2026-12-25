@@ -33,8 +33,9 @@ class FolderPlugin : Plugin() {
         if (call == null) return // the app was ended meanwhile, and the page that asked is gone
         if (result.resultCode != Activity.RESULT_OK || chosen == null) return call.resolve()
         execute {
-            letGo()
+            // The new one first: if Android refuses it, the reader still has the one before.
             resolver.takePersistableUriPermission(chosen, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            letGoOfAllBut(chosen)
             answer(call, chosen, withFiles = false)
         }
     }
@@ -48,11 +49,11 @@ class FolderPlugin : Plugin() {
 
     @PluginMethod
     fun leave(call: PluginCall) = execute {
-        letGo()
+        letGoOfAllBut(null)
         call.resolve()
     }
 
-    private fun letGo() = resolver.persistedUriPermissions.forEach {
+    private fun letGoOfAllBut(kept: Uri?) = resolver.persistedUriPermissions.filter { it.uri != kept }.forEach {
         resolver.releasePersistableUriPermission(it.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 

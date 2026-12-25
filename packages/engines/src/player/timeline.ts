@@ -53,9 +53,12 @@ export function timeChapters({ chapters, seconds }: Recording): readonly TimedCh
   }));
 }
 
+/** Seconds. Chromium cuts a place in a sound to whole millionths, so that it can lie a hair before the chapter it was sent to. */
+const HAIR = 0.001;
+
 /** Finds the chapter in which a second lies. */
 export function findChapter(chapters: readonly TimedChapter[], at: number): TimedChapter {
-  const found = chapters.findLast(({ startsAt }) => startsAt <= at) ?? chapters[0];
+  const found = chapters.findLast(({ startsAt }) => startsAt <= at + HAIR) ?? chapters[0];
   if (found === undefined) throw new Error("timeChapters returns at least one chapter.");
   return found;
 }

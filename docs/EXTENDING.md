@@ -631,8 +631,8 @@ hold is the payload that you have saved with the event.
 
 ```diff
 +++ docs/architecture/modules.mjs
--      'companion.renamed', 'look.changed'] }), // answer 1
-+      'companion.renamed', 'look.changed', 'tea.finished'] }), // answer 1
+-      'companion.renamed from wave 4', 'look.changed'] }), // answer 1
++      'companion.renamed from wave 4', 'look.changed', 'tea.finished'] }), // answer 1
 ```
 
 ```sh

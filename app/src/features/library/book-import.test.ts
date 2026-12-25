@@ -17,12 +17,13 @@ const answerFor = ({ name }: GivenFile): ImportAnswer =>
 
 beforeEach(() => {
   vi.mocked(importBooks).mockImplementation(
-    async (_context, files, { onProgress, signal } = {}) => {
+    async (_context, files, { onProgress, onSettled, signal } = {}) => {
       const answers: ImportAnswer[] = [];
       for (const [index, file] of files.entries()) {
         if (signal?.aborted) break;
         onProgress?.({ name: file.name, number: index + 1, count: files.length });
         answers.push(await Promise.resolve(answerFor(file)));
+        onSettled?.([file]);
       }
       return answers;
     },
@@ -107,7 +108,7 @@ describe("the import of the shelf", () => {
       const view = bookImport.current();
       if (view.state === "running" && view.progress && !view.isStopping) bookImport.stop();
     });
-    await bookImport.add(picked(sea, land, sky));
+    expect(await bookImport.add(picked(sea, land, sky))).toEqual([sea]);
     expect(seen).toContainEqual({
       state: "running",
       progress: { name: "sea.epub", number: 1, count: 3 },

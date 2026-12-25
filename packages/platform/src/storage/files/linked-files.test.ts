@@ -84,6 +84,24 @@ describe("a file in the folder of the reader", () => {
     expect(valueOf(await files.open(fingerprint))?.place?.address).toBe("/new/walden");
   });
 
+  it("is read from its other place when the reader has it twice and deletes one", async () => {
+    for (const deleted of ["/walden", "/walden (1)"]) {
+      const { files, folder, fingerprint } = await keepOne();
+      folder.set("/walden (1)", text);
+      await files.keep(inFolder("/walden (1)", text));
+      folder.delete(deleted);
+      expect(valueOf(await files.open(fingerprint))?.place?.address).not.toBe(deleted);
+      expect(valueOf(await files.list())).toEqual([{ fingerprint, bytes: 12 }]);
+    }
+  });
+
+  it("is found where the first trial version of the app has written its only place", async () => {
+    const { files, memory, fingerprint } = await keepOne();
+    const [key = ""] = memory.kept.keys();
+    memory.kept.set(key, JSON.stringify({ [fingerprint]: { address: "/walden", size: 12 } }));
+    expect(valueOf(await files.open(fingerprint))?.place?.address).toBe("/walden");
+  });
+
   it("is read through only once, however often it comes", async () => {
     const { files, fingerprint } = await keepOne();
     const read = vi.fn<BookFile["read"]>();

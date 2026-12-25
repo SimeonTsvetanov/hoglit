@@ -7,7 +7,14 @@ import { fillText, useWords } from "../../../shell/words/index.ts";
 import { libraryWords } from "../words.ts";
 
 /** What the last press has brought. */
-type Outcome = { readonly found: number } | "folder.left" | "folder.refused";
+type Outcome =
+  | {
+      readonly found: number;
+      /** Another folder was given back for this one. */
+      readonly hasLeft?: boolean;
+    }
+  | "folder.left"
+  | "folder.refused";
 
 /** Lets the reader choose the folder, look into it again and leave it. */
 export function FolderSection({ context }: PartProps): ReactNode {
@@ -38,13 +45,17 @@ function ChosenFolder({ files, folder }: ChosenFolderProps): ReactNode {
       setOutcome("folder.refused");
     }
   };
-  const look = async (): Promise<Outcome> => {
+  const look = async (): Promise<{ readonly found: number }> => {
     const found = await folder.findNew();
     if (found.files.length > 0) files.handOver(found.files, found.done);
     return { found: found.files.length };
   };
-  const choose = async (): Promise<Outcome | undefined> =>
-    (await folder.choose()) ? look() : undefined;
+  const choose = async (): Promise<Outcome | undefined> => {
+    const before = await folder.name();
+    if (!(await folder.choose())) return undefined;
+    const hasLeft = before !== undefined && before !== (await folder.name());
+    return { ...(await look()), hasLeft };
+  };
   const leave = async (): Promise<Outcome> => {
     await folder.leave();
     return "folder.left";
@@ -67,8 +78,10 @@ function ChosenFolder({ files, folder }: ChosenFolderProps): ReactNode {
 function OutcomeWords({ outcome }: { readonly outcome: Outcome }): ReactNode {
   const say = useWords(libraryWords);
   if (typeof outcome === "string") return say(outcome);
-  if (outcome.found === 0) return say("folder.nothing");
-  return fillText(say("folder.found"), { count: String(outcome.found) });
+  const { found, hasLeft } = outcome;
+  const words =
+    found === 0 ? say("folder.nothing") : fillText(say("folder.found"), { count: String(found) });
+  return hasLeft ? [words, say("folder.before")].join(" ") : words;
 }
 
 function warn(cause: unknown): void {

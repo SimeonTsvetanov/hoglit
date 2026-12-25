@@ -48,7 +48,7 @@ export function useBookImport(
     pick: () => {
       void files.pick({ several: true }).then(async (picked) => {
         await endRemoval();
-        return bookImport.add({ files: picked, refused: [] });
+        await bookImport.add({ files: picked, refused: [] });
       });
     },
     stop: bookImport.stop,

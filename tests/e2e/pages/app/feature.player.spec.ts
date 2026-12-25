@@ -16,6 +16,26 @@ const CHAPTERS = [
   recording("b.mp3", { seconds: 5, album: "The Sea", author: "Ada", title: "Storm", track: 2 }),
 ];
 
+/** Holds back what the app gives to the device: no test can press a button on a lock screen. */
+async function holdOutside(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const handlers = new Map<string, MediaSessionActionHandler | null>();
+    navigator.mediaSession.setActionHandler = (action, handler) => {
+      handlers.set(action, handler);
+    };
+    Object.assign(window, {
+      pressOutside: (action: string) =>
+        handlers.get(action)?.({ action: action as MediaSessionAction }),
+    });
+  });
+}
+
+/** Presses a button on the lock screen or on headphones. */
+const pressOutside = (page: Page, action: MediaSessionAction): Promise<void> =>
+  page.evaluate((name) => {
+    (window as unknown as { pressOutside: (action: string) => void }).pressOutside(name);
+  }, action);
+
 /** Adds the book and opens it. */
 async function openRecording(page: Page): Promise<Locator> {
   await page.goto("/app/#main.shelf");
@@ -99,25 +119,38 @@ test("the sleep timer stops the sound at the end of the chapter", async ({ page 
 });
 
 test("the lock screen shows the book, and its buttons work", async ({ page }) => {
-  // What the app gives to the device, held back: no test can press a button on a lock screen.
-  await page.addInitScript(() => {
-    const handlers = new Map<string, MediaSessionActionHandler | null>();
-    navigator.mediaSession.setActionHandler = (action, handler) => {
-      handlers.set(action, handler);
-    };
-    Object.assign(window, {
-      pressOutside: (action: string) =>
-        handlers.get(action)?.({ action: action as MediaSessionAction }),
-    });
-  });
+  await holdOutside(page);
   const player = await openRecording(page);
   await player.getByRole("button", { name: "Play" }).click();
   await expect.poll(() => page.evaluate(() => navigator.mediaSession.metadata?.title)).toBe("Out");
   expect(await page.evaluate(() => navigator.mediaSession.metadata?.artist)).toBe("Ada");
-  await page.evaluate(() => {
-    (window as unknown as { pressOutside: (action: string) => void }).pressOutside("pause");
-  });
+  await pressOutside(page, "pause");
   await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+});
+
+test("a Play of the headphones while it plays does not go back", async ({ page }) => {
+  await holdOutside(page);
+  const player = await openRecording(page);
+  await player.getByRole("button", { name: "Play" }).click();
+  await lineOf(page).fill("40");
+  await page.evaluate(() => {
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + 2 * 60 * 60 * 1000;
+  });
+  await pressOutside(page, "play");
+  await expect.poll(() => placeOf(page)).toBeGreaterThan(40);
+});
+
+test("from the start of a recording that is open begins at its start", async ({ page }) => {
+  const player = await openRecording(page);
+  await player.getByRole("button", { name: "Play" }).click();
+  await lineOf(page).fill("40");
+  await player.getByRole("button", { name: "Close" }).click();
+  const shelf = shelfOf(page);
+  await shelf.getByRole("button", { name: "More" }).press("Enter");
+  await page.getByRole("button", { name: "From the start" }).press("Enter");
+  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+  expect(await placeOf(page)).toBe(0);
 });
 
 test("an audiobook out of a ZIP is removed like any other book", async ({ page }) => {

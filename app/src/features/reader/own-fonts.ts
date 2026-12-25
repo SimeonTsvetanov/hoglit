@@ -41,16 +41,19 @@ const byName = (one: OwnFont, other: OwnFont): number => one.name.localeCompare(
 
 /** Reads the list, once. A list that cannot be read counts as empty: a book has to open all the same. */
 export function loadOwnFonts(context: ModuleContext): Promise<void> {
-  loading ??= reloadOwnFonts(context);
+  loading ??= reloadOwnFonts(context).then((isRead) => {
+    if (!isRead) loading = undefined; // so that the next book asks again
+  });
   return loading;
 }
 
-/** Reads the list again, after a font was added. */
-export async function reloadOwnFonts({ bodyOf }: ModuleContext): Promise<void> {
+/** Reads the list again, after a font was added. Returns whether it could be read. */
+export async function reloadOwnFonts({ bodyOf }: ModuleContext): Promise<boolean> {
   const list = await bodyOf(storagePort).list(OWN_FONT);
-  if (!list.ok) return;
+  if (!list.ok) return false;
   const fonts = list.value.records.filter(({ id }) => id !== view.undoable?.id).toSorted(byName);
   show({ fonts });
+  return true;
 }
 
 /** Finds the font of a stored setting. Nothing for one of ours, and for one that is gone. */

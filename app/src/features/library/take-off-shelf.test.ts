@@ -189,3 +189,15 @@ it("nothing is written before the time of Undo is over, nor after Undo; the next
   expect(read(cells, "book", OTHER)).toMatchObject({ isOnShelf: true });
   expect(undoRemoval()).toBe(OTHER);
 });
+
+it("of two books removed at once the first goes for good, and the second can come back", async () => {
+  const { cells, library } = await startClosed({ hasOther: true });
+  await Promise.all([
+    startRemoval(library, { bookId: ALICE, title: "Alice" }),
+    startRemoval(library, { bookId: OTHER, title: "Other" }),
+  ]);
+  await vi.waitFor(() => {
+    expect(read(cells, "book", ALICE)).toMatchObject({ isOnShelf: false });
+  });
+  expect(undoRemoval()).toBe(OTHER);
+});

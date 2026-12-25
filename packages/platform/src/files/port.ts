@@ -30,8 +30,11 @@ export interface Delivery {
   /** In the order in which the device gives them. */
   readonly files: readonly GivenFile[];
   readonly refused: readonly RefusedItem[];
-  /** To be called once everything in it is on the shelf or refused. Until then the body keeps it and gives it again. */
-  readonly done?: (() => void) | undefined;
+  /**
+   * To be called at the end with the files that need not come again: those on the shelf, and those refused for what they are.
+   * The body gives all others again, such as those behind a Stop.
+   */
+  readonly done?: ((settled: readonly GivenFile[]) => void) | undefined;
 }
 
 /** The part of the app that takes what the reader did not pick in the file window. */
@@ -74,9 +77,9 @@ export interface FilesPort {
   /**
    * Gives files that were picked on one screen to the receiver, which may be another one.
    *
-   * @param done - As in a `Delivery`: called once each of them is on the shelf or refused.
+   * @param done - As in a `Delivery`.
    */
-  readonly handOver: (files: readonly GivenFile[], done?: () => void) => void;
+  readonly handOver: (files: readonly GivenFile[], done?: Delivery["done"]) => void;
   /** The folder for books. Missing where the app cannot have one: a browser lets no page read a folder for good. */
   readonly folder?: BookFolder | undefined;
 }
@@ -107,8 +110,8 @@ export interface BookFolder {
 /** What is new in the folder for books. */
 export interface FoundFiles {
   readonly files: readonly GivenFile[];
-  /** To be called once each of them is on the shelf or refused. Until then they count as new, also after the app was ended. */
-  readonly done: () => void;
+  /** As in a `Delivery`: a file counts as new until it is among the settled ones, also after the app was ended. */
+  readonly done: (settled: readonly GivenFile[]) => void;
 }
 
 /** Stands for the files that reach the app: a composition root binds a body to it. */

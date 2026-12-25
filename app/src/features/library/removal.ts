@@ -50,6 +50,7 @@ export async function startRemoval(context: ModuleContext, book: LeavingBook): P
     show({ failure });
     return;
   }
+  void endRemoval(); // once more: another book may have come here while this one was asked about
   removeForGood = async () => {
     const refused = await tryTo(() => takeOffShelf(context, book.bookId));
     await tellShelves((shelf) => shelf.reload());

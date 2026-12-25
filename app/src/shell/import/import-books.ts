@@ -38,7 +38,20 @@ export interface ImportOptions {
   readonly onProgress?: (progress: ImportProgress) => void;
   /** Stops the import after the file that is under way: that one still gets its answer. */
   readonly signal?: AbortSignal;
+  /**
+   * Hears after each book which files need not be given again: it is on the shelf, or refused for what it is. Files that were
+   * refused because there was no space, for example, are not named.
+   */
+  readonly onSettled?: (files: readonly GivenFile[]) => void;
 }
+
+/** Refusals for which the file can do nothing: another time it may come in. */
+const PASSING: ReadonlySet<Failure["code"]> = new Set([
+  "ENGINE_NOT_LOADED",
+  "NO_SPACE_FOR_BOOK",
+  "STORAGE_BLOCKED",
+  "STORAGE_FULL",
+]);
 
 /**
  * Brings files to the shelf, one after another, and sends `book.added` once for each new book, after all of it is kept. One
@@ -96,7 +109,12 @@ function loadImportFile(): Promise<Result<typeof importFile>> {
 async function importHoldingShelf(
   context: ModuleContext,
   files: readonly GivenFile[],
-  { onProgress, signal, importOne }: ImportOptions & { readonly importOne: typeof importFile },
+  {
+    onProgress,
+    onSettled,
+    signal,
+    importOne,
+  }: ImportOptions & { readonly importOne: typeof importFile },
 ): Promise<readonly ImportAnswer[]> {
   const answers: ImportAnswer[] = [];
   const books = await gatherBooks(context, files);
@@ -113,8 +131,10 @@ async function importHoldingShelf(
       const shelved = await importOne(context, noted);
       // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
       if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
-      const { fileCount = 1 } = books[at] ?? {};
+      const madeOf = books[at]?.madeOf ?? [];
+      const fileCount = madeOf.length;
       answers.push({ ...answerOf(name, shelved), ...(fileCount > 1 && { fileCount }) });
+      if (shelved.ok || !PASSING.has(shelved.error.code)) onSettled?.(madeOf);
     }
     // Only now: of a refused file the reader hears with these answers, and before them the app can end. Those that were not
     // begun go too, because the reader has stopped them.

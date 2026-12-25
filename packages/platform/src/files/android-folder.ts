@@ -1,6 +1,6 @@
 // The folder that the reader has chosen for books on Android. Its other half is
 // android/app/src/main/java/com/hoglit/app/files/FolderPlugin.kt.
-import { INTERNAL_ID } from "@app/core/contracts";
+import { type FilePlace, INTERNAL_ID } from "@app/core/contracts";
 import { readFrom } from "./file-at-place.ts";
 import type { BookFolder, GivenFile } from "./port.ts";
 
@@ -31,7 +31,7 @@ interface FolderFile {
 /** What can be a book, by its ending. A folder for books often holds pictures and lists too, and nobody wants to hear of each. */
 const BOOK_NAME = /\.(epub|mp3|m4b|m4a)$/i;
 
-/** Under this key stand the files that were found before. */
+/** Under this key stand the files that need not come again. */
 const GIVEN = `${INTERNAL_ID}:folder:given`;
 
 /** Where the page remembers a few words. A test gives its own. */
@@ -62,11 +62,14 @@ export function createBookFolder(
       const { files = [] } = await ask("look", true);
       const books = files.filter(({ name }) => BOOK_NAME.test(name));
       const memory = openMemory();
-      const given = new Set((memory.getItem(GIVEN) ?? "").split("\n"));
+      const readGiven = () => (memory.getItem(GIVEN) ?? "").split("\n").filter(Boolean);
+      const given = new Set(readGiven());
       return {
         files: books.filter((file) => !given.has(markOf(file))).map(giveFromFolder),
-        done: () => {
-          memory.setItem(GIVEN, books.map(markOf).join("\n"));
+        done: (settled) => {
+          const marks = settled.flatMap(({ place }) => place ?? []).map(markOf);
+          // Added to those of before: a folder in it that does not answer today is there again tomorrow.
+          memory.setItem(GIVEN, [...new Set([...readGiven(), ...marks])].join("\n"));
         },
       };
     },
@@ -74,7 +77,7 @@ export function createBookFolder(
 }
 
 /** Tells one file from another, and from itself after a change. No address holds a space. */
-const markOf = ({ address, size }: FolderFile): string => `${String(size)} ${address}`;
+const markOf = ({ address, size }: FilePlace): string => `${String(size)} ${address}`;
 
 function giveFromFolder({ name, folder, address, size }: FolderFile): GivenFile {
   return { name, folder, ...readFrom({ address, size }) };

@@ -3,6 +3,7 @@ import type { Failure, Locator, ModuleContext, Result } from "@app/core/contract
 import { BOOK, EDITION } from "@app/core/library";
 import { comparePlaces, PLACE } from "@app/core/locator";
 import { SESSION } from "@app/core/sessions";
+import { openSound } from "@app/engines/player";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import { percentAt } from "./arrange-shelf.ts";
 import { tellShelves } from "./shelf-store.ts";
@@ -35,6 +36,8 @@ export async function movePlace(
   bookId: string,
   locator: Locator,
 ): Promise<Result<void>> {
+  // Before the writing: a recording that is open keeps where it stands once more when it is closed.
+  if (openSound.current()?.about.bookId === bookId) openSound.replace();
   // A book has the id of the edition it began with, and a place that of its edition.
   const saved = await saveChoice(bodyOf(storagePort), {
     kind: PLACE,

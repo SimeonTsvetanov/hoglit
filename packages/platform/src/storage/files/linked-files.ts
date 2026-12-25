@@ -14,10 +14,13 @@ interface LinkedFilesOptions {
   readonly openMemory?: () => Pick<Storage, "getItem" | "setItem">;
 }
 
-/** Under this key stand the places, each under the fingerprint of its file. */
+/** Under this key stand the places, each under the fingerprint of its file, or a list of them when the reader has it twice. */
 const PLACES = `${INTERNAL_ID}:folder:places`;
 
-type Places = Readonly<Record<string, FilePlace>>;
+type Places = Readonly<Record<string, FilePlace | readonly FilePlace[]>>;
+
+const placesOf = (places: Places, fingerprint: string): readonly FilePlace[] =>
+  [places[fingerprint] ?? []].flat();
 
 /**
  * Makes the body of an app that has both.
@@ -52,16 +55,19 @@ export function createLinkedFiles({
       // A copy that is there already stays the one that is read.
       if (!copy.ok || copy.value !== undefined) return copy.ok ? measured : copy;
       return attempt<StoredFile>(() => {
-        writePlaces({ ...readPlaces(), [fingerprint]: place });
+        const places = readPlaces();
+        writePlaces({ ...places, [fingerprint]: [place, ...placesOf(places, fingerprint)] });
         return Promise.resolve(measured.value);
       });
     },
     open: async (fingerprint) => {
       const copy = await copies.open(fingerprint);
       if (!copy.ok || copy.value !== undefined) return copy;
-      const place = readPlaces()[fingerprint];
-      const file = place && (await openPlace(place));
-      return { ok: true, value: file && { ...file, blob: undefined } };
+      for (const place of placesOf(readPlaces(), fingerprint)) {
+        const file = await openPlace(place);
+        if (file !== undefined) return { ok: true, value: { ...file, blob: undefined } };
+      }
+      return { ok: true, value: undefined };
     },
     remove: async (fingerprint) => {
       const removed = await copies.remove(fingerprint);
@@ -75,9 +81,10 @@ export function createLinkedFiles({
     list: async () => {
       const copied = await copies.list();
       if (!copied.ok) return copied;
-      const linked = Object.entries(readPlaces()).map(([fingerprint, { size }]) => ({
+      const places = readPlaces();
+      const linked = Object.keys(places).map((fingerprint) => ({
         fingerprint,
-        bytes: size,
+        bytes: placesOf(places, fingerprint)[0]?.size ?? 0,
       }));
       return { ok: true, value: [...copied.value, ...linked] };
     },
@@ -86,4 +93,6 @@ export function createLinkedFiles({
 
 /** The fingerprint of what lies at this place, when it was read before and still has the same size. */
 const findByPlace = (places: Places, { address, size }: FilePlace): string | undefined =>
-  Object.entries(places).find(([, place]) => place.address === address && place.size === size)?.[0];
+  Object.keys(places).find((fingerprint) =>
+    placesOf(places, fingerprint).some((known) => known.address === address && known.size === size),
+  );

@@ -65,6 +65,21 @@ describe("the chapters", () => {
     ]);
   });
 
+  it("begin a hair before their second, because a browser rounds the place it was sent to", () => {
+    const startsAt = 4_410_001 / 44_100;
+    const chapters = timeChapters(
+      recordingOf(
+        [200],
+        [
+          { title: "One", startsAt: 0 },
+          { title: "Two", startsAt },
+        ],
+      ),
+    );
+    expect(findChapter(chapters, Math.floor(startsAt * 1e6) / 1e6).title).toBe("Two");
+    expect(findChapter(chapters, startsAt - 0.01).title).toBe("One");
+  });
+
   it("of a recording that names none are one", () => {
     expect(timeChapters(recordingOf([30]))).toEqual([
       { title: "", number: 0, startsAt: 0, endsAt: 30 },

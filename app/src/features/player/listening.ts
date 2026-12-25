@@ -106,6 +106,8 @@ export class Listening implements OpenSound {
 
   play(): void {
     this.wasHeard = true;
+    // Headphones and cars say it also while it plays. There was no silence then, so nothing to go back for.
+    if (this.#view.isPlaying) return;
     const { position, isAtEnd, speed } = this.#player.current();
     const back = secondsToGoBack(Date.now() - this.#silentSince);
     if (back > 0 && !isAtEnd) this.#jump(position - back);

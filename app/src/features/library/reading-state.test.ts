@@ -4,6 +4,7 @@ import { BOOK, EDITION } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { SESSION } from "@app/core/sessions";
 import { storagePort } from "@app/platform/storage";
+import { type OpenSound, openSound } from "@app/engines/player";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { describe, expect, it, vi } from "vitest";
 import { findReached, goToStart, markFinished } from "./reading-state.ts";
@@ -73,6 +74,19 @@ describe("From the start", () => {
     expect(send).toHaveBeenCalledWith("position.changed", { editionId: "sea" });
     const reached = await findReached(context, "sea");
     expect(reached).toMatchObject({ percent: 62, isFarther: true, locator: at(620) });
+  });
+
+  it("closes a recording that is open before it writes, because that keeps its own place then", async () => {
+    const { storage, context } = await start();
+    const close = vi.fn(async () => {
+      valueOf(await storage.change(PLACE, "sea", () => ({ locator: at(620), movedAt: 2 })));
+    });
+    // because nothing here asks for more of it
+    openSound.replace({ about: { bookId: "sea" }, close } as unknown as OpenSound);
+    valueOf(await goToStart(context, "sea"));
+    expect(close).toHaveBeenCalledOnce();
+    expect(openSound.current()).toBeUndefined();
+    expect(valueOf(await storage.read(PLACE, "sea"))?.locator.charactersBefore).toBe(0);
   });
 
   it("knows of no place behind the one of now when the sessions are deleted", async () => {

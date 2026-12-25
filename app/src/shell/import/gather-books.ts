@@ -11,8 +11,8 @@ interface Sounds {
 /** One book among the given files. */
 export interface GatheredBook {
   readonly file: GivenFile;
-  /** Of how many given files it is made. */
-  readonly fileCount: number;
+  /** The given files that it is made of. */
+  readonly madeOf: readonly GivenFile[];
 }
 
 /**
@@ -23,13 +23,16 @@ export async function gatherBooks(
   context: ModuleContext,
   files: readonly GivenFile[],
 ): Promise<readonly GatheredBook[]> {
-  const alone = (file: GivenFile): GatheredBook => ({ file, fileCount: 1 });
+  const alone = (file: GivenFile): GatheredBook => ({ file, madeOf: [file] });
   const found = await findSounds(context, files);
   if (found === undefined) return files.map(alone);
   const books = await found.opener.gather(found.files);
   // Behind the first file of each book stands the book itself, and nothing behind the others.
   const bookOf = new Map(
-    books.map(({ file, madeOf }) => [firstOf(files, madeOf), { file, fileCount: madeOf.length }]),
+    books.map(({ file, madeOf }) => {
+      const given = files.filter((one) => madeOf.includes(one));
+      return [given[0], { file, madeOf: given }];
+    }),
   );
   return files.flatMap((file) => {
     if (!found.files.includes(file)) return [alone(file)];
@@ -54,8 +57,4 @@ async function findSounds(
     sounds.push(file);
   }
   return opener && { opener, files: sounds };
-}
-
-function firstOf(files: readonly GivenFile[], some: readonly NamedFile[]): NamedFile | undefined {
-  return files.find((file) => some.includes(file));
 }

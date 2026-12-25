@@ -105,7 +105,11 @@ describe("a device that refuses", () => {
     vi.spyOn(device.disk.files, "keys").mockImplementation(() => {
       throw new Error("made up: the folder cannot be read");
     });
-    expect(await importBooks(context, [SEA])).toMatchObject([{ error: { code: "STORAGE_FULL" } }]);
+    const onSettled = vi.fn();
+    expect(await importBooks(context, [SEA], { onSettled })).toMatchObject([
+      { error: { code: "STORAGE_FULL" } },
+    ]);
+    expect(onSettled, "with more space it may come in").not.toHaveBeenCalled();
   });
 
   it.each([0, 1, 2])("because it stores nothing, from step %i on, says that", async (step) => {
