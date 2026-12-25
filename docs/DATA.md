@@ -148,6 +148,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `appVersion` | always | `{"type":"string","minLength":1}` |
 | `continues` | may be missing | `{"type":"string","minLength":1}` |
 
+## `openedFinds`
+
+`OPENED_FINDS` of `core.companion`, version 24 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `count` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `ownFont`
 
 `OWN_FONT` of `core.library`, version 20 · a record: only the latest state is kept

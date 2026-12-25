@@ -1,6 +1,8 @@
 // The door of core.companion, imported as "@app/core/companion". What others may use is named here, one by one.
 export { ageOf, AGES } from "./ages.ts";
 export type { Age } from "./ages.ts";
+export { FINDS, findsBetween, rarityOfStep, STEPS_BETWEEN, stepsUntil } from "./finds.ts";
+export type { FindCode, FindRarity } from "./finds.ts";
 export { giftOfLevel, GIFTS, giftsUpTo, holdingOf, isGiftCode, levelOfGift } from "./gifts.ts";
 export type { GiftCode, Holding } from "./gifts.ts";
 export { GOALS, moodOf, USUAL_GOAL } from "./day.ts";
@@ -15,6 +17,8 @@ export {
   DAILY_GOAL_ID,
   EARLIER_GROWTH,
   EARLIER_GROWTH_ID,
+  OPENED_FINDS,
+  OPENED_FINDS_ID,
   ROOM_THING,
 } from "./records.ts";
 export type { RoomThing } from "./records.ts";

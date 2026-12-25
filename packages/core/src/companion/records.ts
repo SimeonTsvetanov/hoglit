@@ -1,4 +1,4 @@
-// The four kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
+// The five kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
 import * as z from "zod/mini";
 import {
   defineRecord,
@@ -77,4 +77,20 @@ export const ROOM_THING: RecordKind<RoomThing> = defineRecord({
   name: "roomThing",
   version: ROOM_THING_STEP,
   fields: { place: z.optional(filledTextField("place")) } satisfies SchemasOf<RoomThing>,
+});
+
+/** The storage step that began the finds that were taken out of the boat. */
+const OPENED_FINDS_STEP = 24;
+
+/** The id of the only record of {@link OPENED_FINDS}. */
+export const OPENED_FINDS_ID = "app";
+
+/**
+ * The kind `openedFinds`: the finds of how many steps the reader has taken out of the boat. What each step brought is known from its
+ * number, so nothing else is kept. It never becomes less.
+ */
+export const OPENED_FINDS: RecordKind<{ readonly count: number }> = defineRecord({
+  name: "openedFinds",
+  version: OPENED_FINDS_STEP,
+  fields: { count: wholeNumberField("count", { min: 0 }) },
 });

@@ -24,7 +24,7 @@ const REPOSITORY = join(import.meta.dirname, "..");
 
 /** The room of the hedgehog, its way through the levels and the months, with the drawings of its later ages. */
 const NUMBERS_FILES =
-  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-room-words|stats-screen)-/;
+  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-later-texts|finds?|stats-screen)-/;
 
 /**
  * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide

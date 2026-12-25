@@ -62,6 +62,8 @@
     inset-inline-start: var(--water-side);
     inline-size: 100cqi;
     block-size: calc(2 * var(--water-wave));
+    /* A finger reaches what floats behind it. */
+    pointer-events: none;
   }
 
   /* Slower than anything else of the look, and as still as the rest of it with less motion. It ends by itself: water that

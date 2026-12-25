@@ -1,0 +1,17 @@
+/* The picture of a find (find-icon.tsx). */
+@layer components {
+  .find-icon {
+    display: block;
+    inline-size: 4rem;
+    max-inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+
+    /* Only its shape: one sees that there is something, and guesses. Without contrast every colour is the same middle grey,
+       which can be seen on a light page and on a dark one. */
+    &[data-found="false"] {
+      filter: contrast(0);
+      opacity: 0.4;
+    }
+  }
+}

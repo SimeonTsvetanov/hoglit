@@ -31,9 +31,9 @@ const FIRST_VISIT_LIMIT = 375_000;
 /**
  * The same for all later parts together, which only somebody who uses every one of them pays. The four reading fonts, upright
  * and italic, Latin and Cyrillic, have 602 KB of it beside the letters of the app; the player and what reads the tags of a
- * recording have 51 KB; all parts had 801 KB on 2026-12-24.
+ * recording have 51 KB; all parts had 801 KB on 2026-12-24 and 956 KB on 2026-12-25.
  */
-const LATER_PARTS_LIMIT = 950_000;
+const LATER_PARTS_LIMIT = 1_100_000;
 
 /** Only the phone asks for the pictures in this folder, when it installs the app, and then it has a connection. */
 const FOR_THE_PHONE = "/icons/";

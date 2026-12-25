@@ -11,6 +11,7 @@
   "room.title": "Room",
   "room.open": "Open the room",
   "hero.gift": "A gift is waiting",
+  "hero.find": "The boat has brought something",
   "hello.title": "Hello! What is my name?",
   "hello.lead": "I grow with every day you read or listen, and I am never sad.",
   "hello.label": "Name of the hedgehog",
@@ -64,5 +65,6 @@
   "trail.behind": "Behind you",
   "trail.afterMinutes": "after {time} of reading",
   "trail.afterDays": "after {days} of reading",
-  "numbers.months": "Months and years"
+  "numbers.months": "Months and years",
+  "numbers.finds": "Finds from the sea"
 }

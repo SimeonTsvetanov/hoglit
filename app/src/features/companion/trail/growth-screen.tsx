@@ -7,7 +7,7 @@ import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/wo
 import { growthNow } from "../next-step.ts";
 import { AGE_WORDS, WhatIsMissing } from "../ui/growth-now.tsx";
 import { useCompanion } from "../use-companion.ts";
-import { useRoomWords } from "../use-room-words.ts";
+import { useRoomWords } from "../use-later-texts.ts";
 import { companionWords } from "../words.ts";
 import { TrailRow } from "./trail-row.tsx";
 import { listSteps } from "./trail-steps.ts";

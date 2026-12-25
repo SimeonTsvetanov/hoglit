@@ -7,6 +7,7 @@ import {
   EARLIER_GROWTH_ID,
   type Growth,
   NO_GROWTH,
+  OPENED_FINDS,
   ROOM_THING,
 } from "@app/core/companion";
 import { assertRefused, listWrongValues, putInto } from "@app/core/contracts/kit";
@@ -74,5 +75,17 @@ describe("the kind roomThing", () => {
 
   it.each(["", 7, null])("refuses the place %j", (place) => {
     assertRefused(ROOM_THING, { ...mug, place }, "place");
+  });
+});
+
+describe("the kind openedFinds", () => {
+  const opened = { id: "app", version: OPENED_FINDS.version, count: 12 };
+
+  it("takes a whole number of finds", () => {
+    expect(OPENED_FINDS.check(opened)).toMatchObject({ ok: true, value: opened });
+  });
+
+  it.each([-1, 2.5, "12"])("refuses %j", (count) => {
+    assertRefused(OPENED_FINDS, { ...opened, count }, "count");
   });
 });

@@ -32,31 +32,4 @@
 <path d="M8 4Q34 -6 52 12Q32 20 8 4Z" fill="#A65A16"/>
 <path d="M8 4Q34 -6 52 12" fill="none" stroke="#FFE9B0" stroke-width="1.8"/>
 </g>
-<g transform="translate(292 676)">
-<ellipse cx="2" cy="7" rx="32" ry="13" fill="#7A3A20" opacity=".22"/>
-<g transform="translate(0 0)">
-<path d="M-27 -4L0 11V4L-27 -11Z" fill="#F6E6CB"/>
-<path d="M27 -4L0 11V4L27 -11Z" fill="#1E4F8F"/>
-<path d="M-27 -4L0 11V9L-27 -6Z" fill="#1E4F8F"/>
-<path d="M0 -22L27 -11L0 4L-27 -11Z" fill="#2A6FC4"/>
-<path d="M-20 -11L0 0L20 -11" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity=".4"/>
-</g>
-<g transform="translate(2 -9)">
-<path d="M-27 -4L0 11V4L-27 -11Z" fill="#F6E6CB"/>
-<path d="M27 -4L0 11V4L27 -11Z" fill="#B4341F"/>
-<path d="M-27 -4L0 11V9L-27 -6Z" fill="#B4341F"/>
-<path d="M0 -22L27 -11L0 4L-27 -11Z" fill="#E8503A"/>
-<path d="M-20 -11L0 0L20 -11" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity=".4"/>
-</g>
-<g transform="translate(0 -18)">
-<path d="M-27 -4L0 11V4L-27 -11Z" fill="#F6E6CB"/>
-<path d="M27 -4L0 11V4L27 -11Z" fill="#D29A16"/>
-<path d="M-27 -4L0 11V9L-27 -6Z" fill="#D29A16"/>
-<path d="M0 -22L27 -11L0 4L-27 -11Z" fill="#FFC93D"/>
-<path d="M-20 -11L0 0L20 -11" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity=".4"/>
-</g>
-<path d="M-5 -27q5-3 10 0v-12h-10Z" fill="#FFF6E6"/>
-<ellipse cy="-39" rx="5" ry="2" fill="#FFFFFF"/>
-<path d="M0 -40v-3" stroke="#3A1428" stroke-width="1.2"/>
-</g>
 </svg>

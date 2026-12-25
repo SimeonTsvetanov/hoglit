@@ -44,6 +44,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   readingSettings: (id) => id === "app" || ON_SHELF.test(id),
   reward: () => true,
   roomThing: () => true,
+  openedFinds: () => true,
   session: () => false,
   unshownBook: () => true,
 };

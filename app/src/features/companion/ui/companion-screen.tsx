@@ -47,6 +47,13 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
         <CompanionName context={context} name={name} />
         <ReadingNumbers records={records} />
         <MonthsButton />
+        <Button
+          onClick={() => {
+            openScreen("companion.finds");
+          }}
+        >
+          {say("numbers.finds")}
+        </Button>
       </Water>
     </Screen>
   );

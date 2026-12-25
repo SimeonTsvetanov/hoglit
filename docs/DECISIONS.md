@@ -2055,3 +2055,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   or goes along the ceiling. (5) The year board gave way to a wall shelf: no reader asked for it, and the calendar leads to the year. The
   plant, the mug, the boat picture and the lights that hung there for everybody are gifts now. (6) The texts of the room load with it:
   the first visit would else have weighed 375.6 of its 375 KB.
+- 2026-12-25 · **All later parts together may weigh 1,100 KB instead of 950.** · With the gifts and the finds they weigh 956, and the build that
+  a test makes of a second version 962. 602 of them are the four reading fonts. Only a reader who uses every part pays it, once, and the
+  first visit stays at 375. · To win it back: the reading fonts one file less each.
+- 2026-12-25 · **With every step the boat brings a find from the sea** (0.11). (1) 42 finds in three lists: 18 from the beach, 12 rare ones with
+  every seventh step, 12 treasures with every thirtieth. Which one comes is fixed by the number of the step: no luck, no paid chest, and two
+  devices agree without asking anybody (R5, L10). The first 20 finds are all different; the collection is full after 360 steps. (2) The lists are locked
+  whole in `released-finds.json`: a longer list would change what readers have already found, so new finds come as a list of their own. (3) The
+  treasures are out of books that are free of rights, each with a line that says which: the companion leads back to reading. (4) Finds wait, and nothing
+  is lost when nobody looks. Stored is one number, of how many steps the finds were taken out (`openedFinds`, storage step 24); it stays
+  when the history is deleted. (5) The screen says when the next rare one comes: readers of Focus Friend miss exactly that. (6) The jar in the room
+  takes the place of a pile of books that led nowhere.

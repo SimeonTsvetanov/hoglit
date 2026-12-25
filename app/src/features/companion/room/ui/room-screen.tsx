@@ -5,7 +5,7 @@ import { fillText, useWords } from "../../../../shell/words/index.ts";
 import type { ReadingRecords } from "@app/core/metrics";
 import { useGiftName } from "../../gift-names.ts";
 import { useCompanion } from "../../use-companion.ts";
-import { useRoomWords } from "../../use-room-words.ts";
+import { useRoomWords } from "../../use-later-texts.ts";
 import { companionWords, roomWords } from "../../words.ts";
 import type { KeptThings } from "../arrangement.ts";
 import { viewRoom } from "../camera.ts";
@@ -42,7 +42,7 @@ function OpenRoom({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  const { name, records, goal, things } = view;
+  const { name, records, goal, things, openedFinds } = view;
   return (
     <Room
       context={context}
@@ -50,6 +50,7 @@ function OpenRoom({ context }: PartProps): ReactNode {
       records={records}
       goal={goal}
       things={things}
+      openedFinds={openedFinds}
     />
   );
 }
@@ -60,9 +61,10 @@ interface RoomProps extends PartProps {
   /** Minutes a day. */
   readonly goal: number;
   readonly things: KeptThings;
+  readonly openedFinds: number;
 }
 
-function Room({ context, name, records, goal, things }: RoomProps): ReactNode {
+function Room({ context, name, records, goal, things, openedFinds }: RoomProps): ReactNode {
   const say = useWords(roomWords);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const { sizes, refs } = useRoomSizes();
@@ -70,7 +72,7 @@ function Room({ context, name, records, goal, things }: RoomProps): ReactNode {
   const time = useRoomLight();
   const ways = useWays();
   const { near, touch, bringNear, putBack, putBackFirst, putBackBeside } = useTouches(ways);
-  const facts = gatherFacts(records, goal);
+  const facts = gatherFacts(records, goal, openedFinds);
   const { level } = facts.growth;
   const gifts = useGifts({ context, level, things, near, bringNear });
   const { describe, nameOf } = useDescribe({ facts, time, ways, gifts });

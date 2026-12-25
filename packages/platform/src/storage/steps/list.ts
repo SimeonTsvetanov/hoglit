@@ -22,6 +22,7 @@ import { ownFontsAndColoursStep } from "./020-own-fonts-and-colours.ts";
 import { dailyGoalStep } from "./021-daily-goal.ts";
 import { rewardsStep } from "./022-rewards.ts";
 import { roomThingsStep } from "./023-room-things.ts";
+import { openedFindsStep } from "./024-opened-finds.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -46,4 +47,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   dailyGoalStep,
   rewardsStep,
   roomThingsStep,
+  openedFindsStep,
 ];

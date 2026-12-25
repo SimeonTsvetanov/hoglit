@@ -1,0 +1,25 @@
+/* The collection of finds (finds-screen.tsx). */
+@layer components {
+  .finds {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-2) var(--space-5);
+  }
+
+  .finds-count {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    max-inline-size: 34rem;
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  .finds-when {
+    margin: 0 0 var(--space-2);
+    color: var(--look-soft);
+  }
+}

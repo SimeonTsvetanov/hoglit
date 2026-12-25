@@ -193,6 +193,26 @@ const nextGift: Describe = (
   return { ...words, lead: { label: say("arrange.title"), go: startArranging }, also: words.lead };
 };
 
+/** What waits in the boat comes first. */
+const jar: Describe = ({ facts: { finds }, ways }, { say, sayCount, fill }) => {
+  const treasure = sayCount("room.jar.treasure", finds.until.treasure);
+  if (finds.waiting.length > 0) {
+    return wordsOf(
+      say("room.jar.waits"),
+      [say("room.jar.rule"), treasure],
+      say("room.jar.look"),
+      ways.boat,
+    );
+  }
+  const counts = { found: String(finds.found), all: String(finds.all) };
+  return wordsOf(
+    finds.found === 0 ? say("room.jar.empty") : fill(say("room.jar.found"), counts),
+    [say("room.jar.rule"), treasure],
+    say("room.jar.open"),
+    ways.finds,
+  );
+};
+
 const desk: Describe = ({ facts: { toRead, secondsLeft }, ways }, { say, fill, language }) => {
   if (toRead === undefined) {
     return wordsOf(
@@ -276,6 +296,7 @@ const DESCRIBE: Readonly<Record<NearThing, Describe>> = {
   gift,
   gramophone,
   lighthouse,
+  jar,
   bed,
 };
 
@@ -289,6 +310,7 @@ const NAMES = {
   gift: "room.gift",
   gramophone: "room.gramophone",
   lighthouse: "room.lighthouse",
+  jar: "room.jar",
   bed: "room.bed",
   leftWall: "room.leftWall",
   rightWall: "room.rightWall",

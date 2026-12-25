@@ -1,0 +1,56 @@
+/* The closed shell at the end of the boat (find-aboard.tsx). It lies over the button of the hedgehog. */
+@layer components {
+  .companion-find {
+    position: absolute;
+    inset-block-end: -2.1rem;
+    inset-inline-end: calc(var(--hero-edge) - 0.6rem);
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target);
+    block-size: var(--size-target);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > svg {
+      inline-size: 2.2rem;
+      block-size: 2.2rem;
+      /* It hops a few times, so that the eye finds it, and then lies still. */
+      animation: companion-find-hops calc(6 * var(--look-time-sheet)) ease-in-out 4;
+
+      [inert] & {
+        animation-play-state: paused;
+      }
+    }
+    &:active > svg {
+      scale: 0.9;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -2px;
+    }
+  }
+
+  .companion-find-shell {
+    fill: var(--look-panel);
+    stroke: var(--look-main);
+    stroke-width: 3px;
+  }
+
+  .companion-find-lines {
+    fill: none;
+    stroke: var(--look-main);
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+  }
+
+  @keyframes companion-find-hops {
+    50% {
+      translate: 0 -0.35rem;
+      rotate: 8deg;
+    }
+  }
+}

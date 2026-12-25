@@ -1,6 +1,6 @@
 // The hedgehog where the reader meets it first: in its boat on the water of the shelf, and on top of the menu. It is what the app
 // is about, so it is no button among others: it is large, says how it is, and a tap leads to it.
-import { ageOf, giftsUpTo, growthOf, levelOf } from "@app/core/companion";
+import { ageOf, giftsUpTo, growthOf, levelOf, stepsOf } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { closeScreen, openScreen, type PartProps } from "../../../shell/layers/index.ts";
 import { Icon } from "../../../shell/look/index.ts";
@@ -10,6 +10,7 @@ import { todayOf } from "../today.ts";
 import { useCompanion } from "../use-companion.ts";
 import { companionWords } from "../words.ts";
 import { DayBar, useMoodWords } from "./day-bar.tsx";
+import { FindAboard } from "./find-aboard.tsx";
 import "./hero.css";
 
 /** On top of the shelf, whose title its name is: in its boat, down on the wave. */
@@ -29,9 +30,23 @@ interface HeroProps extends PartProps {
 /** Not there until everything is known. */
 function Hero({ context, place }: HeroProps): ReactNode {
   const view = useCompanion(context);
-  if (view.state === "unreadable" && place === "shelf") return <OnlyTitle />;
+  if (view.state === "unreadable" && place === "shelf") {
+    return (
+      <div className="companion-berth">
+        <OnlyTitle />
+      </div>
+    );
+  }
   if (view.state !== "read") return null;
-  return <Shown view={view} place={place} />;
+  if (place === "menu") return <Shown view={view} place={place} />;
+  const { records, openedFinds } = view;
+  const hasFind = stepsOf(growthOf(records.sessions, records.earlierGrowth)) > openedFinds;
+  return (
+    <div className="companion-berth">
+      <Shown view={view} place={place} />
+      {hasFind && <FindAboard />}
+    </div>
+  );
 }
 
 /** From so many letters on a name gets smaller ones, or beside the boat it would be broken. */

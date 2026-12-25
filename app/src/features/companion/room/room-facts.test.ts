@@ -30,7 +30,7 @@ const placeOf = (id: string, movedAt: number): ReadingRecords["places"][number] 
   return { id, version: 16, locator: session.from, movedAt };
 };
 const factsOf = (readings: readonly MadeUpReading[], own: Partial<ReadingRecords> = {}) =>
-  gatherFacts({ ...recordsOf(readings), ...own }, 30);
+  gatherFacts({ ...recordsOf(readings), ...own }, 30, 0);
 
 describe("the month on the wall", () => {
   it("has a dot for each day from its first minute on, larger for a longer one", () => {

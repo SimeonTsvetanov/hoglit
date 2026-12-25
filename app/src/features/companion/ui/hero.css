@@ -69,9 +69,9 @@
     }
   }
 
-  /* On the shelf its name is the title. The words on the left, the boat on the right, as high as they are, down to the front
-     wave. */
-  .companion-hero[data-place="shelf"] {
+  /* The place of the boat on the shelf. What lies on it reckons with the same measures. */
+  .companion-berth {
+    position: relative;
     --hero-width: min(44cqi, 34cqb, 11rem);
     /* How far from the end of its line the boat ends: below the three dots there is room for a piece of it. */
     --hero-edge: calc(-1 * (max(44px, 2rem) + var(--space-2)));
@@ -83,7 +83,11 @@
       --hero-width: min(34cqb, 12rem);
       --hero-edge: 0rem;
     }
+  }
 
+  /* On the shelf its name is the title. The words on the left, the boat on the right, as high as they are, down to the front
+     wave. */
+  .companion-hero[data-place="shelf"] {
     min-block-size: var(--size-target);
     padding-inline-end: calc(var(--hero-width) + var(--hero-edge) + var(--space-2));
 

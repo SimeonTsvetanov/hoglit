@@ -45,6 +45,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       "Which rewards you have earned, by their names and without a day, and whether you have looked at each.",
     roomThing:
       "Which gifts of your hedgehog you have unwrapped, and where in its room you have put each.",
+    openedFinds: "How many finds from the sea you have taken out of the boat.",
     dailyGoal: "Your goal for a day in minutes, if it is another than the usual one.",
     look: "The look you choose for the app, and a copy of that one word, so that it is there from the first moment.",
     swappedPages: "Whether you have swapped the two sides of a wide window.",

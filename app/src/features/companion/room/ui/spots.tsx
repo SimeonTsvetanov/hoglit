@@ -50,6 +50,7 @@ export function Spots(props: SpotsProps): ReactNode {
         {!isArranging && hedgehog}
         {spot("gramophone")}
         {spot("lighthouse")}
+        {spot("jar")}
         {hasBed && spot("bed")}
         <PlaceButtons gifts={gifts} on="floor" />
       </div>

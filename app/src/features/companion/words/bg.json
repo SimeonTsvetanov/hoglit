@@ -11,6 +11,7 @@
   "room.title": "Стаята",
   "room.open": "Влез в стаята",
   "hero.gift": "Подарък те чака",
+  "hero.find": "Лодката донесе нещо",
   "hello.title": "Здравей! Как се казвам?",
   "hello.lead": "Раста с всеки ден, в който четеш или слушаш, и никога не тъжа.",
   "hello.label": "Име на таралежа",
@@ -64,5 +65,6 @@
   "trail.behind": "Зад гърба ти",
   "trail.afterMinutes": "след {time} четене",
   "trail.afterDays": "след {days} четене",
-  "numbers.months": "Месеци и години"
+  "numbers.months": "Месеци и години",
+  "numbers.finds": "Находки от морето"
 }

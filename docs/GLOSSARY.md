@@ -37,7 +37,7 @@ One line per name; a name used in several layers has one line that covers them a
 | billing | `platform.billing` | the store purchase: Google Play, App Store later |
 | catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
 | comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |
-| companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, stars, ages and gifts, from wave 4 also finds; the feature shows it, its boat and its room |
+| companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, stars, ages, gifts and finds; the feature shows it, its boat and its room |
 | contracts | `core.contracts` | the types and checks every layer shares: records, events, module manifest |
 | convert | `core.convert` | turns an opened book into EPUB, KEPUB, TXT or Markdown |
 | converter | `feature.converter` | the screen that converts a book and prepares it for Kindle or Kobo |
@@ -214,6 +214,7 @@ The words after the dot, for a new event to reuse:
 | level | 1 to 100, from growth units; the highest one reached never falls | L10, R1 |
 | star | what growth gives after level 100, without an end; each costs as much as the last level | L10, `companion/levels.ts` |
 | age | one of six stages of the hedgehog's life: `baby` from level 1, `littleOne` 10, `explorer` 25, `bookLover` 45, `storyteller` 70, `sage` 100 | L10, `companion/ages.ts` |
+| find | what the boat brings from the sea with a step; the number of the step says which. It waits in the boat until the reader takes it out, then it is in the jar. Not a gift, which a level gives | SPEC S-055, core.companion |
 | gift | the one named thing for the room that a level gives. It waits in the box until it is unwrapped; then it is at a place, or in the chest | SPEC S-052, core.companion |
 | find | a small thing the sea brings between levels, counted in days with a book | L16 |
 | reward | something earned once and kept for ever, for what was really read: five hours on one day, a hundred days with a book. Not a gift, which a level gives | core.rewards |

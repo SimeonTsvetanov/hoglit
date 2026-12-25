@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty-two kinds: twenty states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-three kinds: twenty-one states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -50,6 +50,7 @@ the storage step.
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
 | `roomThing` | state | the permanent code of the gift, so it is unwrapped once | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
+| `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
@@ -482,6 +483,19 @@ record waits in its box. It says nothing about what was read or when, so it stay
 
 ```json roomThing
 { "id": "mug", "version": 1, "place": "shelf-1" }
+```
+
+### `openedFinds`
+
+One record, with the id "app". With every step the boat brings a find, and which one is known from the number of the step. It says
+nothing about what was read or when, so it stays when the history is deleted.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `count` | whole number: the finds of how many steps the reader has taken out of the boat; it never becomes less | those after it still wait in the boat |
+
+```json openedFinds
+{ "id": "app", "version": 1, "count": 12 }
 ```
 
 ### The settings

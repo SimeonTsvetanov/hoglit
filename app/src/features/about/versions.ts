@@ -20,18 +20,14 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Every level brings a gift for the room: 50 of them, from a red mug to a lamp full of stars. What the levels so far have earned is waiting.",
-      "Arrange the room as you like. Tap a thing, then a shining place; what you do not want to see lies in the chest.",
-      "The growth trail names the next gifts, so you always know what comes.",
-      "Your hedgehog changes sooner: at levels 8, 16, 30 and 55.",
-      "A shelf hangs where the board of the year was. The finished books of the year are behind the calendar.",
+      "With every step, a day with twenty minutes of reading, the boat brings a find from the sea. Tap the shell on the boat to see what it is.",
+      "42 finds to discover: from the beach, a rare one every seventh step, and every thirtieth a treasure out of a known book.",
+      "They gather in a jar in the room. What your steps so far have earned is already waiting.",
     ],
     bg: [
-      "Всяко ниво носи подарък за стаята: 50 са, от червена чаша до лампа със звезди. Спечеленото досега вече чака.",
-      "Подреди стаята, както искаш. Докосни нещо, после светещо място; каквото не искаш да се вижда, стои в сандъка.",
-      "Пътят на растежа казва кои са следващите подаръци, за да знаеш какво идва.",
-      "Таралежът се променя по-рано: на нива 8, 16, 30 и 55.",
-      "На мястото на таблото на годината има полица. Дочетените книги през годината са зад календара.",
+      "С всяка стъпка, тоест ден с двадесет минути четене, лодката носи находка от морето. Докосни мидата на лодката, за да видиш каква е.",
+      "42 находки за откриване: от плажа, рядка на всяка седма стъпка, а на всяка тридесета – съкровище от позната книга.",
+      "Събират се в буркан в стаята. Спечеленото от стъпките ти досега вече чака.",
     ],
   },
 };
@@ -39,6 +35,26 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.10",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Every level brings a gift for the room: 50 of them, from a red mug to a lamp full of stars. What the levels so far have earned is waiting.",
+        "Arrange the room as you like. Tap a thing, then a shining place; what you do not want to see lies in the chest.",
+        "The growth trail names the next gifts, so you always know what comes.",
+        "Your hedgehog changes sooner: at levels 8, 16, 30 and 55.",
+        "A shelf hangs where the board of the year was. The finished books of the year are behind the calendar.",
+      ],
+      bg: [
+        "Всяко ниво носи подарък за стаята: 50 са, от червена чаша до лампа със звезди. Спечеленото досега вече чака.",
+        "Подреди стаята, както искаш. Докосни нещо, после светещо място; каквото не искаш да се вижда, стои в сандъка.",
+        "Пътят на растежа казва кои са следващите подаръци, за да знаеш какво идва.",
+        "Таралежът се променя по-рано: на нива 8, 16, 30 и 55.",
+        "На мястото на таблото на годината има полица. Дочетените книги през годината са зад календара.",
+      ],
+    },
+  },
   {
     number: "0.9",
     day: "2026-12-25",

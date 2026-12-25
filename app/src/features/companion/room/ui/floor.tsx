@@ -5,6 +5,7 @@ import { drawingOf } from "../../drawing.ts";
 import { hasStep } from "../../ui/day-bar.tsx";
 import type { GiftPlace } from "../gift-places.ts";
 import type { RoomFacts } from "../room-facts.ts";
+import { Jar } from "../../finds/jar.tsx";
 import { Lighthouse } from "./drawings/lighthouse.tsx";
 import { Hearts } from "./drawings/measures.tsx";
 import { Picture } from "./drawings/picture.tsx";
@@ -38,13 +39,14 @@ export function BehindHedgehog({ light, facts, placed }: FloorProps): ReactNode 
   );
 }
 
-/** Everything before the hedgehog: the box, the gramophone, a pile of books and the lighthouse. */
+/** Everything before the hedgehog: the box, the gramophone, the jar with finds and the lighthouse. */
 export function BeforeHedgehog({ light, facts, placed }: FloorProps): ReactNode {
   const { darkness } = light;
   return (
     <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
       <Shade darkness={darkness * 0.8}>
         <Picture of="front" />
+        <Jar newest={facts.finds.newest} />
       </Shade>
       {/* A light of its own, as the lamps. */}
       <Shade darkness={darkness * 0.45}>

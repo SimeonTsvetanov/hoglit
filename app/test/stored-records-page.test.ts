@@ -2,7 +2,13 @@
 // tables and samples into code; until then it is the only home of most kinds. Its numbers: stored-records-numbers.test.ts.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { COMPANION_NAME, DAILY_GOAL, EARLIER_GROWTH, ROOM_THING } from "@app/core/companion";
+import {
+  COMPANION_NAME,
+  DAILY_GOAL,
+  EARLIER_GROWTH,
+  OPENED_FINDS,
+  ROOM_THING,
+} from "@app/core/companion";
 import { EVENTS } from "@app/core/contracts";
 import {
   BOOK,
@@ -50,11 +56,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists twenty states and two facts, the session and the fact", () => {
+  it("lists twenty-one states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Twenty-two kinds: twenty states and two facts.");
-    expect(keptAs).toHaveLength(22);
+    expect(page).toContain("Twenty-three kinds: twenty-one states and two facts.");
+    expect(keptAs).toHaveLength(23);
     expect(facts).toEqual(["session", "fact"]);
   });
 
@@ -103,6 +109,7 @@ const CHECKED_KINDS = [
   ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH, COMPANION_NAME, UNSHOWN_BOOK, HINT],
   DAILY_GOAL,
   REWARD,
+  OPENED_FINDS,
   ROOM_THING,
   READING_SETTINGS,
   PLAYBACK_SPEED,

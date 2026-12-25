@@ -2,6 +2,7 @@
 // exist is `undefined` or 0, and whoever draws leaves it out.
 import { stepsIn } from "@app/core/companion";
 import { measure, type ReadingRecords } from "@app/core/metrics";
+import { type Collection, collectionOf } from "../finds/collection.ts";
 import { type GrowthNow, growthNow } from "../next-step.ts";
 import { type Today, todayOf } from "../today.ts";
 import { type Spine, spinesOf } from "./bookcase.ts";
@@ -33,14 +34,17 @@ export interface RoomFacts {
   readonly toRead: ReadyBook | undefined;
   readonly secondsLeft: number | undefined;
   readonly toHear: ReadyBook | undefined;
+  /** What is in the jar, and what still waits in the boat. */
+  readonly finds: Collection;
 }
 
 /**
  * Gathers what the things in the room show.
  *
  * @param goal - The minutes of a day that the reader wants to read.
+ * @param openedFinds - The finds of how many steps were taken out of the boat.
  */
-export function gatherFacts(records: ReadingRecords, goal: number): RoomFacts {
+export function gatherFacts(records: ReadingRecords, goal: number, openedFinds: number): RoomFacts {
   const { today, books } = records;
   const month = today.slice(0, 7);
   const ofMonth = { days: { from: `${month}-01`, to: `${month}-31` } };
@@ -66,5 +70,6 @@ export function gatherFacts(records: ReadingRecords, goal: number): RoomFacts {
     toRead,
     secondsLeft: toRead && measure("book.timeLeft", records, { bookId: toRead.id }),
     toHear: lastBook(records, "audio", true),
+    finds: collectionOf(records, openedFinds),
   };
 }

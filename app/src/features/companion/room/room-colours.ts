@@ -37,4 +37,8 @@ export const ROOM_COLOURS = {
   rockLight: "#B08D7C",
   sea: "#36A89F",
   foam: "#BFEDE6",
+  /** The jar with finds: its glass, its cork and its shadow on the boards. */
+  glass: "#D8F3EF",
+  cork: "#B5733F",
+  jarShade: "#7A4A2C",
 } as const;
