@@ -4,6 +4,7 @@ import { type Delivery, filesPort } from "@app/platform/files";
 import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { openScreen } from "../../shell/layers/index.ts";
 import { type BookImport, createBookImport, type ImportView } from "./book-import.ts";
+import { pickBooks } from "./pick-books.ts";
 import { endRemoval } from "./removal.ts";
 import { askAboutShared } from "./shared-question.ts";
 
@@ -52,12 +53,7 @@ export function useBookImport(
   return {
     view: useSyncExternalStore(bookImport.subscribe, bookImport.current),
     isDropNear,
-    pick: () => {
-      void files.pick({ several: true }).then(async (picked) => {
-        await endRemoval();
-        await bookImport.add({ files: picked, refused: [] });
-      });
-    },
+    pick: () => void pickBooks(files),
     stop: bookImport.stop,
     close: bookImport.close,
   };

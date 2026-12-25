@@ -2,8 +2,8 @@
 
 ## What it is for
 Decides whether the window holds one page or two, and where each stands. A screen is drawn once, for one page between
-320 and 800 wide; this module makes that fit a phone, a tablet, an open Fold and a monitor (decision L15). Only a `full`
-screen gets both pages at once, and divides them itself.
+320 and 800 wide. Two pages at once are for a text, which divides them itself, and for a window with a real hinge; in any other
+every screen fills the whole window (`shell.layers`) and keeps its lines short (DECISIONS 2026-12-25).
 
 ## Its door
 `app/src/shell/panes/index.ts`: `usePages`, for `shell.layers` only; `Pages`, in CSS pixels from the left edge;

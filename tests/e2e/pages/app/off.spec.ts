@@ -40,5 +40,5 @@ for (const { id, switchedOff } of MODULES) {
 test("without an engine the shelf takes no book", async ({ page }) => {
   await page.goto("/app/?off=engine.epub&off=engine.audiofile#main.shelf");
   await expect(shelfOf(page).getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(shelfOf(page).getByRole("button", { name: "Add" })).toHaveCount(0);
+  await expect(shelfOf(page).getByRole("button", { name: "Add book" })).toHaveCount(0);
 });

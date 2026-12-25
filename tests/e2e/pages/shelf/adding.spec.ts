@@ -92,7 +92,25 @@ test("only what is no new book gets an answer of its own, the refused file first
 
   await card.getByRole("button", { name: "Close" }).click();
   await expect(card).toHaveCount(0);
-  await expect(shelf.getByRole("button", { name: "Add" })).toBeFocused();
+  await expect(shelf.getByRole("button", { name: "Add book" })).toBeFocused();
+});
+
+test("Add book in the menu stands right below the shelf and brings the book onto it", async ({
+  page,
+}, testInfo) => {
+  const shelf = await openShelf(page);
+  await shelf.getByRole("button", { name: "Menu" }).press("Enter");
+  const menu = page.locator('[data-screen="sheet.menu"]');
+  const rows = menu.locator(".library-menu-row");
+  await expect(rows.first()).toBeVisible();
+  const texts = await rows.allInnerTexts();
+  expect(texts[texts.indexOf("Shelf") + 1]).toBe("Add book");
+
+  const opened = page.waitForEvent("filechooser");
+  await menu.getByRole("button", { name: "Add book" }).press("Enter");
+  await (await opened).setFiles(await writeFiles([sample("alice")], testInfo));
+  await expect(menu).toHaveCount(0);
+  await expect(shelf.locator("[data-book]")).toHaveCount(1);
 });
 
 test("Stop ends the import after the book that is under way, and the note says so", async ({

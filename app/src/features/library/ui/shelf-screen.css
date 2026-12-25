@@ -8,6 +8,8 @@
     /* A lying phone: beside the title, or the books would have no room. */
     @container page (height < 26rem) {
       flex: 1 1 12rem;
+      /* Between the title and the three dots, which stay the last ones of the line. */
+      order: -1;
     }
     /* With large letters in it not even that fits. The hedgehog is still in the menu. */
     @container page (height < 16rem) {
@@ -17,42 +19,37 @@
 
   .library-shelf,
   .library-foot {
-    /* How much of the window the buttons at the lower edge take, with the fade above and the room below them. */
-    --library-actions-height: calc(7rem + var(--safe-bottom));
-    /* The most that the answers of an import take above them. Then they scroll, and the shelf stays in sight. */
-    --library-panel-height: min(60cqb, 100cqb - var(--library-actions-height));
+    /* What stays free between the lower edge of the page and the notes. */
+    --library-edge-height: calc(var(--space-5) + var(--safe-bottom));
+    /* The most that the answers of an import take. Then they scroll, and the shelf stays in sight. */
+    --library-panel-height: min(60cqb, 100cqb - 2 * var(--library-edge-height));
     /* The same for the note about a removed book. */
     --library-note-height: min(14rem, var(--library-panel-height));
-
-    /* A lying phone with large letters, or a high note above the page: the fade takes no room of its own there. */
-    @container page (height < 16rem) {
-      --library-actions-height: calc(6rem + var(--safe-bottom));
-    }
   }
 
   .library-shelf {
     /* What takes the focus keeps so far away from the lower edge, or it would stand behind all that (WCAG 2.4.11). */
-    --library-covered-height: var(--library-actions-height);
+    --library-covered-height: var(--library-edge-height);
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
 
     /* The note of another module, which gives way to all that follows. */
     &:has(+ :where(.library-foot .part [role="status"] > *)) {
-      --library-covered-height: calc(var(--library-actions-height) + 6rem);
+      --library-covered-height: calc(var(--library-edge-height) + 6rem);
       padding-block-end: 6rem;
     }
     /* The answers lie over the shelf. With as much room below it, the last book can be scrolled out from behind them. */
     &:has(+ .library-foot .library-import) {
-      --library-covered-height: calc(var(--library-actions-height) + var(--library-panel-height));
+      --library-covered-height: calc(var(--library-edge-height) + var(--library-panel-height));
       padding-block-end: var(--library-panel-height);
     }
     &:has(+ .library-foot .library-adding) {
-      --library-covered-height: calc(var(--library-actions-height) + 4rem);
+      --library-covered-height: calc(var(--library-edge-height) + 4rem);
       padding-block-end: 4rem;
     }
     &:has(+ .library-foot .library-removed) {
-      --library-covered-height: calc(var(--library-actions-height) + var(--library-note-height));
+      --library-covered-height: calc(var(--library-edge-height) + var(--library-note-height));
       padding-block-end: var(--library-note-height);
     }
   }
@@ -60,27 +57,6 @@
   /* A note of another module gives way to what the reader has just done. */
   .library-news:has(.library-import, .library-removed) > [data-part] {
     display: none;
-  }
-
-  /* Three to a row, and no larger than the books that will stand here. */
-  .library-empty-covers {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 8.5rem));
-    gap: var(--space-4);
-  }
-
-  .library-empty-cover {
-    aspect-ratio: 2 / 3;
-    border-radius: var(--look-corner-cover);
-    background: var(--look-empty-cover);
-
-    /* The first one is the one to fill first. */
-    &:nth-child(2) {
-      opacity: 0.75;
-    }
-    &:nth-child(3) {
-      opacity: 0.5;
-    }
   }
 
   .library-empty-words {
@@ -100,84 +76,26 @@
     color: var(--look-soft);
   }
 
-  /* At the lower edge, where the thumb is, and it stays there while the books pass behind it. */
+  /* Takes no room: it only holds the notes at the lower edge, over the books that pass behind them. */
   .library-foot {
-    /* How far above this bar the books begin to sink. */
-    --library-fade-above: var(--space-4);
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
     margin-block-start: auto;
-    /* Room for the fade, which begins below the last row of books. */
-    padding-block-start: var(--space-4);
-
-    /* Every line has to find a place between the title and the buttons. */
-    @container page (height < 16rem) {
-      --library-fade-above: 0rem;
-    }
-
-    /* The bar cannot rise out of the water, and the lowest window has hardly more than a button there. */
-    @container page (width < 19.5rem) and (height < 16rem) {
-      padding-block-start: 0;
-    }
-
-    /* The books sink into the water before they reach the buttons. They go on to the lower edge of the page, or a
-       hair of a cover would shine through where they end. */
-    &::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset-block: calc(-1 * var(--library-fade-above))
-        calc(-1 * var(--space-5) - var(--safe-bottom));
-      inset-inline: calc(50% - 50cqi);
-      background: linear-gradient(
-        transparent,
-        var(--look-water-deep) calc(var(--library-fade-above) + var(--space-5)),
-        var(--look-water-deep)
-      );
-      pointer-events: none;
-    }
   }
 
-  /* What the shelf has to say stands on top of the bar with the buttons and not in it: the bar cannot rise above the upper
-     edge of the water. */
   .library-news {
     position: absolute;
     inset-inline: 0;
-    inset-block-end: 100%;
+    inset-block-end: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-
-    /* Each note has its own distance to the buttons: what is empty takes no room and covers no book. */
-    & :is(.library-import, .library-adding, .library-removed) {
-      margin-block-end: var(--space-3);
-    }
   }
 
   /* With the largest letters on the smallest phone there is only room for the word. */
-  .library-actions > .button > .icon,
   .library-continue-way > .button > .icon {
     @container page (width < 12rem) {
       display: none;
-    }
-  }
-
-  /* "Add" takes what the round button leaves. On a wide page both stand at the side of the thumb. */
-  .library-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-3);
-
-    & > .button {
-      flex: 1;
-      min-inline-size: 0;
-      min-block-size: 3.5rem;
-      padding-inline: var(--space-3);
-
-      @container page (width >= 600px) {
-        flex: 0 1 18rem;
-      }
     }
   }
 }

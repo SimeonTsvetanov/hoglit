@@ -49,9 +49,13 @@
     }
   }
 
-  .icon-button--large {
-    inline-size: 3.5rem;
-    block-size: 3.5rem;
-    box-shadow: var(--look-shadow-alt);
+  /* Its drawing ends where the lines below it end, though a finger hits more than the drawing. */
+  .icon-button--bare {
+    margin-inline-end: calc((1.5rem - max(44px, 2rem)) / 2);
+    background: none;
+
+    & > .icon {
+      stroke-width: 3px;
+    }
   }
 }

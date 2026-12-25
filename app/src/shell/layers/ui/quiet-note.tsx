@@ -6,7 +6,7 @@ import type { ScreenPage } from "../lay-out-screens.ts";
 /** What `ShellNotes` gives every note: where it stands, and where the focus goes afterwards. */
 export interface NotePlace {
   /** The page it stands on: over both it would lie on the hinge. */
-  readonly page: Exclude<ScreenPage, "both">;
+  readonly page: ScreenPage;
   /** Where that page stands. */
   readonly place: CSSProperties;
   /** Whether an alert lies over everything. */

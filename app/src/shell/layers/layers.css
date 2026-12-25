@@ -56,6 +56,8 @@
     inset-block: 0;
     background: var(--look-ground);
     container: page / size;
+    /* A layer of its own. Without it the scroll bar of a phone, which lies over its content, also lies over the page above. */
+    isolation: isolate;
 
     /* Of two pages each shows its half of one ground, or the lights in it would end in the middle of the window. */
     &:is([data-page="left"], [data-page="right"]) {
@@ -153,12 +155,21 @@
     block-size: 100%;
   }
   .screen {
-    /* Less on a narrow page with large text, or a long word on a button would not fit. */
-    --screen-edge: min(var(--space-5), 7.5cqi);
+    /* Less on a narrow page with large text, or a long word on a button would not fit. More in a wide window, where the lines
+       would get too long.*/
+    --screen-widest: 40rem;
+    --screen-edge: max(min(var(--space-5), 7.5cqi), (100cqi - var(--screen-widest)) / 2);
     --screen-left: max(var(--screen-edge), var(--page-safe-left));
     --screen-right: max(var(--screen-edge), var(--page-safe-right));
     display: flex;
     flex-direction: column;
+  }
+  /* Over both sides of a hinge there is no middle to keep to: what has words stands on the right one, as wide as that is. */
+  [data-hinge="true"] .screen {
+    --screen-widest: 100cqi;
+  }
+  .screen[data-wide] {
+    --screen-widest: 64rem;
   }
   /* The content scrolls and not the page, so that the X above it never covers a text and never scrolls away. */
   .screen-content {
@@ -170,6 +181,10 @@
 
     &:last-child {
       padding-block-end: calc(var(--space-5) + var(--safe-bottom));
+    }
+    /* What a finger scrolls needs no bar to hold, and between two pages it would look like a line. */
+    @media (pointer: coarse) {
+      scrollbar-width: none;
     }
   }
   /* The heading and the X stay while the content scrolls below them. */
@@ -205,6 +220,9 @@
   /* The X keeps its place, also beside a heading of two lines. */
   :is(.screen-head, .sheet-head) > .icon-button {
     align-self: flex-start;
+    /* A drawing beside the heading, such as the hedgehog, can reach up to it with its empty corner. */
+    position: relative;
+    z-index: 1;
   }
   /* The X of a screen with another one over it or beside it (ui/close-button.tsx), and that of a sheet that sinks already:
      what it uncovers has one of its own. */
@@ -214,6 +232,7 @@
   }
   .screen-title {
     flex: 1 1 auto; /* the whole line when nothing stands beside it */
+    order: -1; /* the first of the line, also when a screen gives another place to what stands beside it */
     margin: 0;
     font: 900 var(--text-title) / 1.08 var(--look-title-font);
     letter-spacing: var(--look-title-spacing);

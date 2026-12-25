@@ -25,11 +25,11 @@ export const recording = (name: string, sound: MadeSound): FileToPick =>
 /** Returns a file that no engine knows, so the shelf refuses it. */
 export const letter = (name = "letter.txt"): FileToPick => fileOf(name, "Dear reader");
 
-/** Picks files as a reader does: with "Add", in the language that the page has. */
+/** Picks files as a reader does: with the empty book on the shelf, in the language that the page has. */
 export async function pick(
   page: Page,
   files: readonly FileToPick[],
-  add: RegExp | string = /^(Add|Добави)$/,
+  add: RegExp | string = /^(Add book|Добави книга)$/,
 ): Promise<void> {
   const opened = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: add }).click();

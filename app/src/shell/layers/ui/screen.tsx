@@ -15,6 +15,8 @@ interface ScreenProps {
    * drawn, and its code loaded, once the screen has been on top: the shelf below the first run does without it.
    */
   readonly beside?: ReactNode;
+  /** `true` for a screen of many things side by side, such as covers: it uses more of a wide window than a text may. */
+  readonly isWide?: boolean;
   /** A small line above the heading, for a screen that is one step of several: see `Step`. */
   readonly progress?: ReactNode;
   readonly children: ReactNode;
@@ -38,13 +40,14 @@ export function Screen({
   title,
   hasClose = true,
   beside,
+  isWide = false,
   progress,
   children,
 }: ScreenProps): ReactNode {
-  const { name, isTop, hasTwoPages } = useCurrentScreen();
+  const { name, isTop, hasLeftHome } = useCurrentScreen();
   const [wasTop, setWasTop] = useState(isTop);
   if (isTop && !wasTop) setWasTop(true);
-  const isHome = HOME_SCREENS.includes(name) || (hasTwoPages && name === LEFT_HOME);
+  const isHome = HOME_SCREENS.includes(name) || (hasLeftHome && name === LEFT_HOME);
   const canClose = hasClose && !isHome;
   const [titleId, progressId] = [useId(), useId()];
   const isStep = progress !== undefined;
@@ -66,7 +69,12 @@ export function Screen({
   );
   return (
     // `data-step` lets the guard of double taps know it: one step stands in the place of another.
-    <section className="screen" aria-labelledby={titleId} data-step={isStep ? "" : undefined}>
+    <section
+      className="screen"
+      aria-labelledby={titleId}
+      data-step={isStep ? "" : undefined}
+      data-wide={isWide || undefined}
+    >
       {canClose && <div className="screen-bar">{head}</div>}
       <div className={isStep ? "screen-content screen-step" : "screen-content"}>
         {isStep && (

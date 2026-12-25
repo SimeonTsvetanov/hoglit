@@ -2,13 +2,15 @@
 import type { ModuleContext } from "@app/core/contracts";
 import { windowPort } from "@app/platform/window";
 import { useSyncExternalStore } from "react";
-import { divideIntoPages, isParted, type Pages } from "./pages.ts";
+import { divideIntoPages, isDivided, isParted, type Pages } from "./pages.ts";
 
 /** The pages, and what lies between them. */
 interface PagesInWindow {
   readonly pages: Pages;
   /** Whether a hinge or a crease parts them. */
   readonly hasHinge: boolean;
+  /** Whether a part of the window between the pages, or beside the only one, shows nothing: a hinge that has a width. */
+  readonly isDivided: boolean;
 }
 
 /**
@@ -25,5 +27,5 @@ export function usePages(context: ModuleContext): PagesInWindow {
   const { subscribe, current } = context.bodyOf(windowPort);
   const shape = useSyncExternalStore(subscribe, current);
   const pages = divideIntoPages(shape);
-  return { pages, hasHinge: isParted(shape, pages) };
+  return { pages, hasHinge: isParted(shape, pages), isDivided: isDivided(shape) };
 }

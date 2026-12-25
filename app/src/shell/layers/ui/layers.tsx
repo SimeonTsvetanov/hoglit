@@ -24,8 +24,12 @@ interface Place extends CSSProperties {
   readonly "--right-page": string;
 }
 
+/** The whole window. What stands in it keeps its own lines short: `--screen-edge` in layers.css. */
+const WHOLE: Place = { left: 0, width: "100%", "--right-page": "0px" };
+
 /** Says where a page stands. The hinge is measured from the left in every language, and so is this. */
-function placeOf(page: ScreenPage, [first, last = first]: Pages): Place {
+function placeOf(page: ScreenPage, [first, last = first]: Pages, isDivided: boolean): Place {
+  if (!isDivided && (page === "both" || page === "only")) return WHOLE;
   const from = page === "right" ? last : first;
   const to = page === "left" ? first : last;
   return {
@@ -36,8 +40,12 @@ function placeOf(page: ScreenPage, [first, last = first]: Pages): Place {
 }
 
 /** Says where on its page the stand-in of a screen stands: on the right one of a screen that has both. */
-function placeOfStandIn(page: ScreenPage, [first, last = first]: Pages): CSSProperties {
-  return { marginLeft: page === "both" ? last.start - first.start : 0 };
+function placeOfStandIn(
+  page: ScreenPage,
+  [first, last = first]: Pages,
+  isDivided: boolean,
+): CSSProperties {
+  return { marginLeft: page === "both" && isDivided ? last.start - first.start : 0 };
 }
 
 /** Says how a screen that has both pages is divided. */
@@ -57,10 +65,10 @@ function isBeginning(name: ScreenName, running: readonly AppModule[]): boolean {
 function listDrawn(
   open: readonly OpenScreen[],
   running: readonly AppModule[],
-  pageCount: number,
+  hasLeftPage: boolean,
 ): readonly OpenScreen[] {
   const isOpen = (name: ScreenName): boolean => open.some((screen) => screen.name === name);
-  const hasLeftHome = pageCount === 2 && !open.some(({ name }) => isBeginning(name, running));
+  const hasLeftHome = hasLeftPage && !open.some(({ name }) => isBeginning(name, running));
   const homes = [...(hasLeftHome ? [LEFT_HOME] : []), ...HOME_SCREENS];
   const home = homes.filter((name) => !isOpen(name)).map((name) => ({ name }));
   return [...home, ...open].filter(({ name }) => findScreen(name, running) !== undefined);
@@ -76,31 +84,32 @@ interface LayersProps {
 
 /** Draws the home screens, what is open over them, and above all of it what the reader has to be told. */
 export function Layers({ context, failures, newVersion }: LayersProps): ReactNode {
-  const { pages, hasHinge } = usePages(context.contextOf("shell.panes"));
+  const { pages, hasHinge, isDivided } = usePages(context.contextOf("shell.panes"));
   const isSwapped = useIsSwapped();
   const running = useRunningModules();
   const open = useOpenScreens();
+  const hasLeftHome = isDivided && pages.length === 2;
   const shown = layOutScreens(
-    listDrawn(open.screens, running, pages.length),
+    listDrawn(open.screens, running, hasLeftHome),
     pages.length,
     isSwapped,
-    !hasHinge,
+    !isDivided,
   );
   const { returnFocus, ...focusProps } = useScreenFocus(shown, open.newest);
   const guardedPresses = useDoubleTapGuard();
   const top = shown.at(-1)?.name;
   const newest = shown.find(({ name }) => name === open.newest)?.name ?? top;
-  const notesPage = pageOfNotes(pages.length, isSwapped);
+  const notesPage = pageOfNotes(pages.length, isSwapped, !isDivided);
   const isReading = shown.some(({ name }) => needsBook(name));
   const isAlert = top !== undefined && layerOf(top) === "alert";
   const bar = useBar();
   const hasBar = (page: ScreenPage): boolean =>
     bar !== undefined && !isReading && page === notesPage;
   return (
-    <div className="layers" {...guardedPresses}>
+    <div className="layers" data-reading={isReading || undefined} {...guardedPresses}>
       <ShellNotes
         page={notesPage}
-        place={placeOf(notesPage, pages)}
+        place={placeOf(notesPage, pages, isDivided)}
         isCovered={isAlert}
         isReading={isReading}
         failures={failures}
@@ -117,6 +126,7 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
             screen={screen}
             pages={pages}
             hasHinge={hasHinge}
+            isDivided={isDivided}
             isTop={screen.name === top}
             takesFocus={screen.name === newest}
             hasBar={hasBar(screen.page)}
@@ -126,7 +136,7 @@ export function Layers({ context, failures, newVersion }: LayersProps): ReactNod
       {bar && (
         <BottomBar
           bar={bar}
-          place={placeOf(notesPage, pages)}
+          place={placeOf(notesPage, pages, isDivided)}
           isHidden={isReading}
           isCovered={isAlert}
           returnFocus={returnFocus}
@@ -140,6 +150,7 @@ interface ScreenOnPageProps extends Pick<CurrentScreen, "isTop" | "takesFocus"> 
   readonly screen: ReturnType<typeof layOutScreens>[number];
   readonly pages: Pages;
   readonly hasHinge: boolean;
+  readonly isDivided: boolean;
   /** Whether the bar stands below it. */
   readonly hasBar: boolean;
 }
@@ -149,12 +160,15 @@ function ScreenOnPage({
   screen: { name, bookId, page, isCovered },
   pages,
   hasHinge,
+  isDivided,
   isTop,
   takesFocus,
   hasBar,
 }: ScreenOnPageProps): ReactNode {
   const found = findScreen(name, useRunningModules());
-  const standInPlace = placeOfStandIn(page, pages);
+  const standInPlace = placeOfStandIn(page, pages, isDivided);
+  const hasTwoPages = pages.length === 2;
+  const hasLeftHome = isDivided && hasTwoPages;
   const spread = spreadOf(page, pages, hasHinge);
   return (
     <div
@@ -162,13 +176,13 @@ function ScreenOnPage({
       className="layers-page"
       data-screen={name}
       data-page={page}
-      data-hinge={spread?.hasHinge}
+      data-hinge={spread && isDivided}
       data-bar={hasBar || undefined}
       inert={isCovered}
-      style={placeOf(page, pages)}
+      style={placeOf(page, pages, isDivided)}
     >
       <CurrentScreenContext
-        value={{ name, bookId, isTop, takesFocus, hasTwoPages: pages.length === 2, spread }}
+        value={{ name, bookId, isTop, takesFocus, hasTwoPages, hasLeftHome, spread }}
       >
         {found && (
           <Part

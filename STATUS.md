@@ -9,7 +9,7 @@ Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wa
 - A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
 - Chromium, Firefox and WebKit test the screens and the storage on GitHub; a commit is checked once (`docs/COSTS.md`).
 - Green commits on `main` are published at `app.hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
-- The review at the end of the wave is repaired (2026-12-25). Published is the commit before it: December's free minutes at GitHub are used up,
+- The review at the end of the wave is repaired, and the home screen and the open Fold redone (2026-12-25). Not published: December's free minutes are used up,
   so it goes out with the first green run of January. `nightly.yml` runs on Fridays.
 - The app reports nothing to Cloudflare and carries the licence texts of its packages.
 

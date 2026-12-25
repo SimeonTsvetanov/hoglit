@@ -8,7 +8,14 @@ export {
 } from "./app-versions.ts";
 export { showBar, useBookOverBar, useHasBar } from "./bar.ts";
 export { askToInstall, followInstall, type InstallWay, useInstallWay } from "./app-install.ts";
-export { type Spread, useBookId, useHasTwoPages, useIsTop, useSpread } from "./current-screen.ts";
+export {
+  type Spread,
+  useBookId,
+  useHasLeftHome,
+  useHasTwoPages,
+  useIsTop,
+  useSpread,
+} from "./current-screen.ts";
 export { bookPage } from "./book-page.ts";
 export { LONGEST_PAUSE_MS } from "./double-tap.ts";
 export { needsBook } from "./feature.ts";

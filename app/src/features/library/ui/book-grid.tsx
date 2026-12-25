@@ -20,6 +20,8 @@ interface BookGridProps {
   readonly newBooks: ReadonlySet<string>;
   /** Whether a tap on a cover opens the book. */
   readonly canOpen: CanOpen;
+  /** What stands before the first book: the empty one with the plus. */
+  readonly first?: ReactNode;
 }
 
 interface GridBookProps extends Pick<BookGridProps, "context"> {
@@ -29,12 +31,13 @@ interface GridBookProps extends Pick<BookGridProps, "context"> {
 }
 
 /** Draws the books in their order. The first windowful comes at once, the rest in small steps behind it. */
-export function BookGrid({ books, context, newBooks, canOpen }: BookGridProps): ReactNode {
+export function BookGrid({ books, context, newBooks, canOpen, first }: BookGridProps): ReactNode {
   const say = useWords(libraryWords);
   const count = useGrowingCount(books.length);
-  if (books.length === 0) return null;
+  if (books.length === 0 && first === undefined) return null;
   return (
     <ul className="library-books" aria-label={say("shelf.books")}>
+      {first !== undefined && <li className="library-place">{first}</li>}
       {books.slice(0, count).map((book) => (
         <GridBook
           key={book.id}

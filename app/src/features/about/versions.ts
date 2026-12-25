@@ -17,19 +17,21 @@ export interface Version {
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-24",
+  day: "2027-01-01",
   news: {
     en: [
-      "Drag the line below the page to go anywhere in the book.",
-      "Put Hoglit on the home screen from Settings or the menu.",
-      "Long words in headings stay whole.",
-      "Here you see which version you have and what is new in it.",
+      "Add a book with the empty one on the shelf, or from the menu.",
+      "The menu is behind three dots at the top right.",
+      "On an open Fold a page of text fills the whole screen. Two pages can be chosen under “Text”.",
+      "A large screen shows the shelf whole, with your hedgehog beside its title.",
+      "More text fits on every page.",
     ],
     bg: [
-      "Плъзни линията под страницата и отиваш на всяко място в книгата.",
-      "Сложи Hoglit на началния екран от Настройки или от менюто.",
-      "Дългите думи в заглавията вече остават цели.",
-      "Тук виждаш коя версия имаш и какво е новото в нея.",
+      "Добави книга от празната книга на рафта или от менюто.",
+      "Менюто е зад трите точки горе вдясно.",
+      "На разгънат Fold страницата заема целия екран. Две страници се избират от „Текст“.",
+      "Големият екран показва целия рафт, а таралежът е до заглавието.",
+      "На всяка страница се побира повече текст.",
     ],
   },
 };
@@ -37,6 +39,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.4",
+    day: "2026-12-24",
+    news: {
+      en: [
+        "Drag the line below the page to go anywhere in the book.",
+        "Put Hoglit on the home screen from Settings or the menu.",
+        "Long words in headings stay whole.",
+        "Here you see which version you have and what is new in it.",
+      ],
+      bg: [
+        "Плъзни линията под страницата и отиваш на всяко място в книгата.",
+        "Сложи Hoglit на началния екран от Настройки или от менюто.",
+        "Дългите думи в заглавията вече остават цели.",
+        "Тук виждаш коя версия имаш и какво е новото в нея.",
+      ],
+    },
+  },
   {
     number: "0.3",
     day: "2026-12-24",

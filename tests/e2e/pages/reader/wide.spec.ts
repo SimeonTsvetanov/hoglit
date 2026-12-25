@@ -23,7 +23,7 @@ const halves = (page: Page) =>
       .map((half) => ({ from: Math.min(...half), to: Math.max(...half) }));
   });
 
-test("a lying tablet shows two pages, and the reader can have one, no wider than 640", async ({
+test("a lying tablet shows two pages, and the reader can have one, no wider than 960", async ({
   page,
 }) => {
   await setWindow(page, LYING_TABLET);
@@ -44,7 +44,30 @@ test("a lying tablet shows two pages, and the reader can have one, no wider than
       const [first, last] = await halves(page);
       return (last?.to ?? Infinity) - (first?.from ?? 0);
     })
-    .toBeLessThan(640);
+    .toBeLessThan(960);
+});
+
+test("on an open Fold that tells of no hinge one page of text fills the window, and two can be chosen", async ({
+  page,
+}) => {
+  const width = 823;
+  await setWindow(page, { width, height: 700, hinge: undefined, posture: "flat" });
+  await openShelfWithBook(page);
+  await openBook(page);
+  await turnForward(page, 3);
+  const text = await page.evaluate(() => {
+    const rects = window.readerPage.shownPlaces().map((place) => Number(place.split(",")[0]));
+    return { from: Math.min(...rects), to: Math.max(...rects) };
+  });
+  expect(text.from).toBeLessThan(30);
+  expect(text.to).toBeGreaterThan(width - 120); // where the last word of a line begins
+  await page.evaluate(() => {
+    window.readerPage.openText();
+  });
+  const columns = page.getByRole("group", { name: "Pages side by side" });
+  await columns.getByRole("button", { name: "Two" }).click();
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await halves(page))[1]?.from).toBeGreaterThan(width / 2 + 20);
 });
 
 test("on an open Fold no word lies on the hinge, and folded the page has the same place", async ({

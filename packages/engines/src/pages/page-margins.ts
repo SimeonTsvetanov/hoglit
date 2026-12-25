@@ -1,8 +1,14 @@
 // The free space beside the text and between two pages, in the way in which the copied engine wants it.
 import type { PageDress } from "@app/core/contracts";
 
-/** The widest that one page gets, with its margins. In a wider window the pages stand in the middle. */
-const WIDEST = 640;
+/**
+ * The widest that a page gets, with its margins, when one or two stand side by side. In a wider window they stand in the middle.
+ * One alone fills an open Fold and an upright tablet: that is where a second one comes by itself (docs/SPEC.md, S-020).
+ */
+const WIDEST = { 1: 960, 2: 640 } as const;
+
+/** What stays free above and below the text, in CSS pixels. */
+export const ABOVE_AND_BELOW = 24;
 
 /** What the copied engine is told before a layout. */
 interface PageRoom {
@@ -30,7 +36,7 @@ export function roomFor(width: number, { margins, columns }: PageDress): PageRoo
   // a hinge, always lies between the two.
   const between = count === 1 ? 0 : columns.gap;
   const free = 2 * margins + between;
-  const widest = WIDEST + between;
+  const widest = WIDEST[count] + between;
   const page = count === 1 ? widest : Math.min(widest, width - 1);
   const pages = Math.min(width, page * count);
   return { gap: (100 * free) / (pages + free), page };

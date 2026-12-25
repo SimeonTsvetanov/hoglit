@@ -1,7 +1,7 @@
 // Tells the copied paginator how the pages look: its settings, the margins and the styles.
 import type { PageDress, PagesOptions } from "@app/core/contracts";
 import type { Paginator, PaginatorSection } from "../vendor/foliate-js/paginator.js";
-import { roomFor } from "./page-margins.ts";
+import { ABOVE_AND_BELOW, roomFor } from "./page-margins.ts";
 import { styleOfPages } from "./page-styles.ts";
 
 /**
@@ -19,6 +19,7 @@ export function setUp(
   { host, dress }: Pick<PagesOptions<HTMLElement>, "host" | "dress">,
 ): void {
   paginator.setAttribute("no-swipe", ""); // because a finger or a mouse that is dragged turns no page: only `turn` does
+  paginator.setAttribute("margin", `${String(ABOVE_AND_BELOW)}px`);
   paginator.open({ sections: [SECTION, SECTION] });
   host.append(paginator); // before the dress, because the margins are a share of its width
   dressUp(paginator, dress);

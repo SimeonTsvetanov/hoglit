@@ -5,7 +5,7 @@ import {
   openScreen,
   type ScreenName,
   useHasScreen,
-  useHasTwoPages,
+  useHasLeftHome,
 } from "../../../../shell/layers/index.ts";
 
 type Way = (() => void) | undefined;
@@ -28,7 +28,7 @@ const GROWTH: ScreenName = "main.growth";
 
 /** Finds out which screens there are. */
 export function useWays(): Ways {
-  const isBeside = useHasTwoPages();
+  const isBeside = useHasLeftHome();
   const hasMonth = useHasScreen(MONTH);
   const hasGrowth = useHasScreen(GROWTH);
   const hasReader = useHasScreen("full.reader");

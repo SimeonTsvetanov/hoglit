@@ -8,7 +8,7 @@ export type BookToPut = Parameters<typeof window.shelfPage.put>[0][number];
 /** Opens the page and waits until the app has drawn its home screen. */
 export async function openShelf(page: Page): Promise<Locator> {
   await page.goto("/shelf/");
-  await expect(page.getByRole("button", { name: /^(Add|Добави)$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Add book|Добави книга)$/ })).toBeVisible();
   return page.locator('[data-screen="main.shelf"]');
 }
 

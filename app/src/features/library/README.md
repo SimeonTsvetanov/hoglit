@@ -2,7 +2,7 @@
 
 ## What it is for
 The shelf: the screen under all others, with the reader's books. On top the one to continue, then the others, the last used
-first; below them "Add" and "Menu", which leads to every other screen. From eight books on there is a field to find one. A tap on a cover or its title opens the book; its three dots open the sheet of the book: go on,
+first; before them an empty book with a plus, which adds the next one. The three dots at the top lead to the menu, and that to every other screen; "Add book" stands there too. From eight books on there is a field to find one. A tap on a cover or its title opens the book; its three dots open the sheet of the book: go on,
 begin anew, finished or not, "Remove from the shelf". A book without a cover gets one that is drawn from its title. In Settings: the folder for books, where the app can have one, how much space the books use, and what the browser has promised.
 
 ## Its door
@@ -18,7 +18,7 @@ None. It reads `book`, `edition`, `place` and `session`, and changes `book.isFin
 farthest place of the sessions leads back. The import writes the first two, the reading screens the others. **A removed book** is only hidden for six seconds (`removal.ts`); then `take-off-shelf.ts` frees its space.
 
 ## Switches
-None: a reader who cannot reach the books cannot read. It is free. While no engine can open a file, "Add" is not there
+None: a reader who cannot reach the books cannot read. It is free. While no engine can open a file, "Add book" is not there
 and a drop is turned away.
 
 ## How to extend it

@@ -39,7 +39,7 @@
 
   .companion-hero-words {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 20rem);
     gap: var(--space-1);
   }
 
@@ -70,18 +70,25 @@
 
   /* On the shelf: the words below the title, and the boat on the right, as high as both, down to the front wave. */
   .companion-hero[data-place="shelf"] {
-    --hero-width: min(42cqi, 34cqb, 13rem);
+    --hero-width: min(42cqi, 34cqb, 10.25rem);
+    /* How far from the edge of the page the boat ends. */
+    --hero-edge: calc(-1 * var(--space-2));
 
     @container page (width < 19.5rem) {
       --hero-width: 32cqi;
     }
+    /* Larger, and so high that it stands beside what is at the end of the title, not below it. */
+    @container page (width >= 600px) {
+      --hero-width: min(34cqb, 13rem);
+      --hero-edge: calc(var(--size-target) + var(--space-2));
+    }
 
     min-block-size: 6rem;
-    padding-inline-end: calc(var(--hero-width) + var(--space-2));
+    padding-inline-end: calc(var(--hero-width) + var(--hero-edge) + var(--space-4));
 
     & > .companion-hero-picture {
       inset-block-end: -1.9rem;
-      inset-inline-end: calc(-1 * var(--space-2));
+      inset-inline-end: var(--hero-edge);
       inline-size: var(--hero-width);
       aspect-ratio: 434 / 400;
       transform-origin: 50% 100%;

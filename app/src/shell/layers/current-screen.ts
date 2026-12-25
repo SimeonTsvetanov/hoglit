@@ -13,6 +13,8 @@ export interface CurrentScreen {
   readonly takesFocus: boolean;
   /** Whether the window has two pages just now, wherever this screen stands. */
   readonly hasTwoPages: boolean;
+  /** Whether the hedgehog's places have a page of their own beside the shelf. */
+  readonly hasLeftHome: boolean;
   /** Missing on a screen that has one page. */
   readonly spread?: Spread | undefined;
 }
@@ -62,8 +64,8 @@ export function useBookId(): string | undefined {
 }
 
 /**
- * Returns how the two pages of this screen stand, or nothing when it has only one: on a phone, and beside a sheet. Only a screen
- * of the layer `full` ever has two, and nothing it shows may lie between them when `hasHinge` is set.
+ * Returns how the two pages of this screen stand, or nothing when it has only one: on a phone, and beside a sheet. Only a text
+ * asks: any other screen fills them as one, and gets both only where nothing lies between them.
  */
 export function useSpread(): Spread | undefined {
   return useCurrentScreen().spread;
@@ -77,4 +79,9 @@ export function useIsTop(): boolean {
 /** Tells whether the window has two pages just now, wherever this screen stands. */
 export function useHasTwoPages(): boolean {
   return useCurrentScreen().hasTwoPages;
+}
+
+/** Tells whether the hedgehog's places stand beside the others, on the left of a hinge. Else they lie over the shelf, as on a phone. */
+export function useHasLeftHome(): boolean {
+  return useCurrentScreen().hasLeftHome;
 }

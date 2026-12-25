@@ -74,7 +74,9 @@ test("the bar stands below the menu, the settings, help and the hedgehog, and co
     return box;
   };
   const { y: top } = await boxOf(page.locator(".layers-bar"));
-  const add = await boxOf(shelfOf(page).getByRole("button", { name: "Add", exact: true }));
+  const tile = shelfOf(page).getByRole("button", { name: "Add book" });
+  await tile.scrollIntoViewIfNeeded();
+  const add = await boxOf(tile);
   expect(add.y + add.height).toBeLessThanOrEqual(top);
   await shelfOf(page).getByRole("button", { name: "Menu" }).click();
   const menu = page.locator('[data-screen="sheet.menu"]');

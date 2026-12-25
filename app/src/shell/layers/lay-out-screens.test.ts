@@ -57,7 +57,7 @@ describe("over the home screens the reader sees", () => {
   });
 });
 
-describe("in a wide window that nothing parts", () => {
+describe("in a wide window that no hinge divides", () => {
   const seenWhole = (open: readonly ScreenName[]): string =>
     layOutScreens(asScreens([...HOME, ...open]), 2, false, true)
       .filter(({ isCovered }) => !isCovered)
@@ -65,7 +65,8 @@ describe("in a wide window that nothing parts", () => {
       .join(" ");
 
   it.each([
-    ["the first run fills the window", ["main.first-run"], "main.first-run:both"],
+    ["the home screen fills the window", [], "companion.home:both"],
+    ["so does a screen over it", ["companion.room", "main.month"], "main.month:both"],
     ["a sheet stands in the middle", ["main.month", "sheet.menu"], "sheet.menu:both"],
     [
       "a sheet over the player, which has no text to read beside it",

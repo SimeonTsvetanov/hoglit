@@ -1,5 +1,5 @@
-// Nothing that the reader looks for stands behind the buttons and the answers at the lower edge: neither the book that "Show"
-// leads to, nor what the Tab key reaches, nor "Add" itself.
+// Nothing that the reader looks for stands behind the answers at the lower edge: neither the book that "Show" leads to, nor what
+// the Tab key reaches. And the way to everything else stands at the top in every window.
 import type { WindowShape } from "@app/platform/window";
 import type { Locator } from "@playwright/test";
 import { SOUND_BOOKS } from "@app/samples";
@@ -54,9 +54,7 @@ test("Show leads to a book with its state, however many answers there were", asy
   await expect(answersOn(shelf)).toHaveCount(0);
 });
 
-test("whatever the Tab key reaches stands above the buttons, and above the answers", async ({
-  page,
-}) => {
+test("whatever the Tab key reaches stands in sight, and above the answers", async ({ page }) => {
   await setWindow(page, PHONE);
   const shelf = await fillShelf(page, MANY_BOOKS);
   const stops = shelf.locator("[data-book]").locator("button");
@@ -89,25 +87,34 @@ const NARROW: readonly (readonly [string, WindowShape, number])[] = [
 ];
 
 for (const [name, shape, textSize] of NARROW) {
-  test(`Add is in sight on ${name}, and so is what became of a file`, async ({ page }) => {
+  test(`the menu is in sight on ${name}, and so is what became of a file`, async ({ page }) => {
     await setWindow(page, shape);
     const shelf = await fillShelf(page, MANY_BOOKS);
     await setTextSize(page, textSize);
-    const add = shelf.getByRole("button", { name: "Add" });
-    expect(await isInSight(add)).toBe(true);
+    expect(await isInSight(shelf.getByRole("button", { name: "Menu" }))).toBe(true);
     await pick(page, REFUSED);
     await expect(answersOn(shelf)).toHaveCount(REFUSED.length);
-    expect(await isInSight(add)).toBe(true);
     // Its last line may wait below: the answers scroll.
     expect(await isInSight(answersOn(shelf).getByText("cannot open").first(), 0.5)).toBe(true);
   });
 }
 
-test("Add is in sight in the lowest window with the largest letters", async ({ page }) => {
+test("the menu and the empty book can be pressed in the lowest window with the largest letters", async ({
+  page,
+}) => {
   await setWindow(page, lying(SMALLEST_WINDOW.shape));
   const shelf = await openShelf(page);
   await setTextSize(page, 200);
-  expect(await isInSight(shelf.getByRole("button", { name: "Add" }))).toBe(true);
+  expect(await isInSight(shelf.getByRole("button", { name: "Menu" }))).toBe(true);
+  const plus = shelf.getByRole("button", { name: "Add book" }).locator(".icon");
+  await plus.scrollIntoViewIfNeeded();
+  expect(
+    await plus.evaluate((sign) => {
+      const { left, top, width, height } = sign.getBoundingClientRect();
+      const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+      return hit?.closest("button")?.contains(sign);
+    }),
+  ).toBe(true);
 });
 
 test("Close stays in sight beside many answers", async ({ page }) => {
@@ -115,7 +122,5 @@ test("Close stays in sight beside many answers", async ({ page }) => {
   const shelf = await openShelf(page);
   await pick(page, REFUSED);
   await expect(answersOn(shelf)).toHaveCount(REFUSED.length);
-  for (const name of ["Close", "Add", "Menu"]) {
-    expect(await isInSight(shelf.getByRole("button", { name }))).toBe(true);
-  }
+  expect(await isInSight(shelf.getByRole("button", { name: "Close" }))).toBe(true);
 });

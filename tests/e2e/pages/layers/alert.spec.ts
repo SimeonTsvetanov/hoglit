@@ -202,8 +202,13 @@ for (const alert of ["alert.ask", "alert.long"]) {
   for (const window of TEST_WINDOWS) {
     test(`${alert} passes the screen checks on the window: ${window.name}`, async ({ page }) => {
       await openPage(page, { at: `#main.a/${alert}`, shape: window.shape });
-      await loadBrowserChecks(page);
       const screen = screenOf(page, alert);
+      // Before the first picture: one that is taken while the alert appears can stay the picture of the window for a while.
+      await expect(screen.getByRole("alertdialog")).toHaveCSS("opacity", "1");
+      await screen
+        .getByRole("alertdialog")
+        .evaluate((panel) => Promise.all(panel.getAnimations().map(({ finished }) => finished)));
+      await loadBrowserChecks(page);
       for (const size of window === SMALLEST_WINDOW ? [115, 200, 100] : [100]) {
         await setTextSize(page, size);
         await runChecks(DRAWING_CHECKS, screen, `text at ${String(size)} %`);

@@ -25,7 +25,8 @@
     }
   }
 
-  .library-book {
+  .library-book,
+  .library-place {
     position: relative;
     /* As high as its own cover, or the dots of a book beside a higher one would leave their corner. */
     align-self: start;

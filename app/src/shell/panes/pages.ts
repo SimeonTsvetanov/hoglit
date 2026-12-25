@@ -14,6 +14,10 @@ export type Pages = readonly [PageSpan] | readonly [PageSpan, PageSpan];
 export const isParted = ({ hinge }: WindowShape, pages: Pages): boolean =>
   hinge?.runs === "down" && pages.length === 2;
 
+/** Tells whether a hinge takes a part of the window. A crease does not: a screen may lie across it. */
+export const isDivided = ({ hinge }: WindowShape): boolean =>
+  hinge?.runs === "down" && hinge.size > 0;
+
 /**
  * How wide a page may be. Every screen is drawn for one page, so nothing is checked below 320 or above 800; only a `full`
  * screen gets both pages, and divides them itself.

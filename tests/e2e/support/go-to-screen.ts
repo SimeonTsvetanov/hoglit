@@ -123,7 +123,7 @@ function coverOf(page: Page, title: string): Locator {
 
 /**
  * Lists the screens of an app that a reader can come to. The way to a screen that shows a book begins on the shelf, and
- * without an engine that opens books there is neither "Add" nor a cover to press.
+ * without an engine that opens books there is neither "Add book" nor a cover to press.
  *
  * @param running - The modules that are on.
  */

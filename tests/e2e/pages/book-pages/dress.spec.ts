@@ -70,7 +70,9 @@ test("without the style of the book its text stands in ours, at the same place, 
   await showChapter(page, numbered(2_000).replace("<body>", `${style}<body>`));
   await page.evaluate(() => window.bookPages.turn("forward"));
   const firstWord = () => page.evaluate(() => window.bookPages.shownWords()[0]);
-  const word = await firstWord();
+  // The place is the beginning of the sentence in which the page begins. Without a full stop that is a whole paragraph of 50.
+  const word = String(Math.floor(Number(await firstWord()) / 50) * 50);
+  expect(Number(word)).toBeGreaterThan(0);
   expect((await stylesOf(page, "text-indent"))[0]).toBe("40px");
   await wear(page, { usesPublisherStyle: false });
   expect((await stylesOf(page, "text-indent"))[0]).toBe("0px");

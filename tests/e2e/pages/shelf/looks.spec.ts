@@ -113,10 +113,11 @@ test("the rows stand in line whatever the length of a title, with the dots alway
     books.map((book) => {
       const { left, top, height } = book.getBoundingClientRect();
       const dots = book.querySelector(".library-more")?.getBoundingClientRect() ?? new DOMRect();
-      return [top, height, dots.left - left, dots.top - top].map(Math.round);
+      return { top, form: [height, dots.left - left, dots.top - top].map(Math.round) };
     }),
   );
-  expect(new Set(places.map(String)).size).toBe(1);
+  expect(new Set(places.map(({ form }) => String(form))).size).toBe(1);
+  expect(places[0]?.top).toBe(places[1]?.top); // both beside the empty book
 
   // What is cut on the shelf can be read whole on the sheet of the book.
   await shelf.locator('[data-book="0"]').getByRole("button", { name: "More" }).click();

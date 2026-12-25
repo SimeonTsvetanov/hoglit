@@ -116,6 +116,28 @@
     animation-name: sheet-disappear;
   }
 
+  /* Beside a text it is the whole right side: above it one would see a piece of the screen below, in other colours. */
+  .layers[data-reading] :is([data-page="left"], [data-page="right"]) .sheet > .sheet-panel {
+    flex: 1;
+    inline-size: auto;
+    /* As high as the page and no higher, so that the heading with its X stays in sight while the rest scrolls. */
+    min-block-size: 0;
+    max-block-size: none;
+    margin: 0;
+    padding-block-start: var(--page-safe-top);
+    border-radius: 0;
+    animation-name: sheet-appear;
+
+    & > .sheet-head::before {
+      content: none;
+    }
+  }
+  /* Nor at its edge, where half a pixel of a window with an odd width is left. */
+  .layers[data-reading] :is([data-page="left"], [data-page="right"]) .sheet > .sheet-beside {
+    background: var(--look-panel);
+    backdrop-filter: none;
+  }
+
   /* On a low page two thirds would hold too little (E-27). */
   @container page (height < 600px) {
     .sheet > .sheet-panel {
@@ -126,6 +148,9 @@
   /* Closed: leaving-sheet.ts. */
   .layers-leaving .sheet-panel {
     animation: sheet-sink var(--look-time-short) ease-in both;
+  }
+  .layers-leaving:is([data-page="left"], [data-page="right"]) .sheet > .sheet-panel {
+    animation-name: sheet-disappear;
   }
   .layers-leaving .sheet-beside {
     animation: sheet-clear var(--look-time-short) ease-in both;

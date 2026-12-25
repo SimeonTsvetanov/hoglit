@@ -1,8 +1,8 @@
 // The shelf: the home screen of the app.
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, type Ref, useRef } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
 import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
-import { Button, Icon, IconButton, Water } from "../../../shell/look/index.ts";
+import { IconButton, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
 import { findBook } from "../arrange-shelf.ts";
@@ -13,6 +13,7 @@ import { useSearch } from "../use-search.ts";
 import { useShelf } from "../use-shelf.ts";
 import { useShowBook } from "../use-show-book.ts";
 import { libraryWords } from "../words.ts";
+import { AddTile } from "./add-tile.tsx";
 import { BookGrid } from "./book-grid.tsx";
 import { BookToContinue } from "./book-to-continue.tsx";
 import { CompanionCorner } from "./companion-corner.tsx";
@@ -29,19 +30,22 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const view = useShelf(context);
   const canImport = useCanImport();
   const canOpen = useCanOpen();
-  const toContinue = view.state === "read" ? view.shelf.toContinue : undefined;
-  const hasContinue = toContinue !== undefined && canOpen(toContinue);
   const foot = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
-  const focusAdd = (): void => add.current?.focus();
+  const menu = useRef<HTMLButtonElement>(null);
+  // Without scrolling: who closes a note far down on the shelf stays there. While a search hides the empty book, the menu has it.
+  const focusAdd = (): void => (add.current ?? menu.current)?.focus({ preventScroll: true });
   const showBook = useShowBook();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   const newBooks = useNewBooks(imported);
   return (
-    <Screen title={say("shelf.title")} beside={<CompanionCorner slot="shelf.companion" />}>
+    <Screen title={say("shelf.title")} isWide beside={<ShelfCorner menu={menu} />}>
       <Water>
         <div className="library-shelf">
-          <Books {...{ view, context, canImport, canOpen, newBooks }} />
+          <Books
+            {...{ view, context, canOpen, newBooks }}
+            add={canImport ? <AddTile ref={add} onPick={pick} /> : undefined}
+          />
         </div>
         <div className="library-foot" ref={foot}>
           <div className="library-news">
@@ -62,27 +66,29 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
             <RemovalNote onUndo={showBook} onFocusLost={focusAdd} />
             <ShelfNews />
           </div>
-          <div className="library-actions">
-            {canImport && (
-              // A screen has one main button, and to go on reading comes before adding.
-              <Button ref={add} kind={hasContinue ? "plain" : "main"} onClick={pick}>
-                <Icon name="add" />
-                {say("shelf.add")}
-              </Button>
-            )}
-            <IconButton
-              icon="menu"
-              label={say("shelf.menu")}
-              isLarge
-              onClick={() => {
-                openScreen("sheet.menu");
-              }}
-            />
-          </div>
         </div>
       </Water>
       <DropSign isShown={isDropNear} />
     </Screen>
+  );
+}
+
+/** Draws the way to every other screen, and below it the hedgehog. */
+function ShelfCorner({ menu }: { readonly menu: Ref<HTMLButtonElement> }): ReactNode {
+  const say = useWords(libraryWords);
+  return (
+    <>
+      <IconButton
+        ref={menu}
+        icon="more"
+        label={say("shelf.menu")}
+        isBare
+        onClick={() => {
+          openScreen("sheet.menu");
+        }}
+      />
+      <CompanionCorner slot="shelf.companion" />
+    </>
   );
 }
 
@@ -91,12 +97,13 @@ const titleOn = (view: ShelfView, bookId: string): string | undefined =>
 
 interface BooksProps extends PartProps {
   readonly view: ShelfView;
-  readonly canImport: boolean;
+  /** The empty book with the plus. Missing while no engine can open a file. */
+  readonly add: ReactNode;
   readonly canOpen: CanOpen;
   readonly newBooks: ReadonlySet<string>;
 }
 
-function Books({ view, context, canImport, canOpen, newBooks }: BooksProps): ReactNode {
+function Books({ view, context, add, canOpen, newBooks }: BooksProps): ReactNode {
   const say = useWords(libraryWords);
   const search = useSearch(view);
   // The storage answers within a moment, and "no books" would be untrue until then.
@@ -122,24 +129,27 @@ function Books({ view, context, canImport, canOpen, newBooks }: BooksProps): Rea
           canOpen={canOpen(toContinue)}
         />
       )}
-      <BookGrid books={found ?? others} {...{ context, canOpen, newBooks }} />
-      {isEmpty && found === undefined && <EmptyShelf canImport={canImport} />}
+      {isEmpty ? (
+        <EmptyShelf add={add} />
+      ) : (
+        <BookGrid
+          books={found ?? others}
+          first={found === undefined ? add : undefined}
+          {...{ context, canOpen, newBooks }}
+        />
+      )}
     </>
   );
 }
 
-function EmptyShelf({ canImport }: Pick<BooksProps, "canImport">): ReactNode {
+function EmptyShelf({ add }: Pick<BooksProps, "add">): ReactNode {
   const say = useWords(libraryWords);
   return (
     <>
-      <div className="library-empty-covers" aria-hidden="true">
-        <span className="library-empty-cover" />
-        <span className="library-empty-cover" />
-        <span className="library-empty-cover" />
-      </div>
+      {add !== undefined && <div className="library-add-alone">{add}</div>}
       <div className="library-empty-words">
         <p className="library-empty">{say("shelf.empty")}</p>
-        {canImport && <p className="library-invite">{say("shelf.invite")}</p>}
+        {add !== undefined && <p className="library-invite">{say("shelf.invite")}</p>}
       </div>
     </>
   );

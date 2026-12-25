@@ -65,3 +65,22 @@ goes to the forge through `/learn`, with his approval.
   home screen and in the menu; every later screen is held against that sentence
 - Evidence: `docs/DECISIONS.md`, 2026-12-24, "The hedgehog is the accent of the app"
 - Scope guess: general
+
+## L-2026-12-25-01 · A home screen is quiet: three dots at the top right, and "add" is a thing among things
+- Said by the owner: the menu goes to the top right "as in most apps", three dots only, "minimal and simple"; adding a book is an empty
+  book with a large plus on the shelf, and a row in the menu right below the shelf
+- What went wrong: a bar with a wide button and a round one stood at the lower edge of every phone, the loudest thing on the screen
+- Expected: no bar of buttons on a home screen; the menu is three dots at the end of the title; what adds a thing has the form of that
+  thing and stands first among them
+- Evidence: `docs/DECISIONS.md`, 2026-12-25, "The home screen has no bar of buttons any more"
+- Scope guess: general
+
+## L-2026-12-25-02 · A large screen is one screen, and it is looked at on a real one
+- Said by the owner, with pictures of a Samsung Fold: a grey line through the middle of the book, a narrow column, and a home screen in two
+  halves whose "colours and design do not match, better one screen"
+- What went wrong: the Fold was only played with a hinge that a real one does not report while it lies flat; browsers started for tests hide
+  every scroll bar; and nobody asked whether two halves look like one app
+- Expected: a window without a real hinge shows one screen, whole; a text fills it, and two pages are a choice; a test browser draws
+  scroll bars where screens lie over each other; an open Fold without a hinge (about 823 × 700) is one of the windows to look at
+- Evidence: `docs/DECISIONS.md`, 2026-12-25, "One home screen in every window" and "One page of text fills an open Fold"
+- Scope guess: general

@@ -1970,3 +1970,20 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-25 · `pnpm test` runs the unit tests and nothing else; `pnpm verify` runs `pnpm test:core` after it. · With both in one
   command a folder behind it reached only the second: `pnpm test app/src/features/tea` ran every test there is, and a recipe that
   counts on "No test files found" was red.
+- 2026-12-25 · **The home screen has no bar of buttons any more** (Moni). (1) The menu is three dots at the end of the title, as in most
+  apps. (2) A book is added with an empty book with a plus, the first of the shelf, and with "Add book" in the menu, right below "Shelf".
+  It stands first and not last, or a reader with many books would have to look for it; a search hides it. (3) Notes and answers lie at the
+  lower edge over the books, with no fade below them. (4) After a note the focus goes to the empty book without scrolling to it. · The
+  bar took 7 rem of every phone and was the loudest thing on the screen. The price: far down in a long shelf the menu is a scroll away.
+- 2026-12-25 · **One page of text fills an open Fold** (seen on a Samsung Fold). (1) Without a hinge that the browser tells of, a book
+  opens with one page from edge to edge, up to 960 wide instead of 640; two are chosen under "Text", and come by themselves from 960 on or
+  with a hinge. (2) Above and below the text 24 px stay free instead of 48. (3) Every page of the window is a layer of its own: on a phone
+  the scroll bar of the hedgehog's page showed through the open book as a grey line in the middle. (4) What a finger scrolls draws no
+  bar. · Samsung's browser tells of no hinge while the Fold lies flat, so the narrow column left a third of the screen empty. The tests
+  hid scroll bars, as every headless browser does: `scroll-bars.spec.ts` starts one that does not.
+- 2026-12-25 · **One home screen in every window** (Moni, on a Samsung Fold: "it does not match, better one screen"). (1) Only a hinge that
+  has a width still divides the app into the hedgehog's page and the shelf; a crease, a tablet and a monitor show each screen whole,
+  one over the other, as a phone does. This replaces the two sides of L15 for them. (2) The water and the ground reach both edges; the
+  lines stay at most 40 rem long, the shelf 64 rem. (3) A text still gives its right half to its contents and settings; they fill it from top to bottom, so no piece of the shelf looks out above them. (4) The
+  hedgehog stands beside the title and no longer over what ends that line. · Two halves with other colours, heights and headings looked
+  like two apps; what was won, the large hedgehog, is one press away.

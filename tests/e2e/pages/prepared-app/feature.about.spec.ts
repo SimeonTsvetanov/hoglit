@@ -144,16 +144,16 @@ test("a browser that offers nothing gets the two steps, from the menu", async ({
   await expect(steps(page)).toHaveCount(0);
 });
 
-test("in a wide window the hedgehog stands beside the shelf, and the menu in the middle", async ({
+test("a wide window has one home screen, with the hedgehog beside its title, and the menu in the middle", async ({
   page,
 }) => {
   await openShelfAfter(page, 0, []);
   await setWindow(page, { width: 1280, height: 800, hinge: undefined, posture: "flat" });
-  const left = page.locator('[data-screen="companion.home"]');
-  await expect(left).toHaveAttribute("data-page", "left");
-  await expect(left.getByRole("img")).toBeVisible();
-  await expect(left.getByRole("button", { name: "Close" })).toHaveCount(0);
-  await shelf(page).getByRole("button", { name: "Menu" }).press("Enter");
+  await expect(page.locator("[data-screen]")).toHaveCount(1);
+  expect((await shelf(page).boundingBox())?.width).toBe(1280);
+  await expect(shelf(page).getByRole("button", { name: /^Your hedgehog/ })).toBeVisible();
+  // A click and no key: the hedgehog is large here, and may not lie over the three dots.
+  await shelf(page).getByRole("button", { name: "Menu" }).click();
   const panel = page.locator('[data-screen="sheet.menu"] .sheet-panel');
   await panel.evaluate((element) =>
     Promise.all(element.getAnimations().map(({ finished }) => finished)),
@@ -161,8 +161,6 @@ test("in a wide window the hedgehog stands beside the shelf, and the menu in the
   const box = await panel.boundingBox();
   const middle = (box?.x ?? 0) + (box?.width ?? 0) / 2;
   expect(Math.abs(middle - 640)).toBeLessThan(2);
-  // What the left page shows already has no row.
-  await expect(panel.getByRole("button", { name: "Your hedgehog" })).toHaveCount(0);
   expect(
     await page.evaluate(() => {
       const { scrollHeight, clientHeight, scrollWidth, clientWidth } = document.documentElement;

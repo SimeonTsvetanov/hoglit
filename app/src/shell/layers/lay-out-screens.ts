@@ -12,7 +12,7 @@ export interface ShownScreen extends OpenScreen {
   readonly isCovered: boolean;
 }
 
-/** The two sides of the open book (decision L15): the hedgehog's places left, everything else right. */
+/** The two sides of a hinge (decision L15): the hedgehog's places left, everything else right. */
 const PAGE_OF: Readonly<Record<ScreenLayer, Exclude<ScreenPage, "only">>> = {
   companion: "left",
   main: "right",
@@ -20,9 +20,6 @@ const PAGE_OF: Readonly<Record<ScreenLayer, Exclude<ScreenPage, "only">>> = {
   sheet: "right",
   alert: "right",
 };
-
-/** What a new reader sees before there is a shelf. Nothing could stand beside it yet. */
-const FIRST_RUN: ScreenName = "main.first-run";
 
 /** The one screen with a text that has to stay readable beside a sheet. */
 const TEXT: ScreenName = "full.reader";
@@ -43,15 +40,15 @@ export function sortByLayer(screens: readonly OpenScreen[]): readonly OpenScreen
 /**
  * Gives each screen its page and says which ones are covered.
  *
- * On two pages a text gives its right one to a sheet, so that it stays readable beside its contents.
- * An alert stands on one page and covers both: nothing else can be used before it is answered.
+ * In a window that no hinge divides, every screen fills it, one over the other, as on a phone. Only a text gives its right page
+ * to a sheet, so that it stays readable beside its contents.
  *
- * Where nothing parts the two pages, an alert stands in the middle of the window, and so does a sheet that has no text beside
- * it: at the edge of a wide window nobody looks for a question. The first run fills the window there.
+ * Where a hinge divides it, the hedgehog's places stand on one side and all else on the other. An alert stands on one page and
+ * covers both: nothing else can be used before it is answered.
  *
  * @param screens - From bottom to top: the home screens, then the open ones as `sortByLayer` gives them.
  * @param isSwapped - Whether the reader has changed the two sides.
- * @param isWhole - Whether nothing parts the two pages, neither a hinge nor a crease.
+ * @param isWhole - Whether no hinge divides the window.
  */
 export function layOutScreens(
   screens: readonly OpenScreen[],
@@ -61,13 +58,11 @@ export function layOutScreens(
 ): readonly ShownScreen[] {
   const hasSheet = screens.some(({ name }) => layerOf(name) === "sheet");
   const hasSheetInTheMiddle = isWhole && !screens.some(({ name }) => name === TEXT);
-  const fillsWindow = (name: ScreenName): boolean =>
-    name === FIRST_RUN ||
-    layerOf(name) === "alert" ||
-    (layerOf(name) === "sheet" && hasSheetInTheMiddle);
+  const isBesideTheOther = (name: ScreenName): boolean =>
+    !hasSheetInTheMiddle && (layerOf(name) === "sheet" || (name === TEXT && hasSheet));
   const pageOf = ({ name }: OpenScreen): ScreenPage => {
     if (pageCount === 1) return "only";
-    if (isWhole && fillsWindow(name)) return "both";
+    if (isWhole && !isBesideTheOther(name)) return "both";
     const layer = layerOf(name);
     const page = PAGE_OF[layer];
     const side = page === "both" && hasSheet && !hasSheetInTheMiddle ? "left" : page;
@@ -85,8 +80,9 @@ export function layOutScreens(
   });
 }
 
-/** Says on which page the notes above the screens stand: on that of the sheets. */
-export function pageOfNotes(pageCount: 1 | 2, isSwapped: boolean): "only" | "left" | "right" {
+/** Says on which page the notes above the screens stand: on that of the sheets, or over the whole window. */
+export function pageOfNotes(pageCount: 1 | 2, isSwapped: boolean, isWhole: boolean): ScreenPage {
   if (pageCount === 1) return "only";
+  if (isWhole) return "both";
   return isSwapped ? "left" : "right";
 }

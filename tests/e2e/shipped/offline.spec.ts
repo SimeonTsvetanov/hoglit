@@ -34,7 +34,7 @@ test.describe("after one visit the app opens without a connection", () => {
     await expect(titleOf(page)).toHaveText("Shelf");
   });
 
-  test("in a wide window with the hedgehog on the left page, which comes after the first run", async ({
+  test("in a wide window with the hedgehog beside the title, which comes after the first run", async ({
     page,
     context,
   }) => {
@@ -42,7 +42,7 @@ test.describe("after one visit the app opens without a connection", () => {
     await page.goto("/");
     await waitUntilKept(page);
     await passFirstRunByHand(page);
-    const hedgehog = page.locator('[data-screen="companion.home"]').getByRole("img");
+    const hedgehog = page.locator(".companion-hero-hedgehog");
     await expect(hedgehog).toBeVisible();
     await context.setOffline(true);
     await page.goto("/wrong#main.shelf");

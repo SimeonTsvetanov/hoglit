@@ -22,8 +22,8 @@ describe("roomFor", () => {
     [320, 24, "24+272"],
     [390, 44, "44+302"],
     [640, 24, "24+592"],
-    [800, 44, "124+552"],
-    [1_700, 12, "542+616"],
+    [823, 24, "24+775"],
+    [1_700, 12, "382+936"],
   ])("in %i px leaves margins of %i px on both sides of one text", (width, margins, text) => {
     expect(textsIn(width, { margins, columns: { count: 1, gap: 0 } })).toEqual([text]);
   });

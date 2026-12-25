@@ -93,7 +93,7 @@ test("the place is the first letter of the page when the sentence began over 700
 test("the place is the first letter of the page when the sentence fills the page before", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 300 });
+  await page.setViewportSize({ width: 320, height: 252 });
   await showChapter(page, chapterOf(sentences(20, 60)));
   const before = await page.evaluate(() => window.bookPages.shownWords());
   const walked = await walk(page);

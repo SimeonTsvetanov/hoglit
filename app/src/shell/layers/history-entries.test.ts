@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { readScreens } from "./history-entries.ts";
 import { isBookId, NO_BOOK } from "./open-screen.ts";
 import { MadeUpBrowser } from "./test/made-up-browser.ts";
-import { start } from "./test/open-page.ts";
+import { LOST_BOOKS, start } from "./test/open-page.ts";
 
 /** Reads the screens of an entry with this state at `#full.reader/sheet.menu`. */
 function readWith(state: unknown) {
@@ -25,9 +25,11 @@ it.each([
   expect(readWith(state)).toEqual([{ name: "full.reader", bookId }, { name: "sheet.menu" }]);
 });
 
+/** Any text but the id of a book that is not there: its screen closes, as it should. */
+const anyText = fc.string().filter((text) => !LOST_BOOKS.has(text));
 const anyBooks = fc.oneof(
   fc.anything(),
-  fc.record({ "full.reader": fc.anything(), "sheet.menu": fc.string() }, { requiredKeys: [] }),
+  fc.record({ "full.reader": fc.anything(), "sheet.menu": anyText }, { requiredKeys: [] }),
 );
 const anyState = fc.oneof(
   fc.anything(),

@@ -22,7 +22,7 @@ for (const { name, shape, pageCount } of TEST_WINDOWS) {
     await expect(page.locator("main")).toHaveAttribute("data-pages", String(pageCount));
     await expectSeen(
       page,
-      pageCount === 1 ? ["main.a"] : ["companion.room", "main.a"],
+      shape.hinge?.runs === "down" ? ["companion.room", "main.a"] : ["main.a"],
       "#companion.room/main.a",
     );
     const [left, right] = await reachOf(screenOf(page, "main.a"));
@@ -32,15 +32,13 @@ for (const { name, shape, pageCount } of TEST_WINDOWS) {
 }
 
 for (const look of LOOKS) {
-  test(`${look}: two pages lie on one ground, without an edge in the middle`, async ({ page }) => {
-    await openPage(page, {
-      shape: { width: 1280, height: 800, hinge: undefined, posture: "flat" },
-    });
+  test(`${look}: the two sides of a hinge lie on one ground`, async ({ page }) => {
+    await openPage(page, { shape: OPEN_FOLD });
     await putOnLook(page, look);
-    for (const y of [40, 200, 360, 700]) {
+    for (const y of [40, 200, 360, 600]) {
       const [left = 0, right = 0] = await brightnessOf(page, [
-        { x: 639, y },
-        { x: 641, y },
+        { x: 409, y },
+        { x: 431, y },
       ]);
       // Of 765. Two neighbours in a soft light differ by a step or two.
       expect(Math.abs(left - right), `at the height ${String(y)}`).toBeLessThan(8);
