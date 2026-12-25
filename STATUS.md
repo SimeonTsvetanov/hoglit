@@ -12,7 +12,7 @@ Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wa
 - The app reports nothing to Cloudflare and carries the licence texts of its packages.
 
 ## Next
-The order of `docs/WAVE-1.md` §4.
+The order of `docs/WAVE-1.md` §4. What is proven and what is still open: `docs/WAVE-1-PROOF.md` (W1-56).
 
 ## Waiting for Moni
 - A lawyer for the open points of the legal check; W1-50 and W1-51 cannot be finished without the answers, and W1-56 waits
