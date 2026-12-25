@@ -2103,3 +2103,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-25 · Later parts for everybody. · With the notes the first visit would weigh 379.5 KB of its 375. The limit stays: it is what a reader waits
   for. Help, Settings, Notes and what lays out the pages of a book are no part of the first screen, so the worker fetches them right behind it, without being asked (`isForEverybody`, at most
   100 KB together). A reader who loses the connection within the first seconds misses these until the next start with one.
+- 2026-12-25 · **Search in the book** (0.16). (1) The words are looked for in the text as it is, without case, accents and signs: "dont" finds "Don’t",
+  and so finds the shelf. Two letters are the least, one in a script without spaces. (2) Nothing is stored and no list of words is made ahead: preparing
+  135,000 letters takes 30 ms, so the text is read when somebody searches, chapter by chapter. (3) A found place is only seen: a tap on it turns
+  the page, as anywhere, because it is no highlight of the reader. (4) A jump from a list begins the page with the **sentence** around the place, when it
+  began at most 200 letters before; `goTo(place, "sentence")`. The way back leads to the very page.
+- 2026-12-25 · The break before a sentence cuts a text in two, and is taken out with `normalize`. It was a copy of the letters and a removal, which
+  threw every range in the second part off its words: a highlight could grow over its line or vanish when the letters or the window changed.
+  `tests/e2e/pages/reader/search.spec.ts` resizes the window three times.
+- 2026-12-25 · The sentence `what` of a manifest is not in the build (`app/build/module-descriptions.ts`). With the search the first screen had 145.3 KB of
+  script and may have 145. Only the source needs the sentence, for people, the map and the checks; without it the script is 143.8 KB, and the limit stays.

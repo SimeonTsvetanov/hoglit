@@ -11,6 +11,7 @@ Unicode version of the browser. It tells a Bulgarian text by its letters. The ch
 - `countCharacters`, `countWords`: how long a text is, for an `Outline`. `COUNTING_RULE`: the version of the rule.
 - `isBulgarianText`, `isWrongTag`, `isBulgarianTag`: the rule stands in `language.ts`; it says nothing below 200 letters.
 - `countedText`: the text without what does not count. `offsetAfter`: from a stored number to an offset on the page.
+- `foldText`: a text as it is compared: without case, accents and signs. `prepareTextSearch`: finds words in a long text, `canSearchFor`: whether they are enough for it.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.

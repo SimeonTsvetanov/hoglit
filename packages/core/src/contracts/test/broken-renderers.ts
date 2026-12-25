@@ -28,6 +28,8 @@ const MARKS =
   "marks exactly the text that was selected, in every size, and leaves out what is gone";
 const ENDS_SELECTION = "tells when nothing is selected any more";
 const SEES = "names the marks that can be seen on the pages, and no other";
+const READS = "reads the text of any chapter and where its lines begin, and moves no page for it";
+const COUNTS = "counts in the text of a chapter as it does in its places";
 const CLOSES = "empties its host when it is closed, also twice, and leaves the book open";
 
 /** The renderers that the kit has to catch. */
@@ -40,7 +42,7 @@ export const BROKEN_RENDERERS: readonly BrokenRenderer[] = [
   {
     fault: "is safe because it shows nothing",
     bench: createSlateBench({ clean: () => "" }),
-    breaks: [SAFE, CHOOSES, FORWARD, GOES_ON, TELLS, JUMPS, MARKS, SEES],
+    breaks: [SAFE, CHOOSES, FORWARD, GOES_ON, TELLS, JUMPS, MARKS, SEES, READS],
   },
   {
     fault: "always begins at the beginning",
@@ -154,5 +156,20 @@ export const BROKEN_RENDERERS: readonly BrokenRenderer[] = [
     fault: "names every mark on every page",
     bench: createSlateBench({ seesAll: true }),
     breaks: [SEES],
+  },
+  {
+    fault: "does not say where a line of the text begins",
+    bench: createSlateBench({ tellText: (text) => ({ ...text, lines: [0] }) }),
+    breaks: [READS],
+  },
+  {
+    fault: "shows the chapter whose text it reads",
+    bench: createSlateBench({ readsAside: false }),
+    breaks: [READS],
+  },
+  {
+    fault: "leaves a letter out of the text",
+    bench: createSlateBench({ tellText: (text) => ({ ...text, text: text.text.slice(1) }) }),
+    breaks: [READS, COUNTS],
   },
 ];

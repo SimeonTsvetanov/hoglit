@@ -1,7 +1,7 @@
 // The socket of the page engines: how a screen shows an opened book, whichever engine lays out its pages.
 import type { Bytes } from "./book-file.ts";
 import type { Locator } from "./locator.ts";
-import type { PageMark, SelectedText } from "./page-marks.ts";
+import type { ChapterText, PageMark, SelectedText } from "./page-marks.ts";
 import type { Publication } from "./publication.ts";
 import type { Result } from "./result.ts";
 
@@ -100,6 +100,9 @@ export interface PagesOptions<Host> {
   readonly onMark?: ((id: string, down: number) => void) | undefined;
 }
 
+/** What a page begins with: the letter of a place, or the sentence in which it stands. */
+export type PlaceStart = "place" | "sentence";
+
 /**
  * The pages of one opened book.
  *
@@ -122,8 +125,11 @@ export interface OpenPages {
    * Goes to a place, and begins the page with it. When its words have changed or are gone, the page begins with a sentence
    * near it, or with a word of a very long one. When the book hides the place, a page near it is shown. After a failure the
    * old pages are still there.
+   *
+   * @param begin - With `"sentence"` the page begins with the sentence around the place, unless that is a long one: for words
+   * that somebody wants to read, where `"place"` would leave out what stands before them.
    */
-  readonly goTo: (place: Locator) => Promise<Result<PagesShown>>;
+  readonly goTo: (place: Locator, begin?: PlaceStart) => Promise<Result<PagesShown>>;
   /** Changes how the pages look. Resolves when they stand in the new dress. */
   readonly wear: (dress: PageDress) => Promise<void>;
   /**
@@ -135,6 +141,11 @@ export interface OpenPages {
   readonly seenMarks: () => readonly string[];
   /** Ends the selection. `onSelect` hears of it. */
   readonly deselect: () => void;
+  /**
+   * Reads the text of a chapter, also of one that is not shown, and moves nothing. It is not kept here. A number that the book
+   * does not have rejects.
+   */
+  readonly readText: (chapter: number) => Promise<Result<ChapterText>>;
   /** Empties `host` and lets everything go. A second time does nothing. Whoever opened the publication closes it after this. */
   readonly close: () => void;
 }

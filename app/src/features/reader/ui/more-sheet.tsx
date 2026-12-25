@@ -14,8 +14,12 @@ import { useWords } from "../../../shell/words/index.ts";
 import { useBook } from "../use-book.ts";
 import { readerWords } from "../words.ts";
 
+/** A magnifying glass, on the sheet of `Icon`. */
+const SEARCH = "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20.5 20.5";
+
 /** The rows in their order. A module that brings another screen for the open book gets a line here. */
 const ROWS = [
+  { screen: "sheet.search", icon: SEARCH, words: "more.search" },
   { screen: "sheet.notes", icon: "notes", words: "more.notes" },
   { screen: "sheet.contents", icon: "list", words: "more.contents" },
   { screen: "sheet.book", icon: "info", words: "more.about" },

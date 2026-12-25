@@ -1,4 +1,4 @@
-// The form in which texts are compared, for the order of the shelf and for the search in it. Nobody ever sees it.
+// The form in which texts are compared, for the order of the shelf and for every search. Nobody ever sees it.
 
 /** The accents of Latin, Greek and Cyrillic letters, once `normalize` has parted them from their letters. */
 const ACCENTS = /[\u0300-\u036f]/g;
@@ -30,6 +30,11 @@ const PUNCTUATION_AND_GAPS = /[\p{P}\p{Z}\p{Cc}]+/gu;
  *   "спомен–роман" is found by "спомен роман".
  */
 export function foldText(text: string): string {
+  return foldLetters(text).trim();
+}
+
+/** Does what {@link foldText} does, and leaves the space at either end where there was one: so a piece of a text can be folded. */
+export function foldLetters(text: string): string {
   return (
     text
       .normalize("NFKD")
@@ -44,6 +49,5 @@ export function foldText(text: string): string {
       .replaceAll("ς", "σ")
       .replace(NOT_TYPED, "")
       .replace(PUNCTUATION_AND_GAPS, " ")
-      .trim()
   );
 }

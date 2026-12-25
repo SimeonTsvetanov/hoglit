@@ -26,6 +26,7 @@ function openBook(): (readonly PageMark[])[] {
     goTo: () => undefined,
     mark: (_owner, marks) => void given.push(marks),
     putDown: () => undefined,
+    readText: () => new Promise(() => undefined),
   });
   return given;
 }

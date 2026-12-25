@@ -20,18 +20,16 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Mark words in a book: hold your finger on one, choose one of four colours, or write a note to it.",
-      "The ribbon above the page is a bookmark.",
-      "“Notes” in the menu has everything that you marked, book by book, and saves it as a file.",
-      "The three dots above the page lead to the notes, the contents and the book.",
-      "The look that you choose stays also when you close the app right after it.",
+      "Search in the book: the three dots above the page, then “Search in the book”. You see every place with the words around it, and a tap leads there.",
+      "Back returns to the page where you were, and the list waits for you until you close the book.",
+      "A note or a place that you tap opens with its whole sentence.",
+      "Highlights stay on their words when the page is laid out anew, in larger letters or another window.",
     ],
     bg: [
-      "Подчертавай в книгата: задръж пръст върху дума и избери един от четири цвята или напиши бележка към нея.",
-      "Лентичката над страницата е отметка.",
-      "„Бележки“ в менюто събира всичко отбелязано, книга по книга, и го записва във файл.",
-      "Трите точки над страницата водят към бележките, съдържанието и книгата.",
-      "Избраният вид остава и когато затвориш приложението веднага след избора.",
+      "Търсене в книгата: трите точки над страницата, после „Търсене в книгата“. Виждаш всяко място с думите около него, а с едно докосване отиваш там.",
+      "„Назад“ връща на страницата, където беше, а списъкът те чака, докато затвориш книгата.",
+      "Бележка или място, което докоснеш, се отваря с цялото изречение.",
+      "Подчертаното остава на думите си, когато страницата се подреди наново – с по-големи букви или в друг прозорец.",
     ],
   },
 };
@@ -39,6 +37,26 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.15",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Mark words in a book: hold your finger on one, choose one of four colours, or write a note to it.",
+        "The ribbon above the page is a bookmark.",
+        "“Notes” in the menu has everything that you marked, book by book, and saves it as a file.",
+        "The three dots above the page lead to the notes, the contents and the book.",
+        "The look that you choose stays also when you close the app right after it.",
+      ],
+      bg: [
+        "Подчертавай в книгата: задръж пръст върху дума и избери един от четири цвята или напиши бележка към нея.",
+        "Лентичката над страницата е отметка.",
+        "„Бележки“ в менюто събира всичко отбелязано, книга по книга, и го записва във файл.",
+        "Трите точки над страницата водят към бележките, съдържанието и книгата.",
+        "Избраният вид остава и когато затвориш приложението веднага след избора.",
+      ],
+    },
+  },
   {
     number: "0.14",
     day: "2026-12-25",

@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**88 modules: 46 built, 42 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**89 modules: 47 built, 42 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -12,9 +12,9 @@ Pure rules and calculations. No screen, no storage, no network.
 |---|---|---|---|---|
 | `core.contracts` | [built](../packages/core/src/contracts/) | Shared types and checks: Publication, Locator, Edition, Session, events, module manifest | — | 1 |
 | `core.locator` | [built](../packages/core/src/locator/) | A place in a book that survives font, screen and engine changes; maps text to audio from wave 6 | `core.contracts`, `core.text` | 1 |
-| `core.text` | [built](../packages/core/src/text/) | Sentences, Bulgarian abbreviations and dialogue dashes, telling a Bulgarian text by its letters; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
+| `core.text` | [built](../packages/core/src/text/) | Sentences, Bulgarian abbreviations and dialogue dashes, the search in a text, telling a Bulgarian text by its letters; Cyrillic charset detection from wave 5 | `core.contracts` | 1 |
 | `core.pagebreak` | [built](../packages/core/src/pagebreak/) | Decides where a page may end: plain fill first, sentence or clause ends from wave 3 | `core.contracts` | 1 |
-| `core.library` | [built](../packages/core/src/library/) | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts` | 1 |
+| `core.library` | [built](../packages/core/src/library/) | Metadata clean-up, series, text and audio editions of one book, sorting, search | `core.contracts`, `core.text` | 1 |
 | `core.sessions` | [built](../packages/core/src/sessions/) | What counts as active reading and, from wave 2, listening; reading speed and time left | `core.contracts` | 1 |
 | `core.metrics` | [built](../packages/core/src/metrics/) | One small named query per number, over everything, some days or one book | `core.sessions`, `core.companion`, `core.library`, `core.locator` | 1 |
 | `core.companion` | [built](../packages/core/src/companion/) | Growth curve, 100 levels and stars after them, six ages, the gift of each level for the room and the find from the sea of each step; from wave 4 it also knows the highest level reached, which never falls, and the earned currency | `core.contracts` | 1 |
@@ -103,6 +103,7 @@ What the user sees. A feature never imports another feature.
 | `feature.settings` | [built](../app/src/features/settings/) | All settings; every module adds its own section | `shell.registry`, `shell.panes`, `shell.look`, `shell.words`, `shell.layers` | `look.changed` | — | `shell.panes` | Free | main.settings, settings, menu | — | 1 |
 | `feature.help` | [built](../app/src/features/help/) | Help, privacy, licences, report a problem | `shell.recorder`, `shell.layers`, `shell.look`, `shell.words` | — | — | — | Free | main.help, main.licences, main.report, alert.delete-history, settings, menu | — | 1 |
 | `feature.notes` | [built](../app/src/features/notes/) | Bookmarks, highlights, notes; export to a file | `core.library`, `core.notes`, `core.sessions`, `platform.files`, `platform.storage`, `shell.layers`, `shell.look`, `shell.reading`, `shell.words` | `note.changed` | — | — | Free | main.notes, sheet.notes, sheet.note, reader.opened, reader.selection, reader.button, reader.sign, menu | No highlights or notes; existing ones stay saved | 3 |
+| `feature.search` | [built](../app/src/features/search/) | Finds words in the open book, shows each place with what stands around it, and marks them on the page | `core.contracts`, `core.locator`, `core.sessions`, `core.text`, `shell.layers`, `shell.look`, `shell.reading`, `shell.words` | — | — | — | Free | sheet.search, reader.opened | No search inside a book | 3 |
 | `feature.lookup` | planned | Dictionary and translation of the selected word | `engine.dictionary`, `platform.net` | — | — | — | Free | text selection | No Define or Translate button | 3 |
 | `feature.readaloud` | planned | The Listen button when there is no audiobook | `engine.speech`, `engine.marks`, `core.sessions`, `shell.recorder` | `position.changed`, `book.finished` | — | — | Free | reader bar | No read-aloud | 3 |
 | `feature.about` | [built](../app/src/features/about/) | What Hoglit is, which version runs and what is new in it; the way to the home screen | `core.sessions`, `platform.storage`, `shell.layers`, `shell.look`, `shell.words` | — | `session.ended` | — | Free | main.about, sheet.install, shelf.news, settings, menu | No About in the menu, and nobody offers to install the app; reading is unchanged | 1 |

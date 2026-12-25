@@ -1,6 +1,7 @@
 // A renderer without a browser, so that the kit can be tried where there is none. Each of its steps can be made wrong: the
 // renderers with a fault stand in broken-renderers.ts.
 import type { Locator } from "../locator.ts";
+import type { ChapterText } from "../page-marks.ts";
 import type { OpenPages, PageDress, PagesShown } from "../page-renderer.ts";
 import type { Publication } from "../publication.ts";
 import type { Result } from "../result.ts";
@@ -50,6 +51,10 @@ interface Steps extends MarkSteps {
   readonly leftAfterFailedMove: (old: string) => string;
   /** Whether a move waits for the one before. */
   readonly isPatient: boolean;
+  /** What is told of the text of a chapter. */
+  readonly tellText: (text: ChapterText) => ChapterText;
+  /** Whether the chapter stays that is shown while the text of another one is read. */
+  readonly readsAside: boolean;
 }
 
 const SOUND: Steps = {
@@ -70,6 +75,8 @@ const SOUND: Steps = {
   tellFailure: (failure) => failure,
   leftAfterFailedMove: (old) => old,
   isPatient: true,
+  tellText: (text) => text,
+  readsAside: true,
   ...SOUND_MARKS,
 };
 
@@ -101,7 +108,13 @@ export function createSlateBench(own: Partial<Steps> = {}): RendererBench {
         slate.text = steps.leftAfterClose;
         steps.touchBook(publication);
       };
-      return { ok: true, value: { ...moves, mark, seenMarks, deselect, close } };
+      const readText: OpenPages["readText"] = async (number) => {
+        const read = await readPages(publication, number, steps);
+        if (!read.ok) return read;
+        if (!steps.readsAside) slate.text = read.value[0] ?? "";
+        return { ok: true, value: steps.tellText(textOfPages(read.value)) };
+      };
+      return { ok: true, value: { ...moves, mark, seenMarks, deselect, readText, close } };
     },
     read: () => withoutTags(slate.text),
     readMarked: marks.readMarked,
@@ -125,6 +138,13 @@ interface Slate {
 }
 
 const withoutTags = (html: string): string => html.replaceAll(/<[^>]*>/g, "");
+
+/** The text of a chapter. Each of its pages is a paragraph, so each begins a line. */
+function textOfPages(pages: readonly string[]): ChapterText {
+  const texts = pages.map(withoutTags);
+  const lines = texts.map((_, index) => texts.slice(0, index).join("").length);
+  return { text: texts.join(""), lines, language: "en" };
+}
 
 /** Finds the page on which a place stands: by its words or, without any, by its share. */
 function findPage(pages: readonly string[], { around, progress }: Locator): number {

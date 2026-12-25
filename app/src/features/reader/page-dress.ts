@@ -1,8 +1,8 @@
 // How the pages of a book look: what the reader has chosen, and for the rest what is usual.
 import type { PageDress } from "@app/core/contracts";
 import {
-  HIGHLIGHT_COLOURS,
   highlightOn,
+  MARK_TONES,
   type ReadingSettings,
   type Rgb,
   writeHex,
@@ -37,12 +37,10 @@ export function readDress(
   };
 }
 
-/** Returns the ground of each highlight on this paper, by its code. */
+/** Returns the ground of every kind of mark on this paper, by its name. */
 function markColours(textColour: string, paperColour: string): PageDress["markColours"] {
   const on = { ink: readRgb(textColour), paper: readRgb(paperColour) };
-  return Object.fromEntries(
-    HIGHLIGHT_COLOURS.map((code) => [code, writeHex(highlightOn(code, on))]),
-  );
+  return Object.fromEntries(MARK_TONES.map((code) => [code, writeHex(highlightOn(code, on))]));
 }
 
 /** Reads `rgb(1, 2, 3)`, as a browser writes every colour of ours. */

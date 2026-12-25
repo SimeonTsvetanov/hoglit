@@ -57,6 +57,7 @@ One line per name; a name used in several layers has one line that covers them a
 | import | `shell.import` | the one way in for every book: recognises the file, keeps the original and its record, sends `book.added` |
 | items | `core.items` | only the catalogue of things for the room: permanent code, kind of place, how each is received |
 | rewards | `core.rewards`, `feature.rewards` | the 100 rewards that reading earns, and the seal of every year |
+| search | `feature.search` | finds words in the open book and leads to them; the search over the shelf is in `library` |
 | jobs | `engine.jobs` | long work that survives closing the app: imports, conversion, AI |
 | keys | `platform.keys` | volume keys, keyboards and Bluetooth page turners as page-turn buttons; not AI keys (see aikeys) |
 | kosync | `feature.kosync` | keeps the place in step with an e-ink reader through a KOReader Sync server the reader names |

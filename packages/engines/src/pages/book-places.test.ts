@@ -36,6 +36,18 @@ describe("a place in a book", () => {
     expect(found).toMatchObject({ ok: true, value: { at: { chapter: 3, piece }, from } });
   });
 
+  it("is found with the sentence around it when that is asked for, unless it began far before", async () => {
+    const text = `We sit. There we see the grey sea and ${"the hills behind it, ".repeat(20)}end.`;
+    const findWith = (word: string): ReturnType<typeof findOpening> =>
+      findOpening(
+        writeLocator(text, { chapter: 0, offset: text.lastIndexOf(word) }),
+        { get: () => Promise.resolve({ ok: true, value: [createPiece(text)] }) },
+        "sentence",
+      );
+    expect(await findWith("grey")).toMatchObject({ value: { from: text.indexOf("There") } });
+    expect(await findWith("end")).toMatchObject({ value: { from: text.indexOf("end.") } });
+  });
+
   it("is found by its words when the chapter begins otherwise now", async () => {
     const found = await findIn(
       ["A new beginning, and a long one. ", ...OLD],

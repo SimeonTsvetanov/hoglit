@@ -4,6 +4,7 @@ import type {
   OpenPages,
   PageDress,
   PagesShown,
+  PlaceStart,
   Result,
   TurnWay,
 } from "@app/core/contracts";
@@ -52,8 +53,8 @@ export function createMoves(
     }
     return DONE;
   };
-  const goOnce = async (place: Locator): Promise<Result<unknown>> => {
-    const opening = await findOpening(place, chapters);
+  const goOnce = async (place: Locator, begin?: PlaceStart): Promise<Result<unknown>> => {
+    const opening = await findOpening(place, chapters, begin);
     if (!opening.ok) return opening;
     if (viewer.where() !== undefined) await bring(opening.value);
     return DONE;
@@ -74,7 +75,7 @@ export function createMoves(
   return {
     shown,
     turn: (way) => inOrder(() => turnOnce(way)),
-    goTo: (place) => inOrder(() => goOnce(place)),
+    goTo: (place, begin) => inOrder(() => goOnce(place, begin)),
     wear: async (dress) => {
       await inOrder(async () => {
         await viewer.wear(dress);

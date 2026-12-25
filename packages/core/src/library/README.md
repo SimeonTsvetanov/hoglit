@@ -12,7 +12,7 @@ book was read or where its bytes lie, and it never guesses what a name means.
 - `settleSettings`, `changeSettings`: how the pages look, from what the reader has chosen (the record `READER_SETTINGS_ID`) and
   what one book remembers for itself (`settingsOfOneBook`).
 - `contrastOf`, `nearestReadable`, `makeReadable`: whether a colour reads on another (`LEAST_CONTRAST`); `toneOf`, `colourOf`, `readHex`, `writeHex`.
-- `HIGHLIGHT_COLOURS`, `HighlightColour`: the four colours of a highlight. `highlightOn`: how one looks on a paper, so that the letters on it can be read.
+- `HIGHLIGHT_COLOURS`, `HighlightColour`: the four colours of a highlight. `MARK_TONES`: these and that of a found word. `highlightOn`: how one looks on a paper, so that the letters on it can be read.
   `idOfPair`, `readPairId`: the id of own page colours says both colours.
 - `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`, `OWN_FONT`, `OWN_PAGE_COLOURS`: the kinds, with `Book`, `Series`,
   `OriginalFile`, `PlaybackSpeed`, `OwnFont`, `OwnPageColours`. `Edition` is in `core.contracts`.
@@ -31,7 +31,7 @@ None: a rule of the core is always there.
   ([recipe](../../../../docs/EXTENDING.md)). **A setting of the pages:** `reading-settings.ts`, for one book or for all.
 - **What is taken out of a title:** an HTML sign is a row of `ENTITIES`; a tag is a name in `TAG_IN_LINE`, or in
   `TAG_OF_BLOCK` when it begins a new line (all in `shown-text.ts`). Each gets a row in `describe-book.test.ts`.
-- **What does not count in the order and the search:** `foldText`, for both. Another order: a function in `shelf.ts`.
+- **What does not count in the order and the search:** `foldText` of `core.text`, for both. Another order: a function in `shelf.ts`.
 
 **How fast.** 5,000 books, Node 22, 2026-12-23: the order takes 25 ms, preparing the search 25 ms, each answer 2 ms. On a
 phone ten times slower an answer would take 20 ms and preparing 250: prepare once, not for each letter.

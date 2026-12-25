@@ -6,7 +6,7 @@ import { useCurrentScreen } from "./current-screen.ts";
 
 /** What a frame needs to draw itself. */
 interface Frame<First extends HTMLElement> {
-  /** For the element that gets the focus once, when the frame is first drawn. */
+  /** For the element that gets the focus once, when the frame is first drawn, unless a field in the frame has taken it. */
   readonly first: RefObject<First | null>;
   /** Closes the screen that stands in the frame. */
   readonly close: () => void;
@@ -33,8 +33,12 @@ function useFocusAtFirst<First extends HTMLElement>(): RefObject<First | null> {
   const focusAtFirst = useEffectEvent(() => {
     // Without a holder it was on the stand-in, which this screen has just replaced: on its Close button, say.
     const isLost = document.activeElement === document.body;
+    // What stands in the frame is drawn first, and a field in it may have taken it: that of a search.
+    const isTaken =
+      document.activeElement instanceof HTMLInputElement &&
+      ref.current?.closest("[data-screen]")?.contains(document.activeElement) === true;
     // A sheet is still below the edge of the window now: the browser would scroll it into sight, and it would jump.
-    if (takesFocus || isLost) ref.current?.focus({ preventScroll: true });
+    if ((takesFocus && !isTaken) || isLost) ref.current?.focus({ preventScroll: true });
   });
   useEffect(() => {
     focusAtFirst();

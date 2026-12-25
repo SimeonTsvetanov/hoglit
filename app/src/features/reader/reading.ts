@@ -9,15 +9,16 @@ import type {
   PageDress,
   PagesOptions,
   PagesShown,
+  PlaceStart,
   Stored,
   TurnWay,
 } from "@app/core/contracts";
 import { LONGEST_PAUSE_MS } from "../../shell/layers/index.ts";
 import { shortTime } from "../../shell/look/index.ts";
 import { chooseTurn } from "./choose-turn.ts";
-import { createMarksInWait } from "./marks-in-wait.ts";
 import { openForReading, type OpenedBook } from "./open-for-reading.ts";
 import { type OpenReading, readOpenBook } from "./read-open-book.ts";
+import { createWaysToPages } from "./ways-to-pages.ts";
 
 /** What the screen shows of it. */
 export type ReadingView =
@@ -45,12 +46,12 @@ export interface ReadingOptions extends Pick<PagesOptions<HTMLElement>, "onSelec
 }
 
 /** A book that is being read. */
-export interface Reading extends Pick<OpenPages, "mark" | "seenMarks" | "deselect"> {
+export interface Reading extends Pick<OpenPages, "mark" | "seenMarks" | "deselect" | "readText"> {
   readonly turn: (way: TurnWay) => Promise<void>;
   /** Does what a tap on the pages would do, for one beside them: from 0 at the left edge to 1 at the right. */
   readonly tap: (across: number) => void;
   /** Goes to a place that the contents or a link name. Nothing happens while the book is still opening. */
-  readonly jump: (to: Locator) => Promise<void>;
+  readonly jump: (to: Locator, begin?: PlaceStart) => Promise<void>;
   /** Something beside the page was touched, such as a bar: it counts as reading, and the page stays. */
   readonly touch: () => void;
   /** Changes how the pages look. The place stays, also while the book is still opening. */
@@ -74,7 +75,7 @@ export function startReading(
   let isHidden = false;
   let worn = dress;
   let isClosed = false;
-  const marks = createMarksInWait();
+  const others = createWaysToPages();
   let tellShown = (): void => undefined;
   const { show, showOpen } = tellViews(onView, () => isClosed);
   const follow = (move: Promise<void> | undefined): Promise<void> => followMove(move, show);
@@ -89,7 +90,7 @@ export function startReading(
   }
 
   function begin(opened: OpenedBook): void {
-    marks.begin(opened.pages);
+    others.begin(opened.pages);
     tellShown = () => onShown?.(opened.pages.shown(), opened.edition);
     book = readOpenBook(context, opened, { onMoved: showOpen, onShown: tellShown });
     if (isHidden) book.hide();
@@ -111,10 +112,10 @@ export function startReading(
   return {
     turn: (way) => follow(book?.turn(way)),
     tap: finger.onTap,
-    jump: (to) => follow(isClosed ? undefined : book?.jump(to)),
+    jump: (to, begin) => follow(isClosed ? undefined : book?.jump(to, begin)),
     touch: () => book?.touch(),
     wear,
-    ...marks.ways,
+    ...others.ways,
     hide: () => {
       isHidden = true;
       book?.hide();
@@ -125,7 +126,7 @@ export function startReading(
     },
     close: () => {
       isClosed = true;
-      marks.end();
+      others.end();
       book?.close();
     },
   };

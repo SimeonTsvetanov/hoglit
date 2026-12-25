@@ -1,6 +1,6 @@
 // The search in the shelf.
 import type { Stored } from "../contracts/index.ts";
-import { foldText } from "./folded-text.ts";
+import { foldText } from "../text/index.ts";
 import type { Book } from "./records.ts";
 import { keepOnShelf } from "./shelf.ts";
 import { MOST_CHARACTERS } from "./shown-text.ts";

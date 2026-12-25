@@ -1,5 +1,7 @@
 // Cuts a chapter as engine.pages does, for the specs that look at the pieces or the sentences and not at the page.
+import type { ChapterText } from "@app/core/contracts";
 import { cleanChapter } from "../../../../packages/engines/src/pages/cleaning/clean-chapter.ts";
+import { readChapterText } from "../../../../packages/engines/src/pages/chapter-text.ts";
 import { cutChapter } from "../../../../packages/engines/src/pages/cut-chapter.ts";
 import { findSentenceStart } from "../../../../packages/engines/src/pages/paragraphs.ts";
 
@@ -28,4 +30,13 @@ export function cutIntoSentences(html: string): readonly string[] {
   );
   const sorted = [...starts].toSorted((a, b) => a - b);
   return sorted.map((start, index) => text.slice(start, sorted[index + 1]));
+}
+
+/** Reads the bare text of a chapter, and tells whether the pages have the same letters. */
+export async function readText(html: string): Promise<ChapterText & { isThatOfPages: boolean }> {
+  const loadChapter = () => Promise.resolve({ ok: true, value: { html, styles: [] } } as const);
+  const read = await readChapterText({ loadChapter }, 0);
+  if (!read.ok) throw new Error(`The text was not read: ${read.error.code}.`);
+  const pieces = cutChapter(cleanChapter({ html, styles: [] })).map(({ body }) => body.textContent);
+  return { ...read.value, isThatOfPages: pieces.join("") === read.value.text };
 }

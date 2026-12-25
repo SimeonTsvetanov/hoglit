@@ -1,6 +1,6 @@
-/* The field over the shelf (search-field.tsx). */
+/* The field of a search (search-field.tsx). */
 @layer components {
-  .library-search {
+  .search-area {
     display: grid;
     grid-template-columns: minmax(
       0,
@@ -23,13 +23,13 @@
   }
 
   /* The button goes below the field where both have no room. */
-  .library-search-line {
+  .search-line {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
   }
 
-  .library-search-field {
+  .search-field {
     flex: 1 1 10rem;
     box-sizing: border-box;
     min-inline-size: 0;

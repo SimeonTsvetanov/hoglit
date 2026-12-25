@@ -2,13 +2,13 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { colourOf, contrastOf, LEAST_CONTRAST, type Rgb, writeHex } from "./colours.ts";
-import { HIGHLIGHT_COLOURS, highlightOn } from "./highlight-colours.ts";
+import { MARK_TONES, highlightOn } from "./highlight-colours.ts";
 
 const WHITE: Rgb = [255, 255, 255];
 const BLACK: Rgb = [0, 0, 0];
 
 describe("highlightOn", () => {
-  it.each(HIGHLIGHT_COLOURS)("gives %s a ground of its own on white and on black paper", (code) => {
+  it.each(MARK_TONES)("gives %s a ground of its own on white and on black paper", (code) => {
     const pages = [
       { ink: BLACK, paper: WHITE },
       { ink: WHITE, paper: BLACK },
@@ -19,8 +19,8 @@ describe("highlightOn", () => {
 
   it("tells all colours apart on one page", () => {
     const on = { ink: BLACK, paper: WHITE };
-    const grounds = HIGHLIGHT_COLOURS.map((code) => writeHex(highlightOn(code, on)));
-    expect(new Set(grounds).size).toBe(HIGHLIGHT_COLOURS.length);
+    const grounds = MARK_TONES.map((code) => writeHex(highlightOn(code, on)));
+    expect(new Set(grounds).size).toBe(MARK_TONES.length);
   });
 
   it("can be read under every pair that a reader may choose", async () => {
@@ -30,7 +30,7 @@ describe("highlightOn", () => {
       lightness: fc.integer({ min: 0, max: 100 }),
     });
     await fc.assert(
-      fc.property(tone, tone, fc.constantFrom(...HIGHLIGHT_COLOURS), (one, other, code) => {
+      fc.property(tone, tone, fc.constantFrom(...MARK_TONES), (one, other, code) => {
         const [ink, paper] = [colourOf(one), colourOf(other)];
         fc.pre(contrastOf(ink, paper) >= LEAST_CONTRAST);
         expect(contrastOf(ink, highlightOn(code, { ink, paper }))).toBeGreaterThanOrEqual(

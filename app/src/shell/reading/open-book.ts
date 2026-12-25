@@ -1,11 +1,13 @@
 // The book that is open now. The module that shows it writes it here, and every module that adds to it reads it here: no feature
 // knows another, and the shell draws each screen by itself, so they meet in this file.
 import {
+  type ChapterText,
   createSubscribers,
   type Locator,
   type Outline,
   type PageMark,
   type PagesShown,
+  type Result,
   type SelectedText,
 } from "@app/core/contracts";
 import { useSyncExternalStore } from "react";
@@ -32,7 +34,7 @@ export interface OpenBook {
   readonly touched: Touched | undefined;
   /** How fast this reader reads. */
   readonly wordsPerMinute: number;
-  /** Goes to a place. The next Back returns to the page that was open before. */
+  /** Goes to the sentence around a place. The next Back returns to the page that was open before. */
   readonly goTo: (place: Locator) => void;
   /**
    * Draws the marks of one module in the place of those that it has given before. Those of others stay.
@@ -40,6 +42,8 @@ export interface OpenBook {
    * @param owner - The id of the module.
    */
   readonly mark: (owner: string, marks: readonly PageMark[]) => void;
+  /** Reads the text of any chapter of the book, without going there. After the book has closed it never answers. */
+  readonly readText: (chapter: number) => Promise<Result<ChapterText>>;
   /** Lets go of what was selected or tapped. */
   readonly putDown: () => void;
 }

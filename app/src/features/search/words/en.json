@@ -1,0 +1,15 @@
+{
+  "public.sentence": "Find any words in the open book, each place with what stands around it, also without a connection.",
+  "title": "Search in the book",
+  "label": "What are you looking for?",
+  "hint": "A word or a few",
+  "clear": "Clear",
+  "searching": "Searching…",
+  "found.one": "{count} place",
+  "found.other": "{count} places",
+  "none": "“{typed}” does not stand in this book. Try with fewer letters, or with another word.",
+  "unread": "Some chapters could not be read.",
+  "beginning": "Before the first chapter",
+  "showMore": "Show more",
+  "notYet": "The text of this book is still being prepared. Close the book, and open it again in a moment."
+}

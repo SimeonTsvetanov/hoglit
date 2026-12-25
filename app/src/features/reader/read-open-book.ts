@@ -6,6 +6,7 @@ import type {
   ModuleContext,
   PageDress,
   PagesShown,
+  PlaceStart,
   Result,
   TurnWay,
 } from "@app/core/contracts";
@@ -17,7 +18,7 @@ import { recordSession } from "./record-session.ts";
 export interface OpenReading {
   readonly turn: (way: TurnWay) => Promise<void>;
   /** Goes to a place that the contents or a link name. What lies between was not read. */
-  readonly jump: (to: Locator) => Promise<void>;
+  readonly jump: (to: Locator, begin?: PlaceStart) => Promise<void>;
   /** Changes how the pages look. The place stays, so nothing has to be kept. */
   readonly wear: (dress: PageDress) => Promise<void>;
   /** Something was touched, and the page stays. */
@@ -73,7 +74,7 @@ export function readOpenBook(
   };
   return {
     turn: (way) => move(pages.turn(way), session.turned),
-    jump: (to) => move(pages.goTo(to), session.jumped),
+    jump: (to, begin) => move(pages.goTo(to, begin), session.jumped),
     wear: (dress) => {
       session.touch();
       return pages.wear(dress);

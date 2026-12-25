@@ -47,6 +47,9 @@
   .sheet[data-tall="true"] > .sheet-panel {
     max-block-size: 88cqb;
   }
+  .sheet[data-keeps-height="true"] > .sheet-panel {
+    block-size: 100cqb; /* down to the highest that it may have */
+  }
 
   /* What reaches above its edge needs room there. */
   .sheet[data-crowned="true"] > .sheet-panel {

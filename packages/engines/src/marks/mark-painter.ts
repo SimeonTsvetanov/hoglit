@@ -3,7 +3,7 @@
 import type { PageMark } from "@app/core/contracts";
 
 /** A mark with the letters on which it lies. */
-export interface DrawnMark extends Pick<PageMark, "id" | "tone"> {
+export interface DrawnMark extends Pick<PageMark, "id" | "tone" | "isOnlySeen"> {
   readonly range: Range;
 }
 
@@ -11,7 +11,7 @@ export interface DrawnMark extends Pick<PageMark, "id" | "tone"> {
 export interface MarkPainter {
   /** Draws these marks in the place of those before. Where two overlap, the later one is seen. */
   readonly draw: (marks: readonly DrawnMark[]) => void;
-  /** Returns the id of the mark that is seen at a point of the document, or nothing. */
+  /** Returns the id of the mark at a point of the document that can be touched, or nothing. */
   readonly findAt: (x: number, y: number) => string | undefined;
 }
 
@@ -51,7 +51,8 @@ export function createMarkPainter(frame: Document): MarkPainter {
       const isNear = ({ left, right, top, bottom }: DOMRect): boolean =>
         x >= left - NEAR && x <= right + NEAR && y >= top - NEAR && y <= bottom + NEAR;
       return drawn.findLast(
-        ({ tone, range }) => tone !== undefined && [...range.getClientRects()].some(isNear),
+        ({ tone, isOnlySeen, range }) =>
+          tone !== undefined && isOnlySeen !== true && [...range.getClientRects()].some(isNear),
       )?.id;
     },
   };

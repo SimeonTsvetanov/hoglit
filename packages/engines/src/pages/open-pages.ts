@@ -3,6 +3,7 @@ import type { OpenPages, PagesOptions, Result } from "@app/core/contracts";
 import "../vendor/foliate-js/paginator.js"; // makes the element <foliate-paginator> known
 import type { Paginator } from "../vendor/foliate-js/paginator.js";
 import { findOpening } from "./book-places.ts";
+import { readChapterText } from "./chapter-text.ts";
 import { createPieceMarks, describeSelection, type PieceMarks } from "./marks-in-piece.ts";
 import { createMoves, type PieceViewer } from "./moves.ts";
 import { createNearChapters, type NearChapters, type PieceInBook } from "./near-chapters.ts";
@@ -57,15 +58,21 @@ export async function openPages(
     slide.settle(); // when nothing has turned: at the end of the book, or after a failure
     return turned;
   };
-  const goTo: OpenPages["goTo"] = (place) => {
+  const goTo: OpenPages["goTo"] = (place, begin) => {
     deselect();
-    return moves.goTo(place);
+    return moves.goTo(place, begin);
   };
   const seenMarks = (): readonly string[] =>
     viewer.where() === undefined
       ? []
       : marks.seenOn(paginator.page, (box) => paginator.pageAt(box));
-  const value = { ...moves, turn, goTo, mark: marks.set, seenMarks, deselect, close: viewer.close };
+  const value: OpenPages = {
+    ...moves,
+    ...{ turn, goTo, seenMarks, deselect },
+    mark: marks.set,
+    readText: (chapter) => readChapterText(options.publication, chapter),
+    close: viewer.close,
+  };
   return { ok: true, value };
 }
 

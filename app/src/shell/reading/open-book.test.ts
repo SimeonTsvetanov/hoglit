@@ -24,6 +24,7 @@ const madeUpBook = (bookId: string, goTo = vi.fn()) => ({
   goTo,
   mark: vi.fn(),
   putDown: vi.fn(),
+  readText: vi.fn(),
 });
 
 describe("the open book", () => {

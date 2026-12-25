@@ -13,6 +13,7 @@ import {
   type RendererBench,
   UNREADABLE,
 } from "./renderer-bench.ts";
+import { TEXT_PROMISES } from "./text-promises.ts";
 import { TURNING_PROMISES } from "./turning-promises.ts";
 
 const BEGINNING = "Once there was a sea.";
@@ -109,4 +110,5 @@ export const RENDERER_KIT: readonly KitCheck<RendererBench>[] = [
   ...TURNING_PROMISES,
   ...PLACE_PROMISES,
   ...MARK_PROMISES,
+  ...TEXT_PROMISES,
 ];

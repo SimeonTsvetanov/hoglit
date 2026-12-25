@@ -53,11 +53,12 @@ export function useReading(
   useEffect(() => {
     if (box.current === null) return;
     const teller = tellOpenBook(context, bookId, {
-      jump: (to) => reading.jump(to),
+      jump: (to, begin) => reading.jump(to, begin),
       mark: (marks) => {
         reading.mark(marks);
       },
       seenMarks: () => reading.seenMarks(),
+      readText: (chapter) => reading.readText(chapter),
       deselect: () => {
         reading.deselect();
       },

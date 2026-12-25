@@ -17,6 +17,7 @@ import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
 import { addLoadAgain } from "./build/load-again.ts";
 import { addStartNote } from "./build/start-note.ts";
+import { leaveOutDescriptions } from "./build/module-descriptions.ts";
 import { leaveOutZipPasswords } from "./build/zip-passwords.ts";
 import { DORMANT } from "./src/dormant.ts";
 
@@ -47,7 +48,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(news-note|row|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts|reading\/(?!index|module).*\.ts)$/;
+  /\/shell\/(look\/ui\/(news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts|reading\/(?!index|module).*\.ts)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -68,7 +69,7 @@ const FIRST_SCREEN = {
 const SHELF = {
   name: "shelf",
   includeDependenciesRecursively: false,
-  test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section|close-recording)).*\.tsx?$/,
+  test: /\/src\/(text\/folded-text|library\/(shelf|shelf-search))\.ts$|\/shell\/look\/ui\/search-field\.tsx$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section|close-recording)).*\.tsx?$/,
 };
 
 /** The screen of the open book with the sheets above it: who opens a book needs the first, and the rest are a few lines each. */
@@ -128,6 +129,13 @@ const NOTES = {
 const NOTES_FILES =
   /^\/assets\/(notes|notes-(en|bg|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice|removed-line)-[\w-]{8}\.(js|css)$/;
 
+/** The search in the open book, with the list of what it found. */
+const SEARCH = {
+  name: "search",
+  includeDependenciesRecursively: false,
+  test: /\/features\/search\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/text\/find-in-text\.ts$/,
+};
+
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
 const IMPORT = {
   name: "import",
@@ -182,6 +190,13 @@ function keepNotesLater(): Plugin[] {
   return [keepLater({ name: "notes", files: NOTES_FILES, isForEverybody: true })];
 }
 
+/** Keeps the search apart from the first visit, for the same reason. */
+function keepSearchLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.search")))) return [];
+  const files = /^\/assets\/(search|open-searches|search-sheet)-[\w-]{8}\.(js|css)$/;
+  return [keepLater({ name: "search", files, isForEverybody: true })];
+}
+
 /** Keeps the cabinet with its emblems from its first opening on. */
 function keepRewardsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
@@ -216,6 +231,7 @@ export default defineConfig({
             EARNING,
             CABINET,
             NOTES,
+            SEARCH,
           ],
         },
       },
@@ -223,6 +239,7 @@ export default defineConfig({
   },
   plugins: [
     leaveOutZipPasswords(),
+    leaveOutDescriptions(),
     addPrivacyPages(),
     addNotKeptNote(),
     addNotFoundPage(),
@@ -244,6 +261,7 @@ export default defineConfig({
     keepLater({ name: "help", files: /^\/assets\/(help|report-screen)-/, isForEverybody: true }),
     keepLater({ name: "settings", files: SETTINGS_FILES, isForEverybody: true }),
     ...keepNotesLater(),
+    ...keepSearchLater(),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),
     ...READING_FONTS,

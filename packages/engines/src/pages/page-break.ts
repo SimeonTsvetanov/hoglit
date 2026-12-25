@@ -37,14 +37,16 @@ function isBlock(node: Text | Element): node is Element {
   return !/^(?:inline|contents)/.test(display);
 }
 
-/** Cuts a text in two and sets the break between them. */
+/**
+ * Cuts a text in two and sets the break between them. `normalize` joins them again, and not a copy of the letters: it alone takes
+ * the ranges along that lie in the second part, on which the marks and the selection of the reader stand.
+ */
 function breakInside(text: Text, offset: number, leavesColumnEmpty: boolean): () => void {
   const tail = text.splitText(offset);
   const takeOut = insertBreak(tail, leavesColumnEmpty);
   return () => {
     takeOut();
-    text.appendData(tail.data);
-    tail.remove();
+    tail.parentNode?.normalize();
   };
 }
 

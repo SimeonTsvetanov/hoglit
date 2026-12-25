@@ -19,7 +19,7 @@ import { BookToContinue } from "./book-to-continue.tsx";
 import { CompanionCorner, useHasCompanion } from "./companion-corner.tsx";
 import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
-import { SearchField } from "./search-field.tsx";
+import { ShelfSearchField } from "./shelf-search-field.tsx";
 import { RemovalNote } from "./removal-note.tsx";
 import { ShelfNews } from "./shelf-news.tsx";
 import "./shelf-screen.css";
@@ -126,7 +126,7 @@ function Books({ view, context, add, canOpen, newBooks }: BooksProps): ReactNode
       {failures.map((failure) => (
         <FailureNote key={failure.code} failure={failure} />
       ))}
-      {hasField && <SearchField typed={typed} onType={type} found={found?.length} />}
+      {hasField && <ShelfSearchField typed={typed} onType={type} found={found?.length} />}
       {toContinue && found === undefined && (
         <BookToContinue
           key={toContinue.id}

@@ -1,6 +1,6 @@
 // The orders in which the books stand on the shelf.
 import type { Stored } from "../contracts/index.ts";
-import { foldText } from "./folded-text.ts";
+import { foldText } from "../text/index.ts";
 import type { Book } from "./records.ts";
 
 /** What a book is sorted by, the most important first. */

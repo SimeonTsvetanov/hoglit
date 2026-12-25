@@ -27,7 +27,7 @@ interface Listeners extends Pick<
 /** What the screen can do with it. As long as the book is still opening, only `close` does something. */
 export interface DressedReading extends Pick<
   Reading,
-  "turn" | "jump" | "touch" | "mark" | "seenMarks" | "deselect" | "close"
+  "turn" | "jump" | "touch" | "mark" | "seenMarks" | "deselect" | "readText" | "close"
 > {
   /** Takes the two pages of the window, when it has them, and lays the text out for them. The place stays. */
   readonly stand: (spread: Spread | undefined) => void;
@@ -95,16 +95,15 @@ export function readInDress(
 }
 
 /** What the screen does with the pages, also while they are not there yet: then nothing happens. */
-function waysInto(
-  reading: () => Reading | undefined,
-): Pick<DressedReading, "turn" | "jump" | "touch" | "mark" | "seenMarks" | "deselect"> {
+function waysInto(reading: () => Reading | undefined): Omit<DressedReading, "stand" | "close"> {
   return {
     turn: async (way) => reading()?.turn(way),
-    jump: async (to) => reading()?.jump(to),
+    jump: async (to, begin) => reading()?.jump(to, begin),
     touch: () => reading()?.touch(),
     mark: (marks) => reading()?.mark(marks),
     seenMarks: () => reading()?.seenMarks() ?? [],
     deselect: () => reading()?.deselect(),
+    readText: (chapter) => reading()?.readText(chapter) ?? new Promise(() => undefined),
   };
 }
 

@@ -22,7 +22,7 @@ import { createWebFiles } from "@app/platform/files/web";
 import { openPages, type Walls } from "../../../../packages/engines/src/pages/open-pages.ts";
 import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-chapter.ts";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
-import { cut, cutIntoSentences } from "./cut.ts";
+import { cut, cutIntoSentences, readText } from "./cut.ts";
 import { countPagesMoved, hearsUs, makeDeaf, movePages, touchedAt } from "./frame-input.ts";
 import { readMarked, SELECTION_TOLD_MS, selectWords } from "./marked-words.ts";
 import { countLayouts, timeToScreen, watchFrames } from "./frames.ts";
@@ -298,6 +298,7 @@ const bookPages = {
   cleanAndSearch,
   cut,
   cutIntoSentences,
+  readText,
   findChangedTexts,
   findLostPlacesIn,
   openedPages,

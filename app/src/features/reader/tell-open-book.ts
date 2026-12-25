@@ -25,7 +25,7 @@ interface OpenBookTeller {
 }
 
 /** What it does with the pages. */
-type OnPages = Pick<Reading, "jump" | "mark" | "seenMarks" | "deselect">;
+type OnPages = Pick<Reading, "jump" | "mark" | "seenMarks" | "deselect" | "readText">;
 
 /** Tells which page is open, and how fast it is read as soon as the storage knows. */
 export function tellOpenBook(
@@ -41,8 +41,8 @@ export function tellOpenBook(
   function tell(): void {
     if (isClosed || open === undefined) return;
     const { shown, edition } = open;
-    const seenMarks = pages.seenMarks();
     const { id: editionId, outline } = edition;
+    const seenMarks = pages.seenMarks();
     const now = { bookId, editionId, outline, shown, seenMarks, touched, wordsPerMinute };
     showOpenBook(bookId, { ...now, ...ways });
   }
@@ -52,10 +52,10 @@ export function tellOpenBook(
     tell();
   };
   const here = (): Locator | undefined => (isClosed ? undefined : open?.shown.place);
-  const goTo = (place: Locator): void => void jumpWithReturn(pages, { place, here });
   const ways = {
-    goTo,
+    goTo: (place: Locator) => void jumpWithReturn(pages, { place, here }),
     mark: mergeMarks(pages, tell),
+    readText: pages.readText,
     putDown: () => {
       pages.deselect();
       touch(undefined);
@@ -69,7 +69,7 @@ export function tellOpenBook(
       tell();
     });
     const wanted = takeWantedPlace(bookId);
-    if (wanted !== undefined) goTo(wanted); // from the page that was kept, so that the first Back returns to it
+    if (wanted !== undefined) ways.goTo(wanted); // from the page that was kept, so that the first Back returns to it
   }
 
   return {
@@ -94,14 +94,14 @@ export function tellOpenBook(
   };
 }
 
-/** Jumps, and lets the next Back return to the page before. `here` says where the reader is, as long as the book is open. */
+/** Jumps to the sentence of a place, and lets the next Back return to the very page before. `here` says where the reader is, as long as the book is open. */
 async function jumpWithReturn(
   { jump }: Pick<OnPages, "jump">,
   { place, here }: { readonly place: Locator; readonly here: () => Locator | undefined },
 ): Promise<void> {
   const from = here();
   if (from === undefined) return;
-  await jump(place);
+  await jump(place, "sentence");
   const to = here();
   if (to !== undefined && comparePlaces(to, from) !== 0) addBackStep(() => void jump(from));
 }

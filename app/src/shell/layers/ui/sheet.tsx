@@ -10,6 +10,8 @@ interface SheetProps {
   readonly title: string;
   /** `true` for a long list: it may take almost the whole height. */
   readonly isTall?: boolean;
+  /** `true` when its content comes and goes while the reader types: then it has its whole height from the beginning. */
+  readonly keepsHeight?: boolean;
   /** `true` when each press changes what lies above the sheet: then that is neither shaded nor blurred. */
   readonly showsBehind?: boolean;
   /** `true` when nothing in it can be pressed: then the content takes the focus itself, so that the arrow keys scroll it. */
@@ -42,6 +44,7 @@ interface SheetProps {
 export function Sheet({
   title,
   isTall = false,
+  keepsHeight = false,
   showsBehind = false,
   isToRead = false,
   crown,
@@ -56,6 +59,7 @@ export function Sheet({
     <div
       className="sheet"
       data-tall={isTall}
+      data-keeps-height={keepsHeight}
       data-shows-behind={showsBehind}
       data-crowned={crown !== undefined && (isCrownInside ? "inside" : true)}
     >

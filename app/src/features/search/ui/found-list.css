@@ -1,0 +1,54 @@
+/* The places that a search has found (found-list.tsx). */
+@layer components {
+  .search-chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    & > ul {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  .search-found {
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+    color: var(--look-ink);
+    font: 500 var(--text-body) / 1.4 var(--look-font);
+    overflow-wrap: anywhere;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > mark {
+      background: none;
+      color: inherit;
+      font-weight: 900;
+      text-decoration: underline;
+      text-decoration-thickness: 0.15em;
+      text-underline-offset: 0.2em;
+    }
+    &:active {
+      opacity: 0.7;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+  }
+}

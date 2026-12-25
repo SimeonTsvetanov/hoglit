@@ -57,7 +57,7 @@ export function prepareChapter(chapter: ChapterDocument, bookLanguage = ""): rea
  * Returns the language of a chapter. Without a right one the browser breaks lines, divides words and draws Cyrillic letters by
  * the language of the app.
  */
-function findLanguage({ root, body }: CleanChapter, bookLanguage: string): string {
+export function findLanguage({ root, body }: CleanChapter, bookLanguage = ""): string {
   const said = root.lang === "" ? bookLanguage : root.lang;
   if (isBulgarianTag(said)) return said;
   const isBulgarian = isBulgarianText(body.textContent);

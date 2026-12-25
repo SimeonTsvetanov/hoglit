@@ -16,6 +16,7 @@ const BOOK: OpenBook = {
   goTo: () => undefined,
   mark: () => undefined,
   putDown: () => undefined,
+  readText: () => new Promise(() => undefined),
 };
 
 describe("a new note", () => {

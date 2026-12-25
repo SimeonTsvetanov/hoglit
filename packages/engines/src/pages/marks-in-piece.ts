@@ -69,9 +69,9 @@ function findInPiece(
       return first < last && last > 0 ? [{ ...mark, first, last }] : [];
     })
     .sort((one, other) => one.first - other.first)
-    .flatMap(({ id, tone, first, last }) => {
+    .flatMap(({ id, tone, isOnlySeen, first, last }) => {
       const range = rangeBetween(body, first, last);
-      return range === undefined ? [] : [{ id, tone, range }];
+      return range === undefined ? [] : [{ id, tone, isOnlySeen, range }];
     });
 }
 

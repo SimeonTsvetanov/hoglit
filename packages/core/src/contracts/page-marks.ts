@@ -23,4 +23,16 @@ export interface PageMark extends TextSpan {
   readonly id: string;
   /** Which one of `markColours` of the dress lies behind the letters. Without a tone nothing is drawn. */
   readonly tone?: string | undefined;
+  /** It is only seen: a tap on it is a tap on the page, and `onMark` does not hear of it. For what no reader has made. */
+  readonly isOnlySeen?: boolean | undefined;
+}
+
+/** The text of one chapter, in which the places of a `Locator` are counted. */
+export interface ChapterText {
+  /** Every letter, as it stands on the pages. Where two paragraphs meet there is often no space. */
+  readonly text: string;
+  /** The offsets at which a new line begins, in their order: a paragraph, a heading, a cell of a table, or the text behind a `<br>`. */
+  readonly lines: readonly number[];
+  /** A language tag, such as "bg": what the book says, or what its letters say when that is wrong. It can be empty. */
+  readonly language: string;
 }

@@ -52,6 +52,7 @@ async function openFromMore(page: Page, name: string): Promise<void> {
   await openBars(page);
   await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
   await page.locator('[data-screen="sheet.more"]').getByRole("button", { name }).click();
+  await waitOutDoubleTap(page); // because what opens can have a button in the very place of this one
 }
 
 test.beforeEach(async ({ page }) => {

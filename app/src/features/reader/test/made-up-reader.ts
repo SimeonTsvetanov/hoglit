@@ -126,6 +126,11 @@ export function createPages(onClose = (): void => undefined): MadeUpPages {
         mark: (next) => (marks = next),
         seenMarks: () => marks.map(({ id }) => id),
         deselect: () => onSelect?.(undefined),
+        readText: (chapter) =>
+          Promise.resolve({
+            ok: true,
+            value: { text: `Chapter ${String(chapter)}`, lines: [0], language: "en" },
+          }),
         close: () => {
           isClosed = true;
           onClose();
