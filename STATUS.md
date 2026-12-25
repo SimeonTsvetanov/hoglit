@@ -1,6 +1,6 @@
 # STATUS — Hoglit
 
-**Updated:** 2026-12-24 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`)
+**Updated:** 2026-12-25 · **Stage:** wave 1, "First book" (`docs/WAVE-1.md`)
 
 ## Done in wave 1
 Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-55, W1-57 to W1-59; of wave 2 the first audiobook. What each decided stands under its number in
@@ -23,4 +23,5 @@ The order of `docs/WAVE-1.md` §4.
 
 ## Done before: stage 0, the skeleton
 T-01 to T-21 and T-23 to T-26 (`docs/PLAN.md` §12): an empty app in which every promise is checked, on its own address.
-T-22: the Android shell is built (`android/README.md`): sound with the screen off, opened and shared books, volume keys. No phone has tried it yet (W1-53).
+T-22: the Android shell is built (`android/README.md`): sound with the screen off, opened and shared books, volume keys, a
+folder of the phone for books. GitHub tries it on an emulator; no phone has tried it yet (W1-53).

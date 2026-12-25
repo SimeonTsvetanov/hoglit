@@ -1,5 +1,6 @@
 # Builds the Android app and tries it on an emulator. On `main` it also puts the installable file under "Releases", where a
-# phone can fetch it: android/README.md. It is apart from ci.yml, because most changes do not touch the shell and it takes long.
+# phone can fetch it: android/README.md. A push to `main` only brings what a branch has tried already, so it is built there and
+# not tried again; started by hand it is. It is apart from ci.yml, because most changes do not touch the shell and it takes long.
 name: Android
 
 on:
@@ -24,6 +25,7 @@ concurrency:
 
 env:
   TRIAL: android/app/build/outputs/apk/trial/app-trial.apk
+  TRIES: ${{ github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
 
 jobs:
   build:
@@ -55,20 +57,24 @@ jobs:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       - run: ls -l android/app/build/outputs/apk/*/
       # Lets the emulator use the processor directly. Without it a phone needs many minutes to start.
-      - run: |
+      - if: env.TRIES == 'true'
+        run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       # The disk of the emulator needs more room than this computer has left. Its kits for C++ take gigabytes, and we have no C++.
-      - run: sudo rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" && df -h /
+      - if: env.TRIES == 'true'
+        run: sudo rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" && df -h /
       # Two of Gradle's helpers wait for more work, with gigabytes of memory that the emulator needs.
-      - run: ./gradlew --stop
+      - if: env.TRIES == 'true'
+        run: ./gradlew --stop
         working-directory: android
-      - run: android/try-on-emulator.sh
+      - if: env.TRIES == 'true'
+        run: android/try-on-emulator.sh
         timeout-minutes: 15
       # After the emulator, and also when that has found something: so one run tells all that is wrong.
       - run: ./gradlew lintTrial --console=plain
-        if: "!cancelled()"
+        if: "!cancelled() && env.TRIES == 'true'"
         working-directory: android
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}

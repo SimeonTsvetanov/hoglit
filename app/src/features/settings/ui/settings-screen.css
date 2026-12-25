@@ -13,6 +13,11 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: inherit;
+
+      /* A module with nothing to say here, such as how to install what is installed, leaves no hole. */
+      &:empty {
+        display: none;
+      }
     }
     & .section {
       /* A button lies on the plate here, and not on the ground. */
