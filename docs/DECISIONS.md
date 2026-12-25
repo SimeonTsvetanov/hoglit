@@ -2123,3 +2123,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   `selectstart` is refused for a finger, so the browser selects nothing. (1) 400 ms, as Android. (2) Going on without letting go takes whole words; a handle goes letter by letter and
   may pass the other one. (3) While a handle moves, the bar is away. (4) It is the same in Chrome, in the Android app and over the veil of Safari. A mouse still selects as everywhere. (5) Firefox
   before 140 cannot paint highlights and keeps its own way.
+- 2026-12-25 · **Read aloud with a voice of the device** (0.19). (1) Only voices that need no server are offered, in the browser and on Android: the text of a book goes to nobody.
+  (2) It is the open book that is read, and no player of its own: the page stays, the sentence is marked, and a small row of buttons stands below. Whoever turns the page leads the voice there;
+  it begins with the first sentence that begins on that page. (3) The page is turned in the middle of a sentence too. No device says reliably at which word it is, so the time of a letter
+  is learned from sentence to sentence. (4) While nobody sees the page it does not move; it is brought to the voice when it is seen. (5) The session is one of listening (`readaloud`): it counts
+  for the day and for the hedgehog, and its words do not count as read, so the reading speed stays that of the eyes. The session of the reader rests meanwhile. (6) Voice and speed are kept for
+  each language. (7) The sleep timer waits for the end of the sentence. (8) On Android a small plugin speaks (`VoicePlugin.kt`), because the web view has no speech; the service that keeps a
+  recording alive keeps the voice alive too. Not verified: an hour with the screen off on a real phone (AC-36), and what a browser does with its voice in the background.
+- 2026-12-25 · The way back from a jump is written **before** the jump. It was written after it, when all of the new page was done. The page is seen some milliseconds earlier, and a Back in
+  between closed the book. `search.spec.ts` found it once on GitHub, and 3 times in 60 under load here; afterwards 100 of 100 passed.

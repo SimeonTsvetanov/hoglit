@@ -6,6 +6,7 @@ export { shellRecorder } from "./module.ts";
 export { openBook } from "./open-book.ts";
 export type { OpenBook, ReaderMove } from "./open-book.ts";
 export { type KeptReading, readKeptReading } from "./read-kept-reading.ts";
+export { finishBook } from "./finish-book.ts";
 export { startRecorder } from "./recorder.ts";
 export type { RecorderOptions } from "./recorder.ts";
 export type { OpenedAt } from "./session-keeper.ts";

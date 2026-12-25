@@ -135,6 +135,11 @@ export interface FeatureManifest extends ManifestBase<"feature">, SwitchFields, 
   readonly menu?: MenuEntry | readonly MenuEntry[];
   /** Never missing: `publicWords` are keys in these files. */
   readonly words: WordFiles;
+  /**
+   * The texts of shell modules whose pieces the parts of this module draw, such as the sheet of the sleep timer. They are
+   * loaded together with its own.
+   */
+  readonly sharedWords?: readonly WordFiles[];
   readonly publicWords: PublicWords;
 }
 

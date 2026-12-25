@@ -21,6 +21,8 @@ export const PRIVACY_EN: PrivacyTexts = {
       "The fonts that you add for your books: the name of each, and which files belong to it, how large they are and which letters they have.",
     ownPageColours: "The two colours of the page that you make yourself.",
     playbackSpeed: "How fast you want each recording to be played.",
+    readingVoice:
+      "Which voice of your device reads each language aloud, and how fast. Only voices that work without a server are offered, so the text of your book stays on the device.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
     edition:

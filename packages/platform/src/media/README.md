@@ -25,7 +25,7 @@ that device and press its buttons; `web.test.ts` does it for a made-up browser.
 
 **A new button** is a field of `MediaCommands`. The compiler then asks every body and the player for it.
 
-**Keeping the screen on** comes with the phone voice (wave 3), as a port of its own in this folder.
+**Keeping the screen on** would be a port of its own in this folder. Nothing needs it yet: the voice goes on with the screen off.
 
 ## How to remove it
 Delete this folder, `android/app/src/main/java/com/hoglit/app/sound`, its four doors `./media` in `packages/platform/package.json`, its two lines in `app/src/modules.ts`, the

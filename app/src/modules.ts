@@ -6,10 +6,12 @@ import { engineEpub } from "@app/engines/epub";
 import { engineMarks } from "@app/engines/marks";
 import { enginePages } from "@app/engines/pages";
 import { enginePlayer } from "@app/engines/player";
+import { engineSpeech } from "@app/engines/speech";
 import { platformFiles } from "@app/platform/files";
 import { platformKeys } from "@app/platform/keys";
 import { platformMedia } from "@app/platform/media";
 import { platformStorage } from "@app/platform/storage";
+import { platformVoice } from "@app/platform/voice";
 import { platformWindow } from "@app/platform/window";
 import { featureAbout } from "./features/about/index.ts";
 import { featureCompanion } from "./features/companion/index.ts";
@@ -19,6 +21,7 @@ import { featureNotes } from "./features/notes/index.ts";
 import { featureNowbar } from "./features/nowbar/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featurePlayer } from "./features/player/index.ts";
+import { featureReadaloud } from "./features/readaloud/index.ts";
 import { featureReader } from "./features/reader/index.ts";
 import { featureRewards } from "./features/rewards/index.ts";
 import { featureSearch } from "./features/search/index.ts";
@@ -35,6 +38,7 @@ import { shellPanes } from "./shell/panes/index.ts";
 import { shellReading } from "./shell/reading/index.ts";
 import { shellRecorder } from "./shell/recorder/index.ts";
 import { type AppModule, shellRegistry } from "./shell/registry/index.ts";
+import { shellSound } from "./shell/sound/index.ts";
 import { shellWords } from "./shell/words/index.ts";
 
 /** The modules of this app. A module without a line here is not in the built files. */
@@ -43,12 +47,14 @@ export const MODULES: readonly AppModule[] = [
   platformKeys,
   platformMedia,
   platformStorage,
+  platformVoice,
   platformWindow,
   engineAudiofile,
   engineEpub,
   engineMarks,
   enginePages,
   enginePlayer,
+  engineSpeech,
   shellDaylight,
   shellEmblems,
   shellEvents,
@@ -60,6 +66,7 @@ export const MODULES: readonly AppModule[] = [
   shellReading,
   shellRecorder,
   shellRegistry,
+  shellSound,
   shellWords,
   featureAbout,
   featureCompanion,
@@ -69,6 +76,7 @@ export const MODULES: readonly AppModule[] = [
   featureNowbar,
   featureOnboarding,
   featurePlayer,
+  featureReadaloud,
   featureReader,
   featureRewards,
   featureSearch,

@@ -19,6 +19,7 @@ import {
   OWN_FONT,
   OWN_PAGE_COLOURS,
   PLAYBACK_SPEED,
+  READING_VOICE,
   READING_SETTINGS,
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
@@ -58,11 +59,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists twenty-three states and two facts, the session and the fact", () => {
+  it("lists twenty-four states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Twenty-five kinds: twenty-three states and two facts.");
-    expect(keptAs).toHaveLength(25);
+    expect(page).toContain("Twenty-six kinds: twenty-four states and two facts.");
+    expect(keptAs).toHaveLength(26);
     expect(facts).toEqual(["session", "fact"]);
   });
 
@@ -117,6 +118,7 @@ const CHECKED_KINDS = [
   ROOM_THING,
   READING_SETTINGS,
   PLAYBACK_SPEED,
+  READING_VOICE,
   OWN_FONT,
   OWN_PAGE_COLOURS,
 ];

@@ -6,6 +6,7 @@ import {
   type PartProps,
   type ScreenName,
   Sheet,
+  SlotParts,
   useBookId,
   useHasScreen,
 } from "../../../shell/layers/index.ts";
@@ -37,6 +38,7 @@ export function MoreSheet({ context }: PartProps): ReactNode {
   return (
     <Sheet title={book?.title ?? say("more.title")}>
       <Rows>
+        <SlotParts slot="reader.row" />
         {ROWS.map((row) => (
           <WayOn key={row.screen} {...row} bookId={bookId} />
         ))}

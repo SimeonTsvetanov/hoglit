@@ -1,5 +1,5 @@
 // The way from an entry of the contents to a place in the text.
-import type { Locator, Outline, TextPoint } from "@app/core/contracts";
+import type { Locator, Outline, TextPoint } from "../contracts/index.ts";
 
 /** Makes a place of an entry in the contents. It has no words around it, so the count and the share lead there. */
 export function placeOfEntry(

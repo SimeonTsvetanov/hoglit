@@ -91,6 +91,7 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
       pageColour={pageColour}
       position={position}
       hasBars={hasBars && touched === undefined}
+      isReadAloud={page?.isReadAloud ?? false}
       onToggleBars={() => {
         page?.putDown();
         touch();
@@ -130,12 +131,16 @@ interface PageFrameProps {
   /** Missing until the first page is there. */
   readonly position: Position | undefined;
   readonly hasBars: boolean;
+  /** Then the buttons of the voice are always there: below the page, or in the lower bar while the bars are shown. */
+  readonly isReadAloud: boolean;
   readonly onToggleBars: () => void;
   readonly lowerBar: ReactNode;
   readonly onOpen: (sheet: ScreenName) => void;
   readonly note: ReactNode;
   readonly children: ReactNode;
 }
+
+const LOWER_BAR = "reader-bar reader-bar--lower";
 
 /**
  * The frame of the page: like `Screen` of the shell, but its heading is only heard, and around the page stands nothing but the
@@ -147,6 +152,7 @@ function PageFrame({
   pageColour,
   position,
   hasBars,
+  isReadAloud,
   onToggleBars,
   lowerBar,
   onOpen,
@@ -156,6 +162,7 @@ function PageFrame({
   const say = useWords(readerWords);
   const titleId = useId();
   const line = useRef<HTMLButtonElement>(null);
+  const voice = <SlotParts slot="reader.voice" />;
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   return (
     <section
@@ -181,13 +188,14 @@ function PageFrame({
         )}
         {children}
         {!hasBars && <PageSign />}
-        {hasBars && lowerBar}
+        {hasBars && (isReadAloud ? <div className={LOWER_BAR}>{voice}</div> : lowerBar)}
       </div>
       {note}
       <QuietLine
         ref={line}
         position={position}
         hasBars={hasBars}
+        beside={isReadAloud ? voice : undefined}
         onToggleBars={onToggleBars}
         onOpen={(sheet) => {
           // The button that was pressed goes with the bars. When the sheet closes, the focus comes back to the line.

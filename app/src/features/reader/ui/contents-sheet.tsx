@@ -7,7 +7,7 @@ import { type OpenBook, useOpenBook } from "../../../shell/reading/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { toMinutes } from "../describe-position.ts";
 import { type NestedEntry, nestEntries } from "../nest-entries.ts";
-import { placeOfEntry } from "../place-of-entry.ts";
+import { placeOfEntry } from "@app/core/locator";
 import { useBook } from "../use-book.ts";
 import { readerWords } from "../words.ts";
 import "./contents-sheet.css";

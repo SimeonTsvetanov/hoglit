@@ -7,7 +7,8 @@ import { MOON, SPEED } from "../drawings.ts";
 import type { Listening } from "../listening.ts";
 import { useListeningView } from "../now-listening.ts";
 import { playerWords } from "../words.ts";
-import { writeClock, writeSpeed } from "../write-time.ts";
+import { writeClock } from "../write-time.ts";
+import { writeSpeed } from "../../../shell/sound/index.ts";
 
 /** Opens the sheets "Speed" and "Sleep timer". A plate stands behind what is set to something of its own. */
 export function MoreButtons({ listening }: { readonly listening: Listening }): ReactNode {

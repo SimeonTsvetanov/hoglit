@@ -26,7 +26,7 @@ export interface SessionStart {
   readonly from: Locator;
   readonly appVersion: string;
   /** `"read"` when left out. Listening counts by the sound, reading by the touches. */
-  readonly mode?: Extract<SessionMode, "read" | "listen">;
+  readonly mode?: Extract<SessionMode, "read" | "listen" | "readaloud">;
 }
 
 /** A page that was left before its words counted, and the active time it had until then. */
@@ -74,9 +74,13 @@ export interface SessionRecord {
   readonly fields: Session;
 }
 
+/** Whether the book is heard, from a recording or from a voice. */
+const isHeard = ({ mode }: Pick<SessionStart, "mode">): boolean =>
+  mode === "listen" || mode === "readaloud";
+
 /** Returns how long time counts after a touch in a session of this kind. */
-export function countsAfterTouch({ mode }: Pick<SessionStart, "mode">): number {
-  return mode === "listen" ? SOUND_COUNTS_AFTER_TOUCH_MS : COUNTS_AFTER_TOUCH_MS;
+export function countsAfterTouch(start: Pick<SessionStart, "mode">): number {
+  return isHeard(start) ? SOUND_COUNTS_AFTER_TOUCH_MS : COUNTS_AFTER_TOUCH_MS;
 }
 
 /** Begins a session. To open a book is a touch. */
@@ -109,8 +113,9 @@ export function startAnew(session: RunningSession, id: string, now: Moment): Run
 }
 
 /** Returns the most that can count now. While somebody listens, only time with sound does. */
-function mostThatCounts({ mode, speed, countsForMs }: RunningSession): number {
-  if (mode !== "listen") return countsForMs;
+function mostThatCounts(session: RunningSession): number {
+  const { speed, countsForMs } = session;
+  if (!isHeard(session)) return countsForMs;
   return speed === 0 ? 0 : Math.min(countsForMs, MOST_BETWEEN_LOOKS_MS);
 }
 

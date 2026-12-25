@@ -1,6 +1,6 @@
 // The app as it is installed on a phone: what only the phone can do or take away. It keeps a book after it was ended, Back goes
-// the way of the pages, the volume keys turn, a book comes from another app, and a recording plays on with the screen off. What
-// the screens do is tried in the browsers, with the same code.
+// the way of the pages, the volume keys turn, a book comes from another app, a recording plays on with the screen off, and so
+// does a voice of the phone. What the screens do is tried in the browsers, with the same code.
 import { _android as android, type AndroidDevice, expect, type Page, test } from "@playwright/test";
 import { pick, recording, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
@@ -10,6 +10,7 @@ import {
   readerOf,
   readShownWords,
   shelfOf,
+  tapAt,
   turnPage,
   waitUntilTapsCount,
 } from "../support/open-book.ts";
@@ -66,6 +67,17 @@ async function holdWord(device: AndroidDevice, page: Page): Promise<void> {
   await bar.getByRole("button", { name: "Yellow" }).click();
   await expect(bar).toHaveCount(0);
   await waitUntilTapsCount(page);
+}
+
+/** Turns to a page full of text: a title page has only a word or two. Returns it, and the page before it. */
+async function turnToFullPage(page: Page): Promise<{ before: string; now: string }> {
+  let before = await readShownWords(page);
+  let now = await turnPage(page);
+  while (now.length < FULL_PAGE) {
+    before = now;
+    now = await turnPage(page);
+  }
+  return { before, now };
 }
 
 /** Writes into the log what the page and the phone say, for a test that failed: nobody can look at this phone afterwards. */
@@ -146,13 +158,8 @@ test("a book is added, is still there at its page after the app was ended, and B
   await pick(today, [sample(PREPARED_BOOK)]);
   await expect(shelfOf(today).locator("[data-book]")).toHaveCount(1);
   await takePicture(device, "2-shelf");
-  let first = await openOnlyBook(today);
-  let left = await turnPage(today);
-  // On to a page full of text, or the finger would hold the empty half of the title page.
-  while (left.length < FULL_PAGE) {
-    first = left;
-    left = await turnPage(today);
-  }
+  await openOnlyBook(today);
+  const { before: first, now: left } = await turnToFullPage(today);
   await takePicture(device, "3-reader");
   await holdWord(device, today);
 
@@ -310,3 +317,46 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeAttached();
   await device.close();
 });
+
+test("a voice of the phone reads on with the screen off", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pick(page, [sample(PREPARED_BOOK)]);
+  await openOnlyBook(page);
+  await turnToFullPage(page);
+  const said = (): Promise<string> =>
+    page
+      .frames()
+      .find((one) => one.url() === "about:srcdoc")
+      ?.evaluate(readMarkedWords) ?? Promise.resolve("");
+  await tapAt(page, 0.5);
+  await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^Read aloud/ }).click();
+  const bar = readerOf(page).getByRole("group", { name: "Reading aloud" });
+  await expect.poll(said).not.toBe("");
+  await takePicture(device, "8-read-aloud");
+  const first = await said();
+
+  await run(device, "input keyevent KEYCODE_SLEEP");
+  await expect
+    .poll(() => run(device, "dumpsys media_session"))
+    .toMatch(/Alice[\s\S]*state=PLAYING|state=PLAYING[\s\S]*Alice/);
+  await page.waitForTimeout(45_000); // so long that a voice which stops with the screen has nothing more to say
+  await run(device, "input keyevent KEYCODE_WAKEUP");
+  await run(device, "wm dismiss-keyguard");
+  await expect(bar.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect.poll(said).not.toBe(first);
+
+  await run(device, "input keyevent KEYCODE_MEDIA_PAUSE");
+  await expect(bar.getByRole("button", { name: "Go on reading aloud" })).toBeVisible();
+  const last = await said();
+  await run(device, "input keyevent KEYCODE_MEDIA_PLAY");
+  await expect.poll(said, "It goes on").not.toBe(last);
+  await device.close();
+});
+
+/** Runs in the frame of the book. Returns the words that lie on a colour. */
+function readMarkedWords(): string {
+  return [...CSS.highlights.values()].flatMap((highlight) => [...highlight].map(String)).join(" ");
+}

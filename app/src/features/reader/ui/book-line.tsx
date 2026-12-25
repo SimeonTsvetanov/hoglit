@@ -6,7 +6,7 @@ import { Slider } from "../../../shell/look/index.ts";
 import { type OpenBook } from "../../../shell/reading/index.ts";
 import { useSayPercent, useWords } from "../../../shell/words/index.ts";
 import { placeAtPercent } from "../place-at-percent.ts";
-import { placeOfEntry } from "../place-of-entry.ts";
+import { placeOfEntry } from "@app/core/locator";
 import { readerWords } from "../words.ts";
 
 /** With more marks than this only the outermost entries get one: they would run into each other on a phone. */

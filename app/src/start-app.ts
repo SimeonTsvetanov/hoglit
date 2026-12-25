@@ -12,6 +12,7 @@ import {
   type StoragePort,
   storagePort,
 } from "@app/platform/storage";
+import { type VoicePort, voicePort } from "@app/platform/voice";
 import { type WindowPort, windowPort } from "@app/platform/window";
 import { DORMANT } from "./dormant.ts";
 import { MODULES } from "./modules.ts";
@@ -30,6 +31,7 @@ export interface AppBodies {
   readonly storedFiles: StoredFilesPort;
   /** Bound to both ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
   readonly storage: StorageBody;
+  readonly voice: VoicePort;
   readonly window: WindowPort;
 }
 
@@ -60,6 +62,7 @@ export async function startApp(
     storedFiles: storedFilesPort.bind(bodies.storedFiles),
     storage: storagePort.bind(bodies.storage),
     eraser: eraserPort.bind(bodies.storage),
+    voice: voicePort.bind(bodies.voice),
     window: windowPort.bind(bodies.window),
   };
   const { personalOff, failures } = await readPersonalSwitches(bodies.storage);

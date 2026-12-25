@@ -4,6 +4,7 @@ import { tierOf } from "@app/core/entitlements";
 import type { FilesPort } from "@app/platform/files";
 import { type StorageBody, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createWebMedia } from "@app/platform/media/web";
+import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -66,6 +67,7 @@ const OTHER_BODIES = {
   keys: { listen: () => () => undefined },
   files: NO_FILES,
   media: createWebMedia(),
+  voice: createWebVoice(),
   storedFiles: createMemoryFiles(),
   window: FLAT_WINDOW,
 };

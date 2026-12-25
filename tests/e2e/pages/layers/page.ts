@@ -8,6 +8,8 @@ import { createWebFiles } from "@app/platform/files/web";
 import { storagePort, storedFilesPort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
+import { voicePort } from "@app/platform/voice";
+import { createWebVoice } from "@app/platform/voice/web";
 import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
 import { createWebKeys } from "@app/platform/keys/web";
@@ -41,6 +43,7 @@ const registry = startRegistry({
     filesPort.bind(createWebFiles()),
     storagePort.bind(storage),
     storedFilesPort.bind(createMemoryFiles()),
+    voicePort.bind(createWebVoice()),
     keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],

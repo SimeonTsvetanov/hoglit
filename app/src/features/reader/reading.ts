@@ -54,6 +54,8 @@ export interface Reading extends Pick<OpenPages, "mark" | "seenMarks" | "deselec
   readonly jump: (to: Locator, begin?: PlaceStart) => Promise<void>;
   /** Something beside the page was touched, such as a bar: it counts as reading, and the page stays. */
   readonly touch: () => void;
+  /** A voice reads the book from now on, or has ended: see `OpenReading`. */
+  readonly readAloud: (isReadAloud: boolean) => void;
   /** Changes how the pages look. The place stays, also while the book is still opening. */
   readonly wear: (dress: PageDress) => Promise<void>;
   /**
@@ -114,6 +116,7 @@ export function startReading(
     tap: finger.onTap,
     jump: (to, begin) => follow(isClosed ? undefined : book?.jump(to, begin)),
     touch: () => book?.touch(),
+    readAloud: (isReadAloud) => book?.readAloud(isReadAloud),
     wear,
     ...others.ways,
     hide: () => {

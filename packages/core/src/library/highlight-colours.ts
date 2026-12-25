@@ -14,6 +14,8 @@ const HIGHLIGHTS = {
 const PASSING = {
   /** What a search has found. */
   found: { hue: 26, strength: 95 },
+  /** What a voice says now. */
+  spoken: { hue: 268, strength: 75 },
 } as const;
 
 /** The permanent code of a colour. */

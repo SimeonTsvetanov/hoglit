@@ -2,7 +2,8 @@
 export { enginePlayer } from "./module.ts";
 export { openSound } from "./open-sound.ts";
 export type { OpenSound, SoundState } from "./open-sound.ts";
-export { openPlayer, SPEEDS } from "./player.ts";
+export { openPlayer } from "./player.ts";
 export type { Player, PlayerSource, PlayerState } from "./player.ts";
+export { clampSpeed, SPEEDS } from "./speeds.ts";
 export { clampSecond, findChapter, timeChapters } from "./timeline.ts";
 export type { TimedChapter } from "./timeline.ts";

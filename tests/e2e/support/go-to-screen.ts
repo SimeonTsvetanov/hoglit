@@ -6,6 +6,7 @@ import { listScreens, needsBook, type ScreenName } from "../../../app/src/shell/
 import { opensOf } from "../../../app/src/shell/registry/index.ts";
 import { SHARED_FILES } from "../../../app/src/shared-files.ts";
 import { type FileToPick, pick, recording, sample } from "./given-files.ts";
+import { tapAt, waitUntilTapsCount } from "./open-book.ts";
 import { expect } from "./test.ts";
 
 /** The prepared book: a whole one, in letters that every browser has. */
@@ -27,6 +28,9 @@ const BOOK_SHEETS: ReadonlyMap<ScreenName, RegExp | undefined> = new Map([
   ["sheet.book", undefined],
   ["alert.remove-book", /^(Remove from the shelf|Махни от рафта)$/],
 ]);
+
+/** The address of the app as it ships. The browser of the tests has no voices, so nothing is read aloud there. */
+const SHIPPED = "/";
 
 /** Which screen, and of which page. */
 interface Destination {
@@ -56,6 +60,10 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     const button = BOOK_SHEETS.get(name);
     const sheet = page.locator('[data-screen="sheet.book"]');
     if (button) await sheet.getByRole("button", { name: button }).click();
+  } else if (name === "sheet.voice" && app !== SHIPPED) {
+    await page.goto(`${app}#main.shelf`);
+    await (await addPreparedBook(page)).click();
+    await openVoiceSheet(page);
   } else if (name === "alert.add-shared") {
     await page.goto(`${app}#main.shelf`);
     await letShareWait(page);
@@ -69,6 +77,17 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
   }
   await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
   return screen;
+}
+
+/** Has the open book read aloud, and falls silent: the choices are about a voice, and a test wants a page that rests. */
+async function openVoiceSheet(page: Page): Promise<void> {
+  const reader = page.locator('[data-screen="full.reader"]');
+  await waitUntilTapsCount(page);
+  await tapAt(page, 0.5);
+  await reader.getByRole("button", { name: /^(More|Още)$/ }).click();
+  await page.getByRole("button", { name: /^(Read aloud|Прочети на глас)/ }).click();
+  await reader.getByRole("button", { name: /^(Pause|Пауза)$/ }).click();
+  await reader.getByRole("button", { name: /^(Voice, speed|Глас, скорост)/ }).click();
 }
 
 /** Puts two files where the service worker puts what another app shares. The app asks about them at its next start. */

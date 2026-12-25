@@ -32,10 +32,23 @@ export interface OpenBook {
   /** The ids of the marks that can be seen on the page, in the order of the text. */
   readonly seenMarks: readonly string[];
   readonly touched: Touched | undefined;
+  /** Whether a voice reads the book aloud now. */
+  readonly isReadAloud: boolean;
   /** How fast this reader reads. */
   readonly wordsPerMinute: number;
   /** Goes to the sentence around a place. The next Back returns to the page that was open before. */
   readonly goTo: (place: Locator) => void;
+  /**
+   * Shows the page with a place because a voice has come there. No Back returns from it, as from a turned page.
+   *
+   * @param way - `"turn"`: it is on the next page as a rule, so one page is turned. `"jump"`: it can be anywhere.
+   */
+  readonly follow: (place: Locator, way: "turn" | "jump") => Promise<void>;
+  /**
+   * Says that a voice begins to read aloud, or has ended. Until then the time and the place of the reader are written down by
+   * the module that has the voice, and not by the one that shows the book.
+   */
+  readonly readAloud: (isReadAloud: boolean) => void;
   /**
    * Draws the marks of one module in the place of those that it has given before. Those of others stay.
    *
@@ -68,6 +81,9 @@ export function showOpenBook(bookId: string, now: OpenBook | undefined): void {
 export function currentBook(bookId: string | undefined): OpenBook | undefined {
   return open?.bookId === bookId ? open : undefined;
 }
+
+/** Calls back whenever the open book changes, and when it closes. Returns the function that ends it. */
+export const followOpenBook = (onChange: () => void): (() => void) => subscribers.add(onChange);
 
 /** Does what {@link currentBook} does, and draws the component again when the book changes. */
 export function useOpenBook(bookId: string | undefined): OpenBook | undefined {

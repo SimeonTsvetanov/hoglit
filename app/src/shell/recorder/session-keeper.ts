@@ -19,7 +19,7 @@ export interface OpenedAt {
   readonly editionId: string;
   readonly from: Locator;
   /** `"read"` when left out. */
-  readonly mode?: Extract<SessionMode, "read" | "listen">;
+  readonly mode?: Extract<SessionMode, "read" | "listen" | "readaloud">;
 }
 
 /** The session of one open book. */

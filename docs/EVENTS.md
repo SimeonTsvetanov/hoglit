@@ -9,7 +9,7 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `book.finished` | A book was read or heard to its end, not skipped or jumped to, or the reader says that it is finished | `feature.library`, `feature.reader`, `feature.player`, `feature.readaloud`, `feature.gameplay` | `shell.recorder`, `feature.library`, `feature.companion`, `feature.profile`, `feature.stats` |
 | `position.changed` | The reading or listening place moved | `feature.library`, `feature.reader`, `feature.player`, `feature.readaloud` | `feature.library`, `feature.sync`, `feature.kosync`, `feature.readlisten` |
 | `session.ended` | A reading or listening session closed, with its active minutes | `shell.recorder` | `feature.about`, `feature.companion`, `feature.reminder`, `feature.profile`, `feature.stats`, `feature.rewards` |
-| `chapter.ended` | A chapter was finished, by reading or by listening | `feature.reader`, `feature.player` | `feature.companion` |
+| `chapter.ended` | A chapter was finished, by reading or by listening | `feature.reader`, `feature.player`, `feature.readaloud` | `feature.companion` |
 | `note.changed` | A highlight, note or bookmark was added, edited or deleted | `feature.notes` | `shell.recorder`, `feature.sync`, `feature.noteexport` |
 | `companion.grew` | Growth, a new level or its gift, or a find from the sea | `feature.companion` | `shell.recorder`, `feature.profile` |
 | `pro.changed` | Pro was bought, restored or refunded | `feature.pro` | `feature.sync` |

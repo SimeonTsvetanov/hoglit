@@ -1,0 +1,7 @@
+{
+  "speed": "Speed",
+  "speed.slower": "Slower",
+  "speed.faster": "Faster",
+  "sleep.after": "Stop after this many minutes",
+  "sleep.off": "Do not stop"
+}

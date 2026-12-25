@@ -250,6 +250,15 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `pageColour` | may be missing | `{"type":"string","minLength":1}` |
 | `columns` | may be missing | `{"type":"number","enum":[1,2]}` |
 
+## `readingVoice`
+
+`READING_VOICE` of `core.library`, version 27 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `voiceId` | may be missing | `{"type":"string","minLength":1}` |
+| `speed` | always | `{"type":"number","exclusiveMinimum":0}` |
+
 ## `reward`
 
 `REWARD` of `core.rewards`, version 22 · a record: only the latest state is kept

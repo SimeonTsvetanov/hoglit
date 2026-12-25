@@ -9,6 +9,8 @@ import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
 import { mediaPort } from "@app/platform/media";
 import { createWebMedia } from "@app/platform/media/web";
+import { voicePort } from "@app/platform/voice";
+import { createWebVoice } from "@app/platform/voice/web";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
@@ -46,6 +48,7 @@ const registry = startRegistry({
   bodies: [
     filesPort.bind(createWebFiles()),
     mediaPort.bind(createWebMedia()),
+    voicePort.bind(createWebVoice()),
     storagePort.bind(storage),
     storedFilesPort.bind({
       ...storedFiles,

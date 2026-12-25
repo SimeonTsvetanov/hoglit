@@ -22,6 +22,8 @@ export { nearestReadable } from "./page-tones.ts";
 export type { PageTones } from "./page-tones.ts";
 export { PLAYBACK_SPEED } from "./playback-speed.ts";
 export type { PlaybackSpeed } from "./playback-speed.ts";
+export { READING_VOICE } from "./reading-voice.ts";
+export type { ReadingVoice } from "./reading-voice.ts";
 export {
   changeSettings,
   READER_SETTINGS_ID,

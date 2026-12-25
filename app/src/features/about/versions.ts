@@ -11,14 +11,16 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Hold your finger on a word in a book, and it has a handle at each side at once. Drag one to take more words or fewer.",
-      "Or hold, and go on over the text without letting go: whole words join.",
-      "While you drag, the colours step aside. They come back when you let go.",
+      "The app reads your books aloud, with a voice of your device: “Read aloud”, behind the three dots of an open book.",
+      "The sentence that is read is marked, and the pages turn by themselves. Turn to another page, and the voice goes on there.",
+      "It has its own speed, voice and sleep timer, and the buttons of the lock screen work.",
+      "The hedgehog counts these minutes as listening.",
     ],
     bg: [
-      "Задръж пръст върху дума в книгата и от двете ѝ страни веднага излизат дръжки. Дръпни някоя, за да хванеш повече или по-малко думи.",
-      "Или задръж и продължи по текста, без да пускаш: добавят се цели думи.",
-      "Докато дърпаш, цветовете се скриват. Връщат се, щом пуснеш.",
+      "Приложението чете книгите ти на глас, с глас от устройството: „Прочети на глас“ зад трите точки в отворена книга.",
+      "Изречението, което се чете, е отбелязано, а страниците се обръщат сами. Обърни на друга страница и гласът продължава оттам.",
+      "Има своя скорост, глас и таймер за сън, а бутоните на заключения екран работят.",
+      "Таралежът брои тези минути като слушане.",
     ],
   },
 };
@@ -26,6 +28,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.18",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Hold your finger on a word in a book, and it has a handle at each side at once. Drag one to take more words or fewer.",
+        "Or hold, and go on over the text without letting go: whole words join.",
+        "While you drag, the colours step aside. They come back when you let go.",
+      ],
+      bg: [
+        "Задръж пръст върху дума в книгата и от двете ѝ страни веднага излизат дръжки. Дръпни някоя, за да хванеш повече или по-малко думи.",
+        "Или задръж и продължи по текста, без да пускаш: добавят се цели думи.",
+        "Докато дърпаш, цветовете се скриват. Връщат се, щом пуснеш.",
+      ],
+    },
+  },
   {
     number: "0.17",
     day: "2026-12-25",

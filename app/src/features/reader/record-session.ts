@@ -1,10 +1,8 @@
 // What the rest of the app learns of an open book: the recorder hears whatever the reader does, and `chapter.ended` and
 // `book.finished` are sent when what-was-read.ts says so. `session.ended` comes from the recorder.
 import type { ModuleContext, PagesShown } from "@app/core/contracts";
-import { BOOK } from "@app/core/library";
 import { hasChapters } from "@app/core/sessions";
-import { storagePort } from "@app/platform/storage";
-import { openBook } from "../../shell/recorder/index.ts";
+import { finishBook, openBook } from "../../shell/recorder/index.ts";
 import type { OpenedBook } from "./open-for-reading.ts";
 import { hasReadChapter, hasReadToEnd, jumpTo, readFrom, turnPage } from "./what-was-read.ts";
 
@@ -82,18 +80,4 @@ export function recordSession(context: ModuleContext, { edition, pages }: Opened
       void session.close();
     },
   };
-}
-
-/**
- * Sends `book.finished`, unless the book is finished already: a book is finished once, however often it is read
- * (docs/adr/001-what-a-reader-keeps.md, "What stays when something is deleted").
- *
- * The record is read now and not when the book was opened, because another window may have finished it since. When it cannot
- * be read, the event is sent: a second fact changes no number, and one that is missing never comes back.
- */
-async function finishBook({ bodyOf, send }: ModuleContext, bookId: string): Promise<void> {
-  const book = await bodyOf(storagePort).read(BOOK, bookId);
-  // A book without a record was deleted with the reading history.
-  const isUnfinished = !book.ok || book.value?.isFinished === false;
-  if (isUnfinished) send("book.finished", { bookId });
 }

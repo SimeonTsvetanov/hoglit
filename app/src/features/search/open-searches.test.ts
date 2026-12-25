@@ -1,26 +1,17 @@
 import type { Outline } from "@app/core/contracts";
-import { placeAt } from "@app/core/notes/kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { showOpenBook } from "../../shell/reading/index.ts";
+import { madeUpBook } from "@app/app/reading/kit";
 import { followBook, searchOf } from "./open-searches.ts";
 
 const OUTLINE: Outline = { countingRule: 1, chapters: [{ characters: 3, words: 1 }], contents: [] };
 
 function openBook(outline: Outline | undefined): void {
-  showOpenBook("walden", {
-    bookId: "walden",
-    editionId: "walden",
-    outline,
-    shown: { place: placeAt(0, 0), isEnd: false },
-    seenMarks: [],
-    touched: undefined,
-    wordsPerMinute: 200,
-    goTo: vi.fn(),
-    mark: vi.fn(),
-    readText: () =>
-      Promise.resolve({ ok: true, value: { text: "Sea", lines: [0], language: "en" } }),
-    putDown: vi.fn(),
-  });
+  const text = { text: "Sea", lines: [0], language: "en" };
+  showOpenBook(
+    "walden",
+    madeUpBook({ outline, readText: () => Promise.resolve({ ok: true, value: text }) }),
+  );
 }
 
 afterEach(() => {

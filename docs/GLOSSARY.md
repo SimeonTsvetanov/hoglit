@@ -87,7 +87,7 @@ One line per name; a name used in several layers has one line that covers them a
 | player | `engine.player`, `feature.player` | listening: the engine is one audio timeline over many files; the feature is the listening screen |
 | pro | `feature.pro` | what Pro gives, buy, restore |
 | profile | `platform.profile`, `feature.profile`, `edge.profile` | what our server keeps for a signed-in reader under a scrambled account number: the app's side, the screen, the server's side |
-| readaloud | `feature.readaloud` | the Listen button when there is no audiobook |
+| readaloud | `feature.readaloud` | reads the open book aloud with a voice of the device; not the player, which plays recordings |
 | reader | `feature.reader` | the reading screen: the page of a book, turned with a tap. In the other documents "the reader" is also the person who uses the app |
 | reading | `shell.reading` | the open book for every module that adds something to it: its page, what is selected, the way to a place. "A reading" is also one book from opening to closing |
 | readlisten | `feature.readlisten` | Read ⇄ Listen: one place for a book and its audiobook |
@@ -97,7 +97,8 @@ One line per name; a name used in several layers has one line that covers them a
 | reminder | `feature.reminder` | one local reminder a day at a time the reader picks |
 | sessions | `core.sessions` | what counts as active reading and, from wave 2, listening; reading speed and time left |
 | settings | `feature.settings` | all settings; every module adds its own section |
-| speech | `engine.speech` | reads sentence by sentence with a phone voice or a cloud voice |
+| sound | `shell.sound` | what the player and the voice that reads aloud share: speed, sleep timer, the sessions and the place of what is heard |
+| speech | `engine.speech` | reads a book aloud, sentence by sentence, with a voice of the device |
 | stage | `engine.stage` | plays the hedgehog animation. In the plan, "stage 0" is the skeleton built before wave 1 |
 | stats | `feature.stats` | the month that opens first and folds into the home screen; year and total |
 | storage | `platform.storage` | records and small settings in IndexedDB, book files in OPFS (DECISIONS, 2026-12-23, wave 1, answer 1) |
@@ -191,7 +192,7 @@ The words after the dot, for a new event to reuse:
 | part (of a recording) | one sound file inside the kept file, by its bytes; a book of thirty MP3 has thirty | `contracts/edition.ts` |
 | gather | find out which of the chosen sound files are one book, and make one file of them | `SoundOpener.gather`, `audiofile/gather.ts` |
 | listening | one recording from the moment its player opens until it closes; like "reading" for a text, and not a session | `player/listening.ts` of `feature.player` |
-| speed | how many words a minute this reader reads, learned from the sessions; `playbackSpeed` is that of a recording | `sessions/speed.ts` |
+| speed | how many words a minute this reader reads, learned from the sessions; `playbackSpeed` is that of a recording, and `readingVoice` has that of a voice | `sessions/speed.ts` |
 | kind | the description of one sort of stored record or fact: its permanent name, its version and its fields; made with `defineRecord` or `defineFact` | `record.ts` |
 | unread record | a stored record that is kept but cannot be shown, because it is damaged or newer than the app; the reader is told | `storage/port.ts` |
 | metric | one number or series calculated from facts, asked for by name; never the only copy | ARCHITECTURE §5 |

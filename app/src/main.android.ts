@@ -17,6 +17,8 @@ import { createWebMedia } from "@app/platform/media/web";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createLinkedFiles } from "@app/platform/storage/linked-files";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
+import type { VoiceBridge } from "@app/platform/voice/android";
+import { createLateVoice } from "@app/platform/voice/late";
 import { createWebWindow } from "@app/platform/window/web";
 import { colourSystemBars } from "./android-bars.ts";
 import { showApp } from "./show-app.tsx";
@@ -24,7 +26,12 @@ import { startApp } from "./start-app.ts";
 
 // The way from the pages to Kotlin. Capacitor puts it into the page before the first script. The same pages in a browser have none.
 const { Capacitor: bridge } = globalThis as {
-  readonly Capacitor?: FilesBridge & FolderBridge & SaveBridge & KeysBridge & MediaBridge;
+  readonly Capacitor?: FilesBridge &
+    FolderBridge &
+    SaveBridge &
+    KeysBridge &
+    MediaBridge &
+    VoiceBridge;
 };
 
 await showApp(
@@ -34,6 +41,11 @@ await showApp(
     media: bridge ? createAndroidMedia(bridge) : createWebMedia(),
     storedFiles: createLinkedFiles({ copies: createPrivateFolder(), openPlace }),
     storage: createIndexedDbStorage(),
+    voice: createLateVoice(async () =>
+      bridge
+        ? (await import("@app/platform/voice/android")).createAndroidVoice(bridge)
+        : (await import("@app/platform/voice/web")).createWebVoice(),
+    ),
     window: createWebWindow(),
   }),
 );

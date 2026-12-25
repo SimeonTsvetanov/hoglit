@@ -1,0 +1,39 @@
+/* The sheet of the voice (voice-sheet.tsx). */
+@layer components {
+  .voice-choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .voice-choice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+
+    & > h2 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 800;
+    }
+  }
+
+  .voice-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content; /* or two lines would share the height of one once there is no room for all */
+    /* A phone can have thirty voices for one language. */
+    max-block-size: 40dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1);
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+  }
+
+  .voice-explained {
+    margin: 0;
+    color: var(--look-soft);
+    font-size: var(--text-small);
+  }
+}

@@ -56,6 +56,19 @@
     display: none;
   }
 
+  /* While a voice reads, its buttons stand in the line, and only the per cent has room beside them. */
+  .reader-foot[data-is-shared="true"][data-bars="false"] {
+    padding-inline-end: calc(var(--page-safe-right) + var(--space-1));
+
+    & > .reader-line {
+      padding-inline-end: 0;
+
+      & > span:first-child {
+        display: none;
+      }
+    }
+  }
+
   /* The longest sentence and the per cent fit from here on, and with the two buttons beside them from the next one on. */
   @container page (width < 24rem) {
     .reader-line-whole {

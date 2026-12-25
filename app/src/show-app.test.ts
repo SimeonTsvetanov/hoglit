@@ -3,6 +3,7 @@ import { type Failure, INTERNAL_ID, type Locator } from "@app/core/contracts";
 import { SESSION } from "@app/core/sessions";
 import type { StoragePort } from "@app/platform/storage";
 import { createWebMedia } from "@app/platform/media/web";
+import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import type { WindowPort, WindowShape } from "@app/platform/window";
@@ -35,6 +36,7 @@ const OTHER_BODIES = {
     save: () => Promise.resolve({ ok: true, value: true } as const),
   },
   media: createWebMedia(),
+  voice: createWebVoice(),
   storedFiles: createMemoryFiles(),
   window: WINDOW,
 };

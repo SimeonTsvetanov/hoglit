@@ -18,13 +18,19 @@ import {
   timeChapters,
 } from "@app/engines/player";
 import { saveChoice, storagePort } from "@app/platform/storage";
+import { finishBook } from "../../shell/recorder/index.ts";
+import {
+  countSleep,
+  createPlaceKeeper,
+  secondsToSleep,
+  type SleepTimer,
+  SoundRecorder,
+  volumeBefore,
+} from "../../shell/sound/index.ts";
 import { secondsToGoBack } from "./go-back-a-little.ts";
-import { createPlaceKeeper } from "./keep-listening-place.ts";
 import type { OpenedRecording } from "./open-recording.ts";
-import { finishBook, ListeningRecorder } from "./record-listening.ts";
 import { placeAt } from "./recording-place.ts";
 import { ShownOutside } from "./shown-outside.ts";
-import { countSleep, secondsToSleep, type SleepTimer, volumeBefore } from "./sleep-timer.ts";
 
 /** While it plays, the place is kept so often: a killed app loses no more (docs/SPEC.md allows 15 seconds). */
 const KEEP_EVERY_SECONDS = 10;
@@ -48,7 +54,7 @@ export class Listening implements OpenSound {
   wasHeard = false;
   readonly #context: ModuleContext;
   readonly #player: Player;
-  readonly #recorder: ListeningRecorder;
+  readonly #recorder: SoundRecorder;
   readonly #outside: ShownOutside;
   readonly #keepPlace: ReturnType<typeof createPlaceKeeper>;
   readonly #subscribers = createSubscribers((cause) => {
@@ -77,7 +83,7 @@ export class Listening implements OpenSound {
     };
     this.#context = context;
     this.#player = openPlayer({ recording, file, startAt, speed });
-    this.#recorder = new ListeningRecorder(context, edition.id);
+    this.#recorder = new SoundRecorder(context, { editionId: edition.id, mode: "listen" });
     this.#outside = new ShownOutside(context, opened, this);
     this.#keptAt = startAt;
     this.#keepPlace = createPlaceKeeper(context, {

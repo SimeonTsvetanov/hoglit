@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty-five kinds: twenty-three states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-six kinds: twenty-four states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -55,6 +55,7 @@ the storage step.
 | `note` | state | a random id | `core.notes`, wave 3 | `feature.notes` when the reader marks a place or a text, writes to it or removes it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
+| `readingVoice` | state | the language, such as "bg": no voice speaks two | `core.library`, wave 3 | `feature.readaloud` when a voice or a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `core.library`, W1-44 | `feature.reader` when a pair is made; the one before it goes |
 | `hint` | state | the module and the name of the hint | `shell.layers`, W1-28 | the feature whose hint it is, once it was seen |
@@ -587,6 +588,18 @@ fields.
   "version": 1,
   "speed": 1.25
 }
+```
+
+**`readingVoice`.** Who reads a language aloud, and how fast. A language without one is read by the voice that the device puts
+first, at its own speed.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| *`voiceId`* | text, the device's own name for the voice | the reader hears the voice that he has chosen; on another device nobody may have that name, and then the first one speaks |
+| `speed` | number, times the speed of the voice | a voice is mostly too slow for whoever knows it, and each language is followed at another speed |
+
+```json readingVoice
+{ "id": "bg", "version": 1, "voiceId": "bg-BG-default", "speed": 1.25 }
 ```
 
 **`ownFont`.** The record of a font that the reader has added; its bytes lie beside those of the books. When a chosen

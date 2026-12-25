@@ -14,7 +14,7 @@ book was read or where its bytes lie, and it never guesses what a name means.
 - `contrastOf`, `nearestReadable`, `makeReadable`: whether a colour reads on another (`LEAST_CONTRAST`); `toneOf`, `colourOf`, `readHex`, `writeHex`.
 - `HIGHLIGHT_COLOURS`, `HighlightColour`: the four colours of a highlight. `MARK_TONES`: these and that of a found word. `highlightOn`: how one looks on a paper, so that the letters on it can be read.
   `idOfPair`, `readPairId`: the id of own page colours says both colours.
-- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`, `OWN_FONT`, `OWN_PAGE_COLOURS`: the kinds, with `Book`, `Series`,
+- `BOOK`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`, `READING_VOICE`, `OWN_FONT`, `OWN_PAGE_COLOURS`: the kinds, with `Book`, `Series`,
   `OriginalFile`, `PlaybackSpeed`, `OwnFont`, `OwnPageColours`. `Edition` is in `core.contracts`.
 
 ## Hears and sends

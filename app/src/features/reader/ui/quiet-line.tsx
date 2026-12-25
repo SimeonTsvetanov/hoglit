@@ -13,6 +13,8 @@ interface QuietLineProps {
   /** Missing until the first page is there. */
   readonly position: Position | undefined;
   readonly hasBars: boolean;
+  /** Stands beside the line and takes most of its room, as long as the bars are hidden. */
+  readonly beside?: ReactNode;
   readonly onToggleBars: () => void;
   readonly onOpen: (sheet: ScreenName) => void;
 }
@@ -29,6 +31,7 @@ export function QuietLine({
   ref,
   position,
   hasBars,
+  beside,
   onToggleBars,
   onOpen,
 }: QuietLineProps): ReactNode {
@@ -38,7 +41,7 @@ export function QuietLine({
   const percent = position?.percent;
   const hasNumbers = position?.minutesLeft !== undefined || percent !== undefined;
   return (
-    <div className="reader-foot" data-bars={hasBars}>
+    <div className="reader-foot" data-bars={hasBars} data-is-shared={beside !== undefined}>
       {hasBars && (
         <SheetButton icon="list" text={say("contents")} sheet="sheet.contents" onOpen={onOpen} />
       )}
@@ -53,6 +56,7 @@ export function QuietLine({
         <span className={hasNumbers ? "reader-heard" : "reader-line-name"}>{say("bars")}</span>
         <span>{percent !== undefined && sayPercent(percent)}</span>
       </button>
+      {!hasBars && beside}
       {hasBars && hasText && (
         <SheetButton icon={LETTERS} text={say("text")} sheet="sheet.text" onOpen={onOpen} />
       )}

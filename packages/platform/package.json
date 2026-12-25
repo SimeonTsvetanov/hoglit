@@ -23,6 +23,11 @@
     "./storage/memory": "./src/storage/memory.ts",
     "./storage/memory-files": "./src/storage/files/memory-files.ts",
     "./storage/private-folder": "./src/storage/files/private-folder.ts",
+    "./voice": "./src/voice/index.ts",
+    "./voice/android": "./src/voice/android.ts",
+    "./voice/late": "./src/voice/late.ts",
+    "./voice/kit": "./src/voice/test/kit.ts",
+    "./voice/web": "./src/voice/web.ts",
     "./window": "./src/window/index.ts",
     "./window/kit": "./src/window/test/kit.ts",
     "./window/web": "./src/window/web.ts"

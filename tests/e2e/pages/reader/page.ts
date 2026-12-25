@@ -12,6 +12,7 @@ import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
 import { mediaPort } from "@app/platform/media";
 import { createWebMedia } from "@app/platform/media/web";
+import { voicePort } from "@app/platform/voice";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -34,7 +35,9 @@ import { passFirstRun, passTapHint } from "../../support/pass-first-run.ts";
 import { findHandles, findMarked, readMarked } from "../book-pages/marked-words.ts";
 import { listShownPlaces, listShownWords } from "../book-pages/shown-words.ts";
 import { BOOK_FILE } from "./book-file.ts";
+import { createMadeUpVoice } from "../../support/made-up-voice.ts";
 
+const voice = createMadeUpVoice();
 const storage = createIndexedDbStorage();
 const files = createMemoryFiles();
 const asked = new URLSearchParams(location.search);
@@ -68,6 +71,7 @@ const registry = startRegistry({
   bodies: [
     filesPort.bind(createWebFiles()),
     mediaPort.bind(createWebMedia()),
+    voicePort.bind(voice.port),
     storagePort.bind({
       ...storage,
       change: (kind, id, next) =>
@@ -170,6 +174,8 @@ const readerPage = {
     const first = valueOf(await Promise.all([files.list()]).then(([list]) => list));
     return records + first.filter(({ bytes }) => bytes < 10_000).length;
   },
+  /** The device that reads aloud. */
+  voice: voice.controls,
   turnedInNextFrame,
   /** Returns the kept place, or `undefined` while none is kept. */
   keptPlace: async () => valueOf(await storage.read(PLACE, bookId))?.locator,

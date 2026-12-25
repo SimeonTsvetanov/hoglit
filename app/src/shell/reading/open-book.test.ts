@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Locator } from "@app/core/contracts";
 import { currentBook, openAt, showOpenBook, takeWantedPlace } from "./index.ts";
 import { openScreen } from "../layers/index.ts";
+import { madeUpBook } from "./test/made-up-book.ts";
 
 vi.mock(import("../layers/index.ts"), async (load) => ({ ...(await load()), openScreen: vi.fn() }));
 
@@ -13,23 +14,10 @@ const place: Locator = {
   around: { before: "", after: "" },
   progress: 0,
 };
-const madeUpBook = (bookId: string, goTo = vi.fn()) => ({
-  bookId,
-  editionId: bookId,
-  outline: undefined,
-  shown: { place, isEnd: false },
-  seenMarks: [],
-  touched: undefined,
-  wordsPerMinute: 200,
-  goTo,
-  mark: vi.fn(),
-  putDown: vi.fn(),
-  readText: vi.fn(),
-});
 
 describe("the open book", () => {
   it("is there for whoever asks for it by its id, until it closes", () => {
-    showOpenBook("walden", madeUpBook("walden"));
+    showOpenBook("walden", madeUpBook());
     expect(currentBook("walden")?.editionId).toBe("walden");
     expect(currentBook("dracula")).toBeUndefined();
     showOpenBook("walden", undefined);
@@ -37,7 +25,7 @@ describe("the open book", () => {
   });
 
   it("is not closed by the screen of the book before", () => {
-    showOpenBook("dracula", madeUpBook("dracula"));
+    showOpenBook("dracula", madeUpBook({ bookId: "dracula" }));
     showOpenBook("walden", undefined);
     expect(currentBook("dracula")).toBeDefined();
     showOpenBook("dracula", undefined);
@@ -47,7 +35,7 @@ describe("the open book", () => {
 describe("openAt", () => {
   it("goes there on the open page", () => {
     const goTo = vi.fn();
-    showOpenBook("walden", madeUpBook("walden", goTo));
+    showOpenBook("walden", madeUpBook({ goTo }));
     openAt("walden", place);
     expect(goTo).toHaveBeenCalledExactlyOnceWith(place);
     expect(openScreen).not.toHaveBeenCalled();

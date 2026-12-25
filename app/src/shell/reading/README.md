@@ -8,9 +8,10 @@ marks on the page. So none of them knows the reader, and the reader knows none o
 ## Its door
 `app/src/shell/reading/index.ts`.
 - For whoever adds: `useOpenBook`, or `currentBook` outside a component: the `OpenBook` with its page, what is `Touched`,
-  `goTo`, `mark` and `putDown`; `openAt`, which leads to a place in any book and opens it first when it is closed.
+  `goTo`, `mark` and `putDown`; `followOpenBook` calls back at every change; `openAt`, which leads to a place in any book and opens it first when it is closed.
+- For the module that reads the book aloud: `OpenBook.follow` turns the page under the voice, and `OpenBook.readAloud` hands it over.
 - For the module that shows the book: `showOpenBook`, `takeWantedPlace`.
-- `shellReading`: the manifest.
+- `shellReading`: the manifest. The kit, for tests: `madeUpBook` from `@app/app/reading/kit`.
 
 ## Hears and sends
 Nothing: whoever draws asks `useOpenBook`.

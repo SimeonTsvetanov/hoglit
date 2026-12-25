@@ -58,6 +58,10 @@ export const ERROR_CODES = {
   LICENCES_NOT_LOADED: "feature.help",
   /** The browser cannot play the sound of a recording, or its file has gone. */
   SOUND_NOT_PLAYED: "feature.player",
+  /** The voice of the device stopped in the middle of a book. */
+  VOICE_FAILED: "feature.readaloud",
+  /** The device has no voice for the language of the text. */
+  NO_VOICE: "feature.readaloud",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** There is no connection, and this page beside the app was never opened here before (app/build/not-kept-note.ts). */

@@ -3,7 +3,7 @@ import type { Failure, Locator, ModuleContext } from "@app/core/contracts";
 import { comparePlaces, PLACE } from "@app/core/locator";
 import { saveChoice, storagePort } from "@app/platform/storage";
 
-/** What the keeper has to know of the recording. */
+/** What the keeper has to know of the book. */
 interface PlaceToKeep {
   readonly editionId: string;
   /** Hears whether the storage has refused the place. */

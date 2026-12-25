@@ -1,0 +1,6 @@
+{
+  "readingVoice": [
+    { "id": "en", "version": 27, "voiceId": "en-gb-x-gba-local", "speed": 1.25 },
+    { "id": "bg", "version": 27, "speed": 1 }
+  ]
+}

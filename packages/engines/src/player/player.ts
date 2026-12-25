@@ -1,5 +1,6 @@
 // Plays the parts of a recording one after the other as one timeline, on one `<audio>` of the browser. That element goes on
 // playing while the screen is off and the page is not in front, which a sound graph of our own (Web Audio) does not promise.
+import { clampSpeed } from "./speeds.ts";
 import {
   createSubscribers,
   type Failure,
@@ -7,9 +8,6 @@ import {
   type Subscribers,
 } from "@app/core/contracts";
 import { clampSecond, findPart, startOfPart } from "./timeline.ts";
-
-/** The slowest and the fastest speed, with the pitch kept. */
-export const SPEEDS = { least: 0.5, most: 3 } as const;
 
 /** What the player does now. Never changed: a new one takes its place. */
 export interface PlayerState {
@@ -48,8 +46,6 @@ export interface PlayerSource {
   readonly startAt: number;
   readonly speed: number;
 }
-
-const keepSpeed = (speed: number): number => Math.min(Math.max(SPEEDS.least, speed), SPEEDS.most);
 
 /**
  * Opens a recording at a second. It is silent until `play`, which a browser wants to come from a tap the first time.
@@ -106,7 +102,7 @@ class AudioPlayer {
     this.state = {
       isPlaying: false,
       position: clampSecond(recording, startAt),
-      speed: keepSpeed(speed),
+      speed: clampSpeed(speed),
       isAtEnd: false,
       failure: undefined,
     };
@@ -139,7 +135,7 @@ class AudioPlayer {
   }
 
   setSpeed(speed: number): void {
-    this.#change({ speed: keepSpeed(speed) });
+    this.#change({ speed: clampSpeed(speed) });
     this.#giveSpeed();
   }
 

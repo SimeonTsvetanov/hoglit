@@ -15,6 +15,7 @@ import { MODULES } from "../../../../app/src/modules.ts";
 import type { SwitchStates } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 import { startApp } from "../../../../app/src/start-app.ts";
+import { createMadeUpVoice } from "../../support/made-up-voice.ts";
 import { passTapHint } from "../../support/pass-first-run.ts";
 
 /** Turns modules off, each by the first switch that its manifest names. Several have to have the same one. */
@@ -61,6 +62,7 @@ await showApp(
     {
       files: createWebFiles(SHARED_FILES),
       media: createWebMedia(),
+      voice: createMadeUpVoice().port,
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,
       keys: createWebKeys(),

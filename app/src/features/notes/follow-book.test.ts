@@ -2,8 +2,9 @@
 import type { PageMark } from "@app/core/contracts";
 import { NOTE } from "@app/core/notes";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { madeUpNote, placeAt } from "@app/core/notes/kit";
+import { madeUpNote } from "@app/core/notes/kit";
 import { showOpenBook } from "../../shell/reading/index.ts";
+import { madeUpBook } from "@app/app/reading/kit";
 import { followBook } from "./follow-book.ts";
 import { notesOf } from "./notes-store.ts";
 import { startApp } from "./test/made-up-app.ts";
@@ -15,19 +16,7 @@ afterEach(() => {
 /** Opens the book, and returns the marks that are given to its pages. */
 function openBook(): (readonly PageMark[])[] {
   const given: (readonly PageMark[])[] = [];
-  showOpenBook("walden", {
-    bookId: "walden",
-    editionId: "walden",
-    outline: undefined,
-    shown: { place: placeAt(0, 0), isEnd: false },
-    seenMarks: [],
-    touched: undefined,
-    wordsPerMinute: 200,
-    goTo: () => undefined,
-    mark: (_owner, marks) => void given.push(marks),
-    putDown: () => undefined,
-    readText: () => new Promise(() => undefined),
-  });
+  showOpenBook("walden", madeUpBook({ mark: (_owner, marks) => void given.push(marks) }));
   return given;
 }
 

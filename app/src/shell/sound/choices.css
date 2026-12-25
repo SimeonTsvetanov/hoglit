@@ -1,37 +1,37 @@
-/* What the sheets "Speed" (speed-sheet.tsx) and "Sleep timer" (sleep-sheet.tsx) offer. */
+/* The choices of speed (speed-choices.tsx) and of the sleep timer (sleep-choices.tsx). */
 @layer components {
-  .player-choices {
+  .sound-choices {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
 
-  .player-choice-lines {
+  .sound-choice-lines {
     display: grid;
     gap: var(--space-2);
   }
 
-  .player-explained,
-  .player-choice-title {
+  .sound-explained,
+  .sound-choice-title {
     margin: 0;
     font-size: var(--text-small);
   }
-  .player-explained {
+  .sound-explained {
     color: var(--look-soft);
   }
-  .player-choice-title {
+  .sound-choice-title {
     font-weight: 700;
   }
 
   /* One plate for the rows, as in the menu. */
-  .player-choice-rows {
+  .sound-choice-rows {
     display: grid;
     padding: var(--space-1);
     border-radius: 1.5rem;
     background: var(--look-alt);
   }
 
-  .player-choice-row {
+  .sound-choice-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -44,6 +44,8 @@
     color: var(--look-ink);
     font: 650 var(--text-body) / 1.25 var(--look-font);
     text-align: start;
+    hyphens: auto;
+    overflow-wrap: anywhere;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
@@ -59,7 +61,7 @@
     }
   }
 
-  .player-steps {
+  .sound-steps {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -75,7 +77,7 @@
     }
   }
 
-  .player-steps-value {
+  .sound-steps-value {
     /* As wide as the longest speed, so that the buttons stay under the finger. */
     min-inline-size: 4.2ch;
     font: 900 min(var(--text-title), 15cqi) / 1.1 var(--look-title-font);

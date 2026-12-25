@@ -48,7 +48,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts|reading\/(?!index|module).*\.ts)$/;
+  /\/shell\/(look\/ui\/(news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -136,6 +136,20 @@ const SEARCH = {
   test: /\/features\/search\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/text\/find-in-text\.ts$/,
 };
 
+/** What the player and the voice share. Whoever loads one of them loads this. */
+const SOUND = {
+  name: "sound",
+  includeDependenciesRecursively: false,
+  test: /\/shell\/sound\/(?!(index|module|words)\.ts).*\.tsx?$|\/engines\/src\/player\/(open-sound|speeds)\.ts$/,
+};
+
+/** The voice that reads the open book aloud: its buttons, its sheet, and what lets the page follow. */
+const READALOUD = {
+  name: "readaloud",
+  includeDependenciesRecursively: false,
+  test: /\/features\/readaloud\/(?!(module|words)\.ts).*\.tsx?$|\/engines\/src\/speech\/(?!(index|module)\.ts).*\.ts$/,
+};
+
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
 const IMPORT = {
   name: "import",
@@ -197,6 +211,15 @@ function keepSearchLater(): Plugin[] {
   return [keepLater({ name: "search", files, isForEverybody: true })];
 }
 
+/** Keeps the voice apart from the first visit, for the same reason. */
+function keepReadaloudLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.readaloud")))) return [];
+  // "web" and "android" are the bodies of the voice, which the composition roots load late.
+  const files =
+    /^\/assets\/(web|android|readaloud|readaloud-(en|bg)|sound|sound-(en|bg)|start-row|voice-bar|voice-sheet)-[\w-]{8}\.(js|css)$/;
+  return [keepLater({ name: "readaloud", files, isForEverybody: true })];
+}
+
 /** Keeps the cabinet with its emblems from its first opening on. */
 function keepRewardsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
@@ -232,6 +255,8 @@ export default defineConfig({
             CABINET,
             NOTES,
             SEARCH,
+            SOUND,
+            READALOUD,
           ],
         },
       },
@@ -262,6 +287,7 @@ export default defineConfig({
     keepLater({ name: "settings", files: SETTINGS_FILES, isForEverybody: true }),
     ...keepNotesLater(),
     ...keepSearchLater(),
+    ...keepReadaloudLater(),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),
     ...READING_FONTS,

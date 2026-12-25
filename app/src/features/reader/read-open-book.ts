@@ -13,6 +13,7 @@ import type {
 import { createPlaceKeeper } from "./keep-place.ts";
 import type { OpenedBook } from "./open-for-reading.ts";
 import { recordSession } from "./record-session.ts";
+import { restWhileAloud } from "./rest-while-aloud.ts";
 
 /** What a reader can do with an open book. */
 export interface OpenReading {
@@ -23,6 +24,11 @@ export interface OpenReading {
   readonly wear: (dress: PageDress) => Promise<void>;
   /** Something was touched, and the page stays. */
   readonly touch: () => void;
+  /**
+   * A voice reads the book from now on, or has ended. Meanwhile the session rests and no place is kept, because whoever has the
+   * voice writes down both.
+   */
+  readonly readAloud: (isReadAloud: boolean) => void;
   /** The page is not in front any more, and may end without a word: keeps the place, and no time counts until `show`. */
   readonly hide: () => void;
   readonly show: () => void;
@@ -44,7 +50,7 @@ export function readOpenBook(
   { onMoved, onShown }: MoveListeners,
 ): OpenReading {
   const { edition, pages } = book;
-  const session = recordSession(context, book);
+  const session = restWhileAloud(recordSession(context, book), pages.shown);
   let isClosed = false;
   const keep = createPlaceKeeper(context, {
     editionId: edition.id,
@@ -65,12 +71,12 @@ export function readOpenBook(
     }
     tell(moved.value);
     onShown(moved.value);
-    await keep(moved.value.place);
+    if (!session.isReadAloud()) await keep(moved.value.place);
   }
 
   /** Tries again to keep a place that the storage has refused. */
   const keepPlace = (): void => {
-    void keep(pages.shown().place);
+    if (!session.isReadAloud()) void keep(pages.shown().place);
   };
   return {
     turn: (way) => move(pages.turn(way), session.turned),
@@ -80,6 +86,7 @@ export function readOpenBook(
       return pages.wear(dress);
     },
     touch: session.touch,
+    readAloud: session.readAloud,
     hide: () => {
       keepPlace();
       session.hide();

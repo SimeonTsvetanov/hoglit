@@ -11,8 +11,8 @@ import type {
 } from "@app/core/contracts";
 import { comparePlaces } from "@app/core/locator";
 import { FIRST_WORDS_PER_MINUTE } from "@app/core/sessions";
-import { addBackStep } from "../../shell/layers/index.ts";
-import { showOpenBook, takeWantedPlace, type Touched } from "../../shell/reading/index.ts";
+import { addBackStep, dropBackStep } from "../../shell/layers/index.ts";
+import { type OpenBook, showOpenBook, takeWantedPlace } from "../../shell/reading/index.ts";
 import type { Reading } from "./reading.ts";
 import { readSpeed } from "./read-speed.ts";
 
@@ -25,7 +25,18 @@ interface OpenBookTeller {
 }
 
 /** What it does with the pages. */
-type OnPages = Pick<Reading, "jump" | "mark" | "seenMarks" | "deselect" | "readText">;
+type OnPages = Pick<
+  Reading,
+  "turn" | "jump" | "mark" | "seenMarks" | "deselect" | "readText" | "readAloud"
+>;
+
+/** What is told beside the page itself. */
+type BesidePage = Pick<OpenBook, "touched" | "isReadAloud" | "wordsPerMinute">;
+const AT_FIRST: BesidePage = {
+  touched: undefined,
+  isReadAloud: false,
+  wordsPerMinute: FIRST_WORDS_PER_MINUTE,
+};
 
 /** Tells which page is open, and how fast it is read as soon as the storage knows. */
 export function tellOpenBook(
@@ -34,39 +45,37 @@ export function tellOpenBook(
   pages: OnPages,
 ): OpenBookTeller {
   let isClosed = false;
-  let wordsPerMinute = FIRST_WORDS_PER_MINUTE;
   let open: { readonly shown: PagesShown; readonly edition: Stored<Edition> } | undefined;
-  let touched: Touched | undefined;
+  let beside = AT_FIRST;
 
   function tell(): void {
     if (isClosed || open === undefined) return;
     const { shown, edition } = open;
     const { id: editionId, outline } = edition;
-    const seenMarks = pages.seenMarks();
-    const now = { bookId, editionId, outline, shown, seenMarks, touched, wordsPerMinute };
-    showOpenBook(bookId, { ...now, ...ways });
+    const now = { bookId, editionId, outline, shown, seenMarks: pages.seenMarks() };
+    showOpenBook(bookId, { ...now, ...beside, ...ways });
   }
 
-  const touch = (next: Touched | undefined): void => {
-    touched = next;
+  const change = (next: Partial<BesidePage>): void => {
+    beside = { ...beside, ...next };
     tell();
   };
   const here = (): Locator | undefined => (isClosed ? undefined : open?.shown.place);
-  const ways = {
-    goTo: (place: Locator) => void jumpWithReturn(pages, { place, here }),
-    mark: mergeMarks(pages, tell),
-    readText: pages.readText,
-    putDown: () => {
-      pages.deselect();
-      touch(undefined);
+  const ways = waysThrough(pages, {
+    here,
+    onMarked: tell,
+    onPutDown: () => {
+      change({ touched: undefined });
     },
-  };
+    onReadAloud: (isReadAloud) => {
+      change({ isReadAloud });
+    },
+  });
 
   /** Comes with the first page and not before it, so that nothing holds that up. */
   function begin(): void {
-    void readSpeed(context).then((speed) => {
-      wordsPerMinute = speed;
-      tell();
+    void readSpeed(context).then((wordsPerMinute) => {
+      change({ wordsPerMinute });
     });
     const wanted = takeWantedPlace(bookId);
     if (wanted !== undefined) ways.goTo(wanted); // from the page that was kept, so that the first Back returns to it
@@ -77,21 +86,54 @@ export function tellOpenBook(
       const isFirst = open === undefined;
       const hasMoved = open !== undefined && comparePlaces(open.shown.place, shown.place) !== 0;
       open = { shown, edition };
-      if (hasMoved) touched = undefined;
       if (isFirst) begin();
-      tell();
+      change(hasMoved ? { touched: undefined } : {});
     },
     onSelect: (text) => {
-      touch(text && { text });
+      change({ touched: text && { text } });
     },
     onMark: (markId, down) => {
-      touch({ markId, down });
+      change({ touched: { markId, down } });
     },
     close: () => {
       isClosed = true;
       showOpenBook(bookId, undefined);
     },
   };
+}
+
+interface WayListeners {
+  /** Where the reader is, as long as the book is open. */
+  readonly here: () => Locator | undefined;
+  readonly onMarked: () => void;
+  readonly onPutDown: () => void;
+  readonly onReadAloud: (isReadAloud: boolean) => void;
+}
+
+/** Makes what other modules can do with the open book. */
+function waysThrough(
+  pages: OnPages,
+  { here, onMarked, onPutDown, onReadAloud }: WayListeners,
+): Pick<OpenBook, "goTo" | "follow" | "readAloud" | "mark" | "readText" | "putDown"> {
+  return {
+    goTo: (place) => void jumpWithReturn(pages, { place, here }),
+    follow: followIn(pages),
+    readAloud: (isReadAloud) => {
+      pages.readAloud(isReadAloud);
+      onReadAloud(isReadAloud);
+    },
+    mark: mergeMarks(pages, onMarked),
+    readText: pages.readText,
+    putDown: () => {
+      pages.deselect();
+      onPutDown();
+    },
+  };
+}
+
+/** Makes the way of a voice through the pages: no Back returns from it. */
+function followIn({ turn, jump }: Pick<OnPages, "turn" | "jump">): OpenBook["follow"] {
+  return (place, way) => (way === "turn" ? turn("forward") : jump(place, "sentence"));
 }
 
 /** Jumps to the sentence of a place, and lets the next Back return to the very page before. `here` says where the reader is, as long as the book is open. */
@@ -101,9 +143,16 @@ async function jumpWithReturn(
 ): Promise<void> {
   const from = here();
   if (from === undefined) return;
+  const back = { isTaken: false };
+  // Before the jump: the new page is seen a moment before all of it is done, and a Back in between would close the book.
+  addBackStep(() => {
+    back.isTaken = true;
+    void jump(from);
+  });
   await jump(place, "sentence");
   const to = here();
-  if (to !== undefined && comparePlaces(to, from) !== 0) addBackStep(() => void jump(from));
+  const isSamePage = to !== undefined && comparePlaces(to, from) === 0;
+  if (isSamePage && !back.isTaken) dropBackStep(); // or the next Back would do nothing that anybody sees
 }
 
 /** Lays the marks of all modules on the pages together: each gives only its own, and knows of no other. */

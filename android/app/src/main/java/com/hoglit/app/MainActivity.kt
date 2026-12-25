@@ -13,6 +13,7 @@ import com.hoglit.app.files.FolderPlugin
 import com.hoglit.app.files.SavePlugin
 import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.sound.MediaPlugin
+import com.hoglit.app.voice.VoicePlugin
 import org.json.JSONObject
 
 /**
@@ -34,6 +35,7 @@ class MainActivity : BridgeActivity() {
                 KeysPlugin::class.java,
                 MediaPlugin::class.java,
                 SavePlugin::class.java,
+                VoicePlugin::class.java,
             ),
         )
         super.onCreate(savedInstanceState)

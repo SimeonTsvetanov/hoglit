@@ -52,6 +52,10 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `LICENCES_NOT_LOADED` | `feature.help` | bg | Лицензите не могат да се покажат сега. | Провери връзката, затвори този екран и го отвори отново. |
 | `SOUND_NOT_PLAYED` | `feature.player` | en | This recording cannot be played now. | Press Play once more. If it stays silent, this device does not play such files: add the book as MP3 or M4B. |
 | `SOUND_NOT_PLAYED` | `feature.player` | bg | Този запис не може да се пусне сега. | Натисни „Пусни“ още веднъж. Ако пак не се чуе нищо, това устройство не пуска такива файлове: добави книгата като MP3 или M4B. |
+| `VOICE_FAILED` | `feature.readaloud` | en | The voice of this device stopped. | Press Play to go on. If it stops again, choose another voice. |
+| `VOICE_FAILED` | `feature.readaloud` | bg | Гласът на устройството спря. | Натисни „Пусни“, за да продължи. Ако пак спре, избери друг глас. |
+| `NO_VOICE` | `feature.readaloud` | en | This device has no voice for the language of this book. | Add one in the settings of the device, under text-to-speech, and try again. |
+| `NO_VOICE` | `feature.readaloud` | bg | Това устройство няма глас за езика на книгата. | Добави го от настройките на устройството, в „Преобразуване на текст в говор“, и опитай пак. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |

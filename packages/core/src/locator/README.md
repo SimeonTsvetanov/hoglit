@@ -9,6 +9,7 @@ From wave 6 on it also maps text to audio.
 `@app/core/locator`, which is `index.ts`. `coreLocator`: the manifest.
 - `writeLocator`: from the text of a chapter and an offset in it to a `Locator` (the type is in `core.contracts`).
 - `findPlace`: back to an offset, a `FoundPlace`. Its `WordsFound` says how exact it is: `same`, `moved`, `changed`, `gone`.
+- `placeOfEntry`: from an entry of the contents to a `Locator`, without the text.
 - `comparePlaces`: the order in which two places are read, for `sort`.
 - `PLACE`, `Place`: the kind of record for the last place in an edition.
 

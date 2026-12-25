@@ -41,6 +41,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   // The recording of the saved copy belongs to no book, so it is as one that was taken off.
   playbackSpeed: (id) => ON_SHELF.test(id),
   place: (id) => ON_SHELF.test(id),
+  readingVoice: () => true,
   readingSettings: (id) => id === "app" || ON_SHELF.test(id),
   reward: () => true,
   roomThing: () => true,

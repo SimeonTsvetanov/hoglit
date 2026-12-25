@@ -1,23 +1,15 @@
 // What becomes of the selected words and of the open page.
 import { describe, expect, it } from "vitest";
 import { madeUpNote, placeAt } from "@app/core/notes/kit";
-import type { OpenBook } from "../../shell/reading/index.ts";
+import { madeUpBook } from "@app/app/reading/kit";
 import { bookmarkOf, bookmarkOn, highlightOf, lastColour } from "./make-note.ts";
 
 const PLACE = { ...placeAt(1, 40), around: { before: "It was ", after: " a dark night " } };
-const BOOK: OpenBook = {
-  bookId: "walden",
+const BOOK = madeUpBook({
   editionId: "walden-text",
-  outline: undefined,
   shown: { place: PLACE, isEnd: false },
   seenMarks: ["n2"],
-  touched: undefined,
-  wordsPerMinute: 200,
-  goTo: () => undefined,
-  mark: () => undefined,
-  putDown: () => undefined,
-  readText: () => new Promise(() => undefined),
-};
+});
 
 describe("a new note", () => {
   it("is a highlight with the words themselves", () => {

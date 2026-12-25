@@ -42,10 +42,12 @@ export function usePartComponent({ of, load }: PartToDraw): PartComponent | unde
   const [loading, setLoading] = useState<Loading>(() => loaded.get(load) ?? {});
   const isThere = loading.component !== undefined;
   const { words: files } = of;
+  const shared = "sharedWords" in of ? of.sharedWords : undefined;
   useEffect(() => {
     if (isThere) return;
     // Side by side, so that neither waits for the other.
-    Promise.all([load(), files && words.load(files)]).then(
+    const texts = [...(files ? [files] : []), ...(shared ?? [])];
+    Promise.all([load(), ...texts.map((one) => words.load(one))]).then(
       ([part]) => {
         const ready: Loading = { component: part as PartComponent }; // because `Feature` has checked the slot
         loaded.set(load, ready);
@@ -55,7 +57,7 @@ export function usePartComponent({ of, load }: PartToDraw): PartComponent | unde
         setLoading({ failure: { cause } });
       },
     );
-  }, [isThere, load, files, words]);
+  }, [isThere, load, files, shared, words]);
   if (loading.failure !== undefined) throw loading.failure.cause;
   return loading.component;
 }

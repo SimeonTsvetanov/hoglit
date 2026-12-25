@@ -27,7 +27,7 @@ interface Listeners extends Pick<
 /** What the screen can do with it. As long as the book is still opening, only `close` does something. */
 export interface DressedReading extends Pick<
   Reading,
-  "turn" | "jump" | "touch" | "mark" | "seenMarks" | "deselect" | "readText" | "close"
+  "turn" | "jump" | "touch" | "readAloud" | "mark" | "seenMarks" | "deselect" | "readText" | "close"
 > {
   /** Takes the two pages of the window, when it has them, and lays the text out for them. The place stays. */
   readonly stand: (spread: Spread | undefined) => void;
@@ -100,6 +100,7 @@ function waysInto(reading: () => Reading | undefined): Omit<DressedReading, "sta
     turn: async (way) => reading()?.turn(way),
     jump: async (to, begin) => reading()?.jump(to, begin),
     touch: () => reading()?.touch(),
+    readAloud: (isReadAloud) => reading()?.readAloud(isReadAloud),
     mark: (marks) => reading()?.mark(marks),
     seenMarks: () => reading()?.seenMarks() ?? [],
     deselect: () => reading()?.deselect(),
