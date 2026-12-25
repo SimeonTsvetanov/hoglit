@@ -2,6 +2,7 @@
 // it was in is up to the moment; every single one is a unit test in app/src/shell/import/left-arrivals.test.ts.
 import { createHash } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
+import { coverOf } from "../../support/cover-of.ts";
 import { openWithProfile } from "../../support/profile.ts";
 import { expect, test } from "../../support/test.ts";
 
@@ -15,7 +16,7 @@ const FILLING = "A long, long story. ".repeat(40_000);
 const TALES: ReadonlyMap<string, string> = new Map(
   Array.from({ length: COUNT }, (_, index) => {
     const title = `Tale ${String(index + 1)}`;
-    const cover = { picture: `Cover of ${title}`, mediaType: "image/png" };
+    const cover = { picture: coverOf(title), mediaType: "image/png" };
     return [`${title}.tale`, `TALE\n${JSON.stringify({ title, cover, filling: FILLING })}`];
   }),
 );
@@ -83,7 +84,7 @@ for (const books of [1, 7, 19]) {
     for (const { id, title, original, cover } of shelf) {
       const text = TALES.get(`${title}.tale`) ?? "none";
       expect(original === text, `${title} is there byte for byte`).toBe(true);
-      expect({ id, cover }).toEqual({ id: sha256Of(text), cover: `Cover of ${title}` });
+      expect({ id, cover }).toEqual({ id: sha256Of(text), cover: coverOf(title) });
     }
     // Every other one is named, once, and nothing of it is left.
     const missing = [...TALES.keys()].filter(

@@ -3,11 +3,12 @@
 import { createHash } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { openWithProfile, test } from "../../support/profile.ts";
+import { coverOf } from "../../support/cover-of.ts";
 import { expect } from "../../support/test.ts";
 
 /** Writes a tale, the made-up format of the test page. */
 const tale = (title: string): string =>
-  `TALE\n${JSON.stringify({ title, cover: { picture: `Cover of ${title}`, mediaType: "image/png" } })}`;
+  `TALE\n${JSON.stringify({ title, cover: { picture: coverOf(title), mediaType: "image/png" } })}`;
 
 const sha256Of = (text: string): string => createHash("sha256").update(text).digest("hex");
 
@@ -46,8 +47,8 @@ test("picked books stand on the shelf after a reload, byte for byte, and what is
   expect(shelf).toHaveLength(2);
   expect(shelf).toEqual(
     expect.arrayContaining([
-      { id: sha256Of(sea), title: "The sea", original: sea, cover: "Cover of The sea" },
-      { id: sha256Of(land), title: "Земята", original: land, cover: "Cover of Земята" },
+      { id: sha256Of(sea), title: "The sea", original: sea, cover: coverOf("The sea") },
+      { id: sha256Of(land), title: "Земята", original: land, cover: coverOf("Земята") },
     ]),
   );
 });
