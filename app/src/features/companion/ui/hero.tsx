@@ -43,14 +43,15 @@ function Shown({ view: { name, records }, place }: ShownProps): ReactNode {
   const now = healthNow(records);
   const feels = useHealthWords(now);
   const shown = { name: name ?? say("screen.title"), level: String(level) };
-  const values = { ...shown, health: String(now.health) };
+  const health = fillText(say("health.label"), { health: String(now.health) });
   return (
     <button
       type="button"
       className="companion-hero"
       data-place={place}
       data-feeling={now.feeling}
-      aria-label={[fillText(say("hero.label"), values), feels].join(" ")}
+      // Its name is what it shows, so that a spoken "tap Quill" finds it. This says what the bar shows, and what is not written.
+      aria-description={(place === "menu" ? [health] : [health, feels]).join(" ")}
       onClick={() => {
         if (place === "menu") closeScreen("sheet.menu");
         // One without a name gets it on its screen first; from then on its room is its home.

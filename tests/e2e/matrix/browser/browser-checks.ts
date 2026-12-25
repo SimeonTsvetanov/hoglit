@@ -1,5 +1,6 @@
 // The checks that run inside the page, where the boxes, styles and points of a screen are. Vite builds this file to
 // `/browser-checks.js`, and ../screen-checks.ts loads it into the page of a test.
+import { findViolations } from "./axe.ts";
 import { findPale } from "./contrast.ts";
 import { findCovered } from "./covered.ts";
 import { findCut } from "./cut.ts";
@@ -18,6 +19,7 @@ const BROWSER_CHECKS = {
   covered: findCovered,
   contrast: findPale,
   targets: findSmallTargets,
+  axe: findViolations,
   rest: findMovement,
   focusRing: findHiddenFocus,
   textSize: findFixedText,

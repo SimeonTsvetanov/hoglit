@@ -15,5 +15,14 @@ export default defineConfig({
     restoreMocks: true,
     unstubGlobals: true,
     unstubEnvs: true,
+    // How much of the rules is tested (docs/PLAN.md §8). `pnpm test:core` measures it, with the tests of core alone.
+    coverage: {
+      provider: "v8",
+      include: ["packages/core/src/**/*.ts"],
+      // The kits are for tests.
+      exclude: ["**/*.test.ts", "**/test/**", "**/kit.ts"],
+      reporter: ["text-summary"],
+      thresholds: { lines: 90 },
+    },
   },
 });

@@ -23,7 +23,7 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   page,
 }) => {
   await openShelf(page);
-  await shelf(page).getByRole("button", { name: "Твоят таралеж, ниво 1" }).click();
+  await shelf(page).getByRole("button", { name: "Твоят таралеж Ниво 1" }).click();
   const screen = hedgehog(page);
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Твоят таралеж");
   await expect(screen.getByRole("button", { name: "Влез в стаята" }).last()).toBeVisible();
@@ -53,7 +53,7 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   await page.reload();
   await expect(hedgehog(page).getByRole("heading", { level: 1 })).toHaveText("Гошо");
   await page.goBack();
-  await expect(shelf(page).getByRole("button", { name: "Гошо, ниво 1" })).toBeVisible();
+  await expect(shelf(page).getByRole("button", { name: "Гошо Ниво 1" })).toBeVisible();
 });
 
 test("who has read sees the level and the numbers, and the others on demand", async ({ page }) => {
@@ -63,7 +63,7 @@ test("who has read sees the level and the numbers, and the others on demand", as
     ...[9, 10, 11].map((daysAgo) => readFor(20, daysAgo)),
     [`${INTERNAL_ID}:${COMPANION_NAME.name}:app`, { id: "app", version: 13, name: "Бодли" }],
   ]);
-  await openHome(page, "Бодли, ниво 6");
+  await openHome(page, "Бодли");
   const screen = hedgehog(page);
   await expect(screen).toContainText("Ниво 6");
   await expect(screen).toContainText("Таралежче бебе");
@@ -90,8 +90,8 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
   await openShelf(page, [readFor(20, 30)]);
   await shelf(page).getByRole("button", { name: "Меню" }).click();
   const menu = page.locator('[data-screen="sheet.menu"]');
-  const inMenu = menu.getByRole("button", { name: "здраве 20 от 100. Спи и те чака с книга." });
-  await expect(inMenu).toBeVisible();
+  const inMenu = menu.getByRole("button", { name: "Спи и те чака с книга." });
+  await expect(inMenu).toHaveAccessibleDescription("Здраве: 20 от 100.");
   // It looks out over the edge of the panel.
   const top = async (one: Locator): Promise<number> => (await one.boundingBox())?.y ?? Number.NaN;
   await expect
@@ -116,7 +116,7 @@ test("a tap on the level opens the growth trail where the hedgehog is, and the m
   page,
 }) => {
   await openShelf(page, [readFor(35, 0), readFor(70, 1), readFor(30, 9)]);
-  await shelf(page).getByRole("button", { name: /ниво/ }).click();
+  await shelf(page).getByRole("button", { name: /Ниво/ }).click();
   await hedgehog(page).getByRole("button", { name: /^Ниво/ }).click();
   const trail = page.locator('[data-screen="main.growth"]');
   await expect(trail.getByRole("heading", { level: 1 })).toHaveText("Таралежче бебе");
@@ -143,7 +143,7 @@ test("an old hedgehog has its own drawing, and nothing rocks for who asked for l
     ],
   ]);
   await shelf(page)
-    .getByRole("button", { name: /ниво 100,/ })
+    .getByRole("button", { name: /Ниво 100 / })
     .click();
   const screen = hedgehog(page);
   await expect(screen).toContainText("Стар мъдрец");
@@ -167,5 +167,5 @@ test("a device that refuses to write says so, and keeps what was typed", async (
 test("without the module the shelf has no such button", async ({ page }) => {
   await page.goto("/prepared-app/?without=feature.companion#main.shelf");
   await expect(shelf(page).getByRole("button", { name: "Меню" })).toBeVisible();
-  await expect(shelf(page).getByRole("button", { name: /ниво/ })).toHaveCount(0);
+  await expect(shelf(page).getByRole("button", { name: /Ниво/ })).toHaveCount(0);
 });

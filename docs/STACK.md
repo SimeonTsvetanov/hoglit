@@ -13,8 +13,9 @@ A later task adds a row when it installs something.
 | typescript (as `@typescript/native`) | 7.1.2 | the `tsc` command | Gotcha 1. |
 | @typescript/typescript6 (as `typescript`) | 6.0.2 | the compiler API, for lint and for the parser in `scripts/structure/`, `scripts/docs-check/`, `scripts/scaffold/`, `scripts/removal/` and `scripts/shared/` | Gotcha 1. |
 | vite | 8.4.5 | builds the web app and the test pages | In `app/` for the app, in the root for `tests/e2e/pages`; both name the same version. |
-| vitest | 5.1.2 | unit tests | |
+| vitest · @vitest/coverage-v8 | 5.1.2 | unit tests, and how many lines of core they run | Both name the same version. The count is a run of its own, `pnpm test:core` (7 seconds): over all tests it took more than two minutes. |
 | @playwright/test | 1.66.1 | tests in a real browser, `pnpm e2e` | Published 2026-12-17. Each version belongs to one build of each browser. See "Browser tests". |
+| axe-core | 4.14.1 | one of the screen checks (`tests/e2e/matrix/browser/axe.ts`) | MPL-2.0, accepted for tests only. Without `@axe-core/playwright`: Vite puts it into the script of the checks. |
 | fast-check | 5.0.1 | property tests: makes up inputs and shrinks the one that fails | Gotcha 6. |
 | eslint · @eslint/js | 10.17.0 · 10.0.1 | lint | |
 | typescript-eslint | 8.77.0 | lint rules that know the types | Its peer range is `typescript >=4.8.4 <6.1.0`. |

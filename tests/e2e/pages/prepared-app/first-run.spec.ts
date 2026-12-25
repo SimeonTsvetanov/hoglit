@@ -110,7 +110,7 @@ test("the hedgehog gets its name, Back asks again, and the name is told once", a
   await button(page, "Start").press("Enter");
   await button(page, "Next").press("Enter");
   await button(page, "Later").press("Enter");
-  await expect(button(page, "Bodil, level 1")).toBeVisible();
+  await expect(button(page, "Bodil Level 1")).toBeVisible();
   expect(await namesTold(page)).toBe(1);
 });
 
@@ -121,7 +121,7 @@ test("the usual name stays when nothing is written", async ({ page }) => {
   await firstRun(page).getByLabel("Name of the hedgehog").fill("  ");
   await button(page, "Next").press("Enter");
   await button(page, "Later").press("Enter");
-  await expect(button(page, "Quill, level 1")).toBeVisible();
+  await expect(button(page, "Quill Level 1")).toBeVisible();
   expect(await namesTold(page)).toBe(1);
 });
 

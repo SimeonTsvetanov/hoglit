@@ -1938,3 +1938,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-24 · **The bars of the phone go with the open page.** `theme-color` takes the paper of a book while it is open, and that
   of the look otherwise; on Android `BarsPlugin.kt` paints the window behind them. · A light stripe stood over a dark page, and
   on a web view before version 140 a stripe stood above and below every screen.
+- 2026-12-25 · **W1-54, axe and the lines of core** (1) `axe` is one more screen check, once in every window at the usual text
+  size, and it reports whatever it calls a violation, not only a serious one. (2) Two of its rules are off, contrast and the
+  size of targets: `contrast` and `targets` ask the same and more. (3) `axe-core` itself, not `@axe-core/playwright`: it runs
+  with our other checks inside the page. (4) `pnpm test` fails below 90 % of the lines of core, counted by a second run of the
+  tests of core alone; the first count was 98.8 %. (5) The first finding: the hedgehog on the shelf and in the menu had
+  another name for a screen reader than it shows, so its name is now what stands there, and its health is the description. ·
+  (2) two checks for one fault would name it twice; (4) a count over all tests makes them more than twice as slow; (5) who
+  speaks to the phone says what they read (WCAG 2.5.3).

@@ -84,6 +84,7 @@ two things of it: nothing lies over it, and something on it can be read.
 | `covered` | a text, a control or the page of a book under something else, seen or not; lines of one text that lie on each other |
 | `contrast` | a text, also in a field, below 4.5:1 (large text 3:1) to the pixels behind it, looked at every 12 px at most; a control without a text below 3:1; a page of a book on which nothing reaches 4.5:1; a text that is not in the picture at all |
 | `targets` | a control smaller than 24x24 px, a main action smaller than 44x44 |
+| `axe` | what [axe](https://github.com/dequelabs/axe-core) finds with every tag of WCAG 2.x A and AA: a control without a name, or with another name than it shows; a wrong role, language, list, table or title. Without its rules for contrast and for small targets, which `contrast` and `targets` judge more strictly |
 | `rest` | a frame asked for, an animation, or any other change of the window, while nobody does anything |
 | `focusRing` | a control on which one cannot see the focus, also because a fixed bar lies over it |
 | `textSize` | a text that stays small when the reader asks for larger letters |
@@ -98,10 +99,10 @@ window as the screen opens: a loop and an animation are found everywhere.
 |---|---|---|
 | `cut`, `covered`, `contrast`, `targets` | 100 % and 115 % | all |
 | the same four | 200 % | the smallest only: it has the least room |
-| `rest`, `focusRing`, `textSize`, `keyboard` | 100 % only | all |
+| `axe`, `rest`, `focusRing`, `textSize`, `keyboard` | 100 % only | all |
 
 `shipped/privacy.spec.ts` runs them on the privacy page too, which is no screen: `cut`, `covered`, `contrast` and
-`targets` in every window, language and colour scheme, and in the smallest window also `rest`, `focusRing`, `textSize`
+`targets` in every window, language and colour scheme, and in the smallest window also `axe`, `rest`, `focusRing`, `textSize`
 and text at 200 %.
 
 Firefox and WebKit see each screen in Bulgarian, whose words are the longest: Glass in every window, and each other look in
@@ -161,10 +162,7 @@ correct the check. Never make an exception for one screen.
 
 ## Not checked here
 
-- **axe** waits for Moni: `@axe-core/playwright` is under MPL-2.0, which he has to accept by name. Its place is the `TODO`
-  in `matrix/screen-checks.ts`. Run by hand on 2026-12-23 from outside the repository (4.14.1, tags wcag2a to wcag22aa, 3
-  screens and the note of a failed start, both languages, 4 windows, text at 100, 115 and 200 %): no finding. It cannot
-  judge contrast on our gradient; `contrast` does.
+- What axe can only suspect (its "incomplete" results), and the text inside the frame of a book, which its publisher wrote.
 - States of a screen after a press: the matrix sees each screen as it opens.
 - Words that CSS writes with `content`, and the letters of a picture: they are no text of the page. In a field and in a
   half-transparent box `contrast` reads the strongest pixel of the letters, so a gradient there can hide a pale part.

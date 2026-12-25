@@ -6,10 +6,10 @@ import { shelfOf } from "./kept-reading.ts";
 export const hedgehog = (page: Page): Locator => page.locator('[data-screen="companion.home"]');
 
 /** Goes from the shelf through the room to the screen of a hedgehog that has a name. */
-export async function openHome(page: Page, button: string): Promise<void> {
-  await shelfOf(page).getByRole("button", { name: button }).click();
+export async function openHome(page: Page, name: string): Promise<void> {
+  await shelfOf(page).getByRole("button", { name }).click();
   await page
     .locator('[data-screen="companion.room"]')
-    .getByRole("button", { name: button })
+    .getByRole("button", { name: `${name}, ниво` })
     .click();
 }

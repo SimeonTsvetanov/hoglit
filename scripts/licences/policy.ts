@@ -63,6 +63,12 @@ export const ACCEPTED_BUILD_ONLY: readonly AcceptedException[] = [
     reason: "minimatch is built on it",
     acceptedOn: "2026-12-22",
   },
+  {
+    packageName: "axe-core",
+    licence: "MPL-2.0",
+    reason: "the browser tests ask it for faults of accessibility",
+    acceptedOn: "2026-12-23",
+  },
 ];
 
 /** The packages that are not simply allowed. */

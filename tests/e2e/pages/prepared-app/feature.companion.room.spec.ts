@@ -93,7 +93,7 @@ test("a tap on the hedgehog leads into its room, wherever it stands, and one tap
 }) => {
   await openShelf(page, READER);
   // From the shelf into the room, from its name there to all that was read, and back in.
-  await openHome(page, "Бодли, ниво");
+  await openHome(page, "Бодли");
   await hedgehog(page)
     .getByRole("button", { name: /^Таралеж с книга/ })
     .click();

@@ -145,7 +145,7 @@ test("the link follows a language that is chosen in the first run", async ({ pag
 test.describe("looks right", () => {
   test.use({ serviceWorkers: "block" }); // or the worker answers for the script of the checks
 
-  const { cut, covered, contrast, targets, rest, focusRing, textSize } = SCREEN_CHECKS;
+  const { cut, covered, contrast, targets, axe, rest, focusRing, textSize } = SCREEN_CHECKS;
 
   /** Opens the page with the checks, which the test pages have and the app does not. */
   async function openWithChecks(page: Page, address: string, look: Look): Promise<void> {
@@ -201,7 +201,7 @@ test.describe("looks right", () => {
             const body = page.locator("body");
             await runChecks({ cut, covered, contrast, targets }, body, "text at 100 %");
             if (window !== SMALLEST_WINDOW) return;
-            await runChecks({ rest, focusRing, textSize }, body, "in use");
+            await runChecks({ axe, rest, focusRing, textSize }, body, "in use");
           });
         }
         test(`${SMALLEST_WINDOW.name}, with large text`, async ({ page }) => {
@@ -224,7 +224,7 @@ test.describe("looks right", () => {
         await setWindow(page, SMALLEST_WINDOW.shape);
         await openWithChecks(page, address, look);
         const body = page.locator("body");
-        await runChecks({ cut, covered, contrast, targets, rest, focusRing }, body, "in use");
+        await runChecks({ cut, covered, contrast, targets, axe, rest, focusRing }, body, "in use");
         await setTextSize(page, 200);
         await runChecks(DRAWING_CHECKS, body, "text at 200 %");
       });

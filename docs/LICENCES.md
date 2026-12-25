@@ -12,6 +12,7 @@ the computer that runs the check are checked; none is listed here.
 | lightningcss | MPL-2.0 | Vite makes the style files smaller with it | 2026-12-22 |
 | minimatch | BlueOak-1.0.0 | ESLint and typescript-eslint match file names with it | 2026-12-22 |
 | @isaacs/nonrecursive-glob-match | BlueOak-1.0.0 | minimatch is built on it | 2026-12-22 |
+| axe-core | MPL-2.0 | the browser tests ask it for faults of accessibility | 2026-12-23 |
 
 ## Copied into this repository
 
@@ -23,6 +24,11 @@ the computer that runs the check are checked; none is listed here.
 
 | Package | Version | Licence |
 |---|---|---|
+| @babel/helper-string-parser | 7.29.20 | MIT |
+| @babel/helper-validator-identifier | 7.29.20 | MIT |
+| @babel/parser | 7.29.21 | MIT |
+| @babel/types | 7.29.20 | MIT |
+| @bcoe/v8-coverage | 1.0.2 | MIT |
 | @borewit/text-codec | 0.2.3 | MIT |
 | @cacheable/memory | 2.2.2 | MIT |
 | @cacheable/utils | 2.5.2 | MIT |
@@ -79,6 +85,9 @@ the computer that runs the check are checked; none is listed here.
 | @typescript-eslint/utils | 8.77.0 | MIT |
 | @typescript-eslint/visitor-keys | 8.77.0 | MIT |
 | @typescript/typescript6 | 6.0.2 | Apache-2.0 |
+| @vitest/coverage-v8 | 5.1.2 | MIT |
+| @vitest/istanbul-lib-coverage | 2.2.0 | MIT |
+| @vitest/istanbul-lib-report | 2.2.0 | MIT |
 | @vitest/mocker | 5.1.2 | MIT |
 | @vitest/spy | 5.1.2 | MIT |
 | @zip.js/zip.js | 2.28.0 | BSD-3-Clause |
@@ -86,6 +95,8 @@ the computer that runs the check are checked; none is listed here.
 | acorn-jsx | 5.3.2 | MIT |
 | ajv | 6.15.0 | MIT |
 | assertion-error | 2.0.1 | MIT |
+| ast-v8-to-istanbul | 1.1.1 | MIT |
+| axe-core | 4.14.1 | MPL-2.0 |
 | balanced-match | 4.0.4 | MIT |
 | brace-expansion | 5.1.6 | MIT |
 | cacheable | 2.6.0 | MIT |
@@ -132,6 +143,7 @@ the computer that runs the check are checked; none is listed here.
 | is-extglob | 2.1.1 | MIT |
 | is-glob | 4.0.3 | MIT |
 | isexe | 2.0.0 | ISC |
+| js-tokens | 10.0.3 | MIT |
 | json-schema-traverse | 0.4.1 | MIT |
 | json-stable-stringify-without-jsonify | 1.0.1 | MIT |
 | keyv | 5.6.0 | MIT |
@@ -139,6 +151,7 @@ the computer that runs the check are checked; none is listed here.
 | lightningcss | 1.33.0 | MPL-2.0 |
 | locate-path | 6.0.0 | MIT |
 | magic-string | 1.5.2 | MIT |
+| magicast | 0.5.5 | MIT |
 | media-typer | 2.0.0 | MIT |
 | minimatch | 11.0.21 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
@@ -175,6 +188,7 @@ the computer that runs the check are checked; none is listed here.
 | tinybench | 6.2.5 | MIT |
 | tinyexec | 1.6.0 | MIT |
 | tinyglobby | 0.2.17 | MIT |
+| tinyrainbow | 3.2.1 | MIT |
 | token-types | 6.2.1 | MIT |
 | ts-api-utils | 2.5.0 | MIT |
 | ts-pattern | 5.9.2 | MIT |

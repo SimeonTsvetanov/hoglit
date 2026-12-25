@@ -17,13 +17,11 @@ export const DRAWING_CHECKS = {
   covered: inBrowser("covered"),
   contrast: inBrowser("contrast"),
   targets: inBrowser("targets"),
-  // TODO(T-17): `axe`, one more file here that hands `screen.page()` to AxeBuilder of @axe-core/playwright with the tags
-  // wcag2a, wcag2aa, wcag21a, wcag21aa and wcag22aa. The package is under MPL-2.0, which Moni has to accept by name
-  // first (scripts/licences/policy.ts). Until then it is run by hand: ../README.md, "Not checked here".
 } as const satisfies Readonly<Record<string, ScreenCheck>>;
 
-/** Checks of what a screen does by itself, with keys, and when letters grow. They run once in every window, in this order. */
+/** Checks of what a screen says to a screen reader, does by itself and with keys, and when letters grow. They run once in every window, in this order. */
 export const BEHAVIOUR_CHECKS = {
+  axe: inBrowser("axe"),
   rest: inBrowser("rest"),
   focusRing: inBrowser("focusRing"),
   textSize: inBrowser("textSize"),

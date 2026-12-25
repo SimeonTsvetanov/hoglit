@@ -9,10 +9,11 @@ interface Proof {
   /** How the sentence begins that a person then reads. */
   readonly says: string;
   /**
-   * A second check that may see the same fault: what is covered or cut off is not in the picture either. Whether it does
-   * can depend on a few pixels that each browser draws its own way, so no browser has to.
+   * Other checks that may see the same fault: what is covered or cut off is not in the picture either, and axe wants a key
+   * for every box that scrolls. Whether they do can depend on a few pixels that each browser draws its own way, so no
+   * browser has to.
    */
-  readonly also?: ScreenCheckName;
+  readonly also?: readonly ScreenCheckName[];
 }
 
 /** In the order in which the screens stand in index.html. */
@@ -45,31 +46,32 @@ export const PROOFS: readonly Proof[] = [
     check: "cut",
     screen: "start-of-row-lost",
     says: "“A row of covers that a finger pushes to …” reaches over the edge of div.sideways",
+    also: ["axe"],
   },
   {
     check: "cut",
     screen: "last-of-list-lost",
     says: "“Five” reaches over the edge of div.cut-low",
-    also: "contrast",
+    also: ["contrast", "axe"],
   },
   {
     check: "covered",
     screen: "picture-over-text",
     says: "“Chapter one” lies under circle in svg.picture.",
-    also: "contrast",
+    also: ["contrast"],
   },
   {
     check: "covered",
     screen: "veil-over-text",
     says: "“Chapter one” lies under div.veiled.",
-    also: "contrast",
+    also: ["contrast"],
   },
   { check: "covered", screen: "text-over-text", says: "“Chapter one” lies under p.pulled-up." },
   {
     check: "covered",
     screen: "bar-over-last-line",
     says: "“The last book” lies under div.bar.",
-    also: "contrast",
+    also: ["contrast"],
   },
   {
     check: "covered",
@@ -85,7 +87,7 @@ export const PROOFS: readonly Proof[] = [
     check: "covered",
     screen: "second-line-covered",
     says: "“The Wonderful Wizard” lies under div.on-last-line.",
-    also: "contrast",
+    also: ["contrast"],
   },
   {
     check: "covered",
@@ -188,7 +190,7 @@ export const PROOFS: readonly Proof[] = [
     screen: "line-under-tick-box",
     // Without the numbers, and with the second check: each browser draws a tick box of its own, WebKit a pale one.
     says: "input “Sound” hardly shows that it has the focus: ",
-    also: "contrast",
+    also: ["contrast"],
   },
   {
     check: "focusRing",
@@ -200,6 +202,12 @@ export const PROOFS: readonly Proof[] = [
     screen: "hidden-radio-without-ring",
     says: "input “English” hardly shows that it has the focus: 0 of 96",
   },
+  {
+    check: "axe",
+    screen: "field-without-name",
+    says: "axe, label: Form elements must have labels",
+  },
+  { check: "axe", screen: "unknown-language", says: "axe, valid-lang: " },
   { check: "textSize", screen: "fixed-letters", says: "“Chapter one” stays 18 px high" },
   { check: "keyboard", screen: "heading-without-focus", says: "The focus is not in the screen" },
   {
