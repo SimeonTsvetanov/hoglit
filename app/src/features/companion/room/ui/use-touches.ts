@@ -7,10 +7,8 @@ import type { Ways } from "./use-ways.ts";
 /** The things that open their screen at once while there is a page beside the room (docs/SPEC.md, S-071). */
 const OPENS_BESIDE = {
   calendar: "month",
-  year: "year",
   bookcase: "shelf",
   ruler: "growth",
-  gift: "growth",
 } as const satisfies Readonly<Partial<Record<NearPlace, keyof Ways>>>;
 
 const opensBeside = (place: NearPlace): place is keyof typeof OPENS_BESIDE => place in OPENS_BESIDE;
@@ -18,6 +16,8 @@ const opensBeside = (place: NearPlace): place is keyof typeof OPENS_BESIDE => pl
 interface Touches {
   readonly near: NearPlace | undefined;
   readonly touch: (place: NearPlace) => void;
+  /** Brings it near, whatever is near now. */
+  readonly bringNear: (place: NearPlace) => void;
   readonly putBack: () => void;
   /** Escape goes back into the room first, and only then out of it. */
   readonly putBackFirst: (event: KeyboardEvent) => void;
@@ -30,11 +30,12 @@ export function useTouches(ways: Ways): Touches {
   const { near, bringNear, putBack } = useNear();
   return {
     near,
+    bringNear,
     putBack,
     touch: (place) => {
       const goBeside = ways.isBeside && opensBeside(place) ? ways[OPENS_BESIDE[place]] : undefined;
       if (goBeside) goBeside();
-      else if (near !== undefined && isWall(place)) putBack();
+      else if (near !== undefined && near !== "arrange" && isWall(place)) putBack();
       else bringNear(place);
     },
     putBackFirst: (event) => {
@@ -45,7 +46,8 @@ export function useTouches(ways: Ways): Touches {
     putBackBeside: ({ target }) => {
       const isBeside =
         target instanceof Element && !target.closest("button, .room-panel, .room-wall");
-      if (isBeside) putBack();
+      // Whoever arranges the room taps many times, and not always exactly: only the X ends it.
+      if (isBeside && near !== "arrange") putBack();
     },
   };
 }

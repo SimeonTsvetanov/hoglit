@@ -1,4 +1,4 @@
-// The growth trail: 100 levels, six ages, and where the hedgehog is now. Nothing on it promises a gift: there are none yet.
+// The growth trail: 100 levels, six ages, and where the hedgehog is now. Each level says what it gives, as far as one can see.
 import { ageOf, STEP_MINUTES } from "@app/core/companion";
 import type { ReadingRecords } from "@app/core/metrics";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -7,13 +7,19 @@ import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/wo
 import { growthNow } from "../next-step.ts";
 import { AGE_WORDS, WhatIsMissing } from "../ui/growth-now.tsx";
 import { useCompanion } from "../use-companion.ts";
+import { useRoomWords } from "../use-room-words.ts";
 import { companionWords } from "../words.ts";
 import { TrailRow } from "./trail-row.tsx";
 import { listSteps } from "./trail-steps.ts";
 import "./growth-screen.css";
 
-/** Shows the trail, opened at the level of the hedgehog. */
+/** Shows the trail once the names of the gifts are there. */
 export function GrowthScreen({ context }: PartProps): ReactNode {
+  return useRoomWords() && <OpenTrail context={context} />;
+}
+
+/** Opens the trail at the level of the hedgehog. */
+function OpenTrail({ context }: PartProps): ReactNode {
   const say = useWords(companionWords);
   const [language] = useLanguage();
   const view = useCompanion(context);

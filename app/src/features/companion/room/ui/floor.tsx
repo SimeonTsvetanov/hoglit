@@ -3,21 +3,26 @@ import type { Age, Mood } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { drawingOf } from "../../drawing.ts";
 import { hasStep } from "../../ui/day-bar.tsx";
+import type { GiftPlace } from "../gift-places.ts";
 import type { RoomFacts } from "../room-facts.ts";
 import { Lighthouse } from "./drawings/lighthouse.tsx";
 import { Hearts } from "./drawings/measures.tsx";
 import { Picture } from "./drawings/picture.tsx";
 import { Shade } from "./drawings/shade.tsx";
+import { GiftsInPlace, type GiftsProps } from "./gifts-in-place.tsx";
 
 const ROOM = "0 0 390 844";
 
-interface FloorProps {
-  readonly darkness: number;
+interface FloorProps extends GiftsProps {
   readonly facts: RoomFacts;
 }
 
+const BEHIND: readonly GiftPlace[] = ["bookcase-1", "bookcase-2", "desk"];
+const BEFORE: readonly GiftPlace[] = ["floor"];
+
 /** Everything behind the hedgehog: the rug, the desk with the book that is being read, the bed and the lamps. */
-export function BehindHedgehog({ darkness, facts }: FloorProps): ReactNode {
+export function BehindHedgehog({ light, facts, placed }: FloorProps): ReactNode {
+  const { darkness } = light;
   return (
     <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
       <Shade darkness={darkness}>
@@ -28,12 +33,14 @@ export function BehindHedgehog({ darkness, facts }: FloorProps): ReactNode {
       <Shade darkness={darkness * 0.35}>
         <Picture of="lamps" />
       </Shade>
+      <GiftsInPlace placed={placed} places={BEHIND} light={light} />
     </svg>
   );
 }
 
 /** Everything before the hedgehog: the box, the gramophone, a pile of books and the lighthouse. */
-export function BeforeHedgehog({ darkness, facts }: FloorProps): ReactNode {
+export function BeforeHedgehog({ light, facts, placed }: FloorProps): ReactNode {
+  const { darkness } = light;
   return (
     <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
       <Shade darkness={darkness * 0.8}>
@@ -43,6 +50,7 @@ export function BeforeHedgehog({ darkness, facts }: FloorProps): ReactNode {
       <Shade darkness={darkness * 0.45}>
         <Lighthouse floors={facts.month.steps} isLit={hasStep(facts.day)} />
       </Shade>
+      <GiftsInPlace placed={placed} places={BEFORE} light={light} />
     </svg>
   );
 }

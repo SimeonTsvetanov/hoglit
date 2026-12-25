@@ -10,6 +10,8 @@ import {
   writeMinutes,
 } from "../../../shell/words/index.ts";
 import { drawingOf } from "../drawing.ts";
+import { useGiftName } from "../gift-names.ts";
+import { GiftIcon } from "../ui/gift.tsx";
 import { AGE_WORDS } from "../ui/growth-now.tsx";
 import { companionWords } from "../words.ts";
 import { LEVELS_PER_TURN, pointsOfStep } from "./trail-line.ts";
@@ -27,7 +29,8 @@ interface TrailRowProps {
 /** Draws a level. The one where the hedgehog is now, and those with which an age begins, are larger and show it. */
 export function TrailRow({ step, today }: TrailRowProps): ReactNode {
   const say = useWords(companionWords);
-  const { level, begins, way } = step;
+  const sayGift = useGiftName();
+  const { level, begins, gift, way } = step;
   const isHere = way.is === "here";
   const isFar = way.is === "ahead" && way.missing === undefined;
   const age = isHere ? ageOf(level) : begins;
@@ -47,12 +50,16 @@ export function TrailRow({ step, today }: TrailRowProps): ReactNode {
       </span>
       <span className="companion-step-words">
         {begins !== undefined && <strong>{say(AGE_WORDS[begins])}</strong>}
+        {gift && <span className="companion-step-gift">{sayGift(gift)}</span>}
         {isHere && <strong>{say("trail.here")}</strong>}
         <WhenOrHowFar way={way} today={today} />
       </span>
-      {age !== undefined && (
-        <img className="companion-step-picture" src={drawingOf(age)} alt="" loading="lazy" />
-      )}
+      <span className="companion-step-pictures">
+        {gift && <GiftIcon of={gift} />}
+        {age !== undefined && (
+          <img className="companion-step-picture" src={drawingOf(age)} alt="" loading="lazy" />
+        )}
+      </span>
     </li>
   );
 }

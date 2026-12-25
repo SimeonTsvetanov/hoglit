@@ -34,14 +34,6 @@
 <g transform="matrix(0.866 .5 -0.866 .5 195 331)">
 <path d="M118 22H146M150 14H196M122 58H168M176 62H208" stroke="#C0733F" stroke-width="1.4" opacity=".7"/>
 </g>
-<g transform="translate(262 409)">
-<ellipse cx="2" cy="2" rx="11" ry="4.62" fill="#7A3A20" opacity=".22"/>
-<path d="M7 -10q8 -1 7 5t-8 3" fill="none" stroke="#F0592C" stroke-width="2.6"/>
-<path d="M-8 -13V-1Q-8 4 0 4T8 -1V-13Z" fill="#F0592C"/>
-<path d="M-5.5 -9V-1" stroke="#FFB08A" stroke-width="1.8" stroke-linecap="round"/>
-<ellipse cy="-13" rx="8" ry="3.6" fill="#FFF3DE"/>
-<ellipse cy="-12.5" rx="6.2" ry="2.5" fill="#7A3A20"/>
-</g>
 <path d="M296 455.5L310 447.5" stroke="#7A2450" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M296 455.5l-3 2" stroke="#FFD84F" stroke-width="1.8" stroke-linecap="round"/>
 <path d="M232 600L354 670L440 620V600L312 540Z" fill="#7A3A20" opacity=".2"/>

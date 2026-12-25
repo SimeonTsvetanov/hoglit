@@ -18,7 +18,6 @@ export interface RoomFacts {
     readonly books: number;
     readonly finished: number;
   };
-  readonly year: { readonly name: string; readonly finished: number };
   readonly month: {
     readonly days: readonly MonthDay[];
     readonly daysWithBook: number;
@@ -43,7 +42,7 @@ export interface RoomFacts {
  */
 export function gatherFacts(records: ReadingRecords, goal: number): RoomFacts {
   const { today, books } = records;
-  const [year, month] = [today.slice(0, 4), today.slice(0, 7)];
+  const month = today.slice(0, 7);
   const ofMonth = { days: { from: `${month}-01`, to: `${month}-31` } };
   const onShelf = books.filter(({ isOnShelf }) => isOnShelf);
   const toRead = lastBook(records, "text", false);
@@ -54,13 +53,6 @@ export function gatherFacts(records: ReadingRecords, goal: number): RoomFacts {
       spines: spinesOf(books),
       books: onShelf.length,
       finished: onShelf.filter(({ isFinished }) => isFinished).length,
-    },
-    year: {
-      name: year,
-      finished:
-        measure("books.finished", records, {
-          days: { from: `${year}-01-01`, to: `${year}-12-31` },
-        }) ?? 0,
     },
     month: {
       days: daysOfMonth(records),

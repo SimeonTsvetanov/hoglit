@@ -53,11 +53,3 @@ export function spinesOf(books: readonly Stored<Book>[]): readonly Spine[] {
       };
     });
 }
-
-/** Returns the colours of the covers on the board of the year, one for each finished book, as many as have a place. */
-export function coversOf(finished: number): readonly string[] {
-  return Array.from(
-    { length: Math.min(finished, 21) },
-    (_, index) => BOOK_COLOURS[(index * 3) % BOOK_COLOURS.length] ?? BOOK_COLOURS[0],
-  );
-}

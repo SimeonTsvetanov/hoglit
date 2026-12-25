@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 
 describe("the age of the hedgehog", () => {
   it.each([
-    ["baby", 1, 9],
-    ["littleOne", 10, 24],
-    ["explorer", 25, 44],
-    ["bookLover", 45, 69],
-    ["storyteller", 70, 99],
+    ["baby", 1, 7],
+    ["littleOne", 8, 15],
+    ["explorer", 16, 29],
+    ["bookLover", 30, 54],
+    ["storyteller", 55, 99],
     ["sage", 100, 100],
   ])("is %s from level %i to %i", (age, first, last) => {
     expect(ageOf(first)).toBe(age);

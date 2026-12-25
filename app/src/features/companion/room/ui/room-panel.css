@@ -36,6 +36,9 @@
       inline-size: 100%;
       margin-block-start: var(--space-4);
     }
+    .button + .button {
+      margin-block-start: var(--space-2);
+    }
 
     /* A lying phone: beside the room, because below it nothing would be left of either. */
     @container page (height < 480px) and (aspect-ratio > 1) {

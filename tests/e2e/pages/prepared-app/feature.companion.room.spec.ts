@@ -1,5 +1,5 @@
 // The room of the hedgehog as a reader meets it: the ways in and out, the things that come near, and where they lead. Which
-// numbers they show, and where they stand, is tested beside the code.
+// numbers they show, and where they stand, is tested beside the code. The gifts have a file of their own.
 import { COMPANION_NAME } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { BOOK, EDITION } from "@app/core/library";
@@ -110,19 +110,18 @@ test("a tap on the hedgehog leads into its room, wherever it stands, and one tap
 test("every thing says its name and its number, and has its words when it is near", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" }); // so that the test need not wait for eleven ways there and back
+  await page.emulateMedia({ reducedMotion: "reduce" }); // so that the test need not wait for ten ways there and back
   await openShelf(page, READER);
   await shelf(page).getByRole("button", { name: "Меню" }).click();
   await page.getByRole("button", { name: "Стаята", exact: true }).click();
   const panel = room(page).locator(".room-panel");
   const things = [
-    [/^Табло на годината: Твоята 2026$/, "Всяка книга, която дочетеш тази година"],
     [/^Календар: 3 дни с книга$/, "2 ч 5 мин през декември."],
     [/^Библиотека: 2 книги на рафта$/, "Прочетената книга получава златна лента."],
     [/^Часовник: Сега е 21:00/, "Днес вече имаш 35 мин с книга."],
     [/^Прозорец: Навън е тъмно$/, "не пита къде си"],
     [/^Метър: Ниво \d+$/, "Стрелката се качва с всяко ниво"],
-    [/^Кутия с панделка: До ниво \d+$/, "от пътя."],
+    [/^Кутия с панделка: Подарък за ниво 2$/, "След него чака"],
     [/^Бюро: Алиса$/, "Отваря се там, докъдето стигна."],
     [/^Грамофон: Моби Дик$/, "Продължава оттам, където спря."],
     [/^Фар: 3 етажа$/, "Днешната стъпка е направена."],

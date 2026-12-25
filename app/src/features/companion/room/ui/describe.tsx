@@ -1,4 +1,5 @@
 // What each place of the room says when it is near, and where its button leads. A number that does not exist yet is not said.
+import { giftOfLevel, levelOfGift } from "@app/core/companion";
 import type { ReactNode } from "react";
 import {
   fillText,
@@ -9,19 +10,29 @@ import {
 } from "../../../../shell/words/index.ts";
 import { useSayStep } from "../../ui/day-bar.tsx";
 import { WhatIsMissing } from "../../ui/growth-now.tsx";
-import { companionWords } from "../../words.ts";
+import { useGiftName } from "../../gift-names.ts";
+import { companionWords, roomWords } from "../../words.ts";
 import { writeHour, writeSeconds } from "../../write-amount.ts";
-import type { NearPlace } from "../places.ts";
+import type { NearThing } from "../places.ts";
 import type { RoomFacts } from "../room-facts.ts";
 import type { RoomTime } from "./use-room-light.ts";
+import type { Gifts } from "./use-gifts.ts";
 import type { Ways } from "./use-ways.ts";
+
+/** A button that leads on. */
+interface Lead {
+  readonly label: string;
+  readonly go: () => void;
+}
 
 /** The words on the panel. */
 export interface NearWords {
   readonly title: string;
   readonly lines: readonly { readonly id: string; readonly text: ReactNode }[];
   /** The one button that leads on. Missing where nothing is behind the thing. */
-  readonly lead: { readonly label: string; readonly go: () => void } | undefined;
+  readonly lead: Lead | undefined;
+  /** A second, quieter one. */
+  readonly also?: Lead | undefined;
 }
 
 /** All that a description is made of. */
@@ -29,6 +40,7 @@ interface Told {
   readonly facts: RoomFacts;
   readonly time: RoomTime;
   readonly ways: Ways;
+  readonly gifts: Gifts;
 }
 
 /** Numbers its lines and leaves out those that have nothing to say. */
@@ -48,14 +60,16 @@ function wordsOf(
 }
 
 function useKit() {
-  const say = useWords(companionWords);
-  const sayCount = useSayCount(companionWords);
+  const say = useWords(roomWords);
+  const sayCount = useSayCount(roomWords);
+  const sayGrowth = useWords(companionWords);
   const sayPercent = useSayPercent();
   const [language] = useLanguage();
   const fill = (text: string, values: Readonly<Record<string, string>>): string =>
     fillText(text, values);
   const sayStep = useSayStep();
-  return { say, sayCount, sayPercent, sayStep, language, fill };
+  const sayGift = useGiftName();
+  return { say, sayGrowth, sayGift, sayCount, sayPercent, sayStep, language, fill };
 }
 
 type Kit = ReturnType<typeof useKit>;
@@ -113,17 +127,6 @@ const calendar: Describe = ({ facts: { month, today }, ways }, { say, sayCount, 
     ways.month,
   );
 
-const year: Describe = ({ facts, ways }, { say, sayCount, fill }) =>
-  wordsOf(
-    fill(say("room.year.title"), { year: facts.year.name }),
-    [
-      facts.year.finished > 0 ? sayCount("room.year.finished", facts.year.finished) : undefined,
-      say("room.year.hangs"),
-    ],
-    say("room.year.open"),
-    ways.year,
-  );
-
 const bookcase: Describe = ({ facts: { shelf }, ways }, { say, sayCount }) =>
   shelf.books === 0
     ? wordsOf(
@@ -143,28 +146,51 @@ const bookcase: Describe = ({ facts: { shelf }, ways }, { say, sayCount }) =>
         ways.shelf,
       );
 
-const ruler: Describe = ({ facts: { growth }, ways }, { say, fill }) =>
+const ruler: Describe = ({ facts: { growth }, ways }, { say, sayGrowth, fill }) =>
   wordsOf(
-    fill(say("growth.level"), { level: String(growth.level) }),
+    fill(sayGrowth("growth.level"), { level: String(growth.level) }),
     [say("room.ruler.climbs")],
     say("room.ruler.open"),
     ways.growth,
   );
 
-const gift: Describe = ({ facts: { growth }, ways }, { say, sayPercent, fill }) => {
-  const { next, share } = growth;
-  const done = Math.floor(share * 100);
+/** A gift that waits comes first. Else the box says what the next level brings, and leads to what is there already. */
+const gift: Describe = (told, kit) =>
+  told.gifts.arrangement.waiting.length > 0 ? giftThatWaits(told, kit) : nextGift(told, kit);
+
+const giftThatWaits: Describe = ({ gifts: { arrangement, unwrap } }, { say, sayCount, fill }) => {
+  const [first] = arrangement.waiting;
+  const after = arrangement.waiting.length - 1;
   return wordsOf(
+    fill(say("room.gift.waits"), { level: String(first && levelOfGift(first)) }),
+    [after > 0 ? sayCount("room.gift.after", after) : undefined],
+    say("room.gift.unwrap"),
+    unwrap,
+  );
+};
+
+const nextGift: Describe = (
+  { facts: { growth }, ways, gifts: { arrangement, startArranging } },
+  { say, sayGift, sayPercent, fill },
+) => {
+  const { next, share } = growth;
+  const inside = next.level === undefined ? undefined : giftOfLevel(next.level);
+  const done = Math.floor(share * 100);
+  const words = wordsOf(
     next.level === undefined
       ? say("room.gift.star")
       : fill(say("room.gift.level"), { level: String(next.level) }),
     [
+      inside && fill(say("room.gift.inside"), { gift: sayGift(inside) }),
       <WhatIsMissing key="missing" next={next} />,
       done > 0 ? fill(say("room.gift.done"), { percent: sayPercent(done) }) : undefined,
     ],
     say(ways.rewards ? "room.gift.open" : "room.ruler.open"),
     ways.rewards ?? ways.growth,
   );
+  const hasThings = arrangement.chest.length + arrangement.placed.size > 0;
+  if (!hasThings) return words;
+  return { ...words, lead: { label: say("arrange.title"), go: startArranging }, also: words.lead };
 };
 
 const desk: Describe = ({ facts: { toRead, secondsLeft }, ways }, { say, fill, language }) => {
@@ -238,11 +264,10 @@ const leftWall: Describe = (_told, { say }) =>
 const rightWall: Describe = (_told, { say }) =>
   wordsOf(say("room.rightWall"), [say("room.rightWall.touch")]);
 
-const DESCRIBE: Readonly<Record<NearPlace, Describe>> = {
+const DESCRIBE: Readonly<Record<NearThing, Describe>> = {
   leftWall,
   rightWall,
   bookcase,
-  year,
   calendar,
   clock,
   window,
@@ -256,7 +281,6 @@ const DESCRIBE: Readonly<Record<NearPlace, Describe>> = {
 
 const NAMES = {
   bookcase: "room.bookcase",
-  year: "room.year",
   calendar: "room.calendar",
   clock: "room.clock",
   window: "room.window",
@@ -268,15 +292,15 @@ const NAMES = {
   bed: "room.bed",
   leftWall: "room.leftWall",
   rightWall: "room.rightWall",
-} as const satisfies Readonly<Record<NearPlace, string>>;
+} as const satisfies Readonly<Record<NearThing, string>>;
 
 /** Returns what a place says, and its name with its number for whoever does not see the picture. */
 export function useDescribe(told: Told): {
-  readonly describe: (place: NearPlace) => NearWords;
-  readonly nameOf: (place: NearPlace) => string;
+  readonly describe: (place: NearThing) => NearWords;
+  readonly nameOf: (place: NearThing) => string;
 } {
   const kit = useKit();
-  const describe = (place: NearPlace): NearWords => DESCRIBE[place](told, kit);
+  const describe = (place: NearThing): NearWords => DESCRIBE[place](told, kit);
   return {
     describe,
     nameOf: (place) => {

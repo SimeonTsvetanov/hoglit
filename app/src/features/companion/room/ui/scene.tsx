@@ -11,11 +11,18 @@ import { Picture } from "./drawings/picture.tsx";
 import { Shade } from "./drawings/shade.tsx";
 import { BeforeHedgehog, BehindHedgehog, Hedgehog } from "./floor.tsx";
 import { placeBy } from "./place-by.ts";
+import { Garland, type GiftsProps } from "./gifts-in-place.tsx";
 import { Spots } from "./spots.tsx";
+import type { Gifts } from "./use-gifts.ts";
 import type { RoomTime } from "./use-room-light.ts";
 import { LeftWall, RightWall } from "./walls.tsx";
 
 const ROOM = "0 0 390 844";
+
+interface PetButtonProps {
+  readonly label: string;
+  readonly onPet: () => void;
+}
 
 interface SceneProps {
   readonly view: RoomView;
@@ -23,17 +30,29 @@ interface SceneProps {
   readonly near: NearPlace | undefined;
   readonly facts: RoomFacts;
   readonly time: RoomTime;
+  readonly gifts: Gifts;
   readonly nameOf: (thing: Thing) => string;
   readonly onTouch: (place: NearPlace) => void;
   /** The hedgehog: how a screen reader calls it, how often it was petted, and what happens then. */
-  readonly pet: { readonly label: string; readonly count: number; readonly onPet: () => void };
+  readonly pet: PetButtonProps & { readonly count: number };
 }
 
 /** Draws the room. Whatever leads somewhere is a button. */
-export function Scene({ view, near, facts, time, nameOf, onTouch, pet }: SceneProps): ReactNode {
-  const { darkness, lamps, beam } = time.light;
+export function Scene({
+  view,
+  near,
+  facts,
+  time,
+  gifts,
+  nameOf,
+  onTouch,
+  pet,
+}: SceneProps): ReactNode {
+  const { darkness, beam } = time.light;
   const { x, y, scale } = view.room;
-  const wall = { view: view.wall, facts, time };
+  const { placed } = gifts.arrangement;
+  const wall = { view: view.wall, facts, time, placed };
+  const floor = { light: time.light, facts, placed };
   const isTurned = view.wall !== undefined;
   return (
     <div
@@ -50,7 +69,7 @@ export function Scene({ view, near, facts, time, nameOf, onTouch, pet }: ScenePr
       className="room-camera"
       data-turned={isTurned}
       // What can be tapped shows it. The one thing that is near has its words instead.
-      data-lights={near === undefined || isWall(near)}
+      data-lights={near === undefined || (near !== "arrange" && isWall(near))}
     >
       <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
         <Shade darkness={darkness}>
@@ -61,30 +80,43 @@ export function Scene({ view, near, facts, time, nameOf, onTouch, pet }: ScenePr
       <LeftWall {...wall} />
       <RightWall {...wall} />
       <div className="room-rest">
-        <BehindHedgehog darkness={darkness} facts={facts} />
+        <BehindHedgehog {...floor} />
         <Hedgehog age={ageOf(facts.growth.level)} mood={facts.day.mood} pets={pet.count} />
-        <BeforeHedgehog darkness={darkness} facts={facts} />
-        <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
-          <Picture of="string" />
-          <g opacity={lamps}>
-            <Picture of="lit" />
-          </g>
-        </svg>
+        <BeforeHedgehog {...floor} />
+        <Lights placed={placed} light={time.light} />
       </div>
       <Spots
         view={view.wall}
+        gifts={gifts}
+        isArranging={near === "arrange"}
         nameOf={nameOf}
         onTouch={onTouch}
         hasBed={facts.toHear !== undefined}
-        hedgehog={
-          <button
-            type="button"
-            className="room-spot room-spot--hedgehog"
-            aria-label={pet.label}
-            onClick={pet.onPet}
-          />
-        }
+        hedgehog={<PetButton {...pet} />}
       />
     </div>
+  );
+}
+
+function PetButton({ label, onPet }: PetButtonProps): ReactNode {
+  return (
+    <button
+      type="button"
+      className="room-spot room-spot--hedgehog"
+      aria-label={label}
+      onClick={onPet}
+    />
+  );
+}
+
+/** What is before everything else: the garland, and all that shines when it is dark. */
+function Lights(props: GiftsProps): ReactNode {
+  return (
+    <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
+      <Garland {...props} />
+      <g opacity={props.light.lamps}>
+        <Picture of="lit" />
+      </g>
+    </svg>
   );
 }

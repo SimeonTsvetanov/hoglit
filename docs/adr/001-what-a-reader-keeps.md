@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty-one kinds: nineteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-two kinds: twenty states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -49,6 +49,7 @@ the storage step.
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
+| `roomThing` | state | the permanent code of the gift, so it is unwrapped once | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
@@ -468,6 +469,19 @@ the history is deleted, and because of that it does not say when it was earned. 
 
 ```json reward
 { "id": "day-300", "version": 1, "isSeen": false }
+```
+
+### `roomThing`
+
+One for each gift that the reader has unwrapped. What the levels have given is worked out from the growth, so a gift without a
+record waits in its box. It says nothing about what was read or when, so it stays when the history is deleted.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| *`place`* | text, missing while it lies in the chest: the permanent name of a place in the room; an older app takes one that it does not know | the reader has put it there |
+
+```json roomThing
+{ "id": "mug", "version": 1, "place": "shelf-1" }
 ```
 
 ### The settings

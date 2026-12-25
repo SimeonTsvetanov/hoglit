@@ -5,6 +5,7 @@ import {
   COMPANION_NAME_ID,
   DAILY_GOAL,
   DAILY_GOAL_ID,
+  ROOM_THING,
   USUAL_GOAL,
 } from "@app/core/companion";
 import { createSubscribers, type Failure } from "@app/core/contracts";
@@ -24,6 +25,8 @@ export type CompanionView =
       readonly records: ReadingRecords;
       /** How many minutes a day the reader wants to read. */
       readonly goal: number;
+      /** The gifts that were unwrapped, by their code, each with the name of its place. `undefined` is the chest. */
+      readonly things: ReadonlyMap<string, string | undefined>;
       /** Why something is missing in the numbers. */
       readonly failure: Failure | undefined;
     };
@@ -75,16 +78,19 @@ export function createCompanionStore({ storage, today }: StoreParts): CompanionS
 }
 
 async function readView(storage: StoragePort, today: string): Promise<CompanionView> {
-  const [kept, name, goal] = await Promise.all([
+  const [kept, name, goal, things] = await Promise.all([
     readKeptReading(storage, today),
     storage.read(COMPANION_NAME, COMPANION_NAME_ID),
     storage.read(DAILY_GOAL, DAILY_GOAL_ID),
+    storage.list(ROOM_THING),
   ]);
   if (kept.state === "unreadable") return kept;
   return {
     ...kept,
     name: name.ok ? name.value?.name : undefined,
     goal: (goal.ok ? goal.value?.minutes : undefined) ?? USUAL_GOAL,
+    // One that cannot be read waits in its box again: unwrapping it repairs it.
+    things: new Map(things.ok ? things.value.records.map(({ id, place }) => [id, place]) : []),
   };
 }
 

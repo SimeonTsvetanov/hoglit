@@ -4,6 +4,7 @@ import {
   type Box,
   isWall,
   type NearPlace,
+  type NearThing,
   PLACE_OF,
   SEEN_OF_WALL,
   type Wall,
@@ -40,6 +41,8 @@ const MIDDLE = { x: 195, y: 400 };
 /** A page that is much lower than wide shows the middle of the room, larger than it would fit. */
 const LYING = { most: 480, width: 0.5, height: 0.8, middle: 440 };
 const AIR = 12;
+/** From the garland to the last thing on the floor: what the reader sees while the things are arranged. */
+const ALL_PLACES: Box = { x: 0, y: 56, width: 390, height: 656 };
 /** So much of the bare wall may be seen beside what hangs on it, in the units of the wall. */
 const BESIDE = 30;
 
@@ -81,6 +84,7 @@ export function viewRoom(sizes: RoomSizes, near: NearPlace | undefined): RoomVie
   const room = placeRoom(sizes);
   if (near === undefined) return { room, wall: undefined };
   const free = freePart(sizes);
+  if (near === "arrange") return { room: placeAll(free, room.scale), wall: undefined };
   const wall = wallOf(near);
   if (wall === undefined) {
     return isWall(near)
@@ -100,6 +104,12 @@ export function viewRoom(sizes: RoomSizes, near: NearPlace | undefined): RoomVie
   };
 }
 
+/** Shows the whole room in the free part, never larger than it was. */
+function placeAll(free: Box, scale: number): Placing {
+  const fits = Math.min(free.width / ALL_PLACES.width, (free.height - AIR) / ALL_PLACES.height);
+  return centre(ALL_PLACES, free, Math.min(scale, fits));
+}
+
 /** Puts something from the floor into the free part, about twice as large. */
 function placeNear(thing: Box, free: Box, scale: number): Placing {
   const largest = Math.min(
@@ -114,7 +124,7 @@ function placeNear(thing: Box, free: Box, scale: number): Placing {
   return centre({ x, y, width: 0, height: 0 }, free, near);
 }
 
-function placeWall(wall: Wall, near: NearPlace, free: Box): Placing {
+function placeWall(wall: Wall, near: NearThing, free: Box): Placing {
   const seen = SEEN_OF_WALL[wall];
   const whole = Math.min(free.width / seen.width, free.height / seen.height, 2.2);
   if (isWall(near)) return centre(seen, free, whole);

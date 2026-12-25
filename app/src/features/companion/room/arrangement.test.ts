@@ -1,0 +1,97 @@
+// Where every gift of the hedgehog is, and what moves when one of them does.
+import { GIFTS, holdingOf } from "@app/core/companion";
+import { describe, expect, it } from "vitest";
+import { arrange, type KeptThings, movesFor, placeOfGift } from "./arrangement.ts";
+import { fits, GIFT_PLACE_NAMES, spotOf } from "./gift-places.ts";
+
+/** Level 5 has given the boat picture, the mug, the tulip and the lights. */
+const things = (...kept: readonly (readonly [string, string?])[]): KeptThings =>
+  new Map(kept.map(([code, place]) => [code, place]));
+
+describe("the room of a hedgehog at level 5", () => {
+  it("has all four gifts waiting, the first one first", () => {
+    const all = ["boat-picture", "mug", "tulip", "lights"];
+    expect(arrange(5, things())).toEqual({ waiting: all, chest: [], placed: new Map() });
+  });
+
+  it("shows what was put somewhere and keeps the rest in the chest", () => {
+    const room = arrange(5, things(["mug", "desk"], ["tulip"]));
+    expect(room.waiting).toEqual(["boat-picture", "lights"]);
+    expect(room.chest).toEqual(["tulip"]);
+    expect(placeOfGift(room, "mug")).toBe("desk");
+    expect(placeOfGift(room, "tulip")).toBeUndefined();
+  });
+
+  it("loses nothing that it cannot place", () => {
+    const { chest, placed } = arrange(
+      5,
+      // A place of a newer version, a mug on a nail, and a thing that this version has never heard of.
+      things(["tulip", "attic-1"], ["mug", "left-wall-1"], ["flying-carpet", "floor"]),
+    );
+    expect(chest).toEqual(["mug", "tulip"]);
+    expect(placed.size).toBe(0);
+  });
+
+  it("shows the later gift where two devices have put two into one place", () => {
+    const { chest, placed } = arrange(5, things(["tulip", "desk"], ["mug", "desk"]));
+    expect(placed.get("desk")).toBe("tulip");
+    expect(chest).toEqual(["mug"]);
+  });
+
+  it("still has a gift that was unwrapped at a higher level on another device", () => {
+    expect(arrange(1, things(["crown"])).chest).toEqual(["crown"]);
+  });
+});
+
+describe("moving a thing", () => {
+  const room = arrange(5, things(["mug", "desk"], ["tulip", "sill"], ["boat-picture", "shelf-1"]));
+
+  it("to a free place changes nothing else", () => {
+    expect(movesFor(room, "mug", "floor")).toEqual([{ code: "mug", place: "floor" }]);
+    expect(movesFor(room, "mug", undefined)).toEqual([{ code: "mug", place: undefined }]);
+  });
+
+  it("to a taken place lets the two change places", () => {
+    expect(movesFor(room, "mug", "sill")).toEqual([
+      { code: "tulip", place: "desk" },
+      { code: "mug", place: "sill" },
+    ]);
+  });
+
+  it("puts the other into the chest where it does not fit", () => {
+    const wall = arrange(5, things(["boat-picture", "left-wall-1"], ["mug", "desk"]));
+    expect(movesFor(wall, "boat-picture", "desk")).toEqual([
+      { code: "mug", place: undefined },
+      { code: "boat-picture", place: "desk" },
+    ]);
+  });
+
+  it("to the place where it is keeps it there", () => {
+    expect(movesFor(room, "mug", "desk")).toEqual([{ code: "mug", place: "desk" }]);
+  });
+});
+
+describe("the places", () => {
+  it("have at least two for everything that stands or hangs, and one for garlands", () => {
+    const placesFor = (code: (typeof GIFTS)[number]["code"]): number =>
+      GIFT_PLACE_NAMES.filter((place) => fits(code, place)).length;
+    for (const { code } of GIFTS) {
+      expect(placesFor(code)).toBeGreaterThanOrEqual(holdingOf(code) === "garland" ? 1 : 2);
+    }
+  });
+
+  it("do not lie over one another", () => {
+    const boxes = GIFT_PLACE_NAMES.map(spotOf);
+    const overlap = boxes.flatMap((one, index) =>
+      boxes.slice(index + 1).filter(({ on, box }) => {
+        const isApart =
+          one.box.x + one.box.width <= box.x ||
+          box.x + box.width <= one.box.x ||
+          one.box.y + one.box.height <= box.y ||
+          box.y + box.height <= one.box.y;
+        return on === one.on && !isApart;
+      }),
+    );
+    expect(overlap).toEqual([]);
+  });
+});

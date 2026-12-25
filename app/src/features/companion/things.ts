@@ -1,0 +1,37 @@
+// The things of the room: how it is kept that a gift was unwrapped, and where it is.
+import { type GiftCode, ROOM_THING } from "@app/core/companion";
+import type { Failure, ModuleContext } from "@app/core/contracts";
+import { saveChoice, storagePort } from "@app/platform/storage";
+import { tellCompanions } from "./companion-store.ts";
+
+/** A thing, and the name of its place. `undefined` is the chest. */
+interface ThingToKeep {
+  readonly code: GiftCode;
+  readonly place: string | undefined;
+}
+
+/**
+ * Keeps where these things are, one after the other, and draws the room anew.
+ *
+ * @param context - The context of `feature.companion`.
+ * @returns Why one of them was not kept, or nothing. Those before it are kept, and no thing is lost by that.
+ */
+export async function keepThings(
+  context: ModuleContext,
+  things: readonly ThingToKeep[],
+): Promise<Failure | undefined> {
+  const storage = context.bodyOf(storagePort);
+  let failure: Failure | undefined;
+  for (const { code, place } of things) {
+    const saved = await saveChoice(storage, {
+      kind: ROOM_THING,
+      id: code,
+      fields: () => ({ place }),
+    });
+    if (saved.ok) continue;
+    failure = saved.error;
+    break;
+  }
+  await tellCompanions();
+  return failure;
+}

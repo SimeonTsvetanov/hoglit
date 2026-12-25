@@ -1,26 +1,8 @@
-// The books that the shelf puts into the room: the covers on the board of the year, and the spines in the bookcase.
+// The books that the shelf puts into the room: the spines in the bookcase.
 import type { ReactNode } from "react";
-import { BOARDS, BOOKS_PER_BOARD, coversOf, type Spine } from "../../bookcase.ts";
+import { BOARDS, BOOKS_PER_BOARD, type Spine } from "../../bookcase.ts";
 import { ROOM_COLOURS } from "../../room-colours.ts";
 import { Picture } from "./picture.tsx";
-
-const COVERS_PER_ROW = 7;
-
-/** Draws one small cover for every book that was finished this year. */
-export function YearCovers({ finished }: { readonly finished: number }): ReactNode {
-  return coversOf(finished).map((colour, index) => {
-    const x = 150 + (index % COVERS_PER_ROW) * 11.4;
-    const y = 57 + Math.floor(index / COVERS_PER_ROW) * 16.5;
-    return (
-      <g key={x + y * 400} transform={`translate(${String(x)} ${String(y)})`}>
-        <rect x=".8" y="1" width="9.4" height="14" rx="1" fill={ROOM_COLOURS.shadow} />
-        <rect width="9.4" height="14" rx="1" fill={colour} />
-        <path d="M1.2 0v14" stroke={ROOM_COLOURS.light} strokeWidth=".9" opacity=".45" />
-        <circle cx="5.6" cy="5.4" r="2.1" fill={ROOM_COLOURS.paper} opacity=".75" />
-      </g>
-    );
-  });
-}
 
 /** Fills the bookcase. Boards that are still empty hold a few small things. */
 export function Spines({ spines }: { readonly spines: readonly Spine[] }): ReactNode {

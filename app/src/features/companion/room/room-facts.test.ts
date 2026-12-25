@@ -4,7 +4,7 @@ import type { Book } from "@app/core/library";
 import type { ReadingRecords } from "@app/core/metrics";
 import { describe, expect, it } from "vitest";
 import { type MadeUpReading, recordsOf } from "../test/made-up-reading.ts";
-import { coversOf, spinesOf } from "./bookcase.ts";
+import { spinesOf } from "./bookcase.ts";
 import { gatherFacts } from "./room-facts.ts";
 
 const bookOf = (id: string, own: Partial<Book> = {}): Stored<Book> => ({
@@ -103,11 +103,5 @@ describe("the bookcase", () => {
     expect(spines).toHaveLength(45);
     expect(spines[0]?.id).toBe("b5");
     expect(new Set(spines.map(({ y, height }) => y + height)).size).toBe(5);
-  });
-
-  it("the board of the year has room for 21 covers", () => {
-    expect([coversOf(0), coversOf(4), coversOf(40)].map(({ length }) => length)).toEqual([
-      0, 4, 21,
-    ]);
   });
 });

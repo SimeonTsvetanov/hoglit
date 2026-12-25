@@ -4,6 +4,8 @@ import {
   ageOf,
   AGES,
   daysOfLevels,
+  type GiftCode,
+  giftOfLevel,
   growthOf,
   LAST_LEVEL,
   levelOf,
@@ -17,6 +19,8 @@ export interface TrailStep {
   readonly level: number;
   /** The age that begins here. */
   readonly begins: Age | undefined;
+  /** What it gives. Missing for the first level and for one far away: that is a surprise. */
+  readonly gift: GiftCode | undefined;
   readonly way:
     | {
         readonly is: "behind";
@@ -51,6 +55,11 @@ export function listSteps(records: ReadingRecords): readonly TrailStep[] {
   };
   return Array.from({ length: LAST_LEVEL }, (_, index) => {
     const level = LAST_LEVEL - index;
-    return { level, begins: isBeginning(level) ? ageOf(level) : undefined, way: wayTo(level) };
+    return {
+      level,
+      begins: isBeginning(level) ? ageOf(level) : undefined,
+      gift: level <= now + LEVELS_IN_SIGHT ? giftOfLevel(level) : undefined,
+      way: wayTo(level),
+    };
   });
 }

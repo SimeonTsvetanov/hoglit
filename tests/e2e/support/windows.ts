@@ -19,6 +19,9 @@ const flat = (width: number, height: number): WindowShape => ({
   posture: "flat",
 });
 
+/** The smallest phone that the app is made for. */
+export const SMALL_PHONE: WindowShape = flat(320, 568);
+
 /** An upright phone: one page. */
 export const PHONE: WindowShape = flat(390, 844);
 
@@ -40,7 +43,7 @@ export const FOLD_ON_TABLE: WindowShape = {
 
 /** The windows in which every screen is checked. A new one is a new line. */
 export const TEST_WINDOWS: readonly TestWindow[] = [
-  { name: "smallest phone", shape: flat(320, 568), pageCount: 1 },
+  { name: "smallest phone", shape: SMALL_PHONE, pageCount: 1 },
   { name: "phone", shape: PHONE, pageCount: 1 },
   { name: "large phone", shape: flat(430, 932), pageCount: 1 },
   { name: "open Fold", shape: OPEN_FOLD, pageCount: 2 },

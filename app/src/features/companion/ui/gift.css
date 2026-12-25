@@ -1,0 +1,9 @@
+/* A gift beside words (gift.tsx). */
+@layer components {
+  .gift-icon {
+    display: block;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "roomThing": [
+    { "id": "mug", "version": 23, "place": "shelf-1" },
+    { "id": "tulip", "version": 23 }
+  ]
+}

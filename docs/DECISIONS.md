@@ -2033,3 +2033,25 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-25 · **The bars of the reader lie over the page** and cover its first line for as long as they are shown. · Since the page leaves 24 px
   free above the text and not 48 (one page fills an open Fold), a bar that a finger can hit no longer fits there. The words would have
   to move, which is worse: a tap brings the bars and a tap takes them away. The old test was green only while the bar was still sliding in.
+- 2026-12-25 · **The rules of the companion follow pets that work** (Moni: imitate something proven and change it into our style, not
+  something of our own that has to be redone). The model is Finch, the largest pet of this kind; each rule with where it comes from:
+  | Rule of Hoglit | Taken from |
+  |---|---|
+  | It grows by days: twenty minutes with a book are one step, once a day | Finch: a bird grows by days with an adventure (finch.fandom.com/wiki/Stages_of_Growth) |
+  | Six ages, from levels 1, 8, 16, 30, 55 and 100: the first change after about a week, the second after about five | Finch changes on days 7, 15, 20, 25 and 67. Ours go on for years, as Moni wants a hundred slow levels |
+  | It never dies and never falls back; a missed day costs nothing | Finch; dying has nearly gone from digital pets (wellcomecollection.org/stories/digital-pets), and the makers of Petz advised against it |
+  | It is hungry after two empty days, asleep after a week, and awake with the next book | Tamagotchi sleeps and calls; without its punishment |
+  | There is no new beginning: nothing can go wrong that would need one | follows from the two rows above |
+  | Every level gives one thing for the room, the next is always named, and the reader arranges the room | Focus Friend and the house of Finch; what readers of Focus Friend miss is to know what comes next |
+  | With every step the boat brings a find | Finch comes back from each adventure with something. This replaces "every third step" |
+  | New things with the seasons and visitors | the monthly events of Finch, the visitors of Neko Atsume: so that the room never runs out |
+  · Not taken: shops, a currency for things and paid chests (R5, L10); streaks that can be lost; insistent notifications. What is known of
+  numbers is thin: estimates by third parties for Finch, a wager of Duolingo (+14 % on day 7); nobody has published an experiment for pets alone.
+- 2026-12-25 · **The room is the reader's to arrange** (0.10). (1) 50 gifts for levels 2 to 51 (`GIFTS`); codes and order are locked in
+  `released-gifts.json`. The list grows at its end, before anybody gets there: level 51 takes about a year and a half of daily reading.
+  (2) What a level gives is worked out; stored is only what was unwrapped and where it is (`roomThing`, storage step 23). It stays when the
+  history is deleted. (3) A tap takes a thing and a tap puts it down, in place of S-058's dragging: it works with a keyboard and a
+  screen reader too, and a finger does not cover what it moves. Two things change places. (4) 16 places, each for what stands, hangs
+  or goes along the ceiling. (5) The year board gave way to a wall shelf: no reader asked for it, and the calendar leads to the year. The
+  plant, the mug, the boat picture and the lights that hung there for everybody are gifts now. (6) The texts of the room load with it:
+  the first visit would else have weighed 375.6 of its 375 KB.

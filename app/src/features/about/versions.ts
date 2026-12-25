@@ -20,14 +20,18 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Your hedgehog grows by days: twenty minutes with a book are one step. Shorter days are added up, and no level is lost.",
-      "A footprint on the bar shows where today's step is made.",
-      "A lighthouse stands in the room. It gets a floor for every step of the month, and shines once today's is made.",
+      "Every level brings a gift for the room: 50 of them, from a red mug to a lamp full of stars. What the levels so far have earned is waiting.",
+      "Arrange the room as you like. Tap a thing, then a shining place; what you do not want to see lies in the chest.",
+      "The growth trail names the next gifts, so you always know what comes.",
+      "Your hedgehog changes sooner: at levels 8, 16, 30 and 55.",
+      "A shelf hangs where the board of the year was. The finished books of the year are behind the calendar.",
     ],
     bg: [
-      "Таралежът вече расте с дните: двадесет минути с книга са една стъпка. По-късите дни се събират, а нивото не пада.",
-      "Стъпчица на лентата показва кога е направена днешната стъпка.",
-      "В стаята има фар. Вдига се с етаж за всяка стъпка през месеца и светва, щом днешната е направена.",
+      "Всяко ниво носи подарък за стаята: 50 са, от червена чаша до лампа със звезди. Спечеленото досега вече чака.",
+      "Подреди стаята, както искаш. Докосни нещо, после светещо място; каквото не искаш да се вижда, стои в сандъка.",
+      "Пътят на растежа казва кои са следващите подаръци, за да знаеш какво идва.",
+      "Таралежът се променя по-рано: на нива 8, 16, 30 и 55.",
+      "На мястото на таблото на годината има полица. Дочетените книги през годината са зад календара.",
     ],
   },
 };
@@ -35,6 +39,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.9",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Your hedgehog grows by days: twenty minutes with a book are one step. Shorter days are added up, and no level is lost.",
+        "A footprint on the bar shows where today's step is made.",
+        "A lighthouse stands in the room. It gets a floor for every step of the month, and shines once today's is made.",
+      ],
+      bg: [
+        "Таралежът вече расте с дните: двадесет минути с книга са една стъпка. По-късите дни се събират, а нивото не пада.",
+        "Стъпчица на лентата показва кога е направена днешната стъпка.",
+        "В стаята има фар. Вдига се с етаж за всяка стъпка през месеца и светва, щом днешната е направена.",
+      ],
+    },
+  },
   {
     number: "0.8",
     day: "2026-12-25",

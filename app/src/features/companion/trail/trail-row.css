@@ -62,6 +62,25 @@
     }
   }
 
+  .companion-step-gift {
+    color: var(--look-ink);
+    font-weight: 600;
+  }
+
+  /* What the level gives, and the hedgehog where it is or changes. */
+  .companion-step-pictures {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+
+    /* Beside each other they would leave no room for the words. */
+    @container page (width < 480px) {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+
   /* 304 wide and 376 high. */
   .companion-step-picture {
     inline-size: min(5rem, 22cqi);
@@ -80,7 +99,7 @@
 
   .companion-step--behind,
   .companion-step--here {
-    & svg {
+    & > .companion-step-line > svg {
       stroke: var(--look-day);
       stroke-linecap: round; /* closes the joints between the rows */
     }

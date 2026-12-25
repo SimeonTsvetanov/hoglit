@@ -7,6 +7,7 @@ import {
   EARLIER_GROWTH_ID,
   type Growth,
   NO_GROWTH,
+  ROOM_THING,
 } from "@app/core/companion";
 import { assertRefused, listWrongValues, putInto } from "@app/core/contracts/kit";
 import { describe, expect, it } from "vitest";
@@ -56,5 +57,22 @@ describe("the kind dailyGoal", () => {
 
   it.each([0, -5, 7.5, "45"])("refuses %j", (minutes) => {
     assertRefused(DAILY_GOAL, { ...chosen, minutes }, "minutes");
+  });
+});
+
+describe("the kind roomThing", () => {
+  const mug = { id: "mug", version: ROOM_THING.version, place: "shelf-1" };
+
+  it("holds a place, or none for a thing in the chest", () => {
+    expect(ROOM_THING.check(mug)).toMatchObject({ ok: true, value: mug });
+    expect(ROOM_THING.check({ id: "mug", version: ROOM_THING.version }).ok).toBe(true);
+  });
+
+  it("takes a place that only a newer version knows", () => {
+    expect(ROOM_THING.check({ ...mug, place: "attic-3" }).ok).toBe(true);
+  });
+
+  it.each(["", 7, null])("refuses the place %j", (place) => {
+    assertRefused(ROOM_THING, { ...mug, place }, "place");
   });
 });

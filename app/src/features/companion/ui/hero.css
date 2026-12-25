@@ -54,6 +54,21 @@
     font-weight: 800;
   }
 
+  /* A gift waits in the room. */
+  .companion-hero-gift {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 800;
+
+    & > svg {
+      flex: none;
+      inline-size: 1.15em;
+      block-size: 1.15em;
+      fill: currentcolor;
+    }
+  }
+
   /* On the shelf its name is the title. The words on the left, the boat on the right, as high as they are, down to the front
      wave. */
   .companion-hero[data-place="shelf"] {

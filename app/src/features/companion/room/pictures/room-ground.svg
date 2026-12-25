@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1005 0 2400 1800">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1605 0 3600 2400">
 <defs>
 <radialGradient id="room-floor" gradientUnits="userSpaceOnUse" cx="205" cy="620" r="520">
 <stop offset="0" stop-color="#EFB688"/>
@@ -10,9 +10,9 @@
 <path d="M60 14h34M86 47h46M96 76h40M30 110h38M120 143h30M24 24h22M10 52h30M118 90h28M84 120h24M40 150h36" stroke="#C88253" opacity=".5"/>
 </pattern>
 </defs>
-<path d="M-1005 1092.8L195 400L1395 1092.8V1800H-1005Z" fill="url(#room-floor)"/>
-<path d="M-1005 1092.8L195 400L1395 1092.8V1800H-1005Z" fill="url(#room-boards)"/>
-<path d="M-1005 1092.8L195 400L1395 1092.8V1126.8L195 434L-1005 1126.8Z" fill="#9A4F2A" opacity=".12"/>
-<path d="M-1005 742.8L195 50V64.6L-1005 757.4Z" fill="#FFF3DE"/>
-<path d="M195 50L1395 742.8V757.4L195 64.6Z" fill="#F2DDC2"/>
+<path d="M-1605 1439.2L195 400L1995 1439.2V2400H-1605Z" fill="url(#room-floor)"/>
+<path d="M-1605 1439.2L195 400L1995 1439.2V2400H-1605Z" fill="url(#room-boards)"/>
+<path d="M-1605 1439.2L195 400L1995 1439.2V1473.2L195 434L-1605 1473.2Z" fill="#9A4F2A" opacity=".12"/>
+<path d="M-1605 1089.2L195 50V64.6L-1605 1103.8Z" fill="#FFF3DE"/>
+<path d="M195 50L1995 1089.2V1103.8L195 64.6Z" fill="#F2DDC2"/>
 </svg>

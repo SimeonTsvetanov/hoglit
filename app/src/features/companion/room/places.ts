@@ -9,7 +9,6 @@ export type Wall = (typeof WALLS)[number];
 /** The things that lead somewhere, in the order in which a screen reader meets them. */
 export const THINGS = [
   "bookcase",
-  "year",
   "calendar",
   "clock",
   "window",
@@ -23,8 +22,11 @@ export const THINGS = [
 /** Something in the room that has a function. */
 export type Thing = (typeof THINGS)[number];
 
-/** What can come near: a wall with all that hangs on it, or one thing. */
-export type NearPlace = Wall | Thing;
+/** What can come near and has something to say: a wall with all that hangs on it, or one thing. */
+export type NearThing = Wall | Thing;
+
+/** What the reader is occupied with: something near, or the whole room while its things are arranged. */
+export type NearPlace = NearThing | "arrange";
 
 /** A part of a drawing. */
 export interface Box {
@@ -48,7 +50,6 @@ const light = (x: number, y: number): PlaceOfThing["light"] => ({ x, y });
 /** Where each thing stands, and how much of the picture answers a tap. */
 export const PLACE_OF: Readonly<Record<Thing, PlaceOfThing>> = {
   bookcase: { on: "leftWall", box: box(136, 140, 108, 196), light: light(54, 63) },
-  year: { on: "leftWall", box: box(136, 28, 106, 92), light: light(53, 52) },
   calendar: { on: "leftWall", box: box(244, 64, 96, 100), light: light(83, 15) },
   clock: { on: "rightWall", box: box(10, 64, 72, 74), light: light(58, 60) },
   window: { on: "rightWall", box: box(84, 70, 95, 150), light: light(46, 100) },
@@ -71,7 +72,7 @@ export const isWall = (place: NearPlace): place is Wall =>
   place === "leftWall" || place === "rightWall";
 
 /** Returns the wall on which a place is, or `undefined` for what stands on the floor. */
-export function wallOf(place: NearPlace): Wall | undefined {
+export function wallOf(place: NearThing): Wall | undefined {
   if (isWall(place)) return place;
   const { on } = PLACE_OF[place];
   return on === "floor" ? undefined : on;

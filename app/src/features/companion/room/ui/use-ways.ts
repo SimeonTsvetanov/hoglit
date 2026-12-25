@@ -16,14 +16,12 @@ export interface Ways {
   readonly isBeside: boolean;
   readonly shelf: () => void;
   readonly month: Way;
-  readonly year: Way;
   readonly growth: Way;
   readonly rewards: Way;
   readonly read: ((bookId: string) => void) | undefined;
   readonly listen: ((bookId: string) => void) | undefined;
 }
 
-/** The month and the year are two parts of one screen. */
 const MONTH: ScreenName = "main.stats";
 const GROWTH: ScreenName = "main.growth";
 const REWARDS: ScreenName = "main.rewards";
@@ -55,7 +53,6 @@ export function useWays(): Ways {
       closeScreen("companion.home");
     },
     month: hasMonth ? wayTo(MONTH) : undefined,
-    year: hasMonth ? wayTo(MONTH) : undefined,
     growth: hasGrowth ? wayTo(GROWTH) : undefined,
     rewards: hasRewards ? wayTo(REWARDS) : undefined,
     read: hasReader && canOpenTexts ? wayInto("full.reader") : undefined,

@@ -28,3 +28,11 @@ it("has no day for a level whose history was deleted", () => {
   expect(steps.find(({ level }) => level === 11)?.way).toEqual({ is: "here" });
   expect(steps.find(({ level }) => level === 10)?.way).toEqual({ is: "behind", day: undefined });
 });
+
+it("names the gift of every level so far and of the next five, and keeps the others a surprise", () => {
+  const here = twoDays.find(({ way }) => way.is === "here")?.level ?? 0;
+  expect(at(1)?.gift).toBeUndefined();
+  expect(at(2)?.gift).toBe("boat-picture");
+  expect(at(here + 5)?.gift).toBeDefined();
+  expect(at(here + 6)?.gift).toBeUndefined();
+});

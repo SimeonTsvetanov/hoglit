@@ -1,6 +1,6 @@
 // The hedgehog where the reader meets it first: in its boat on the water of the shelf, and on top of the menu. It is what the app
 // is about, so it is no button among others: it is large, says how it is, and a tap leads to it.
-import { ageOf, growthOf, levelOf } from "@app/core/companion";
+import { ageOf, giftsUpTo, growthOf, levelOf } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { closeScreen, openScreen, type PartProps } from "../../../shell/layers/index.ts";
 import { Icon } from "../../../shell/look/index.ts";
@@ -77,11 +77,12 @@ interface ShownProps extends Pick<HeroProps, "place"> {
   readonly view: Extract<ReturnType<typeof useCompanion>, { state: "read" }>;
 }
 
-function Shown({ view: { name, records, goal }, place }: ShownProps): ReactNode {
+function Shown({ view: { name, records, goal, things }, place }: ShownProps): ReactNode {
   const say = useWords(companionWords);
   // Without the way to the next level: the shelf does not say it, and the first visit is light.
   const level = levelOf(growthOf(records.sessions, records.earlierGrowth));
   const today = todayOf(records, goal);
+  const hasGift = giftsUpTo(level).some((code) => !things.has(code));
   const feels = useMoodWords(today);
   const shown = { name: name ?? say("screen.title"), level: String(level) };
   return (
@@ -109,8 +110,22 @@ function Shown({ view: { name, records, goal }, place }: ShownProps): ReactNode 
         )}
         <span className="companion-hero-level">{fillText(say("growth.level"), shown)}</span>
         <DayBar today={today} saysToday={place === "shelf"} />
+        {hasGift && (
+          <span className="companion-hero-gift">
+            <Present /> {say("hero.gift")}
+          </span>
+        )}
         {place === "menu" && <span>{feels}</span>}
       </span>
     </button>
+  );
+}
+
+/** A box with a bow, as the one in the room that holds the gift. */
+function Present(): ReactNode {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 8h12v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5zM1.200 4.5h13.600v2.700H1.200zM8 4.200C4 4.5 3.600.8 5.700.9 7.200 1 8 4.200 8 4.200S8.800 1 10.300.9C12.400.8 12 4.5 8 4.200z" />
+    </svg>
   );
 }

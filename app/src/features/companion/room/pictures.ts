@@ -1,22 +1,28 @@
 // The fixed parts of the room, each a picture of its own, and where each lies: on the walls in the units of the wall, else on
 // the picture of 390 by 844. What the reading changes is drawn over them.
+import type { GiftCode } from "@app/core/companion";
+import autumnLeaves from "./pictures/room-autumn-leaves.svg";
 import basket from "./pictures/room-basket.svg";
 import behind from "./pictures/room-behind.svg";
 import bookcase from "./pictures/room-bookcase.svg";
 import closedBook from "./pictures/room-closed-book.svg";
+import flags from "./pictures/room-flags.svg";
 import front from "./pictures/room-front.svg";
+import gifts from "./pictures/room-gifts.svg";
 import globe from "./pictures/room-globe.svg";
 import ground from "./pictures/room-ground.svg";
 import lamps from "./pictures/room-lamps.svg";
 import leftBeyond from "./pictures/room-left-beyond.svg";
 import leftFurther from "./pictures/room-left-further.svg";
 import leftWall from "./pictures/room-left-wall.svg";
+import lights from "./pictures/room-lights.svg";
+import lightsLit from "./pictures/room-lights-lit.svg";
 import lit from "./pictures/room-lit.svg";
 import openBook from "./pictures/room-open-book.svg";
+import paperStars from "./pictures/room-paper-stars.svg";
 import rightBeyond from "./pictures/room-right-beyond.svg";
 import rightFurther from "./pictures/room-right-further.svg";
 import rightWall from "./pictures/room-right-wall.svg";
-import string from "./pictures/room-string.svg";
 import teapot from "./pictures/room-teapot.svg";
 import wallGlow from "./pictures/room-wall-glow.svg";
 import window from "./pictures/room-window.svg";
@@ -47,21 +53,25 @@ const aroundWall = (src: string): PlacedPicture => placed(src, -400, -300, 1152,
 
 /** Every fixed part of the room by its name, with its place. */
 export const PICTURES = {
-  /** The floor and the upper edge of the walls, as far as the widest page shows them. */
-  ground: placed(ground, -1005, 0, 2400, 1800),
+  /** The floor and the upper edge of the walls, as far as the widest page shows them while the room is small. */
+  ground: placed(ground, -1605, 0, 3600, 2400),
   behind: inRoom(behind),
   openBook: inRoom(openBook),
   closedBook: inRoom(closedBook),
   lamps: inRoom(lamps),
   front: inRoom(front),
-  string: inRoom(string),
+  lights: inRoom(lights),
+  lightsLit: inRoom(lightsLit),
+  flags: inRoom(flags),
+  paperStars: inRoom(paperStars),
+  autumnLeaves: inRoom(autumnLeaves),
   /** All that shines when it is dark. */
   lit: inRoom(lit),
   leftWall: onWall(leftWall),
   rightWall: onWall(rightWall),
   /** The wall where it goes on to the side of a wide page. */
-  leftFurther: placed(leftFurther, -1048, 0, 1049, 336),
-  rightFurther: placed(rightFurther, 351, 0, 1049, 336),
+  leftFurther: placed(leftFurther, -1741, 0, 1742, 336),
+  rightFurther: placed(rightFurther, 351, 0, 1742, 336),
   leftBeyond: aroundWall(leftBeyond),
   rightBeyond: aroundWall(rightBeyond),
   /** The light of the lamps on a wall. */
@@ -73,3 +83,24 @@ export const PICTURES = {
   teapot: placed(teapot, 141, 257.2, 98, 38),
   basket: placed(basket, 141, 294.4, 98, 38),
 } as const satisfies Readonly<Record<string, PlacedPicture>>;
+
+/** The file with every gift of the levels, each under its code. A garland is there too, as small as it lies in the chest. */
+export const GIFT_PICTURES: string = gifts;
+
+/** The pictures of one garland. */
+export interface GarlandPictures {
+  readonly picture: keyof typeof PICTURES;
+  /** What shines of it when the lamps are lit. */
+  readonly lit?: keyof typeof PICTURES;
+}
+
+/** The garlands as they go along the ceiling. */
+export const GARLANDS = {
+  lights: { picture: "lights", lit: "lightsLit" },
+  flags: { picture: "flags" },
+  "paper-stars": { picture: "paperStars" },
+  "autumn-leaves": { picture: "autumnLeaves" },
+} as const satisfies Readonly<Partial<Record<GiftCode, GarlandPictures>>>;
+
+/** Tells a garland from other gifts. */
+export const isGarland = (code: GiftCode): code is keyof typeof GARLANDS => code in GARLANDS;

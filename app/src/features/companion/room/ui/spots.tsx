@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { RoomView } from "../camera.ts";
 import { type NearPlace, PLACE_OF, type Thing, THINGS } from "../places.ts";
 import { placeBy } from "./place-by.ts";
+import { PlaceButtons } from "./place-buttons.tsx";
+import type { Gifts } from "./use-gifts.ts";
 import { OnWall } from "./wall.tsx";
 
 interface SpotProps {
@@ -14,6 +16,9 @@ interface SpotProps {
 
 interface SpotsProps extends SpotProps {
   readonly view: RoomView["wall"];
+  readonly gifts: Gifts;
+  /** While the room is arranged, only the places of the gifts answer. */
+  readonly isArranging: boolean;
   /** Whether the bed leads anywhere: without an audiobook it is only a bed. */
   readonly hasBed: boolean;
   /** The button over the hedgehog. */
@@ -21,29 +26,32 @@ interface SpotsProps extends SpotProps {
 }
 
 /** Lays the buttons over the things of the room. */
-export function Spots({ view, hasBed, hedgehog, ...spot }: SpotsProps): ReactNode {
-  const { onTouch } = spot;
+export function Spots(props: SpotsProps): ReactNode {
+  const { view, gifts, isArranging, hasBed, hedgehog, nameOf, onTouch } = props;
+  const spot = (thing: Thing): ReactNode =>
+    !isArranging && <Spot thing={thing} nameOf={nameOf} onTouch={onTouch} />;
+  const wall = isArranging ? { view } : { view, onTouch };
   return (
     <>
-      <OnWall wall="leftWall" view={view} onTouch={onTouch}>
-        <Spot thing="year" {...spot} />
-        <Spot thing="calendar" {...spot} />
-        <div className="room-bookcase">
-          <Spot thing="bookcase" {...spot} />
-        </div>
+      <OnWall wall="leftWall" {...wall}>
+        {spot("calendar")}
+        <div className="room-bookcase">{spot("bookcase")}</div>
+        <PlaceButtons gifts={gifts} on="leftWall" />
       </OnWall>
-      <OnWall wall="rightWall" view={view} onTouch={onTouch}>
-        <Spot thing="clock" {...spot} />
-        <Spot thing="window" {...spot} />
-        <Spot thing="ruler" {...spot} />
+      <OnWall wall="rightWall" {...wall}>
+        {spot("clock")}
+        {spot("window")}
+        {spot("ruler")}
+        <PlaceButtons gifts={gifts} on="rightWall" />
       </OnWall>
       <div className="room-rest" inert={view !== undefined}>
-        <Spot thing="desk" {...spot} />
-        <Spot thing="gift" {...spot} />
-        {hedgehog}
-        <Spot thing="gramophone" {...spot} />
-        <Spot thing="lighthouse" {...spot} />
-        {hasBed && <Spot thing="bed" {...spot} />}
+        {spot("desk")}
+        {spot("gift")}
+        {!isArranging && hedgehog}
+        {spot("gramophone")}
+        {spot("lighthouse")}
+        {hasBed && spot("bed")}
+        <PlaceButtons gifts={gifts} on="floor" />
       </div>
     </>
   );

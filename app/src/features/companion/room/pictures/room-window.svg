@@ -5,8 +5,4 @@
 <path d="M71 207H197V217H71Z" fill="#C97A48"/>
 <path d="M71 207H197V209H71Z" fill="#E9AC7A"/>
 <path d="M71 217H197V220H71Z" fill="#7A3A20" opacity=".3"/>
-<path d="M168 207l-2-10h13l-2 10Z" fill="#F0592C"/>
-<path d="M172.5 197q-7-4-6-10q6 2 6 9q0-9 5-11q3 6-4 12Z" fill="#3F9A5F"/>
-<circle cx="166" cy="186" r="2.6" fill="#FFD84F"/>
-<circle cx="178" cy="184" r="2.6" fill="#FF9A7C"/>
 </svg>

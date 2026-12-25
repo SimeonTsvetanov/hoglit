@@ -124,3 +124,13 @@ goes to the forge through `/learn`, with his approval.
   arranges, something small that comes between two levels, and one big thing in which the month can be read from afar; never a punishment
 - Evidence: `docs/DECISIONS.md`, 2026-12-25, "The companion, built anew"
 - Scope guess: general
+
+## L-2026-12-25-07 · Rules of a game come from games that work, not from invention
+- Said by the owner: how the hero grows, which levels and rewards it gets, how it does not die, when it begins anew and when it sleeps have to
+  come from research; imitate something finished and change it into our style, so that it is known to work and is not redone a thousand times
+- What went wrong: the first rules of the companion (a curve of units, a health that fell, a plant) were our own, and each was redone after
+  the owner had tried it
+- Expected: before a rule that shall keep people, name the product that has it, what is known of its effect, and what we change; say
+  honestly where nobody has numbers
+- Evidence: `docs/DECISIONS.md`, 2026-12-25, "The rules of the companion follow pets that work"
+- Scope guess: general

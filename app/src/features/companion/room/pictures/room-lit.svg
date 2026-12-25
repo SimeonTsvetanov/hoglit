@@ -19,16 +19,4 @@
 <ellipse cx="80" cy="480" rx="120" ry="104" fill="url(#room-warm)"/>
 <ellipse cx="215" cy="620" rx="190" ry="96" fill="url(#room-warm)" opacity=".7"/>
 </g>
-<circle cx="5.7" cy="195.1" r="13" fill="#FF8E6E" opacity=".35"/>
-<circle cx="37.3" cy="183.4" r="13" fill="#6FD0C0" opacity=".35"/>
-<circle cx="68.8" cy="168.4" r="13" fill="#FFD54A" opacity=".35"/>
-<circle cx="100.4" cy="150.2" r="13" fill="#FF8E6E" opacity=".35"/>
-<circle cx="131.9" cy="128.8" r="13" fill="#6FD0C0" opacity=".35"/>
-<circle cx="163.5" cy="104" r="13" fill="#FFD54A" opacity=".35"/>
-<circle cx="226.5" cy="104" r="13" fill="#FF8E6E" opacity=".35"/>
-<circle cx="258.1" cy="128.8" r="13" fill="#6FD0C0" opacity=".35"/>
-<circle cx="289.6" cy="150.2" r="13" fill="#FFD54A" opacity=".35"/>
-<circle cx="321.2" cy="168.4" r="13" fill="#FF8E6E" opacity=".35"/>
-<circle cx="352.7" cy="183.4" r="13" fill="#6FD0C0" opacity=".35"/>
-<circle cx="384.3" cy="195.1" r="13" fill="#FFD54A" opacity=".35"/>
 </svg>

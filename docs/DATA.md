@@ -222,6 +222,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `isSeen` | always | `{"type":"boolean"}` |
 
+## `roomThing`
+
+`ROOM_THING` of `core.companion`, version 23 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `place` | may be missing | `{"type":"string","minLength":1}` |
+
 ## `session`
 
 `SESSION` of `core.sessions`, version 16 · a fact: every one is kept, none is changed

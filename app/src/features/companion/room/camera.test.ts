@@ -1,6 +1,8 @@
 // Where the room and what is near lie on the page: always inside what the words leave free.
 import { describe, expect, it } from "vitest";
 import { placeRoom, type RoomSizes, type RoomView, viewRoom } from "./camera.ts";
+import { GIFT_PLACE_NAMES, spotOf } from "./gift-places.ts";
+import { PICTURES } from "./pictures.ts";
 import { type Box, isWall, PLACE_OF, SEEN_OF_WALL, THINGS, WALLS } from "./places.ts";
 
 const NAME = { x: 12, y: 12, width: 110, height: 60 };
@@ -28,6 +30,24 @@ function seenAt({ room, wall }: RoomView, { x, y, width, height }: Box): Box {
     y: room.y + room.scale * (wall?.y ?? 0) + y * scale,
     width: width * scale,
     height: height * scale,
+  };
+}
+
+const middleOf = ({ x, y, width, height }: Box): { readonly x: number; readonly y: number } => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+/** Where the middle of something on a wall is in the picture of the room: each wall falls away from the corner by a half. */
+function leaning(wall: "leftWall" | "rightWall", box: Box): Box {
+  const { x, y } = middleOf(box);
+  const fromCorner = wall === "leftWall" ? 350 - x : x;
+  const side = wall === "leftWall" ? -1 : 1;
+  return {
+    x: 195 + side * fromCorner * Math.cos(Math.PI / 6),
+    y: 64 + fromCorner / 2 + y,
+    width: 0,
+    height: 0,
   };
 }
 
@@ -79,5 +99,36 @@ describe.each([
     expect(isWall(wall)).toBe(true);
     expect(seen.x).toBeGreaterThanOrEqual(-1);
     expect(seen.y).toBeGreaterThanOrEqual(-1);
+  });
+});
+
+describe("the room while its things are arranged", () => {
+  const WIDE: RoomSizes = {
+    name: NAME,
+    page: { width: 1920, height: 700 },
+    panel: { x: 768, y: 440, width: 384, height: 248 },
+  };
+  const sizes = Object.entries({ PHONE, SMALL, LYING, WIDE });
+
+  it.each(sizes)("shows every place for a gift beside the panel: %s", (_, size) => {
+    const view = viewRoom(size, "arrange");
+    expect(view.wall).toBeUndefined();
+    for (const place of GIFT_PLACE_NAMES) {
+      const { on, box } = spotOf(place);
+      const { x, y } = middleOf(
+        on === "floor" ? seenAt(view, box) : seenAt(view, leaning(on, box)),
+      );
+      const { page, panel } = size;
+      const isBesidePanel = panel && (y < panel.y || x < panel.x || x > panel.x + panel.width);
+      expect(isBesidePanel, place).toBe(true);
+      expect(x > 0 && y > 0 && x < page.width && y < page.height, place).toBe(true);
+    }
+  });
+
+  it.each(sizes)("and its floor still fills the page: %s", (_, size) => {
+    const ground = seenAt(viewRoom(size, "arrange"), PICTURES.ground);
+    expect(ground.x).toBeLessThanOrEqual(0);
+    expect(ground.x + ground.width).toBeGreaterThanOrEqual(size.page.width);
+    expect(ground.y + ground.height).toBeGreaterThanOrEqual(size.page.height);
   });
 });

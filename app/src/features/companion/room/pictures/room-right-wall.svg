@@ -35,16 +35,6 @@
 <path transform="rotate(300)" d="M0 -22.5V-18.5" stroke="#3A1428" stroke-width="1.6"/>
 <path transform="rotate(330)" d="M0 -22.5V-18.5" stroke="#3A1428" stroke-width="1.6"/>
 </g>
-<path d="M36 175L46 164L56 175" fill="none" stroke="#8E4A2C" stroke-width="1.4"/>
-<rect x="23" y="178" width="50" height="40" rx="4" fill="#A65A32" opacity=".45"/>
-<rect x="21" y="175" width="50" height="40" rx="4" fill="#E0A33A"/>
-<path d="M23 177H69" stroke="#FFE08A" stroke-width="1.6" stroke-linecap="round"/>
-<rect x="26" y="180" width="40" height="30" rx="2" fill="#BFE6F5"/>
-<circle cx="56" cy="188" r="4" fill="#FFF3B0"/>
-<path d="M26 201q5-3 10 0t10 0t10 0t10 0v9h-40Z" fill="#2F9BB5"/>
-<path d="M37 200h18l-4 5h-10Z" fill="#F0592C"/>
-<path d="M46 199v-14l9 11Z" fill="#FFFCF5"/>
-<path d="M45 199v-12l-7 10Z" fill="#FFE3B8"/>
 <rect x="201" y="63" width="17" height="172" rx="5" fill="#A65A32" opacity=".45"/>
 <rect x="199" y="60" width="17" height="172" rx="5" fill="#FFF6E6"/>
 <path d="M205 226H216" stroke="#8A4A3A" stroke-width="2.2"/>
