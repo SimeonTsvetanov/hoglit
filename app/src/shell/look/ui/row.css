@@ -70,6 +70,8 @@
   .row-words {
     flex: 1;
     display: grid;
+    /* Or the longest word makes the column wider than the row, instead of being broken: seen in Firefox. */
+    grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
     overflow-wrap: break-word;
     hyphens: auto;

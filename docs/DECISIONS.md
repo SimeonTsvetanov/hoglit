@@ -1960,3 +1960,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   opening, and the mark of the book that ended the app keeps the shelf free. On Android what another app opens with ours is not asked
   about: such an app is installed by the reader. The downloads of Gradle have no recorded sums: its host cannot be reached from where
   this is written.
+- 2026-12-25 · **The night at GitHub is one in the week.** `nightly.yml` runs on Fridays, with Firefox and WebKit as two jobs, and takes
+  out three modules at a time. What it checks in Chromium is run by hand here before a release. · The first whole night after wave 1
+  took 80 minutes and was cut off by its limits half-way; every night would need more than the 2,000 minutes a month that are free, and
+  Moni pays for none. In December no minutes are left for it; the next run is on 1 January 2027.
+- 2026-12-25 · The first visit may weigh 375 KB instead of 360; the first screen keeps its limits. · It weighs 359.9 KB with the question
+  before shared files, so the next word would not fit, and what is left there is needed to read without a connection. It is loaded
+  after the first screen, once.

@@ -1,7 +1,7 @@
 # Wave 1: what proves each criterion
 
 W1-56 asks for this table. A criterion stands in `docs/SPEC.md` §9; here is the test that fails when it stops being true.
-"Yes" means: tested on every push or every night. "In part" and "open" say what is missing. Read on 2026-12-25.
+"Yes" means: tested on every push or every week. "In part" and "open" say what is missing. Read on 2026-12-25.
 
 | AC | Proven | By |
 |---|---|---|
@@ -28,7 +28,7 @@ W1-56 asks for this table. A criterion stands in `docs/SPEC.md` §9; here is the
 | AC-21 the session record | yes | `pages/reader/session.spec.ts`, `pages/recorder/tabs.spec.ts`, and `core.metrics` (unit) |
 | AC-22 without a connection | yes | `shipped/first-book.spec.ts` |
 | AC-23 Settings and help | yes | `prepared-app/settings.spec.ts`, `shipped/help.spec.ts` |
-| AC-24 without a module | yes | `pages/app/off.spec.ts`, and every night `pnpm test:removal` |
+| AC-24 without a module | yes | `pages/app/off.spec.ts`, and every week `pnpm test:removal` |
 
 ## Left before the wave is closed
 - W1-50 and with it AC-03 and the last part of W1-51: the answers of a lawyer.

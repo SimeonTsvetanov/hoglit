@@ -193,7 +193,7 @@ builds.
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `not-kept-note.ts` | adds the not-kept note, the page that stands in for one which is not on the device yet: `PAGE_NOT_KEPT` in every language, a link that tries again and one to the app | a text is missing |
 | `later-parts.ts` | `keepLater` names files that are kept only when they are first used: "Kept when first used" below | — |
-| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 360 KB (gzip), or all later parts more than 950; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
+| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 375 KB (gzip), or all later parts more than 950; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
 
 **The service worker** (`app/service-worker/`) keeps the app at the first visit, screens never opened and both languages
 too, but not the parts of a module that sleeps and not the later parts. It stands behind three rules. A version is kept
@@ -824,19 +824,22 @@ request merges", read on 2026-12-23).
   only find that one. `pnpm audit` asks the registry of the day: on `main` its answer is as old as the run of the
   branch.
 
-**At night** `.github/workflows/nightly.yml` checks on `main` what nobody waits for by day (2026-12-24: publishing took more than
+**On Friday nights** `.github/workflows/nightly.yml` checks on `main` what nobody waits for by day (2026-12-24: publishing took more than
 half an hour, and a fault that only Safari has held back every reader). A red night is repaired the day after.
+Whole, it takes about 2.5 hours; 33 hours a month are free for the whole repository, so it runs once a week and not every night. What
+it does in Chromium also runs here: `pnpm e2e --grep @at-night`, `pnpm test:removal`, `pnpm test:recipes`.
 
 | Check | Runs | Red means |
 |---|---|---|
 | `removal` | `pnpm test:removal` | something uses a module which can be switched off, so it cannot be removed any more |
-| `browsers` | `pnpm e2e` in Firefox and WebKit | readers of these two may meet the fault already |
+| `screens` | `pnpm e2e --grep @at-night` | a screen fails in a look, a language or a window that a push does not see, or pages turn less smoothly |
+| `browsers` | `pnpm e2e` in Firefox and WebKit, each by itself | readers of these two may meet the fault already |
 | `scaffold` | `pnpm test:recipes`, which also does what `pnpm test:scaffold` does | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
 
-A commit that passed all three is remembered under its hash in GitHub's cache and is not tested again; a red one is tried again
-every night. It blocks nothing, so it is not in the
+A commit that passed all of it is remembered under its hash in GitHub's cache and is not tested again; a red one is tried again
+the week after, or by hand from the Actions tab. It blocks nothing, so it is not in the
 rule on `main`. GitHub writes about a red night to the person who last changed the `cron` line, when that account has
-notifications on; it runs only what is on `main`, may start late, and drops a night when it is very busy. Read on
+notifications on; it runs only what is on `main`, may start late, and drops a run when it is very busy. Read on
 2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
 actions/cache v6.1.0.
 

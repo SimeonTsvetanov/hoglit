@@ -3,7 +3,9 @@ name: Nightly
 
 on:
   schedule:
-    - cron: "17 1 * * *" # 01:17 UTC: at the start of an hour GitHub is busy, starts late and may drop a run
+    # Fridays, 01:17 UTC. A whole run takes 2.5 hours of the 33 that are free in a month: docs/STACK.md, "CI". At the start of
+    # an hour GitHub is busy, starts late and may drop a run.
+    - cron: "17 1 * * 5"
   workflow_dispatch: # by hand, from the Actions tab
 
 permissions:
@@ -47,15 +49,19 @@ jobs:
         timeout-minutes: 5 # it asks a mirror that can hang
       - run: pnpm test:removal --tonight
 
-  # Does it work in Firefox and Safari too? They take 17 minutes, so nobody waits for them by day: a red night is repaired
-  # the day after, and until then readers of these two browsers may meet the fault.
+  # Does it work in Firefox and Safari too? Each takes half an hour, so no push waits for them: a red night is repaired the
+  # day after, and until then readers of these two browsers may meet the fault.
   browsers:
     needs: changed
     if: needs.changed.outputs.passed != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # the limit only ends a run that hangs
+    timeout-minutes: 60 # the limit only ends a run that hangs
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
     env:
-      E2E_BROWSERS: firefox webkit
+      E2E_BROWSERS: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,7 +77,7 @@ jobs:
     needs: changed
     if: needs.changed.outputs.passed != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # the limit only ends a run that hangs
+    timeout-minutes: 60 # the limit only ends a run that hangs
     env:
       E2E_BROWSERS: chromium
     steps:
