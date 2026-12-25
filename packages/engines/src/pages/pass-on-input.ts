@@ -45,6 +45,7 @@ export function passOnInput(path: InputPath): (frame: Document) => void {
   around.addEventListener("click", ({ clientX }) => {
     answerTap(null, clientX);
   });
+  const halfPress = followHalfPress(around);
   return (frame) => {
     if (isDeaf(frame)) {
       const veil = layVeil(frame);
@@ -54,6 +55,7 @@ export function passOnInput(path: InputPath): (frame: Document) => void {
       return; // because all the rest arrives in our page: a drag meets the veil, and a tap on it leaves the focus here for the keys
     }
     listenInFrame(frame, answerTap);
+    halfPress.endIn(frame, answerTap);
     followFinger(frame, path, () => hasSelection(frame));
     followFinger(paginator, path, () => hasSelection(frame)); // on the margins around the text
     passOnKeys(frame, host);
@@ -86,6 +88,34 @@ function listenInFrame(frame: Document, answerTap: AnswerTap): void {
     const frameLeft = frameOf(frame)?.getBoundingClientRect().left ?? 0;
     answerTap(target as Element, frameLeft + clientX); // because a click always lands on an element
   });
+}
+
+/**
+ * Hears a press of the mouse that begins beside the text and ends in it. While a new chapter comes into the frame, a press meets
+ * the paginator, and a moment later the release meets the chapter. The browser makes no click of these two halves.
+ */
+function followHalfPress(around: HTMLElement): {
+  readonly endIn: (frame: Document, answerTap: AnswerTap) => void;
+} {
+  let pressed: { readonly x: number; readonly y: number } | undefined;
+  around.addEventListener("mousedown", ({ clientX: x, clientY: y }) => {
+    pressed = { x, y };
+  });
+  around.addEventListener("mouseup", () => (pressed = undefined)); // a whole press, which gives a click of its own
+  return {
+    endIn: (frame, answerTap) => {
+      frame.addEventListener("mousedown", () => (pressed = undefined));
+      frame.addEventListener("mouseup", ({ clientX, clientY, target }) => {
+        const from = pressed;
+        pressed = undefined;
+        const box = frameOf(frame)?.getBoundingClientRect();
+        if (from === undefined || box === undefined) return;
+        const x = box.left + clientX;
+        if (Math.hypot(x - from.x, box.top + clientY - from.y) > STILL_A_TAP) return;
+        answerTap(target as Element, x); // because a release always lands on an element
+      });
+    },
+  };
 }
 
 /** Hears taps over the frame, and opens the `<summary>` below, which the browser cannot do through the veil. */

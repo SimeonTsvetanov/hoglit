@@ -230,6 +230,39 @@ test("a selected word can be found, and selecting it is no tap", async ({ page }
   expect(await heardOn(page)).toEqual([await tapAt(page, x)]);
 });
 
+/** Lets the pointer through the frame to what is under it, as before a new chapter is in its place, or stops it there again. */
+const letThrough = (page: Page, isOpen: boolean): Promise<void> =>
+  page.evaluate((open) => {
+    const frame = window.bookPages.shownPage().defaultView?.frameElement as HTMLElement; // because it is an <iframe>
+    frame.style.pointerEvents = open ? "none" : "";
+  }, isOpen);
+
+test("a press that began before the chapter was in its place is a tap, once", async ({ page }) => {
+  await showChapter(page, CHAPTER);
+  const { x, y } = await pointOn(page, "#text");
+  await page.mouse.move(x, y);
+  await letThrough(page, true);
+  await page.mouse.down();
+  await letThrough(page, false);
+  await page.mouse.up();
+  await expect.poll(() => heardOn(page)).toEqual([await tapAt(page, x)]);
+  await page.mouse.click(x, y);
+  await expect.poll(() => heardOn(page)).toHaveLength(2);
+});
+
+test("a press beside the chapter that is drawn far into it is no tap", async ({ page }) => {
+  await showChapter(page, CHAPTER);
+  const { x, y } = await pointOn(page, "#text");
+  await page.mouse.move(x, y);
+  await letThrough(page, true);
+  await page.mouse.down();
+  await letThrough(page, false);
+  await page.mouse.move(x + 40, y);
+  await page.mouse.up();
+  await page.keyboard.press("ArrowRight"); // which arrives after anything that the release has told
+  await expect.poll(() => heardOn(page)).toEqual(["key ArrowRight"]);
+});
+
 test("Tab stops in the book only where something answers a key", async ({ page }) => {
   const tabIndexOfFrame = () =>
     page.evaluate(() => {

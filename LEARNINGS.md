@@ -104,3 +104,23 @@ goes to the forge through `/learn`, with his approval.
   what can be tapped in a picture has a quiet sign that moves a few times and rests
 - Evidence: `docs/DECISIONS.md`, 2026-12-25, "The hedgehog's name is the title" and "The room fills the page"
 - Scope guess: general
+
+## L-2026-12-25-05 · Nothing is paid or registered before the plan needs it
+- Said by the owner: why open a Play account now, when Free and Pro, sign-in and storage are neither built nor tried?
+- What went wrong: asked about the next step, the answer began with the paid developer account, although our own plan puts the store after
+  the last wave (A5), and the trial file from GitHub lets every phone try the app without a store
+- Expected: before proposing a cost or an account, name the first task that cannot be done without it and when that task comes; until then
+  use what is free
+- Evidence: `docs/ARCHITECTURE.md` §11, "Launch on Google Play comes after wave 7"
+- Scope guess: general
+
+## L-2026-12-25-06 · The companion is the product, so its growth must be plain at a glance
+- Said by the owner: the plant on the floor does not look like a plant, and nobody sees how it grows; growth by minutes is not logical, it
+  should come from each day with more than 20 minutes; besides medals there must be gifts for the walls and the shelf; study how other pets
+  keep people, because this is what the app is for
+- What went wrong: growth followed a curve of units that nobody can explain in a sentence; the gifts of the levels stayed a list of names
+  for a later wave; a drawing that changes too little to be noticed was taken for a sign of progress
+- Expected: one rule that fits in a sentence ("a day with 20 minutes is a step"), a thing to keep at every level, a room that the reader
+  arranges, something small that comes between two levels, and one big thing in which the month can be read from afar; never a punishment
+- Evidence: `docs/DECISIONS.md`, 2026-12-25, "The companion, built anew"
+- Scope guess: general
