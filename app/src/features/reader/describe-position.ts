@@ -11,7 +11,7 @@ import {
 /** What the quiet line and the bars say of an open page. Whatever nobody can know is `undefined`, never a guess. */
 export interface Position {
   readonly minutesLeft: number | undefined;
-  /** What ends after these minutes. A book without chapters is one piece (docs/SPEC.md E-16). */
+  /** What ends after these minutes. A book without chapters is one piece (docs/SPEC.md E-16), and a cover is no chapter. */
   readonly nextEnd: "chapter" | "book";
   /** From 0 to 100, as a whole number. */
   readonly percent: number | undefined;
@@ -42,9 +42,13 @@ export function describePosition(
   const isDivided = hasChapters(outline);
   const entry = isDivided ? findEntryAt(outline, place) : undefined;
   const { characters } = measureBook(outline);
+  // What stands before the first entry, such as the cover, is no chapter that could end.
+  const nextEnd = entry === undefined ? "book" : "chapter";
+  const minutes = toMinutes(left[nextEnd].words, wordsPerMinute);
   return {
-    minutesLeft: toMinutes(left.chapter.words, wordsPerMinute),
-    nextEnd: isDivided ? "chapter" : "book",
+    // Behind the last word there can be a picture, and that takes nobody a minute.
+    minutesLeft: minutes === 0 ? undefined : minutes,
+    nextEnd,
     // Rounded down, as on the shelf: only the last page says 100.
     percent: isEnd ? 100 : sharePercent(characters - left.book.characters, characters),
     chapterTitle: entry === undefined ? undefined : outline.contents[entry]?.title,

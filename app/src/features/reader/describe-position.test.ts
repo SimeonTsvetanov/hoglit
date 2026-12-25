@@ -27,6 +27,20 @@ it("counts to the end of a book without chapters", () => {
   });
 });
 
+it.each([
+  ["of a book with chapters", entriesAt(300, 600)],
+  ["of a book that names itself as its only chapter", entriesAt(300)],
+])("counts to the end of the book on the cover %s", (_which, contents) => {
+  expect(describePosition({ ...OUTLINE, contents }, onPage(0), 200)).toMatchObject({
+    minutesLeft: 10,
+    nextEnd: "book",
+  });
+});
+
+it("says no minutes where no word is left", () => {
+  expect(describePosition(OUTLINE, onPage(10, true), 200).minutesLeft).toBeUndefined();
+});
+
 it("says nothing of a book that nobody has counted", () => {
   expect(describePosition(undefined, onPage(5), 200)).toMatchObject({
     minutesLeft: undefined,
