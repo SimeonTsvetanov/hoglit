@@ -3,9 +3,8 @@ import type { Failure, Locator, ModuleContext, Result } from "@app/core/contract
 import { BOOK, EDITION } from "@app/core/library";
 import { comparePlaces, PLACE } from "@app/core/locator";
 import { SESSION } from "@app/core/sessions";
-import { openSound } from "@app/engines/player";
 import { saveChoice, storagePort } from "@app/platform/storage";
-import { percentAt } from "./arrange-shelf.ts";
+import { percentAt, type ShelfBook } from "./arrange-shelf.ts";
 import { tellShelves } from "./shelf-store.ts";
 
 /** The farthest place that somebody has come to in a book. */
@@ -26,18 +25,21 @@ const START: Locator = {
   progress: 0,
 };
 
+/** A book whose place is moved. */
+type MovedBook = Pick<ShelfBook, "id" | "medium">;
+
 /** Puts the place of a book at its beginning. Where the reader was stays in the sessions: {@link findReached} finds it. */
-export const goToStart = (context: ModuleContext, bookId: string): Promise<Result<void>> =>
-  movePlace(context, bookId, START);
+export const goToStart = (context: ModuleContext, book: MovedBook): Promise<Result<void>> =>
+  movePlace(context, book, START);
 
 /** Moves the place of a book. The reading screens do the same with each page; here nobody has read, so no session comes. */
 export async function movePlace(
   { bodyOf, send }: ModuleContext,
-  bookId: string,
+  { id: bookId, medium }: MovedBook,
   locator: Locator,
 ): Promise<Result<void>> {
   // Before the writing: a recording that is open keeps where it stands once more when it is closed.
-  if (openSound.current()?.about.bookId === bookId) openSound.replace();
+  if (medium === "audio") await closeRecording(bookId);
   // A book has the id of the edition it began with, and a place that of its edition.
   const saved = await saveChoice(bodyOf(storagePort), {
     kind: PLACE,
@@ -47,6 +49,13 @@ export async function movePlace(
   if (!saved.ok) return saved;
   send("position.changed", { editionId: bookId });
   return { ok: true, value: undefined };
+}
+
+/** Closes the recording of a book, if it is open. Loaded only here, because the shelf has to come without the player. */
+async function closeRecording(bookId: string): Promise<void> {
+  // What cannot be loaded has not been loaded before either, so nothing is open.
+  const player = await import("@app/engines/player").catch(() => undefined);
+  if (player?.openSound.current()?.about.bookId === bookId) player.openSound.replace();
 }
 
 /**

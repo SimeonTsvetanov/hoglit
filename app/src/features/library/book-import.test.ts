@@ -108,7 +108,11 @@ describe("the import of the shelf", () => {
       const view = bookImport.current();
       if (view.state === "running" && view.progress && !view.isStopping) bookImport.stop();
     });
-    expect(await bookImport.add(picked(sea, land, sky))).toEqual([sea]);
+    const settle = vi.fn();
+    const done = vi.fn();
+    await bookImport.add({ ...picked(sea, land, sky), settle, done });
+    expect(settle.mock.calls).toEqual([[[sea]]]);
+    expect(done).toHaveBeenCalledOnce();
     expect(seen).toContainEqual({
       state: "running",
       progress: { name: "sea.epub", number: 1, count: 3 },

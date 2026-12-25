@@ -132,6 +132,8 @@ export default defineConfig({
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
+    // The first run comes with the first visit, once. No later version has to bring it again.
+    keepLater({ name: "first-run", files: /^\/assets\/(first-run-screen|first-hello)-/ }),
     keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),

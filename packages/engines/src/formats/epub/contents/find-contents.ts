@@ -2,6 +2,7 @@
 import type { Result } from "@app/core/contracts";
 import type { Archive } from "../archive.ts";
 import { isDamage } from "../failures.ts";
+import { EPUB_LIMITS } from "../limits.ts";
 import { decodeText } from "../markup/decode-text.ts";
 import { readHtml, readMarkup } from "../markup/read-markup.ts";
 import type { PackageDocument, PackageItem } from "../package-document.ts";
@@ -29,7 +30,7 @@ export async function findContents(
   let found: BookLists = { contents: [], printedPages: [] };
   for (const [item, readLists] of candidates) {
     if (item === undefined) continue;
-    const bytes = await archive.read(item.path);
+    const bytes = await archive.read(item.path, EPUB_LIMITS.textBytes);
     if (!bytes.ok && !isDamage(bytes.error)) return bytes;
     if (!bytes.ok) continue;
     const { contents, printedPages } = readLists(decodeText(bytes.value), item.path);

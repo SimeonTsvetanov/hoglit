@@ -67,7 +67,7 @@ describe("From the start", () => {
   it("opens at the first letter, and the farthest place is found again", async () => {
     const { storage, context, send } = await start();
     expect(await findReached(context, "sea")).toMatchObject({ percent: 62, isFarther: true });
-    valueOf(await goToStart(context, "sea"));
+    valueOf(await goToStart(context, { id: "sea", medium: "text" }));
     expect(valueOf(await storage.read(PLACE, "sea"))?.locator).toMatchObject({
       charactersBefore: 0,
     });
@@ -83,7 +83,7 @@ describe("From the start", () => {
     });
     // because nothing here asks for more of it
     openSound.replace({ about: { bookId: "sea" }, close } as unknown as OpenSound);
-    valueOf(await goToStart(context, "sea"));
+    valueOf(await goToStart(context, { id: "sea", medium: "audio" }));
     expect(close).toHaveBeenCalledOnce();
     expect(openSound.current()).toBeUndefined();
     expect(valueOf(await storage.read(PLACE, "sea"))?.locator.charactersBefore).toBe(0);

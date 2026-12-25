@@ -1,6 +1,6 @@
 // The pictures of the piece that is shown. A browser draws a picture only from an address, so each gets one that leads into
 // memory (`blob:`), and that memory is given back when the piece closes.
-import type { Publication } from "@app/core/contracts";
+import { measurePicture, type Publication } from "@app/core/contracts";
 
 /** Draws the pictures of one piece, until they are released. */
 export interface PictureAddresses {
@@ -9,6 +9,9 @@ export interface PictureAddresses {
   /** Gives the memory back. What is still on its way is not drawn any more. */
   readonly release: () => void;
 }
+
+/** The points of the largest picture that is drawn. The browser takes four bytes for each: 200 MB for this one. */
+const MOST_POINTS = 50_000_000;
 
 /** Creates the addresses for the pictures of one piece. */
 export function createPictureAddresses({
@@ -29,6 +32,10 @@ export function createPictureAddresses({
     }
     const { bytes, mediaType } = picture.value;
     if (!mediaType.startsWith("image/")) throw new Error(`"${mediaType}" is no type of a picture.`);
+    const { width = 0, height = 0 } = measurePicture(bytes) ?? {};
+    if (width * height > MOST_POINTS) {
+      throw new Error(`It has ${String(width)} by ${String(height)} points.`);
+    }
     addresses.set(name, URL.createObjectURL(new Blob([bytes], { type: mediaType })));
   };
 

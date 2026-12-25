@@ -54,7 +54,7 @@ function createParts(device: Device): BodyParts {
       });
     },
     receiveWith: receivers.add,
-    handOver: (files) => {
+    handOver: ({ files }) => {
       receivers.deliver({ way: "pick", files, refused: [] });
     },
     onOver: () => {

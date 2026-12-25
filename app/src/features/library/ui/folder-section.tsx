@@ -47,7 +47,7 @@ function ChosenFolder({ files, folder }: ChosenFolderProps): ReactNode {
   };
   const look = async (): Promise<{ readonly found: number }> => {
     const found = await folder.findNew();
-    if (found.files.length > 0) files.handOver(found.files, found.done);
+    if (found.files.length + found.refused.length > 0) files.handOver(found);
     return { found: found.files.length };
   };
   const choose = async (): Promise<Outcome | undefined> => {

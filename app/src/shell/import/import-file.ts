@@ -22,7 +22,7 @@ import { removeUnnamed } from "./unnamed-files.ts";
  */
 export async function importFile(context: ModuleContext, noted: NotedFile): Promise<ShelfAnswer> {
   const { file, arrivalId, written } = noted;
-  const read = written.ok ? await readBook(context, file) : written;
+  const read = written.ok ? await readOrRefuse(context, file) : written;
   const shelved: ShelfAnswer = read.ok ? await keepBook(context, noted, read.value) : read;
   if (shelved.ok) {
     await removeArrivals(context, [arrivalId]);
@@ -30,6 +30,22 @@ export async function importFile(context: ModuleContext, noted: NotedFile): Prom
   }
   if (!shelved.isHalfDone) await noteRefusal(context, noted);
   return { ...shelved, error: await tellSpace(context, file, shelved.error) };
+}
+
+/** Reads the book. A file on which an engine makes a mistake is refused like a damaged one: the others still have to come. */
+async function readOrRefuse(
+  context: ModuleContext,
+  file: GivenFile,
+): Promise<Awaited<ReturnType<typeof readBook>>> {
+  try {
+    return await readBook(context, file);
+  } catch (cause: unknown) {
+    console.error(
+      "An engine ended on a file, and the reader is told that the file is damaged:",
+      cause,
+    );
+    return { ok: false, error: { code: "READER_FILE_DAMAGED", cause } };
+  }
 }
 
 /** Keeps the bytes and shelves the book. After a failure nothing of either is left, unless the answer says `isHalfDone`. */

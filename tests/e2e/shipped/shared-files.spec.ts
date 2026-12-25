@@ -32,6 +32,11 @@ async function share(
   return page;
 }
 
+/** Says yes to the question about what has come. */
+async function allow(page: Page): Promise<void> {
+  await page.getByRole("alertdialog").getByRole("button", { name: "Add" }).click();
+}
+
 /** What still waits to be put on the shelf. */
 const waiting = (page: Page) =>
   page.evaluate((store) => caches.has(store), `${INTERNAL_ID}-shared`);
@@ -47,11 +52,14 @@ test("shared files come onto the shelf with their answers, also with the app clo
   );
   const first = await share(context, address, chapters);
   await expect(first).toHaveURL(/\/(#.*)?$/);
+  await expect(first.getByRole("alertdialog")).toContainText("Out – Дом.mp3, Home – Дом.mp3");
+  await allow(first);
   await expect(shelfOf(first).getByRole("button", { name: "The Sea", exact: true })).toBeVisible();
   await first.close();
 
   await context.setOffline(true);
   const page = await share(context, address, [sample("alice"), letter("писмо.txt")]);
+  await allow(page);
   // Only what did not become a book needs an answer.
   await expect(answersOn(shelfOf(page))).toHaveCount(1);
   await expect(answersOn(shelfOf(page))).toContainText("писмо.txt");
@@ -60,6 +68,22 @@ test("shared files come onto the shelf with their answers, also with the app clo
   await page.reload();
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(2);
   await expect(answersOn(shelfOf(page))).toHaveCount(0);
+});
+
+test("nothing comes onto the shelf without a yes, because any page on the web can send a file", async ({
+  context,
+  baseURL,
+}) => {
+  await visitAndClose(context);
+  const page = await share(context, new URL("/share", baseURL).href, [sample("alice")]);
+  await expect(page.getByRole("alertdialog")).toContainText("alice");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect.poll(() => waiting(page)).toBe(false);
+  await page.reload();
+  await expect(shelfOf(page)).toBeVisible();
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(0);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
 
 test("a share without a file is answered on the shelf", async ({ context, baseURL }) => {

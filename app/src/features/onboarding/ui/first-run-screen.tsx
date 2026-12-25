@@ -107,7 +107,7 @@ function BookStep({ context, steps, progress, picture }: PartProps & SharedProps
     const picked = await files.pick({ several: true }); // first of all, or the browser opens no window
     if (picked.length === 0) return; // it was closed: the question still stands
     steps.finish();
-    files.handOver(picked); // to the shelf, which says what became of each
+    files.handOver({ files: picked, refused: [] }); // to the shelf, which says what became of each
   };
   return (
     <Step

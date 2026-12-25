@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { importBooks } from "./index.ts";
 import { createDevice, startOn, type Watch } from "./test/made-up-app.ts";
 import { fingerprintOf, giveTale, giveText, outlineOf } from "./test/made-up-tales.ts";
-import { createQuietDevice, known, SEA, takeOffShelf } from "./test/the-sea.ts";
+import { createQuietDevice, known, PICTURE, SEA, takeOffShelf } from "./test/the-sea.ts";
 
 beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -21,7 +21,7 @@ describe("a new book", () => {
     const [answer] = await importBooks(context, [SEA]);
     vi.useRealTimers();
     const fingerprint = await fingerprintOf(SEA);
-    const cover = await fingerprintOf(giveText("", "waves"));
+    const cover = await fingerprintOf(giveText("", PICTURE));
     expect(answer).toEqual({ name: "sea.tale", outcome: "added", bookId: fingerprint });
     expect(await look()).toMatchObject({
       books: [
@@ -40,7 +40,7 @@ describe("a new book", () => {
           bookId: fingerprint,
           medium: "text",
           format: "tale",
-          cover: { fingerprint: cover, mediaType: "image/png" },
+          cover: { fingerprint: cover, mediaType: "image/gif" },
           outline: outlineOf(12),
         },
       ],
@@ -68,8 +68,9 @@ describe("a new book", () => {
     ["no cover", undefined],
     ["a cover that cannot be loaded", "damaged"],
     ["a cover without a byte", { picture: "", mediaType: "image/png" }],
-    ["a cover of a type that is no picture", { picture: "x", mediaType: "text/html" }],
-    ["a cover whose type is more than a type", { picture: "x", mediaType: "image/png; a=b" }],
+    ["a cover that is no picture", { picture: "x", mediaType: "image/png" }],
+    ["a drawing as its cover", { picture: "<svg/>", mediaType: "image/svg+xml" }],
+    ["a cover of 127 million points", { picture: "GIF89a,,,,", mediaType: "image/gif" }],
   ] as const)("is added without a cover when it has %s", async (_what, cover) => {
     const { context, look } = startOn(createDevice());
     const file = giveTale("sea.tale", cover === undefined ? {} : { cover });
@@ -87,11 +88,17 @@ describe("a new book", () => {
     expect((await look()).editions[0]?.outline).toBeUndefined();
   });
 
-  it("is closed also after a mistake of its engine", async () => {
+  it("is refused and closed when its engine makes a mistake", async () => {
     const { context, countClosed } = startOn(createDevice());
     const file = giveTale("sea.tale", { cover: "mistake" });
-    await expect(importBooks(context, [file])).rejects.toThrow("The engine lost the cover.");
-    expect(countClosed()).toBe(1);
+    const written = vi.spyOn(console, "error").mockReturnValue();
+    expect(await importBooks(context, [file, giveTale("land.tale", {})])).toMatchObject([
+      { outcome: "refused", error: { code: "READER_FILE_DAMAGED" } },
+      { outcome: "added" },
+    ]);
+    expect(written).toHaveBeenCalledOnce();
+    written.mockRestore();
+    expect(countClosed()).toBe(2);
   });
 
   it("can come from a file without a name", async () => {

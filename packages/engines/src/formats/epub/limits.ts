@@ -15,6 +15,8 @@ export interface EpubLimits {
   readonly listBytes: number;
   /** The bytes of a file that says how the book is made, unpacked. Read into a tree, it takes many times its size. */
   readonly documentBytes: number;
+  /** The bytes of a chapter, of a style sheet and of the contents, unpacked. As a tree and as text it takes thirty times that. */
+  readonly textBytes: number;
   /** The characters in the path of the package document. The path of every other file is written out from it. */
   readonly packagePathLength: number;
 }
@@ -29,5 +31,6 @@ export const EPUB_LIMITS: EpubLimits = {
   unpackedBytes: 1024 * MEGABYTE,
   listBytes: 5 * MEGABYTE,
   documentBytes: 5 * MEGABYTE,
+  textBytes: 16 * MEGABYTE,
   packagePathLength: 255,
 };

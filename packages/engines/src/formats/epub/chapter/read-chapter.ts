@@ -2,6 +2,7 @@
 // is counted is what is shown.
 import type { Result } from "@app/core/contracts";
 import type { Archive } from "../archive.ts";
+import { EPUB_LIMITS } from "../limits.ts";
 import { decodeText } from "../markup/decode-text.ts";
 import type { MarkupElement } from "../markup/markup.ts";
 import { readHtml } from "../markup/read-markup.ts";
@@ -70,6 +71,6 @@ async function readFile(
   if (mediaType.startsWith("image/") && mediaType !== "image/svg+xml") {
     return { ok: true, value: PICTURE_PAGE };
   }
-  const bytes = await archive.read(path);
+  const bytes = await archive.read(path, EPUB_LIMITS.textBytes);
   return bytes.ok ? { ok: true, value: readHtml(decodeText(bytes.value)) } : bytes;
 }

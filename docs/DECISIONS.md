@@ -1949,3 +1949,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-25 · **Recordings in the folder for books.** Files without an album are one book when they lie in one folder of the
   phone; before, all of them in the whole tree were one. Those that name an album stay one book also out of several folders, such
   as one for each disc. · In a file window "chosen together" says enough; in a folder everything is chosen together.
+- 2026-12-25 · **The review at the end of wave 1: what may come in.** (1) A cover is JPEG, PNG, GIF or WebP by its bytes and has at
+  most 25 million points; a picture in a chapter at most 50 million; a chapter, a style sheet and the contents at most 16 MB
+  unpacked (ADR 003). (2) What comes by `/share` is asked about before it is added. (3) A file on which an engine makes a mistake
+  is refused as damaged, and the next one goes on. (4) The folder for books settles each book as it comes; a file at which the app
+  ended five times in a row is refused. (5) `engine.player` counts as built in wave 1, because the shelf closes an open recording
+  before "From the start". · A book of 1 KB took 2 GB at every start and locked the reader out of the library, and any page on the
+  web could put it there without a tap: proved in the review. The limits are larger than anything in the ten real books of W1-13.
+- 2026-12-25 · **Open after that review, on purpose.** A drawing (SVG) in a chapter is not weighed: it can keep that one book from
+  opening, and the mark of the book that ended the app keeps the shelf free. On Android what another app opens with ours is not asked
+  about: such an app is installed by the reader. The downloads of Gradle have no recorded sums: its host cannot be reached from where
+  this is written.

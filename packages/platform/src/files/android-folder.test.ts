@@ -53,8 +53,9 @@ const namesOf = (files: readonly { readonly name: string }[]) => files.map(({ na
 
 /** Does as if every new file had come onto the shelf. */
 async function settleAll(folder: BookFolder): Promise<void> {
-  const { files, done } = await folder.findNew();
-  done(files);
+  const { files, settle, done } = await folder.findNew();
+  settle(files);
+  done();
 }
 
 describe("the folder for books", () => {
@@ -72,7 +73,7 @@ describe("the folder for books", () => {
     expect(namesOf(interrupted.files)).toEqual(["a.epub"]);
     const whole = await folder.findNew();
     expect(namesOf(whole.files)).toEqual(["a.epub"]);
-    whole.done(whole.files);
+    whole.settle(whole.files);
     expect((await folder.findNew()).files).toEqual([]);
     inIt.names = ["a.epub", "b.epub"];
     expect(namesOf((await folder.findNew()).files)).toEqual(["b.epub"]);
@@ -80,9 +81,29 @@ describe("the folder for books", () => {
 
   it("gives again what was not settled, such as the files behind a Stop", async () => {
     const { folder } = createFolder(["a.epub", "b.epub"]);
-    const { files, done } = await folder.findNew();
-    done(files.slice(0, 1));
+    const { files, settle, done } = await folder.findNew();
+    settle(files.slice(0, 1));
+    done();
     expect(namesOf((await folder.findNew()).files)).toEqual(["b.epub"]);
+  });
+
+  it("refuses a file at which the app has ended five times, and gives the others", async () => {
+    const { folder } = createFolder(["bad.epub", "b.epub"]);
+    for (let start = 1; start <= 5; start += 1) {
+      expect(namesOf((await folder.findNew()).files)).toEqual(["bad.epub", "b.epub"]);
+    }
+    const { files, refused } = await folder.findNew();
+    expect(namesOf(files)).toEqual(["b.epub"]);
+    expect(refused).toMatchObject([{ name: "bad.epub", error: { code: "FILE_NOT_READ" } }]);
+  });
+
+  it("does not count a look after which the app went on, such as one without space for the book", async () => {
+    const { folder } = createFolder(["large.m4b"]);
+    for (let look = 1; look <= 7; look += 1) {
+      const { files, done } = await folder.findNew();
+      expect(files).toHaveLength(1);
+      done();
+    }
   });
 
   it("remembers the files of a part that does not answer for a while", async () => {

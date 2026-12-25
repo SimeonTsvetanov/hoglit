@@ -46,10 +46,28 @@ async function openOne({
 }: HandedOver["files"][number]): Promise<GivenFile | RefusedItem> {
   try {
     const answer = await fetch(address);
-    return answer.ok ? giveFile(new File([await answer.blob()], name)) : refuse(name);
+    if (!answer.ok || answer.body === null) return refuse(name);
+    return giveFile(
+      new File([await new Response(answer.body.pipeThrough(limitBytes())).blob()], name),
+    );
   } catch (cause: unknown) {
     return refuse(name, cause);
   }
+}
+
+/** The bytes of the largest book that the app takes. Another app can go on giving bytes for ever. */
+const MOST_BYTES = 2 * 1024 ** 3;
+
+/** Lets so many bytes through, and then fails. */
+function limitBytes(): TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>> {
+  let passed = 0;
+  return new TransformStream({
+    transform: (part, out) => {
+      passed += part.length;
+      if (passed > MOST_BYTES) throw new Error(`It has more than ${String(MOST_BYTES)} bytes.`);
+      out.enqueue(part);
+    },
+  });
 }
 
 function refuse(name: string, cause?: unknown): RefusedItem {

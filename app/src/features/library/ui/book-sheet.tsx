@@ -51,7 +51,7 @@ function BookOnSheet({
   const canOpen = useCanOpen()(book);
   const reached = useReached(book, context);
   const [failure, setFailure] = useState<Failure>();
-  const { id, authors, medium } = book;
+  const { authors, medium } = book;
   const open = (): void => {
     closeScreen("sheet.book");
     openBook(book);
@@ -81,8 +81,8 @@ function BookOnSheet({
         reached={reached}
         context={context}
         onOpen={open}
-        onStart={() => void openAt(goToStart(context, id))}
-        onReturn={(place) => void openAt(movePlace(context, id, place.locator))}
+        onStart={() => void openAt(goToStart(context, book))}
+        onReturn={(place) => void openAt(movePlace(context, book, place.locator))}
         onFailure={setFailure}
       />
     </div>

@@ -101,7 +101,7 @@ export const DROP_CHECKS: readonly FilesCheck[] = [
       const read: GivenFile["read"] = (from, to) =>
         Promise.resolve({ ok: true, value: bytes.slice(from, to) });
       const handOver = (): void => {
-        body.handOver([{ name: WALDEN.name, size: bytes.length, read }]);
+        body.handOver({ files: [{ name: WALDEN.name, size: bytes.length, read }], refused: [] });
       };
       handOver();
       const { deliveries } = listenTo(body);

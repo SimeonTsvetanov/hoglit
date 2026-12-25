@@ -17,7 +17,7 @@ export function failTooLarge(cause: unknown): Result<never> {
   return { ok: false, error: { code: "READER_FILE_TOO_LARGE", cause } };
 }
 
-/** Tells a part of a book that is broken from a book whose file cannot be reached any more. */
+/** Tells a part of a book that is broken, or too large, from a book whose file cannot be reached any more. */
 export function isDamage({ code }: Failure): boolean {
-  return code === "READER_FILE_DAMAGED";
+  return code === "READER_FILE_DAMAGED" || code === "READER_FILE_TOO_LARGE";
 }

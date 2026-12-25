@@ -4,6 +4,7 @@ import { readRecord } from "@app/samples";
 import type { Locator, Page } from "@playwright/test";
 import { listScreens, needsBook, type ScreenName } from "../../../app/src/shell/layers/index.ts";
 import { opensOf } from "../../../app/src/shell/registry/index.ts";
+import { SHARED_FILES } from "../../../app/src/shared-files.ts";
 import { type FileToPick, pick, recording, sample } from "./given-files.ts";
 import { expect } from "./test.ts";
 
@@ -55,6 +56,10 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     const button = BOOK_SHEETS.get(name);
     const sheet = page.locator('[data-screen="sheet.book"]');
     if (button) await sheet.getByRole("button", { name: button }).click();
+  } else if (name === "alert.add-shared") {
+    await page.goto(`${app}#main.shelf`);
+    await letShareWait(page);
+    await page.reload();
   } else if (needsBook(name)) {
     await page.goto(`${app}#main.shelf`);
     await (await addPreparedBook(page)).click();
@@ -65,6 +70,21 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
   await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
   return screen;
 }
+
+/** Puts two files where the service worker puts what another app shares. The app asks about them at its next start. */
+const letShareWait = (page: Page): Promise<void> =>
+  page.evaluate(async ({ store, address }) => {
+    const waiting = await caches.open(store);
+    for (const [place, name] of [
+      "A letter from the lighthouse at the end of the bay.epub",
+      "2.mp3",
+    ].entries()) {
+      await waiting.put(
+        `${address}/1-${String(place)}/${encodeURIComponent(name)}`,
+        new Response("x"),
+      );
+    }
+  }, SHARED_FILES);
 
 /** Adds the prepared book to the shelf that is open. Returns its cover, which is a button. */
 async function addPreparedBook(page: Page): Promise<Locator> {

@@ -143,14 +143,18 @@ WebKit's own source; Apple's pages could not be opened from our computer.
 |---|---|---|
 | the EPUB file | 300 MB | the largest that was tried; the largest of the ten real ones has 12.6 MB |
 | files in it | 10,000 | real books have 12 to 2,387; the list of 12,005 was read in 267.6 ms, so the limit costs no real book |
-| one file in it, unpacked | 100 MB | the most that lies in memory at once; unpacking it took 308.8 ms. The largest real one has 0.35 MB |
+| one file in it, unpacked | 100 MB | the most that lies in memory at once; unpacking it took 308.8 ms. The largest real one has 0.35 MB; a font written into its styles can be longer |
 | all together, unpacked | 1 GB | 3.4 times the largest file. Only small books of text unpacked to more than twice their size, at most 3.6 times; the largest, full of pictures, to 1.1 times. So the limit costs no book we know |
 | the list of its files | 5 MB | read in one piece before anything can be counted. 10,000 names of 100 letters take under 2 MB; a list of 195 MB, all of it comments, ended the program. Added by W1-13, as the next two |
 | one file that says how the book is made, unpacked | 5 MB | container, encryption and package document are read whole into a tree, which takes many times their size |
+| a chapter, a style sheet, the contents, unpacked | 16 MB | as a tree and as text they take up to thirty times their size: a chapter of 99 MB in an EPUB of 100 KB took 3.2 GB (measured 2026-12-25). The largest real one has 0.35 MB; a font written into its styles can be longer |
 | the path of the package document | 255 characters | every other path is written out from it: one of 60,000 characters made 10,000 files take 8 seconds |
 
 Too large is refused before anything is unpacked. An archive that lies about its size is let in by its list and stopped
 while it is unpacked, in the test after 1,171 bytes. The limits are of the format, so they stand in `engine.epub`.
+
+A picture is measured before the browser draws it, because its bytes do not say its work: 1 KB can hold 22,000 by 22,000 points,
+which took 2 GB. A cover may have 25 million points, a picture in a chapter 50 million. A drawing (SVG) is no cover.
 
 ### The limits of a recording
 

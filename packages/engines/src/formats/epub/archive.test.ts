@@ -150,6 +150,7 @@ describe("an archive over a limit", () => {
       unpackedBytes: 1024 * MEGABYTE,
       listBytes: 5 * MEGABYTE,
       documentBytes: 5 * MEGABYTE,
+      textBytes: 16 * MEGABYTE,
       packagePathLength: 255,
     });
   });

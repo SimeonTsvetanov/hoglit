@@ -213,6 +213,9 @@ async function answer(request: Request): Promise<Response> {
   }
 }
 
+/** What one share may hold: one audiobook of the largest that the app takes, in as many files as it has chapters. */
+const MOST_SHARED = { files: 1000, bytes: 2 * 1024 ** 3 };
+
 /**
  * Takes what another app has shared, and opens the app, which adds it to the shelf (`web-shared.ts` in platform.files). The
  * browser sends it here as a form; nothing of it goes to the server.
@@ -223,6 +226,11 @@ async function takeShared(request: Request): Promise<Response> {
   try {
     const form = await request.formData();
     const files = form.getAll(field).filter((item) => item instanceof File);
+    // Any page on the web can send a form here, and as much as it likes.
+    const bytes = files.reduce((sum, { size }) => sum + size, 0);
+    if (files.length > MOST_SHARED.files || bytes > MOST_SHARED.bytes) {
+      throw new Error(`${String(files.length)} files with ${String(bytes)} bytes are too many.`);
+    }
     const waiting = await caches.open(store);
     // One after the other: together, large books would need twice their room at once.
     for (const [place, file] of files.entries()) {

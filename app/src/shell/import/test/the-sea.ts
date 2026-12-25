@@ -4,8 +4,11 @@ import { storagePort, storedFilesPort } from "@app/platform/storage";
 import { createDevice, type Device, type MadeUpApp } from "./made-up-app.ts";
 import { giveTale } from "./made-up-tales.ts";
 
-/** A cover, as a tale names it. */
-export const COVER = { picture: "waves", mediaType: "image/png" };
+/** The first letters of a picture of one point: a GIF, because nothing in them is more than a letter. */
+export const PICTURE = "GIF89a\u0001\0\u0001\0";
+
+/** A cover, as a tale names it. The type is wrong on purpose: what counts is what the bytes are. */
+export const COVER = { picture: PICTURE, mediaType: "image/png" } as const;
 
 /** A tale with a title, a cover and 12 words. */
 export const SEA = giveTale("sea.tale", { title: "The sea", cover: COVER, words: 12 });

@@ -31,10 +31,17 @@ export interface Delivery {
   readonly files: readonly GivenFile[];
   readonly refused: readonly RefusedItem[];
   /**
-   * To be called at the end with the files that need not come again: those on the shelf, and those refused for what they are.
-   * The body gives all others again, such as those behind a Stop.
+   * The reader may know nothing of it, because any page on the web can send a file this way. Ask before anything is added, and
+   * call `done` also when the answer is no.
    */
-  readonly done?: ((settled: readonly GivenFile[]) => void) | undefined;
+  readonly isUnproven?: boolean | undefined;
+  /**
+   * To be called after each book with the files that need not come again: it is on the shelf, or refused for what it is. The
+   * body gives all others again, such as those behind a Stop, also after the app was ended in the middle.
+   */
+  readonly settle?: ((files: readonly GivenFile[]) => void) | undefined;
+  /** To be called once, when nothing of it is on its way any more. */
+  readonly done?: (() => void) | undefined;
 }
 
 /** The part of the app that takes what the reader did not pick in the file window. */
@@ -74,12 +81,8 @@ export interface FilesPort {
    * while there is no receiver waits for the first one.
    */
   readonly receiveWith: (receiver: FileReceiver) => () => void;
-  /**
-   * Gives files that were picked on one screen to the receiver, which may be another one.
-   *
-   * @param done - As in a `Delivery`.
-   */
-  readonly handOver: (files: readonly GivenFile[], done?: Delivery["done"]) => void;
+  /** Gives what was picked or found on one screen to the receiver, which may be another one. */
+  readonly handOver: (given: Omit<Delivery, "way">) => void;
   /** The folder for books. Missing where the app cannot have one: a browser lets no page read a folder for good. */
   readonly folder?: BookFolder | undefined;
 }
@@ -101,17 +104,19 @@ export interface BookFolder {
   readonly leave: () => Promise<void>;
   /**
    * Finds the files that could be books and are new, those in folders inside it too. Each has its `place`. What was found
-   * before and is `done` does not come again, whatever became of it, so nothing that the reader has taken off the shelf comes
+   * before and is settled does not come again, whatever became of it, so nothing that the reader has taken off the shelf comes
    * back by itself. After `choose` everything is new.
    */
   readonly findNew: () => Promise<FoundFiles>;
 }
 
-/** What is new in the folder for books. */
-export interface FoundFiles {
-  readonly files: readonly GivenFile[];
-  /** As in a `Delivery`: a file counts as new until it is among the settled ones, also after the app was ended. */
-  readonly done: (settled: readonly GivenFile[]) => void;
+/**
+ * What is new in the folder for books. A file counts as new until it is settled. One at which the app has ended again and again
+ * is refused: it would end it at every start.
+ */
+export interface FoundFiles extends Omit<Delivery, "way"> {
+  readonly settle: (files: readonly GivenFile[]) => void;
+  readonly done: () => void;
 }
 
 /** Stands for the files that reach the app: a composition root binds a body to it. */

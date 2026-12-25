@@ -69,7 +69,8 @@ const PASSING: ReadonlySet<Failure["code"]> = new Set([
  * @param files - Picked or dropped files.
  * @returns One answer for each book, in the order of the files: sounds that belong together have one. After a stop there are
  * fewer: none for a book that was not begun.
- * @throws Error, as a rejection, for a mistake of ours, such as two engines that know one file. What was added before stays.
+ * @throws Error, as a rejection, for a mistake of ours with the records. What was added before stays. A file on which an engine
+ * makes a mistake is refused as damaged, and the next one goes on.
  *
  * @example
  * const stop = new AbortController();

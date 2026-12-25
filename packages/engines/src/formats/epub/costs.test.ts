@@ -45,8 +45,8 @@ describe("what a book costs", () => {
     expect((await outlineOf(book)).chapters).toHaveLength(1);
   });
 
-  it("gives a chapter also when a font of ten million characters stands in its styles", async () => {
-    const font = "x".repeat(10_000_000);
+  it("gives a chapter also when a font of seven million characters stands in its styles", async () => {
+    const font = "x".repeat(7_000_000);
     const page = `<link rel="stylesheet" href="a.css"/><p style="a:url('${font}')">x</p><p style="a:'${font}">x</p>`;
     const files = { "OEBPS/a.css": `@font-face{src:url(data:font/ttf;base64,${font})}p{}` };
     const book = await openChapters({ "a.xhtml": page }, { files });

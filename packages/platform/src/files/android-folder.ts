@@ -2,7 +2,7 @@
 // android/app/src/main/java/com/hoglit/app/files/FolderPlugin.kt.
 import { type FilePlace, INTERNAL_ID } from "@app/core/contracts";
 import { readFrom } from "./file-at-place.ts";
-import type { BookFolder, GivenFile } from "./port.ts";
+import type { BookFolder, FoundFiles, GivenFile } from "./port.ts";
 
 /** How a page asks Kotlin about the folder: what Capacitor puts into it, as far as it is used here. */
 export interface FolderBridge {
@@ -34,6 +34,12 @@ const BOOK_NAME = /\.(epub|mp3|m4b|m4a)$/i;
 /** Under this key stand the files that need not come again. */
 const GIVEN = `${INTERNAL_ID}:folder:given`;
 
+/** Under this key stand the first new file, and how often it was the first. */
+const TRIED = `${INTERNAL_ID}:folder:tried`;
+
+/** How often the app may end at the same file. More than for a shared one: a reader may close the app during a long recording. */
+const MOST_TRIES = 5;
+
 /** Where the page remembers a few words. A test gives its own. */
 type Memory = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -53,6 +59,7 @@ export function createBookFolder(
     choose: async () => {
       if ((await ask("choose")).name === undefined) return false;
       openMemory().removeItem(GIVEN);
+      openMemory().removeItem(TRIED);
       return true;
     },
     leave: async () => {
@@ -60,20 +67,45 @@ export function createBookFolder(
     },
     findNew: async () => {
       const { files = [] } = await ask("look", true);
-      const books = files.filter(({ name }) => BOOK_NAME.test(name));
-      const memory = openMemory();
-      const readGiven = () => (memory.getItem(GIVEN) ?? "").split("\n").filter(Boolean);
-      const given = new Set(readGiven());
-      return {
-        files: books.filter((file) => !given.has(markOf(file))).map(giveFromFolder),
-        done: (settled) => {
-          const marks = settled.flatMap(({ place }) => place ?? []).map(markOf);
-          // Added to those of before: a folder in it that does not answer today is there again tomorrow.
-          memory.setItem(GIVEN, [...new Set([...readGiven(), ...marks])].join("\n"));
-        },
-      };
+      return findIn(
+        files.filter(({ name }) => BOOK_NAME.test(name)),
+        openMemory(),
+      );
     },
   };
+}
+
+/** Finds what is new among the books of the folder. */
+function findIn(books: readonly FolderFile[], memory: Memory): FoundFiles {
+  const readGiven = () => (memory.getItem(GIVEN) ?? "").split("\n").filter(Boolean);
+  const settle = (places: readonly FilePlace[]): void => {
+    // Added to those of before: a folder in it that does not answer today is there again tomorrow.
+    memory.setItem(GIVEN, [...new Set([...readGiven(), ...places.map(markOf)])].join("\n"));
+    memory.removeItem(TRIED);
+  };
+  const given = new Set(readGiven());
+  const fresh = books.filter((file) => !given.has(markOf(file)));
+  const [first] = fresh;
+  const isStuck = first !== undefined && countTry(markOf(first), memory) > MOST_TRIES;
+  if (isStuck) settle([first]);
+  return {
+    files: fresh.slice(isStuck ? 1 : 0).map(giveFromFolder),
+    refused: isStuck ? [{ name: first.name, error: { code: "FILE_NOT_READ" } }] : [],
+    settle: (files) => {
+      settle(files.flatMap(({ place }) => place ?? []));
+    },
+    done: () => {
+      memory.removeItem(TRIED);
+    },
+  };
+}
+
+/** Counts how often this file was the first new one in a row, while nothing was settled and no import has ended. */
+function countTry(mark: string, memory: Memory): number {
+  const [before, count] = (memory.getItem(TRIED) ?? "").split("\n");
+  const tries = before === mark ? Number(count) + 1 : 1;
+  memory.setItem(TRIED, `${mark}\n${String(tries)}`);
+  return tries;
 }
 
 /** Tells one file from another, and from itself after a change. No address holds a space. */

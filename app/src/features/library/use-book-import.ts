@@ -1,10 +1,11 @@
 // The ways of a file onto the shelf, for the screen: the file window, a drop, and what another app has sent.
 import type { ModuleContext } from "@app/core/contracts";
-import { filesPort } from "@app/platform/files";
+import { type Delivery, filesPort } from "@app/platform/files";
 import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { openScreen } from "../../shell/layers/index.ts";
 import { type BookImport, createBookImport, type ImportView } from "./book-import.ts";
 import { endRemoval } from "./removal.ts";
+import { askAboutShared } from "./shared-question.ts";
 
 /** What the screen needs to let the reader add books. */
 interface BookImportControls extends Pick<BookImport, "stop" | "close"> {
@@ -31,13 +32,19 @@ export function useBookImport(
   const files = context.bodyOf(filesPort);
   useEffect(() => {
     if (!canImport) return;
+    const add = (delivery: Delivery): void => {
+      // The answers stand on the shelf, and something may have been dropped on Settings.
+      if (shelfPart.current?.closest("[inert]")) openScreen("main.shelf");
+      void endRemoval().then(() => bookImport.add(delivery));
+    };
     return files.receiveWith({
       receive: (delivery) => {
-        // The answers stand on the shelf, and something may have been dropped on Settings.
-        if (shelfPart.current?.closest("[inert]")) openScreen("main.shelf");
-        void endRemoval()
-          .then(() => bookImport.add(delivery))
-          .then(delivery.done);
+        if (delivery.isUnproven !== true) add(delivery);
+        else {
+          askAboutShared(delivery, () => {
+            add(delivery);
+          });
+        }
       },
       hover: setIsDropNear,
     });

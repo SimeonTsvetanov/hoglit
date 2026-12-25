@@ -98,6 +98,7 @@ export async function openBundle(file: BookFile): Promise<Result<readonly Bundle
   if (!read.ok) return read;
   const list = parseList(new TextDecoder().decode(read.value));
   if (list === undefined) return failDamaged("Its list of files cannot be read.");
+  if (list.length > SOUND_LIMITS.fileCount) return failTooLarge("It holds too many files.");
   const starts = startsOf([...list, { name: "the end", size: 0 }], LIST_AT + length);
   if (starts.at(-1) !== file.size) return failDamaged("Its files are not all there.");
   const files = list.map(({ name, size }, at): BundledFile => {

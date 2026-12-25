@@ -18,6 +18,9 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme.NoActionBar">
 
+        <!-- Google's web view reports how it runs, when the reader has allowed that for the phone. Not out of this app. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <!-- configChanges: turning the device, unfolding it or changing the size of the window must not start the page again. -->
         <activity
             android:name=".MainActivity"

@@ -60,8 +60,9 @@ async function openGathered(file: BookFile): Promise<Result<SoundBook>> {
     const { name, from, size } = inside;
     const pictureType = pictureTypeOf(name);
     if (pictureType !== undefined) {
-      const bytes = await inside.read(0, size);
       // Without its picture a book is still whole: the shelf draws a cover from the title.
+      if (size > SOUND_LIMITS.tagBytes) continue;
+      const bytes = await inside.read(0, size);
       if (bytes.ok) picture = { bytes: bytes.value, mediaType: pictureType };
       continue;
     }

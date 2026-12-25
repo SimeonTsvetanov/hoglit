@@ -68,12 +68,15 @@ describe("the question whether the browser keeps the data", () => {
   });
 
   it("is asked also when the import was stopped or broke off after a book was added", async () => {
-    const broken = {
-      ...giveText("", "TALE"),
-      read: () => Promise.reject(new Error("Our mistake.")),
+    let editions = 0;
+    const breakAtSecond: Watch = (call, run) => {
+      editions += call === "change edition" ? 1 : 0;
+      return call === "change edition" && editions > 1
+        ? Promise.reject(new Error("Our mistake."))
+        : run();
     };
-    const broke = startOn(createDevice());
-    await expect(importBooks(broke.context, [...tales("The sea"), broken])).rejects.toThrow();
+    const broke = startOn(createDevice(), breakAtSecond);
+    await expect(importBooks(broke.context, tales("The sea", "The land"))).rejects.toThrow();
     const stop = new AbortController();
     const stopped = startOn(createDevice());
     await importBooks(stopped.context, tales("The sea", "The land"), {

@@ -95,13 +95,16 @@ describe("importBooks", () => {
     expect(heard).toEqual(["sea.tale", "first done", "again.tale", "land.tale"]);
   });
 
-  it("rejects for a mistake of ours, and the next import begins all the same", async () => {
+  it("refuses a file on which we make a mistake, and goes on with the next one", async () => {
+    const written = vi.spyOn(console, "error").mockReturnValue();
     const { context } = startOn(createDevice());
     const broken = { ...SEA, read: () => Promise.reject(new Error("A file never rejects.")) };
-    const failed = importBooks(context, [broken]);
-    const next = importBooks(context, [LAND]);
-    await expect(failed).rejects.toThrow("A file never rejects.");
-    expect(await next).toMatchObject([{ outcome: "added" }]);
+    expect(await importBooks(context, [broken, LAND])).toMatchObject([
+      { outcome: "refused", error: { code: "READER_FILE_DAMAGED" } },
+      { outcome: "added" },
+    ]);
+    expect(written).toHaveBeenCalledOnce();
+    written.mockRestore();
   });
 
   it("does nothing for no files", async () => {

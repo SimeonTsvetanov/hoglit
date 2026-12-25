@@ -1,6 +1,7 @@
 // The style sheets of a chapter: the files that it names, those that they name, and what stands in the chapter itself.
 import type { Result } from "@app/core/contracts";
 import type { Archive } from "../archive.ts";
+import { EPUB_LIMITS } from "../limits.ts";
 import { isDamage } from "../failures.ts";
 import { decodeText } from "../markup/decode-text.ts";
 import { attributeOf, type MarkupElement, textOf, walk } from "../markup/markup.ts";
@@ -54,7 +55,7 @@ export async function collectStyles(
     const file = archive.find(resolveAddress(from, address)?.path ?? "");
     if (file === undefined || seen.has(file) || characters > MOST_CHARACTERS) return;
     seen.add(file);
-    const bytes = await archive.read(file);
+    const bytes = await archive.read(file, EPUB_LIMITS.textBytes);
     if (bytes.ok) await addSheet({ css: decodeText(bytes.value), media, path: file });
     else if (!isDamage(bytes.error)) outOfReach = bytes;
   };

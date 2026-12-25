@@ -46,6 +46,7 @@ export async function takeShared(
     way: "shareIn",
     files: files.filter((file) => file !== undefined),
     refused: [],
+    isUnproven: true,
     done: () => {
       void forget(store, [...kept.map(({ url }) => url), triesAddress], place.store);
     },

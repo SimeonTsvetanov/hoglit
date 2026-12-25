@@ -1,7 +1,7 @@
 // What a file says about itself, asked of the engine that knows it.
 import {
   type Edition,
-  EDITION_FIELDS,
+  measurePicture,
   type ModuleContext,
   type Picture,
   type Publication,
@@ -10,7 +10,6 @@ import {
 } from "@app/core/contracts";
 import { type BookDescription, describeBook } from "@app/core/library";
 import type { GivenFile } from "@app/platform/files";
-import * as z from "zod/mini";
 import { refuseUnknown } from "./formats.ts";
 
 /** A file that is a book: what its records will hold, before anything of it is kept. */
@@ -67,8 +66,16 @@ async function readSound(opener: SoundOpener, file: GivenFile): Promise<Result<B
   const { format, cover, recording, ...named } = opened.value;
   // The name of a sound ends in one of many ways, and none of them belongs to a title.
   const description = describeBook({ ...named, format }, file.name.replace(/\.[a-z\d]{2,4}$/i, ""));
-  const shown = cover !== undefined && canBeStored(cover) ? cover : undefined;
-  return { ok: true, value: { description, format, cover: shown, outline: undefined, recording } };
+  return {
+    ok: true,
+    value: {
+      description,
+      format,
+      cover: cover && checkCover(cover),
+      outline: undefined,
+      recording,
+    },
+  };
 }
 
 /**
@@ -78,15 +85,19 @@ async function readSound(opener: SoundOpener, file: GivenFile): Promise<Result<B
 async function loadCover({ cover, loadPicture }: Publication): Promise<Picture | undefined> {
   if (cover === undefined) return undefined;
   const picture = await loadPicture(cover);
-  return picture.ok && canBeStored(picture.value) ? picture.value : undefined;
+  return picture.ok ? checkCover(picture.value) : undefined;
 }
 
+/** The points of the largest cover that is shown, about 5000 by 5000: the browser takes four bytes for each. */
+const MOST_COVER_POINTS = 25_000_000;
+
 /**
- * Tells whether a picture can be a cover. Without a byte it shows nothing. Its type comes from the file, so it can be any
- * text, and the storage takes a wrong one for our mistake.
+ * Returns a picture that can be a cover, with the type that its bytes have, or nothing. The shelf is the first screen: a cover
+ * that takes all the memory would end the app at every start, and nobody could reach the book to remove it. So a drawing (SVG)
+ * is none: a thousand letters of it can be work without end.
  */
-function canBeStored({ bytes, mediaType }: Picture): boolean {
-  if (bytes.length === 0) return false;
-  // The fingerprint is not known yet; any text stands for it.
-  return z.safeParse(EDITION_FIELDS.cover, { fingerprint: "later", mediaType }).success;
+function checkCover({ bytes }: Picture): Picture | undefined {
+  const size = measurePicture(bytes);
+  if (size === undefined || size.width * size.height > MOST_COVER_POINTS) return undefined;
+  return { bytes, mediaType: size.mediaType };
 }

@@ -1,6 +1,7 @@
 package com.hoglit.app.sound
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.util.Log
@@ -12,6 +13,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.WebViewListener
 import com.getcapacitor.annotation.CapacitorPlugin
+import kotlin.math.max
 
 /**
  * The native half of `packages/platform/src/media/android.ts`, which is the only one that calls it. The sound itself is played by
@@ -46,10 +48,7 @@ class MediaPlugin : Plugin() {
     @PluginMethod
     fun show(call: PluginCall) {
         // Not on the main thread: a cover takes a moment.
-        val cover = call.getString("cover")?.let {
-            val picture = Base64.decode(it, Base64.DEFAULT)
-            BitmapFactory.decodeByteArray(picture, 0, picture.size)
-        }
+        val cover = call.getString("cover")?.let { decodeSmall(Base64.decode(it, Base64.DEFAULT)) }
         onMainThread {
             Stage.playing = Stage.playing?.copy(
                 title = call.getString("title").orEmpty(),
@@ -59,6 +58,18 @@ class MediaPlugin : Plugin() {
             )
             call.resolve()
         }
+    }
+
+    /**
+     * Makes the picture as small as a lock screen needs it, while it is read. A book chooses its cover, and one of a few
+     * thousand bytes can have so many points that the app would end here.
+     */
+    private fun decodeSmall(picture: ByteArray): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(picture, 0, picture.size, options)
+        options.inJustDecodeBounds = false
+        options.inSampleSize = max(1, max(options.outWidth, options.outHeight) / COVER_POINTS)
+        return BitmapFactory.decodeByteArray(picture, 0, picture.size, options)
     }
 
     @PluginMethod
@@ -99,4 +110,9 @@ class MediaPlugin : Plugin() {
     }
 
     private fun onMainThread(act: () -> Unit) = bridge.executeOnMainThread(act)
+
+    private companion object {
+        /** The longer side of a cover on the lock screen, and at most twice that: a picture is only made smaller by halves. */
+        const val COVER_POINTS = 512
+    }
 }

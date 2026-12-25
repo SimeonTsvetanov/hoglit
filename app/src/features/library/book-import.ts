@@ -1,6 +1,6 @@
 // The files that the reader hands over, from the first to the last answer. It draws nothing and knows no component.
 import { createSubscribers, type ModuleContext } from "@app/core/contracts";
-import type { Delivery, GivenFile } from "@app/platform/files";
+import type { Delivery } from "@app/platform/files";
 import { type ImportAnswer, importBooks, type ImportProgress } from "../../shell/import/index.ts";
 
 /** What the reader sees of an import. */
@@ -27,12 +27,8 @@ export type ImportView =
 export interface BookImport {
   readonly current: () => ImportView;
   readonly subscribe: (onChange: () => void) => () => void;
-  /**
-   * Adds files. What comes while others are on their way joins them, and all get their answers together.
-   *
-   * @returns Those of the files that need not be given again: all but those behind a Stop, and those without space.
-   */
-  readonly add: (given: Pick<Delivery, "files" | "refused">) => Promise<readonly GivenFile[]>;
+  /** Adds files. What comes while others are on their way joins them, and all get their answers together. */
+  readonly add: (given: Omit<Delivery, "way">) => Promise<void>;
   /** Stops after the file that is under way. */
   readonly stop: () => void;
   /** Takes the answers away. While files are on their way it does nothing. */
@@ -48,22 +44,19 @@ interface Batch {
   runningCount: number;
 }
 
-/** Brings some files of a batch to the shelf. Returns those that need not be given again. It never rejects. */
+/** Brings some files of a batch to the shelf. It never rejects. */
 async function importAll(
   context: ModuleContext,
-  files: readonly GivenFile[],
+  { files, settle, done }: Omit<Delivery, "way">,
   { stopper: { signal }, answers }: Batch,
   show: (view: ImportView) => void,
-): Promise<readonly GivenFile[]> {
-  const settled: GivenFile[] = [];
+): Promise<void> {
   try {
     const answered = await importBooks(context, files, {
       onProgress: (progress) => {
         show({ state: "running", progress, isStopping: signal.aborted });
       },
-      onSettled: (some) => {
-        settled.push(...some);
-      },
+      ...(settle && { onSettled: settle }),
       signal,
     });
     answers.push(...answered);
@@ -74,7 +67,7 @@ async function importAll(
       cause,
     );
   }
-  return settled;
+  done?.();
 }
 
 /**
@@ -101,21 +94,21 @@ export function createBookImport(context: ModuleContext): BookImport {
   return {
     current: () => view,
     subscribe: subscribers.add,
-    add: async ({ files, refused }) => {
-      if (files.length + refused.length === 0) return []; // because the reader has closed the file window
+    add: async (given) => {
+      const { files, refused } = given;
+      if (files.length + refused.length === 0) return; // because the reader has closed the file window
       const joined = (batch ??= begin());
       joined.givenCount += files.length + refused.length;
       joined.answers.push(...refused.map((item) => ({ ...item, outcome: "refused" }) as const));
       joined.runningCount += 1;
-      const settled = await importAll(context, files, joined, show);
+      await importAll(context, given, joined, show);
       joined.runningCount -= 1;
-      if (joined.runningCount > 0) return settled;
+      if (joined.runningCount > 0) return;
       batch = undefined;
       const { answers, givenCount, stopper } = joined;
       const unanswered =
         givenCount - answers.reduce((sum, { fileCount = 1 }) => sum + fileCount, 0);
       show({ state: "done", answers, unanswered, wasStopped: stopper.signal.aborted });
-      return settled;
     },
     stop: () => {
       if (batch === undefined || view.state !== "running") return;
