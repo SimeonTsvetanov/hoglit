@@ -112,15 +112,17 @@ function describeSounds(
   };
 }
 
-/** Puts the sounds one behind the other. */
+/** Puts the sounds one behind the other. With more marks than a book may have, each file is one chapter. */
 function joinSounds(sounds: readonly PlacedSound[]): Recording {
   const titles = titlesOf(sounds);
   const chapters: RecordingChapter[] = [];
+  const marks = sounds.reduce((count, { tags }) => count + tags.chapters.length, 0);
+  const hasOwnChapters = marks <= SOUND_LIMITS.chapterCount;
   let seconds = 0;
   for (const [at, { tags }] of sounds.entries()) {
     const startsAt = seconds;
     chapters.push(
-      ...(tags.chapters.length > 1
+      ...(hasOwnChapters && tags.chapters.length > 1
         ? tags.chapters.map(({ title, startsAt: own }) => ({ title, startsAt: startsAt + own }))
         : [{ title: titles[at] ?? "", startsAt }]),
     );

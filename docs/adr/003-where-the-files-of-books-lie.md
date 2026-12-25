@@ -164,7 +164,7 @@ which took 2 GB. A cover may have 25 million points, a picture in a chapter 50 m
 | sound files in one book | 2,000 | each is opened once for its tags |
 | the list of files in a ZIP | 5 MB | as in a book |
 | one part of what a file says about itself | 24 MB | the largest is its picture, which has to lie in memory |
-| chapters in one file | 5,000 | a list that somebody can scroll through |
+| chapters in one file, and marks in all files of a book: with more, each file is a chapter | 5,000 | a list that somebody can scroll through |
 
 Several files of one book become one stored file: their bytes one after another, and which of them is which in the record.
 So one book stays one file, with one fingerprint, as everywhere else. The limits stand in `engine.audiofile`.

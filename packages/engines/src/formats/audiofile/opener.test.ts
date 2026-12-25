@@ -111,6 +111,15 @@ describe("files that were chosen together", () => {
     expect(book && titlesOf(book)).toEqual(["Alice 1", "Alice 2", "Alice 10"]);
   });
 
+  it("are a chapter each when their marks together are too many", async () => {
+    const marks = Array.from({ length: 2_600 }, (_, at) => ({ title: "x", startsAt: at / 300 }));
+    const [book] = await openTogether(
+      mp3("1.mp3", { chapters: marks }),
+      mp3("2.mp3", { chapters: marks }),
+    );
+    expect(book && titlesOf(book)).toEqual(["1", "2"]);
+  });
+
   it("are two books when they name two", async () => {
     const books = await openTogether(
       mp3("1.mp3", { album: "Alice" }),

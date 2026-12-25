@@ -13,6 +13,6 @@ export const SOUND_LIMITS = {
   listBytes: 5 * MEGABYTE,
   /** One part of what a file says about itself. The largest is its picture. */
   tagBytes: 24 * MEGABYTE,
-  /** The chapters of one file. */
+  /** The chapters of one file, and the marks in all files of a book. */
   chapterCount: 5_000,
 } as const;
