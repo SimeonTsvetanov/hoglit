@@ -1,0 +1,125 @@
+// The folder for books of the Android app, on a bridge that is made up. A real phone is asked in tests/e2e/android.
+import { valueOf } from "@app/core/contracts/kit";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createBookFolder, type FolderBridge } from "./android-folder.ts";
+import { openPlace } from "./file-at-place.ts";
+
+const TEXT = "In the woods";
+
+/** Answers for a part of the text, as Capacitor does. */
+function serve(answer: (from: number, to: number) => Response): void {
+  vi.stubGlobal("fetch", (_address: string, { headers }: { headers: { range: string } }) => {
+    const [, from = "", to = ""] = /^bytes=(\d+)-(\d+)$/.exec(headers.range) ?? [];
+    return Promise.resolve(answer(Number(from), Number(to) + 1));
+  });
+}
+
+const partOf = (from: number, to: number, size = TEXT.length): Response =>
+  new Response(TEXT.slice(from, to), {
+    status: 206,
+    headers: { "content-range": `bytes ${String(from)}-${String(to - 1)}/${String(size)}` },
+  });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function createFolder(names: readonly string[]) {
+  const inIt = { names, isChosen: true };
+  const nativePromise = vi.fn<FolderBridge["nativePromise"]>((_plugin, method) => {
+    if (method === "leave") inIt.isChosen = false;
+    if (method === "choose") inIt.isChosen = true;
+    if (!inIt.isChosen) return Promise.resolve();
+    const files = inIt.names.map((name) => ({ name, address: `/at/${name}`, size: TEXT.length }));
+    return Promise.resolve({ name: "Books", files });
+  });
+  const kept = new Map<string, string>();
+  const memory = {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => void kept.set(key, value),
+    removeItem: (key: string) => void kept.delete(key),
+  };
+  const folder = createBookFolder({ nativePromise }, () => memory);
+  return { folder, inIt, nativePromise };
+}
+
+const namesOf = (files: readonly { readonly name: string }[]) => files.map(({ name }) => name);
+
+describe("the folder for books", () => {
+  it("gives what can be a book, with its place", async () => {
+    const { folder } = createFolder(["Морето.EPUB", "cover.jpg", "notes.txt", "sea.m4b"]);
+    const { files } = await folder.findNew();
+    expect(namesOf(files)).toEqual(["Морето.EPUB", "sea.m4b"]);
+    expect(files[1]?.place).toEqual({ address: "/at/sea.m4b", size: TEXT.length });
+  });
+
+  it("gives a file as new until it is done", async () => {
+    const { folder, inIt } = createFolder(["a.epub"]);
+    const interrupted = await folder.findNew();
+    expect(namesOf(interrupted.files)).toEqual(["a.epub"]);
+    const whole = await folder.findNew();
+    expect(namesOf(whole.files)).toEqual(["a.epub"]);
+    whole.done();
+    expect((await folder.findNew()).files).toEqual([]);
+    inIt.names = ["a.epub", "b.epub"];
+    expect(namesOf((await folder.findNew()).files)).toEqual(["b.epub"]);
+  });
+
+  it("begins anew with another folder", async () => {
+    const { folder } = createFolder(["a.epub"]);
+    (await folder.findNew()).done();
+    expect(await folder.choose()).toBe(true);
+    expect((await folder.findNew()).files).toHaveLength(1);
+  });
+
+  it("changes nothing when the window is closed without a choice", async () => {
+    const { folder, nativePromise } = createFolder(["a.epub"]);
+    (await folder.findNew()).done();
+    nativePromise.mockResolvedValueOnce(undefined);
+    expect(await folder.choose()).toBe(false);
+    expect((await folder.findNew()).files).toEqual([]);
+  });
+
+  it("has no name and no files after it was left", async () => {
+    const { folder } = createFolder(["a.epub"]);
+    expect(await folder.name()).toBe("Books");
+    await folder.leave();
+    expect(await folder.name()).toBeUndefined();
+    expect((await folder.findNew()).files).toEqual([]);
+  });
+});
+
+describe("a file at its place", () => {
+  const place = { address: "/at/a.epub", size: TEXT.length };
+
+  async function openOrFail() {
+    const file = await openPlace(place);
+    if (file === undefined) throw new Error("The file at its place did not open.");
+    return file;
+  }
+
+  it("is read a part at a time, as far as it goes", async () => {
+    serve(partOf);
+    const file = await openOrFail();
+    const read = async (from: number, to: number) =>
+      new TextDecoder().decode(valueOf(await file.read(from, to)));
+    expect(await read(3, 6)).toBe("the");
+    expect(await read(7, 100)).toBe("woods");
+    expect(await read(50, 60)).toBe("");
+  });
+
+  it.each([
+    ["is gone", () => new Response("", { status: 404 })],
+    ["has another size", (from: number, to: number) => partOf(from, to, 5)],
+  ])("does not open when it %s", async (_, answer) => {
+    serve(answer);
+    expect(await openPlace(place)).toBeUndefined();
+  });
+
+  it("is not taken for whole when more or less comes than was asked for", async () => {
+    serve(partOf);
+    const file = await openOrFail();
+    serve(() => new Response(TEXT, { status: 200 }));
+    expect(await file.read(3, 6)).toMatchObject({ ok: false, error: { code: "FILE_NOT_READ" } });
+  });
+});

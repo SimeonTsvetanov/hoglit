@@ -1,0 +1,20 @@
+package com.hoglit.app.bars
+
+import android.graphics.Color
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
+
+/**
+ * The native half of `app/src/android-bars.ts`. A web view before version 140 cannot tell the page how high the bars of the phone
+ * are, so Capacitor keeps the page away from them, and what is seen there is the window behind it. This paints that.
+ */
+@CapacitorPlugin(name = "Bars")
+class BarsPlugin : Plugin() {
+    @PluginMethod
+    fun paint(call: PluginCall) = bridge.executeOnMainThread {
+        activity.window.decorView.setBackgroundColor(Color.parseColor(call.getString("colour")))
+        call.resolve()
+    }
+}

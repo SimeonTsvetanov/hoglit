@@ -3,7 +3,7 @@
 ## What it is for
 The shelf: the screen under all others, with the reader's books. On top the one to continue, then the others, the last used
 first; below them "Add" and "Menu", which leads to every other screen. From eight books on there is a field to find one. A tap on a cover or its title opens the book; its three dots open the sheet of the book: go on,
-begin anew, finished or not, "Remove from the shelf". A book without a cover gets one that is drawn from its title. In Settings: how much space the books use, and what the browser has promised.
+begin anew, finished or not, "Remove from the shelf". A book without a cover gets one that is drawn from its title. In Settings: the folder for books, where the app can have one, how much space the books use, and what the browser has promised.
 
 ## Its door
 `app/src/features/library/index.ts`: `featureLibrary`, the manifest. Nobody else needs more: the shell finds the screen

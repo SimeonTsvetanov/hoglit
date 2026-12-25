@@ -43,8 +43,8 @@ export interface Player {
 /** What is played. */
 export interface PlayerSource {
   readonly recording: Recording;
-  /** The original file. The browser reads from it what it plays. */
-  readonly file: Blob;
+  /** The original file, or the address of one that is a single sound. The browser reads from it what it plays. */
+  readonly file: Blob | string;
   readonly startAt: number;
   readonly speed: number;
 }
@@ -94,7 +94,7 @@ class AudioPlayer {
   });
   state: PlayerState;
   readonly #recording: Recording;
-  readonly #file: Blob;
+  readonly #file: Blob | string;
   readonly #sound: HTMLAudioElement;
   readonly #hearing = new AbortController();
   #loaded: LoadedPart | undefined;
@@ -183,7 +183,10 @@ class AudioPlayer {
     if (this.#loaded?.part !== part) {
       const before = this.#loaded?.address;
       const { from, to, mediaType } = this.#recording.parts[part] ?? { from: 0, to: 0 };
-      const address = URL.createObjectURL(this.#file.slice(from, to, mediaType));
+      const address =
+        typeof this.#file === "string"
+          ? this.#file
+          : URL.createObjectURL(this.#file.slice(from, to, mediaType));
       this.#loaded = { part, address };
       this.#sound.src = address;
       if (before !== undefined) URL.revokeObjectURL(before);

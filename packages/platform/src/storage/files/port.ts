@@ -25,6 +25,12 @@ export interface BlobFile extends BookFile {
   readonly blob: Blob;
 }
 
+/** A stored file that was opened. As a `BookFile` it can be handed to an engine as it is. */
+export interface OpenedFile extends BookFile {
+  /** As in a `BlobFile`. Missing for a file that stays in the folder of the reader: that one has its `place`. */
+  readonly blob: Blob | undefined;
+}
+
 /**
  * Keeps files on the device, each once under its fingerprint. What a file is, and who still needs it, stands in records:
  * the file is written before the record that names it, and removed after it.
@@ -48,16 +54,17 @@ export interface StoredFilesPort {
    * It answers only when every byte is written down; a file under its fingerprint is always a whole one. After a failure
    * nothing of the file is left, or what is left waits for `removeUnfinished`.
    *
-   * @param source - The file to copy, which stays where it is. `fileOfBlob` makes one from a `Blob`. When it cannot be read
+   * @param source - The file to copy, which stays where it is. One with a `place` may not be copied at all: a body that can
+   * read from there only takes its fingerprint and remembers the place. `fileOfBlob` makes one from a `Blob`. When it cannot be read
    * to its end, the answer is its own failure; when its size is not true, `STORAGE_BLOCKED`.
    */
   readonly keep: (source: BookFile) => Promise<Result<StoredFile>>;
 
-  /** Opens a stored file. The value is `undefined` when there is none. */
-  readonly open: (fingerprint: string) => Promise<Result<BlobFile | undefined>>;
+  /** Opens a stored file. The value is `undefined` when there is none, or none any more in the folder of the reader. */
+  readonly open: (fingerprint: string) => Promise<Result<OpenedFile | undefined>>;
 
   /**
-   * Removes a file, and its space is free. Removing one that is not there is fine. Two records can name the same file,
+   * Removes a file, and its space is free. One in the folder of the reader stays there, and only its place is forgotten. Removing one that is not there is fine. Two records can name the same file,
    * such as two books with one cover: ask here only when none does any more, and only while you hold the lock that its
    * keeper holds. No other window is then between `keep` and its record.
    */
@@ -73,7 +80,7 @@ export interface StoredFilesPort {
   readonly removeUnfinished: () => Promise<Result<void>>;
 
   /**
-   * Counts the bytes that all files use, unfinished ones too.
+   * Counts the bytes that all files use, unfinished ones too, but none in the folder of the reader.
    *
    * There is no call for the free space, because nobody knows it: some browsers name the same number whatever is free. Try
    * to keep the file, and take a "no" well.
@@ -105,3 +112,8 @@ export interface StoredFilesPort {
  * await context.bodyOf(storagePort).change(FILE, kept.value.fingerprint, () => ({ bytes: kept.value.bytes }));
  */
 export const storedFilesPort: Port<StoredFilesPort> = definePort("platform.storage");
+
+/** A place for copies that can also take the fingerprint of a file and keep nothing, which the body with a folder of the reader needs. */
+export interface MeasuringFiles extends StoredFilesPort {
+  readonly measure: (source: BookFile) => Promise<Result<StoredFile>>;
+}

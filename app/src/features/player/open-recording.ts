@@ -2,7 +2,12 @@
 import type { Edition, ModuleContext, Recording, Result, Stored } from "@app/core/contracts";
 import { BOOK, type Book, EDITION, PLAYBACK_SPEED } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
-import { type StoredFilesPort, storagePort, storedFilesPort } from "@app/platform/storage";
+import {
+  type OpenedFile,
+  type StoredFilesPort,
+  storagePort,
+  storedFilesPort,
+} from "@app/platform/storage";
 import { secondsToGoBack } from "./go-back-a-little.ts";
 
 /** A recording that can be heard. */
@@ -11,7 +16,8 @@ export interface OpenedRecording {
   readonly recording: Recording;
   /** Missing when its record was deleted or cannot be read: the sound plays without it. */
   readonly book: Book | undefined;
-  readonly file: Blob;
+  /** As the player takes it. */
+  readonly file: Blob | string;
   readonly cover: Blob | undefined;
   /** Where it goes on: the kept place, a little earlier after a long pause. */
   readonly startAt: number;
@@ -50,12 +56,22 @@ export async function openRecording(
       edition: edition.value,
       recording,
       book: book.ok ? book.value : undefined,
-      file: file.value.blob,
+      file: await soundOf(file.value, recording),
       cover: await openCover(files, cover),
       startAt: placeToStart(recording, kept && [kept.locator.secondsBefore ?? 0, kept.movedAt]),
       speed: (speed.ok ? speed.value?.speed : undefined) ?? 1,
     },
   };
+}
+
+/**
+ * What the player plays from. A file in the folder of the reader is played from its address, without loading it first. Only one
+ * that holds several sounds, such as a ZIP, is loaded: an address leads to a whole file and not to a part of it.
+ */
+async function soundOf({ blob, place }: OpenedFile, { parts }: Recording): Promise<Blob | string> {
+  if (blob !== undefined) return blob;
+  if (place === undefined) throw new Error("An opened file has neither its bytes nor a place.");
+  return parts.length === 1 ? place.address : (await fetch(place.address)).blob();
 }
 
 function placeToStart(
@@ -75,5 +91,5 @@ async function openCover(
 ): Promise<Blob | undefined> {
   if (cover === undefined) return undefined;
   const file = await files.open(cover.fingerprint);
-  return file.ok ? file.value?.blob.slice(0, file.value.size, cover.mediaType) : undefined;
+  return file.ok ? file.value?.blob?.slice(0, file.value.size, cover.mediaType) : undefined;
 }

@@ -7,7 +7,7 @@ export default defineConfig({
   outputDir: "../../../test-results/android",
   workers: 1, // there is one device
   retries: 0,
-  timeout: 180_000, // the emulator of GitHub is slow, and the test is a whole visit
-  expect: { timeout: 30_000 },
+  timeout: 240_000, // the emulator of GitHub is slow, and the test is a whole visit
+  expect: { timeout: 60_000 },
   reporter: "list",
 });

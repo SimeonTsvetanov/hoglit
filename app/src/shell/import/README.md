@@ -10,7 +10,7 @@ changes nothing; what a killed app has left is finished or named at the next sta
 - `importBooks`: files in, one `ImportAnswer` for each out: added, already there, or refused with a failure. `ImportOptions`:
   a screen can hear the `ImportProgress` and stop after the file that is under way.
 - `useCanImport`: whether any engine that is on opens a book; `useCanOpenTexts`: one that is no recording. `isInstalled`: whether the app has a window of its own.
-- `finishLeftImports`, for `show-app.tsx` alone: clears up at the start. `claimShelf`, `waitForShelf`: keep imports out;
+- `finishLeftImports`, for `show-app.tsx` alone: clears up at the start; `addNewFromFolder`: hands over what is new in the folder for books (Android). `claimShelf`, `waitForShelf`: keep imports out;
   `removeUnnamed`, only while they are out: frees the space of files that no record names.
 - `ARRIVAL`, `PERSISTENCE_REQUEST`: the kinds, with `Arrival` and `PersistenceRequest`. `shellImport`: the manifest.
 

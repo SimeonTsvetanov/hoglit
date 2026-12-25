@@ -1,5 +1,6 @@
 // The door of shell.import, the one file others import. What others may use is named here, one by one.
 export { isInstalled } from "./ask-to-persist.ts";
+export { addNewFromFolder } from "./look-into-folder.ts";
 export { finishLeftImports } from "./finish-left-imports.ts";
 export { importBooks } from "./import-books.ts";
 export type { ImportAnswer, ImportOptions, ImportProgress } from "./import-books.ts";

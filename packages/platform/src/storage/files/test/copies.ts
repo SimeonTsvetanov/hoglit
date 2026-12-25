@@ -56,7 +56,7 @@ export const COPY_CHECKS: readonly StoredFilesCheck[] = [
     assertEqual([...middle], [...bytes.subarray(300, 400)], "The bytes from 300 to 400");
     const end = valueOf(await file.read(990, 2000));
     assertEqual([...end], [...bytes.subarray(990)], "The bytes from 990 to beyond the end");
-    const forBrowser = new Uint8Array(await file.blob.arrayBuffer());
+    const forBrowser = new Uint8Array(await (file.blob ?? new Blob()).arrayBuffer());
     assertEqual([...forBrowser], [...bytes], "The blob");
   }),
   filesCheck(

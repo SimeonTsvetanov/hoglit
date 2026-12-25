@@ -6,7 +6,9 @@ import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
+import com.hoglit.app.bars.BarsPlugin
 import com.hoglit.app.files.FilesPlugin
+import com.hoglit.app.files.FolderPlugin
 import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.sound.MediaPlugin
 import org.json.JSONObject
@@ -20,7 +22,15 @@ class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         config = settings()
         // Before the page is there, or it would not know them.
-        registerPlugins(listOf(FilesPlugin::class.java, KeysPlugin::class.java, MediaPlugin::class.java))
+        registerPlugins(
+            listOf(
+                BarsPlugin::class.java,
+                FilesPlugin::class.java,
+                FolderPlugin::class.java,
+                KeysPlugin::class.java,
+                MediaPlugin::class.java,
+            ),
+        )
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
         letBackLeaveTheScreen()

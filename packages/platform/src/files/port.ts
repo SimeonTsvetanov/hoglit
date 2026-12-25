@@ -69,8 +69,44 @@ export interface FilesPort {
    * while there is no receiver waits for the first one.
    */
   readonly receiveWith: (receiver: FileReceiver) => () => void;
-  /** Gives files that were picked on one screen to the receiver, which may be another one. */
-  readonly handOver: (files: readonly GivenFile[]) => void;
+  /**
+   * Gives files that were picked on one screen to the receiver, which may be another one.
+   *
+   * @param done - As in a `Delivery`: called once each of them is on the shelf or refused.
+   */
+  readonly handOver: (files: readonly GivenFile[], done?: () => void) => void;
+  /** The folder for books. Missing where the app cannot have one: a browser lets no page read a folder for good. */
+  readonly folder?: BookFolder | undefined;
+}
+
+/**
+ * A folder of the device that the reader has chosen for books. The app reads it and never writes into it: what lies there
+ * belongs to the reader. The system remembers the choice until the reader takes it back or removes the app.
+ */
+export interface BookFolder {
+  /** The name of the chosen folder; `undefined` when there is none, or when it is gone. */
+  readonly name: () => Promise<string | undefined>;
+  /**
+   * Lets the reader choose a folder in a window of the system, in the place of the one before.
+   *
+   * @returns Whether one was chosen. Closing the window is an answer and changes nothing.
+   */
+  readonly choose: () => Promise<boolean>;
+  /** Gives the folder back to the system: the app cannot read it any more. Its files stay as they are. */
+  readonly leave: () => Promise<void>;
+  /**
+   * Finds the files that could be books and are new, those in folders inside it too. Each has its `place`. What was found
+   * before and is `done` does not come again, whatever became of it, so nothing that the reader has taken off the shelf comes
+   * back by itself. After `choose` everything is new.
+   */
+  readonly findNew: () => Promise<FoundFiles>;
+}
+
+/** What is new in the folder for books. */
+export interface FoundFiles {
+  readonly files: readonly GivenFile[];
+  /** To be called once each of them is on the shelf or refused. Until then they count as new, also after the app was ended. */
+  readonly done: () => void;
 }
 
 /** Stands for the files that reach the app: a composition root binds a body to it. */

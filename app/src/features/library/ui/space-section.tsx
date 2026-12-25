@@ -12,6 +12,7 @@ import { Button, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeBytes } from "../../../shell/words/index.ts";
 import { useRemoval } from "../removal.ts";
 import { libraryWords } from "../words.ts";
+import { FolderSection } from "./folder-section.tsx";
 
 /** What the device answers. */
 type Space =
@@ -40,10 +41,13 @@ export function SpaceSection({ context }: PartProps): ReactNode {
     };
   }, [context, ended, isTop]);
   return (
-    <Section title={say("space.title")}>
-      {space && "failure" in space && <FailureNote failure={space.failure} />}
-      {space && "bytes" in space && <SpaceInUse {...space} context={context} />}
-    </Section>
+    <>
+      <FolderSection context={context} />
+      <Section title={say("space.title")}>
+        {space && "failure" in space && <FailureNote failure={space.failure} />}
+        {space && "bytes" in space && <SpaceInUse {...space} context={context} />}
+      </Section>
+    </>
   );
 }
 

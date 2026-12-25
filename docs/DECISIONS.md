@@ -1925,3 +1925,15 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-24 · Where the app is not a page in a browser (`useInstallWay` answers `none`), Help and Settings speak of the app and never of
   a browser. · Not known yet: whether the web view of Android ever deletes the books by itself when space runs out. Until it is, neither
   text says anything about it.
+- 2026-12-24 · **T-22, the folder for books** In the Android app the reader chooses a folder in Settings, once. (1) A book in
+  it is not copied: `linked-files.ts` keeps its fingerprint and its place in `localStorage`, and reads parts of it through the
+  address that Capacitor gives to a file. The cover and the place of the reader lie in the app as before. (2) New files come onto
+  the shelf at each start and at "Look for new books"; one that was taken off the shelf does not come back until the folder is
+  chosen again. (3) The app asks for reading only: it never writes, renames or deletes there. (4) A file that was moved or
+  changed answers `FILE_NOT_READ`, and is found again as a new one. (5) A recording of several files is still copied, because
+  the player wants one file. (6) A browser has no such folder: the port has none there, and the section does not show. ·
+  Moni asked for it on 2026-12-24: books should not fill the memory of the app twice. (1) the kit of the stored files holds for
+  this body too, so nothing above it had to change; (6) no browser on a phone lets a page read a folder for good.
+- 2026-12-24 · **The bars of the phone go with the open page.** `theme-color` takes the paper of a book while it is open, and that
+  of the look otherwise; on Android `BarsPlugin.kt` paints the window behind them. · A light stripe stood over a dark page, and
+  on a web view before version 140 a stripe stood above and below every screen.

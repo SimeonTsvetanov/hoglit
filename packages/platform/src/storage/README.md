@@ -9,9 +9,9 @@ and fonts: each once, under the SHA-256 of its bytes, its fingerprint.
 becomes facts or its next form in one step; `claim`, a record that one window at a time works on. `eraserPort` and `EraserPort`:
 `erase`, only for "Delete my reading history"; lint keeps it so. `StorageBody`: both. The types of what they take and answer;
 `saveChoice`, for a choice of the reader; `StorageStep`, the form of a step; the manifest `platformStorage`.
-For files: `storedFilesPort` and `StoredFilesPort`, what it answers, and `fileOfBlob`, which makes a file from a `Blob`.
+For files: `storedFilesPort` and `StoredFilesPort`, what it answers, such as `OpenedFile`, and `fileOfBlob`, which makes a file from a `Blob`.
 Bodies in `./storage/`: `createIndexedDbStorage` in `indexed-db`, `createMemoryStorage` in `memory`; for files `createPrivateFolder`
-in `private-folder`, `createMemoryFiles` over a `createMemoryDisk` in `memory-files`. For tests `kit`: `STORAGE_KIT`, `STORED_FILES_KIT`.
+in `private-folder`, `createLinkedFiles` over it in `linked-files` (Android: a book stays in the folder of the reader), `createMemoryFiles` over a `createMemoryDisk` in `memory-files`. For tests `kit`: `STORAGE_KIT`, `STORED_FILES_KIT`.
 
 ## Hears and sends
 Nothing. A call answers with a `Result`: `STORAGE_FULL` and `STORAGE_BLOCKED` are its own failures.

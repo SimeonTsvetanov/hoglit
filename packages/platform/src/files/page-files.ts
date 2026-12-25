@@ -18,8 +18,8 @@ export function createPageFiles(): PageFiles {
     port: {
       pick: createWebPick(),
       receiveWith: receivers.add,
-      handOver: (files) => {
-        receivers.deliver({ way: "pick", files, refused: [] });
+      handOver: (files, done) => {
+        receivers.deliver({ way: "pick", files, refused: [], done });
       },
     },
     deliver: receivers.deliver,

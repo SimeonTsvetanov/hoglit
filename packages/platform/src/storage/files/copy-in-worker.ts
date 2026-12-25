@@ -8,15 +8,17 @@ import {
   sendable,
   type WorkerMessage,
 } from "./messages.ts";
-import type { StoredFile, StoredFilesPort } from "./port.ts";
+import type { StoredFile } from "./port.ts";
 
 /**
- * Returns a function that copies files in a worker. The worker starts with the first file and stays for the next ones; one
+ * Returns a function that copies files in a worker, or only takes their fingerprints there. The worker starts with the first file and stays for the next ones; one
  * that breaks off is replaced at the next file.
  */
-export function createWorkerCopy(startWorker: () => Worker): StoredFilesPort["keep"] {
+export function createWorkerCopy(
+  startWorker: () => Worker,
+): (source: BookFile, isOnlyMeasured?: boolean) => Promise<Result<StoredFile>> {
   let current: Worker | undefined;
-  const copy = (source: BookFile): Promise<Result<StoredFile>> => {
+  const copy = (source: BookFile, isOnlyMeasured: boolean): Promise<Result<StoredFile>> => {
     const worker = (current ??= startWorker());
     return new Promise((resolve, reject) => {
       const { port1: line, port2 } = new MessageChannel();
@@ -42,10 +44,12 @@ export function createWorkerCopy(startWorker: () => Worker): StoredFilesPort["ke
         reject(new Error(describeBreak(event.message)));
       };
       worker.addEventListener("error", onError, { signal: stopHearing.signal });
-      worker.postMessage({ size: source.size, line: port2 } satisfies CopyOrder, [port2]);
+      worker.postMessage({ size: source.size, isOnlyMeasured, line: port2 } satisfies CopyOrder, [
+        port2,
+      ]);
     });
   };
-  return (source) => attemptAll(() => copy(source));
+  return (source, isOnlyMeasured = false) => attemptAll(() => copy(source, isOnlyMeasured));
 }
 
 /** Reads what the worker asks for and sends it. */

@@ -37,21 +37,26 @@ async function startEvening(page: Page, book?: SoundBookName) {
   };
 }
 
+/** Taps for the next page and says whether it came: on the last one nothing does. */
+async function hasTurned(page: Page, words: string): Promise<boolean> {
+  await tapAt(page, 0.8);
+  return page
+    .waitForFunction((before) => window.readerPage.shownWords() !== before, words, {
+      timeout: LAST_PAGE_STAYS_MS,
+    })
+    .then(
+      () => true,
+      () => false,
+    );
+}
+
 /** Turns to the end of the book. Returns how many pages were turned. */
 async function turnToEnd(page: Page, beforeTurn: () => Promise<void>): Promise<number> {
   for (let turns = 0; ; turns += 1) {
     const words = await wordsOn(page);
     await beforeTurn();
-    await tapAt(page, 0.8);
-    const hasTurned = await page
-      .waitForFunction((before) => window.readerPage.shownWords() !== before, words, {
-        timeout: LAST_PAGE_STAYS_MS,
-      })
-      .then(
-        () => true,
-        () => false,
-      );
-    if (!hasTurned) return turns;
+    // Twice: a tap in the very moment in which the next chapter takes the place of this one can be lost.
+    if (!(await hasTurned(page, words)) && !(await hasTurned(page, words))) return turns;
   }
 }
 

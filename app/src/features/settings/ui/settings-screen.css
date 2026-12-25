@@ -8,6 +8,12 @@
     max-inline-size: 40rem;
     margin: var(--space-2) auto var(--space-6);
 
+    /* A module can have more than one section here. */
+    & > .part {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: inherit;
+    }
     & .section {
       /* A button lies on the plate here, and not on the ground. */
       --look-alt: var(--look-alt-on-panel);

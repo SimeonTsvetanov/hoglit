@@ -2,7 +2,13 @@
 import type { ModuleContext, Outline, PageDress, PagesShown } from "@app/core/contracts";
 import type { ReadingSettings } from "@app/core/library";
 import type { Spread } from "../../shell/layers/index.ts";
-import { followLook, pageColourFor, paintPage, type ShownColour } from "../../shell/look/index.ts";
+import {
+  followLook,
+  giveBarsTo,
+  pageColourFor,
+  paintPage,
+  type ShownColour,
+} from "../../shell/look/index.ts";
 import { followFont } from "./follow-font.ts";
 import { readDress } from "./page-dress.ts";
 import { type Reading, type ReadingView, startReading } from "./reading.ts";
@@ -48,13 +54,12 @@ export function readInDress(
   const dressHost = (): PageDress => {
     const colour = pageColourFor(settings.current().pageColour);
     paintPage(host, colour);
+    giveBarsTo(host);
     onPageColour(colour);
     const columns = stand(host, settings.current().columns, spread);
     return readDress(host, settings.current(), { font: font.now(), columns });
   };
-  const wear = (): void => {
-    void reading?.wear(dressHost());
-  };
+  const wear = (): void => void reading?.wear(dressHost());
   const followVisibility = (): void => (document.hidden ? reading?.hide() : reading?.show());
 
   void settings.ready.then(font.begin).then(() => {
@@ -70,6 +75,7 @@ export function readInDress(
     settings.end,
     followPageColour(() => settings.current().pageColour, wear),
     hearVisibility(followVisibility),
+    giveBarsTo,
     hearTapsBeside(box, (across) => reading?.tap(across)),
   ];
   return {

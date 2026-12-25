@@ -1,20 +1,20 @@
-// What the Android app says about the signs above and below it. Whether the phone follows is seen on one: tests/e2e/android.
+// What the Android app says about the bars above and below it. Whether the phone follows is seen on one: tests/e2e/android.
 import { beforeEach, expect, it, vi } from "vitest";
 import { colourSystemBars } from "./android-bars.ts";
 
 const nativePromise = vi.fn<(plugin: string, method: string, options: object) => Promise<void>>();
-let changeLook: (look: string) => void;
+let give: (colour: string) => void;
 
 beforeEach(() => {
-  nativePromise.mockResolvedValue();
-  const dataset: Record<string, string> = { look: "glass" };
-  vi.stubGlobal("document", { documentElement: { dataset } });
+  nativePromise.mockReset().mockResolvedValue();
+  let content = "#fcbbb7";
+  vi.stubGlobal("document", { querySelector: () => ({ getAttribute: () => content }) });
   vi.stubGlobal(
     "MutationObserver",
     class {
       constructor(onChange: () => void) {
-        changeLook = (look) => {
-          dataset["look"] = look;
+        give = (colour) => {
+          content = colour;
           onChange();
         };
       }
@@ -23,11 +23,16 @@ beforeEach(() => {
   );
 });
 
-it("says how light the look is, and again after every change", () => {
+it("gives the bars the colour of the page and signs that can be read on it, again after every change", () => {
   colourSystemBars({ nativePromise });
-  changeLook("dusk");
+  give("#3c174a");
+  give("#111"); // a page of a book, in the short form
   expect(nativePromise.mock.calls).toEqual([
     ["SystemBars", "setStyle", { style: "LIGHT" }],
+    ["Bars", "paint", { colour: "#fcbbb7" }],
     ["SystemBars", "setStyle", { style: "DARK" }],
+    ["Bars", "paint", { colour: "#3c174a" }],
+    ["SystemBars", "setStyle", { style: "DARK" }],
+    ["Bars", "paint", { colour: "#111111" }],
   ]);
 });

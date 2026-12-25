@@ -51,6 +51,20 @@ export function keepFile(folder: FileFolder, source: BookFile): Promise<Result<S
   });
 }
 
+/** Where nothing is written: it takes every piece and has nothing to put in its place. */
+const NOWHERE: FileFolder = {
+  begin: () =>
+    Promise.resolve({
+      append: ({ length }) => length,
+      moveUnlessThere: () => Promise.resolve(true),
+      remove: () => Promise.resolve(),
+    }),
+};
+
+/** Reads a file to its end and answers as if it had been kept, without a copy. */
+export const measureFile = (source: BookFile): Promise<Result<StoredFile>> =>
+  keepFile(NOWHERE, source);
+
 /** Runs work that has failures of its own. A refusal of the device becomes one more. */
 export async function attemptAll<Value>(
   work: () => Promise<Result<Value>>,

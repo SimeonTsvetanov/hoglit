@@ -32,6 +32,16 @@ export interface BookFile {
    * never rejects for that.
    */
   readonly read: (from: number, to: number) => Promise<Result<Bytes>>;
+  /** Where it lies when it can stay there and be read again tomorrow. Missing for every file that has to be copied. */
+  readonly place?: FilePlace | undefined;
+}
+
+/** A place on the device that the app may read from for good: in the folder that the reader has chosen for books. */
+export interface FilePlace {
+  /** An address of the page, from which it reads the file or a part of it. */
+  readonly address: string;
+  /** The size of the file. Another one tells that the file was changed. */
+  readonly size: number;
 }
 
 /**

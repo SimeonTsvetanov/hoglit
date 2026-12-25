@@ -17,6 +17,7 @@ import { createWebWindow } from "@app/platform/window/web";
 import { createWebKeys } from "@app/platform/keys/web";
 import { keysPort } from "@app/platform/keys";
 import { MODULES } from "../../../../app/src/modules.ts";
+import { followInstall } from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 import { passFirstRun } from "../../support/pass-first-run.ts";
@@ -160,4 +161,5 @@ declare global {
 
 window.shelfPage = shelfPage;
 await passFirstRun(storage);
+followInstall(() => false);
 await showApp({ registry, failures: [] });

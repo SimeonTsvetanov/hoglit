@@ -12,7 +12,7 @@ export type {
 } from "./eraser-port.ts";
 export { fileOfBlob } from "./files/file-of-blob.ts";
 export { storedFilesPort } from "./files/port.ts";
-export type { StoredFile, StoredFilesPort, BlobFile } from "./files/port.ts";
+export type { StoredFile, StoredFilesPort, BlobFile, OpenedFile } from "./files/port.ts";
 export { platformStorage } from "./module.ts";
 export { storagePort } from "./port.ts";
 export type {

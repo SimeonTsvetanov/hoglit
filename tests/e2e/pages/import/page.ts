@@ -64,7 +64,7 @@ async function add(): Promise<void> {
 async function readText(fingerprint: string | undefined): Promise<string | undefined> {
   if (fingerprint === undefined) return undefined;
   const file = valueOf(await storedFiles.open(fingerprint));
-  return file?.blob.text();
+  return file?.blob?.text();
 }
 
 /** Returns every book with the bytes of its file and of its cover, as they lie on the device. */

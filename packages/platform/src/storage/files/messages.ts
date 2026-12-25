@@ -7,6 +7,8 @@ import type { StoredFile } from "./port.ts";
 /** Begins a copy: the size of the file, and the end of the line that the worker speaks on. */
 export interface CopyOrder {
   readonly size: number;
+  /** Whether to take its fingerprint only, and to write nothing. */
+  readonly isOnlyMeasured: boolean;
   readonly line: MessagePort;
 }
 

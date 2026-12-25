@@ -18,13 +18,21 @@ df -h "$ANDROID_AVD_HOME"
 "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x phone # or it stops here, and not after five minutes of waiting
 # It draws without a graphics card. With `swiftshader_indirect` the emulator 37.3.10 ended with a segmentation fault as soon as
 # the app drew: https://github.com/expo/eas-cli/issues/4928.
-"$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect &
+"$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swangle_indirect &
 readonly EMULATOR=$!
 sleep 20
 kill -0 "$EMULATOR" || { echo "The emulator has ended by itself. Its reason stands above." && exit 1; }
 
 readonly ADB="$ANDROID_HOME/platform-tools/adb"
 timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+# Everything is drawn by the processor, so there is less to draw: fewer points on the screen, of the same size to the eye.
+"$ADB" shell wm size 720x1600 && "$ADB" shell wm density 280
+# As for a reader who wants less motion: what sways and slides would keep the processor busy all the time.
+for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+  "$ADB" shell settings put global "$scale" 0
+done
+# "Pixel Launcher isn't responding" would lie over our app and take its keys.
+"$ADB" shell settings put global hide_error_dialogs 1
 "$ADB" install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 status=0

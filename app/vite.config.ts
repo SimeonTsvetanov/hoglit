@@ -121,6 +121,7 @@ export default defineConfig({
     keepLater({ name: "privacy", files: /^\/privacy\// }),
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
+    keepLater({ name: "report", files: /^\/assets\/report-screen-/ }), // whoever writes to us needs a connection anyway
     keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),

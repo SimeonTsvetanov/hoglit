@@ -2,7 +2,7 @@
 import type { Failure } from "@app/core/contracts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { finishLeftImports } from "./shell/import/index.ts";
+import { addNewFromFolder, finishLeftImports } from "./shell/import/index.ts";
 import {
   Layers,
   layersWords,
@@ -74,5 +74,7 @@ export async function showApp(
   void startRecorder(registry.contextOf("shell.recorder"), { appVersion: APP_VERSION, tellReader });
   draw(known);
   // After the first drawing, because nobody has to wait for it: it reads the storage, and a whole book if one was left.
-  void finishLeftImports(registry.contextOf("shell.import"), tellReader);
+  const context = registry.contextOf("shell.import");
+  // One after the other: both write onto the shelf.
+  void finishLeftImports(context, tellReader).then(() => addNewFromFolder(context));
 }

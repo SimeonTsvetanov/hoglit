@@ -1,6 +1,6 @@
 // The door of core.contracts, imported as "@app/core/contracts": what every layer agrees on.
 export { FIRST_BYTES } from "./book-file.ts";
-export type { BookFile, Bytes } from "./book-file.ts";
+export type { BookFile, Bytes, FilePlace } from "./book-file.ts";
 export type {
   BookOpener,
   FileOpener,

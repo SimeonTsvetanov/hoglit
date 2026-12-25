@@ -63,5 +63,5 @@ async function openPicture(
   mediaType: string,
 ): Promise<Blob | undefined> {
   const file = await files.open(fingerprint);
-  return file.ok ? file.value?.blob.slice(0, file.value.size, mediaType) : undefined;
+  return file.ok ? file.value?.blob?.slice(0, file.value.size, mediaType) : undefined;
 }

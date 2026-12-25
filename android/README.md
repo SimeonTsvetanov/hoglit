@@ -32,8 +32,10 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/src/main/java/com/hoglit/app/MainActivity.kt`: the one window, the settings of Capacitor and the Back of the phone.
 - `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
   plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
-- `files/` and `keys/` beside it: a book that another app shares or opens, and the volume keys. The same division of work, with
-  [files](../packages/platform/src/files/android-handed-over.ts) and [keys](../packages/platform/src/keys/android.ts).
+- `files/`, `keys/` and `bars/` beside it: a book that another app shares or opens, the folder that the reader has chosen for
+  books, the volume keys, and the colour behind the clock. The same division of work, with
+  [files](../packages/platform/src/files/android-handed-over.ts), [folder](../packages/platform/src/files/android-folder.ts),
+  [keys](../packages/platform/src/keys/android.ts) and [bars](../app/src/android-bars.ts).
 - `app/build.gradle.kts`: the builds, the versions and the step that packs the pages.
 - `app/gradle.lockfile`: every library in the app with its version, for the page "Licences"
   ([android-libraries.ts](../app/build/android-libraries.ts)). After a change of the libraries the build stops until
@@ -44,4 +46,5 @@ whether the browser may install apps. A newer file goes over the older one and t
 
 ## Not there yet
 
-- A folder on the phone that the reader chooses for the books. Until then they lie in the app and go with it.
+- A recording of several files is still copied into the app, also when it lies in the folder of the reader: the player wants
+  one file, and joins them.

@@ -8,7 +8,7 @@ import {
 } from "./browser-folders.ts";
 import { createWorkerCopy } from "./copy-in-worker.ts";
 import { createStoredFiles } from "./create-stored-files.ts";
-import type { StoredFilesPort } from "./port.ts";
+import type { MeasuringFiles } from "./port.ts";
 
 /** What the private folder starts with. */
 interface PrivateFolderOptions {
@@ -31,9 +31,10 @@ const startCopyWorker = (): Worker =>
  */
 export function createPrivateFolder({
   startWorker = startCopyWorker,
-}: PrivateFolderOptions = {}): StoredFilesPort {
-  return createStoredFiles({
-    keep: createWorkerCopy(startWorker),
+}: PrivateFolderOptions = {}): MeasuringFiles {
+  const copy = createWorkerCopy(startWorker);
+  const files = createStoredFiles({
+    keep: (source) => copy(source),
     find: async (fingerprint) => {
       const files = await orNothing(openFolder("files"));
       const handle = files && (await orNothing(files.getFileHandle(fingerprint)));
@@ -59,6 +60,7 @@ export function createPrivateFolder({
     isPersistent: () => answerOrNo(() => navigator.storage.persisted()),
     askToPersist: () => answerOrNo(() => navigator.storage.persist()),
   });
+  return { ...files, measure: (source) => copy(source, true) };
 }
 
 /** Lists the files in a folder, without reading them. One that is removed meanwhile is left out. */

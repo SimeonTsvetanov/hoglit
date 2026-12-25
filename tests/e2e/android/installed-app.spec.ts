@@ -42,6 +42,22 @@ async function openOnlyBook(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
+/** Taps what the phone itself shows, such as a window of the system, by its words. No page knows of it. */
+async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
+  const place = new RegExp(
+    `text="${words}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`,
+    "i",
+  );
+  const file = "/sdcard/window.xml";
+  const look = async (): Promise<readonly number[]> => {
+    const seen = place.exec(await run(device, `uiautomator dump ${file} >/dev/null; cat ${file}`));
+    return (seen ?? []).slice(1).map(Number);
+  };
+  await expect.poll(look, `"${words}" is on the screen of the phone`).toHaveLength(4);
+  const [left = 0, top = 0, right = 0, bottom = 0] = await look();
+  await run(device, `input tap ${String((left + right) / 2)} ${String((top + bottom) / 2)}`);
+}
+
 /** Installs the app anew: nothing of an earlier test is left. */
 async function findDevice(): Promise<AndroidDevice> {
   // Without its own helper on the device: it is only for touching other apps.
@@ -128,6 +144,42 @@ test("a book that another app opens with ours comes onto the shelf", async () =>
   );
   const page = await (await device.webView({ pkg: APP })).page();
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  await device.close();
+});
+
+test("the books in a folder of the phone come onto the shelf, and are read from there", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  const { name, buffer } = sample(PREPARED_BOOK);
+  await run(device, "rm -rf /sdcard/Reading && mkdir -p /sdcard/Reading/Novels");
+  await device.push(buffer, `/sdcard/Reading/Novels/${name}`);
+
+  await openFromMenu(page, "Settings");
+  const section = page.getByRole("region", { name: "Folder for your books" });
+  await section.getByRole("button", { name: "Choose a folder" }).click();
+  await tapOnPhone(device, "Reading");
+  await takePicture(device, "8-choose-folder");
+  await tapOnPhone(device, "Use this folder");
+  await tapOnPhone(device, "Allow");
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  await takePicture(device, "9-from-folder");
+  expect(await openOnlyBook(page)).not.toBe("");
+
+  // The phone remembers the folder. When the file is gone, the book says so.
+  await run(device, `am force-stop ${APP}`);
+  const tomorrow = await startApp(device);
+  expect(await openOnlyBook(tomorrow)).not.toBe("");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(readerOf(tomorrow)).toHaveCount(0);
+  await openFromMenu(tomorrow, "Settings");
+  await expect(tomorrow.getByRole("region", { name: "Folder for your books" })).toContainText(
+    "Your books come from “Reading”",
+  );
+  await run(device, "input keyevent KEYCODE_BACK");
+  await run(device, "rm -rf /sdcard/Reading/Novels");
+  await shelfOf(tomorrow).locator("[data-book]").getByRole("button").first().click();
+  await expect(tomorrow.getByText("This file can no longer be read.")).toBeVisible();
   await device.close();
 });
 
