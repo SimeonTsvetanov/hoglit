@@ -16,5 +16,5 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `job.changed` | A long job made progress, finished or failed | `engine.jobs` | `feature.converter`, `feature.aivoice`, `feature.gamemaker` |
 | `room.changed` | A thing in the room was placed or moved | `feature.companion` | `shell.recorder`, `feature.profile` |
 | `companion.renamed` | The hedgehog got its name, or a new one | `feature.companion` | `shell.recorder`, `feature.profile` |
-| `reward.earned` | The reader has earned a reward | `feature.rewards` | `shell.recorder` |
+| `reward.earned` | The reader has earned a reward | `feature.rewards` | `shell.recorder`, `feature.companion` |
 | `look.changed` | The look of the app was changed, or set to follow the day | `feature.settings` | `shell.recorder` |

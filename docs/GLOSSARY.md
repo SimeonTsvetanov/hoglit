@@ -79,6 +79,7 @@ One line per name; a name used in several layers has one line that covers them a
 | onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
 | pagebreak | `core.pagebreak` | decides where a page has to begin: at a saved sentence ("start here"), or where a rule ends the page before; the rest is plain fill |
 | pages | `engine.pages` | lays out flowing text in pages; themes, fonts, page turns |
+| emblems | `shell.emblems` | the picture and the name of every reward, for each screen that shows one |
 | panes | `shell.panes` | one page or two, and where each stands in the window; the hinge between them, swapping the sides |
 | pdf | `engine.pdf` | opens PDF through PDF.js |
 | plain | `engine.plain` | opens TXT, Markdown, HTML and SFB |
@@ -216,6 +217,7 @@ The words after the dot, for a new event to reuse:
 | age | one of six stages of the hedgehog's life: `baby` from level 1, `littleOne` 8, `explorer` 16, `bookLover` 30, `storyteller` 55, `sage` 100 | DEC 2026-12-25, `companion/ages.ts` |
 | find | what the boat brings from the sea with a step; the number of the step says which. It waits in the boat until the reader takes it out, then it is in the jar. Not a gift, which a level gives | SPEC S-055, core.companion |
 | clothes | what the hedgehog wears on its head, its eyes or its neck: its own, which come with an age, and one more piece with every finished book. Not a gift, which stands in the room | SPEC S-102, core.companion |
+| medal | an earned reward as a thing in the room: its emblem on a ribbon. In the code `reward-` and the code of the reward | SPEC S-103, `thing-codes.ts` in feature.companion |
 | wardrobe | the sheet in which the reader chooses them; what hangs in it follows from the number of finished books | `wardrobe/` in feature.companion |
 | gift | the one named thing for the room that a level gives. It waits in the box until it is unwrapped; then it is at a place, or in the chest | SPEC S-052, core.companion |
 | reward | something earned once and kept for ever, for what was really read: five hours on one day, a hundred days with a book. Not a gift, which a level gives | core.rewards |

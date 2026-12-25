@@ -1,6 +1,7 @@
 // The fixed parts of the room, each a picture of its own, and where each lies: on the walls in the units of the wall, else on
 // the picture of 390 by 844. What the reading changes is drawn over them.
 import type { GiftCode } from "@app/core/companion";
+import type { ThingCode } from "../thing-codes.ts";
 import autumnLeaves from "./pictures/room-autumn-leaves.svg";
 import basket from "./pictures/room-basket.svg";
 import behind from "./pictures/room-behind.svg";
@@ -102,5 +103,5 @@ export const GARLANDS = {
   "autumn-leaves": { picture: "autumnLeaves" },
 } as const satisfies Readonly<Partial<Record<GiftCode, GarlandPictures>>>;
 
-/** Tells a garland from other gifts. */
-export const isGarland = (code: GiftCode): code is keyof typeof GARLANDS => code in GARLANDS;
+/** Tells a garland from other things. */
+export const isGarland = (code: ThingCode): code is keyof typeof GARLANDS => code in GARLANDS;

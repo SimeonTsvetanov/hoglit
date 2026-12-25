@@ -2,7 +2,7 @@
 // in the hand, every place where it fits shines and waits for it.
 import type { ReactNode } from "react";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import { useGiftName } from "../../gift-names.ts";
+import { useThingName } from "../../thing-names.ts";
 import { roomWords } from "../../words.ts";
 import { type GiftPlace, spotOf } from "../gift-places.ts";
 import { placeBy } from "./place-by.ts";
@@ -28,11 +28,11 @@ interface PlaceButtonProps extends Pick<PlaceButtonsProps, "gifts"> {
 
 function PlaceButton({ place, gifts }: PlaceButtonProps): ReactNode {
   const say = useWords(roomWords);
-  const sayGift = useGiftName();
+  const sayThing = useThingName();
   const sayPlace = usePlaceName();
   const { box } = spotOf(place);
   const there = gifts.arrangement.placed.get(place);
-  const thing = there === undefined ? say("place.free") : sayGift(there);
+  const thing = there === undefined ? say("place.free") : sayThing(there);
   const isOpen = gifts.hand !== undefined;
   return (
     <button

@@ -1,13 +1,14 @@
-// The gifts where the reader has put them. Each layer of the room draws its own, over what is there already and in the same
+// The gifts and the rewards where the reader has put them. Each layer of the room draws its own, over what is there already and in the same
 // evening: a gift on the desk lies behind the hedgehog, one on the floor before it.
-import type { GiftCode } from "@app/core/companion";
 import type { ReactNode } from "react";
+import type { ThingCode } from "../../thing-codes.ts";
 import type { Arrangement } from "../arrangement.ts";
 import { type GiftPlace, spotOf } from "../gift-places.ts";
 import { type GarlandPictures, GARLANDS, isGarland } from "../pictures.ts";
 import type { Box } from "../places.ts";
 import type { RoomLight } from "../room-light.ts";
-import { Gift, shines } from "../../ui/gift.tsx";
+import { shines } from "../../ui/gift.tsx";
+import { Thing } from "../../ui/thing.tsx";
 import { Picture } from "./drawings/picture.tsx";
 import { Shade } from "./drawings/shade.tsx";
 
@@ -35,8 +36,8 @@ export function GiftsInPlace({
     const code = placed.get(place);
     return code === undefined ? [] : [{ code, box: boxOf(place, isTurned) }];
   });
-  const draw = ({ code, box }: { readonly code: GiftCode; readonly box: Box }): ReactNode => (
-    <Gift key={code} of={code} box={box} lamps={lamps} />
+  const draw = ({ code, box }: { readonly code: ThingCode; readonly box: Box }): ReactNode => (
+    <Thing key={code} of={code} box={box} lamps={lamps} />
   );
   const { lamp = [], plain = [] } = Object.groupBy(gifts, ({ code }) =>
     shines(code) ? "lamp" : "plain",

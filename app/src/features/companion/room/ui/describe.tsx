@@ -188,7 +188,8 @@ const nextGift: Describe = (
     say(ways.rewards ? "room.gift.open" : "room.ruler.open"),
     ways.rewards ?? ways.growth,
   );
-  const hasThings = arrangement.chest.length + arrangement.placed.size > 0;
+  const hasThings =
+    arrangement.chest.length + arrangement.medals.length + arrangement.placed.size > 0;
   if (!hasThings) return words;
   return { ...words, lead: { label: say("arrange.title"), go: startArranging }, also: words.lead };
 };

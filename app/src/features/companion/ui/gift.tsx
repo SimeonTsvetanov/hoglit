@@ -30,7 +30,7 @@ const LIGHT_OF: Readonly<Partial<Record<GiftCode, readonly [x: number, y: number
 };
 
 /** Says whether a thing has a light of its own. */
-export const shines = (code: GiftCode): boolean => code in LIGHT_OF;
+export const shines = (code: string): boolean => code in LIGHT_OF;
 
 interface GiftProps {
   readonly of: GiftCode;

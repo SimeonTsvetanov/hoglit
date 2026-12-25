@@ -14,6 +14,7 @@ export const featureRewards = defineModule({
     "core.sessions",
     "platform.storage",
     "shell.daylight",
+    "shell.emblems",
     "shell.layers",
     "shell.look",
     "shell.recorder",

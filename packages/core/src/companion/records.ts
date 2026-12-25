@@ -63,14 +63,17 @@ export const DAILY_GOAL: RecordKind<{ readonly minutes: number }> = defineRecord
 /** The storage step that began the things of the room. */
 const ROOM_THING_STEP = 23;
 
-/** One thing that the reader has unwrapped. Its id is the code of the gift, of which this version may not know every one. */
+/**
+ * One thing that the reader has unwrapped or put somewhere. Its id is the code of the gift, or `reward-` and the code of the reward;
+ * this version may not know every one.
+ */
 export interface RoomThing {
   /** The name of the place where the reader has put it. Without one it lies in the chest. */
   readonly place?: string | undefined;
 }
 
 /**
- * The kind `roomThing`: a record for each gift that was unwrapped. What the levels have given is known from the growth, so a gift
+ * The kind `roomThing`: a record for each gift that was unwrapped, and for each reward that was put somewhere. What the levels have given is known from the growth, so a gift
  * without a record waits in its box. The latest place wins; of two things in one place the gift of the higher level is seen.
  */
 export const ROOM_THING: RecordKind<RoomThing> = defineRecord({

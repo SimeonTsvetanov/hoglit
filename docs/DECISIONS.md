@@ -2078,3 +2078,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-25 · A page is moved from below only when its text is read in columns from top to bottom, and the text that stands on the page now is
   asked. · The movement asked the body of the first piece. Each later piece brings a body of its own, the old one has no style any more, and
   so every page after the first piece rose from below. The owner saw it on a phone; the tests had turned pages only in the first piece.
+- 2026-12-25 · **Earned rewards hang in the room** (0.13). (1) All 100 can: each is its emblem on a ribbon, on a wall or leaning on a shelf, in the
+  places that the gifts have too. (2) Nothing hangs there by itself: the reader chooses, else the room would fill without them. (3) Stored is only where one
+  hangs, as `roomThing` with the code `reward-` and that of the reward: no new storage step. (4) The names and emblems moved to `shell.emblems`,
+  because two features show them and features do not know each other. The reward is carried over in memory, not in an address: it matters for one moment.
+- 2026-12-25 · Settings, the hedgehog and the names of the rewards are one file each. · Many small files weigh more than one, because each is
+  packed alone. The first visit went from 375.4 to about 373 of its 375 KB, and the check that drafts a module in every layer fits again.

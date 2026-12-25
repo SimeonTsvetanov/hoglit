@@ -1,14 +1,12 @@
 // The screen of the room: the scene, the name of the hedgehog, the words of what is near, and the way out.
-import type { Outfit } from "@app/core/companion";
 import { type ReactNode, useState } from "react";
 import { FailureNote, type PartProps, Screen, useFrame } from "../../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import type { ReadingRecords } from "@app/core/metrics";
-import { useGiftName } from "../../gift-names.ts";
+import { useThingName } from "../../thing-names.ts";
+import type { CompanionView } from "../../companion-store.ts";
 import { useCompanion } from "../../use-companion.ts";
 import { useRoomWords } from "../../use-later-texts.ts";
 import { companionWords, roomWords } from "../../words.ts";
-import type { KeptThings } from "../arrangement.ts";
 import { viewRoom } from "../camera.ts";
 import { gatherFacts } from "../room-facts.ts";
 import { ArrangePanel } from "./arrange-panel.tsx";
@@ -43,41 +41,27 @@ function OpenRoom({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  const { name, records, goal, things, openedFinds, outfit } = view;
-  return (
-    <Room
-      context={context}
-      name={name ?? say("screen.title")}
-      records={records}
-      goal={goal}
-      things={things}
-      openedFinds={openedFinds}
-      outfit={outfit}
-    />
-  );
+  return <Room context={context} known={view} />;
 }
 
 interface RoomProps extends PartProps {
-  readonly name: string;
-  readonly records: ReadingRecords;
-  /** Minutes a day. */
-  readonly goal: number;
-  readonly things: KeptThings;
-  readonly openedFinds: number;
-  readonly outfit: Outfit;
+  /** All that is known of the hedgehog and of the reading. */
+  readonly known: Extract<CompanionView, { readonly state: "read" }>;
 }
 
-function Room({ context, name, records, goal, things, openedFinds, outfit }: RoomProps): ReactNode {
+function Room({ context, known }: RoomProps): ReactNode {
   const say = useWords(roomWords);
+  const sayHedgehog = useWords(companionWords);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const { sizes, refs } = useRoomSizes();
   const [pets, setPets] = useState(0);
   const time = useRoomLight();
   const ways = useWays();
   const { near, touch, bringNear, putBack, putBackFirst, putBackBeside } = useTouches(ways);
-  const facts = gatherFacts(records, goal, openedFinds, outfit);
+  const facts = gatherFacts(known.records, known.goal, known.openedFinds, known.outfit);
   const { level } = facts.growth;
-  const gifts = useGifts({ context, level, things, near, bringNear });
+  const { things, medals } = known;
+  const gifts = useGifts({ context, level, things, medals, near, bringNear });
   const { describe, nameOf } = useDescribe({ facts, time, ways, gifts });
   const view = sizes && viewRoom(sizes, near);
   const pet = {
@@ -100,7 +84,7 @@ function Room({ context, name, records, goal, things, openedFinds, outfit }: Roo
     >
       {view && <Sky light={time.light} />}
       <RoomHead
-        name={name}
+        name={known.name ?? sayHedgehog("screen.title")}
         level={level}
         today={facts.day}
         isHidden={near !== undefined}
@@ -125,10 +109,10 @@ function Room({ context, name, records, goal, things, openedFinds, outfit }: Roo
 /** Tells a screen reader what the eye sees: the thing, and where it is now. */
 function WhatWasPut({ gifts: { hand, lastPut } }: { readonly gifts: Gifts }): ReactNode {
   const say = useWords(roomWords);
-  const sayGift = useGiftName();
+  const sayThing = useThingName();
   const sayPlace = usePlaceName();
   if (hand !== undefined || lastPut === undefined) return null;
   const { code, place } = lastPut;
   const where = place === undefined ? say("arrange.chest") : sayPlace(place);
-  return fillText(say("place.holds"), { place: where, thing: sayGift(code) });
+  return fillText(say("place.holds"), { place: where, thing: sayThing(code) });
 }

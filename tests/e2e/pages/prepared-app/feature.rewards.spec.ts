@@ -1,5 +1,6 @@
 // The rewards as a reader meets them: the note on the shelf, the cabinet and one reward from near. What earns one is tested in
 // core.rewards. The name of this file is the id of the module, so it goes with the module.
+import { COMPANION_NAME, giftsUpTo, ROOM_THING } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { REWARD } from "@app/core/rewards";
 import type { Locator, Page } from "@playwright/test";
@@ -69,4 +70,61 @@ test("a new reader sees a hundred shapes and nothing to be sorry for", async ({ 
   await expect(cabinet(page)).toContainText("0 от 100 спечелени");
   await expect(cabinet(page).getByRole("heading", { name: "Нови" })).toHaveCount(0);
   await expect(cabinet(page).getByRole("button", { name: /Още не е спечелена/ })).toHaveCount(100);
+});
+
+const room = (page: Page): Locator => page.locator('[data-screen="companion.room"]');
+const inRoom = (page: Page, name: RegExp | string): Locator =>
+  room(page).getByRole("button", { name });
+
+/** Takes the medal of five hours from the cabinet into the room. */
+async function carryMedal(page: Page): Promise<void> {
+  await reward(page, /^Медал за пет часа\. Спечелена/).click();
+  await oneReward(page).getByRole("button", { name: "Закачи в стаята" }).click();
+  await expect(oneReward(page)).toHaveCount(0);
+  await expect(room(page).locator(".room-panel").getByRole("heading", { level: 2 })).toHaveText(
+    "Медал за пет часа",
+  );
+}
+
+test("an earned reward goes into the room, hangs where the reader puts it, and stays there", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openShelf(page, READER);
+  await openFromMenu(page, "Награди");
+  await carryMedal(page);
+  await inRoom(page, /^Стената с прозореца, място 1: свободно\. Сложи тук$/).click();
+  await expect(room(page).getByRole("status")).toContainText("Медал за пет часа");
+  await page.reload();
+  await expect(inRoom(page, /^Медал за пет часа\. Стената с прозореца, място 1$/)).toBeVisible();
+});
+
+test("a reward is carried into the room that lies open below the cabinet", async ({ page }) => {
+  const unwrapped = giftsUpTo(20).map((code): Cell => [
+    `${INTERNAL_ID}:${ROOM_THING.name}:${code}`,
+    { id: code, version: ROOM_THING.version },
+  ]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // One without a name is asked for it first, before its room.
+  const named: Cell = [
+    `${INTERNAL_ID}:${COMPANION_NAME.name}:app`,
+    { id: "app", version: COMPANION_NAME.version, name: "Бодли" },
+  ];
+  await openShelf(page, [...READER, named, ...unwrapped]);
+  await shelfOf(page).locator(".companion-hero").click();
+  // The box in the room leads to the rewards when no gift waits.
+  await inRoom(page, /^Кутия с панделка/).click();
+  await inRoom(page, "Виж наградите").click();
+  await carryMedal(page);
+  await expect(room(page)).toHaveCount(1);
+  await inRoom(page, "Прибери в сандъка").click();
+  await expect(inRoom(page, /^Медал за пет часа/)).toBeVisible();
+});
+
+test("a reward that is still to come cannot hang anywhere", async ({ page }) => {
+  await openShelf(page, READER);
+  await openFromMenu(page, "Награди");
+  await reward(page, /^Раницата\. Още не е спечелена/).click();
+  await expect(oneReward(page).getByRole("heading")).toHaveText("Раницата");
+  await expect(oneReward(page).getByRole("button", { name: "Закачи в стаята" })).toHaveCount(0);
 });

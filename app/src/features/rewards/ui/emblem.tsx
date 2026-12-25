@@ -1,12 +1,10 @@
 // The picture of a reward or of a seal. One that is not earned yet stands there as a grey shape.
-import type { RewardCode, SealMetal } from "@app/core/rewards";
 import type { ReactNode } from "react";
-import emblems from "../pictures/emblems.svg";
+import { drawingOfEmblem, type EmblemCode } from "../../../shell/emblems/index.ts";
 import "./emblem.css";
 
 interface EmblemProps {
-  /** Its name in `pictures/emblems.svg`. */
-  readonly of: `reward-${RewardCode}` | `seal-${SealMetal}`;
+  readonly of: EmblemCode;
   readonly isEarned: boolean;
 }
 
@@ -19,7 +17,7 @@ export function Emblem({ of, isEarned }: EmblemProps): ReactNode {
       viewBox="0 0 64 64"
       aria-hidden="true"
     >
-      <use href={`${emblems}#${of}`} />
+      <use href={drawingOfEmblem(of)} />
     </svg>
   );
 }

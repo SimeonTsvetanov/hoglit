@@ -1,6 +1,7 @@
-// Where the reader can put a thing that a level has given. The names of the places lie on the devices of readers: one is never
+// Where the reader can put a gift of a level or an earned reward. The names of the places lie on the devices of readers: one is never
 // renamed, and a new one gets a new name. Lengths are those of the drawings, as in places.ts.
-import { type GiftCode, type Holding, holdingOf } from "@app/core/companion";
+import type { Holding } from "@app/core/companion";
+import { holdingOfThing, type ThingCode } from "../thing-codes.ts";
 import type { Box, Wall } from "./places.ts";
 
 /** One place for one thing. */
@@ -85,5 +86,5 @@ export const spotOf = (place: GiftPlace): GiftSpot => GIFT_PLACES[place];
 export const isGiftPlace = (name: string): name is GiftPlace => Object.hasOwn(GIFT_PLACES, name);
 
 /** Says whether a thing can be at a place. */
-export const fits = (code: GiftCode, place: GiftPlace): boolean =>
-  spotOf(place).takes.includes(holdingOf(code));
+export const fits = (code: ThingCode, place: GiftPlace): boolean =>
+  spotOf(place).takes.includes(holdingOfThing(code));

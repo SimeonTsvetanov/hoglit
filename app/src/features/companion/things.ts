@@ -1,12 +1,13 @@
-// The things of the room: how it is kept that a gift was unwrapped, and where it is.
-import { type GiftCode, ROOM_THING } from "@app/core/companion";
+// The things of the room: how it is kept that a gift was unwrapped, and where everything is.
+import { ROOM_THING } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import { tellCompanions } from "./companion-store.ts";
+import type { ThingCode } from "./thing-codes.ts";
 
 /** A thing, and the name of its place. `undefined` is the chest. */
 interface ThingToKeep {
-  readonly code: GiftCode;
+  readonly code: ThingCode;
   readonly place: string | undefined;
 }
 

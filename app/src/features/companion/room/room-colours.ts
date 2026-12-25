@@ -25,6 +25,8 @@ export const ROOM_COLOURS = {
   light: "#FFFFFF",
   gold: "#FFD84F",
   goldLight: "#FFF6CF",
+  /** The lower rim of a medal. */
+  goldShade: "#D99A2B",
   /** The shadow under the light on a thing that can be tapped. */
   shade: "#3A142850",
   /** The shadow under a small cover. */

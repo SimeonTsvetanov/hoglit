@@ -1,25 +1,34 @@
 // Where every gift of the hedgehog is, and what moves when one of them does.
 import { GIFTS, holdingOf } from "@app/core/companion";
 import { describe, expect, it } from "vitest";
-import { arrange, type KeptThings, movesFor, placeOfGift } from "./arrangement.ts";
+import { medalOf } from "../thing-codes.ts";
+import { arrange as arrangeAll, type KeptThings, movesFor, placeOfThing } from "./arrangement.ts";
 import { fits, GIFT_PLACE_NAMES, spotOf } from "./gift-places.ts";
 
 /** Level 5 has given the boat picture, the mug, the tulip and the lights. */
 const things = (...kept: readonly (readonly [string, string?])[]): KeptThings =>
   new Map(kept.map(([code, place]) => [code, place]));
 
+/** The room of somebody who has earned nothing yet. */
+const arrange = (level: number, kept: KeptThings) => arrangeAll(level, kept, []);
+
 describe("the room of a hedgehog at level 5", () => {
   it("has all four gifts waiting, the first one first", () => {
     const all = ["boat-picture", "mug", "tulip", "lights"];
-    expect(arrange(5, things())).toEqual({ waiting: all, chest: [], placed: new Map() });
+    expect(arrange(5, things())).toEqual({
+      waiting: all,
+      chest: [],
+      medals: [],
+      placed: new Map(),
+    });
   });
 
   it("shows what was put somewhere and keeps the rest in the chest", () => {
     const room = arrange(5, things(["mug", "desk"], ["tulip"]));
     expect(room.waiting).toEqual(["boat-picture", "lights"]);
     expect(room.chest).toEqual(["tulip"]);
-    expect(placeOfGift(room, "mug")).toBe("desk");
-    expect(placeOfGift(room, "tulip")).toBeUndefined();
+    expect(placeOfThing(room, "mug")).toBe("desk");
+    expect(placeOfThing(room, "tulip")).toBeUndefined();
   });
 
   it("loses nothing that it cannot place", () => {
@@ -93,5 +102,35 @@ describe("the places", () => {
       }),
     );
     expect(overlap).toEqual([]);
+  });
+});
+
+describe("the rewards in the room", () => {
+  const [first, second] = [medalOf("day-1"), medalOf("books-1")];
+  const room = arrangeAll(5, things(["mug", "desk"], [first, "left-wall-1"]), [first, second]);
+
+  it("lie ready as soon as they are earned, and hang where the reader has put them", () => {
+    expect(room.medals).toEqual([second]);
+    expect(placeOfThing(room, first)).toBe("left-wall-1");
+    expect(room.chest).toEqual([]);
+  });
+
+  it("go on a nail and on a board, but not along the ceiling", () => {
+    expect([fits(first, "right-wall-1"), fits(first, "shelf-1"), fits(first, "garland")]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it("send a mug back into the chest that has no foot on their nail", () => {
+    expect(movesFor(room, first, "desk")).toEqual([
+      { code: "mug", place: undefined },
+      { code: first, place: "desk" },
+    ]);
+  });
+
+  it("are not there before they are earned, whatever another device has kept", () => {
+    expect(arrange(5, things([first, "desk"])).placed.size).toBe(0);
   });
 });

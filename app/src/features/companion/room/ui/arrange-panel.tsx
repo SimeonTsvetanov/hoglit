@@ -1,12 +1,14 @@
-// The panel while the room is being arranged: what is in the hand, the chest with everything that is nowhere, and the next gift.
+// The panel while the room is being arranged: what is in the hand, the chest with the gifts and the rewards that are nowhere, and
+// the next gift.
 import type { ReactNode, RefCallback } from "react";
 import { FailureNote } from "../../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { levelOfGift } from "@app/core/companion";
-import { useGiftName } from "../../gift-names.ts";
+import { isMedal, type ThingCode } from "../../thing-codes.ts";
+import { useThingName } from "../../thing-names.ts";
 import { roomWords } from "../../words.ts";
 import type { NearWords } from "./describe.tsx";
-import { GiftIcon } from "../../ui/gift.tsx";
+import { ThingIcon } from "../../ui/thing.tsx";
 import { RoomPanel } from "./room-panel.tsx";
 import type { Gifts } from "./use-gifts.ts";
 import "./arrange-panel.css";
@@ -19,24 +21,33 @@ interface ArrangePanelProps {
 
 /** Says what to do next, and holds the chest. */
 export function ArrangePanel({ gifts, panel, onBack }: ArrangePanelProps): ReactNode {
+  const say = useWords(roomWords);
   const words = useArrangeWords(gifts, onBack);
   const { hand, failure } = gifts;
   return (
-    <RoomPanel words={words} picture={hand && <GiftIcon of={hand} />} panel={panel} onBack={onBack}>
+    <RoomPanel
+      words={words}
+      picture={hand && <ThingIcon of={hand} />}
+      panel={panel}
+      onBack={onBack}
+    >
       {failure && <FailureNote failure={failure} />}
-      <Chest gifts={gifts} />
+      <Chest name={say("arrange.chest")} things={gifts.arrangement.chest} gifts={gifts} />
+      <Chest name={say("arrange.medals")} things={gifts.arrangement.medals} gifts={gifts} />
     </RoomPanel>
   );
 }
 
 function useArrangeWords(gifts: Gifts, onDone: () => void): NearWords {
   const say = useWords(roomWords);
-  const sayGift = useGiftName();
+  const sayThing = useThingName();
   const { hand, arrangement, unwrap, putIntoChest } = gifts;
   if (hand !== undefined) {
-    const from = fillText(say("arrange.from"), { level: String(levelOfGift(hand)) });
+    const from = isMedal(hand)
+      ? say("arrange.earned")
+      : fillText(say("arrange.from"), { level: String(levelOfGift(hand)) });
     return {
-      title: sayGift(hand),
+      title: sayThing(hand),
       lines: [{ id: "from", text: `${from} ${say("arrange.where")}` }],
       lead: { label: say("arrange.chest.put"), go: putIntoChest },
     };
@@ -51,25 +62,29 @@ function useArrangeWords(gifts: Gifts, onDone: () => void): NearWords {
   };
 }
 
-/** What lies in the chest, in a row that a finger moves. Nothing while it is empty. */
-function Chest({ gifts }: { readonly gifts: Gifts }): ReactNode {
-  const say = useWords(roomWords);
-  const sayGift = useGiftName();
-  const { arrangement, hand, takeUp } = gifts;
-  if (arrangement.chest.length === 0) return null;
+interface ChestProps {
+  readonly name: string;
+  readonly things: readonly ThingCode[];
+  readonly gifts: Gifts;
+}
+
+/** Things that are nowhere, in a row that a finger moves. Nothing while there are none. */
+function Chest({ name, things, gifts: { hand, takeUp } }: ChestProps): ReactNode {
+  const sayThing = useThingName();
+  if (things.length === 0) return null;
   return (
-    <ul className="room-chest" aria-label={say("arrange.chest")}>
-      {arrangement.chest.map((code) => (
+    <ul className="room-chest" aria-label={name}>
+      {things.map((code) => (
         <li key={code}>
           <button
             type="button"
-            aria-label={sayGift(code)}
+            aria-label={sayThing(code)}
             aria-pressed={code === hand}
             onClick={() => {
               takeUp(code);
             }}
           >
-            <GiftIcon of={code} />
+            <ThingIcon of={code} />
           </button>
         </li>
       ))}

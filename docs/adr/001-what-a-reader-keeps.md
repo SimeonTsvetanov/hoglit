@@ -49,7 +49,7 @@ the storage step.
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
-| `roomThing` | state | the permanent code of the gift, so it is unwrapped once | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
+| `roomThing` | state | the permanent code of the gift, so it is unwrapped once; or `reward-` and that of the reward | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
 | `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
 | `outfit` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader opens the wardrobe or dresses the hedgehog |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
@@ -475,7 +475,7 @@ the history is deleted, and because of that it does not say when it was earned. 
 
 ### `roomThing`
 
-One for each gift that the reader has unwrapped. What the levels have given is worked out from the growth, so a gift without a
+One for each gift that the reader has unwrapped, and for each earned reward that was put somewhere. What the levels have given is worked out from the growth, so a gift without a
 record waits in its box. It says nothing about what was read or when, so it stays when the history is deleted.
 
 | Field | Type and unit | Why it is stored |

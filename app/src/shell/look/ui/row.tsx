@@ -7,7 +7,7 @@ interface RowProps {
   /** What stands behind the row. */
   readonly text: string;
   /** A second, quieter line. */
-  readonly note?: string;
+  readonly note?: string | undefined;
   /** What a press does. */
   readonly onClick?: () => void;
   /** Where the row leads instead, when that is a page outside the screens of the app. */

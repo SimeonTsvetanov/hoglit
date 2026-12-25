@@ -185,6 +185,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-100 | After Android sells: the iPhone app, as native bodies in the platform layer and no new features | — | P2, ARCH §11 | — |
 | S-101 | 100 rewards for a whole life of reading, in a cabinet of their own: for one day and one sitting, for days, whole weeks and months, hours, finished books, listening, times of day, special days, years together and variety; three that are close stand on top with how far they are; each year has a seal in bronze, silver or gold. Only honest reading counts, nothing is ever taken away, and a new one is told by one quiet note on the shelf | Free | Moni, 2026-12-25 | AC-82 |
 | S-102 | Every finished book brings a piece of clothing for the hedgehog, 24 in a fixed order; the wardrobe under the bed shows which book brings which, and a tap puts it on the head, the eyes or the neck, or takes off what is there. It wears it wherever it is drawn | Free | DEC 2026-12-25 | AC-83 |
+| S-103 | An earned reward can hang in the room: “Hang it in the room” beside it leads there with the medal in the hand, the places where it fits shine, and a tap puts it down. One that hangs nowhere lies in the chest, in a row of its own | Free | DEC 2026-12-25 | AC-83 |
 
 ### 3.9 The edges of every flow
 

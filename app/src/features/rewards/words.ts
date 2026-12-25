@@ -9,7 +9,7 @@ export const rewardsWords = defineWords({
   bg: () => import("./words/bg.json"),
 });
 
-/** The names of the rewards, what each asks for, and the rest of the cabinet. Load them with `useLaterWords` first. */
+/** What each reward asks for, and the rest of the cabinet. Load them with `useLaterWords` first. */
 export const cabinetWords = defineWords({
   en: () => import("./cabinet-words/cabinet-en.json"),
   bg: () => import("./cabinet-words/cabinet-bg.json"),

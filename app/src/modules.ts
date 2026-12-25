@@ -22,6 +22,7 @@ import { featureRewards } from "./features/rewards/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
 import { featureStats } from "./features/stats/index.ts";
 import { shellDaylight } from "./shell/daylight/index.ts";
+import { shellEmblems } from "./shell/emblems/index.ts";
 import { shellEvents } from "./shell/events/index.ts";
 import { shellImport } from "./shell/import/index.ts";
 import { shellLayers } from "./shell/layers/index.ts";
@@ -44,6 +45,7 @@ export const MODULES: readonly AppModule[] = [
   enginePages,
   enginePlayer,
   shellDaylight,
+  shellEmblems,
   shellEvents,
   shellImport,
   shellLayers,

@@ -47,7 +47,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(news-note|row|slider|section|text-link)\.tsx|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts)$/;
+  /\/shell\/(look\/ui\/(news-note|row|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -83,6 +83,27 @@ const HELP = {
   name: "help",
   includeDependenciesRecursively: false,
   test: /\/features\/help\/ui\/(help|report)-screen\.tsx$/,
+};
+
+/** The screen Settings with the sections that every module adds to it: it shows all of them at once. */
+const SETTINGS = {
+  name: "settings",
+  includeDependenciesRecursively: false,
+  test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
+};
+
+/** The hedgehog as it is seen on the shelf, above the menu and on its own page. The room and the rest load when they are opened. */
+const HEDGEHOG = {
+  name: "companion",
+  includeDependenciesRecursively: false,
+  test: /\/features\/companion\/((companion-store|use-companion|today|things|thing-codes|drawing|next-step)\.ts|wardrobe\/(worn|wardrobe|drawn-clothes)\.ts|ui\/(hero|hedgehog|hedgehog-scene|companion-screen|companion-name|growth-now|day-bar)\.tsx)$/,
+};
+
+/** The names of the rewards and the way to their emblems: small, and shared by the shelf, the cabinet and the room. */
+const EMBLEMS = {
+  name: "emblem-names",
+  includeDependenciesRecursively: false,
+  test: /\/shell\/emblems\/(?!(index|module)\.ts).*\.ts$/,
 };
 
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
@@ -130,14 +151,14 @@ const EARNING = {
 const CABINET = {
   name: "cabinet",
   includeDependenciesRecursively: false,
-  test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen|names)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
+  test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
 };
 
 /** Keeps the cabinet with its emblems from its first opening on. */
 function keepRewardsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
   const files =
-    /^\/assets\/(cabinet|cabinet-(en|bg)|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/;
+    /^\/assets\/(cabinet|cabinet-(en|bg)|emblems-(en|bg)|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/;
   return [keepLater({ name: "rewards", files })];
 }
 
@@ -153,7 +174,20 @@ export default defineConfig({
       treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
       output: {
         chunkFileNames: nameChunk,
-        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER, HELP, IMPORT, EARNING, CABINET] },
+        codeSplitting: {
+          groups: [
+            FIRST_SCREEN,
+            SHELF,
+            READER,
+            HELP,
+            SETTINGS,
+            HEDGEHOG,
+            EMBLEMS,
+            IMPORT,
+            EARNING,
+            CABINET,
+          ],
+        },
       },
     },
   },
