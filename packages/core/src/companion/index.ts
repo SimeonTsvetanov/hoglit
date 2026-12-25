@@ -38,3 +38,11 @@ export {
   unitsOf,
 } from "./units.ts";
 export type { ActiveTime, Growth } from "./units.ts";
+export {
+  STEPS_BETWEEN_VISITORS,
+  stepsUntilVisitor,
+  visitorNow,
+  VISITORS,
+  visitorsUpTo,
+} from "./visitors.ts";
+export type { VisitorCode } from "./visitors.ts";

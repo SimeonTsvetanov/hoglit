@@ -13,6 +13,7 @@ window in the hedgehog's room.
 - `readMoment()`: reads clock and time zone, a `Moment` of `core.sessions`.
 - `followDaylight(onDaylight)`: tells the daylight at once, every minute, and when the page comes back into view. Hidden, it
   has no timer.
+- `seasonAt(moment)`: the `Season`, half a year ahead south of the equator and always summer in the tropics.
 - `shellDaylight`: the manifest.
 
 ## Hears and sends

@@ -218,6 +218,7 @@ The words after the dot, for a new event to reuse:
 | find | what the boat brings from the sea with a step; the number of the step says which. It waits in the boat until the reader takes it out, then it is in the jar. Not a gift, which a level gives | SPEC S-055, core.companion |
 | clothes | what the hedgehog wears on its head, its eyes or its neck: its own, which come with an age, and one more piece with every finished book. Not a gift, which stands in the room | SPEC S-102, core.companion |
 | medal | an earned reward as a thing in the room: its emblem on a ribbon. In the code `reward-` and the code of the reward | SPEC S-103, `thing-codes.ts` in feature.companion |
+| guest | an animal out of an old book that leans on the window sill of the room, one with every fifth step until the next step; in `core.companion` a visitor. The guest book keeps who was here | SPEC S-104, `guests/` in feature.companion |
 | wardrobe | the sheet in which the reader chooses them; what hangs in it follows from the number of finished books | `wardrobe/` in feature.companion |
 | gift | the one named thing for the room that a level gives. It waits in the box until it is unwrapped; then it is at a place, or in the chest | SPEC S-052, core.companion |
 | reward | something earned once and kept for ever, for what was really read: five hours on one day, a hundred days with a book. Not a gift, which a level gives | core.rewards |

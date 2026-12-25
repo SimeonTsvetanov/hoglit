@@ -9,12 +9,14 @@
   /* It stays in sight while the clothes scroll: the reader sees at once what suits it. */
   .wardrobe-crown {
     display: flex;
+    /* Beside large letters there is no room for the hedgehog: it goes below them. */
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
 
     & > p {
-      flex: 1;
+      flex: 1 1 7rem;
       min-inline-size: 0;
       max-inline-size: 16rem;
       margin: 0;

@@ -1,0 +1,16 @@
+/* The picture of a guest (guest-icon.tsx). */
+@layer components {
+  .guest-icon {
+    display: block;
+    inline-size: 5rem;
+    max-inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+
+    /* Only its shape, as of a find that was not found yet (find-icon.css). */
+    &[data-come="false"] {
+      filter: contrast(0);
+      opacity: 0.4;
+    }
+  }
+}

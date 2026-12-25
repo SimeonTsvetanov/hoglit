@@ -24,6 +24,7 @@ import paperStars from "./pictures/room-paper-stars.svg";
 import rightBeyond from "./pictures/room-right-beyond.svg";
 import rightFurther from "./pictures/room-right-further.svg";
 import rightWall from "./pictures/room-right-wall.svg";
+import seasons from "./pictures/room-seasons.svg";
 import teapot from "./pictures/room-teapot.svg";
 import wallGlow from "./pictures/room-wall-glow.svg";
 import window from "./pictures/room-window.svg";
@@ -87,6 +88,9 @@ export const PICTURES = {
 
 /** The file with every gift of the levels, each under its code. A garland is there too, as small as it lies in the chest. */
 export const GIFT_PICTURES: string = gifts;
+
+/** The file with what each season brings before the window, each under its name, on a sheet of 110 by 134. */
+export const SEASON_PICTURES: string = seasons;
 
 /** The pictures of one garland. */
 export interface GarlandPictures {

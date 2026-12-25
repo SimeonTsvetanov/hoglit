@@ -1,5 +1,6 @@
 // The drawings of the two walls, with what hangs on them.
 import type { ReactNode } from "react";
+import { GuestAtWindow } from "../../guests/guest-at-window.tsx";
 import type { Arrangement } from "../arrangement.ts";
 import type { RoomView } from "../camera.ts";
 import type { GiftPlace } from "../gift-places.ts";
@@ -68,7 +69,7 @@ export function LeftWall({ view, facts, time, placed }: WallsProps): ReactNode {
 
 /** The clock, the window and the ruler. */
 export function RightWall({ view, facts, time, placed }: WallsProps): ReactNode {
-  const { light, hours, minutes, moonPhase } = time;
+  const { light, hours, minutes, moonPhase, season } = time;
   return (
     <OnWall wall="rightWall" view={view}>
       <Paper
@@ -76,7 +77,8 @@ export function RightWall({ view, facts, time, placed }: WallsProps): ReactNode 
         light={light}
         before={
           <>
-            <Outside light={light} moonPhase={moonPhase} />
+            <Outside light={light} moonPhase={moonPhase} season={season} />
+            <GuestAtWindow who={facts.guests.here} light={light} />
             <GiftsInPlace placed={placed} places={ON_RIGHT_WALL} light={light} />
           </>
         }

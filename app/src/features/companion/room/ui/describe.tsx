@@ -1,113 +1,13 @@
 // What each place of the room says when it is near, and where its button leads. A number that does not exist yet is not said.
 import { giftOfLevel, levelOfGift } from "@app/core/companion";
-import type { ReactNode } from "react";
-import {
-  fillText,
-  useLanguage,
-  useSayCount,
-  useSayPercent,
-  useWords,
-} from "../../../../shell/words/index.ts";
-import { useSayStep } from "../../ui/day-bar.tsx";
 import { WhatIsMissing } from "../../ui/growth-now.tsx";
-import { useGiftName } from "../../gift-names.ts";
-import { companionWords, roomWords } from "../../words.ts";
-import { writeHour, writeSeconds } from "../../write-amount.ts";
+import { writeSeconds } from "../../write-amount.ts";
 import type { NearThing } from "../places.ts";
-import type { RoomFacts } from "../room-facts.ts";
-import type { RoomTime } from "./use-room-light.ts";
-import type { Gifts } from "./use-gifts.ts";
-import type { Ways } from "./use-ways.ts";
-
-/** A button that leads on. */
-interface Lead {
-  readonly label: string;
-  readonly go: () => void;
-}
-
-/** The words on the panel. */
-export interface NearWords {
-  readonly title: string;
-  readonly lines: readonly { readonly id: string; readonly text: ReactNode }[];
-  /** The one button that leads on. Missing where nothing is behind the thing. */
-  readonly lead: Lead | undefined;
-  /** A second, quieter one. */
-  readonly also?: Lead | undefined;
-}
-
-/** All that a description is made of. */
-interface Told {
-  readonly facts: RoomFacts;
-  readonly time: RoomTime;
-  readonly ways: Ways;
-  readonly gifts: Gifts;
-}
-
-/** Numbers its lines and leaves out those that have nothing to say. */
-function wordsOf(
-  title: string,
-  lines: readonly (ReactNode | undefined)[],
-  label = "",
-  go?: () => void,
-): NearWords {
-  return {
-    title,
-    lines: lines.flatMap((text, index) =>
-      text === undefined ? [] : [{ id: String(index), text }],
-    ),
-    lead: go && { label, go },
-  };
-}
-
-function useKit() {
-  const say = useWords(roomWords);
-  const sayCount = useSayCount(roomWords);
-  const sayGrowth = useWords(companionWords);
-  const sayPercent = useSayPercent();
-  const [language] = useLanguage();
-  const fill = (text: string, values: Readonly<Record<string, string>>): string =>
-    fillText(text, values);
-  const sayStep = useSayStep();
-  const sayGift = useGiftName();
-  return { say, sayGrowth, sayGift, sayCount, sayPercent, sayStep, language, fill };
-}
-
-type Kit = ReturnType<typeof useKit>;
-type Describe = (told: Told, kit: Kit) => NearWords;
-
-/** Writes the time as the phone does: "10:15", "10:15 AM". */
-export function writeClock(
-  { hours, minutes }: Pick<RoomTime, "hours" | "minutes">,
-  language: string,
-): string {
-  return new Intl.DateTimeFormat(language, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(2026, 0, 1, hours, minutes)));
-}
+import { type Describe, type NearWords, type Told, useKit, wordsOf } from "./describe-kit.ts";
+import { clock, window } from "./describe-outside.ts";
 
 const writeMonth = (today: string, language: string): string =>
   new Intl.DateTimeFormat(language, { month: "long", timeZone: "UTC" }).format(new Date(today));
-
-const clock: Describe = ({ facts, time }, { say, fill, language }) =>
-  wordsOf(fill(say("room.clock.title"), { clock: writeClock(time, language) }), [
-    facts.secondsToday >= 60
-      ? fill(say("room.clock.today"), { time: writeSeconds(facts.secondsToday, language) })
-      : undefined,
-    facts.favouriteHour === undefined
-      ? say("room.clock.hands")
-      : fill(say("room.clock.hour"), { hour: writeHour(facts.favouriteHour, language) }),
-  ]);
-
-const PARTS = {
-  day: "room.window.day",
-  sunset: "room.window.sunset",
-  night: "room.window.night",
-} as const;
-
-const window: Describe = ({ time }, { say }) =>
-  wordsOf(say(PARTS[time.partOfDay]), [say("room.window.follows")]);
 
 const calendar: Describe = ({ facts: { month, today }, ways }, { say, sayCount, fill, language }) =>
   wordsOf(

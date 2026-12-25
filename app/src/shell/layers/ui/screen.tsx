@@ -2,6 +2,7 @@
 import { type ReactNode, useId, useState } from "react";
 import { useCurrentScreen } from "../current-screen.ts";
 import { HOME_SCREENS, LEFT_HOME } from "../screen-list.ts";
+import { scrollWithKeys } from "../scroll-with-keys.ts";
 import { useFrame } from "../use-frame.ts";
 import { CloseButton } from "./close-button.tsx";
 
@@ -19,6 +20,8 @@ interface ScreenProps {
   readonly isTitleSeen?: boolean;
   /** `true` for a screen of many things side by side, such as covers: it uses more of a wide window than a text may. */
   readonly isWide?: boolean;
+  /** `true` when nothing in it can be pressed: then the content takes the focus itself, so that the arrow keys scroll it. */
+  readonly isToRead?: boolean;
   /** A small line above the heading, for a screen that is one step of several: see `Step`. */
   readonly progress?: ReactNode;
   readonly children: ReactNode;
@@ -44,6 +47,7 @@ export function Screen({
   beside,
   isTitleSeen = true,
   isWide = false,
+  isToRead = false,
   progress,
   children,
 }: ScreenProps): ReactNode {
@@ -80,7 +84,10 @@ export function Screen({
       data-wide={isWide || undefined}
     >
       {canClose && <div className="screen-bar">{head}</div>}
-      <div className={isStep ? "screen-content screen-step" : "screen-content"}>
+      <div
+        className={isStep ? "screen-content screen-step" : "screen-content"}
+        {...(isToRead && scrollWithKeys(titleId))}
+      >
         {isStep && (
           <p id={progressId} className="screen-progress">
             {progress}

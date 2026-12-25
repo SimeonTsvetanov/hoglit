@@ -24,7 +24,7 @@ const REPOSITORY = join(import.meta.dirname, "..");
 
 /** The room of the hedgehog, its way through the levels and the months, its finds and its clothes, with the drawings of its later ages. */
 const NUMBERS_FILES =
-  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|stats-screen)-/;
+  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen)-/;
 
 /**
  * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide
@@ -85,18 +85,28 @@ const HELP = {
   test: /\/features\/help\/ui\/(help|report)-screen\.tsx$/,
 };
 
-/** The screen Settings with the sections that every module adds to it: it shows all of them at once. */
+/**
+ * The screen Settings with the sections that every module adds to it: it shows all of them at once. The language is asked on the
+ * first screen of all, and the section of the reader brings the reader with it: both stay apart, or the first screen would load everything.
+ */
 const SETTINGS = {
   name: "settings",
   includeDependenciesRecursively: false,
-  test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
+  test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
+};
+
+/** The hedgehog with its name, as the first run shows it to a new reader. */
+const FIRST_MEETING = {
+  name: "meeting",
+  includeDependenciesRecursively: false,
+  test: /\/features\/companion\/((name|tell-companions|drawing)\.ts|wardrobe\/(worn|drawn-clothes)\.ts|ui\/(first-hello|hedgehog|hedgehog-scene|companion-name)\.tsx)$/,
 };
 
 /** The hedgehog as it is seen on the shelf, above the menu and on its own page. The room and the rest load when they are opened. */
 const HEDGEHOG = {
   name: "companion",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/((companion-store|use-companion|today|things|thing-codes|drawing|next-step)\.ts|wardrobe\/(worn|wardrobe|drawn-clothes)\.ts|ui\/(hero|hedgehog|hedgehog-scene|companion-screen|companion-name|growth-now|day-bar)\.tsx)$/,
+  test: /\/features\/companion\/((companion-store|use-companion|today|things|thing-codes|next-step)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|companion-screen|growth-now|day-bar)\.tsx)$/,
 };
 
 /** The names of the rewards and the way to their emblems: small, and shared by the shelf, the cabinet and the room. */
@@ -181,6 +191,7 @@ export default defineConfig({
             READER,
             HELP,
             SETTINGS,
+            FIRST_MEETING,
             HEDGEHOG,
             EMBLEMS,
             IMPORT,

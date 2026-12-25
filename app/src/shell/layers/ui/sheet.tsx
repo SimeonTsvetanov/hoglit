@@ -1,5 +1,6 @@
 // The frame of a sheet: a panel at the lower edge of its page, over which what it is about can still be seen.
 import { type ReactNode, useId, useRef } from "react";
+import { scrollWithKeys } from "../scroll-with-keys.ts";
 import { useFrame } from "../use-frame.ts";
 import { useSheetDrag } from "../use-sheet-drag.ts";
 import { CloseButton } from "./close-button.tsx";
@@ -11,6 +12,8 @@ interface SheetProps {
   readonly isTall?: boolean;
   /** `true` when each press changes what lies above the sheet: then that is neither shaded nor blurred. */
   readonly showsBehind?: boolean;
+  /** `true` when nothing in it can be pressed: then the content takes the focus itself, so that the arrow keys scroll it. */
+  readonly isToRead?: boolean;
   /** What stands between the heading and the content and does not scroll. It may reach above the edge of the panel. */
   readonly crown?: ReactNode | undefined;
   /** `true` when the crown stays below the heading, which then has its whole line. */
@@ -40,6 +43,7 @@ export function Sheet({
   title,
   isTall = false,
   showsBehind = false,
+  isToRead = false,
   crown,
   isCrownInside = false,
   children,
@@ -69,7 +73,9 @@ export function Sheet({
             {crown}
           </div>
         )}
-        <div className="sheet-content">{children}</div>
+        <div className="sheet-content" {...(isToRead && scrollWithKeys(titleId))}>
+          {children}
+        </div>
       </section>
     </div>
   );

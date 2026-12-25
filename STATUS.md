@@ -12,10 +12,10 @@ Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wa
   since that day, so GitHub checks and publishes again without a limit of minutes (`docs/COSTS.md`). `nightly.yml` runs on Fridays.
 - The heart beside the hedgehog is the reading of today against a goal that the reader can move (0.7). 100 rewards for life and a seal for every year (0.8).
   A day with twenty minutes is a step of growth, and a lighthouse counts those of the month (0.9). Every level gives a thing for the room (0.10),
-  every step a find from the sea (0.11), every finished book something to wear (0.12), and earned rewards hang in the room (0.13).
+  every step a find from the sea (0.11), every finished book something to wear (0.12), earned rewards hang in the room (0.13), and guests lean on its window (0.14).
 
 ## Next
-The companion, built anew (`docs/DECISIONS.md`, 2026-12-25): visitors and the seasons. Then a fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens
+A fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens
 in WebKit, which no run has finished yet. Then the order of `docs/WAVE-1.md` §4. What is proven and what is still open: `docs/WAVE-1-PROOF.md` (W1-56).
 
 ## Waiting for Moni

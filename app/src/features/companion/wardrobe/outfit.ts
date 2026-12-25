@@ -2,7 +2,7 @@
 import { OUTFIT, OUTFIT_ID, type Outfit, type WearPlace } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { storagePort } from "@app/platform/storage";
-import { tellCompanions } from "../companion-store.ts";
+import { tellCompanions } from "../tell-companions.ts";
 
 /**
  * Puts something on one place, and draws the hedgehog anew wherever it is.

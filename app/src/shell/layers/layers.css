@@ -187,6 +187,12 @@
       scrollbar-width: none;
     }
   }
+  /* A content with the focus itself (scroll-with-keys.ts). The ring is inside its edge, or the page would cut it off. */
+  :is(.screen-content, .sheet-content)[role="region"]:focus-visible {
+    border-radius: var(--look-corner-panel);
+    outline: 3px solid var(--look-ink);
+    outline-offset: -3px;
+  }
   /* The heading and the X stay while the content scrolls below them. */
   .screen-bar {
     padding: calc(var(--space-4) + var(--page-safe-top)) var(--screen-right) var(--space-3)

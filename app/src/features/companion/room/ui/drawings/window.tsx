@@ -1,8 +1,11 @@
 // What is seen through the window: the sky as it is now, the sun or the moon in its real shape, and the sea.
 import type { ReactNode } from "react";
+import type { Season } from "../../../../../shell/daylight/index.ts";
+import { SEASON_PICTURES } from "../../pictures.ts";
 import { ROOM_COLOURS } from "../../room-colours.ts";
 import type { RoomLight } from "../../room-light.ts";
 import { Picture } from "./picture.tsx";
+import { Shade } from "./shade.tsx";
 
 const ARCH = "M85 208V130Q85 80 134 80Q183 80 183 130V208Z";
 const STARS = [
@@ -25,10 +28,11 @@ interface OutsideProps {
   readonly light: RoomLight;
   /** The age of the moon, from 0 to 1. */
   readonly moonPhase: number;
+  readonly season: Season;
 }
 
 /** Draws the panes with all that is behind them. The evening of the room does not reach it. */
-export function Outside({ light, moonPhase }: OutsideProps): ReactNode {
+export function Outside({ light, moonPhase, season }: OutsideProps): ReactNode {
   const { pane, sea, inSky, isSunUp, darkness, at } = light;
   const { light: white } = ROOM_COLOURS;
   return (
@@ -56,6 +60,9 @@ export function Outside({ light, moonPhase }: OutsideProps): ReactNode {
           fill={white}
           opacity=".14"
         />
+        <Shade darkness={darkness}>
+          <use href={`${SEASON_PICTURES}#${season}`} x="80" y="76" width="110" height="134" />
+        </Shade>
       </g>
       <Picture of="window" />
     </>

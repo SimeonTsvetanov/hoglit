@@ -1,0 +1,12 @@
+/* The guest book of the room (guest-book.tsx). */
+@layer components {
+  .guest-book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+
+    & > p {
+      margin: 0 0 var(--space-2);
+    }
+  }
+}

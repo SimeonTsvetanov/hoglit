@@ -112,19 +112,3 @@ async function readView(storage: StoragePort, today: string): Promise<CompanionV
     outfit: (outfit.ok ? outfit.value : undefined) ?? { seen: 0 },
   };
 }
-
-/** The hedgehogs that are drawn now: on the shelf, on its own screen, or none. */
-const drawn = new Set<CompanionStore>();
-
-/** Lets one hear of changes for as long as it is drawn. Returns the function that ends it. */
-export function followChanges(store: CompanionStore): () => void {
-  drawn.add(store);
-  return () => {
-    drawn.delete(store);
-  };
-}
-
-/** Lets every hedgehog that is drawn read anew. */
-export async function tellCompanions(): Promise<void> {
-  await Promise.all([...drawn].map(({ reload }) => reload()));
-}

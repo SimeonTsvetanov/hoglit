@@ -2,7 +2,7 @@
 import { DAILY_GOAL, DAILY_GOAL_ID } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
-import { tellCompanions } from "./companion-store.ts";
+import { tellCompanions } from "./tell-companions.ts";
 
 /**
  * Keeps the goal and draws it wherever the hedgehog is.

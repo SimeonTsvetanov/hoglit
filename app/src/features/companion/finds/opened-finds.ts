@@ -2,7 +2,7 @@
 import { OPENED_FINDS, OPENED_FINDS_ID } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { storagePort } from "@app/platform/storage";
-import { tellCompanions } from "../companion-store.ts";
+import { tellCompanions } from "../tell-companions.ts";
 
 /**
  * Keeps that the finds of so many steps are in the jar, and draws the hedgehog anew. Never less than before: two windows of the

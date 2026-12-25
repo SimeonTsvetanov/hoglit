@@ -7,7 +7,7 @@ import { levelOfGift } from "@app/core/companion";
 import { isMedal, type ThingCode } from "../../thing-codes.ts";
 import { useThingName } from "../../thing-names.ts";
 import { roomWords } from "../../words.ts";
-import type { NearWords } from "./describe.tsx";
+import type { NearWords } from "./describe-kit.ts";
 import { ThingIcon } from "../../ui/thing.tsx";
 import { RoomPanel } from "./room-panel.tsx";
 import type { Gifts } from "./use-gifts.ts";

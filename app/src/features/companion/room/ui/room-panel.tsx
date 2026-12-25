@@ -3,7 +3,7 @@ import { type ReactNode, type RefCallback, useEffect, useRef } from "react";
 import { Button, IconButton } from "../../../../shell/look/index.ts";
 import { useWords } from "../../../../shell/words/index.ts";
 import { roomWords } from "../../words.ts";
-import type { NearWords } from "./describe.tsx";
+import type { NearWords } from "./describe-kit.ts";
 import "./room-panel.css";
 
 interface RoomPanelProps {

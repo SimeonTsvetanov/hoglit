@@ -2,7 +2,7 @@
 import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
-import { tellCompanions } from "./companion-store.ts";
+import { tellCompanions } from "./tell-companions.ts";
 
 /** The most letters of a name: as many as fit into two lines of the title on a small phone. */
 export const LONGEST_NAME = 24;

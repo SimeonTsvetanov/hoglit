@@ -20,14 +20,14 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Your rewards can hang in the room. Open one that you have earned and tap “Hang it in the room”.",
-      "A medal hangs on a wall or leans on a shelf, and changes places with whatever is there.",
-      "In the chest of the room, medals and gifts lie in a row of their own.",
+      "Your hedgehog has guests: with every fifth step an animal out of an old book leans on the window sill and stays until your next step.",
+      "There are 12 of them, from the White Rabbit to the Cowardly Lion. The guest book, behind the window, keeps who has been here.",
+      "Outside the window there is snow in winter, blossom in spring, cherries in summer and falling leaves in autumn.",
     ],
     bg: [
-      "Наградите ти могат да висят в стаята. Отвори една, която си спечелил, и докосни „Закачи в стаята“.",
-      "Медалът виси на стената или стои на рафта и си сменя мястото с това, което е там.",
-      "В сандъка на стаята медалите и подаръците са на отделни редове.",
+      "Таралежът ти има гости: с всяка пета стъпка на прозореца се обляга животно от стара книга и остава до следващата ти стъпка.",
+      "Те са 12, от Белия заек до Страхливия лъв. Книгата за гости е зад прозореца и пази кой е идвал.",
+      "Навън през зимата има сняг, през пролетта цветове, през лятото череши, а през есента падат листа.",
     ],
   },
 };
@@ -35,6 +35,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.13",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Your rewards can hang in the room. Open one that you have earned and tap “Hang it in the room”.",
+        "A medal hangs on a wall or leans on a shelf, and changes places with whatever is there.",
+        "In the chest of the room, medals and gifts lie in a row of their own.",
+      ],
+      bg: [
+        "Наградите ти могат да висят в стаята. Отвори една, която си спечелил, и докосни „Закачи в стаята“.",
+        "Медалът виси на стената или стои на рафта и си сменя мястото с това, което е там.",
+        "В сандъка на стаята медалите и подаръците са на отделни редове.",
+      ],
+    },
+  },
   {
     number: "0.12",
     day: "2026-12-25",

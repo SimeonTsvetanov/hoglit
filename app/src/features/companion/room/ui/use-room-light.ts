@@ -1,7 +1,13 @@
 // The time of the phone and the light that belongs to it, for the clock, the window and the lamps.
 import type { Moment } from "@app/core/sessions";
 import { useEffect, useState } from "react";
-import { daylightAt, followDaylight, readMoment } from "../../../../shell/daylight/index.ts";
+import {
+  daylightAt,
+  followDaylight,
+  readMoment,
+  type Season,
+  seasonAt,
+} from "../../../../shell/daylight/index.ts";
 import { lightOf, moonPhaseAt, type RoomLight } from "../room-light.ts";
 
 /** This moment as the room shows it. */
@@ -9,6 +15,7 @@ export interface RoomTime {
   readonly hours: number;
   readonly minutes: number;
   readonly partOfDay: "day" | "sunset" | "night";
+  readonly season: Season;
   readonly light: RoomLight;
   readonly moonPhase: number;
 }
@@ -22,6 +29,7 @@ function tellTime(moment: Moment): RoomTime {
     hours: local.getUTCHours(),
     minutes: local.getUTCMinutes(),
     partOfDay: daylight.part,
+    season: seasonAt(moment),
     light: lightOf(daylight),
     moonPhase: moonPhaseAt(at),
   };

@@ -53,7 +53,7 @@ export const PLACE_OF: Readonly<Record<Thing, PlaceOfThing>> = {
   bookcase: { on: "leftWall", box: box(136, 140, 108, 196), light: light(54, 63) },
   calendar: { on: "leftWall", box: box(244, 64, 96, 100), light: light(83, 15) },
   clock: { on: "rightWall", box: box(10, 64, 72, 74), light: light(58, 60) },
-  window: { on: "rightWall", box: box(84, 70, 95, 150), light: light(46, 100) },
+  window: { on: "rightWall", box: box(84, 70, 95, 150), light: light(74, 62) },
   ruler: { on: "rightWall", box: box(180, 56, 43, 180), light: light(20, 96) },
   desk: { on: "floor", box: box(228, 396, 142, 112), light: light(66, 38) },
   gift: { on: "floor", box: box(18, 580, 94, 98), light: light(38, 27) },

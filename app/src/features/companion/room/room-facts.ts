@@ -4,6 +4,7 @@ import { type Outfit, stepsIn } from "@app/core/companion";
 import { measure, type ReadingRecords } from "@app/core/metrics";
 import { type Wardrobe, wardrobeOf } from "../wardrobe/wardrobe.ts";
 import { type Collection, collectionOf } from "../finds/collection.ts";
+import { type GuestList, guestListOf } from "../guests/guest-list.ts";
 import { type GrowthNow, growthNow } from "../next-step.ts";
 import { type Today, todayOf } from "../today.ts";
 import { type Spine, spinesOf } from "./bookcase.ts";
@@ -37,6 +38,8 @@ export interface RoomFacts {
   readonly toHear: ReadyBook | undefined;
   /** What is in the jar, and what still waits in the boat. */
   readonly finds: Collection;
+  /** Who leans on the sill of the window, and who was there before. */
+  readonly guests: GuestList;
   /** What hangs in the wardrobe, and what of it is worn. */
   readonly clothes: Wardrobe & { readonly chosen: Outfit };
 }
@@ -80,6 +83,7 @@ export function gatherFacts(
     secondsLeft: toRead && measure("book.timeLeft", records, { bookId: toRead.id }),
     toHear: lastBook(records, "audio", true),
     finds: collectionOf(records, openedFinds),
+    guests: guestListOf(records),
     clothes: { ...wardrobeOf(records, outfit), chosen: outfit },
   };
 }

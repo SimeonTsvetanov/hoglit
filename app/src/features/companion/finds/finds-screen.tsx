@@ -20,12 +20,13 @@ function OpenCollection({ context }: PartProps): ReactNode {
   const say = useWords(findWords);
   const view = useCompanion(context);
   if (view.state === "reading") return null; // for a moment: an empty collection would look like a loss
+  const collection = view.state === "read" && collectionOf(view.records, view.openedFinds);
+  // Its one button is there only while something waits.
+  const isToRead = collection !== false && collection.waiting.length === 0;
   return (
-    <Screen title={say("title")} isWide>
+    <Screen title={say("title")} isWide isToRead={isToRead}>
       {view.failure && <FailureNote failure={view.failure} />}
-      {view.state === "read" && (
-        <Groups collection={collectionOf(view.records, view.openedFinds)} />
-      )}
+      {collection && <Groups collection={collection} />}
     </Screen>
   );
 }
@@ -43,8 +44,7 @@ function Groups({ collection }: { readonly collection: Collection }): ReactNode 
     common: say("common.when"),
   } as const satisfies Readonly<Record<FindRarity, string>>;
   return (
-    // Nothing in it can be pressed, so it has the focus itself, and the arrow keys scroll it.
-    <div className="finds" role="region" aria-label={say("title")} tabIndex={0}>
+    <div className="finds">
       <div className="finds-count">
         <strong>{fillText(say("count"), { found: String(found), all: String(all) })}</strong>
         <p>{say("rule")}</p>

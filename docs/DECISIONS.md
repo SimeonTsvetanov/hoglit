@@ -2084,3 +2084,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   because two features show them and features do not know each other. The reward is carried over in memory, not in an address: it matters for one moment.
 - 2026-12-25 · Settings, the hedgehog and the names of the rewards are one file each. · Many small files weigh more than one, because each is
   packed alone. The first visit went from 375.4 to about 373 of its 375 KB, and the check that drafts a module in every layer fits again.
+- 2026-12-25 · **Guests at the window, and the seasons behind it** (0.14). (1) Neko Atsume lives from who comes by, and from the book in which they stand.
+  Ours come with every fifth step: 12 animals (`VISITORS`, locked whole in `released-visitors.json`), all out of books that are free of rights, drawn
+  by us and not after any film. (2) A guest stays until the next step. Nobody leaves because a day was missed: Neko Atsume makes one afraid to
+  miss a visit, and we do not. (3) Nothing is stored; the steps say who was here, and they stay when the history is deleted, because `earlierGrowth` keeps the steps. (4) They lean on the
+  sill of the window, which led nowhere until now; the floor is full. (5) The season comes from the month and the time zone, half a year ahead south
+  of the equator, always summer in the tropics. It is drawn once and does not move.

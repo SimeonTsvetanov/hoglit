@@ -7,7 +7,7 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, and the wardrobe with the clothes that finished books bring",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, and the guests at its window",
   needs: [
     "core.companion",
     "core.library",
@@ -26,9 +26,9 @@ export const featureCompanion = defineModule({
   switchedOff: { by: ["release"], readerNotices: "No hedgehog anywhere; reading is unchanged" },
   emits: ["companion.renamed"],
   hears: {
-    "session.ended": () => import("./companion-store.ts").then((file) => file.tellCompanions),
-    "book.finished": () => import("./companion-store.ts").then((file) => file.tellCompanions),
-    "reward.earned": () => import("./companion-store.ts").then((file) => file.tellCompanions),
+    "session.ended": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
+    "book.finished": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
+    "reward.earned": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
   },
   slots: {
     "first-run.name": () => import("./ui/first-hello.tsx").then((file) => file.FirstHello),
@@ -42,6 +42,7 @@ export const featureCompanion = defineModule({
     "companion.finds": () => import("./finds/finds-screen.tsx").then((file) => file.FindsScreen),
     "sheet.wardrobe": () =>
       import("./wardrobe/wardrobe-sheet.tsx").then((file) => file.WardrobeSheet),
+    "sheet.guests": () => import("./guests/guest-book.tsx").then((file) => file.GuestBook),
     "sheet.finds": () => import("./finds/finds-sheet.tsx").then((file) => file.FindsSheet),
     "companion.room": () => import("./room/room-entry.ts").then((file) => file.loadRoom()),
   },

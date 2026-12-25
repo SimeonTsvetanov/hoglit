@@ -1,6 +1,6 @@
-/* Finds side by side (find-grid.tsx). */
+/* What was collected, side by side (tile-grid.tsx). */
 @layer components {
-  .find-grid {
+  .tile-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(6rem, 100%), 1fr));
     gap: var(--space-2);
@@ -13,7 +13,7 @@
     }
   }
 
-  .find-tile {
+  .tile {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -42,12 +42,12 @@
     }
   }
 
-  .find-tile-secret {
+  .tile-secret {
     color: var(--look-soft);
     font-weight: 500;
   }
 
-  .find-tile-times {
+  .tile-times {
     position: absolute;
     inset-block-start: var(--space-2);
     inset-inline-end: var(--space-2);

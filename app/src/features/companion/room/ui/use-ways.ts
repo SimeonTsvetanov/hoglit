@@ -22,6 +22,7 @@ export interface Ways {
   readonly finds: () => void;
   readonly boat: () => void;
   readonly wardrobe: () => void;
+  readonly guests: () => void;
   readonly read: ((bookId: string) => void) | undefined;
   readonly listen: ((bookId: string) => void) | undefined;
 }
@@ -61,6 +62,7 @@ export function useWays(): Ways {
     finds: wayTo("companion.finds"),
     boat: wayTo("sheet.finds"),
     wardrobe: wayTo("sheet.wardrobe"),
+    guests: wayTo("sheet.guests"),
     rewards: hasRewards ? wayTo(REWARDS) : undefined,
     read: hasReader && canOpenTexts ? wayInto("full.reader") : undefined,
     listen: hasPlayer ? wayInto("full.player") : undefined,

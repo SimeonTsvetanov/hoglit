@@ -2,7 +2,7 @@
 import { ROOM_THING } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
-import { tellCompanions } from "./companion-store.ts";
+import { tellCompanions } from "./tell-companions.ts";
 import type { ThingCode } from "./thing-codes.ts";
 
 /** A thing, and the name of its place. `undefined` is the chest. */
