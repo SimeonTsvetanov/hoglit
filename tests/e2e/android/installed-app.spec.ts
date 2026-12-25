@@ -13,6 +13,7 @@ import {
   turnPage,
   waitUntilTapsCount,
 } from "../support/open-book.ts";
+import { takePicture as takePictureOfPage } from "../support/windows.ts";
 
 /** The build with which a computer may look into the pages: android/app/build.gradle.kts. */
 const APP = "com.hoglit.app.debug";
@@ -260,6 +261,9 @@ test("a recording plays on with the screen off, and the buttons outside of the a
     Number(await playerOf(page).getByRole("slider").inputValue());
   await expect.poll(place).toBeGreaterThan(1);
   await takePicture(device, "4-player");
+  // The picture of the phone showed old parts of the page among the new ones (2026-12-25). Is it the page, or how this phone
+  // without a graphics card draws it? This one comes from the page itself.
+  console.warn("picture 4-player-page.png", (await takePictureOfPage(page)).toString("base64"));
 
   await run(device, "input keyevent KEYCODE_SLEEP");
   const before = await place();
