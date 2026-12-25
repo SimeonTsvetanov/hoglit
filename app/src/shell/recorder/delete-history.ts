@@ -4,7 +4,6 @@ import type { ModuleContext, Result } from "@app/core/contracts";
 import { eraserPort } from "@app/platform/storage";
 import { claimShelf } from "../import/index.ts";
 import { countDeletion } from "./deletion-count.ts";
-import { chooseWhatGoes } from "./what-goes.ts";
 
 /**
  * Deletes for good what was read and when: the sessions, the running one too, the facts about books, and everything about
@@ -29,6 +28,8 @@ export async function deleteHistory(context: ModuleContext): Promise<Result<void
   if (!shelf.ok) return shelf;
   if (shelf.value === undefined) return { ok: false, error: { code: "BOOKS_ARRIVING" } };
   try {
+    // Loaded now, because hardly anybody ever needs it: it would weigh on every start of the app.
+    const { chooseWhatGoes } = await import("./what-goes.ts");
     const deleted = await context.bodyOf(eraserPort).erase(chooseWhatGoes);
     if (deleted.ok) countDeletion(context);
     return deleted;

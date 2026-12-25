@@ -47,7 +47,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(row|slider)\.tsx|layers\/hints\.ts|import\/look-into-folder\.ts)$/;
+  /\/shell\/(look\/ui\/(row|slider|section|text-link)\.tsx|recorder\/(open-book|delete-history)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -118,7 +118,8 @@ export default defineConfig({
     target: "es2024",
     // Vite would write a small font or picture into the style file as a `data:` address, which the security policy refuses.
     assetsInlineLimit: 0,
-    modulePreload: { resolveDependencies: namesToFetchAhead },
+    // Without the script for browsers that cannot fetch ahead: none of them runs this app (`target`).
+    modulePreload: { resolveDependencies: namesToFetchAhead, polyfill: false },
     rolldownOptions: {
       treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
       output: {
