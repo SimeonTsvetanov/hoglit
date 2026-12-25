@@ -24,6 +24,8 @@ interface FolderFile {
   readonly name: string;
   readonly address: string;
   readonly size: number;
+  /** The folder inside the chosen one in which it lies. */
+  readonly folder: string;
 }
 
 /** What can be a book, by its ending. A folder for books often holds pictures and lists too, and nobody wants to hear of each. */
@@ -74,6 +76,6 @@ export function createBookFolder(
 /** Tells one file from another, and from itself after a change. No address holds a space. */
 const markOf = ({ address, size }: FolderFile): string => `${String(size)} ${address}`;
 
-function giveFromFolder({ name, address, size }: FolderFile): GivenFile {
-  return { name, ...readFrom({ address, size }) };
+function giveFromFolder({ name, folder, address, size }: FolderFile): GivenFile {
+  return { name, folder, ...readFrom({ address, size }) };
 }

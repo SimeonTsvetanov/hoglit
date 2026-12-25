@@ -47,13 +47,14 @@ export const gatherSounds: SoundOpener["gather"] = async (files) => {
 };
 
 /**
- * Files with the same album are one book, and so are those that name none: they were chosen together. An M4B is a whole book by
- * itself when it names no album.
+ * Files with the same album are one book, also out of several folders, such as one for each disc. Those that name none are one
+ * when they lie in one folder or were chosen together. An M4B is a whole book by itself when it names no album.
  */
 function groupByBook(files: readonly TaggedFile[]): readonly Group[] {
   const groups = Map.groupBy(files, ({ file, tags }) => {
     const album = tags.album?.trim().toLowerCase() ?? "";
-    return album === "" && tags.type.format === "m4b" ? file : album;
+    if (album !== "") return `album ${album}`;
+    return tags.type.format === "m4b" ? file : `folder ${file.folder ?? ""}`;
   });
   return [...groups.values()];
 }

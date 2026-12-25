@@ -84,12 +84,16 @@ class FolderPlugin : Plugin() {
         val files = mutableListOf<JSObject>()
         val folders = ArrayDeque(listOf(root))
         while (folders.isNotEmpty()) {
-            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, folders.removeFirst())
+            val folder = folders.removeFirst()
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, folder)
             resolver.query(children, columns, null, null, null)?.use {
                 while (it.moveToNext()) {
                     val id = it.getString(0)
                     if (it.getString(2) == Document.MIME_TYPE_DIR) folders.add(id)
-                    else files.add(describe(DocumentsContract.buildDocumentUriUsingTree(tree, id), it.getString(1), it.getLong(3)))
+                    else files.add(
+                        describe(DocumentsContract.buildDocumentUriUsingTree(tree, id), it.getString(1), it.getLong(3))
+                            .put("folder", folder),
+                    )
                 }
             }
         }

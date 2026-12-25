@@ -8,6 +8,8 @@ import { type BookFile, definePort, type Failure, type Port } from "@app/core/co
 export interface GivenFile extends BookFile {
   /** Its name with the ending, such as "walden.epub". Names lie: what is in the file decides what it is. */
   readonly name: string;
+  /** As in a `NamedFile`: which files of the folder for books lie together. */
+  readonly folder?: string | undefined;
 }
 
 /** Something handed over that is no file the app can take, and why. */

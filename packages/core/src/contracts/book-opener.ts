@@ -33,7 +33,7 @@ export interface SoundOpener {
   /** Reads all that is stored about a recording. The promises are those of {@link BookOpener.open}. */
   readonly open: (file: BookFile) => Promise<Result<SoundBook>>;
   /**
-   * Makes one file of each book, because a recording often comes as a file for each chapter: files that were chosen together
+   * Makes one file of each book, because a recording often comes as a file for each chapter: files that were chosen together, or lie in one folder,
    * and belong to one book, or an archive with them. Nothing is copied: the new file reads from the old ones when it is read.
    *
    * @param files - Files that this opener knows, in any order.
@@ -46,6 +46,8 @@ export interface SoundOpener {
 /** A file with the name that the reader knows. */
 export interface NamedFile extends BookFile {
   readonly name: string;
+  /** Names the folder in which it lies, for a file that came with others out of several. The words of it mean nothing. */
+  readonly folder?: string | undefined;
 }
 
 /** The file of one book, and which of the given files it was made of. */

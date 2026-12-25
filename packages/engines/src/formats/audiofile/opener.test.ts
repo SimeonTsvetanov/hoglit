@@ -123,6 +123,17 @@ describe("files that were chosen together", () => {
     ]);
   });
 
+  it("are a book for each folder when they name none, and one book across folders when they name it", async () => {
+    const books = await openTogether(
+      { ...mp3("1.mp3"), folder: "Walden" },
+      { ...mp3("1.mp3"), folder: "Alice" },
+      { ...mp3("2.mp3", { seconds: 11 }), folder: "Walden" },
+      { ...mp3("3.mp3", { album: "Emma", track: 1 }), folder: "Emma/1" },
+      { ...mp3("3.mp3", { album: "Emma", track: 2 }), folder: "Emma/2" },
+    );
+    expect(books.map(({ count }) => count)).toEqual([2, 1, 2]);
+  });
+
   it("make the same bytes each time, so that the book is found again", async () => {
     const files = [mp3("1.mp3"), mp3("2.mp3", { seconds: 11 })];
     const bytesOf = async (given: readonly NamedFile[]) => {

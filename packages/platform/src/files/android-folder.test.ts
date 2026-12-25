@@ -30,7 +30,12 @@ function createFolder(names: readonly string[]) {
     if (method === "leave") inIt.isChosen = false;
     if (method === "choose") inIt.isChosen = true;
     if (!inIt.isChosen) return Promise.resolve();
-    const files = inIt.names.map((name) => ({ name, address: `/at/${name}`, size: TEXT.length }));
+    const files = inIt.names.map((name) => ({
+      name,
+      address: `/at/${name}`,
+      size: TEXT.length,
+      folder: "at",
+    }));
     return Promise.resolve({ name: "Books", files });
   });
   const kept = new Map<string, string>();
@@ -50,6 +55,7 @@ describe("the folder for books", () => {
     const { folder } = createFolder(["Морето.EPUB", "cover.jpg", "notes.txt", "sea.m4b"]);
     const { files } = await folder.findNew();
     expect(namesOf(files)).toEqual(["Морето.EPUB", "sea.m4b"]);
+    expect(files[1]?.folder).toBe("at");
     expect(files[1]?.place).toEqual({ address: "/at/sea.m4b", size: TEXT.length });
   });
 

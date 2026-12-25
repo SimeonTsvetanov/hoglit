@@ -1946,3 +1946,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   another name for a screen reader than it shows, so its name is now what stands there, and its health is the description. ·
   (2) two checks for one fault would name it twice; (4) a count over all tests makes them more than twice as slow; (5) who
   speaks to the phone says what they read (WCAG 2.5.3).
+- 2026-12-25 · **Recordings in the folder for books.** Files without an album are one book when they lie in one folder of the
+  phone; before, all of them in the whole tree were one. Those that name an album stay one book also out of several folders, such
+  as one for each disc. · In a file window "chosen together" says enough; in a folder everything is chosen together.
