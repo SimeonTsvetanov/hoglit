@@ -356,6 +356,17 @@ from the beginning each time. Files that are there already are not sent again.
 header** is one line in `server-headers.ts`; the live check demands it from then on. **At the launch** take out
 `UNTIL_THE_LAUNCH` there and the test that names it: until then the app asks search engines not to list it.
 
+### Without GitHub
+
+When GitHub starts no run, the same command publishes from another computer, with the same checks after it. The full tests
+have to be green there first, because no CI has seen the commit. First done on 2026-12-25 from a cloud session of Claude Code.
+
+There a proxy keeps the token and writes it into every request to Cloudflare. That is good for every step but one: a group of
+files is sent with a token of its own, the proxy overwrites it, and Cloudflare answers 401. The way round, all with the
+hashes and types of `built-files.ts`: put the missing files into a temporary KV namespace, let the Cloudflare connector open
+the upload and send the groups, delete the namespace, and run `pnpm publish:app`. It finds every file there, sends none,
+publishes and compares. A computer without such a proxy needs only the command and the two settings.
+
 ### The two settings
 
 | Name | What | Where on GitHub |

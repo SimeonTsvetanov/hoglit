@@ -84,3 +84,13 @@ goes to the forge through `/learn`, with his approval.
   scroll bars where screens lie over each other; an open Fold without a hinge (about 823 × 700) is one of the windows to look at
 - Evidence: `docs/DECISIONS.md`, 2026-12-25, "One home screen in every window" and "One page of text fills an open Fold"
 - Scope guess: general
+
+## L-2026-12-25-03 · Finished means the owner can see it on the phone
+- Said by the owner: closed and opened the app again and again, the new version did not come; and then: "I do not understand you, how did
+  the other apps never have this problem?"
+- What went wrong: the work was reported as done while it waited for the free minutes of GitHub, which my long test runs had used up in
+  four days; and the reason was told in words of the trade
+- Expected: say first and plainly whether it is on the site; watch the free minutes of a private repository from the first day; have a
+  second way to publish ready; explain with a picture from daily life, not with names of services
+- Evidence: `docs/STACK.md`, "Without GitHub"
+- Scope guess: general
