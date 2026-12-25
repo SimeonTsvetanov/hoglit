@@ -2,9 +2,11 @@
 // the bare wall behind them.
 import type { ReactNode } from "react";
 import type { RoomView } from "../camera.ts";
-import { type NearPlace, PLACE_OF, type Thing, THINGS } from "../places.ts";
+import type { GiftPlace } from "../gift-places.ts";
+import type { NearPlace } from "../near-place.ts";
+import { PLACE_OF, type Thing, THINGS } from "../places.ts";
 import { placeBy } from "./place-by.ts";
-import { PlaceButtons } from "./place-buttons.tsx";
+import { BookcaseButtons, PlaceButtons } from "./place-buttons.tsx";
 import type { Gifts } from "./use-gifts.ts";
 import { OnWall } from "./wall.tsx";
 
@@ -17,6 +19,8 @@ interface SpotProps {
 interface SpotsProps extends SpotProps {
   readonly view: RoomView["wall"];
   readonly gifts: Gifts;
+  /** The place for gifts that is near. */
+  readonly shown: GiftPlace | undefined;
   /** While the room is arranged, only the places of the gifts answer. */
   readonly isArranging: boolean;
   /** The button over the hedgehog. */
@@ -25,7 +29,7 @@ interface SpotsProps extends SpotProps {
 
 /** Lays the buttons over the things of the room. */
 export function Spots(props: SpotsProps): ReactNode {
-  const { view, gifts, isArranging, hedgehog, nameOf, onTouch } = props;
+  const { view, gifts, shown, isArranging, hedgehog, nameOf, onTouch } = props;
   const spot = (thing: Thing): ReactNode =>
     !isArranging && <Spot thing={thing} nameOf={nameOf} onTouch={onTouch} />;
   const wall = isArranging ? { view } : { view, onTouch };
@@ -34,13 +38,14 @@ export function Spots(props: SpotsProps): ReactNode {
       <OnWall wall="leftWall" {...wall}>
         {spot("calendar")}
         <div className="room-bookcase">{spot("bookcase")}</div>
-        <PlaceButtons gifts={gifts} on="leftWall" />
+        <PlaceButtons gifts={gifts} on="leftWall" shown={shown} />
+        {view?.name === "leftWall" && <BookcaseButtons gifts={gifts} shown={shown} />}
       </OnWall>
       <OnWall wall="rightWall" {...wall}>
         {spot("clock")}
         {spot("window")}
         {spot("ruler")}
-        <PlaceButtons gifts={gifts} on="rightWall" />
+        <PlaceButtons gifts={gifts} on="rightWall" shown={shown} />
       </OnWall>
       <div className="room-rest" inert={view !== undefined}>
         {spot("desk")}
@@ -50,7 +55,7 @@ export function Spots(props: SpotsProps): ReactNode {
         {spot("bed")}
         {spot("jar")}
         {spot("lighthouse")}
-        <PlaceButtons gifts={gifts} on="floor" />
+        <PlaceButtons gifts={gifts} on="floor" shown={shown} />
       </div>
     </>
   );

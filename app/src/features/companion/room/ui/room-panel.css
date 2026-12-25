@@ -32,11 +32,11 @@
       margin-block: var(--space-1) 0;
     }
 
-    .button {
+    > .button {
       inline-size: 100%;
       margin-block-start: var(--space-4);
     }
-    .button + .button {
+    > .button + .button {
       margin-block-start: var(--space-2);
     }
 

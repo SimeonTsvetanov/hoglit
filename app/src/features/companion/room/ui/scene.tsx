@@ -2,7 +2,8 @@
 // holds no text.
 import type { ReactNode } from "react";
 import type { RoomView } from "../camera.ts";
-import { isWall, type NearPlace, type Thing } from "../places.ts";
+import { type NearPlace, spotIn } from "../near-place.ts";
+import { isWall, type Thing } from "../places.ts";
 import { ROOM_COLOURS } from "../room-colours.ts";
 import type { RoomFacts } from "../room-facts.ts";
 import { Sunbeam } from "./drawings/measures.tsx";
@@ -64,6 +65,7 @@ export function Scene({
         "--room-light": ROOM_COLOURS.light,
         "--room-glow": ROOM_COLOURS.goldLight,
         "--room-shade": ROOM_COLOURS.shade,
+        "--room-ink": ROOM_COLOURS.ink,
       })}
       className="room-camera"
       data-turned={isTurned}
@@ -87,6 +89,7 @@ export function Scene({
       <Spots
         view={view.wall}
         gifts={gifts}
+        shown={spotIn(near)}
         isArranging={near === "arrange"}
         nameOf={nameOf}
         onTouch={onTouch}

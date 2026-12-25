@@ -1,6 +1,7 @@
 // What a tap in the room does: it brings a thing near, opens its screen on the page beside, or puts back what is near.
 import type { KeyboardEvent, MouseEvent } from "react";
-import { isWall, type NearPlace } from "../places.ts";
+import type { NearPlace } from "../near-place.ts";
+import { isWall } from "../places.ts";
 import { useNear } from "./use-near.ts";
 import type { Ways } from "./use-ways.ts";
 

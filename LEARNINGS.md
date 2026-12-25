@@ -141,3 +141,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: whatever happens on every page is also tested after the content behind it was replaced: next chapter, next book, back again
 - Evidence: `tests/e2e/pages/reader/movement.spec.ts`, "every page comes in from its side"; `packages/engines/src/pages/page-slide.ts`
 - Scope guess: general
+
+## L-2026-12-25-09 · A tap on a thing that the reader has placed tells about it, and never moves it
+- Said by the owner: a reward on the wall has to stay there when it is tapped and show what it is; moving, changing and putting away are choices below
+- What went wrong: a tap took the thing into the hand at once and turned the room into arranging, so there was no way only to look at it
+- Expected: the first tap on something that belongs to the reader shows it; whatever changes it is a named button, and putting away can be undone at the same place
+- Evidence: `tests/e2e/pages/prepared-app/feature.companion.gifts.spec.ts`, "a reward on the wall says what it was given for"
+- Scope guess: general

@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { placeRoom, type RoomSizes, type RoomView, viewRoom } from "./camera.ts";
 import { GIFT_PLACE_NAMES, spotOf } from "./gift-places.ts";
+import { nearSpot } from "./near-place.ts";
 import { PICTURES } from "./pictures.ts";
 import { type Box, isWall, PLACE_OF, SEEN_OF_WALL, THINGS, WALLS } from "./places.ts";
 
@@ -92,6 +93,16 @@ describe.each([
     expect(seen.y).toBeGreaterThanOrEqual(-1);
     expect(seen.x + seen.width).toBeLessThanOrEqual((isLying ? 440 : sizes.page.width) + 1);
     expect(seen.y + seen.height).toBeLessThanOrEqual((isLying ? 390 : (sizes.panel?.y ?? 0)) + 1);
+  });
+
+  it.each(GIFT_PLACE_NAMES)("what is at %s is seen beside the words", (place) => {
+    const { box, onTurnedWall } = spotOf(place);
+    const view = viewRoom(sizes, nearSpot(place));
+    const { x, y, width, height } = seenAt(view, (view.wall && onTurnedWall) ?? box);
+    const isLying = sizes === LYING;
+    expect(Math.min(x, y)).toBeGreaterThanOrEqual(-1);
+    expect(x + width).toBeLessThanOrEqual((isLying ? 440 : sizes.page.width) + 1);
+    expect(y + height).toBeLessThanOrEqual((isLying ? 390 : (sizes.panel?.y ?? 0)) + 1);
   });
 
   it.each(WALLS)("%s is seen from edge to edge", (wall) => {

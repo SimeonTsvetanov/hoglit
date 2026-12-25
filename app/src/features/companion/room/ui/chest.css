@@ -1,8 +1,26 @@
-/* The chest on the panel of the room (arrange-panel.tsx). */
+/* The chest on the panel of the room (chest.tsx), and what can be done with a thing that is somewhere (spot-panel.tsx). */
 @layer components {
   /* Most things stand on the lower edge of their sheet. A little higher they are in the middle of the line. */
   .room-panel-head > .gift-icon {
     margin-block-start: -0.25rem;
+  }
+
+  .room-panel .room-chest-title {
+    margin-block-start: var(--space-4);
+    font-size: var(--text-small);
+    font-weight: 700;
+  }
+
+  /* Beside each other, and with very large letters below each other. */
+  .room-panel .room-spot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+
+    .button {
+      flex: 1 1 6rem;
+    }
   }
 
   .room-chest {

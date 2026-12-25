@@ -2113,3 +2113,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   `tests/e2e/pages/reader/search.spec.ts` resizes the window three times.
 - 2026-12-25 · The sentence `what` of a manifest is not in the build (`app/build/module-descriptions.ts`). With the search the first screen had 145.3 KB of
   script and may have 145. Only the source needs the sentence, for people, the map and the checks; without it the script is 143.8 KB, and the limit stays.
+- 2026-12-25 · **A thing in the room stays where it is** (0.17), as the owner asked. (1) A tap on a gift or a reward says what it is, what it was given for and
+  on which day; nothing moves. It was a tap that took it into the hand, and the words were missed. (2) Below stand “Move”, “Put away” and what else of the
+  chest fits there. Only while the whole room is arranged does a tap still take a thing. (3) A thing on a wall is shown on the whole wall, among its
+  neighbours, and Back leads to the wall first and then into the room. (4) On a wall from near each free place has a +, when the chest has something for it.
+  (5) Sixteen places became twenty-six, side by side. The names of the old ones stay, so everything hangs where it hung; `left-wall-1` moved out from behind the bookcase.

@@ -184,14 +184,17 @@ const lighthouse: Describe = ({ facts: { month, day } }, { say, sayCount, saySte
     [sayStep(day), say("room.lighthouse.grows")],
   );
 
-const leftWall: Describe = (_told, { say }) =>
-  wordsOf(say("room.leftWall"), [say("room.leftWall.touch")]);
-const rightWall: Describe = (_told, { say }) =>
-  wordsOf(say("room.rightWall"), [say("room.rightWall.touch")]);
+const wall =
+  (name: "room.leftWall" | "room.rightWall"): Describe =>
+  ({ gifts: { arrangement } }, { say }) =>
+    wordsOf(say(name), [
+      say(`${name}.touch`),
+      arrangement.chest.length + arrangement.medals.length > 0 ? say("spot.plus") : undefined,
+    ]);
 
 const DESCRIBE: Readonly<Record<NearThing, Describe>> = {
-  leftWall,
-  rightWall,
+  leftWall: wall("room.leftWall"),
+  rightWall: wall("room.rightWall"),
   bookcase,
   calendar,
   clock,

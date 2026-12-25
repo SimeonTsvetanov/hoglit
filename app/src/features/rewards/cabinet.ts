@@ -1,6 +1,7 @@
 // What stands in the cabinet: every reward with how far the reader is, which are earned, and since when.
 import {
   achievementsOf,
+  earnedDays,
   nextRewards,
   progressOf,
   REWARD,
@@ -62,7 +63,7 @@ export function fillCabinet(
   isSeen: ReadonlyMap<string, boolean>,
 ): Omit<Cabinet, "failure"> {
   const achievements = achievementsOf(records);
-  const days = daysOfRewards(records);
+  const days = earnedDays(records);
   const shelve = (progress: RewardProgress): ShelvedReward => {
     const { code } = progress.reward;
     return { ...progress, isEarned: isSeen.has(code), day: days.get(code) };
@@ -75,10 +76,3 @@ export function fillCabinet(
     seals: yearSealsOf(records),
   };
 }
-
-const daysOfRewards = ({ facts }: ReadingRecords): ReadonlyMap<unknown, string> =>
-  new Map(
-    facts
-      .filter(({ what }) => what === "reward.earned")
-      .map(({ details, day }) => [details["code"], day]),
-  );

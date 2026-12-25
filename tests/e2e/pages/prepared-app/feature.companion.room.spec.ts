@@ -8,6 +8,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 import { OPEN_FOLD } from "../../support/windows.ts";
 import { hedgehog, openHome } from "./feature.companion.reader.ts";
+import { WALL_BY_THE_WINDOW } from "./in-room.ts";
 import {
   type Cell,
   DAY,
@@ -75,9 +76,6 @@ function shelve(id: string, title: string, medium: "text" | "audio"): readonly C
     ],
   ];
 }
-
-/** On a phone nothing but the wall is here, below the picture of the boat. */
-const WALL_BY_THE_WINDOW = { x: 232, y: 410 };
 
 const READER: readonly Cell[] = [
   readFor(35, 0),
@@ -149,6 +147,9 @@ test("a wall turns to the reader, and what hangs on it can still be tapped", asy
   expect(await room(page).evaluate((one) => one.getAnimations({ subtree: true }).length)).toBe(0);
   await thing(page, /^Часовник/).click();
   await expect(panel).toHaveText(/^Сега е/);
+  // From the clock back to its wall, and from there into the room.
+  await page.goBack();
+  await expect(panel).toHaveText("Стената с прозореца");
   await page.goBack();
   await expect(panel).toHaveCount(0);
   // A tap beside everything goes back too, as it closes a sheet.

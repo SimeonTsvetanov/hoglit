@@ -18,8 +18,8 @@ interface FloorProps extends GiftsProps {
   readonly facts: RoomFacts;
 }
 
-const BEHIND: readonly GiftPlace[] = ["bookcase-1", "bookcase-2", "desk"];
-const BEFORE: readonly GiftPlace[] = ["floor"];
+const BEHIND: readonly GiftPlace[] = ["bookcase-1", "bookcase-3", "bookcase-2", "desk"];
+const BEFORE: readonly GiftPlace[] = ["floor", "floor-2"];
 
 /** Everything behind the hedgehog: the rug, the desk with the book that is being read, the bed and the lamps. */
 export function BehindHedgehog({ light, facts, placed }: FloorProps): ReactNode {

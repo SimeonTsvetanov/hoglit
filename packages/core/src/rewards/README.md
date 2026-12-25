@@ -9,6 +9,7 @@ every number is worked out from what was recorded. It does not store, draw or na
 - `REWARDS`: the list, a row for each with its permanent code, its group, what it counts and its goal. `REWARD_GROUPS`: the groups in the
   order of the cabinet. `Reward`, `RewardCode`, `RewardGroup`: their types.
 - `achievementsOf(records)`: the 25 numbers that rewards count, from all stored records. `finishedBooks(records)`: one of them alone, the books really read to their end. `Achievement`, `Achievements`: their types.
+- `earnedDays(records)`: the day on which each reward was earned.
 - `progressOf(achievements)`: each reward with how far it is (`RewardProgress`). `earnedBy`: the codes that are done.
   `nextRewards(achievements, has, most)`: the closest ones, one of each kind.
 - `yearSealsOf(records)`: a `YearSeal` for each year. `SEAL_DAYS`: the days with a book for each `SealMetal`.

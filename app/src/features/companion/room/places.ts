@@ -26,9 +26,6 @@ export type Thing = (typeof THINGS)[number];
 /** What can come near and has something to say: a wall with all that hangs on it, or one thing. */
 export type NearThing = Wall | Thing;
 
-/** What the reader is occupied with: something near, or the whole room while its things are arranged. */
-export type NearPlace = NearThing | "arrange";
-
 /** A part of a drawing. */
 export interface Box {
   readonly x: number;
@@ -70,7 +67,7 @@ export const SEEN_OF_WALL: Readonly<Record<Wall, Box>> = {
 };
 
 /** Tells a wall from a thing. */
-export const isWall = (place: NearPlace): place is Wall =>
+export const isWall = (place: string): place is Wall =>
   place === "leftWall" || place === "rightWall";
 
 /** Returns the wall on which a place is, or `undefined` for what stands on the floor. */

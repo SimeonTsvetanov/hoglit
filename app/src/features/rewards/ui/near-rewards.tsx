@@ -33,7 +33,7 @@ export function NearRewards({
               <Emblem of={`reward-${reward.code}`} isEarned={isEarned} />
               <span className="near-reward-words">
                 <span className="near-reward-name">{sayName(reward.code)}</span>
-                <span>{sayHow(reward)}</span>
+                <span>{sayHow(reward.code)}</span>
                 <ProgressBar share={share} />
                 {done !== undefined && <span className="near-reward-done">{done}</span>}
               </span>

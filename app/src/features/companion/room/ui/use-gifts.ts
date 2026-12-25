@@ -1,5 +1,5 @@
-// What the reader does with the gifts and the rewards: unwraps a gift, takes a thing into the hand, and puts it somewhere. The hand holds one thing
-// at a time, and only while the room is being arranged.
+// What the reader does with the gifts and the rewards: looks at one where it is, unwraps a gift, takes a thing into the hand, and
+// puts it somewhere. The hand holds one thing at a time, and only while the room is being arranged.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { useState } from "react";
 import { useCarriedReward } from "../../../../shell/emblems/index.ts";
@@ -7,7 +7,7 @@ import { type MedalCode, medalOf, type ThingCode } from "../../thing-codes.ts";
 import { keepThings } from "../../things.ts";
 import { arrange, type Arrangement, type KeptThings, movesFor } from "../arrangement.ts";
 import { fits, GIFT_PLACE_NAMES, type GiftPlace } from "../gift-places.ts";
-import type { NearPlace } from "../places.ts";
+import { type NearPlace, nearSpot, wallFor } from "../near-place.ts";
 
 /** The gifts of the room, and what can be done with them now. */
 export interface Gifts {
@@ -17,10 +17,24 @@ export interface Gifts {
   readonly lastPut: { readonly code: ThingCode; readonly place: GiftPlace | undefined } | undefined;
   /** Why the last change was not kept. */
   readonly failure: Failure | undefined;
-  /** The places that answer a tap: those where the thing in the hand fits, or without one all that hold something. */
+  /**
+   * The places that answer a tap. With a thing in the hand those where it fits. Else all that hold something, and on the wall
+   * that faces the reader the free ones too, for which there is something in the chest.
+   */
   readonly places: readonly GiftPlace[];
-  /** Puts the thing in the hand there, or takes what is there into the hand. */
+  /**
+   * Shows what is there, and nothing moves. While the room is arranged it puts the thing in the hand there, or takes what is
+   * there into the hand.
+   */
   readonly touchPlace: (place: GiftPlace) => void;
+  /** Lists what is nowhere and would fit there. */
+  readonly choicesFor: (place: GiftPlace) => readonly ThingCode[];
+  /** Puts a thing from the chest there. What was there goes into the chest. */
+  readonly putThere: (code: ThingCode, place: GiftPlace) => void;
+  /** Puts away what is there. It stays the reader's. */
+  readonly clearPlace: (place: GiftPlace) => void;
+  /** Takes what is there into the hand, for one move: then it is shown at its new place. */
+  readonly moveFrom: (place: GiftPlace) => void;
   readonly takeUp: (code: ThingCode) => void;
   readonly putIntoChest: () => void;
   /** Opens the box with the first gift that waits, and takes the gift into the hand. */
@@ -38,49 +52,99 @@ interface GiftsNeed {
   readonly bringNear: (place: NearPlace) => void;
 }
 
-/** Keeps the hand, and writes down every change. */
-export function useGifts({ context, level, things, medals, near, bringNear }: GiftsNeed): Gifts {
-  const [held, setHeld] = useState<ThingCode>();
+/** Lists what is nowhere and would fit there. */
+const choicesFor = (place: GiftPlace, { chest, medals }: Arrangement): readonly ThingCode[] =>
+  [...chest, ...medals].filter((code) => fits(code, place));
+
+/** Says whether a place is on the wall that faces the reader, and something waits in the chest that would fit there. */
+function isFreeOn(
+  near: NearPlace | undefined,
+  place: GiftPlace,
+  arrangement: Arrangement,
+): boolean {
+  const wall = near && wallFor(near);
+  const isOnIt = wall !== undefined && wall === wallFor(nearSpot(place));
+  return isOnIt && choicesFor(place, arrangement).length > 0;
+}
+
+interface Changes extends Pick<Gifts, "lastPut" | "failure"> {
+  readonly put: (code: ThingCode, place: GiftPlace | undefined) => void;
+  /** Opens the first gift that waits, and tells which it was once that is kept. */
+  readonly openNext: (onOpen: (code: ThingCode) => void) => void;
+}
+
+/** Writes down every change. */
+function useChanges(context: ModuleContext, arrangement: Arrangement): Changes {
   const [lastPut, setLastPut] = useState<Gifts["lastPut"]>();
   const [failure, setFailure] = useState<Failure>();
+  return {
+    lastPut,
+    failure,
+    put: (code, place) => {
+      setLastPut({ code, place });
+      void keepThings(context, movesFor(arrangement, code, place)).then(setFailure);
+    },
+    openNext: (onOpen) => {
+      const [code] = arrangement.waiting;
+      if (code === undefined) return;
+      void keepThings(context, [{ code, place: undefined }]).then((failed) => {
+        setFailure(failed);
+        if (failed === undefined) onOpen(code);
+      });
+    },
+  };
+}
+
+/** Keeps the hand, and says what each touch does. */
+export function useGifts({ context, level, things, medals, near, bringNear }: GiftsNeed): Gifts {
+  const [held, setHeld] = useState<{ readonly code: ThingCode; readonly isOneMove: boolean }>();
   const arrangement = arrange(level, things, medals);
-  const hand = near === "arrange" ? held : undefined; // whoever leaves lays down what is in the hand
-  const hold = (code: ThingCode | undefined): void => {
-    setHeld(code);
+  const { lastPut, failure, put, openNext } = useChanges(context, arrangement);
+  const hand = near === "arrange" ? held?.code : undefined; // whoever leaves lays down what is in the hand
+  const hold = (code: ThingCode | undefined, isOneMove = false): void => {
+    setHeld(code && { code, isOneMove });
     if (near !== "arrange") bringNear("arrange");
   };
   useCarriedReward((code) => {
     if (medals.includes(medalOf(code))) hold(medalOf(code));
   });
-  const put = (place: GiftPlace | undefined): void => {
-    if (hand === undefined) return;
+  const putHand = (place: GiftPlace | undefined): void => {
+    if (held === undefined || hand === undefined) return;
     setHeld(undefined);
-    setLastPut({ code: hand, place });
-    void keepThings(context, movesFor(arrangement, hand, place)).then(setFailure);
+    put(hand, place);
+    if (held.isOneMove && place !== undefined) bringNear(nearSpot(place));
   };
+  const thingAt = (place: GiftPlace): ThingCode | undefined => arrangement.placed.get(place);
   return {
     arrangement,
     hand,
     lastPut,
     failure,
     places: GIFT_PLACE_NAMES.filter((place) =>
-      hand === undefined ? arrangement.placed.has(place) : fits(hand, place),
+      hand === undefined
+        ? thingAt(place) !== undefined || isFreeOn(near, place, arrangement)
+        : fits(hand, place),
     ),
     touchPlace: (place) => {
-      if (hand === undefined) hold(arrangement.placed.get(place));
-      else put(place);
+      if (near !== "arrange") bringNear(nearSpot(place));
+      else if (hand === undefined) hold(thingAt(place));
+      else putHand(place);
+    },
+    choicesFor: (place) => choicesFor(place, arrangement),
+    putThere: put,
+    clearPlace: (place) => {
+      const code = thingAt(place);
+      if (code !== undefined) put(code, undefined);
+    },
+    moveFrom: (place) => {
+      hold(thingAt(place), true);
     },
     takeUp: hold,
     putIntoChest: () => {
-      put(undefined);
+      putHand(undefined);
     },
     unwrap: () => {
-      const [code] = arrangement.waiting;
-      if (code === undefined) return;
-      void keepThings(context, [{ code, place: undefined }]).then((failed) => {
-        setFailure(failed);
-        if (failed === undefined) hold(code);
-      });
+      openNext(hold);
     },
     startArranging: () => {
       hold(undefined);

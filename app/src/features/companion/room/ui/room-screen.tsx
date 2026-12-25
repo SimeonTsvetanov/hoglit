@@ -9,12 +9,13 @@ import { useRoomWords } from "../../use-later-texts.ts";
 import { companionWords, roomWords } from "../../words.ts";
 import { viewRoom } from "../camera.ts";
 import { gatherFacts } from "../room-facts.ts";
-import { ArrangePanel } from "./arrange-panel.tsx";
+import { earnedDays } from "@app/core/rewards";
+import { spotIn } from "../near-place.ts";
 import { useDescribe } from "./describe.tsx";
 import { nearestPlace } from "./place-buttons.tsx";
 import { usePlaceName } from "./place-names.ts";
+import { Panels } from "./panels.tsx";
 import { RoomHead } from "./room-head.tsx";
-import { RoomPanel } from "./room-panel.tsx";
 import { Scene } from "./scene.tsx";
 import { Sky } from "./sky.tsx";
 import { type Gifts, useGifts } from "./use-gifts.ts";
@@ -64,6 +65,7 @@ function Room({ context, known }: RoomProps): ReactNode {
   const gifts = useGifts({ context, level, things, medals, near, bringNear });
   const { describe, nameOf } = useDescribe({ facts, time, ways, gifts });
   const view = sizes && viewRoom(sizes, near);
+  const spot = spotIn(near);
   const pet = {
     label: say("room.pet"),
     count: pets,
@@ -94,14 +96,16 @@ function Room({ context, known }: RoomProps): ReactNode {
       {view && <Scene {...{ view, near, facts, time, gifts, nameOf, pet }} onTouch={touch} />}
       <p className="room-told" role="status">
         {pets > 0 && near === undefined && say("room.pet.likes")}
-        {near === "arrange" && <WhatWasPut gifts={gifts} />}
+        {(near === "arrange" || spot) && <WhatWasPut gifts={gifts} />}
       </p>
-      {near === "arrange" && <ArrangePanel gifts={gifts} panel={refs.panel} onBack={putBack} />}
-      {near !== undefined && near !== "arrange" && (
-        <RoomPanel words={describe(near)} panel={refs.panel} onBack={putBack}>
-          {near === "gift" && gifts.failure && <FailureNote failure={gifts.failure} />}
-        </RoomPanel>
-      )}
+      <Panels
+        near={near}
+        gifts={gifts}
+        earned={earnedDays(known.records)}
+        describe={describe}
+        panel={refs.panel}
+        onBack={putBack}
+      />
     </section>
   );
 }

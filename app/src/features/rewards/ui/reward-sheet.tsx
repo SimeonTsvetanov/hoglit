@@ -53,7 +53,7 @@ function OneReward({ shown }: { readonly shown: ShelvedReward }): ReactNode {
     <Sheet title={sayName(reward.code)}>
       <div className="one-reward">
         <Emblem of={`reward-${reward.code}`} isEarned={isEarned} />
-        <p>{sayHow(reward)}</p>
+        <p>{sayHow(reward.code)}</p>
         {isEarned ? <SinceWhen day={shown.day} /> : <HowFar shown={shown} />}
         {isEarned && <ToRoom code={reward.code} />}
       </div>

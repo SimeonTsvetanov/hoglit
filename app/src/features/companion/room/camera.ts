@@ -1,15 +1,8 @@
 // Where the room stands on its page, and what moves when something comes near: the whole picture for a thing on the floor, one
 // wall for a thing that hangs on it. Only places and sizes; `ui/scene.tsx` turns them into transforms.
-import {
-  type Box,
-  isWall,
-  type NearPlace,
-  type NearThing,
-  PLACE_OF,
-  SEEN_OF_WALL,
-  type Wall,
-  wallOf,
-} from "./places.ts";
+import { type Box, isWall, type NearThing, PLACE_OF, SEEN_OF_WALL, type Wall } from "./places.ts";
+import { spotOf } from "./gift-places.ts";
+import { type NearPlace, spotIn, wallFor } from "./near-place.ts";
 
 /** How a drawing lies on what it stands on: its upper left corner, and how much larger it is. */
 export interface Placing {
@@ -47,7 +40,7 @@ const ALL_PLACES: Box = { x: 0, y: 56, width: 390, height: 656 };
 const BESIDE = 30;
 
 /** From the highest thing on a wall to the lowest on the floor, and the thing farthest to the left. */
-const THINGS_FROM = { x: 8, y: 130, height: 552 };
+const THINGS_FROM = { x: 8, y: 130, height: 570 };
 
 /** Lays the room on its page: as wide as the page, and on a wide one as high as shows all of it. */
 export function placeRoom({ page: { width, height }, name }: Omit<RoomSizes, "panel">): Placing {
@@ -85,13 +78,11 @@ export function viewRoom(sizes: RoomSizes, near: NearPlace | undefined): RoomVie
   if (near === undefined) return { room, wall: undefined };
   const free = freePart(sizes);
   if (near === "arrange") return { room: placeAll(free, room.scale), wall: undefined };
-  const wall = wallOf(near);
-  if (wall === undefined) {
-    return isWall(near)
-      ? { room, wall }
-      : { room: placeNear(PLACE_OF[near].box, free, room.scale), wall };
-  }
-  const flat = placeWall(wall, near, free);
+  const wall = wallFor(near);
+  const thing = boxNear(near);
+  if (wall === undefined) return { room: thing ? placeNear(thing, free, room.scale) : room, wall };
+  // A gift on a wall is seen among the others that hang there: the wall stays as it is.
+  const flat = placeWall(wall, spotIn(near) === undefined ? thing : undefined, free);
   // The wall lies on the picture, which keeps its place on the page.
   return {
     room,
@@ -102,6 +93,13 @@ export function viewRoom(sizes: RoomSizes, near: NearPlace | undefined): RoomVie
       scale: flat.scale / room.scale,
     },
   };
+}
+
+/** Returns where the thing is that is near, or `undefined` for a wall. */
+function boxNear(near: Exclude<NearPlace, "arrange">): Box | undefined {
+  const place = spotIn(near);
+  if (place !== undefined) return spotOf(place).box;
+  return isWall(near) ? undefined : PLACE_OF[near as Exclude<NearThing, Wall>].box;
 }
 
 /** Shows the whole room in the free part, never larger than it was. */
@@ -117,18 +115,21 @@ function placeNear(thing: Box, free: Box, scale: number): Placing {
     (free.height - 2 * AIR) / thing.height,
   );
   const near = Math.min(scale * 1.9, largest);
-  // A little towards the hedgehog, so that a thing at the edge is seen with the room around it.
-  const leaning = (at: number, middle: number): number => at + (middle - at) * 0.22;
-  const x = leaning(thing.x + thing.width / 2, MIDDLE.x);
-  const y = leaning(thing.y + thing.height / 2, 500);
+  // A little towards the hedgehog, so that a thing at the edge is seen with the room around it, but never cut off.
+  const leaning = (from: number, length: number, middle: number, room: number): number => {
+    const at = from + length / 2;
+    const spare = Math.max(0, (room / near - length) / 2);
+    return at + between(-spare, (middle - at) * 0.22, spare);
+  };
+  const x = leaning(thing.x, thing.width, MIDDLE.x, free.width);
+  const y = leaning(thing.y, thing.height, 500, free.height);
   return centre({ x, y, width: 0, height: 0 }, free, near);
 }
 
-function placeWall(wall: Wall, near: NearThing, free: Box): Placing {
+function placeWall(wall: Wall, thing: Box | undefined, free: Box): Placing {
   const seen = SEEN_OF_WALL[wall];
   const whole = Math.min(free.width / seen.width, free.height / seen.height, 2.2);
-  if (isWall(near)) return centre(seen, free, whole);
-  const thing = PLACE_OF[near].box;
+  if (thing === undefined) return centre(seen, free, whole);
   const fits = Math.min(
     (free.width - 2 * AIR) / thing.width,
     (free.height - 2 * AIR) / thing.height,

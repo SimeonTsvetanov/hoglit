@@ -35,9 +35,21 @@ const ON_LEFT_WALL: readonly GiftPlace[] = [
   "shelf-6",
   "left-wall-1",
   "left-wall-2",
+  "left-wall-3",
+  "left-wall-4",
 ];
-const ON_BOOKCASE: readonly GiftPlace[] = ["bookcase-1", "bookcase-2"];
-const ON_RIGHT_WALL: readonly GiftPlace[] = ["right-wall-1", "right-wall-2", "sill"];
+const ON_BOOKCASE: readonly GiftPlace[] = ["bookcase-1", "bookcase-3", "bookcase-2"];
+const ON_RIGHT_WALL: readonly GiftPlace[] = [
+  "right-wall-1",
+  "right-wall-2",
+  "right-wall-3",
+  "right-wall-4",
+  "right-wall-5",
+  "right-wall-6",
+  "right-wall-7",
+  "right-wall-8",
+  "sill",
+];
 
 /** The calendar and the shelf with gifts, and before them the bookcase. */
 export function LeftWall({ view, facts, time, placed }: WallsProps): ReactNode {

@@ -16,7 +16,13 @@ it("draws every reward and every seal, and nothing else", () => {
 it.each([
   ["en", en],
   ["bg", bg],
-])("gives every reward a name of its own, and nothing else (%s)", (_language, words) => {
-  expect(Object.keys(words).toSorted()).toEqual(REWARDS.map(({ code }) => code).toSorted());
-  expect(new Set(Object.values(words)).size).toBe(REWARDS.length);
-});
+])(
+  "gives every reward a name of its own, and besides them only the sentences (%s)",
+  (_language, words) => {
+    const named = Object.entries(words).filter(([key]) => !key.startsWith("how."));
+    expect(named.map(([code]) => code).toSorted()).toEqual(
+      REWARDS.map(({ code }) => code).toSorted(),
+    );
+    expect(new Set(named.map(([, name]) => name)).size).toBe(REWARDS.length);
+  },
+);

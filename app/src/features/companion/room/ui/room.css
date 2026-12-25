@@ -19,6 +19,7 @@
     --room-light: transparent;
     --room-glow: transparent;
     --room-shade: transparent;
+    --room-ink: currentcolor;
     --room-light-x: 0px;
     --room-light-y: 0px;
     --room-turn: 0;
@@ -220,6 +221,31 @@
       0 0 0 calc(1.5px / var(--room-seen)) var(--room-shade),
       0 0 calc(10px / var(--room-seen)) calc(2px / var(--room-seen)) var(--room-glow);
     animation: room-place-calls calc(5 * var(--look-time-sheet)) ease-in-out 3;
+  }
+
+  /* A free place on the wall that faces the reader, when there is something in the chest for it. */
+  .room-place[data-free="true"]::before {
+    content: "+" / "";
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 20px;
+    block-size: 20px;
+    margin: auto;
+    padding-block-end: 2px;
+    border-radius: 50%;
+    background: var(--room-light);
+    box-shadow: 0 1px 4px var(--room-shade);
+    color: var(--room-ink);
+    font: 800 16px/1 var(--look-font);
+    opacity: 0.75;
+  }
+
+  /* The one whose words are read below. */
+  .room-place[data-shown="true"] {
+    box-shadow:
+      0 0 0 2px var(--room-light),
+      0 0 10px 3px var(--room-glow);
   }
 
   .room-spot--hedgehog {

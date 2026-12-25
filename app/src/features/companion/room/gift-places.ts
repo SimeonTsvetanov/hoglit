@@ -38,6 +38,13 @@ const onShelf = (x: number, board: number): GiftSpot => ({
   takes: BOARD,
 });
 
+/** A wall of pictures: as many beside and below each other as there is room for. */
+const onWall = (on: Wall, x: number, y: number, size: number): GiftSpot => ({
+  on,
+  box: hanging(x, y, size),
+  takes: NAIL,
+});
+
 /** Every place by its permanent name, in the order in which a screen reader meets them. */
 export const GIFT_PLACES = {
   garland: {
@@ -53,23 +60,38 @@ export const GIFT_PLACES = {
   "shelf-6": onShelf(222, LOWER_BOARD),
   "bookcase-1": {
     on: "floor",
-    box: standing(50, 311, 38),
+    box: standing(41, 316, 32),
     takes: BOARD,
-    onTurnedWall: standing(164, 140, 36),
+    onTurnedWall: standing(155, 140, 34),
+  },
+  "bookcase-3": {
+    on: "floor",
+    box: standing(73.5, 297, 32),
+    takes: BOARD,
+    onTurnedWall: standing(190, 140, 34),
   },
   "bookcase-2": {
     on: "floor",
-    box: standing(97, 284, 38),
+    box: standing(106, 278, 32),
     takes: BOARD,
-    onTurnedWall: standing(214, 140, 36),
+    onTurnedWall: standing(225, 140, 34),
   },
-  "left-wall-1": { on: "leftWall", box: hanging(249, 170, 42), takes: NAIL },
-  "left-wall-2": { on: "leftWall", box: hanging(295, 170, 42), takes: NAIL },
-  "right-wall-1": { on: "rightWall", box: hanging(20, 160, 52), takes: NAIL },
-  "right-wall-2": { on: "rightWall", box: hanging(113, 222, 42), takes: NAIL },
+  "left-wall-1": onWall("leftWall", 272, 168, 38),
+  "left-wall-2": onWall("leftWall", 311, 168, 38),
+  "left-wall-3": onWall("leftWall", 272, 214, 38),
+  "left-wall-4": onWall("leftWall", 311, 214, 38),
+  "right-wall-1": onWall("rightWall", 2, 143, 36),
+  "right-wall-3": onWall("rightWall", 40, 143, 36),
+  "right-wall-4": onWall("rightWall", 2, 184, 36),
+  "right-wall-5": onWall("rightWall", 40, 184, 36),
+  "right-wall-6": onWall("rightWall", 2, 225, 36),
+  "right-wall-7": onWall("rightWall", 40, 225, 36),
+  "right-wall-2": onWall("rightWall", 92, 223, 40),
+  "right-wall-8": onWall("rightWall", 137, 223, 40),
   sill: { on: "rightWall", box: standing(162, 208, 36), takes: BOARD },
   desk: { on: "floor", box: standing(262, 414, 38), takes: BOARD },
-  floor: { on: "floor", box: standing(222, 702, 58), takes: BOARD },
+  floor: { on: "floor", box: standing(202, 688, 42), takes: BOARD },
+  "floor-2": { on: "floor", box: standing(245, 690, 42), takes: BOARD },
 } as const satisfies Readonly<Record<string, GiftSpot>>;
 
 /** The permanent name of a place. */
