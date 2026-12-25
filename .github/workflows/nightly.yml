@@ -37,7 +37,7 @@ jobs:
     needs: changed
     if: needs.changed.outputs.passed != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # grows with the number of modules: docs/STACK.md, "The removal test"
+    timeout-minutes: 20 # three modules of four minutes each: docs/STACK.md, "The removal test"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,7 +45,7 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/browser
         timeout-minutes: 5 # it asks a mirror that can hang
-      - run: pnpm test:removal
+      - run: pnpm test:removal --tonight
 
   # Does it work in Firefox and Safari too? They take 17 minutes, so nobody waits for them by day: a red night is repaired
   # the day after, and until then readers of these two browsers may meet the fault.

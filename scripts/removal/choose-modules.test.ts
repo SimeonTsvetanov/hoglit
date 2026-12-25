@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MODULES as APP_MODULES } from "../../app/src/modules.ts";
-import { chooseModules, findNeededBy, type ListedModule } from "./choose-modules.ts";
+import { chooseModules, chooseTonight, findNeededBy, type ListedModule } from "./choose-modules.ts";
 import { loadModuleList } from "./load-module-list.ts";
 
 // Each kind of switch once, and the need that counts stands behind another one.
@@ -36,6 +36,14 @@ describe("chooseModules", () => {
       `${id}: no module of MODULES that can be switched off. Choose from: engine.speech, feature.readaloud, feature.stats.`,
     );
   });
+});
+
+it("takes every module out once in a few nights, three in each", () => {
+  const eight = Array.from({ length: 8 }, (): ListedModule => ({ ...STATS }));
+  const nights = [1, 2, 3].map((day) => chooseTonight(eight, new Date(Date.UTC(2026, 11, day))));
+  expect(nights.map((some) => some.length).toSorted()).toEqual([2, 3, 3]);
+  expect(new Set(nights.flat())).toEqual(new Set(eight));
+  expect(chooseTonight([], new Date())).toEqual([]);
 });
 
 describe("findNeededBy", () => {

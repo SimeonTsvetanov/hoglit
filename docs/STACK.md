@@ -733,7 +733,8 @@ lines and not 40. With 40 the documentation check passes here and fails in the c
 `pnpm test:removal` takes each module that can be switched off out of a copy of the repository, one at a time, and runs
 four checks there: type check, build, unit tests, and in a real browser the start of the app and every screen that is
 left (`tests/e2e/removed/screens.spec.ts`). The id of a module is a plain text to the compiler, so when code asks for
-one by its id, only the running app shows that it is missed. `pnpm test:removal <module id>` takes one. The modules come
+one by its id, only the running app shows that it is missed. `pnpm test:removal <module id>` takes one,
+`--tonight` the three whose turn it is: each takes four minutes at GitHub, and all of them half an hour. The nightly run does that. The modules come
 from `MODULES`, so a new one joins by itself. The report says for each module what was removed; at the first check that
 fails it prints what the check said and what to do, and goes on with the next module.
 

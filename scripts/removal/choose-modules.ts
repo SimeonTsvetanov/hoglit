@@ -32,6 +32,23 @@ export function chooseModules(
   return ids.length === 0 ? switchable : switchable.filter(({ id }) => ids.includes(id));
 }
 
+/** How many modules one night takes out. Each needs four minutes at GitHub. */
+const IN_ONE_NIGHT = 3;
+
+/**
+ * Returns the part of the modules whose turn it is: after a few nights each was taken out once.
+ *
+ * @param today - Any moment of this day.
+ */
+export function chooseTonight(
+  modules: readonly ListedModule[],
+  today: Date,
+): readonly ListedModule[] {
+  const nights = Math.max(1, Math.ceil(modules.length / IN_ONE_NIGHT));
+  const night = Math.floor(today.getTime() / 86_400_000) % nights;
+  return modules.slice(night * IN_ONE_NIGHT, (night + 1) * IN_ONE_NIGHT);
+}
+
 /** The modules that name one module in their `needs`. */
 export interface NeededBy {
   /** They can be switched off too, so they would have to go first. */
