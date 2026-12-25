@@ -116,10 +116,19 @@ describe("a file at its place", () => {
     expect(await openPlace(place)).toBeUndefined();
   });
 
-  it("is not taken for whole when more or less comes than was asked for", async () => {
+  it("is read no further than asked, also when the web view goes on to the end of the file", async () => {
+    serve((from) => partOf(from, TEXT.length));
+    const file = await openOrFail();
+    expect(new TextDecoder().decode(valueOf(await file.read(3, 6)))).toBe("the");
+  });
+
+  it.each([
+    ["the whole file comes", () => new Response(TEXT, { status: 200 })],
+    ["less comes than was asked for", (from: number) => partOf(from, from + 1)],
+  ])("is not read when %s", async (_, answer) => {
     serve(partOf);
     const file = await openOrFail();
-    serve(() => new Response(TEXT, { status: 200 }));
+    serve(answer);
     expect(await file.read(3, 6)).toMatchObject({ ok: false, error: { code: "FILE_NOT_READ" } });
   });
 });

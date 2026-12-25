@@ -28,12 +28,31 @@ async function readPart(address: string, from: number, to: number): Promise<Resu
   if (to <= from) return { ok: true, value: new Uint8Array() };
   try {
     const answer = await askFor(address, from, to);
-    const bytes = new Uint8Array(await answer.arrayBuffer());
-    // More would be the whole file, for an app that does not understand the question.
-    if (answer.ok && bytes.length === to - from) return { ok: true, value: bytes };
+    // Anything else is no part: with 200 the whole file comes, from its beginning.
+    const bytes = await takeFirst(answer.status === 206 ? answer.body : null, to - from);
+    if (bytes.length === to - from) return { ok: true, value: bytes };
     const cause = `${String(bytes.length)} bytes came for ${String(to - from)}, with the status ${String(answer.status)}.`;
     return { ok: false, error: { code: "FILE_NOT_READ", cause } };
   } catch (cause: unknown) {
     return { ok: false, error: { code: "FILE_NOT_READ", cause } };
   }
+}
+
+/**
+ * Takes this many bytes and lets go of the rest. The web view of Android begins where it was asked to, and then goes on to the
+ * end of the file (seen on Android 16, 2026-12-25), so that a book of 500 MB would come whole for every page.
+ */
+async function takeFirst(body: Response["body"], length: number): Promise<Bytes> {
+  const taken = new Uint8Array(length);
+  let filled = 0;
+  const reader = body?.getReader();
+  while (reader !== undefined && filled < length) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const fitting = value.subarray(0, length - filled);
+    taken.set(fitting, filled);
+    filled += fitting.length;
+  }
+  await reader?.cancel();
+  return taken.subarray(0, filled);
 }

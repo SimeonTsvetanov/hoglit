@@ -104,6 +104,13 @@ async function findDevice(): Promise<AndroidDevice> {
   return device;
 }
 
+test.afterEach(async () => {
+  const { status, expectedStatus, testId } = test.info();
+  if (status === expectedStatus) return;
+  const [device] = await android.devices({ omitDriverInstall: true });
+  if (device !== undefined) await tellState(device, `failed-${testId}`);
+});
+
 test("a book is added, is still there at its page after the app was ended, and Back closes it", async () => {
   const device = await findDevice();
   const today = await startApp(device);
@@ -198,27 +205,46 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   await takePicture(device, "8-choose-folder");
   await tapOnPhone(device, "Use this folder");
   await tapOnPhone(device, "Allow");
-  for (let i = 0; i < 4; i += 1) {
-    await new Promise((done) => setTimeout(done, 6000));
-    await tellState(device, `diag-folder-${String(i)}`);
-  }
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
   await takePicture(device, "9-from-folder");
+  // For the log of the run: how the web view of this phone answers for a part of a file.
+  console.warn(
+    "ten bytes:",
+    await page.evaluate(async (address) => {
+      const answer = await fetch(address, { headers: { range: "bytes=10-19" } });
+      const { byteLength } = await answer.arrayBuffer();
+      return [answer.status, answer.headers.get("content-range"), byteLength];
+    }, `/_capacitor_content_/com.android.externalstorage.documents/tree/primary%3AReading/document/primary%3AReading%2FNovels%2F${name}`),
+  );
   expect(await openOnlyBook(page)).not.toBe("");
 
-  // The phone remembers the folder. When the file is gone, the book says so.
+  // The phone remembers the folder, and what is new in it comes by itself.
   await run(device, `am force-stop ${APP}`);
+  const { buffer: sound } = recording("The Sea.mp3", { seconds: 60, title: "The Sea" });
+  await device.push(sound, "/sdcard/Reading/The Sea.mp3");
   const tomorrow = await startApp(device);
-  expect(await openOnlyBook(tomorrow)).not.toBe("");
+  await expect(shelfOf(tomorrow).locator("[data-book]")).toHaveCount(2);
+  await shelfOf(tomorrow).getByRole("button", { name: "The Sea", exact: true }).click();
+  await playerOf(tomorrow).getByRole("button", { name: "Play" }).click();
+  await expect
+    .poll(async () => Number(await playerOf(tomorrow).getByRole("slider").inputValue()))
+    .toBeGreaterThan(1);
+  await takePicture(device, "10-sound-from-folder");
+  await playerOf(tomorrow).getByRole("button", { name: "Pause" }).click();
   await run(device, "input keyevent KEYCODE_BACK");
-  await expect(readerOf(tomorrow)).toHaveCount(0);
+  await expect(playerOf(tomorrow)).toHaveCount(0);
+
+  // When the file is gone, the book says so.
   await openFromMenu(tomorrow, "Settings");
   await expect(tomorrow.getByRole("region", { name: "Folder for your books" })).toContainText(
     "Your books come from “Reading”",
   );
   await run(device, "input keyevent KEYCODE_BACK");
   await run(device, "rm -rf /sdcard/Reading/Novels");
-  await shelfOf(tomorrow).locator("[data-book]").getByRole("button").first().click();
+  await shelfOf(tomorrow)
+    .getByRole("button", { name: /^Alice/ })
+    .first()
+    .click();
   await expect(tomorrow.getByText("This file can no longer be read.")).toBeVisible();
   await device.close();
 });
@@ -228,10 +254,6 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   const page = await startApp(device);
   await passFirstRunByHand(page);
   await pick(page, [recording("The Sea.mp3", { seconds: 300, title: "The Sea" })]);
-  for (let i = 0; i < 1; i += 1) {
-    await new Promise((done) => setTimeout(done, 6000));
-    await tellState(device, `diag-sea-${String(i)}`);
-  }
   await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
   await playerOf(page).getByRole("button", { name: "Play" }).click();
   const place = async (): Promise<number> =>

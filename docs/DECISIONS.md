@@ -1924,7 +1924,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   middle of a wide window; only a text that is read keeps its place beside a sheet.
 - 2026-12-24 · Where the app is not a page in a browser (`useInstallWay` answers `none`), Help and Settings speak of the app and never of
   a browser. · Not known yet: whether the web view of Android ever deletes the books by itself when space runs out. Until it is, neither
-  text says anything about it.
+  text says anything about it. Seen on 2026-12-25: asked to promise it (`persist()`), the web view of Android 16
+  says no, so it may (`android/README.md`, "Not there yet").
 - 2026-12-24 · **T-22, the folder for books** In the Android app the reader chooses a folder in Settings, once. (1) A book in
   it is not copied: `linked-files.ts` keeps its fingerprint and its place in `localStorage`, and reads parts of it through the
   address that Capacitor gives to a file. The cover and the place of the reader lie in the app as before. (2) New files come onto
