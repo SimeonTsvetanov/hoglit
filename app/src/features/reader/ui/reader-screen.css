@@ -59,6 +59,37 @@
     text-align: center;
   }
 
+  /* What can be done with a text or a mark: above the page or below it, on the half where the words are not. */
+  .reader-in-hand {
+    position: absolute;
+    inset-inline: calc(var(--page-safe-left) + var(--space-3))
+      calc(var(--page-safe-right) + var(--space-3));
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+
+    & > .part {
+      min-inline-size: 0;
+      pointer-events: auto;
+    }
+    &[data-at="top"] {
+      inset-block-start: calc(var(--page-safe-top) + var(--space-3));
+      animation: reader-from-above var(--look-time-short) var(--look-ease-sheet) both;
+    }
+    &[data-at="bottom"] {
+      inset-block-end: var(--space-3);
+      animation: reader-from-below var(--look-time-short) var(--look-ease-sheet) both;
+    }
+  }
+
+  .reader-sign {
+    position: absolute;
+    inset-block-start: var(--page-safe-top);
+    inset-inline-end: calc(var(--page-safe-right) + var(--space-3));
+    pointer-events: none;
+  }
+
   /* A note about a failure takes at most so much from the page, however large its letters are. The rest of it scrolls. */
   .reader > .layers-note {
     flex: none;
@@ -72,6 +103,9 @@
   [data-hinge="true"] > .part > .reader {
     & .reader-bar {
       left: var(--right-page);
+    }
+    & .reader-in-hand {
+      left: calc(var(--right-page) + var(--space-3));
     }
     & .reader-opening {
       left: calc(var(--right-page) + var(--space-5));

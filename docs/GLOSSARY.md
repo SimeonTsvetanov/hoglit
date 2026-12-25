@@ -73,7 +73,7 @@ One line per name; a name used in several layers has one line that covers them a
 | motion | `shell.motion` | all movement in one place; stops by itself, off with "less motion" |
 | net | `platform.net` | requests with limits, retries and offline state |
 | noteexport | `feature.noteexport` | sends notes to Obsidian, Notion or Readwise by itself |
-| notes | `feature.notes` | bookmarks, highlights and notes; export to a file |
+| notes | `core.notes`, `feature.notes` | bookmarks, highlights and notes; export to a file |
 | nowbar | `feature.nowbar` | the now bar: the small bar that shows what is playing (N1–N5) |
 | office | `engine.office` | opens DOCX, ODT and RTF |
 | onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
@@ -88,6 +88,7 @@ One line per name; a name used in several layers has one line that covers them a
 | profile | `platform.profile`, `feature.profile`, `edge.profile` | what our server keeps for a signed-in reader under a scrambled account number: the app's side, the screen, the server's side |
 | readaloud | `feature.readaloud` | the Listen button when there is no audiobook |
 | reader | `feature.reader` | the reading screen: the page of a book, turned with a tap. In the other documents "the reader" is also the person who uses the app |
+| reading | `shell.reading` | the open book for every module that adds something to it: its page, what is selected, the way to a place. "A reading" is also one book from opening to closing |
 | readlisten | `feature.readlisten` | Read ⇄ Listen: one place for a book and its audiobook |
 | recorder | `shell.recorder` | writes every reading fact in the background, whether or not a screen shows it |
 | registry | `shell.registry` | the list of modules and their switches; loads a module when first needed |

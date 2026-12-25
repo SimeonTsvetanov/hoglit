@@ -106,9 +106,17 @@ export type FindHeldBack = (
 ) => Promise<HeldBackScreen | undefined>;
 
 /**
+ * Does something for as long as a book is open, such as laying the marks of the reader on its pages. Called once its first page
+ * is there; `currentBook` of `shell.reading` has the rest.
+ *
+ * @returns What ends it, called when the book closes.
+ */
+export type FollowBook = (bookId: string, context: ModuleContext) => () => void;
+
+/**
  * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, what the hedgehog shows
- * on the shelf, beside the title, on top of the menu, on the water below the months and in the first run, and the bar at the
- * lower edge.
+ * on the shelf, beside the title, on top of the menu, on the water below the months and in the first run, the bar at the
+ * lower edge, and what others add to the page of an open book.
  */
 export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & {
   readonly "app.opening"?: LoadPart<ChooseOpening>;
@@ -125,7 +133,19 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "app.bar"?: LoadComponent;
   /** A quiet note above the buttons of the shelf. */
   readonly "shelf.news"?: LoadComponent;
+  readonly "reader.opened"?: LoadPart<FollowBook>;
+  /** What can be done with the text or the mark that the reader has in hand. It is drawn while there is one. */
+  readonly "reader.selection"?: LoadComponent;
+  /** A round button in the bar above the page. */
+  readonly "reader.button"?: LoadComponent;
+  /** A small sign in the corner of the page, such as a ribbon. A tap goes through it. */
+  readonly "reader.sign"?: LoadComponent;
 };
+
+/** Names a slot whose parts need nothing but their context: `SlotParts` draws them. */
+export type PlainSlot = {
+  [Name in keyof ShellSlots]-?: LoadComponent extends NonNullable<ShellSlots[Name]> ? Name : never;
+}[Exclude<keyof ShellSlots, ScreenName>];
 
 /** A row of the menu that opens a screen of the shell. */
 type ScreenRow = Omit<MenuEntry, "opens"> & { readonly opens: ScreenName };

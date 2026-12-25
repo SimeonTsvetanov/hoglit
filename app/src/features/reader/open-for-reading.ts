@@ -32,7 +32,7 @@ export interface OpenedBook extends Pick<KeptBook, "edition"> {
 /** Where the pages go and how they look. */
 type OpeningOptions = Pick<
   PagesOptions<HTMLElement>,
-  "host" | "dress" | "onTap" | "onSwipe" | "slideMs"
+  "host" | "dress" | "onTap" | "onSwipe" | "onSelect" | "onMark" | "slideMs"
 >;
 
 /**

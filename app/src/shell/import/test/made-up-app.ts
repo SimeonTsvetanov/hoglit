@@ -113,6 +113,7 @@ export function startOn(device: Device, watch: Watch = (_call, run) => run()): M
         pick: () => Promise.resolve([]),
         receiveWith: () => () => undefined,
         handOver: () => undefined,
+        save: () => Promise.resolve({ ok: true, value: true }),
       }),
       storagePort.bind(storage),
       storedFilesPort.bind(files),

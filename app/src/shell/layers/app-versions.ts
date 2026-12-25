@@ -26,7 +26,9 @@ interface AppVersions extends NewVersion {
 }
 
 /** The words between a window and the service worker; app/src/version-messages.ts says what each means. */
-export type VersionMessages = Readonly<Record<"useNewVersion" | "loadAgain" | "keepUsed", string>>;
+export type VersionMessages = Readonly<
+  Record<"useNewVersion" | "loadAgain" | "keepUsed" | "keepForEverybody", string>
+>;
 
 /** What this file uses of the browser. A test hands over a made-up one. */
 export interface VersionBrowser {
@@ -90,6 +92,27 @@ async function register(
 }
 
 /**
+ * Tells the worker which files came before it. On a first visit the page asks for its files before a worker can see it, and a part
+ * that is kept when it is first used would then count as never used. Some files are still on their way when the worker begins, so
+ * the browser tells of those that are here (`buffered`) and then of each that arrives.
+ */
+function tellEarlyFiles({
+  workers,
+  createFileObserver,
+  messages,
+}: Pick<AppVersionsOptions, "workers" | "createFileObserver" | "messages">): void {
+  const observe = ({ timeStamp }: Event): void => {
+    createFileObserver((list) => {
+      // The worker has seen every later request itself.
+      const early = list.getEntries().filter(({ startTime }) => startTime < timeStamp);
+      if (early.length === 0) return;
+      workers.controller?.postMessage([messages.keepUsed, ...early.map(({ name }) => name)]);
+    }).observe({ type: "resource", buffered: true });
+  };
+  workers.addEventListener("controllerchange", observe, { once: true });
+}
+
+/**
  * Listens for the order to load the page again, from now on. Call it before the page waits for anything: the browser hands
  * over what the worker has said so far when the first scripts have run, and what nobody hears then is lost.
  */
@@ -108,21 +131,13 @@ export function createAppVersions({
   workers.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
     if (data === messages.loadAgain) location.reload();
   });
-  // On a first visit the page asks for its files before a worker can see it. A part that is kept when it is first used would
-  // then count as never used. Some files are still on their way when the worker begins, so the browser tells of those that
-  // are here (`buffered`) and then of each that arrives.
-  workers.addEventListener(
-    "controllerchange",
-    ({ timeStamp }) => {
-      createFileObserver((list) => {
-        // The worker has seen every later request itself.
-        const early = list.getEntries().filter(({ startTime }) => startTime < timeStamp);
-        if (early.length === 0) return;
-        workers.controller?.postMessage([messages.keepUsed, ...early.map(({ name }) => name)]);
-      }).observe({ type: "resource", buffered: true });
-    },
-    { once: true },
-  );
+  workers.addEventListener("controllerchange", askForEverybody, { once: true });
+  tellEarlyFiles({ workers, createFileObserver, messages });
+
+  /** Asks the worker that serves this page, once one does. */
+  function askForEverybody(): void {
+    workers.controller?.postMessage(messages.keepForEverybody);
+  }
 
   async function askForNewVersion(): Promise<void> {
     pause.begin();
@@ -142,6 +157,7 @@ export function createAppVersions({
     registration = await register(workers);
     // Also without an error: a tool can forbid all workers with a `register` that does nothing, as Playwright does.
     if (registration === undefined) return;
+    askForEverybody();
     const { installing, waiting, active } = registration;
     follow(installing);
     follow(waiting);

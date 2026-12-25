@@ -1,6 +1,7 @@
 // The socket of the page engines: how a screen shows an opened book, whichever engine lays out its pages.
 import type { Bytes } from "./book-file.ts";
 import type { Locator } from "./locator.ts";
+import type { PageMark, SelectedText } from "./page-marks.ts";
 import type { Publication } from "./publication.ts";
 import type { Result } from "./result.ts";
 
@@ -34,6 +35,11 @@ export interface PageDress {
   readonly linkColour: string;
   /** The colour behind them. A colour of the book that cannot be read on it gives way to `textColour`. */
   readonly paperColour: string;
+  /**
+   * The colours that lie behind marked letters, by the tone that a `PageMark` names. `textColour` has to be readable on each.
+   * A tone that is missing here is not drawn.
+   */
+  readonly markColours: Readonly<Record<string, string>>;
   /** Whether the styles of the book are used too. */
   readonly usesPublisherStyle: boolean;
   /**
@@ -85,6 +91,13 @@ export interface PagesOptions<Host> {
    * can be read and turned at once either way.
    */
   readonly slideMs?: (() => number) | undefined;
+  /**
+   * Hears what the reader has selected once the hand rests, and `undefined` when nothing is selected any more. The tap that
+   * ends a selection is told by this alone, and not by `onTap`.
+   */
+  readonly onSelect?: ((selected: SelectedText | undefined) => void) | undefined;
+  /** Hears of a tap on a mark with a tone, by its id and how far down the page it was (0 to 1). It is not told by `onTap` too. */
+  readonly onMark?: ((id: string, down: number) => void) | undefined;
 }
 
 /**
@@ -113,6 +126,15 @@ export interface OpenPages {
   readonly goTo: (place: Locator) => Promise<Result<PagesShown>>;
   /** Changes how the pages look. Resolves when they stand in the new dress. */
   readonly wear: (dress: PageDress) => Promise<void>;
+  /**
+   * Draws these marks in the place of those before, also in every chapter that is shown later. One whose words are gone from
+   * the book is left out: it would lie over a text that nobody has marked.
+   */
+  readonly mark: (marks: readonly PageMark[]) => void;
+  /** Returns the ids of the marks that can be seen on the pages now, those without a tone too, in the order of the text. */
+  readonly seenMarks: () => readonly string[];
+  /** Ends the selection. `onSelect` hears of it. */
+  readonly deselect: () => void;
   /** Empties `host` and lets everything go. A second time does nothing. Whoever opened the publication closes it after this. */
   readonly close: () => void;
 }

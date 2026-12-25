@@ -13,6 +13,10 @@ export interface RendererBench {
   readonly open: (options: Omit<PagesOptions<never>, "host">) => Promise<Result<OpenPages>>;
   /** Returns the text that can be read on the pages now, and nothing of the pages before and after. */
   readonly read: () => string;
+  /** Returns the letters on the pages that lie on the colour of {@link KIT_TONE}, a space between two pieces. */
+  readonly readMarked: () => string;
+  /** Selects these words on the pages as a reader does, and waits until the pages have told it. */
+  readonly select: (words: string) => Promise<void>;
   /**
    * Gives the host another size and waits until the pages stand in it. Each share is one of the size at the beginning, from 0
    * to 1.
@@ -32,6 +36,9 @@ export const ESCAPE_MESSAGE = "escaped: ";
 /** The host of every address in the book. By RFC 2606 it never leads anywhere. */
 export const ESCAPE_HOST = "escaped.invalid";
 
+/** The one tone for which the dress of the kit has a colour. */
+export const KIT_TONE = "yellow";
+
 /** A dress without a wish: black on white, in a font that every device has. */
 export const PLAIN_DRESS: PageDress = {
   font: { name: "serif", files: [] },
@@ -41,6 +48,7 @@ export const PLAIN_DRESS: PageDress = {
   textColour: "#000",
   linkColour: "#00c",
   paperColour: "#fff",
+  markColours: { [KIT_TONE]: "#ffee88" },
   usesPublisherStyle: true,
   columns: { count: 1, gap: 0 },
 };

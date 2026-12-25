@@ -7,6 +7,7 @@ import {
   type ModuleContext,
   type OpenPages,
   type Outline,
+  type PageMark,
   type PagesOptions,
   type Publication,
   type Result,
@@ -85,6 +86,8 @@ export function createPages(onClose = (): void => undefined): MadeUpPages {
   let onTap: PagesOptions<HTMLElement>["onTap"] | undefined;
   let place = pageStart(0);
   let isClosed = false;
+  let marks: readonly PageMark[] = [];
+  let onSelect: PagesOptions<HTMLElement>["onSelect"];
   const answer = <Value>(value: Value): Promise<Result<Value>> => {
     const isFailing = pages.failNext;
     pages.failNext = false;
@@ -100,6 +103,7 @@ export function createPages(onClose = (): void => undefined): MadeUpPages {
     breakNext: false,
     openPages: (options) => {
       onTap = options.onTap;
+      onSelect = options.onSelect;
       place = options.place ?? place;
       return answer({
         shown,
@@ -119,6 +123,9 @@ export function createPages(onClose = (): void => undefined): MadeUpPages {
           return answer(shown());
         },
         wear: () => Promise.resolve(),
+        mark: (next) => (marks = next),
+        seenMarks: () => marks.map(({ id }) => id),
+        deselect: () => onSelect?.(undefined),
         close: () => {
           isClosed = true;
           onClose();
@@ -240,6 +247,7 @@ export async function startWindow({
         pick: () => Promise.resolve([]),
         receiveWith: () => () => undefined,
         handOver: () => undefined,
+        save: () => Promise.resolve({ ok: true, value: true }),
       }),
       storagePort.bind({ ...storage, ...disturb(storage) }),
       storedFilesPort.bind(files),

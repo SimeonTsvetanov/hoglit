@@ -1,5 +1,5 @@
 // The pages of a book in the element that the screen has for them, in the dress that the reader has chosen, until it closes.
-import type { ModuleContext, Outline, PageDress, PagesShown } from "@app/core/contracts";
+import type { ModuleContext, PageDress } from "@app/core/contracts";
 import type { ReadingSettings } from "@app/core/library";
 import type { Spread } from "../../shell/layers/index.ts";
 import {
@@ -11,23 +11,24 @@ import {
 } from "../../shell/look/index.ts";
 import { followFont } from "./follow-font.ts";
 import { readDress } from "./page-dress.ts";
-import { type Reading, type ReadingView, startReading } from "./reading.ts";
+import { type Reading, type ReadingOptions, startReading } from "./reading.ts";
 import { placeText } from "./spread.ts";
 import { openTextSettings } from "./text-settings.ts";
 
 /** What the screen hears of it. */
-interface Listeners {
-  readonly onView: (view: ReadingView) => void;
+interface Listeners extends Pick<
+  ReadingOptions,
+  "onView" | "onShown" | "onTouch" | "onSelect" | "onMark"
+> {
   /** The colour of the page, also for what stands around it. */
   readonly onPageColour: (colour: ShownColour) => void;
-  /** Hears which page is open. */
-  readonly onShown: (shown: PagesShown, outline: Outline | undefined) => void;
-  /** Hears of each tap that counts: whether it turns the page or lies in the middle. */
-  readonly onTouch: (where: "edge" | "middle") => void;
 }
 
 /** What the screen can do with it. As long as the book is still opening, only `close` does something. */
-export interface DressedReading extends Pick<Reading, "turn" | "jump" | "touch" | "close"> {
+export interface DressedReading extends Pick<
+  Reading,
+  "turn" | "jump" | "touch" | "mark" | "seenMarks" | "deselect" | "close"
+> {
   /** Takes the two pages of the window, when it has them, and lays the text out for them. The place stays. */
   readonly stand: (spread: Spread | undefined) => void;
 }
@@ -37,7 +38,7 @@ export function readInDress(
   context: ModuleContext,
   bookId: string,
   box: HTMLElement,
-  { onView, onPageColour, onShown, onTouch }: Listeners,
+  { onPageColour, ...listeners }: Listeners,
 ): DressedReading {
   const host = addHost(box);
   const settings = openTextSettings(context, bookId);
@@ -65,7 +66,7 @@ export function readInDress(
   void settings.ready.then(font.begin).then(() => {
     if (isLeft) return;
     void settings.keepForBook();
-    reading = startReading(context, { bookId, host, dress: dressHost(), onView, onShown, onTouch });
+    reading = startReading(context, { bookId, host, dress: dressHost(), ...listeners });
     followVisibility(); // a book can be opened again in a tab that nobody looks at
   });
   const ends = [
@@ -83,15 +84,27 @@ export function readInDress(
       spread = next;
       if (reading !== undefined) wear();
     },
-    turn: async (way) => reading?.turn(way),
-    jump: async (to) => reading?.jump(to),
-    touch: () => reading?.touch(),
+    ...waysInto(() => reading),
     close: () => {
       isLeft = true;
       for (const end of ends) end();
       reading?.close();
       host.remove();
     },
+  };
+}
+
+/** What the screen does with the pages, also while they are not there yet: then nothing happens. */
+function waysInto(
+  reading: () => Reading | undefined,
+): Pick<DressedReading, "turn" | "jump" | "touch" | "mark" | "seenMarks" | "deselect"> {
+  return {
+    turn: async (way) => reading()?.turn(way),
+    jump: async (to) => reading()?.jump(to),
+    touch: () => reading()?.touch(),
+    mark: (marks) => reading()?.mark(marks),
+    seenMarks: () => reading()?.seenMarks() ?? [],
+    deselect: () => reading()?.deselect(),
   };
 }
 

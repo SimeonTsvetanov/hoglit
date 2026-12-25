@@ -20,6 +20,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `STORAGE_FULL` | `platform.storage` | bg | На устройството няма свободно място и последната промяна не е запазена. | Освободи място и опитай отново. Запазеното досега не е засегнато. |
 | `FILE_NOT_READ` | `platform.files` | en | This file can no longer be read. | It may have been moved, changed or deleted. Find it on the device and add it again. |
 | `FILE_NOT_READ` | `platform.files` | bg | Този файл вече не може да се прочете. | Може да е преместен, променен или изтрит. Намери го на устройството и го добави отново. |
+| `FILE_NOT_SAVED` | `platform.files` | en | The file was not saved. | The device may be full. Make some room, or choose another place, and try again. |
+| `FILE_NOT_SAVED` | `platform.files` | bg | Файлът не се запази. | Може би устройството е пълно. Освободи място или избери друго място и опитай отново. |
 | `FOLDER_NOT_TAKEN` | `platform.files` | en | This is a folder, and the app takes only files. | Open the folder and drop the files in it. |
 | `FOLDER_NOT_TAKEN` | `platform.files` | bg | Това е папка, а приложението приема само файлове. | Отвори папката и пусни файловете от нея. |
 | `NO_FILE_DROPPED` | `platform.files` | en | This is a link, a text or a picture from a page, not a file. | If a book is behind it, save the book on this device first. Then add the saved file. |

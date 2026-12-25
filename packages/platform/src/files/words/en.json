@@ -1,6 +1,8 @@
 {
   "error.FILE_NOT_READ.sentence": "This file can no longer be read.",
   "error.FILE_NOT_READ.nextStep": "It may have been moved, changed or deleted. Find it on the device and add it again.",
+  "error.FILE_NOT_SAVED.sentence": "The file was not saved.",
+  "error.FILE_NOT_SAVED.nextStep": "The device may be full. Make some room, or choose another place, and try again.",
   "error.FOLDER_NOT_TAKEN.sentence": "This is a folder, and the app takes only files.",
   "error.FOLDER_NOT_TAKEN.nextStep": "Open the folder and drop the files in it.",
   "error.NO_FILE_DROPPED.sentence": "This is a link, a text or a picture from a page, not a file.",

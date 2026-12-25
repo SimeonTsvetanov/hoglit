@@ -47,7 +47,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(news-note|row|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts)$/;
+  /\/shell\/(look\/ui\/(news-note|row|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts|reading\/(?!index|module).*\.ts)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -75,7 +75,7 @@ const SHELF = {
 const READER = {
   name: "reader",
   includeDependenciesRecursively: false,
-  test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-page|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section)).*\.tsx?$/,
+  test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-book|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section)).*\.tsx?$/,
 };
 
 /** The answers and the letter to us. Both have to open without a connection, and as one file they weigh less. */
@@ -94,6 +94,9 @@ const SETTINGS = {
   includeDependenciesRecursively: false,
   test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
 };
+
+const SETTINGS_FILES =
+  /^\/assets\/(settings|settings-screen|(goal|install|look|privacy|space)-section)-[\w-]{8}\.(js|css)$/;
 
 /** The hedgehog with its name, as the first run shows it to a new reader. */
 const FIRST_MEETING = {
@@ -115,6 +118,15 @@ const EMBLEMS = {
   includeDependenciesRecursively: false,
   test: /\/shell\/emblems\/(?!(index|module)\.ts).*\.ts$/,
 };
+
+/** The notes of a reader: the bar over what is selected, the sheets, the list, and the file that they go out in. */
+const NOTES = {
+  name: "notes",
+  includeDependenciesRecursively: false,
+  test: /\/features\/notes\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/notes\/(?!(index|module|records)\.ts)/,
+};
+const NOTES_FILES =
+  /^\/assets\/(notes|notes-(en|bg|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice|removed-line)-[\w-]{8}\.(js|css)$/;
 
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
 const IMPORT = {
@@ -164,6 +176,12 @@ const CABINET = {
   test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
 };
 
+/** Keeps the notes apart from the first visit: nobody makes one before a book is open. */
+function keepNotesLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.notes")))) return [];
+  return [keepLater({ name: "notes", files: NOTES_FILES, isForEverybody: true })];
+}
+
 /** Keeps the cabinet with its emblems from its first opening on. */
 function keepRewardsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
@@ -197,6 +215,7 @@ export default defineConfig({
             IMPORT,
             EARNING,
             CABINET,
+            NOTES,
           ],
         },
       },
@@ -220,6 +239,9 @@ export default defineConfig({
       name: "delete-history",
       files: /^\/assets\/(delete-history-alert|what-goes)-/,
     }),
+    keepLater({ name: "help", files: /^\/assets\/(help|report-screen)-/, isForEverybody: true }),
+    keepLater({ name: "settings", files: SETTINGS_FILES, isForEverybody: true }),
+    ...keepNotesLater(),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),
     ...READING_FONTS,

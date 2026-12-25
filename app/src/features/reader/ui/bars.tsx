@@ -3,10 +3,10 @@
 import type { TurnWay } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import type { ReactNode } from "react";
-import { CloseButton } from "../../../shell/layers/index.ts";
+import { CloseButton, SlotParts } from "../../../shell/layers/index.ts";
 import { IconButton } from "../../../shell/look/index.ts";
+import { type OpenBook } from "../../../shell/reading/index.ts";
 import { useSayPercent, useWords } from "../../../shell/words/index.ts";
-import type { OpenPage } from "../open-page.ts";
 import { readerWords } from "../words.ts";
 import { BookLine } from "./book-line.tsx";
 import "./bars.css";
@@ -14,11 +14,14 @@ import "./bars.css";
 interface UpperBarProps {
   readonly book: Book | undefined;
   readonly chapterTitle: string | undefined;
+  /** Opens the sheet with everything else that can be done with the book. */
+  readonly onMore: () => void;
   readonly onClose: () => void;
 }
 
 /** Draws the bar above: what is being read, and the way out. */
-export function UpperBar({ book, chapterTitle = "", onClose }: UpperBarProps): ReactNode {
+export function UpperBar({ book, chapterTitle = "", onMore, onClose }: UpperBarProps): ReactNode {
+  const say = useWords(readerWords);
   // The title page of a book mostly has the name of the book.
   const hasChapter = chapterTitle !== "" && !isSameName(chapterTitle, book?.title);
   return (
@@ -30,6 +33,8 @@ export function UpperBar({ book, chapterTitle = "", onClose }: UpperBarProps): R
         </p>
         {hasChapter && <p className="reader-bar-chapter">{chapterTitle}</p>}
       </div>
+      <SlotParts slot="reader.button" />
+      <IconButton icon="more" label={say("more")} onClick={onMore} />
       <CloseButton onClick={onClose} />
     </div>
   );
@@ -46,7 +51,7 @@ function isSameName(one: string, other = ""): boolean {
 }
 
 interface LowerBarProps {
-  readonly page: OpenPage | undefined;
+  readonly page: OpenBook | undefined;
   readonly percent: number | undefined;
   readonly onTurn: (way: TurnWay) => void;
 }

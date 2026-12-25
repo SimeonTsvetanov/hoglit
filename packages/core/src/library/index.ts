@@ -11,6 +11,8 @@ export {
 export type { Rgb, Tone } from "./colours.ts";
 export { describeBook } from "./describe-book.ts";
 export type { BookDescription, SelfDescription } from "./describe-book.ts";
+export { HIGHLIGHT_COLOURS, highlightOn } from "./highlight-colours.ts";
+export type { HighlightColour } from "./highlight-colours.ts";
 export { coreLibrary } from "./module.ts";
 export { OWN_FONT } from "./own-fonts.ts";
 export type { OwnFont, OwnFontFile } from "./own-fonts.ts";

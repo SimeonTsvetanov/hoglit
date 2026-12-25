@@ -1,6 +1,13 @@
 // The page of the tests of engine.pages: a window that is nothing but the host of the pages. The specs beside it call the
 // functions below inside the browser, through `window.bookPages`.
-import type { Locator, OpenPages, PageDress, Publication, TurnWay } from "@app/core/contracts";
+import type {
+  Locator,
+  OpenPages,
+  PageDress,
+  Publication,
+  SelectedText,
+  TurnWay,
+} from "@app/core/contracts";
 import {
   beginningOf,
   ESCAPE_MESSAGE,
@@ -17,6 +24,7 @@ import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-c
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
 import { cut, cutIntoSentences } from "./cut.ts";
 import { countPagesMoved, hearsUs, makeDeaf, movePages, touchedAt } from "./frame-input.ts";
+import { readMarked, SELECTION_TOLD_MS, selectWords } from "./marked-words.ts";
 import { countLayouts, timeToScreen, watchFrames } from "./frames.ts";
 import { openSample } from "./open-sample.ts";
 import { prepareRaw } from "./raw-chapter.ts";
@@ -52,6 +60,8 @@ let frame: Document | undefined;
 let pages: OpenPages | undefined;
 /** Whether the next frame hears nothing, as in Safari. */
 let isDeaf = false;
+/** What the reader has selected. */
+let selected: SelectedText | undefined;
 /** What arrived, in the order in which it did: taps, links, selections, keys, files, messages of scripts, refusals of the policy. */
 const heard: string[] = [];
 /** What the pages have asked the book for since it was opened: the numbers of chapters, and the names of pictures. */
@@ -145,6 +155,11 @@ async function open(opening: Opening): Promise<void> {
       heard.push(`tap ${across.toFixed(2)}`);
       if (isTurnedByTap) void turn("forward");
     },
+    onSelect: (next: SelectedText | undefined) => {
+      selected = next;
+      heard.push(next === undefined ? "nothing is selected" : `selected ${next.words}`);
+    },
+    onMark: (id: string) => heard.push(`mark ${id}`),
   };
   const opened = await (walls === undefined
     ? pageRenderer.open(options)
@@ -239,6 +254,11 @@ const createBench = (walls?: Walls): RendererBench => ({
       ? pageRenderer.open({ ...options, host })
       : openPages({ ...options, host }, walls),
   read: () => shownWords().join(" "),
+  readMarked: () => (frame === undefined ? "" : readMarked(frame)),
+  select: async (words) => {
+    selectWords(shownPage(), words);
+    await new Promise((resolve) => setTimeout(resolve, SELECTION_TOLD_MS));
+  },
   resize,
   isEmpty: () => host.firstChild === null,
   listEscapes: async () => {
@@ -281,6 +301,11 @@ const bookPages = {
   findChangedTexts,
   findLostPlacesIn,
   openedPages,
+  readMarked: () => readMarked(shownPage()),
+  selected: () => selected,
+  selectWords: (words: string) => {
+    selectWords(shownPage(), words);
+  },
   plainDress: PLAIN_DRESS,
   runPromise,
   pointOn,

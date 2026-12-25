@@ -7,6 +7,7 @@ const MESSAGES = {
   useNewVersion: "made up: use it",
   loadAgain: "made up: load again",
   keepUsed: "made up: keep these",
+  keepForEverybody: "made up: keep the rest",
 };
 const HOUR = 60 * 60 * 1000;
 
@@ -183,6 +184,7 @@ it("tells a worker that begins to serve the page what the page has loaded withou
   made.load("https://app.example/assets/late.woff2");
   made.load("https://app.example/assets/seen.woff2", "after");
   expect(worker.heard).toEqual([
+    MESSAGES.keepForEverybody,
     [MESSAGES.keepUsed, "https://app.example/assets/a.js", "https://app.example/assets/b.woff2"],
     [MESSAGES.keepUsed, "https://app.example/assets/late.woff2"],
   ]);

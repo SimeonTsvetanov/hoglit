@@ -64,6 +64,7 @@ export const EXCEPTIONS: readonly Exception[] = [
     "two fingers zoom in over the page, and a tap then has the right place",
     "two fingers zoom in over a frame that hears nothing, and a tap then has the right place",
     "a mouse that selects text beyond the page turns nothing",
+    "in a frame that hears nothing a finger that holds a word selects it, and goes on over others",
     "a mouse that is dragged across the page over a frame that hears nothing is no tap",
     "a mouse that is dragged a little to the side over a frame that hears nothing is no tap",
     "a mouse that is dragged a little down over a frame that hears nothing is no tap",

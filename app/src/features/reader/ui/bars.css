@@ -35,7 +35,8 @@
       calc(var(--page-safe-right) + var(--space-1));
     color: var(--look-on-paper);
 
-    & > .icon-button {
+    & > .icon-button,
+    & > .part > .icon-button {
       inline-size: 44px;
       block-size: 44px;
     }
@@ -81,9 +82,9 @@
     font-weight: 600;
   }
 
-  /* With large letters there is room for one name: where one is, and else what one reads. It wraps, and the bar grows over
-     the page for as long as it is shown. */
-  @container page (width < 17rem) {
+  /* In a narrow window, and with large letters, there is room for one name beside the three buttons: where one is, and else
+     what one reads. It wraps, and the bar grows over the page for as long as it is shown. */
+  @container page (width < 22rem) {
     .reader-bar-title:not(:only-child) {
       display: none;
     }

@@ -99,6 +99,7 @@ async function start({ hasOther = false } = {}) {
         pick: () => Promise.resolve([]),
         receiveWith: () => () => undefined,
         handOver: () => undefined,
+        save: () => Promise.resolve({ ok: true, value: true }),
       }),
       storagePort.bind(storage),
       storedFilesPort.bind(createMemoryFiles({ disk })),

@@ -53,6 +53,7 @@ export type {
   Wave,
 } from "./manifest.ts";
 export { coreContracts } from "./module.ts";
+export type { PageMark, SelectedText, TextSpan } from "./page-marks.ts";
 export type {
   OpenPages,
   PageDress,

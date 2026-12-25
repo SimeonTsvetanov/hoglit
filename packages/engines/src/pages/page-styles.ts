@@ -3,6 +3,7 @@
 // sheet of paper. Its height is that of one page, so `vh` is right as it is. What no style can hold, such as a table of many
 // columns, is made smaller in fit-boxes.ts.
 import type { PageDress } from "@app/core/contracts";
+import { styleOfMarks } from "../marks/index.ts";
 import { OPENED_TABLE } from "./divide-tables.ts";
 import { fitFamilies, READING_FONT } from "./fit-families.ts";
 import { fitLetters, letterMeasures } from "./fit-letters.ts";
@@ -113,7 +114,7 @@ export function styleOfPages(dress: PageDress): readonly [before: string, after:
     `${letters}\n${inks}\n${before}`,
     // In a layer, because there our `!important` wins over that of the book, however much its rule weighs. The size on the root
     // is the reader's: every size of the book is a share of it (fit-letters.ts).
-    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${papers}\n${after}\n}`,
+    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${papers}\n${after}\n}\n${styleOfMarks(dress.markColours)}`,
   ];
 }
 

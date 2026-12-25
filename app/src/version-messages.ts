@@ -18,4 +18,6 @@ export const VERSION_MESSAGES = {
    * without it: keep the later parts among them.
    */
   keepUsed: "keep-used",
+  /** A window to the worker that serves it, at every start: keep the later parts that everybody needs. */
+  keepForEverybody: "keep-for-everybody",
 } as const satisfies VersionMessages;

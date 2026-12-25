@@ -1,6 +1,8 @@
 {
   "error.FILE_NOT_READ.sentence": "Този файл вече не може да се прочете.",
   "error.FILE_NOT_READ.nextStep": "Може да е преместен, променен или изтрит. Намери го на устройството и го добави отново.",
+  "error.FILE_NOT_SAVED.sentence": "Файлът не се запази.",
+  "error.FILE_NOT_SAVED.nextStep": "Може би устройството е пълно. Освободи място или избери друго място и опитай отново.",
   "error.FOLDER_NOT_TAKEN.sentence": "Това е папка, а приложението приема само файлове.",
   "error.FOLDER_NOT_TAKEN.nextStep": "Отвори папката и пусни файловете от нея.",
   "error.NO_FILE_DROPPED.sentence": "Това е връзка, текст или картинка от страница, а не файл.",

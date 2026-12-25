@@ -34,6 +34,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       "Which book is being opened, until its first page is there. If a book makes the app stop, the app then knows which one it was.",
     place:
       "Where you are in each book, with a few words of the text around that place, and when you last turned a page. In an audiobook, the second.",
+    note: "Your bookmarks, highlights and notes: which book, the words you marked and their place in it, the colour, what you wrote, and when.",
     openSession:
       "The reading or listening that is going on now: the same as below, saved every 30 seconds until you close the book.",
     session:

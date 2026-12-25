@@ -96,6 +96,7 @@ function findPiece(pieces: readonly ReadyPiece[], letter: number): FoundPiece | 
   return undefined;
 }
 
-function textOf(pieces: readonly ReadyPiece[]): string {
+/** Returns the text of these pieces, one after another. */
+export function textOf(pieces: readonly ReadyPiece[]): string {
   return pieces.map(({ text }) => text).join("");
 }

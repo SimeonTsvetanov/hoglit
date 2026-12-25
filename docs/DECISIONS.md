@@ -2094,3 +2094,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   in the moment before the app was closed: the copy in `localStorage` had it, the record did not, and the next start put the old
   look back. The copy is written first, so it now holds wherever the two differ, `automatic` is written like every other word, and
   the start brings the record in line. `tests/e2e/shipped/chosen-look.spec.ts` closes the page at once and found it.
+- 2026-12-25 · **Notes** (0.15). (1) A bookmark, a highlight and a note are one kind of record: a highlight becomes a note as soon as something is
+  written to it. It keeps the words beside their place, so it can be read when the book has gone. (2) The colours are drawn with the CSS Custom Highlight
+  API: no element comes into the book and no line moves. Firefox before 140 shows the text without them. (3) What is removed goes at once, and "Undo"
+  stands in its place for as long as that list or sheet is open. Nothing counts down, so nobody has to be quick. (4) Where the frame of a book is deaf
+  (Safari), our own gestures select: hold a word, drag, or click twice with a mouse. (5) The file is Markdown, made on the device, and goes only where
+  the reader puts it. (6) Features add to the open book through `shell.reading` and the slots `reader.*`: neither the reader nor the notes know the other.
+- 2026-12-25 · Later parts for everybody. · With the notes the first visit would weigh 379.5 KB of its 375. The limit stays: it is what a reader waits
+  for. Help, Settings and Notes are no part of the first screen, so the worker fetches them right behind it, without being asked (`isForEverybody`, at most
+  100 KB together). A reader who loses the connection within the first seconds misses these three until the next start with one.

@@ -45,7 +45,9 @@
     "024-opened-finds.json": "a7582edae369bb090241f89d8e016d9fc35067cd5091504d96a71b198fa19244",
     "024-opened-finds.ts": "5f7932dfdd04ff7f764c0e2d0e92dd06791de2f6a1659a68d8547adc502c4057",
     "025-outfit.json": "483362c7f2570f88ff9df52be843b4bd6c430300b0c4bd674e27d04391473826",
-    "025-outfit.ts": "6afa7850b0a38e4d9ca1677f42401d048a4c88455f7d59e608ed1269f26ce77b"
+    "025-outfit.ts": "6afa7850b0a38e4d9ca1677f42401d048a4c88455f7d59e608ed1269f26ce77b",
+    "026-notes.json": "8076aca1626cedd785b761af7306d51ac00c2885c2752d1c9badc88d35fbdc91",
+    "026-notes.ts": "3184bcc0bc22ea1b7357b5e6d1a2af0887dbb2f7d0b7cce13000ee0f184d58a8"
   },
   "waitForFirstBook": []
 }

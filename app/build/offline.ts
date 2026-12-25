@@ -35,6 +35,9 @@ const FIRST_VISIT_LIMIT = 375_000;
  */
 const LATER_PARTS_LIMIT = 1_100_000;
 
+/** The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). */
+const FOR_EVERYBODY_LIMIT = 100_000;
+
 /** Only the phone asks for the pictures in this folder, when it installs the app, and then it has a connection. */
 const FOR_THE_PHONE = "/icons/";
 
@@ -105,6 +108,12 @@ function findHeavyGroup(
         "Make them smaller, or keep a large part only when it is first used: `keepLater` in app/build/later-parts.ts.",
     }) ??
     findWeightProblem({
+      files: later.filter((part) => part.isForEverybody).flatMap(({ files }) => files),
+      limit: FOR_EVERYBODY_LIMIT,
+      what: "The parts that everybody gets behind the first screen",
+      nextStep: "Make them smaller, or take `isForEverybody` from a part that few readers need.",
+    }) ??
+    findWeightProblem({
       files: later.flatMap(({ files }) => files),
       limit: LATER_PARTS_LIMIT,
       what: "The parts that are kept when they are first used",
@@ -121,9 +130,9 @@ async function writeWorker(
   later: readonly FilledPart[],
 ): Promise<string> {
   const keptFiles = first.map(describeFile);
-  const laterParts = later.map(({ name, files }) => {
+  const laterParts = later.map(({ name, isForEverybody, files }) => {
     const described = files.map(describeFile);
-    return { name, id: fingerprint(described), files: described };
+    return { name, id: fingerprint(described), isForEverybody, files: described };
   });
   const { code } = await transformWithOxc(readFileSync(WORKER, "utf8"), WORKER, {
     // Not a module: a browser of today would accept one, but only when `register` says so too, and it imports nothing.

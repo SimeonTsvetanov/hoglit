@@ -131,6 +131,7 @@ export function openWindow(
         pick: () => Promise.resolve([]),
         receiveWith: () => () => undefined,
         handOver: () => undefined,
+        save: () => Promise.resolve({ ok: true, value: true }),
       }),
       storagePort.bind(spoil(sound)),
       eraserPort.bind(sound),

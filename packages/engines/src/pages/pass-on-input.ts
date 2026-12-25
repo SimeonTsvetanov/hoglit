@@ -6,22 +6,43 @@ import type { Paginator } from "../vendor/foliate-js/paginator.js";
 import { followFinger } from "./follow-finger.ts";
 import { followFocus } from "./follow-focus.ts";
 import type { PageSlide } from "./page-slide.ts";
+import { selectThroughVeil } from "./select-through-veil.ts";
+import { followSelection, hasSelection, type SelectionFollower } from "./selected-text.ts";
 import { isDeaf, layVeil, type Veil } from "./veil.ts";
 
 /** Where the reader's hands are, and who wants to know. */
-interface InputPath extends Pick<PagesOptions<HTMLElement>, "host" | "onTap" | "onSwipe"> {
+interface InputPath extends Pick<
+  PagesOptions<HTMLElement>,
+  "host" | "onTap" | "onSwipe" | "onMark"
+> {
   /** The element around the frame: a tap on the margin beside the text lands on it. */
   readonly paginator: Paginator;
   readonly slide: PageSlide;
+  /** Hears which letters of the frame are selected, and that none are any more. */
+  readonly onSelect: (selected: Range | undefined) => void;
+  /** Finds the mark at a point of the frame. */
+  readonly findMark: (x: number, y: number) => string | undefined;
+}
+
+/** The hands of the reader, once somebody listens to them. */
+interface InputListener {
+  /** Listens over the text too, once its frame is there. */
+  readonly listenIn: (frame: Document) => void;
+  /** Ends the selection. */
+  readonly deselect: () => void;
+}
+
+/** Where a tap was in the window. */
+interface Point {
+  readonly x: number;
+  readonly y: number;
 }
 
 /**
  * Answers a tap on an element of the book, or beside the text, whichever way it was heard. What a tap on a link does belongs in
  * here too.
- *
- * @param x - Where it was in the window.
  */
-type AnswerTap = (target: Element | null, x: number) => void;
+type AnswerTap = (target: Element | null, at: Point) => void;
 
 /** What answers a tap, Enter and Space by itself, so that they are not meant for the reading screen. */
 const ANSWERS_ITSELF = "summary";
@@ -29,27 +50,38 @@ const ANSWERS_ITSELF = "summary";
 /** How far a pressed mouse may move, in CSS pixels, and still be a tap. The copied engine gives a finger as much. */
 const STILL_A_TAP = 10;
 
-/**
- * Tells the app of each tap, swipe and key, for as long as the paginator is there.
- *
- * @returns A function that listens over the text too, once its frame is there.
- */
-export function passOnInput(path: InputPath): (frame: Document) => void {
-  const { paginator, host, onTap } = path;
-  const answerTap: AnswerTap = (target, x) => {
-    if (findAnswering(target) !== null) return;
-    const { left, width } = host.getBoundingClientRect();
-    onTap(Math.min(1, Math.max(0, (x - left) / width)));
+/** Tells the app of each tap, swipe, key and selection, for as long as the paginator is there. */
+export function passOnInput(path: InputPath): InputListener {
+  const { paginator, host, onTap, onMark, onSelect, findMark } = path;
+  let selection: SelectionFollower | undefined;
+  let text: Document | undefined;
+  const markAt = ({ x, y }: Point): string | undefined => {
+    const box = text && frameOf(text)?.getBoundingClientRect();
+    return box && findMark(x - box.left, y - box.top);
+  };
+  const answerTap: AnswerTap = (target, at) => {
+    if (selection?.takesTap() === true || findAnswering(target) !== null) return;
+    // Beside the text lies no mark: a point there can be over the text of a page that is not shown.
+    const mark = onMark === undefined || target === null ? undefined : markAt(at);
+    const { left, width, top, height } = host.getBoundingClientRect();
+    if (mark !== undefined) {
+      onMark?.(mark, (at.y - top) / height);
+      return;
+    }
+    onTap(Math.min(1, Math.max(0, (at.x - left) / width)));
   };
   const around: HTMLElement = paginator; // because its own type knows only the events of the engine
-  around.addEventListener("click", ({ clientX }) => {
-    answerTap(null, clientX);
+  around.addEventListener("click", ({ clientX: x, clientY: y }) => {
+    answerTap(null, { x, y });
   });
   const halfPress = followHalfPress(around);
-  return (frame) => {
+  const listenIn = (frame: Document): void => {
+    text = frame;
+    selection = followSelection(frame, paginator, onSelect);
     if (isDeaf(frame)) {
       const veil = layVeil(frame);
       listenOnVeil(veil, answerTap);
+      selectThroughVeil(veil, frame, selection.tellMade);
       followFinger(veil.element, path, () => hasSelection(frame));
       followFocus(paginator, frame);
       return; // because all the rest arrives in our page: a drag meets the veil, and a tap on it leaves the focus here for the keys
@@ -61,6 +93,7 @@ export function passOnInput(path: InputPath): (frame: Document) => void {
     passOnKeys(frame, host);
     passOnDrags(frame, paginator);
   };
+  return { listenIn, deselect: () => selection?.end() };
 }
 
 /**
@@ -82,11 +115,10 @@ function frameOf({ defaultView }: Document): HTMLElement | undefined {
 function listenInFrame(frame: Document, answerTap: AnswerTap): void {
   // On the root element and not on the document: by its source, Playwright's WebKit makes a click of a finger only over an
   // element that listens for one.
-  frame.documentElement.addEventListener("click", ({ clientX, target }) => {
-    if (hasSelection(frame)) return;
+  frame.documentElement.addEventListener("click", ({ clientX, clientY, target }) => {
     // The frame is as wide as all pages together and moves under the window, so its own left edge is far outside.
-    const frameLeft = frameOf(frame)?.getBoundingClientRect().left ?? 0;
-    answerTap(target as Element, frameLeft + clientX); // because a click always lands on an element
+    const { left = 0, top = 0 } = frameOf(frame)?.getBoundingClientRect() ?? {};
+    answerTap(target as Element, { x: left + clientX, y: top + clientY }); // because a click always lands on an element
   });
 }
 
@@ -110,9 +142,9 @@ function followHalfPress(around: HTMLElement): {
         pressed = undefined;
         const box = frameOf(frame)?.getBoundingClientRect();
         if (from === undefined || box === undefined) return;
-        const x = box.left + clientX;
-        if (Math.hypot(x - from.x, box.top + clientY - from.y) > STILL_A_TAP) return;
-        answerTap(target as Element, x); // because a release always lands on an element
+        const at = { x: box.left + clientX, y: box.top + clientY };
+        if (Math.hypot(at.x - from.x, at.y - from.y) > STILL_A_TAP) return;
+        answerTap(target as Element, at); // because a release always lands on an element
       });
     },
   };
@@ -133,7 +165,7 @@ function listenOnVeil({ element, findUnder }: Veil, answerTap: AnswerTap): void 
     if (from !== undefined && Math.hypot(x - from.x, y - from.y) > STILL_A_TAP) return;
     const target = findUnder(x, y);
     findAnswering(target)?.click();
-    answerTap(target, x);
+    answerTap(target, { x, y });
   });
 }
 
@@ -176,9 +208,4 @@ function passOn(event: Event, copy: Event, target: HTMLElement): void {
 /** Returns the one of {@link ANSWERS_ITSELF} in which an element stands, or `null`. */
 function findAnswering(target: Element | null): HTMLElement | null {
   return target?.closest<HTMLElement>(ANSWERS_ITSELF) ?? null;
-}
-
-/** Tells whether some text is selected: then the finger or the mouse has just finished doing that, and did not tap. */
-function hasSelection(frame: Document): boolean {
-  return frame.getSelection()?.type === "Range";
 }

@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "vite";
 import type { Locator, Page } from "@playwright/test";
 import { RUN } from "../support/run-settings.ts";
+import { expect } from "../support/test.ts";
 
 const APP = fileURLToPath(new URL("../../../app", import.meta.url));
 
@@ -111,6 +112,19 @@ export async function startServer(folder: string): Promise<VersionServer> {
 /** Waits until the service worker has kept the whole app and answers for this page. */
 export async function waitUntilKept(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await expect
+    .poll(() => page.evaluate(listPartsForEverybody))
+    .toEqual(["help", "notes", "settings"]);
+}
+
+/** Runs in the page. Lists the parts for everybody (`isForEverybody` in app/vite.config.ts) that are kept: they come right behind the first screen. */
+async function listPartsForEverybody(): Promise<readonly string[]> {
+  const stores = await Promise.all((await caches.keys()).map((name) => caches.open(name)));
+  const kept = (await Promise.all(stores.map((store) => store.keys()))).flat();
+  const names = kept.map(
+    ({ url }) => /\/assets\/(help|notes|settings)-[\w-]{8}\.js$/.exec(url)?.[1],
+  );
+  return [...new Set(names.filter((name) => name !== undefined))].toSorted();
 }
 
 /** The title of the shelf. For a new reader the first run lies over it. */

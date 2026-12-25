@@ -6,6 +6,7 @@ import {
   createAndroidFiles,
   type FilesBridge,
   type FolderBridge,
+  type SaveBridge,
   openPlace,
 } from "@app/platform/files/android";
 import { createWebFiles } from "@app/platform/files/web";
@@ -23,7 +24,7 @@ import { startApp } from "./start-app.ts";
 
 // The way from the pages to Kotlin. Capacitor puts it into the page before the first script. The same pages in a browser have none.
 const { Capacitor: bridge } = globalThis as {
-  readonly Capacitor?: FilesBridge & FolderBridge & KeysBridge & MediaBridge;
+  readonly Capacitor?: FilesBridge & FolderBridge & SaveBridge & KeysBridge & MediaBridge;
 };
 
 await showApp(

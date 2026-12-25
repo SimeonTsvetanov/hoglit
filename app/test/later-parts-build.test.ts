@@ -122,6 +122,14 @@ describe("the build stops when something cannot do without a file of a part", ()
     await expect(buildWorker(SHARED, all)).resolves.toBeTruthy();
   });
 
+  it("but not when a later part needs what comes for everybody", async () => {
+    const [part, shared] = [/^\/assets\/(part|other)-/, /^\/assets\/shared-/];
+    const forEverybody = keepLater({ name: "shared", files: shared, isForEverybody: true });
+    await expect(buildWorker(SHARED, [...partOf(part), forEverybody])).resolves.toBeTruthy();
+    // The app itself may not: it has to open without a connection right after the first visit.
+    await expect(buildWorker(SHARED, [forEverybody])).rejects.toThrow(/cannot do without/);
+  });
+
   it("such as the style of a script", async () => {
     const files = {
       "main.ts": 'void import("./part.ts");',

@@ -1,0 +1,41 @@
+// The notes of one book, in the order of its text. One that is removed leaves "Undo" in its place until the list closes.
+import type { ModuleContext } from "@app/core/contracts";
+import { type KeptNote, notesOfBook } from "@app/core/notes";
+import { type ReactNode, useEffect } from "react";
+import { chapterOf, type KnownBooks } from "../noted-books.ts";
+import { useNotes } from "../use-notes.ts";
+import { NoteEntry } from "./note-entry.tsx";
+import { RemovedLine } from "./removed-line.tsx";
+import "./note-entry.css";
+
+interface NotesListProps {
+  readonly context: ModuleContext;
+  readonly bookId: string;
+  readonly notes: readonly KeptNote[];
+  readonly known: KnownBooks;
+}
+
+/** Draws them. */
+export function NotesList({ context, bookId, notes, known }: NotesListProps): ReactNode {
+  const { store, removed } = useNotes(context);
+  useEffect(() => store.forgetRemoved, [store]);
+  const book = known.books.get(bookId);
+  return (
+    <ul className="notes-list">
+      {notesOfBook([...notes, ...removed.values()], bookId).map((note) => (
+        <li key={note.id}>
+          {removed.has(note.id) ? (
+            <RemovedLine onUndo={() => store.undo(note.id)} />
+          ) : (
+            <NoteEntry
+              note={note}
+              chapter={chapterOf(note, known)}
+              lang={book?.language}
+              canGo={book?.isOnShelf === true}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}

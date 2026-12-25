@@ -3,6 +3,7 @@
 // Core modules are not listed: whoever needs a core rule imports it directly.
 import { engineAudiofile } from "@app/engines/audiofile";
 import { engineEpub } from "@app/engines/epub";
+import { engineMarks } from "@app/engines/marks";
 import { enginePages } from "@app/engines/pages";
 import { enginePlayer } from "@app/engines/player";
 import { platformFiles } from "@app/platform/files";
@@ -14,6 +15,7 @@ import { featureAbout } from "./features/about/index.ts";
 import { featureCompanion } from "./features/companion/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
+import { featureNotes } from "./features/notes/index.ts";
 import { featureNowbar } from "./features/nowbar/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featurePlayer } from "./features/player/index.ts";
@@ -29,6 +31,7 @@ import { shellLayers } from "./shell/layers/index.ts";
 import { shellLook } from "./shell/look/index.ts";
 import { shellMotion } from "./shell/motion/index.ts";
 import { shellPanes } from "./shell/panes/index.ts";
+import { shellReading } from "./shell/reading/index.ts";
 import { shellRecorder } from "./shell/recorder/index.ts";
 import { type AppModule, shellRegistry } from "./shell/registry/index.ts";
 import { shellWords } from "./shell/words/index.ts";
@@ -42,6 +45,7 @@ export const MODULES: readonly AppModule[] = [
   platformWindow,
   engineAudiofile,
   engineEpub,
+  engineMarks,
   enginePages,
   enginePlayer,
   shellDaylight,
@@ -52,6 +56,7 @@ export const MODULES: readonly AppModule[] = [
   shellLook,
   shellMotion,
   shellPanes,
+  shellReading,
   shellRecorder,
   shellRegistry,
   shellWords,
@@ -59,6 +64,7 @@ export const MODULES: readonly AppModule[] = [
   featureCompanion,
   featureHelp,
   featureLibrary,
+  featureNotes,
   featureNowbar,
   featureOnboarding,
   featurePlayer,

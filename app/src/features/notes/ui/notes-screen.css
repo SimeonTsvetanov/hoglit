@@ -1,0 +1,36 @@
+/* The page and the sheet with the notes (notes-screen.tsx, notes-sheet.tsx, save-notes.tsx). */
+@layer components {
+  .notes-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .notes-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    & > p {
+      margin: 0;
+      font-weight: 700;
+    }
+  }
+
+  .notes-off-shelf {
+    margin: 0;
+    color: var(--look-soft);
+  }
+
+  .notes-save {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+
+    & > p {
+      margin: 0;
+    }
+  }
+}

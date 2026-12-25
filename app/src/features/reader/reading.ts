@@ -1,17 +1,21 @@
 // One book from the moment its screen opens until it closes, also when it does not open. It knows no React; use-reading.ts
 // joins it to the screen, and read-open-book.ts holds what happens once the first page is shown.
 import type {
+  Edition,
   Failure,
   Locator,
   ModuleContext,
-  Outline,
+  OpenPages,
   PageDress,
+  PagesOptions,
   PagesShown,
+  Stored,
   TurnWay,
 } from "@app/core/contracts";
 import { LONGEST_PAUSE_MS } from "../../shell/layers/index.ts";
 import { shortTime } from "../../shell/look/index.ts";
 import { chooseTurn } from "./choose-turn.ts";
+import { createMarksInWait } from "./marks-in-wait.ts";
 import { openForReading, type OpenedBook } from "./open-for-reading.ts";
 import { type OpenReading, readOpenBook } from "./read-open-book.ts";
 
@@ -26,22 +30,22 @@ export type ReadingView =
 /** Without a failure always this one, so that a turn draws nothing anew but the page. */
 const OPEN: ReadingView = { state: "open", failure: undefined };
 
-/** What a reading needs. */
-interface ReadingOptions {
+/** What a reading needs. `onSelect` and `onMark` hear what the reader has in hand on the pages. */
+export interface ReadingOptions extends Pick<PagesOptions<HTMLElement>, "onSelect" | "onMark"> {
   readonly bookId: string;
   /** The element that the pages fill. */
   readonly host: HTMLElement;
   readonly dress: PageDress;
   /** Hears of each new view, until the reading is closed. The first is `"opening"`, and it is not told. */
   readonly onView: (view: ReadingView) => void;
-  /** Hears which page is open: the first one, and each that a turn or a jump leads to. */
-  readonly onShown?: ((shown: PagesShown, outline: Outline | undefined) => void) | undefined;
+  /** Hears which page is open: the first one, each that a turn or a jump leads to, and the same one in another dress. */
+  readonly onShown?: ((shown: PagesShown, edition: Stored<Edition>) => void) | undefined;
   /** Hears of each tap that counts: whether it turns the page or lies in the middle. A swipe is one at the edge. */
   readonly onTouch?: ((where: "edge" | "middle") => void) | undefined;
 }
 
 /** A book that is being read. */
-export interface Reading {
+export interface Reading extends Pick<OpenPages, "mark" | "seenMarks" | "deselect"> {
   readonly turn: (way: TurnWay) => Promise<void>;
   /** Does what a tap on the pages would do, for one beside them: from 0 at the left edge to 1 at the right. */
   readonly tap: (across: number) => void;
@@ -64,25 +68,20 @@ export interface Reading {
 /** Begins to read a book, and its session once the first page is shown. */
 export function startReading(
   context: ModuleContext,
-  { bookId, host, dress, onView, onShown, onTouch }: ReadingOptions,
+  { bookId, host, dress, onView, onShown, onTouch, onSelect, onMark }: ReadingOptions,
 ): Reading {
   let book: OpenReading | undefined;
   let isHidden = false;
   let worn = dress;
   let isClosed = false;
-
-  const show = (view: ReadingView): void => {
-    if (!isClosed) onView(view);
-  };
-  const showOpen = (failure: Failure | undefined): void => {
-    show(failure === undefined ? OPEN : { state: "open", failure });
-  };
-
+  const marks = createMarksInWait();
+  let tellShown = (): void => undefined;
+  const { show, showOpen } = tellViews(onView, () => isClosed);
   const follow = (move: Promise<void> | undefined): Promise<void> => followMove(move, show);
   const finger = hearFinger(() => book, follow, onTouch);
 
   async function open(): Promise<void> {
-    const looks = { host, dress, slideMs: shortTime };
+    const looks = { host, dress, slideMs: shortTime, onSelect, onMark };
     const opened = await openForReading(context, bookId, { ...looks, ...finger });
     if (!opened.ok) show({ state: "failed", failure: opened.error });
     else if (isClosed) opened.value.close();
@@ -90,12 +89,19 @@ export function startReading(
   }
 
   function begin(opened: OpenedBook): void {
-    const tellShown = (shown: PagesShown): void => onShown?.(shown, opened.edition.outline);
+    marks.begin(opened.pages);
+    tellShown = () => onShown?.(opened.pages.shown(), opened.edition);
     book = readOpenBook(context, opened, { onMoved: showOpen, onShown: tellShown });
     if (isHidden) book.hide();
-    tellShown(opened.pages.shown());
+    tellShown();
     show(OPEN);
-    if (worn !== dress) void follow(book.wear(worn));
+    if (worn !== dress) void wear(worn);
+  }
+
+  async function wear(next: PageDress): Promise<void> {
+    worn = next;
+    await follow(book?.wear(next));
+    if (!isClosed) tellShown(); // other marks are seen on it now
   }
 
   open().catch((cause: unknown) => {
@@ -107,10 +113,8 @@ export function startReading(
     tap: finger.onTap,
     jump: (to) => follow(isClosed ? undefined : book?.jump(to)),
     touch: () => book?.touch(),
-    wear: (next) => {
-      worn = next;
-      return follow(book?.wear(next));
-    },
+    wear,
+    ...marks.ways,
     hide: () => {
       isHidden = true;
       book?.hide();
@@ -121,9 +125,21 @@ export function startReading(
     },
     close: () => {
       isClosed = true;
+      marks.end();
       book?.close();
     },
   };
+}
+
+/** Tells the screen what to show, for as long as the book is not closed. */
+function tellViews(onView: ReadingOptions["onView"], isClosed: () => boolean) {
+  const show = (view: ReadingView): void => {
+    if (!isClosed()) onView(view);
+  };
+  const showOpen = (failure: Failure | undefined): void => {
+    show(failure === undefined ? OPEN : { state: "open", failure });
+  };
+  return { show, showOpen };
 }
 
 /** Makes of each tap and each swipe on the pages what it means. */

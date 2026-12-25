@@ -10,6 +10,11 @@ export interface Veil {
   readonly element: HTMLElement;
   /** Returns what of the book can be seen at a point of the window, or nothing beside the text. */
   readonly findUnder: (x: number, y: number) => Element | null;
+  /** Returns a point of the window as the frame counts it, or nothing beside the text. */
+  readonly toFrame: (
+    x: number,
+    y: number,
+  ) => { readonly x: number; readonly y: number } | undefined;
 }
 
 /** Asks whether a listener of ours is called in a frame, with an event that nobody else sends. */
@@ -37,14 +42,19 @@ export function layVeil(frame: Document): Veil {
     event.preventDefault();
   });
   root.append(element);
+  const toFrame: Veil["toFrame"] = (x, y) => {
+    // The frame is as wide as all pages together. What reaches beyond the text is cut off by the paginator, and a point there
+    // must not find the text of another page.
+    if (!root.elementsFromPoint(x, y).includes(box)) return undefined;
+    const { left, top } = box.getBoundingClientRect();
+    return { x: x - left, y: y - top };
+  };
   return {
     element,
+    toFrame,
     findUnder: (x, y) => {
-      // The frame is as wide as all pages together. What reaches beyond the text is cut off by the paginator, and a point there
-      // must not find the text of another page.
-      if (!root.elementsFromPoint(x, y).includes(box)) return null;
-      const { left, top } = box.getBoundingClientRect();
-      return frame.elementFromPoint(x - left, y - top);
+      const point = toFrame(x, y);
+      return point === undefined ? null : frame.elementFromPoint(point.x, point.y);
     },
   };
 }

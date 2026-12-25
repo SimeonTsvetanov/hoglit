@@ -9,18 +9,20 @@ import {
   type PartProps,
   Screen,
   type ScreenName,
+  SlotParts,
   useBookId,
   useFrame,
   useSpread,
 } from "../../../shell/layers/index.ts";
 import { Button, paintedWith, type ShownColour } from "../../../shell/look/index.ts";
 import { dropCover, openCover } from "../../../shell/motion/index.ts";
+import { type Touched, useOpenBook } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { describePosition, type Position } from "../describe-position.ts";
-import { useOpenPage } from "../open-page.ts";
 import { useTapHint } from "../tap-hint.ts";
 import { useBook } from "../use-book.ts";
 import { useReading } from "../use-reading.ts";
+import { useFollowers } from "../use-followers.ts";
 import { useTurnKeys } from "../use-turn-keys.ts";
 import { readerWords } from "../words.ts";
 import { LowerBar, UpperBar } from "./bars.tsx";
@@ -72,7 +74,9 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
   });
   const hint = useTapHint(context, view.state === "open");
   const book = useBook(context, bookId);
-  const page = useOpenPage(bookId);
+  const page = useOpenBook(bookId);
+  useFollowers(bookId, page !== undefined);
+  const { touched } = page ?? {};
   useEffect(() => {
     if (view.state === "open") openCover();
     if (view.state === "failed") dropCover();
@@ -86,8 +90,9 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
       book={book}
       pageColour={pageColour}
       position={position}
-      hasBars={hasBars}
+      hasBars={hasBars && touched === undefined}
       onToggleBars={() => {
+        page?.putDown();
         touch();
         hint.hide();
         setHasBars(!hasBars);
@@ -102,8 +107,18 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
       {/* `data-book-pages`: the screen matrix cannot look into the book, so it asks that nothing lies over this. */}
       <div className="reader-pages" data-book-pages="" ref={box} />
       <TapBands isShown={hint.isShown} />
+      {touched && (
+        <div className="reader-in-hand" data-at={isInLowerHalf(touched) ? "top" : "bottom"}>
+          <SlotParts slot="reader.selection" />
+        </div>
+      )}
     </PageFrame>
   );
+}
+
+/** What can be done with a text stands on the other half of the page, or it would cover the words. */
+function isInLowerHalf(touched: Touched): boolean {
+  return ("text" in touched ? touched.text.down : touched.down) > 0.5;
 }
 
 interface PageFrameProps {
@@ -153,8 +168,19 @@ function PageFrame({
         {book?.title ?? say("title")}
       </h1>
       <div className="reader-middle">
-        {hasBars && <UpperBar book={book} chapterTitle={position?.chapterTitle} onClose={close} />}
+        {hasBars && (
+          <UpperBar
+            book={book}
+            chapterTitle={position?.chapterTitle}
+            onClose={close}
+            onMore={() => {
+              onToggleBars();
+              onOpen("sheet.more");
+            }}
+          />
+        )}
         {children}
+        {!hasBars && <PageSign />}
         {hasBars && lowerBar}
       </div>
       {note}
@@ -171,6 +197,15 @@ function PageFrame({
         }}
       />
     </section>
+  );
+}
+
+/** The small signs that others hang into the corner of the page. The bar above has them as buttons. */
+function PageSign(): ReactNode {
+  return (
+    <div className="reader-sign">
+      <SlotParts slot="reader.sign" />
+    </div>
   );
 }
 

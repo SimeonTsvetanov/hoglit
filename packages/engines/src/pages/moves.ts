@@ -39,7 +39,7 @@ export function createMoves(
   viewer: PieceViewer,
   chapters: NearChapters,
   first: Opening,
-): Omit<OpenPages, "close"> {
+): Pick<OpenPages, "shown" | "turn" | "goTo" | "wear"> {
   const { shown, bring } = createTeller(viewer, chapters, first);
   const turnOnce = async (way: TurnWay): Promise<Result<unknown>> => {
     const now = viewer.where();

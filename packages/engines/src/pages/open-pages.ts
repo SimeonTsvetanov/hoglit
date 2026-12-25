@@ -3,6 +3,7 @@ import type { OpenPages, PagesOptions, Result } from "@app/core/contracts";
 import "../vendor/foliate-js/paginator.js"; // makes the element <foliate-paginator> known
 import type { Paginator } from "../vendor/foliate-js/paginator.js";
 import { findOpening } from "./book-places.ts";
+import { createPieceMarks, describeSelection, type PieceMarks } from "./marks-in-piece.ts";
 import { createMoves, type PieceViewer } from "./moves.ts";
 import { createNearChapters, type NearChapters, type PieceInBook } from "./near-chapters.ts";
 import { createNearPictures, type NearPictures } from "./near-pictures.ts";
@@ -44,16 +45,28 @@ export async function openPages(
 
   const paginator = createPaginator();
   const slide = createPageSlide(paginator, options.slideMs);
-  const viewer = createPieceViewer(options, { paginator, slide }, chapters);
+  const marks = createPieceMarks();
+  const viewer = createPieceViewer(options, { paginator, slide, marks }, chapters);
   const showing = viewer.show(opening.value);
   const moves = createMoves(viewer, chapters, opening.value);
   if (!(await isShownOnPage(showing, paginator))) viewer.close();
+  const { deselect } = viewer;
   const turn: OpenPages["turn"] = async (way) => {
+    deselect(); // because what is selected stays behind on the old page
     const turned = await moves.turn(way);
     slide.settle(); // when nothing has turned: at the end of the book, or after a failure
     return turned;
   };
-  return { ok: true, value: { ...moves, turn, close: viewer.close } };
+  const goTo: OpenPages["goTo"] = (place) => {
+    deselect();
+    return moves.goTo(place);
+  };
+  const seenMarks = (): readonly string[] =>
+    viewer.where() === undefined
+      ? []
+      : marks.seenOn(paginator.page, (box) => paginator.pageAt(box));
+  const value = { ...moves, turn, goTo, mark: marks.set, seenMarks, deselect, close: viewer.close };
+  return { ok: true, value };
 }
 
 /**
@@ -77,25 +90,41 @@ async function isShownOnPage(showing: Promise<void>, paginator: Paginator): Prom
   }
 }
 
+/** What the pieces of a book are shown with. */
+interface PieceParts {
+  readonly paginator: Paginator;
+  readonly slide: PageSlide;
+  readonly marks: PieceMarks;
+}
+
 function createPieceViewer(
-  { host, publication, dress, onTap, onSwipe }: PagesOptions<HTMLElement>,
-  { paginator, slide }: { readonly paginator: Paginator; readonly slide: PageSlide },
+  { host, publication, dress, onSelect, ...hands }: PagesOptions<HTMLElement>,
+  { paginator, slide, marks }: PieceParts,
   chapters: NearChapters,
-): PieceViewer {
+): PieceViewer & Pick<OpenPages, "deselect"> {
   let at: PieceInBook | undefined;
+  let frame: Document | undefined;
   let pictures: NearPictures | undefined;
-  const listenIn = passOnInput({ paginator, host, onTap, onSwipe, slide });
+  const { listenIn, deselect } = passOnInput({
+    ...hands,
+    host,
+    paginator,
+    slide,
+    findMark: marks.findAt,
+    onSelect: (range) => onSelect?.(range && at && describeSelection(at, range, host)),
+  });
   const turner = createPageTurner({
     host,
     paginator,
     dress,
-    onFrame: (frame) => {
-      // A screen reader says it on the way into the frame.
-      frame.defaultView?.frameElement?.setAttribute("aria-label", publication.title);
+    onFrame: (loaded) => {
+      frame = loaded;
+      nameFrame(frame, publication.title);
       slide.begin(frame);
       listenIn(frame);
     },
     onFilled: (elements) => {
+      if (at && frame) marks.enter(at, frame);
       pictures?.release();
       pictures = createNearPictures(publication, elements, turner);
     },
@@ -107,15 +136,10 @@ function createPieceViewer(
     }),
   });
   return {
+    deselect,
     show: async ({ at: next, from }, way) => {
-      const piece = next.pieces[next.piece];
-      if (piece === undefined) {
-        throw new Error(
-          `Chapter ${String(next.chapter)} has no piece ${String(next.piece)}. Count them in \`pieces\`.`,
-        );
-      }
       at = next;
-      await turner.show(piece, from);
+      await turner.show(pieceAt(next), from);
       if (way !== undefined) slide.turned(way);
     },
     turn: async (way) => {
@@ -123,9 +147,7 @@ function createPieceViewer(
       if (hasTurned) slide.turned(way);
       return hasTurned;
     },
-    wear: async (next) => {
-      if (at !== undefined) await turner.wear(next);
-    },
+    wear: async (next) => (at ? turner.wear(next) : undefined),
     where: () => at && { at, letter: turner.letter(), isLastPage: turner.isLastPage() },
     close: () => {
       if (at === undefined) return;
@@ -134,6 +156,19 @@ function createPieceViewer(
       turner.close();
     },
   };
+}
+
+/** A screen reader says it on the way into the frame. */
+function nameFrame(frame: Document, title: string): void {
+  frame.defaultView?.frameElement?.setAttribute("aria-label", title);
+}
+
+function pieceAt({ chapter, piece, pieces }: PieceInBook): PieceInBook["pieces"][number] {
+  const found = pieces[piece];
+  if (found !== undefined) return found;
+  throw new Error(
+    `Chapter ${String(chapter)} has no piece ${String(piece)}. Count them in \`pieces\`.`,
+  );
 }
 
 /**

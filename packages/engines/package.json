@@ -6,6 +6,7 @@
   "exports": {
     "./audiofile": "./src/formats/audiofile/index.ts",
     "./epub": "./src/formats/epub/index.ts",
+    "./marks": "./src/marks/index.ts",
     "./pages": "./src/pages/index.ts",
     "./player": "./src/player/index.ts"
   },

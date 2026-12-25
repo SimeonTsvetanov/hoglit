@@ -32,6 +32,7 @@ const OTHER_BODIES = {
     pick: () => Promise.resolve([]),
     receiveWith: () => () => undefined,
     handOver: () => undefined,
+    save: () => Promise.resolve({ ok: true, value: true } as const),
   },
   media: createWebMedia(),
   storedFiles: createMemoryFiles(),

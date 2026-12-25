@@ -101,10 +101,10 @@ test("a mouse that selects text beyond the page turns nothing", async ({ page })
   expect(await shownWords(page)).toEqual(before);
 });
 
-for (const [far, path] of [
-  ["across the page", ACROSS_THE_PAGE],
-  ["a little to the side", [{ x: 170, y: 400 }]],
-  ["a little down", [{ x: 150, y: 420 }]],
+for (const [far, path, answer] of [
+  ["across the page", ACROSS_THE_PAGE, "nothing is selected"],
+  ["a little to the side", [{ x: 170, y: 400 }], "nothing is selected"],
+  ["a little down", [{ x: 150, y: 420 }], `tap ${(300 / 412).toFixed(2)}`],
 ] as const) {
   test(`a mouse that is dragged ${far} over a frame that hears nothing is no tap`, async ({
     page,
@@ -112,10 +112,13 @@ for (const [far, path] of [
     const before = await open(page, true);
     const { release } = await dragMouse(page, path);
     await release();
-    await page.mouse.click(300, 400); // so that a tap told too late would stand before this one
-    await expect
-      .poll(() => page.evaluate(() => window.bookPages.heard))
-      .toEqual([`tap ${(300 / 412).toFixed(2)}`]);
+    // What was selected on the way is put down by this click. Where nothing was, it is a tap, and one told too late would
+    // stand before it.
+    await page.mouse.click(300, 400);
+    const heard = () => page.evaluate(() => window.bookPages.heard);
+    await expect.poll(async () => (await heard()).at(-1)).toBe(answer);
+    const taps = (await heard()).filter((what) => what.startsWith("tap"));
+    expect(taps).toEqual(answer.startsWith("tap") ? [answer] : []);
     expect(await shownWords(page)).toEqual(before);
   });
 }

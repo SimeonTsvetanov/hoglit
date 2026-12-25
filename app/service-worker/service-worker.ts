@@ -21,6 +21,8 @@ interface HashedFile {
 interface LaterPart {
   readonly name: string;
   readonly id: string;
+  /** Whether it is kept as soon as the app stands, also when nobody has used it yet. */
+  readonly isForEverybody: boolean;
   readonly files: readonly HashedFile[];
 }
 
@@ -36,7 +38,7 @@ declare const STORE_PREFIX: string;
 declare const BUILD_ID: string;
 /** What the app and this worker tell each other: app/src/version-messages.ts says what each word means. */
 declare const VERSION_MESSAGES: Readonly<
-  Record<"useNewVersion" | "loadAgain" | "keepUsed", string>
+  Record<"useNewVersion" | "loadAgain" | "keepUsed" | "keepForEverybody", string>
 >;
 /** Where a shared file comes in and waits for the app: app/src/shared-files.ts. */
 declare const SHARED_FILES: Readonly<Record<"address" | "field" | "store" | "failed", string>>;
@@ -250,6 +252,11 @@ async function keepUsed(addresses: readonly string[]): Promise<void> {
   await Promise.all([...used].map(keepPart));
 }
 
+/** Keeps what everybody needs behind the first screen. A page asks at every start, so one that did not come is tried again. */
+async function keepForEverybody(): Promise<void> {
+  await Promise.all(LATER_PARTS.filter((part) => part.isForEverybody).map(keepPart));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(keepVersion());
 });
@@ -263,6 +270,7 @@ self.addEventListener("message", (event) => {
   const said = event.data as unknown;
   const [word, ...rest] = (Array.isArray(said) ? said : [said]) as readonly unknown[];
   if (word === VERSION_MESSAGES.useNewVersion) event.waitUntil(self.skipWaiting());
+  if (word === VERSION_MESSAGES.keepForEverybody) event.waitUntil(keepForEverybody());
   if (word === VERSION_MESSAGES.keepUsed) event.waitUntil(keepUsed(rest.map(String)));
 });
 

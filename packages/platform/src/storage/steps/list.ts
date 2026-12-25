@@ -24,6 +24,7 @@ import { rewardsStep } from "./022-rewards.ts";
 import { roomThingsStep } from "./023-room-things.ts";
 import { openedFindsStep } from "./024-opened-finds.ts";
 import { outfitStep } from "./025-outfit.ts";
+import { notesStep } from "./026-notes.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -50,4 +51,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   roomThingsStep,
   openedFindsStep,
   outfitStep,
+  notesStep,
 ];

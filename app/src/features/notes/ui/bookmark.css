@@ -1,0 +1,25 @@
+/* The ribbon of a bookmark: in the bar, and on the page (bookmark-button.tsx, bookmark-ribbon.tsx). */
+@layer components {
+  .notes-bookmark[data-is-set="true"] > .icon,
+  .notes-ribbon > .icon {
+    fill: currentcolor;
+  }
+
+  .notes-ribbon {
+    display: block;
+    /* It hangs over the upper edge, on the margin above the text. */
+    margin-block-start: -4px;
+    color: var(--look-soft-on-paper);
+
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.625rem;
+    }
+  }
+
+  .notes-bookmark-failure {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: var(--space-3);
+  }
+}

@@ -1,5 +1,11 @@
 // Files as they reach the app: the reader picks them, drops them on the window, or another app hands them over.
-import { type BookFile, definePort, type Failure, type Port } from "@app/core/contracts";
+import {
+  type BookFile,
+  definePort,
+  type Failure,
+  type Port,
+  type Result,
+} from "@app/core/contracts";
 
 /**
  * A file that was handed to the app. It is a `BookFile`, so its bytes stay on the disk until somebody reads a part of them.
@@ -44,6 +50,14 @@ export interface Delivery {
   readonly done?: (() => void) | undefined;
 }
 
+/** A file of the app that the reader wants to have elsewhere. */
+export interface OutgoingFile {
+  /** The name that is suggested, with its ending. */
+  readonly name: string;
+  /** Its type says what it is, such as `text/markdown`. */
+  readonly content: Blob;
+}
+
 /** The part of the app that takes what the reader did not pick in the file window. */
 export interface FileReceiver {
   /** Gets each delivery. */
@@ -53,7 +67,7 @@ export interface FileReceiver {
 }
 
 /**
- * Brings files into the app. It sends nothing anywhere and keeps nothing: that is the work of `shell.import`. Every body
+ * Brings files into the app, and lets one out to where the reader wants it. It sends nothing anywhere and keeps nothing: that is the work of `shell.import`. Every body
  * keeps the promises of the kit, `test/kit.ts`.
  *
  * @example
@@ -83,6 +97,18 @@ export interface FilesPort {
   readonly receiveWith: (receiver: FileReceiver) => () => void;
   /** Gives what was picked or found on one screen to the receiver, which may be another one. */
   readonly handOver: (given: Omit<Delivery, "way">) => void;
+  /**
+   * Saves a file where the reader wants it. Call it directly in the handler of a tap, as `pick`.
+   *
+   * @returns Whether it was saved: `false` when the reader has closed the window that asks for the place. A browser asks nothing and
+   * puts it among the downloads. `FILE_NOT_SAVED` when the device is full or the place is gone.
+   */
+  readonly save: (file: OutgoingFile) => Promise<Result<boolean>>;
+  /**
+   * Hands a few words to another app, which the reader chooses in a window of the system. Call it directly in the handler of a
+   * tap. Missing where the device has no such window.
+   */
+  readonly shareText?: (text: string) => Promise<void>;
   /** The folder for books. Missing where the app cannot have one: a browser lets no page read a folder for good. */
   readonly folder?: BookFolder | undefined;
 }

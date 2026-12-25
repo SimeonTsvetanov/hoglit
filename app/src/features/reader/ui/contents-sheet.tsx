@@ -3,10 +3,11 @@ import type { ContentsEntry, Outline } from "@app/core/contracts";
 import { findEntryAt, measureEntries } from "@app/core/sessions";
 import { type ReactNode, type Ref, useEffect, useMemo, useRef } from "react";
 import { closeScreen, type PartProps, Sheet, useBookId } from "../../../shell/layers/index.ts";
+import { type OpenBook, useOpenBook } from "../../../shell/reading/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { toMinutes } from "../describe-position.ts";
 import { type NestedEntry, nestEntries } from "../nest-entries.ts";
-import { type OpenPage, useOpenPage } from "../open-page.ts";
+import { placeOfEntry } from "../place-of-entry.ts";
 import { useBook } from "../use-book.ts";
 import { readerWords } from "../words.ts";
 import "./contents-sheet.css";
@@ -15,7 +16,7 @@ import "./contents-sheet.css";
 export function ContentsSheet({ context }: PartProps): ReactNode {
   const say = useWords(readerWords);
   const bookId = useBookId();
-  const page = useOpenPage(bookId);
+  const page = useOpenBook(bookId);
   const current = useRef<HTMLButtonElement>(null);
   const hasPage = page !== undefined;
   useEffect(() => {
@@ -35,7 +36,7 @@ export function ContentsSheet({ context }: PartProps): ReactNode {
 
 interface ChaptersProps extends PartProps {
   readonly bookId: string;
-  readonly page: OpenPage;
+  readonly page: OpenBook;
   /** For the entry that is being read. */
   readonly current: Ref<HTMLButtonElement>;
 }
@@ -66,7 +67,7 @@ function Chapters({ context, bookId, page, current }: ChaptersProps): ReactNode 
           },
           onChoose: (entry) => {
             closeScreen("sheet.contents");
-            goTo(entry);
+            goTo(placeOfEntry(outline, entry, shown.place.countingRule));
           },
         }}
       />

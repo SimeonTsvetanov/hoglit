@@ -1,0 +1,47 @@
+{
+  "note": [
+    {
+      "id": "0c0f6d0e-6a5c-4f0e-9f62-1f3f0c1f7a11",
+      "version": 26,
+      "bookId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "editionId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "what": "highlight",
+      "from": {
+        "chapter": 2,
+        "charactersBefore": 120,
+        "countingRule": 1,
+        "around": { "before": "that ", "after": "I went to the woods" },
+        "progress": 0.01
+      },
+      "to": {
+        "chapter": 2,
+        "charactersBefore": 139,
+        "countingRule": 1,
+        "around": { "before": "I went to the woods", "after": " because" },
+        "progress": 0.012
+      },
+      "quote": "I went to the woods",
+      "colour": "yellow",
+      "text": "Why?",
+      "madeAt": 1798138800000,
+      "changedAt": 1798138860000
+    },
+    {
+      "id": "7be1f7a4-2d0e-4b7f-8a53-52d1f2f8c0de",
+      "version": 26,
+      "bookId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "editionId": "abead1bd9358b9092ca821a50560daa27137ad5c69a6a41a5d22f3dca1969657",
+      "what": "bookmark",
+      "from": {
+        "chapter": 3,
+        "charactersBefore": 0,
+        "countingRule": 1,
+        "around": { "before": "", "after": "Reading" },
+        "progress": 0
+      },
+      "quote": "Reading",
+      "madeAt": 1798138900000,
+      "changedAt": 1798138900000
+    }
+  ]
+}

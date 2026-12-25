@@ -1,10 +1,12 @@
 // The body for the Android app. Its window is a page, and what another app shares or opens comes from Kotlin.
 import { createBookFolder, type FolderBridge } from "./android-folder.ts";
+import { createAndroidSave, createAndroidShare, type SaveBridge } from "./android-save.ts";
 import { type FilesBridge, takeHandedOver } from "./android-handed-over.ts";
 import { createPageFiles } from "./page-files.ts";
 import type { FilesPort } from "./port.ts";
 
 export type { FolderBridge } from "./android-folder.ts";
+export type { SaveBridge } from "./android-save.ts";
 export type { FilesBridge } from "./android-handed-over.ts";
 export { openPlace } from "./file-at-place.ts";
 
@@ -13,8 +15,13 @@ export { openPlace } from "./file-at-place.ts";
  *
  * @param bridge - `window.Capacitor`, which is there before the first script of the page.
  */
-export function createAndroidFiles(bridge: FilesBridge & FolderBridge): FilesPort {
+export function createAndroidFiles(bridge: FilesBridge & FolderBridge & SaveBridge): FilesPort {
   const { port, deliver } = createPageFiles();
   takeHandedOver(bridge, deliver);
-  return { ...port, folder: createBookFolder(bridge) };
+  return {
+    ...port,
+    save: createAndroidSave(bridge),
+    shareText: createAndroidShare(bridge),
+    folder: createBookFolder(bridge),
+  };
 }

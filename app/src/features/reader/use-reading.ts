@@ -12,7 +12,7 @@ import type { Spread } from "../../shell/layers/index.ts";
 import { pageColourFor, type ShownColour } from "../../shell/look/index.ts";
 import { type DressedReading, readInDress } from "./read-in-dress.ts";
 import type { ReadingView } from "./reading.ts";
-import { tellOpenPage } from "./tell-open-page.ts";
+import { tellOpenBook } from "./tell-open-book.ts";
 
 /** What the component draws, and the element that it gives to the pages. */
 interface ReadingInUse {
@@ -36,7 +36,7 @@ interface UseReadingOptions {
 
 /**
  * Opens a book when the component is drawn and closes it with the component. For another try, draw it under another key.
- * Which page is open, `useOpenPage` tells.
+ * Which page is open, `useOpenBook` tells.
  */
 export function useReading(
   context: ModuleContext,
@@ -52,11 +52,22 @@ export function useReading(
   });
   useEffect(() => {
     if (box.current === null) return;
-    const teller = tellOpenPage(context, bookId, (to) => reading.jump(to));
+    const teller = tellOpenBook(context, bookId, {
+      jump: (to) => reading.jump(to),
+      mark: (marks) => {
+        reading.mark(marks);
+      },
+      seenMarks: () => reading.seenMarks(),
+      deselect: () => {
+        reading.deselect();
+      },
+    });
     const reading = readInDress(context, bookId, box.current, {
       onView: setView,
       onPageColour: setPageColour,
       onShown: teller.onShown,
+      onSelect: teller.onSelect,
+      onMark: teller.onMark,
       onTouch: (where) => {
         tellTouch(where);
       },

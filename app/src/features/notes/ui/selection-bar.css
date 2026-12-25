@@ -1,0 +1,64 @@
+/* The plate with what can be done with a text (selection-bar.tsx, copy-button.tsx). */
+@layer components {
+  .notes-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1) var(--space-3);
+    box-sizing: border-box;
+    max-block-size: 45cqb;
+    overflow: hidden auto;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 1.5rem;
+    background: var(--look-panel);
+    box-shadow: var(--look-shadow-cover);
+    color: var(--look-ink);
+  }
+
+  .notes-bar-text {
+    flex: 1 1 100%;
+    margin: var(--space-1) var(--space-2) 0;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .notes-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .notes-action {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-inline-size: 3.75rem;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: none;
+    color: var(--look-ink);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+    &:active {
+      opacity: 0.6;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+  }
+}

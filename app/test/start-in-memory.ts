@@ -24,6 +24,7 @@ export function startInMemory({
       pick: () => Promise.resolve([]),
       receiveWith: () => () => undefined,
       handOver: () => undefined,
+      save: () => Promise.resolve({ ok: true, value: true }),
     },
     media: createWebMedia(),
     window: {

@@ -54,6 +54,7 @@ function createParts(device: Device): BodyParts {
       });
     },
     receiveWith: receivers.add,
+    save: () => Promise.resolve({ ok: true, value: true }),
     handOver: ({ files }) => {
       receivers.deliver({ way: "pick", files, refused: [] });
     },
@@ -81,14 +82,17 @@ function createParts(device: Device): BodyParts {
 export function createMadeUpFiles(breakIt: BreakBody = () => ({})): FilesBench {
   const device: Device = { answer: undefined, hasLostFiles: false };
   const right = createParts(device);
-  const { pick, receiveWith, handOver, onOver, onLeave, onDrop } = { ...right, ...breakIt(right) };
+  const { pick, receiveWith, handOver, save, onOver, onLeave, onDrop } = {
+    ...right,
+    ...breakIt(right),
+  };
   const act = <Value>(happen: () => Value): Promise<Value> => Promise.resolve(happen());
   const holdTwice = (): void => {
     onOver();
     onOver();
   };
   return {
-    body: { pick, receiveWith, handOver },
+    body: { pick, receiveWith, handOver, save },
     tap: act,
     choose: (files) =>
       act(() => {

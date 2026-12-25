@@ -168,6 +168,7 @@ describe("message", () => {
       useNewVersion: "use-new-version",
       loadAgain: "load-again",
       keepUsed: "keep-used",
+      keepForEverybody: "keep-for-everybody",
     });
   });
 

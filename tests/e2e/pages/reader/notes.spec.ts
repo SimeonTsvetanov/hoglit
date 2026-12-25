@@ -1,0 +1,149 @@
+// What a reader marks and writes in a book: it is there after the app was closed, it stays on its words when the letters grow
+// (AC-31), and it leaves the app as a file when the reader wants it (AC-34).
+import type { Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import {
+  readerOf,
+  readShownWords,
+  tapAt,
+  turnPage,
+  waitOutDoubleTap,
+} from "../../support/open-book.ts";
+import { expect, test } from "../../support/test.ts";
+import { openBook, openShelfWithBook, TITLE, waitForPage } from "./open-book.ts";
+
+const bookFrame = (page: Page) => {
+  const frame = page.frames().find((one) => one.url() === "about:srcdoc");
+  if (frame === undefined) throw new Error("No book is open.");
+  return frame;
+};
+/** The words on a colour. */
+const marked = (page: Page): Promise<string> =>
+  page.evaluate(() => window.readerPage.markedWords());
+const barOf = (page: Page, name: "Selected words" | "Highlight") =>
+  readerOf(page).getByRole("group", { name });
+
+/** Opens the bars above and below the page. */
+const openBars = (page: Page): Promise<void> => tapAt(page, 0.5);
+
+/** Selects the word in the middle of the page with two clicks, and returns it. */
+async function selectWord(page: Page): Promise<string> {
+  const box = await readerOf(page).locator("[data-book-pages]").boundingBox();
+  if (box === null) throw new Error("No book is open.");
+  await page.mouse.dblclick(box.x + box.width * 0.45, box.y + box.height * 0.4);
+  await expect(barOf(page, "Selected words")).toBeVisible();
+  const word = await bookFrame(page).evaluate(() => getSelection()?.toString() ?? "");
+  expect(word.trim()).toMatch(/^[\p{L}’'-]+$/u);
+  return word.trim();
+}
+
+/** Taps the first word that is marked. */
+async function tapMark(page: Page): Promise<void> {
+  await expect.poll(() => marked(page)).not.toBe("");
+  const at = await page.evaluate(() => window.readerPage.markedPoint());
+  if (at === undefined) throw new Error("Nothing is marked.");
+  await waitOutDoubleTap(page);
+  await page.mouse.click(at.x, at.y);
+  await expect(barOf(page, "Highlight")).toBeVisible();
+}
+
+/** Opens a row of the sheet behind the three dots. */
+async function openFromMore(page: Page, name: string): Promise<void> {
+  await openBars(page);
+  await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
+  await page.locator('[data-screen="sheet.more"]').getByRole("button", { name }).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await openShelfWithBook(page);
+  await openBook(page);
+  await turnPage(page);
+});
+
+test("a highlight is there after a new start, and on the same word when the letters grow", async ({
+  page,
+}) => {
+  const word = await selectWord(page);
+  const bar = barOf(page, "Selected words");
+  await bar.getByRole("button", { name: "Green" }).click();
+  await expect(bar).toBeHidden();
+  await expect.poll(() => marked(page)).toBe(word);
+  const before = await readShownWords(page);
+  expect(before).toContain(word);
+
+  await page.reload();
+  await waitForPage(page);
+  await expect.poll(() => marked(page)).toBe(word);
+
+  await openBars(page);
+  await readerOf(page).getByRole("button", { name: "Text", exact: true }).click();
+  const text = page.locator('[data-screen="sheet.text"]');
+  await text.getByRole("button", { name: "Larger letters" }).first().click();
+  await text.getByRole("button", { name: "Close", exact: true }).click();
+  await expect.poll(() => marked(page)).toBe(word);
+});
+
+test("a tap on a highlight opens it: a note to it is kept, and it can go and come back", async ({
+  page,
+}) => {
+  const word = await selectWord(page);
+  await barOf(page, "Selected words").getByRole("button", { name: "Yellow" }).click();
+  await tapMark(page);
+  const bar = barOf(page, "Highlight");
+  await bar.getByRole("button", { name: "Note" }).click();
+  const sheet = page.locator('[data-screen="sheet.note"]');
+  await sheet.getByLabel("Your note").fill("Look this up.");
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toHaveCount(0);
+
+  await tapMark(page);
+  await expect(bar).toContainText("Look this up.");
+  await bar.getByRole("button", { name: "Remove" }).click();
+  await expect.poll(() => marked(page)).toBe("");
+  await readerOf(page).getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => marked(page)).toBe(word);
+  await expect(bar).toContainText("Look this up.");
+});
+
+test("the ribbon marks the page, and the list of the book leads back to it", async ({ page }) => {
+  const reader = readerOf(page);
+  const there = await readShownWords(page);
+  await openBars(page);
+  await reader.getByRole("button", { name: "Add a bookmark" }).click();
+  await expect(reader.getByRole("button", { name: "Remove the bookmark" })).toBeVisible();
+  await waitOutDoubleTap(page);
+  await openBars(page); // closes them
+  await expect(reader.getByRole("img", { name: "Bookmark" })).toBeVisible();
+  await waitOutDoubleTap(page);
+  await turnPage(page);
+  await expect(reader.getByRole("img", { name: "Bookmark" })).toHaveCount(0);
+
+  await openFromMore(page, "Notes and bookmarks");
+  const list = page.locator('[data-screen="sheet.notes"]');
+  await list
+    .getByRole("button", { name: /Bookmark/ })
+    .first()
+    .click();
+  await expect(list).toHaveCount(0);
+  await expect.poll(() => readShownWords(page)).toBe(there);
+  await expect(reader.getByRole("img", { name: "Bookmark" })).toBeVisible();
+});
+
+test("all notes stand in one list, and go into a file", async ({ page }) => {
+  const word = await selectWord(page);
+  await barOf(page, "Selected words").getByRole("button", { name: "Pink" }).click();
+  await expect.poll(() => marked(page)).toBe(word);
+  await page.goto("/reader/#main.notes");
+  const notes = page.locator('[data-screen="main.notes"]');
+  await expect(notes.getByRole("heading", { name: TITLE })).toBeVisible();
+  await expect(notes).toContainText(word);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    notes.getByRole("button", { name: "Save to a file" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("Hoglit notes.md");
+  const text = await readFile(await download.path(), "utf8");
+  expect(text).toContain(TITLE);
+  expect(text).toContain(word);
+  await expect(notes.getByRole("status").filter({ hasText: "saved" })).toBeVisible();
+});

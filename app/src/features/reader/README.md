@@ -25,7 +25,7 @@ None: a reader cannot be without it. When the engine of a book is off, the scree
 ## How to extend it
 The way of a book: `open-for-reading.ts` opens the pages, `read-open-book.ts` turns them, `keep-place.ts` writes the place,
 `record-session.ts` sends the ends, `reading.ts` holds it from first to last, `read-in-dress.ts` dresses it, `ui/` draws it.
-**A sheet over the page** asks `useOpenPage` (`open-page.ts`) where the reader is, and goes to a place with its `goTo`: Back then
+**A sheet over the page** asks `useOpenBook` (`shell.reading`) where the reader is, and goes to a place with its `goTo`: Back then
 returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch** calls
 `touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`. **Keys:** `use-turn-keys.ts`. **Two pages:** `spread.ts`, chosen in `ui/wide-rows.tsx`; off the hinge: `[data-hinge]`.
 **How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**

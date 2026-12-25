@@ -25,6 +25,14 @@ export function letterAt(body: Element, offset: number): Range | undefined {
   return undefined;
 }
 
+/** Returns the letters from one offset to another, or nothing when the text has none there. */
+export function rangeBetween(body: Element, start: number, end: number): Range | undefined {
+  const [first, last] = [letterAt(body, start), letterAt(body, end - 1)];
+  if (first === undefined || last === undefined) return undefined;
+  first.setEnd(last.endContainer, last.endOffset);
+  return first;
+}
+
 /** Returns how many characters stand before the beginning of a range. */
 export function offsetOf(body: Element, { startContainer, startOffset }: Range): number {
   const before = body.ownerDocument.createRange();
@@ -33,7 +41,12 @@ export function offsetOf(body: Element, { startContainer, startOffset }: Range):
   return before.toString().length;
 }
 
-/** Returns the first box of a text that can be seen: a browser also gives empty ones, at the end of the line before. */
+/** Returns the boxes of a text that can be seen: a browser also gives empty ones, at the end of the line before. */
+export function boxesOf(text: Range): readonly DOMRect[] {
+  return [...text.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
+}
+
+/** Returns the first box of a text that can be seen. */
 export function firstBox(text: Range): DOMRect | undefined {
-  return [...text.getClientRects()].find(({ width, height }) => width > 0 && height > 0);
+  return boxesOf(text)[0];
 }

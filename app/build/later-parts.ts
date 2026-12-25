@@ -13,11 +13,17 @@ export interface LaterPart {
   readonly name: string;
   /** Fits the address of each file of the part, such as `/assets/lora-latin-wght-normal-BLnX8fkT.woff2`. */
   readonly files: RegExp;
+  /**
+   * Whether everybody needs it, only not for the first screen. The device then keeps it as soon as the app stands, without
+   * waiting for a first use: the first visit stays light, and a minute later the part opens without a connection too.
+   */
+  readonly isForEverybody?: boolean;
 }
 
 /** A part with the files that the build has made for it. */
 export interface FilledPart {
   readonly name: string;
+  readonly isForEverybody: boolean;
   readonly files: readonly BuiltFile[];
 }
 
@@ -72,6 +78,7 @@ export function divideFiles(
     later: parts
       .map((part) => ({
         name: part.name,
+        isForEverybody: part.isForEverybody ?? false,
         files: files.filter(({ address }) => fits(address, part)),
       }))
       .filter((part) => part.files.length > 0),
@@ -132,7 +139,7 @@ function findSharedFile({ address }: BuiltFile, parts: readonly LaterPart[]): st
 
 /**
  * Finds a script or a page that needs something of a later part at once: a script what it does not import with
- * `import("…")`, a page its scripts and styles. Without a connection the browser would refuse such a script, and with it
+ * `import("…")`, a page its scripts and styles. Only a later part may need what comes for everybody. Without a connection the browser would refuse such a script, and with it
  * perhaps the whole app, and show such a page without its look.
  */
 function findCutImport(
@@ -144,7 +151,10 @@ function findCutImport(
   for (const file of Object.values(bundle)) {
     for (const address of listNeeded(file)) {
       const part = partOf(address);
-      if (part === undefined || part === partOf(addressOf(file.fileName))) continue;
+      const own = partOf(addressOf(file.fileName));
+      if (part === undefined || part === own) continue;
+      // Whoever uses a part gets both files at that moment, and the worker keeps both.
+      if (own !== undefined && part.isForEverybody === true) continue;
       return (
         `${file.fileName} cannot do without ${address}, which is kept only with the part "${part.name}". ` +
         'Import that part with `import("…")` where it is used, or keep the file at the first visit.'

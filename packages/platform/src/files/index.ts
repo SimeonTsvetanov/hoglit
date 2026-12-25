@@ -9,5 +9,6 @@ export type {
   FileReceiver,
   FilesPort,
   GivenFile,
+  OutgoingFile,
   RefusedItem,
 } from "./port.ts";

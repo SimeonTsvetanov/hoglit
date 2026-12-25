@@ -4,6 +4,7 @@ import type { Locator } from "../locator.ts";
 import type { OpenPages, PageDress, PagesShown } from "../page-renderer.ts";
 import type { Publication } from "../publication.ts";
 import type { Result } from "../result.ts";
+import { createSlateMarks, type MarkedPage, type MarkSteps, SOUND_MARKS } from "./made-up-marks.ts";
 import { ESCAPE_HOST, ESCAPE_MESSAGE, type RendererBench } from "./renderer-bench.ts";
 
 /** The page that is written on the slate: the host of this renderer. */
@@ -15,7 +16,7 @@ interface SlatePage {
 }
 
 /** The steps of the made-up renderer. Each of them can be replaced by a wrong one. */
-interface Steps {
+interface Steps extends MarkSteps {
   /** Chooses the chapter to show. */
   readonly choose: (chapter: number | undefined) => number;
   /** Takes out of a chapter what may not be shown. */
@@ -69,14 +70,16 @@ const SOUND: Steps = {
   tellFailure: (failure) => failure,
   leftAfterFailedMove: (old) => old,
   isPatient: true,
+  ...SOUND_MARKS,
 };
 
 /** Creates a bench on which every promise of the kit holds or, with a wrong step, not. */
 export function createSlateBench(own: Partial<Steps> = {}): RendererBench {
   const steps = { ...SOUND, ...own };
   const slate: Slate = { text: "", lookAgain: () => undefined };
+  const marks = createSlateMarks(steps);
   return {
-    open: async ({ publication, place, dress }) => {
+    open: async ({ publication, place, dress, onSelect }) => {
       const chapter = steps.choose(place?.chapter);
       const pages = await readPages(publication, chapter, steps);
       if (!pages.ok) {
@@ -85,7 +88,9 @@ export function createSlateBench(own: Partial<Steps> = {}): RendererBench {
       }
       const found = place === undefined ? 0 : steps.find(pages.value, place);
       const page = steps.openIn(found, dress);
-      const moves = createMoves(publication, { chapter, pages: pages.value, page }, slate, steps);
+      const first = { chapter, pages: pages.value, page };
+      const { where, ...moves } = createMoves(publication, first, slate, steps);
+      const { mark, seenMarks, deselect } = marks.open(() => slatePage(where()), onSelect);
       let isOpen = true;
       const close = (): void => {
         if (!isOpen) {
@@ -96,9 +101,11 @@ export function createSlateBench(own: Partial<Steps> = {}): RendererBench {
         slate.text = steps.leftAfterClose;
         steps.touchBook(publication);
       };
-      return { ok: true, value: { ...moves, close } };
+      return { ok: true, value: { ...moves, mark, seenMarks, deselect, close } };
     },
     read: () => withoutTags(slate.text),
+    readMarked: marks.readMarked,
+    select: marks.select,
     resize: () => {
       slate.lookAgain();
       return Promise.resolve();
@@ -130,11 +137,25 @@ function findPage(pages: readonly string[], { around, progress }: Locator): numb
   return texts.findIndex((page) => (end += page.length) > offset);
 }
 
-/** Tells the place of the letter with which a page begins, or of one some letters `later`. */
-function placeOf({ chapter, pages, page }: SlatePage, later: number): Locator {
+/** Returns the text of a page and of its chapter, as made-up-marks.ts needs it. */
+function slatePage({ chapter, pages, page }: SlatePage): MarkedPage {
   const texts = pages.map(withoutTags);
   const text = texts.join("");
-  const offset = texts.slice(0, page).join("").length + later;
+  const start = texts.slice(0, page).join("").length;
+  const end = start + (texts[page] ?? "").length;
+  return { chapter, text, start, end, placeOf: (offset) => placeIn({ chapter, text }, offset) };
+}
+
+/** Tells the place of the letter with which a page begins, or of one some letters `later`. */
+function placeOf(at: SlatePage, later: number): Locator {
+  const { start, placeOf: place } = slatePage(at);
+  return place(start + later);
+}
+
+function placeIn(
+  { chapter, text }: { readonly chapter: number; readonly text: string },
+  offset: number,
+): Locator {
   return {
     chapter,
     charactersBefore: offset,
@@ -165,7 +186,7 @@ function createMoves(
   first: SlatePage,
   slate: Slate,
   steps: Steps,
-): Omit<OpenPages, "close"> {
+): Pick<OpenPages, "shown" | "turn" | "goTo" | "wear"> & { readonly where: () => SlatePage } {
   let at = first;
   const shown = (): PagesShown => ({
     place: placeOf(at, steps.tellsLater),
@@ -204,6 +225,7 @@ function createMoves(
     return moved;
   };
   return {
+    where: () => at,
     shown,
     turn: (to) => inOrder(() => turnOnce(to === "forward" ? 1 : -1)),
     goTo: (place) => inOrder(() => enter(place.chapter, (pages) => steps.find(pages, place))),

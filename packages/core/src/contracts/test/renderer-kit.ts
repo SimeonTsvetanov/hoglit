@@ -2,6 +2,7 @@
 import type { KitCheck } from "../kit.ts";
 import type { ChapterDocument } from "../publication.ts";
 import { assertEqual, assertFails, valueOf } from "./assertions.ts";
+import { MARK_PROMISES } from "./mark-promises.ts";
 import { PLACE_PROMISES } from "./place-promises.ts";
 import {
   beginningOf,
@@ -58,7 +59,7 @@ function checkShown({ read }: RendererBench, chapter: 0 | 1): void {
  * Everything a renderer promises.
  *
  * @example
- * it.each(RENDERER_KIT)("$promise", ({ run }) => run({ open, read, resize, isEmpty, listEscapes }));
+ * it.each(RENDERER_KIT)("$promise", ({ run }) => run(bench));
  */
 export const RENDERER_KIT: readonly KitCheck<RendererBench>[] = [
   {
@@ -107,4 +108,5 @@ export const RENDERER_KIT: readonly KitCheck<RendererBench>[] = [
   },
   ...TURNING_PROMISES,
   ...PLACE_PROMISES,
+  ...MARK_PROMISES,
 ];

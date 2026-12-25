@@ -193,7 +193,7 @@ builds.
 | `licence-texts.ts` | writes `third-party-licenses.txt`: each outside package in the app with version, licence and full text ("CI", **Licence texts**) | a package in the app names no licence or brings no text of it |
 | `not-kept-note.ts` | adds the not-kept note, the page that stands in for one which is not on the device yet: `PAGE_NOT_KEPT` in every language, a link that tries again and one to the app | a text is missing |
 | `later-parts.ts` | `keepLater` names files that are kept only when they are first used: "Kept when first used" below | — |
-| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 375 KB (gzip), or all later parts more than 1,100; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
+| `offline.ts` | builds the service worker with the lists of the files it keeps and their SHA-256; what only a sleeping module loads (`sleeping-parts.ts`) is not among them | the files of the first visit weigh more than 375 KB (gzip), all later parts more than 1,100, or those for everybody more than 100; a later part has the name of another, fits no file or shares one, or a script or page outside of it cannot do without it |
 
 **The service worker** (`app/service-worker/`) keeps the app at the first visit, screens never opened and both languages
 too, but not the parts of a module that sleeps and not the later parts. It stands behind three rules. A version is kept

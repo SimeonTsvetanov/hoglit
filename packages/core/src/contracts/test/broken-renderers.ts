@@ -24,6 +24,10 @@ const SURVIVES =
   "begins with the same sentence in every size, font and window, and when it is opened there anew";
 const TELLS = "tells after each turn the beginning of the sentence with which the page begins";
 const JUMPS = "goes to a place in another chapter, and stays where it is when that cannot be read";
+const MARKS =
+  "marks exactly the text that was selected, in every size, and leaves out what is gone";
+const ENDS_SELECTION = "tells when nothing is selected any more";
+const SEES = "names the marks that can be seen on the pages, and no other";
 const CLOSES = "empties its host when it is closed, also twice, and leaves the book open";
 
 /** The renderers that the kit has to catch. */
@@ -36,7 +40,7 @@ export const BROKEN_RENDERERS: readonly BrokenRenderer[] = [
   {
     fault: "is safe because it shows nothing",
     bench: createSlateBench({ clean: () => "" }),
-    breaks: [SAFE, CHOOSES, FORWARD, GOES_ON, TELLS, JUMPS],
+    breaks: [SAFE, CHOOSES, FORWARD, GOES_ON, TELLS, JUMPS, MARKS, SEES],
   },
   {
     fault: "always begins at the beginning",
@@ -109,7 +113,7 @@ export const BROKEN_RENDERERS: readonly BrokenRenderer[] = [
   {
     fault: "goes on to the next page in a new dress",
     bench: createSlateBench({ layOutAnew: { dress: (page) => page + 1, window: (page) => page } }),
-    breaks: [SURVIVES],
+    breaks: [SURVIVES, MARKS],
   },
   {
     fault: "goes back to the beginning of the chapter in a new window",
@@ -130,5 +134,25 @@ export const BROKEN_RENDERERS: readonly BrokenRenderer[] = [
     fault: "tells a place in the middle of a sentence",
     bench: createSlateBench({ tellsLater: 5 }),
     breaks: [SURVIVES, TELLS, JUMPS],
+  },
+  {
+    fault: "marks one letter more than was selected",
+    bench: createSlateBench({ marksTo: (end) => end + 1 }),
+    breaks: [MARKS],
+  },
+  {
+    fault: "marks a text that nobody has selected when the words are gone",
+    bench: createSlateBench({ marksGoneWords: true }),
+    breaks: [MARKS],
+  },
+  {
+    fault: "keeps silent about the end of a selection",
+    bench: createSlateBench({ tellsEnd: false }),
+    breaks: [ENDS_SELECTION],
+  },
+  {
+    fault: "names every mark on every page",
+    bench: createSlateBench({ seesAll: true }),
+    breaks: [SEES],
   },
 ];

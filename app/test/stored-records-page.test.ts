@@ -11,6 +11,7 @@ import {
   ROOM_THING,
 } from "@app/core/companion";
 import { EVENTS } from "@app/core/contracts";
+import { NOTE } from "@app/core/notes";
 import {
   BOOK,
   EDITION,
@@ -57,11 +58,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists twenty-two states and two facts, the session and the fact", () => {
+  it("lists twenty-three states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Twenty-four kinds: twenty-two states and two facts.");
-    expect(keptAs).toHaveLength(24);
+    expect(page).toContain("Twenty-five kinds: twenty-three states and two facts.");
+    expect(keptAs).toHaveLength(25);
     expect(facts).toEqual(["session", "fact"]);
   });
 
@@ -112,6 +113,7 @@ const CHECKED_KINDS = [
   REWARD,
   OPENED_FINDS,
   OUTFIT,
+  NOTE,
   ROOM_THING,
   READING_SETTINGS,
   PLAYBACK_SPEED,

@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty-four kinds: twenty-two states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-five kinds: twenty-three states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -52,6 +52,7 @@ the storage step.
 | `roomThing` | state | the permanent code of the gift, so it is unwrapped once; or `reward-` and that of the reward | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
 | `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
 | `outfit` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader opens the wardrobe or dresses the hedgehog |
+| `note` | state | a random id | `core.notes`, wave 3 | `feature.notes` when the reader marks a place or a text, writes to it or removes it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
@@ -513,6 +514,30 @@ when the history is deleted, and so do the pieces.
 
 ```json outfit
 { "id": "app", "version": 1, "head": "beret", "eyes": "none", "seen": 3 }
+```
+
+### `note`
+
+A bookmark or a highlight, and what the reader has written to it. It stays when the book leaves the shelf and when the history is
+deleted: it is the reader's own work, and only the reader removes it.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `bookId` | text | the list groups the notes by book, and a tap opens the book |
+| `editionId` | text | the places are counted in the text of this edition |
+| `what` | text: "bookmark" or "highlight" | a bookmark is a place, a highlight is a text |
+| `from` | place | where it begins; a tap leads there |
+| *`to`* | place | only of a highlight: the place behind its last letter |
+| `quote` | text | the words of the highlight, or how the text goes on at a bookmark; the list and the file show them without opening the book, and also when it is gone |
+| *`colour`* | text: the permanent code of a colour | only of a highlight: what the reader has chosen |
+| *`text`* | text | what the reader has written; without it there is only the mark |
+| `madeAt` | moment | the list says when it was made |
+| `changedAt` | moment | of two devices the later one wins |
+
+```json note
+{ "id": "n1", "version": 1, "bookId": "b1", "editionId": "e1", "what": "bookmark", "quote": "Reading",
+  "from": { "chapter": 3, "charactersBefore": 0, "countingRule": 1, "around": { "before": "", "after": "Reading" }, "progress": 0 },
+  "madeAt": 1798138900000, "changedAt": 1798138900000 }
 ```
 
 ### The settings

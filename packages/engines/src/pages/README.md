@@ -20,8 +20,8 @@ begins, or the first letter of the page when that sentence began over 700 charac
 `@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine.
 
 ## Hears and sends
-Nothing. A tap, also on a link, is told through `onTap`; a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; a selection is not told yet.
-**In Safari** the locked frame is deaf: `veil.ts` lies over it, and `follow-focus.ts` stands in for `focusin`. To select there, begin with the frame's `caretRangeFromPoint` ([WAVE-1](../../../../docs/WAVE-1.md) §7).
+Nothing. A tap, also on a link, is told through `onTap`; a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; what is selected through `onSelect`, and a tap on a mark through `onMark`.
+**In Safari** the locked frame is deaf: `veil.ts` lies over it, and `follow-focus.ts` stands in for `focusin`. What the hand selects there, `select-through-veil.ts` works out from the point.
 
 ## Data it owns
 None. The addresses of the pictures (`blob:`) are given back when their piece closes.

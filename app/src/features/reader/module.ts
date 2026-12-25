@@ -10,7 +10,7 @@ import { readerWords } from "./words.ts";
 export const featureReader = defineModule({
   id: "feature.reader",
   wave: 1,
-  what: "Reading screen: pages, contents, Aa; search inside from wave 3",
+  what: "Reading screen: pages, contents, Aa; what others add to it stands on it",
   needs: [
     "core.library",
     "core.locator",
@@ -24,6 +24,7 @@ export const featureReader = defineModule({
     "shell.look",
     "shell.motion",
     "shell.panes",
+    "shell.reading",
     "shell.recorder",
     "shell.registry",
     "shell.words",
@@ -38,6 +39,7 @@ export const featureReader = defineModule({
     "sheet.own-colours": () =>
       import("./ui/own-colours-sheet.tsx").then((file) => file.OwnColoursSheet),
     "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),
+    "sheet.more": () => import("./ui/more-sheet.tsx").then((file) => file.MoreSheet),
     "sheet.contents": () => import("./ui/contents-sheet.tsx").then((file) => file.ContentsSheet),
     "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),
   },

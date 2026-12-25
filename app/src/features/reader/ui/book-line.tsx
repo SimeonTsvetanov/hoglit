@@ -3,16 +3,17 @@ import type { Outline } from "@app/core/contracts";
 import { findEntryAt, hasChapters, measureBook, measureLeft } from "@app/core/sessions";
 import { type ReactNode, useMemo, useState } from "react";
 import { Slider } from "../../../shell/look/index.ts";
+import { type OpenBook } from "../../../shell/reading/index.ts";
 import { useSayPercent, useWords } from "../../../shell/words/index.ts";
-import { type OpenPage, placeOfEntry } from "../open-page.ts";
 import { placeAtPercent } from "../place-at-percent.ts";
+import { placeOfEntry } from "../place-of-entry.ts";
 import { readerWords } from "../words.ts";
 
 /** With more marks than this only the outermost entries get one: they would run into each other on a phone. */
 const MOST_MARKS = 40;
 
 interface BookLineProps {
-  readonly page: OpenPage;
+  readonly page: OpenBook;
   readonly outline: Outline;
   readonly percent: number;
 }
@@ -36,7 +37,7 @@ export function BookLine({ page, outline, percent }: BookLineProps): ReactNode {
         marks={marks}
         onHold={setHeld}
         onMove={(at) => {
-          page.goTo(placeAtPercent(outline, at));
+          page.goTo(placeOfEntry(outline, placeAtPercent(outline, at), outline.countingRule));
         }}
       />
       {held !== undefined && (

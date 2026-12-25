@@ -1,0 +1,57 @@
+/* The colours of a highlight (colour-choice.tsx). */
+@layer components {
+  .notes-colours {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* A finger hits 44 pixels, and sees a smaller dot. */
+  .notes-colour {
+    /* `colouredWith` of swatch.ts sets both on the element itself. */
+    --note-colour: var(--look-main);
+    --note-ink: var(--look-ink);
+
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    /* The tick lies on the colour, which is as light as on white paper in every look. */
+    color: var(--note-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &::before {
+      content: "";
+      grid-area: 1 / 1;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      border-radius: 50%;
+      background: var(--note-colour);
+      forced-color-adjust: none;
+    }
+    &[aria-pressed="true"]::before {
+      inline-size: 2.125rem;
+      block-size: 2.125rem;
+    }
+    &:active::before {
+      transform: scale(0.9);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -2px;
+      border-radius: 50%;
+    }
+
+    & > .icon {
+      z-index: 1;
+      grid-area: 1 / 1;
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      stroke-width: 3px;
+      forced-color-adjust: none;
+    }
+  }
+}

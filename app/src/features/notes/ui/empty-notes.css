@@ -1,0 +1,15 @@
+/* The list before the first note (empty-notes.tsx). */
+@layer components {
+  .notes-empty {
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 34rem;
+
+    & > p {
+      margin: 0;
+    }
+    & > p:first-child {
+      font-weight: 800;
+    }
+  }
+}

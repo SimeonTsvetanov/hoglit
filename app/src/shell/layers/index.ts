@@ -23,9 +23,11 @@ export type {
   ChooseOpening,
   Feature,
   FindHeldBack,
+  FollowBook,
   FirstRunStepProps,
   HasBook,
   PartProps,
+  PlainSlot,
   ScreenName,
 } from "./feature.ts";
 export { claimHint, HINT } from "./hints.ts";
@@ -39,6 +41,7 @@ export { Part } from "./ui/part.tsx";
 export { Screen } from "./ui/screen.tsx";
 export { Sheet } from "./ui/sheet.tsx";
 export { listMenuSettings, type MenuSetting } from "./list-menu.ts";
+export { SlotParts } from "./ui/slot-parts.tsx";
 export { Step } from "./ui/step.tsx";
 export { type MenuRow, useMenuRows } from "./use-menu-rows.ts";
 export { useFrame } from "./use-frame.ts";

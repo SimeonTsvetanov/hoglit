@@ -10,6 +10,7 @@ import com.getcapacitor.CapConfig
 import com.hoglit.app.bars.BarsPlugin
 import com.hoglit.app.files.FilesPlugin
 import com.hoglit.app.files.FolderPlugin
+import com.hoglit.app.files.SavePlugin
 import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.sound.MediaPlugin
 import org.json.JSONObject
@@ -32,6 +33,7 @@ class MainActivity : BridgeActivity() {
                 FolderPlugin::class.java,
                 KeysPlugin::class.java,
                 MediaPlugin::class.java,
+                SavePlugin::class.java,
             ),
         )
         super.onCreate(savedInstanceState)

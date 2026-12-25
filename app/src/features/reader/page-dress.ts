@@ -1,6 +1,12 @@
 // How the pages of a book look: what the reader has chosen, and for the rest what is usual.
 import type { PageDress } from "@app/core/contracts";
-import type { ReadingSettings } from "@app/core/library";
+import {
+  HIGHLIGHT_COLOURS,
+  highlightOn,
+  type ReadingSettings,
+  type Rgb,
+  writeHex,
+} from "@app/core/library";
 import { USUAL, usualSize } from "./text-steps.ts";
 
 /**
@@ -25,7 +31,22 @@ export function readDress(
     textColour: style.color,
     linkColour: style.getPropertyValue("--look-link-on-paper").trim(),
     paperColour: style.backgroundColor,
+    markColours: markColours(style.color, style.backgroundColor),
     usesPublisherStyle: settings.usesPublisherStyle ?? USUAL.usesPublisherStyle,
     columns,
   };
+}
+
+/** Returns the ground of each highlight on this paper, by its code. */
+function markColours(textColour: string, paperColour: string): PageDress["markColours"] {
+  const on = { ink: readRgb(textColour), paper: readRgb(paperColour) };
+  return Object.fromEntries(
+    HIGHLIGHT_COLOURS.map((code) => [code, writeHex(highlightOn(code, on))]),
+  );
+}
+
+/** Reads `rgb(1, 2, 3)`, as a browser writes every colour of ours. */
+function readRgb(colour: string): Rgb {
+  const [red = 0, green = 0, blue = 0] = (colour.match(/[\d.]+/g) ?? []).map(Number);
+  return [red, green, blue];
 }

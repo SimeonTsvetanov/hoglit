@@ -82,6 +82,35 @@ describe("a part that was never used", () => {
   });
 });
 
+describe("a part that everybody needs", () => {
+  const buildWithTerms = (): Promise<string> =>
+    buildWorker(FILES, [
+      keepLater({ name: "font", files: /^\/fonts\// }),
+      keepLater({ name: "terms", files: /^\/terms\//, isForEverybody: true }),
+    ]);
+
+  it("is not in the first visit, comes once the page asks, and then opens without a connection", async () => {
+    const worker = await runVersion(await buildWithTerms());
+    expect(storesOf(worker.stores, "terms")).toEqual([]);
+    await worker.send("message", { data: VERSION_MESSAGES.keepForEverybody });
+    cutOff(worker);
+    expect(await worker.send("fetch", { request: visitTo("/terms/") })).toBe("kept /terms/");
+    expect(storesOf(worker.stores, "font")).toEqual([]);
+  });
+
+  it("is fetched again at the next start when it did not come, and not when it is here", async () => {
+    const worker = await runVersion(await buildWithTerms());
+    const ask = () => worker.send("message", { data: VERSION_MESSAGES.keepForEverybody });
+    worker.fetch.mockRejectedValue(new TypeError("Failed to fetch"));
+    await ask();
+    worker.fetch.mockReset().mockResolvedValue("network");
+    await ask();
+    expect(worker.fetch).toHaveBeenCalledTimes(2);
+    await ask();
+    expect(worker.fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("a part that is used", () => {
   it("is kept with all its files, each fetched once and with its hash, and opens without a connection", async () => {
     const worker = await runVersion(await buildVersion());
