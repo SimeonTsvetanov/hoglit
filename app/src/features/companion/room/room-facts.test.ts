@@ -49,6 +49,16 @@ describe("the month on the wall", () => {
     ]);
     expect(month.daysWithBook).toBe(2);
   });
+
+  it("counts the steps of this month alone, one for a day however long", () => {
+    const { month } = factsOf([
+      { minutes: 20 },
+      { minutes: 200, daysAgo: 1 },
+      { minutes: 19, daysAgo: 2 },
+      { minutes: 60, daysAgo: 40 },
+    ]);
+    expect(month.steps).toBe(2);
+  });
 });
 
 describe("the books that lie ready", () => {

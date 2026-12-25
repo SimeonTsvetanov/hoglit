@@ -1,10 +1,10 @@
 // The reading of a day: how much of the reader's own goal is done, and how the hedgehog feels about it. Nothing of this touches
 // the level, which never falls, and nothing is taken away: a day begins empty, and a day without a book ends as one.
 
-/** The goal of whoever has not chosen one: half an hour, the part of a day that counts in full for growth. */
+/** The goal of whoever has not chosen one: half an hour. The step of a day (units.ts) is shorter, and the same for all. */
 export const USUAL_GOAL = 30;
 
-/** The goals to choose from, in minutes. Growth has no use for more than three hours (units.ts). */
+/** The goals to choose from, in minutes. */
 export const GOALS = { least: 5, most: 180, step: 5 } as const;
 
 /**

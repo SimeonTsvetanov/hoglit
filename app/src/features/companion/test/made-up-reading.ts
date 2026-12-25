@@ -22,8 +22,12 @@ export interface MadeUpReading {
   readonly words?: number;
 }
 
-function sessionOf({ minutes, daysAgo = 0, words = 0 }: MadeUpReading, i: number): Stored<Session> {
-  const startedAt = NOW - daysAgo * MS_PER_DAY;
+function sessionOf(
+  { minutes, daysAgo = 0, words = 0 }: MadeUpReading,
+  i: number,
+  now: number,
+): Stored<Session> {
+  const startedAt = now - daysAgo * MS_PER_DAY;
   return {
     id: `session-${String(i)}`,
     version: 6,
@@ -46,15 +50,18 @@ function sessionOf({ minutes, daysAgo = 0, words = 0 }: MadeUpReading, i: number
   };
 }
 
+/** Two weeks after {@link NOW}, a Wednesday too: from the first of these days on a day is one step at most. */
+export const NEW_YEAR = NOW + 14 * MS_PER_DAY;
+
 /** Returns the records of a reader who has read this much, each at eight in the evening. */
-export function recordsOf(readings: readonly MadeUpReading[]): ReadingRecords {
+export function recordsOf(readings: readonly MadeUpReading[], now = NOW): ReadingRecords {
   return {
-    sessions: readings.map(sessionOf),
+    sessions: readings.map((reading, i) => sessionOf(reading, i, now)),
     facts: [],
     books: [],
     editions: [],
     places: [],
     earlierGrowth: NO_GROWTH,
-    today: "2026-12-23",
+    today: new Date(now).toISOString().slice(0, 10),
   };
 }

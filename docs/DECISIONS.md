@@ -2018,3 +2018,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   keys and private mail addresses: none. · Without a licence file all rights stay reserved: anybody may read, nobody may use. Closing
   it later takes back nothing that was copied meanwhile. No workflow may run on `pull_request_target`, and none gives a secret to a fork.
   · This replaces "private" in P8; the hosting of P8 stays.
+- 2026-12-25 · **The companion, built anew: a day is a step** (Moni: growth by minutes is not logical, it should come from each day with
+  more than 20 minutes). (1) A day with 20 active minutes is one step; more on that day earns no second one, shorter days are added up.
+  Hours have the rewards. This replaces L10's units for a reader. (2) The levels keep their pace, level 100 after 1,802 steps, and begin
+  with whole steps from level 4 on; levels 2, 3 and 4 come within the first twenty minutes. None asks for more than before, and days up
+  to 2026-12-25 keep what the older rule gave them: no level falls, and no stored record changes its meaning. (3) The step is a footprint
+  on the bar of the day, apart from the goal, which stays the reader's own. (4) In the room a lighthouse stands in place of the aloe: one
+  floor for each step of the month, alight once today's step is made, begun anew on the first. (5) What follows, one release each: a gift
+  for the room with every level, which the reader hangs up or puts on a shelf, and rewards that can hang there too; finds from the sea
+  after every third step (L16, now counted in steps); clothes and visitors. · What others show, read on 2026-12-25: Finch grows by days with
+  an outing and takes nothing for a missed one; Duolingo kept more learners once a small lesson and not the whole goal counted for the
+  day; Focus Friend is loved for a room that fills with what was earned; Habitica loses people who are punished. No source has hard
+  numbers for pets alone, and two reading apps, Litpet and epup, have pets already: ours has to be the better one.
+- 2026-12-25 · **The bars of the reader lie over the page** and cover its first line for as long as they are shown. · Since the page leaves 24 px
+  free above the text and not 48 (one page fills an open Fold), a bar that a finger can hit no longer fits there. The words would have
+  to move, which is worse: a tap brings the bars and a tap takes them away. The old test was green only while the bar was still sliding in.

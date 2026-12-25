@@ -1,7 +1,7 @@
-// What moves on the clock and on the ruler, and the leaves of the aloe.
+// What moves on the clock and on the ruler, the hearts, and the light on the floor.
 import type { ReactNode } from "react";
 import { handsAt } from "../../clock-hands.ts";
-import { LEAF_COLOURS, ROOM_COLOURS } from "../../room-colours.ts";
+import { ROOM_COLOURS } from "../../room-colours.ts";
 
 /** The two hands of the clock, with the time of the phone. */
 export function Hands(time: { readonly hours: number; readonly minutes: number }): ReactNode {
@@ -28,36 +28,6 @@ export function LevelArrow({ level }: { readonly level: number }): ReactNode {
         fill={ROOM_COLOURS.ember}
       />
     </>
-  );
-}
-
-/** Leaves that fan out farther than this would hang on the floor. */
-const WIDEST = 74;
-
-/** One leaf of the aloe for each day with a book this month. Few of them stand close together. */
-export function Leaves({ count }: { readonly count: number }): ReactNode {
-  const spread = Math.min(WIDEST, count * 6);
-  return (
-    <g transform="translate(177 588) scale(1.36)">
-      {Array.from({ length: count }, (_, index) => {
-        const turn = count === 1 ? 0 : -spread + (index * 2 * spread) / (count - 1);
-        const tip = 4 + ((index * 5) % 11);
-        return (
-          <g key={turn} transform={`rotate(${turn.toFixed(1)} 25 44)`}>
-            <path
-              d={`M25 46Q19.5 ${String(tip + 18)} 25 ${String(tip)}Q30.5 ${String(tip + 18)} 25 46Z`}
-              fill={LEAF_COLOURS[index % LEAF_COLOURS.length]}
-            />
-            <path
-              d={`M25 42V${String(tip + 7)}`}
-              stroke={ROOM_COLOURS.leafLight}
-              strokeWidth=".8"
-              opacity=".6"
-            />
-          </g>
-        );
-      })}
-    </g>
   );
 }
 

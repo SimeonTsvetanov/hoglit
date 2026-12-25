@@ -42,7 +42,7 @@ export function Spots({ view, hasBed, hedgehog, ...spot }: SpotsProps): ReactNod
         <Spot thing="gift" {...spot} />
         {hedgehog}
         <Spot thing="gramophone" {...spot} />
-        <Spot thing="aloe" {...spot} />
+        <Spot thing="lighthouse" {...spot} />
         {hasBed && <Spot thing="bed" {...spot} />}
       </div>
     </>

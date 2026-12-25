@@ -91,7 +91,7 @@ describe("the hedgehog, when the history is deleted (AC-58)", () => {
       cells.set(`${INTERNAL_ID}:${OPEN_SESSION.name}:${session.id}`, JSON.stringify(session));
     }
     expect(await deleteHistory(openWindow(cells).context)).toEqual(DONE);
-    expect(await growthOn(cells)).toEqual({ tenths: 150, days: 2 });
+    expect(await growthOn(cells)).toEqual({ tenths: 225, days: 2 });
   });
 
   it("has no record of a deletion when nothing was earned", async () => {

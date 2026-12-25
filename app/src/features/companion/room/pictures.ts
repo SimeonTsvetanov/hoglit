@@ -1,6 +1,5 @@
 // The fixed parts of the room, each a picture of its own, and where each lies: on the walls in the units of the wall, else on
 // the picture of 390 by 844. What the reading changes is drawn over them.
-import aloePot from "./pictures/room-aloe-pot.svg";
 import basket from "./pictures/room-basket.svg";
 import behind from "./pictures/room-behind.svg";
 import bookcase from "./pictures/room-bookcase.svg";
@@ -55,7 +54,6 @@ export const PICTURES = {
   closedBook: inRoom(closedBook),
   lamps: inRoom(lamps),
   front: inRoom(front),
-  aloePot: inRoom(aloePot),
   string: inRoom(string),
   /** All that shines when it is dark. */
   lit: inRoom(lit),

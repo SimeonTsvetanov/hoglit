@@ -1,8 +1,8 @@
 // How far it is to the next level, in the words that fit: minutes when today is enough, days when it is not.
 import {
+  daysToEarn,
   type Growth,
   growthOf,
-  halfHoursToEarn,
   levelOf,
   minutesToEarn,
   starsOf,
@@ -10,8 +10,6 @@ import {
 } from "@app/core/companion";
 import { measure, type ReadingRecords } from "@app/core/metrics";
 
-/** With more than two hours missing, minutes say nothing any more (docs/SPEC.md, S-052). */
-const MOST_MINUTES = 120;
 const LAST_LEVEL = 100;
 
 /** Where the hedgehog stands, and what comes next. */
@@ -21,6 +19,8 @@ export interface GrowthNow {
   readonly stars: number;
   /** How much of the way to the next level is done, from 0 to 1. */
   readonly share: number;
+  /** How many steps this way has, and how many of them are made. */
+  readonly steps: { readonly all: number; readonly made: number };
   readonly next: {
     /** `undefined` after the last level: a star comes next. */
     readonly level: number | undefined;
@@ -28,7 +28,7 @@ export interface GrowthNow {
   };
 }
 
-/** What is missing: minutes that today can still have, or days with half an hour each. */
+/** What is missing: minutes that today can still have, or days with a step on each. */
 export type Missing = { readonly minutes: number } | { readonly days: number };
 
 /**
@@ -38,9 +38,7 @@ export type Missing = { readonly minutes: number } | { readonly days: number };
  */
 export function missingFor(units: number, minutesToday: number): Missing {
   const minutes = minutesToEarn(units, minutesToday);
-  return minutes !== undefined && minutes <= MOST_MINUTES
-    ? { minutes }
-    : { days: halfHoursToEarn(units) };
+  return minutes === undefined ? { days: daysToEarn(units) } : { minutes };
 }
 
 /** Returns the whole minutes of today so far. */
@@ -55,11 +53,13 @@ export function growthNow(records: ReadingRecords): GrowthNow {
   const { sessions, earlierGrowth } = records;
   const growth: Growth = growthOf(sessions, earlierGrowth);
   const level = levelOf(growth);
-  const { unitsLeft, share } = wayToNext(growth);
+  const { unitsLeft, share, steps } = wayToNext(growth);
   return {
     level,
     stars: starsOf(growth),
     share,
+    // Rounded first: a third of three steps can be a hair less than one.
+    steps: { all: steps, made: Math.floor(Math.round(share * steps * 1_000) / 1_000) },
     next: {
       level: level < LAST_LEVEL ? level + 1 : undefined,
       missing: missingFor(unitsLeft, minutesOfToday(records)),

@@ -41,8 +41,8 @@ describe("the numbers of a reader", () => {
     ["weekday.favourite", 6],
     ["notes.made", 0],
     // Six active days: 40 min 35, 20, 40 min 35, 90 min 60 and 5.
-    ["growth.units", 155],
-    ["growth.level", 6],
+    ["growth.units", 167.5],
+    ["growth.level", 7],
     ["book.timeSpent", undefined],
   ])("%s is %s", (id, number) => {
     expect(measure(id, reader)).toBe(number);

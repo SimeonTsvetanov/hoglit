@@ -1,7 +1,8 @@
 // The level of the hedgehog, its age, and the way to the next level.
-import { type Age, ageOf } from "@app/core/companion";
+import { type Age, ageOf, STEP_MINUTES } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { fillText, useLanguage, useWords } from "../../../shell/words/index.ts";
+import { FOOTPRINT } from "../footprint.ts";
 import type { GrowthNow as Growth } from "../next-step.ts";
 import { companionWords } from "../words.ts";
 import { writeCount, writeDays, writeMinutes } from "../write-amount.ts";
@@ -22,20 +23,37 @@ export const AGE_WORDS = {
 export function GrowthNow({ growth }: { readonly growth: Growth }): ReactNode {
   const say = useWords(companionWords);
   const [language] = useLanguage();
-  const { level, stars, share, next } = growth;
+  const { level, stars, share, steps, next } = growth;
   return (
     <div className="companion-growth">
       <LevelButton level={level} />
       <p className="companion-age">{say(AGE_WORDS[ageOf(level)])}</p>
       {stars > 0 && <p>{fillText(say("growth.stars"), { count: writeCount(stars, language) })}</p>}
-      {/* Only for the eye: the sentence below says it better than a per cent. */}
-      <svg className="companion-way" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden>
-        <rect className="companion-way-done" width={share * 100} height="1" />
-      </svg>
+      {/* Only for the eye: the sentence below says it better. */}
+      {steps.all > 1 ? (
+        <Steps {...steps} />
+      ) : (
+        <svg className="companion-way" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden>
+          <rect className="companion-way-done" width={share * 100} height="1" />
+        </svg>
+      )}
       <p>
         <WhatIsMissing next={next} />
       </p>
     </div>
+  );
+}
+
+/** The way to the next level as a row of footprints: one for each day with a step. */
+function Steps({ all, made }: Growth["steps"]): ReactNode {
+  return (
+    <span className="companion-steps" aria-hidden="true">
+      {Array.from({ length: all }, (_, index) => (
+        <svg key={index} viewBox="0 0 14 14" data-made={index < made || undefined}>
+          <path d={FOOTPRINT} />
+        </svg>
+      ))}
+    </span>
   );
 }
 
@@ -47,7 +65,10 @@ export function WhatIsMissing({ next: { level, missing } }: Pick<Growth, "next">
     level: String(level),
     ...("minutes" in missing
       ? { time: writeMinutes(missing.minutes, language) }
-      : { days: writeDays(missing.days, language) }),
+      : {
+          days: writeDays(missing.days, language),
+          time: writeMinutes(STEP_MINUTES, language),
+        }),
   };
   if ("minutes" in missing) {
     return fillText(

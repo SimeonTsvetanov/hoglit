@@ -1,9 +1,9 @@
 // The growth trail: 100 levels, six ages, and where the hedgehog is now. Nothing on it promises a gift: there are none yet.
-import { ageOf } from "@app/core/companion";
+import { ageOf, STEP_MINUTES } from "@app/core/companion";
 import type { ReadingRecords } from "@app/core/metrics";
 import { type ReactNode, useEffect, useRef } from "react";
 import { FailureNote, type PartProps, Screen } from "../../../shell/layers/index.ts";
-import { fillText, useWords } from "../../../shell/words/index.ts";
+import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/words/index.ts";
 import { growthNow } from "../next-step.ts";
 import { AGE_WORDS, WhatIsMissing } from "../ui/growth-now.tsx";
 import { useCompanion } from "../use-companion.ts";
@@ -15,6 +15,7 @@ import "./growth-screen.css";
 /** Shows the trail, opened at the level of the hedgehog. */
 export function GrowthScreen({ context }: PartProps): ReactNode {
   const say = useWords(companionWords);
+  const [language] = useLanguage();
   const view = useCompanion(context);
   if (view.state === "reading") return null; // as on the screen of the hedgehog
   if (view.state === "unreadable") {
@@ -30,7 +31,8 @@ export function GrowthScreen({ context }: PartProps): ReactNode {
       {view.failure && <FailureNote failure={view.failure} />}
       <p className="companion-trail-now">
         <strong>{fillText(say("growth.level"), { level: String(growth.level) })}.</strong>{" "}
-        <WhatIsMissing next={growth.next} />
+        <WhatIsMissing next={growth.next} />{" "}
+        {fillText(say("trail.rule"), { time: writeMinutes(STEP_MINUTES, language) })}
       </p>
       <Trail records={view.records} level={growth.level} />
     </Screen>

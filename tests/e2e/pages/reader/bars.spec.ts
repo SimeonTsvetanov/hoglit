@@ -156,17 +156,27 @@ test("the line below the page is moved with the keys, says where it stands, and 
   await expectPlaceOf(page, before);
 });
 
-test("the bars stand in the empty margins of the page: no line of the text lies below them", async ({
+test("the bars lie over the page: they cover its first line at most, and none at its end", async ({
   page,
 }) => {
   await openShelfWithBook(page);
   await openBook(page);
-  await turnForward(page, 3);
+  const before = await turnForward(page, 3);
   await tapAt(page, 0.5);
-  const tops = (await wordPlaces(page)).map((one) => Number(one.split(",")[1]));
-  const bars = await readerOf(page).locator(".reader-bar").all();
-  expect(bars).toHaveLength(2);
-  const [upper, lower] = await Promise.all(bars.map((bar) => bar.boundingBox()));
-  expect(Math.min(...tops)).toBeGreaterThanOrEqual((upper?.y ?? NaN) + (upper?.height ?? NaN));
-  expect(Math.max(...tops)).toBeLessThan(lower?.y ?? NaN);
+  // A page full of text, which the pages at the front of the book are not.
+  await readerOf(page).getByRole("slider", { name: "Place in the book" }).press("PageUp");
+  await expect.poll(() => wordsOn(page)).not.toBe(before);
+  await waitForPage(page);
+  // They slide in, and count from where they rest.
+  await readerOf(page).evaluate((reader) =>
+    Promise.allSettled(reader.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  );
+  const lines = [
+    ...new Set((await wordPlaces(page)).map((one) => Number(one.split(",")[1]))),
+  ].toSorted((one, other) => one - other);
+  expect(lines.length).toBeGreaterThan(15);
+  const upper = await readerOf(page).locator(".reader-bar--upper").boundingBox();
+  const lower = await readerOf(page).locator(".reader-bar--lower").boundingBox();
+  expect(lines[1]).toBeGreaterThanOrEqual((upper?.y ?? NaN) + (upper?.height ?? NaN));
+  expect(lines.at(-1)).toBeLessThan(lower?.y ?? NaN);
 });

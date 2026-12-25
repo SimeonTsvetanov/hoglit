@@ -27,7 +27,7 @@ first run · **KO** removing a word, e-ink reader connection and English reader 
 - **Who uses it:** readers and listeners aged 13+ (D10) with their own DRM-free files (P1), in English or Bulgarian
   (DEC 2026-12-21), on phones, tablets, foldables and the web (L15, P2); owners of pocket e-ink readers (C1).
 - **Example:** an EPUB picked on the phone → a book on the shelf that reopens at the same sentence (ARCH §11,
-  wave 1). 30 active minutes in one day → 30 growth units and a larger dot for today (GROW §3, §4).
+  wave 1). 20 active minutes in one day → one step, one floor more on the lighthouse and a larger dot for today (S-051).
 
 ## 2. Reuse
 
@@ -111,8 +111,8 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | ID | Feature | Tier | From | AC |
 |---|---|---|---|---|
 | S-050 | The companion is a hedgehog that never dies; its heart is the reading of today: a bar that begins empty every morning and is full with the reader's own goal, 30 minutes when nothing else is chosen in Settings; how it feels is seen on its face: proud with the goal, hungry for a story after two whole days without a book, asleep after a week; the reader names it; it is the accent of the shelf and of the menu, with its level and the reading of today; all of it is free and nothing of it is sold | Free | DEC 2026-12-21, D2a, D8, A7 | AC-39 |
-| S-051 | Growth counts active minutes of reading or listening: the first 30 of a day in full, 30–90 at half, 90–180 at a fifth, nothing after; at most 78 units a day | Free | L10, GROW §3 | AC-40 |
-| S-052 | 100 levels by `units(n) = round(4 × (n − 1)^2.07)`, six ages from levels 1, 10, 25, 45, 70 and 100, stars without an end after 100; each level gives exactly one named gift (GROW §3 list) and the next is visible; when more than two hours are missing the app speaks in days with a book | Free | L10, L3, GROW §3 | AC-40 |
+| S-051 | Growth is counted in steps: a day with 20 active minutes of reading or listening is one step, more on that day is no second one, and shorter days are added up; what days up to 2026-12-25 earned by the older rule stays | Free | DEC 2026-12-25 | AC-40 |
+| S-052 | 100 levels: 2 and 3 after 2 and 10 minutes, from level 4 on after `floor(4 × (n − 1)^2.07 / 30)` steps; six ages from levels 1, 10, 25, 45, 70 and 100, a star for every 37 steps after 100; each level gives exactly one named gift and the next is visible; the app speaks of minutes when today can still bring the level, else of days | Free | L10, L3, DEC 2026-12-25 | AC-40 |
 | S-053 | The highest level reached is its own stored fact and never falls; the phone works out level gifts without sign-in and without the server | Free | R1, R2 | AC-41 |
 | S-054 | The earned currency only changes colours and variants of things already owned; it is never sold | Free | R5, D6 | AC-42 |
 | S-055 | Finds from the sea come between levels, counted in days with a book; which find comes is fixed by the count; a find floats by the boat until tapped, then the line under the level names it for 4 seconds and the jar on the desk counts it | Free | L16, S7, W1, W2 | AC-43 |
@@ -296,7 +296,7 @@ What is kept where (READY B13: two columns, profile and sync; covers and book fi
 |---|---|---|
 | Largest file, number of books | an EPUB 300 MB; an audiobook: not set, the prototype of wave 2 measures 1 GB. Number of books: no limit; 500 were measured on a phone | PROTO §2.4; DEC 2026-12-23, W1-02 and W1-03 |
 | Unpacked size and entry count of an archive | 100 MB for one file, 1 GB together, 10,000 files. For books 1 MB is 1,048,576 bytes, and 1 GB is 1,024 MB | ARCH §6; DEC 2026-12-23, W1-02 and W1-03 |
-| Growth | at most 78 units a day; 100 levels; level 100 after 1,803 days at 30 minutes a day | GROW §3 |
+| Growth | at most one step a day; 100 levels; level 100 after 1,802 steps | S-051 |
 | Room | the bookcase draws 45 books, the year board 21, the jar 8 pieces; counts in the panel are exact | ROOM §1, W1 |
 | Server, free plan | 5 GB and 100,000 written rows a day, about 5,000–10,000 active readers a day | ROOM §4 |
 | App, first screen | script ≤ 145 KB gzip; whole critical path ≤ 180 KB; what the first screen does not need loads on first use | ARCH §9, CODE §9.4 |
@@ -397,7 +397,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-37 | On the sample chapters fewer pages end inside a sentence than with plain fill, and whether a nearly empty page appears is written down; first page of a new chapter < 300 ms (PROTO) |
 | AC-38 | Backup, wipe, restore: books, places, notes, words, sessions, growth, items and settings are equal; the file holds 0 AI keys; a website backup restores in the Android app and the reverse, one version back |
 | AC-39 | After 30 days without a session the hedgehog rests; level, gifts and finds are unchanged; 0 notifications were sent; 0 screens sell an item |
-| AC-40 | Curve table test: 30 active minutes give 30 units, 90 give 60, 180 give 78, 240 give 78; `units(2)` = 4; the ages start at levels 1, 10, 25, 45, 70, 100; levels 1–100 each give exactly one gift |
+| AC-40 | Table test: 20 and 240 active minutes of a day give one step, days of 5, 8 and 7 minutes together one; no level asks for more than the older curve; the ages start at levels 1, 10, 25, 45, 70, 100; levels 1–100 each give exactly one gift |
 | AC-41 | Joining two devices' lists or deleting the history leaves the stored level, age and gifts unchanged; a level gift arrives with sign-in never done and the network off |
 | AC-42 | The currency changes only colours and variants of owned things; the app has 0 ways to buy currency or items |
 | AC-43 | Finds: one appears at the interval of DEF-12; two devices with the same count show the same find; it waits until tapped; a tap shows the line for 4 s and raises the jar's count by 1; 0 notifications; 0 finds over the reading page |
@@ -422,7 +422,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-62 | Closing the app during an import of 500 books: the shelf is whole and the job continues; Cancel stops it |
 | AC-63 | Buying in the Android app unlocks Pro with sign-in never done and with the network off afterwards; the same Google account has Pro on the website; the website has 0 buy buttons; 0 subscriptions exist |
 | AC-64 | Every Free row of §3 works with sign-in never done; the offer to save the hedgehog appears once |
-| AC-65 | A test that reads or changes another reader's data fails; the database holds 0 names, emails, passwords, book files, covers and AI keys; a day over 78 units and a day in the future are refused; a special item appears only when the server grants it |
+| AC-65 | A test that reads or changes another reader's data fails; the database holds 0 names, emails, passwords, book files, covers and AI keys; a day with more than one step and a day in the future are refused; a special item appears only when the server grants it |
 | AC-66 | New phone: after sign-in the name, level, items, room, statistics and book list are back; a book opens after the identical file is added |
 | AC-67 | "My data" gives a file without Pro; "Delete my profile" works in the app and on a web page; afterwards the database holds 0 records of that reader |
 | AC-68 | With Pro a place, a highlight and a note made on device A appear on device B; the latest place wins and "Back to where this phone was" returns; without Pro they stay on each device |

@@ -1,5 +1,6 @@
 // Every number that the room shows. All of them come from `core.metrics` or from the records of the shelf; one that does not
 // exist is `undefined` or 0, and whoever draws leaves it out.
+import { stepsIn } from "@app/core/companion";
 import { measure, type ReadingRecords } from "@app/core/metrics";
 import { type GrowthNow, growthNow } from "../next-step.ts";
 import { type Today, todayOf } from "../today.ts";
@@ -22,6 +23,8 @@ export interface RoomFacts {
     readonly days: readonly MonthDay[];
     readonly daysWithBook: number;
     readonly seconds: number;
+    /** The floors of the lighthouse: one for each day with a step. */
+    readonly steps: number;
   };
   readonly secondsToday: number;
   /** 0 to 23, once there is one. */
@@ -63,6 +66,7 @@ export function gatherFacts(records: ReadingRecords, goal: number): RoomFacts {
       days: daysOfMonth(records),
       daysWithBook: measure("days.active", records, ofMonth) ?? 0,
       seconds: measure("time.total", records, ofMonth) ?? 0,
+      steps: stepsIn(records.sessions.filter(({ day }) => day.slice(0, 7) === month)),
     },
     secondsToday: measure("time.total", records, { days: { from: today, to: today } }) ?? 0,
     favouriteHour: measure("hour.favourite", records),

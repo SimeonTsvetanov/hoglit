@@ -1,9 +1,10 @@
 // The day as it stands beside the hedgehog on the shelf, in the menu, in its room and on its screen: a heart with a bar that is
 // empty in the morning and full with the goal, how much that is, and how the hedgehog feels.
-import type { Mood } from "@app/core/companion";
+import { type Mood, STEP_MINUTES } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { Icon } from "../../../shell/look/index.ts";
-import { fillText, useWords } from "../../../shell/words/index.ts";
+import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/words/index.ts";
+import { FOOTPRINT } from "../footprint.ts";
 import type { Today } from "../today.ts";
 import { companionWords } from "../words.ts";
 import "./day-bar.css";
@@ -21,6 +22,10 @@ interface DayBarProps {
   readonly saysToday?: boolean;
 }
 
+const percent = (share: number): string => `${String(share * 100)}%`;
+/** Tells whether the step of a day is made. */
+export const hasStep = ({ minutes }: Pick<Today, "minutes">): boolean => minutes >= STEP_MINUTES;
+
 /** Shows how much of the goal is read, as a bar and in minutes. */
 export function DayBar({ today, saysToday = false }: DayBarProps): ReactNode {
   const say = useWords(companionWords);
@@ -28,13 +33,19 @@ export function DayBar({ today, saysToday = false }: DayBarProps): ReactNode {
   return (
     <span className="companion-day" data-full={today.share === 1 || undefined}>
       <Icon name="heart" />
-      <svg
-        className="companion-day-bar"
-        viewBox="0 0 100 1"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <rect className="companion-day-read" width={today.share * 100} height="1" />
+      <svg className="companion-day-bar" aria-hidden="true">
+        <rect className="companion-day-read" width={percent(today.share)} height="100%" />
+        {/* Where the step of the day is made. A smaller goal ends before it. */}
+        {today.goal > STEP_MINUTES && (
+          <svg x={percent(STEP_MINUTES / today.goal)} y="50%" overflow="visible">
+            <path
+              className="companion-day-step"
+              data-made={hasStep(today) || undefined}
+              transform="translate(-6.5 -7) scale(.95)"
+              d={FOOTPRINT}
+            />
+          </svg>
+        )}
       </svg>
       <span className="companion-day-amount">
         {saysToday ? fillText(say("day.today"), { amount }) : amount}
@@ -57,12 +68,25 @@ export function useMoodWords({ mood }: Pick<Today, "mood">): string {
   return useWords(companionWords)(MOOD_WORDS[mood]);
 }
 
-/** The day on the screen of the hedgehog: the bar, and below it how the hedgehog feels. */
+/** Returns a function that says whether the step of a day is made, or how much reading is still missing. */
+export function useSayStep(): (today: Pick<Today, "minutes">) => string {
+  const say = useWords(companionWords);
+  const [language] = useLanguage();
+  return (today) =>
+    hasStep(today)
+      ? say("step.made")
+      : fillText(say("step.left"), {
+          time: writeMinutes(STEP_MINUTES - today.minutes, language),
+        });
+}
+
+/** The day on the screen of the hedgehog: the bar, how the hedgehog feels, and the step of today. */
 export function DayLine({ today }: { readonly today: Today }): ReactNode {
   return (
     <div className="companion-day-line">
       <DayBar today={today} saysToday />
       <p>{useMoodWords(today)}</p>
+      <p>{useSayStep()(today)}</p>
     </div>
   );
 }

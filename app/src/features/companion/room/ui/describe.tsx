@@ -7,6 +7,7 @@ import {
   useSayPercent,
   useWords,
 } from "../../../../shell/words/index.ts";
+import { useSayStep } from "../../ui/day-bar.tsx";
 import { WhatIsMissing } from "../../ui/growth-now.tsx";
 import { companionWords } from "../../words.ts";
 import { writeHour, writeSeconds } from "../../write-amount.ts";
@@ -53,7 +54,8 @@ function useKit() {
   const [language] = useLanguage();
   const fill = (text: string, values: Readonly<Record<string, string>>): string =>
     fillText(text, values);
-  return { say, sayCount, sayPercent, language, fill };
+  const sayStep = useSayStep();
+  return { say, sayCount, sayPercent, sayStep, language, fill };
 }
 
 type Kit = ReturnType<typeof useKit>;
@@ -223,10 +225,12 @@ const bed: Describe = ({ facts: { toHear }, ways: { listen } }, { say }) =>
       }),
   );
 
-const aloe: Describe = ({ facts: { month } }, { say, sayCount }) =>
+const lighthouse: Describe = ({ facts: { month, day } }, { say, sayCount, sayStep }) =>
   wordsOf(
-    month.daysWithBook === 0 ? say("room.aloe") : sayCount("room.aloe.leaves", month.daysWithBook),
-    [say("room.aloe.grows")],
+    month.steps === 0
+      ? say("room.lighthouse.empty")
+      : sayCount("room.lighthouse.floors", month.steps),
+    [sayStep(day), say("room.lighthouse.grows")],
   );
 
 const leftWall: Describe = (_told, { say }) =>
@@ -246,7 +250,7 @@ const DESCRIBE: Readonly<Record<NearPlace, Describe>> = {
   desk,
   gift,
   gramophone,
-  aloe,
+  lighthouse,
   bed,
 };
 
@@ -260,7 +264,7 @@ const NAMES = {
   desk: "room.desk",
   gift: "room.gift",
   gramophone: "room.gramophone",
-  aloe: "room.aloe",
+  lighthouse: "room.lighthouse",
   bed: "room.bed",
   leftWall: "room.leftWall",
   rightWall: "room.rightWall",

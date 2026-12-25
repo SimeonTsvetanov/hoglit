@@ -47,6 +47,14 @@
     }
   }
 
+  .companion-day-step {
+    fill: var(--look-soft);
+
+    &[data-made] {
+      fill: var(--look-panel);
+    }
+  }
+
   .companion-day-amount {
     flex: 1 1 100%; /* a line of its own below the bar */
     font-variant-numeric: tabular-nums;

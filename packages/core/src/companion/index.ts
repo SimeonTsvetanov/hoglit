@@ -14,5 +14,14 @@ export {
   EARLIER_GROWTH,
   EARLIER_GROWTH_ID,
 } from "./records.ts";
-export { growthOf, halfHoursToEarn, minutesToEarn, NO_GROWTH, unitsOf } from "./units.ts";
+export {
+  daysToEarn,
+  growthOf,
+  minutesToEarn,
+  NO_GROWTH,
+  STEP_MINUTES,
+  stepsIn,
+  stepsOf,
+  unitsOf,
+} from "./units.ts";
 export type { ActiveTime, Growth } from "./units.ts";

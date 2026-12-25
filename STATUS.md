@@ -5,16 +5,16 @@
 ## Done in wave 1
 Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wave 2 the first audiobook. What each decided stands under its number in
 `docs/DECISIONS.md`, what each built in the card of its module (`docs/MODULES.md`). To know without looking further:
-- All stored data has one design, `docs/adr/001-what-a-reader-keeps.md`. Released storage steps are locked (`docs/STACK.md`).
-- A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
+- All stored data has one design, `docs/adr/001-what-a-reader-keeps.md`; released steps are locked (`docs/STACK.md`). A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
 - Chromium, Firefox and WebKit test the screens and the storage on GitHub; a commit is checked once (`docs/COSTS.md`).
 - Green commits on `main` are published at `app.hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
 - The review at the end of the wave is repaired, and the home screen, the room and the open Fold redone (2026-12-25). The repository is public
   since that day, so GitHub checks and publishes again without a limit of minutes (`docs/COSTS.md`). `nightly.yml` runs on Fridays.
 - The heart beside the hedgehog is the reading of today against a goal that the reader can move (0.7). 100 rewards for life and a seal for every year (0.8).
+  A day with twenty minutes is a step of growth, and a lighthouse in the room counts those of the month (0.9).
 
 ## Next
-A full run on GitHub. Then a fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens
+The companion, built anew (`docs/DECISIONS.md`, 2026-12-25): gifts for the room, finds from the sea, clothes. Then a fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens
 in WebKit, which no run has finished yet. Then the order of `docs/WAVE-1.md` §4. What is proven and what is still open: `docs/WAVE-1-PROOF.md` (W1-56).
 
 ## Waiting for Moni

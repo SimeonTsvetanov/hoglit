@@ -32,4 +32,23 @@
       fill: Highlight;
     }
   }
+
+  .companion-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+
+    & > svg {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      fill: var(--look-alt);
+      stroke: var(--look-soft);
+      stroke-width: 0.5;
+
+      &[data-made] {
+        fill: var(--look-heart);
+        stroke: none;
+      }
+    }
+  }
 }

@@ -423,7 +423,8 @@ What stays of the sessions that the reader has deleted: two sums, without a book
 | `tenths` | whole number, tenths of a growth unit | the level stays the same and never falls |
 | `days` | whole number: different days with at least 60 active seconds, as in `days.active` | the finds of the sea go on (L16) |
 
-**Tenths,** because an active minute earns a whole unit, a half or a fifth, so 10, 5 or 2 tenths. Whole numbers add up
+**Tenths,** because until 2026-12-25 an active minute earned a whole unit, a half or a fifth, so 10, 5 or 2 tenths. A step,
+twenty minutes of a day, is 300 of them, as half an hour was: what was stored before keeps its worth. Whole numbers add up
 exactly. A sum of fractions such as 0.2 does not, and could end a hair below the limit of a level.
 
 ```json earlierGrowth
@@ -662,8 +663,8 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 - **A book that cannot be read stays,** because nobody can tell whether it is on the shelf, and so do its edition and its
   place. An edition that cannot be read does not name its book: it goes when it has the id of a book off the shelf, or when
   no book stays that it could belong to. An edition or a place without any book goes, because no later deletion would find it.
-- **The day itself** begins again: who reads on after deleting can earn the full units of that day a second time, at
-  most 78, and the day counts twice in `days`. Preventing it would mean to store the day.
+- **The day itself** begins again: who reads on after deleting can earn the step of that day a second time,
+  and the day counts twice in `days`. Preventing it would mean to store the day.
 - **`days.active` and the other numbers begin again.** `days` serves only the finds; no list of numbers shows it, or the
   reader would see a trace of what was deleted.
 

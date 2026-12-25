@@ -5,8 +5,8 @@ import { type ActiveTime, type Growth, growthOf, levelOf, starsOf } from "@app/c
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-/** A few days only, so that several sessions meet on one. */
-const DAYS = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"];
+/** A few days only, so that several sessions meet on one: two of the old rule and two of the new one. */
+const DAYS = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"];
 
 /** Sessions of some seconds up to three hours. */
 const anySessionsOn = (days: readonly string[]): fc.Arbitrary<ActiveTime[]> =>
@@ -54,12 +54,12 @@ describe("the growth of any reader", () => {
     );
   });
 
-  it("is a whole number of tenths, at most 78 units for each day", async () => {
+  it("is a whole number of tenths, at most a step for each day", async () => {
     await fc.assert(
-      fc.property(anySessions, anyEarlier, (sessions, earlier) => {
+      fc.property(anySessionsOn(DAYS.slice(2)), anyEarlier, (sessions, earlier) => {
         const { tenths, days } = growthOf(sessions, earlier);
         expect(Number.isInteger(tenths)).toBe(true);
-        expect(tenths - earlier.tenths).toBeLessThanOrEqual((days - earlier.days) * 780);
+        expect(tenths - earlier.tenths).toBeLessThanOrEqual((days - earlier.days) * 300);
       }),
     );
   });

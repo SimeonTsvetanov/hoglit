@@ -1,43 +1,51 @@
 // Which level the growth units give, and the stars that come after the last level.
-import { type ActiveTime, type Growth, growthOf, unitsOf } from "./units.ts";
+import { type ActiveTime, type Growth, growthOf, UNITS_PER_STEP, unitsOf } from "./units.ts";
 
 /**
- * The units with which each level begins, ten levels in a row. Level n stands at index n - 1.
+ * The units with which levels 1, 2 and 3 begin: all within the first step, after 2 and after 10 minutes. So whoever tries the
+ * app for the first time sees at once that something grows.
+ */
+const UNITS_FOR_FIRST_LEVELS = [0, 3, 15];
+
+/**
+ * The steps with which each level from the fourth on begins, ten levels in a row. On this day at the earliest it is reached.
  *
- * The curve is `round(4 * (n - 1) ** 2.07)`, and `levels.test.ts` compares every number with it. The numbers stand here so
- * that anybody can read what a level needs, and so that no level depends on how exactly a device calculates `**`, which the
- * language leaves open.
+ * It is the curve `floor(4 * (n - 1) ** 2.07 / 30)`, and `levels.test.ts` compares every number with it. The numbers stand here
+ * so that anybody can read what a level needs, and so that no level depends on how exactly a device calculates `**`, which the
+ * language leaves open. No level may ever need more than now: a reader's level would fall.
  */
 // The rows of ten are what makes the table easy to read, so the formatter keeps out.
 // prettier-ignore
-const UNITS_FOR_LEVEL = [
-  0, 4, 17, 39, 71, 112, 163, 225, 296, 378, // 1 to 10
-  470, 572, 685, 809, 943, 1_088, 1_243, 1_410, 1_587, 1_775, // 11 to 20
-  1_973, 2_183, 2_404, 2_635, 2_878, 3_132, 3_397, 3_673, 3_960, 4_258, // 21 to 30
-  4_568, 4_889, 5_221, 5_564, 5_919, 6_285, 6_662, 7_051, 7_451, 7_863, // 31 to 40
-  8_286, 8_720, 9_166, 9_624, 10_093, 10_573, 11_065, 11_569, 12_085, 12_611, // 41 to 50
-  13_150, 13_700, 14_262, 14_836, 15_421, 16_018, 16_627, 17_247, 17_880, 18_524, // 51 to 60
-  19_179, 19_847, 20_526, 21_218, 21_921, 22_636, 23_362, 24_101, 24_852, 25_614, // 61 to 70
-  26_388, 27_175, 27_973, 28_783, 29_605, 30_439, 31_286, 32_144, 33_014, 33_896, // 71 to 80
-  34_790, 35_696, 36_615, 37_545, 38_487, 39_442, 40_408, 41_387, 42_378, 43_381, // 81 to 90
-  44_396, 45_423, 46_462, 47_514, 48_577, 49_653, 50_741, 51_841, 52_954, 54_079, // 91 to 100
-] as const;
+const STEPS_FOR_LEVEL = [
+  1, 2, 3, 5, 7, 9, 12, // 4 to 10
+  15, 19, 22, 26, 31, 36, 41, 47, 52, 59, // 11 to 20
+  65, 72, 80, 87, 95, 104, 113, 122, 132, 141, // 21 to 30
+  152, 162, 174, 185, 197, 209, 222, 235, 248, 262, // 31 to 40
+  276, 290, 305, 320, 336, 352, 368, 385, 402, 420, // 41 to 50
+  438, 456, 475, 494, 514, 533, 554, 574, 596, 617, // 51 to 60
+  639, 661, 684, 707, 730, 754, 778, 803, 828, 853, // 61 to 70
+  879, 905, 932, 959, 986, 1_014, 1_042, 1_071, 1_100, 1_129, // 71 to 80
+  1_159, 1_189, 1_220, 1_251, 1_282, 1_314, 1_346, 1_379, 1_412, 1_446, // 81 to 90
+  1_479, 1_514, 1_548, 1_583, 1_619, 1_655, 1_691, 1_728, 1_765, 1_802, // 91 to 100
+];
+
+/** The units with which each level begins. Level n stands at index n - 1. */
+const UNITS_FOR_LEVEL: readonly number[] = [
+  ...UNITS_FOR_FIRST_LEVELS,
+  ...STEPS_FOR_LEVEL.map((steps) => steps * UNITS_PER_STEP),
+];
 
 /** The last level there is. After it come stars. */
 export const LAST_LEVEL = UNITS_FOR_LEVEL.length;
 
 /** The units with which level 100 begins, the last one. */
-const LAST_LEVEL_UNITS = UNITS_FOR_LEVEL[99];
+const LAST_LEVEL_UNITS = UNITS_FOR_LEVEL.at(-1) ?? 0;
 
-/** A star costs as much as the last level did, about 38 days at 30 minutes a day: growth goes on at the pace it had. */
-const UNITS_PER_STAR = LAST_LEVEL_UNITS - UNITS_FOR_LEVEL[98];
+/** A star costs about as much as the last level did: growth goes on at the pace it had. */
+const STEPS_PER_STAR = 37;
+const UNITS_PER_STAR = STEPS_PER_STAR * UNITS_PER_STEP;
 
-/**
- * Returns the level that this growth is worth now, 1 to 100: as many levels as have begun.
- *
- * @remarks
- * It is not the highest level ever reached, which never falls (R1). Wave 4 stores that one and shows it.
- */
+/** Returns the level that this growth is worth, 1 to 100: as many levels as have begun. It never falls, as growth never does. */
 export function levelOf(growth: Growth): number {
   const units = unitsOf(growth);
   return UNITS_FOR_LEVEL.filter((needed) => needed <= units).length;
@@ -54,6 +62,8 @@ export interface WayToNext {
   readonly unitsLeft: number;
   /** How much of the way is done, from 0 to 1. */
   readonly share: number;
+  /** How many steps the whole way has: 1 for each of the first levels, which are parts of one. */
+  readonly steps: number;
 }
 
 /** Measures the way from this growth to the next level, or to the next star. */
@@ -69,7 +79,11 @@ export function wayToNext(growth: Growth): WayToNext {
         ]
       : [begun, next];
   // Tenths again: 4 - 0.3 is not 3.7 for a computer.
-  return { unitsLeft: Math.round((to - units) * 10) / 10, share: (units - from) / (to - from) };
+  return {
+    unitsLeft: Math.round((to - units) * 10) / 10,
+    share: (units - from) / (to - from),
+    steps: Math.ceil((to - from) / UNITS_PER_STEP),
+  };
 }
 
 /** Returns the growth units that are missing for a level, or 0 when it has been reached. */

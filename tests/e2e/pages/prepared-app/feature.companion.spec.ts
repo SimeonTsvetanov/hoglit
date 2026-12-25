@@ -27,7 +27,7 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   const screen = hedgehog(page);
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Твоят таралеж");
   await expect(screen.getByRole("button", { name: "Влез в стаята" }).last()).toBeVisible();
-  await expect(screen).toContainText("Още около 4 мин четене до ниво 2.");
+  await expect(screen).toContainText("Още 2 мин четене до ниво 2.");
   await expect(screen).toContainText("Отвори книга и почети минута-две.");
   await expect(screen.locator("dl")).toHaveCount(0);
 
@@ -65,7 +65,7 @@ test("who has read sees the level and the numbers, and the others on demand", as
   ]);
   await openHome(page, "Бодли");
   const screen = hedgehog(page);
-  await expect(screen).toContainText("Ниво 6");
+  await expect(screen).toContainText("Ниво 7");
   await expect(screen).toContainText("Таралежче бебе");
   const numbers = screen.locator("dl > div");
   await expect(numbers).toHaveText([
@@ -111,7 +111,7 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
   };
   const line = hedgehog(page).locator(".companion-day-line");
   expect(await right(line.locator(".companion-day-bar"))).toBeCloseTo(
-    await right(line.locator("p")),
+    await right(line.locator("p").first()),
     0,
   );
 });

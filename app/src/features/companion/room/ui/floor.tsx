@@ -2,8 +2,10 @@
 import type { Age, Mood } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { drawingOf } from "../../drawing.ts";
+import { hasStep } from "../../ui/day-bar.tsx";
 import type { RoomFacts } from "../room-facts.ts";
-import { Hearts, Leaves } from "./drawings/measures.tsx";
+import { Lighthouse } from "./drawings/lighthouse.tsx";
+import { Hearts } from "./drawings/measures.tsx";
 import { Picture } from "./drawings/picture.tsx";
 import { Shade } from "./drawings/shade.tsx";
 
@@ -30,14 +32,16 @@ export function BehindHedgehog({ darkness, facts }: FloorProps): ReactNode {
   );
 }
 
-/** Everything before the hedgehog: the box, the gramophone, the aloe and a pile of books. */
+/** Everything before the hedgehog: the box, the gramophone, a pile of books and the lighthouse. */
 export function BeforeHedgehog({ darkness, facts }: FloorProps): ReactNode {
   return (
     <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
       <Shade darkness={darkness * 0.8}>
         <Picture of="front" />
-        <Leaves count={facts.month.daysWithBook} />
-        <Picture of="aloePot" />
+      </Shade>
+      {/* A light of its own, as the lamps. */}
+      <Shade darkness={darkness * 0.45}>
+        <Lighthouse floors={facts.month.steps} isLit={hasStep(facts.day)} />
       </Shade>
     </svg>
   );

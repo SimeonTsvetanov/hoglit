@@ -19,9 +19,9 @@
   }
 
   .reader-bar {
-    /* The margin that the pages leave free above and below the text (`--_margin` of the copied engine). Pixels, because that
-       does not grow with the letters either. */
-    --reader-margin: 48px;
+    /* As high as a finger needs. The page leaves 24 px free above its text, so the upper bar covers the first line for as long
+       as it is shown: no word moves for it. Pixels, because the margin does not grow with the letters either. */
+    --reader-bar-height: 48px;
     /* Only the drawings are seen; the plate below them would make the bar heavy. */
     --look-alt: transparent;
     position: absolute;
@@ -30,7 +30,7 @@
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    block-size: var(--reader-margin);
+    block-size: var(--reader-bar-height);
     padding-inline: calc(var(--page-safe-left) + var(--space-1))
       calc(var(--page-safe-right) + var(--space-1));
     color: var(--look-on-paper);
@@ -43,7 +43,7 @@
 
   .reader-bar--upper {
     inset-block-start: 0;
-    block-size: calc(var(--page-safe-top) + var(--reader-margin));
+    block-size: calc(var(--page-safe-top) + var(--reader-bar-height));
     gap: var(--space-2);
     padding-block-start: var(--page-safe-top);
     padding-inline-start: calc(var(--page-safe-left) + min(var(--space-5), 7.5cqi));
@@ -89,7 +89,7 @@
     }
     .reader-bar--upper {
       block-size: auto;
-      min-block-size: calc(var(--page-safe-top) + var(--reader-margin));
+      min-block-size: calc(var(--page-safe-top) + var(--reader-bar-height));
     }
     .reader-bar-names {
       max-block-size: 40cqb;

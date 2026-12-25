@@ -20,16 +20,14 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "100 rewards for real reading, from the first page to ten years together. You find them in the menu, under Rewards.",
-      "What you have read before counts too: open the cabinet and see what is yours already.",
-      "Five hours with books on one day earn a medal. Only pages that you turn and sound that plays count.",
-      "Every year has its own seal: bronze, silver or gold, by your days with a book.",
+      "Your hedgehog grows by days: twenty minutes with a book are one step. Shorter days are added up, and no level is lost.",
+      "A footprint on the bar shows where today's step is made.",
+      "A lighthouse stands in the room. It gets a floor for every step of the month, and shines once today's is made.",
     ],
     bg: [
-      "100 награди за истинско четене, от първата страница до десет години заедно. Те са в менюто, под „Награди“.",
-      "Брои се и прочетеното досега: отвори витрината и виж какво вече е твое.",
-      "Пет часа с книги за един ден носят медал. Броят се само страници, които се обръщат, и звук, който върви.",
-      "Всяка година има свой печат: бронз, сребро или злато, според дните ти с книга.",
+      "Таралежът вече расте с дните: двадесет минути с книга са една стъпка. По-късите дни се събират, а нивото не пада.",
+      "Стъпчица на лентата показва кога е направена днешната стъпка.",
+      "В стаята има фар. Вдига се с етаж за всяка стъпка през месеца и светва, щом днешната е направена.",
     ],
   },
 };
@@ -37,6 +35,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.8",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "100 rewards for real reading, from the first page to ten years together. You find them in the menu, under Rewards.",
+        "What you have read before counts too: open the cabinet and see what is yours already.",
+        "Five hours with books on one day earn a medal. Only pages that you turn and sound that plays count.",
+        "Every year has its own seal: bronze, silver or gold, by your days with a book.",
+      ],
+      bg: [
+        "100 награди за истинско четене, от първата страница до десет години заедно. Те са в менюто, под „Награди“.",
+        "Брои се и прочетеното досега: отвори витрината и виж какво вече е твое.",
+        "Пет часа с книги за един ден носят медал. Броят се само страници, които се обръщат, и звук, който върви.",
+        "Всяка година има свой печат: бронз, сребро или злато, според дните ти с книга.",
+      ],
+    },
+  },
   {
     number: "0.7",
     day: "2026-12-25",
