@@ -10,8 +10,11 @@ export function TinyCover({ cover }: { readonly cover: Blob | undefined }): Reac
     if (picture === undefined) return;
     // A picture in memory has an address only as long as it is shown.
     const address = URL.createObjectURL(picture);
-    for (const image of box.current?.querySelectorAll("img") ?? []) image.src = address;
+    const images = [...(box.current?.querySelectorAll("img") ?? [])];
+    for (const image of images) image.src = address;
     return () => {
+      // First from the images: one that has not begun to load yet would ask for an address that is gone.
+      for (const image of images) image.removeAttribute("src");
       URL.revokeObjectURL(address);
     };
   }, [picture]);

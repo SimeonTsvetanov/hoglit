@@ -9,8 +9,21 @@ import { expect, test } from "../../support/test.ts";
 const playerOf = (page: Page): Locator => page.locator('[data-screen="full.player"]');
 const barOf = (page: Page): Locator => page.getByRole("region", { name: "Now playing" });
 
+/** A whole PNG, 2 by 3 points. With a cover the tests also hear of a picture that is asked for when it is gone. */
+const PICTURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR42mNQcGgAIgYUCgA09QVB3rZnNgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 const CHAPTERS = [
-  recording("a.mp3", { seconds: 130, album: "The Sea", author: "Ada", title: "Out", track: 1 }),
+  recording("a.mp3", {
+    seconds: 130,
+    album: "The Sea",
+    author: "Ada",
+    title: "Out",
+    track: 1,
+    picture: PICTURE,
+  }),
   recording("b.mp3", { seconds: 60, album: "The Sea", author: "Ada", title: "Home", track: 2 }),
 ];
 
