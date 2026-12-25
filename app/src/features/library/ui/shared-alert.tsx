@@ -19,26 +19,21 @@ export function SharedAlert(): ReactNode {
     },
     [question],
   );
-  // After a reload the address still names this alert. If the files are still there, they come in a moment.
-  if (question === undefined) {
-    return (
-      <Alert title={say("shared.nothing")}>
-        <p>{say("shared.nothingText")}</p>
-      </Alert>
-    );
-  }
-  const { files, answer } = question;
+  // After a reload the address still names this alert, a moment before the files are handed over again and asked about.
+  const { files = [], answer } = question ?? {};
   const names = files.slice(0, MOST_NAMES).map(({ name }) => name.slice(0, MOST_LETTERS));
   const more = files.length - names.length;
   return (
     <Alert
       title={say("shared.question")}
-      action={{
-        label: say("shared.add"),
-        onClick: () => {
-          answer(true);
+      {...(answer && {
+        action: {
+          label: say("shared.add"),
+          onClick: () => {
+            answer(true);
+          },
         },
-      }}
+      })}
     >
       <p>{[...names, ...(more > 0 ? [`+${String(more)}`] : [])].join(", ")}</p>
       <p>{say("shared.text")}</p>

@@ -45,7 +45,8 @@ const READING_FONTS = [
 ];
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
-const FOR_LATER_SCREENS = /\/shell\/(look\/ui\/(row|slider)\.tsx|layers\/hints\.ts)$/;
+const FOR_LATER_SCREENS =
+  /\/shell\/(look\/ui\/(row|slider)\.tsx|layers\/hints\.ts|import\/look-into-folder\.ts)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -66,7 +67,7 @@ const FIRST_SCREEN = {
 const SHELF = {
   name: "shelf",
   includeDependenciesRecursively: false,
-  test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section)).*\.tsx?$/,
+  test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section|close-recording)).*\.tsx?$/,
 };
 
 /** The screen of the open book with the sheets above it: who opens a book needs the first, and the rest are a few lines each. */
@@ -74,6 +75,13 @@ const READER = {
   name: "reader",
   includeDependenciesRecursively: false,
   test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-page|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section)).*\.tsx?$/,
+};
+
+/** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
+const IMPORT = {
+  name: "import",
+  includeDependenciesRecursively: false,
+  test: /\/shell\/import\/(import-file|shelve-book|read-book|left-arrivals)\.ts$/,
 };
 
 /** What only a reader needs who adds a font or colours of his own. */
@@ -114,7 +122,7 @@ export default defineConfig({
       treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
       output: {
         chunkFileNames: nameChunk,
-        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER] },
+        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER, IMPORT] },
       },
     },
   },
@@ -132,8 +140,6 @@ export default defineConfig({
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
-    // The first run comes with the first visit, once. No later version has to bring it again.
-    keepLater({ name: "first-run", files: /^\/assets\/(first-run-screen|first-hello)-/ }),
     keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),

@@ -77,6 +77,8 @@ test("nothing comes onto the shelf without a yes, because any page on the web ca
   await visitAndClose(context);
   const page = await share(context, new URL("/share", baseURL).href, [sample("alice")]);
   await expect(page.getByRole("alertdialog")).toContainText("alice");
+  await page.reload(); // the question is asked again: nothing was answered
+  await expect(page.getByRole("alertdialog")).toContainText("alice");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect.poll(() => waiting(page)).toBe(false);

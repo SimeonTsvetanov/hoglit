@@ -7,6 +7,7 @@ const PLACES = [
   ...(["feature.player", "feature.nowbar", "engine.player", "engine.audiofile"] as const).map(
     (id) => `/${moduleFolder(id)}/`,
   ),
+  `/${moduleFolder("feature.library")}/close-recording.ts`,
   ..."music-metadata strtok3 token-types @tokenizer/token @borewit/text-codec media-typer obug win-guid ieee754"
     .split(" ")
     .map((name) => `/node_modules/${name}/`),

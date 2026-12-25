@@ -1,6 +1,7 @@
 // A composition root for tests, never shipped. It starts the whole app with every module awake and Pro on, so the tests
 // also reach what sleeps in the app that ships. The address asks for something else: `?off=<module id>` turns one
 // module off and can stand there twice for two engines, `?blocked` makes the storage refuse everything, `#<screen>` opens a screen.
+import { SHARED_FILES } from "../../../../app/src/shared-files.ts";
 import "../../../../app/src/app.css";
 import { tierOf } from "@app/core/entitlements";
 import { createWebFiles } from "@app/platform/files/web";
@@ -58,7 +59,7 @@ await passTapHint(storage); // for every test but its own, which has the page `r
 await showApp(
   await startApp(
     {
-      files: createWebFiles(),
+      files: createWebFiles(SHARED_FILES),
       media: createWebMedia(),
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,

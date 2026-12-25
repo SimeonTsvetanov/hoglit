@@ -39,7 +39,11 @@ export async function movePlace(
   locator: Locator,
 ): Promise<Result<void>> {
   // Before the writing: a recording that is open keeps where it stands once more when it is closed.
-  if (medium === "audio") await closeRecording(bookId);
+  // What cannot be loaded now has not been loaded before either, so nothing is open.
+  if (medium === "audio") {
+    const loaded = await import("./close-recording.ts").catch(() => undefined);
+    loaded?.closeRecording(bookId);
+  }
   // A book has the id of the edition it began with, and a place that of its edition.
   const saved = await saveChoice(bodyOf(storagePort), {
     kind: PLACE,
@@ -49,13 +53,6 @@ export async function movePlace(
   if (!saved.ok) return saved;
   send("position.changed", { editionId: bookId });
   return { ok: true, value: undefined };
-}
-
-/** Closes the recording of a book, if it is open. Loaded only here, because the shelf has to come without the player. */
-async function closeRecording(bookId: string): Promise<void> {
-  // What cannot be loaded has not been loaded before either, so nothing is open.
-  const player = await import("@app/engines/player").catch(() => undefined);
-  if (player?.openSound.current()?.about.bookId === bookId) player.openSound.replace();
 }
 
 /**

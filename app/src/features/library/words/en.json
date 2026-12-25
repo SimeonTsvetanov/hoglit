@@ -55,8 +55,6 @@
   "shared.question": "Add to your shelf?",
   "shared.text": "This came from another app or a website. Add it only if you have sent it here yourself.",
   "shared.add": "Add",
-  "shared.nothing": "There is nothing to add",
-  "shared.nothingText": "What came from another app is not here any more. Share it again.",
   "removal.question": "Remove this book?",
   "removal.text": "“{title}” is deleted from the app. Your place in it and your reading history stay.",
   "removal.remove": "Remove",
