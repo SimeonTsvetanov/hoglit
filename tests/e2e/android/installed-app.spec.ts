@@ -80,11 +80,17 @@ async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
   );
   const file = "/sdcard/window.xml";
   const look = async (): Promise<readonly number[]> => {
-    const seen = place.exec(await run(device, `uiautomator dump ${file} >/dev/null; cat ${file}`));
+    // Without the file of the look before: while something moves there is no new one, and the old one would lead beside it.
+    const seen = place.exec(
+      await run(device, `rm -f ${file}; uiautomator dump ${file} >/dev/null; cat ${file}`),
+    );
     return (seen ?? []).slice(1).map(Number);
   };
-  await expect.poll(look, `"${words}" is on the screen of the phone`).toHaveLength(4);
-  const [left = 0, top = 0, right = 0, bottom = 0] = await look();
+  let box: readonly number[] = [];
+  await expect
+    .poll(async () => (box = await look()), `"${words}" is on the screen of the phone`)
+    .toHaveLength(4);
+  const [left = 0, top = 0, right = 0, bottom = 0] = box;
   await run(device, `input tap ${String((left + right) / 2)} ${String((top + bottom) / 2)}`);
 }
 
@@ -192,7 +198,7 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   await takePicture(device, "8-choose-folder");
   await tapOnPhone(device, "Use this folder");
   await tapOnPhone(device, "Allow");
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 4; i += 1) {
     await new Promise((done) => setTimeout(done, 6000));
     await tellState(device, `diag-folder-${String(i)}`);
   }
@@ -221,10 +227,8 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
-  await pick(page, [
-    recording("Out.mp3", { seconds: 300, album: "The Sea", title: "Out", track: 1 }),
-  ]);
-  for (let i = 0; i < 6; i += 1) {
+  await pick(page, [recording("The Sea.mp3", { seconds: 300, title: "The Sea" })]);
+  for (let i = 0; i < 1; i += 1) {
     await new Promise((done) => setTimeout(done, 6000));
     await tellState(device, `diag-sea-${String(i)}`);
   }

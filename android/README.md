@@ -46,5 +46,8 @@ whether the browser may install apps. A newer file goes over the older one and t
 
 ## Not there yet
 
+- The web view answers "no" when the app asks it to promise that it keeps the books (`navigator.storage.persist()`, on the
+  emulator with Android 16, 2026-12-25). When the phone runs out of space it may delete them. Books in the folder of the reader
+  are safe from that, and what he has read is not: before the store, that has to lie where only the reader deletes it.
 - A recording of several files is still copied into the app, also when it lies in the folder of the reader: the player wants
   one file, and joins them.
