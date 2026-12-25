@@ -32,7 +32,7 @@ function seenAt({ room, wall }: RoomView, { x, y, width, height }: Box): Box {
 }
 
 describe("the room on its page", () => {
-  it("is as wide as a phone, and leaves the sea around it on a tablet", () => {
+  it("is as wide as a phone, and as high as a tablet", () => {
     expect(placeRoom({ page: { width: 390, height: 844 }, name: NAME })).toMatchObject({
       x: 0,
       scale: 1,

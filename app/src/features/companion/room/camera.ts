@@ -35,8 +35,8 @@ export interface RoomView {
 }
 
 const PICTURE = { width: 390, height: 844 };
-/** The middle of what matters on the picture: from the name of the lights down to the tip of the floor. */
-const MIDDLE = { x: 195, y: 424 };
+/** The middle of what matters on the picture: from the corner of the walls down to the floor before the last thing. */
+const MIDDLE = { x: 195, y: 400 };
 /** A page that is much lower than wide shows the middle of the room, larger than it would fit. */
 const LYING = { most: 480, width: 0.5, height: 0.8, middle: 440 };
 const AIR = 12;
@@ -46,7 +46,7 @@ const BESIDE = 30;
 /** From the highest thing on a wall to the lowest on the floor, and the thing farthest to the left. */
 const THINGS_FROM = { x: 8, y: 130, height: 552 };
 
-/** Lays the room on its page: as wide as the page, and on a wide one as high as leaves the sea around it. */
+/** Lays the room on its page: as wide as the page, and on a wide one as high as shows all of it. */
 export function placeRoom({ page: { width, height }, name }: Omit<RoomSizes, "panel">): Placing {
   const isLying = height < LYING.most && width > height;
   if (isLying) {
@@ -107,7 +107,7 @@ function placeNear(thing: Box, free: Box, scale: number): Placing {
     (free.height - 2 * AIR) / thing.height,
   );
   const near = Math.min(scale * 1.9, largest);
-  // A little towards the hedgehog, or a thing at the edge would stand before the sea alone.
+  // A little towards the hedgehog, so that a thing at the edge is seen with the room around it.
   const leaning = (at: number, middle: number): number => at + (middle - at) * 0.22;
   const x = leaning(thing.x + thing.width / 2, MIDDLE.x);
   const y = leaning(thing.y + thing.height / 2, 500);

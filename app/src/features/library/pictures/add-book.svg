@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 180" preserveAspectRatio="none">
+<path d="M62 146C50 136 33 134 16 137V164C33 161 50 163 62 172C74 163 91 161 108 164V137C91 134 74 136 62 146Z" fill="#4b1a44"/>
+<path d="M62 141C51 131 36 129 21 131V157C36 154 51 156 62 165ZM62 141C73 131 88 129 103 131V157C88 154 73 156 62 165Z" fill="#fff3e6"/>
+<path d="M29 139q14-1 25 6M29 146q14-1 25 6M95 139q-14-1-25 6M95 146q-14-1-25 6M62 141V165" fill="none" stroke="#d9b79a" stroke-width="2" stroke-linecap="round"/>
+</svg>

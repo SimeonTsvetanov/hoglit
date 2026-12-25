@@ -88,7 +88,7 @@ test("the records from before the first book still open, and stay as they are", 
   await page.goto("about:blank"); // a reload would open the first run again, which this window has open
   await page.goto("/");
   // The language and the first run are read: the shelf is Bulgarian, and nothing lies over it.
-  await expect(shelfOf(page).getByRole("heading", { level: 1 })).toHaveText("Рафт");
+  await expect(shelfOf(page).getByRole("heading", { level: 1 })).toHaveText("Начало");
   await expect(page.locator('[data-screen]:not([data-screen="companion.home"])')).toHaveCount(1);
 
   await pick(page, [sample(PREPARED_BOOK)]);

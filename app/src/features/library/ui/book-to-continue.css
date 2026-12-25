@@ -47,8 +47,9 @@
     @container page (width >= 22.5rem) {
       grid-row: span 2;
     }
+    /* The dots stand beside it, not on it. */
     @container page (width < 17rem) {
-      --cover-width: 9rem;
+      --cover-width: min(9rem, 100% - var(--size-target));
     }
     @container page (width < 12rem) {
       --cover-width: 6rem;
@@ -97,6 +98,10 @@
     text-wrap: balance;
     hyphens: auto;
     hyphenate-limit-chars: 14 5 4;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 
     @container page (width >= 600px) {
       font-size: 1.75rem;

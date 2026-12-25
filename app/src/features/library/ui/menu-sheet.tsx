@@ -11,8 +11,6 @@ import {
   Part,
   type PartProps,
   Sheet,
-  useHasScreen,
-  useHasLeftHome,
   useMenuRows,
 } from "../../../shell/layers/index.ts";
 import { Icon, type IconName } from "../../../shell/look/index.ts";
@@ -20,7 +18,7 @@ import { useRunningModules } from "../../../shell/registry/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { pickBooks } from "../pick-books.ts";
 import { libraryWords } from "../words.ts";
-import { CompanionCorner } from "./companion-corner.tsx";
+import { CompanionCorner, useHasCompanion } from "./companion-corner.tsx";
 import "./menu-sheet.css";
 
 /** The drawing before each row, by its place. */
@@ -40,8 +38,7 @@ const ICON_OF = {
 export function MenuSheet({ context }: PartProps): ReactNode {
   const say = useWords(libraryWords);
   const canImport = useCanImport();
-  const hasScreen = useHasScreen("companion.home");
-  const hasCompanion = !useHasLeftHome() && hasScreen; // beside a hinge it stands on the left page
+  const hasCompanion = useHasCompanion();
   // The hedgehog stands on top of the menu and is the way to its screen: a row for that would say it twice.
   const rows = useMenuRows().filter(({ place }) => place !== "growth");
   const settings = listMenuSettings(useRunningModules());

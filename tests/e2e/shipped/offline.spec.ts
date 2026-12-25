@@ -6,8 +6,8 @@ import { titleOf, waitUntilKept } from "./versions.ts";
 
 test.describe("after one visit the app opens without a connection", () => {
   for (const { locale, shelf, other, settings } of [
-    { locale: "en-US", shelf: "Shelf", other: "Български", settings: "Настройки" },
-    { locale: "bg-BG", shelf: "Рафт", other: "English", settings: "Settings" },
+    { locale: "en-US", shelf: "Home", other: "Български", settings: "Настройки" },
+    { locale: "bg-BG", shelf: "Начало", other: "English", settings: "Settings" },
   ]) {
     test.describe(locale, () => {
       test.use({ locale });
@@ -31,7 +31,7 @@ test.describe("after one visit the app opens without a connection", () => {
     await waitUntilKept(page);
     await context.setOffline(true);
     await page.goto("/wrong#main.shelf");
-    await expect(titleOf(page)).toHaveText("Shelf");
+    await expect(titleOf(page)).toHaveText("Home");
   });
 
   test("in a wide window with the hedgehog beside the title, which comes after the first run", async ({

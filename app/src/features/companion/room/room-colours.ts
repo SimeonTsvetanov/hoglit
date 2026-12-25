@@ -28,6 +28,8 @@ export const ROOM_COLOURS = {
   light: "#FFFFFF",
   gold: "#FFD84F",
   goldLight: "#FFF6CF",
+  /** The shadow under the light on a thing that can be tapped. */
+  shade: "#3A142850",
   /** The shadow under a small cover. */
   shadow: "#B9834F",
   leafLight: "#A8E0B4",

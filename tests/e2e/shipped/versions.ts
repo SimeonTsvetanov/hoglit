@@ -30,14 +30,14 @@ export async function buildVersion(plugins: readonly Plugin[]): Promise<string> 
 }
 
 /**
- * Makes the next version out of a build: in it the English word files say "Shelf 2" and "Settings 2", so that a test sees of
+ * Makes the next version out of a build: in it the English word files say "Home 2" and "Settings 2", so that a test sees of
  * which version a screen is.
  */
 export const WORDS_OF_TOMORROW: Plugin = {
   name: "words-of-tomorrow",
   enforce: "pre",
   transform: (code, id) =>
-    id.endsWith("/words/en.json") ? code.replace(/"(Shelf|Settings)"/g, '"$1 2"') : undefined,
+    id.endsWith("/words/en.json") ? code.replace(/"(Home|Settings)"/g, '"$1 2"') : undefined,
 };
 
 /** A folder without files, for a server that does not have what it is asked for. */

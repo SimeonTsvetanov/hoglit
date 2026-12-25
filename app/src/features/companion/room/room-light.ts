@@ -1,13 +1,12 @@
-// The light in the room: which colours the sky, the sea and the pane of the window have now, and how strongly the lamps shine.
+// The light in the room: which colours the sky and the pane of the window have now, and how strongly the lamps shine.
 // It follows the sun of `shell.daylight` alone, never the look that the reader has chosen.
 import type { Daylight } from "../../../shell/daylight/index.ts";
 
 /** The light of one moment. Every colour is written as `#rrggbb`. */
 export interface RoomLight {
-  /** Around the room: the sky from above to below, and the sea. */
+  /** Above the room, from above to below. */
   readonly sky: readonly [upper: string, lower: string];
-  readonly water: readonly [upper: string, lower: string];
-  /** Behind the window. */
+  /** Behind the window: the sky, and the sea below it. */
   readonly pane: string;
   readonly sea: string;
   /** The sun, or the moon at night, and what falls through the window onto the floor. */
@@ -28,8 +27,6 @@ type Tone = readonly [day: string, night: string, low: string];
 const TONES = {
   skyUpper: ["#BFE6F5", "#1C0B22", "#FFB38A"],
   skyLower: ["#FFF1D6", "#6B2148", "#FFD9A0"],
-  waterUpper: ["#7FD0D8", "#A8325E", "#FF9C86"],
-  waterLower: ["#3FA3B8", "#4A1440", "#C4557C"],
   pane: ["#8FD4F0", "#2A0F33", "#FF9E6B"],
   sea: ["#2F9BB5", "#7A2152", "#C2557A"],
 } as const satisfies Readonly<Record<string, Tone>>;
@@ -60,7 +57,6 @@ export function lightOf({ darkness, sun }: Pick<Daylight, "darkness" | "sun">): 
   const isSunUp = sun.height > SETS_AT;
   return {
     sky: [tone(TONES.skyUpper), tone(TONES.skyLower)],
-    water: [tone(TONES.waterUpper), tone(TONES.waterLower)],
     pane: tone(TONES.pane),
     sea: tone(TONES.sea),
     inSky: isSunUp ? mixColours("#FFF3B0", "#FF7A3D", warmth) : "#FFF3CF",

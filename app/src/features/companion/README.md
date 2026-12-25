@@ -3,7 +3,7 @@
 ## What it is for
 The hedgehog in its boat, with its name and all that was read; its growth trail, a tap on the level away; and its room, where
 every thing stands for something real: the calendar for the month, the bookcase for the shelf. It is the accent of the app: large
-on the water of the shelf and on top of the menu, with its level and its health. In the first run it says hello and gets its
+on the water of the shelf, whose title is its name, and on top of the menu, with its level, its health and the minutes of today. In the first run it says hello and gets its
 name (`ui/first-hello.tsx`). All of it is worked out from what was recorded.
 
 ## Its door
@@ -31,7 +31,7 @@ Free. Switch: release. When it is off, the reader notices: no hedgehog anywhere;
 - **Where the hedgehog sits:** `ui/hedgehog-scene.css`. Its box has the measures of the drawing, and the wave of the water covers
   only the hull. Words stand above the box or below the wave, never beside it.
 - **How well it is:** `health-now.ts`; the rule itself is `healthOf` of `core.companion`.
-- **A thing in the room:** its place in `room/places.ts`, its drawing in `room/pictures/`, its words in `room/ui/describe.tsx`, its
+- **A thing in the room:** its place and its light in `room/places.ts`, its drawing in `room/pictures/`, its words in `room/ui/describe.tsx`, its
   button in `room/ui/spots.tsx`. **A book there leads somewhere else:** `room/ui/use-ways.ts`; a way without its screen shows no button.
 - **The growth trail:** `trail/`. `trail-steps.ts` says what there is about each level, `trail-line.ts` and `trail-row.css` how it winds.
 - **What the next level needs, in words:** `next-step.ts`. **Amounts in words:** `shell.words`.

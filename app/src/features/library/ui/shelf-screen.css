@@ -1,20 +1,26 @@
 /* The styles of the shelf (shelf-screen.tsx). */
 @layer components {
-  /* A line of its own below the title: the hedgehog reaches up beside both. */
+  /* The whole line but the three dots. */
   .library-companion {
-    flex: 1 1 100%;
+    flex: 1 1 0;
     min-inline-size: 0;
+  }
 
-    /* A lying phone: beside the title, or the books would have no room. */
-    @container page (height < 26rem) {
-      flex: 1 1 12rem;
-      /* Between the title and the three dots, which stay the last ones of the line. */
-      order: -1;
-    }
-    /* With large letters in it not even that fits. The hedgehog is still in the menu. */
-    @container page (height < 16rem) {
-      display: none;
-    }
+  /* The shelf fills from the top when it opens: each thing comes up a little after the one before it, once. */
+  .library-continue,
+  .library-add-alone,
+  .library-place,
+  .library-book:nth-child(-n + 7) {
+    animation: library-rise var(--look-time-sheet) var(--look-ease-sheet) backwards;
+  }
+  .library-place {
+    animation-delay: calc(var(--look-time-short) / 4);
+  }
+  .library-book:nth-child(-n + 3) {
+    animation-delay: calc(var(--look-time-short) / 2);
+  }
+  .library-book:nth-child(n + 4):nth-child(-n + 7) {
+    animation-delay: calc(var(--look-time-short) * 3 / 4);
   }
 
   .library-shelf,
@@ -97,5 +103,12 @@
     @container page (width < 12rem) {
       display: none;
     }
+  }
+}
+
+@keyframes library-rise {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
   }
 }

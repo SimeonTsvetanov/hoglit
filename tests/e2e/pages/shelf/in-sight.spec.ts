@@ -56,6 +56,7 @@ test("Show leads to a book with its state, however many answers there were", asy
 
 test("whatever the Tab key reaches stands in sight, and above the answers", async ({ page }) => {
   await setWindow(page, PHONE);
+  await page.emulateMedia({ reducedMotion: "reduce" }); // the first books come up for a moment when the shelf opens
   const shelf = await fillShelf(page, MANY_BOOKS);
   const stops = shelf.locator("[data-book]").locator("button");
   const expectAllInSight = async (): Promise<void> => {
@@ -106,7 +107,7 @@ test("the menu and the empty book can be pressed in the lowest window with the l
   const shelf = await openShelf(page);
   await setTextSize(page, 200);
   expect(await isInSight(shelf.getByRole("button", { name: "Menu" }))).toBe(true);
-  const plus = shelf.getByRole("button", { name: "Add book" }).locator(".icon");
+  const plus = shelf.getByRole("button", { name: "Add book" }).locator("svg");
   await plus.scrollIntoViewIfNeeded();
   expect(
     await plus.evaluate((sign) => {

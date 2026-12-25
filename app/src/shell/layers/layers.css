@@ -241,6 +241,15 @@
     /* The heading has the focus only so that a screen reader begins there. It cannot be pressed. */
     outline: 0;
 
+    /* Only for a screen reader (`isTitleSeen`). It takes no room in the line. */
+    &[data-unseen] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
     /* A narrow page with large letters: the longest word of a title still stands whole beside the X. */
     @container page (width < 17rem) {
       font-size: min(var(--text-title), 9cqi);

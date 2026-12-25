@@ -94,3 +94,13 @@ goes to the forge through `/learn`, with his approval.
   second way to publish ready; explain with a picture from daily life, not with names of services
 - Evidence: `docs/STACK.md`, "Without GitHub"
 - Scope guess: general
+
+## L-2026-12-25-04 · The home screen is about the companion, and everything that answers a tap says so
+- Said by the owner: a title "Shelf" looks as if the app were called that; the bare plus is ugly; one must see that the hedgehog can be
+  tapped; in its room the pointed floor is wrong, and a light pulse should hint at what can be tapped
+- What went wrong: the head of the screen named a place of the program and not what the reader comes for; a button among pictures was no
+  picture; eleven things in the room answered and none of them showed it
+- Expected: the companion's name is the title; every tile has a drawing as good as its neighbours; a picture fills its page to the edges;
+  what can be tapped in a picture has a quiet sign that moves a few times and rests
+- Evidence: `docs/DECISIONS.md`, 2026-12-25, "The hedgehog's name is the title" and "The room fills the page"
+- Scope guess: general

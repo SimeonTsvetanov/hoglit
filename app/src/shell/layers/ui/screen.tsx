@@ -15,6 +15,8 @@ interface ScreenProps {
    * drawn, and its code loaded, once the screen has been on top: the shelf below the first run does without it.
    */
   readonly beside?: ReactNode;
+  /** `false` where what stands `beside` tells the eye which screen this is. A screen reader still hears the heading. */
+  readonly isTitleSeen?: boolean;
   /** `true` for a screen of many things side by side, such as covers: it uses more of a wide window than a text may. */
   readonly isWide?: boolean;
   /** A small line above the heading, for a screen that is one step of several: see `Step`. */
@@ -40,6 +42,7 @@ export function Screen({
   title,
   hasClose = true,
   beside,
+  isTitleSeen = true,
   isWide = false,
   progress,
   children,
@@ -57,6 +60,7 @@ export function Screen({
       <h1
         id={titleId}
         className="screen-title"
+        data-unseen={isTitleSeen ? undefined : ""}
         tabIndex={-1}
         ref={first}
         aria-describedby={isStep ? progressId : undefined}

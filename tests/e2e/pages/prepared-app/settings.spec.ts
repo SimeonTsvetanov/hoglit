@@ -23,7 +23,7 @@ test("the language is chosen in its own section, in every open screen, and is ke
   await expect(section.getByRole("heading", { level: 2, name: "Language" })).toBeVisible();
   await section.getByRole("button", { name: "Български" }).click();
   await expect(settings(page).locator("h1")).toHaveText("Настройки");
-  await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Рафт");
+  await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Начало");
 
   await page.reload();
   await expect(settings(page).locator("h1")).toHaveText("Настройки");
@@ -86,22 +86,22 @@ test("the menu has a row for each screen of the build, in its order, and none fo
   await page.goto("/prepared-app/#main.shelf");
   const menu = page.locator('[data-screen="sheet.menu"]');
   // The rows of the hedgehog and of the numbers are left out here: their modules may go, and have specs of their own.
-  const rows = menu.getByRole("button", { name: /^(Shelf|Settings|Help|About Hoglit)$/ });
+  const rows = menu.getByRole("button", { name: /^(Home|Settings|Help|About Hoglit)$/ });
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Shelf", "Settings", "Help", "About Hoglit"]);
+  await expect(rows).toHaveText(["Home", "Settings", "Help", "About Hoglit"]);
   // The row of the screen that lies below only puts the menu away, and Back then leads out of nothing else.
   await rows.first().press("Enter");
   await expect(menu).toHaveCount(0);
-  await expect(title(page)).toHaveText("Shelf");
+  await expect(title(page)).toHaveText("Home");
   await openFromMenu(page, "Help");
   await expect(title(page).last()).toHaveText("Help");
   await page.goBack();
-  await expect(title(page)).toHaveText("Shelf");
+  await expect(title(page)).toHaveText("Home");
   await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
 
   await page.goto("/prepared-app/?without=feature.settings#main.shelf");
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Shelf", "Help", "About Hoglit"]);
+  await expect(rows).toHaveText(["Home", "Help", "About Hoglit"]);
 });
 
 // On the test page `app`, the only one that can use the release switch: here a module can only be missing from the
@@ -110,7 +110,7 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
   page,
 }) => {
   await page.goto("/app/?off=feature.onboarding");
-  await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Shelf");
+  await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText("Home");
   await openFromMenu(page, "Settings");
   // First the section, which loads after the screen: a count that looks earlier would miss one too many.
   await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();

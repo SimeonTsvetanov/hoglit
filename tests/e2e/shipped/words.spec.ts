@@ -15,16 +15,16 @@ const WORD_FILES = /assets\/(en|bg)-.*\.js/;
 test.use({ serviceWorkers: "block" }); // or the worker answers before the network
 
 for (const [locale, title] of [
-  ["bg-BG", "Рафт"],
-  ["en-GB", "Shelf"],
-  ["de", "Shelf"],
+  ["bg-BG", "Начало"],
+  ["en-GB", "Home"],
+  ["de", "Home"],
 ] as const) {
   test.describe(locale, () => {
     test.use({ locale });
     test("a device decides the first language, before anything is drawn", async ({ page }) => {
       await page.goto("/#main.shelf");
       await expect(page.locator('[data-screen="main.shelf"] h1')).toHaveText(title);
-      await expect(page.locator("html")).toHaveAttribute("lang", title === "Рафт" ? "bg" : "en");
+      await expect(page.locator("html")).toHaveAttribute("lang", title === "Начало" ? "bg" : "en");
     });
   });
 }
@@ -32,7 +32,7 @@ for (const [locale, title] of [
 test("a language changes every open screen at once, without a gap", async ({ page }) => {
   await page.goto("/#main.settings");
   const titles = page.locator('[data-screen="main.settings"] h1, [data-screen="main.shelf"] h1');
-  await expect(titles).toHaveText(["Shelf", "Settings"]);
+  await expect(titles).toHaveText(["Home", "Settings"]);
   await titles.evaluateAll((headings) => {
     const read = () => headings.map((one) => (one.isConnected ? one.textContent : "gone")).join();
     window.seenTitles = [read()];
@@ -43,11 +43,11 @@ test("a language changes every open screen at once, without a gap", async ({ pag
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   });
   await page.getByRole("button", { name: "Български" }).click();
-  await expect(titles).toHaveText(["Рафт", "Настройки"]);
+  await expect(titles).toHaveText(["Начало", "Настройки"]);
   // One step for both: no title is gone for a moment, and no screen is still in the old language.
   expect(await page.evaluate(() => window.seenTitles)).toEqual([
-    "Shelf,Settings",
-    "Рафт,Настройки",
+    "Home,Settings",
+    "Начало,Настройки",
   ]);
 });
 

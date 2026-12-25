@@ -90,7 +90,7 @@ test.describe("in Bulgarian", () => {
   test.use({ locale: "bg-BG" });
   test("both alphabets come in the font of the look", async ({ page }) => {
     await page.goto("/#main.shelf");
-    await expect(page.locator("h1").last()).toHaveText("Рафт");
+    await expect(page.locator("h1").last()).toHaveText("Начало");
     const areHere = await page.evaluate(async () => {
       await document.fonts.ready;
       return ["Aa", "Рафт"].map((text) => document.fonts.check('16px "Sofia Sans Variable"', text));

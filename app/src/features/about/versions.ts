@@ -20,18 +20,16 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Add a book with the empty one on the shelf, or from the menu.",
-      "The menu is behind three dots at the top right.",
-      "On an open Fold a page of text fills the whole screen. Two pages can be chosen under “Text”.",
-      "A large screen shows the shelf whole, with your hedgehog beside its title.",
-      "More text fits on every page.",
+      "The home screen carries your hedgehog's name. Tap it to go to its room.",
+      "Beside its health you see how long you have read today.",
+      "“Add book” has a cover of its own.",
+      "The floor of the room reaches the edge of the screen, and small lights show what you can tap.",
     ],
     bg: [
-      "Добави книга от празната книга на рафта или от менюто.",
-      "Менюто е зад трите точки горе вдясно.",
-      "На разгънат Fold страницата заема целия екран. Две страници се избират от „Текст“.",
-      "Големият екран показва целия рафт, а таралежът е до заглавието.",
-      "На всяка страница се побира повече текст.",
+      "Началният екран носи името на таралежа. Докосни го и влизаш в стаята му.",
+      "До здравето му виждаш колко си чел днес.",
+      "„Добави книга“ вече има своя корица.",
+      "Подът на стаята стига до края на екрана, а малки светлинки показват какво можеш да докоснеш.",
     ],
   },
 };
@@ -39,6 +37,26 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.5",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Add a book with the empty one on the shelf, or from the menu.",
+        "The menu is behind three dots at the top right.",
+        "On an open Fold a page of text fills the whole screen. Two pages can be chosen under “Text”.",
+        "A large screen shows the shelf whole, with your hedgehog beside its title.",
+        "More text fits on every page.",
+      ],
+      bg: [
+        "Добави книга от празната книга на рафта или от менюто.",
+        "Менюто е зад трите точки горе вдясно.",
+        "На разгънат Fold страницата заема целия екран. Две страници се избират от „Текст“.",
+        "Големият екран показва целия рафт, а таралежът е до заглавието.",
+        "На всяка страница се побира повече текст.",
+      ],
+    },
+  },
   {
     number: "0.4",
     day: "2026-12-24",

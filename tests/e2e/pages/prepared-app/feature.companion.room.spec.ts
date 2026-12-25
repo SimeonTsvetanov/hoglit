@@ -77,7 +77,7 @@ function shelve(id: string, title: string, medium: "text" | "audio"): readonly C
 }
 
 /** On a phone nothing but the wall is here, below the picture of the boat. */
-const WALL_BY_THE_WINDOW = { x: 232, y: 385 };
+const WALL_BY_THE_WINDOW = { x: 232, y: 410 };
 
 const READER: readonly Cell[] = [
   readFor(35, 0),
@@ -163,6 +163,24 @@ test("a wall turns to the reader, and what hangs on it can still be tapped", asy
   await expect(panel).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(room(page)).toHaveCount(0);
+});
+
+test("a small light shows what can be tapped, and is gone while something is near", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openShelf(page, READER);
+  await openAt(page, "companion.room");
+  const lightOn = (name: RegExp): Promise<string> =>
+    thing(page, name)
+      .locator(".room-light")
+      .evaluate((light) => getComputedStyle(light).opacity);
+  await expect(thing(page, /^Бюро/)).toBeVisible();
+  expect(await lightOn(/^Бюро/)).toBe("1");
+  expect(await lightOn(/^Часовник/)).toBe("1");
+  await thing(page, /^Бюро/).click();
+  await expect(room(page).locator(".room-panel")).toBeVisible();
+  expect(await lightOn(/^Бюро/)).toBe("0");
 });
 
 test("the book on the desk opens where it was left, and the bookcase leads to the shelf", async ({

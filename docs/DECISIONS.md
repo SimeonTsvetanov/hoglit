@@ -1987,3 +1987,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   lines stay at most 40 rem long, the shelf 64 rem. (3) A text still gives its right half to its contents and settings; they fill it from top to bottom, so no piece of the shelf looks out above them. (4) The
   hedgehog stands beside the title and no longer over what ends that line. · Two halves with other colours, heights and headings looked
   like two apps; what was won, the large hedgehog, is one press away.
+- 2026-12-25 · **The hedgehog's name is the title of the home screen** (Moni: "as if the app were called Shelf"). (1) Its name stands large
+  at the top with an arrow behind it, and the whole head leads into its room; the heading "Home" is only for a screen reader, and seen
+  where the module of the hedgehog is missing. In the menu the row is "Home" too. (2) Below its health stands how long was read today,
+  also "0 min": the only number of the app that is shown at 0, or the line would come and go. (3) "Add book" is a cover like the others,
+  with a sun that rises out of an open book and carries the plus. (4) Covers have no per cent on them, only the line; the card to continue
+  has it. (5) What moves when the screen opens ends by itself within six seconds. · The first screen has to say at one glance whose it is,
+  that the hedgehog can be tapped, and nothing twice.
+- 2026-12-25 · **The room fills the page** (Moni). (1) The floor and the walls go on to every edge; only above the walls is the sky. This
+  replaces the open book on the sea of ROOM §1. (2) Whatever can be tapped has a small light, whose ring goes out twice, one thing
+  after the other; then the lights only shine, and with less motion from the start. They are gone while something is near. The hedgehog has
+  none: it breathes. · The pointed floor with water below it looked cut off on a phone, and nothing told that the clock or the gift answers.

@@ -31,7 +31,7 @@ for (const reader of [
     title: TITLE.en,
     privacy: "What the app keeps, and what reaches us",
     words: ["Start", "Hello! What is my name?", "Quill", "Next", "Which book first?", "Later"],
-    shelf: "Shelf",
+    shelf: "Home",
   },
   {
     locale: "bg-BG",
@@ -45,7 +45,7 @@ for (const reader of [
       "Коя книга първо?",
       "По-късно",
     ],
-    shelf: "Рафт",
+    shelf: "Начало",
   },
 ] as const) {
   test.describe(`a new reader whose phone speaks ${reader.locale}`, () => {
@@ -173,7 +173,7 @@ test("a press on a language changes every open screen at once, also after a new 
   await expect(button(page, "English")).toHaveAttribute("aria-pressed", "true");
   await button(page, "Български").press("Enter");
   await expect(firstRun(page).locator("h1")).toHaveText(TITLE.bg);
-  await expect(shelfTitle(page)).toHaveText("Рафт");
+  await expect(shelfTitle(page)).toHaveText("Начало");
   await expect(button(page, "Български")).toBeFocused();
   await expect(button(page, "Български")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "English")).toHaveAttribute("aria-pressed", "false");
@@ -257,7 +257,7 @@ test.describe("a storage", () => {
       message.text().includes("did not keep that the first run is done"),
     );
     await passFirstRunByHand(page);
-    await expect(shelfTitle(page)).toHaveText("Рафт");
+    await expect(shelfTitle(page)).toHaveText("Начало");
     expect((await warned).type()).toBe("warning");
 
     // Nothing could be kept, so the next start knows nothing of this one.
@@ -275,10 +275,10 @@ test.describe("a storage", () => {
   }) => {
     await openApp(page, "/prepared-app/?storage=late-refusal");
     await button(page, "Български").click();
-    await expect(shelfTitle(page)).toHaveText("Рафт");
+    await expect(shelfTitle(page)).toHaveText("Начало");
     await button(page, "English").click();
     await expect.poll(() => keptLanguage(page)).toContain('"en"');
-    await expect(shelfTitle(page)).toHaveText("Shelf");
+    await expect(shelfTitle(page)).toHaveText("Home");
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 });
@@ -315,6 +315,6 @@ test("a damaged language is told at the start, and choosing one again repairs it
   await expect(firstRun(page).locator("h1")).toHaveText(TITLE.bg);
   await expect(firstRun(page).getByRole("alert")).toHaveCount(0);
   await page.reload();
-  await expect(shelfTitle(page)).toHaveText("Рафт");
+  await expect(shelfTitle(page)).toHaveText("Начало");
   await expect(page.getByRole("alert")).toHaveCount(0);
 });

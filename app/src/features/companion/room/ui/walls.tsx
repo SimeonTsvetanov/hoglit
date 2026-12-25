@@ -78,6 +78,7 @@ function Paper({ wall, light: { darkness, lamps }, shining, children }: PaperPro
       </svg>
       <svg className="room-drawing" viewBox={WALL} aria-hidden="true">
         <Shade darkness={darkness}>
+          <Picture of={wall === "leftWall" ? "leftFurther" : "rightFurther"} />
           <Picture of={wall} />
           {children}
         </Shade>

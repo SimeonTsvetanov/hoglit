@@ -2,6 +2,7 @@
   "public.sentence": "A hedgehog keeps you company and grows with every minute you read.",
   "screen.title": "Your hedgehog",
   "screen.picture": "A hedgehog with a book sits in a boat that is made of a book.",
+  "hero.today": "{time} today",
   "name.label": "What shall we call it?",
   "name.suggested": "Quill",
   "name.keep": "Keep this name",

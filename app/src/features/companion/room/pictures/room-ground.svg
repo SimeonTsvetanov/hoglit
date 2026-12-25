@@ -1,38 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 0 650 844">
-<path d="M-118.5 590L195 409V50L-118.5 231Z" fill="#7A2450"/>
-<path d="M195 409L508.5 590V231L195 50Z" fill="#5B1B3C"/>
-<path d="M-109.8 576L195 752V766L-109.8 590Z" fill="#F6E6CB"/>
-<path d="M499.8 576L195 752V766L499.8 590Z" fill="#E3C9A4"/>
-<path d="M-109.8 580L195 756L499.8 580" stroke="#C9A67C" stroke-width=".8" fill="none"/>
-<path d="M-109.8 584L195 760L499.8 584" stroke="#C9A67C" stroke-width=".8" fill="none"/>
-<path d="M-109.8 588L195 764L499.8 588" stroke="#C9A67C" stroke-width=".8" fill="none"/>
-<path d="M-116.8 590L195 770V776L-116.8 596Z" fill="#7A2450"/>
-<path d="M506.8 590L195 770V776L506.8 596Z" fill="#5B1B3C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1005 0 2400 1800">
 <defs>
-<radialGradient id="room-floor" gradientUnits="userSpaceOnUse" cx="215" cy="610" r="330">
-<stop offset="0" stop-color="#EDB283"/>
-<stop offset=".55" stop-color="#E2A273"/>
-<stop offset="1" stop-color="#CF8A5B"/>
+<radialGradient id="room-floor" gradientUnits="userSpaceOnUse" cx="205" cy="620" r="520">
+<stop offset="0" stop-color="#EFB688"/>
+<stop offset=".45" stop-color="#E2A273"/>
+<stop offset="1" stop-color="#C98457"/>
 </radialGradient>
+<pattern id="room-boards" width="165" height="160" patternUnits="userSpaceOnUse" patternTransform="matrix(.866 .5 -.866 .5 195 400)">
+<path d="M0 0H165M0 32H165M0 64H165M0 96H165M0 128H165M0 160H165M40 0v32M139 32v32M73 64v32M7 96v32M106 128v32" stroke="#C88253" stroke-width="2"/>
+<path d="M60 14h34M86 47h46M96 76h40M30 110h38M120 143h30M24 24h22M10 52h30M118 90h28M84 120h24M40 150h36" stroke="#C88253" opacity=".5"/>
+</pattern>
 </defs>
-<path d="M195 400L499.8 576L195 752L-109.8 576Z" fill="url(#room-floor)"/>
-<g transform="matrix(0.866 .5 -0.866 .5 195 400)" stroke="#C88253" stroke-width="2">
-<path d="M0 32H352M40 0v32M205 0v32"/>
-<path d="M0 64H352M137 32v32M302 32v32"/>
-<path d="M0 96H352M69 64v32M234 64v32"/>
-<path d="M0 128H352M1 96v32M166 96v32"/>
-<path d="M0 160H352M98 128v32M263 128v32"/>
-<path d="M0 192H352M30 160v32M195 160v32"/>
-<path d="M0 224H352M127 192v32M292 192v32"/>
-<path d="M0 256H352M59 224v32M224 224v32"/>
-<path d="M0 288H352M156 256v32M321 256v32"/>
-<path d="M0 320H352M88 288v32M253 288v32"/>
-<path d="M0 352H352M20 320v32M185 320v32"/>
-<path d="M60 14h34M210 47h46M110 76h40M250 110h38M46 143h30M190 176h52M20 208h40M150 239h36M250 270h42M96 302h40" stroke-width="1" opacity=".55"/>
-</g>
-<path d="M195 400L499.8 576H440L195 434L-50 576H-109.8Z" fill="#9A4F2A" opacity=".12"/>
-<path d="M-118.5 231L195 50V64L-109.8 240Z" fill="#FFF3DE"/>
-<path d="M195 50L508.5 231L499.8 240L195 64Z" fill="#F2DDC2"/>
-<path d="M-118.5 231V584L-109.8 576V240Z" fill="#EBD2B4"/>
-<path d="M508.5 231V584L499.8 576V240Z" fill="#D9BB99"/>
+<path d="M-1005 1092.8L195 400L1395 1092.8V1800H-1005Z" fill="url(#room-floor)"/>
+<path d="M-1005 1092.8L195 400L1395 1092.8V1800H-1005Z" fill="url(#room-boards)"/>
+<path d="M-1005 1092.8L195 400L1395 1092.8V1126.8L195 434L-1005 1126.8Z" fill="#9A4F2A" opacity=".12"/>
+<path d="M-1005 742.8L195 50V64.6L-1005 757.4Z" fill="#FFF3DE"/>
+<path d="M195 50L1395 742.8V757.4L195 64.6Z" fill="#F2DDC2"/>
 </svg>

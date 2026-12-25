@@ -16,7 +16,7 @@ import { libraryWords } from "../words.ts";
 import { AddTile } from "./add-tile.tsx";
 import { BookGrid } from "./book-grid.tsx";
 import { BookToContinue } from "./book-to-continue.tsx";
-import { CompanionCorner } from "./companion-corner.tsx";
+import { CompanionCorner, useHasCompanion } from "./companion-corner.tsx";
 import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
 import { SearchField } from "./search-field.tsx";
@@ -36,10 +36,16 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   // Without scrolling: who closes a note far down on the shelf stays there. While a search hides the empty book, the menu has it.
   const focusAdd = (): void => (add.current ?? menu.current)?.focus({ preventScroll: true });
   const showBook = useShowBook();
+  const hasCompanion = useHasCompanion();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   const newBooks = useNewBooks(imported);
   return (
-    <Screen title={say("shelf.title")} isWide beside={<ShelfCorner menu={menu} />}>
+    <Screen
+      title={say("shelf.title")}
+      isTitleSeen={!hasCompanion} // its name is what one reads there
+      isWide
+      beside={<ShelfCorner menu={menu} />}
+    >
       <Water>
         <div className="library-shelf">
           <Books
@@ -73,11 +79,12 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   );
 }
 
-/** Draws the way to every other screen, and below it the hedgehog. */
+/** Draws the hedgehog, and at the end of the line the way to every other screen. */
 function ShelfCorner({ menu }: { readonly menu: Ref<HTMLButtonElement> }): ReactNode {
   const say = useWords(libraryWords);
   return (
     <>
+      <CompanionCorner slot="shelf.companion" />
       <IconButton
         ref={menu}
         icon="more"
@@ -87,7 +94,6 @@ function ShelfCorner({ menu }: { readonly menu: Ref<HTMLButtonElement> }): React
           openScreen("sheet.menu");
         }}
       />
-      <CompanionCorner slot="shelf.companion" />
     </>
   );
 }
@@ -97,7 +103,7 @@ const titleOn = (view: ShelfView, bookId: string): string | undefined =>
 
 interface BooksProps extends PartProps {
   readonly view: ShelfView;
-  /** The empty book with the plus. Missing while no engine can open a file. */
+  /** The cover that adds a book. Missing while no engine can open a file. */
   readonly add: ReactNode;
   readonly canOpen: CanOpen;
   readonly newBooks: ReadonlySet<string>;

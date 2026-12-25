@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 0 650 844">
 <path d="M-25.8 197.5Q84.6 173.75 195 70Q305.4 173.75 415.8 197.5" stroke="#8A4A3A" stroke-width="1.6" fill="none"/>
+<path d="M-25.8 197.5h.01M415.8 197.5h.01" stroke="#7A2450" stroke-width="5" stroke-linecap="round"/>
 <g transform="translate(5.7 192.1)">
 <path d="M-2.2 -3h4.4v3.4h-4.4Z" fill="#8A4A3A"/>
 <circle cy="3.6" r="4.8" fill="#FF8E6E"/>

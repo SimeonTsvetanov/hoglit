@@ -17,8 +17,14 @@ export async function becomesTrue(isTrue: () => boolean): Promise<boolean> {
 /** The longest movement that a check waits for, in milliseconds. One that takes longer is for the check "rest" to name. */
 const LONGEST_MOVEMENT = 1_000;
 
-/** The water of a screen, and the hedgehog in its room (feature.companion). */
-const CALM_IN_THE_END = ["water-sway", "room-breathe"];
+/** The water of a screen, the boat on it, and in the room the hedgehog and the lights on what can be tapped (feature.companion). */
+const CALM_IN_THE_END = [
+  "water-sway",
+  "companion-rock",
+  "room-breathe",
+  "room-light-breathes",
+  "room-light-goes-out",
+];
 
 /**
  * The water of a screen (shell/look/ui/water.css) sways for some seconds when the screen opens or is touched, and then rests.

@@ -2,7 +2,7 @@
 // the bare wall behind them.
 import type { ReactNode } from "react";
 import type { RoomView } from "../camera.ts";
-import { type NearPlace, PLACE_OF, type Thing } from "../places.ts";
+import { type NearPlace, PLACE_OF, type Thing, THINGS } from "../places.ts";
 import { placeBy } from "./place-by.ts";
 import { OnWall } from "./wall.tsx";
 
@@ -50,14 +50,18 @@ export function Spots({ view, hasBed, hedgehog, ...spot }: SpotsProps): ReactNod
 }
 
 function Spot({ thing, nameOf, onTouch }: SpotProps & { readonly thing: Thing }): ReactNode {
-  const { x, y, width, height } = PLACE_OF[thing].box;
+  const { box, light } = PLACE_OF[thing];
   return (
     <button
       ref={placeBy({
-        "--room-left": `${String(x)}px`,
-        "--room-top": `${String(y)}px`,
-        "--room-width": `${String(width)}px`,
-        "--room-height": `${String(height)}px`,
+        "--room-left": `${String(box.x)}px`,
+        "--room-top": `${String(box.y)}px`,
+        "--room-width": `${String(box.width)}px`,
+        "--room-height": `${String(box.height)}px`,
+        "--room-light-x": `${String(light.x)}px`,
+        "--room-light-y": `${String(light.y)}px`,
+        // The lights breathe one after the other, in the order in which the things are read.
+        "--room-turn": THINGS.indexOf(thing),
       })}
       type="button"
       className="room-spot"
@@ -67,6 +71,8 @@ function Spot({ thing, nameOf, onTouch }: SpotProps & { readonly thing: Thing })
         event.stopPropagation(); // a tap beside the things is for the wall behind them
         onTouch(thing);
       }}
-    />
+    >
+      <span className="room-light" />
+    </button>
   );
 }

@@ -113,7 +113,7 @@ test("a font that was used once is there without a connection, with all its file
   expect(askedFonts.toSorted()).toEqual([cyrillic, latin]);
   server.close();
   await page.reload();
-  await expect(titleOf(page)).toHaveText("Shelf");
+  await expect(titleOf(page)).toHaveText("Home");
   expect(await loadFont(page, latin)).toBe(true);
   expect(await loadFont(page, cyrillic)).toBe(true);
   expect(await loadFont(page, await addressOf(today, "changing-latin"))).toBe(false);
@@ -154,12 +154,12 @@ test("after an update both fonts are there without a connection, and only the ch
   };
   await page.reload();
   await page.getByRole("button", { name: "Update" }).press("Enter");
-  await expect(titleOf(page)).toHaveText("Shelf 2");
+  await expect(titleOf(page)).toHaveText("Home 2");
   expect(asked.filter((path) => path.includes("steady"))).toEqual([]);
 
   server.close();
   await page.reload();
-  await expect(titleOf(page)).toHaveText("Shelf 2");
+  await expect(titleOf(page)).toHaveText("Home 2");
   expect(await loadFont(page, await addressOf(tomorrow, "steady-cyrillic"))).toBe(true);
   expect(await loadFont(page, await addressOf(tomorrow, "changing-latin"))).toBe(true);
   // Nobody has the old one any more: neither its store nor the new one's.

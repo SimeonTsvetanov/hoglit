@@ -12,7 +12,7 @@ import { useDescribe } from "./describe.tsx";
 import { RoomHead } from "./room-head.tsx";
 import { RoomPanel } from "./room-panel.tsx";
 import { Scene } from "./scene.tsx";
-import { FrontWave, Sky } from "./sky.tsx";
+import { Sky } from "./sky.tsx";
 import { useRoomLight } from "./use-room-light.ts";
 import { useRoomSizes } from "./use-room-sizes.ts";
 import { useTouches } from "./use-touches.ts";
@@ -58,7 +58,7 @@ function Room({ name, records }: RoomProps): ReactNode {
       onKeyDown={putBackFirst}
       onClick={putBackBeside}
     >
-      {view && <Sky light={time.light} room={view.room} />}
+      {view && <Sky light={time.light} />}
       <RoomHead
         name={name}
         level={facts.growth.level}
@@ -70,6 +70,7 @@ function Room({ name, records }: RoomProps): ReactNode {
       {view && (
         <Scene
           view={view}
+          near={near}
           facts={facts}
           time={time}
           nameOf={nameOf}
@@ -83,7 +84,6 @@ function Room({ name, records }: RoomProps): ReactNode {
           }}
         />
       )}
-      {view && near === undefined && <FrontWave light={time.light} room={view.room} />}
       <p className="room-told" role="status">
         {pets > 0 && near === undefined && say("room.pet.likes")}
       </p>

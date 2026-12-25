@@ -38,23 +38,26 @@ interface PlaceOfThing {
   readonly on: Wall | "floor";
   /** What a finger can hit. */
   readonly box: Box;
+  /** Where in the box a small light shows that it can be tapped: beside what one looks at. */
+  readonly light: Pick<Box, "x" | "y">;
 }
 
 const box = (x: number, y: number, width: number, height: number): Box => ({ x, y, width, height });
+const light = (x: number, y: number): PlaceOfThing["light"] => ({ x, y });
 
 /** Where each thing stands, and how much of the picture answers a tap. */
 export const PLACE_OF: Readonly<Record<Thing, PlaceOfThing>> = {
-  bookcase: { on: "leftWall", box: box(136, 140, 108, 196) },
-  year: { on: "leftWall", box: box(136, 28, 106, 92) },
-  calendar: { on: "leftWall", box: box(244, 64, 96, 100) },
-  clock: { on: "rightWall", box: box(10, 64, 72, 74) },
-  window: { on: "rightWall", box: box(84, 70, 95, 150) },
-  ruler: { on: "rightWall", box: box(180, 56, 43, 180) },
-  desk: { on: "floor", box: box(228, 396, 142, 112) },
-  gift: { on: "floor", box: box(18, 580, 94, 98) },
-  gramophone: { on: "floor", box: box(113, 578, 66, 104) },
-  aloe: { on: "floor", box: box(181, 592, 62, 88) },
-  bed: { on: "floor", box: box(262, 556, 126, 100) },
+  bookcase: { on: "leftWall", box: box(136, 140, 108, 196), light: light(54, 63) },
+  year: { on: "leftWall", box: box(136, 28, 106, 92), light: light(53, 52) },
+  calendar: { on: "leftWall", box: box(244, 64, 96, 100), light: light(83, 15) },
+  clock: { on: "rightWall", box: box(10, 64, 72, 74), light: light(58, 60) },
+  window: { on: "rightWall", box: box(84, 70, 95, 150), light: light(46, 100) },
+  ruler: { on: "rightWall", box: box(180, 56, 43, 180), light: light(20, 96) },
+  desk: { on: "floor", box: box(228, 396, 142, 112), light: light(66, 38) },
+  gift: { on: "floor", box: box(18, 580, 94, 98), light: light(38, 27) },
+  gramophone: { on: "floor", box: box(113, 578, 66, 104), light: light(27, 70) },
+  aloe: { on: "floor", box: box(181, 592, 62, 88), light: light(29, 72) },
+  bed: { on: "floor", box: box(262, 556, 126, 100), light: light(78, 32) },
 };
 
 /** What is seen of each wall in the room; the rest is behind the edge of the window. */

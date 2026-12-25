@@ -1,29 +1,60 @@
-/* The empty book with a plus (add-tile.tsx). */
+/* The cover that adds a book (add-tile.tsx). */
 @layer components {
   .library-add-cover {
-    align-items: center;
-    justify-content: center;
     overflow: clip;
     border-radius: var(--look-corner-cover);
-    background: var(--look-empty-cover);
-    color: var(--look-ink);
+    background: url("../pictures/add-evening.svg") center / 100% 100%;
+    box-shadow: var(--look-shadow-cover);
 
-    /* The spine, as on every other cover. */
+    /* The open book, in front of the sun, and the spine, as on every other cover. */
+    &::before,
     &::after {
       content: "";
       position: absolute;
       inset: 0;
       background: var(--look-cover-spine);
     }
-
-    & > .icon {
-      inline-size: 66cqi;
-      block-size: 66cqi;
-      stroke-width: 1.5px;
+    &::before {
+      z-index: 1;
+      background: url("../pictures/add-book.svg") center / 100% 100%;
     }
 
+    /* Without the colours of the look only the plus says what this is. */
     @media (forced-colors: active) {
       border: 1px solid ButtonText;
+      background: none;
+
+      &::before,
+      & .library-add-glow,
+      & .library-add-disc {
+        display: none;
+      }
+    }
+  }
+
+  /* It rises out of the book when the shelf opens. */
+  .library-add-sun {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    stroke-linecap: round;
+    animation: library-sunrise calc(3 * var(--look-time-sheet)) var(--look-time-short)
+      var(--look-ease-sheet) backwards;
+  }
+  .library-add-glow {
+    fill: var(--look-cover-5);
+    opacity: 0.28;
+  }
+  .library-add-disc {
+    fill: var(--look-cover-5);
+  }
+  .library-add-plus {
+    fill: none;
+    stroke: var(--look-cover-ink-dark);
+    stroke-width: 6px;
+
+    @media (forced-colors: active) {
+      stroke: ButtonText;
     }
   }
 
@@ -36,5 +67,11 @@
     @container page (height < 26rem) {
       inline-size: min(6rem, 55cqi);
     }
+  }
+}
+
+@keyframes library-sunrise {
+  from {
+    transform: translateY(26%);
   }
 }

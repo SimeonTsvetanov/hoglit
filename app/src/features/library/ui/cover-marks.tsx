@@ -11,8 +11,9 @@ import "./cover-marks.css";
 export const marksId = (bookId: string): string => `marks-${bookId}`;
 
 /**
- * Draws them at the lower edge of the cover: the sign of a recording, the state, and the line. A new book has no mark for the
- * eye: on a shelf full of new books it would stand on every cover. A screen reader hears it.
+ * Draws them at the lower edge of the cover: the sign of a recording or of a finished book, and the line. A new book has no mark for the
+ * eye: on a shelf full of new books it would stand on every cover. How far one is read says the line, and the sheet of the book
+ * in numbers. A screen reader hears all of it.
  */
 export function CoverMarks({
   book: { id, reading, medium },
@@ -24,14 +25,13 @@ export function CoverMarks({
   const percent = reading.state === "started" ? reading.percent : undefined;
   const isHeard = medium === "audio";
   const isFinished = reading.state === "finished";
-  const hasMark = isHeard || isFinished || percent !== undefined;
+  const hasMark = isHeard || isFinished;
   return (
     <span id={marksId(id)}>
       {hasMark && (
         <span className="library-mark" aria-hidden="true">
           {isHeard && <Icon name="headphones" />}
           {isFinished && <Icon name="tick" />}
-          {percent !== undefined && state}
         </span>
       )}
       <span className="library-unseen">

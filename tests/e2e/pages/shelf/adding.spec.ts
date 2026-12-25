@@ -104,7 +104,7 @@ test("Add book in the menu stands right below the shelf and brings the book onto
   const rows = menu.locator(".library-menu-row");
   await expect(rows.first()).toBeVisible();
   const texts = await rows.allInnerTexts();
-  expect(texts[texts.indexOf("Shelf") + 1]).toBe("Add book");
+  expect(texts[texts.indexOf("Home") + 1]).toBe("Add book");
 
   const opened = page.waitForEvent("filechooser");
   await menu.getByRole("button", { name: "Add book" }).press("Enter");

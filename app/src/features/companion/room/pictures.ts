@@ -10,10 +10,12 @@ import globe from "./pictures/room-globe.svg";
 import ground from "./pictures/room-ground.svg";
 import lamps from "./pictures/room-lamps.svg";
 import leftBeyond from "./pictures/room-left-beyond.svg";
+import leftFurther from "./pictures/room-left-further.svg";
 import leftWall from "./pictures/room-left-wall.svg";
 import lit from "./pictures/room-lit.svg";
 import openBook from "./pictures/room-open-book.svg";
 import rightBeyond from "./pictures/room-right-beyond.svg";
+import rightFurther from "./pictures/room-right-further.svg";
 import rightWall from "./pictures/room-right-wall.svg";
 import string from "./pictures/room-string.svg";
 import teapot from "./pictures/room-teapot.svg";
@@ -38,7 +40,7 @@ const placed = (
   width,
   height,
 });
-/** The whole room, with what a wide page shows on both sides. */
+/** The whole room, with what stands out of the picture on both sides. */
 const inRoom = (src: string): PlacedPicture => placed(src, -130, 0, 650, 844);
 const onWall = (src: string): PlacedPicture => placed(src, 0, 0, 352, 336);
 /** The wall beyond its edges, with the ceiling and the floor. */
@@ -46,8 +48,8 @@ const aroundWall = (src: string): PlacedPicture => placed(src, -400, -300, 1152,
 
 /** Every fixed part of the room by its name, with its place. */
 export const PICTURES = {
-  /** The open book on the sea, with the floor on it. */
-  ground: inRoom(ground),
+  /** The floor and the upper edge of the walls, as far as the widest page shows them. */
+  ground: placed(ground, -1005, 0, 2400, 1800),
   behind: inRoom(behind),
   openBook: inRoom(openBook),
   closedBook: inRoom(closedBook),
@@ -59,6 +61,9 @@ export const PICTURES = {
   lit: inRoom(lit),
   leftWall: onWall(leftWall),
   rightWall: onWall(rightWall),
+  /** The wall where it goes on to the side of a wide page. */
+  leftFurther: placed(leftFurther, -1048, 0, 1049, 336),
+  rightFurther: placed(rightFurther, 351, 0, 1049, 336),
   leftBeyond: aroundWall(leftBeyond),
   rightBeyond: aroundWall(rightBeyond),
   /** The light of the lamps on a wall. */

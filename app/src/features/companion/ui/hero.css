@@ -68,23 +68,23 @@
     font-style: italic;
   }
 
-  /* On the shelf: the words below the title, and the boat on the right, as high as both, down to the front wave. */
+  /* On the shelf its name is the title. The words on the left, the boat on the right, as high as they are, down to the front
+     wave. */
   .companion-hero[data-place="shelf"] {
-    --hero-width: min(42cqi, 34cqb, 10.25rem);
-    /* How far from the edge of the page the boat ends. */
-    --hero-edge: calc(-1 * var(--space-2));
+    --hero-width: min(44cqi, 34cqb, 11rem);
+    /* How far from the end of its line the boat ends: below the three dots there is room for a piece of it. */
+    --hero-edge: calc(-1 * (max(44px, 2rem) + var(--space-2)));
 
     @container page (width < 19.5rem) {
       --hero-width: 32cqi;
     }
-    /* Larger, and so high that it stands beside what is at the end of the title, not below it. */
     @container page (width >= 600px) {
-      --hero-width: min(34cqb, 13rem);
-      --hero-edge: calc(var(--size-target) + var(--space-2));
+      --hero-width: min(34cqb, 12rem);
+      --hero-edge: 0rem;
     }
 
-    min-block-size: 6rem;
-    padding-inline-end: calc(var(--hero-width) + var(--hero-edge) + var(--space-4));
+    min-block-size: var(--size-target);
+    padding-inline-end: calc(var(--hero-width) + var(--hero-edge) + var(--space-2));
 
     & > .companion-hero-picture {
       inset-block-end: -1.9rem;
@@ -92,7 +92,12 @@
       inline-size: var(--hero-width);
       aspect-ratio: 434 / 400;
       transform-origin: 50% 100%;
-      animation: companion-rock calc(2 * var(--look-time-sheet)) ease-out;
+      /* As the water sways below it (water.css); it is still a little earlier. */
+      animation: companion-rock calc(11 * var(--look-time-sheet)) ease-in-out;
+
+      [inert] & {
+        animation-play-state: paused;
+      }
     }
     & .companion-hero-boat {
       position: absolute;
@@ -104,6 +109,90 @@
       inset-block-start: 0.75%;
       inset-inline-start: 18%;
       inline-size: 70%;
+      transform-origin: 50% 100%;
+      /* It hops once, as if it said hello. */
+      animation: companion-hello calc(2 * var(--look-time-sheet)) calc(2 * var(--look-time-sheet))
+        ease-in-out;
+    }
+    &:active .companion-hero-hedgehog {
+      transform: scale(1.04, 0.94);
+    }
+
+    & > .companion-hero-words {
+      gap: var(--space-2);
+    }
+    & .companion-hero-name {
+      /* Its line is as high as its letters, so that none stands out of the button. */
+      font: 900 min(var(--text-title), 11cqi) / 1.25 var(--look-title-font);
+
+      letter-spacing: var(--look-title-spacing);
+
+      /* Right behind the last letter, and a little lower than its line: at the middle of the small letters. */
+      & > .icon {
+        display: inline-block;
+        inline-size: 0.6em;
+        block-size: 0.6em;
+        margin-inline-start: 0.1em;
+        vertical-align: -0.06em;
+        stroke-width: 4px;
+      }
+    }
+    & .companion-hero-name:not(:last-child) {
+      margin-block-end: calc(-1 * var(--space-1));
+    }
+    & .companion-hero-name[data-long] {
+      font-size: var(--text-lead);
+    }
+    /* With large letters the drawing before the minutes gives them its room. */
+    @container page (width < 19.5rem) {
+      & .companion-hero-today > .icon {
+        display: none;
+      }
+    }
+    & .companion-health-bar {
+      max-inline-size: 8rem;
+    }
+    & .companion-health-left {
+      transform-origin: 0 0;
+      animation: companion-fill calc(2 * var(--look-time-sheet)) var(--look-ease-sheet) backwards;
+    }
+
+    /* A lying phone: all that is read there stands in two lines, or the books would have no room. */
+    @container page (height < 26rem) {
+      --hero-width: min(30cqb, 11rem);
+
+      & > .companion-hero-words {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-4);
+      }
+      & .companion-hero-name {
+        flex: 1 1 100%;
+      }
+      & .companion-health {
+        flex: 0 1 10rem;
+      }
+    }
+    /* With large letters in it there is only room for the name. */
+    @container page (height < 16rem) {
+      & > .companion-hero-picture,
+      & > .companion-hero-words > :not(.companion-hero-name) {
+        display: none;
+      }
+    }
+  }
+
+  .companion-hero-today {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+
+    & > .icon {
+      inline-size: 1.375rem;
+      block-size: 1.375rem;
     }
   }
 
@@ -157,15 +246,37 @@
     }
   }
 
+  /* Each time less, until it is still. */
   @keyframes companion-rock {
-    0% {
-      transform: rotate(-2.5deg);
+    15% {
+      transform: rotate(-2.4deg) translateY(1.5%);
     }
-    35% {
-      transform: rotate(1.8deg);
+    38% {
+      transform: rotate(1.9deg);
     }
-    70% {
-      transform: rotate(-0.8deg);
+    62% {
+      transform: rotate(-1.1deg) translateY(1%);
+    }
+    82% {
+      transform: rotate(0.5deg);
+    }
+  }
+
+  @keyframes companion-hello {
+    25% {
+      transform: scale(1.04, 0.94);
+    }
+    50% {
+      transform: translateY(-7%) scale(0.98, 1.03);
+    }
+    75% {
+      transform: scale(1.03, 0.96);
+    }
+  }
+
+  @keyframes companion-fill {
+    from {
+      transform: scaleX(0);
     }
   }
 }

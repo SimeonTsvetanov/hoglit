@@ -89,7 +89,7 @@ test.describe("a new version", () => {
     // The browser lets the new worker begin a moment after the last window has gone.
     await stateOf(worker).toBe("activated");
     const third = await openWindow(context, `${server.address}/#main.shelf`);
-    await expect(titleOf(third)).toHaveText("Shelf 2");
+    await expect(titleOf(third)).toHaveText("Home 2");
     await expect(lineOf(third)).toHaveCount(0);
     await openFromMenu(third, "Settings 2");
     await expect(third.getByRole("heading", { name: "Settings 2" })).toBeVisible();
@@ -108,7 +108,7 @@ test.describe("a new version", () => {
     });
     await lineOf(shelf).getByRole("button", { name: "Update" }).click();
 
-    await expect(titleOf(shelf)).toHaveText("Shelf 2");
+    await expect(titleOf(shelf)).toHaveText("Home 2");
     await expect(settings.getByRole("heading", { name: "Settings 2" })).toBeVisible();
     expect(new URL(shelf.url()).hash).toBe("");
     await expect(shelf.locator('[data-screen]:not([data-screen="companion.home"])')).toHaveCount(1);
@@ -155,7 +155,7 @@ test.describe("a new version", () => {
     await waitUntilKept(page);
     server.close();
     await page.reload();
-    await expect(titleOf(page)).toHaveText("Shelf 2");
+    await expect(titleOf(page)).toHaveText("Home 2");
   });
 });
 
@@ -203,7 +203,7 @@ test.describe("a window that opens in the moment of the change", () => {
   ] as const) {
     test(`loads itself again when ${what} gone, and is the new version`, async ({ page }) => {
       const visits = await openCutOff(page, serveOld);
-      await expect(titleOf(page)).toHaveText("Shelf 2");
+      await expect(titleOf(page)).toHaveText("Home 2");
       expect(visits()).toBe(2);
     });
   }

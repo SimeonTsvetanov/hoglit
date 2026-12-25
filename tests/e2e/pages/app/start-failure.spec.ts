@@ -26,7 +26,9 @@ for (const language of APP_LANGUAGES) {
       await expect(note).toHaveCount(1);
       // The sentence, then the next step.
       await expect(note.getByRole("paragraph")).toHaveText([SENTENCE[language], /\S/]);
-      await expect(shelf.getByRole("heading")).toBeInViewport();
+      // Where the hedgehog cannot be read either, its line still holds a title.
+      const top = shelf.getByRole("button", { name: /^(Your hedgehog|Твоят таралеж)$/ });
+      await expect(top).toBeInViewport();
 
       // The note stands on no screen, so the matrix does not see it.
       await loadBrowserChecks(page);
@@ -35,7 +37,7 @@ for (const language of APP_LANGUAGES) {
 
       await note.getByRole("button").click();
       await expect(note).toHaveCount(0);
-      await expect(shelf.getByRole("heading")).toBeVisible();
+      await expect(top).toBeVisible();
     });
   });
 }

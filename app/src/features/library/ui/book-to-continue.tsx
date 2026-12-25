@@ -23,7 +23,7 @@ interface BookToContinueProps {
   readonly canOpen: boolean;
 }
 
-/** Draws the book with its whole title and how far it is read, and the button that opens it at the kept place. */
+/** Draws the book with its title and how far it is read, and the button that opens it at the kept place. */
 export function BookToContinue({ book, context, canOpen }: BookToContinueProps): ReactNode {
   const say = useWords(libraryWords);
   const titleId = useId();
@@ -46,6 +46,7 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
           id={titleId}
           className={`library-continue-title${title.length > LONG_TITLE ? " library-continue-title--long" : ""}`}
           lang={language}
+          data-shortened="" // a file without a proper title can have a very long one; the sheet of the book shows all of it
         >
           {title}
         </h2>

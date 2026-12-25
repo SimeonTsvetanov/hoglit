@@ -12,10 +12,16 @@
     --room-y: 0px;
     --room-scale: 1;
     --room-seen: 1;
-    --room-sea-top: 0px;
     --room-flat-x: 0px;
     --room-flat-y: 0px;
     --room-flat-scale: 1;
+    /* The light on a thing: its colours (scene.tsx), its place in the button, and when its turn comes (spots.tsx). */
+    --room-light: transparent;
+    --room-glow: transparent;
+    --room-shade: transparent;
+    --room-light-x: 0px;
+    --room-light-y: 0px;
+    --room-turn: 0;
 
     position: absolute;
     inset: 0;
@@ -24,7 +30,7 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 
-    /* A single page is no wider than a text may be, and stands in the middle. The sky and the sea go on beside it. */
+    /* A single page is no wider than a text may be, and stands in the middle. The walls and the floor go on beside it. */
     [data-pages="1"] & {
       inset-inline: min(0px, (100cqi - 100vw) / 2);
     }
@@ -37,16 +43,6 @@
     block-size: 100%;
   }
 
-  .room-sea {
-    position: absolute;
-    inset-block-start: var(--room-sea-top);
-    inset-inline: -4%;
-    inline-size: 108%;
-    /* Down to the end of the page and beyond, wherever the water begins. */
-    block-size: 100%;
-    pointer-events: none;
-  }
-
   /* As long as somebody is there. It ends by itself, and a new touch begins it anew. */
   .room-drift {
     animation: water-sway calc(14 * var(--look-time-sheet)) ease-in-out;
@@ -54,10 +50,6 @@
     [inert] & {
       animation-play-state: paused;
     }
-  }
-
-  .room-drift--back {
-    --water-way: -1;
   }
 
   .room-camera,
@@ -167,6 +159,50 @@
     }
   }
 
+  /* A small light on everything that can be tapped, and a ring that goes out from it. They go round the room twice, one after
+     the other; then the lights only shine. While something is near there are none, and afterwards they go round again. */
+  .room-light,
+  .room-light::after {
+    --size: calc(11px / var(--room-seen));
+    --turn: calc((1 + var(--room-turn) * 0.35) * var(--look-time-sheet));
+
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: var(--size);
+    block-size: var(--size);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .room-light {
+    left: calc(var(--room-light-x) - var(--size) / 2);
+    top: calc(var(--room-light-y) - var(--size) / 2);
+    background: radial-gradient(var(--room-light) 32%, var(--room-glow) 60%);
+    box-shadow:
+      0 0 calc(7px / var(--room-seen)) calc(1px / var(--room-seen)) var(--room-glow),
+      0 calc(1px / var(--room-seen)) calc(3px / var(--room-seen)) var(--room-shade);
+    opacity: 0;
+    transition: opacity var(--look-time-sheet);
+  }
+
+  .room-light::after {
+    content: "";
+    inset: 0;
+    border: calc(2px / var(--room-seen)) solid var(--room-glow);
+    /* On a white thing the ring is seen by its shadow. */
+    box-shadow: 0 0 0 calc(1px / var(--room-seen)) var(--room-shade);
+    opacity: 0;
+  }
+
+  .room-camera[data-lights="true"] .room-light {
+    opacity: 1;
+    animation: room-light-breathes calc(7 * var(--look-time-sheet)) var(--turn) ease-in-out 2;
+
+    &::after {
+      animation: room-light-goes-out calc(7 * var(--look-time-sheet)) var(--turn) ease-out 2;
+    }
+  }
+
   /* It is narrow. In a small room its button reaches over the wall beside it, so that a finger still finds it. */
   .room-spot[data-thing="ruler"] {
     --least: calc(29px / var(--room-seen));
@@ -217,10 +253,31 @@
   }
 }
 
-/* It is alive also when nobody taps. Like the water it comes to rest by itself. */
+/* It is alive also when nobody taps. It comes to rest by itself. */
 @keyframes room-breathe {
   50% {
     transform: scale(1.012, 1.03);
+  }
+}
+
+@keyframes room-light-breathes {
+  12% {
+    transform: scale(1.35);
+  }
+  34% {
+    transform: none;
+  }
+}
+
+@keyframes room-light-goes-out {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.8);
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
   }
 }
 
