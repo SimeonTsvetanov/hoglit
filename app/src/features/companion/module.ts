@@ -38,6 +38,10 @@ export const featureCompanion = defineModule({
     "menu.companion": () => import("./ui/hero.tsx").then((file) => file.MenuHero),
     "companion.room": () => import("./room/room-entry.ts").then((file) => file.loadRoom()),
   },
+  settings: {
+    place: "goal",
+    load: () => import("./ui/goal-section.tsx").then((file) => file.GoalSection),
+  },
   menu: [
     { place: "room", label: "room.title", opens: "companion.room" },
     { place: "growth", label: "screen.title", opens: "companion.home" },

@@ -3,9 +3,12 @@
 import {
   COMPANION_NAME,
   COMPANION_NAME_ID,
+  DAILY_GOAL,
+  DAILY_GOAL_ID,
   EARLIER_GROWTH,
   EARLIER_GROWTH_ID,
   NO_GROWTH,
+  USUAL_GOAL,
 } from "@app/core/companion";
 import { createSubscribers, type Failure } from "@app/core/contracts";
 import { BOOK, EDITION } from "@app/core/library";
@@ -24,6 +27,8 @@ export type CompanionView =
       /** Missing until the reader has given one. */
       readonly name: string | undefined;
       readonly records: ReadingRecords;
+      /** How many minutes a day the reader wants to read. */
+      readonly goal: number;
       /** Why something is missing in the numbers. */
       readonly failure: Failure | undefined;
     };
@@ -77,7 +82,7 @@ export function createCompanionStore({ storage, today }: StoreParts): CompanionS
 const unreadable = (failure: Failure): CompanionView => ({ state: "unreadable", failure });
 
 async function readView(storage: StoragePort, today: string): Promise<CompanionView> {
-  const [sessions, facts, books, editions, places, growth, name] = await Promise.all([
+  const [sessions, facts, books, editions, places, growth, name, goal] = await Promise.all([
     storage.list(SESSION),
     storage.list(FACT),
     storage.list(BOOK),
@@ -85,6 +90,7 @@ async function readView(storage: StoragePort, today: string): Promise<CompanionV
     storage.list(PLACE),
     storage.read(EARLIER_GROWTH, EARLIER_GROWTH_ID),
     storage.read(COMPANION_NAME, COMPANION_NAME_ID),
+    storage.read(DAILY_GOAL, DAILY_GOAL_ID),
   ]);
   if (!sessions.ok) return unreadable(sessions.error);
   if (!facts.ok) return unreadable(facts.error);
@@ -104,6 +110,7 @@ async function readView(storage: StoragePort, today: string): Promise<CompanionV
       earlierGrowth: (growth.ok ? growth.value : undefined) ?? NO_GROWTH,
       today,
     },
+    goal: (goal.ok ? goal.value?.minutes : undefined) ?? USUAL_GOAL,
     failure: unread[0]?.error ?? (growth.ok ? undefined : growth.error),
   };
 }

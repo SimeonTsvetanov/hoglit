@@ -2,6 +2,7 @@
 // exist is `undefined` or 0, and whoever draws leaves it out.
 import { measure, type ReadingRecords } from "@app/core/metrics";
 import { type GrowthNow, growthNow } from "../next-step.ts";
+import { type Today, todayOf } from "../today.ts";
 import { type Spine, spinesOf } from "./bookcase.ts";
 import { lastBook, type ReadyBook } from "./last-books.ts";
 import { daysOfMonth, type MonthDay } from "./month-dots.ts";
@@ -9,6 +10,8 @@ import { daysOfMonth, type MonthDay } from "./month-dots.ts";
 /** What the room knows of the reader. */
 export interface RoomFacts {
   readonly today: string;
+  /** How much of the goal is read today, and how the hedgehog feels. */
+  readonly day: Today;
   readonly shelf: {
     readonly spines: readonly Spine[];
     readonly books: number;
@@ -30,8 +33,12 @@ export interface RoomFacts {
   readonly toHear: ReadyBook | undefined;
 }
 
-/** Gathers what the things in the room show. */
-export function gatherFacts(records: ReadingRecords): RoomFacts {
+/**
+ * Gathers what the things in the room show.
+ *
+ * @param goal - The minutes of a day that the reader wants to read.
+ */
+export function gatherFacts(records: ReadingRecords, goal: number): RoomFacts {
   const { today, books } = records;
   const [year, month] = [today.slice(0, 4), today.slice(0, 7)];
   const ofMonth = { days: { from: `${month}-01`, to: `${month}-31` } };
@@ -39,6 +46,7 @@ export function gatherFacts(records: ReadingRecords): RoomFacts {
   const toRead = lastBook(records, "text", false);
   return {
     today,
+    day: todayOf(records, goal),
     shelf: {
       spines: spinesOf(books),
       books: onShelf.length,

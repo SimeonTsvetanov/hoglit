@@ -99,7 +99,7 @@ test("a tap on the hedgehog leads into its room, wherever it stands, and one tap
     .click();
   await expect(room(page).getByRole("heading", { level: 1 })).toHaveText("Бодли");
   // The room was open already: the focus is where the reader left it.
-  await expect(thing(page, /^Бодли, ниво \d+, здраве \d+ от 100\./)).toBeFocused();
+  await expect(thing(page, /^Бодли, ниво \d+, \d+ (от \d+ )?мин днес\./)).toBeFocused();
   await thing(page, /^Погали таралежа$/).click();
   await expect(room(page).getByRole("status")).toHaveText("Това му харесва.");
   await thing(page, /^Затвори$/).click();

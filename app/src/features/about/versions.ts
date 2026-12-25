@@ -20,16 +20,12 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "The home screen carries your hedgehog's name. Tap it to go to its room.",
-      "Beside its health you see how long you have read today.",
-      "“Add book” has a cover of its own.",
-      "The floor of the room reaches the edge of the screen, and small lights show what you can tap.",
+      "The heart beside your hedgehog is your reading of today. It is full with your goal: 30 minutes, or what you choose in Settings.",
+      "You see on its face how it feels: beaming, wide awake, hungry for a story or asleep.",
     ],
     bg: [
-      "Началният екран носи името на таралежа. Докосни го и влизаш в стаята му.",
-      "До здравето му виждаш колко си чел днес.",
-      "„Добави книга“ вече има своя корица.",
-      "Подът на стаята стига до края на екрана, а малки светлинки показват какво можеш да докоснеш.",
+      "Сърцето до таралежа е днешното ти четене. Пълни се до твоята цел: 30 минути или колкото избереш в Настройки.",
+      "Как е таралежът, се вижда по лицето му: сияе, бодър е, гладен е за приказка или спи.",
     ],
   },
 };
@@ -37,6 +33,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.6",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "The home screen carries your hedgehog's name. Tap it to go to its room.",
+        "Beside its health you see how long you have read today.",
+        "“Add book” has a cover of its own.",
+        "The floor of the room reaches the edge of the screen, and small lights show what you can tap.",
+      ],
+      bg: [
+        "Началният екран носи името на таралежа. Докосни го и влизаш в стаята му.",
+        "До здравето му виждаш колко си чел днес.",
+        "„Добави книга“ вече има своя корица.",
+        "Подът на стаята стига до края на екрана, а малки светлинки показват какво можеш да докоснеш.",
+      ],
+    },
+  },
   {
     number: "0.5",
     day: "2026-12-25",

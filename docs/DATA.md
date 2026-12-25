@@ -38,6 +38,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `name` | always | `{"type":"string","minLength":1}` |
 
+## `dailyGoal`
+
+`DAILY_GOAL` of `core.companion`, version 21 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `minutes` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+
 ## `earlierGrowth`
 
 `EARLIER_GROWTH` of `core.companion`, version 9 · a record: only the latest state is kept

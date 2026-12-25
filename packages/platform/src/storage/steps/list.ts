@@ -19,6 +19,7 @@ import { swappedPagesStep } from "./015-swapped-pages.ts";
 import { recordingsStep } from "./016-recordings.ts";
 import { firstRunPlaceStep } from "./017-first-run-step.ts";
 import { ownFontsAndColoursStep } from "./020-own-fonts-and-colours.ts";
+import { dailyGoalStep } from "./021-daily-goal.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -40,4 +41,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   recordingsStep,
   firstRunPlaceStep,
   ownFontsAndColoursStep,
+  dailyGoalStep,
 ];

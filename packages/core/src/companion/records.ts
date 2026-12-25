@@ -1,4 +1,4 @@
-// The two kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
+// The three kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
 import {
   defineRecord,
   filledTextField,
@@ -41,4 +41,20 @@ export const COMPANION_NAME: RecordKind<{ readonly name: string }> = defineRecor
   name: "companionName",
   version: COMPANION_NAME_STEP,
   fields: { name: filledTextField("name") },
+});
+
+/** The storage step that began the goal of a day. */
+const DAILY_GOAL_STEP = 21;
+
+/** The id of the only record of {@link DAILY_GOAL}. */
+export const DAILY_GOAL_ID = "app";
+
+/**
+ * The kind `dailyGoal`: how many minutes a day the reader wants to read. It is not there before another than `USUAL_GOAL` was
+ * chosen, so the usual one can improve for everybody who never chose. The latest wins: no number of the past depends on it.
+ */
+export const DAILY_GOAL: RecordKind<{ readonly minutes: number }> = defineRecord({
+  name: "dailyGoal",
+  version: DAILY_GOAL_STEP,
+  fields: { minutes: wholeNumberField("minutes", { min: 1 }) },
 });

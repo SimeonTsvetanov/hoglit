@@ -54,20 +54,6 @@
     font-weight: 800;
   }
 
-  /* It rests: a little paler, and one sees that it sleeps. */
-  .companion-hero[data-feeling="asleep"] .companion-hero-hedgehog {
-    filter: saturate(0.6);
-  }
-  .companion-hero[data-feeling="asleep"] .companion-hero-picture::after {
-    content: "z z z";
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    font-size: var(--text-lead);
-    font-weight: 900;
-    font-style: italic;
-  }
-
   /* On the shelf its name is the title. The words on the left, the boat on the right, as high as they are, down to the front
      wave. */
   .companion-hero[data-place="shelf"] {
@@ -143,16 +129,10 @@
     & .companion-hero-name[data-long] {
       font-size: var(--text-lead);
     }
-    /* With large letters the drawing before the minutes gives them its room. */
-    @container page (width < 19.5rem) {
-      & .companion-hero-today > .icon {
-        display: none;
-      }
-    }
-    & .companion-health-bar {
+    & .companion-day-bar {
       max-inline-size: 8rem;
     }
-    & .companion-health-left {
+    & .companion-day-read {
       transform-origin: 0 0;
       animation: companion-fill calc(2 * var(--look-time-sheet)) var(--look-ease-sheet) backwards;
     }
@@ -170,7 +150,7 @@
       & .companion-hero-name {
         flex: 1 1 100%;
       }
-      & .companion-health {
+      & .companion-day {
         flex: 0 1 10rem;
       }
     }
@@ -180,19 +160,6 @@
       & > .companion-hero-words > :not(.companion-hero-name) {
         display: none;
       }
-    }
-  }
-
-  .companion-hero-today {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-
-    & > .icon {
-      inline-size: 1.375rem;
-      block-size: 1.375rem;
     }
   }
 

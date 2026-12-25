@@ -3,7 +3,6 @@ import { type ReactNode, useState } from "react";
 import { FailureNote, type PartProps, Screen, useFrame } from "../../../../shell/layers/index.ts";
 import { useWords } from "../../../../shell/words/index.ts";
 import type { ReadingRecords } from "@app/core/metrics";
-import { healthNow } from "../../health-now.ts";
 import { useCompanion } from "../../use-companion.ts";
 import { companionWords } from "../../words.ts";
 import { viewRoom } from "../camera.ts";
@@ -31,15 +30,17 @@ export function RoomScreen({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  return <Room name={view.name ?? say("screen.title")} records={view.records} />;
+  return <Room name={view.name ?? say("screen.title")} records={view.records} goal={view.goal} />;
 }
 
 interface RoomProps {
   readonly name: string;
   readonly records: ReadingRecords;
+  /** Minutes a day. */
+  readonly goal: number;
 }
 
-function Room({ name, records }: RoomProps): ReactNode {
+function Room({ name, records, goal }: RoomProps): ReactNode {
   const say = useWords(companionWords);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const { sizes, refs } = useRoomSizes();
@@ -47,7 +48,7 @@ function Room({ name, records }: RoomProps): ReactNode {
   const time = useRoomLight();
   const ways = useWays();
   const { near, touch, putBack, putBackFirst, putBackBeside } = useTouches(ways);
-  const facts = gatherFacts(records);
+  const facts = gatherFacts(records, goal);
   const { describe, nameOf } = useDescribe({ facts, time, ways });
   const view = sizes && viewRoom(sizes, near);
   return (
@@ -62,7 +63,7 @@ function Room({ name, records }: RoomProps): ReactNode {
       <RoomHead
         name={name}
         level={facts.growth.level}
-        health={healthNow(records)}
+        today={facts.day}
         isHidden={near !== undefined}
         refs={{ name: refs.name, first }}
         onLeave={close}

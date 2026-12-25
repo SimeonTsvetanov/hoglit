@@ -91,7 +91,8 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
   await shelf(page).getByRole("button", { name: "Меню" }).click();
   const menu = page.locator('[data-screen="sheet.menu"]');
   const inMenu = menu.getByRole("button", { name: "Спи и те чака с книга." });
-  await expect(inMenu).toHaveAccessibleDescription("Здраве: 20 от 100.");
+  await expect(inMenu).toContainText("0 от 30 мин");
+  await expect(inMenu.locator("img")).toHaveAttribute("src", /hedgehog-young-asleep/);
   // It looks out over the edge of the panel.
   const top = async (one: Locator): Promise<number> => (await one.boundingBox())?.y ?? Number.NaN;
   await expect
@@ -108,8 +109,33 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
     const box = await one.boundingBox();
     return box === null ? Number.NaN : box.x + box.width;
   };
-  const line = hedgehog(page).locator(".companion-health-line");
-  expect(await right(line.locator("svg").last())).toBeCloseTo(await right(line.locator("p")), 0);
+  const line = hedgehog(page).locator(".companion-day-line");
+  expect(await right(line.locator(".companion-day-bar"))).toBeCloseTo(
+    await right(line.locator("p")),
+    0,
+  );
+});
+
+test("the bar fills up to a goal of the reader's own, and with it the hedgehog beams", async ({
+  page,
+}) => {
+  await openShelf(page, [readFor(20, 0)]);
+  const onShelf = shelf(page).getByRole("button", { name: "Твоят таралеж Ниво" });
+  await expect(onShelf).toContainText("20 от 30 мин днес");
+  await expect(onShelf).toHaveAccessibleDescription("Бодър е.");
+  await page.goto("/prepared-app/#main.settings");
+  const settings = page.locator('[data-screen="main.settings"]');
+  const line = settings.getByRole("slider", { name: "Цел за четене" });
+  await expect(line).toHaveAttribute("aria-valuetext", "30 мин на ден");
+  await line.press("ArrowLeft");
+  await line.press("ArrowLeft");
+  await expect(settings).toContainText("20 мин на ден");
+  await page.reload();
+  await expect(line).toHaveAttribute("aria-valuetext", "20 мин на ден");
+  await page.goto("/prepared-app/#main.shelf");
+  await expect(onShelf).toContainText("20 от 20 мин днес");
+  await expect(onShelf).toHaveAccessibleDescription("Целта за днес е изпълнена. Сияе!");
+  await expect(onShelf.locator("img").last()).toHaveAttribute("src", /hedgehog-young-proud/);
 });
 
 test("a tap on the level opens the growth trail where the hedgehog is, and the months are one tap away", async ({

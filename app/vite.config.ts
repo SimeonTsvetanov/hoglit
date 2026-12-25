@@ -23,7 +23,8 @@ import { DORMANT } from "./src/dormant.ts";
 const REPOSITORY = join(import.meta.dirname, "..");
 
 /** The room of the hedgehog, its way through the levels and the months, with the drawings of its later ages. */
-const NUMBERS_FILES = /^\/assets\/(hedgehog-(grown|old)|trail|room|stats-screen)-/;
+const NUMBERS_FILES =
+  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|stats-screen)-/;
 
 /**
  * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide

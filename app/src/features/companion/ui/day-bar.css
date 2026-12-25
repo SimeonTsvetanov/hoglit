@@ -1,8 +1,8 @@
-/* The heart with its bar (vital-signs.tsx). */
+/* The heart with its bar (day-bar.tsx). */
 @layer components {
-  .companion-health {
+  .companion-day {
     display: flex;
-    flex-wrap: wrap; /* with large letters the bar gets a line of its own */
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-2);
     font: 800 var(--text-small) / 1.2 var(--look-font);
@@ -15,7 +15,7 @@
     }
   }
 
-  .companion-health-line {
+  .companion-day-line {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
@@ -25,7 +25,7 @@
     }
   }
 
-  .companion-health-bar {
+  .companion-day-bar {
     /* Its own width would be a hundred times its height, and what stands around it would grow with it. */
     inline-size: 3rem;
     flex: 1 1 3rem;
@@ -39,7 +39,7 @@
     }
   }
 
-  .companion-health-left {
+  .companion-day-read {
     fill: var(--look-heart);
 
     @media (forced-colors: active) {
@@ -47,7 +47,8 @@
     }
   }
 
-  .companion-health-number {
+  .companion-day-amount {
+    flex: 1 1 100%; /* a line of its own below the bar */
     font-variant-numeric: tabular-nums;
   }
 }

@@ -12,15 +12,15 @@ sea and the earned currency are not here yet: they come with wave 4, the first t
 - `unitsOf`: the growth in units. `levelOf`: 1 to 100. `starsOf`: 0 until the first one after level 100.
 - `wayToNext`: the units that are missing for the next level or star, and the share that is done. `minutesToEarn`: the minutes
   of today that earn them; `halfHoursToEarn`: the days with half an hour each.
-- `healthOf`: how well it is, from `LOWEST_HEALTH`, where it sleeps, to `FULL_HEALTH`; `minutesToFullHealth`. It never dies.
+- `moodOf`: the `Mood` it is in, from what was read `Lately`: proud, lively, hungry or asleep. `USUAL_GOAL`, `GOALS`: the goal of a day.
 - `ageOf`: the `Age` at a level; `AGES`: all six. For the trail `unitsToLevel`, `daysOfLevels`, `LAST_LEVEL`. The kinds below, each
-  with its one id: `COMPANION_NAME`, `COMPANION_NAME_ID`, `EARLIER_GROWTH`, `EARLIER_GROWTH_ID`.
+  with its one id: `COMPANION_NAME`, `COMPANION_NAME_ID`, `DAILY_GOAL`, `DAILY_GOAL_ID`, `EARLIER_GROWTH`, `EARLIER_GROWTH_ID`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kind `companionName`: the name that the reader gave the hedgehog; `feature.companion` writes it. The kind `earlierGrowth` ([its fields](../../../../docs/adr/001-what-a-reader-keeps.md)): the `Growth` of deleted sessions.
+The kinds `companionName` and `dailyGoal`: the name, and the minutes a day, that the reader has chosen; `feature.companion` writes both. The kind `earlierGrowth` ([its fields](../../../../docs/adr/001-what-a-reader-keeps.md)): the `Growth` of deleted sessions.
 `shell.recorder` writes it, in the step that deletes them. Who reads on that day begins the day again and can earn its units a
 second time; preventing it would mean to store the day.
 

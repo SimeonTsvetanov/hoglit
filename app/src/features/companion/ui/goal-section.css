@@ -1,0 +1,7 @@
+/* The goal of a day in Settings (goal-section.tsx). */
+@layer components {
+  .section > .companion-goal-now {
+    font: 900 var(--text-lead) / 1.2 var(--look-font);
+    font-variant-numeric: tabular-nums;
+  }
+}

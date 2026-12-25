@@ -35,7 +35,9 @@
     "017-first-run-step.json": "06c60035dbaea626a06745301c46863e297e2fae62a1a002d6e17a001377022c",
     "017-first-run-step.ts": "b574f9beda2645b80bd99d3da493a01e40d5726cdbe6fa840628266db24378a3",
     "020-own-fonts-and-colours.json": "a89f54341ab3bc3de19af47abc5949fa4ce4e17a018827dfb3ba3490f133181d",
-    "020-own-fonts-and-colours.ts": "fe98b4647cd95404179e98953a844933d077d96e1650f82d676894a951e60d71"
+    "020-own-fonts-and-colours.ts": "fe98b4647cd95404179e98953a844933d077d96e1650f82d676894a951e60d71",
+    "021-daily-goal.json": "954247bdd781fdb333758528c3fc4705d73ec882f915843130309b51dfa57918",
+    "021-daily-goal.ts": "90818a19d21d54fdcb4342d6fbea0823f151cba1da6e86a7542058c0509a9397"
   },
   "waitForFirstBook": []
 }

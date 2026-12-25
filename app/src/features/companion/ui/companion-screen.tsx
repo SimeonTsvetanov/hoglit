@@ -4,16 +4,16 @@ import type { ReactNode } from "react";
 import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
 import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
-import { healthNow } from "../health-now.ts";
 import { growthNow } from "../next-step.ts";
+import { todayOf } from "../today.ts";
 import { useCompanion } from "../use-companion.ts";
 import { companionWords } from "../words.ts";
 import { CompanionName } from "./companion-name.tsx";
+import { DayLine } from "./day-bar.tsx";
 import { GrowthNow } from "./growth-now.tsx";
 import { HedgehogScene } from "./hedgehog-scene.tsx";
 import { MonthsButton } from "./months-button.tsx";
 import { ReadingNumbers } from "./reading-numbers.tsx";
-import { HealthLine } from "./vital-signs.tsx";
 
 /** Shows the hedgehog. Everything on it is worked out from what was read, so it is the same after every start. */
 export function CompanionScreen({ context }: PartProps): ReactNode {
@@ -27,14 +27,15 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  const { name, records, failure } = view;
+  const { name, records, goal, failure } = view;
   const growth = growthNow(records);
+  const today = todayOf(records, goal);
   return (
     <Screen title={name ?? say("screen.title")}>
       {failure && <FailureNote failure={failure} />}
-      <HedgehogScene age={ageOf(growth.level)} />
+      <HedgehogScene age={ageOf(growth.level)} mood={today.mood} />
       <Water>
-        <HealthLine now={healthNow(records)} />
+        <DayLine today={today} />
         <GrowthNow growth={growth} />
         <Button
           onClick={() => {

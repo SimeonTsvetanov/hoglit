@@ -1998,3 +1998,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   replaces the open book on the sea of ROOM §1. (2) Whatever can be tapped has a small light, whose ring goes out twice, one thing
   after the other; then the lights only shine, and with less motion from the start. They are gone while something is near. The hedgehog has
   none: it breathes. · The pointed floor with water below it looked cut off on a phone, and nothing told that the clock or the gift answers.
+- 2026-12-25 · **The heart is the reading of today** (Moni: "the idea of the health is exactly the daily reading"). (1) The bar beside the
+  hedgehog begins empty every morning and is full with the reader's own goal: 30 minutes, or 5 to 180 as chosen in Settings, kept as
+  `dailyGoal` (storage step 21). (2) How the hedgehog feels is seen on its face and said in words, never as a number: proud with the goal,
+  lively, hungry for a story from the third day after the last book, asleep from the seventh (`moodOf`). (3) A day without a book
+  takes nothing away. This replaces the health of 2026-12-24 (`healthOf`, 15 of 100 for every empty day). · Whoever reads often saw 100 for
+  ever, and the minutes of today stood beside it: two numbers that said one thing.

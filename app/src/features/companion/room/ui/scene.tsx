@@ -62,7 +62,7 @@ export function Scene({ view, near, facts, time, nameOf, onTouch, pet }: ScenePr
       <RightWall {...wall} />
       <div className="room-rest">
         <BehindHedgehog darkness={darkness} facts={facts} />
-        <Hedgehog age={ageOf(facts.growth.level)} pets={pet.count} />
+        <Hedgehog age={ageOf(facts.growth.level)} mood={facts.day.mood} pets={pet.count} />
         <BeforeHedgehog darkness={darkness} facts={facts} />
         <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
           <Picture of="string" />

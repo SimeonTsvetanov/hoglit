@@ -2,14 +2,14 @@
 import type { ReactNode, Ref } from "react";
 import { CloseButton, openScreen } from "../../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import type { HealthNow } from "../../health-now.ts";
-import { HealthBar, useHealthWords } from "../../ui/vital-signs.tsx";
+import type { Today } from "../../today.ts";
+import { DayBar, useAmount, useMoodWords } from "../../ui/day-bar.tsx";
 import { companionWords } from "../../words.ts";
 
 interface RoomHeadProps {
   readonly name: string;
   readonly level: number;
-  readonly health: HealthNow;
+  readonly today: Today;
   /** While something is near, its words have an X of their own. */
   readonly isHidden: boolean;
   readonly refs: { readonly name: Ref<HTMLDivElement>; readonly first: Ref<HTMLHeadingElement> };
@@ -18,10 +18,10 @@ interface RoomHeadProps {
 
 /** Draws both. The room keeps clear of the name, however much stands there. */
 export function RoomHead(props: RoomHeadProps): ReactNode {
-  const { name, level, health, isHidden, refs, onLeave } = props;
+  const { name, level, today, isHidden, refs, onLeave } = props;
   const say = useWords(companionWords);
-  const feels = useHealthWords(health);
-  const values = { name, level: String(level), health: String(health.health) };
+  const feels = useMoodWords(today);
+  const values = { name, level: String(level), amount: useAmount(today) };
   return (
     <>
       <div ref={refs.name} className="room-name" data-hidden={isHidden} inert={isHidden}>
@@ -29,7 +29,7 @@ export function RoomHead(props: RoomHeadProps): ReactNode {
           {name}
         </h1>
         <p>{fillText(say("growth.level"), values)}</p>
-        <HealthBar health={health.health} />
+        <DayBar today={today} />
         <button
           type="button"
           aria-label={[fillText(say("hero.label"), values), feels].join(" ")}

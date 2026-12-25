@@ -2,6 +2,7 @@
 // it, and app/test/stored-kinds.test.ts opens the saved copy of its storage step.
 import {
   COMPANION_NAME,
+  DAILY_GOAL,
   EARLIER_GROWTH,
   EARLIER_GROWTH_ID,
   type Growth,
@@ -43,5 +44,17 @@ describe("the record of the name", () => {
 
   it.each([undefined, "", 7])("is refused when the name is %j", (name) => {
     assertRefused(COMPANION_NAME, { ...named, name }, "name");
+  });
+});
+
+describe("the kind dailyGoal", () => {
+  const chosen = { id: "app", version: DAILY_GOAL.version, minutes: 45 };
+
+  it("takes whole minutes, at least one", () => {
+    expect(DAILY_GOAL.check(chosen)).toMatchObject({ ok: true, value: chosen });
+  });
+
+  it.each([0, -5, 7.5, "45"])("refuses %j", (minutes) => {
+    assertRefused(DAILY_GOAL, { ...chosen, minutes }, "minutes");
   });
 });

@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Nineteen kinds: seventeen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty kinds: eighteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -47,6 +47,7 @@ the storage step.
 | `fact` | **fact** | a random id | `core.sessions`, W1-22 | `shell.recorder` when it hears one of its events |
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
+| `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
@@ -439,6 +440,19 @@ the app, and the suggestion is not stored.
 
 ```json companionName
 { "id": "app", "version": 1, "name": "Quill" }
+```
+
+### `dailyGoal`
+
+How many minutes a day the reader wants to read. It exists only after another goal than the usual 30 minutes was chosen.
+It says nothing about what was read, so it stays when the history is deleted.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `minutes` | whole number, minutes, at least 1; the app offers 5 to 180 | the bar beside the hedgehog fills up to it |
+
+```json dailyGoal
+{ "id": "app", "version": 1, "minutes": 45 }
 ```
 
 ### The settings
