@@ -69,6 +69,13 @@ const SHELF = {
   test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section)).*\.tsx?$/,
 };
 
+/** The screen of the open book with the sheets above it: who opens a book needs the first, and the rest are a few lines each. */
+const READER = {
+  name: "reader",
+  includeDependenciesRecursively: false,
+  test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-page|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section)).*\.tsx?$/,
+};
+
 /** What only a reader needs who adds a font or colours of his own. */
 const OWN_PAGES = [
   // The sheets that show a sample of a page in the place of the book.
@@ -105,7 +112,10 @@ export default defineConfig({
     modulePreload: { resolveDependencies: namesToFetchAhead },
     rolldownOptions: {
       treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
-      output: { chunkFileNames: nameChunk, codeSplitting: { groups: [FIRST_SCREEN, SHELF] } },
+      output: {
+        chunkFileNames: nameChunk,
+        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER] },
+      },
     },
   },
   plugins: [
@@ -122,7 +132,6 @@ export default defineConfig({
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
-    keepLater({ name: "report", files: /^\/assets\/report-screen-/ }), // whoever writes to us needs a connection anyway
     keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),
