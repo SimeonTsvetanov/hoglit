@@ -17,7 +17,7 @@ export interface Version {
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2027-01-01",
+  day: "2026-12-25",
   news: {
     en: [
       "Add a book with the empty one on the shelf, or from the menu.",
