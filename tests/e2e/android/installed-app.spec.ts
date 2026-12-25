@@ -43,6 +43,9 @@ async function openOnlyBook(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
+/** So many letters stand on a page that is no title and no list. */
+const FULL_PAGE = 500;
+
 /** Holds a word with a finger of the phone: ours are the handles and the bar, and the phone shows none of its own. */
 async function holdWord(device: AndroidDevice, page: Page): Promise<void> {
   const { x, y } = await page.evaluate(() => {
@@ -87,6 +90,7 @@ async function tellState(device: AndroidDevice, name: string): Promise<void> {
     };
   });
   console.warn("state:", name, JSON.stringify(seen));
+  console.warn(`picture ${name}.png`, (await takePictureOfPage(page)).toString("base64"));
   const log = await run(
     device,
     "logcat -d -s Capacitor Capacitor/Console Capacitor/Plugin AndroidRuntime",
@@ -142,8 +146,13 @@ test("a book is added, is still there at its page after the app was ended, and B
   await pick(today, [sample(PREPARED_BOOK)]);
   await expect(shelfOf(today).locator("[data-book]")).toHaveCount(1);
   await takePicture(device, "2-shelf");
-  const first = await openOnlyBook(today);
-  const left = await turnPage(today);
+  let first = await openOnlyBook(today);
+  let left = await turnPage(today);
+  // On to a page full of text, or the finger would hold the empty half of the title page.
+  while (left.length < FULL_PAGE) {
+    first = left;
+    left = await turnPage(today);
+  }
   await takePicture(device, "3-reader");
   await holdWord(device, today);
 
