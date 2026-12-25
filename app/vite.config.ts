@@ -78,6 +78,13 @@ const READER = {
   test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-page|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section)).*\.tsx?$/,
 };
 
+/** The answers and the letter to us. Both have to open without a connection, and as one file they weigh less. */
+const HELP = {
+  name: "help",
+  includeDependenciesRecursively: false,
+  test: /\/features\/help\/ui\/(help|report)-screen\.tsx$/,
+};
+
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
 const IMPORT = {
   name: "import",
@@ -146,7 +153,7 @@ export default defineConfig({
       treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
       output: {
         chunkFileNames: nameChunk,
-        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER, IMPORT, EARNING, CABINET] },
+        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER, HELP, IMPORT, EARNING, CABINET] },
       },
     },
   },
@@ -164,8 +171,6 @@ export default defineConfig({
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
-    // A report is written once, if ever, and sending it takes a connection anyway.
-    keepLater({ name: "report", files: /^\/assets\/report-screen-/ }),
     keepLater({
       name: "delete-history",
       files: /^\/assets\/(delete-history-alert|what-goes)-/,

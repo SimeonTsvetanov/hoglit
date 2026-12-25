@@ -2073,8 +2073,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   itself, the beanie, the glasses and the laurel, was cut out of the drawings and can be taken off too. All pieces are drawn for one head and are
   moved onto the three. (4) Stored are the choice for each place and how many pieces were seen (`outfit`, storage step 25); both stay when the history is
   deleted. (5) The wardrobe says which book brings which piece. (6) The bed in the room, which only repeated the gramophone, now keeps the clothes.
-- 2026-12-25 · The screen for a report is kept from its first use on, not from the first visit. · The clothes made the first visit 0.4 KB
-  heavier than its 375 KB, and a report cannot be sent without a connection anyway.
+- 2026-12-25 · The answers and the letter to us are one file of the first visit. · The clothes made the first visit too heavy, and for an hour the
+  letter was kept only from its first use on. A test without a connection found it missing; a mail program keeps a letter until it can go.
 - 2026-12-25 · A page is moved from below only when its text is read in columns from top to bottom, and the text that stands on the page now is
   asked. · The movement asked the body of the first piece. Each later piece brings a body of its own, the old one has no style any more, and
   so every page after the first piece rose from below. The owner saw it on a phone; the tests had turned pages only in the first piece.
