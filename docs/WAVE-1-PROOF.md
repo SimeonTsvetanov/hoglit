@@ -8,7 +8,7 @@ W1-56 asks for this table. A criterion stands in `docs/SPEC.md` §9; here is the
 | AC-01 texts in both languages | yes | `app/src/shell/words/` (unit), the lint rule on literal texts, and the matrix in both languages |
 | AC-02 the first run | yes | `tests/e2e/pages/prepared-app/first-run.spec.ts` |
 | AC-03 three bundled books | **open** | W1-50 waits for the legal check; the first run offers "Add your own book" alone |
-| AC-04 a book comes in | in part | pick, drop, share and open-with: `pages/shelf/adding.spec.ts`, `shipped/drop.spec.ts`, `shipped/shared-files.spec.ts`; EPUB 2, 3 and KEPUB: the engine's tests on the sample shelf. Not all twelve pairs are walked one by one |
+| AC-04 a book comes in | yes | `shipped/ways-in.spec.ts`: EPUB 2, EPUB 3 and KEPUB, each by pick, drop, share and open-with, with a wrong ending in its name and its fingerprint compared. Share and open-with are played: no test can press the button of another app |
 | AC-05 a still page | yes | `pages/reader/bars.spec.ts` (the quiet line), `rest` in the matrix, `pages/book-pages/turning.spec.ts` (no frame, no timer) |
 | AC-06 the three tap zones | yes | `pages/reader/reading.spec.ts`, `bars.spec.ts` |
 | AC-07 bars move no text | yes | `pages/reader/bars.spec.ts` |
