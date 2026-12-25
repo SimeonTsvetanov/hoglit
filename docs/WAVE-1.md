@@ -341,7 +341,7 @@ Form: `PLAN.md` §12; also the definition of a finished module there. **For ever
 - Goal: the two rows of PLAN §8 that nothing checks yet; taken right after W1-05, before the first new rules and screens
 - Files: `package.json`, `vitest.config.ts`, `tests/e2e/matrix/*`, `scripts/licences/policy.ts`, `docs/LICENCES.md`, `docs/STACK.md`
 - Reading list: PLAN §8, §9.5; DEC, T-17 point 8; `STACK.md`, "CI"
-- Acceptance: axe with every WCAG 2.x A and AA tag finds nothing serious on any screen, and a made-up screen with a serious fault fails · `pnpm test` fails when less than 90 % of the lines of `packages/core` are covered, proven with a made-up gap
+- Acceptance: axe with every WCAG 2.x A and AA tag finds nothing serious on any screen, and a made-up screen with a serious fault fails · `pnpm test:core` fails when less than 90 % of the lines of `packages/core` are covered, proven with a made-up gap
 - Depends on: W1-05, answer 14
 ### W1-55 · Finding a book on the shelf
 - Goal: a search field over titles, authors and series, as the approved lines of `core.library` and `feature.library` say

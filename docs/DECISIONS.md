@@ -1967,3 +1967,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-25 · The first visit may weigh 375 KB instead of 360; the first screen keeps its limits. · It weighs 359.9 KB with the question
   before shared files, so the next word would not fit, and what is left there is needed to read without a connection. It is loaded
   after the first screen, once.
+- 2026-12-25 · `pnpm test` runs the unit tests and nothing else; `pnpm verify` runs `pnpm test:core` after it. · With both in one
+  command a folder behind it reached only the second: `pnpm test app/src/features/tea` ran every test there is, and a recipe that
+  counts on "No test files found" was red.
