@@ -61,7 +61,7 @@ const measureJpeg: Measure = (view) => {
   }
 };
 
-/** C0 to CF begin a picture, but for three: the tables C4 and CC, and C8, which nobody uses. */
+/** The kinds 0xC0 to 0xCF begin a picture, but for three: two tables, and one that nobody uses. */
 const isFrame = (kind: number): boolean =>
   kind >= 0xc0 && kind <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(kind);
 
