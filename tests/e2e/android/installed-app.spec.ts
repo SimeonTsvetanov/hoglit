@@ -42,6 +42,36 @@ async function openOnlyBook(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
+/** Writes into the log what the page and the phone say, for a test that failed: nobody can look at this phone afterwards. */
+async function tellState(device: AndroidDevice, name: string): Promise<void> {
+  await takePicture(device, name);
+  const page = await (await device.webView({ pkg: APP })).page();
+  const seen = await page.evaluate(async () => {
+    const start = performance.now();
+    const frame = new Promise<number>((done) => {
+      requestAnimationFrame(() => {
+        done(performance.now() - start);
+      });
+      setTimeout(done, 5000, -1);
+    });
+    return {
+      at: Math.round(start),
+      frame: await frame,
+      visibility: document.visibilityState,
+      address: location.hash,
+      books: document.querySelectorAll("[data-book]").length,
+      words: document.body.innerText.slice(0, 1500),
+    };
+  });
+  console.warn("state:", name, JSON.stringify(seen));
+  const log = await run(
+    device,
+    "logcat -d -s Capacitor Capacitor/Console Capacitor/Plugin AndroidRuntime",
+  );
+  const lines = log.split("\n").filter((line) => !/local request: .*\/(assets|icon)/.test(line));
+  console.warn("phone:", lines.slice(-150).join("\n"));
+}
+
 /** Taps what the phone itself shows, such as a window of the system, by its words. No page knows of it. */
 async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
   const place = new RegExp(
@@ -64,7 +94,7 @@ async function findDevice(): Promise<AndroidDevice> {
   const [device] = await android.devices({ omitDriverInstall: true });
   if (device === undefined) throw new Error("No Android device is connected: `adb devices`.");
   await run(device, "input keyevent KEYCODE_WAKEUP && wm dismiss-keyguard");
-  await run(device, `pm clear ${APP}`);
+  await run(device, `pm clear ${APP} && logcat -c`);
   return device;
 }
 
@@ -162,6 +192,10 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   await takePicture(device, "8-choose-folder");
   await tapOnPhone(device, "Use this folder");
   await tapOnPhone(device, "Allow");
+  for (let i = 0; i < 8; i += 1) {
+    await new Promise((done) => setTimeout(done, 6000));
+    await tellState(device, `diag-folder-${String(i)}`);
+  }
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
   await takePicture(device, "9-from-folder");
   expect(await openOnlyBook(page)).not.toBe("");
@@ -190,6 +224,10 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   await pick(page, [
     recording("Out.mp3", { seconds: 300, album: "The Sea", title: "Out", track: 1 }),
   ]);
+  for (let i = 0; i < 6; i += 1) {
+    await new Promise((done) => setTimeout(done, 6000));
+    await tellState(device, `diag-sea-${String(i)}`);
+  }
   await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
   await playerOf(page).getByRole("button", { name: "Play" }).click();
   const place = async (): Promise<number> =>

@@ -15,6 +15,10 @@ on:
         .github/workflows/android.yml,
       ]
   workflow_dispatch: # by hand, from the Actions tab, for a file with the newest screens
+    inputs:
+      only:
+        description: "Try only the tests whose names hold this, to look for a fault. Empty: all of them."
+        required: false
 
 permissions:
   contents: read
@@ -71,6 +75,8 @@ jobs:
         working-directory: android
       - if: env.TRIES == 'true'
         run: android/try-on-emulator.sh
+        env:
+          ONLY: ${{ inputs.only }}
         timeout-minutes: 15
       # After the emulator, and also when that has found something: so one run tells all that is wrong.
       - run: ./gradlew lintTrial --console=plain

@@ -36,7 +36,7 @@ done
 "$ADB" install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 status=0
-pnpm e2e:android || status=$?
+pnpm e2e:android ${ONLY:+--grep "$ONLY"} || status=$?
 
 # The trial is shrunk and the debug build is not, and nothing may look into it. So a look from outside: it starts and stays.
 "$ADB" install -r android/app/build/outputs/apk/trial/app-trial.apk
