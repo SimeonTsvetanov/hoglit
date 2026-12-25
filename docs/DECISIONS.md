@@ -2101,5 +2101,5 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   (Safari), our own gestures select: hold a word, drag, or click twice with a mouse. (5) The file is Markdown, made on the device, and goes only where
   the reader puts it. (6) Features add to the open book through `shell.reading` and the slots `reader.*`: neither the reader nor the notes know the other.
 - 2026-12-25 · Later parts for everybody. · With the notes the first visit would weigh 379.5 KB of its 375. The limit stays: it is what a reader waits
-  for. Help, Settings and Notes are no part of the first screen, so the worker fetches them right behind it, without being asked (`isForEverybody`, at most
-  100 KB together). A reader who loses the connection within the first seconds misses these three until the next start with one.
+  for. Help, Settings, Notes and what lays out the pages of a book are no part of the first screen, so the worker fetches them right behind it, without being asked (`isForEverybody`, at most
+  100 KB together). A reader who loses the connection within the first seconds misses these until the next start with one.

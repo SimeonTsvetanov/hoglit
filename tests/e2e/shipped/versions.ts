@@ -114,7 +114,7 @@ export async function waitUntilKept(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await expect
     .poll(() => page.evaluate(listPartsForEverybody))
-    .toEqual(["help", "notes", "settings"]);
+    .toEqual(["help", "notes", "open-pages", "settings"]);
 }
 
 /** Runs in the page. Lists the parts for everybody (`isForEverybody` in app/vite.config.ts) that are kept: they come right behind the first screen. */
@@ -122,7 +122,7 @@ async function listPartsForEverybody(): Promise<readonly string[]> {
   const stores = await Promise.all((await caches.keys()).map((name) => caches.open(name)));
   const kept = (await Promise.all(stores.map((store) => store.keys()))).flat();
   const names = kept.map(
-    ({ url }) => /\/assets\/(help|notes|settings)-[\w-]{8}\.js$/.exec(url)?.[1],
+    ({ url }) => /\/assets\/(help|notes|open-pages|settings)-[\w-]{8}\.js$/.exec(url)?.[1],
   );
   return [...new Set(names.filter((name) => name !== undefined))].toSorted();
 }

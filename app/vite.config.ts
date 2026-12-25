@@ -232,6 +232,8 @@ export default defineConfig({
     addSecurityPolicy(),
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/privacy\// }),
+    // What lays out the pages of a book: nobody needs it before the first book, which comes long after this part.
+    keepLater({ name: "pages", files: /^\/assets\/open-pages-/, isForEverybody: true }),
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
