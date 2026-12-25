@@ -54,6 +54,7 @@
   "room.ruler.open": "See the levels",
   "room.gift": "Box with a bow",
   "room.gift.level": "To level {level}",
+  "room.gift.open": "See the rewards",
   "room.gift.star": "To the next star",
   "room.gift.done": "{percent} of the way is behind you.",
   "room.desk": "Desk",

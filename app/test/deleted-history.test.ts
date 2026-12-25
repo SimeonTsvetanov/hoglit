@@ -42,6 +42,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   playbackSpeed: (id) => ON_SHELF.test(id),
   place: (id) => ON_SHELF.test(id),
   readingSettings: (id) => id === "app" || ON_SHELF.test(id),
+  reward: () => true,
   session: () => false,
   unshownBook: () => true,
 };

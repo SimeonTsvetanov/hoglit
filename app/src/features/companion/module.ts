@@ -11,7 +11,6 @@ export const featureCompanion = defineModule({
   needs: [
     "core.companion",
     "core.library",
-    "core.locator",
     "core.metrics",
     "core.sessions",
     "platform.storage",
@@ -19,6 +18,7 @@ export const featureCompanion = defineModule({
     "shell.import",
     "shell.layers",
     "shell.look",
+    "shell.recorder",
     "shell.words",
   ],
   switchedOff: { by: ["release"], readerNotices: "No hedgehog anywhere; reading is unchanged" },

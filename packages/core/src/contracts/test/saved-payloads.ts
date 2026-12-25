@@ -35,4 +35,5 @@ export const SAVED_PAYLOADS = {
   "room.changed": [{ itemCode: "armchair", place: "window" }],
   "companion.renamed": [{ name: "Бодил" }],
   "look.changed": [{ look: "automatic" }],
+  "reward.earned": [{ code: "day-300" }],
 } satisfies { readonly [Name in EventName]: readonly EventPayload<Name>[] };

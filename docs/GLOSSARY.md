@@ -56,6 +56,7 @@ One line per name; a name used in several layers has one line that covers them a
 | identity | `platform.identity` | optional sign-in: Google; a second login on iPhone |
 | import | `shell.import` | the one way in for every book: recognises the file, keeps the original and its record, sends `book.added` |
 | items | `core.items` | only the catalogue of things for the room: permanent code, kind of place, how each is received |
+| rewards | `core.rewards`, `feature.rewards` | the 100 rewards that reading earns, and the seal of every year |
 | jobs | `engine.jobs` | long work that survives closing the app: imports, conversion, AI |
 | keys | `platform.keys` | volume keys, keyboards and Bluetooth page turners as page-turn buttons; not AI keys (see aikeys) |
 | kosync | `feature.kosync` | keeps the place in step with an e-ink reader through a KOReader Sync server the reader names |
@@ -124,6 +125,7 @@ An event is a message on the bus; features talk to each other only through event
 | `room.changed` | a thing in the room was placed or moved |
 | `companion.renamed` | the hedgehog got its name, or a new one |
 | `look.changed` | the look of the app was changed, or set to follow the day |
+| `reward.earned` | the reader has earned a reward |
 
 The words after the dot, for a new event to reuse:
 
@@ -214,6 +216,7 @@ The words after the dot, for a new event to reuse:
 | age | one of six stages of the hedgehog's life: `baby` from level 1, `littleOne` 10, `explorer` 25, `bookLover` 45, `storyteller` 70, `sage` 100 | L10, `companion/ages.ts` |
 | gift | the one named thing a level gives | SPEC S-052 |
 | find | a small thing the sea brings between levels, counted in days with a book | L16 |
+| reward | something earned once and kept for ever, for what was really read: five hours on one day, a hundred days with a book. Not a gift, which a level gives | core.rewards |
 | currency | earned only, never sold; changes colours and variants of things already owned | R5 |
 | room | the hedgehog's room: a view of facts that already exist, which the reader arranges | L5, ARCHITECTURE §6 |
 | jar | the glass jar on the desk in the room that holds the finds | W1 |

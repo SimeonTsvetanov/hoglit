@@ -15,7 +15,7 @@ import {
   WORDS_OF_TOMORROW,
 } from "./versions.ts";
 
-/** Real font files that the app does not ship: the letters of other languages in its own font. */
+/** Real font files that the app does not ship: the letters of other languages in its own font, the lightest ones. */
 const LETTERS = fileURLToPath(
   new URL("../../../node_modules/@fontsource-variable/sofia-sans/files/", import.meta.url),
 );
@@ -42,8 +42,8 @@ function addFont(name: string, files: Readonly<Record<string, string>>): Plugin 
 
 /** The same in both versions. */
 const STEADY = addFont("steady", {
-  latin: "latin-ext-wght-normal",
-  cyrillic: "cyrillic-ext-wght-normal",
+  upright: "cyrillic-ext-wght-normal",
+  italic: "cyrillic-ext-wght-italic",
 });
 
 let today = "";
@@ -104,18 +104,18 @@ test("a font that was used once is there without a connection, with all its file
   page,
 }) => {
   const { server, asked } = await openToday(page);
-  const latin = await addressOf(today, "steady-latin");
-  const cyrillic = await addressOf(today, "steady-cyrillic");
+  const upright = await addressOf(today, "steady-upright");
+  const italic = await addressOf(today, "steady-italic");
   expect(await countKept(page, "steady")).toBe(0);
 
-  expect(await loadFont(page, latin)).toBe(true);
+  expect(await loadFont(page, upright)).toBe(true);
   const askedFonts = asked.filter((path) => path.endsWith(".woff2"));
-  expect(askedFonts.toSorted()).toEqual([cyrillic, latin]);
+  expect(askedFonts.toSorted()).toEqual([italic, upright]);
   server.close();
   await page.reload();
   await expect(titleOf(page)).toHaveText("Home");
-  expect(await loadFont(page, latin)).toBe(true);
-  expect(await loadFont(page, cyrillic)).toBe(true);
+  expect(await loadFont(page, upright)).toBe(true);
+  expect(await loadFont(page, italic)).toBe(true);
   expect(await loadFont(page, await addressOf(today, "changing-latin"))).toBe(false);
 });
 
@@ -124,15 +124,15 @@ for (const arrival of ["has come", "is still on its way"] as const) {
     page,
   }) => {
     const server = await startServer(today);
-    const latin = await addressOf(today, "steady-latin");
+    const upright = await addressOf(today, "steady-upright");
     // It sees what the page asks for without the worker, and nothing of what the worker itself fetches.
-    await page.route(`**${latin}`, async (route) => {
+    await page.route(`**${upright}`, async (route) => {
       if (arrival === "is still on its way") await waitUntilKept(page);
       await route.continue();
     });
     await page.addInitScript((address) => {
       void new FontFace("Made up", `url("${address}")`).load();
-    }, latin);
+    }, upright);
     await page.goto(`${server.address}/#main.shelf`);
     await waitUntilKept(page);
     await expect.poll(() => countKept(page, "steady")).toBe(2);
@@ -144,7 +144,7 @@ test("after an update both fonts are there without a connection, and only the ch
   page,
 }) => {
   const { server } = await openToday(page);
-  for (const name of ["steady-latin", "changing-latin"]) {
+  for (const name of ["steady-upright", "changing-latin"]) {
     expect(await loadFont(page, await addressOf(today, name))).toBe(true);
   }
   const asked: string[] = [];
@@ -160,7 +160,7 @@ test("after an update both fonts are there without a connection, and only the ch
   server.close();
   await page.reload();
   await expect(titleOf(page)).toHaveText("Home 2");
-  expect(await loadFont(page, await addressOf(tomorrow, "steady-cyrillic"))).toBe(true);
+  expect(await loadFont(page, await addressOf(tomorrow, "steady-italic"))).toBe(true);
   expect(await loadFont(page, await addressOf(tomorrow, "changing-latin"))).toBe(true);
   // Nobody has the old one any more: neither its store nor the new one's.
   expect(await loadFont(page, await addressOf(today, "changing-latin"))).toBe(false);
@@ -171,14 +171,14 @@ test("a connection that breaks in the middle leaves nothing half kept, and the n
   page,
 }) => {
   const { server } = await openToday(page);
-  const latin = await addressOf(today, "steady-latin");
-  const cyrillic = await addressOf(today, "steady-cyrillic");
-  server.breaksAt = (path) => path === cyrillic;
-  expect(await loadFont(page, latin)).toBe(true); // the reader has it all the same, from the network
+  const upright = await addressOf(today, "steady-upright");
+  const italic = await addressOf(today, "steady-italic");
+  server.breaksAt = (path) => path === italic;
+  expect(await loadFont(page, upright)).toBe(true); // the reader has it all the same, from the network
   expect(await countKept(page, "steady")).toBe(0);
 
   server.breaksAt = () => false;
-  expect(await loadFont(page, latin)).toBe(true);
+  expect(await loadFont(page, upright)).toBe(true);
   expect(await countKept(page, "steady")).toBe(2);
   server.close();
 });
@@ -193,11 +193,11 @@ test("a device without room for a font still shows it while there is a connectio
     origin: server.address,
     quotaSize: 1000,
   });
-  const latin = await addressOf(today, "steady-latin");
-  expect(await loadFont(page, latin)).toBe(true);
+  const upright = await addressOf(today, "steady-upright");
+  expect(await loadFont(page, upright)).toBe(true);
   expect(await countKept(page, "steady")).toBe(0);
   await devTools.send("Storage.overrideQuotaForOrigin", { origin: server.address });
-  expect(await loadFont(page, latin)).toBe(true);
+  expect(await loadFont(page, upright)).toBe(true);
   expect(await countKept(page, "steady")).toBe(2);
   server.close();
 });

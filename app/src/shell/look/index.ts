@@ -13,6 +13,7 @@ export { pairOf } from "./pair-of.ts";
 export { Button } from "./ui/button.tsx";
 export { Icon, type IconName } from "./ui/icon.tsx";
 export { IconButton } from "./ui/icon-button.tsx";
+export { NewsNote } from "./ui/news-note.tsx";
 export { Row, Rows } from "./ui/row.tsx";
 export { Section } from "./ui/section.tsx";
 export { type Segment, Segments } from "./ui/segments.tsx";

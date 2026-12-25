@@ -9,6 +9,7 @@ book, and a killed app loses at most 30 seconds of it. What counts as reading is
 - `openBook(context, { editionId, from, mode })`: for a reading or listening screen, with the context of this module
   (`context.contextOf("shell.recorder")`). Its `OpenBook` has `tell`, for each `ReaderMove`, `msOnPage` and `close`. None waits or fails.
 - `deleteHistory(context)`: "Delete my reading history". Only `feature.help` calls it, which asks first; lint keeps it so.
+- `readKeptReading(storage, today)`: all that was ever read, as `core.metrics` wants it (`KeptReading`), for every screen with numbers.
 - `appVersionOf(context)`: the version of the app, as a reader can read it out. `isBeingRead(context, editionIds)`: whether any window reads in them. `startRecorder`: for `show-app.tsx` alone.
   `shellRecorder`: the manifest.
 

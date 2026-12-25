@@ -214,6 +214,14 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `pageColour` | may be missing | `{"type":"string","minLength":1}` |
 | `columns` | may be missing | `{"type":"number","enum":[1,2]}` |
 
+## `reward`
+
+`REWARD` of `core.rewards`, version 22 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `isSeen` | always | `{"type":"boolean"}` |
+
 ## `session`
 
 `SESSION` of `core.sessions`, version 16 · a fact: every one is kept, none is changed

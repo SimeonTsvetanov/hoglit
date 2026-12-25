@@ -42,6 +42,6 @@ it("a row without a screen behind it is left out", () => {
 });
 
 it("has the order of CF-4, with Settings, Help and About at the end", () => {
-  const reading = ["reading", "room", "growth", "shelf", "notes", "voices"];
+  const reading = ["reading", "room", "growth", "rewards", "shelf", "notes", "voices"];
   expect(MENU_PLACES).toEqual([...reading, "settings", "help", "about"]);
 });

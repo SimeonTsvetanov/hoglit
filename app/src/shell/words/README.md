@@ -9,6 +9,7 @@ at once. No library stands behind it: the texts are flat, and looking up a key n
 `app/src/shell/words/index.ts`.
 - `useWords(files)`: gives `say`, which returns the text of a key. A key that is not in the word files does not compile.
 - `useSayCount(files)`: "1 minute", "2 minutes". `useSayPercent()`: "34%". `fillText`: other values in a text.
+- `useLaterWords(files)`: loads texts that only a rare screen needs, beside those of the manifest.
 - `useLanguage()`: the language and the function that changes it; a component shows its failure. `Say`: the type of `say`.
 - For the shell only: `startWords` and `WordsContext`, which `show-app.tsx` uses once; `useAppWords` and `Words`, with
   which `shell.layers` loads the texts of a part beside its code. `LANGUAGE`: how the choice is stored.

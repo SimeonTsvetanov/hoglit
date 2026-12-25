@@ -1,0 +1,34 @@
+/* One reward from near (reward-sheet.tsx). */
+@layer components {
+  .one-reward {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-3);
+    text-align: center;
+    text-wrap: balance;
+
+    & > p {
+      margin: 0;
+    }
+    & > .reward-emblem {
+      inline-size: min(9rem, 45cqb);
+      animation: one-reward-in var(--look-time-sheet) var(--look-ease-sheet);
+    }
+    & > .reward-bar {
+      max-inline-size: 16rem;
+    }
+  }
+
+  .one-reward-state {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes one-reward-in {
+    from {
+      scale: 0.7;
+      rotate: -8deg;
+    }
+  }
+}

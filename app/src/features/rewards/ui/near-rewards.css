@@ -1,0 +1,65 @@
+/* The rewards that are close (near-rewards.tsx). */
+@layer components {
+  .near-rewards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .near-reward {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--space-3);
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+    color: var(--look-ink);
+    font: 500 var(--text-small) / 1.3 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > .reward-emblem {
+      flex: none;
+      inline-size: 3.5rem;
+      opacity: 0.6;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+
+    /* A narrow page with large letters: the words need the room. */
+    @container page (width < 17rem) {
+      & > .reward-emblem {
+        display: none;
+      }
+    }
+  }
+
+  .near-reward-words {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .near-reward-name {
+    font-size: var(--text-body);
+    font-weight: 800;
+  }
+
+  .near-reward-done {
+    font-variant-numeric: tabular-nums;
+  }
+}

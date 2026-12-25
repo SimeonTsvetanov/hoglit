@@ -8,7 +8,7 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `book.removed` | A book left the library | `feature.library` | `shell.recorder`, `feature.player`, `feature.profile` |
 | `book.finished` | A book was read or heard to its end, not skipped or jumped to, or the reader says that it is finished | `feature.library`, `feature.reader`, `feature.player`, `feature.readaloud`, `feature.gameplay` | `shell.recorder`, `feature.library`, `feature.companion`, `feature.profile`, `feature.stats` |
 | `position.changed` | The reading or listening place moved | `feature.library`, `feature.reader`, `feature.player`, `feature.readaloud` | `feature.library`, `feature.sync`, `feature.kosync`, `feature.readlisten` |
-| `session.ended` | A reading or listening session closed, with its active minutes | `shell.recorder` | `feature.about`, `feature.companion`, `feature.reminder`, `feature.profile`, `feature.stats` |
+| `session.ended` | A reading or listening session closed, with its active minutes | `shell.recorder` | `feature.about`, `feature.companion`, `feature.reminder`, `feature.profile`, `feature.stats`, `feature.rewards` |
 | `chapter.ended` | A chapter was finished, by reading or by listening | `feature.reader`, `feature.player` | `feature.companion` |
 | `note.changed` | A highlight, note or bookmark was added, edited or deleted | `feature.notes` | `shell.recorder`, `feature.reader`, `feature.sync`, `feature.noteexport` |
 | `companion.grew` | Growth, a new level or its gift, or a find from the sea | `feature.companion` | `shell.recorder`, `feature.profile` |
@@ -16,4 +16,5 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `job.changed` | A long job made progress, finished or failed | `engine.jobs` | `feature.converter`, `feature.aivoice`, `feature.gamemaker` |
 | `room.changed` | A thing in the room was placed or moved | `feature.companion` | `shell.recorder`, `feature.profile` |
 | `companion.renamed` | The hedgehog got its name, or a new one | `feature.companion` | `shell.recorder`, `feature.profile` |
+| `reward.earned` | The reader has earned a reward | `feature.rewards` | `shell.recorder` |
 | `look.changed` | The look of the app was changed, or set to follow the day | `feature.settings` | `shell.recorder` |

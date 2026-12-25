@@ -14,6 +14,7 @@ export const RECORDED_EVENTS = [
   "book.finished",
   "companion.renamed",
   "look.changed",
+  "reward.earned",
 ] as const satisfies readonly EventName[];
 
 /** Names one event that becomes a fact. */

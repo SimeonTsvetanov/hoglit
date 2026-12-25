@@ -25,6 +25,7 @@ export const MENU_PLACES = [
   "reading",
   "room",
   "growth",
+  "rewards",
   "shelf",
   "notes",
   "voices",

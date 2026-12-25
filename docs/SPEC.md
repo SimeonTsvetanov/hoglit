@@ -180,7 +180,9 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-097 | The store listing is generated from the same file, says "DRM-free files only" and declares 13+ | — | P1, D10, CODE §9.3 | AC-79 |
 | S-098 | WCAG 2.2 AA on every screen and sheet | — | CODE §9.5 | AC-80 |
 | S-099 | After the first release: an E-ink look chosen by hand in Settings (black on white, nothing moves, 2 px lines, one white page) | Free | C7, W7, W8 | AC-81 |
+| AC-82 | A book left open for five hours without a turned page earns nothing; five hours of turned pages and playing sound on one day earn the medal, once, also with two windows; the history deleted, every reward is still there without its day |
 | S-100 | After Android sells: the iPhone app, as native bodies in the platform layer and no new features | — | P2, ARCH §11 | — |
+| S-101 | 100 rewards for a whole life of reading, in a cabinet of their own: for one day and one sitting, for days, whole weeks and months, hours, finished books, listening, times of day, special days, years together and variety; three that are close stand on top with how far they are; each year has a seal in bronze, silver or gold. Only honest reading counts, nothing is ever taken away, and a new one is told by one quiet note on the shelf | Free | Moni, 2026-12-25 | AC-82 |
 
 ### 3.9 The edges of every flow
 
@@ -552,7 +554,7 @@ documents are corrected.
 - **CF-4 · The rows of the menu.** **Settled from the canvas:** eight rows — Reading, Room, Growth, Shelf, Notes,
   Voices, Settings, Help; Reading is hidden with numbers off (W6). The architecture's diagram is corrected. No row
   for Pro is drawn: see §11. **2026-12-24:** a ninth row at the end, About; and with two pages no row leads to the hedgehog, who
-  stands on the left one.
+  stands on the left one. **2026-12-25:** a row Rewards after Growth.
 - **CF-5 · The hedgehog in the first run before wave 4.** **PROPOSED:** in the builds of waves 1–3, which no
   reader ever receives (the launch is after wave 7, A5), step 2 shows the name field with one still drawing of the
   hedgehog, kept inside `feature.onboarding`; the name is recorded as a fact from wave 1. From wave 4 the living

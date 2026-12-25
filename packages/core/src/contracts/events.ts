@@ -104,6 +104,10 @@ export const EVENTS = {
     place: string;
   }>("A thing in the room was placed or moved"),
   "companion.renamed": describeEvent<{ name: string }>("The hedgehog got its name, or a new one"),
+  "reward.earned": describeEvent<{
+    /** Its permanent code, such as "day-300". A text, so that a new reward changes no contract. */
+    code: string;
+  }>("The reader has earned a reward"),
   "look.changed": describeEvent<{
     /** The chosen look, or "automatic" when it follows the day. A text, so that a new look changes no contract. */
     look: string;

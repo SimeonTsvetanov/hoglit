@@ -58,10 +58,17 @@ function OnlyTitle(): ReactNode {
 
 /** The name as the title of the shelf. Its arrow shows that it can be pressed. */
 function NameAsTitle({ name }: { readonly name: string }): ReactNode {
+  const isLong = name.length >= LONG_NAME;
+  const lastWord = name.lastIndexOf(" ") + 1;
+  // The arrow never stands on a line of its own; a longer word may have to break itself.
+  const isKeptWhole = isLong && lastWord > 0 && name.length - lastWord < LONG_NAME;
   return (
-    <span className="companion-hero-name" data-long={name.length >= LONG_NAME || undefined}>
-      {name}
-      <Icon name="onward" />
+    <span className="companion-hero-name" data-long={isLong || undefined}>
+      {name.slice(0, lastWord)}
+      <span className="companion-hero-last" data-whole={isKeptWhole || undefined}>
+        {name.slice(lastWord)}
+        <Icon name="onward" />
+      </span>
     </span>
   );
 }

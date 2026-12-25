@@ -12,7 +12,9 @@
     "./library": "./src/library/index.ts",
     "./locator": "./src/locator/index.ts",
     "./metrics": "./src/metrics/index.ts",
+    "./metrics/kit": "./src/metrics/test/made-up-records.ts",
     "./pagebreak": "./src/pagebreak/index.ts",
+    "./rewards": "./src/rewards/index.ts",
     "./sessions": "./src/sessions/index.ts",
     "./text": "./src/text/index.ts"
   },

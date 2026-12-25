@@ -1,0 +1,59 @@
+/* Rewards side by side (reward-grid.tsx). */
+@layer components {
+  .reward-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(6rem, 100%), 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .reward-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--space-3) var(--space-1);
+    border: 0;
+    border-radius: 1.25rem;
+    background: none;
+    color: var(--look-soft);
+    font: 600 var(--text-small) / 1.2 var(--look-font);
+    text-align: center;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--look-time-short) var(--look-ease-sheet);
+
+    & > .reward-emblem {
+      inline-size: 4rem;
+      max-inline-size: 100%;
+    }
+
+    /* What is earned stands on a plate, so the eye finds it among the shapes. */
+    &[data-earned] {
+      background: var(--look-alt);
+      color: var(--look-ink);
+      font-weight: 750;
+    }
+
+    &:active {
+      scale: 0.95;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+    @media (hover: hover) {
+      &:hover {
+        background: var(--look-alt);
+      }
+    }
+  }
+}

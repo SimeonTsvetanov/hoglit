@@ -11,7 +11,7 @@ Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wa
 - Green commits on `main` are published at `app.hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
 - The review at the end of the wave is repaired, and the home screen, the room and the open Fold redone (2026-12-25). Checked in Chromium and
   published outside GitHub, whose free minutes of December are used up (`docs/STACK.md`, "Without GitHub"). `nightly.yml` runs on Fridays.
-- The heart beside the hedgehog is the reading of today against a goal of 30 minutes that the reader can move; its face shows how it feels (0.7).
+- The heart beside the hedgehog is the reading of today against a goal that the reader can move (0.7). 100 rewards for life and a seal for every year (0.8).
 
 ## Next
 A full run on GitHub in January. Then a fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens

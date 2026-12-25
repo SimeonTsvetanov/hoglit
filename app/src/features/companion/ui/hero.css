@@ -114,13 +114,19 @@
       letter-spacing: var(--look-title-spacing);
 
       /* Right behind the last letter, and a little lower than its line: at the middle of the small letters. */
-      & > .icon {
+      & .icon {
         display: inline-block;
         inline-size: 0.6em;
         block-size: 0.6em;
         margin-inline-start: 0.1em;
         vertical-align: -0.06em;
         stroke-width: 4px;
+      }
+    }
+    /* With large letters every word may break. */
+    @container page (width >= 19.5rem) {
+      & .companion-hero-last[data-whole] {
+        white-space: nowrap;
       }
     }
     & .companion-hero-name:not(:last-child) {

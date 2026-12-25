@@ -9,7 +9,8 @@ export type WordFile<Key extends string = string> = { readonly [Name in Key]: st
  * Loads the word files of one module, each when its language is first needed: a reader never downloads the texts of a
  * language that nobody chose.
  *
- * The object itself is also the name under which `shell.words` keeps what it has loaded, so a module has exactly one.
+ * The object itself is also the name under which `shell.words` keeps what it has loaded, so a module defines each only once. The
+ * manifest names one; a module with many texts for a rare screen has a second one, which `useLaterWords` loads.
  */
 export type WordFiles<Key extends string = string> = Readonly<
   Record<AppLanguage, () => Promise<{ readonly default: WordFile<Key> }>>

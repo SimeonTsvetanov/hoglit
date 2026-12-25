@@ -47,7 +47,7 @@ for (const reader of [
     goes: "Your hours, your days, what you read and when, and everything about books",
     books:
       "The books on your shelf stay, each with its place, when it was last read and whether it is finished.",
-    sums: "The hedgehog keeps its level, and of the days only their number stays, without dates.",
+    sums: "The hedgehog keeps its level and you keep your rewards",
     stays: "What stays?",
     cancel: "Cancel",
     delete: "Delete",
@@ -60,7 +60,7 @@ for (const reader of [
     title: "Да се изтрие ли историята на четенето ти?",
     goes: "Изтриват се часовете, дните, какво и кога е четено",
     books: "Книгите на рафта остават, всяка с мястото, до което е стигнато",
-    sums: "Таралежът запазва нивото си, а от дните остава само броят им, без дати.",
+    sums: "Таралежът запазва нивото си, а ти – наградите.",
     stays: "Какво остава?",
     cancel: "Отказ",
     delete: "Изтрий",

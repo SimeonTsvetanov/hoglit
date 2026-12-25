@@ -21,11 +21,16 @@ import { libraryWords } from "../words.ts";
 import { CompanionCorner, useHasCompanion } from "./companion-corner.tsx";
 import "./menu-sheet.css";
 
+/** A medal on its ribbon. */
+const MEDAL =
+  "M12 9.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM12 12.8l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2zM9 10.3L5.5 3.5h4.5l2 4 2-4h4.5L15 10.3";
+
 /** The drawing before each row, by its place. */
 const ICON_OF = {
   reading: "book",
   room: "room",
   growth: "hedgehog",
+  rewards: MEDAL,
   shelf: "shelf",
   notes: "notes",
   voices: "voices",

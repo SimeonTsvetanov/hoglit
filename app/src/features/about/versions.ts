@@ -20,12 +20,16 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "The heart beside your hedgehog is your reading of today. It is full with your goal: 30 minutes, or what you choose in Settings.",
-      "You see on its face how it feels: beaming, wide awake, hungry for a story or asleep.",
+      "100 rewards for real reading, from the first page to ten years together. You find them in the menu, under Rewards.",
+      "What you have read before counts too: open the cabinet and see what is yours already.",
+      "Five hours with books on one day earn a medal. Only pages that you turn and sound that plays count.",
+      "Every year has its own seal: bronze, silver or gold, by your days with a book.",
     ],
     bg: [
-      "Сърцето до таралежа е днешното ти четене. Пълни се до твоята цел: 30 минути или колкото избереш в Настройки.",
-      "Как е таралежът, се вижда по лицето му: сияе, бодър е, гладен е за приказка или спи.",
+      "100 награди за истинско четене, от първата страница до десет години заедно. Те са в менюто, под „Награди“.",
+      "Брои се и прочетеното досега: отвори витрината и виж какво вече е твое.",
+      "Пет часа с книги за един ден носят медал. Броят се само страници, които се обръщат, и звук, който върви.",
+      "Всяка година има свой печат: бронз, сребро или злато, според дните ти с книга.",
     ],
   },
 };
@@ -33,6 +37,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.7",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "The heart beside your hedgehog is your reading of today. It is full with your goal: 30 minutes, or what you choose in Settings.",
+        "You see on its face how it feels: beaming, wide awake, hungry for a story or asleep.",
+      ],
+      bg: [
+        "Сърцето до таралежа е днешното ти четене. Пълни се до твоята цел: 30 минути или колкото избереш в Настройки.",
+        "Как е таралежът, се вижда по лицето му: сияе, бодър е, гладен е за приказка или спи.",
+      ],
+    },
+  },
   {
     number: "0.6",
     day: "2026-12-25",

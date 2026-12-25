@@ -14,6 +14,7 @@ import {
   READING_SETTINGS,
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
+import { REWARD } from "@app/core/rewards";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { describe, expect, it } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
@@ -49,11 +50,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists eighteen states and two facts, the session and the fact", () => {
+  it("lists nineteen states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Twenty kinds: eighteen states and two facts.");
-    expect(keptAs).toHaveLength(20);
+    expect(page).toContain("Twenty-one kinds: nineteen states and two facts.");
+    expect(keptAs).toHaveLength(21);
     expect(facts).toEqual(["session", "fact"]);
   });
 
@@ -101,6 +102,7 @@ const CHECKED_KINDS = [
   ...[BOOK, EDITION, FILE, ARRIVAL, PERSISTENCE_REQUEST],
   ...[OPEN_SESSION, SESSION, FACT, PLACE, EARLIER_GROWTH, COMPANION_NAME, UNSHOWN_BOOK, HINT],
   DAILY_GOAL,
+  REWARD,
   READING_SETTINGS,
   PLAYBACK_SPEED,
   OWN_FONT,

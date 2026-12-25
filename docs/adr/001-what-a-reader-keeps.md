@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty kinds: eighteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-one kinds: nineteen states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -48,6 +48,7 @@ the storage step.
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
+| `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
@@ -395,7 +396,7 @@ recorder sends it itself, once the `session` is stored.
 | `utcOffsetMinutes` | whole number, minutes to add to UTC | as in a session |
 | `details` | object, what the event carried | which book, which name; the recorder needs no change for a new event |
 
-In wave 1 `what` is `book.added`, `book.finished`, `book.removed`, `companion.renamed` or `look.changed`. The name of the
+In wave 1 `what` is `book.added`, `book.finished`, `book.removed`, `companion.renamed` or `look.changed`; wave 4 adds `reward.earned`. The name of the
 hedgehog is the `companionName` below; the event only says that it changed. "Started" is the first session of a book and has no fact. A correction is a new
 fact whose `details` name the wrong one.
 
@@ -453,6 +454,19 @@ It says nothing about what was read, so it stays when the history is deleted.
 
 ```json dailyGoal
 { "id": "app", "version": 1, "minutes": 45 }
+```
+
+### `reward`
+
+One for each reward that was earned. It is never taken away again: extras are kept for ever, as the level is. So it stays when
+the history is deleted, and because of that it does not say when it was earned. The day is in the fact `reward.earned`, which goes.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `isSeen` | yes or no | a new reward is told once, and not again after the reader has looked at it |
+
+```json reward
+{ "id": "day-300", "version": 1, "isSeen": false }
 ```
 
 ### The settings

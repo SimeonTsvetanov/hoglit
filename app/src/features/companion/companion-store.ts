@@ -5,17 +5,12 @@ import {
   COMPANION_NAME_ID,
   DAILY_GOAL,
   DAILY_GOAL_ID,
-  EARLIER_GROWTH,
-  EARLIER_GROWTH_ID,
-  NO_GROWTH,
   USUAL_GOAL,
 } from "@app/core/companion";
 import { createSubscribers, type Failure } from "@app/core/contracts";
-import { BOOK, EDITION } from "@app/core/library";
-import { PLACE } from "@app/core/locator";
 import type { ReadingRecords } from "@app/core/metrics";
-import { FACT, SESSION } from "@app/core/sessions";
 import type { StoragePort } from "@app/platform/storage";
+import { readKeptReading } from "../../shell/recorder/index.ts";
 
 /** What is known of the hedgehog now. */
 export type CompanionView =
@@ -79,39 +74,17 @@ export function createCompanionStore({ storage, today }: StoreParts): CompanionS
   };
 }
 
-const unreadable = (failure: Failure): CompanionView => ({ state: "unreadable", failure });
-
 async function readView(storage: StoragePort, today: string): Promise<CompanionView> {
-  const [sessions, facts, books, editions, places, growth, name, goal] = await Promise.all([
-    storage.list(SESSION),
-    storage.list(FACT),
-    storage.list(BOOK),
-    storage.list(EDITION),
-    storage.list(PLACE),
-    storage.read(EARLIER_GROWTH, EARLIER_GROWTH_ID),
+  const [kept, name, goal] = await Promise.all([
+    readKeptReading(storage, today),
     storage.read(COMPANION_NAME, COMPANION_NAME_ID),
     storage.read(DAILY_GOAL, DAILY_GOAL_ID),
   ]);
-  if (!sessions.ok) return unreadable(sessions.error);
-  if (!facts.ok) return unreadable(facts.error);
-  if (!books.ok) return unreadable(books.error);
-  if (!editions.ok) return unreadable(editions.error);
-  if (!places.ok) return unreadable(places.error);
-  const unread = [sessions, facts].flatMap(({ value }) => value.unread);
+  if (kept.state === "unreadable") return kept;
   return {
-    state: "read",
+    ...kept,
     name: name.ok ? name.value?.name : undefined,
-    records: {
-      sessions: sessions.value.records,
-      facts: facts.value.records,
-      books: books.value.records,
-      editions: editions.value.records,
-      places: places.value.records,
-      earlierGrowth: (growth.ok ? growth.value : undefined) ?? NO_GROWTH,
-      today,
-    },
     goal: (goal.ok ? goal.value?.minutes : undefined) ?? USUAL_GOAL,
-    failure: unread[0]?.error ?? (growth.ok ? undefined : growth.error),
   };
 }
 

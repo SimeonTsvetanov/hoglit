@@ -1,0 +1,14 @@
+/* The picture of a reward (emblem.tsx). */
+@layer components {
+  .reward-emblem {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+
+    &:not([data-earned]) {
+      filter: grayscale(1);
+      opacity: 0.32;
+    }
+  }
+}

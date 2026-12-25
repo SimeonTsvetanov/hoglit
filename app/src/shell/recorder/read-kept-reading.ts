@@ -7,10 +7,8 @@ import type { ReadingRecords } from "@app/core/metrics";
 import { FACT, SESSION } from "@app/core/sessions";
 import type { StoragePort } from "@app/platform/storage";
 
-/** What is known of the reading now. */
-export type ReadingView =
-  | { readonly state: "reading" }
-  /** The storage gives nothing. An empty calendar would be untrue then. */
+/** All that was ever read, or why the storage gives nothing: an empty calendar would be untrue then. */
+export type KeptReading =
   | { readonly state: "unreadable"; readonly failure: Failure }
   | {
       readonly state: "read";
@@ -20,11 +18,11 @@ export type ReadingView =
     };
 
 /**
- * Reads everything anew.
+ * Reads everything that a screen with numbers needs. Reading that goes on now is not in it: it counts once the book is closed.
  *
  * @param today - The reader's day at this moment, YYYY-MM-DD.
  */
-export async function readRecords(storage: StoragePort, today: string): Promise<ReadingView> {
+export async function readKeptReading(storage: StoragePort, today: string): Promise<KeptReading> {
   const [sessions, facts, books, editions, places, growth] = await Promise.all([
     storage.list(SESSION),
     storage.list(FACT),
@@ -50,6 +48,6 @@ export async function readRecords(storage: StoragePort, today: string): Promise<
       earlierGrowth: (growth.ok ? growth.value : undefined) ?? NO_GROWTH,
       today,
     },
-    failure: unread[0]?.error,
+    failure: unread[0]?.error ?? (growth.ok ? undefined : growth.error),
   };
 }

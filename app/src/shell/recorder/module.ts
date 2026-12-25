@@ -19,6 +19,7 @@ export const shellRecorder = defineModule({
     "core.contracts",
     "core.library",
     "core.locator",
+    "core.metrics",
     "core.sessions",
     "platform.storage",
     "shell.events",

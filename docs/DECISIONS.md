@@ -2004,3 +2004,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   lively, hungry for a story from the third day after the last book, asleep from the seventh (`moodOf`). (3) A day without a book
   takes nothing away. This replaces the health of 2026-12-24 (`healthOf`, 15 of 100 for every empty day). · Whoever reads often saw 100 for
   ever, and the minutes of today stood beside it: two numbers that said one thing.
+- 2026-12-25 · **100 rewards for a whole life of reading** (Moni, 0.8). (1) `core.rewards` holds the list, `feature.rewards` the cabinet. A
+  code is permanent, a name is not. (2) Only honest time counts: a text as a whole when at least half of its time passed on pages that were
+  really turned, else only the time of the words read; sound while it plays. Five hours on one day earn a medal, and nothing asks
+  for more on a day. (3) Nothing asks for days in a row except a whole week, weekend or month, and those need not follow one another;
+  nothing is shown as missed, and nothing is taken away (R6). (4) What is earned is a record `reward` without a day (storage step 22);
+  the day is the fact `reward.earned`, which goes when the history is deleted. (5) The list ends some day, so every year brings a seal:
+  bronze from 50 days with a book, silver from 150, gold from 250. (6) A new reward is told by one note on the shelf, never over a page.
+  (7) The names have word files of their own (`useLaterWords`): with them the first visit would have weighed 381 KB of the 375 it may.
+  · Nobody should stop reading because the levels have run out.

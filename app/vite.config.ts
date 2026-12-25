@@ -47,7 +47,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(row|slider|section|text-link)\.tsx|recorder\/(open-book|delete-history)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts)$/;
+  /\/shell\/(look\/ui\/(news-note|row|slider|section|text-link)\.tsx|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/sheet\.tsx)|import\/look-into-folder\.ts)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -112,6 +112,28 @@ function keepRecordingsLater(): Plugin[] {
   return [keepLater({ name: "recordings", files: RECORDING_FILES })];
 }
 
+/** What earns a reward. Everybody keeps it: a session without a connection earns as well. */
+const EARNING = {
+  name: "earning",
+  includeDependenciesRecursively: false,
+  test: /\/features\/rewards\/keep-earned\.ts$|\/core\/src\/rewards\/(?!(index|module|records|year-seals)\.ts)/,
+};
+
+/** The cabinet, without what the shelf and the menu need of its module. */
+const CABINET = {
+  name: "cabinet",
+  includeDependenciesRecursively: false,
+  test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen|names)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
+};
+
+/** Keeps the cabinet with its emblems from its first opening on. */
+function keepRewardsLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
+  const files =
+    /^\/assets\/(cabinet|cabinet-(en|bg)|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/;
+  return [keepLater({ name: "rewards", files })];
+}
+
 export default defineConfig({
   mode: "web",
   build: {
@@ -124,7 +146,7 @@ export default defineConfig({
       treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
       output: {
         chunkFileNames: nameChunk,
-        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER, IMPORT] },
+        codeSplitting: { groups: [FIRST_SCREEN, SHELF, READER, IMPORT, EARNING, CABINET] },
       },
     },
   },
@@ -148,6 +170,7 @@ export default defineConfig({
     ...READING_FONTS,
     ...OWN_PAGES,
     ...keepRecordingsLater(),
+    ...keepRewardsLater(),
     addServiceWorker([...DORMANT].map((id) => join(REPOSITORY, moduleFolder(id)))),
   ],
 });

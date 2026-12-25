@@ -1,7 +1,7 @@
-/* The note on the shelf (shelf-news.tsx). */
+/* The note on the shelf (news-note.tsx). */
 @layer components {
   /* It stands where the answers of an import stand, and gives way to them. */
-  .about-news {
+  .news-note {
     --look-alt: var(--look-alt-on-panel);
     display: flex;
     align-items: center;
@@ -11,7 +11,7 @@
     border-radius: 1.75rem;
     background: var(--look-panel);
     box-shadow: var(--look-shadow-cover);
-    animation: about-rise var(--look-time-short) var(--look-ease-sheet);
+    animation: news-note-rise var(--look-time-short) var(--look-ease-sheet);
 
     & > .row {
       min-inline-size: 0;
@@ -30,7 +30,7 @@
     }
   }
 
-  @keyframes about-rise {
+  @keyframes news-note-rise {
     from {
       opacity: 0;
       translate: 0 1rem;

@@ -160,8 +160,8 @@ const gift: Describe = ({ facts: { growth }, ways }, { say, sayPercent, fill }) 
       <WhatIsMissing key="missing" next={next} />,
       done > 0 ? fill(say("room.gift.done"), { percent: sayPercent(done) }) : undefined,
     ],
-    say("room.ruler.open"),
-    ways.growth,
+    say(ways.rewards ? "room.gift.open" : "room.ruler.open"),
+    ways.rewards ?? ways.growth,
   );
 };
 

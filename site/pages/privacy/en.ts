@@ -41,6 +41,8 @@ export const PRIVACY_EN: PrivacyTexts = {
     earlierGrowth:
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date.",
     companionName: "The name that you have given the hedgehog.",
+    reward:
+      "Which rewards you have earned, by their names and without a day, and whether you have looked at each.",
     dailyGoal: "Your goal for a day in minutes, if it is another than the usual one.",
     look: "The look you choose for the app, and a copy of that one word, so that it is there from the first moment.",
     swappedPages: "Whether you have swapped the two sides of a wide window.",

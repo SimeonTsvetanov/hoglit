@@ -1,0 +1,35 @@
+/* The seals of the years (year-seals.tsx). */
+@layer components {
+  .year-seals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .year-seal {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-small);
+    line-height: 1.3;
+
+    & > .reward-emblem {
+      flex: none;
+      inline-size: 4rem;
+    }
+  }
+
+  .year-seal-words {
+    display: grid;
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  .year-seal-year {
+    font-size: var(--text-lead);
+    font-weight: 800;
+  }
+}

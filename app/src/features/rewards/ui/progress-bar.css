@@ -1,0 +1,22 @@
+/* The bar of a reward (progress-bar.tsx). */
+@layer components {
+  .reward-bar {
+    display: block;
+    inline-size: 100%;
+    block-size: 0.5rem;
+    border-radius: 1rem;
+    background: var(--look-alt);
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  .reward-bar-done {
+    fill: var(--look-day);
+
+    @media (forced-colors: active) {
+      fill: Highlight;
+    }
+  }
+}
