@@ -1,7 +1,7 @@
 /* One level of the growth trail (trail-row.tsx). */
 @layer components {
   .companion-step {
-    --step-line: min(8rem, 34cqi);
+    --step-line: min(8rem, 26cqi);
     display: grid;
     grid-template-columns: var(--step-line) 1fr auto;
     align-items: center;
@@ -53,6 +53,7 @@
     font-size: var(--text-small);
     line-height: 1.3;
     overflow-wrap: anywhere;
+    hyphens: auto;
 
     & > strong {
       color: var(--look-ink);
@@ -101,7 +102,7 @@
       font-weight: 900;
     }
     & > .companion-step-picture {
-      inline-size: min(6.5rem, 26cqi);
+      inline-size: min(6.5rem, 23cqi);
     }
   }
 
