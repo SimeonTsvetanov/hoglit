@@ -2090,3 +2090,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   miss a visit, and we do not. (3) Nothing is stored; the steps say who was here, and they stay when the history is deleted, because `earlierGrowth` keeps the steps. (4) They lean on the
   sill of the window, which led nowhere until now; the floor is full. (5) The season comes from the month and the time zone, half a year ahead south
   of the equator, always summer in the tropics. It is drawn once and does not move.
+- 2026-12-25 · The newest choice of a look wins. Point (1) of 2026-12-24, "the record is the truth", let a choice go that was made
+  in the moment before the app was closed: the copy in `localStorage` had it, the record did not, and the next start put the old
+  look back. The copy is written first, so it now holds wherever the two differ, `automatic` is written like every other word, and
+  the start brings the record in line. `tests/e2e/shipped/chosen-look.spec.ts` closes the page at once and found it.

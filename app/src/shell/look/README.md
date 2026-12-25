@@ -17,8 +17,8 @@ shows the look before the first paint and changes it with the day.
 Nothing. `feature.settings`, which calls `chooseLook`, sends `look.changed`.
 
 ## Data it owns
-The kind `look`, one record `app`, the truth. `look-copy.ts` keeps a copy of its word in `localStorage`, the only one there, for
-the first paint. `<html data-look>` says which look is on; `showLook` alone changes it, and the colour of the phone's bar with
+The kind `look`, one record `app`. `look-copy.ts` keeps a copy of its word in `localStorage`, the only one there, for the first
+paint; it is written first, so it holds where the two differ. `<html data-look>` says which look is on; `showLook` alone changes it, and the colour of the phone's bar with
 it. Without a choice of the reader `DEFAULT_CHOICE` holds, "automatic": Glass by day, Dusk in the evening (`look-choice.ts`).
 
 ## Switches

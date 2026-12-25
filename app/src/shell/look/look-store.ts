@@ -22,8 +22,10 @@ export const LOOK: RecordKind<{ readonly look: string }> = defineRecord({
 
 /** The page has one look, so there is one choice. */
 let current: LookChoice = DEFAULT_CHOICE;
-/** What the record says. It is another one than `current` after a choice that could not be kept. */
+/** What the record says. It is another one than `current` while a choice is not kept yet. */
 let kept: LookChoice = DEFAULT_CHOICE;
+/** The record as it is to be written: always with the latest choice. */
+const choiceToSave = { kind: LOOK, id: "app", fields: () => ({ look: current }) };
 const subscribers = createSubscribers((cause) => {
   console.error("A function that follows the choice of a look failed. Repair it:", cause);
 });
@@ -35,23 +37,33 @@ function show(next: LookChoice): void {
 }
 
 /**
- * Reads the choice at the start of the app. The first script has shown its copy already; the two differ only after the browser
- * has lost one of them.
+ * Reads the choice at the start of the app. The first script has shown its copy already. Where the two differ, the app was
+ * closed before the record was written, so the copy holds and the record follows it. Without a copy the record brings it back.
  *
  * @param context - The context of `shell.look`.
  * @returns Why the record could not be read. The copy holds then.
  */
 export async function startLook(context: ModuleContext): Promise<Failure | undefined> {
-  const record = await context.bodyOf(storagePort).read(LOOK, "app");
-  const [shown, chosen] = [readCopy(), toLookChoice(record.ok ? record.value?.look : undefined)];
-  if (!record.ok || chosen === shown) current = shown;
-  else show(chosen);
-  kept = current;
+  const storage = context.bodyOf(storagePort);
+  const record = await storage.read(LOOK, "app");
+  const copy = readCopy();
+  kept = toLookChoice(record.ok ? record.value?.look : copy);
+  if (copy === undefined) {
+    // Nothing is stored for whoever has chosen nothing.
+    if (kept === DEFAULT_CHOICE) current = kept;
+    else show(kept);
+  } else {
+    current = copy;
+    if (kept !== copy) {
+      const saved = await saveChoice(storage, choiceToSave);
+      if (saved.ok) kept = copy; // else the copy still holds, and the next start tries again
+    }
+  }
   return record.ok ? undefined : record.error;
 }
 
 /**
- * Shows a look at once, and keeps it. When it cannot be kept, it holds until the app is closed, and the answer says why.
+ * Shows a look at once, and keeps it. When the record cannot be written, the copy still holds, and the answer says why.
  *
  * @param context - The context of `shell.look`.
  * @returns Whether it is another choice than the one kept before. Whoever calls then sends `look.changed`.
@@ -61,11 +73,7 @@ export async function chooseLook(
   next: LookChoice,
 ): Promise<Result<{ readonly isNew: boolean }>> {
   show(next);
-  const saved = await saveChoice(context.bodyOf(storagePort), {
-    kind: LOOK,
-    id: "app",
-    fields: () => ({ look: current }),
-  });
+  const saved = await saveChoice(context.bodyOf(storagePort), choiceToSave);
   if (!saved.ok) return saved;
   const isNew = next !== kept;
   kept = next;

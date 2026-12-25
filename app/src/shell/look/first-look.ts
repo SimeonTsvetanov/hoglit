@@ -4,10 +4,10 @@
 // first paint, long before the app itself. So the app needs no copy of the table of time zones, which is most of the file.
 import { type Daylight, daylightAt, followDaylight, readMoment } from "../daylight/index.ts";
 import { hearChoice, readCopy } from "./look-copy.ts";
-import { lookFor } from "./look-choice.ts";
+import { DEFAULT_CHOICE, lookFor } from "./look-choice.ts";
 import { showLook } from "./show-look.ts";
 
-let choice = readCopy();
+let choice = readCopy() ?? DEFAULT_CHOICE;
 
 const showLookAt = (daylight: Daylight): void => {
   showLook(lookFor(choice, daylight));
