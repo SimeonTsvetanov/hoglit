@@ -9,12 +9,12 @@ Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wa
 - A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
 - Chromium, Firefox and WebKit test the screens and the storage on GitHub; a commit is checked once (`docs/COSTS.md`).
 - Green commits on `main` are published at `app.hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
-- The review at the end of the wave is repaired, and the home screen, the room and the open Fold redone (2026-12-25). Checked in Chromium and
-  published outside GitHub, whose free minutes of December are used up (`docs/STACK.md`, "Without GitHub"). `nightly.yml` runs on Fridays.
+- The review at the end of the wave is repaired, and the home screen, the room and the open Fold redone (2026-12-25). The repository is public
+  since that day, so GitHub checks and publishes again without a limit of minutes (`docs/COSTS.md`). `nightly.yml` runs on Fridays.
 - The heart beside the hedgehog is the reading of today against a goal that the reader can move (0.7). 100 rewards for life and a seal for every year (0.8).
 
 ## Next
-A full run on GitHub in January. Then a fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens
+A full run on GitHub. Then a fault that only Firefox has (`places.spec.ts:200`; `dress.spec.ts:66` was the test itself, to be seen there), and the rest of the screens
 in WebKit, which no run has finished yet. Then the order of `docs/WAVE-1.md` §4. What is proven and what is still open: `docs/WAVE-1-PROOF.md` (W1-56).
 
 ## Waiting for Moni

@@ -2013,3 +2013,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   bronze from 50 days with a book, silver from 150, gold from 250. (6) A new reward is told by one note on the shelf, never over a page.
   (7) The names have word files of their own (`useLaterWords`): with them the first visit would have weighed 381 KB of the 375 it may.
   · Nobody should stop reading because the levels have run out.
+- 2026-12-25 · **The repository is public** (Moni opened it himself). GitHub checks public repositories without counting minutes; those of
+  December were used up, and the Android file is built only there. · Before the first run the whole history was searched for keys, tokens, private
+  keys and private mail addresses: none. · Without a licence file all rights stay reserved: anybody may read, nobody may use. Closing
+  it later takes back nothing that was copied meanwhile. No workflow may run on `pull_request_target`, and none gives a secret to a fork.
+  · This replaces "private" in P8; the hosting of P8 stays.

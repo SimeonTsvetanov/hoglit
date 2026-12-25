@@ -1,7 +1,7 @@
 # AGENTS.md — Hoglit
 
 Hoglit is one library for ebooks and audiobooks, with a hedgehog that grows as you read. It ships first as a PWA, then
-as an Android app, later on iPhone. The repository is private. The owner is Moni.
+as an Android app, later on iPhone. The repository is public since 2026-12-25, without a licence: all rights reserved. The owner is Moni.
 
 ## Read first (in this order, only what the task needs)
 1. `STATUS.md` — where we are, what is next, what waits for Moni.

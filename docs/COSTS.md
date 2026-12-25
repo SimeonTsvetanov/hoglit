@@ -16,6 +16,7 @@ A figure marked "not confirmed" is checked at its source before any money is spe
 | Tools and packages | open source | licences: `docs/LICENCES.md` | 2026-12-22 |
 | Cloudflare: website, web app, server, mail forwarding | Workers Free plan | 100,000 requests a day; D1: 5 GB, 5 million rows read and 100,000 written a day | 2026-12-22, Cloudflare pricing pages |
 | GitHub Actions in a private repository | the Free plan includes 12 USD of computing a month, about 2,000 minutes on Linux at 0.006 USD | about 40 minutes a commit, "The minutes of GitHub" below. The plan of the account is not checked | 2026-12-22, github/docs: "GitHub Actions billing", "Actions runner pricing" |
+| GitHub Actions in a public repository, as this one is since 2026-12-25 | free on the standard machines, without a limit of minutes | none of the included amount | 2026-12-25, github/docs: "GitHub Actions billing" |
 | AI voices and gamebooks | the reader uses an own key (BYOAI) | none for us | decision F2 |
 
 ### The minutes of GitHub
