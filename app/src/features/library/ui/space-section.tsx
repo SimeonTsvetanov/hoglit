@@ -1,7 +1,8 @@
 // The section of the library in Settings: how much space the books use, and whether the browser has promised to keep them.
 import type { Failure, ModuleContext } from "@app/core/contracts";
+import { filesPort } from "@app/platform/files";
 import { storedFilesPort } from "@app/platform/storage";
-import { type ReactNode, useEffect, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import {
   FailureNote,
   type PartProps,
@@ -12,7 +13,11 @@ import { Button, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeBytes } from "../../../shell/words/index.ts";
 import { useRemoval } from "../removal.ts";
 import { libraryWords } from "../words.ts";
-import { FolderSection } from "./folder-section.tsx";
+
+/** Apart, because no browser has a folder for books and nobody there should load what shows it. */
+const FolderSection = lazy(() =>
+  import("./folder-section.tsx").then((file) => ({ default: file.FolderSection })),
+);
 
 /** What the device answers. */
 type Space =
@@ -42,7 +47,11 @@ export function SpaceSection({ context }: PartProps): ReactNode {
   }, [context, ended, isTop]);
   return (
     <>
-      <FolderSection context={context} />
+      {context.bodyOf(filesPort).folder && (
+        <Suspense>
+          <FolderSection context={context} />
+        </Suspense>
+      )}
       <Section title={say("space.title")}>
         {space && "failure" in space && <FailureNote failure={space.failure} />}
         {space && "bytes" in space && <SpaceInUse {...space} context={context} />}

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { coordinatesOf } from "./zone-coordinates.ts";
-import cities from "./zone-coordinates.json" with { type: "json" };
+import table from "./zone-coordinates.json" with { type: "json" };
+
+/** Every zone of the table by its whole name, with the numbers of its city. */
+const cities = Object.fromEntries(
+  Object.entries(table).flatMap(([part, lines]) =>
+    lines.map((line) => {
+      const [city = "", ...numbers] = line.split(" ");
+      return [`${part}/${city}`, numbers.map(Number)];
+    }),
+  ),
+);
 
 const JANUARY = Date.UTC(2026, 0, 15);
 const JULY = Date.UTC(2026, 6, 15);

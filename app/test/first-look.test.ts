@@ -74,7 +74,7 @@ describe("the first look", async () => {
     // The room of the hedgehog asks for the sun by itself. It is a later part: only who opens it loads the table again.
     const isRoom = (name: string): boolean => name.startsWith("assets/room-entry-");
     const knowing = [...files].filter(
-      ([name, text]) => text.includes("Europe/Sofia") && !isRoom(name),
+      ([name, text]) => text.includes("Sofia 43 23") && !isRoom(name),
     );
     expect(knowing.map(([name]) => name)).toEqual([path]);
   });

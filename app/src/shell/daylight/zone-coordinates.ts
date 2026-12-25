@@ -2,8 +2,9 @@
 // when it gets dark there.
 //
 // zone-coordinates.json holds the latitude and longitude of the city that names each zone, in whole degrees, as zone.tab
-// of the tz database 2026e gives them (public domain, https://www.iana.org/time-zones). Browsers write some names in an
-// older way, so "Asia/Calcutta" stands there beside "Asia/Kolkata".
+// of the tz database 2026e gives them (public domain, https://www.iana.org/time-zones): "Sofia 43 23" under "Europe". Each
+// reader loads it before the first paint, and in this form it is the shortest. Browsers write some names in an older way, so
+// "Calcutta" stands there beside "Kolkata".
 import type { Moment } from "@app/core/sessions";
 import cities from "./zone-coordinates.json" with { type: "json" };
 
@@ -14,10 +15,10 @@ export interface Coordinates {
 }
 
 /**
- * Asked through `Object.hasOwn`. A `Map` made of it would be a call while the file loads, and because of it a build would keep
+ * By the part of the world. Asked through `Object.hasOwn`. A `Map` made of it would be a call while the file loads, and because of it a build would keep
  * the whole table also where nobody asks for the daylight.
  */
-const CITIES: Readonly<Record<string, readonly number[]>> = cities;
+const CITIES: Readonly<Record<string, readonly string[]>> = cities;
 
 /** The Earth turns by one degree in this many minutes. */
 const MINUTES_PER_DEGREE = 4;
@@ -29,11 +30,12 @@ const MINUTES_PER_DEGREE = 4;
  * lasts from about 6 to 18 all year, which is wrong by the least for somebody who may be anywhere.
  */
 export function coordinatesOf({ timeZone, utcOffsetMinutes }: Moment): Coordinates {
-  const [latitude = 0, longitude = utcOffsetMinutes / MINUTES_PER_DEGREE] = Object.hasOwn(
-    CITIES,
-    timeZone,
-  )
-    ? (CITIES[timeZone] ?? [])
-    : [];
+  const [part = "", ...city] = timeZone.split("/");
+  const start = `${city.join("/")} `;
+  const line = Object.hasOwn(CITIES, part)
+    ? CITIES[part]?.find((one) => one.startsWith(start))
+    : undefined;
+  const [latitude = 0, longitude = utcOffsetMinutes / MINUTES_PER_DEGREE] =
+    line?.slice(start.length).split(" ").map(Number) ?? [];
   return { latitude, longitude };
 }

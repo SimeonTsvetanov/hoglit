@@ -66,7 +66,7 @@ const FIRST_SCREEN = {
 const SHELF = {
   name: "shelf",
   includeDependenciesRecursively: false,
-  test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section)).*\.tsx?$/,
+  test: /\/src\/library\/(folded-text|shelf|shelf-search)\.ts$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section)).*\.tsx?$/,
 };
 
 /** What only a reader needs who adds a font or colours of his own. */
@@ -121,6 +121,7 @@ export default defineConfig({
     keepLater({ name: "privacy", files: /^\/privacy\// }),
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
+    keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
     keepLater({ name: "report", files: /^\/assets\/report-screen-/ }), // whoever writes to us needs a connection anyway
     keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
     ...keepHedgehogLater(),
