@@ -2,6 +2,7 @@
 // (AC-31), and it leaves the app as a file when the reader wants it (AC-34).
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { createFinger, holdAt } from "../../support/hold-finger.ts";
 import {
   readerOf,
   readShownWords,
@@ -147,4 +148,28 @@ test("all notes stand in one list, and go into a file", async ({ page }) => {
   expect(text).toContain(TITLE);
   expect(text).toContain(word);
   await expect(notes.getByRole("status").filter({ hasText: "saved" })).toBeVisible();
+});
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true });
+
+  test("a finger that holds a word marks it, and its handle takes more", async ({ page }) => {
+    const box = await readerOf(page).locator("[data-book-pages]").boundingBox();
+    if (box === null) throw new Error("No book is open.");
+    for (let turns = 0; turns < 3; turns += 1) await turnPage(page); // to a page full of text
+    const finger = await createFinger(page);
+    await holdAt(page, finger, { x: box.x + box.width * 0.45, y: box.y + box.height * 0.4 });
+    const bar = barOf(page, "Selected words");
+    await expect(bar).toBeVisible();
+    const handle = await page.evaluate(() => window.readerPage.handles()["to"]);
+    if (handle === undefined) throw new Error("There is no handle.");
+    await finger.down(handle);
+    await finger.moveTo({ x: handle.x, y: handle.y + 60 });
+    await expect(bar).toBeHidden(); // so that it never lies under the finger
+    await finger.up();
+    await expect(bar).toBeVisible();
+    await bar.getByRole("button", { name: "Blue" }).click();
+    await expect.poll(async () => (await marked(page)).split(/\s+/).length).toBeGreaterThan(5);
+    expect(await page.evaluate(() => window.readerPage.handles())).toEqual({});
+  });
 });

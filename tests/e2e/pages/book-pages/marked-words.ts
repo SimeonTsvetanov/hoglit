@@ -33,3 +33,20 @@ export function selectWords(frame: Document, words: string): void {
   }
   throw new Error(`The chapter does not say "${words}" in one piece.`);
 }
+
+/** Returns the middle of each handle under the selection, in the window. */
+export function findHandles({
+  defaultView,
+}: Document): Partial<Record<string, { x: number; y: number }>> {
+  const root = defaultView?.frameElement?.getRootNode() as ShadowRoot | undefined; // because the paginator keeps the frame in one
+  const handles = root?.querySelectorAll<HTMLElement>("[data-handle]") ?? [];
+  return Object.fromEntries(
+    [...handles].map((handle) => {
+      const box = handle.firstElementChild?.getBoundingClientRect() ?? new DOMRect();
+      return [
+        handle.dataset["handle"] ?? "",
+        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      ];
+    }),
+  );
+}

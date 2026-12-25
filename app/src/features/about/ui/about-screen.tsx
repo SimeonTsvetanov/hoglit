@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { openScreen, Screen, useHasScreen } from "../../../shell/layers/index.ts";
 import { Row, Rows, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords } from "../../../shell/words/index.ts";
-import { type Version, VERSIONS } from "../versions.ts";
+import type { Version } from "../version.ts";
+import { VERSIONS } from "../versions.ts";
 import { aboutWords } from "../words.ts";
 import "./about.css";
 

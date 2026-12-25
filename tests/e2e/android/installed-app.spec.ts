@@ -43,6 +43,28 @@ async function openOnlyBook(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
+/** Holds a word with a finger of the phone: ours are the handles and the bar, and the phone shows none of its own. */
+async function holdWord(device: AndroidDevice, page: Page): Promise<void> {
+  const { x, y } = await page.evaluate(() => {
+    const box = document.querySelector("[data-book-pages]")?.getBoundingClientRect();
+    if (box === undefined) throw new Error("No book is open.");
+    const at = { x: box.x + box.width * 0.4, y: box.y + box.height * 0.4 };
+    return { x: Math.round(at.x * devicePixelRatio), y: Math.round(at.y * devicePixelRatio) };
+  });
+  const bar = readerOf(page).getByRole("group", { name: "Selected words" });
+  await expect(async () => {
+    // The finger can come down between two words.
+    const place = `${String(x + Math.round(Math.random() * 80))} ${String(y)}`;
+    await run(device, `input swipe ${place} ${place} 900`);
+    await expect(bar).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await takePicture(device, "3a-held-word");
+  expect(await run(device, "dumpsys window windows")).not.toMatch(/PopupWindow|Floating ?Toolbar/i);
+  await bar.getByRole("button", { name: "Yellow" }).click();
+  await expect(bar).toHaveCount(0);
+  await waitUntilTapsCount(page);
+}
+
 /** Writes into the log what the page and the phone say, for a test that failed: nobody can look at this phone afterwards. */
 async function tellState(device: AndroidDevice, name: string): Promise<void> {
   await takePicture(device, name);
@@ -123,6 +145,7 @@ test("a book is added, is still there at its page after the app was ended, and B
   const first = await openOnlyBook(today);
   const left = await turnPage(today);
   await takePicture(device, "3-reader");
+  await holdWord(device, today);
 
   await run(device, "input keyevent KEYCODE_VOLUME_UP");
   await expect.poll(() => readShownWords(today)).toBe(first);

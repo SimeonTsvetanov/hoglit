@@ -1,18 +1,9 @@
-// What is new, version by version, in the words of a reader. This file is the only place to write it: a new version is one
+// What is new, version by version, in the words of a reader. This file is the place to write it: a new version is one
 // entry at the top, with its day and a line for each thing that a reader notices, in every language. Its number stands in
 // newest-version.ts, and the entry before it gets its own number as text.
-import type { AppLanguage } from "@app/core/contracts";
 import { NEWEST_VERSION } from "./newest-version.ts";
-
-/** One version that readers got. */
-export interface Version {
-  /** Such as `0.4`: the second number grows with every version, the first with the launch. */
-  readonly number: string;
-  /** The day it came, YYYY-MM-DD. */
-  readonly day: string;
-  /** What a reader notices, one thing per line and at most five of them. */
-  readonly news: Readonly<Record<AppLanguage, readonly string[]>>;
-}
+import { OLDER_VERSIONS } from "./older-versions.ts";
+import type { Version } from "./version.ts";
 
 /** The version that runs. */
 const CURRENT: Version = {
@@ -20,16 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-25",
   news: {
     en: [
-      "Tap a reward or a gift in the room, and it says what it is and how you came by it. It stays where it is.",
-      "“Move” takes it to another place, and “Put away” lays it into the chest. It stays yours.",
-      "There is room for more side by side: on the walls, on the bookcase and on the floor.",
-      "Tap a wall, and a + marks each free place for something from the chest.",
+      "Hold your finger on a word in a book, and it has a handle at each side at once. Drag one to take more words or fewer.",
+      "Or hold, and go on over the text without letting go: whole words join.",
+      "While you drag, the colours step aside. They come back when you let go.",
     ],
     bg: [
-      "Докосни награда или подарък в стаята, за да видиш какво е и откъде го имаш. Стои си на мястото.",
-      "„Премести“ го слага другаде, а „Прибери“ го връща в сандъка. Остава си твое.",
-      "Има място за повече неща едно до друго: по стените, върху библиотеката и на пода.",
-      "Докосни стена и + ще покаже всяко свободно място за нещо от сандъка.",
+      "Задръж пръст върху дума в книгата и от двете ѝ страни веднага излизат дръжки. Дръпни някоя, за да хванеш повече или по-малко думи.",
+      "Или задръж и продължи по текста, без да пускаш: добавят се цели думи.",
+      "Докато дърпаш, цветовете се скриват. Връщат се, щом пуснеш.",
     ],
   },
 };
@@ -37,6 +26,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.17",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Tap a reward or a gift in the room, and it says what it is and how you came by it. It stays where it is.",
+        "“Move” takes it to another place, and “Put away” lays it into the chest. It stays yours.",
+        "There is room for more side by side: on the walls, on the bookcase and on the floor.",
+        "Tap a wall, and a + marks each free place for something from the chest.",
+      ],
+      bg: [
+        "Докосни награда или подарък в стаята, за да видиш какво е и откъде го имаш. Стои си на мястото.",
+        "„Премести“ го слага другаде, а „Прибери“ го връща в сандъка. Остава си твое.",
+        "Има място за повече неща едно до друго: по стените, върху библиотеката и на пода.",
+        "Докосни стена и + ще покаже всяко свободно място за нещо от сандъка.",
+      ],
+    },
+  },
   {
     number: "0.16",
     day: "2026-12-25",
@@ -163,136 +170,5 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
     },
   },
-  {
-    number: "0.9",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "Your hedgehog grows by days: twenty minutes with a book are one step. Shorter days are added up, and no level is lost.",
-        "A footprint on the bar shows where today's step is made.",
-        "A lighthouse stands in the room. It gets a floor for every step of the month, and shines once today's is made.",
-      ],
-      bg: [
-        "Таралежът вече расте с дните: двадесет минути с книга са една стъпка. По-късите дни се събират, а нивото не пада.",
-        "Стъпчица на лентата показва кога е направена днешната стъпка.",
-        "В стаята има фар. Вдига се с етаж за всяка стъпка през месеца и светва, щом днешната е направена.",
-      ],
-    },
-  },
-  {
-    number: "0.8",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "100 rewards for real reading, from the first page to ten years together. You find them in the menu, under Rewards.",
-        "What you have read before counts too: open the cabinet and see what is yours already.",
-        "Five hours with books on one day earn a medal. Only pages that you turn and sound that plays count.",
-        "Every year has its own seal: bronze, silver or gold, by your days with a book.",
-      ],
-      bg: [
-        "100 награди за истинско четене, от първата страница до десет години заедно. Те са в менюто, под „Награди“.",
-        "Брои се и прочетеното досега: отвори витрината и виж какво вече е твое.",
-        "Пет часа с книги за един ден носят медал. Броят се само страници, които се обръщат, и звук, който върви.",
-        "Всяка година има свой печат: бронз, сребро или злато, според дните ти с книга.",
-      ],
-    },
-  },
-  {
-    number: "0.7",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "The heart beside your hedgehog is your reading of today. It is full with your goal: 30 minutes, or what you choose in Settings.",
-        "You see on its face how it feels: beaming, wide awake, hungry for a story or asleep.",
-      ],
-      bg: [
-        "Сърцето до таралежа е днешното ти четене. Пълни се до твоята цел: 30 минути или колкото избереш в Настройки.",
-        "Как е таралежът, се вижда по лицето му: сияе, бодър е, гладен е за приказка или спи.",
-      ],
-    },
-  },
-  {
-    number: "0.6",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "The home screen carries your hedgehog's name. Tap it to go to its room.",
-        "Beside its health you see how long you have read today.",
-        "“Add book” has a cover of its own.",
-        "The floor of the room reaches the edge of the screen, and small lights show what you can tap.",
-      ],
-      bg: [
-        "Началният екран носи името на таралежа. Докосни го и влизаш в стаята му.",
-        "До здравето му виждаш колко си чел днес.",
-        "„Добави книга“ вече има своя корица.",
-        "Подът на стаята стига до края на екрана, а малки светлинки показват какво можеш да докоснеш.",
-      ],
-    },
-  },
-  {
-    number: "0.5",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "Add a book with the empty one on the shelf, or from the menu.",
-        "The menu is behind three dots at the top right.",
-        "On an open Fold a page of text fills the whole screen. Two pages can be chosen under “Text”.",
-        "A large screen shows the shelf whole, with your hedgehog beside its title.",
-        "More text fits on every page.",
-      ],
-      bg: [
-        "Добави книга от празната книга на рафта или от менюто.",
-        "Менюто е зад трите точки горе вдясно.",
-        "На разгънат Fold страницата заема целия екран. Две страници се избират от „Текст“.",
-        "Големият екран показва целия рафт, а таралежът е до заглавието.",
-        "На всяка страница се побира повече текст.",
-      ],
-    },
-  },
-  {
-    number: "0.4",
-    day: "2026-12-24",
-    news: {
-      en: [
-        "Drag the line below the page to go anywhere in the book.",
-        "Put Hoglit on the home screen from Settings or the menu.",
-        "Long words in headings stay whole.",
-        "Here you see which version you have and what is new in it.",
-      ],
-      bg: [
-        "Плъзни линията под страницата и отиваш на всяко място в книгата.",
-        "Сложи Hoglit на началния екран от Настройки или от менюто.",
-        "Дългите думи в заглавията вече остават цели.",
-        "Тук виждаш коя версия имаш и какво е новото в нея.",
-      ],
-    },
-  },
-  {
-    number: "0.3",
-    day: "2026-12-24",
-    news: {
-      en: [
-        "Listen to audiobooks in M4B and MP3, with chapters, speed and a sleep timer.",
-        "Every cover on the shelf has the same shape.",
-      ],
-      bg: [
-        "Слушай аудиокниги във формат M4B и MP3, с глави, скорост и таймер за сън.",
-        "Всички корици на рафта са с една и съща форма.",
-      ],
-    },
-  },
-  {
-    number: "0.2",
-    day: "2026-12-24",
-    news: {
-      en: [
-        "Two pages side by side on a wide screen.",
-        "Choose how the app looks, and search your shelf.",
-      ],
-      bg: [
-        "Две страници една до друга на широк екран.",
-        "Избери как да изглежда приложението и търси в рафта си.",
-      ],
-    },
-  },
+  ...OLDER_VERSIONS,
 ];

@@ -94,7 +94,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 
 | ID | Feature | Tier | From | AC |
 |---|---|---|---|---|
-| S-039 | Bookmarks, highlights and notes; chosen words show at most five actions: colour, Note, Dictionary, Translation, more | Free | DEC Free and Pro table, S2 | AC-31 |
+| S-039 | Bookmarks, highlights and notes; a word that is held is chosen with a handle at each side at once, and a handle takes more or fewer letters; chosen words show at most five actions: colour, Note, Dictionary, Translation, more | Free | DEC Free and Pro table, S2 | AC-31 |
 | S-040 | Notes and My words are one page with two tabs, opened from Menu → Notes | Free | W3 | AC-32 |
 | S-041 | Looking a word up saves it by itself with its sentence, book and chapter; the dictionary sheet says so | Free | C3, W4 | AC-32 |
 | S-042 | A word is removed at once, with an undo line for six seconds and no confirmation question | Free | N8 | AC-33 |

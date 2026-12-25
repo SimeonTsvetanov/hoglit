@@ -62,13 +62,17 @@ export async function openPages(
     deselect();
     return moves.goTo(place, begin);
   };
+  const wear: OpenPages["wear"] = (next) => {
+    deselect(); // because the letters move away from under the handles
+    return moves.wear(next);
+  };
   const seenMarks = (): readonly string[] =>
     viewer.where() === undefined
       ? []
       : marks.seenOn(paginator.page, (box) => paginator.pageAt(box));
   const value: OpenPages = {
     ...moves,
-    ...{ turn, goTo, seenMarks, deselect },
+    ...{ turn, goTo, wear, seenMarks, deselect },
     mark: marks.set,
     readText: (chapter) => readChapterText(options.publication, chapter),
     close: viewer.close,

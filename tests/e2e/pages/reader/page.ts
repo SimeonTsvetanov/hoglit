@@ -31,7 +31,7 @@ import {
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 import { passFirstRun, passTapHint } from "../../support/pass-first-run.ts";
-import { findMarked, readMarked } from "../book-pages/marked-words.ts";
+import { findHandles, findMarked, readMarked } from "../book-pages/marked-words.ts";
 import { listShownPlaces, listShownWords } from "../book-pages/shown-words.ts";
 import { BOOK_FILE } from "./book-file.ts";
 
@@ -137,6 +137,7 @@ const readerPage = {
   /** Returns the words that lie on a colour, on every page of the chapter. */
   markedWords: () => (frame === undefined ? "" : readMarked(frame)),
   /** Returns the middle of the first of them in the window. */
+  handles: () => (frame === undefined ? {} : findHandles(frame)),
   markedPoint: () => (frame === undefined ? undefined : findMarked(frame)),
   /** Returns how far beside its place the page is seen now, in pixels: a finger drags it, or it slides in. */
   pageShift: () => {

@@ -6,6 +6,7 @@
 // keeps the colour of the book behind a name, `color: var(--ink-…, red)`, and the names of those that cannot be read are set on
 // the root of the frame.
 import type { PageDress } from "@app/core/contracts";
+import { styleOfHeldWords } from "./held-words.ts";
 import { contrastOf, LEAST_CONTRAST, type Rgb } from "@app/core/library";
 
 /** A declaration of the colour of letters, and not a condition of a `@media`. */
@@ -60,6 +61,7 @@ export function styleOfInks({
     color: ${paperColour} !important;
     -webkit-text-fill-color: ${paperColour} !important;
   }
+  ${styleOfHeldWords(linkColour)}
   body, body * {
     background: none !important;
     -webkit-text-fill-color: currentcolor !important;

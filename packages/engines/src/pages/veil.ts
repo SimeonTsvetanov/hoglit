@@ -1,5 +1,6 @@
 // The veil: a transparent element of our page over the pages of a book, for a browser that calls no listener of ours in a locked
 // frame, as Safari does (WebKit bug 218086). What touches it is heard by our page. A repaired browser gets none.
+import { type ToFrame, wayIntoFrame } from "./frame-point.ts";
 
 /**
  * The veil over the pages of one book. It cannot be seen, takes no focus and is hidden from a screen reader, so that the text
@@ -11,10 +12,7 @@ export interface Veil {
   /** Returns what of the book can be seen at a point of the window, or nothing beside the text. */
   readonly findUnder: (x: number, y: number) => Element | null;
   /** Returns a point of the window as the frame counts it, or nothing beside the text. */
-  readonly toFrame: (
-    x: number,
-    y: number,
-  ) => { readonly x: number; readonly y: number } | undefined;
+  readonly toFrame: ToFrame;
 }
 
 /** Asks whether a listener of ours is called in a frame, with an event that nobody else sends. */
@@ -42,13 +40,7 @@ export function layVeil(frame: Document): Veil {
     event.preventDefault();
   });
   root.append(element);
-  const toFrame: Veil["toFrame"] = (x, y) => {
-    // The frame is as wide as all pages together. What reaches beyond the text is cut off by the paginator, and a point there
-    // must not find the text of another page.
-    if (!root.elementsFromPoint(x, y).includes(box)) return undefined;
-    const { left, top } = box.getBoundingClientRect();
-    return { x: x - left, y: y - top };
-  };
+  const toFrame = wayIntoFrame(frame);
   return {
     element,
     toFrame,

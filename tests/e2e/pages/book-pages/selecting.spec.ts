@@ -105,24 +105,3 @@ for (const [frame, isDeaf] of BOTH_FRAMES) {
     });
   });
 }
-
-test("in a frame that hears nothing a finger that holds a word selects it, and goes on over others", async ({
-  page,
-}) => {
-  await deafen(page);
-  await showChapter(page, CHAPTER);
-  const session = await page.context().newCDPSession(page);
-  const touch = async (
-    type: "touchStart" | "touchMove" | "touchEnd",
-    at?: { x: number; y: number },
-  ): Promise<void> => {
-    await session.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [at] : [] });
-  };
-  await touch("touchStart", await sideOf(page, "#first", "middle"));
-  await expect
-    .poll(() => page.evaluate(() => String(window.bookPages.shownPage().getSelection())))
-    .toBe("sea");
-  await touch("touchMove", await sideOf(page, "#last", "right"));
-  await touch("touchEnd");
-  await expect.poll(() => heardOn(page)).toEqual([`selected ${WORDS}`]);
-});

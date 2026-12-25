@@ -148,3 +148,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: the first tap on something that belongs to the reader shows it; whatever changes it is a named button, and putting away can be undone at the same place
 - Evidence: `tests/e2e/pages/prepared-app/feature.companion.gifts.spec.ts`, "a reward on the wall says what it was given for"
 - Scope guess: general
+
+## L-2026-12-25-10 · A gesture that every phone has must behave as it does there, from the first touch
+- Said by the owner: marking more than one word is hard to find out; a held word has to show the two handles at once, as everywhere on Android
+- What went wrong: the selection was left to the browser, and tested only with two clicks of a mouse; in the locked frame of a book the handles came after a second gesture
+- Expected: every gesture is tested with a finger on a phone screen, and what is seen after the first touch is compared with the same gesture in a known app
+- Evidence: `tests/e2e/pages/book-pages/holding.spec.ts`; `packages/engines/src/pages/held-words.ts`
+- Scope guess: general

@@ -21,7 +21,7 @@ begins, or the first letter of the page when that sentence began over 700 charac
 
 ## Hears and sends
 Nothing. A tap, also on a link, is told through `onTap`; a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; what is selected through `onSelect`, and a tap on a mark through `onMark`.
-**In Safari** the locked frame is deaf: `veil.ts` lies over it, and `follow-focus.ts` stands in for `focusin`. What the hand selects there, `select-through-veil.ts` works out from the point.
+**In Safari** the locked frame is deaf: `veil.ts` lies over it, and `follow-focus.ts` stands in for `focusin`. What the mouse selects there, `select-through-veil.ts` works out from the point. **A finger** selects the same way in every browser: `held-words.ts`, with the handles of `selection-handles.ts`; the browser selects nothing then.
 
 ## Data it owns
 None. The addresses of the pictures (`blob:`) are given back when their piece closes.

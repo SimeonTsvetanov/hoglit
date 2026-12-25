@@ -64,7 +64,15 @@ export const EXCEPTIONS: readonly Exception[] = [
     "two fingers zoom in over the page, and a tap then has the right place",
     "two fingers zoom in over a frame that hears nothing, and a tap then has the right place",
     "a mouse that selects text beyond the page turns nothing",
-    "in a frame that hears nothing a finger that holds a word selects it, and goes on over others",
+    ...["the frame of this browser", "a frame that hears nothing"].flatMap((frame) => [
+      `in ${frame} a word that is held has a handle at each side, and the browser selects nothing`,
+      `in ${frame} a handle has more letters or fewer, to both sides and over lines`,
+      `in ${frame} a handle that is drawn past the other one changes its side`,
+      `in ${frame} a finger that goes on without letting go takes whole words`,
+      `in ${frame} a tap ends it, and the handles go`,
+      `in ${frame} a finger that holds no word is no tap`,
+      `in ${frame} a turn and another size of the window end it`,
+    ]),
     "a mouse that is dragged across the page over a frame that hears nothing is no tap",
     "a mouse that is dragged a little to the side over a frame that hears nothing is no tap",
     "a mouse that is dragged a little down over a frame that hears nothing is no tap",
@@ -75,7 +83,7 @@ export const EXCEPTIONS: readonly Exception[] = [
     test,
     browsers: ["firefox", "webkit"],
     reason:
-      "Only the DevTools protocol of Chromium can drag or zoom over a frame that runs no script, or drop a file from " +
+      "Only the DevTools protocol of Chromium can drag, hold or zoom over a frame that runs no script, or drop a file from " +
       "outside. So none of this is known of Safari or Firefox; book-pages/dragging.spec.ts plays the events of a dropped " +
       "file in every browser.",
   })),

@@ -2118,3 +2118,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   chest fits there. Only while the whole room is arranged does a tap still take a thing. (3) A thing on a wall is shown on the whole wall, among its
   neighbours, and Back leads to the wall first and then into the room. (4) On a wall from near each free place has a +, when the chest has something for it.
   (5) Sixteen places became twenty-six, side by side. The names of the old ones stay, so everything hangs where it hung; `left-wall-1` moved out from behind the bookcase.
+- 2026-12-25 · **What a finger selects is ours** (0.18). The owner had to hold a word and move the finger aside before the handles came. Why Chrome keeps them back
+  in the locked frame was not looked for on a phone; its own menu lay over ours too. So a held word is painted with a highlight, two handles stand in the root of the paginator, and
+  `selectstart` is refused for a finger, so the browser selects nothing. (1) 400 ms, as Android. (2) Going on without letting go takes whole words; a handle goes letter by letter and
+  may pass the other one. (3) While a handle moves, the bar is away. (4) It is the same in Chrome, in the Android app and over the veil of Safari. A mouse still selects as everywhere. (5) Firefox
+  before 140 cannot paint highlights and keeps its own way.

@@ -7,7 +7,9 @@ import { followFinger } from "./follow-finger.ts";
 import { followFocus } from "./follow-focus.ts";
 import type { PageSlide } from "./page-slide.ts";
 import { selectThroughVeil } from "./select-through-veil.ts";
-import { followSelection, hasSelection, type SelectionFollower } from "./selected-text.ts";
+import type { ToFrame } from "./frame-point.ts";
+import { canHoldWords, type HeldWords, holdWords } from "./held-words.ts";
+import { followSelection, type SelectionFollower } from "./selected-text.ts";
 import { isDeaf, layVeil, type Veil } from "./veil.ts";
 
 /** Where the reader's hands are, and who wants to know. */
@@ -77,19 +79,31 @@ export function passOnInput(path: InputPath): InputListener {
   const halfPress = followHalfPress(around);
   const listenIn = (frame: Document): void => {
     text = frame;
-    selection = followSelection(frame, paginator, onSelect);
+    let held: HeldWords | undefined;
+    const following = followSelection(frame, paginator, () => held, onSelect);
+    selection = following;
+    const hold = (target: Document | HTMLElement, fromTarget: ToFrame): void => {
+      if (!canHoldWords(frame)) return;
+      held = holdWords({
+        ...{ frame, target, fromTarget },
+        onChange: following.startMaking,
+        onRest: following.tellMade,
+      });
+    };
     if (isDeaf(frame)) {
       const veil = layVeil(frame);
       listenOnVeil(veil, answerTap);
-      selectThroughVeil(veil, frame, selection.tellMade);
-      followFinger(veil.element, path, () => hasSelection(frame));
+      selectThroughVeil(veil, frame, following.tellMade);
+      hold(veil.element, veil.toFrame);
+      followFinger(veil.element, path, following.has);
       followFocus(paginator, frame);
       return; // because all the rest arrives in our page: a drag meets the veil, and a tap on it leaves the focus here for the keys
     }
     listenInFrame(frame, answerTap);
     halfPress.endIn(frame, answerTap);
-    followFinger(frame, path, () => hasSelection(frame));
-    followFinger(paginator, path, () => hasSelection(frame)); // on the margins around the text
+    hold(frame, (x, y) => ({ x, y }));
+    followFinger(frame, path, following.has);
+    followFinger(paginator, path, following.has); // on the margins around the text
     passOnKeys(frame, host);
     passOnDrags(frame, paginator);
   };

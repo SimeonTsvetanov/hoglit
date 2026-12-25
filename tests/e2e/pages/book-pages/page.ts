@@ -24,7 +24,7 @@ import { prepareChapter } from "../../../../packages/engines/src/pages/prepare-c
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
 import { cut, cutIntoSentences, readText } from "./cut.ts";
 import { countPagesMoved, hearsUs, makeDeaf, movePages, touchedAt } from "./frame-input.ts";
-import { readMarked, SELECTION_TOLD_MS, selectWords } from "./marked-words.ts";
+import { findHandles, readMarked, SELECTION_TOLD_MS, selectWords } from "./marked-words.ts";
 import { countLayouts, timeToScreen, watchFrames } from "./frames.ts";
 import { openSample } from "./open-sample.ts";
 import { prepareRaw } from "./raw-chapter.ts";
@@ -303,6 +303,7 @@ const bookPages = {
   findLostPlacesIn,
   openedPages,
   readMarked: () => readMarked(shownPage()),
+  handles: () => findHandles(shownPage()),
   selected: () => selected,
   selectWords: (words: string) => {
     selectWords(shownPage(), words);
