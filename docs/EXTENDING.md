@@ -922,9 +922,32 @@ cp app/src/shell/look/looks/glass.css app/src/shell/look/looks/tea.css
 +};
 ```
 
-**You write** the values. To see them, make the name the `DEFAULT_CHOICE` in `app/src/shell/look/look-choice.ts` for a
-while: "automatic" knows only Glass and Dusk. The screen matrix measures the contrast of every text (`pnpm e2e`, in the
-CI job `browser`).
+**Step 5.** Its name and what it means, for the reader who chooses it in Settings.
+
+```diff
++++ app/src/features/settings/ui/look-section.tsx
+   dusk: { name: "look.dusk", meaning: "look.duskMeaning" },
++  tea: { name: "look.tea", meaning: "look.teaMeaning" },
+```
+
+```diff
++++ app/src/features/settings/words/en.json
+-  "look.duskMeaning": "Always dark, as in the evening"
++  "look.duskMeaning": "Always dark, as in the evening",
++  "look.tea": "Tea",
++  "look.teaMeaning": "Always light, as at teatime"
+```
+
+```diff
++++ app/src/features/settings/words/bg.json
+-  "look.duskMeaning": "Винаги тъмно, като вечер"
++  "look.duskMeaning": "Винаги тъмно, като вечер",
++  "look.tea": "Чай",
++  "look.teaMeaning": "Винаги светло, като на чай"
+```
+
+**You write** the values, and see them as soon as you choose the look in Settings; "automatic" knows only Glass and Dusk. The
+screen matrix measures the contrast of every text (`pnpm e2e`, in the CI job `browser`).
 
 **Proof.**
 
@@ -941,6 +964,7 @@ Without step 1, pnpm build says: looks/tea.css
 Without step 2, pnpm test app/test/styles says: has to begin with @import
 Without step 3, pnpm test app/test/styles says: belongs to no look
 Without step 4, pnpm typecheck says: Property 'tea' is missing
+Without step 5, pnpm typecheck says: Property 'tea' is missing
 ```
 
 ### A device

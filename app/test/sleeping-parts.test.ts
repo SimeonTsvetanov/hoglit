@@ -2,7 +2,7 @@
 // app, then on the real one.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { build, normalizePath, type Plugin } from "vite";
+import { build, normalizePath, type Plugin, type Rolldown } from "vite";
 import { moduleFolder } from "../../scripts/shared/module-folders.ts";
 import { findSleepingFiles } from "../build/sleeping-parts.ts";
 import { DORMANT } from "../src/dormant.ts";
@@ -55,6 +55,21 @@ async function sortFiles(...folders: readonly string[]) {
   return sorted;
 }
 
+/** Returns the names of the scripts that come with the first screen: the entry, and all that it imports at once. */
+function findFirstScripts(bundle: Rolldown.OutputBundle): ReadonlySet<string> {
+  const first = new Set(
+    Object.values(bundle).flatMap((file) =>
+      file.type === "chunk" && file.isEntry ? [file.fileName] : [],
+    ),
+  );
+  // A set goes on to what is added while it is walked.
+  for (const name of first) {
+    const file = bundle[name];
+    if (file?.type === "chunk") for (const imported of file.imports) first.add(imported);
+  }
+  return first;
+}
+
 describe("the parts of a made-up module that sleeps", () => {
   it("are all that it loads later, but not its manifest, nor what somebody awake uses too", async () => {
     const { awake, asleep } = await sortFiles("quiet");
@@ -79,13 +94,14 @@ describe("the app as it ships", () => {
     // A line in DORMANT may outlive its module.
     const sleepers = MODULES.filter(({ id }) => DORMANT.has(id));
     const asleep = sleepers.map(({ id }) => `/${moduleFolder(id)}/`);
-    /** The address of every script but the first one in which something of a sleeping module stands. */
+    /** The address of every script that is loaded later in which something of a sleeping module stands. */
     const partsOfSleepers: string[] = [];
     const note: Plugin = {
       name: "note-parts",
       generateBundle: (_options, bundle) => {
+        const first = findFirstScripts(bundle);
         for (const file of Object.values(bundle)) {
-          if (file.type !== "chunk" || file.isEntry) continue;
+          if (file.type !== "chunk" || first.has(file.fileName)) continue;
           const isPart = file.moduleIds.some((id) =>
             asleep.some((folder) => normalizePath(id).includes(folder)),
           );
