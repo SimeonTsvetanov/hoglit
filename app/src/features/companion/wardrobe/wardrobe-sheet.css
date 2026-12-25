@@ -1,0 +1,36 @@
+/* The wardrobe (wardrobe-sheet.tsx). */
+@layer components {
+  .wardrobe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  /* It stays in sight while the clothes scroll: the reader sees at once what suits it. */
+  .wardrobe-crown {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+
+    & > p {
+      flex: 1;
+      min-inline-size: 0;
+      max-inline-size: 16rem;
+      margin: 0;
+    }
+    & > p > strong {
+      display: block;
+      margin-block-end: var(--space-1);
+    }
+  }
+
+  /* A tall hat reaches up between the heading and the X. */
+  .wardrobe-hedgehog {
+    flex: none;
+    inline-size: min(8.5rem, 36cqi);
+    aspect-ratio: 304 / 376;
+    margin-block-start: calc(-1 * var(--space-2));
+    margin-inline-end: min(3rem, 9cqi);
+  }
+}

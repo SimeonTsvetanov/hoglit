@@ -8,6 +8,7 @@ import {
   type Growth,
   NO_GROWTH,
   OPENED_FINDS,
+  OUTFIT,
   ROOM_THING,
 } from "@app/core/companion";
 import { assertRefused, listWrongValues, putInto } from "@app/core/contracts/kit";
@@ -87,5 +88,20 @@ describe("the kind openedFinds", () => {
 
   it.each([-1, 2.5, "12"])("refuses %j", (count) => {
     assertRefused(OPENED_FINDS, { ...opened, count }, "count");
+  });
+});
+
+describe("the kind outfit", () => {
+  const dressed = { id: "app", version: OUTFIT.version, head: "beret", eyes: "none", seen: 3 };
+
+  it("holds what was chosen, also a piece that only a newer version knows", () => {
+    expect(OUTFIT.check(dressed)).toMatchObject({ ok: true, value: dressed });
+    expect(OUTFIT.check({ ...dressed, neck: "space-collar" }).ok).toBe(true);
+    expect(OUTFIT.check({ id: "app", version: OUTFIT.version, seen: 0 }).ok).toBe(true);
+  });
+
+  it("refuses an empty code and a broken number", () => {
+    assertRefused(OUTFIT, { ...dressed, head: "" }, "head");
+    assertRefused(OUTFIT, { ...dressed, seen: -1 }, "seen");
   });
 });

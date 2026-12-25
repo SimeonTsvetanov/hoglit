@@ -1,0 +1,98 @@
+[
+  {
+    "code": "scarf",
+    "on": "neck"
+  },
+  {
+    "code": "sunglasses",
+    "on": "eyes"
+  },
+  {
+    "code": "beret",
+    "on": "head"
+  },
+  {
+    "code": "bow-tie",
+    "on": "neck"
+  },
+  {
+    "code": "straw-hat",
+    "on": "head"
+  },
+  {
+    "code": "star-glasses",
+    "on": "eyes"
+  },
+  {
+    "code": "neckerchief",
+    "on": "neck"
+  },
+  {
+    "code": "flower-wreath",
+    "on": "head"
+  },
+  {
+    "code": "monocle",
+    "on": "eyes"
+  },
+  {
+    "code": "party-hat",
+    "on": "head"
+  },
+  {
+    "code": "striped-scarf",
+    "on": "neck"
+  },
+  {
+    "code": "heart-glasses",
+    "on": "eyes"
+  },
+  {
+    "code": "detective-hat",
+    "on": "head"
+  },
+  {
+    "code": "pearls",
+    "on": "neck"
+  },
+  {
+    "code": "wizard-hat",
+    "on": "head"
+  },
+  {
+    "code": "half-glasses",
+    "on": "eyes"
+  },
+  {
+    "code": "lei",
+    "on": "neck"
+  },
+  {
+    "code": "chef-hat",
+    "on": "head"
+  },
+  {
+    "code": "bell",
+    "on": "neck"
+  },
+  {
+    "code": "eye-patch",
+    "on": "eyes"
+  },
+  {
+    "code": "pirate-hat",
+    "on": "head"
+  },
+  {
+    "code": "ruff",
+    "on": "neck"
+  },
+  {
+    "code": "top-hat",
+    "on": "head"
+  },
+  {
+    "code": "crown",
+    "on": "head"
+  }
+]

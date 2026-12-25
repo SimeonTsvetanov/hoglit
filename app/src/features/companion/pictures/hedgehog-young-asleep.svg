@@ -32,7 +32,6 @@
 <path d="M200 247V254" stroke="#3A1A2A" stroke-width="4" stroke-linecap="round"/>
 <path d="M190 258Q200 266 210 258" stroke-width="4.5" stroke="#3A1A2A" stroke-linecap="round" fill="none"/>
 
-<g><path d="M120 108C124 50 160 28 200 28C240 28 276 50 280 108Q200 74 120 108Z" fill="url(#cloth)"/><path d="M150 44L144 84M176 32L172 76M200 28V74M224 32L228 76M250 44L256 84" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M116 112Q200 72 284 112" stroke="#FFF4E6" stroke-width="24" stroke-linecap="round" fill="none"/><circle cx="200" cy="22" r="21" fill="#FFF4E6"/></g>
 </g></g>
 <g transform="translate(0 0)"><g><g><path d="M148 300Q176 290 200 302Q224 290 252 300V350Q224 340 200 352Q176 340 148 350Z" fill="#FFF8EE"/><path d="M144 298Q174 286 200 300V354Q172 342 144 354Z" fill="#FF7A50"/><path d="M256 298Q226 286 200 300V354Q228 342 256 354Z" fill="#FF9166"/><path d="M172.0 312.0L175.4 319.3L183.4 320.3L177.5 325.8L179.1 333.7L172.0 329.8L164.9 333.7L166.5 325.8L160.6 320.3L168.6 319.3Z" fill="#FFD86B" stroke="#FFD86B" stroke-width="3.6" stroke-linejoin="round"/><circle cx="216" cy="320" r="3.500" fill="#3A1A2A"/><circle cx="238" cy="320" r="3.500" fill="#3A1A2A"/><path d="M222 328q5 6 10 0" stroke="#3A1A2A" stroke-width="3.500" stroke-linecap="round" fill="none"/></g><ellipse cx="146" cy="322" rx="19" ry="23" transform="rotate(-24 146 322)" fill="url(#skin)"/><ellipse cx="254" cy="322" rx="19" ry="23" transform="rotate(24 254 322)" fill="url(#skin)"/></g></g>
 </g></g>

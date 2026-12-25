@@ -181,8 +181,10 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-098 | WCAG 2.2 AA on every screen and sheet | — | CODE §9.5 | AC-80 |
 | S-099 | After the first release: an E-ink look chosen by hand in Settings (black on white, nothing moves, 2 px lines, one white page) | Free | C7, W7, W8 | AC-81 |
 | AC-82 | A book left open for five hours without a turned page earns nothing; five hours of turned pages and playing sound on one day earn the medal, once, also with two windows; the history deleted, every reward is still there without its day |
+| AC-83 | Clothes: the third finished book brings the third piece; a book that was only marked as finished brings none; a choice holds after a restart, on the shelf, in the menu and in the room; what was seen stays after the history is deleted |
 | S-100 | After Android sells: the iPhone app, as native bodies in the platform layer and no new features | — | P2, ARCH §11 | — |
 | S-101 | 100 rewards for a whole life of reading, in a cabinet of their own: for one day and one sitting, for days, whole weeks and months, hours, finished books, listening, times of day, special days, years together and variety; three that are close stand on top with how far they are; each year has a seal in bronze, silver or gold. Only honest reading counts, nothing is ever taken away, and a new one is told by one quiet note on the shelf | Free | Moni, 2026-12-25 | AC-82 |
+| S-102 | Every finished book brings a piece of clothing for the hedgehog, 24 in a fixed order; the wardrobe under the bed shows which book brings which, and a tap puts it on the head, the eyes or the neck, or takes off what is there. It wears it wherever it is drawn | Free | DEC 2026-12-25 | AC-83 |
 
 ### 3.9 The edges of every flow
 

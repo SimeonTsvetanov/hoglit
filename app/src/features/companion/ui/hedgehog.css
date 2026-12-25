@@ -1,0 +1,7 @@
+/* The hedgehog (hedgehog.tsx). Its size and its place come from the class of whoever draws it. */
+@layer components {
+  .hedgehog {
+    display: block;
+    overflow: visible;
+  }
+}

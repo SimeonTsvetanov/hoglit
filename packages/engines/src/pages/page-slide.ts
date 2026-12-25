@@ -23,7 +23,8 @@ export function createPageSlide(
   paginator: Paginator,
   slideMs: PagesOptions<HTMLElement>["slideMs"] = () => 0,
 ): PageSlide {
-  let text: HTMLElement | undefined;
+  /** Its body is asked for anew each time: every piece of the book brings one of its own, and the old one knows nothing any more. */
+  let page: Document | undefined;
   /** The box around the frame, as wide as all pages of the piece. The engine scrolls what is around it. */
   let strip: HTMLElement | undefined;
   let moving: Animation | undefined;
@@ -47,15 +48,15 @@ export function createPageSlide(
 
   return {
     begin: (frame) => {
-      text = frame.body;
+      page = frame;
       strip = frame.defaultView?.frameElement?.parentElement ?? undefined;
       // One layer for as long as the book is open: made only for a turn, its first pictures would come too late.
       if (strip !== undefined) strip.style.willChange = "transform";
     },
     turned: (way) => {
-      if (text === undefined) return;
+      if (page === undefined) return;
       const { size } = paginator;
-      const axis = getComputedStyle(text).writingMode === "horizontal-tb" ? "X" : "Y";
+      const axis = getComputedStyle(page.body).writingMode.startsWith("vertical") ? "Y" : "X";
       const from = place(axis) + size * sideOf(paginator, way);
       comeFrom(axis, Math.max(-size, Math.min(size, from)), slideMs());
     },

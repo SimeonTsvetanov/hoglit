@@ -43,6 +43,21 @@ const BY_AGE: Readonly<Record<Age, Moods>> = {
   sage: OLD,
 };
 
+/** Where each drawing has its head: all clothes are drawn for one head, and are moved onto it. */
+const YOUNG_HEAD = "translate(64 171.36) scale(.88)";
+const GROWN_HEAD = "translate(84.48 148.55) scale(.7776)";
+const OLD_HEAD = "translate(88 138) scale(.76)";
+
+/** The way from the head of the clothes to the head of the hedgehog at an age. */
+export const HEAD_OF: Readonly<Record<Age, string>> = {
+  baby: YOUNG_HEAD,
+  littleOne: YOUNG_HEAD,
+  explorer: YOUNG_HEAD,
+  bookLover: GROWN_HEAD,
+  storyteller: GROWN_HEAD,
+  sage: OLD_HEAD,
+};
+
 /** Returns the address of the drawing of the hedgehog at an age. Without a mood it is lively. */
 export function drawingOf(age: Age, mood: Mood = "lively"): string {
   return BY_AGE[age][mood];

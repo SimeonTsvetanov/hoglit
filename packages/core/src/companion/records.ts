@@ -1,4 +1,4 @@
-// The five kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
+// The six kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
 import * as z from "zod/mini";
 import {
   defineRecord,
@@ -93,4 +93,35 @@ export const OPENED_FINDS: RecordKind<{ readonly count: number }> = defineRecord
   name: "openedFinds",
   version: OPENED_FINDS_STEP,
   fields: { count: wholeNumberField("count", { min: 0 }) },
+});
+
+/** The storage step that began the clothes. */
+const OUTFIT_STEP = 25;
+
+/** The id of the only record of {@link OUTFIT}. */
+export const OUTFIT_ID = "app";
+
+/** Stands for a place on which the reader wants nothing. */
+export const WEARS_NOTHING = "none";
+
+/** What the reader has chosen for each place. */
+export interface Outfit {
+  /** The code of a piece, of which this version may not know every one, or `WEARS_NOTHING`. Without one: what its age wears. */
+  readonly head?: string | undefined;
+  readonly eyes?: string | undefined;
+  readonly neck?: string | undefined;
+  /** How many pieces the reader has seen in the wardrobe. It never becomes less, so none is lost with the reading history. */
+  readonly seen: number;
+}
+
+/** The kind `outfit`: what the hedgehog wears. It is not there before the reader has opened the wardrobe. */
+export const OUTFIT: RecordKind<Outfit> = defineRecord({
+  name: "outfit",
+  version: OUTFIT_STEP,
+  fields: {
+    head: z.optional(filledTextField("head")),
+    eyes: z.optional(filledTextField("eyes")),
+    neck: z.optional(filledTextField("neck")),
+    seen: wholeNumberField("seen", { min: 0 }),
+  } satisfies SchemasOf<Outfit>,
 });

@@ -13,7 +13,7 @@ export function Afloat({ context }: PartProps): ReactNode {
   if (view.state !== "read") return null;
   return (
     <div className="companion-afloat">
-      <HedgehogScene age={ageOf(growthNow(view.records).level)} />
+      <HedgehogScene age={ageOf(growthNow(view.records).level)} chosen={view.outfit} />
     </div>
   );
 }

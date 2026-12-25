@@ -238,7 +238,7 @@
     transform-origin: 50% 100%;
     animation: room-breathe calc(8 * var(--look-time-sheet)) ease-in-out 3;
 
-    &[data-hops="true"] {
+    &.room-hedgehog--hops {
       animation:
         room-hop calc(1.4 * var(--look-time-sheet)) ease-out,
         room-breathe calc(8 * var(--look-time-sheet)) ease-in-out calc(1.4 * var(--look-time-sheet))

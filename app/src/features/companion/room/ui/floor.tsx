@@ -1,7 +1,7 @@
 // What stands on the floor of the room, in three layers: behind the hedgehog, the hedgehog itself, and before it.
-import type { Age, Mood } from "@app/core/companion";
+import { ageOf } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { drawingOf } from "../../drawing.ts";
+import { Hedgehog } from "../../ui/hedgehog.tsx";
 import { hasStep } from "../../ui/day-bar.tsx";
 import type { GiftPlace } from "../gift-places.ts";
 import type { RoomFacts } from "../room-facts.ts";
@@ -57,23 +57,22 @@ export function BeforeHedgehog({ light, facts, placed }: FloorProps): ReactNode 
   );
 }
 
-interface HedgehogProps {
-  readonly age: Age;
-  readonly mood: Mood;
+interface HedgehogOnRugProps {
+  readonly facts: RoomFacts;
   /** How often it was petted: each time it hops anew. */
   readonly pets: number;
 }
 
 /** The hedgehog on its rug. It hops when it is petted. */
-export function Hedgehog({ age, mood, pets }: HedgehogProps): ReactNode {
+export function HedgehogOnRug({ facts, pets }: HedgehogOnRugProps): ReactNode {
   return (
     <>
-      <img
+      <Hedgehog
         key={pets} // a new one hops
-        className="room-hedgehog"
-        data-hops={pets > 0}
-        src={drawingOf(age, mood)}
-        alt=""
+        className={pets > 0 ? "room-hedgehog room-hedgehog--hops" : "room-hedgehog"}
+        age={ageOf(facts.growth.level)}
+        mood={facts.day.mood}
+        chosen={facts.clothes.chosen}
       />
       {pets > 0 && (
         <svg

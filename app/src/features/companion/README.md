@@ -2,20 +2,20 @@
 
 ## What it is for
 The hedgehog in its boat, with its name and all that was read; its growth trail, a tap on the level away; and its room, where
-every thing stands for something real, the calendar for the month, the bookcase for the shelf, and where the reader puts the gifts of the levels; and the finds that the boat brings from the sea. It is the accent of the app: large
+every thing stands for something real, the calendar for the month, the bookcase for the shelf, and where the reader puts the gifts of the levels; the finds that the boat brings from the sea; and its clothes, one with every finished book. It is the accent of the app: large
 on the water of the shelf, whose title is its name, and on top of the menu, with its level and how much of the day's goal is read. In the first run it says hello and gets its
 name (`ui/first-hello.tsx`). All of it is worked out from what was recorded.
 
 ## Its door
 `app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room`, `companion.finds`,
-`sheet.finds` and `main.growth`; for others `shelf.companion`, `menu.companion`, `stats.companion`, `first-run.name` and `first-run.picture`.
+`sheet.finds`, `sheet.wardrobe` and `main.growth`; for others `shelf.companion`, `menu.companion`, `stats.companion`, `first-run.name` and `first-run.picture`.
 
 ## Hears and sends
 Hears `session.ended` and `book.finished`: whatever is drawn reads anew. Sends `companion.renamed` when a name was kept, also
 the first one, and not when it is the same as before.
 
 ## Data it owns
-None: `companionName`, `dailyGoal`, `roomThing` and `openedFinds` are kinds of `core.companion`, and this module writes them. It reads all sessions, facts, books,
+None: `companionName`, `dailyGoal`, `roomThing`, `openedFinds` and `outfit` are kinds of `core.companion`, and this module writes them. It reads all sessions, facts, books,
 editions and places, and the `earlierGrowth`.
 
 ## Switches
@@ -33,7 +33,7 @@ Free. Switch: release. When it is off, the reader notices: no hedgehog anywhere;
 - **A thing in the room:** its place and its light in `room/places.ts`, its drawing in `room/pictures/`, its words in `room/ui/describe.tsx`, its
   button in `room/ui/spots.tsx`. **A gift:** its row in `core.companion`, its symbol in `room/pictures/room-gifts.svg`, its name in `room-words/` and
   `gift-names.ts`; a garland also in `room/pictures.ts`. **A place for gifts:** `room/gift-places.ts` and `room/ui/place-names.ts`. **A book there leads somewhere else:** `room/ui/use-ways.ts`; a way without its screen shows no button.
-- **Finds:** `finds/collection.ts` says what is in the jar and what waits; the drawings are in `finds/finds.svg`, the names and books in `finds/words/`.
+- **Finds:** `finds/collection.ts` says what is in the jar and what waits; the drawings are in `finds/finds.svg`, the names and books in `finds/words/`. **Clothes:** the row in `core.companion`, the drawing in `wardrobe/clothes.svg`, made for the head that `HEAD_OF` in `drawing.ts` moves, and the name in `wardrobe/words/` and `clothes-names.ts`. Whoever shows the hedgehog draws it with `ui/hedgehog.tsx`.
 - **The growth trail:** `trail/trail-steps.ts` says what there is about each level, `trail-line.ts` how it winds. What the next level needs, in words: `next-step.ts`.
 
 ## How to remove it

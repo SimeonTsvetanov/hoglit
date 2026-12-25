@@ -7,6 +7,9 @@ import {
   DAILY_GOAL_ID,
   OPENED_FINDS,
   OPENED_FINDS_ID,
+  OUTFIT,
+  OUTFIT_ID,
+  type Outfit,
   ROOM_THING,
   USUAL_GOAL,
 } from "@app/core/companion";
@@ -31,6 +34,8 @@ export type CompanionView =
       readonly things: ReadonlyMap<string, string | undefined>;
       /** The finds of how many steps were taken out of the boat. The others wait in it. */
       readonly openedFinds: number;
+      /** What the hedgehog wears, and how many of its clothes were seen. */
+      readonly outfit: Outfit;
       /** Why something is missing in the numbers. */
       readonly failure: Failure | undefined;
     };
@@ -82,12 +87,13 @@ export function createCompanionStore({ storage, today }: StoreParts): CompanionS
 }
 
 async function readView(storage: StoragePort, today: string): Promise<CompanionView> {
-  const [kept, name, goal, things, finds] = await Promise.all([
+  const [kept, name, goal, things, finds, outfit] = await Promise.all([
     readKeptReading(storage, today),
     storage.read(COMPANION_NAME, COMPANION_NAME_ID),
     storage.read(DAILY_GOAL, DAILY_GOAL_ID),
     storage.list(ROOM_THING),
     storage.read(OPENED_FINDS, OPENED_FINDS_ID),
+    storage.read(OUTFIT, OUTFIT_ID),
   ]);
   if (kept.state === "unreadable") return kept;
   return {
@@ -97,6 +103,7 @@ async function readView(storage: StoragePort, today: string): Promise<CompanionV
     // One that cannot be read waits in its box again: unwrapping it repairs it.
     things: new Map(things.ok ? things.value.records.map(({ id, place }) => [id, place]) : []),
     openedFinds: (finds.ok ? finds.value?.count : undefined) ?? 0,
+    outfit: (outfit.ok ? outfit.value : undefined) ?? { seen: 0 },
   };
 }
 

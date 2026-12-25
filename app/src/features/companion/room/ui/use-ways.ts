@@ -21,6 +21,7 @@ export interface Ways {
   /** To all finds from the sea, and to those that wait in the boat. */
   readonly finds: () => void;
   readonly boat: () => void;
+  readonly wardrobe: () => void;
   readonly read: ((bookId: string) => void) | undefined;
   readonly listen: ((bookId: string) => void) | undefined;
 }
@@ -59,6 +60,7 @@ export function useWays(): Ways {
     growth: hasGrowth ? wayTo(GROWTH) : undefined,
     finds: wayTo("companion.finds"),
     boat: wayTo("sheet.finds"),
+    wardrobe: wayTo("sheet.wardrobe"),
     rewards: hasRewards ? wayTo(REWARDS) : undefined,
     read: hasReader && canOpenTexts ? wayInto("full.reader") : undefined,
     listen: hasPlayer ? wayInto("full.player") : undefined,

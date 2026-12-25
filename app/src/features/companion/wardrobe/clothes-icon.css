@@ -1,0 +1,22 @@
+/* One piece of clothing alone (clothes-icon.tsx). */
+@layer components {
+  .clothes-icon {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 6rem;
+    block-size: auto;
+
+    /* Only its shape, as of a find that was not found yet (find-icon.css). */
+    &[data-locked] {
+      filter: contrast(0);
+      opacity: 0.4;
+    }
+  }
+
+  .clothes-nothing {
+    fill: none;
+    stroke: var(--look-soft);
+    stroke-width: 2.5px;
+    stroke-linecap: round;
+  }
+}

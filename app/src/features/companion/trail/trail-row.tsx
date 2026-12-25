@@ -9,10 +9,10 @@ import {
   writeDays,
   writeMinutes,
 } from "../../../shell/words/index.ts";
-import { drawingOf } from "../drawing.ts";
 import { useGiftName } from "../gift-names.ts";
 import { GiftIcon } from "../ui/gift.tsx";
 import { AGE_WORDS } from "../ui/growth-now.tsx";
+import { Hedgehog } from "../ui/hedgehog.tsx";
 import { companionWords } from "../words.ts";
 import { LEVELS_PER_TURN, pointsOfStep } from "./trail-line.ts";
 import type { TrailStep } from "./trail-steps.ts";
@@ -56,9 +56,7 @@ export function TrailRow({ step, today }: TrailRowProps): ReactNode {
       </span>
       <span className="companion-step-pictures">
         {gift && <GiftIcon of={gift} />}
-        {age !== undefined && (
-          <img className="companion-step-picture" src={drawingOf(age)} alt="" loading="lazy" />
-        )}
+        {age !== undefined && <Hedgehog className="companion-step-picture" age={age} />}
       </span>
     </li>
   );

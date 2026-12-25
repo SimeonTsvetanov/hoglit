@@ -16,9 +16,9 @@ export const THINGS = [
   "desk",
   "gift",
   "gramophone",
-  "lighthouse",
-  "jar",
   "bed",
+  "jar",
+  "lighthouse",
 ] as const;
 /** Something in the room that has a function. */
 export type Thing = (typeof THINGS)[number];
@@ -59,8 +59,8 @@ export const PLACE_OF: Readonly<Record<Thing, PlaceOfThing>> = {
   gift: { on: "floor", box: box(18, 580, 94, 98), light: light(38, 27) },
   gramophone: { on: "floor", box: box(113, 578, 66, 104), light: light(27, 70) },
   lighthouse: { on: "floor", box: box(321, 518, 66, 160), light: light(33, 140) },
-  jar: { on: "floor", box: box(264, 644, 56, 64), light: light(28, 14) },
-  bed: { on: "floor", box: box(246, 556, 74, 86), light: light(40, 40) },
+  jar: { on: "floor", box: box(264, 618, 56, 64), light: light(28, 14) },
+  bed: { on: "floor", box: box(246, 556, 74, 60), light: light(40, 32) },
 };
 
 /** What is seen of each wall in the room; the rest is behind the edge of the window. */

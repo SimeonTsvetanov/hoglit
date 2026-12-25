@@ -17,7 +17,7 @@ const PLACES = [
 ] as const;
 const SIZE = 19;
 /** The middle of its foot, in the picture of the room. */
-const FOOT = "translate(292 704)";
+const FOOT = "translate(292 678)";
 /** From the neck down, a little wider than high. */
 const GLASS = "M-15 -55h30v5q9 4 9 13v27q0 10-10 10h-28q-10 0-10-10v-27q0-9 9-13z";
 

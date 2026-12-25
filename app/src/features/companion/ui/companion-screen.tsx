@@ -27,13 +27,13 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  const { name, records, goal, failure } = view;
+  const { name, records, goal, failure, outfit } = view;
   const growth = growthNow(records);
   const today = todayOf(records, goal);
   return (
     <Screen title={name ?? say("screen.title")}>
       {failure && <FailureNote failure={failure} />}
-      <HedgehogScene age={ageOf(growth.level)} mood={today.mood} />
+      <HedgehogScene age={ageOf(growth.level)} mood={today.mood} chosen={outfit} />
       <Water>
         <DayLine today={today} />
         <GrowthNow growth={growth} />
@@ -47,6 +47,13 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
         <CompanionName context={context} name={name} />
         <ReadingNumbers records={records} />
         <MonthsButton />
+        <Button
+          onClick={() => {
+            openScreen("sheet.wardrobe");
+          }}
+        >
+          {say("numbers.wardrobe")}
+        </Button>
         <Button
           onClick={() => {
             openScreen("companion.finds");

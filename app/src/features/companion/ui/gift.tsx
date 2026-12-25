@@ -1,10 +1,10 @@
 // A thing that a level has given: in the room, on the tray and on the trail. All of them are parts of one file.
 import type { Age, GiftCode, Mood } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { drawingOf } from "../drawing.ts";
 import { GIFT_PICTURES } from "../room/pictures.ts";
 import type { Box } from "../room/places.ts";
 import { ROOM_COLOURS } from "../room/room-colours.ts";
+import { HedgehogFigure } from "./hedgehog.tsx";
 import "./gift.css";
 
 /** Who looks out of a portrait: the hedgehog as it was, and how high it stands in the frame. */
@@ -72,13 +72,15 @@ interface PortraitProps {
 function Portrait({ of: [age, mood, high], box, scale }: PortraitProps): ReactNode {
   const wide = high * HEDGEHOG_SHAPE;
   return (
-    <image
-      href={drawingOf(age, mood)}
+    <svg
+      viewBox="0 0 304 376"
       x={box.x + ((SHEET - wide) / 2) * scale}
       y={box.y + (FRAME_ENDS - high) * scale}
       width={wide * scale}
       height={high * scale}
-    />
+    >
+      <HedgehogFigure age={age} mood={mood} />
+    </svg>
   );
 }
 

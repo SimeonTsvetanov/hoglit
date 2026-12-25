@@ -5,12 +5,14 @@ import type { ReactNode } from "react";
 import { closeScreen, openScreen, type PartProps } from "../../../shell/layers/index.ts";
 import { Icon } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
-import { BOAT, drawingOf } from "../drawing.ts";
+import { BOAT } from "../drawing.ts";
 import { todayOf } from "../today.ts";
 import { useCompanion } from "../use-companion.ts";
 import { companionWords } from "../words.ts";
 import { DayBar, useMoodWords } from "./day-bar.tsx";
 import { FindAboard } from "./find-aboard.tsx";
+import { Hedgehog } from "./hedgehog.tsx";
+import { wardrobeOf } from "../wardrobe/wardrobe.ts";
 import "./hero.css";
 
 /** On top of the shelf, whose title its name is: in its boat, down on the wave. */
@@ -92,12 +94,13 @@ interface ShownProps extends Pick<HeroProps, "place"> {
   readonly view: Extract<ReturnType<typeof useCompanion>, { state: "read" }>;
 }
 
-function Shown({ view: { name, records, goal, things }, place }: ShownProps): ReactNode {
+function Shown({ view: { name, records, goal, things, outfit }, place }: ShownProps): ReactNode {
   const say = useWords(companionWords);
   // Without the way to the next level: the shelf does not say it, and the first visit is light.
   const level = levelOf(growthOf(records.sessions, records.earlierGrowth));
   const today = todayOf(records, goal);
   const hasGift = giftsUpTo(level).some((code) => !things.has(code));
+  const news = hasGift ? "hero.gift" : wardrobeOf(records, outfit).fresh.size > 0 && "hero.clothes";
   const feels = useMoodWords(today);
   const shown = { name: name ?? say("screen.title"), level: String(level) };
   return (
@@ -115,7 +118,12 @@ function Shown({ view: { name, records, goal, things }, place }: ShownProps): Re
     >
       <span className="companion-hero-picture">
         {place === "shelf" && <img className="companion-hero-boat" src={BOAT} alt="" />}
-        <img className="companion-hero-hedgehog" src={drawingOf(ageOf(level), today.mood)} alt="" />
+        <Hedgehog
+          className="companion-hero-hedgehog"
+          age={ageOf(level)}
+          mood={today.mood}
+          chosen={outfit}
+        />
       </span>
       <span className="companion-hero-words">
         {place === "shelf" ? (
@@ -125,9 +133,9 @@ function Shown({ view: { name, records, goal, things }, place }: ShownProps): Re
         )}
         <span className="companion-hero-level">{fillText(say("growth.level"), shown)}</span>
         <DayBar today={today} saysToday={place === "shelf"} />
-        {hasGift && (
+        {news && (
           <span className="companion-hero-gift">
-            <Present /> {say("hero.gift")}
+            <Present /> {say(news)}
           </span>
         )}
         {place === "menu" && <span>{feels}</span>}

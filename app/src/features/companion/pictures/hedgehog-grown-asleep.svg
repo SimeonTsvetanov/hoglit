@@ -25,7 +25,6 @@
 <path d="M126 208Q150 232 174 208M226 208Q250 232 274 208" stroke-width="8" stroke="#3A1A2A" stroke-linecap="round" fill="none"/><path d="M128 219L120 226M140 226L136 235M272 219L280 226M260 226L264 235" stroke-width="4" stroke="#3A1A2A" stroke-linecap="round" fill="none"/>
 
 
-<g fill="#FFFFFF" fill-opacity=".16" stroke="#8A2E3E" stroke-width="7"><circle cx="150" cy="212" r="39"/><circle cx="250" cy="212" r="39"/><path d="M189 206Q200 198 211 206M111 206L98 198M289 206L302 198" fill="none"/></g>
 <ellipse cx="200" cy="248" rx="34" ry="25" fill="#FFF8EE"/>
 <path d="M200 247C188 247 180 236 183 228C186 221 195 221 200 226C205 221 214 221 217 228C220 236 212 247 200 247Z" fill="url(#nose)"/><ellipse cx="192" cy="229" rx="5" ry="3.200" fill="#FFFFFF" opacity=".9"/>
 <path d="M200 247V254" stroke="#3A1A2A" stroke-width="4" stroke-linecap="round"/>

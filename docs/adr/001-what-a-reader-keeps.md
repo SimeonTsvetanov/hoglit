@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty-three kinds: twenty-one states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-four kinds: twenty-two states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -51,6 +51,7 @@ the storage step.
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
 | `roomThing` | state | the permanent code of the gift, so it is unwrapped once | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
 | `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
+| `outfit` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader opens the wardrobe or dresses the hedgehog |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
@@ -496,6 +497,22 @@ nothing about what was read or when, so it stays when the history is deleted.
 
 ```json openedFinds
 { "id": "app", "version": 1, "count": 12 }
+```
+
+### `outfit`
+
+One record, with the id "app": what the hedgehog wears. Which pieces there are is known from the number of finished books. It stays
+when the history is deleted, and so do the pieces.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| *`head`* | text: the permanent code of a piece, or "none" for nothing | what the reader has chosen for the head; without it the hedgehog wears what belongs to its age |
+| *`eyes`* | text: the same | the same for the eyes |
+| *`neck`* | text: the same | the same for the neck |
+| `seen` | whole number: how many pieces the reader has seen in the wardrobe; it never becomes less | a new one is told of once, and none is lost with the history |
+
+```json outfit
+{ "id": "app", "version": 1, "head": "beret", "eyes": "none", "seen": 3 }
 ```
 
 ### The settings

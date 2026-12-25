@@ -92,12 +92,12 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
   const menu = page.locator('[data-screen="sheet.menu"]');
   const inMenu = menu.getByRole("button", { name: "Спи и те чака с книга." });
   await expect(inMenu).toContainText("0 от 30 мин");
-  await expect(inMenu.locator("img")).toHaveAttribute("src", /hedgehog-young-asleep/);
+  await expect(inMenu.locator("image")).toHaveAttribute("href", /hedgehog-young-asleep/);
   // It looks out over the edge of the panel.
   const top = async (one: Locator): Promise<number> => (await one.boundingBox())?.y ?? Number.NaN;
   await expect
     .poll(
-      async () => (await top(menu.locator(".sheet-panel"))) - (await top(inMenu.locator("img"))),
+      async () => (await top(menu.locator(".sheet-panel"))) - (await top(inMenu.locator("image"))),
     )
     .toBeGreaterThan(20);
   await inMenu.click();
@@ -135,7 +135,7 @@ test("the bar fills up to a goal of the reader's own, and with it the hedgehog b
   await page.goto("/prepared-app/#main.shelf");
   await expect(onShelf).toContainText("20 от 20 мин днес");
   await expect(onShelf).toHaveAccessibleDescription("Целта за днес е изпълнена. Сияе!");
-  await expect(onShelf.locator("img").last()).toHaveAttribute("src", /hedgehog-young-proud/);
+  await expect(onShelf.locator("image").last()).toHaveAttribute("href", /hedgehog-young-proud/);
 });
 
 test("a tap on the level opens the growth trail where the hedgehog is, and the months are one tap away", async ({
@@ -174,7 +174,7 @@ test("an old hedgehog has its own drawing, and nothing rocks for who asked for l
   const screen = hedgehog(page);
   await expect(screen).toContainText("Стар мъдрец");
   await expect(screen).toContainText("Звезди: 1");
-  await expect(screen.locator("img").last()).toHaveAttribute("src", /hedgehog-old/);
+  await expect(screen.locator("image").last()).toHaveAttribute("href", /hedgehog-old/);
   const running = await screen.evaluate(
     (element) => element.getAnimations({ subtree: true }).length,
   );

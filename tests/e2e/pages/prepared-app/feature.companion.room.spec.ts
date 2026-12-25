@@ -125,7 +125,7 @@ test("every thing says its name and its number, and has its words when it is nea
     [/^Бюро: Алиса$/, "Отваря се там, докъдето стигна."],
     [/^Грамофон: Моби Дик$/, "Продължава оттам, където спря."],
     [/^Фар: 3 етажа$/, "Днешната стъпка е направена."],
-    [/^Легло: Слушане в леглото$/, "докато заспиваш"],
+    [/^Легло: Дрехите под леглото$/, "Всяка дочетена книга носи нова дреха."],
   ] as const;
   for (const [name, words] of things) {
     await thing(page, name).click();
@@ -219,7 +219,6 @@ test("the room of a new reader is whole and promises nothing that is not there",
   await openAt(page, "companion.room");
   await expect(thing(page, /^Библиотека: Библиотеката е празна$/)).toBeVisible();
   await expect(thing(page, /^Бюро: Бюрото е свободно$/)).toBeVisible();
-  await expect(thing(page, /^Легло/)).toHaveCount(0);
   await thing(page, /^Грамофон: Още няма аудиокнига$/).click();
   await expect(room(page).getByRole("button", { name: "Отвори рафта" })).toBeVisible();
 });

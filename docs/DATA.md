@@ -156,6 +156,17 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `count` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 
+## `outfit`
+
+`OUTFIT` of `core.companion`, version 25 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `head` | may be missing | `{"type":"string","minLength":1}` |
+| `eyes` | may be missing | `{"type":"string","minLength":1}` |
+| `neck` | may be missing | `{"type":"string","minLength":1}` |
+| `seen` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `ownFont`
 
 `OWN_FONT` of `core.library`, version 20 · a record: only the latest state is kept

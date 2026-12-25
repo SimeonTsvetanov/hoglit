@@ -213,14 +213,15 @@ The words after the dot, for a new event to reuse:
 | day with a book | a day with at least 60 active seconds in any mode | SPEC DEF-13 |
 | level | 1 to 100, from growth units; the highest one reached never falls | L10, R1 |
 | star | what growth gives after level 100, without an end; each costs as much as the last level | L10, `companion/levels.ts` |
-| age | one of six stages of the hedgehog's life: `baby` from level 1, `littleOne` 10, `explorer` 25, `bookLover` 45, `storyteller` 70, `sage` 100 | L10, `companion/ages.ts` |
+| age | one of six stages of the hedgehog's life: `baby` from level 1, `littleOne` 8, `explorer` 16, `bookLover` 30, `storyteller` 55, `sage` 100 | DEC 2026-12-25, `companion/ages.ts` |
 | find | what the boat brings from the sea with a step; the number of the step says which. It waits in the boat until the reader takes it out, then it is in the jar. Not a gift, which a level gives | SPEC S-055, core.companion |
+| clothes | what the hedgehog wears on its head, its eyes or its neck: its own, which come with an age, and one more piece with every finished book. Not a gift, which stands in the room | SPEC S-102, core.companion |
+| wardrobe | the sheet in which the reader chooses them; what hangs in it follows from the number of finished books | `wardrobe/` in feature.companion |
 | gift | the one named thing for the room that a level gives. It waits in the box until it is unwrapped; then it is at a place, or in the chest | SPEC S-052, core.companion |
-| find | a small thing the sea brings between levels, counted in days with a book | L16 |
 | reward | something earned once and kept for ever, for what was really read: five hours on one day, a hundred days with a book. Not a gift, which a level gives | core.rewards |
 | currency | earned only, never sold; changes colours and variants of things already owned | R5 |
 | room | the hedgehog's room: a view of facts that already exist, which the reader arranges | L5, ARCHITECTURE §6 |
-| jar | the glass jar on the desk in the room that holds the finds | W1 |
+| jar | the glass jar on the floor of the room that holds the finds | W1 |
 | boat | where the hedgehog sits on the home screen; in the player, the handle on the water line | S4 |
 | water line | in the player, the line that is the chapter | S4 |
 | the tide | the fluid design: one living scene without cards and windows | L9 |

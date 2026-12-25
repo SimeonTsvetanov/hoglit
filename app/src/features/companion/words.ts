@@ -1,6 +1,7 @@
 // The texts of this module, one file per language: those that it has from the first moment on, and apart from them those of the
-// room and of the finds, which nobody needs before one of them is open.
+// room, of the finds and of the wardrobe, which nobody needs before one of them is open.
 import { defineWords } from "@app/core/contracts";
+import type clothes from "./wardrobe/words/clothes-en.json";
 import type finds from "./finds/words/finds-en.json";
 import type room from "./room-words/room-en.json";
 
@@ -24,6 +25,15 @@ export const findWords = defineWords({
 
 /** The keys of the texts of the finds. */
 export type FindKey = keyof typeof finds;
+
+/** What the wardrobe says, and the names of the clothes. Wait for them with `useClothesWords` first. */
+export const clothesWords = defineWords({
+  en: () => import("./wardrobe/words/clothes-en.json"),
+  bg: () => import("./wardrobe/words/clothes-bg.json"),
+});
+
+/** The keys of the texts of the wardrobe. */
+export type ClothesKey = keyof typeof clothes;
 
 /** The keys of the texts of the room. */
 export type RoomKey = keyof typeof room;

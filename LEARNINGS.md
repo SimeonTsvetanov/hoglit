@@ -134,3 +134,10 @@ goes to the forge through `/learn`, with his approval.
   honestly where nobody has numbers
 - Evidence: `docs/DECISIONS.md`, 2026-12-25, "The rules of the companion follow pets that work"
 - Scope guess: general
+
+## L-2026-12-25-08 · A movement is tested where a reader spends the time, not only at the beginning
+- Said by the owner: pages that are turned to the side come up from below; it has to be smooth and light
+- What went wrong: the direction was read from the text of the first piece of the book, and every test of the movement stayed inside that piece
+- Expected: whatever happens on every page is also tested after the content behind it was replaced: next chapter, next book, back again
+- Evidence: `tests/e2e/pages/reader/movement.spec.ts`, "every page comes in from its side"; `packages/engines/src/pages/page-slide.ts`
+- Scope guess: general

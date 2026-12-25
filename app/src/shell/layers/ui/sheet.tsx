@@ -13,6 +13,8 @@ interface SheetProps {
   readonly showsBehind?: boolean;
   /** What stands between the heading and the content and does not scroll. It may reach above the edge of the panel. */
   readonly crown?: ReactNode | undefined;
+  /** `true` when the crown stays below the heading, which then has its whole line. */
+  readonly isCrownInside?: boolean;
   readonly children: ReactNode;
 }
 
@@ -39,6 +41,7 @@ export function Sheet({
   isTall = false,
   showsBehind = false,
   crown,
+  isCrownInside = false,
   children,
 }: SheetProps): ReactNode {
   const titleId = useId();
@@ -50,7 +53,7 @@ export function Sheet({
       className="sheet"
       data-tall={isTall}
       data-shows-behind={showsBehind}
-      data-crowned={crown !== undefined}
+      data-crowned={crown !== undefined && (isCrownInside ? "inside" : true)}
     >
       {/* Only for a finger: a key and a screen reader have the button. */}
       <div className="sheet-beside" aria-hidden="true" onClick={close} />

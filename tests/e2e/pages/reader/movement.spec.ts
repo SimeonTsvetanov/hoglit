@@ -58,6 +58,36 @@ test("the page goes along with a finger, and turns when that lets go far enough"
   await expect.poll(() => wordsOn(page)).toBe(first);
 });
 
+test("every page comes in from its side, also after the text has changed to the next piece", async ({
+  page,
+}) => {
+  await openShelfWithBook(page);
+  await openBook(page);
+  await page.evaluate(() => {
+    const { animate } = Element.prototype as {
+      animate: (this: Element, ...given: unknown[]) => Animation;
+    };
+    Element.prototype.animate = function (this: Element, ...given) {
+      const [frames] = given;
+      const first = Array.isArray(frames) ? frames[0]?.["transform"] : undefined;
+      document.body.dataset["movements"] =
+        `${document.body.dataset["movements"] ?? ""}${String(first)} `;
+      return animate.apply(this, given);
+    };
+  });
+  const frame = page.frames().at(-1);
+  if (frame === undefined || frame === page.mainFrame()) throw new Error("The book has no frame.");
+  await frame.evaluate(() => (document.body.dataset["isFirst"] = "yes"));
+  const isFirst = () => frame.evaluate(() => document.body.dataset["isFirst"] === "yes");
+  while (await isFirst()) await turnForward(page, 1);
+  await turnForward(page, 1);
+  // Once each text after the first came from below, because its old body was asked which way it is read.
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-movements",
+    /^(translateX\([\d.]+px\) ){2,}$/,
+  );
+});
+
 test("with less motion a turn, a cover and a sheet are there at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShelfWithBook(page);

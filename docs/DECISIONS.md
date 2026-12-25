@@ -2066,3 +2066,15 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   is lost when nobody looks. Stored is one number, of how many steps the finds were taken out (`openedFinds`, storage step 24); it stays
   when the history is deleted. (5) The screen says when the next rare one comes: readers of Focus Friend miss exactly that. (6) The jar in the room
   takes the place of a pile of books that led nowhere.
+- 2026-12-25 · **Every finished book brings something to wear** (0.12). (1) 24 pieces for the head, the eyes and the neck (`CLOTHES`); codes
+  and order are locked in `released-clothes.json`, and the list grows only at its end. In Finch people dress their pet and stay for it; ours does not buy
+  its clothes, because there are no shops and no coins (R5). So each kind of reading has its own reward: a day a find, a level a thing for the room, a book
+  something to wear. (2) A book counts as it does for the rewards: read here for five minutes at least, and finished. (3) What each age wears by
+  itself, the beanie, the glasses and the laurel, was cut out of the drawings and can be taken off too. All pieces are drawn for one head and are
+  moved onto the three. (4) Stored are the choice for each place and how many pieces were seen (`outfit`, storage step 25); both stay when the history is
+  deleted. (5) The wardrobe says which book brings which piece. (6) The bed in the room, which only repeated the gramophone, now keeps the clothes.
+- 2026-12-25 · The screen for a report is kept from its first use on, not from the first visit. · The clothes made the first visit 0.4 KB
+  heavier than its 375 KB, and a report cannot be sent without a connection anyway.
+- 2026-12-25 · A page is moved from below only when its text is read in columns from top to bottom, and the text that stands on the page now is
+  asked. · The movement asked the body of the first piece. Each later piece brings a body of its own, the old one has no style any more, and
+  so every page after the first piece rose from below. The owner saw it on a phone; the tests had turned pages only in the first piece.

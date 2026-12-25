@@ -1,7 +1,8 @@
 // Every number that the room shows. All of them come from `core.metrics` or from the records of the shelf; one that does not
 // exist is `undefined` or 0, and whoever draws leaves it out.
-import { stepsIn } from "@app/core/companion";
+import { type Outfit, stepsIn } from "@app/core/companion";
 import { measure, type ReadingRecords } from "@app/core/metrics";
+import { type Wardrobe, wardrobeOf } from "../wardrobe/wardrobe.ts";
 import { type Collection, collectionOf } from "../finds/collection.ts";
 import { type GrowthNow, growthNow } from "../next-step.ts";
 import { type Today, todayOf } from "../today.ts";
@@ -36,6 +37,8 @@ export interface RoomFacts {
   readonly toHear: ReadyBook | undefined;
   /** What is in the jar, and what still waits in the boat. */
   readonly finds: Collection;
+  /** What hangs in the wardrobe, and what of it is worn. */
+  readonly clothes: Wardrobe & { readonly chosen: Outfit };
 }
 
 /**
@@ -43,8 +46,14 @@ export interface RoomFacts {
  *
  * @param goal - The minutes of a day that the reader wants to read.
  * @param openedFinds - The finds of how many steps were taken out of the boat.
+ * @param outfit - What the hedgehog wears, and how many of its clothes were seen.
  */
-export function gatherFacts(records: ReadingRecords, goal: number, openedFinds: number): RoomFacts {
+export function gatherFacts(
+  records: ReadingRecords,
+  goal: number,
+  openedFinds: number,
+  outfit: Outfit,
+): RoomFacts {
   const { today, books } = records;
   const month = today.slice(0, 7);
   const ofMonth = { days: { from: `${month}-01`, to: `${month}-31` } };
@@ -71,5 +80,6 @@ export function gatherFacts(records: ReadingRecords, goal: number, openedFinds: 
     secondsLeft: toRead && measure("book.timeLeft", records, { bookId: toRead.id }),
     toHear: lastBook(records, "audio", true),
     finds: collectionOf(records, openedFinds),
+    clothes: { ...wardrobeOf(records, outfit), chosen: outfit },
   };
 }

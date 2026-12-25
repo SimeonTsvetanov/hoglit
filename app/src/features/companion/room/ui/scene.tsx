@@ -1,6 +1,5 @@
 // The whole room: the floor from edge to edge of the page, two walls, what stands on the floor, and the light over it. It
 // holds no text.
-import { ageOf } from "@app/core/companion";
 import type { ReactNode } from "react";
 import type { RoomView } from "../camera.ts";
 import { isWall, type NearPlace, type Thing } from "../places.ts";
@@ -9,7 +8,7 @@ import type { RoomFacts } from "../room-facts.ts";
 import { Sunbeam } from "./drawings/measures.tsx";
 import { Picture } from "./drawings/picture.tsx";
 import { Shade } from "./drawings/shade.tsx";
-import { BeforeHedgehog, BehindHedgehog, Hedgehog } from "./floor.tsx";
+import { BeforeHedgehog, BehindHedgehog, HedgehogOnRug } from "./floor.tsx";
 import { placeBy } from "./place-by.ts";
 import { Garland, type GiftsProps } from "./gifts-in-place.tsx";
 import { Spots } from "./spots.tsx";
@@ -81,7 +80,7 @@ export function Scene({
       <RightWall {...wall} />
       <div className="room-rest">
         <BehindHedgehog {...floor} />
-        <Hedgehog age={ageOf(facts.growth.level)} mood={facts.day.mood} pets={pet.count} />
+        <HedgehogOnRug facts={facts} pets={pet.count} />
         <BeforeHedgehog {...floor} />
         <Lights placed={placed} light={time.light} />
       </div>
@@ -91,7 +90,6 @@ export function Scene({
         isArranging={near === "arrange"}
         nameOf={nameOf}
         onTouch={onTouch}
-        hasBed={facts.toHear !== undefined}
         hedgehog={<PetButton {...pet} />}
       />
     </div>

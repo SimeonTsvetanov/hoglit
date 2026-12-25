@@ -66,7 +66,14 @@
     @container page (width < 19.5rem) or (height < 32rem) {
       --sheet-crown-width: 0rem;
 
-      /* What does not scroll would leave no room for the rest: here all of it scrolls together. */
+      & .sheet-head {
+        padding-inline-start: calc(var(--sheet-edge) + var(--page-safe-left));
+      }
+    }
+  }
+  /* What does not scroll would leave no room for the rest there: all of it scrolls together. */
+  @container page (width < 19.5rem) or (height < 32rem) {
+    .sheet:is([data-crowned="true"], [data-crowned="inside"]) {
       & > .sheet-panel {
         max-block-size: calc(100cqb - var(--page-safe-top));
         overflow: hidden auto;
@@ -77,10 +84,6 @@
       }
       & .sheet-crown {
         touch-action: auto;
-      }
-
-      & .sheet-head {
-        padding-inline-start: calc(var(--sheet-edge) + var(--page-safe-left));
       }
     }
   }

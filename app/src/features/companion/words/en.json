@@ -11,6 +11,7 @@
   "room.title": "Room",
   "room.open": "Open the room",
   "hero.gift": "A gift is waiting",
+  "hero.clothes": "Something new to wear",
   "hero.find": "The boat has brought something",
   "hello.title": "Hello! What is my name?",
   "hello.lead": "I grow with every day you read or listen, and I am never sad.",
@@ -66,5 +67,6 @@
   "trail.afterMinutes": "after {time} of reading",
   "trail.afterDays": "after {days} of reading",
   "numbers.months": "Months and years",
-  "numbers.finds": "Finds from the sea"
+  "numbers.finds": "Finds from the sea",
+  "numbers.wardrobe": "Wardrobe"
 }

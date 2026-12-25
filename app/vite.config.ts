@@ -22,9 +22,9 @@ import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
 
-/** The room of the hedgehog, its way through the levels and the months, with the drawings of its later ages. */
+/** The room of the hedgehog, its way through the levels and the months, its finds and its clothes, with the drawings of its later ages. */
 const NUMBERS_FILES =
-  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-later-texts|finds|find-(grid|icon)|stats-screen)-/;
+  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|stats-screen)-/;
 
 /**
  * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide
@@ -164,7 +164,12 @@ export default defineConfig({
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
-    keepLater({ name: "delete-history", files: /^\/assets\/delete-history-alert-/ }),
+    // A report is written once, if ever, and sending it takes a connection anyway.
+    keepLater({ name: "report", files: /^\/assets\/report-screen-/ }),
+    keepLater({
+      name: "delete-history",
+      files: /^\/assets\/(delete-history-alert|what-goes)-/,
+    }),
     ...keepHedgehogLater(),
     ...keepSmallPrintLater(),
     ...READING_FONTS,

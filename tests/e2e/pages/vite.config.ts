@@ -34,6 +34,7 @@ export default defineConfig({
   plugins: [madeUpLicences, appIcon],
   build: {
     target: "es2024", // as in app/vite.config.ts
+    assetsInlineLimit: 0, // likewise: `use` takes no drawing out of a `data:` address
     rolldownOptions: {
       input: [
         "app/index.html",

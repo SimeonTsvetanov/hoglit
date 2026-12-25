@@ -259,16 +259,20 @@ const gramophone: Describe = ({ facts: { toHear }, ways }, { say }) => {
   );
 };
 
-const bed: Describe = ({ facts: { toHear }, ways: { listen } }, { say }) =>
+/** The drawer under the bed is the wardrobe. */
+const bed: Describe = ({ facts: { clothes }, ways }, { say, fill }) =>
   wordsOf(
     say("room.bed.title"),
-    [say("room.bed.timer")],
-    say("room.gramophone.listen"),
-    toHear &&
-      listen &&
-      (() => {
-        listen(toHear.id);
+    [
+      clothes.fresh.size > 0 ? say("room.bed.new") : undefined,
+      fill(say("room.bed.count"), {
+        owned: String(clothes.owned.length),
+        all: String(clothes.all),
       }),
+      say("room.bed.rule"),
+    ],
+    say("room.bed.open"),
+    ways.wardrobe,
   );
 
 const lighthouse: Describe = ({ facts: { month, day } }, { say, sayCount, sayStep }) =>

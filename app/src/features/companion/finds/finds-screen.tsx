@@ -43,7 +43,8 @@ function Groups({ collection }: { readonly collection: Collection }): ReactNode 
     common: say("common.when"),
   } as const satisfies Readonly<Record<FindRarity, string>>;
   return (
-    <div className="finds">
+    // Nothing in it can be pressed, so it has the focus itself, and the arrow keys scroll it.
+    <div className="finds" role="region" aria-label={say("title")} tabIndex={0}>
       <div className="finds-count">
         <strong>{fillText(say("count"), { found: String(found), all: String(all) })}</strong>
         <p>{say("rule")}</p>

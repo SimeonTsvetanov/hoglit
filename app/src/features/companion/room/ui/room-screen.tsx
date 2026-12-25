@@ -1,4 +1,5 @@
 // The screen of the room: the scene, the name of the hedgehog, the words of what is near, and the way out.
+import type { Outfit } from "@app/core/companion";
 import { type ReactNode, useState } from "react";
 import { FailureNote, type PartProps, Screen, useFrame } from "../../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
@@ -42,7 +43,7 @@ function OpenRoom({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  const { name, records, goal, things, openedFinds } = view;
+  const { name, records, goal, things, openedFinds, outfit } = view;
   return (
     <Room
       context={context}
@@ -51,6 +52,7 @@ function OpenRoom({ context }: PartProps): ReactNode {
       goal={goal}
       things={things}
       openedFinds={openedFinds}
+      outfit={outfit}
     />
   );
 }
@@ -62,9 +64,10 @@ interface RoomProps extends PartProps {
   readonly goal: number;
   readonly things: KeptThings;
   readonly openedFinds: number;
+  readonly outfit: Outfit;
 }
 
-function Room({ context, name, records, goal, things, openedFinds }: RoomProps): ReactNode {
+function Room({ context, name, records, goal, things, openedFinds, outfit }: RoomProps): ReactNode {
   const say = useWords(roomWords);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const { sizes, refs } = useRoomSizes();
@@ -72,7 +75,7 @@ function Room({ context, name, records, goal, things, openedFinds }: RoomProps):
   const time = useRoomLight();
   const ways = useWays();
   const { near, touch, bringNear, putBack, putBackFirst, putBackBeside } = useTouches(ways);
-  const facts = gatherFacts(records, goal, openedFinds);
+  const facts = gatherFacts(records, goal, openedFinds, outfit);
   const { level } = facts.growth;
   const gifts = useGifts({ context, level, things, near, bringNear });
   const { describe, nameOf } = useDescribe({ facts, time, ways, gifts });

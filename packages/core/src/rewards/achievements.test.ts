@@ -1,5 +1,5 @@
 // What each number counts, for readers whose days can be counted by hand.
-import { type Achievement, achievementsOf, earnedBy } from "@app/core/rewards";
+import { type Achievement, achievementsOf, earnedBy, finishedBooks } from "@app/core/rewards";
 import type { Session, Stored } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { finished, MIDNIGHT, readFor, recordsWith } from "@app/core/metrics/kit";
@@ -150,5 +150,6 @@ describe("finished books", () => {
   it("earn nothing when they were only marked, and not read here", () => {
     const sessions = [turned(30)];
     expect(achievementsOf(recordsWith({ sessions, facts, books })).booksFinished).toBe(1);
+    expect(finishedBooks(recordsWith({ sessions, facts, books }))).toBe(1);
   });
 });

@@ -19,15 +19,13 @@ interface SpotsProps extends SpotProps {
   readonly gifts: Gifts;
   /** While the room is arranged, only the places of the gifts answer. */
   readonly isArranging: boolean;
-  /** Whether the bed leads anywhere: without an audiobook it is only a bed. */
-  readonly hasBed: boolean;
   /** The button over the hedgehog. */
   readonly hedgehog: ReactNode;
 }
 
 /** Lays the buttons over the things of the room. */
 export function Spots(props: SpotsProps): ReactNode {
-  const { view, gifts, isArranging, hasBed, hedgehog, nameOf, onTouch } = props;
+  const { view, gifts, isArranging, hedgehog, nameOf, onTouch } = props;
   const spot = (thing: Thing): ReactNode =>
     !isArranging && <Spot thing={thing} nameOf={nameOf} onTouch={onTouch} />;
   const wall = isArranging ? { view } : { view, onTouch };
@@ -49,9 +47,9 @@ export function Spots(props: SpotsProps): ReactNode {
         {spot("gift")}
         {!isArranging && hedgehog}
         {spot("gramophone")}
-        {spot("lighthouse")}
+        {spot("bed")}
         {spot("jar")}
-        {hasBed && spot("bed")}
+        {spot("lighthouse")}
         <PlaceButtons gifts={gifts} on="floor" />
       </div>
     </>
