@@ -66,7 +66,7 @@ test("with all engines for texts off a cover is a picture, and a book that was o
   await openBook(page);
   // The page is loaded again with the engines off, and the entry of the history still knows the book.
   await page.evaluate(() => {
-    const texts = ["comic", "epub", "fb2", "mobi", "pdf", "plain"];
+    const texts = ["comic", "epub", "fb2", "mobi", "office", "pdf", "plain"];
     const off = texts.map((name) => `off=engine.${name}`).join("&");
     history.replaceState(history.state, "", `/reader/?${off}${location.hash}`);
   });

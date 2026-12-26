@@ -1,6 +1,6 @@
 // The marks inside a line that people write by hand: _leaning_ and __strong__ words.
-import { type Content, write } from "./written-text.ts";
 
+import { type Content, write } from "@app/engines/books";
 /** A mark opens before a letter and closes behind one, so "snake_case" and a line of "____" have none. */
 const MARKED = /(?<![\p{L}\p{N}_])(__?)(?=[^\s_])((?:(?!\1)[^\n])*?[^\s_])\1(?![\p{L}\p{N}_])/gu;
 

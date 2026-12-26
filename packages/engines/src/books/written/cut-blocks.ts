@@ -1,7 +1,7 @@
 // Cuts a text into chapters at its titles, whatever kind of text it was.
 //
 // The numbers of the chapters are in the records of every reader. Whoever cuts in another way moves the places in their books.
-import { makeElement, walk } from "@app/engines/books";
+import { makeElement, walk } from "../markup/markup.ts";
 import type { Content } from "./written-text.ts";
 
 /** So many characters with their marks, some fifty pages, are cut once more: at smaller titles, or between two paragraphs. */

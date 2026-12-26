@@ -25,4 +25,13 @@ export {
   walk,
 } from "./markup/markup.ts";
 export { readHtml, readMarkup } from "./markup/read-markup.ts";
+export { dropListedTitles, guessHeading, guessTitles } from "./written/guess-titles.ts";
+export { publishWritten, type WrittenPictures } from "./written/publish-written.ts";
+export {
+  type Content,
+  joinLines,
+  write,
+  type WrittenNote,
+  type WrittenText,
+} from "./written/written-text.ts";
 export { type BookParts, createPublication, makeChapter, type ReadChapter } from "./publication.ts";

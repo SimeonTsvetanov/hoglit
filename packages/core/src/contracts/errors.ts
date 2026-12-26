@@ -38,10 +38,10 @@ export const ERROR_CODES = {
   NO_FILE_DROPPED: "platform.files",
   /** There is nothing in the file. */
   FILE_EMPTY: "shell.import",
-  /** A format that an engine of a later wave will open, such as a PDF. */
-  FORMAT_LATER: "shell.import",
   /** A format that the app will not open, such as a DjVu. */
   FORMAT_NOT_TAKEN: "shell.import",
+  /** A file of Office from before 2007, or a newer one with a password, which is wrapped like an old one. */
+  FORMAT_OLD_OFFICE: "shell.import",
   /** The device is full, so this file is not on the shelf. */
   NO_SPACE_FOR_BOOK: "shell.import",
   /** The app was closed in the middle of an import, and these files have to be added again. */
@@ -126,7 +126,6 @@ export interface SentenceValues {
  * the braces of one, in any language, or has others.
  */
 export const VALUES_IN_WORDS = {
-  FORMAT_LATER: ["format"],
   FORMAT_NOT_TAKEN: ["format"],
   NO_SPACE_FOR_BOOK: ["needed", "used"],
   BOOKS_NOT_ARRIVED: ["names"],

@@ -12,6 +12,7 @@ import { engineFixed } from "@app/engines/fixed";
 import { engineMobi } from "@app/engines/mobi";
 import { enginePdf } from "@app/engines/pdf";
 import { engineMarks } from "@app/engines/marks";
+import { engineOffice } from "@app/engines/office";
 import { enginePages } from "@app/engines/pages";
 import { enginePlain } from "@app/engines/plain";
 import { enginePlayer } from "@app/engines/player";
@@ -71,6 +72,7 @@ export const MODULES: readonly AppModule[] = [
   engineMobi,
   enginePdf,
   engineMarks,
+  engineOffice,
   enginePages,
   enginePlain,
   enginePlayer,

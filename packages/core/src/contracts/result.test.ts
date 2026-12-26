@@ -28,11 +28,11 @@ describe("a result", () => {
   });
 
   it("cannot leave out what the words of its code have to say, or add what they do not", () => {
-    const whole: Failure = { code: "FORMAT_LATER", values: { format: "PDF" } };
+    const whole: Failure = { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } };
     // @ts-expect-error -- the sentence names the format
-    const without: Failure = { code: "FORMAT_LATER" };
+    const without: Failure = { code: "FORMAT_NOT_TAKEN" };
     // @ts-expect-error -- it is another value that the sentence needs
-    const wrong: Failure = { code: "FORMAT_LATER", values: { used: 1 } };
+    const wrong: Failure = { code: "FORMAT_NOT_TAKEN", values: { used: 1 } };
     // @ts-expect-error -- the words of a full storage have no place for a value
     const more: Failure = { code: "STORAGE_FULL", values: { used: 1 } };
     expect([whole, without, wrong, more]).toHaveLength(4);

@@ -38,11 +38,6 @@ describe("a file that is refused", () => {
     ["that is damaged (E-01)", refusedAs("READER_FILE_DAMAGED"), { code: "READER_FILE_DAMAGED" }],
     ["that nobody knows (E-02)", giveText("a.txt", "Dear reader"), { code: "FORMAT_UNKNOWN" }],
     [
-      "that a later wave will open (E-02)",
-      giveText("sea.epub", "{\\rtf1\\ansi"),
-      { code: "FORMAT_LATER", values: { format: "RTF" } },
-    ],
-    [
       "that the app will never open (E-02)",
       giveText("sea.epub", "AT&TFORM"),
       { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } },

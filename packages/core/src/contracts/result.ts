@@ -28,7 +28,7 @@ interface FailureWithValues<Code extends ErrorCodeWithValues> extends FailureCau
  * Why expected work failed.
  *
  * @example
- * const failure: Failure = { code: "FORMAT_LATER", values: { format: "PDF" } };
+ * const failure: Failure = { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } };
  */
 export type Failure =
   PlainFailure | { [Code in ErrorCodeWithValues]: FailureWithValues<Code> }[ErrorCodeWithValues];

@@ -10,14 +10,28 @@ const CURRENT: Version = {
   number: NEWEST_VERSION,
   day: "2026-12-26",
   news: {
-    en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
-    bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
+    en: [
+      "Documents open: DOCX, ODT and RTF, with their headings, notes, lists, tables and pictures.",
+      "Letters and colours are yours and not those of the document, and one without headings gets its chapters by their titles.",
+    ],
+    bg: [
+      "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
+      "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
+    ],
   },
 };
 
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.26",
+    day: "2026-12-26",
+    news: {
+      en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
+      bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
+    },
+  },
   {
     number: "0.25",
     day: "2026-12-26",

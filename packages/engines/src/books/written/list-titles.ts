@@ -1,12 +1,6 @@
 // The contents of a text, which are its titles, and the chapter in which each id stands.
-import {
-  attributeOf,
-  type ContentsLine,
-  makeElement,
-  type MarkupElement,
-  textOf,
-  walk,
-} from "@app/engines/books";
+import type { ContentsLine } from "../contents/place-contents.ts";
+import { attributeOf, makeElement, type MarkupElement, textOf, walk } from "../markup/markup.ts";
 import { levelOf } from "./cut-blocks.ts";
 import type { Content } from "./written-text.ts";
 

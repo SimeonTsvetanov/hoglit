@@ -28,6 +28,7 @@ const FORMATS = [
   { id: "engine.comic", packages: [] },
   { id: "engine.fb2", packages: [] },
   { id: "engine.mobi", packages: [] },
+  { id: "engine.office", packages: [] },
   { id: "engine.pdf", packages: ["pdfjs-dist"] },
   { id: "engine.plain", packages: ["marked"] },
 ] as const;
@@ -74,10 +75,13 @@ export function nameWorker({ facadeModuleId }: UnnamedChunk): string {
 /**
  * Leaves the scripts of a listener and of the formats after EPUB out of the lists of what is fetched ahead, for `modulePreload.resolveDependencies`. Every
  * reader would load the lists with the first screen, and the service worker fetches the whole part at once anyway. The style
- * files stay: they are loaded by these lists alone.
+ * files stay: they are loaded by these lists alone. The script itself, which the build names among them, goes too: whoever asks for
+ * its list is about to load it.
  */
-export function namesToFetchAhead(_script: string, names: string[]): string[] {
-  return names.filter((name) => !/^assets\/(recording|format)-.*\.js$/.test(name));
+export function namesToFetchAhead(script: string, names: string[]): string[] {
+  return names.filter(
+    (name) => name !== script && !/^assets\/(recording|format)-.*\.js$/.test(name),
+  );
 }
 
 /** Fits the address of each file that only a listener needs. The style files are named after their screens. */

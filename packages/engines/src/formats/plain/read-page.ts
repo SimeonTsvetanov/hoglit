@@ -1,6 +1,13 @@
 // Reads a page of HTML: what it says of itself, and its text without the boxes that lie around all of it.
-import { attributeOf, elementsIn, type MarkupElement, readHtml, textOf } from "@app/engines/books";
-import type { Content, WrittenText } from "./written-text.ts";
+import {
+  attributeOf,
+  type Content,
+  elementsIn,
+  type MarkupElement,
+  readHtml,
+  textOf,
+  type WrittenText,
+} from "@app/engines/books";
 
 /** Says whether a text is a page. A comment or a line of XML can stand before its first tag. */
 export function isPage(text: string): boolean {

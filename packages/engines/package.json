@@ -15,6 +15,7 @@
     "./fixed": "./src/fixed/index.ts",
     "./mobi": "./src/formats/mobi/index.ts",
     "./marks": "./src/marks/index.ts",
+    "./office": "./src/formats/office/index.ts",
     "./pages": "./src/pages/index.ts",
     "./pages/renderers": "./src/pages/renderers.ts",
     "./pdf": "./src/formats/pdf/index.ts",

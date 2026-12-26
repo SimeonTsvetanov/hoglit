@@ -30,16 +30,6 @@ const zipOf = (...names: readonly string[]): string =>
 /** The beginning of a tar whose first file is this one. */
 const tarOf = (name: string): string => `${name.padEnd(257, "\0")}ustar\0`;
 
-describe("a format of a later wave", () => {
-  it.each([
-    ["DOCX", zipOf("[Content_Types].xml", "_rels/.rels", "word/document.xml")],
-    ["ODT", `${zipOf("").slice(0, 26)}\x08\0\0\0mimetypeapplication/vnd.oasis.opendocument.text`],
-    ["RTF", "{\\rtf1\\ansi"],
-  ])("%s has its own sentence, and is not called damaged or unknown: %j", async (format, text) => {
-    expect(await refusalOf(text)).toEqual({ code: "FORMAT_LATER", values: { format } });
-  });
-});
-
 describe("a format that the app does not take", () => {
   it.each([
     ["DjVu", "AT&TFORM\0\0\x1a\x2bDJVM"],
@@ -54,6 +44,12 @@ describe("a format that the app does not take", () => {
     ["AMR", "#!AMR\n"],
   ])("%s is named: %j", async (format, text) => {
     expect(await refusalOf(text)).toEqual({ code: "FORMAT_NOT_TAKEN", values: { format } });
+  });
+});
+
+it("says of an old file of Office, or one with a password, how it can be opened", async () => {
+  expect(await refusalOf("\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1\0")).toEqual({
+    code: "FORMAT_OLD_OFFICE",
   });
 });
 

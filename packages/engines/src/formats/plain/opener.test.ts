@@ -4,7 +4,7 @@ import type { BookFile, Bytes } from "@app/core/contracts";
 import { OPENER_KIT, type OpenerBench } from "@app/core/contracts/kit";
 import { countCharacters } from "@app/core/text";
 import { bodyOf, chapterOf, fileOf, outlineOf, textOfBody } from "@app/engines/books/kit";
-import { makeFb2, makeMp3, packZip, readBook, readText } from "@app/samples";
+import { makeDocx, makeFb2, makeMp3, makeOdt, packZip, readBook, readText } from "@app/samples";
 import { enginePlain } from "./module.ts";
 import { plainOpener } from "./opener.ts";
 import { encode, openPlain } from "./test/open-plain.ts";
@@ -31,6 +31,8 @@ const bench = (sound: Bytes): OpenerBench => ({
     fileOf(packZip(new Map([["001.jpg", encode("waves")]]))),
     fileOf(encode("%PDF-1.7\n")),
     fileOf(encode("{\\rtf1 sea}")),
+    fileOf(makeDocx()),
+    fileOf(makeOdt()),
     fileOf(encode('<?xml version="1.0"?><package/>')),
     fileOf(encode("\0\x01\x02 sea")),
     fileOf(encode(" \n\n")),

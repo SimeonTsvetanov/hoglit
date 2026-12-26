@@ -8,8 +8,9 @@
 // "P>" opens a poem and "P$" ends it, and so do E (epigraph), C (quotation), A (what the book is about), D (dedication), I (about this
 // edition) and others. A note stands in a line of its own, "[* text]" or "[*2 text]", behind the paragraph with that mark. Learned from the
 // files themselves: there is no description of the format that could be found on 2026-12-26.
+import { type Content, joinLines, write, type WrittenText } from "@app/engines/books";
 import { createNotes, type SfbNotes } from "./sfb-notes.ts";
-import { type Content, joinLines, write, type WrittenText } from "./written-text.ts";
+import { PLAIN_STYLES } from "./plain-styles.ts";
 
 /** Says whether a text is SFB, by its first line. */
 export function isSfb(text: string): boolean {
@@ -54,6 +55,7 @@ export function readSfb(text: string): WrittenText {
   const [author, ...title] = head.length > 1 ? head : ["", ...head];
   return {
     format: "sfb",
+    styles: [PLAIN_STYLES],
     title: title.join(". "),
     authors: (author ?? "").split(/,\s*/).filter((name) => name !== ""),
     blocks: readBlocks(lines, createNotes(text)),

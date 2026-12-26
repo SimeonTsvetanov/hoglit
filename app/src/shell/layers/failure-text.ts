@@ -31,8 +31,8 @@ const WRITERS: {
  * that the failure has them all, and the check of the word files that the texts name no others.
  *
  * @example
- * const failure = { code: "FORMAT_LATER", values: { format: "PDF" } } as const;
- * fillFailureText("The app does not open {format} yet.", failure, "en"); // "The app does not open PDF yet."
+ * const failure = { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } } as const;
+ * fillFailureText("The app does not open {format}.", failure, "en"); // "The app does not open DjVu."
  */
 export function fillFailureText(text: string, failure: Failure, language: AppLanguage): string {
   if (!("values" in failure)) return text;

@@ -1,7 +1,8 @@
 // Reads Markdown: a library makes HTML of it, and from there it is read like a page.
+import { type WrittenText } from "@app/engines/books";
 import { Marked } from "marked";
 import { readPage } from "./read-page.ts";
-import type { WrittenText } from "./written-text.ts";
+import { PLAIN_STYLES } from "./plain-styles.ts";
 
 /** What stands between two lines of "---" at the beginning: the title, the author and more, one in a line. */
 const FRONT_MATTER = /^---\n([^]{0,20000}?)\n(?:---|\.\.\.)(?:\n|$)/;
@@ -31,6 +32,7 @@ export function readMarkdown(text: string): WrittenText {
   return {
     ...page,
     format: "md",
+    styles: [PLAIN_STYLES],
     title: said("title") || page.title,
     authors: said("author") === "" ? page.authors : [said("author")],
     language: language === "" ? page.language : language,

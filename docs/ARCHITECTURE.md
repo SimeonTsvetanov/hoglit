@@ -629,8 +629,7 @@ Versions checked with `npm view` on 2026-12-21; check again at Plan.
 | Not chosen | `@readium/navigator` 2.19.1 | better governed, but EPUB-side only: needs our own unpacker and gives nothing for MOBI, FB2 or CBZ. Stays the fallback |
 | PDF | `pdfjs-dist` 6.5.438 | Apache-2.0; MuPDF is AGPL |
 | CBR, CB7 | `libarchive` 3.8.11, compiled by us to plain JavaScript | BSD-2; the package `libarchive.js` needs WebAssembly and brings an OpenSSL (`DECISIONS.md`, 0.26) |
-| DOCX | `mammoth` 1.13.1 | BSD-2 |
-| ODT, RTF, SFB, TXT | own small readers | no library chosen yet for RTF |
+| DOCX, ODT, RTF, SFB, TXT | own small readers | `mammoth` for DOCX brings eight packages, a second ZIP reader and a second XML reader among them (`DECISIONS.md`, 0.27) |
 | Audio tags and chapters | `music-metadata` 13.6.3 | MIT; both M4B chapter kinds to be tested |
 | Records and files | IndexedDB without a library + OPFS | `DECISIONS.md`, T-24 |
 | Hyphenation | `hyphen` 1.14.1 | has Bulgarian patterns |

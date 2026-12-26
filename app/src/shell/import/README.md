@@ -31,7 +31,7 @@ None: without it there are no books. What the reader can add depends on the engi
 
 ## How to extend it
 **A new way in** (a catalogue, sharing) makes `GivenFile`s and calls `importBooks`. **A new format** needs nothing here
-([recipe](../../../../docs/EXTENDING.md)); its row in `formats.ts`, which says "later", is then never asked and can go.
+([recipe](../../../../docs/EXTENDING.md)). **One that will never open** gets a row in `formats.ts`, so that its name is said.
 **A new step** goes into `import-file.ts`, `ORDER` in `order-of-writing.test.ts` and the cases of `left-arrivals.test.ts`.
 **A record that names a file** gets its line in `unnamed-files.ts`. **Sound files** that belong together become one before all this (`gather-books.ts`): the engine says which.
 

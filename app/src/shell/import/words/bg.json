@@ -1,10 +1,10 @@
 {
   "error.FILE_EMPTY.sentence": "В този файл няма нищо.",
   "error.FILE_EMPTY.nextStep": "Може да не се е изтеглил докрай. Изтегли го отново и добави новия.",
-  "error.FORMAT_LATER.sentence": "Този файл е във формат {format}, който приложението още не отваря.",
-  "error.FORMAT_LATER.nextStep": "{format} идва по-късно. Ако книгата я има и като EPUB или FB2 файл, добави него.",
   "error.FORMAT_NOT_TAKEN.sentence": "Този файл е във формат {format}, който приложението не отваря.",
   "error.FORMAT_NOT_TAKEN.nextStep": "Потърси книгата като EPUB или FB2 файл и добави него.",
+  "error.FORMAT_OLD_OFFICE.sentence": "Този файл е от стара версия на Word или на друга офис програма, или е с парола. Приложението не отваря такива файлове.",
+  "error.FORMAT_OLD_OFFICE.nextStep": "Отвори го в програмата му, запиши го като DOCX без парола и добави новия файл.",
   "error.NO_SPACE_FOR_BOOK.sentence": "Няма достатъчно място за тази книга и тя не е добавена. Нужни са ѝ {needed}, а книгите в приложението вече заемат {used}.",
   "error.NO_SPACE_FOR_BOOK.nextStep": "Освободи място на устройството и я добави отново. Каквото имаше досега, не е засегнато.",
   "error.BOOKS_NOT_ARRIVED.sentence": "Приложението беше затворено, докато добавяше книги. Тези не пристигнаха: {names}.",

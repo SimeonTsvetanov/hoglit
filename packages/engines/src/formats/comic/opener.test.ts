@@ -3,7 +3,17 @@ import { describe, expect, it } from "vitest";
 import type { Bytes, Publication } from "@app/core/contracts";
 import { OPENER_KIT, type OpenerBench, valueOf } from "@app/core/contracts/kit";
 import { fileOf, makeNoise, outlineOf, watchFile } from "@app/engines/books/kit";
-import { makeFb2, makeMobi, makeMp3, makePage, packTar, packZip, readBook } from "@app/samples";
+import {
+  makeDocx,
+  makeFb2,
+  makeMobi,
+  makeOdt,
+  makeMp3,
+  makePage,
+  packTar,
+  packZip,
+  readBook,
+} from "@app/samples";
 import { MOST_POINTS } from "./limits.ts";
 import { engineComic } from "./module.ts";
 import { comicOpener } from "./opener.ts";
@@ -41,6 +51,8 @@ const bench = (sound: Bytes, big: Bytes): OpenerBench => ({
     fileOf(readBook("alice")),
     fileOf(makeMp3({ seconds: 1 })),
     fileOf(encode(makeFb2({}))),
+    fileOf(makeDocx()),
+    fileOf(makeOdt()),
     fileOf(Uint8Array.from(makeMobi({ text: "<p>The sea.</p>" }))),
     fileOf(packZip(new Map([["notes.txt", encode("The sea.")]]))),
     fileOf(packTar(new Map([["notes.txt", encode("The sea.")]]))),

@@ -118,7 +118,7 @@ export const MODULES = [
   m('engine.fb2', 'FB2, FB2.ZIP', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'FB2 files do not open' }),
   m('engine.mobi', 'MOBI, AZW3 without a lock', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'MOBI and AZW3 files do not open' }),
   m('engine.plain', 'TXT, Markdown, HTML, SFB', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Plain-text files do not open' }),
-  m('engine.office', 'DOCX, ODT, RTF', ['core.contracts'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
+  m('engine.office', 'DOCX, ODT, RTF', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
   m('engine.pdf', 'PDF: its pages as they are, and the text in them', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'PDF files do not open' }),
   m('engine.comic', 'CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Comics do not open' }),
   m('engine.audiofile', 'MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book', ['core.contracts'], { tier: 'free', wave: 2, off: 'Audio files do not open' }),

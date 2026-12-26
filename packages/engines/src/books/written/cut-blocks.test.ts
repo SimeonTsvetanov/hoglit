@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { makeElement } from "@app/engines/books";
+import { makeElement } from "../markup/markup.ts";
 import { cutBlocks } from "./cut-blocks.ts";
 import type { Content } from "./written-text.ts";
 

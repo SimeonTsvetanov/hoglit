@@ -1,8 +1,7 @@
 // The notes of a text in SFB. They stand behind the paragraph that asks for them and would come between two others, so they are kept
 // until the next title, and the asterisk leads to its note.
-import { makeElement, type MarkupElement } from "@app/engines/books";
+import { type Content, makeElement, type MarkupElement, write } from "@app/engines/books";
 import { readMarks } from "./inline-marks.ts";
-import { type Content, write } from "./written-text.ts";
 
 /** The notes of one book, in the order of its lines. */
 export interface SfbNotes {

@@ -1,6 +1,5 @@
-// The files that are no mystery although no engine opens them: those of a later wave, and those that the app will never
-// open. Which are which: docs/DECISIONS.md, P10. Asked only after every engine has said no, so the row of a format does no harm
-// on the day its engine is there.
+// The files that are no mystery although no engine opens them, because the app never will (docs/DECISIONS.md, P10). Asked only after every
+// engine has said no.
 import {
   type BookFile,
   charactersOf,
@@ -17,12 +16,6 @@ interface KnownFormat {
   readonly fits: (beginning: string) => boolean;
 }
 
-/** Stands before every file in a ZIP. */
-const ZIP_MARK = "PK\x03\x04";
-
-/** So many bytes stand before the name of a file in a ZIP. */
-const ZIP_HEADER = 30;
-
 const beginsWith =
   (mark: string, at = 0) =>
   (beginning: string): boolean =>
@@ -33,23 +26,8 @@ const beginsWithOneOf =
   (beginning: string): boolean =>
     marks.some((mark) => beginning.startsWith(mark));
 
-/** Whether a ZIP has a file near its beginning whose name, or name and content, begins with this. */
-const isZipWith =
-  (start: string) =>
-  (beginning: string): boolean =>
-    beginning.startsWith(ZIP_MARK) &&
-    beginning
-      .split(ZIP_MARK)
-      .some((entry) => entry.startsWith(start, ZIP_HEADER - ZIP_MARK.length));
-
-/**
- * What an engine of a later wave will open (docs/architecture/modules.mjs).
- */
-const LATER: readonly KnownFormat[] = [
-  { name: "DOCX", fits: isZipWith("word/") },
-  { name: "ODT", fits: isZipWith("mimetypeapplication/vnd.oasis.opendocument.text") },
-  { name: "RTF", fits: beginsWith("{\\rtf") },
-];
+/** Word, Excel and PowerPoint before 2007. A new file with a password lies in such a one as well. */
+const OLD_OFFICE = "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1";
 
 /** What the app will not open (docs/DECISIONS.md, P10). */
 const NEVER: readonly KnownFormat[] = [
@@ -64,7 +42,7 @@ const NEVER: readonly KnownFormat[] = [
 ];
 
 /**
- * Says why a file that no engine knows is refused: `FORMAT_LATER` or `FORMAT_NOT_TAKEN` with the name of its format, else
+ * Says why a file that no engine knows is refused: `FORMAT_NOT_TAKEN` with the name of its format, `FORMAT_OLD_OFFICE`, else
  * `FORMAT_UNKNOWN`. When the file cannot be read, it says that.
  */
 export async function refuseUnknown(file: BookFile): Promise<Result<never>> {
@@ -74,11 +52,9 @@ export async function refuseUnknown(file: BookFile): Promise<Result<never>> {
 }
 
 function nameRefusal(beginning: string): Failure {
-  const nameIn = (formats: readonly KnownFormat[]): string | undefined =>
-    formats.find(({ fits }) => fits(beginning))?.name;
-  const later = nameIn(LATER);
-  if (later !== undefined) return { code: "FORMAT_LATER", values: { format: later } };
-  const never = nameIn(NEVER);
-  if (never !== undefined) return { code: "FORMAT_NOT_TAKEN", values: { format: never } };
-  return { code: "FORMAT_UNKNOWN" };
+  if (beginning.startsWith(OLD_OFFICE)) return { code: "FORMAT_OLD_OFFICE" };
+  const never = NEVER.find(({ fits }) => fits(beginning));
+  return never === undefined
+    ? { code: "FORMAT_UNKNOWN" }
+    : { code: "FORMAT_NOT_TAKEN", values: { format: never.name } };
 }

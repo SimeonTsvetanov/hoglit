@@ -461,7 +461,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 | It is not confirmed that Android's embedded browser reports the hinge (LARGE §5) | `platform.window` asks Android itself; measured on a real Fold in the Android shell prototype |
 | Two pages moved worse in the mockup: 95 % of frames within 33–50 ms (LARGE §6) | The app runs one water simulation, not two; a real tablet has to confirm |
 | KOReader Sync: the place can be off by about a page; the fingerprint and the browser refusal are unmeasured (C1, KO §5) | Only the per cent is used and the book asks before moving (N10, N11); the prototype measures all three |
-| CBR and CB7 rest on our own build of `libarchive`, which has to follow its security releases; no RTF library is chosen (ARCH §9) | A script makes it again from checked sources, and it runs in a worker that reaches nothing; own small reader for RTF |
+| CBR and CB7 rest on our own build of `libarchive`, which has to follow its security releases | A script makes it again from checked sources, and it runs in a worker that reaches nothing |
 | Free D1 plan refuses writes over 100,000 rows a day (ROOM §4) | The paid plan is $5 a month in total |
 | A level can be faked, since reading happens on the phone (ROOM §5) | The server refuses the impossible; nothing is sold and there is no ranking |
 | A database leak or our own mistake (ROOM §5) | No names, emails or passwords; the scrambling key outside the database; restore to any minute of 7 days plus a weekly copy |

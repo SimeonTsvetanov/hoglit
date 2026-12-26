@@ -32,10 +32,10 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `NO_FILE_DROPPED` | `platform.files` | bg | Това е връзка, текст или картинка от страница, а не файл. | Ако зад нея има книга, първо я запази на устройството. После добави запазения файл. |
 | `FILE_EMPTY` | `shell.import` | en | There is nothing in this file. | Perhaps it was not downloaded to the end. Get it again and add the new one. |
 | `FILE_EMPTY` | `shell.import` | bg | В този файл няма нищо. | Може да не се е изтеглил докрай. Изтегли го отново и добави новия. |
-| `FORMAT_LATER` | `shell.import` | en | This file is in the format {format}, which the app does not open yet. | {format} comes later. If the book also exists as an EPUB or FB2 file, add that one. |
-| `FORMAT_LATER` | `shell.import` | bg | Този файл е във формат {format}, който приложението още не отваря. | {format} идва по-късно. Ако книгата я има и като EPUB или FB2 файл, добави него. |
 | `FORMAT_NOT_TAKEN` | `shell.import` | en | This file is in the format {format}, which the app does not open. | Look for the book as an EPUB or FB2 file and add that one. |
 | `FORMAT_NOT_TAKEN` | `shell.import` | bg | Този файл е във формат {format}, който приложението не отваря. | Потърси книгата като EPUB или FB2 файл и добави него. |
+| `FORMAT_OLD_OFFICE` | `shell.import` | en | This file comes from an old version of Word or another Office program, or it has a password. The app does not open such files. | Open it in its program, save it as DOCX without a password, and add the new file. |
+| `FORMAT_OLD_OFFICE` | `shell.import` | bg | Този файл е от стара версия на Word или на друга офис програма, или е с парола. Приложението не отваря такива файлове. | Отвори го в програмата му, запиши го като DOCX без парола и добави новия файл. |
 | `NO_SPACE_FOR_BOOK` | `shell.import` | en | There is not enough space for this book, so it was not added. It needs {needed}, and the books in the app already take up {used}. | Free up some space on the device and add the book again. What was there before has not changed. |
 | `NO_SPACE_FOR_BOOK` | `shell.import` | bg | Няма достатъчно място за тази книга и тя не е добавена. Нужни са ѝ {needed}, а книгите в приложението вече заемат {used}. | Освободи място на устройството и я добави отново. Каквото имаше досега, не е засегнато. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | en | The app was closed while it was adding books. These did not arrive: {names}. | Add them again. What was added before is still there. |

@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**93 modules: 63 built, 30 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**93 modules: 64 built, 29 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -58,7 +58,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 | `engine.fb2` | [built](../packages/engines/src/formats/fb2/) | FB2, FB2.ZIP | `core.contracts`, `engine.books` | — | FB2 files do not open | 5 |
 | `engine.mobi` | [built](../packages/engines/src/formats/mobi/) | MOBI, AZW3 without a lock | `core.contracts`, `engine.books` | — | MOBI and AZW3 files do not open | 5 |
 | `engine.plain` | [built](../packages/engines/src/formats/plain/) | TXT, Markdown, HTML, SFB | `core.contracts`, `engine.books` | — | Plain-text files do not open | 5 |
-| `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | Office documents do not open | 5 |
+| `engine.office` | [built](../packages/engines/src/formats/office/) | DOCX, ODT, RTF | `core.contracts`, `engine.books` | — | Office documents do not open | 5 |
 | `engine.pdf` | [built](../packages/engines/src/formats/pdf/) | PDF: its pages as they are, and the text in them | `core.contracts`, `engine.books` | — | PDF files do not open | 5 |
 | `engine.comic` | [built](../packages/engines/src/formats/comic/) | CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page | `core.contracts`, `engine.books` | — | Comics do not open | 5 |
 | `engine.audiofile` | [built](../packages/engines/src/formats/audiofile/) | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book | `core.contracts` | — | Audio files do not open | 2 |
