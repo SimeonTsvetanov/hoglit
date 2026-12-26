@@ -2,7 +2,7 @@
 <resources>
     <!-- The colour behind the page until it is drawn: that of the first look by day (app/public/manifest.webmanifest). -->
     <color name="first_colour">#FCBBB7</color>
-    <!-- The sky of the icon, for where its picture ends. -->
+    <!-- The sky of the icon. Its picture covers all of it, but Android asks for a lower layer. -->
     <color name="icon_background">#FFA79F</color>
 
     <!-- Capacitor puts the style with this name on the window; this one stands in the place of its own. -->

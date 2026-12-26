@@ -26,13 +26,13 @@ describe("the icons", () => {
     });
   });
 
-  it("have a layer for the Android app, with nothing around the picture", () => {
-    const { file, size } = ANDROID_LAYER;
+  it("have a layer for the Android app, with the ground up to its edges", () => {
+    const { file, size, corners } = ANDROID_LAYER;
     expect(readHead(readFileSync(new URL(`../../${file}`, import.meta.url)))).toEqual({
       kind: "PNG",
       width: size,
       height: size,
-      corners: "round",
+      corners,
     });
   });
 

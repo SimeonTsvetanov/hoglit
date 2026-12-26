@@ -225,3 +225,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: a placeholder has a task that replaces it before anybody outside sees the app; the icon is made from the drawing of the character, and changes with it. The first seconds of the app belong to the character
 - Evidence: `app/public/icon.svg`; `app/src/features/companion/greeting/`
 - Scope guess: general
+
+## L-2026-12-26-12 · An icon is filled by its figure
+- Said by the owner: whether the icons are round or square, the spines should come as close to the frame as they can, without so much empty room around the hedgehog; most of the icon should be the hedgehog, and the body and the paws need not be seen whole. A transparent ground would be fine too, and is not needed
+- What went wrong: the figure was drawn whole, inside the area that no phone cuts, and so became small on every phone
+- Expected: what must not be cut is the face; everything else goes up to the edge. An icon is looked at in a circle and in a square at 48 pixels before it is shown
+- Evidence: `app/public/icon.svg`; `scripts/icons/icons.ts`
+- Scope guess: general

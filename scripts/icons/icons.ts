@@ -13,6 +13,8 @@ export interface Icon {
    * paints black where such a picture lets something shine through.
    */
   readonly corners: "round" | "full";
+  /** How much more ground than the sheet of the drawing it shows on each side, in units of the sheet, which is 512 wide. */
+  readonly margin: number;
   /** Which file names it: the web manifest, or the page (`app/index.html`), where an iPhone looks. */
   readonly namedIn: "manifest" | "page";
 }
@@ -26,20 +28,21 @@ export const DRAWING = 2;
 /** Every PNG file, with the reason why it is there. */
 export const ICONS: readonly Icon[] = [
   // Chrome offers to install an app only when its manifest has these two sizes.
-  { file: "icon-192.png", size: 192, corners: "round", namedIn: "manifest" },
-  { file: "icon-512.png", size: 512, corners: "round", namedIn: "manifest" },
-  // Android cuts it to the shape of the other icons on the phone.
-  { file: "icon-maskable-512.png", size: 512, corners: "full", namedIn: "manifest" },
+  { file: "icon-192.png", size: 192, corners: "round", margin: 0, namedIn: "manifest" },
+  { file: "icon-512.png", size: 512, corners: "round", margin: 0, namedIn: "manifest" },
+  // Android cuts it to the shape of the other icons on the phone, and may take a tenth away on each side.
+  { file: "icon-maskable-512.png", size: 512, corners: "full", margin: 40, namedIn: "manifest" },
   // The Home Screen of an iPhone takes this one and not those of the manifest.
-  { file: "apple-touch-icon.png", size: 180, corners: "full", namedIn: "page" },
+  { file: "apple-touch-icon.png", size: 180, corners: "full", margin: 0, namedIn: "page" },
 ];
 
 /**
- * The upper layer of the icon in the Android app. Android gives the two layers 108 parts and shows at least the middle 66 of
- * them, so the picture is drawn smaller than its file: what matters in it then fills those 66. Around it is nothing.
+ * The upper layer of the icon in the Android app. Android gives the two layers 108 parts and shows the middle 72 of them, cut to a
+ * circle or whatever the phone likes. The sheet of the drawing fills those 72, and its ground the rest.
  */
 export const ANDROID_LAYER = {
   file: "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
   size: 432, // 108 parts at the finest screen, which has 4 pixels for each
-  drawnSize: 312,
+  corners: "full",
+  margin: 128, // 18 parts on each side
 } as const;
