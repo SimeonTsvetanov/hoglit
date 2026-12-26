@@ -49,6 +49,9 @@
                 <data android:mimeType="application/x-fictionbook" />
                 <data android:mimeType="application/fb2" />
                 <data android:mimeType="application/x-zip-compressed-fb2" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/vnd.amazon.ebook" />
+                <data android:mimeType="application/vnd.amazon.mobi8-ebook" />
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="text/markdown" />
                 <data android:mimeType="text/x-markdown" />
@@ -77,6 +80,9 @@
                 <data android:mimeType="application/x-fictionbook" />
                 <data android:mimeType="application/fb2" />
                 <data android:mimeType="application/x-zip-compressed-fb2" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/vnd.amazon.ebook" />
+                <data android:mimeType="application/vnd.amazon.mobi8-ebook" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="audio/*" />

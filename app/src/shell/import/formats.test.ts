@@ -34,7 +34,6 @@ describe("a format of a later wave", () => {
   it.each([
     ["PDF", "%PDF-1.7\n"],
     ["PDF", "A line of the printer\n%PDF-1.4\n"],
-    ["MOBI/AZW3", `${"\0".repeat(60)}BOOKMOBI`],
     ["DOCX", zipOf("[Content_Types].xml", "_rels/.rels", "word/document.xml")],
     ["ODT", `${zipOf("").slice(0, 26)}\x08\0\0\0mimetypeapplication/vnd.oasis.opendocument.text`],
     ["RTF", "{\\rtf1\\ansi"],

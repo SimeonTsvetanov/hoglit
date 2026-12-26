@@ -116,7 +116,7 @@ export const MODULES = [
   m('engine.books', 'What the engines for texts share: files in a ZIP, markup as a tree, a chapter in HTML with its measures', ['core.contracts', 'core.text']),
   m('engine.epub', 'EPUB 2/3, KEPUB', ['core.contracts', 'engine.books'], { tier: 'free', off: 'EPUB files do not open' }), // answer 1
   m('engine.fb2', 'FB2, FB2.ZIP', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'FB2 files do not open' }),
-  m('engine.mobi', 'MOBI, AZW3 without DRM', ['core.contracts'], { tier: 'free', wave: 5, off: 'Kindle files do not open' }),
+  m('engine.mobi', 'MOBI, AZW3 without a lock', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'MOBI and AZW3 files do not open' }),
   m('engine.plain', 'TXT, Markdown, HTML, SFB', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Plain-text files do not open' }),
   m('engine.office', 'DOCX, ODT, RTF', ['core.contracts'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
   m('engine.pdf', 'PDF through PDF.js', ['core.contracts'], { tier: 'free', wave: 5, off: 'PDF files do not open' }),

@@ -29,7 +29,7 @@ interface FolderFile {
 }
 
 /** What can be a book, by its ending. A folder for books often holds pictures and lists too, and nobody wants to hear of each: a text or a page is added by hand. */
-const BOOK_NAME = /\.(epub|fb2|fb2\.zip|sfb|sfb\.zip|mp3|m4b|m4a)$/i;
+const BOOK_NAME = /\.(epub|fb2|fb2\.zip|mobi|prc|azw|azw3|sfb|sfb\.zip|mp3|m4b|m4a)$/i;
 
 /** Under this key stand the files that need not come again. */
 const GIVEN = `${INTERNAL_ID}:folder:given`;

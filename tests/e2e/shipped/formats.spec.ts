@@ -1,5 +1,5 @@
 // The books that are no EPUB, in the app as it ships: each kind has an engine of its own that comes with the first book of it.
-import { makeFb2 } from "@app/samples";
+import { makeFb2, makeMobi } from "@app/samples";
 import { answersOn, type FileToPick, pick } from "../support/given-files.ts";
 import {
   passFirstRunByHand,
@@ -25,6 +25,28 @@ for (const { kind, file, title, words } of [
     kind: "FB2",
     file: fileOf("a.fb2", makeFb2({ bodies: `<body>${SECTION}</body>` })),
     title: /./,
+    words: "The sea was calm.",
+  },
+  {
+    kind: "MOBI",
+    file: fileOf("e.mobi", makeMobi({ text: "<h1>One</h1><p>The sea was calm.</p>" })),
+    title: "The sea",
+    words: "The sea was calm.",
+  },
+  {
+    kind: "AZW3",
+    file: fileOf(
+      "f.azw3",
+      makeMobi({
+        files: [
+          {
+            skeleton: "<html><body></body></html>",
+            parts: [{ at: 12, html: "<h1>One</h1><p>The sea was calm.</p>" }],
+          },
+        ],
+      }),
+    ),
+    title: "The sea",
     words: "The sea was calm.",
   },
   {

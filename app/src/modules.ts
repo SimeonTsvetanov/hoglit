@@ -7,6 +7,7 @@ import { engineBooks } from "@app/engines/books";
 import { engineDictionary } from "@app/engines/dictionary";
 import { engineEpub } from "@app/engines/epub";
 import { engineFb2 } from "@app/engines/fb2";
+import { engineMobi } from "@app/engines/mobi";
 import { engineMarks } from "@app/engines/marks";
 import { enginePages } from "@app/engines/pages";
 import { enginePlain } from "@app/engines/plain";
@@ -62,6 +63,7 @@ export const MODULES: readonly AppModule[] = [
   engineDictionary,
   engineEpub,
   engineFb2,
+  engineMobi,
   engineMarks,
   enginePages,
   enginePlain,

@@ -52,7 +52,6 @@ const isZipWith =
 const LATER: readonly KnownFormat[] = [
   // Some programs write a line of their own before the mark, and every PDF reader looks for it in the first kilobyte.
   { name: "PDF", fits: (beginning) => beginning.slice(0, 1024).includes("%PDF-") },
-  { name: "MOBI/AZW3", fits: beginsWith("BOOKMOBI", 60) },
   { name: "DOCX", fits: isZipWith("word/") },
   { name: "ODT", fits: isZipWith("mimetypeapplication/vnd.oasis.opendocument.text") },
   { name: "RTF", fits: beginsWith("{\\rtf") },

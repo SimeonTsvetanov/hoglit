@@ -71,7 +71,7 @@ One line per name; a name used in several layers has one line that covers them a
 | marks | `engine.marks` | draws highlights, search hits and the spoken sentence over the text |
 | media | `platform.media` | lock-screen controls, background audio, keep-screen-on |
 | metrics | `core.metrics` | one small named query per number, calculated from facts |
-| mobi | `engine.mobi` | opens MOBI and AZW3 without DRM |
+| mobi | `engine.mobi` | opens MOBI and AZW3 without a lock (DRM) |
 | motion | `shell.motion` | all movement in one place; stops by itself, off with "less motion" |
 | net | `platform.net` | requests with limits, retries and offline state |
 | noteexport | `feature.noteexport` | sends notes to Obsidian, Notion or Readwise by itself |

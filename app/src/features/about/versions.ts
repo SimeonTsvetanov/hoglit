@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Five more kinds of books open: FB2, SFB, plain text, Markdown and web pages, each also in a ZIP.",
-      "The chapters are found by their titles, so the contents, the search and the statistics work as in any book.",
-      "Old Bulgarian texts open with the right letters, whatever program wrote them.",
+      "Kindle books open: MOBI and AZW3, with their cover, their contents, their links and their pictures.",
+      "A book from the Amazon store has a lock that only their own apps can open. The app says so when you add one.",
     ],
     bg: [
-      "Отварят се още пет вида книги: FB2, SFB, обикновен текст, Markdown и уеб страници, всеки и в ZIP.",
-      "Главите се намират по заглавията им, така че съдържанието, търсенето и статистиката работят като във всяка книга.",
-      "Старите български текстове се отварят с правилните букви, независимо с каква програма са писани.",
+      "Отварят се и книги за Kindle: MOBI и AZW3, с корицата, съдържанието, връзките и картинките им.",
+      "Книга от магазина на Amazon има заключване, което отварят само техните приложения. Приложението ти го казва, когато добавиш такава.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.22",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Five more kinds of books open: FB2, SFB, plain text, Markdown and web pages, each also in a ZIP.",
+        "The chapters are found by their titles, so the contents, the search and the statistics work as in any book.",
+        "Old Bulgarian texts open with the right letters, whatever program wrote them.",
+      ],
+      bg: [
+        "Отварят се още пет вида книги: FB2, SFB, обикновен текст, Markdown и уеб страници, всеки и в ZIP.",
+        "Главите се намират по заглавията им, така че съдържанието, търсенето и статистиката работят като във всяка книга.",
+        "Старите български текстове се отварят с правилните букви, независимо с каква програма са писани.",
+      ],
+    },
+  },
   {
     number: "0.21",
     day: "2026-12-26",

@@ -26,6 +26,7 @@ const isOfListener = (id: string): boolean =>
 /** The engines for the kinds of books after EPUB, each with the packages that only it uses. */
 const FORMATS = [
   { id: "engine.fb2", packages: [] },
+  { id: "engine.mobi", packages: [] },
   { id: "engine.plain", packages: ["marked"] },
 ] as const;
 
