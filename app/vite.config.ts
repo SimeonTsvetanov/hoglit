@@ -2,23 +2,16 @@
 // (`pnpm -F @app/app build:android`). The mode of the build names the composition root: app/index.html.
 // The target equals "target" in tsconfig.base.json, so the code that is type-checked is the code that ships.
 // The browsers that can run it: docs/STACK.md, How the workspace is set up.
-import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 import { moduleFolder } from "../scripts/shared/module-folders.ts";
 import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
-import { keepBringingLater, keepHedgehogLater } from "./build/hedgehog-parts.ts";
+import { keepFeaturesLater } from "./build/feature-parts.ts";
 import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
-import {
-  FORMAT_PARTS,
-  namesToFetchAhead,
-  nameChunk,
-  nameWorker,
-  RECORDING_FILES,
-} from "./build/name-chunks.ts";
+import { FORMAT_PARTS, namesToFetchAhead, nameChunk, nameWorker } from "./build/name-chunks.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPdfHelpers } from "./build/pdf-helpers.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
@@ -127,9 +120,6 @@ const NOTES = {
   includeDependenciesRecursively: false,
   test: /\/features\/notes\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/notes\/(?!(index|module|records)\.ts)/,
 };
-const NOTES_FILES =
-  /^\/assets\/(notes|notes-([a-z]{2}|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice)-[\w-]{8}\.(js|css)$/;
-
 /** The sheet of a word, the list My words, and what keeps both. The engine that reads a dictionary is a file of its own. */
 const LOOKUP = {
   name: "lookup",
@@ -210,23 +200,6 @@ const OWN_PAGES = [
   keepLater({ name: "own-fonts", files: /^\/assets\/add-fonts-/ }),
 ];
 
-/** Keeps what few readers open apart from the first visit: the screen About, the steps to install the app, the licences. */
-function keepSmallPrintLater(): Plugin[] {
-  const licences = keepLater({
-    name: "licences",
-    files: /^\/(third-party-licenses\.txt|assets\/licences-screen-)/,
-  });
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.about")))) return [licences];
-  const files = /^\/assets\/(about|about-screen|versions|install-sheet)-[\w-]{8}\.(js|css)$/;
-  return [licences, keepLater({ name: "about", files })];
-}
-
-/** Keeps all that only a listener needs apart from the first visit. It comes with the first recording. */
-function keepRecordingsLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.player")))) return [];
-  return [keepLater({ name: "recordings", files: RECORDING_FILES })];
-}
-
 /** What earns a reward. Everybody keeps it: a session without a connection earns as well. */
 const EARNING = {
   name: "earning",
@@ -240,52 +213,6 @@ const CABINET = {
   includeDependenciesRecursively: false,
   test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
 };
-
-/** Keeps the notes apart from the first visit: nobody makes one before a book is open. */
-function keepNotesLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.notes")))) return [];
-  return [keepLater({ name: "notes", files: NOTES_FILES, isForEverybody: true })];
-}
-
-/** Keeps the dictionary apart from the first visit, for the same reason. What it reads is no file of the app (app/build/offline.ts). */
-function keepLookupLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.lookup")))) return [];
-  const files =
-    /^\/assets\/(lookup|lookup-[a-z]{2}|word-action|word-sheet|words-list|dictionary-reader)-[\w-]{8}\.(js|css)$/;
-  return [keepLater({ name: "lookup", files, isForEverybody: true })];
-}
-
-/** Keeps the backup apart from the first visit. Everybody gets it then: whoever moves to another phone may have no connection. */
-function keepBackupLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.backup")))) return [];
-  const files =
-    /^\/assets\/(backup|backup-(file|sheet|[a-z]{2})|restore-sheet|carry)-[\w-]{8}\.(js|css)$/;
-  return [keepLater({ name: "backup", files, isForEverybody: true })];
-}
-
-/** Keeps the search apart from the first visit, for the same reason. */
-function keepSearchLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.search")))) return [];
-  const files = /^\/assets\/(search|open-searches|search-sheet)-[\w-]{8}\.(js|css)$/;
-  return [keepLater({ name: "search", files, isForEverybody: true })];
-}
-
-/** Keeps the voice apart from the first visit, for the same reason. */
-function keepReadaloudLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.readaloud")))) return [];
-  // "web" and "android" are the bodies of the voice, which the composition roots load late.
-  const files =
-    /^\/assets\/(web|android|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{8}\.(js|css)$/;
-  return [keepLater({ name: "readaloud", files, isForEverybody: true })];
-}
-
-/** Keeps the cabinet with its emblems from its first opening on. */
-function keepRewardsLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
-  const files =
-    /^\/assets\/(cabinet|cabinet-[a-z]{2}|emblems-[a-z]{2}|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/;
-  return [keepLater({ name: "rewards", files })];
-}
 
 export default defineConfig({
   mode: "web",
@@ -352,6 +279,13 @@ export default defineConfig({
       files: /^\/assets\/(open-(pages|fixed)|fixed|swipe)-/,
       isForEverybody: true,
     }),
+    // What puts a book on the shelf, and what the shelf says then. The first one can be added without a connection.
+    keepLater({
+      name: "import",
+      files:
+        /^\/assets\/(import|import-in-turn|left-arrivals|put-on-shelf|import-answers)-[\w-]{8}\.(js|css)$/,
+      isForEverybody: true,
+    }),
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({
       name: "book-sheet",
@@ -366,18 +300,13 @@ export default defineConfig({
     keepLater({ name: "settings", files: SETTINGS_FILES, isForEverybody: true }),
     // Whoever opens a first book of such a kind gets its engine then, and keeps it.
     ...FORMAT_PARTS.map(({ name, files }) => keepLater({ name, files })),
-    ...keepNotesLater(),
-    ...keepLookupLater(),
-    ...keepBackupLater(),
-    ...keepSearchLater(),
-    ...keepReadaloudLater(),
-    ...keepHedgehogLater(),
-    ...keepBringingLater(),
-    ...keepSmallPrintLater(),
+    ...keepFeaturesLater(),
+    keepLater({
+      name: "licences",
+      files: /^\/(third-party-licenses\.txt|assets\/licences-screen-)/,
+    }),
     ...READING_FONTS,
     ...OWN_PAGES,
-    ...keepRecordingsLater(),
-    ...keepRewardsLater(),
     addServiceWorker([...DORMANT].map((id) => join(REPOSITORY, moduleFolder(id)))),
   ],
 });

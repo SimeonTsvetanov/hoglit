@@ -211,7 +211,7 @@ fetches more of it than its manifest: `app/build/sleeping-parts.ts` leaves out o
 load. Measured with `engine.epub` on 2026-12-23: the kept files grew by 2 KB, and not by the 41 KB of its opener.
 
 **Kept when first used.** A **later part** is a group of files that is large or that few readers need, such as one reading
-font. One line among the plugins in `app/vite.config.ts` makes one, `keepLater({ name, files })`; its place in the list does
+font. One entry in `app/build/feature-parts.ts`, or a line among the plugins in `app/vite.config.ts`, makes one, `keepLater({ name, files })`; its place in the list does
 not matter. The first request for one of its files fetches them all, and the answer waits for that; so a part is what
 somebody uses at one time. The rules:
 

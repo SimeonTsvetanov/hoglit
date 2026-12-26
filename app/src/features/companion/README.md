@@ -25,7 +25,7 @@ Free. Switch: release. When it is off, the reader notices: no hedgehog anywhere;
 - **Another number on the screen:** a line in `shown-numbers.ts`, its label in both files of `words/`. The number itself comes
   from `core.metrics`; one that is 0, or repeats the one before it, is left out.
 - **A drawing of an age:** its file in `pictures/`, drawn on the same sheet as the others, and its line in `drawing.ts`. It has to
-  fit the pattern of the part "hedgehog" in `app/build/hedgehog-parts.ts`; the young one comes with the shelf.
+  fit the pattern of the part "hedgehog" in `app/build/feature-parts.ts`; the young one comes with the shelf.
 - **Where the hedgehog sits:** `ui/hedgehog-scene.css`. The wave covers only the hull; words stand above the box or below the wave.
 - **The day, its goal and the mood:** `today.ts`; the rule itself is `moodOf` of `core.companion`. The goal is chosen in Settings
   (`ui/goal-section.tsx`). **A mood:** its three drawings in `pictures/` (rolled up two are enough), their lines in `drawing.ts`, its words in `ui/day-bar.tsx`.

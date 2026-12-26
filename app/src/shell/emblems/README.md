@@ -27,7 +27,7 @@ None: without its screens nobody loads it.
 **A new reward:** its row in `core.rewards`, a symbol `reward-<code>` of 64 by 64 in `emblems.svg`, and its name
 under its code in both files of `names/`. **Something new to count:** its sentence in `how-earned.ts` and in `names/`: a time, a number,
 or something that happens once. A test names what is missing. All of it loads with the cabinet: the part "rewards" in
-`app/vite.config.ts`.
+`app/build/feature-parts.ts`.
 
 ## How to remove it
 Together with `feature.rewards`, and with the rewards in the room: `thing-codes.ts` of `feature.companion`.

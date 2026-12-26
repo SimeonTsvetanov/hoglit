@@ -25,7 +25,7 @@ Free. Switch: release. When it is off, the reader notices: no rewards; the hedge
 - **Something new to count:** its sentence in `shell.emblems`.
 - **Gentle rules:** nothing is lost by a day without a book, no reward asks for days in a row except a whole week or month, and none is
   shown as missed. What is not earned yet is a grey shape with its name.
-- The cabinet and the emblems are loaded when it is first opened: the part "rewards" in `app/vite.config.ts`.
+- The cabinet and the emblems are loaded when it is first opened: the part "rewards" in `app/build/feature-parts.ts`.
 
 ## How to remove it
 Delete this folder and its two lines in `app/src/modules.ts`. What else goes, and what stays: `docs/STACK.md`, "The
