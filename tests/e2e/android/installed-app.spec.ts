@@ -127,7 +127,7 @@ async function tellState(device: AndroidDevice, name: string): Promise<void> {
 /** Taps what the phone itself shows, such as a window of the system, by its words. No page knows of it. */
 async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
   const place = new RegExp(
-    `text="${words}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`,
+    `(?:text|content-desc)="${words}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`,
     "i",
   );
   const file = "/sdcard/window.xml";
@@ -264,6 +264,9 @@ test("a recording is chosen in the file window of the phone", async () => {
     .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
     .not.toContain(APP);
   await takePicture(device, "11-file-window");
+  // It opens with what is new on the phone, and Android lists no sound there.
+  await tapOnPhone(device, "Show roots");
+  await tapOnPhone(device, "Downloads");
   await tapOnPhone(device, name.replace(".", "\\."));
   await expect(shelfOf(page).getByRole("button", { name: "The Tide", exact: true })).toBeVisible();
   await device.close();
