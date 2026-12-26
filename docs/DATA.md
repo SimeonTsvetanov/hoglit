@@ -30,6 +30,24 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `isOnShelf` | always | `{"type":"boolean"}` |
 | `isFinished` | always | `{"type":"boolean"}` |
 
+## `bookListChoice`
+
+`BOOK_LIST_CHOICE` of `core.sync`, version 29 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `isKept` | always | `{"type":"boolean"}` |
+| `at` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `text` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+
+## `bookNumber`
+
+`BOOK_NUMBER` of `core.sessions`, version 29 · a fact: every one is kept, none is changed
+
+| Field | Present | Form |
+|---|---|---|
+| `standsFor` | always | `{"type":"string","minLength":1}` |
+
 ## `companionName`
 
 `COMPANION_NAME` of `core.companion`, version 13 · a record: only the latest state is kept

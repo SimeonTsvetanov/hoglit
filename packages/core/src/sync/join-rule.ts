@@ -1,5 +1,6 @@
 // The form of a rule: what becomes of one record when another version of it comes from somewhere else.
 import type { FactKind, RecordKind, Stored } from "../contracts/index.ts";
+import type { NameOfBook } from "../sessions/index.ts";
 
 /** Two versions of one record meet. */
 export interface Meeting<Fields> {
@@ -29,4 +30,9 @@ export interface JoinRule<Fields> {
   readonly join: Join<Fields>;
   /** Takes out what never leaves the device, such as the words of a book. Everything leaves it when there is no such function. */
   readonly strip?: ((record: Stored<Fields>) => Stored<Fields>) | undefined;
+  /** Puts another name for every book into a record that names one. On the way to the server that is a random number. */
+  readonly renameBooks?:
+    ((record: Stored<Fields>, nameOf: NameOfBook) => Stored<Fields>) | undefined;
+  /** It tells which books somebody has, so the server keeps it only for a reader who has said yes: `BOOK_LIST_CHOICE`. */
+  readonly isBookList?: true | undefined;
 }

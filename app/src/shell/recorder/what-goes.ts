@@ -17,7 +17,7 @@ import {
   READING_SETTINGS,
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
-import { FACT, OPEN_SESSION, type RecordedEvent, SESSION } from "@app/core/sessions";
+import { BOOK_NUMBER, FACT, OPEN_SESSION, type RecordedEvent, SESSION } from "@app/core/sessions";
 import type { ErasedRecords, Erasure, StorageView, RecordList } from "@app/platform/storage";
 
 /**
@@ -44,6 +44,8 @@ export function chooseWhatGoes({ list }: StorageView): Erasure<EarlierGrowth> {
         records: facts.records.filter(({ what }) => !STAYING_FACTS.has(what)),
       }),
     },
+    // A book has one only when something about it went to the server.
+    { kind: BOOK_NUMBER, ids: idsOf(list(BOOK_NUMBER)) },
     ...chooseTakenBooks({ list }),
   ];
   // The damaged one is not in the list. Its growth is lost already, and that must not keep the history.

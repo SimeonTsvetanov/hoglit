@@ -20,8 +20,8 @@ Nothing: the event bus does not reach the server.
 
 ## Data it owns
 The tables `profile_record` (account, kind, id, the record, the number of its last change; `null` for one that was deleted)
-`profile_sent` and `deleted_reader` (read there what to do before the database is set back), in `edge/migrations/`. Only the kinds in `kept-kinds.ts` get in. Never a real name, an email, a
-password or a book file (P12).
+`profile_sent` and `deleted_reader` (read there what to do before the database is set back), in `edge/migrations/`. Only the kinds in
+`kept-kinds.ts` get in. Never a real name, an email, a password or a book file (P12); a book is a random number, and the list of books is there only while `bookListChoice` says yes.
 
 ## Switches
 Free. Build: without its line in `edge/src/routes/list.ts` the server has no such address. The reader then notices that

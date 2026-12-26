@@ -28,6 +28,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const LEFT_BEHIND: Readonly<Record<string, string>> = {
   openSession: "a session that is going on; it is counted on its own device",
   arrival: "a file on its way to the shelf of this device",
+  bookListChoice: "a consent holds for the profile in which it was given",
   persistenceRequest: "what this browser has answered",
   unshownBook: "what this browser could not show",
 };

@@ -17,7 +17,7 @@ import {
 import { PLACE } from "@app/core/locator";
 import { DICTIONARY, SAVED_WORD } from "@app/core/lookup";
 import { NOTE } from "@app/core/notes";
-import { JOIN_RULES, type JoinRule, NOTHING_EARLIER } from "@app/core/sync";
+import { BOOK_LIST_CHOICE, JOIN_RULES, type JoinRule, NOTHING_EARLIER } from "@app/core/sync";
 import { type IncomingRecords, incoming } from "@app/platform/storage";
 import { FIRST_RUN, HINT } from "../../shell/layers/index.ts";
 import { LOOK } from "../../shell/look/index.ts";
@@ -90,7 +90,10 @@ function withCoverOnly(edition: Stored<object>, there: ReadonlySet<string>): Sto
     : Object.assign({ ...edition }, { cover: undefined });
 }
 
-const JOINED: readonly CarriedKind[] = JOIN_RULES.map((rule) => {
+/** A consent holds for the profile in which it was given, so no file brings one along. */
+const JOINED_RULES = JOIN_RULES.filter(({ kind }) => kind.name !== BOOK_LIST_CHOICE.name);
+
+const JOINED: readonly CarriedKind[] = JOINED_RULES.map((rule) => {
   const carried = carryJoined(rule);
   if (rule.kind.name !== EARLIER_GROWTH.name) return carried;
   // A backup from before a deletion brings the sessions back, so the sum is joined anew also when the backup has none.

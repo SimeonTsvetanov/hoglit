@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
 import { REWARD } from "@app/core/rewards";
-import { SESSION } from "@app/core/sessions";
+import { BOOK, EDITION } from "@app/core/library";
+import { BOOK_NUMBER, SESSION } from "@app/core/sessions";
+import { BOOK_LIST_CHOICE, BOOK_LIST_CHOICE_ID } from "@app/core/sync";
 import {
   type Exchanged,
   MOST_BYTES_SENT,
@@ -26,6 +28,50 @@ const named = (name: string): SentRecord => ({
   record: { id: COMPANION_NAME_ID, version: COMPANION_NAME.version, name },
 });
 
+/** What stands for a book on the server, and the fingerprint that never goes there without consent. */
+const NUMBER = "n-3b2f7c1e-0f5a-4a57-9a39-0a9c1a2f6b11";
+const FINGERPRINT = "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710";
+
+/** The answer of the reader to the question whether we may keep the list of books. */
+const choice = (isKept: boolean): SentRecord => ({
+  kind: BOOK_LIST_CHOICE.name,
+  id: BOOK_LIST_CHOICE_ID,
+  record: { id: BOOK_LIST_CHOICE_ID, version: BOOK_LIST_CHOICE.version, isKept, at: 1, text: 1 },
+});
+
+/** All that the list has about one book. */
+const bookList: readonly SentRecord[] = [
+  {
+    kind: BOOK.name,
+    id: FINGERPRINT,
+    record: {
+      id: FINGERPRINT,
+      version: BOOK.version,
+      title: "Под игото",
+      authors: ["Иван Вазов"],
+      addedAt: 1,
+      isOnShelf: true,
+      isFinished: false,
+    },
+  },
+  {
+    kind: EDITION.name,
+    id: FINGERPRINT,
+    record: {
+      id: FINGERPRINT,
+      version: EDITION.version,
+      bookId: FINGERPRINT,
+      medium: "text",
+      format: "epub",
+    },
+  },
+  {
+    kind: BOOK_NUMBER.name,
+    id: NUMBER,
+    record: { id: NUMBER, version: BOOK_NUMBER.version, standsFor: FINGERPRINT },
+  },
+];
+
 const reward = (id: string): SentRecord => ({
   kind: REWARD.name,
   id,
@@ -40,7 +86,7 @@ function session(changes: Readonly<Record<string, unknown>> = {}): SentRecord {
   const record = {
     id: "s1",
     version: SESSION.version,
-    editionId: "e1",
+    editionId: NUMBER,
     mode: "read",
     startedAt: now - HOUR,
     endedAt: now,
@@ -158,6 +204,47 @@ describe("two phones of one reader", () => {
   });
 });
 
+describe("the list of books", () => {
+  it("is not kept before the reader has said yes", async () => {
+    const ana = phoneOf("ana", startTestServer());
+    await ana.exchange(0, [...bookList, named("Бодли")]);
+    expect(await ana.readAll()).toEqual([named("Бодли")]);
+  });
+
+  it("comes in with the yes itself, in whatever order they are sent", async () => {
+    const server = startTestServer();
+    const ana = phoneOf("ana", server);
+    await ana.exchange(0, [...bookList, choice(true)]);
+    const kept = await phoneOf("ana", server).readAll();
+    expect(kept).toHaveLength(4);
+    expect(kept).toEqual(expect.arrayContaining([choice(true), ...bookList]));
+  });
+
+  it("is gone with the no, and no other phone takes its books off the shelf", async () => {
+    const server = startTestServer();
+    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
+    const { upTo } = await poco.exchange(0, [choice(true), ...bookList, session()]);
+    const seen = await tablet.exchange(0);
+    await poco.exchange(upTo, [choice(false)]);
+    expect((await tablet.exchange(seen.upTo)).records).toEqual([choice(false)]);
+    expect((await tablet.readAll()).map(({ kind }) => kind)).toEqual([
+      BOOK_LIST_CHOICE.name,
+      SESSION.name,
+    ]);
+    const stored = JSON.stringify(server.database.run("SELECT * FROM profile_record"));
+    expect(stored).not.toMatch(/Под игото|Вазов|c83f5bf7/);
+  });
+
+  it("does not come back from a phone that has not yet heard of the no", async () => {
+    const server = startTestServer();
+    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
+    const { upTo } = await poco.exchange(0, [choice(true)]);
+    await poco.exchange(upTo, [choice(false)]);
+    await tablet.exchange(upTo, [...bookList, choice(true)]);
+    expect(await tablet.readAll()).toEqual([choice(false)]);
+  });
+});
+
 describe("a reader who asks for everything or for nothing more", () => {
   it("sees with the first part what is held beside the records", async () => {
     const server = startTestServer();
@@ -217,6 +304,10 @@ describe("a record that the server does not keep", () => {
     { what: "a damaged one", sent: { ...named("Бодли"), record: { ...Object(record), name: 5 } } },
     { what: "one under another id", sent: { ...named("Бодли"), id: "other" } },
     { what: "no record at all", sent: { ...named("Бодли"), record: "text" } },
+    {
+      what: "a session with the fingerprint of the file",
+      sent: session({ editionId: FINGERPRINT }),
+    },
     { what: "a day in the future", sent: session({ endedAt: Date.now() + 25 * HOUR }) },
     { what: "more than a day in one session", sent: session({ activeSeconds: 86_401 }) },
     { what: "a session that ends before it begins", sent: session({ endedAt: 1 }) },

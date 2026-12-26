@@ -51,7 +51,9 @@
     "027-reading-voice.json": "d0b8a5fdea41602698eeafe3c9450285e1d5160b3539b77e350f6cd21273a823",
     "027-reading-voice.ts": "9105457860f94fa9e9d915ac9af8f9c0c530d01a38b334e81869694cb46016c8",
     "028-dictionaries-and-words.json": "dd53dcd005c4b89bd6ec315c464d721b26724856bb5e8149bbb3bdf37255525d",
-    "028-dictionaries-and-words.ts": "6d36bd9b989ea8b3741c68fc1ee454d64d61dc20abadc195fa6bb5c11cc67a60"
+    "028-dictionaries-and-words.ts": "6d36bd9b989ea8b3741c68fc1ee454d64d61dc20abadc195fa6bb5c11cc67a60",
+    "029-profile-books.json": "ae19433f6afafdd8539f0b885bbc5a293aa7839d4dec86bfadf15c58699dd2e6",
+    "029-profile-books.ts": "b634042e71ff1dad857d0b092af857de61ac053d4a3dd8c02abd61d4e4d1c43e"
   },
   "waitForFirstBook": []
 }

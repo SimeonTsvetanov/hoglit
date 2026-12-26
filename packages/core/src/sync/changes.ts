@@ -15,7 +15,12 @@ export interface Change {
 export interface HeldRecords {
   /** The name of the kind. */
   readonly kind: string;
-  /** In the form in which they go away: `strip` of their rule has been at work. */
+  /**
+   * The records are facts. One that both sides have is the same for ever, also when another device has sent it under a number of
+   * its own for the book: else two devices would correct each other without end.
+   */
+  readonly areFacts?: boolean | undefined;
+  /** In the form in which they go away: `strip` and `renameBooks` of their rule have been at work. */
   readonly records: readonly StoredRecord[];
   /** The ids of those that nobody can read. They are here all the same, so nobody may take them for deleted. */
   readonly unread: readonly string[];
@@ -32,9 +37,12 @@ export function findChanges(held: readonly HeldRecords[], marks: Marks): readonl
       [...records.map(({ id }) => id), ...unread].map((id) => keyOfChange(kind, id)),
     ),
   );
-  const changed = held.flatMap(({ kind, records }) =>
+  const changed = held.flatMap(({ kind, records, areFacts }) =>
     records
-      .filter((record) => marks[keyOfChange(kind, record.id)] !== markOf(record))
+      .filter((record) => {
+        const mark = marks[keyOfChange(kind, record.id)];
+        return areFacts === true && mark !== GONE ? mark === undefined : mark !== markOf(record);
+      })
       .map((record) => ({ kind, id: record.id, record })),
   );
   const kinds = new Set(held.map(({ kind }) => kind));

@@ -30,6 +30,13 @@ describe("what is new on a device", () => {
     ]);
   });
 
+  it("is no fact that both sides have, whatever number the other one gave its book", () => {
+    const facts = held({ kind: "session", areFacts: true, records: [record("a")] });
+    expect(findChanges([facts], { "session:a": "another" })).toEqual([]);
+    expect(findChanges([facts], { "session:a": GONE })).toHaveLength(1);
+    expect(findChanges([facts], {})).toHaveLength(1);
+  });
+
   it("is that a record was deleted, once", () => {
     expect(findChanges([held()], { "book:a:b": "1" })).toEqual([
       { kind: "book", id: "a:b", record: null },

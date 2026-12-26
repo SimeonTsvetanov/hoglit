@@ -1,0 +1,10 @@
+{
+  "bookNumber": [
+    {
+      "id": "n-3b2f7c1e-0f5a-4a57-9a39-0a9c1a2f6b11",
+      "version": 29,
+      "standsFor": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"
+    }
+  ],
+  "bookListChoice": [{ "id": "app", "version": 29, "isKept": true, "at": 1798243200000, "text": 1 }]
+}

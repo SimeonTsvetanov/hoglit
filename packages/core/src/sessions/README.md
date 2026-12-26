@@ -15,13 +15,15 @@ arrives as an argument. It stores nothing and does not know what a level or a st
   `measureBook`: those of the whole book; `lengthsOf`: those of each chapter, or a page for each in a book without a letter. `localTimeOf`: the reader's day at a moment. `endsChapter`, `hasChapters`: the chapters as the contents name them;
   `findEntryAt`, `measureEntries`: in which entry a place lies, and how many words each has.
 - `RECORDED_EVENTS`, `factOf`: which events are kept, and the fact that one becomes.
+- `BOOK_NUMBER`, `BookNumber`, `bookNumberFrom`, `isBookNumber`: the random number of a book on the server. `renameInSession`, `renameInFact`
+  put it in (`NameOfBook`); `withKnownBooks` gives reading of another device its books back.
 - `SESSION`, `OPEN_SESSION`, `FACT`: the kinds. `Session` itself is in `core.contracts`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kinds `session`, `openSession` and `fact`
+The kinds `session`, `openSession`, `fact` and `bookNumber`
 ([every field and why](../../../../docs/adr/001-what-a-reader-keeps.md)).
 
 ## Switches

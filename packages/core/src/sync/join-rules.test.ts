@@ -5,7 +5,7 @@ import { EARLIER_GROWTH, NO_GROWTH, OUTFIT, ROOM_THING } from "../companion/inde
 import { BOOK, EDITION } from "../library/index.ts";
 import { SESSION } from "../sessions/index.ts";
 import { REWARD } from "../rewards/index.ts";
-import { JOIN_RULES, type Meeting, NOTHING_EARLIER } from "./index.ts";
+import { BOOK_LIST_CHOICE, JOIN_RULES, type Meeting, NOTHING_EARLIER } from "./index.ts";
 
 interface AnyRecord {
   readonly id: string;
@@ -137,6 +137,26 @@ describe("what was seen", () => {
     [OUTFIT.name, { seen: 7, head: "hat" }, { seen: 3 }, { seen: 7 }],
   ])("stays seen: %s", (kind, here, coming, stays) => {
     expect(join(kind, { here, coming, isChanged: true })).toMatchObject(stays);
+  });
+});
+
+describe("the consent to keep the list of books", () => {
+  const [yes, no] = [
+    { isKept: true, at: 2, text: 1 },
+    { isKept: false, at: 1, text: 1 },
+  ];
+
+  it.each([
+    ["a no here", no, yes],
+    ["a no from another device", yes, no],
+  ])("is gone after %s, also when the yes is later", (_, here, coming) => {
+    expect(join(BOOK_LIST_CHOICE.name, { here, coming, isChanged: true })).toMatchObject(no);
+  });
+
+  it("comes along when only the other device has changed it", () => {
+    expect(join(BOOK_LIST_CHOICE.name, { here: no, coming: yes, isChanged: false })).toMatchObject(
+      yes,
+    );
   });
 });
 

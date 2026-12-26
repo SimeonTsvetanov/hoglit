@@ -26,8 +26,9 @@ import type {
 } from "../contracts/index.ts";
 import { BOOK, EDITION } from "../library/index.ts";
 import { REWARD } from "../rewards/index.ts";
-import { FACT, SESSION } from "../sessions/index.ts";
+import { BOOK_NUMBER, FACT, renameInFact, renameInSession, SESSION } from "../sessions/index.ts";
 import type { JoinRule } from "./join-rule.ts";
+import { BOOK_LIST_CHOICE } from "./records.ts";
 
 /** What both sides may have changed: `both` is asked only then. */
 const joined = <Fields>(
@@ -55,6 +56,7 @@ const withoutWords = (place: Locator): Locator => ({ ...place, around: { before:
 
 const SESSIONS: JoinRule<Session> = {
   ...facts(SESSION),
+  renameBooks: renameInSession,
   strip: (session) => ({
     ...session,
     from: withoutWords(session.from),
@@ -141,10 +143,11 @@ function anyRule<Fields>(rule: JoinRule<Fields>): JoinRule<object> {
  */
 export const JOIN_RULES: readonly JoinRule<object>[] = [
   anyRule(SESSIONS),
-  anyRule(facts(FACT)),
+  anyRule({ ...facts(FACT), renameBooks: renameInFact }),
   anyRule(GROWTH),
-  anyRule(BOOKS),
-  anyRule(EDITIONS),
+  anyRule({ ...BOOKS, isBookList: true }),
+  anyRule({ ...EDITIONS, isBookList: true }),
+  anyRule({ ...facts(BOOK_NUMBER), isBookList: true }),
   anyRule(joined(REWARD, (here, coming) => ({ isSeen: here.isSeen || coming.isSeen }))),
   anyRule(joined(OPENED_FINDS, (here, coming) => ({ count: Math.max(here.count, coming.count) }))),
   anyRule(
@@ -153,4 +156,6 @@ export const JOIN_RULES: readonly JoinRule<object>[] = [
   anyRule(ROOM),
   anyRule(chosen(COMPANION_NAME)),
   anyRule(chosen(DAILY_GOAL)),
+  // A yes on one device never undoes the no of another.
+  anyRule(joined(BOOK_LIST_CHOICE, (here, coming) => (here.isKept ? coming : here))),
 ];

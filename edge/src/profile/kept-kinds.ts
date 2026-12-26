@@ -1,12 +1,17 @@
 // What of a reader the server keeps: the kinds, and nothing that is not on this list. Places, highlights and notes join it
 // with Pro (docs/DECISIONS.md, P12). A book file, a cover or a key to an AI has no kind here, so none can be sent.
-import { SESSION } from "@app/core/sessions";
-import { JOIN_RULES } from "@app/core/sync";
+import { isBookNumber, SESSION } from "@app/core/sessions";
+import { booksNamedIn, JOIN_RULES } from "@app/core/sync";
 
 const DAY = 24 * 60 * 60 * 1000;
 const SECONDS_IN_A_DAY = 24 * 60 * 60;
 
 const RULES = new Map(JOIN_RULES.map((rule) => [rule.kind.name, rule]));
+
+/** The kinds that tell which books somebody has. The server keeps them only while the choice of the reader says yes. */
+export const BOOK_LIST_KINDS: readonly string[] = JOIN_RULES.filter(
+  ({ isBookList }) => isBookList === true,
+).map(({ kind }) => kind.name);
 
 /** A record on its way to the server, or the word that it is gone. */
 export interface SentRecord {
@@ -27,11 +32,13 @@ export interface SentRecord {
  * @param now - Milliseconds since 1970.
  */
 export function isKept({ kind: name, id, record }: SentRecord, now: number): boolean {
-  const kind = RULES.get(name)?.kind;
-  if (kind === undefined) return false;
+  const rule = RULES.get(name);
+  if (rule === undefined) return false;
   if (record === null) return true;
-  const checked = kind.check(record);
+  const checked = rule.kind.check(record);
   if (!checked.ok || idOf(record) !== id) return false;
+  // The id of a book comes from the bytes of its file and would tell which one it is. An app sends a random number for it.
+  if (!booksNamedIn(rule, checked.value).every(isBookNumber)) return false;
   if (name !== SESSION.name) return true;
   const session = SESSION.check(record);
   return session.ok && isPossible(session.value, now);

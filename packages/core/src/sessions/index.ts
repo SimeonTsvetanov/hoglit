@@ -1,4 +1,13 @@
 // The door of core.sessions, imported as "@app/core/sessions". What others may use is named here, one by one.
+export {
+  BOOK_NUMBER,
+  bookNumberFrom,
+  isBookNumber,
+  renameInFact,
+  renameInSession,
+  withKnownBooks,
+} from "./book-numbers.ts";
+export type { BookNumber, NameOfBook } from "./book-numbers.ts";
 export { endsChapter, hasChapters } from "./chapters.ts";
 export { findEntryAt, measureEntries } from "./entries.ts";
 export { continueSession, endSession } from "./continue-session.ts";

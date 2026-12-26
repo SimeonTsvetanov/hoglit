@@ -45,6 +45,10 @@ export const PRIVACY_EN: PrivacyTexts = {
       "The reading or listening that is going on now: the same as below, saved every 30 seconds until you close the book.",
     session:
       "Each time you read or listen: which book, from where to where, when and in which time zone, how long you did and how long the book only lay open, how many words, how much of the recording and how fast, and with which version of the app.",
+    bookNumber:
+      "A random number for each book that you have read, if you are signed in. Sign-in is not in the app yet, so there is none.",
+    bookListChoice:
+      "Whether the list of your books may be kept in your profile, and when you said so. Profiles are not in the app yet, so there is no answer.",
     earlierGrowth:
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date. Beside them the random codes of the deleted entries, so that an older backup does not count them twice.",
     companionName: "The name that you have given the hedgehog.",

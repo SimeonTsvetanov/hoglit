@@ -24,7 +24,8 @@ import {
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { REWARD } from "@app/core/rewards";
-import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
+import { BOOK_NUMBER, FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
+import { BOOK_LIST_CHOICE } from "@app/core/sync";
 import { describe, expect, it } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
 import { UNSHOWN_BOOK } from "../src/features/reader/index.ts";
@@ -59,12 +60,12 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists twenty-six states and two facts, the session and the fact", () => {
+  it("lists twenty-seven states and three facts", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Twenty-eight kinds: twenty-six states and two facts.");
-    expect(keptAs).toHaveLength(28);
-    expect(facts).toEqual(["session", "fact"]);
+    expect(page).toContain("Thirty kinds: twenty-seven states and three facts.");
+    expect(keptAs).toHaveLength(30);
+    expect(facts).toEqual(["session", "fact", "bookNumber"]);
   });
 
   it("says only of kinds in that list what stays when something is deleted", () => {
@@ -121,6 +122,8 @@ const CHECKED_KINDS = [
   READING_VOICE,
   OWN_FONT,
   OWN_PAGE_COLOURS,
+  BOOK_NUMBER,
+  BOOK_LIST_CHOICE,
 ];
 
 type Fields = Readonly<Record<string, unknown>>;
