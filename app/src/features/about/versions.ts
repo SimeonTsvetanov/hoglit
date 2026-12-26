@@ -11,12 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Documents open: DOCX, ODT and RTF, with their headings, notes, lists, tables and pictures.",
-      "Letters and colours are yours and not those of the document, and one without headings gets its chapters by their titles.",
+      "Your hedgehog brings the new book now: it pulls it in on a rope, step by step with the file, or catches it with a rod.",
+      "Go on reading meanwhile: a tap beside the picture makes it a small line, and the hedgehog on it brings the picture back.",
+      "An audiobook that is being added says how much of it is there.",
     ],
     bg: [
-      "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
-      "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
+      "Таралежът вече сам носи новата книга: дърпа я с въже, стъпка по стъпка според файла, или я лови с въдица.",
+      "През това време можеш да четеш: докосни встрани от картинката и тя става малка лента, а таралежът на нея я връща.",
+      "Докато се добавя аудиокнига, се вижда колко процента от нея са готови.",
     ],
   },
 };
@@ -24,6 +26,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.27",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Documents open: DOCX, ODT and RTF, with their headings, notes, lists, tables and pictures.",
+        "Letters and colours are yours and not those of the document, and one without headings gets its chapters by their titles.",
+      ],
+      bg: [
+        "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
+        "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
+      ],
+    },
+  },
   {
     number: "0.26",
     day: "2026-12-26",
@@ -249,42 +265,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "Наградите ти могат да висят в стаята. Отвори една, която си спечелил, и докосни „Закачи в стаята“.",
         "Медалът виси на стената или стои на рафта и си сменя мястото с това, което е там.",
         "В сандъка на стаята медалите и подаръците са на отделни редове.",
-      ],
-    },
-  },
-  {
-    number: "0.12",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "Pages turn from the side all the way through a book. After its first part they used to rise from below.",
-        "Every book you finish brings your hedgehog something to wear: 24 pieces, from a red scarf to a crown.",
-        "The wardrobe is under the bed in its room. A tap dresses it at once, and it wears the same on the boat and in the menu.",
-        "You see which book brings what, so there is always something to look forward to.",
-        "The jar with the finds stands where it is always in sight, also on a small phone.",
-      ],
-      bg: [
-        "Страниците се прелистват настрани в цялата книга. След първата ѝ част изскачаха отдолу.",
-        "Всяка дочетена книга носи на таралежа дреха: 24 са, от червен шал до корона.",
-        "Гардеробът е под леглото в стаята му. С едно докосване я облича и я носи и на лодката, и в менюто.",
-        "Вижда се коя книга какво носи, така че винаги има какво да чакаш.",
-        "Бурканът с находките вече се вижда цял, и на малък телефон.",
-      ],
-    },
-  },
-  {
-    number: "0.11",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "With every step, a day with twenty minutes of reading, the boat brings a find from the sea. Tap the shell on the boat to see what it is.",
-        "42 finds to discover: from the beach, a rare one every seventh step, and every thirtieth a treasure out of a known book.",
-        "They gather in a jar in the room. What your steps so far have earned is already waiting.",
-      ],
-      bg: [
-        "С всяка стъпка, тоест ден с двадесет минути четене, лодката носи находка от морето. Докосни мидата на лодката, за да видиш каква е.",
-        "42 находки за откриване: от плажа, рядка на всяка седма стъпка, а на всяка тридесета – съкровище от позната книга.",
-        "Събират се в буркан в стаята. Спечеленото от стъпките ти досега вече чака.",
       ],
     },
   },

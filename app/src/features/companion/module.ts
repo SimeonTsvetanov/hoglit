@@ -7,7 +7,7 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, and the guests at its window",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book",
   needs: [
     "core.companion",
     "core.library",
@@ -20,6 +20,7 @@ export const featureCompanion = defineModule({
     "shell.import",
     "shell.layers",
     "shell.look",
+    "shell.motion",
     "shell.recorder",
     "shell.words",
   ],
@@ -44,6 +45,10 @@ export const featureCompanion = defineModule({
       import("./wardrobe/wardrobe-sheet.tsx").then((file) => file.WardrobeSheet),
     "sheet.guests": () => import("./guests/guest-book.tsx").then((file) => file.GuestBook),
     "sheet.finds": () => import("./finds/finds-sheet.tsx").then((file) => file.FindsSheet),
+    "alert.bringing": () =>
+      import("./bringing/bringing-window.tsx").then((file) => file.BringingWindow),
+    "shelf.bringing": () =>
+      import("./bringing/bringing-button.tsx").then((file) => file.BringingButton),
     "companion.room": () => import("./room/room-entry.ts").then((file) => file.loadRoom()),
   },
   settings: {

@@ -47,6 +47,10 @@
     }
   }
 
+  .library-adding-part {
+    font-variant-numeric: tabular-nums;
+  }
+
   .library-adding-bar {
     position: absolute;
     inset-inline: 0;
@@ -67,7 +71,7 @@
     &::-moz-progress-bar {
       background: var(--look-main);
     }
-    /* One book alone has no part that is done: a piece of the line goes to and fro as long as it comes. */
+    /* Nothing is done yet: a piece of the line goes to and fro. */
     &:indeterminate {
       background: linear-gradient(var(--look-main), var(--look-main)) 0 0 / 30% 100% no-repeat;
 

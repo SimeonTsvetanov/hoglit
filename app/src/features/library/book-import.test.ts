@@ -1,13 +1,14 @@
 import type { ModuleContext } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type ImportAnswer, importBooks } from "../../shell/import/index.ts";
+import { type ImportAnswer, importBooks, tellUnderWay } from "../../shell/import/index.ts";
 import { type BookImport, createBookImport, type ImportView } from "./book-import.ts";
 
 // The real one is tried beside its code and in tests/e2e/pages/shelf/. This one tells each file by its name.
 vi.mock(import("../../shell/import/index.ts"), async (importOriginal) => ({
   ...(await importOriginal()),
   importBooks: vi.fn(),
+  tellUnderWay: vi.fn(),
 }));
 
 const answerFor = ({ name }: GivenFile): ImportAnswer =>
@@ -21,7 +22,13 @@ beforeEach(() => {
       const answers: ImportAnswer[] = [];
       for (const [index, file] of files.entries()) {
         if (signal?.aborted) break;
-        onProgress?.({ name: file.name, number: index + 1, count: files.length });
+        onProgress?.({
+          name: file.name,
+          number: index + 1,
+          count: files.length,
+          part: index / files.length,
+          book: undefined,
+        });
         answers.push(await Promise.resolve(answerFor(file)));
         onSettled?.([file]);
       }
@@ -102,6 +109,26 @@ describe("the import of the shelf", () => {
     expect(seen.filter(({ state }) => state === "done")).toHaveLength(1);
   });
 
+  it("tells the hedgehog where the books are, and whether anybody has asked for them", async () => {
+    const { bookImport } = start();
+    const told = vi.mocked(tellUnderWay);
+    told.mockClear();
+    await bookImport.add({ ...picked(sea), isUnasked: true });
+    expect(told.mock.calls.map(([now]) => now)).toMatchObject([
+      { state: "coming", progress: undefined, isUnasked: true },
+      { state: "coming", progress: { name: "sea.epub" }, isUnasked: true },
+      { state: "over", addedCount: 1 },
+    ]);
+    told.mockClear();
+    await Promise.all([
+      bookImport.add({ ...picked(sea), isUnasked: true }),
+      bookImport.add(picked(land)),
+    ]);
+    expect(told).toHaveBeenCalledWith(expect.objectContaining({ isUnasked: false }));
+    bookImport.close();
+    expect(told).toHaveBeenLastCalledWith({ state: "none" });
+  });
+
   it("stops after the file that is under way, and says how many had none", async () => {
     const { bookImport, seen } = start();
     bookImport.subscribe(() => {
@@ -115,7 +142,7 @@ describe("the import of the shelf", () => {
     expect(done).toHaveBeenCalledOnce();
     expect(seen).toContainEqual({
       state: "running",
-      progress: { name: "sea.epub", number: 1, count: 3 },
+      progress: { name: "sea.epub", number: 1, count: 3, part: 0, book: undefined },
       isStopping: true,
     });
     expect(answersOf(bookImport.current())).toEqual(["sea.epub: added"]);
@@ -125,7 +152,7 @@ describe("the import of the shelf", () => {
   it("goes on saying that it stops, also when one more file is told after Stop", async () => {
     vi.mocked(importBooks).mockImplementation((_context, [file], { onProgress } = {}) => {
       bookImport.stop();
-      onProgress?.({ name: file?.name ?? "", number: 1, count: 1 });
+      onProgress?.({ name: file?.name ?? "", number: 1, count: 1, part: 0, book: undefined });
       return Promise.resolve([]);
     });
     const { bookImport, seen } = start();

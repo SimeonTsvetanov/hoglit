@@ -1,7 +1,14 @@
 // The files that the reader hands over, from the first to the last answer. It draws nothing and knows no component.
 import { createSubscribers, type ModuleContext } from "@app/core/contracts";
 import type { Delivery } from "@app/platform/files";
-import { type ImportAnswer, importBooks, type ImportProgress } from "../../shell/import/index.ts";
+import {
+  type ImportAnswer,
+  importBooks,
+  type ImportProgress,
+  tellUnderWay,
+  type UnderWay,
+} from "../../shell/import/index.ts";
+import { describeOutcome } from "./import-outcome.ts";
 
 /** What the reader sees of an import. */
 export type ImportView =
@@ -40,9 +47,19 @@ interface Batch {
   readonly answers: ImportAnswer[];
   readonly stopper: AbortController;
   givenCount: number;
+  /** Whether nobody has asked for any of it, so that nothing may stand in the way of the reader. */
+  isUnasked: boolean;
   /** How many calls of `importBooks` have not answered. The import itself lets one wait for the other. */
   runningCount: number;
 }
+
+const createBatch = (): Batch => ({
+  answers: [],
+  stopper: new AbortController(),
+  isUnasked: true, // until something comes that was asked for
+  givenCount: 0,
+  runningCount: 0,
+});
 
 /** Brings some files of a batch to the shelf. It never rejects. */
 async function importAll(
@@ -70,6 +87,15 @@ async function importAll(
   done?.();
 }
 
+/** Says of an import what others may draw, such as the hedgehog that pulls the book in. */
+function describeUnderWay(view: ImportView, batch: Batch | undefined): UnderWay {
+  if (view.state === "none") return view;
+  if (view.state === "done") {
+    return { state: "over", addedCount: describeOutcome(view).addedIds.length };
+  }
+  return { state: "coming", progress: view.progress, isUnasked: batch?.isUnasked === true };
+}
+
 /**
  * Creates it.
  *
@@ -83,12 +109,8 @@ export function createBookImport(context: ModuleContext): BookImport {
   });
   const show = (next: ImportView): void => {
     view = next;
+    tellUnderWay(describeUnderWay(next, batch));
     subscribers.callAll();
-  };
-
-  const begin = (): Batch => {
-    show({ state: "running", progress: undefined, isStopping: false });
-    return { answers: [], stopper: new AbortController(), givenCount: 0, runningCount: 0 };
   };
 
   return {
@@ -97,7 +119,10 @@ export function createBookImport(context: ModuleContext): BookImport {
     add: async (given) => {
       const { files, refused } = given;
       if (files.length + refused.length === 0) return; // because the reader has closed the file window
-      const joined = (batch ??= begin());
+      const isFirst = batch === undefined;
+      const joined = (batch ??= createBatch());
+      joined.isUnasked &&= given.isUnasked === true;
+      if (isFirst) show({ state: "running", progress: undefined, isStopping: false });
       joined.givenCount += files.length + refused.length;
       joined.answers.push(...refused.map((item) => ({ ...item, outcome: "refused" }) as const));
       joined.runningCount += 1;

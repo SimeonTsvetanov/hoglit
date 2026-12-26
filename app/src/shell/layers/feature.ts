@@ -133,6 +133,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "app.bar"?: LoadComponent;
   /** A quiet note above the buttons of the shelf. */
   readonly "shelf.news"?: LoadComponent;
+  /** Leads back to the hedgehog that brings the books, from the line that says that they are coming. */
+  readonly "shelf.bringing"?: LoadComponent;
   readonly "reader.opened"?: LoadPart<FollowBook>;
   /** What can be done with the text or the mark that the reader has in hand. It is drawn while there is one. */
   readonly "reader.selection"?: LoadComponent;

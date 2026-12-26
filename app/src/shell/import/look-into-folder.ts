@@ -13,7 +13,8 @@ export async function addNewFromFolder({ bodyOf }: ModuleContext): Promise<void>
   const files = bodyOf(filesPort);
   try {
     const found = await files.folder?.findNew();
-    if (found && found.files.length + found.refused.length > 0) files.handOver(found);
+    if (found === undefined || found.files.length + found.refused.length === 0) return;
+    files.handOver({ ...found, isUnasked: true });
   } catch (cause: unknown) {
     console.warn("The folder for books was not read. The next start tries again:", cause);
   }

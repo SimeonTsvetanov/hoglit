@@ -1,0 +1,20 @@
+/* The hedgehog on the line of an import (bringing-button.tsx). */
+@layer components {
+  .bringing-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--look-alt);
+    cursor: pointer;
+  }
+  .bringing-button-picture {
+    inline-size: 1.75rem;
+    block-size: auto;
+    overflow: visible;
+  }
+}

@@ -7,7 +7,9 @@ import { type NotedFile, noteFingerprint, noteRefusal, removeArrivals } from "./
 import type { ShelfAnswer } from "./put-on-shelf.ts";
 import { type BookInFile, readBook } from "./read-book.ts";
 import { shelveBook } from "./shelve-book.ts";
+import type { BookTeller } from "./tell-progress.ts";
 import { removeUnnamed } from "./unnamed-files.ts";
+import { watchReading } from "./watch-reading.ts";
 
 /**
  * Brings one file to the shelf and sends `book.added` when it is a new book. Only for who holds the shelf.
@@ -19,11 +21,23 @@ import { removeUnnamed } from "./unnamed-files.ts";
  * 5. The event is sent.
  * 6. The arrival is removed. That of a refused file says so and stays until the reader has the answer; one whose failure
  *    could not be taken back stays as it is, so that the next start can finish the book.
+ *
+ * @param teller - Hears what the book is, and how much of it is kept.
  */
-export async function importFile(context: ModuleContext, noted: NotedFile): Promise<ShelfAnswer> {
+export async function importFile(
+  context: ModuleContext,
+  noted: NotedFile,
+  teller?: Pick<BookTeller, "known" | "kept">,
+): Promise<ShelfAnswer> {
   const { file, arrivalId, written } = noted;
   const read = written.ok ? await readOrRefuse(context, file) : written;
-  const shelved: ShelfAnswer = read.ok ? await keepBook(context, noted, read.value) : read;
+  if (read.ok) {
+    const { description, cover } = read.value;
+    teller?.known({ title: description.title, cover });
+  }
+  const kept = teller?.kept;
+  const watched = kept ? { ...noted, file: watchReading(file, kept) } : noted;
+  const shelved: ShelfAnswer = read.ok ? await keepBook(context, watched, read.value) : read;
   if (shelved.ok) {
     await removeArrivals(context, [arrivalId]);
     return shelved;

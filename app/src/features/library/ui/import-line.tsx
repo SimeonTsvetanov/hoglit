@@ -1,7 +1,8 @@
 // The two short forms of an import: the slim line while books come, and the note when all of them are there.
 import type { ReactNode } from "react";
+import { SlotParts } from "../../../shell/layers/index.ts";
 import { Icon, IconButton } from "../../../shell/look/index.ts";
-import { fillText, useSayCount, useWords } from "../../../shell/words/index.ts";
+import { fillText, useSayCount, useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { ImportView } from "../book-import.ts";
 import { libraryWords } from "../words.ts";
 import "./import-line.css";
@@ -14,25 +15,32 @@ type AddingLineProps = Pick<
 /** Says which book is on its way, and lets the reader stop after it. */
 export function AddingLine({ progress, isStopping, onStop }: AddingLineProps): ReactNode {
   const say = useWords(libraryWords);
-  const { number, count } = progress ?? { number: 1, count: 1 };
+  const sayPercent = useSayPercent();
+  const { number, count, part } = progress ?? { number: 1, count: 1, part: 0 };
   const words =
     count === 1
       ? say("import.one")
       : fillText(say("import.progress"), { number: String(number), count: String(count) });
   return (
     <div className="library-adding">
+      <SlotParts slot="shelf.bringing" />
       <p>{isStopping ? say("import.stopping") : words}</p>
+      {/* Not for a voice: this line is told whenever it changes, and that would be all the time. */}
+      {part > 0 && (
+        <span className="library-adding-part" aria-hidden="true">
+          {sayPercent(part)}
+        </span>
+      )}
       <IconButton
         icon="close"
         label={say("import.stop")}
         aria-disabled={isStopping}
         onClick={onStop}
       />
-      {/* What is done, and not what is under way: the line is full only when it is true. */}
+      {/* Until something of it is there, nobody knows how long it takes. */}
       <progress
         className="library-adding-bar"
-        value={count === 1 ? undefined : number - 1}
-        max={count}
+        value={part === 0 ? undefined : part}
         aria-hidden="true"
       />
     </div>

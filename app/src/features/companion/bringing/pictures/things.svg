@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<g id="posts"><rect x="20" y="10" width="17" height="260" fill="#7A4428"/><rect x="20" y="10" width="6" height="260" fill="#93573A"/><rect x="112" y="10" width="17" height="260" fill="#7A4428"/><rect x="112" y="10" width="6" height="260" fill="#93573A"/><rect x="204" y="10" width="17" height="260" fill="#7A4428"/><rect x="204" y="10" width="6" height="260" fill="#93573A"/></g>
+<g id="dock"><rect x="-8" y="9" width="290" height="12" rx="4" fill="#6D3A22"/><rect x="-12" y="0" width="294" height="14" rx="6" fill="#B9764A"/><path d="M-8 2.5H282" stroke="#E7AB78" stroke-width="3" stroke-linecap="round"/><path d="M0 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M34 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M68 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M102 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M136 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M170 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M204 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M238 0v13" stroke="#6D3A22" stroke-width="2.5"/><path d="M272 0v13" stroke="#6D3A22" stroke-width="2.5"/></g>
+<g id="bollard"><rect x="-11" y="-108" width="22" height="112" rx="6" fill="#8B4F31"/><rect x="-11" y="-108" width="8" height="112" rx="4" fill="#AA6A45"/><ellipse cy="-107" rx="16" ry="6" fill="#C98455"/></g>
+<g id="raft"><rect x="-62" y="-14" width="124" height="17" rx="8" fill="#A86240"/><rect x="-62" y="-14" width="124" height="7" rx="3.5" fill="#D08A5A"/><path d="M-34-14V3M34-14V3" stroke="#F3D3A4" stroke-width="6"/><circle cx="59" cy="-7" r="6.5" fill="none" stroke="#5E2C1C" stroke-width="4"/></g>
+<g id="float"><path d="M0-22V-10" stroke="#3A1428" stroke-width="3" stroke-linecap="round"/><path d="M-10 0A10 10 0 0 1 10 0Z" fill="#FF5A45"/><path d="M-10 0A10 10 0 0 0 10 0Z" fill="#FFF4E2"/></g>
+<g id="hook"><path d="M0-4V14Q0 26-10 24Q-17 22-15 14" fill="none" stroke="#FFF4E2" stroke-width="3.5" stroke-linecap="round"/><path d="M-3 0H9V34L3 27L-3 34Z" fill="#FF6A4D"/></g>
+<path id="fin" d="M0-12L-32-34Q-22 0-32 34L0 12Z" fill="#8A2A5C"/>
+<g id="swimmer"><path d="M-20-13Q-10-19 2-14Q14-19 24-13V13Q14 8 2 13Q-10 8-20 13Z" fill="currentColor"/><path d="M2-14V13" stroke="#8A2A5C" stroke-width="2"/></g>
+<path id="swimmer-tail" d="M0-3L-19-14Q-14 0-19 14L0 3Z" fill="currentColor"/>
+<path id="cloud" d="M0 0Q-2-16 16-16Q22-32 42-26Q58-36 68-18Q90-18 88 0Z" fill="currentColor"/>
+<path id="star" d="M0-14Q2-2 14 0Q2 2 0 14Q-2 2-14 0Q-2-2 0-14Z" fill="#FFD86B" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+<g id="surprise"><path d="M-5-34H5L3-10H-3Z" fill="#FF5A45"/><circle r="4.5" fill="#FF5A45"/></g>
+<g id="pages"><path d="M-37-6H45V-116H-37Z" fill="#FFF4E2"/><path d="M41-8V-114M37-8V-114" stroke="#D9B894" stroke-width="1.6"/></g>
+<path id="spine" d="M-46-119Q-46-124-41-124H-37V0H-41Q-46 0-46-5Z" fill="#3A1428" opacity=".22"/>
+</svg>

@@ -2,13 +2,13 @@
 
 ## What it is for
 The hedgehog in its boat, with its name and all that was read; its growth trail, a tap on the level away; and its room, where
-every thing stands for something real, the calendar for the month, the bookcase for the shelf, and where the reader puts the gifts of the levels and the rewards; the finds that the boat brings from the sea; its clothes, one with every finished book; and the guests at its window. It is the accent of the app: large
+every thing stands for something real, the calendar for the month, the bookcase for the shelf, and where the reader puts the gifts of the levels and the rewards; the finds that the boat brings from the sea; its clothes, one with every finished book; the guests at its window; and the window in which it brings a new book, with a rope or a rod. It is the accent of the app: large
 on the water of the shelf, whose title is its name, and on top of the menu, with its level and how much of the day's goal is read. In the first run it says hello and gets its
 name (`ui/first-hello.tsx`). All of it is worked out from what was recorded.
 
 ## Its door
 `app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room`, `companion.finds`,
-`sheet.finds`, `sheet.guests`, `sheet.wardrobe` and `main.growth`; for others `shelf.companion`, `menu.companion`, `stats.companion`, `first-run.name` and `first-run.picture`.
+`sheet.finds`, `sheet.guests`, `sheet.wardrobe`, `main.growth` and `alert.bringing`; for others `shelf.companion`, `shelf.bringing`, `menu.companion`, `stats.companion`, `first-run.name` and `first-run.picture`.
 
 ## Hears and sends
 Hears `session.ended`, `book.finished` and `reward.earned`: whatever is drawn reads anew. Sends `companion.renamed` when a name was kept, also
@@ -23,17 +23,17 @@ Free. Switch: release. When it is off, the reader notices: no hedgehog anywhere;
 
 ## How to extend it
 - **Another number on the screen:** a line in `shown-numbers.ts`, its label in both files of `words/`. The number itself comes
-  from `core.metrics`. A number that is 0, or repeats the one before it, is left out.
+  from `core.metrics`; one that is 0, or repeats the one before it, is left out.
 - **A drawing of an age:** its file in `pictures/`, drawn on the same sheet as the others, and its line in `drawing.ts`. It has to
   fit the pattern of the part "hedgehog" in `app/vite.config.ts`; the young one comes with the shelf.
-- **Where the hedgehog sits:** `ui/hedgehog-scene.css`. Its box has the measures of the drawing, and the wave of the water covers
-  only the hull. Words stand above the box or below the wave, never beside it.
+- **Where the hedgehog sits:** `ui/hedgehog-scene.css`. The wave covers only the hull; words stand above the box or below the wave.
 - **The day, its goal and the mood:** `today.ts`; the rule itself is `moodOf` of `core.companion`. The goal is chosen in Settings
   (`ui/goal-section.tsx`). **A mood:** its three drawings in `pictures/`, their lines in `drawing.ts`, its words in `ui/day-bar.tsx`.
 - **A thing in the room:** its place and its light in `room/places.ts`, its drawing in `room/pictures/`, its words in `room/ui/describe.tsx`, its
   button in `room/ui/spots.tsx`. **A gift:** its row in `core.companion`, its symbol in `room/pictures/room-gifts.svg`, its name in `room-words/` and
   `gift-names.ts`; a garland also in `room/pictures.ts`. **What can stand there:** `thing-codes.ts`, a gift or an earned reward. **A place for both:** `room/gift-places.ts`, `room/ui/place-names.ts` and the list of its wall or floor. **What a tap on it says:** `room/ui/spot-panel.tsx`; the way back from there: `room/near-place.ts`. **A book there leads somewhere else:** `room/ui/use-ways.ts`; a way without its screen shows no button.
 - **Finds:** `finds/collection.ts` says what is in the jar and what waits; the drawings are in `finds/finds.svg`, the names and books in `finds/words/`. **Clothes:** the row in `core.companion`, the drawing in `wardrobe/clothes.svg`, made for the head that `HEAD_OF` in `drawing.ts` moves, and the name in `wardrobe/words/` and `clothes-names.ts`. Whoever shows the hedgehog draws it with `ui/hedgehog.tsx`. **Guests:** `guests/`, the texts in `room-words/`; what is collected is shown with `ui/tile-grid.tsx`.
+- **How it brings a book:** `bringing/`. `rope-run.ts` and `fishing-run.ts` say how it goes on and draw nothing, `play-*.ts` move what `*-scene.tsx` has drawn, `choose-scene.ts` chooses. **A third scene:** those three files, its places in `stage.ts`, its words. **Other words:** `bringing/words/`, short ones. Its parts are cut out of the drawings of the ages; a test compares them.
 - **The growth trail:** `trail/trail-steps.ts` says what there is about each level, `trail-line.ts` how it winds. What the next level needs, in words: `next-step.ts`.
 
 ## How to remove it

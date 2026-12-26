@@ -52,15 +52,19 @@ describe("importBooks", () => {
     });
   });
 
-  it("tells which file is next, which of how many it is, and takes one after another", async () => {
+  it("tells which file is next, what it is and how much is kept, and takes one after another", async () => {
     const { context, calls } = startOn(createDevice());
     const heard: (ImportProgress & { readonly callsBefore: number })[] = [];
     await importBooks(context, [SEA, LETTER], {
       onProgress: (progress) => heard.push({ ...progress, callsBefore: calls.length }),
     });
+    const part = SEA.size / (SEA.size + LETTER.size);
+    const sea = { name: "sea.tale", number: 1, count: 2 };
     expect(heard).toEqual([
-      { name: "sea.tale", number: 1, count: 2, callsBefore: 2 },
-      { name: "letter.txt", number: 2, count: 2, callsBefore: 9 },
+      { ...sea, part: 0, book: undefined, callsBefore: 2 },
+      { ...sea, part: 0, book: { title: "The sea", cover: undefined }, callsBefore: 2 },
+      { ...sea, part, book: { title: "The sea", cover: undefined }, callsBefore: 3 },
+      { name: "letter.txt", number: 2, count: 2, part, book: undefined, callsBefore: 9 },
     ]);
   });
 
@@ -86,7 +90,9 @@ describe("importBooks", () => {
   it("lets a second import wait for the first one", async () => {
     const { context } = startOn(createDevice());
     const heard: string[] = [];
-    const onProgress = ({ name }: ImportProgress) => heard.push(name);
+    const onProgress = ({ name }: ImportProgress) => {
+      if (heard.at(-1) !== name) heard.push(name); // a book is told of several times
+    };
     const first = importBooks(context, [SEA], { onProgress }).then(() => heard.push("first done"));
     const again = giveTale("again.tale", { title: "The sea" });
     const second = importBooks(context, [again, LAND], { onProgress });

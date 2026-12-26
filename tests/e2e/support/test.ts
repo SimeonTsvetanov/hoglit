@@ -1,12 +1,28 @@
 // The `test` and `expect` of every browser test. Import them from here and not from Playwright.
-import { expect, test as base } from "@playwright/test";
+import { expect, type Page, test as base } from "@playwright/test";
 import { findException, isHarmless } from "./exceptions.ts";
+
+/** The window in which the hedgehog brings a book that takes a moment. How long that is depends on the computer. */
+export const BRINGING = '[data-screen="alert.bringing"] .bringing-card';
+
+/** Puts that window away as soon as it is in the way of a test, as a reader does who wants to go on. */
+const putBringingAway = (page: Page): Promise<void> =>
+  page.addLocatorHandler(page.locator(BRINGING), async (card) => {
+    // It can leave by itself in the same moment.
+    await card
+      .getByRole("button")
+      .click({ timeout: 1000 })
+      .catch(() => undefined);
+  });
 
 /**
  * Playwright's `test`, which also fails when the page itself complains: an error in the console, an error that nobody
  * caught, a file that did not load, or something that the security policy refused. An error on the list
  * `HARMLESS_COMPLAINTS` of ./exceptions.ts does not count. A page that a test opens by itself, with `context.newPage()`, is
  * not watched.
+ *
+ * The window with a book on its way ({@link BRINGING}) closes when it is in the way. A test about it calls
+ * `page.removeLocatorHandler(page.locator(BRINGING))` first.
  *
  * A test on the list of ./exceptions.ts has to fail in the browsers named there, or is left out where it hangs.
  */
@@ -23,6 +39,7 @@ export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined
   ],
   failOnErrors: [
     async ({ page, browserName }, use) => {
+      await putBringingAway(page);
       const errors: string[] = [];
       // A broken policy is written into the console too, and in Chromium and WebKit also a missing file. Firefox says
       // nothing about that one, so the answers of the server are heard as well.

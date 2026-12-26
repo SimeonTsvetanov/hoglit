@@ -85,7 +85,7 @@ two things of it: nothing lies over it, and something on it can be read.
 | `contrast` | a text, also in a field, below 4.5:1 (large text 3:1) to the pixels behind it, looked at every 12 px at most; a control without a text below 3:1; a page of a book on which nothing reaches 4.5:1; a text that is not in the picture at all |
 | `targets` | a control smaller than 24x24 px, a main action smaller than 44x44 |
 | `axe` | what [axe](https://github.com/dequelabs/axe-core) finds with every tag of WCAG 2.x A and AA: a control without a name, or with another name than it shows; a wrong role, language, list, table or title. Without its rules for contrast and for small targets, which `contrast` and `targets` judge more strictly |
-| `rest` | a frame asked for, an animation, or any other change of the window, while nobody does anything |
+| `rest` | a frame asked for, an animation, or any other change of the window, while nobody does anything; a screen that shows how something goes on is asked with less motion (`NEVER_AT_REST`) |
 | `focusRing` | a control on which one cannot see the focus, also because a fixed bar lies over it |
 | `textSize` | a text that stays small when the reader asks for larger letters |
 | `keyboard` | a control that neither Tab nor an arrow key reaches, a strange order, a trap, an Escape that does not close or loses the focus. The way out may stand behind a button that is folded (`aria-expanded`) |

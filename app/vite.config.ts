@@ -32,7 +32,7 @@ const REPOSITORY = join(import.meta.dirname, "..");
 
 /** The room of the hedgehog, its way through the levels and the months, its finds and its clothes, with the drawings of its later ages. */
 const NUMBERS_FILES =
-  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|trail|room|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen)-/;
+  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen)-/;
 
 /**
  * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide
@@ -42,6 +42,13 @@ function keepHedgehogLater(): Plugin[] {
   const modules = ["feature.companion", "feature.stats"] as const;
   if (!modules.some((id) => existsSync(join(REPOSITORY, moduleFolder(id))))) return [];
   return [keepLater({ name: "hedgehog", files: NUMBERS_FILES })];
+}
+
+/** The scenes in which it brings a book: kept for everybody, because a book from the device can be added without a connection. */
+function keepBringingLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.companion")))) return [];
+  const files = /^\/assets\/(bringing|bodli-(young|eyes|face)|faces|things)-/;
+  return [keepLater({ name: "bringing", files, isForEverybody: true })];
 }
 
 /** The reading fonts, each a part of its own: a reader fetches only the one that he has chosen. A new font is one line here. */
@@ -117,7 +124,7 @@ const SETTINGS_FILES =
 const FIRST_MEETING = {
   name: "meeting",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/((name|tell-companions|drawing)\.ts|wardrobe\/(worn|drawn-clothes)\.ts|ui\/(first-hello|hedgehog|hedgehog-scene|companion-name)\.tsx)$/,
+  test: /\/features\/companion\/((name|tell-companions|drawing)\.ts|wardrobe\/(worn|drawn-clothes)\.ts|ui\/(first-hello|hedgehog|hedgehog-scene|companion-name)\.tsx|wardrobe\/clothes\.svg|pictures\/beanie\.svg)$|\/core\/src\/companion\/clothes\.ts$/,
 };
 
 /** The hedgehog as it is seen on the shelf, above the menu and on its own page. The room and the rest load when they are opened. */
@@ -197,6 +204,13 @@ const READALOUD = {
   name: "readaloud",
   includeDependenciesRecursively: false,
   test: /\/features\/readaloud\/(?!(module|words)\.ts).*\.tsx?$|\/engines\/src\/speech\/(?!(index|module)\.ts).*\.ts$/,
+};
+
+/** The hedgehog that brings a book, with a rope or a rod. The first book can be added without a connection. */
+const BRINGING = {
+  name: "bringing",
+  includeDependenciesRecursively: false,
+  test: /\/features\/companion\/bringing\/(?!words\/)/,
 };
 
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
@@ -320,6 +334,7 @@ export default defineConfig({
             FIRST_MEETING,
             HEDGEHOG,
             EMBLEMS,
+            BRINGING,
             IMPORT,
             EARNING,
             CABINET,
@@ -374,6 +389,7 @@ export default defineConfig({
     ...keepSearchLater(),
     ...keepReadaloudLater(),
     ...keepHedgehogLater(),
+    ...keepBringingLater(),
     ...keepSmallPrintLater(),
     ...READING_FONTS,
     ...OWN_PAGES,

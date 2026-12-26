@@ -15,9 +15,16 @@ interface ScreenToOpen {
   readonly window: TestWindow;
 }
 
+/**
+ * The screens that show how something goes on, so that they are never at rest. They are opened for a reader who wants less motion:
+ * there they have to stand as still as any other, and the check "rest" asks that of them.
+ */
+const NEVER_AT_REST: ReadonlySet<ScreenName> = new Set(["alert.bringing"]);
+
 /** Opens a screen of the app with every module awake, and waits until its words, its part and its fonts are there. */
 export async function openScreen(page: Page, { name, window }: ScreenToOpen): Promise<Locator> {
   await setWindow(page, window.shape);
+  if (NEVER_AT_REST.has(name)) await page.emulateMedia({ reducedMotion: "reduce" });
   const screen = await goToScreen(page, { app: "/app/", name });
   await waitForFonts(page);
   await waitForAppearing(screen);

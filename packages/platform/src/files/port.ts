@@ -42,6 +42,11 @@ export interface Delivery {
    */
   readonly isUnproven?: boolean | undefined;
   /**
+   * The app has found it by itself, such as what is new in the folder at a start: the reader is about to do something else, so
+   * nothing may stand in the way.
+   */
+  readonly isUnasked?: boolean | undefined;
+  /**
    * To be called after each book with the files that need not come again: it is on the shelf, or refused for what it is. The
    * body gives all others again, such as those behind a Stop, also after the app was ended in the middle.
    */

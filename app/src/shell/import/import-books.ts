@@ -1,5 +1,5 @@
 // The one way in for every book. Every screen that takes files calls this one function.
-import type { Failure, ModuleContext, Result } from "@app/core/contracts";
+import type { Failure, ModuleContext, Picture, Result } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
 import type { importInTurn } from "./import-in-turn.ts";
 import { waitForShelf } from "./shelf-claim.ts";
@@ -19,18 +19,29 @@ export type ImportAnswer = {
   | { readonly outcome: "refused"; readonly error: Failure }
 );
 
-/** Which file is next, such as "3 of 20: walden.epub". */
+/** What is known of a book before all of it is there. */
+export interface BookOnItsWay {
+  readonly title: string;
+  /** Missing when the file has none that can be shown. */
+  readonly cover: Picture | undefined;
+}
+
+/** Which file is on its way, such as "3 of 20: walden.epub", and how far all of them are. */
 export interface ImportProgress {
   readonly name: string;
   /** Its place among the files, from 1. */
   readonly number: number;
   /** How many files there are. */
   readonly count: number;
+  /** How much of all files is kept, from 0 to 1. A small file goes from its beginning to its end in one step. */
+  readonly part: number;
+  /** Missing until the file has said what it is. */
+  readonly book: BookOnItsWay | undefined;
 }
 
 /** What a screen may add to an import. */
 export interface ImportOptions {
-  /** Hears of each file before it is read. */
+  /** Hears of each file before it is read, when it is known what it is, and after every 4 MB that are kept. */
   readonly onProgress?: (progress: ImportProgress) => void;
   /** Stops the import after the file that is under way: that one still gets its answer. */
   readonly signal?: AbortSignal;

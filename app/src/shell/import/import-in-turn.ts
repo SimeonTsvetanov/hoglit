@@ -7,6 +7,7 @@ import { gatherBooks } from "./gather-books.ts";
 import type { ImportAnswer, ImportOptions } from "./import-books.ts";
 import { importFile } from "./import-file.ts";
 import type { ShelfAnswer } from "./put-on-shelf.ts";
+import { createTellers } from "./tell-progress.ts";
 
 /** Refusals for which the file can do nothing: another time it may come in. */
 const PASSING: ReadonlySet<Failure["code"]> = new Set([
@@ -32,13 +33,18 @@ export async function importInTurn(
     context,
     books.map(({ file }) => file),
   );
+  const tellers = createTellers(
+    books.map(({ file }) => file),
+    onProgress,
+  );
   const toRemove = new Set(notedFiles.map(({ arrivalId }) => arrivalId));
   try {
     for (const [at, noted] of notedFiles.entries()) {
       if (signal?.aborted) break;
-      const { name, number } = noted.arrival;
-      onProgress?.({ name, number, count: books.length });
-      const shelved = await importFile(context, noted);
+      const { name } = noted.arrival;
+      const teller = tellers[at];
+      teller?.begin(name);
+      const shelved = await importFile(context, noted, teller);
       // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
       if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
       const madeOf = books[at]?.madeOf ?? [];

@@ -7,6 +7,7 @@ import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
 import { findBook } from "../arrange-shelf.ts";
 import { type CanOpen, useCanOpen } from "../open-book.ts";
+import { useBringing } from "../use-bringing.ts";
 import { useBookImport } from "../use-book-import.ts";
 import { useNewBooks } from "../use-new-books.ts";
 import { useSearch } from "../use-search.ts";
@@ -38,6 +39,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const showBook = useShowBook();
   const hasCompanion = useHasCompanion();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
+  useBringing();
   const newBooks = useNewBooks(imported);
   return (
     <Screen

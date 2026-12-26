@@ -1,6 +1,7 @@
 // The texts of this module, one file per language: those that it has from the first moment on, and apart from them those of the
-// room, of the finds and of the wardrobe, which nobody needs before one of them is open.
+// room, of the finds, of the wardrobe and of the books on their way, which nobody needs before one of them is open.
 import { defineWords } from "@app/core/contracts";
+import type bringing from "./bringing/words/bringing-en.json";
 import type clothes from "./wardrobe/words/clothes-en.json";
 import type finds from "./finds/words/finds-en.json";
 import type room from "./room-words/room-en.json";
@@ -34,6 +35,15 @@ export const clothesWords = defineWords({
 
 /** The keys of the texts of the wardrobe. */
 export type ClothesKey = keyof typeof clothes;
+
+/** What the hedgehog says while it brings a book. Wait for them with `bringing/use-bringing-words.ts` first. */
+export const bringingWords = defineWords({
+  en: () => import("./bringing/words/bringing-en.json"),
+  bg: () => import("./bringing/words/bringing-bg.json"),
+});
+
+/** The keys of the texts while a book comes. */
+export type BringingKey = keyof typeof bringing;
 
 /** The keys of the texts of the room. */
 export type RoomKey = keyof typeof room;

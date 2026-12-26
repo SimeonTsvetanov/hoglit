@@ -155,3 +155,17 @@ goes to the forge through `/learn`, with his approval.
 - Expected: every gesture is tested with a finger on a phone screen, and what is seen after the first touch is compared with the same gesture in a known app
 - Evidence: `tests/e2e/pages/book-pages/holding.spec.ts`; `packages/engines/src/pages/held-words.ts`
 - Scope guess: general
+
+## L-2026-12-26-01 · While somebody waits, say a word or two with a smile, and let the picture tell the rest
+- Said by the owner: the text under the loading picture was a little too descriptive; something short and catchy instead, and all three proposed sets, by chance
+- What went wrong: the text told what the picture shows already, with the name of the book and the per cent in one sentence
+- Expected: at most four words in a moment of waiting; several sets that change, so that it stays fresh; proposals in a small table, one line for each moment
+- Evidence: `app/src/features/companion/bringing/words/`
+- Scope guess: general
+
+## L-2026-12-26-02 · Waiting is a place for the character of the app, and progress in it is real
+- Said by the owner: a plain pill with "Adding…" stood there for a long time with an audiobook; the hedgehog should pull the book in, step by step with the file, over a blurred app
+- What went wrong: a wait of many seconds had only a line that went to and fro, without any number
+- Expected: a wait that can last more than a few seconds shows how much is done, measured and not played, and never keeps the reader from going on
+- Evidence: `app/src/shell/import/watch-reading.ts`; `tests/e2e/pages/shelf/bringing.spec.ts`
+- Scope guess: general

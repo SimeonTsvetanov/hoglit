@@ -1,8 +1,44 @@
-// The versions before 0.11, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
+// The versions before 0.13, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
 import type { Version } from "./version.ts";
 
 /** The oldest versions that readers got. */
 export const OLDER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.12",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Pages turn from the side all the way through a book. After its first part they used to rise from below.",
+        "Every book you finish brings your hedgehog something to wear: 24 pieces, from a red scarf to a crown.",
+        "The wardrobe is under the bed in its room. A tap dresses it at once, and it wears the same on the boat and in the menu.",
+        "You see which book brings what, so there is always something to look forward to.",
+        "The jar with the finds stands where it is always in sight, also on a small phone.",
+      ],
+      bg: [
+        "Страниците се прелистват настрани в цялата книга. След първата ѝ част изскачаха отдолу.",
+        "Всяка дочетена книга носи на таралежа дреха: 24 са, от червен шал до корона.",
+        "Гардеробът е под леглото в стаята му. С едно докосване я облича и я носи и на лодката, и в менюто.",
+        "Вижда се коя книга какво носи, така че винаги има какво да чакаш.",
+        "Бурканът с находките вече се вижда цял, и на малък телефон.",
+      ],
+    },
+  },
+  {
+    number: "0.11",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "With every step, a day with twenty minutes of reading, the boat brings a find from the sea. Tap the shell on the boat to see what it is.",
+        "42 finds to discover: from the beach, a rare one every seventh step, and every thirtieth a treasure out of a known book.",
+        "They gather in a jar in the room. What your steps so far have earned is already waiting.",
+      ],
+      bg: [
+        "С всяка стъпка, тоест ден с двадесет минути четене, лодката носи находка от морето. Докосни мидата на лодката, за да видиш каква е.",
+        "42 находки за откриване: от плажа, рядка на всяка седма стъпка, а на всяка тридесета – съкровище от позната книга.",
+        "Събират се в буркан в стаята. Спечеленото от стъпките ти досега вече чака.",
+      ],
+    },
+  },
   {
     number: "0.10",
     day: "2026-12-25",

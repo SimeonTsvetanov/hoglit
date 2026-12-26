@@ -8,7 +8,7 @@ import { SHARED_FILES } from "../../../app/src/shared-files.ts";
 import { type FileToPick, pick, recording, sample, serveDictionary } from "./given-files.ts";
 import { tapAt, turnToText, waitUntilTapsCount } from "./open-book.ts";
 import { selectionBarOf, selectWord } from "./select-word.ts";
-import { expect } from "./test.ts";
+import { BRINGING, expect } from "./test.ts";
 
 /** The prepared book: a whole one, in letters that every browser has. */
 export const PREPARED_BOOK = "alice";
@@ -73,6 +73,9 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     await page.goto(`${app}#main.shelf`);
     await letShareWait(page);
     await page.reload();
+  } else if (name === "alert.bringing") {
+    await page.goto(`${app}#main.shelf`);
+    await letBookHang(page);
   } else if (needsBook(name)) {
     await page.goto(`${app}#main.shelf`);
     await (await addPreparedBook(page)).click();
@@ -108,6 +111,15 @@ async function openWordSheet(page: Page): Promise<void> {
   await sheet.getByRole("button", { name: /^(Get the English|Вземи английския)/ }).click();
   // The whole dictionary is unpacked and kept first: on a slow computer longer than the usual five seconds.
   await expect(sheet.locator(".lookup-source")).toBeVisible({ timeout: 20_000 });
+}
+
+/** Picks a book whose bytes never come, so that it stays on its way. */
+async function letBookHang(page: Page): Promise<void> {
+  await page.removeLocatorHandler(page.locator(BRINGING));
+  await page.evaluate(() => {
+    Blob.prototype.arrayBuffer = () => new Promise(() => undefined);
+  });
+  await pick(page, [sample(PREPARED_BOOK)]);
 }
 
 /** Puts two files where the service worker puts what another app shares. The app asks about them at its next start. */
