@@ -41,6 +41,12 @@ export async function passFirstRunByHand(page: Page): Promise<void> {
   await expect(page.locator('[data-screen]:not([data-screen="companion.home"])')).toHaveCount(1);
 }
 
+/** Closes the sheets over the book, and waits until they are gone: until then a key belongs to them. */
+export async function closeSheets(page: Page): Promise<void> {
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-screen^="sheet."]')).toHaveCount(0);
+}
+
 /**
  * Turns one page forward, as a tap on its right side does.
  *

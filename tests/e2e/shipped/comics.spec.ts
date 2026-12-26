@@ -2,6 +2,7 @@
 import { makePage, packTar, packZip, readPackedComic, type Rgb } from "@app/samples";
 import { pick } from "../support/given-files.ts";
 import {
+  closeSheets,
   passFirstRunByHand,
   readerOf,
   shelfOf,
@@ -53,7 +54,7 @@ for (const [name, file] of [
     await tapAt(page, 0.5);
     await reader.getByRole("button", { name: "Pages", exact: true }).click();
     await page.getByRole("button", { name: "Full width" }).click();
-    await page.keyboard.press("Escape");
+    await closeSheets(page);
     await page.keyboard.press("ArrowRight");
     await expect(reader).toContainText("Pages 2–3 of 3");
     await waitUntilKept(page);

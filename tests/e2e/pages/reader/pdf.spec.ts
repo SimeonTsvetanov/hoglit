@@ -1,6 +1,12 @@
 // What a PDF with letters can do beside being shown: it is read aloud, and what is found in it says its page.
 import { makePdf } from "@app/samples";
-import { readerOf, shelfOf, tapAt, waitUntilTapsCount } from "../../support/open-book.ts";
+import {
+  closeSheets,
+  readerOf,
+  shelfOf,
+  tapAt,
+  waitUntilTapsCount,
+} from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import { BOOK_FILE } from "./book-file.ts";
 
@@ -56,7 +62,7 @@ test("a place that was found says its page, without a chapter that the file does
 });
 
 test("the line below names both pages of a wide window", async ({ page }) => {
-  await page.keyboard.press("Escape");
+  await closeSheets(page);
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.keyboard.press("ArrowRight");
   await expect(readerOf(page)).toContainText("Pages 2–3 of 4");
