@@ -13,7 +13,7 @@ export {
   NO_NEW_VERSION,
   type VersionMessages,
 } from "./app-versions.ts";
-export { showBar, useBookOverBar, useHasBar } from "./bar.ts";
+export { showBar, useBookOn, useBookOverBar, useHasBar } from "./bar.ts";
 export { askToInstall, followInstall, type InstallWay, useInstallWay } from "./app-install.ts";
 export {
   type Spread,

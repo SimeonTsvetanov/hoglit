@@ -1,4 +1,4 @@
-// The three ways in which the hedgehog stands while it opens a book.
+// The three ways in which the hedgehog stands while it opens a book or shuts it.
 import { drawFigure, FIGURE_PARTS, HANDS_UP, type Pose } from "../bringing/draw-figure.ts";
 import { findParts } from "../bringing/find-parts.ts";
 import { MIDDLE, SCALE, SEAT } from "../bringing/stage.ts";

@@ -13,14 +13,16 @@ export const GOALS = { least: 5, most: 180, step: 5 } as const;
  * - `proud`: the goal of today is reached.
  * - `lively`: somebody has read today or lately, or nothing was read ever yet.
  * - `hungry`: two whole days without a book, or more. It would like a story.
- * - `asleep`: a week without a book. It waits, and is never ill.
+ * - `asleep`: five days without a book. It waits.
+ * - `curled`: a week without one. It has rolled itself up, and is never ill: with the next book it is lively again.
  */
-export type Mood = "proud" | "lively" | "hungry" | "asleep";
+export type Mood = "proud" | "lively" | "hungry" | "asleep" | "curled";
 
 /** So many days after the last one with a book it is hungry: a Saturday and a Sunday off are no reason yet. */
 const HUNGRY_AFTER_DAYS = 3;
-/** And so many days after it, it sleeps. */
-const ASLEEP_AFTER_DAYS = 7;
+/** And so many days after it, it sleeps, and later it rolls itself up. */
+const ASLEEP_AFTER_DAYS = 5;
+const CURLED_AFTER_DAYS = 7;
 
 /** What a mood depends on. */
 export interface Lately {
@@ -40,6 +42,7 @@ export interface Lately {
  */
 export function moodOf({ minutesToday, goal, daysSinceBook = 0 }: Lately): Mood {
   if (minutesToday >= goal) return "proud";
+  if (daysSinceBook >= CURLED_AFTER_DAYS) return "curled";
   if (daysSinceBook >= ASLEEP_AFTER_DAYS) return "asleep";
   return daysSinceBook >= HUNGRY_AFTER_DAYS ? "hungry" : "lively";
 }

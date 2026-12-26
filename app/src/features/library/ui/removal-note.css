@@ -29,7 +29,7 @@
     }
   }
 
-  /* As the answers of an import (import-panel.css), whose movement this is. "focus-visible": after a tap the button has the
+  /* As the answers of an import (import-answers.css), whose movement this is. "focus-visible": after a tap the button has the
      focus too, and the note would stay for ever. */
   .library-removed--leaves {
     animation: library-leave 6s step-end;

@@ -1,7 +1,7 @@
 // The hedgehog with all that it wears. Every place that shows it draws it with this.
 import type { Age, Mood } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { drawingOf, HEAD_OF } from "../drawing.ts";
+import { drawingOf, headOf } from "../drawing.ts";
 import { drawingOfClothes } from "../wardrobe/drawn-clothes.ts";
 import { type Chosen, wornBy } from "../wardrobe/worn.ts";
 import "./hedgehog.css";
@@ -44,7 +44,7 @@ export function HedgehogFigure({ age, mood, chosen = {} }: FigureProps): ReactNo
     <>
       <image href={drawingOf(age, mood)} width={WIDTH} height={HEIGHT} />
       <g transform={ON_THE_LARGER_SHEET}>
-        <g transform={HEAD_OF[age]}>
+        <g transform={headOf(age, mood)}>
           {wornBy(age, chosen).map((code) => (
             <use key={code} href={drawingOfClothes(code)} />
           ))}

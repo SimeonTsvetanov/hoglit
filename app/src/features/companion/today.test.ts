@@ -22,7 +22,7 @@ describe("todayOf", () => {
 
   it.each([
     { daysAgo: 4, mood: "hungry" },
-    { daysAgo: 30, mood: "asleep" },
+    { daysAgo: 30, mood: "curled" },
   ])(
     "is $mood when the last book was $daysAgo days ago, and awake with the first minute",
     (one) => {

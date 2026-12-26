@@ -10,6 +10,17 @@ const linesOf = (file: string): readonly string[] =>
 /** The brows, the eyes and the mouth stand on a line each, and one line at the end belongs to the mood. */
 const LINES_OF_A_FACE = 3;
 
+it("sleeps with the same face when it is rolled up, and has the same coat", () => {
+  for (const [curled, asleep] of [
+    ["hedgehog-curled", "hedgehog-young-asleep"],
+    ["hedgehog-old-curled", "hedgehog-old-asleep"],
+  ]) {
+    const whole = new Set(linesOf(`pictures/${String(asleep)}`));
+    const same = linesOf(`pictures/${String(curled)}`).filter((line) => whole.has(line));
+    expect(same.length).toBeGreaterThan(15);
+  }
+});
+
 describe.each(["young", "grown", "old"])("the %s hedgehog", (age) => {
   it.each(["proud", "hungry", "asleep"])("is the same when it is %s, but for its face", (mood) => {
     const lively = linesOf(`pictures/hedgehog-${age}`);

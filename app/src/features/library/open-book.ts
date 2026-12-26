@@ -11,7 +11,7 @@ import { liftCover } from "../../shell/motion/index.ts";
 import type { ShelfBook } from "./arrange-shelf.ts";
 
 /** The screens that show a book. They belong to other modules, which a build can leave out. */
-const SCREEN_OF = {
+export const SCREEN_OF = {
   text: "full.reader",
   audio: "full.player",
 } as const satisfies Readonly<Record<ShelfBook["medium"], ScreenName>>;
@@ -36,6 +36,10 @@ export function useCanOpen(): CanOpen {
 /** Returns the `id` of the button that a cover is. By it the focus finds the cover again, and a book that opens its cover. */
 export const coverId = (bookId: string): string => `cover-${bookId}`;
 
+/** Finds the cover of a book on the shelf, without the button that it is. */
+export const coverOnShelf = (bookId: string): Element | null =>
+  document.getElementById(coverId(bookId))?.firstElementChild ?? null;
+
 /**
  * Opens a book where the reader or the listener was. The cover of a text flies there, and the hedgehog opens it.
  *
@@ -50,7 +54,6 @@ export function openBook(
     openScreen(SCREEN_OF[medium], { bookId: id });
   };
   if (medium === "text") {
-    const cover = document.getElementById(coverId(id))?.firstElementChild ?? null;
-    liftCover(cover, bookPage(), { open, isOpen: () => isScreenOpen(SCREEN_OF.text) });
+    liftCover(coverOnShelf(id), bookPage(), { open, isOpen: () => isScreenOpen(SCREEN_OF.text) });
   } else open();
 }

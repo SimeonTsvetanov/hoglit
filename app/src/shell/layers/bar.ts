@@ -49,6 +49,11 @@ export function useBar(): BarPart | undefined {
   return isAsked ? bar : undefined;
 }
 
+/** Returns the id of the book that a screen shows, or nothing while that is not open. For what lies below it. */
+export function useBookOn(name: ScreenName): string | undefined {
+  return useOpenScreens().screens.find((screen) => screen.name === name)?.bookId;
+}
+
 /** Returns the screen of the book that is open, over which the bar hides, or nothing. For the module of the bar. */
 export function useBookOverBar(): ScreenName | undefined {
   return useOpenScreens().screens.find(({ name }) => needsBook(name))?.name;

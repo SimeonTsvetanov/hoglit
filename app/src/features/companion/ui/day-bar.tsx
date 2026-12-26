@@ -14,6 +14,7 @@ const MOOD_WORDS = {
   lively: "mood.lively",
   hungry: "mood.hungry",
   asleep: "mood.asleep",
+  curled: "mood.curled",
 } as const satisfies Readonly<Record<Mood, string>>;
 
 interface DayBarProps {

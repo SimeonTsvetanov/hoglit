@@ -183,3 +183,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: at the moments that a reader sees every day (adding, opening, finishing) the character does what happens, in about a second, and a tap goes past it
 - Evidence: `app/src/features/companion/opening/`; `tests/e2e/pages/prepared-app/feature.companion.opening.spec.ts`
 - Scope guess: general
+
+## L-2026-12-26-05 · Absence has a gentle picture that belongs to the animal
+- Said by the owner: when a book is closed the hedgehog should roll itself into a ball; and so it should wait when somebody has not read for some days, instead of having died
+- What went wrong: absence was only a sleeping face, and closing a book had no ending at all
+- Expected: what an animal really does (a hedgehog rolls up) tells of absence without blame, and every beginning that is shown has its ending
+- Evidence: `app/src/features/companion/pictures/hedgehog-curled.svg`; `app/src/features/companion/opening/play-closing.ts`
+- Scope guess: general

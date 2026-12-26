@@ -10,9 +10,11 @@ describe("moodOf", () => {
     [0, "lively"],
     [2, "lively"],
     [3, "hungry"],
-    [6, "hungry"],
-    [7, "asleep"],
-    [4_000, "asleep"],
+    [4, "hungry"],
+    [5, "asleep"],
+    [6, "asleep"],
+    [7, "curled"],
+    [4_000, "curled"],
   ])("with the last book %s days ago is %s", (daysSinceBook, mood) => {
     expect(moodOf({ ...lately, daysSinceBook })).toBe(mood);
   });

@@ -43,6 +43,7 @@
   "mood.lively": "It is wide awake.",
   "mood.hungry": "It is hungry for a story.",
   "mood.asleep": "It sleeps and waits for you with a book.",
+  "mood.curled": "It has rolled itself up. A page or two, and it unrolls.",
   "hero.label": "{name}, level {level}, {amount} today.",
   "numbers.title": "Your reading",
   "numbers.beginning": "Open a book and read for a minute or two. The hedgehog grows from reading, and here you will see how much you have read.",

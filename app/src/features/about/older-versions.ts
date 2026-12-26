@@ -1,8 +1,60 @@
-// The versions before 0.13, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
+// The versions before 0.16, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
 import type { Version } from "./version.ts";
 
 /** The oldest versions that readers got. */
 export const OLDER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.15",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Mark words in a book: hold your finger on one, choose one of four colours, or write a note to it.",
+        "The ribbon above the page is a bookmark.",
+        "“Notes” in the menu has everything that you marked, book by book, and saves it as a file.",
+        "The three dots above the page lead to the notes, the contents and the book.",
+        "The look that you choose stays also when you close the app right after it.",
+      ],
+      bg: [
+        "Подчертавай в книгата: задръж пръст върху дума и избери един от четири цвята или напиши бележка към нея.",
+        "Лентичката над страницата е отметка.",
+        "„Бележки“ в менюто събира всичко отбелязано, книга по книга, и го записва във файл.",
+        "Трите точки над страницата водят към бележките, съдържанието и книгата.",
+        "Избраният вид остава и когато затвориш приложението веднага след избора.",
+      ],
+    },
+  },
+  {
+    number: "0.14",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Your hedgehog has guests: with every fifth step an animal out of an old book leans on the window sill and stays until your next step.",
+        "There are 12 of them, from the White Rabbit to the Cowardly Lion. The guest book, behind the window, keeps who has been here.",
+        "Outside the window there is snow in winter, blossom in spring, cherries in summer and falling leaves in autumn.",
+      ],
+      bg: [
+        "Таралежът ти има гости: с всяка пета стъпка на прозореца се обляга животно от стара книга и остава до следващата ти стъпка.",
+        "Те са 12, от Белия заек до Страхливия лъв. Книгата за гости е зад прозореца и пази кой е идвал.",
+        "Навън през зимата има сняг, през пролетта цветове, през лятото череши, а през есента падат листа.",
+      ],
+    },
+  },
+  {
+    number: "0.13",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Your rewards can hang in the room. Open one that you have earned and tap “Hang it in the room”.",
+        "A medal hangs on a wall or leans on a shelf, and changes places with whatever is there.",
+        "In the chest of the room, medals and gifts lie in a row of their own.",
+      ],
+      bg: [
+        "Наградите ти могат да висят в стаята. Отвори една, която си спечелил, и докосни „Закачи в стаята“.",
+        "Медалът виси на стената или стои на рафта и си сменя мястото с това, което е там.",
+        "В сандъка на стаята медалите и подаръците са на отделни редове.",
+      ],
+    },
+  },
   {
     number: "0.12",
     day: "2026-12-25",

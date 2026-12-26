@@ -1,4 +1,4 @@
-/* A book is opened (opening-scene.tsx). Where everything lies says play-opening.ts. */
+/* A book is opened or put back (opening-scene.tsx). Where everything lies say play-opening.ts and play-closing.ts. */
 @layer components {
   .opening {
     position: fixed;
@@ -81,6 +81,16 @@
   .opening-back {
     transform: rotateY(180deg);
     border-radius: 1cqi 0 0 1cqi;
+  }
+
+  /* The hedgehog rolled up (ball.ts has the same middle). Without its "zzz": those would turn with it. */
+  .opening-ball {
+    position: absolute;
+    transform-origin: 50% 59.04%;
+
+    & image {
+      clip-path: circle(142px at 152px 222px);
+    }
   }
 
   .opening-figure {

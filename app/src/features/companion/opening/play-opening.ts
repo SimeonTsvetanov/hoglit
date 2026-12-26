@@ -2,9 +2,19 @@
 // what a script moved would stand still then.
 import { paintPage } from "../../../shell/look/index.ts";
 import type { Flight, Lift } from "../../../shell/motion/index.ts";
+import {
+  findPieces,
+  LINES_SEEN,
+  move,
+  onPage,
+  type Pieces,
+  putInPlace,
+  turnedBy,
+} from "./pieces.ts";
 import { poser } from "./poses.ts";
+import { layBall, rollIn } from "./roll.ts";
 import { setTable, type Table } from "./set-table.ts";
-import { EYE, leapWith, OPEN } from "./swing.ts";
+import { leapWith, OPEN } from "./swing.ts";
 
 /** In milliseconds from the tap. */
 const COVERED = 150;
@@ -25,12 +35,6 @@ const LONGEST_WAIT_MS = 6000;
 const LAND = "cubic-bezier(0.25, 0.8, 0.3, 1)";
 const TURN = "cubic-bezier(0.5, 0.05, 0.35, 1)";
 const DIVE = "cubic-bezier(0.5, 0, 0.25, 1)";
-
-/** How strong the lines of the page are, as in opening.css. */
-const LINES_SEEN = 0.16;
-
-const px = (length: number): string => `${length.toFixed(1)}px`;
-const move = (x: number, y: number): string => `translate(${px(x)}, ${px(y)})`;
 
 /** Plays it in this element. */
 export function playOpening(layer: HTMLElement, lift: Lift): Flight {
@@ -85,6 +89,7 @@ export function playOpening(layer: HTMLElement, lift: Lift): Flight {
   parts.front.append(cover.cloneNode(true));
   stand("comes");
   land(parts, { table, place });
+  bringIn(layer, parts, table);
   after(COVERED, covered);
   after(HOLDS, () => {
     stand("holds");
@@ -96,53 +101,9 @@ export function playOpening(layer: HTMLElement, lift: Lift): Flight {
   return { open, end };
 }
 
-/** The pieces that move, each as a whole. */
-interface Pieces {
-  readonly sky: HTMLElement;
-  readonly world: HTMLElement;
-  readonly book: HTMLElement;
-  readonly lines: HTMLElement;
-  readonly shade: HTMLElement;
-  readonly turning: HTMLElement;
-  readonly front: HTMLElement;
-  readonly figure: HTMLElement;
-}
-
-function findPieces(layer: HTMLElement): Pieces {
-  const find = (selector: string): HTMLElement => {
-    const piece = layer.querySelector<HTMLElement>(selector);
-    if (piece === null) throw new Error(`opening-scene.tsx draws no ${selector}: add it there.`);
-    return piece;
-  };
-  return {
-    sky: find(".opening-sky"),
-    world: find(".opening-world"),
-    book: find(".opening-book"),
-    lines: find(".opening-lines"),
-    shade: find(".opening-shade"),
-    turning: find(".opening-cover"),
-    front: find(".opening-front"),
-    figure: find(".opening-figure"),
-  };
-}
-
-function putInPlace({ book, figure }: Pieces, table: Table): void {
-  for (const [piece, { left, top, width, height }] of [
-    [book, table.book],
-    [figure, table.figure],
-  ] as const) {
-    Object.assign(piece.style, {
-      left: px(left),
-      top: px(top),
-      width: px(width),
-      height: px(height),
-    });
-  }
-}
-
-/** The book flies from the shelf in a curve, and the hedgehog hops in from the side. */
+/** The book flies from the shelf in a curve. */
 function land(
-  { sky, book, figure }: Pieces,
+  { sky, book }: Pieces,
   { table, place }: { readonly table: Table; readonly place: DOMRect },
 ): void {
   const from = table.book;
@@ -160,6 +121,17 @@ function land(
     ],
     { duration: FLY_MS, easing: LAND, fill: "both" },
   );
+}
+
+/** The hedgehog comes: on its feet, or as a ball that unrolls here. */
+function bringIn(layer: HTMLElement, { figure }: Pieces, table: Table): void {
+  const ball = layBall(layer, table);
+  if (ball) rollIn(ball, figure, { begin: COMES, until: HOLDS });
+  else hopIn(figure, table);
+}
+
+/** The hedgehog hops in from the side. */
+function hopIn(figure: HTMLElement, table: Table): void {
   const { width, height } = table.figure;
   const far = window.innerWidth - table.figure.left;
   figure.animate(
@@ -193,10 +165,6 @@ function tug({ figure, turning }: Pieces): void {
   );
 }
 
-/** The cover turns round its spine; it comes towards the reader as it opens. */
-const turnedBy = (degrees: number): string =>
-  `perspective(calc(${String(EYE)} * 100cqi)) rotateY(${String(-degrees)}deg)`;
-
 function turn({ figure, turning, shade }: Pieces, table: Table): void {
   const way = { duration: TURN_MS, easing: TURN, fill: "forwards" } as const;
   turning.animate({ transform: [turnedBy(0), turnedBy(OPEN)] }, way);
@@ -215,13 +183,8 @@ function dive(
   layer: HTMLElement,
   { table, target }: { readonly table: Table; readonly target: Lift["target"] },
 ): Animation {
-  const { book } = table;
-  // As wide or as high as the page, whichever is more, with the spine on its left edge.
-  const scale = Math.max(target.width / book.width, target.height / book.height);
-  const x = target.left - book.left * scale;
-  const y = target.top + (target.height - book.height * scale) / 2 - book.top * scale;
   const way = { duration: DIVE_MS, easing: DIVE, fill: "forwards" } as const;
-  world.animate({ transform: ["none", `${move(x, y)} scale(${scale.toFixed(4)})`] }, way);
+  world.animate({ transform: ["none", onPage(table, target)] }, way);
   // The words that come have to stand on an empty page, and nobody in front of them.
   lines.animate({ opacity: [LINES_SEEN, 0] }, { ...way, duration: DIVE_MS * 0.7 });
   const { x: from = 0, y: height = 0 } = leapWith(table).at(-1) ?? {};

@@ -49,7 +49,11 @@ function Hero({ context, place }: HeroProps): ReactNode {
     <div className="companion-berth">
       <Shown view={view} place={place} />
       {hasFind && <FindAboard />}
-      <LaterOpener age={ageOf(levelOf(growth))} chosen={view.outfit} />
+      <LaterOpener
+        age={ageOf(levelOf(growth))}
+        mood={todayOf(records, view.goal).mood}
+        chosen={view.outfit}
+      />
     </div>
   );
 }

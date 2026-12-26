@@ -27,7 +27,7 @@ still recorded. The numbers that `docs/ARCHITECTURE.md` §5 gives to Pro are not
 - **How large a dot is:** `periods.ts` gives 0 to 1, two hours are the largest day; `ui/dot-size.css` has the steps.
 - **What stands above the water:** the slot `stats.companion`, which another module fills.
 - **Where one can go:** `neighboursOfMonth`, `neighboursOfYear`; the buttons and a swipe (`ui/use-swipe.ts`) both ask them.
-- The screen is loaded when it is first opened: the part "hedgehog" in `app/vite.config.ts`.
+- The screen is loaded when it is first opened: the part "hedgehog" in `app/build/hedgehog-parts.ts`.
 
 ## How to remove it
 Delete this folder and its two lines in `app/src/modules.ts`. What else goes, and what stays: `docs/STACK.md`, "The

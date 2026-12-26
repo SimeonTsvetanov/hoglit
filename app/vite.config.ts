@@ -8,6 +8,7 @@ import { defineConfig, type Plugin } from "vite";
 import { moduleFolder } from "../scripts/shared/module-folders.ts";
 import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
+import { keepBringingLater, keepHedgehogLater } from "./build/hedgehog-parts.ts";
 import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
@@ -30,27 +31,6 @@ import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
 
-/** The room of the hedgehog, its way through the levels and the months, its finds and its clothes, with the drawings of its later ages. */
-const NUMBERS_FILES =
-  /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen)-/;
-
-/**
- * Keeps them apart from the first visit. What stands beside the shelf is kept at once, also the page of the hedgehog in a wide
- * window, or a reader who loses the connection right after the first visit would not see it. A build without both modules has no such part, and to name one without files is an error.
- */
-function keepHedgehogLater(): Plugin[] {
-  const modules = ["feature.companion", "feature.stats"] as const;
-  if (!modules.some((id) => existsSync(join(REPOSITORY, moduleFolder(id))))) return [];
-  return [keepLater({ name: "hedgehog", files: NUMBERS_FILES })];
-}
-
-/** The scenes in which it brings a book: kept for everybody, because a book from the device can be added without a connection. */
-function keepBringingLater(): Plugin[] {
-  if (!existsSync(join(REPOSITORY, moduleFolder("feature.companion")))) return [];
-  const files = /^\/assets\/(bringing|book-opener|bodli-(young|eyes|face)|faces|things)-/;
-  return [keepLater({ name: "bringing", files, isForEverybody: true })];
-}
-
 /** The reading fonts, each a part of its own: a reader fetches only the one that he has chosen. A new font is one line here. */
 const READING_FONTS = [
   keepLater({ name: "font-source-serif", files: /^\/assets\/source-serif-4-/ }),
@@ -66,7 +46,7 @@ const KNOWS_FILES =
 
 /** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/(keep-with-files|look-into-folder)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -89,7 +69,7 @@ const FIRST_SCREEN = {
 const SHELF = {
   name: "shelf",
   includeDependenciesRecursively: false,
-  test: /\/src\/(text\/folded-text|library\/(shelf|shelf-search))\.ts$|\/shell\/look\/ui\/search-field\.tsx$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section|close-recording)).*\.tsx?$/,
+  test: /\/src\/(text\/folded-text|library\/(shelf|shelf-search))\.ts$|\/shell\/look\/ui\/search-field\.tsx$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section|import-answers|take-off-shelf|close-recording)).*\.tsx?$/,
 };
 
 /** The screen of the open book with the sheets above it: who opens a book needs the first, and the rest are a few lines each. */
@@ -217,7 +197,7 @@ const BRINGING = {
 const IMPORT = {
   name: "import",
   includeDependenciesRecursively: false,
-  test: /\/shell\/import\/(import-file|shelve-book|read-book|left-arrivals)\.ts$/,
+  test: /\/shell\/import\/(import-file|shelve-book|read-book|left-arrivals|unnamed-files)\.ts$/,
 };
 
 /** What only a reader needs who adds a font or colours of his own. */
@@ -373,7 +353,10 @@ export default defineConfig({
       isForEverybody: true,
     }),
     // The sheet of a book and its question: nobody needs them before there is a book.
-    keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
+    keepLater({
+      name: "book-sheet",
+      files: /^\/assets\/(book-sheet|removal-alert|take-off-shelf)-/,
+    }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
     keepLater({
       name: "delete-history",

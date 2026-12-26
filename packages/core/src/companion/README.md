@@ -12,7 +12,7 @@ what counts as reading. The earned currency is not here yet.
 - `stepsOf`: the growth in whole steps; `unitsOf`: in units, 30 for a step. `stepsIn`: the steps of some sessions alone. `STEP_MINUTES`: 20.
 - `levelOf`: 1 to 100. `starsOf`: 0 until the first one after level 100. `wayToNext`: what is missing for the next of them, the share that is
   done, and the steps of the way. `minutesToEarn`: the minutes of today that earn it, if they can; `daysToEarn`: the days with a step.
-- `moodOf`: the `Mood` it is in, from what was read `Lately`: proud, lively, hungry or asleep. `USUAL_GOAL`, `GOALS`: the goal of a day.
+- `moodOf`: the `Mood` it is in, from what was read `Lately`: proud, lively, hungry, asleep or curled up. `USUAL_GOAL`, `GOALS`: the goal of a day.
 - `FINDS`: every `FindCode` by its `FindRarity`. `findsBetween`: what some steps brought; `rarityOfStep`, `stepsUntil` the next rare one, `STEPS_BETWEEN` them. `CLOTHES`: every `ClothesCode` and its `WearPlace`, one of `WEAR_PLACES`. `clothesOf`: what so many finished books brought; `isClothesCode`. `VISITORS`: every `VisitorCode`, one with every fifth step (`STEPS_BETWEEN_VISITORS`); `visitorNow` who is here, `visitorsUpTo` who was, `stepsUntilVisitor` the next.
 - `ageOf`: the `Age` at a level; `AGES`: all six. For the trail `unitsToLevel`, `daysOfLevels`, `LAST_LEVEL`.
 - `GIFTS`: every `GiftCode` with its `Holding`: it stands, hangs or is a garland (`holdingOf`). `giftOfLevel`, `giftsUpTo`, `levelOfGift`; `isGiftCode`

@@ -1,7 +1,7 @@
 // The reading screen: the page of a book, and nothing else but one quiet line. The bars come over it when they are asked for.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
-import { type ReactNode, useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   FailureNote,
   layersWords,
@@ -114,15 +114,12 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
   );
 }
 
-/** The cover that came along from the shelf opens on the first page, and leaves when there is none. */
+/** The cover that came along from the shelf opens on the first page, and leaves when there is none. The book is put back with this colour. */
 function useLandedCover(state: "opening" | "open" | "failed", pageColour: ShownColour): void {
-  const open = useEffectEvent(() => {
-    openCover(pageColour);
-  });
   useEffect(() => {
-    if (state === "open") open();
+    if (state === "open") openCover(pageColour);
     if (state === "failed") dropCover();
-  }, [state]);
+  }, [state, pageColour]);
 }
 
 /** What can be done with a text stands on the other half of the page, or it would cover the words. */

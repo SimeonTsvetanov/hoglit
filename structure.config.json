@@ -91,7 +91,11 @@
     "packages/engines/src/vendor/libarchive/unpacker.js": ["packages/engines/src/formats/comic"],
     "pdfjs-dist/legacy/build/pdf.mjs": ["packages/engines/src/formats/pdf"],
     "react": ["app/src"],
-    "react-dom": ["app/src/show-app.tsx", "app/src/features/companion/opening/book-opener.tsx"],
+    "react-dom": [
+      "app/src/show-app.tsx",
+      "app/src/features/companion/opening/book-opener.tsx",
+      "app/src/features/companion/opening/book-closer.tsx"
+    ],
     "vite": ["app/build"],
     "zod": ["packages/core", "packages/platform", "app/src", "edge/src"]
   },

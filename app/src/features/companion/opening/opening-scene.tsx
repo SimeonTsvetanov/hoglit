@@ -1,5 +1,6 @@
-// What is seen while a book opens: the sky of the look, the book with its own cover, and the hedgehog that opens it.
+// What is seen while a book opens or is put back: the sky of the look, the book with its own cover, and the hedgehog.
 import type { ReactNode, Ref } from "react";
+import { Hedgehog } from "../ui/hedgehog.tsx";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
 import { SHEET_SIZE } from "./poses.ts";
 import "./opening.css";
@@ -9,10 +10,12 @@ const LINES = [58, 0, 92, 96, 90, 95, 64, 0, 94, 91, 96, 88, 93, 47];
 
 interface OpeningSceneProps extends FigureProps {
   readonly ref: Ref<HTMLDivElement>;
+  /** Whether the hedgehog is also there rolled up. */
+  readonly hasBall?: boolean;
 }
 
-/** Draws it, out of sight until play-opening.ts puts everything into its place. */
-export function OpeningScene({ ref, ...figure }: OpeningSceneProps): ReactNode {
+/** Draws it, out of sight until play-opening.ts or play-closing.ts puts everything into its place. */
+export function OpeningScene({ ref, hasBall = false, ...figure }: OpeningSceneProps): ReactNode {
   return (
     // `flight` as the plain one has it: for the tests, and for whoever looks for it in the tools of the browser.
     <div className="flight opening" aria-hidden="true" ref={ref}>
@@ -43,6 +46,11 @@ export function OpeningScene({ ref, ...figure }: OpeningSceneProps): ReactNode {
             <Paws />
           </svg>
         </div>
+        {hasBall && (
+          <div className="opening-ball">
+            <Hedgehog className="opening-rolled" mood="curled" {...figure} />
+          </div>
+        )}
       </div>
     </div>
   );

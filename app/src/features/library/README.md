@@ -22,7 +22,7 @@ None: a reader who cannot reach the books cannot read. It is free. While no engi
 and a drop is turned away.
 
 ## How to extend it
-**While books come:** `use-bringing.ts` opens the window of the hedgehog, `alert.bringing`; the line of `ui/import-line.tsx` stays below it.
+**While books come:** `use-bringing.ts` opens the window of the hedgehog, `alert.bringing`; the line of `ui/import-line.tsx` stays below it. What came of them: `ui/import-answers.tsx`, fetched with the first answer.
 The way of a book onto the screen: `shelf-store.ts` reads the records, `arrange-shelf.ts` puts them in order, `ui/` draws.
 **An order, or something more to say about a book:** in `arrange-shelf.ts`, which only calculates; the test is beside it.
 **Another way in for files:** `handOver` of `platform.files`, as the first run does; the progress and the answers are there already.

@@ -84,15 +84,15 @@ test("who has read sees the level and the numbers, and the others on demand", as
   await expect(numbers).toHaveCount(7);
 });
 
-test("who stayed away finds the hedgehog asleep on top of the menu, and a tap leads to it", async ({
+test("who stayed away finds the hedgehog rolled up on top of the menu, and a tap leads to it", async ({
   page,
 }) => {
   await openShelf(page, [readFor(20, 30)]);
   await shelf(page).getByRole("button", { name: "Меню" }).click();
   const menu = page.locator('[data-screen="sheet.menu"]');
-  const inMenu = menu.getByRole("button", { name: "Спи и те чака с книга." });
+  const inMenu = menu.getByRole("button", { name: "Сви се на кълбо." });
   await expect(inMenu).toContainText("0 от 30 мин");
-  await expect(inMenu.locator("image")).toHaveAttribute("href", /hedgehog-young-asleep/);
+  await expect(inMenu.locator("image")).toHaveAttribute("href", /hedgehog-curled/);
   // It looks out over the edge of the panel.
   const top = async (one: Locator): Promise<number> => (await one.boundingBox())?.y ?? Number.NaN;
   await expect
@@ -102,7 +102,7 @@ test("who stayed away finds the hedgehog asleep on top of the menu, and a tap le
     .toBeGreaterThan(20);
   await inMenu.click();
   await expect(menu).toHaveCount(0);
-  await expect(hedgehog(page)).toContainText("Спи и те чака с книга.");
+  await expect(hedgehog(page)).toContainText("Сви се на кълбо.");
   await expect(hedgehog(page)).toContainText("Ниво");
   // The bar ends where the line below it ends, and does not run out of the page.
   const right = async (one: Locator): Promise<number> => {

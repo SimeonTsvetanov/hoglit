@@ -6,8 +6,13 @@ import type { FigureProps } from "../bringing/figure.tsx";
 import { OpeningScene } from "./opening-scene.tsx";
 import { playOpening } from "./play-opening.ts";
 
+interface BookOpenerProps extends FigureProps {
+  /** Nobody has read for long: it comes as a ball, and unrolls. */
+  readonly isRolledUp: boolean;
+}
+
 /** Shows each cover on its way into its book, for as long as this is there. */
-export function BookOpener(figure: FigureProps): ReactNode {
+export function BookOpener({ isRolledUp, ...figure }: BookOpenerProps): ReactNode {
   const [isOpening, setIsOpening] = useState(false);
   const layer = useRef<HTMLDivElement>(null);
   useEffect(
@@ -39,5 +44,8 @@ export function BookOpener(figure: FigureProps): ReactNode {
     [],
   );
   // Over every layer of the app, and not inside the button that the hedgehog of the shelf is.
-  return isOpening && createPortal(<OpeningScene ref={layer} {...figure} />, document.body);
+  return (
+    isOpening &&
+    createPortal(<OpeningScene ref={layer} hasBall={isRolledUp} {...figure} />, document.body)
+  );
 }
