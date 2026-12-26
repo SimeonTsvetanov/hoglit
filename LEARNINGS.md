@@ -217,6 +217,11 @@ goes to the forge through `/learn`, with his approval.
 - What went wrong: "it plays it, and then it stops" was said about the hedgehog in the picture, and the sound was tied to the picture without asking
 - Expected: sound begins and ends with the button for it. An animation shows a wait or a way, and draws no press of a button that nobody has pressed
 - Evidence: `app/src/features/companion/listening/play-putting-on.ts`; `app/src/features/player/use-cover-on-its-way.ts`
+## L-2026-12-26-08 · What we do with words of a book is said so that nobody hears "censorship"
+- Said by the owner: I do not want forbidden words to be taken out, what is this; and why only one user???
+- What went wrong: a report said that the server "takes the words of a book out" and "admits one reader", without the purpose. The first sounded as if books were changed, the second as if the product were for one person
+- Expected: say first what stays as it is (the book, the app), then what is not sent and why; a lock for a trial is named as temporary, with what opens it
+- Evidence: `docs/DECISIONS.md` (2026-12-26, one rule for each kind; sign-in opens to one reader first); `packages/core/src/sync/join-rules.ts`
 - Scope guess: general
 
 ## L-2026-12-26-11 · The icon is as good as the best drawing in the app

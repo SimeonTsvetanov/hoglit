@@ -2238,8 +2238,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-26 · One rule for each kind joins two devices, and a backup too. · The rules stood in `feature.backup`; the profile needs the
   same ones, so they moved to `core.sync`, which also says what never leaves the device. (1) **Only one side has changed a record:**
   the other one takes it as it is, so a book that was taken off the shelf goes everywhere. Both have: they are joined as before.
-  (2) **The server takes the words of a book out itself,** whatever an app sends: a session names its two places, and a
-  place carries up to 200 characters around it. The home page promised that places stay on the device without Pro; the
+  (2) **The server does not keep the snippet of text beside a place,** whatever an app sends: a session names its two
+  places, and a place carries up to 200 characters around it. Neither the book nor what the device keeps is changed. The home page promised that places stay on the device without Pro; the
   sentence has to name these two before sign-in opens. (3) **A device tells what has changed by a mark** of 53 bits for each record.
 - 2026-12-26 · Sign-in opens to one reader first, the owner. · `MOST_READERS` in `edge/wrangler.jsonc` is 1, and the first who signs in has
   the place. R9 asks for a lawyer before the server stores anything of readers; `forge:legal-reviewer` looked at it today and
