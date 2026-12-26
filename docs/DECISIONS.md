@@ -2259,3 +2259,4 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   books is a **switch that is off at first**, with a consent of its own, and without it the server gets a random number for each
   book, not even the fingerprint of the file; sign-in opens in the EU and EEA first. An accountant is still asked before Pro is
   sold: that is a question of money and of an address, not of privacy.
+- 2026-12-26 · The Bulgarian text on privacy for the time with sign-in is approved by Moni ("За правния текст одобрявам всичко"). · It lies in `site/drafts/privacy-with-sign-in.bg.md` and goes to the public page in the same commit that opens sign-in, together with its English translation: before that it would be untrue. Whatever is built has to do what it says: the switch for the list of books, the question about the year of birth, "Моите данни", "Изтрий профила ми" in the app and on the web.
