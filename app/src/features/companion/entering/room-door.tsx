@@ -1,0 +1,118 @@
+// The way into the room, wherever it is opened from. What is drawn at once is the door: the room itself is large, and nobody should look
+// at a word that says so.
+import type { ComponentType, ReactNode } from "react";
+import { createElement, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { ageOf, growthOf, levelOf } from "@app/core/companion";
+import { type PartProps, Screen } from "../../../shell/layers/index.ts";
+import { isStill } from "../../../shell/look/index.ts";
+import { useWords } from "../../../shell/words/index.ts";
+import type { FigureProps } from "../bringing/figure.tsx";
+import { useCompanion } from "../use-companion.ts";
+import { companionWords } from "../words.ts";
+import type { RoomScreenProps } from "../room/ui/room-screen.tsx";
+import { Burrow } from "./burrow.tsx";
+import { leapHome } from "./leap-home.ts";
+import { type Entering, playEntering } from "./play-entering.ts";
+
+/** Shows the room of the hedgehog, and until it is there how the hedgehog goes to it. With less motion it is just there. */
+export function RoomDoor({ context }: PartProps): ReactNode {
+  const say = useWords(companionWords);
+  const room = useRoomScreen();
+  const view = useCompanion(context);
+  const [isShown, setIsShown] = useState(false);
+  const [door, setDoor] = useState<"shut" | "open" | "none">(() => (isStill() ? "none" : "shut"));
+  const page = useRef<HTMLDivElement>(null);
+  // While the page is still there: whoever leaves the room sees the hedgehog go back to its boat.
+  useLayoutEffect(() => {
+    const element = page.current;
+    return () => {
+      if (element !== null) leapHome(element);
+    };
+  }, []);
+  return (
+    <div ref={page} className="entering-page" data-door={door}>
+      {room ? (
+        // Not as JSX: the rules cannot know that a component found while drawing is the same one each time.
+        createElement(room, {
+          context,
+          onShown: () => {
+            setIsShown(true);
+          },
+        })
+      ) : (
+        <div className="entering-wait">
+          <Screen title={say("room.title")}>{null}</Screen>
+        </div>
+      )}
+      {door === "shut" && view.state === "read" && (
+        <Way
+          age={ageOf(levelOf(growthOf(view.records.sessions, view.records.earlierGrowth)))}
+          chosen={view.outfit}
+          isThere={isShown}
+          onIn={() => {
+            setDoor("open");
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+interface WayProps extends FigureProps {
+  /** Whether the room is there and can be seen through the door. */
+  readonly isThere: boolean;
+  readonly onIn: () => void;
+}
+
+/** The hedgehog on its way from the boat to its rug. */
+function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
+  const layer = useRef<HTMLDivElement>(null);
+  const entering = useRef<Entering>(undefined);
+  const arrive = useEffectEvent(onIn);
+  // Before anything is painted: its place in the boat has to be empty in the same moment.
+  useLayoutEffect(() => {
+    if (layer.current === null) return undefined;
+    const scene = playEntering(layer.current, () => {
+      arrive();
+    });
+    entering.current = scene;
+    return scene.end;
+  }, []);
+  useEffect(() => {
+    if (isThere) entering.current?.open();
+  }, [isThere]);
+  return <Burrow ref={layer} {...figure} />;
+}
+
+type RoomScreen = ComponentType<RoomScreenProps>;
+
+/** Kept once it is there, so that the room is entered at once the next time. */
+let loaded: RoomScreen | undefined;
+
+/**
+ * Loads the room with all of its pictures.
+ *
+ * @throws What went wrong, while drawing. The shell then says that this part cannot be shown, and offers to try again.
+ */
+function useRoomScreen(): RoomScreen | undefined {
+  const [state, setState] = useState<{ readonly room?: RoomScreen; readonly cause?: unknown }>(
+    () => (loaded === undefined ? {} : { room: loaded }),
+  );
+  const isThere = state.room !== undefined;
+  useEffect(() => {
+    if (isThere) return;
+    import("../room/room-entry.ts")
+      .then((file) => file.loadRoom())
+      .then(
+        (room) => {
+          loaded = room;
+          setState({ room });
+        },
+        (cause: unknown) => {
+          setState({ cause });
+        },
+      );
+  }, [isThere]);
+  if ("cause" in state) throw state.cause;
+  return state.room;
+}

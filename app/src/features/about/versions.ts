@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Open an audiobook, and your hedgehog puts its headphones on, presses the button, and the sound begins.",
-      "Close it, and the headphones come off. While the sound goes on, your hedgehog keeps them on in its boat.",
-      "An audiobook that still plays can be removed from the shelf. The app said that it was open elsewhere.",
+      "Tap your hedgehog, and it leaps to the round door of its burrow, goes in, and sits down on its rug.",
+      "When you leave the room, it leaps back into its boat.",
     ],
     bg: [
-      "Отвориш ли аудиокнига, таралежът ти слага слушалките, натиска копчето и звукът тръгва.",
-      "Затвориш ли я, той ги сваля. Докато звукът продължава, си слуша с тях в лодката.",
-      "Аудиокнига, която още звучи, вече може да се махне от рафта. Досега излизаше, че е отворена другаде.",
+      "Докоснеш ли таралежа, той скача до кръглата врата на къщичката си, влиза и сяда на килимчето.",
+      "Излезеш ли от стаята, той скача обратно в лодката.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.32",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Open an audiobook, and your hedgehog puts its headphones on, presses the button, and the sound begins.",
+        "Close it, and the headphones come off. While the sound goes on, your hedgehog keeps them on in its boat.",
+        "An audiobook that still plays can be removed from the shelf. The app said that it was open elsewhere.",
+      ],
+      bg: [
+        "Отвориш ли аудиокнига, таралежът ти слага слушалките, натиска копчето и звукът тръгва.",
+        "Затвориш ли я, той ги сваля. Докато звукът продължава, си слуша с тях в лодката.",
+        "Аудиокнига, която още звучи, вече може да се махне от рафта. Досега излизаше, че е отворена другаде.",
+      ],
+    },
+  },
   {
     number: "0.31",
     day: "2026-12-26",

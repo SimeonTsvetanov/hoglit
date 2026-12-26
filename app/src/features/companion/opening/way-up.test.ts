@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ballOf, SEAT } from "../opening/ball.ts";
+import { ballOf, SEAT } from "./ball.ts";
 import { wayUp } from "./way-up.ts";
 
 const FIGURE = { left: 220, top: 380, width: 180, height: 180 };

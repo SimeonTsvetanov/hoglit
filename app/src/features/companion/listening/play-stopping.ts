@@ -3,22 +3,22 @@
 // used all the while.
 import type { FlightTarget } from "../../../shell/motion/index.ts";
 import { findAtHome, landAtHome, setAway } from "../opening/at-home.ts";
+import { leap } from "../opening/leap.ts";
 import { putInPlace } from "../opening/pieces.ts";
 import { putBack } from "../opening/play-closing.ts";
 import { type PoseName, poser } from "../opening/poses.ts";
 import { setTable } from "../opening/set-table.ts";
-import { type Cues, createCues } from "./cues.ts";
+import { type Cues, createCues } from "../opening/cues.ts";
 import {
   findListeningPieces,
   hum,
-  leap,
   type ListeningPieces,
   moveHeadphones,
   inPlayer,
   ON_TABLE,
   press,
 } from "./listening-pieces.ts";
-import { wayUp } from "./way-up.ts";
+import { wayUp } from "../opening/way-up.ts";
 
 /** In milliseconds from the moment at which the player is left. */
 const COMES_MS = 260;

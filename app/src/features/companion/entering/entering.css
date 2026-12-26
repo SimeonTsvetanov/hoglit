@@ -1,0 +1,139 @@
+/* The hedgehog goes into its room (burrow.tsx). What moves says play-entering.ts. */
+@layer components {
+  /* What the reader came from stays in sight until the hill lies over it. */
+  .layers-page:has([data-door="shut"]) {
+    background: none;
+  }
+
+  .entering-page,
+  .entering-page > .screen {
+    block-size: 100%;
+  }
+
+  /* Only somebody who waits long needs a way out of the wait. */
+  .entering-wait {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    animation: entering-appear 0s 1.5s both;
+  }
+
+  .entering {
+    position: absolute;
+    inset: 0;
+    z-index: 2; /* over the name of the hedgehog and the X of the room as well */
+    overflow: clip;
+    container-type: size;
+
+    /* As wide as the room: a single page is no wider than a text may be, and the room goes on beside it. */
+    [data-pages="1"] & {
+      inset-inline: min(0px, (100cqi - 100vw) / 2);
+    }
+  }
+
+  .entering-world {
+    /* On a monitor the door does not get larger than a door. */
+    --door: min(50cqi, 34cqb, 20rem);
+    --door-top: 46%;
+
+    position: absolute;
+    inset: 0;
+  }
+
+  .entering-front {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% var(--door-top);
+  }
+
+  .entering-wall {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-image: radial-gradient(
+      circle calc(var(--door) / 2) at 50% var(--door-top),
+      transparent 98%,
+      currentcolor
+    );
+
+    & > .room-sky {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  .entering-at-door {
+    position: absolute;
+    inset-block-start: calc(var(--door-top) - var(--door) / 2);
+    inset-inline-start: calc(50% - var(--door) / 2);
+    inline-size: var(--door);
+    block-size: var(--door);
+    overflow: visible;
+  }
+
+  .entering-door {
+    transform-origin: 0 50%;
+
+    & > svg {
+      display: block;
+      overflow: visible;
+    }
+  }
+
+  .entering-figure {
+    --size: calc(var(--door) * 0.86);
+
+    position: absolute;
+    /* On the step, beside the middle: nobody stands before a door that opens. */
+    inset-block-start: calc(var(--door-top) + var(--door) * 0.53 - var(--size) * 0.9);
+    inset-inline-start: calc(50% + var(--door) * 0.42 - var(--size) / 2);
+    inline-size: var(--size);
+    block-size: var(--size);
+    transform-origin: 50% 90%;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+  }
+
+  /* The camera goes through the door with the reader, so the room does not come nearer by itself once more. */
+  .entering-page[data-door="shut"] .room-camera,
+  .entering-page[data-door="open"] .room-camera {
+    animation: none;
+  }
+
+  /* A room that was open before is there at once, and would shine through the hill that is just coming. Not `hidden`: it has the
+     focus. */
+  .entering-page[data-door="shut"]:not(:has(.entering[data-covered])) .room {
+    opacity: 0;
+  }
+
+  /* It has not come yet. */
+  .entering-page[data-door="shut"] .room-hedgehog {
+    visibility: hidden;
+  }
+
+  /* The lights on the things begin their round when somebody is there to see them. */
+  .entering-page[data-door="shut"] .room-light {
+    display: none;
+  }
+
+  /* The hedgehog of the room on its way back into the boat (leap-home.ts). */
+  .leaping-home {
+    position: fixed;
+    z-index: 10;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+  }
+
+  @keyframes entering-appear {
+    from {
+      visibility: hidden;
+    }
+  }
+}

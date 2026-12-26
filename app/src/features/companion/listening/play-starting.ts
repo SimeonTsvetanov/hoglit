@@ -3,23 +3,23 @@
 // ../opening/play-opening.ts.
 import type { Flight, Lift, SoundStage } from "../../../shell/motion/index.ts";
 import { findAtHome, setAway } from "../opening/at-home.ts";
+import { leap } from "../opening/leap.ts";
 import { putInPlace } from "../opening/pieces.ts";
 import { land } from "../opening/play-opening.ts";
 import { poser } from "../opening/poses.ts";
 import { setTable } from "../opening/set-table.ts";
-import { createCues } from "./cues.ts";
+import { createCues } from "../opening/cues.ts";
 import {
   findListeningPieces,
   holdUp,
   hum,
-  leap,
   type ListeningPieces,
   moveHeadphones,
   inPlayer,
   ON_TABLE,
   press,
 } from "./listening-pieces.ts";
-import { wayUp } from "./way-up.ts";
+import { wayUp } from "../opening/way-up.ts";
 
 /** In milliseconds from the tap. */
 const COVERED = 150;

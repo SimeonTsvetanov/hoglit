@@ -183,6 +183,13 @@ const BRINGING = {
   test: /\/features\/companion\/(bringing\/(?!words\/)|opening\/)/,
 };
 
+/** The door through which the hedgehog goes into its room. It is there long before the room itself. */
+const BURROW = {
+  name: "burrow",
+  includeDependenciesRecursively: false,
+  test: /\/features\/companion\/(entering\/|room\/(room-colours|room-light)\.ts|room\/ui\/(sky|use-room-light)\.tsx?|room\/ui\/drawings\/shade\.tsx)|\/shell\/daylight\/(?!(index|module|moment)\.ts)/,
+};
+
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */
 const IMPORT = {
   name: "import",
@@ -242,6 +249,7 @@ export default defineConfig({
             HEDGEHOG,
             EMBLEMS,
             BRINGING,
+            BURROW,
             IMPORT,
             EARNING,
             CABINET,

@@ -1,6 +1,6 @@
-// The way of the hedgehog between its boat and a cover on the table. Only numbers, in CSS pixels of the window.
-import { ballOf, type Box, SEAT } from "../opening/ball.ts";
-import { thrownTo, type ThrownStep } from "../opening/thrown.ts";
+// The way of the hedgehog between its boat and where it stands to do something. Only numbers, in CSS pixels of the window.
+import { ballOf, type Box, SEAT } from "./ball.ts";
+import { thrownTo, type ThrownStep } from "./thrown.ts";
 
 /** So deep it falls into its boat, by its own height beside the cover, and no less than so many pixels. */
 const FALL = 0.3;
@@ -9,8 +9,8 @@ const LEAST_FALL = 14;
 /**
  * Lists the steps of its leap up into its boat. Backwards they are its way down.
  *
- * @param figure - Where it stands beside the cover. Its seat stays its seat while it gets smaller.
- * @param home - Its picture in the boat. When that is not in sight, it leaps out of the window on the right.
+ * @param figure - Where it stands. Its seat stays its seat while it gets smaller.
+ * @param home - Its picture in the boat, or wherever else it leaps to. When that is not in sight, it leaps out of the window on the right.
  */
 export function wayUp(
   figure: Box,

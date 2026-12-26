@@ -1,5 +1,5 @@
 // The screen of the room: the scene, the name of the hedgehog, the words of what is near, and the way out.
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { FailureNote, type PartProps, Screen, useFrame } from "../../../../shell/layers/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { useThingName } from "../../thing-names.ts";
@@ -25,13 +25,19 @@ import { useTouches } from "./use-touches.ts";
 import { useWays } from "./use-ways.ts";
 import "./room.css";
 
+/** What the room gets. */
+export interface RoomScreenProps extends PartProps {
+  /** Called once everything stands in its place. */
+  readonly onShown: () => void;
+}
+
 /** Shows the room of the hedgehog once its texts are there. */
-export function RoomScreen({ context }: PartProps): ReactNode {
-  return useRoomWords() && <OpenRoom context={context} />;
+export function RoomScreen(props: RoomScreenProps): ReactNode {
+  return useRoomWords() && <OpenRoom {...props} />;
 }
 
 /** Waits until it is known what is in the room. */
-function OpenRoom({ context }: PartProps): ReactNode {
+function OpenRoom({ context, onShown }: RoomScreenProps): ReactNode {
   const say = useWords(companionWords);
   const view = useCompanion(context);
   if (view.state === "reading") return null; // for a moment: a room that fills itself would look like a mistake
@@ -42,15 +48,22 @@ function OpenRoom({ context }: PartProps): ReactNode {
       </Screen>
     );
   }
-  return <Room context={context} known={view} />;
+  return <Room context={context} onShown={onShown} known={view} />;
 }
 
-interface RoomProps extends PartProps {
+function useTellShown(isShown: boolean, onShown: () => void): void {
+  const tell = useEffectEvent(onShown);
+  useEffect(() => {
+    if (isShown) tell();
+  }, [isShown]);
+}
+
+interface RoomProps extends RoomScreenProps {
   /** All that is known of the hedgehog and of the reading. */
   readonly known: Extract<CompanionView, { readonly state: "read" }>;
 }
 
-function Room({ context, known }: RoomProps): ReactNode {
+function Room({ context, onShown, known }: RoomProps): ReactNode {
   const say = useWords(roomWords);
   const sayHedgehog = useWords(companionWords);
   const { first, close } = useFrame<HTMLHeadingElement>(true);
@@ -66,6 +79,7 @@ function Room({ context, known }: RoomProps): ReactNode {
   const { describe, nameOf } = useDescribe({ facts, time, ways, gifts });
   const view = sizes && viewRoom(sizes, near);
   const spot = spotIn(near);
+  useTellShown(view !== undefined, onShown);
   const pet = {
     label: say("room.pet"),
     count: pets,

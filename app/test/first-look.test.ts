@@ -71,11 +71,12 @@ describe("the first look", async () => {
   });
 
   it("alone knows the time zones, so that the app does not carry the table a second time", () => {
-    // The room of the hedgehog asks for the sun by itself. It is a later part: only who opens it loads the table again.
-    const isRoom = (name: string): boolean => name.startsWith("assets/room-entry-");
-    const knowing = [...files].filter(
-      ([name, text]) => text.includes("Sofia 43 23") && !isRoom(name),
-    );
+    // The room of the hedgehog asks for the sun by itself, and so does the door before it, which shares the table with it. They are later
+    // parts: only who opens the room loads the table again, and only once.
+    const isBeforeRoom = (name: string): boolean => name.startsWith("assets/burrow-");
+    const all = [...files].filter(([, text]) => text.includes("Sofia 43 23"));
+    expect(all.filter(([name]) => isBeforeRoom(name))).toHaveLength(1);
+    const knowing = all.filter(([name]) => !isBeforeRoom(name));
     expect(knowing.map(([name]) => name)).toEqual([path]);
   });
 

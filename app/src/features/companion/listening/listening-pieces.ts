@@ -1,6 +1,5 @@
 // What of the scene moves (listening-scene.tsx), and the ways in which it does so both when a recording starts and when it stops.
 import { move } from "../opening/pieces.ts";
-import type { ThrownStep } from "../opening/thrown.ts";
 import type { Box } from "../opening/ball.ts";
 
 /** Lifted so far, in the units of the drawing, the headphones are between the raised paws. */
@@ -80,20 +79,6 @@ export function hum({ figure, notes }: ListeningPieces): void {
       { delay: at * 110, duration: 720, easing: "ease-out" },
     );
   }
-}
-
-interface Leap {
-  readonly steps: readonly ThrownStep[];
-  readonly delay: number;
-  readonly duration: number;
-}
-
-/** Lets the hedgehog leap. */
-export function leap(figure: HTMLElement, { steps, delay, duration }: Leap): void {
-  figure.animate(
-    steps.map(({ x, y, size }) => ({ transform: `${move(x, y)} scale(${size.toFixed(4)})` })),
-    { delay, duration, fill: "both" },
-  );
 }
 
 /** The cover in its place on the table. What is around it is seen as well: its shadow, and the notes. */

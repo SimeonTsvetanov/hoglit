@@ -197,3 +197,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: each way in that ends in a window of the system (files, folder, share, open with) has one test that opens that window and taps in it, for every kind of file that the app promises
 - Evidence: `packages/platform/src/files/android.ts`; `tests/e2e/android/installed-app.spec.ts`
 - Scope guess: general
+
+## L-2026-12-26-07 · A wait is a scene, not a word
+- Said by the owner: when the room of the hedgehog opens, it says "Opening…" and there is a small delay; it should be seen going into the room and sitting down in the middle
+- What went wrong: the general stand-in of a screen was kept for the one place that the app is about, and nobody had looked at the opening on a slow phone
+- Expected: every wait that a reader can see on a slow phone is looked at with the files held back, and the places of the companion get a movement that ends where the next screen begins
+- Evidence: `app/src/features/companion/entering/play-entering.ts`; `tests/e2e/pages/prepared-app/feature.companion.entering.spec.ts`
+- Scope guess: general

@@ -278,7 +278,12 @@
 
 @layer components {
   /* A screen that is there within a second is not announced: a heading that flashes by looks like a mistake. */
+  /* Until then the reader sees where they come from, and no empty page. */
+  .layers-page:has(> .part > .loading-screen) {
+    background: none;
+  }
   .loading-screen {
+    background: var(--look-ground);
     animation: layers-appear 0s 1s both;
   }
   /* Stands in the page from the start. React's first drawing removes it; when that does not come, it appears. */
