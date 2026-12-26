@@ -2247,3 +2247,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   consent, and the age (14 in Bulgaria for consent); whether titles of books are a special category; the terms; the impact assessment;
   whether a paid app has to show a postal address. Google's list of test users does not help: it does not hold for an app that
   asks for `openid` alone.
+- 2026-12-26 · The trial of sign-in is for up to 20 people, not for the owner alone. · The owner decided it ("Искам и други хора"), which
+  replaces the one place of the entry above; `MOST_READERS` is 20, a number of ours that holds the owner, the family and the 12
+  testers that Google Play asks for. It is an exception to R9 for this trial only. Since these are other people's data, three
+  things are finished before the server is opened to them: the privacy page says what is kept and why, everybody can delete
+  the own profile in the app, and the app asks for the age (14 or older) before signing in. The owner signs in first. Before `all`, the
+  questions for a lawyer in the entry above still stand.
