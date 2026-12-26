@@ -2167,3 +2167,5 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   that is fetched and kept with the first book of its kind.
 - 2026-12-26 · What knows the files of an engine left the first screen (`opens.knows` loads it), because with two more formats the scripts had 145.6 KB of their 145. It is one small script for all engines
   and comes with the first book that is added. · The parts that are kept when they are first used may now weigh 1,200 KB together and not 1,100: each format is one, and nobody gets them all.
+- 2026-12-26 · One more language may raise the limit of the first visit by 20 KB and not by 9. · Measured with the recipe "A language": its words come as 26 small files and weigh 19 KB on their way; the 9 were
+  those of the first modules. The limit for the two languages stays at 375 KB, of which 366 are used. Joining the words of a language into one file was tried: it saves 6 KB of the first visit and costs the first screen one more round of requests, so it was left.

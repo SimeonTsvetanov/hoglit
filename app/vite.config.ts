@@ -162,7 +162,6 @@ const SEARCH = {
   test: /\/features\/search\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/text\/find-in-text\.ts$/,
 };
 
-/** What every engine for texts needs. */
 /** One script for the files of {@link KNOWS_FILES}: each has a few lines. */
 const KNOWS = {
   name: "knows",
@@ -170,6 +169,7 @@ const KNOWS = {
   test: KNOWS_FILES,
 };
 
+/** What every engine for texts needs. */
 const BOOKS = {
   name: "books",
   includeDependenciesRecursively: false,
