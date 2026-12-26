@@ -59,12 +59,16 @@ test("the list of books goes along only when the reader says so", async ({ page 
   await openDevice(page, READING);
   await signIn(page);
   await expect(profile(page).getByText(SAME)).toBeVisible();
-  const choices = profile(page).getByRole("radiogroup", { name: "The list of my books" });
-  await expect(choices.getByRole("radio", { name: "Off" })).toBeChecked();
-  await choices.getByText("On", { exact: true }).click();
+  const answers = profile(page).getByRole("group", { name: "The list of my books" });
+  await expect(answers.getByRole("button", { name: "Off" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const isOn = answers.getByRole("button", { name: "On" });
+  await isOn.click();
   await expect(profile(page).getByText(SAME)).toBeVisible();
   await page.reload();
-  await expect(choices.getByRole("radio", { name: "On" })).toBeChecked();
+  await expect(isOn).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the reader saves everything that the server has", async ({ page }) => {
@@ -100,28 +104,48 @@ test("deletes the profile after a question, and keeps everything on the device",
   const question = page.locator('[data-screen="alert.delete-profile"]');
   await question.getByRole("button", { name: "Delete" }).click();
   await expect(profile(page).getByRole("status").first()).toHaveText(/^Your profile is deleted\./);
-  await page.getByRole("button", { name: "Back" }).click();
-  await page.getByRole("button", { name: "Back" }).click();
+  await profile(page).getByRole("button", { name: "Close" }).click();
   await expect(shelfOf(page).getByText("Thistle").first()).toBeVisible();
 });
 
+// The one that is signed out is refused by the server, which the browser writes down as an error. `page` may write none.
 test("the shelf says when this device was signed out elsewhere", async ({ page, context }) => {
-  await openDevice(page, READING);
+  const signedOut = await context.newPage();
+  await other.join(signedOut);
+  await openDevice(signedOut, READING);
+  await signIn(signedOut);
+  await expect(profile(signedOut).getByText(SAME)).toBeVisible();
+
+  await openDevice(page);
   await signIn(page);
-  await expect(profile(page).getByText(SAME)).toBeVisible();
-  const second = await context.newPage();
-  await other.join(second);
-  await openDevice(second);
-  await signIn(second);
-  await profile(second)
+  await profile(page)
     .getByRole("button", { name: /^Delete my profile/ })
     .click();
-  await second
-    .locator('[data-screen="alert.delete-profile"]')
-    .getByRole("button", { name: "Delete" })
-    .click();
-  await expect(profile(second).getByRole("status").first()).toHaveText(/deleted/);
-  await page.goto("/prepared-app/?awake=feature.profile#main.shelf");
-  await page.reload();
-  await expect(shelfOf(page).getByText("This device is signed out")).toBeVisible();
+  const question = page.locator('[data-screen="alert.delete-profile"]');
+  await question.getByRole("button", { name: "Delete" }).click();
+  await expect(profile(page).getByRole("status").first()).toHaveText(/deleted/);
+
+  await openDevice(signedOut);
+  const note = shelfOf(signedOut).getByRole("button", { name: /^This device is signed out/ });
+  await note.click();
+  await expect(
+    profile(signedOut).getByRole("button", { name: "Sign in with Google" }),
+  ).toBeVisible();
+});
+
+test("without a connection it says so, and goes on when it is asked again", async ({ context }) => {
+  const device = await context.newPage(); // as above: a line that is cut is an error of the page
+  await other.join(device);
+  await openDevice(device, READING);
+  await signIn(device);
+  await expect(profile(device).getByText(SAME)).toBeVisible();
+  other.setIsReached(false);
+  await profile(device).getByRole("button", { name: "Check now" }).click();
+  await expect(profile(device).getByText("The server cannot be reached.")).toBeVisible({
+    timeout: 10_000, // it tries three times
+  });
+  other.setIsReached(true);
+  await profile(device).getByRole("button", { name: "Check now" }).click();
+  await expect(profile(device).getByText("The server cannot be reached.")).toBeHidden();
+  await expect(profile(device).getByText(SAME)).toBeVisible();
 });
