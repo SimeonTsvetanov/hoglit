@@ -9,6 +9,8 @@ export { giftOfLevel, GIFTS, giftsUpTo, holdingOf, isGiftCode, levelOfGift } fro
 export type { GiftCode, Holding } from "./gifts.ts";
 export { GOALS, moodOf, USUAL_GOAL } from "./day.ts";
 export type { Lately, Mood } from "./day.ts";
+export { joinGrowth } from "./join-growth.ts";
+export type { GrowthToJoin } from "./join-growth.ts";
 export { daysOfLevels, LAST_LEVEL, levelOf, starsOf, unitsToLevel, wayToNext } from "./levels.ts";
 export type { WayToNext } from "./levels.ts";
 export { coreCompanion } from "./module.ts";
@@ -26,7 +28,7 @@ export {
   ROOM_THING,
   WEARS_NOTHING,
 } from "./records.ts";
-export type { Outfit, RoomThing } from "./records.ts";
+export type { EarlierGrowth, Outfit, RoomThing } from "./records.ts";
 export {
   daysToEarn,
   growthOf,

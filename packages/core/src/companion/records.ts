@@ -4,10 +4,21 @@ import {
   defineRecord,
   filledTextField,
   type RecordKind,
+  refusalOf,
   type SchemasOf,
   wholeNumberField,
 } from "../contracts/index.ts";
 import type { Growth } from "./units.ts";
+
+/** Growth without its sessions: what is left of them after "Delete my reading history". */
+export interface EarlierGrowth extends Growth {
+  /**
+   * The ids of the sessions that it stands for. They are random and say nothing of what was read or when. A backup made before the
+   * deletion still has those sessions, and by their ids it is known that they are counted already. Missing in a sum from
+   * before version 0.21.
+   */
+  readonly counted?: readonly string[] | undefined;
+}
 
 /** The storage step that began the kind: the version of a kind is the number of its last step. */
 const EARLIER_GROWTH_STEP = 9;
@@ -19,13 +30,14 @@ export const EARLIER_GROWTH_ID = "app";
  * The kind `earlierGrowth`: what the sessions had earned that the reader has deleted. It is not there before the first
  * deletion, and then counts as `NO_GROWTH`.
  */
-export const EARLIER_GROWTH: RecordKind<Growth> = defineRecord({
+export const EARLIER_GROWTH: RecordKind<EarlierGrowth> = defineRecord({
   name: "earlierGrowth",
   version: EARLIER_GROWTH_STEP,
   fields: {
     tenths: wholeNumberField("tenths", { min: 0 }),
     days: wholeNumberField("days", { min: 0 }),
-  } satisfies SchemasOf<Growth>,
+    counted: z.optional(z.array(filledTextField("counted"), refusalOf("counted", "a list of ids"))),
+  } satisfies SchemasOf<EarlierGrowth>,
 });
 
 /** The storage step that began the name. */

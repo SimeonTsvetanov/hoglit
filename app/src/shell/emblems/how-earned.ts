@@ -1,6 +1,6 @@
 // What a reward asks for, in words: one sentence for each thing that is counted.
 import type { Achievement } from "@app/core/rewards";
-import type { EmblemsKey as Key } from "./words.ts";
+import type { EmblemsKey as Key } from "./emblem-words.ts";
 
 /** The names that have a text for one and one for several. */
 type CountedKey = Key extends infer One

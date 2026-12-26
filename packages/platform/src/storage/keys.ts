@@ -4,6 +4,9 @@ import { INTERNAL_ID } from "@app/core/contracts";
 /** Stands between the parts of a key. An id may hold it too; a kind name may not. */
 const SEPARATOR = ":";
 
+/** What every key begins with, whatever its kind. */
+export const EVERY_KEY = `${INTERNAL_ID}${SEPARATOR}`;
+
 /**
  * Returns what the keys of one kind begin with: `<INTERNAL_ID>:<kind>:`.
  *
@@ -15,7 +18,7 @@ export function keyPrefixOf(kindName: string): string {
       `The kind name "${kindName}" holds a colon, which ends a name in a key. Rename it.`,
     );
   }
-  return `${INTERNAL_ID}${SEPARATOR}${kindName}${SEPARATOR}`;
+  return `${EVERY_KEY}${kindName}${SEPARATOR}`;
 }
 
 /** Returns the full key of one record: `<INTERNAL_ID>:<kind>:<id>`. */

@@ -8,7 +8,7 @@ what counts as reading. The earned currency is not here yet.
 ## Its door
 `@app/core/companion`, which is `index.ts`. `coreCompanion`: the manifest.
 - `growthOf`: the `Growth` that sessions have earned, on top of an earlier one: units, in tenths, and days with a book. Of each
-  session it needs only the `ActiveTime`. `NO_GROWTH`: the earlier growth of a reader who has never deleted anything.
+  session it needs only the `ActiveTime`. `NO_GROWTH`: the earlier growth of a reader who has never deleted anything. `joinGrowth`: two earlier growths and the sessions that a backup brings back (`GrowthToJoin`), without counting any twice; `EarlierGrowth` names what is in it.
 - `stepsOf`: the growth in whole steps; `unitsOf`: in units, 30 for a step. `stepsIn`: the steps of some sessions alone. `STEP_MINUTES`: 20.
 - `levelOf`: 1 to 100. `starsOf`: 0 until the first one after level 100. `wayToNext`: what is missing for the next of them, the share that is
   done, and the steps of the way. `minutesToEarn`: the minutes of today that earn it, if they can; `daysToEarn`: the days with a step.

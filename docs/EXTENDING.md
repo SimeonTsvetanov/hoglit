@@ -253,7 +253,7 @@ Without step 4, pnpm generate --check says: docs/MODULES.md
 
 **When.** A feature has to remember something. Each kind of record begins with a **storage step**, which gives it its
 version; a later step can change its meaning. A real one to read:
-[first-run.ts](../app/src/features/onboarding/first-run.ts). How to change an old kind:
+[first-run.ts](../app/src/shell/layers/first-run.ts). How to change an old kind:
 [the card of the storage](../packages/platform/src/storage/README.md).
 
 **Step 1.** The step with its number, its saved copy and its line in both lists.
@@ -352,7 +352,18 @@ pnpm public:write
 +  teaCup: () => true,
 ```
 
-**Step 7.** The lock. From `main` the step reaches readers, and what it did to their records can never be taken back. So its
+**Step 7.** Whether it goes into a backup. Whatever a reader would miss on a new phone does: it gets a line with its rule in
+[carried-kinds.ts](../app/src/features/backup/carried-kinds.ts) and in the table of the
+[page about all stored data](adr/001-what-a-reader-keeps.md), "What a backup takes along". Such a kind lives in a core or
+shell module, because one feature never imports another. The tea can be drunk again, so it stays behind.
+
+```diff
++++ app/test/backup.test.ts
+   unshownBook: "what this browser could not show",
++  teaCup: "a cup that stands beside this device",
+```
+
+**Step 8.** The lock. From `main` the step reaches readers, and what it did to their records can never be taken back. So its
 fingerprint is written down, last of all: afterwards a change of the step or of its saved copy fails.
 
 One exception: when nobody can write the kind before the app opens its first book, put the name of the step into
@@ -366,7 +377,7 @@ pnpm steps:record
 **Proof.**
 
 ```sh
-pnpm test packages/platform/src/storage/steps app/test/stored-kinds app/test/deleted-history scripts/released-steps
+pnpm test packages/platform/src/storage/steps app/test/stored-kinds app/test/deleted-history app/test/backup scripts/released-steps
 pnpm generate --check
 pnpm public:check
 ```
@@ -380,7 +391,8 @@ Without step 3, pnpm typecheck says: Cannot find module './tea-cup.ts'
 Without step 4, pnpm structure says: app/src/features/tea/tea-cup.ts is imported by nothing
 Without step 5, pnpm test app/test/stored-kinds says: Name each kind under keptRecords
 Without step 6, pnpm test app/test/deleted-history says: Does the new kind say what was read
-Without step 7, pnpm test scripts/released-steps says: is not recorded. When it is finished, run `pnpm steps:record`
+Without step 7, pnpm test app/test/backup says: Would a reader miss the new kind on a new phone
+Without step 8, pnpm test scripts/released-steps says: is not recorded. When it is finished, run `pnpm steps:record`
 ```
 
 ### An opening step
@@ -622,7 +634,7 @@ hold is the payload that you have saved with the event.
 
 ```diff
 +++ packages/core/src/sessions/recorded-events.ts
-   "look.changed",
+   "reward.earned",
 +  "tea.finished",
  ] as const satisfies readonly EventName[];
 ```
@@ -631,8 +643,8 @@ hold is the payload that you have saved with the event.
 
 ```diff
 +++ docs/architecture/modules.mjs
--      'companion.renamed from wave 4', 'look.changed'] }), // answer 1
-+      'companion.renamed from wave 4', 'look.changed', 'tea.finished'] }), // answer 1
+-      'companion.renamed from wave 4', 'reward.earned from wave 4', 'look.changed'] }), // answer 1
++      'companion.renamed from wave 4', 'reward.earned from wave 4', 'look.changed', 'tea.finished'] }), // answer 1
 ```
 
 ```sh
@@ -1001,8 +1013,8 @@ Without step 1, pnpm test packages/platform/src/storage/teapot says: No test fil
 ### A way to lay out pages
 
 **When.** Books are to be shown in another way: as fixed pages, as one long page, or by another engine in the place of ours.
-A renderer gets a `Publication`, whatever the format of the file, and an element to fill. The example shows a chapter as
-plain text, from the place on, and each turn brings another one. A real one to read:
+A renderer gets a `Publication`, whatever the format of the file, and something to fill, as a rule an element. The example
+shows one paragraph at a time as plain text, as on a card. A real one to read:
 [open-pages.ts](../packages/engines/src/pages/open-pages.ts).
 
 **Step 1.** It is a module of its own, so it begins as every module does: its line in the module plan and its word in the
@@ -1011,54 +1023,174 @@ glossary.
 ```diff
 +++ docs/architecture/modules.mjs
    // ── Engines ───────────────────────────────────────────────────────────────
-+  m('engine.scroll', 'Shows a book as one long page', ['core.locator']),
++  m('engine.cards', 'Shows a book one paragraph at a time', ['core.locator']),
 ```
 
 ```diff
 +++ docs/GLOSSARY.md
  | Word | Modules | Meaning |
  |---|---|---|
-+| scroll | `engine.scroll` | shows a book as one long page |
++| cards | `engine.cards` | show a book one paragraph at a time |
 ```
 
 **Step 2.** The draft.
 
 ```sh
-pnpm new:module engine.scroll
+pnpm new:module engine.cards
 ```
 
-**Step 3.** The renderer, what it needs, its line in the door and its line on the card. It trusts no book, whoever opened
-it: here everything becomes plain text, in which nothing can run. A renderer that shows the HTML of a chapter needs the
-three walls of `engine.pages`.
+**Step 3.** The text of a chapter. It trusts no book, whoever opened it: here everything becomes plain text, in which nothing
+can run. A renderer that shows the HTML of a chapter needs the three walls of `engine.pages`.
 
 ```diff
-+++ packages/engines/src/scroll/scroll-renderer.ts
-+// Shows each chapter as plain text, one long page. The beginning of the page is the place, so it shows the text from there on.
-+import type { Locator, PageRenderer, PagesShown, Result } from "@app/core/contracts";
++++ packages/engines/src/cards/plain-text.ts
++// Turns a chapter into plain text, in which nothing can run. Enough for an example that runs without a browser: `&amp;` stays
++// as it is written. A real renderer lets the browser read the chapter, `new DOMParser().parseFromString(html, "text/html")`.
++import type { ChapterText, Publication, Result } from "@app/core/contracts";
++
++const NOT_READ = /<(script|style|title)\b.*?<\/\1>/gs;
++const LINE_END = /<\/(?:p|div|li|h\d)>|<br\b[^>]*>/g;
++const TAG = /<[^>]*>/g;
++
++/** Reads the text of a chapter. It trusts no book, whoever opened it. */
++export async function readPlainText(
++  { loadChapter }: Publication,
++  chapter: number,
++): Promise<Result<ChapterText>> {
++  const loaded = await loadChapter(chapter);
++  if (!loaded.ok) return loaded;
++  const { html } = loaded.value;
++  const text = html
++    .replaceAll(NOT_READ, " ")
++    .replaceAll(/\s+/g, " ")
++    .replaceAll(LINE_END, "\n")
++    .replaceAll(TAG, "")
++    .trim();
++  const lines = [0, ...Array.from(text.matchAll(/\n/g), ({ index }) => index + 1)];
++  return { ok: true, value: { text, lines, language: /\blang="([^"]*)"/.exec(html)?.[1] ?? "" } };
++}
+```
+
+**Step 4.** What lies over the text: the marks, and what the reader selects.
+
+```diff
++++ packages/engines/src/cards/card-marks.ts
++// What lies over the text of a card: the marks, and what the reader selects there.
++import type { OpenPages, PageMark, PagesOptions } from "@app/core/contracts";
 +import { findPlace, writeLocator } from "@app/core/locator";
 +
-+/** What the renderer needs of the element it fills. */
-+type TextHost = Pick<HTMLElement, "textContent">;
++/** What the cards fill. It stands for an element, so that this example runs without a browser. */
++export interface Slate {
++  text: string;
++  /** The letters that lie on the colour of a mark. */
++  marked: string;
++  /** Called with the words that the reader has selected. */
++  onSelect?: ((words: string) => void) | undefined;
++}
 +
-+/** What a chapter has beside its text. */
-+const NO_TEXT = /<(script|style|title)\b.*?<\/\1>|<[^>]*>/gs;
++/** What can be read now: a paragraph of a chapter, or the end of one. */
++export interface Card {
++  readonly chapter: number;
++  /** The text of the whole chapter, and where its paragraphs begin. */
++  readonly text: string;
++  readonly lines: readonly number[];
++  /** Where the card begins and ends in that text. */
++  readonly offset: number;
++  readonly end: number;
++}
 +
-+/** Shows a book as one long page. */
-+export const scrollRenderer: PageRenderer<TextHost> = {
-+  open: async ({ host, publication, place }) => {
++/** The marks of an open book. */
++interface OpenMarks extends Pick<OpenPages, "mark" | "seenMarks" | "deselect"> {
++  /** Draws them anew, because another text is shown. */
++  readonly draw: () => void;
++}
++
++/** Lays marks over what is shown on the slate, and tells what is selected there. */
++export function layMarks(
++  { host, dress, onSelect }: PagesOptions<Slate>,
++  look: () => Card,
++): OpenMarks {
++  let marks: readonly PageMark[] = [];
++
++  const listSeen = () => {
++    const { chapter, text, offset, end } = look();
++    return marks.flatMap((mark) => {
++      if (mark.from.chapter !== chapter) return [];
++      const [from, to] = [findPlace(text, mark.from), findPlace(text, mark.to)];
++      const isGone = from.words === "gone" || to.words === "gone";
++      const isSeen = from.offset < end && Math.max(to.offset, from.offset + 1) > offset;
++      if (isGone || !isSeen) return [];
++      const words = text.slice(Math.max(from.offset, offset), Math.min(to.offset, end));
++      return [{ mark, words }];
++    });
++  };
++  const draw = (): void => {
++    const drawn = listSeen().filter(({ mark: { tone = "" } }) => tone in dress.markColours);
++    host.marked = drawn.map(({ words }) => words).join(" ");
++  };
++  host.onSelect = (words) => {
++    const { chapter, text, offset } = look();
++    const start = text.indexOf(words, offset);
++    const placeAt = (at: number) => writeLocator(text, { chapter, offset: at });
++    onSelect?.({ words, from: placeAt(start), to: placeAt(start + words.length), down: 0 });
++  };
++  return {
++    draw,
++    mark: (next) => {
++      marks = next;
++      draw();
++    },
++    seenMarks: () => listSeen().map(({ mark: { id } }) => id),
++    deselect: () => {
++      onSelect?.(undefined);
++    },
++  };
++}
+```
+
+**Step 5.** The renderer, what it needs, its lines in the door and on the card of the module.
+
+```diff
++++ packages/engines/src/cards/cards-renderer.ts
++// Shows a book one paragraph at a time, as plain text on a card.
++import type { Locator, OpenPages, PageRenderer, PagesShown, Result } from "@app/core/contracts";
++import { findPlace, writeLocator } from "@app/core/locator";
++import { type Card, layMarks, type Slate } from "./card-marks.ts";
++import { readPlainText } from "./plain-text.ts";
++
++/** Chooses the letter with which a card begins. */
++type ChooseStart = (text: string, lines: readonly number[]) => number;
++
++const atFirst: ChooseStart = () => 0;
++const atLast: ChooseStart = (_text, lines) => lines.at(-1) ?? 0;
++const atPlace =
++  (place: Locator): ChooseStart =>
++  (text) =>
++    findPlace(text, place).offset;
++
++/** Shows a book on cards. */
++export const cardsRenderer: PageRenderer<Slate> = {
++  open: async (options) => {
++    const { host, publication, place } = options;
 +    let isOpen = true;
-+    const show = async (chapter: number, at?: Locator): Promise<Result<PagesShown>> => {
-+      const loaded = await publication.loadChapter(chapter);
-+      if (!loaded.ok) return loaded;
-+      // Enough for an example that runs without a browser: `&amp;` stays as it is written. A real renderer lets the browser
-+      // read the chapter, `new DOMParser().parseFromString(html, "text/html")`, and takes what it needs from the document.
-+      const text = loaded.value.html.replaceAll(NO_TEXT, " ").trim();
-+      const offset = at === undefined ? 0 : findPlace(text, at).offset;
-+      if (isOpen) host.textContent = text.slice(offset);
-+      const isEnd = chapter === publication.chapterCount - 1;
-+      return { ok: true, value: { place: writeLocator(text, { chapter, offset }), isEnd } };
++    let card: Card = { chapter: 0, text: "", lines: [], offset: 0, end: 0 };
++    const { draw, ...marks } = layMarks(options, () => card);
++
++    const show = async (chapter: number, choose: ChooseStart): Promise<Result<PagesShown>> => {
++      const read = await readPlainText(publication, chapter);
++      if (!read.ok) return read;
++      const { text, lines } = read.value;
++      const offset = choose(text, lines);
++      const end = lines.find((line) => line > offset) ?? text.length;
++      card = { chapter, text, lines, offset, end };
++      if (isOpen) {
++        host.text = text.slice(offset, end);
++        draw();
++      }
++      const isEnd = end === text.length && chapter === publication.chapterCount - 1;
++      return { ok: true, value: { place: writeLocator(text, card), isEnd } };
 +    };
-+    const first = await show(place?.chapter ?? 0, place);
++    const first = await show(place?.chapter ?? 0, place ? atPlace(place) : atFirst);
 +    if (!first.ok) return first;
 +    let shown = first.value;
 +
@@ -1072,21 +1204,28 @@ three walls of `engine.pages`.
 +      before = moved;
 +      return moved;
 +    };
++    const turn: OpenPages["turn"] = (to) => {
++      const { chapter, lines, offset, end, text } = card;
++      const isForward = to === "forward";
++      const line = isForward ? end : lines.findLast((start) => start < offset);
++      if (line !== undefined && line < text.length) return show(chapter, () => line);
++      const next = chapter + (isForward ? 1 : -1);
++      const isInBook = next >= 0 && next < publication.chapterCount;
++      if (!isInBook) return Promise.resolve({ ok: true, value: shown });
++      return show(next, isForward ? atFirst : atLast);
++    };
 +    return {
 +      ok: true,
 +      value: {
++        ...marks,
 +        shown: () => shown,
-+        turn: (to) =>
-+          move(() => {
-+            const chapter = shown.place.chapter + (to === "forward" ? 1 : -1);
-+            const isInBook = chapter >= 0 && chapter < publication.chapterCount;
-+            return isInBook ? show(chapter) : Promise.resolve({ ok: true, value: shown });
-+          }),
-+        goTo: (to) => move(() => show(to.chapter, to)),
++        turn: (to) => move(() => turn(to)),
++        goTo: (to) => move(() => show(to.chapter, atPlace(to))),
 +        wear: () => Promise.resolve(), // because plain text has the look of the page around it
++        readText: (chapter) => readPlainText(publication, chapter),
 +        close: () => {
 +          isOpen = false;
-+          host.textContent = "";
++          Object.assign(host, { text: "", marked: "", onSelect: undefined });
 +        },
 +      },
 +    };
@@ -1095,64 +1234,69 @@ three walls of `engine.pages`.
 ```
 
 ```diff
-+++ packages/engines/src/scroll/module.ts
++++ packages/engines/src/cards/module.ts
 -  needs: ["core.contracts"],
 +  needs: ["core.contracts", "core.locator"],
 ```
 
 ```diff
-+++ packages/engines/src/scroll/index.ts
- export { engineScroll } from "./module.ts";
-+export { scrollRenderer } from "./scroll-renderer.ts";
++++ packages/engines/src/cards/index.ts
++export { type Slate } from "./card-marks.ts";
++export { cardsRenderer } from "./cards-renderer.ts";
+ export { engineCards } from "./module.ts";
 ```
 
 ```diff
-+++ packages/engines/src/scroll/README.md
- - `engineScroll`: the manifest.
-+- `scrollRenderer`: shows a chapter as plain text.
++++ packages/engines/src/cards/README.md
+ - `engineCards`: the manifest.
++- `cardsRenderer`: shows a book one paragraph at a time on a `Slate`.
 ```
 
-**Step 4.** Its test, which runs the kit of the renderers on it. This one needs no browser. For one that does, make a test
+**Step 6.** Its test, which runs the kit of the renderers on it. This one needs no browser. For one that does, make a test
 page like [book-pages](../tests/e2e/pages/book-pages/page.ts), whose bench hears every script and every request.
 
 ```diff
-+++ packages/engines/src/scroll/scroll-renderer.test.ts
++++ packages/engines/src/cards/cards-renderer.test.ts
 +import { RENDERER_KIT, type RendererBench } from "@app/core/contracts/kit";
-+import { scrollRenderer } from "@app/engines/scroll";
++import { cardsRenderer, type Slate } from "@app/engines/cards";
 +import { describe, it } from "vitest";
 +
 +function createBench(): RendererBench {
-+  const host = { textContent: "" };
++  const host: Slate = { text: "", marked: "" };
 +  return {
-+    open: (options) => scrollRenderer.open({ ...options, host }),
-+    read: () => host.textContent,
++    open: (options) => cardsRenderer.open({ ...options, host }),
++    read: () => host.text,
++    readMarked: () => host.marked,
++    select: (words) => Promise.resolve(host.onSelect?.(words)),
 +    resize: () => Promise.resolve(), // because a text without a layout has no size
-+    isEmpty: () => host.textContent === "",
++    isEmpty: () => host.text === "",
 +    listEscapes: () => Promise.resolve([]), // because no text runs or asks for anything
 +  };
 +}
 +
-+describe("the renderer that shows one long page", () => {
++describe("the renderer that shows a book on cards", () => {
 +  it.each(RENDERER_KIT)("$promise", ({ run }) => run(createBench()));
 +});
 ```
 
-**You write** what every `TODO(engine.scroll)` asks for. Which renderer shows a book is decided by the reading screen.
+**You write** what every `TODO(engine.cards)` asks for. Which renderer shows a book is decided by the reading screen.
 
 **Proof.**
 
 ```sh
-pnpm test packages/engines/src/scroll
+pnpm test packages/engines/src/cards
 pnpm typecheck
 pnpm docs:check
 pnpm structure
 ```
 
-**Forgotten.** Nothing turns red without step 4: a renderer that nobody tries is not missed.
+**Forgotten.** Nothing turns red without step 6: a renderer that nobody tries is not missed.
 
 ```text
-Without step 1, pnpm new:module engine.scroll says: engine.scroll is not in
-Without step 3, pnpm typecheck says: scrollRenderer
+Without step 1, pnpm new:module engine.cards says: engine.cards is not in
+Without step 3, pnpm typecheck says: plain-text
+Without step 4, pnpm typecheck says: card-marks
+Without step 5, pnpm typecheck says: cardsRenderer
 ```
 
 ### A server route
@@ -1214,14 +1358,48 @@ copies of the English ones, so that everything runs from the first minute; then 
 
 ```sh
 find app/src packages/*/src -path '*/words/en.json' | sed 'p;s/en\.json$/eo.json/' | xargs -n 2 cp
+find app/src -name '*-en.json' | sed 'p;s/en\.json$/eo.json/' | xargs -n 2 cp
 ```
 
-**Step 4.** Their line in every `words.ts`, and in the three manifests that have texts but no screen.
+The files of the second line hold the names of rewards, clothes and finds, which load later than the rest.
+
+**Step 4.** Their line in every `words.ts`, beside the names that load later, and in the three manifests that have texts but no
+screen.
 
 ```diff
 +++ app/src/**/words.ts
    bg: () => import("./words/bg.json"),
 +  eo: () => import("./words/eo.json"),
+```
+
+```diff
++++ app/src/features/companion/words.ts
+   bg: () => import("./room-words/room-bg.json"),
++  eo: () => import("./room-words/room-eo.json"),
+```
+
+```diff
++++ app/src/features/companion/words.ts
+   bg: () => import("./finds/words/finds-bg.json"),
++  eo: () => import("./finds/words/finds-eo.json"),
+```
+
+```diff
++++ app/src/features/companion/words.ts
+   bg: () => import("./wardrobe/words/clothes-bg.json"),
++  eo: () => import("./wardrobe/words/clothes-eo.json"),
+```
+
+```diff
++++ app/src/features/rewards/words.ts
+   bg: () => import("./cabinet-words/cabinet-bg.json"),
++  eo: () => import("./cabinet-words/cabinet-eo.json"),
+```
+
+```diff
++++ app/src/shell/emblems/emblem-words.ts
+   bg: () => import("./names/emblems-bg.json"),
++  eo: () => import("./names/emblems-eo.json"),
 ```
 
 ```diff
@@ -1591,6 +1769,241 @@ pnpm test packages/engines/src/formats/audiofile
 Without step 2, pnpm test packages/engines/src/formats/audiofile says: aac
 ```
 
+### A dictionary format
+
+**When.** Readers have dictionaries in one more form. What is kept on the device stays the same whatever the form: a list of
+the words, and the texts as they came. So a form only says where each text lies. The example is a table of two columns.
+A real one to read: [dictd.ts](../packages/engines/src/dictionary/dictd.ts).
+
+**Step 1.** A small dictionary of this form, from its file to the meaning of a word.
+
+```diff
++++ packages/engines/src/dictionary/dictionaries.test.ts
+   it("can lie in a ZIP, in a folder and beside other files", async () => {
++    const table = "таралеж\tмалко животно с бодли\nrabbit\ta small animal\n";
++    const words = await open([fileOf("words.tsv", new Blob([table]))]);
++    expect(await look(words, "rabbits")).toEqual([["rabbit", "a small animal"]]);
+```
+
+**Step 2.** The form. `read` gets all files of the reader and leaves out those that are not its own. When one is broken it
+throws, and the reader is told which files were not taken.
+
+```diff
++++ packages/engines/src/dictionary/word-table.ts
++// A table of two columns: on each line a word, a tab, and what it means.
++import { type DictionaryFormat, type ReadDictionary, stemOf } from "./format.ts";
++import type { Entry } from "./index-file.ts";
++import type { NamedFile } from "./named-files.ts";
++import { readPart } from "./unpack.ts";
++
++/** A text is found by its place in the file, in bytes, so each line is measured as it was written. */
++function readLines(table: string): readonly Entry[] {
++  const measure = (text: string): number => new TextEncoder().encode(text).length;
++  let lineAt = 0;
++  return table.split("\n").flatMap((line) => {
++    const [word = "", text] = line.split("\t");
++    const from = lineAt + measure(`${word}\t`);
++    lineAt += measure(`${line}\n`);
++    return text === undefined ? [] : [{ word, from, bytes: measure(text) }];
++  });
++}
++
++async function readOne(file: NamedFile): Promise<ReadDictionary> {
++  const table = new TextDecoder().decode(await readPart(file, 0, file.size));
++  return { name: stemOf(file.name), entries: readLines(table), texts: file, types: "m" };
++}
++
++/** The form of a table. */
++export const wordTable: DictionaryFormat = {
++  read: async (files) => Promise.all(files.filter(({ name }) => /\.tsv$/i.test(name)).map(readOne)),
++};
+```
+
+**Step 3.** Its place in the list.
+
+```diff
++++ packages/engines/src/dictionary/add-dictionary.ts
+ import { streamOf, UnreadableFile, unpackToBlob } from "./unpack.ts";
++import { wordTable } from "./word-table.ts";
+```
+
+```diff
++++ packages/engines/src/dictionary/add-dictionary.ts
+-const FORMATS: readonly DictionaryFormat[] = [starDict, dictd];
++const FORMATS: readonly DictionaryFormat[] = [starDict, dictd, wordTable];
+```
+
+**You write** its name where the app says which dictionaries it takes (`words/` of `feature.lookup`), and you try a real one of
+this form. When its texts are marked up in a way of their own, that way gets a letter in
+[read-meaning.ts](../packages/engines/src/dictionary/read-meaning.ts), which decides what of it reaches the page.
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/engines/src/dictionary
+```
+
+**Forgotten.**
+
+```text
+Without step 3, pnpm test packages/engines/src/dictionary says: DICTIONARY_NOT_TAKEN
+```
+
+### A voice
+
+**When.** Something else is to read aloud: the voice of another device, or one that the reader brings along. Everything
+above it stays as it is: `engine.speech` cuts the sentences and `feature.readaloud` has the buttons. The example is a
+teapot that whistles. A real one to read: [web.ts](../packages/platform/src/voice/web.ts).
+
+**Step 1.** The body. It names its voices and says one piece behind the other. Of a piece that was hushed it tells nothing more.
+
+```diff
++++ packages/platform/src/voice/teapot.ts
++// The body for a teapot, which whistles one text at a time and keeps no list of its own.
++import type { Speaker, SpokenPiece, Voice, VoiceHears, VoicePort } from "./port.ts";
++
++/** What of the teapot is used. */
++export interface Teapot {
++  readonly voices: readonly Voice[];
++  /** Whistles a text, and tells once how that came to its end. */
++  readonly whistle: (piece: SpokenPiece, tell: (how: WhistleEnd) => void) => void;
++  /** Is silent at once. */
++  readonly cool: () => void;
++}
++
++/** How a text came to its end. */
++export type WhistleEnd = "ended" | "failed" | "interrupted";
++
++function beginOn(teapot: Teapot, hears: VoiceHears): Speaker {
++  let waiting: readonly SpokenPiece[] = [];
++  let isEnded = false;
++
++  function whistleNext(): void {
++    const [piece] = waiting;
++    if (piece === undefined) return;
++    teapot.whistle(piece, (how) => {
++      if (waiting[0] !== piece) return; // it was hushed meanwhile
++      waiting = how === "ended" ? waiting.slice(1) : [];
++      if (how === "interrupted") hears.interrupted();
++      else hears[how](piece.id);
++      whistleNext();
++    });
++    hears.began(piece.id);
++  }
++  function hush(): void {
++    if (waiting.length === 0) return;
++    waiting = [];
++    teapot.cool();
++  }
++  return {
++    say: (piece) => {
++      if (isEnded) return;
++      waiting = [...waiting, piece];
++      if (waiting.length === 1) whistleNext();
++    },
++    hush,
++    end: () => {
++      hush();
++      isEnded = true;
++    },
++  };
++}
++
++/** Creates the body for a teapot. */
++export function createTeapotVoice(teapot: Teapot): VoicePort {
++  let last: Speaker | undefined;
++  return {
++    voices: () => Promise.resolve(teapot.voices),
++    begin: (hears) => {
++      last?.end();
++      last = beginOn(teapot, hears);
++      return last;
++    },
++  };
++}
+```
+
+**Step 2.** Its test, which runs the kit of the port on a device that is made up.
+
+```diff
++++ packages/platform/src/voice/teapot.test.ts
++// The teapot body keeps the promises of the kit, on a teapot that is made up.
++import { describe, expect, it } from "vitest";
++import { createTeapotVoice, type WhistleEnd } from "./teapot.ts";
++import { BENCH_VOICES, VOICE_KIT, type VoiceBench } from "./test/kit.ts";
++
++function createBench(): VoiceBench {
++  let now: { readonly text: string; readonly tell: (how: WhistleEnd) => void } | undefined;
++  const come = (how: WhistleEnd): void => {
++    const whistled = now;
++    now = undefined;
++    whistled?.tell(how);
++  };
++  const body = createTeapotVoice({
++    voices: BENCH_VOICES,
++    whistle: ({ text }, tell) => {
++      now = { text, tell };
++    },
++    cool: () => {
++      now = undefined;
++    },
++  });
++  return {
++    body,
++    saying: () => now?.text,
++    finish: () => {
++      come("ended");
++    },
++    fail: () => {
++      come("failed");
++    },
++    interrupt: () => {
++      come("interrupted");
++    },
++  };
++}
++
++describe("the teapot body", () => {
++  it("has a kit to keep", () => {
++    expect(VOICE_KIT).not.toHaveLength(0);
++  });
++
++  it.each(VOICE_KIT)("$promise", ({ run }) => run(createBench()));
++});
+```
+
+**Step 3.** Its entry in the package, so that a composition root can import it, and its line on the card.
+
+```diff
++++ packages/platform/package.json
+     "./voice/late": "./src/voice/late.ts",
++    "./voice/teapot": "./src/voice/teapot.ts",
+```
+
+```diff
++++ packages/platform/src/voice/README.md
+ `./voice/android`; `createLateVoice` from `./voice/late` loads one of them when the voices are asked for. The kit, for tests: `VOICE_KIT`, `VoiceBench`, `BENCH_VOICES` from `./voice/kit`.
++`createTeapotVoice` with `Teapot` and `WhistleEnd` from `./voice/teapot` is the body for a teapot.
+```
+
+**You write** the line in `app/src/main.web.ts` or `app/src/main.android.ts` that takes this body, inside `createLateVoice`.
+Then you listen to a page of a real book. **A voice that sends
+the text to a server** first needs the reader's yes, and a sentence on the privacy page: today the app sends nothing to anyone.
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/platform/src/voice
+```
+
+**Forgotten.** Without step 3 nothing here turns red, but `pnpm docs:check` misses the line on the card.
+
+```text
+Without step 1, pnpm test packages/platform/src/voice says: teapot
+```
+
 ## What comes later
 
 These sockets of [PLAN.md](PLAN.md) §4 have no recipe yet. They come with the first module that needs them. When the module
@@ -1598,8 +2011,6 @@ in the table is built, `pnpm test:recipes` is red until its recipe stands above.
 
 | Socket | Comes with | Wave |
 |---|---|---|
-| A voice | `engine.speech` | 3 |
-| A dictionary format | `engine.dictionary` | 3 |
 | A hedgehog item or gift | `core.items` | 4 |
 | A catalogue | `feature.catalogues` | 5 |
 | A place to export to | `feature.noteexport` | 6 |

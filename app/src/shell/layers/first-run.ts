@@ -1,4 +1,5 @@
-// What the app remembers about the first run.
+// What the app remembers about the first run. `feature.onboarding` shows it; the record stands here, because a backup of
+// somebody who was through it brings that along (`feature.backup`).
 import { defineRecord, type RecordKind } from "@app/core/contracts";
 import * as z from "zod/mini";
 

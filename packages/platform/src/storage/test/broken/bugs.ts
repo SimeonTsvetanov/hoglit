@@ -41,7 +41,10 @@ export const WRONG_ABOUT_BUGS: readonly BrokenBody[] = [
   {
     fault: "does not mind a kind of an old version",
     open: silentAbout("has version 1, but step"),
-    breaks: ["rejects a kind whose version is not that of its last step"],
+    breaks: [
+      "rejects a mistake in what is chosen, and brings in nothing",
+      "rejects a kind whose version is not that of its last step",
+    ],
   },
   {
     fault: "does not mind a new version without its step",

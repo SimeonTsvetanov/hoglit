@@ -115,5 +115,8 @@ export function silentAbout(words: string, only?: keyof StorageBody): OpenOverCe
       hide("turnInto", storage.turnInto(kind, id, into), { ok: true, value: "done" }),
     claim: (kind, id) => hide("claim", storage.claim(kind, id), DONE),
     erase: (choose) => hide("erase", storage.erase(choose), DONE),
+    copyOut: (kinds) => hide("copyOut", storage.copyOut(kinds), { ok: true, value: new Map() }),
+    bringIn: (incoming) =>
+      hide("bringIn", storage.bringIn(incoming), { ok: true, value: { damaged: 0 } }),
   }));
 }

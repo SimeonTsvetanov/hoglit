@@ -8,6 +8,7 @@ import {
   type RecordKind,
   type Result,
 } from "@app/core/contracts";
+import type { CarrierPort } from "./carrier-port.ts";
 import type { NewRecord, RecordList, StoragePort } from "./port.ts";
 
 /** Everything that is stored, as it all is at one moment. */
@@ -54,5 +55,5 @@ export interface EraserPort {
 /** The port that deletes facts. Whoever may ask for it is named in scripts/lint/deletion-of-facts.js. */
 export const eraserPort: Port<EraserPort> = definePort("platform.storage");
 
-/** What every body of the storage fulfils: both ports over one device. A composition root binds it to each. */
-export type StorageBody = StoragePort & EraserPort;
+/** What every body of the storage fulfils: the three ports over one device. A composition root binds it to each. */
+export type StorageBody = StoragePort & EraserPort & CarrierPort;

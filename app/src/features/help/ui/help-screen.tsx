@@ -22,6 +22,7 @@ const TOPICS = [
   { question: "help.aloud.title", answer: "help.aloud.text" },
   { question: "help.hedgehog.title", answer: "help.hedgehog.text" },
   { question: "help.offline.title", answer: "help.offline.text" },
+  { question: "help.move.title", answer: "help.move.text" },
 ] as const;
 
 /** What only a page in a browser has to explain: how it comes to the home screen, and what the browser may delete. */

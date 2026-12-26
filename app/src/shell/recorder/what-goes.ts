@@ -4,7 +4,7 @@
 import {
   EARLIER_GROWTH,
   EARLIER_GROWTH_ID,
-  type Growth,
+  type EarlierGrowth,
   growthOf,
   NO_GROWTH,
 } from "@app/core/companion";
@@ -30,7 +30,7 @@ const STAYING_FACTS: ReadonlySet<string> = new Set([
 ] satisfies RecordedEvent[]);
 
 /** Chooses from everything that is stored what goes, and adds up the growth that stays. */
-export function chooseWhatGoes({ list }: StorageView): Erasure<Growth> {
+export function chooseWhatGoes({ list }: StorageView): Erasure<EarlierGrowth> {
   const sessions = list(SESSION);
   const openSessions = list(OPEN_SESSION);
   const facts = list(FACT);
@@ -48,10 +48,16 @@ export function chooseWhatGoes({ list }: StorageView): Erasure<Growth> {
   ];
   // The damaged one is not in the list. Its growth is lost already, and that must not keep the history.
   const earlier = list(EARLIER_GROWTH).records.find(({ id }) => id === EARLIER_GROWTH_ID);
-  const growth = growthOf(eachOnce(openSessions.records, sessions.records), earlier ?? NO_GROWTH);
+  const all = eachOnce(openSessions.records, sessions.records);
+  const growth = growthOf(all, earlier ?? NO_GROWTH);
   // Who has never read for a minute has nothing to keep: a record of zeros would only show that somebody has deleted.
   if (growth.days === 0) return { gone };
-  return { gone, stays: { kind: EARLIER_GROWTH, id: EARLIER_GROWTH_ID, fields: growth } };
+  // A backup can still have them. Their ids are random and tell nothing else.
+  const counted = [...(earlier?.counted ?? []), ...all.map(({ id }) => id)];
+  return {
+    gone,
+    stays: { kind: EARLIER_GROWTH, id: EARLIER_GROWTH_ID, fields: { ...growth, counted } },
+  };
 }
 
 /**

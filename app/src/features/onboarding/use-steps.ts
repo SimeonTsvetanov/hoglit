@@ -3,8 +3,13 @@ import type { ModuleContext } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useCanImport } from "../../shell/import/index.ts";
-import { addBackStep, closeScreen, dropBackStep } from "../../shell/layers/index.ts";
-import { FIRST_RUN, type FirstRun } from "./first-run.ts";
+import {
+  addBackStep,
+  closeScreen,
+  dropBackStep,
+  FIRST_RUN,
+  type FirstRun,
+} from "../../shell/layers/index.ts";
 
 /** The steps in their order. The names are kept on the device: never give one another meaning. */
 type StepName = "language" | "name" | "book";

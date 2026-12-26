@@ -13,7 +13,7 @@ export interface ReadDictionary {
   readonly types: string;
 }
 
-/** One form in which dictionaries are written. Every one passes the kit in `test/kit.ts`. */
+/** One form in which dictionaries are written. `dictionaries.test.ts` reads one of each. */
 export interface DictionaryFormat {
   /**
    * Reads every dictionary of this form among the files, and leaves out those of another one. Throws when one is broken.

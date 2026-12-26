@@ -2142,3 +2142,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the device; an own translation comes with wave 7.
 - 2026-12-25 · The privacy page and the question before "Delete my reading history" say now that notes and saved words stay. Since the notes came (0.15) the page said that everything about books
   off the shelf goes, and that was not true of them.
+- 2026-12-26 · **Backup into one file** (0.21). (1) It is a plain ZIP: `about.json`, `records.json` and the files under their fingerprints. Any program opens it, so nobody loses
+  the own books when we are gone. It is written by us (`lay-out-zip.ts`), because zip.js would have read every book into the memory of a phone; zip.js still reads it. (2) The books are the
+  reader's choice, and off at first: the small file has all that cannot be got again. (3) It is not locked with a password. One who forgets it would lose everything, and the sheet says who can
+  read the file. (4) Restoring joins and never empties. The rule for each kind: `docs/adr/001-what-a-reader-keeps.md`, "What a backup takes along". (5) After it the app begins anew, because what runs has
+  read much of what changed. (6) The file is prepared while the sheet is open, so one tap saves it: a browser lets a file out only right after a tap. (7) The first step of the first run asks for
+  it (S-049). (8) The number of the device, planned for the first backup, was not needed.
+- 2026-12-26 · Both storage devices refuse a beginning of a key that does not end with a colon. IndexedDB found nothing under an empty one, while the memory of the tests found everything: the first
+  backup of the real app was empty, and only the test of the app as it ships saw it.
+- 2026-12-26 · The publication stopped at the dictionary of 0.20, because nobody had given a type to `.zip`. A test now looks at every file of `app/public/`.
+- 2026-12-26 · The first screen stays below its 145,000 bytes of script. For 0.21 two things left it: the check of the module list, which only tests and development need, because the list is the
+  same for every reader (`shell.registry`), and the work that frees the space of a removed book, which comes with the first removal (`feature.library`).
+- 2026-12-26 · **The recipes of `EXTENDING.md` are true again.** The nightly check had been red since 2026-12-25: a voice and a dictionary format had no recipe, and those for a way to lay out pages, a
+  recorded fact, a kind of record, a settings section and a language had fallen behind the code. All are followed and proved again. · Two rules came out of it: a section in Settings is kept with the
+  others by its name alone, and one more language raises the limit of the first visit by the 9 KB of its words. When a third one comes, think first about keeping only the words that a reader has
+  chosen.

@@ -46,7 +46,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     session:
       "Each time you read or listen: which book, from where to where, when and in which time zone, how long you did and how long the book only lay open, how many words, how much of the recording and how fast, and with which version of the app.",
     earlierGrowth:
-      "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date.",
+      "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date. Beside them the random codes of the deleted entries, so that an older backup does not count them twice.",
     companionName: "The name that you have given the hedgehog.",
     reward:
       "Which rewards you have earned, by their names and without a day, and whether you have looked at each.",
@@ -73,6 +73,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       paragraphs: [
         "Delete the data of {appHost} in your browser's settings. The app then begins again from the first screen. Your browser may also delete the data by itself when space runs out.",
         "Your books are part of this data, so keep their files somewhere else as well. Safari may also delete everything when you have not opened the app for seven days.",
+        "A backup that you save is a copy of all this in one file, with your books if you want them. It is not locked: whoever has the file can read it. It goes only where you put it, we do not get it, and what you delete here stays in it until you delete the file as well.",
         "To remove one book, press the three dots below its cover and choose “Remove from the shelf”. For six seconds “Undo” brings it back. Then the book, its file and its cover are deleted from this device. Its title and authors, your place in it, when you read it and whether it is finished stay, so that your reading history stays whole and the same file opens where you were if you add it again.",
         "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read. What you have marked and written in books, and the words that you have looked up, stay until you remove them, also those from books that are off the shelf.",
       ],

@@ -1,7 +1,7 @@
 # shell.registry
 
 ## What it is for
-Holds the modules of this build together. It checks their list at the start, connects their listeners, gives each module
+Holds the modules of this build together. It checks their list at the start (tests and development), connects their listeners, gives each module
 what its manifest names and nothing more, says which modules are on, and finds the engine that knows a file by its content.
 
 ## Its door

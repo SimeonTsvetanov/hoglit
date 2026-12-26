@@ -9,7 +9,7 @@ which one a screen shows only the history of this tab knows. The second tap of a
 `app/src/shell/layers/index.ts`.
 - For a feature: `openScreen`, `closeScreen`, `addBackStep` for a Back inside a screen and `dropBackStep` when it is not needed any more, `useHasScreen`, `useBookId`, `useIsTop`; `useSpread`, `useHasTwoPages`, `useHasLeftHome`: how
   the window is divided; `bookPage`, where a cover opens; `Screen`, `Sheet` and `Alert`, the frames of a screen, a sheet and an alert (`isToRead` where nothing can be pressed, or no key could scroll it); `CloseButton`, their one X, which only the screen on top shows; `useFrame`, for a screen that draws its own; `LONGEST_PAUSE_MS`, of a double tap; `Part`, a part of another
-  module; `Step`, the frame of one step of several; `claimHint` and its kind `HINT`, for what a reader sees once; `useInstallWay`, `askToInstall`: the way to the home screen; `FailureNote`; `RemovedLine`, "Removed" with "Undo" in the place of a line of a list; `showBar`, `useHasBar`, `useBookOverBar`, for the bar below the screens (`bar.ts`); `useMenuRows`, the rows of the menu with their texts; `listMenuSettings`, the settings that it shows too; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`, `FirstRunStepProps`.
+  module; `Step`, the frame of one step of several; `claimHint` and its kind `HINT`, for what a reader sees once; `FIRST_RUN`, the kind with the `FirstRun`; `useInstallWay`, `askToInstall`: the way to the home screen; `FailureNote`; `RemovedLine`, "Removed" with "Undo" in the place of a line of a list; `showBar`, `useHasBar`, `useBookOverBar`, for the bar below the screens (`bar.ts`); `useMenuRows`, the rows of the menu with their texts; `listMenuSettings`, the settings that it shows too; the types `Feature`, `ScreenName`, `PartProps`, `ChooseOpening`, `HasBook`, `FindHeldBack`, `FirstRunStepProps`.
 - For a feature that others add to: `SlotParts`, all parts of a slot (`PlainSlot`), one after the other; `useHasPart`: whether there is one. `FollowBook`: a part of `reader.opened`, which runs as long as a book is open.
 - For `show-app.tsx`: `openFirstScreen`, `Layers`, `layersWords`, `NewVersion`, `NO_NEW_VERSION`. For `main.web.ts`: `createAppVersions`, `VersionMessages`, `followInstall`. For tests: `listScreens`, `needsBook`. `shellLayers`: the manifest.
 
@@ -20,7 +20,7 @@ the window, however wide; only a text gives its right half to a sheet. Where a h
 Nothing. An open screen is no event: whoever draws asks `useOpenScreens`, inside this module.
 
 ## Data it owns
-`hint`, the kind `HINT`: what was shown once. The state of a history entry has the books and never shows. Its failures: `PART_NOT_SHOWN`; `APP_NOT_STARTED`
+`hint`: what was shown once. `firstRun`: how far the first run is, which `feature.onboarding` writes and a backup carries. The state of a history entry has the books and never shows. Its failures: `PART_NOT_SHOWN`; `APP_NOT_STARTED`
 and `PAGE_NOT_KEPT`, whose words `app/build/failure-words.ts` writes into pages.
 
 ## Switches

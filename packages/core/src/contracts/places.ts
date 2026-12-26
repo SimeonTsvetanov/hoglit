@@ -14,6 +14,7 @@ export const SETTINGS_PLACES = [
   "e-ink",
   "language",
   "install",
+  "backup",
   "space",
   "privacy",
 ] as const;

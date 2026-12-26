@@ -1,7 +1,7 @@
 // What a reward is called. The key of its text is its code.
 import type { RewardCode } from "@app/core/rewards";
 import { useAppWords, useLaterWords, useWords } from "../words/index.ts";
-import { emblemsWords } from "./words.ts";
+import { emblemsWords } from "./emblem-words.ts";
 
 /** Loads the names, and says whether they are there. `"missing"` when they do not load, as without a connection. */
 export const useRewardNamesState = (): ReturnType<typeof useLaterWords> =>

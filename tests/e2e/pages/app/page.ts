@@ -50,6 +50,8 @@ function createBlockedStorage(): StorageBody {
     turnInto: refuse,
     claim: refuse,
     erase: refuse,
+    copyOut: refuse,
+    bringIn: refuse,
   };
 }
 

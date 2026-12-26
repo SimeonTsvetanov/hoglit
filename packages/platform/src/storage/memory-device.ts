@@ -1,5 +1,5 @@
 // The part of the memory body that keeps the records. JSON text, so that everything handed out is a copy.
-import type { StorageDevice, Writes } from "./device.ts";
+import { assertPrefix, type StorageDevice, type Writes } from "./device.ts";
 
 /** Returns what a cell holds. A text that is not JSON is returned as it is, and no kind accepts a text as a record. */
 function parseCell(text: string): unknown {
@@ -61,6 +61,7 @@ export function createMemoryDevice(cells: Map<string, string>): StorageDevice {
     get: (key) => soon(() => get(key)),
     getAll: (keyPrefix) =>
       soon(() => {
+        assertPrefix(keyPrefix);
         const keys = [...cells.keys()].filter((key) => key.startsWith(keyPrefix));
         return new Map(keys.map((key) => [key, get(key)]));
       }),

@@ -7,7 +7,7 @@ and fonts: each once, under the SHA-256 of its bytes, its fingerprint.
 ## Its door
 `@app/platform/storage`: `storagePort` and `StoragePort`: `read`, `list`, `change`, `remove`, `add`; `turnInto`, a record that
 becomes facts or its next form in one step; `claim`, a record that one window at a time works on. `eraserPort` and `EraserPort`:
-`erase`, only for "Delete my reading history"; lint keeps it so. `StorageBody`: both. The types of what they take and answer;
+`erase`, only for "Delete my reading history"; lint keeps it so. `carrierPort` and `CarrierPort`: `copyOut` and `bringIn`, all records of a backup in one step, each list made by `incoming`. `StorageBody`: all three. The types of what they take and answer;
 `saveChoice`, for a choice of the reader; `StorageStep`, the form of a step; the manifest `platformStorage`.
 For files: `storedFilesPort` and `StoredFilesPort`, what it answers, such as `OpenedFile`, and `fileOfBlob`, which makes a file from a `Blob`.
 Bodies in `./storage/`: `createIndexedDbStorage` in `indexed-db`, `createMemoryStorage` in `memory`; for files `createPrivateFolder`

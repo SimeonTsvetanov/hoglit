@@ -17,7 +17,12 @@ export type Writes = ReadonlyMap<string, StoredRecord | undefined>;
 export interface StorageDevice {
   /** Reads what is kept under a key; `undefined` when nothing is. */
   readonly get: (key: string) => Promise<unknown>;
-  /** Reads everything whose key begins with the prefix, by full key, as it all was at one moment. */
+  /**
+   * Reads everything whose key begins with the prefix, by full key, as it all was at one moment.
+   *
+   * @param keyPrefix - One of `keys.ts`. It ends with a colon: call {@link assertPrefix}, because a database finds nothing
+   * under an empty one and says nothing either.
+   */
   readonly getAll: (keyPrefix: string) => Promise<ReadonlyMap<string, unknown>>;
   /**
    * Reads and writes records in one step that no other write can interrupt, not even one from a second tab.
@@ -36,6 +41,14 @@ export interface StorageDevice {
   readonly remove: (key: string) => Promise<void>;
   /** Takes a name that one window at a time can have, see `claim` of the port. It is no key: nothing is kept under it. */
   readonly claim: (name: string) => Promise<Claim | undefined>;
+}
+
+/** Refuses a prefix that no function of `keys.ts` has made. */
+export function assertPrefix(keyPrefix: string): void {
+  if (keyPrefix.endsWith(":")) return;
+  throw new Error(
+    `"${keyPrefix}" is no beginning of a key: take EVERY_KEY or keyPrefixOf from keys.ts, which end with a colon.`,
+  );
 }
 
 /** The name the web standards give to the error of a full disk. */

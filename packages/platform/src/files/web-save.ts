@@ -1,4 +1,5 @@
 // Saving in a browser: the file goes the way of every download, which each browser allows for a tap and without asking us for more.
+import type { BookFile } from "@app/core/contracts";
 import type { FilesPort } from "./port.ts";
 
 /** The `shareText` of the web body, where the browser has a window for it. */
@@ -20,7 +21,9 @@ export function shareWithBrowser(): Pick<FilesPort, "shareText"> {
 const STAYS_MS = 60_000;
 
 /** The `save` of the web body. Where the file went, only the browser knows, so it counts as saved. */
-export const saveByDownload: FilesPort["save"] = ({ name, content }) => {
+export const saveByDownload: FilesPort["save"] = async ({ name, content: given }) => {
+  const content = given instanceof Blob ? given : await gather(given);
+  if (content === undefined) return NOT_READ;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(content);
   link.download = name;
@@ -28,5 +31,16 @@ export const saveByDownload: FilesPort["save"] = ({ name, content }) => {
   setTimeout(() => {
     URL.revokeObjectURL(link.href);
   }, STAYS_MS);
-  return Promise.resolve({ ok: true, value: true });
+  return { ok: true, value: true };
 };
+
+const NOT_READ = {
+  ok: false,
+  error: { code: "FILE_NOT_SAVED", cause: "A part of the file cannot be read." },
+} as const;
+
+/** Reads all of it, because a browser downloads only a `Blob`. It gives us one of every file, so this is for the exception. */
+async function gather(file: BookFile & { readonly type: string }): Promise<Blob | undefined> {
+  const all = await file.read(0, file.size);
+  return all.ok ? new Blob([all.value], { type: file.type }) : undefined;
+}

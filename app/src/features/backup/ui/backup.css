@@ -1,0 +1,50 @@
+/* The two sheets of the backup (backup-sheet.tsx, restore-sheet.tsx). */
+@layer components {
+  .backup-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-inline-size: 34rem;
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  .backup-act {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .backup-status {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 700;
+  }
+  .backup-status:empty {
+    display: none;
+  }
+
+  .backup-found {
+    padding: var(--space-3) var(--space-4);
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+
+    & > h2 {
+      margin: 0 0 var(--space-1);
+      font-size: inherit;
+      font-weight: 800;
+    }
+    & > ul {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  .backup-keep {
+    color: var(--look-soft);
+  }
+}

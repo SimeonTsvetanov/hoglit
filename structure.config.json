@@ -73,6 +73,7 @@
     "@fontsource-variable/sofia-sans": ["app/src"],
     "@fontsource-variable/source-serif-4": ["app/src/features/reader"],
     "@zip.js/zip.js/lib/zip-core-custom.js": [
+      "packages/engines/src/backup",
       "packages/engines/src/dictionary",
       "packages/engines/src/formats/audiofile",
       "packages/engines/src/formats/epub"

@@ -67,6 +67,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `tenths` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `days` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `counted` | may be missing | `{"type":"array","items":{"type":"string","minLength":1}}` |
 
 ## `edition`
 
@@ -106,7 +107,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 
 ## `firstRun`
 
-`FIRST_RUN` of `feature.onboarding`, version 17 · a record: only the latest state is kept
+`FIRST_RUN` of `shell.layers`, version 17 · a record: only the latest state is kept
 
 | Field | Present | Form |
 |---|---|---|

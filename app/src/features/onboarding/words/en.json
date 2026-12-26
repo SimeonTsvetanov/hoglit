@@ -5,6 +5,7 @@
   "firstRun.progress": "Step {number} of {count}",
   "firstRun.privacy": "What the app keeps, and what reaches us",
   "firstRun.start": "Start",
+  "firstRun.already": "I already have a hedgehog",
   "firstRun.next": "Next",
   "book.title": "Which book first?",
   "book.lead": "A book to read or an audiobook, from a file on this device.",

@@ -3,7 +3,10 @@
 import { createSubscribers, type Failure, type ModuleContext } from "@app/core/contracts";
 import { useSyncExternalStore } from "react";
 import { hideBook, tellShelves } from "./shelf-store.ts";
-import { checkClosed, takeOffShelf } from "./take-off-shelf.ts";
+import type * as takeOff from "./take-off-shelf.ts";
+
+/** Comes with the first removal, because the shelf is on the first screen. When it cannot come, the reader is told that the book stays. */
+const loadTakeOff = (): Promise<typeof takeOff> => import("./take-off-shelf.ts");
 
 /** A book that is about to go. */
 interface LeavingBook {
@@ -45,14 +48,16 @@ export async function startRemoval(context: ModuleContext, book: LeavingBook): P
   void endRemoval();
   show({ failure: undefined });
   // Asked now and once more at the end: the reader should not hear only after six seconds that it cannot go.
-  const failure = await tryTo(() => checkClosed(context, book.bookId));
+  const failure = await tryTo(async () => (await loadTakeOff()).checkClosed(context, book.bookId));
   if (failure !== undefined) {
     show({ failure });
     return;
   }
   void endRemoval(); // once more: another book may have come here while this one was asked about
   removeForGood = async () => {
-    const refused = await tryTo(() => takeOffShelf(context, book.bookId));
+    const refused = await tryTo(async () =>
+      (await loadTakeOff()).takeOffShelf(context, book.bookId),
+    );
     await tellShelves((shelf) => shelf.reload());
     hideBook(book.bookId, false);
     show({ ended: view.ended + 1, ...(refused !== undefined && { failure: refused }) });
@@ -93,7 +98,9 @@ export function useRemoval(): RemovalView {
 }
 
 /** Returns why it did not work, and makes a failure of a mistake of ours as well: the book is still there then. */
-async function tryTo(work: () => ReturnType<typeof takeOffShelf>): Promise<Failure | undefined> {
+async function tryTo(
+  work: () => ReturnType<typeof takeOff.takeOffShelf>,
+): Promise<Failure | undefined> {
   try {
     const done = await work();
     return done.ok ? undefined : done.error;

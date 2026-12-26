@@ -2,7 +2,13 @@
 import { privacyPath } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
 import type { ReactNode } from "react";
-import { Part, type PartProps, Step } from "../../../shell/layers/index.ts";
+import {
+  Part,
+  type PartProps,
+  Step,
+  useHasScreen,
+  openScreen,
+} from "../../../shell/layers/index.ts";
 import { Button, TextLink } from "../../../shell/look/index.ts";
 import { type AppModule, useRunningModules } from "../../../shell/registry/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
@@ -80,6 +86,8 @@ function NextButton({ onClick }: { readonly onClick: () => void }): ReactNode {
 function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
   const say = useWords(onboardingWords);
   const [language] = useLanguage();
+  // After a backup the first run does not come again, because the backup knows that it is done (docs/SPEC.md S-049).
+  const hasWayBack = useHasScreen("sheet.restore");
   return (
     <Step
       // The hedgehog is promised only where it is.
@@ -90,6 +98,17 @@ function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
         <Button kind="main" onClick={steps.goOn}>
           {say("firstRun.start")}
         </Button>
+      }
+      other={
+        hasWayBack ? (
+          <Button
+            onClick={() => {
+              openScreen("sheet.restore");
+            }}
+          >
+            {say("firstRun.already")}
+          </Button>
+        ) : undefined
       }
     >
       <LanguageSection />

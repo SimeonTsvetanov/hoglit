@@ -48,7 +48,7 @@ const READING_FONTS = [
 
 /** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/look-into-folder\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
+  /\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/(keep-with-files|look-into-folder)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -96,8 +96,9 @@ const SETTINGS = {
   test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
 };
 
+/** Every section but those that {@link SETTINGS} leaves out, so that a new one is here by itself. */
 const SETTINGS_FILES =
-  /^\/assets\/(settings|settings-screen|(dictionaries|goal|install|look|privacy|space)-section)-[\w-]{8}\.(js|css)$/;
+  /^\/assets\/(settings|settings-screen|(?!folder|language|reading)[a-z]+(-[a-z]+)*-section)-[\w-]{8}\.(js|css)$/;
 
 /** The hedgehog with its name, as the first run shows it to a new reader. */
 const FIRST_MEETING = {
@@ -127,13 +128,20 @@ const NOTES = {
   test: /\/features\/notes\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/notes\/(?!(index|module|records)\.ts)/,
 };
 const NOTES_FILES =
-  /^\/assets\/(notes|notes-(en|bg|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice)-[\w-]{8}\.(js|css)$/;
+  /^\/assets\/(notes|notes-([a-z]{2}|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice)-[\w-]{8}\.(js|css)$/;
 
 /** The sheet of a word, the list My words, and what keeps both. The engine that reads a dictionary is a file of its own. */
 const LOOKUP = {
   name: "lookup",
   includeDependenciesRecursively: false,
   test: /\/features\/lookup\/(?!(module|words)\.ts|ui\/dictionaries-section).*\.tsx?$|\/core\/src\/lookup\/(?!(index|module|records)\.ts)/,
+};
+
+/** The sheets that save and restore a backup. */
+const BACKUP = {
+  name: "backup",
+  includeDependenciesRecursively: false,
+  test: /\/features\/backup\/(?!(module|words|drawings)\.ts|ui\/backup-section).*\.tsx?$|\/shell\/import\/keep-with-files\.ts$|\/core\/src\/companion\/join-growth\.ts$|\/engines\/src\/backup\/(?!(index|module)\.ts).*\.ts$/,
 };
 
 /** The search in the open book, with the list of what it found. */
@@ -215,8 +223,16 @@ function keepNotesLater(): Plugin[] {
 function keepLookupLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.lookup")))) return [];
   const files =
-    /^\/assets\/(lookup|lookup-(en|bg)|word-action|word-sheet|words-list|dictionary-reader)-[\w-]{8}\.(js|css)$/;
+    /^\/assets\/(lookup|lookup-[a-z]{2}|word-action|word-sheet|words-list|dictionary-reader)-[\w-]{8}\.(js|css)$/;
   return [keepLater({ name: "lookup", files, isForEverybody: true })];
+}
+
+/** Keeps the backup apart from the first visit. Everybody gets it then: whoever moves to another phone may have no connection. */
+function keepBackupLater(): Plugin[] {
+  if (!existsSync(join(REPOSITORY, moduleFolder("feature.backup")))) return [];
+  const files =
+    /^\/assets\/(backup|backup-(file|sheet|[a-z]{2})|restore-sheet|carry)-[\w-]{8}\.(js|css)$/;
+  return [keepLater({ name: "backup", files, isForEverybody: true })];
 }
 
 /** Keeps the search apart from the first visit, for the same reason. */
@@ -231,7 +247,7 @@ function keepReadaloudLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.readaloud")))) return [];
   // "web" and "android" are the bodies of the voice, which the composition roots load late.
   const files =
-    /^\/assets\/(web|android|readaloud|readaloud-(en|bg)|sound|sound-(en|bg)|start-row|voice-bar|voice-sheet)-[\w-]{8}\.(js|css)$/;
+    /^\/assets\/(web|android|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{8}\.(js|css)$/;
   return [keepLater({ name: "readaloud", files, isForEverybody: true })];
 }
 
@@ -239,7 +255,7 @@ function keepReadaloudLater(): Plugin[] {
 function keepRewardsLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.rewards")))) return [];
   const files =
-    /^\/assets\/(cabinet|cabinet-(en|bg)|emblems-(en|bg)|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/;
+    /^\/assets\/(cabinet|cabinet-[a-z]{2}|emblems-[a-z]{2}|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/;
   return [keepLater({ name: "rewards", files })];
 }
 
@@ -270,6 +286,7 @@ export default defineConfig({
             CABINET,
             NOTES,
             LOOKUP,
+            BACKUP,
             SEARCH,
             SOUND,
             READALOUD,
@@ -303,6 +320,7 @@ export default defineConfig({
     keepLater({ name: "settings", files: SETTINGS_FILES, isForEverybody: true }),
     ...keepNotesLater(),
     ...keepLookupLater(),
+    ...keepBackupLater(),
     ...keepSearchLater(),
     ...keepReadaloudLater(),
     ...keepHedgehogLater(),

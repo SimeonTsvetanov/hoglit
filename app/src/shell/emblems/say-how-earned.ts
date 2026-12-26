@@ -2,7 +2,7 @@
 import { type RewardCode, REWARDS } from "@app/core/rewards";
 import { fillText, useLanguage, useSayCount, useWords, writeSeconds } from "../words/index.ts";
 import { HOW_EARNED, type HowEarned } from "./how-earned.ts";
-import { emblemsWords } from "./words.ts";
+import { emblemsWords } from "./emblem-words.ts";
 
 const REWARD_BY_CODE = new Map(REWARDS.map((reward) => [reward.code, reward]));
 

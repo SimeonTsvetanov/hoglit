@@ -5,6 +5,7 @@
   "firstRun.progress": "Стъпка {number} от {count}",
   "firstRun.privacy": "Какво се пази и какво стига до нас",
   "firstRun.start": "Започни",
+  "firstRun.already": "Вече имам таралеж",
   "firstRun.next": "Напред",
   "book.title": "Коя книга първо?",
   "book.lead": "Книга за четене или аудиокнига, от файл на това устройство.",

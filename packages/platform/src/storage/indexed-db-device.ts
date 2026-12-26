@@ -1,5 +1,5 @@
 // The part of the IndexedDB body that keeps the records, as objects under their full key.
-import type { StorageDevice } from "./device.ts";
+import { assertPrefix, type StorageDevice } from "./device.ts";
 import { answerOf, createConnection, RECORDS } from "./indexed-db-connection.ts";
 import { claimInBrowser } from "./window-claim.ts";
 
@@ -8,11 +8,12 @@ type Work<Value> = (records: IDBObjectStore) => Promise<Value>;
 
 /**
  * Returns the range of all keys that begin with a prefix. It ends before the prefix with its last character raised by one:
- * `a:` to `a;`. An empty prefix, or one that ends in U+FFFF, has no such end; keys.ts ends every prefix with a colon.
+ * `a:` to `a;`. An empty prefix, or one that ends in U+FFFF, has no such end, so only one that ends with a colon passes.
  *
  * The usual end, `prefix + "\uffff"`, would miss an id that begins with U+FFFF and goes on.
  */
 function rangeOf(keyPrefix: string): IDBKeyRange {
+  assertPrefix(keyPrefix);
   const last = keyPrefix.length - 1;
   const end = keyPrefix.slice(0, last) + String.fromCharCode(keyPrefix.charCodeAt(last) + 1);
   return IDBKeyRange.bound(keyPrefix, end, false, true);

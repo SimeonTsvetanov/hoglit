@@ -9,7 +9,13 @@ import { mediaPort } from "@app/platform/media";
 import { createWebMedia } from "@app/platform/media/web";
 import { voicePort } from "@app/platform/voice";
 import { createWebVoice } from "@app/platform/voice/web";
-import { eraserPort, type StorageBody, storagePort, storedFilesPort } from "@app/platform/storage";
+import {
+  carrierPort,
+  eraserPort,
+  type StorageBody,
+  storagePort,
+  storedFilesPort,
+} from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
 import { windowPort } from "@app/platform/window";
@@ -59,7 +65,7 @@ function refuseFirstWriteLate(storage: StorageBody): StorageBody {
 const STORAGES = new Map<string, (sound: StorageBody) => StorageBody>([
   ["sound", (sound) => sound],
   ["unreadable", (sound) => ({ ...sound, read: refuse })],
-  ["unwritable", (sound) => ({ ...sound, change: refuse, erase: refuse })],
+  ["unwritable", (sound) => ({ ...sound, change: refuse, erase: refuse, bringIn: refuse })],
   ["stuck", (sound) => ({ ...sound, change: () => new Promise(() => undefined) })],
   ["late-refusal", refuseFirstWriteLate],
 ]);
@@ -91,6 +97,7 @@ const registry = startRegistry({
     voicePort.bind(createWebVoice()),
     storagePort.bind(storage),
     eraserPort.bind(storage),
+    carrierPort.bind(storage),
     storedFilesPort.bind(createMemoryFiles()),
     keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),

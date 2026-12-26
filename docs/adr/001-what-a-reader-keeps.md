@@ -422,13 +422,14 @@ fact whose `details` name the wrong one.
 
 ### `earlierGrowth`
 
-What stays of the sessions that the reader has deleted: two sums, without a book and without a date. It exists only after
+What stays of the sessions that the reader has deleted: two sums, without a book and without a date, and the random ids of those sessions. It exists only after
 "Delete my reading history"; a second deletion adds to it.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
 | `tenths` | whole number, tenths of a growth unit | the level stays the same and never falls |
 | `days` | whole number: different days with at least 60 active seconds, as in `days.active` | the finds of the sea go on (L16) |
+| *`counted`* | list of the ids of the deleted sessions, since 0.21 | an older backup that brings them back does not count them twice |
 
 **Tenths,** because until 2026-12-25 an active minute earned a whole unit, a half or a fifth, so 10, 5 or 2 tenths. A step,
 twenty minutes of a day, is 300 of them, as half an hour was: what was stored before keeps its worth. Whole numbers add up
@@ -764,7 +765,7 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 | `session` | stays | **goes** |
 | `fact` | stays, and `book.removed` is added | **goes**, but `companion.renamed` and `look.changed` stay |
 | `openSession` | is closed first | **goes**; reading on begins a new one |
-| `earlierGrowth` | – | grows by the units and the days of the deleted sessions, the open one too |
+| `earlierGrowth` | – | grows by the units and the days of the deleted sessions, the open one too, and names them in `counted` |
 | all others | stay | stay |
 
 - **Undo needs no record.** Nothing is written until its six seconds are over, so a kill leaves the book whole. When the
@@ -836,32 +837,44 @@ fact. So the order comes from the bus, which lets features hear an event only af
   last. A crash in that moment can leave out the fact, or double that of an added book. No number comes from these two
   facts, and what the app needs stands in `addedAt` and `isOnShelf`.
 
+### What a backup takes along
+
+Decided and built with `feature.backup` (0.21, 2026-12-26). The table in the code is `carried-kinds.ts`; `app/test/backup.test.ts`
+asks about every new kind. All of it comes in as one step of the database, after the files are on the device and proven.
+
+| Kind | When it is on the device already |
+|---|---|
+| `session`, `fact` | the one here stays: neither ever changes under its id |
+| `earlierGrowth` | both are joined, see below |
+| `book` | the one here stays, but on the shelf or finished in one of the two means so in both |
+| `edition` | the one here stays, and gets the cover, the outline or the recording that it lacks |
+| `file`, `dictionary` | the one here stays. A new one comes only with its bytes |
+| `place`, `note` | the later one, by `movedAt` and `changedAt` |
+| `savedWord` | the one here stays |
+| `reward`, `hint` | seen in one of the two is seen |
+| `openedFinds`, and `seen` of `outfit` | the larger number |
+| `roomThing` | the place of the backup, unless something else stands there: then it waits in the chest |
+| `ownFont` | the files of both |
+| `firstRun` | done in one of the two is done, so whoever restores is not greeted as a new reader |
+| what the reader has chosen: `companionName`, `outfit`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
+
+**Left behind:** `openSession` and `arrival`, the unfinished work of one device, and `persistenceRequest` and `unshownBook`, which are about
+one browser. A key of the reader, when there is one, never goes along.
+
+**A book without its file** stays on the shelf, with all that belongs to it. The same file, added again, has the same id and finds
+everything at its place.
+
+**No hour counts twice.** A backup from before a deletion brings the deleted sessions back, and `earlierGrowth` has them already. So
+"Delete my reading history" also writes `counted`: the ids of the sessions that the sum stands for. They are random and say nothing of a
+book or a day. Whichever of them is there again leaves the sum (`joinGrowth` of `core.companion`). Two sums that name different sessions
+add up; of two that share some the larger one counts, and so it is with a sum from before 0.21, which names none. Restored once or
+twice, on the device that made it or on an empty one, the growth is the same (AC-38, IN-9).
+
 ### The number of the device
 
-No record holds one in wave 1 (`DECISIONS.md`, 2026-12-23, privacy). Later it comes without a rewritten fact:
-
-1. The first backup or sync draws a random number and keeps it in a state of its own.
-2. `session`, `fact` and `place` get the optional field `deviceId`. In the storage **a missing number means "this device"**,
-   today and for ever, so nothing that is stored has to change.
-3. What leaves the device is a copy. Whoever writes the copy puts the number into every record that has none.
-4. On another device those records arrive with a number, and are told apart from its own, which have none. A copy that
-   comes back to the device that made it has this device's own number, which means the same as none.
-5. `earlierGrowth` is one record for each device. Its copy takes the number of the device as its id instead of `app`: the
-   sums of two devices then stand side by side, and `growth.units` adds them all. The same day may be in `days` of both;
-   how the finds count then is decided with them, in wave 4. A copy with this device's own number belongs to the record
-   `app`. When two forms of one record meet, the larger of each sum stays, because a sum only grows: a copy that comes
-   twice adds nothing, and an older one takes nothing away.
-
-A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared for it now.
-
-**What goes into a backup or a sync** stands in [`ARCHITECTURE.md`](../ARCHITECTURE.md) §5. Of the kinds that are new here,
-`earlierGrowth` goes along; `arrival` and `openSession` do not, because they are unfinished work of one device, nor do
-`persistenceRequest` and `unshownBook`, which are about one browser.
-
-**Open, for the backup of wave 3:** a backup that is older than a deletion still holds the deleted sessions. Restored as
-they are, they would bring the history back and count its units twice, once as sessions and once in `earlierGrowth`.
-That task has to find the rule before the first backup is written. Its test restores one copy twice, on the device that made
-it and on an empty one, and the growth is the same each time (AC-38, IN-9).
+No record holds one, and the backup of 0.21 needs none: an id is random, so the sessions of two devices never have the same one. Should
+the sync want to say on which device something was read, `session`, `fact` and `place` get the optional field `deviceId`, and **a missing
+number means "this device"**. A new optional field needs no storage step (`PLAN.md` §5), so nothing has to be prepared.
 
 ### A record of a newer version
 

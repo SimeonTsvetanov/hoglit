@@ -30,6 +30,7 @@ export type {
   PlainSlot,
   ScreenName,
 } from "./feature.ts";
+export { FIRST_RUN, type FirstRun } from "./first-run.ts";
 export { claimHint, HINT } from "./hints.ts";
 export { shellLayers } from "./module.ts";
 export { listScreens, useHasScreen } from "./screen-list.ts";

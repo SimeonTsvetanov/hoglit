@@ -54,8 +54,11 @@ export interface Delivery {
 export interface OutgoingFile {
   /** The name that is suggested, with its ending. */
   readonly name: string;
-  /** Its type says what it is, such as `text/markdown`. */
-  readonly content: Blob;
+  /**
+   * Its type says what it is, such as `text/markdown`. A `BookFile` is for what the page has no `Blob` of, such as a file in a folder
+   * of the reader: a device that writes piece by piece never has all of it in memory.
+   */
+  readonly content: Blob | (BookFile & { readonly type: string });
 }
 
 /** The part of the app that takes what the reader did not pick in the file window. */

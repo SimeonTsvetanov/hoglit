@@ -68,6 +68,12 @@ export const ERROR_CODES = {
   DICTIONARY_DAMAGED: "feature.lookup",
   /** The dictionary of ours did not come: there is no connection. */
   DICTIONARY_NOT_LOADED: "feature.lookup",
+  /** What the reader gave as a backup is another file. */
+  BACKUP_UNKNOWN: "feature.backup",
+  /** The backup is not whole, or another program has changed it. */
+  BACKUP_DAMAGED: "feature.backup",
+  /** A newer version of the app has made the backup, in a form that this one does not know. */
+  BACKUP_NEWER: "feature.backup",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** There is no connection, and this page beside the app was never opened here before (app/build/not-kept-note.ts). */

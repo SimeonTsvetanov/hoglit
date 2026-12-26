@@ -23,9 +23,9 @@ const WRONG_VALUES = listWrongValues({
 } satisfies Record<keyof Growth, readonly unknown[]>);
 
 describe("the record of the earlier growth", () => {
-  it("holds two sums, and neither a book nor a date", () => {
+  it("holds two sums and the random ids of what is in them, and neither a book nor a date", () => {
     expect(EARLIER_GROWTH.check(GOOD)).toMatchObject({ ok: true, value: GOOD });
-    expect(Object.keys(EARLIER_GROWTH.fields)).toEqual(["tenths", "days"]);
+    expect(Object.keys(EARLIER_GROWTH.fields)).toEqual(["tenths", "days", "counted"]);
   });
 
   it("may hold nothing earned", () => {

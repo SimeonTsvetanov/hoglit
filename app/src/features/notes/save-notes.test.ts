@@ -74,7 +74,9 @@ describe("the file with the notes", () => {
     const { context, saved } = startApp();
     expect(await saveNotes(context, toSave(HUNDRED))).toEqual({ ok: true, value: true });
     expect(saved.map(({ name }) => name)).toEqual(["Hoglit notes.md"]);
-    expect(await saved[0]?.content.text()).toBe(writeFile(toSave(HUNDRED)));
+    const [file] = saved;
+    if (!(file?.content instanceof Blob)) throw new Error("The notes come as a Blob.");
+    expect(await file.content.text()).toBe(writeFile(toSave(HUNDRED)));
   });
 });
 

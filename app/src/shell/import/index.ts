@@ -4,6 +4,7 @@ export { addNewFromFolder } from "./look-into-folder.ts";
 export { finishLeftImports } from "./finish-left-imports.ts";
 export { importBooks } from "./import-books.ts";
 export type { ImportAnswer, ImportOptions, ImportProgress } from "./import-books.ts";
+export { keepWithFiles } from "./keep-with-files.ts";
 export { shellImport } from "./module.ts";
 export { ARRIVAL, PERSISTENCE_REQUEST } from "./records.ts";
 export type { Arrival, PersistenceRequest } from "./records.ts";

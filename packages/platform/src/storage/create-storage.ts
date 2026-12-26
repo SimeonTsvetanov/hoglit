@@ -1,4 +1,5 @@
-// Makes both ports of the storage from a device. All that bodies have in common is behind this one function.
+// Makes the three ports of the storage from a device. All that bodies have in common is behind this one function.
+import type * as carry from "./carry.ts";
 import { attempt, type StorageDevice } from "./device.ts";
 import { erase } from "./erase.ts";
 import type { StorageBody } from "./eraser-port.ts";
@@ -8,6 +9,9 @@ import type { StorageStep } from "./step.ts";
 import { makeRecord, openAll, openIfKept } from "./stored-record.ts";
 import { turnInto } from "./turn-into.ts";
 import { writeInOneStep } from "./write-in-one-step.ts";
+
+/** Comes when it is asked for: a backup is made seldom, and every other call belongs to the first screen. */
+const loadCarry = (): Promise<typeof carry> => import("./carry.ts");
 
 /**
  * Makes a storage body from the part that touches the device.
@@ -74,5 +78,7 @@ export function createStorage(device: StorageDevice, steps: readonly StorageStep
       return attempt(() => device.claim(name));
     },
     erase: async (choose) => erase({ device, steps }, choose),
+    copyOut: async (kinds) => (await loadCarry()).copyOut({ device, steps }, kinds),
+    bringIn: async (incoming) => (await loadCarry()).bringIn({ device, steps }, incoming),
   };
 }

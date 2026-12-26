@@ -35,6 +35,8 @@
   "help.aloud.text": "Yes, with a voice of your device. Tap the middle of the page, press the three dots and then “Read aloud”. The sentence that is read is marked, and the pages turn by themselves. Turn to another page, and the voice goes on there. Better voices, and those of other languages, are added in the settings of the device, under text-to-speech.",
   "help.hedgehog.title": "How does the hedgehog grow?",
   "help.hedgehog.text": "From reading and listening: the more minutes and days, the higher its level. A book that only lies open does not count. Press its button at the top of the shelf to see what the next level needs.",
+  "help.move.title": "How do I move to another phone?",
+  "help.move.text": "Open Settings and press “Save a backup”. It puts everything into one file, with the books if you want them. Send the file to yourself, open Hoglit on the other device and press “I already have a hedgehog” on the first screen, or “Restore a backup” in Settings. The file goes nowhere by itself.",
   "help.offline.title": "Does the app work without a connection?",
   "help.offline.text": "Yes. Once it has been opened with a connection, the app and the books on your shelf open without one.",
   "help.install.title": "How do I put the app on the home screen?",

@@ -30,6 +30,11 @@ export const WRONG_ABOUT_VERSIONS: readonly BrokenBody[] = [
     breaks: [
       "turns an older record into the forms of today",
       "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
+      "brings in what was copied out, and all of it is there again",
+      "asks for each record that is there already, with everything that came in before it",
+      "leaves out whatever is no record, and says how many there were",
+      "brings in nothing when the device refuses in the middle",
+      "rejects a mistake in what is chosen, and brings in nothing",
       "reads the saved copy of step 1 when the app has later steps",
       "leaves a record and a fact as they are stored when it only reads them",
       "shows `next` an older record in its new form, and stores that form",
@@ -42,6 +47,7 @@ export const WRONG_ABOUT_VERSIONS: readonly BrokenBody[] = [
     open: brokenDevice((device) => ({ get: async (key) => oneStepOlder(await device.get(key)) })),
     breaks: [
       "turns an older record into the forms of today",
+      "asks for each record that is there already, with everything that came in before it",
       "shows `next` an older record in its new form, and stores that form",
       "sets the id and version itself, and keeps an unknown field as stored, whatever `next` does",
     ],

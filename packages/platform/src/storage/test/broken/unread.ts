@@ -21,6 +21,8 @@ export const WRONG_ABOUT_UNREAD: readonly BrokenBody[] = [
     breaks: [
       "leaves an older, a damaged and a newer fact as stored when its id is used again",
       "turns no record that it cannot read",
+      "brings in what was copied out, and all of it is there again",
+      "writes over a damaged record and never over a newer one",
       "shows `next` an older record in its new form, and stores that form",
       "tells about a newer record, and reads it whole once the app has its step",
       "does not call `next` for a record it cannot read, and does not write over it",

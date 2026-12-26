@@ -1,4 +1,5 @@
 // Saving on a bridge that is made up. A real phone is asked in tests/e2e/android.
+import type { BookFile } from "@app/core/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAndroidSave, createAndroidShare, type SaveBridge } from "./android-save.ts";
 
@@ -47,6 +48,20 @@ describe("saving on Android", () => {
     expect(written.length).toBeGreaterThan(1);
     const bytes = Uint8Array.from(written.join(""), (letter) => letter.charCodeAt(0));
     expect(new TextDecoder().decode(bytes)).toBe(TEXT);
+  });
+
+  it("writes a file of which there is no Blob, and never asks for all of it at once", async () => {
+    const { save, written } = createPhone();
+    const bytes = new TextEncoder().encode(TEXT);
+    const asked: number[] = [];
+    const read: BookFile["read"] = (from, to) => {
+      asked.push(to - from);
+      return Promise.resolve({ ok: true, value: bytes.slice(from, to) });
+    };
+    const content = { type: "application/zip", size: bytes.length, read };
+    expect(await save({ name: "Backup.zip", content })).toEqual({ ok: true, value: true });
+    expect(written.join("")).toHaveLength(bytes.length);
+    expect(Math.max(...asked)).toBeLessThan(bytes.length);
   });
 
   it("writes nothing when the reader closes the window", async () => {

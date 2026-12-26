@@ -62,6 +62,12 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `DICTIONARY_DAMAGED` | `feature.lookup` | bg | Този речник вече не може да се прочете. | Махни го от Настройки и го добави отново. |
 | `DICTIONARY_NOT_LOADED` | `feature.lookup` | en | The dictionary did not load. | Check the connection and try again. |
 | `DICTIONARY_NOT_LOADED` | `feature.lookup` | bg | Речникът не се зареди. | Провери връзката с интернет и опитай пак. |
+| `BACKUP_UNKNOWN` | `feature.backup` | en | This file is not a Hoglit backup. | Choose the file whose name begins with “Hoglit backup”. |
+| `BACKUP_UNKNOWN` | `feature.backup` | bg | Този файл не е копие от Hoglit. | Избери файла, чието име започва с „Hoglit“. |
+| `BACKUP_DAMAGED` | `feature.backup` | en | This backup is damaged or not whole. | Copy the file to this device again, or choose an older one. Nothing here has changed. |
+| `BACKUP_DAMAGED` | `feature.backup` | bg | Това копие е повредено или не е цяло. | Копирай файла на устройството отново или избери по-старо копие. Тук нищо не е променено. |
+| `BACKUP_NEWER` | `feature.backup` | en | A newer version of Hoglit made this backup. | Update the app and try again. |
+| `BACKUP_NEWER` | `feature.backup` | bg | Това копие е направено с по-нова версия на Hoglit. | Обнови приложението и опитай пак. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |

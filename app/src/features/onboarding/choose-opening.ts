@@ -1,7 +1,6 @@
 // Which screen the app opens with. The shell asks through the slot `app.opening`, before it draws anything.
 import { storagePort } from "@app/platform/storage";
-import type { ChooseOpening } from "../../shell/layers/index.ts";
-import { FIRST_RUN } from "./first-run.ts";
+import { type ChooseOpening, FIRST_RUN } from "../../shell/layers/index.ts";
 
 /**
  * Asks for the first run until the reader has finished it.

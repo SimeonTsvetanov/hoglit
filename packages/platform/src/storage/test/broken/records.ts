@@ -1,6 +1,6 @@
 // Bodies that are wrong about records of today's version.
 import { createMemoryStorage } from "../../memory.ts";
-import { keyOf } from "../../keys.ts";
+import { EVERY_KEY, keyOf } from "../../keys.ts";
 import { type BrokenBody, brokenDevice, brokenStorage } from "./break.ts";
 import { waitingReplace } from "./waiting-replace.ts";
 
@@ -28,6 +28,8 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "deletes nothing when the device refuses what stays",
       "writes what stays over a damaged record, and deletes nothing when that one is newer",
       "rejects a mistake in what it is told to delete, and deletes nothing",
+      "brings in what was copied out, and all of it is there again",
+      "asks for each record that is there already, with everything that came in before it",
       "reads the saved copy of step 1 when the app has later steps",
       "leaves a record and a fact as they are stored when it only reads them",
       "shows `next` an older record in its new form, and stores that form",
@@ -51,6 +53,7 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "claims one record and no other, and keeps nobody from reading or writing it",
       "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
       "writes what stays over a damaged record, and deletes nothing when that one is newer",
+      "asks for each record that is there already, with everything that came in before it",
       "rejects a kind of record in `add`",
       "rejects a field that neither the kind nor the stored record knows",
       "rejects a `next` that returns a promise",
@@ -84,6 +87,9 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
     breaks: [
       "shows `next` the stored record, and keeps only the fields it returns",
       "deletes a record as well, shows older facts in their new form, and needs nothing to stay",
+      "brings in what was copied out, and all of it is there again",
+      "asks for each record that is there already, with everything that came in before it",
+      "leaves out whatever is no record, and says how many there were",
       "shows `next` an older record in its new form, and stores that form",
     ],
   },
@@ -102,7 +108,10 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
   {
     fault: "mixes up kinds whose names begin alike",
     open: brokenDevice((device) => ({
-      getAll: (keyPrefix) => device.getAll(keyPrefix.slice(0, -1)),
+      getAll: async (keyPrefix) => {
+        const all = await device.getAll(EVERY_KEY);
+        return new Map([...all].filter(([key]) => key.startsWith(keyPrefix.slice(0, -1))));
+      },
     })),
     breaks: ["lists and reads every record of a kind, whatever its id, and none of another kind"],
   },
@@ -174,6 +183,8 @@ export const WRONG_ABOUT_RECORDS: readonly BrokenBody[] = [
       "deletes nothing when the device refuses what stays",
       "deletes and counts a record once while another open body turns it into a fact",
       "writes what stays over a damaged record, and deletes nothing when that one is newer",
+      "leaves out whatever is no record, and says how many there were",
+      "brings in nothing when the device refuses in the middle",
       "shows `next` an older record in its new form, and stores that form",
       "answers STORAGE_FULL when the device refuses a write, and has lost nothing",
       "answers STORAGE_BLOCKED when the device refuses a write, and has lost nothing",

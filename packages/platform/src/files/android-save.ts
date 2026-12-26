@@ -1,6 +1,6 @@
 // Saving on Android: the reader chooses the place in a window of the system, and the file goes there piece by piece. The other
 // half is android/app/src/main/java/com/hoglit/app/files/SavePlugin.kt.
-import type { FilesPort } from "./port.ts";
+import type { FilesPort, OutgoingFile } from "./port.ts";
 
 /** How a page asks Kotlin to write: what Capacitor puts into it, as far as it is used here. */
 export interface SaveBridge {
@@ -27,7 +27,7 @@ export function createAndroidSave(bridge: SaveBridge): FilesPort["save"] {
       address = chosen?.address;
       if (address === undefined) return { ok: true, value: false };
       for (let from = 0; from < content.size; from += PIECE_BYTES) {
-        const bytes = await toBase64(content.slice(from, from + PIECE_BYTES));
+        const bytes = await toBase64(await readPiece(content, from));
         await bridge.nativePromise("Save", "append", { address, bytes });
       }
       return { ok: true, value: true };
@@ -52,6 +52,14 @@ async function discard(bridge: SaveBridge, address: string): Promise<void> {
   } catch (cause: unknown) {
     console.warn("Half a file is left where the reader wanted to save it:", cause);
   }
+}
+
+async function readPiece(content: OutgoingFile["content"], from: number): Promise<Blob> {
+  const to = Math.min(from + PIECE_BYTES, content.size);
+  if (content instanceof Blob) return content.slice(from, to);
+  const piece = await content.read(from, to);
+  if (!piece.ok) throw new Error("A piece of the file could not be read.", { cause: piece.error });
+  return new Blob([piece.value]);
 }
 
 async function toBase64(piece: Blob): Promise<string> {

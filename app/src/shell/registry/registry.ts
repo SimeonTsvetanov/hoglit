@@ -43,12 +43,13 @@ export interface RegistryOptions extends SwitchStates {
 /**
  * Checks the list, connects the listeners and returns the registry, which lives as long as the page.
  *
- * @throws Error that names the module when an id is in the list twice, a needed platform, engine or shell module is
+ * @throws Error, except in a published build, that names the module when an id is in the list twice, a needed platform, engine or shell module is
  * missing, a module needs an engine that opens a book format, a needed port has no body, a dormant module has no release
  * switch, or a Pro module can never be switched off.
  */
 export function startRegistry(options: RegistryOptions): Registry {
-  checkModuleList(options);
+  // The list is the same for every reader, and the tests start it. So the published app does not carry the check.
+  if (!import.meta.env.PROD) checkModuleList(options);
   const switches = createLiveSwitches(options);
   // The contexts send through the bus and the bus hands out contexts, so one of the two is named before it exists.
   const contextOf = createContexts({

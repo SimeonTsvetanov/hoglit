@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { INTERNAL_ID } from "@app/core/contracts";
+import { APP_LANGUAGES, INTERNAL_ID } from "@app/core/contracts";
 import { type Plugin, type Rolldown, transformWithOxc } from "vite";
 import { SHARED_FILES } from "../src/shared-files.ts";
 import { VERSION_MESSAGES } from "../src/version-messages.ts";
@@ -24,9 +24,9 @@ const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
 /**
  * The most that the files of the first visit may weigh together, in bytes on their way to the reader. Everybody pays it,
  * also for what they never open. When more is needed, a large part is kept when it is first used (`keepLater`), and this
- * number stays.
+ * number stays. Only one more language may raise it, by the 9 KB that its words weigh: 375 KB are for the first two.
  */
-const FIRST_VISIT_LIMIT = 375_000;
+const FIRST_VISIT_LIMIT = 375_000 + 9_000 * (APP_LANGUAGES.length - 2);
 
 /**
  * The same for all later parts together, which only somebody who uses every one of them pays. The four reading fonts, upright

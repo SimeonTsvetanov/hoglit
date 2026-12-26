@@ -33,7 +33,7 @@ One line per name; a name used in several layers has one line that covers them a
 | aivoice | `feature.aivoice` | turns a book into audio with a cloud voice |
 | analytics | `platform.analytics` | usage counters without an identifier (Umami) |
 | audiofile | `engine.audiofile` | opens MP3, M4B/M4A, Opus, Vorbis, FLAC and WAV with chapters, cover and tags |
-| backup | `feature.backup` | everything in one file, and back again |
+| backup | `engine.backup`, `feature.backup` | everything in one file, and back again: the engine writes and reads the file, the feature decides what goes in and what becomes of it |
 | billing | `platform.billing` | the store purchase: Google Play, App Store later |
 | catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
 | comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |

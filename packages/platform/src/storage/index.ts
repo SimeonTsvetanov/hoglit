@@ -2,6 +2,8 @@
 // port for files beside them, and the form of a storage step.
 // A body has an entry of its own, "@app/platform/storage/memory", and so has the kit, "@app/platform/storage/kit":
 // a composition root or a test takes them, and nobody else loads them.
+export { carrierPort, incoming } from "./carrier-port.ts";
+export type { BroughtIn, CarrierPort, IncomingRecords } from "./carrier-port.ts";
 export { eraserPort } from "./eraser-port.ts";
 export type {
   ErasedRecords,

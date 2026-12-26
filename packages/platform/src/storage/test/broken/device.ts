@@ -84,7 +84,10 @@ export const WRONG_ABOUT_THE_DEVICE: readonly BrokenBody[] = [
           return new Map([...writes].filter(([, record]) => record === undefined));
         }),
     })),
-    breaks: ["writes nothing at all when the device refuses the second of two records"],
+    breaks: [
+      "brings in nothing when the device refuses in the middle",
+      "writes nothing at all when the device refuses the second of two records",
+    ],
   },
   {
     fault: "keeps a note under a name of its own",

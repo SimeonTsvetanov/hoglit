@@ -65,6 +65,7 @@ mindmap
       marks
       player
       speech
+      backup
       dictionary
       stage
       jobs
@@ -247,7 +248,7 @@ erDiagram
 | Book | title, authors, series, language, shelves | yes | yes |
 | Edition | text or audio, format, length, cover, chapter list | yes | yes |
 | File | the original file in OPFS, with a fingerprint | **never** | user's choice |
-| Place | latest `Locator` per edition, time; the device from the first backup or sync on | yes | yes |
+| Place | latest `Locator` per edition, time | yes | yes |
 | Note | `Locator`, kind, colour, text | yes | yes |
 | Session | one closed reading or listening session, all fields below | yes | yes |
 | Fact | any other dated event: book added, finished, removed; note made; level reached. "Started" is the first session of a book | yes | yes |
@@ -279,8 +280,7 @@ Three parts that do not know each other:
 start and end time, the local day and time zone at that moment, active seconds, idle seconds,
 `Locator` from and to, words and the seconds spent on them, audio seconds passed, playback speed, app version, format version of
 the record. It is saved every 30 seconds while open, so a crash loses at most half a minute. Which
-device it was is not stored: all sessions of one storage come from one device. The first backup or
-sync makes a random number for the device and writes it into the copies that leave it. In the storage a missing number means
+device it was is not stored: a backup does not need it, because every session has a random id. If the sync does, a missing number means
 this device ([`adr/001-what-a-reader-keeps.md`](adr/001-what-a-reader-keeps.md), "The number of the device").
 
 **Rules**
@@ -688,8 +688,8 @@ The order, what each one measures and the proposed pass lines: forge report `Rea
 |---|---|---|
 | **1 · First book** | Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence. | `core.contracts`, `core.locator`, `core.text`, `core.pagebreak`, `core.library`, `core.sessions`, `core.metrics`, `core.companion`, `core.lookup`, `core.entitlements`, `platform.storage`, `platform.files`, `platform.keys`, `platform.window`, `engine.epub`, `engine.pages`, `engine.marks`, `engine.player`, `shell.registry`, `shell.events`, `shell.recorder`, `shell.import`, `shell.panes`, `shell.layers`, `shell.look`, `shell.reading`, `shell.motion`, `shell.daylight`, `shell.words`, `feature.library`, `feature.reader`, `feature.onboarding`, `feature.settings`, `feature.help`, `feature.about` |
 | **2 · Listening** | Play an MP3 folder or M4B from the same shelf with lock-screen controls. | `platform.media`, `engine.audiofile`, `shell.sound`, `feature.player`, `feature.nowbar` |
-| **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `core.notes`, `platform.net`, `platform.voice`, `engine.speech`, `engine.dictionary`, `feature.notes`, `feature.search`, `feature.lookup`, `feature.readaloud`, `feature.backup` |
-| **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `core.rewards`, `platform.system`, `engine.stage`, `shell.emblems`, `feature.companion`, `feature.reminder`, `feature.stats`, `feature.rewards` |
+| **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `core.notes`, `platform.net`, `platform.voice`, `engine.speech`, `engine.backup`, `engine.dictionary`, `feature.notes`, `feature.search`, `feature.lookup`, `feature.readaloud` |
+| **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `core.rewards`, `platform.system`, `engine.stage`, `shell.emblems`, `feature.backup`, `feature.companion`, `feature.reminder`, `feature.stats`, `feature.rewards` |
 | **5 · Every format** | The remaining formats and the free catalogues. | `engine.fb2`, `engine.mobi`, `engine.plain`, `engine.office`, `engine.pdf`, `engine.comic`, `engine.fixed`, `engine.jobs`, `feature.catalogues`, `edge.relay` |
 | **6 · Account and Pro** | Play purchase, sign-in, the profile on our server, sync, Read ⇄ Listen, conversion, note export. | `core.sync`, `core.convert`, `platform.identity`, `platform.profile`, `platform.billing`, `platform.analytics`, `platform.ads`, `feature.pro`, `feature.profile`, `feature.sync`, `feature.kosync`, `feature.readlisten`, `feature.converter`, `feature.noteexport`, `edge.licence`, `edge.profile` |
 | **7 · Bring your own AI** | Cloud voices and gamebooks with the user's own key. | `core.gamebook`, `engine.ai`, `feature.aikeys`, `feature.aivoice`, `feature.gameplay`, `feature.gamemaker` |

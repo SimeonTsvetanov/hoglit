@@ -4,6 +4,7 @@ import { type FilesPort, filesPort } from "@app/platform/files";
 import { type KeysPort, keysPort } from "@app/platform/keys";
 import { type MediaPort, mediaPort } from "@app/platform/media";
 import {
+  carrierPort,
   eraserPort,
   type StoredFilesPort,
   storedFilesPort,
@@ -29,7 +30,7 @@ export interface AppBodies {
   readonly keys: KeysPort;
   readonly media: MediaPort;
   readonly storedFiles: StoredFilesPort;
-  /** Bound to both ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
+  /** Bound to all three ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
   readonly storage: StorageBody;
   readonly voice: VoicePort;
   readonly window: WindowPort;
@@ -55,13 +56,14 @@ export async function startApp(
   switches: Partial<SwitchStates> = {},
 ): Promise<StartedApp> {
   // A record and not a list: the compiler then asks for a line here as soon as `AppBodies` gains a port.
-  const boundBodies: Readonly<Record<keyof AppBodies | "eraser", BoundBody>> = {
+  const boundBodies: Readonly<Record<keyof AppBodies | "carrier" | "eraser", BoundBody>> = {
     files: filesPort.bind(bodies.files),
     keys: keysPort.bind(bodies.keys),
     media: mediaPort.bind(bodies.media),
     storedFiles: storedFilesPort.bind(bodies.storedFiles),
     storage: storagePort.bind(bodies.storage),
     eraser: eraserPort.bind(bodies.storage),
+    carrier: carrierPort.bind(bodies.storage),
     voice: voicePort.bind(bodies.voice),
     window: windowPort.bind(bodies.window),
   };
