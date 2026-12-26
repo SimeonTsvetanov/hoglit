@@ -16,6 +16,7 @@ export const featureStats = defineModule({
     "shell.daylight",
     "shell.layers",
     "shell.look",
+    "shell.motion",
     "shell.recorder",
     "shell.registry",
     "shell.words",

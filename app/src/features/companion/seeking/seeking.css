@@ -1,0 +1,102 @@
+/* The hedgehog with its magnifying glass (seeker.tsx). One step of the glass is one unit of the drawing. What is seen in the glass
+   goes back 1.6 times as far as the glass goes, so that it stays the enlarged picture of what lies under it. */
+@layer components {
+  .seeking {
+    --seeking-x: 34px;
+    --seeking-y: 74px;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    forced-color-adjust: none;
+
+    &[data-doing="found"] {
+      --seeking-x: 44px;
+      --seeking-y: -72px;
+    }
+    &[data-doing="nothing"] {
+      --seeking-x: 22px;
+      --seeking-y: 92px;
+    }
+    &[data-doing="looking"] {
+      --seeking-x: 0px;
+      --seeking-y: 0px;
+    }
+  }
+
+  .seeking-ground {
+    fill: var(--look-alt);
+  }
+
+  .seeking-lens {
+    transform: translate(var(--seeking-x), var(--seeking-y));
+    transition: transform var(--look-time-sheet) var(--look-ease-press);
+  }
+  .seeking-seen {
+    transform: translate(calc(var(--seeking-x) * -1.6), calc(var(--seeking-y) * -1.6));
+    transition: transform var(--look-time-sheet) var(--look-ease-press);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .seeking[data-doing="looking"] {
+      & > .seeking-lens {
+        animation: seeking-goes 1.5s ease-in-out infinite;
+      }
+      & .seeking-seen {
+        animation: seeking-seen 1.5s ease-in-out infinite;
+      }
+    }
+    .seeking[data-doing="found"] {
+      animation: seeking-hops 0.5s ease-out;
+    }
+    .seeking[data-doing="nothing"] .seeking-head {
+      animation: seeking-shakes 0.7s ease-in-out;
+    }
+  }
+
+  /* From one eye to the other, over the nose, and back. */
+  @keyframes seeking-goes {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    40%,
+    50% {
+      transform: translate(-100px, 0);
+    }
+    75% {
+      transform: translate(-50px, 34px);
+    }
+  }
+  @keyframes seeking-seen {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    40%,
+    50% {
+      transform: translate(160px, 0);
+    }
+    75% {
+      transform: translate(80px, -54.4px);
+    }
+  }
+  @keyframes seeking-hops {
+    35% {
+      transform: translateY(-10%) rotate(-4deg);
+    }
+    70% {
+      transform: translateY(0) rotate(3deg);
+    }
+  }
+  @keyframes seeking-shakes {
+    20%,
+    60% {
+      transform: translateX(-9px);
+    }
+    40%,
+    80% {
+      transform: translateX(9px);
+    }
+  }
+}

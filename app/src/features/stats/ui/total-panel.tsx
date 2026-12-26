@@ -1,6 +1,7 @@
 // All time: a quiet list of numbers, and a shelf with a spine for each book that was finished.
 import type { ReadingRecords } from "@app/core/metrics";
 import type { ReactNode } from "react";
+import { CountedUp } from "../../../shell/motion/index.ts";
 import {
   fillText,
   useLanguage,
@@ -48,16 +49,18 @@ function Amount({ line: { form, amount }, allDays }: AmountProps): ReactNode {
   const say = useWords(statsWords);
   const sayCount = useSayCount(statsWords);
   const [language] = useLanguage();
-  switch (form) {
-    case "seconds":
-      return writeSeconds(amount, language);
-    case "hour":
-      return writeHour(amount, language);
-    case "count":
-      return writeCount(amount, language);
-    case "estimate":
-      return fillText(say("total.about"), { number: writeCount(amount, language) });
-    case "daysOf":
-      return fillText(sayCount("total.daysOf", allDays), { days: writeCount(amount, language) });
-  }
+  if (form === "hour") return writeHour(amount, language); // a time of the day is not counted
+  const write = (one: number): string => {
+    switch (form) {
+      case "seconds":
+        return writeSeconds(one, language);
+      case "count":
+        return writeCount(one, language);
+      case "estimate":
+        return fillText(say("total.about"), { number: writeCount(one, language) });
+      case "daysOf":
+        return fillText(sayCount("total.daysOf", allDays), { days: writeCount(one, language) });
+    }
+  };
+  return <CountedUp amount={amount} write={write} />;
 }

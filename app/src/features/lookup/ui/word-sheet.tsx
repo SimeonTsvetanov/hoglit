@@ -2,7 +2,14 @@
 import type { Failure } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
 import { type ReactNode, useEffect, useState } from "react";
-import { FailureNote, type PartProps, RemovedLine, Sheet } from "../../../shell/layers/index.ts";
+import {
+  FailureNote,
+  type PartProps,
+  RemovedLine,
+  Seeker,
+  type Seeking,
+  Sheet,
+} from "../../../shell/layers/index.ts";
 import { Icon, IconButton, Row, Rows } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { type ChosenWord, chosenWord } from "../chosen-word.ts";
@@ -50,34 +57,52 @@ interface FoundProps extends OneWordProps {
   readonly lookup: Lookup;
 }
 
+/** What was found, with the hedgehog that looks for it beside the first line. */
 function Found({ context, chosen, lookup }: FoundProps): ReactNode {
+  const answers = lookup.state === "answered" ? lookup.answers : [];
+  return (
+    <>
+      <div className="seeker-line">
+        <Seeker doing={doingOf(lookup)} lookedFor={chosen.word} />
+        <FirstLine context={context} chosen={chosen} lookup={lookup} />
+      </div>
+      {answers.map((answer) => (
+        <Meanings key={answer.dictionary.id} answer={answer} word={chosen.word} />
+      ))}
+      {lookup.state !== "looking" && answers.length === 0 && <GetDictionary context={context} />}
+    </>
+  );
+}
+
+/** Says how the search has ended. */
+function FirstLine({ context, chosen: { word }, lookup }: FoundProps): ReactNode {
   const say = useWords(lookupWords);
   if (lookup.state === "looking") return <p role="status">{say("reading")}</p>;
   if (lookup.state === "noDictionary") {
     return (
-      <>
-        <div className="lookup-none">
-          <p>{say("none")}</p>
-          <p>{say("none.text")}</p>
-        </div>
-        <GetDictionary context={context} />
-      </>
+      <div className="lookup-none">
+        <p>{say("none")}</p>
+        <p>{say("none.text")}</p>
+      </div>
     );
   }
   const { answers, savedId, failure } = lookup;
   return (
-    <>
-      {savedId !== undefined && <Saved context={context} id={savedId} word={chosen.word} />}
+    <div>
+      {savedId !== undefined && <Saved context={context} id={savedId} word={word} />}
       {failure && <FailureNote failure={failure} />}
       {answers.length === 0 && failure === undefined && (
-        <p role="status">{fillText(say("notFound"), { word: chosen.word })}</p>
+        <p role="status">{fillText(say("notFound"), { word })}</p>
       )}
-      {answers.map((answer) => (
-        <Meanings key={answer.dictionary.id} answer={answer} word={chosen.word} />
-      ))}
-      {answers.length === 0 && <GetDictionary context={context} />}
-    </>
+    </div>
   );
+}
+
+/** What the hedgehog does meanwhile. */
+function doingOf(lookup: Lookup): Seeking {
+  if (lookup.state === "looking") return "looking";
+  if (lookup.state === "noDictionary") return "waiting";
+  return lookup.answers.length > 0 ? "found" : "nothing";
 }
 
 interface SavedProps extends PartProps {

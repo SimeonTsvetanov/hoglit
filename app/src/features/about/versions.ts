@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Take a book off the shelf, and your hedgehog carries it away. With Undo it brings the book back.",
-      "Give a gift or a reward a place in the room: your hedgehog climbs its ladder and hangs it up with a hammer.",
+      "Search in a book or in the dictionary, and your hedgehog looks with its magnifying glass.",
+      "In “Your reading” the numbers count up, and the days, the months and the books on the shelf grow into place.",
     ],
     bg: [
-      "Махнеш ли книга от рафта, таралежът я отнася. С „Върни“ я донася обратно.",
-      "Избереш ли място за подарък или награда в стаята, таралежът се качва по стълбата и ги закача с чукче.",
+      "Потърсиш ли нещо в книга или в речника, таралежът гледа с лупата си.",
+      "В „Твоето четене“ числата се броят нагоре, а дните, месеците и книгите на рафта порастват.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.35",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Take a book off the shelf, and your hedgehog carries it away. With Undo it brings the book back.",
+        "Give a gift or a reward a place in the room: your hedgehog climbs its ladder and hangs it up with a hammer.",
+      ],
+      bg: [
+        "Махнеш ли книга от рафта, таралежът я отнася. С „Върни“ я донася обратно.",
+        "Избереш ли място за подарък или награда в стаята, таралежът се качва по стълбата и ги закача с чукче.",
+      ],
+    },
+  },
   {
     number: "0.34",
     day: "2026-12-26",
@@ -261,22 +275,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "Изречението, което се чете, е отбелязано, а страниците се обръщат сами. Обърни на друга страница и гласът продължава оттам.",
         "Има своя скорост, глас и таймер за сън, а бутоните на заключения екран работят.",
         "Таралежът брои тези минути като слушане.",
-      ],
-    },
-  },
-  {
-    number: "0.18",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "Hold your finger on a word in a book, and it has a handle at each side at once. Drag one to take more words or fewer.",
-        "Or hold, and go on over the text without letting go: whole words join.",
-        "While you drag, the colours step aside. They come back when you let go.",
-      ],
-      bg: [
-        "Задръж пръст върху дума в книгата и от двете ѝ страни веднага излизат дръжки. Дръпни някоя, за да хванеш повече или по-малко думи.",
-        "Или задръж и продължи по текста, без да пускаш: добавят се цели думи.",
-        "Докато дърпаш, цветовете се скриват. Връщат се, щом пуснеш.",
       ],
     },
   },

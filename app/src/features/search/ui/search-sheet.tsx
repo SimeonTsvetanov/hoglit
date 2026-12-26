@@ -1,7 +1,7 @@
 // The search in the open book: a field, and every place where its words stand.
 import type { Outline } from "@app/core/contracts";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
-import { Sheet, useBookId } from "../../../shell/layers/index.ts";
+import { Seeker, type Seeking, Sheet, useBookId } from "../../../shell/layers/index.ts";
 import { SearchField } from "../../../shell/look/index.ts";
 import { type OpenBook, useOpenBook } from "../../../shell/reading/index.ts";
 import { fillText, useSayCount, useWords } from "../../../shell/words/index.ts";
@@ -47,6 +47,7 @@ function Search({ book, outline, search }: SearchProps): ReactNode {
         clear={say("clear")}
         typed={view.typed}
         startsHere={view.typed === ""}
+        picture={<Seeker doing={doingOf(view)} lookedFor={view.typed} />}
         onType={(typed) => {
           search.type(typed);
           if (typed === "") clearFound(book);
@@ -77,4 +78,11 @@ function Answer({ view }: { readonly view: SearchView }): ReactNode {
       {unread > 0 && <span>{say("unread")}</span>}
     </>
   );
+}
+
+/** What the hedgehog beside the answer does. */
+function doingOf({ state, found }: SearchView): Seeking {
+  if (state === "idle") return "waiting";
+  if (state === "searching") return "looking";
+  return found.length > 0 ? "found" : "nothing";
 }

@@ -11,6 +11,7 @@ import { AboveWater } from "./above-water.tsx";
 import { MonthPanel } from "./month-panel.tsx";
 import { TotalPanel } from "./total-panel.tsx";
 import { YearPanel } from "./year-panel.tsx";
+import "./grows.css";
 import "./stats-screen.css";
 
 /** Shows what was read over time. It begins with this month. */

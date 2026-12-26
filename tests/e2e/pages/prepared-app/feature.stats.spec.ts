@@ -1,6 +1,7 @@
 // The numbers over time as a reader meets them: the month, a day, the year and the total. How they are counted is tested beside
 // the code. The name of this file is the id of the module, so it goes with the module.
 import type { Locator, Page } from "@playwright/test";
+import { followAttribute } from "../../support/changes.ts";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 import { type Cell, finishedBook, knownBook, openShelf, readFor } from "./kept-reading.ts";
@@ -92,4 +93,22 @@ test("a new reader sees a calendar that waits, and nothing to be sorry for", asy
   await expect(months(page)).toContainText("от 1 ден");
   await months(page).getByRole("button", { name: "Общо" }).click();
   await expect(months(page)).toContainText("Още няма какво да се събира.");
+});
+
+test("the numbers count up to where they are, and stand there at once with less motion", async ({
+  page,
+}) => {
+  await openShelf(page, DECEMBER);
+  const counted = await followAttribute(page, "data-counting");
+  await openFromMenu(page, "Твоето четене");
+  const summary = months(page).locator(".stats-summary");
+  await expect(summary).toContainText("3 от 23 дни"); // the whole number, from the start
+  await expect(summary.locator("[data-counting]")).toHaveCount(0);
+  expect((await counted()).length).toBeGreaterThan(2);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const before = await counted();
+  await months(page).getByText("Общо", { exact: true }).click();
+  await expect(months(page).locator(".stats-totals")).toBeVisible();
+  expect(await counted()).toEqual(before);
 });

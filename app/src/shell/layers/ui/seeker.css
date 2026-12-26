@@ -1,0 +1,24 @@
+/* The place of the hedgehog that looks for something (seeker.tsx). It is as large before the picture is there. */
+@layer components {
+  .seeker {
+    flex: none;
+    inline-size: 5.5rem;
+    block-size: 6.6rem;
+
+    & > .part {
+      block-size: 100%;
+    }
+  }
+
+  /* The picture, and beside it the answer. */
+  .seeker-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+
+    & > :last-child {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+}

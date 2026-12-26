@@ -54,15 +54,22 @@ const BY_AGE: Readonly<Record<Age, Moods>> = {
   sage: OLD,
 };
 
-/** Where each drawing has its head: all clothes are drawn for one head, and are moved onto it. */
-const YOUNG_HEAD = "translate(64 171.36) scale(.88)";
-const GROWN_HEAD = "translate(84.48 148.55) scale(.7776)";
-const OLD_HEAD = "translate(88 138) scale(.76)";
+/** Where a drawing has its head, on the larger sheet of the clothes. */
+interface Head {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+/** All clothes are drawn for one head, and are moved onto the one of each drawing. */
+const YOUNG_HEAD: Head = { x: 64, y: 171.36, scale: 0.88 };
+const GROWN_HEAD: Head = { x: 84.48, y: 148.55, scale: 0.7776 };
+const OLD_HEAD: Head = { x: 88, y: 138, scale: 0.76 };
 
 /** Rolled up it is a small head in the middle of the coat, at every age. */
-const CURLED_HEAD = "translate(118 258.6) scale(.61)";
+const CURLED_HEAD: Head = { x: 118, y: 258.6, scale: 0.61 };
 
-const HEAD_OF: Readonly<Record<Age, string>> = {
+const HEAD_OF: Readonly<Record<Age, Head>> = {
   baby: YOUNG_HEAD,
   littleOne: YOUNG_HEAD,
   explorer: YOUNG_HEAD,
@@ -72,8 +79,16 @@ const HEAD_OF: Readonly<Record<Age, string>> = {
 };
 
 /** Returns the way from the head of the clothes to the head of the hedgehog. */
-export const headOf = (age: Age, mood?: Mood): string =>
-  mood === "curled" ? CURLED_HEAD : HEAD_OF[age];
+export function headOf(age: Age, mood?: Mood): string {
+  const { x, y, scale } = mood === "curled" ? CURLED_HEAD : HEAD_OF[age];
+  return `translate(${String(x)} ${String(y)}) scale(${String(scale)})`;
+}
+
+/** Returns the way back: from the hedgehog to the head of the clothes, on which every age has its eyes in one place. */
+export function toTheHead(age: Age): string {
+  const { x, y, scale } = HEAD_OF[age];
+  return `scale(${String(1 / scale)}) translate(${String(-x)} ${String(-y)})`;
+}
 
 /** Returns the address of the drawing of the hedgehog at an age. Without a mood it is lively. */
 export function drawingOf(age: Age, mood: Mood = "lively"): string {

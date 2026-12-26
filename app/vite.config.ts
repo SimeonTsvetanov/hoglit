@@ -39,7 +39,7 @@ const KNOWS_FILES =
 
 /** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|seeker|sheet)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it

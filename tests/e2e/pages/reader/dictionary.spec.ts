@@ -3,6 +3,7 @@ import { makeStarDict } from "@app/samples";
 import type { Locator, Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { serveDictionary } from "../../support/given-files.ts";
+import { goOffline } from "../../support/go-offline.ts";
 import { readShownWords, turnPage, turnToText } from "../../support/open-book.ts";
 import { selectionBarOf, selectWord } from "../../support/select-word.ts";
 import { expect, test } from "../../support/test.ts";
@@ -39,13 +40,15 @@ test("our dictionary comes when it is asked for, explains the word, and answers 
   await lookUp(page);
   const sheet = sheetOf(page);
   await expect(sheet).toContainText("There is no dictionary here yet");
+  await expect(sheet.locator(".seeking")).toHaveAttribute("data-doing", "waiting");
   await sheet.getByRole("button", { name: /English dictionary/ }).click();
   await expect(sheet).toContainText("Saved in My words");
+  await expect(sheet.locator(".seeking")).toHaveAttribute("data-doing", "found");
   await expect(sheet.locator(".lookup-meaning").first()).not.toBeEmpty();
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toHaveCount(0);
 
-  await page.context().setOffline(true);
+  await goOffline(page);
   await turnPage(page);
   await lookUp(page);
   await expect(sheet.locator(".lookup-source")).toHaveText("English (WordNet 3.1)");

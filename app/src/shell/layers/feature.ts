@@ -113,6 +113,16 @@ export type FindHeldBack = (
  */
 export type FollowBook = (bookId: string, context: ModuleContext) => () => void;
 
+/** What the hedgehog does while something is looked for. */
+export type Seeking = "waiting" | "looking" | "found" | "nothing";
+
+/** What a part of the slot `app.seeker` gets. */
+export interface SeekerProps extends PartProps {
+  readonly doing: Seeking;
+  /** What is looked for. With another word it looks again, also when the answer is there at once. */
+  readonly lookedFor: string;
+}
+
 /**
  * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, what the hedgehog shows
  * on the shelf, beside the title, on top of the menu, on the water below the months and in the first run, the bar at the
@@ -135,6 +145,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "shelf.news"?: LoadComponent;
   /** Leads back to the hedgehog that brings the books, from the line that says that they are coming. */
   readonly "shelf.bringing"?: LoadComponent;
+  /** The picture beside every answer of a search, drawn with `Seeker`. */
+  readonly "app.seeker"?: LoadPart<ComponentType<SeekerProps>>;
   readonly "reader.opened"?: LoadPart<FollowBook>;
   /** What can be done with the text or the mark that the reader has in hand. It is drawn while there is one. */
   readonly "reader.selection"?: LoadComponent;

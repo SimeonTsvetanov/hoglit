@@ -36,6 +36,8 @@ export type {
   PartProps,
   PlainSlot,
   ScreenName,
+  SeekerProps,
+  Seeking,
 } from "./feature.ts";
 export { FIRST_RUN, type FirstRun } from "./first-run.ts";
 export { claimHint, HINT } from "./hints.ts";
@@ -50,6 +52,7 @@ export { RemovedLine } from "./ui/removed-line.tsx";
 export { Screen } from "./ui/screen.tsx";
 export { Sheet } from "./ui/sheet.tsx";
 export { listMenuSettings, type MenuSetting } from "./list-menu.ts";
+export { Seeker } from "./ui/seeker.tsx";
 export { SlotParts, useHasPart } from "./ui/slot-parts.tsx";
 export { Step } from "./ui/step.tsx";
 export { type MenuRow, useMenuRows } from "./use-menu-rows.ts";

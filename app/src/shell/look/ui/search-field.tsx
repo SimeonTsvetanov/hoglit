@@ -14,6 +14,8 @@ interface SearchFieldProps {
   readonly onType: (text: string) => void;
   /** `true` when nobody opens the screen for anything else: then the field has the focus, and a phone shows its keyboard. */
   readonly startsHere?: boolean;
+  /** A picture beside the answer. */
+  readonly picture?: ReactNode;
   /** Says how much was found. */
   readonly children: ReactNode;
 }
@@ -26,6 +28,7 @@ export function SearchField({
   typed,
   onType,
   startsHere = false,
+  picture,
   children,
 }: SearchFieldProps): ReactNode {
   const fieldId = useId();
@@ -71,7 +74,10 @@ export function SearchField({
         )}
       </div>
       {/* Always there, because a screen reader says only what changes in a place that it knows already. */}
-      <p role="status">{children}</p>
+      <div className="search-answer">
+        {picture}
+        <p role="status">{children}</p>
+      </div>
     </search>
   );
 }

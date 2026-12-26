@@ -1,5 +1,7 @@
 // The search in the open book: it finds every place of a word (AC-35), leads there and back, and marks the words on the page.
 import type { Locator, Page } from "@playwright/test";
+import { followAttribute } from "../../support/changes.ts";
+import { goOffline } from "../../support/go-offline.ts";
 import {
   readerOf,
   readShownWords,
@@ -42,7 +44,7 @@ test("finds every place of a word, however it is written, and without a connecti
 }) => {
   await openSearch(page);
   await expect(fieldOf(page)).toBeFocused();
-  await page.context().setOffline(true);
+  await goOffline(page);
   await searchFor(page, "Queen", `${String(KNOWN_COUNT)} places`);
   await searchFor(page, "  QUEEN ", `${String(KNOWN_COUNT)} places`);
   await expect(sheetOf(page).getByRole("listitem")).toHaveCount(KNOWN_COUNT);
@@ -100,4 +102,18 @@ test("a place is no highlight: a tap on it turns the page", async ({ page }) => 
   if (at === undefined) throw new Error("Nothing is marked.");
   await page.mouse.click(at.x, at.y);
   await expect(readerOf(page).getByRole("group", { name: "Highlight" })).toHaveCount(0);
+});
+
+test("the hedgehog looks with its glass for every word, and shows how it ended", async ({
+  page,
+}) => {
+  await openSearch(page);
+  const hedgehog = sheetOf(page).locator(".seeking");
+  await expect(hedgehog).toHaveAttribute("data-doing", "waiting");
+  const seen = await followAttribute(page, "data-doing");
+  await searchFor(page, "Queen", /places$/);
+  await expect(hedgehog).toHaveAttribute("data-doing", "found");
+  await searchFor(page, "zanzibar", /does not stand in this book/);
+  await expect(hedgehog).toHaveAttribute("data-doing", "nothing");
+  expect(await seen()).toEqual(["looking", "found", "looking", "nothing"]);
 });

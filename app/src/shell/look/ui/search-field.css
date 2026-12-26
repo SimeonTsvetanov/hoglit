@@ -11,14 +11,21 @@
     & > label {
       font-weight: 800;
     }
+  }
+
+  .search-answer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+
     & > p {
+      min-inline-size: 0;
       margin: 0;
       font-weight: 700;
       overflow-wrap: anywhere;
-
-      &:empty {
-        display: none;
-      }
+    }
+    &:has(> p:only-child:empty) {
+      display: none;
     }
   }
 

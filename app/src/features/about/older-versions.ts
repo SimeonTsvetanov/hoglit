@@ -1,8 +1,24 @@
-// The versions before 0.18, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
+// The versions before 0.19, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
 import type { Version } from "./version.ts";
 
 /** The oldest versions that readers got. */
 export const OLDER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.18",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Hold your finger on a word in a book, and it has a handle at each side at once. Drag one to take more words or fewer.",
+        "Or hold, and go on over the text without letting go: whole words join.",
+        "While you drag, the colours step aside. They come back when you let go.",
+      ],
+      bg: [
+        "Задръж пръст върху дума в книгата и от двете ѝ страни веднага излизат дръжки. Дръпни някоя, за да хванеш повече или по-малко думи.",
+        "Или задръж и продължи по текста, без да пускаш: добавят се цели думи.",
+        "Докато дърпаш, цветовете се скриват. Връщат се, щом пуснеш.",
+      ],
+    },
+  },
   {
     number: "0.17",
     day: "2026-12-25",

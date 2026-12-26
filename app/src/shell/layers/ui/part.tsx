@@ -3,14 +3,14 @@ import { Component, createElement, type ReactNode, useRef, useState } from "reac
 import { Button } from "../../look/index.ts";
 import { useRegistry } from "../../registry/index.ts";
 import { useWords } from "../../words/index.ts";
-import type { FirstRunStepProps } from "../feature.ts";
+import type { FirstRunStepProps, SeekerProps } from "../feature.ts";
 import { type PartToDraw, usePartComponent } from "../use-part-component.ts";
 import { layersWords } from "../words.ts";
 import { FailureNote } from "./failure-note.tsx";
 
-/** What a part gets besides its context. Only a step of the first run gets something. */
+/** What a part gets besides its context. Only a step of the first run and the seeker get something. */
 interface Given {
-  readonly given?: Omit<FirstRunStepProps, "context"> | undefined;
+  readonly given?: Omit<FirstRunStepProps, "context"> | Omit<SeekerProps, "context"> | undefined;
 }
 
 /** What stands in the place of the part while there is none. The usual is right for everything but a whole screen. */

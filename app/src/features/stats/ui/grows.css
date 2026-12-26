@@ -1,0 +1,57 @@
+/* The days, the months and the spines grow when they come into sight, one after the other. The style files of each say how large
+   they become. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .stats-day--book > .stats-number,
+    .stats-hours,
+    .stats-marks {
+      animation: stats-grows 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) var(--stats-later, 0s) backwards;
+    }
+    .stats-joined::before {
+      animation: stats-joins 0.35s ease-out calc(var(--stats-later, 0s) + 0.25s) backwards;
+      transform-origin: 0 50%;
+    }
+    .stats-spine {
+      animation: stats-rises 0.55s cubic-bezier(0.3, 1.4, 0.6, 1) var(--stats-later, 0s) backwards;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+  }
+
+  /* From the first week to the last, from the first month to the last, and along the shelf. */
+  .stats-calendar tr:nth-child(2),
+  .stats-year > :nth-child(n + 4),
+  .stats-spine:nth-child(n + 4) {
+    --stats-later: 0.08s;
+  }
+  .stats-calendar tr:nth-child(3),
+  .stats-year > :nth-child(n + 7),
+  .stats-spine:nth-child(n + 8) {
+    --stats-later: 0.16s;
+  }
+  .stats-calendar tr:nth-child(4),
+  .stats-year > :nth-child(n + 10),
+  .stats-spine:nth-child(n + 12) {
+    --stats-later: 0.24s;
+  }
+  .stats-calendar tr:nth-child(n + 5),
+  .stats-spine:nth-child(n + 16) {
+    --stats-later: 0.32s;
+  }
+
+  @keyframes stats-grows {
+    from {
+      scale: 0;
+    }
+  }
+  @keyframes stats-joins {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes stats-rises {
+    from {
+      scale: 1 0;
+    }
+  }
+}

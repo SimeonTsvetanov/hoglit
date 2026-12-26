@@ -3,6 +3,7 @@ import type { AppLanguage } from "@app/core/contracts";
 import type { ReadingRecords } from "@app/core/metrics";
 import { type ReactNode, useId, useState } from "react";
 import { Button } from "../../../shell/look/index.ts";
+import { CountedUp } from "../../../shell/motion/index.ts";
 import { fillText, useLanguage, useWords } from "../../../shell/words/index.ts";
 import { chooseNumbers, type NumberForm, type ShownNumber } from "../shown-numbers.ts";
 import { companionWords } from "../words.ts";
@@ -52,11 +53,15 @@ function NumberList({ numbers }: { readonly numbers: readonly ShownNumber[] }): 
   return (
     <dl className="companion-number-list">
       {numbers.map(({ label, form, amount }) => {
-        const number = WRITE[form](amount, language);
+        const write = (one: number): string => {
+          const number = WRITE[form](one, language);
+          return form === "estimate" ? fillText(say("numbers.about"), { number }) : number;
+        };
         return (
           <div key={label} className="companion-number">
             <dt>{say(label)}</dt>
-            <dd>{form === "estimate" ? fillText(say("numbers.about"), { number }) : number}</dd>
+            {/* A time of the day is not counted. */}
+            <dd>{form === "hour" ? write(amount) : <CountedUp amount={amount} write={write} />}</dd>
           </div>
         );
       })}

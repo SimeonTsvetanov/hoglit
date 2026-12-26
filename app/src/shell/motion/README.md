@@ -9,7 +9,7 @@ shares one frame loop, which stops with the last movement; an app at rest asks f
 `liftCover` (from the shelf), `openCover` and `dropCover` (from the reader): the cover on its way into its book (`flight.ts`);
 `FlightTarget`, where it lands, and `FlightScreen`, what it opens. `startSound`, `SoundStage` and `leaveSound` (from the player): the same for a recording; `expectRecordings` (from the shelf) and `recordingsExpected`: one is there. `landCover` (from the shelf): the way back of a book that was closed. `playFlightsWith`, `playLandingsWith`: another module shows it, from a `Lift` to a `Flight` or a `Landing`, as the hedgehog does;
 `carryCover` (from the shelf), with a `CarriedWay`: a book that is removed, or comes back. `isCoverOnWay` says whether one is just now;
-without one the cover grows into the page and swings open by itself (`plain-flight.ts`). The manifest `shellMotion`.
+without one the cover grows into the page and swings open by itself (`plain-flight.ts`). `CountedUp`: a number that counts up to where it is (`counted-up.css`). The manifest `shellMotion`.
 
 **What the style files can move stays there:** a press, a colour, a sheet that slides in, with the times of the look
 (`--look-time-short`, `--look-time-sheet`). The browser moves those without our code, and

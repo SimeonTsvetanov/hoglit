@@ -19,6 +19,7 @@
     & > dd {
       margin: 0;
       margin-inline-start: auto;
+      text-align: end;
       font-size: var(--text-lead);
       font-weight: 900;
     }

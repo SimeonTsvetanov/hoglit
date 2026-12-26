@@ -1,0 +1,18 @@
+/* A number that counts up (counted-up.tsx): what it has reached stands over the whole number, which is not seen meanwhile. */
+@layer components {
+  .counted-up[data-counting] {
+    position: relative;
+    display: inline-block;
+    -webkit-text-fill-color: transparent;
+
+    &::after {
+      content: attr(data-counting);
+      /* Not for a screen reader. */
+      content: attr(data-counting) / "";
+      position: absolute;
+      inset: 0; /* so that it stands where the text of the place does: at its beginning, or at its end */
+      white-space: nowrap;
+      -webkit-text-fill-color: currentcolor;
+    }
+  }
+}
