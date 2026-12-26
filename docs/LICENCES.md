@@ -152,6 +152,7 @@ the computer that runs the check are checked; none is listed here.
 | locate-path | 6.0.0 | MIT |
 | magic-string | 1.5.2 | MIT |
 | magicast | 0.5.5 | MIT |
+| marked | 18.4.4 | MIT |
 | media-typer | 2.0.0 | MIT |
 | minimatch | 11.0.21 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
