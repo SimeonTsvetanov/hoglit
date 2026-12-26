@@ -233,7 +233,7 @@ describe("the weight of the kept files", () => {
     const files = { "public/heavy.txt": makeHeavy(5700) };
     const build = buildMadeUpApp({ plugins: [addServiceWorker()], files });
     await expect(build).rejects.toThrow(
-      /weigh 3\d\d\.\d KB, more than 345\.0 KB\. The heaviest: \/heavy\.txt 3\d\d\.\d KB, .*Make them smaller/,
+      /weigh 3\d\d\.\d KB, more than 330\.0 KB\. The heaviest: \/heavy\.txt 3\d\d\.\d KB, .*Make them smaller/,
     );
   });
 });

@@ -2287,3 +2287,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Android 14: without it Android 8 to 13 could not sign in. They are under the licence of the Android SDK, which every app with this
   button accepts, and bring notices of what is in them; `pnpm android:notices` collects those for the page "Licences". Their right to
   ask for a finger is taken out. · Not checked: a real phone, and one without Google's services.
+- 2026-12-26 · The screen of a book comes right behind the first visit; that may weigh 330 KB instead of 345, what everybody gets behind it
+  170 instead of 155, and all later parts 2,360 instead of 2,250. · With the sign-in awake the Android app was 3.6 KB over the first limit.
+  The sum of the first two is what it was. Nobody needs the screen of a book before the first book, and that is there without a connection
+  as before. What shows a comic or a PDF comes with the first of them, as its engine does. The third limit grew by those 23 KB and by the
+  licences of Google's libraries.

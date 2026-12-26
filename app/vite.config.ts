@@ -299,12 +299,15 @@ export default defineConfig({
     addPdfHelpers(), // before the licences, which name what is in the build
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/(privacy|terms|delete-profile)\// }),
-    // What lays out the pages of a book, and what shows those of a comic: nobody needs it before the first book, which comes long after this part.
+    // The screen of a book with its sheets, and what lays out its pages: nobody needs it before the first book, which comes long after this part.
     keepLater({
       name: "pages",
-      files: /^\/assets\/(open-(pages|fixed)|fixed|swipe)-/,
+      files:
+        /^\/assets\/(open-pages|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|own-font-rows|bring-font|reading-section)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
+    // What shows the pages of a comic or a PDF, whose engines come late too.
+    keepLater({ name: "fixed-pages", files: /^\/assets\/(open-fixed|fixed)-/ }),
     // What puts a book on the shelf and unpacks it, and what the shelf says then. The first one can be added without a connection.
     keepLater({
       name: "import",

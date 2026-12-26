@@ -43,7 +43,7 @@ describe("the build", () => {
       "public/terms/index.html": makeHeavy(17_900),
     };
     await expect(buildWorker(files, PARTS)).rejects.toThrow(
-      /first used weigh 2\d\d\d\.\d KB, more than 2250\.0 KB\. The heaviest: \/fonts\/latin\.woff2 1\d\d\d\.\d KB, .*leave one out/,
+      /first used weigh 2\d\d\d\.\d KB, more than 2360\.0 KB\. The heaviest: \/fonts\/latin\.woff2 1\d\d\d\.\d KB, .*leave one out/,
     );
   });
 

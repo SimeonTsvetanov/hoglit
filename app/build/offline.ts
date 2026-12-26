@@ -30,20 +30,21 @@ const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
 /**
  * The most that the files of the first visit may weigh together, in bytes on their way to the reader. Everybody pays it,
  * also for what they never open. When more is needed, a large part is kept when it is first used (`keepLater`), and this
- * number stays. Only one more language may raise it, by the 20 KB of its words: 345 KB are for the first two.
+ * number stays. Only one more language may raise it, by the 20 KB of its words: 330 KB are for the first two.
  */
-const FIRST_VISIT_LIMIT = 345_000 + 20_000 * (APP_LANGUAGES.length - 2);
+const FIRST_VISIT_LIMIT = 330_000 + 20_000 * (APP_LANGUAGES.length - 2);
 
 /**
  * The same for all later parts together, which only somebody who uses every one of them pays. The four reading fonts, upright
  * and italic, Latin and Cyrillic, have 602 KB of it beside the letters of the app; the player and what reads the tags of a
  * recording have 51 KB; all parts had 801 KB on 2026-12-24 and 956 KB on 2026-12-25. What opens a PDF has 770 KB by itself since
  * 2026-12-26 (docs/DECISIONS.md), and only who adds one gets it. What unpacks a RAR has 113 KB.
+ * The screen of a book came here from the first visit, 23 KB, and the licences of Google's libraries in the Android app grew by 60.
  */
-const LATER_PARTS_LIMIT = 2_250_000;
+const LATER_PARTS_LIMIT = 2_360_000;
 
 /** The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). */
-const FOR_EVERYBODY_LIMIT = 155_000;
+const FOR_EVERYBODY_LIMIT = 170_000;
 
 /**
  * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a
