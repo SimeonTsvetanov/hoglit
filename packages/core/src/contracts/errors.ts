@@ -19,6 +19,8 @@ export const ERROR_CODES = {
   READER_FILE_DAMAGED: "core.contracts",
   /** A shop has locked the book (DRM), so that only its own program can open it. */
   READER_FILE_LOCKED: "core.contracts",
+  /** The file of a book asks for a password. */
+  READER_FILE_PASSWORD: "core.contracts",
   /** The file of a book, or what is packed in it, is over a limit of its format. */
   READER_FILE_TOO_LARGE: "core.contracts",
   /** The device refuses to store anything. */

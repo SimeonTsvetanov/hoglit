@@ -12,7 +12,7 @@
   "deletion.done": "Your reading history is deleted.",
   "help.title": "Help",
   "help.add.title": "How do I add a book?",
-  "help.add.text": "Press “Add book” on the home screen or in the menu, and choose one or more files. The app opens books in EPUB, MOBI, AZW3, FB2, SFB, TXT, Markdown and HTML, comics in CBZ and CBT, and audiobooks in M4B or MP3. When an audiobook is many files, choose them together. On a computer you can also drop the files on the shelf.",
+  "help.add.text": "Press “Add book” on the home screen or in the menu, and choose one or more files. The app opens books in EPUB, PDF, MOBI, AZW3, FB2, SFB, TXT, Markdown and HTML, comics in CBZ and CBT, and audiobooks in M4B or MP3. When an audiobook is many files, choose them together. On a computer you can also drop the files on the shelf.",
   "help.share.title": "How do I add a book from another app?",
   "help.share.text": "Put the app on the home screen first. On Android, with Chrome, press “Share” in the other app and choose Hoglit. On a computer, with Chrome or Edge, open the file with Hoglit. If Hoglit is not offered, as on an iPhone or iPad, save the file and press “Add” on the shelf.",
   "help.turn.title": "How do I turn the pages?",

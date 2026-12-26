@@ -7,6 +7,8 @@
   "error.READER_FILE_DAMAGED.nextStep": "Download the book again from where you got it, and add the new file.",
   "error.READER_FILE_LOCKED.sentence": "This book has copy protection (DRM). Only the app of the shop that sold it can open it.",
   "error.READER_FILE_LOCKED.nextStep": "Read it in the app of that shop, or look for the book without copy protection.",
+  "error.READER_FILE_PASSWORD.sentence": "This file is locked with a password, and the app cannot ask for it yet.",
+  "error.READER_FILE_PASSWORD.nextStep": "Open it in a program for PDF files, save a copy without the password, and add that one.",
   "error.READER_FILE_TOO_LARGE.sentence": "The file of this book is too large for the app.",
   "error.READER_FILE_TOO_LARGE.nextStep": "Look for a smaller edition, for example one with fewer pictures."
 }

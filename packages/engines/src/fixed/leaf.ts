@@ -25,6 +25,9 @@ const DONE: Result<void> = { ok: true, value: undefined };
 /** Then the page is broken, and not the way to its file: the others can be read. */
 const DAMAGE: ReadonlySet<string> = new Set(["READER_FILE_DAMAGED", "READER_FILE_TOO_LARGE"]);
 
+/** From this share on nobody sees that a picture is smaller than its place. Rounded sizes are never the same. */
+const NEARLY = 0.98;
+
 /**
  * Makes the element of a page. It is empty until `draw`.
  *
@@ -42,7 +45,8 @@ export function createLeaf(
     ...{ display: "grid", placeItems: "center" }, // for the number of a damaged page
   });
   let image: HTMLImageElement | undefined;
-  let drawnFor = 0;
+  /** So wide it can be seen and is sharp. While it is being drawn, so wide as it was asked for. */
+  let sharpFor = 0;
   /** The last work, which may still be going on: whoever asks for the same waits for it. */
   let drawing = Promise.resolve(DONE);
   let isReleased = false;
@@ -50,27 +54,27 @@ export function createLeaf(
   const letGo = (): void => {
     if (image !== undefined) URL.revokeObjectURL(image.src);
   };
-  const show = (next: HTMLImageElement): void => {
+  const show = (next: HTMLImageElement, room: PageRoom): void => {
     dressImage(next, name, objectPosition);
     element.replaceChildren(next);
     letGo();
     image = next;
+    sharpFor = widestFor(next, room);
   };
-  /** Whether the picture that is there can be bettered: one that came smaller than it was asked for is all there is. */
-  const isSharp = (width: number): boolean =>
-    width <= drawnFor || (image !== undefined && image.naturalWidth < drawnFor * 0.9);
   const drawFor = async (wanted: number, room: PageRoom): Promise<Result<void>> => {
-    const before = drawnFor;
-    drawnFor = wanted;
+    const before = sharpFor;
+    sharpFor = wanted;
     const drawn = await draw(page, room);
     if (isGone()) return DONE;
     if (!drawn.ok && !DAMAGE.has(drawn.error.code)) {
-      drawnFor = before;
+      sharpFor = before;
       return drawn;
     }
     const next = drawn.ok ? await decode(drawn.value) : undefined;
-    if (next !== undefined && isGone()) URL.revokeObjectURL(next.src);
-    else if (next !== undefined) show(next);
+    // A smaller one can take longer than the larger one that was asked for after it.
+    const isLate = isGone() || (next?.naturalWidth ?? 0) < (image?.naturalWidth ?? 0);
+    if (next !== undefined && isLate) URL.revokeObjectURL(next.src);
+    else if (next !== undefined) show(next, room);
     else if (image === undefined) element.textContent = name;
     return DONE;
   };
@@ -82,7 +86,7 @@ export function createLeaf(
         : fitInto(room, { width: image.naturalWidth, height: image.naturalHeight }),
     draw: (room) => {
       const wanted = image === undefined ? room.width : fitInto(room, sizeOf(image)).width;
-      if (!isSharp(wanted)) drawing = drawFor(wanted, room);
+      if (wanted > sharpFor) drawing = drawFor(wanted, room);
       return drawing;
     },
     release: () => {
@@ -90,6 +94,12 @@ export function createLeaf(
       letGo();
     },
   };
+}
+
+/** Returns how wide a picture can be seen that was drawn for a room. One that came smaller than its room is all there is. */
+function widestFor(image: HTMLImageElement, room: PageRoom): number {
+  const isAll = image.naturalWidth < fitInto(room, sizeOf(image)).width * NEARLY;
+  return isAll ? Number.POSITIVE_INFINITY : image.naturalWidth / NEARLY;
 }
 
 /** Lets the picture stand whole in its room. */

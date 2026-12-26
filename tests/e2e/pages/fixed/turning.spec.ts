@@ -35,7 +35,7 @@ test("opens at a page, and goes to one", async ({ page }) => {
   await openComic(page, {}, { page: 4 });
   expect(await namesOn(page)).toEqual(["5 / 7"]);
   const shown = await page.evaluate(() => window.fixedPages.goTo(1));
-  expect(shown.page).toEqual({ number: 2, count: 7 });
+  expect(shown.page).toEqual({ number: 2, last: 2, count: 7 });
   expect(await namesOn(page)).toEqual(["2 / 7"]);
   expect((await page.evaluate(() => window.fixedPages.goTo(99))).page?.number).toBe(7); // a file that has become shorter
 });

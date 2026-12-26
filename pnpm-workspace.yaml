@@ -18,6 +18,10 @@ trustPolicy: no-downgrade # refuse a version published with less proof of origin
 trustPolicyExclude: [] # an exact version, only with a line in docs/DECISIONS.md
 blockExoticSubdeps: true # no git or tarball sources below our direct dependencies
 
+# pdfjs-dist names it for drawing without a browser, which we never do. It would bring a program for each kind of computer.
+overrides:
+  "@napi-rs/canvas:optional": "-"
+
 # Install scripts: none may run. `true` lets one package run its script and needs a line in docs/DECISIONS.md.
 allowBuilds:
   fsevents: false # macOS only, a dependency of Vite; it ships a ready-made binary

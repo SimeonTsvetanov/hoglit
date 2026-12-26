@@ -165,6 +165,7 @@ the computer that runs the check are checked; none is listed here.
 | p-locate | 5.0.0 | MIT |
 | path-exists | 4.0.0 | MIT |
 | path-key | 3.1.1 | MIT |
+| pdfjs-dist | 6.5.438 | Apache-2.0 |
 | picocolors | 1.1.1 | ISC |
 | picomatch | 4.0.7 | MIT |
 | playwright | 1.66.1 | Apache-2.0 |

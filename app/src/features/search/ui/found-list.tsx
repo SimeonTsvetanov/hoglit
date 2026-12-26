@@ -3,7 +3,7 @@ import type { Outline } from "@app/core/contracts";
 import { type ReactNode, useMemo, useState } from "react";
 import { Button } from "../../../shell/look/index.ts";
 import type { OpenBook } from "../../../shell/reading/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { fillText, useWords } from "../../../shell/words/index.ts";
 import type { BookSearch, SearchView } from "../book-search.ts";
 import { describeFound, type FoundLine } from "../describe-found.ts";
 import { goToFound } from "../go-to-found.ts";
@@ -34,11 +34,13 @@ export function FoundList({ book, outline, search, view }: FoundListProps): Reac
     [found, limit, search, outline],
   );
   const groups = groupByEntry(lines);
+  // The chapters of a book with fixed pages are its pages. Any other has as many as its letters are large.
+  const hasPages = book.shown.page !== undefined;
   return (
     <>
       {groups.map(({ entry, lines: inEntry }) => (
         <section key={inEntry[0]?.id} className="search-chapter">
-          <h2>{titleOf(outline, entry) ?? say("beginning")}</h2>
+          {outline.contents.length > 0 && <h2>{titleOf(outline, entry) ?? say("beginning")}</h2>}
           <ul>
             {inEntry.map((line) => (
               <li key={line.id}>
@@ -53,6 +55,11 @@ export function FoundList({ book, outline, search, view }: FoundListProps): Reac
                   {line.before}
                   <mark>{line.words}</mark>
                   {line.after}
+                  {hasPages && (
+                    <span className="search-page">
+                      {fillText(say("page"), { page: String(line.from.chapter + 1) })}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

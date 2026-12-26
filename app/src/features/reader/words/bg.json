@@ -9,6 +9,7 @@
   "previousPage": "Предишна страница",
   "nextPage": "Следваща страница",
   "page": "Страница {page} от {count}",
+  "spread": "Страници {page}–{last} от {count}",
   "line": "Място в книгата",
   "more": "Още",
   "more.title": "Тази книга",

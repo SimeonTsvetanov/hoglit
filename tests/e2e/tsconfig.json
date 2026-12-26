@@ -6,7 +6,7 @@
     "jsx": "react-jsx"
   },
   "include": ["."],
-  "exclude": [".tsbuild", "**/dist"],
+  "exclude": [".tsbuild", "**/dist", "pages/vite.config.ts"],
   "references": [
     { "path": "../../packages/core" },
     { "path": "../../packages/platform" },

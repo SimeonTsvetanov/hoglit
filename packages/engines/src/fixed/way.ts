@@ -42,7 +42,7 @@ export function createWay(options: PagesOptions<HTMLElement>, stage: Stage): Way
   const shown = (): PagesShown => ({
     place,
     isEnd: firstPageTo("forward") === undefined && stepTo("forward") === undefined,
-    page: { number: (spreads[spreadNow()]?.[0] ?? 0) + 1, count: pageCount },
+    page: { ...numberPages(spreads[spreadNow()]), count: pageCount },
   });
   const lay = (): Promise<Result<void>> => {
     spreads = laySpreads(pageCount, dress.columns.count);
@@ -110,6 +110,12 @@ function createQueue(): <Answer>(work: () => Promise<Answer>) => Promise<Answer>
     return answer;
   };
 }
+
+/** Numbers the pages that are seen as a reader counts them, from 1. */
+const numberPages = ([first = 0, last = first]: readonly number[] = []) => ({
+  number: first + 1,
+  last: last + 1,
+});
 
 /** Two sizes are the same when they are the same word. */
 const sizeOf = ({ element }: Stage): string =>

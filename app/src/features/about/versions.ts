@@ -11,14 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Comics open: CBZ and CBT. A page stands whole in the window, and grows under two fingers or two taps.",
-      "In a wide window two pages lie side by side, and a manga goes from right to left when its file says so.",
-      "The line under a comic says which page you are on, and a bookmark remembers the page.",
+      "PDF files open, page by page as they were printed, with their contents. Also old scanned books.",
+      "Two fingers or two taps make a page larger, and it becomes sharp again. “Pages” shows it as wide as the window.",
+      "Where a PDF holds letters and not only pictures of them, you can search in it and have it read aloud.",
     ],
     bg: [
-      "Отварят се комикси: CBZ и CBT. Страницата се вижда цяла и се уголемява с два пръста или с две докосвания.",
-      "На широк екран две страници стоят една до друга, а мангата върви отдясно наляво, когато файлът ѝ го казва.",
-      "Редът под комикса казва на коя страница си, а отметката помни страницата.",
+      "Отварят се PDF файлове, страница по страница, както са отпечатани, със съдържанието им. Също и стари сканирани книги.",
+      "Два пръста или две докосвания уголемяват страницата и тя отново става ясна. „Страници“ я показва широка колкото екрана.",
+      "Когато в един PDF има букви, а не само техни снимки, можеш да търсиш в него и да го слушаш на глас.",
     ],
   },
 };
@@ -26,6 +26,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.24",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Comics open: CBZ and CBT. A page stands whole in the window, and grows under two fingers or two taps.",
+        "In a wide window two pages lie side by side, and a manga goes from right to left when its file says so.",
+        "The line under a comic says which page you are on, and a bookmark remembers the page.",
+      ],
+      bg: [
+        "Отварят се комикси: CBZ и CBT. Страницата се вижда цяла и се уголемява с два пръста или с две докосвания.",
+        "На широк екран две страници стоят една до друга, а мангата върви отдясно наляво, когато файлът ѝ го казва.",
+        "Редът под комикса казва на коя страница си, а отметката помни страницата.",
+      ],
+    },
+  },
   {
     number: "0.23",
     day: "2026-12-26",
@@ -247,26 +263,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "С всяка стъпка, тоест ден с двадесет минути четене, лодката носи находка от морето. Докосни мидата на лодката, за да видиш каква е.",
         "42 находки за откриване: от плажа, рядка на всяка седма стъпка, а на всяка тридесета – съкровище от позната книга.",
         "Събират се в буркан в стаята. Спечеленото от стъпките ти досега вече чака.",
-      ],
-    },
-  },
-  {
-    number: "0.10",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "Every level brings a gift for the room: 50 of them, from a red mug to a lamp full of stars. What the levels so far have earned is waiting.",
-        "Arrange the room as you like. Tap a thing, then a shining place; what you do not want to see lies in the chest.",
-        "The growth trail names the next gifts, so you always know what comes.",
-        "Your hedgehog changes sooner: at levels 8, 16, 30 and 55.",
-        "A shelf hangs where the board of the year was. The finished books of the year are behind the calendar.",
-      ],
-      bg: [
-        "Всяко ниво носи подарък за стаята: 50 са, от червена чаша до лампа със звезди. Спечеленото досега вече чака.",
-        "Подреди стаята, както искаш. Докосни нещо, после светещо място; каквото не искаш да се вижда, стои в сандъка.",
-        "Пътят на растежа казва кои са следващите подаръци, за да знаеш какво идва.",
-        "Таралежът се променя по-рано: на нива 8, 16, 30 и 55.",
-        "На мястото на таблото на годината има полица. Дочетените книги през годината са зад календара.",
       ],
     },
   },

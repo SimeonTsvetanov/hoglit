@@ -97,8 +97,9 @@ function TimeLeft({ minutesLeft, nextEnd, page }: Position): ReactNode {
   const say = useWords(readerWords);
   const sayCount = useSayCount(readerWords);
   if (page !== undefined) {
-    const numbers = { page: String(page.number), count: String(page.count) };
-    return fillText(say("page"), numbers);
+    const { number, last, count } = page;
+    const numbers = { page: String(number), last: String(last), count: String(count) };
+    return fillText(say(number === last ? "page" : "spread"), numbers);
   }
   if (minutesLeft === undefined) return null;
   return (

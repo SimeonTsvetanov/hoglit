@@ -68,6 +68,7 @@ describe("the folder for books", () => {
       "sea.fb2.zip",
       "sea.azw3",
       "sea.cbz",
+      "sea.pdf",
     ]);
     const { files } = await folder.findNew();
     expect(namesOf(files)).toEqual([
@@ -76,6 +77,7 @@ describe("the folder for books", () => {
       "sea.fb2.zip",
       "sea.azw3",
       "sea.cbz",
+      "sea.pdf",
     ]);
     expect(files[1]?.folder).toBe("at");
     expect(files[1]?.place).toEqual({ address: "/at/sea.m4b", size: TEXT.length });

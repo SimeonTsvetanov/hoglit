@@ -13,7 +13,7 @@ export interface Position {
   readonly minutesLeft: number | undefined;
   /** What ends after these minutes. A book without chapters is one piece (docs/SPEC.md E-16), and a cover is no chapter. */
   readonly nextEnd: "chapter" | "book";
-  /** The page and how many there are, in a book whose pages are the same on every screen. */
+  /** The pages that are seen and how many there are, in a book whose pages are the same on every screen. */
   readonly page: PagesShown["page"];
   /** From 0 to 100, as a whole number. */
   readonly percent: number | undefined;

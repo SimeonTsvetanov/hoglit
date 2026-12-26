@@ -11,6 +11,7 @@ import type { Plugin } from "vite";
 import { COPIED_LIBRARIES, SOURCE_FILE } from "../../scripts/shared/copied-library.ts";
 import { isObject } from "../../scripts/shared/json.ts";
 import { CAPACITOR_FOLDER, describeAndroidLibraries } from "./android-libraries.ts";
+import { describePdfHelpers, hasPdfHelpers } from "./pdf-helpers.ts";
 import { collectSourceFiles } from "./source-files.ts";
 
 /** Where the texts stand in the built app. The forge fixes the name for all apps, so it has the American spelling. */
@@ -54,8 +55,12 @@ export function addLicenceTexts(): Plugin[] {
         isAndroid = mode === "android";
         publicFolder = publicDir;
       },
-      generateBundle() {
-        const more = [...writeDataBlocks(publicFolder), ...(isAndroid ? writeAndroidBlocks() : [])];
+      generateBundle(_, bundle) {
+        const more = [
+          ...writeDataBlocks(publicFolder),
+          ...(hasPdfHelpers(Object.keys(bundle)) ? describePdfHelpers() : []),
+          ...(isAndroid ? writeAndroidBlocks() : []),
+        ];
         const source = writeLicenceTexts(files, more);
         this.emitFile({ type: "asset", fileName: FILE_NAME, source });
       },

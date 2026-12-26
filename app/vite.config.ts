@@ -18,6 +18,7 @@ import {
   RECORDING_FILES,
 } from "./build/name-chunks.ts";
 import { addServiceWorker } from "./build/offline.ts";
+import { addPdfHelpers } from "./build/pdf-helpers.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
 import { addLoadAgain } from "./build/load-again.ts";
@@ -345,6 +346,7 @@ export default defineConfig({
     addLoadAgain(),
     addFirstLook(),
     addSecurityPolicy(),
+    addPdfHelpers(), // before the licences, which name what is in the build
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/privacy\// }),
     // What lays out the pages of a book, and what shows those of a comic: nobody needs it before the first book, which comes long after this part.

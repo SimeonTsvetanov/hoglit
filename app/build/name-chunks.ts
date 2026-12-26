@@ -28,6 +28,7 @@ const FORMATS = [
   { id: "engine.comic", packages: [] },
   { id: "engine.fb2", packages: [] },
   { id: "engine.mobi", packages: [] },
+  { id: "engine.pdf", packages: ["pdfjs-dist"] },
   { id: "engine.plain", packages: ["marked"] },
 ] as const;
 

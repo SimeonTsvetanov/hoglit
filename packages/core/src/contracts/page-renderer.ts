@@ -70,8 +70,12 @@ export interface PagesShown {
   readonly place: Locator;
   /** Whether they hold the end of the book. */
   readonly isEnd: boolean;
-  /** The number of the first page, from 1, and of all. Only for a book with `fixedPages`: any other has as many as the letters are large. */
-  readonly page?: { readonly number: number; readonly count: number } | undefined;
+  /**
+   * The numbers of the first and the last page that are seen, from 1, and how many the book has. Only for a book with
+   * `fixedPages`: any other has as many as the letters are large.
+   */
+  readonly page?:
+    { readonly number: number; readonly last: number; readonly count: number } | undefined;
 }
 
 /** What a renderer needs to show a book. */

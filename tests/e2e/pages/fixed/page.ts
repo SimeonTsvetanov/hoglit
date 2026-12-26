@@ -1,13 +1,16 @@
-// The page of the tests of engine.fixed: a window that is nothing but the host of the pages. The comics come from the spec, as text in
-// Base64, and are opened by the engine that opens them in the app.
+// The page of the tests of engine.fixed: a window that is nothing but the host of the pages. The comics and PDFs come from the spec, as
+// text in Base64, and are opened by the engines that open them in the app.
 import type { BookFile, OpenPages, PageDress, TurnWay } from "@app/core/contracts";
 import { beginningOf, loadTextOpener, PLAIN_DRESS, valueOf } from "@app/core/contracts/kit";
 import { engineComic } from "@app/engines/comic";
 import { fixedRenderer } from "@app/engines/fixed";
+import { enginePdf } from "@app/engines/pdf";
 
 /** A comic to open. */
 interface Opening {
   readonly comic: string;
+  /** The file is a PDF, whose pages can be drawn in any size. */
+  readonly isPdf?: boolean;
   readonly columns?: 1 | 2;
   readonly fit?: PageDress["fit"];
   readonly page?: number;
@@ -65,7 +68,7 @@ function fileOf(comic: string): BookFile {
 
 /** Opens a comic and shows it. Returns the code of the failure, if there was one. */
 async function open(opening: Opening): Promise<string | undefined> {
-  const { opens } = engineComic;
+  const { opens } = opening.isPdf === true ? enginePdf : engineComic;
   if (opens === undefined) throw new Error("The manifest names no opener.");
   const opener = await loadTextOpener(opens);
   const publication = valueOf(await opener.open(fileOf(opening.comic)), "the comic");
@@ -91,6 +94,14 @@ async function open(opening: Opening): Promise<string | undefined> {
 function openedPages(): OpenPages {
   if (pages === undefined) throw new Error("No book is open.");
   return pages;
+}
+
+/** Returns how many points the first page that is seen has for each pixel of the screen, across. */
+function sharpness(): number {
+  const [image] = host.querySelectorAll("img");
+  const [page] = seen();
+  if (image === undefined || page === undefined) return 0;
+  return image.naturalWidth / (page.width * devicePixelRatio);
 }
 
 /** Turns once. Returns the number of the page and whether the end is seen, or the code of the failure. */
@@ -128,6 +139,7 @@ const fixedPages = {
   open,
   turn,
   seen,
+  sharpness,
   heard,
   addresses,
   goTo: async (page: number) => valueOf(await openedPages().goTo(beginningOf(page)), "the page"),

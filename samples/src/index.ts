@@ -19,6 +19,7 @@ export {
   type PlainTextName,
   type SoundBookName,
 } from "./names.ts";
+export { makePdf, type PdfParts } from "./make-pdf.ts";
 export type { Oversize } from "./oversized.ts";
 export { packBook, packZip } from "./pack-book.ts";
 export type { SampleRecord } from "./record.ts";

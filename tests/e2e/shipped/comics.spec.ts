@@ -44,7 +44,7 @@ for (const [name, file] of [
     await expect(reader.getByAltText("1 / 3", { exact: true })).toBeInViewport();
     await expect(reader).toContainText("Page 1 of 3");
     await page.keyboard.press("ArrowRight");
-    await expect(reader).toContainText("Page 2 of 3");
+    await expect(reader).toContainText("Pages 2–3 of 3");
 
     // As wide as the window, a turn shows the rest of the page before the next one comes.
     await tapAt(page, 0.5);
@@ -52,12 +52,12 @@ for (const [name, file] of [
     await page.getByRole("button", { name: "Full width" }).click();
     await page.keyboard.press("Escape");
     await page.keyboard.press("ArrowRight");
-    await expect(reader).toContainText("Page 2 of 3");
+    await expect(reader).toContainText("Pages 2–3 of 3");
     await waitUntilKept(page);
 
     await context.setOffline(true);
     await page.reload();
-    await expect(readerOf(page)).toContainText("Page 2 of 3");
+    await expect(readerOf(page)).toContainText("Pages 2–3 of 3");
     await expect(readerOf(page).getByAltText("2 / 3", { exact: true })).toBeInViewport();
   });
 }

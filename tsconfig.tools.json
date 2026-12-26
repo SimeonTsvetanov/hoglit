@@ -15,7 +15,8 @@
     "scripts/**/*.ts",
     "app.config.ts",
     "site/**/*.ts",
-    "docs/architecture/modules.mjs"
+    "docs/architecture/modules.mjs",
+    "tests/e2e/pages/vite.config.ts" // it builds the pages with parts of app/build
   ],
   // A script that checks or generates from the contracts imports them through their door; app/test and the
   // scaffold read the module list, a test of the scaffold also the kit of a socket. The settings of the browser tests read

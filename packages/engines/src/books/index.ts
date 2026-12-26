@@ -5,7 +5,7 @@ export { type Archive, openArchive } from "./archive/open-archive.ts";
 export { type BookAddress, resolveAddress, resolvePath } from "./archive/paths.ts";
 export { freeOfAddresses } from "./chapter/style-addresses.ts";
 export type { BookLists, ContentsLine } from "./contents/place-contents.ts";
-export { failDamaged, failLocked, failTooLarge, isDamage } from "./failures.ts";
+export { failDamaged, failLocked, failTooLarge, failWithPassword, isDamage } from "./failures.ts";
 export { findPictureType } from "./picture-type.ts";
 export { decodeText, findEncoding } from "./markup/decode-text.ts";
 export {

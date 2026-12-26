@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, type Plugin } from "vite";
+import { addPdfHelpers } from "../../../app/build/pdf-helpers.ts";
 
 /** Loaded by a test into any page, so its name in the browser has to stay the same. */
 const BROWSER_CHECKS = "browser-checks";
@@ -31,7 +32,7 @@ const appIcon: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [madeUpLicences, appIcon],
+  plugins: [madeUpLicences, appIcon, addPdfHelpers()],
   build: {
     target: "es2024", // as in app/vite.config.ts
     assetsInlineLimit: 0, // likewise: `use` takes no drawing out of a `data:` address
@@ -45,6 +46,7 @@ export default defineConfig({
         "fixed/index.html",
         "import/index.html",
         "layers/index.html",
+        "pdf/index.html",
         "prepared-app/index.html",
         "reader/index.html",
         "recorder/index.html",

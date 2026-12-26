@@ -9,6 +9,7 @@
   "previousPage": "Previous page",
   "nextPage": "Next page",
   "page": "Page {page} of {count}",
+  "spread": "Pages {page}–{last} of {count}",
   "line": "Place in the book",
   "more": "More",
   "more.title": "This book",

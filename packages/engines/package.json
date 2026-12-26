@@ -17,6 +17,7 @@
     "./marks": "./src/marks/index.ts",
     "./pages": "./src/pages/index.ts",
     "./pages/renderers": "./src/pages/renderers.ts",
+    "./pdf": "./src/formats/pdf/index.ts",
     "./plain": "./src/formats/plain/index.ts",
     "./player": "./src/player/index.ts",
     "./speech": "./src/speech/index.ts"
@@ -26,7 +27,8 @@
     "@app/platform": "workspace:^",
     "@zip.js/zip.js": "2.28.0",
     "marked": "18.4.4",
-    "music-metadata": "13.6.3"
+    "music-metadata": "13.6.3",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@app/samples": "workspace:^"

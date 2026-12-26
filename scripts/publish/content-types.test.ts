@@ -14,6 +14,7 @@ describe("contentTypeOf", () => {
     ["/icons/icon-192.png", "image/png"],
     ["/assets/sofia.woff2", "font/woff2"],
     ["/dictionaries/english.zip", "application/zip"],
+    ["/assets/format-pdf-helpers-1.0.0/FoxitSerif.pfb", "application/x-font-type1"],
   ])("sends %s as %s", (path, type) => {
     expect(contentTypeOf(path)).toBe(type);
   });

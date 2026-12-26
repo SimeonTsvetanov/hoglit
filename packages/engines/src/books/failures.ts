@@ -1,4 +1,4 @@
-// The three reasons why a book does not open, each with its code. What is wrong in detail goes along as the cause: for
+// The reasons why a book does not open, each with its code. What is wrong in detail goes along as the cause: for
 // whoever looks for the bug, never for the reader.
 import type { Failure, Result } from "@app/core/contracts";
 
@@ -10,6 +10,11 @@ export function failDamaged(cause: unknown): Result<never> {
 /** Makes the failure of a book that only its seller can open. */
 export function failLocked(cause: unknown): Result<never> {
   return { ok: false, error: { code: "READER_FILE_LOCKED", cause } };
+}
+
+/** Makes the failure of a file that its owner has locked with a password. */
+export function failWithPassword(cause: unknown): Result<never> {
+  return { ok: false, error: { code: "READER_FILE_PASSWORD", cause } };
 }
 
 /** Makes the failure of a book over one of the limits of its format. */

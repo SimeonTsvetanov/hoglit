@@ -46,8 +46,6 @@ const isZipWith =
  * What an engine of a later wave will open (docs/architecture/modules.mjs).
  */
 const LATER: readonly KnownFormat[] = [
-  // Some programs write a line of their own before the mark, and every PDF reader looks for it in the first kilobyte.
-  { name: "PDF", fits: (beginning) => beginning.slice(0, 1024).includes("%PDF-") },
   { name: "DOCX", fits: isZipWith("word/") },
   { name: "ODT", fits: isZipWith("mimetypeapplication/vnd.oasis.opendocument.text") },
   { name: "RTF", fits: beginsWith("{\\rtf") },

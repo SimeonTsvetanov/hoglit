@@ -83,7 +83,7 @@ One line per name; a name used in several layers has one line that covers them a
 | pages | `engine.pages` | lays out flowing text in pages; themes, fonts, page turns |
 | emblems | `shell.emblems` | the picture and the name of every reward, for each screen that shows one |
 | panes | `shell.panes` | one page or two, and where each stands in the window; the hinge between them, swapping the sides |
-| pdf | `engine.pdf` | opens PDF through PDF.js |
+| pdf | `engine.pdf` | opens PDF files, page by page, with their text |
 | plain | `engine.plain` | opens TXT, Markdown, HTML and SFB |
 | player | `engine.player`, `feature.player` | listening: the engine is one audio timeline over many files; the feature is the listening screen |
 | pro | `feature.pro` | what Pro gives, buy, restore |
