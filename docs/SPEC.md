@@ -248,7 +248,8 @@ growth once the file is on the device. The differences:
   "a paid Android app". It adds native sound, lock screen, voices, purchase, sign-in, widget, volume keys, KOReader
   Sync. The website and the app keep separate data; a reader moves with the free backup file or with sync (ARCH §8).
 - **iPhone later**, with Capacitor and native audio, after Android sells (P2).
-- **Not offered:** embed, URL parameters, a public HTTP API, an n8n block, MCP (CODE §11 point 1). The one Cloudflare
+- **Not offered in the first version:** embed, URL parameters, a public HTTP API, an n8n block, MCP (CODE §11 point 1; MCP is
+  planned after the gamebooks, §11). The one Cloudflare
   Worker serves only the app: Pro check, profile, relay for approved catalogues (A3, P12).
 - Hosting type: neither forge type; it is not a GitHub Pages app (P8, CODE §11 point 4).
 
@@ -499,6 +500,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 | Where Pro is shown and bought, and the profile screen: not drawn yet (the menu's eight rows have no Pro row, CF-4) | to draw before wave 6 |
 | What step 2 of the first run shows before the hedgehog is built: settled for internal builds only (CF-5) | — |
 | Whether the website opens to the public before the Play launch (A5 speaks only of the launch) | Moni |
+| Hoglit for AI agents (MCP): a reader's own assistant makes a gamebook or asks for the statistics. It signs in to our server like the reader does and reaches nothing at Google, so it needs no agent client there (Moni, 2026-12-26) | after the gamebooks of wave 7 |
 | Pro on iPhone, the second login, Apple and Google as one profile (DEF-25) | with iOS (P2) |
 | Not in the first version: a third column, two books side by side, pen input (LARGE §4); Readium LCP (P1); ads (D9); child profiles (D10); real weather (ROOM §2); book files through the reader's own Drive (ROOM §4) | later |
 
