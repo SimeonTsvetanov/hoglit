@@ -26,7 +26,10 @@ const isOfListener = (id: string): boolean =>
 
 /** What only a reader needs who signs in. */
 const OF_PROFILE =
-  /\/(features\/profile\/((profile-store|book-list|old-enough)\.ts|ui\/(?!shelf-news|profile-section))|platform\/src\/(profile|identity|net)\/(web|android|open-profile)\.ts)/;
+  /\/(features\/profile\/((profile-store|book-list|old-enough)\.ts|ui\/(?!shelf-news|profile-section))|platform\/src\/profile\/open-profile\.ts)/;
+
+/** What the ports to Google and to our server load, whichever module asks. */
+const OF_PORTS = /\/platform\/src\/(identity|net)\/(?!(index|module|late|port)\.ts|words\/)/;
 
 /** The engines for the kinds of books after EPUB, each with the packages that only it uses. */
 const FORMATS = [
@@ -68,7 +71,8 @@ export function nameChunk({ moduleIds, facadeModuleId }: UnnamedChunk): string {
   const holds = moduleIds.length > 0 ? moduleIds : [facadeModuleId ?? ""];
   const format = FORMAT_PARTS.find(({ isOfFormat }) => holds.every(isOfFormat));
   const forFormat = format === undefined ? "" : `${format.name}-`;
-  const forProfile = holds.every((id) => OF_PROFILE.test(id)) ? "profile-" : forFormat;
+  const forPorts = holds.every((id) => OF_PORTS.test(id)) ? "signing-in-" : forFormat;
+  const forProfile = holds.every((id) => OF_PROFILE.test(id)) ? "profile-" : forPorts;
   const kind = holds.every(isOfListener) ? "recording-" : forProfile;
   return `assets/${kind}[name]-[hash].js`;
 }

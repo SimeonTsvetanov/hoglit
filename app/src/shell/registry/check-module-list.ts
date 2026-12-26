@@ -31,6 +31,9 @@ export function checkModuleList({
   }
 }
 
+/** The platform modules that offer no port, because they stand on the ports of others: nobody can choose a body for them. */
+const WITHOUT_PORT: ReadonlySet<ModuleId> = new Set(["platform.profile"]);
+
 function checkNeeds(
   { id, needs }: AppModule,
   listed: ReadonlySet<ModuleId>,
@@ -45,7 +48,7 @@ function checkNeeds(
           `Add the manifest of ${need} to MODULES, or remove it from the "needs" of ${id}.`,
       );
     }
-    if (need.startsWith("platform.") && !bound.has(need)) {
+    if (need.startsWith("platform.") && !WITHOUT_PORT.has(need) && !bound.has(need)) {
       throw new Error(
         `${id} needs ${need}, whose port has no body. ` +
           `Hand a body to startRegistry, made with the "bind" of that port.`,

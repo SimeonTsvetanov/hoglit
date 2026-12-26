@@ -42,7 +42,7 @@ describe("listSections", () => {
 
   it("has the order that was decided: W5, then installing, the backup, the space and the privacy", () => {
     const six = ["look", "goal", "numbers", "reading", "dictionaries", "e-ink", "language"];
-    expect(SETTINGS_PLACES).toEqual([...six, "install", "backup", "space", "privacy"]);
+    expect(SETTINGS_PLACES).toEqual([...six, "install", "profile", "backup", "space", "privacy"]);
   });
 
   it("gives each section with its own module, so that it gets the right context and words", () => {

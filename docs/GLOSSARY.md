@@ -129,6 +129,7 @@ An event is a message on the bus; features talk to each other only through event
 | `job.changed` | a long job made progress, finished or failed |
 | `room.changed` | a thing in the room was placed or moved |
 | `companion.renamed` | the hedgehog got its name, or a new one |
+| `history.deleted` | the reader has deleted the reading history on this device |
 | `look.changed` | the look of the app was changed, or set to follow the day |
 | `reward.earned` | the reader has earned a reward |
 

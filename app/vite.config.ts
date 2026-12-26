@@ -87,7 +87,7 @@ const HELP = {
 const SETTINGS = {
   name: "settings",
   includeDependenciesRecursively: false,
-  test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
+  test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading|profile)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
 };
 
 /** Every section but those that {@link SETTINGS} leaves out, so that a new one is here by itself. */
@@ -146,7 +146,7 @@ const JOIN_RULES = {
 const PROFILE = {
   name: "profile",
   includeDependenciesRecursively: false,
-  test: /\/features\/profile\/(?!(module|words|when-to-catch-up)\.ts|words\/|ui\/(shelf-news|profile-section)).*\.tsx?$|\/platform\/src\/(profile|identity|net)\/(?!(index|module|late|port|records|server-address)\.ts|words\/).*\.ts$/,
+  test: /\/features\/profile\/(?!(module|words|when-to-catch-up)\.ts|words\/|ui\/(shelf-news|profile-section)).*\.tsx?$|\/platform\/src\/profile\/(?!(index|module|records|server-address)\.ts|words\/).*\.ts$/,
 };
 
 /** The search in the open book, with the list of what it found. */
@@ -305,11 +305,11 @@ export default defineConfig({
       files: /^\/assets\/(open-(pages|fixed)|fixed|swipe)-/,
       isForEverybody: true,
     }),
-    // What puts a book on the shelf, and what the shelf says then. The first one can be added without a connection.
+    // What puts a book on the shelf and unpacks it, and what the shelf says then. The first one can be added without a connection.
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|import-in-turn|left-arrivals|put-on-shelf|import-answers)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(import|import-in-turn|left-arrivals|put-on-shelf|import-answers|copy-worker|zip-core-custom|opener|books)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
     // The sheet of a book and its question: nobody needs them before there is a book.

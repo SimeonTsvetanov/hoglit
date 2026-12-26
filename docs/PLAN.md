@@ -279,7 +279,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |
 | real books work | the sample shelf: every format, both languages, the ugly cases; a sample without licence or source fails a test, and none is in the built app |
 | nothing is cut, covered or too pale | screen matrix (phone, Fold, tablet × day, evening, E-ink), overlap and contrast checks — the ones used on the drawings |
-| it stays fast | first screen ≤ 145 KB of script; files kept at the first visit ≤ 375 KB, all that are kept when they are first used ≤ 1,200 KB; what the first screen does not need loads on first use; frame lines from the prototypes kept as tests |
+| it stays fast | first screen ≤ 145 KB of script; files kept at the first visit ≤ 345 KB, all that are kept when they are first used ≤ 1,200 KB; what the first screen does not need loads on first use; frame lines from the prototypes kept as tests |
 | books cannot attack | security policy test on every screen, sheet, language and offline |
 | the server keeps readers apart | a test that tries to read and change another reader's data |
 | everyone can use it | axe with every WCAG 2.x A and AA tag and a keyboard walk on every screen and sheet; no serious finding |
@@ -419,7 +419,7 @@ jobs themselves, and a feature sees only their doors. The first screen of T-16 b
     flat, and a look is a block of CSS values. Each job is small, and the first screen keeps its room under 145 KB.
 11. **Our own service worker** instead of `vite-plugin-pwa` (T-16): its `workbox-build` does not pass our supply-chain rule.
     Ours keeps all files at the first visit but the parts of a module that sleeps and those that are kept when they are first
-    used, and the build fails above 375 KB. The first engine fits into that; the reading fonts do not and are such parts,
+    used, and the build fails above 345 KB. The first engine fits into that; the reading fonts do not and are such parts,
     W1-35 (§9.4; [WAVE-1.md](WAVE-1.md) §7, approved in `DECISIONS.md`, 2026-12-23).
 12. **A new version is told in a quiet line with one button** (W1-24), not in the forge's toast, and never over a book.
     Without the tap it waits until every window of the old one is closed. `STACK.md`, "The first screen and the built app".
