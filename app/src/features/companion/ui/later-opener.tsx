@@ -5,8 +5,9 @@ import type { FlightsProps } from "../opening/book-flights.tsx";
 /** So long after the shelf is there. A book that is opened sooner has the plain flight of its cover. */
 const AFTER_MS = 600;
 
+const loadFlights = () => import("../opening/book-flights.tsx");
 const BookFlights = lazy(() =>
-  import("../opening/book-flights.tsx").then(
+  loadFlights().then(
     (file) => ({ default: file.BookFlights }),
     // Without a connection and never fetched before: the covers fly by themselves, and the next start tries again.
     () => ({ default: () => null }),

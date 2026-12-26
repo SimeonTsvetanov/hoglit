@@ -237,6 +237,14 @@ describe("the frame loop", () => {
   });
 });
 
+describe("a part that is fetched later", () => {
+  it("is asked for so that a missing style is heard too", async () => {
+    const file = '"../shelf-store.ts"';
+    const text = `void import(${file}).then(use, forget);\nvoid import(${file}).then(use);\nvoid load().then(use, forget);`;
+    expect(await lint(text, FEATURE_PART)).toEqual(["1 no-restricted-syntax"]);
+  });
+});
+
 describe("the deletion of facts", () => {
   const RULE = "1 no-restricted-imports";
   const LATER = "1 no-restricted-syntax";

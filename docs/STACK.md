@@ -111,6 +111,9 @@ Chromium (`NoModificationAllowedError`), so looking and moving happen under one 
   Safari calls no listener of ours in a frame that runs no script (WebKit bug 218086), so `engine.pages` lays a veil over
   the pages there. Playwright's WebKit 27.2 has the repair, no Safari yet (read on 2026-12-24). A test makes the frame of
   any browser as deaf: `makeDeaf` in `tests/e2e/pages/book-pages/frame-input.ts`.
+- **`import("./part.ts").then(use, forget)` does not hear a missing style.** Vite moves such a `then` into its own loading,
+  behind the styles; when one of those fails, the promise as a whole fails, past `forget`. Found on 2026-12-26 in the built
+  files, where a part that is only fetched ahead put a failure on the home screen. Lint refuses the form in the app.
 - **Scripts are TypeScript that Node runs directly**, without a build: `node scripts/<name>/main.ts`. Node only removes
   the types, so `tsconfig.tools.json` forbids syntax it would have to translate (`erasableSyntaxOnly`).
 - **A script imports our packages through their doors.** The root package has `@app/core` (`workspace:^`) among its

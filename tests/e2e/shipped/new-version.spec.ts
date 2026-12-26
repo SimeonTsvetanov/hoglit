@@ -234,9 +234,8 @@ test.describe("a window that opens in the moment of the change", () => {
       .locator('[data-screen="main.shelf"]')
       .getByRole("button", { name: "Menu" })
       .press("Enter");
-    // The menu itself: on a slow computer a part of the home screen may still have been on its way too, and says the same.
-    const menu = page.getByRole("region", { name: "Something is missing" });
-    await expect(menu.getByRole("alert")).toContainText("This part of the app did not open.");
+    // One, and not two: what the home screen only fetches ahead is missing without a word.
+    await expect(page.getByRole("alert")).toContainText("This part of the app did not open.");
     await expectSame(page);
   });
 });

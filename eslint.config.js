@@ -124,11 +124,22 @@ const NO_STYLE_PROP = {
   selector: 'JSXAttribute[name.name="style"]',
   message: "Give the element a class and write its style into the style file beside the component.",
 };
+/**
+ * The build moves such a `then` into its own loading, before it knows whether the styles have come. A missing style is then heard by
+ * nobody, and a part that nobody needed shows the reader a failure.
+ */
+const NO_THEN_AT_IMPORT = {
+  selector:
+    "CallExpression[arguments.length=2][callee.property.name='then'][callee.object.type='ImportExpression']",
+  message:
+    "Here a missing style is not heard. Write `const load = () => import(…)` and then `load().then(…, …)`, or `try` with `await`.",
+};
 /** What holds in every file of the app: the shell, the features and what starts them. */
 const APP_SYNTAX = [
   NO_STAR_EXPORT,
   NO_DEFAULT_EXPORT,
   NO_LATER_DELETION,
+  NO_THEN_AT_IMPORT,
   NO_HTML_ATTRIBUTE,
   ...NO_TEXT_IN_COMPONENTS,
   ...NO_OWN_COLOUR,

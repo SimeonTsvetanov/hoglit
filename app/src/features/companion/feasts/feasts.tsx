@@ -5,8 +5,9 @@ import type { FigureProps } from "../bringing/figure.tsx";
 import type { Reached } from "./due-feasts.ts";
 import { useFeast } from "./use-feast.ts";
 
+const loadScene = () => import("./feast-scene.tsx");
 const FeastScene = lazy(() =>
-  import("./feast-scene.tsx").then(
+  loadScene().then(
     (file) => ({ default: file.FeastScene }),
     // Without a connection and never fetched before: the shelf itself says what was reached, and the next start tries again.
     () => ({ default: () => null }),

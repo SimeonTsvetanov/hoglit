@@ -31,17 +31,21 @@ const RecordingFlights = lazy(() =>
     ),
 );
 
+/** Fetches the door of the room. When that fails nothing is lost: the door asks for it itself. */
+async function fetchAhead(): Promise<void> {
+  if (!navigator.onLine) return;
+  try {
+    const { fetchBurrow } = await import("../entering/burrow-ahead.ts");
+    fetchBurrow();
+  } catch {
+    return;
+  }
+}
+
 /** Shows both, for as long as this is there. */
 export function BookFlights({ mood, level, ...figure }: FlightsProps): ReactNode {
   useEffect(() => {
-    // Without a connection nothing is lost: the door of the room asks for them itself.
-    if (!navigator.onLine) return;
-    import("../entering/burrow-ahead.ts").then(
-      (file) => {
-        file.fetchBurrow();
-      },
-      () => undefined,
-    );
+    void fetchAhead();
   }, []);
   return (
     <>

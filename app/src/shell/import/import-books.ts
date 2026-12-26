@@ -100,7 +100,8 @@ export async function importBooks(
 
 /** Loads what only an import needs, with the first one: the first screen has to come without it. */
 function loadImport(): Promise<Result<typeof importInTurn>> {
-  return import("./import-in-turn.ts").then(
+  const loading = import("./import-in-turn.ts");
+  return loading.then(
     (file) => ({ ok: true, value: file.importInTurn }),
     (cause: unknown) => ({ ok: false, error: { code: "ENGINE_NOT_LOADED", cause } }),
   );
