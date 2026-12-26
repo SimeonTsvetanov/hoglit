@@ -23,6 +23,9 @@ const FILE = makePdf({
   hasScan: true,
 });
 
+// One page at a time: in a wide window a sheet beside the book makes one page of two, and closing it makes two again.
+test.use({ viewport: { width: 420, height: 800 } });
+
 test("a PDF opens, is searched, keeps its page, and is there without a connection", async ({
   page,
   context,
