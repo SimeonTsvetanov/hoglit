@@ -42,6 +42,16 @@ test("it opens the book in its clothes, and is gone when the page is there", asy
   await expect(shelfOf(page)).toHaveAttribute("inert");
 });
 
+test("a book that is opened before the hedgehog is drawn opens without it", async ({ page }) => {
+  await page.route(/\/bodli-young-body.*\.svg$/, () => undefined); // it never comes
+  await openShelfWithBook(page);
+  await cover(page).click();
+  await expect(page.locator(".flight:not(.opening)")).toBeAttached();
+  await expect(opening(page)).toHaveCount(0);
+  await expect(reader(page).locator('[aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator(".flight")).toHaveCount(0);
+});
+
 test("it waits with the cover in its paws for a book that takes long, and a tap sends it away", async ({
   page,
 }) => {

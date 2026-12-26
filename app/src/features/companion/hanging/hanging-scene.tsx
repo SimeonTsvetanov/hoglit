@@ -7,6 +7,9 @@ import { ThingIcon } from "../ui/thing.tsx";
 import hammer from "./hammer.svg";
 import "./hanging.css";
 
+/** The address of the hammer for `use`. */
+export const HAMMER = `${hammer}#hammer`;
+
 interface HangingSceneProps extends FigureProps {
   readonly ref: Ref<HTMLDivElement>;
   readonly thing: ThingCode;
@@ -23,7 +26,7 @@ export function HangingScene({ ref, thing, ...figure }: HangingSceneProps): Reac
           <Hedgehog className="hanging-hedgehog" {...figure} />
           <div className="hanging-hammer">
             <svg viewBox="0 0 304 376">
-              <use href={`${hammer}#hammer`} width="304" height="376" />
+              <use href={HAMMER} width="304" height="376" />
             </svg>
           </div>
         </div>

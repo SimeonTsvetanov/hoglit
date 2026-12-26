@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Search in a book or in the dictionary, and your hedgehog looks with its magnifying glass.",
-      "In “Your reading” the numbers count up, and the days, the months and the books on the shelf grow into place.",
+      "An audiobook that you open waits for you: it plays when you press Play. Leave the player, and it goes on or stays paused, as you left it.",
+      "Your hedgehog sets off only when all of it is drawn: no more empty sleeves in the air on the way to its room.",
     ],
     bg: [
-      "Потърсиш ли нещо в книга или в речника, таралежът гледа с лупата си.",
-      "В „Твоето четене“ числата се броят нагоре, а дните, месеците и книгите на рафта порастват.",
+      "Отворената аудиокнига те чака: тръгва, когато натиснеш „Пусни“. Излезеш ли от плейъра, тя продължава или стои на пауза, както си я оставил.",
+      "Таралежът тръгва чак когато е нарисуван целият: край на празните ръкави във въздуха по пътя към стаята.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.36",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Search in a book or in the dictionary, and your hedgehog looks with its magnifying glass.",
+        "In “Your reading” the numbers count up, and the days, the months and the books on the shelf grow into place.",
+      ],
+      bg: [
+        "Потърсиш ли нещо в книга или в речника, таралежът гледа с лупата си.",
+        "В „Твоето четене“ числата се броят нагоре, а дните, месеците и книгите на рафта порастват.",
+      ],
+    },
+  },
   {
     number: "0.35",
     day: "2026-12-26",
@@ -221,60 +235,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "Отварят се още пет вида книги: FB2, SFB, обикновен текст, Markdown и уеб страници, всеки и в ZIP.",
         "Главите се намират по заглавията им, така че съдържанието, търсенето и статистиката работят като във всяка книга.",
         "Старите български текстове се отварят с правилните букви, независимо с каква програма са писани.",
-      ],
-    },
-  },
-  {
-    number: "0.21",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "“Save a backup” in Settings puts everything into one file: your hedgehog, reading time, places, notes, words and, if you want them, the books.",
-        "The file goes only where you put it. With it you move to another phone, or from the browser into the Android app.",
-        "A new device asks at the start whether you already have a hedgehog, and takes the file at once.",
-        "Restoring joins the two: nothing that is on the device already is lost, and no hour counts twice.",
-      ],
-      bg: [
-        "„Запази копие“ в Настройки събира всичко в един файл: таралежа, времето за четене, местата, бележките, думите и, ако искаш, книгите.",
-        "Файлът отива само там, където го сложиш. С него се местиш на друг телефон или от браузъра в приложението за Android.",
-        "Новото устройство още в началото пита дали вече имаш таралеж и взема файла веднага.",
-        "При връщането двете се събират: нищо от устройството не се губи и никой час не се брои два пъти.",
-      ],
-    },
-  },
-  {
-    number: "0.20",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Hold a word in a book and press “Dictionary”: its meaning is there, also without a connection.",
-        "The English dictionary, with 147,000 words, is fetched once. For any other language add one of your own as a file.",
-        "Every word that is found is kept with its sentence in “My words”, beside your notes. A press leads back to its page.",
-        "The list can be saved as a table, for a program that helps you to learn words.",
-      ],
-      bg: [
-        "Задръж дума в книга и натисни „Речник“: значението ѝ е там, и без интернет.",
-        "Английският речник със 147 000 думи се взема веднъж. За всеки друг език добави свой речник като файл.",
-        "Всяка намерена дума се пази с изречението си в „Моите думи“, до бележките. С едно натискане се връщаш на страницата ѝ.",
-        "Списъкът може да се запази като таблица за програма, с която се учат думи.",
-      ],
-    },
-  },
-  {
-    number: "0.19",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "The app reads your books aloud, with a voice of your device: “Read aloud”, behind the three dots of an open book.",
-        "The sentence that is read is marked, and the pages turn by themselves. Turn to another page, and the voice goes on there.",
-        "It has its own speed, voice and sleep timer, and the buttons of the lock screen work.",
-        "The hedgehog counts these minutes as listening.",
-      ],
-      bg: [
-        "Приложението чете книгите ти на глас, с глас от устройството: „Прочети на глас“ зад трите точки в отворена книга.",
-        "Изречението, което се чете, е отбелязано, а страниците се обръщат сами. Обърни на друга страница и гласът продължава оттам.",
-        "Има своя скорост, глас и таймер за сън, а бутоните на заключения екран работят.",
-        "Таралежът брои тези минути като слушане.",
       ],
     },
   },

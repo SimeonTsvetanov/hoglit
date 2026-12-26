@@ -7,6 +7,10 @@
     overflow: hidden;
     pointer-events: none;
 
+    &:not([data-drawn]) {
+      visibility: hidden;
+    }
+
     /* The shelf is out of sight then: a touch ends the feast, and opens no book that nobody sees. */
     &[data-feast="level"]:not([data-still]) {
       pointer-events: auto;

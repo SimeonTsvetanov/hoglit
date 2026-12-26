@@ -173,6 +173,7 @@ test("a recording that was heard to its end is held up too", async ({ page }) =>
   await wait(page, 600); // React waits up to 300 ms before it shows what it has waited for
   await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
   const player = page.locator('[data-screen="full.player"]');
+  await player.getByRole("button", { name: "Play", exact: true }).click();
   await expect(player.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await expect(player.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await player.getByRole("button", { name: "Close", exact: true }).click();

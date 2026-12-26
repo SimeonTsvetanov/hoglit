@@ -1,4 +1,4 @@
-/* A recording is started or stopped (listening-scene.tsx), and the hedgehog in its boat listens to it (boat-listener.tsx). */
+/* A recording is opened or put back (listening-scene.tsx), and the hedgehog in its boat listens to it (boat-listener.tsx). */
 @layer components {
   /* Unlike a page, the player below has buttons where a tap would do something that nobody sees. */
   .listening[data-covered] {
@@ -11,30 +11,6 @@
   .listening-front {
     position: absolute;
     inset: 0;
-  }
-
-  .listening-button {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    display: grid;
-    place-items: center;
-    inline-size: 44cqi;
-    block-size: 44cqi;
-    border-radius: 50%;
-    background: var(--look-main);
-    color: var(--look-on-main);
-    box-shadow: var(--look-shadow-cover);
-    font-size: 24cqi;
-
-    & > span {
-      grid-area: 1 / 1;
-      display: grid;
-    }
-  }
-  .listening:not([data-sounds]) .listening-pause,
-  .listening[data-sounds] .listening-play {
-    visibility: hidden;
   }
 
   .listening-notes {

@@ -5,7 +5,9 @@ import { isStill } from "../../../shell/look/index.ts";
 import { type GiftPlace, spotOf } from "../room/gift-places.ts";
 import type { ThingCode } from "../thing-codes.ts";
 import type { RoomFacts } from "../room/room-facts.ts";
-import { HangingScene } from "./hanging-scene.tsx";
+import { SparkShapes } from "../feasts/sparks.tsx";
+import { Wings } from "../wings/wings.tsx";
+import { HAMMER, HangingScene } from "./hanging-scene.tsx";
 import { playHanging } from "./play-hanging.ts";
 
 interface Put {
@@ -42,14 +44,20 @@ export function Hanging({ put, facts }: HangingProps): ReactNode {
   });
   useEffect(() => play(), [put, isPlaying]);
   return (
-    isPlaying && (
-      <HangingScene
-        ref={layer}
-        thing={put.code}
-        age={ageOf(facts.growth.level)}
-        mood={facts.day.mood}
-        chosen={facts.clothes.chosen}
-      />
-    )
+    <>
+      <Wings>
+        <use href={HAMMER} />
+        <SparkShapes />
+      </Wings>
+      {isPlaying && (
+        <HangingScene
+          ref={layer}
+          thing={put.code}
+          age={ageOf(facts.growth.level)}
+          mood={facts.day.mood}
+          chosen={facts.clothes.chosen}
+        />
+      )}
+    </>
   );
 }

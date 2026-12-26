@@ -1,0 +1,11 @@
+/* What waits for its scene (wings.tsx). Not `display: none`: then the browser would fetch no sheet. */
+@layer components {
+  .wings {
+    position: fixed;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

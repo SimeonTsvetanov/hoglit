@@ -63,6 +63,40 @@ test("it knocks while the room is on its way, and whoever does not want to wait 
   await expect(inBoat(page)).toBeVisible();
 });
 
+test("it stays in its boat until all of the burrow is drawn, and never comes in pieces", async ({
+  page,
+}) => {
+  let release = (): void => undefined;
+  const isReleased = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/burrow-.*\.svg$/, async (route) => {
+    await isReleased;
+    await route.continue();
+  });
+  await openShelf(page, [NAMED, readFor(35, 0)]);
+  await hero(page).click();
+  await expect(burrow(page)).toBeAttached();
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 700)));
+  await expect(burrow(page)).toBeHidden();
+  await expect(inBoat(page)).toBeVisible();
+  release();
+  await expect(burrow(page)).toBeVisible();
+  await expect(inBoat(page)).toBeHidden();
+  await expect(burrow(page)).toHaveCount(0);
+  await expect(room(page).locator(".room-hedgehog")).toBeVisible();
+});
+
+test("without the pictures of the burrow the room is there by itself", async ({ page }) => {
+  page.removeAllListeners("console"); // the browser writes there what did not load
+  await page.route(/\/burrow-.*\.svg$/, (route) => route.abort());
+  await openShelf(page, [NAMED, readFor(35, 0)]);
+  await hero(page).click();
+  await expect(room(page).locator(".room-hedgehog")).toBeVisible();
+  await expect(burrow(page)).toHaveCount(0);
+  await expect(inBoat(page)).toBeVisible();
+});
+
 test("a room that does not load says so, and nothing lies over that", async ({ page }) => {
   page.removeAllListeners("console"); // the browser and React write there what did not load
   page.removeAllListeners("pageerror");

@@ -1,7 +1,5 @@
-// What is seen while a recording is started or stopped: the sky of the look, the cover with its button, the notes, and the hedgehog with
-// its headphones.
+// What is seen while a recording is opened or put back: the sky of the look, the cover, the notes, and the hedgehog with its headphones.
 import type { ReactNode, Ref } from "react";
-import { Icon } from "../../../shell/look/index.ts";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
 import { TrophyWords } from "../feasts/trophy-words.tsx";
 import { SHEET_SIZE } from "../opening/poses.ts";
@@ -18,7 +16,7 @@ interface ListeningSceneProps extends FigureProps {
   readonly hasTrophy?: boolean;
 }
 
-/** Draws it, out of sight until play-starting.ts or play-stopping.ts puts everything into its place. */
+/** Draws it, out of sight until play-putting-on.ts or play-taking-off.ts puts everything into its place. */
 export function ListeningScene({
   ref,
   hasTrophy = false,
@@ -30,14 +28,6 @@ export function ListeningScene({
       <div className="opening-sky" />
       <div className="opening-book">
         <div className="listening-front" />
-        <div className="listening-button">
-          <span className="listening-play">
-            <Icon name="play" />
-          </span>
-          <span className="listening-pause">
-            <Icon name="pause" />
-          </span>
-        </div>
         <Notes />
       </div>
       <div className="opening-figure">

@@ -36,7 +36,7 @@ const pressOutside = (page: Page, action: MediaSessionAction): Promise<void> =>
     (window as unknown as { pressOutside: (action: string) => void }).pressOutside(name);
   }, action);
 
-/** Adds the book, opens it, and pauses it: it has begun by itself. */
+/** Adds the book and opens it. It waits for the button. */
 async function openRecording(page: Page): Promise<Locator> {
   await page.goto("/app/#main.shelf");
   await pick(page, CHAPTERS);
@@ -44,8 +44,8 @@ async function openRecording(page: Page): Promise<Locator> {
   await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
   const player = playerOf(page);
   await expect(player.getByRole("heading", { level: 1 })).toHaveText("The Sea");
-  await player.getByRole("button", { name: "Pause" }).click();
   await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.locator(".flight")).toHaveCount(0);
   return player;
 }
 
@@ -168,6 +168,7 @@ test("an audiobook out of a ZIP is removed like any other book, also while it pl
   const cover = shelf.getByRole("button", { name: "The Sea", exact: true });
   await cover.click();
   await expect(playerOf(page)).toContainText("Chapter 1 of 2");
+  await playerOf(page).getByRole("button", { name: "Play" }).click();
   await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeVisible();
   await playerOf(page).getByRole("button", { name: "Close" }).click();
   await shelf.getByRole("button", { name: "More" }).press("Enter");

@@ -1,5 +1,5 @@
 // The way of a cover from the shelf into its book, and back. The shelf lifts it, the reading screen opens it as soon as there is a page,
-// the player starts it as soon as the recording can be heard, and the shelf puts it back; somebody shows how: the hedgehog, or nobody in particular (./plain-flight.ts).
+// the player takes it as soon as the recording can be heard, and the shelf puts it back; somebody shows how: the hedgehog, or nobody in particular (./plain-flight.ts).
 import { isStill, type ShownColour } from "../look/index.ts";
 import { flyPlainly } from "./plain-flight.ts";
 
@@ -16,7 +16,7 @@ export interface Lift {
   /** Stays where it is: what flies is a copy. */
   readonly cover: Element;
   readonly place: DOMRect;
-  /** The page on which it opens. Missing for a recording, which has none: its player says where the cover goes ({@link SoundStage}). */
+  /** The page on which it opens. Missing for a recording, which has none: its player says where the cover goes ({@link landInPlayer}). */
   readonly target: FlightTarget | undefined;
   /** To be called once the shelf may go away below what is shown. */
   readonly onCovered: () => void;
@@ -32,20 +32,12 @@ export interface FlightScreen {
   readonly isOpen: () => boolean;
 }
 
-/** The player, when its recording can be heard. */
-export interface SoundStage {
-  /** Returns where its cover is now. */
-  readonly place: () => FlightTarget;
-  /** Lets the sound begin. */
-  readonly begin: () => void;
-}
-
 /** The cover on its way. There is only ever one. */
 export interface Flight {
   /** Opens the cover of a text: the page is there, and has this colour. A second call does nothing. */
   readonly open?: (paper: ShownColour) => void;
-  /** Starts a recording: whoever shows it calls `begin` once, at the moment at which it is seen. With a second call the later stage counts. */
-  readonly start?: (stage: SoundStage) => void;
+  /** Brings the cover of a recording to its place in the player, which is there now. With a second call the later place counts. */
+  readonly land?: (place: () => FlightTarget) => void;
   /** Takes it away at once. */
   readonly end: () => void;
 }
@@ -81,8 +73,6 @@ export type LandingPlayer = (landing: Landing) => Pick<Flight, "end"> | undefine
 let flight: Flight | undefined;
 const players = new Set<FlightPlayer>();
 const landingPlayers = new Set<LandingPlayer>();
-/** Whether a recording was taken off the shelf, and its sound has not begun yet. */
-let isToSound = false;
 /** What is seen of the open book, until it is put back. Missing while nothing of it has been there. */
 let shown: { readonly lastSeen: LastSeen; readonly from?: FlightTarget } | undefined;
 
@@ -129,7 +119,7 @@ export function playLandingsWith(next: LandingPlayer): () => void {
  * Lifts a cover off its place and lets it fly to where its book opens. It waits there until `openCover`. When nothing may move,
  * or when there is no cover, nothing is shown.
  *
- * @param target - The page on which it opens. `undefined` for a recording: then it flies only when somebody shows how it is started.
+ * @param target - The page on which it opens. `undefined` for a recording: then it flies only when somebody shows how it is brought to its player.
  * @example
  * liftCover(cover, bookPage(), { open, isOpen: () => isScreenOpen("full.reader") }); // on the shelf
  * openCover("paper"); // in the reader, as soon as the first page is there
@@ -141,7 +131,6 @@ export function liftCover(
 ): void {
   flight?.end();
   shown = undefined;
-  isToSound = target === undefined;
   const place = cover?.getBoundingClientRect();
   if (!cover || !place || place.width === 0 || place.height === 0 || isStill()) {
     open();
@@ -173,19 +162,14 @@ export function openCover(paper: ShownColour): void {
 }
 
 /**
- * Lets the sound of a recording begin that was just taken off the shelf: when it is seen how it is started, or at once without a
- * cover on its way. One that is opened from elsewhere stays as it is, and so does one that a loaded page shows: no browser lets a
- * page sound before it was touched.
+ * Lets the cover of a recording go to its place in the player, which is there now. Without a cover on its way nothing happens. No sound
+ * begins: that is for the listener to say.
  *
- * @example
- * startSound({ place: () => cover.getBoundingClientRect(), begin: () => listening.play() }); // in the player
+ * @param place - Returns where the cover of the player is, whenever it is asked.
  */
-export function startSound(stage: SoundStage): void {
-  if (!isToSound) return;
-  isToSound = false;
-  if (flight?.start) flight.start(stage);
-  else stage.begin();
-}
+export const landInPlayer = (place: () => FlightTarget): void => {
+  flight?.land?.(place);
+};
 
 /** Remembers the player that is about to go, for {@link landCover}. */
 export function leaveSound(from: FlightTarget, isPlaying: boolean): void {
@@ -195,7 +179,6 @@ export function leaveSound(from: FlightTarget, isPlaying: boolean): void {
 /** Takes the cover away at once: there is nothing to open it for. */
 export function dropCover(): void {
   shown = undefined;
-  isToSound = false;
   flight?.end();
 }
 

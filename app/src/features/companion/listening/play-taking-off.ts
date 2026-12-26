@@ -1,6 +1,6 @@
-// Plays how a recording is put back: the cover comes out of the player, the hedgehog presses its button, takes the headphones off and leaps
-// back up into its boat. While the sound goes on, it keeps them on and listens there (boat-listener.tsx). The shelf below can be
-// used all the while.
+// Plays how a recording is put back: the cover comes out of the player, the hedgehog takes its headphones off and leaps back up into its
+// boat. While the sound goes on, it keeps them on and listens there (boat-listener.tsx): leaving the player stops nothing. The
+// shelf below can be used all the while.
 import type { FlightTarget } from "../../../shell/motion/index.ts";
 import { findAtHome, landAtHome, setAway } from "../opening/at-home.ts";
 import { leap } from "../opening/leap.ts";
@@ -8,29 +8,25 @@ import { takeFinished } from "../feasts/finished-now.ts";
 import { liftTrophy, TROPHY_MS } from "../feasts/trophy.ts";
 import { putInPlace } from "../opening/pieces.ts";
 import { putBack } from "../opening/play-closing.ts";
-import { type PoseName, poser } from "../opening/poses.ts";
+import { poser } from "../opening/poses.ts";
 import { setTable } from "../opening/set-table.ts";
-import { type Cues, createCues } from "../opening/cues.ts";
+import { createCues } from "../opening/cues.ts";
 import {
   findListeningPieces,
   hum,
-  type ListeningPieces,
   moveHeadphones,
   inPlayer,
   ON_TABLE,
-  press,
 } from "./listening-pieces.ts";
 import { wayUp } from "../opening/way-up.ts";
 
 /** In milliseconds from the moment at which the player is left. */
 const COMES_MS = 260;
-const PRESSES = 240;
-const STOPS = 330;
-const TAKES_OFF = 470;
+const TAKES_OFF = 260;
 const TAKE_OFF_MS = 130;
 const LEAP_MS = 420;
-/** It leaps then: without the headphones, or sooner with them. */
-const LEAPS = { silent: 640, playing: 480 } as const;
+/** It leaps then, with the headphones or without them. */
+const LEAPS = 480;
 
 const COME = "cubic-bezier(0.25, 0.6, 0.2, 1)";
 
@@ -51,7 +47,7 @@ export interface ClosedPlayer {
  *
  * @returns The function that ends it at once, wherever it is, and leaves everything on the shelf as it was.
  */
-export function playStopping(
+export function playTakingOff(
   layer: HTMLElement,
   { cover, place, from, lastSeen: { isPlaying } }: ClosedPlayer,
   onEnd: () => void,
@@ -68,7 +64,6 @@ export function playStopping(
 
   putInPlace(pieces, table);
   pieces.front.replaceChildren(cover.cloneNode(true));
-  layer.dataset["sounds"] = "";
   layer.dataset["passes"] = "";
   const come = { duration: COMES_MS, easing: COME, fill: "both" } as const;
   pieces.sky.animate({ opacity: [1, 0] }, { ...come, easing: "ease-in" });
@@ -78,10 +73,14 @@ export function playStopping(
     stand("hums");
     hum(pieces);
   } else {
-    stopIt(layer, { pieces, stand, cues });
+    stand("hears");
+    cues.after(TAKES_OFF, () => {
+      stand("comes");
+      moveHeadphones(pieces, { on: false, duration: TAKE_OFF_MS });
+    });
   }
   setAway(home, true);
-  cues.after(LEAPS[isPlaying ? "playing" : "silent"], () => {
+  cues.after(LEAPS, () => {
     const isTrophy = takeFinished() && !isPlaying;
     if (isTrophy) stand("cheers");
     const figure = isTrophy ? liftTrophy(layer, { ...pieces, table }) : table.figure;
@@ -105,26 +104,4 @@ export function playStopping(
     window.addEventListener(touch, onEnd, { capture: true, signal: cues.signal });
   }
   return stop;
-}
-
-interface Stopping {
-  readonly pieces: ListeningPieces;
-  readonly stand: (name: PoseName) => void;
-  readonly cues: Cues;
-}
-
-/** The hedgehog presses the button, and takes its headphones off. */
-function stopIt(layer: HTMLElement, { pieces, stand, cues }: Stopping): void {
-  stand("hears");
-  cues.after(PRESSES, () => {
-    stand("presses");
-  });
-  cues.after(STOPS, () => {
-    press(pieces);
-    delete layer.dataset["sounds"];
-  });
-  cues.after(TAKES_OFF, () => {
-    stand("comes");
-    moveHeadphones(pieces, { on: false, duration: TAKE_OFF_MS });
-  });
 }

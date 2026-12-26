@@ -2,6 +2,7 @@
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
 import { isStill } from "../../../shell/look/index.ts";
 import { startMovement } from "../../../shell/motion/index.ts";
+import { whenDrawn } from "../wings/when-drawn.ts";
 import { stepsFor } from "./frame-steps.ts";
 import { playFishing } from "./play-fishing.ts";
 import { playRope } from "./play-rope.ts";
@@ -19,6 +20,17 @@ const LONGEST_END = 9;
 export type Told = Pick<PlayedMoment, "moment" | "percent">;
 
 const SILENT: Told = { moment: "waits", percent: 0 };
+
+/** Calls it in every frame with the seconds since the one before, until the returned function is called. */
+function moveOn(move: (seconds: number) => void): () => void {
+  let before = 0;
+  return startMovement((elapsedMs) => {
+    const now = elapsedMs / 1000;
+    move(now - before);
+    before = now;
+    return "moving";
+  });
+}
 
 /**
  * Plays the scene as the book comes nearer, and returns what is to be said about it.
@@ -51,20 +63,21 @@ export function usePlay(
   });
 
   useEffect(() => {
-    if (scene.current === null || stage === undefined) return;
-    play.current =
-      stage.kind === "rope" ? playRope(scene.current, stage) : playFishing(scene.current, stage);
-    if (isStill()) {
-      settle();
-      return;
-    }
-    let before = 0;
-    return startMovement((elapsedMs) => {
-      const now = elapsedMs / 1000;
-      move(now - before);
-      before = now;
-      return "moving";
+    const { current: drawing } = scene;
+    if (drawing === null || stage === undefined) return;
+    const over = new AbortController();
+    whenDrawn(drawing, over.signal, () => {
+      drawing.toggleAttribute("data-drawn", true);
+      play.current = stage.kind === "rope" ? playRope(drawing, stage) : playFishing(drawing, stage);
+      if (isStill()) {
+        settle();
+        return;
+      }
+      over.signal.addEventListener("abort", moveOn(move));
     });
+    return () => {
+      over.abort();
+    };
   }, [scene, stage]);
 
   const { part, isThere } = arrival;

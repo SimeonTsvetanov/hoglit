@@ -7,7 +7,7 @@ shares one frame loop, which stops with the last movement; an app at rest asks f
 ## Its door
 `app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it.
 `liftCover` (from the shelf), `openCover` and `dropCover` (from the reader): the cover on its way into its book (`flight.ts`);
-`FlightTarget`, where it lands, and `FlightScreen`, what it opens. `startSound`, `SoundStage` and `leaveSound` (from the player): the same for a recording; `expectRecordings` (from the shelf) and `recordingsExpected`: one is there. `landCover` (from the shelf): the way back of a book that was closed. `playFlightsWith`, `playLandingsWith`: another module shows it, from a `Lift` to a `Flight` or a `Landing`, as the hedgehog does;
+`FlightTarget`, where it lands, and `FlightScreen`, what it opens. `landInPlayer` and `leaveSound` (from the player): the same for a recording; `expectRecordings` (from the shelf) and `recordingsExpected`: one is there. `landCover` (from the shelf): the way back of a book that was closed. `playFlightsWith`, `playLandingsWith`: another module shows it, from a `Lift` to a `Flight` or a `Landing`, as the hedgehog does;
 `carryCover` (from the shelf), with a `CarriedWay`: a book that is removed, or comes back. `isCoverOnWay` says whether one is just now;
 without one the cover grows into the page and swings open by itself (`plain-flight.ts`). `CountedUp`: a number that counts up to where it is (`counted-up.css`). The manifest `shellMotion`.
 

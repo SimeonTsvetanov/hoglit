@@ -204,3 +204,17 @@ goes to the forge through `/learn`, with his approval.
 - Expected: every wait that a reader can see on a slow phone is looked at with the files held back, and the places of the companion get a movement that ends where the next screen begins
 - Evidence: `app/src/features/companion/entering/play-entering.ts`; `tests/e2e/pages/prepared-app/feature.companion.entering.spec.ts`
 - Scope guess: general
+
+## L-2026-12-26-09 · A scene begins when all of it is drawn
+- Said by the owner: (with a film) the hedgehog knocks on the door, but only the outline of its arm and body is seen knocking in the air, and nothing else
+- What went wrong: the scene began with the tap, while half of its drawings were still being fetched. Every look at it was on a fast computer with the files at hand, or with the room held back and not the pictures of the scene itself
+- Expected: whatever moves on the screen first asks whether every picture of it is there, and has a plain way without it. A test holds back one picture of each scene
+- Evidence: `app/src/features/companion/wings/when-drawn.ts`; `tests/e2e/pages/prepared-app/feature.companion.entering.spec.ts`
+- Scope guess: general
+
+## L-2026-12-26-10 · An animation never switches anything
+- Said by the owner: they do not like that the audiobook starts by itself, only the loading should be animated, and leaving should not stop it by itself; the person controls it with play and pause, and otherwise it is confusing
+- What went wrong: "it plays it, and then it stops" was said about the hedgehog in the picture, and the sound was tied to the picture without asking
+- Expected: sound begins and ends with the button for it. An animation shows a wait or a way, and draws no press of a button that nobody has pressed
+- Evidence: `app/src/features/companion/listening/play-putting-on.ts`; `app/src/features/player/use-cover-on-its-way.ts`
+- Scope guess: general

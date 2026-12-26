@@ -8,6 +8,7 @@ import { isStill } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { FigureProps } from "../bringing/figure.tsx";
 import { useCompanion } from "../use-companion.ts";
+import { whenDrawn } from "../wings/when-drawn.ts";
 import { companionWords } from "../words.ts";
 import type { RoomScreenProps } from "../room/ui/room-screen.tsx";
 import { Burrow } from "./burrow.tsx";
@@ -69,14 +70,30 @@ function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
   const layer = useRef<HTMLDivElement>(null);
   const entering = useRef<Entering>(undefined);
   const arrive = useEffectEvent(onIn);
-  // Before anything is painted: its place in the boat has to be empty in the same moment.
+  const begin = useEffectEvent((drawing: HTMLElement): Entering => {
+    drawing.toggleAttribute("data-drawn", true);
+    const scene = playEntering(drawing, onIn);
+    if (isThere) scene.open();
+    return scene;
+  });
+  // Before anything is painted: its place in the boat has to be empty in the same moment. Until the hill and the hedgehog are drawn
+  // the shelf stays in sight, and when they do not come, the room is there without them.
   useLayoutEffect(() => {
-    if (layer.current === null) return undefined;
-    const scene = playEntering(layer.current, () => {
-      arrive();
+    const { current: drawing } = layer;
+    if (drawing === null) return undefined;
+    const over = new AbortController();
+    whenDrawn(drawing, over.signal, (isDrawn) => {
+      if (!isDrawn) {
+        arrive();
+        return;
+      }
+      const scene = begin(drawing);
+      entering.current = scene;
+      over.signal.addEventListener("abort", scene.end);
     });
-    entering.current = scene;
-    return scene.end;
+    return () => {
+      over.abort();
+    };
   }, []);
   useEffect(() => {
     if (isThere) entering.current?.open();

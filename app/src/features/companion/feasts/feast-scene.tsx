@@ -5,6 +5,7 @@ import { fillText, useWords } from "../../../shell/words/index.ts";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
 import { SHEET_SIZE } from "../opening/poses.ts";
 import { companionWords } from "../words.ts";
+import { whenDrawn } from "../wings/when-drawn.ts";
 import type { Feast } from "./due-feasts.ts";
 import present from "./present.svg";
 import parachute from "./parachute.svg";
@@ -24,18 +25,29 @@ interface FeastSceneProps extends FigureProps {
   readonly onEnd: () => void;
 }
 
-/** Draws it over the shelf, and plays it once. With less motion only the words are there. */
+/** Draws it over the shelf, and plays it once. With less motion, or when its drawings do not come, only the words are there. */
 export function FeastScene({ feast, level, onEnd, ...figure }: FeastSceneProps): ReactNode {
   const say = useWords(companionWords);
   const layer = useRef<HTMLDivElement>(null);
   const end = useEffectEvent(onEnd);
   useLayoutEffect(() => {
-    if (layer.current === null) return undefined;
-    if (!isStill()) return PLAYS[feast](layer.current, end);
-    layer.current.dataset["still"] = "";
-    const reading = setTimeout(end, READ_MS);
+    const { current: drawing } = layer;
+    if (drawing === null) return undefined;
+    const over = new AbortController();
+    whenDrawn(drawing, over.signal, (isDrawn) => {
+      drawing.dataset["drawn"] = "";
+      if (isDrawn && !isStill()) {
+        over.signal.addEventListener("abort", PLAYS[feast](drawing, end));
+        return;
+      }
+      drawing.dataset["still"] = "";
+      const reading = setTimeout(end, READ_MS);
+      over.signal.addEventListener("abort", () => {
+        clearTimeout(reading);
+      });
+    });
     return () => {
-      clearTimeout(reading);
+      over.abort();
     };
   }, [feast]);
   return (

@@ -20,6 +20,11 @@ export function Sparks(): ReactNode {
   );
 }
 
+/** Draws one of them, for the wings: all come from one sheet. */
+export function SparkShapes(): ReactNode {
+  return <use href={`${sheet}#${SPARKS[0]?.shape ?? "star"}`} />;
+}
+
 /** Where they burst, in CSS pixels of the window, and how far they fly. */
 interface Burst {
   readonly x: number;

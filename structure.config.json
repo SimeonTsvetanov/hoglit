@@ -96,7 +96,8 @@
       "app/src/features/companion/feasts/feasts.tsx",
       "app/src/features/companion/opening/opener.tsx",
       "app/src/features/companion/opening/closer.tsx",
-      "app/src/features/companion/listening/boat-listener.tsx"
+      "app/src/features/companion/listening/boat-listener.tsx",
+      "app/src/features/companion/wings/wings.tsx"
     ],
     "vite": ["app/build"],
     "zod": ["packages/core", "packages/platform", "app/src", "edge/src"]

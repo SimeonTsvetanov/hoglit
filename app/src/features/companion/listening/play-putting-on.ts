@@ -1,7 +1,7 @@
-// Plays how a recording is started: the hedgehog leaps out of its boat, puts its headphones on and presses the button on the cover, which
-// goes on to its place in the player. The sound begins as the button gives way. The browser itself moves everything, as in
-// ../opening/play-opening.ts.
-import type { Flight, Lift, SoundStage } from "../../../shell/motion/index.ts";
+// Plays how a recording is brought to its player: the hedgehog leaps out of its boat, puts its headphones on and sways with the cover until
+// the player is there; then the cover goes on to its place in it. No sound begins: that is for the listener to say. The browser itself
+// moves everything, as in ../opening/play-opening.ts.
+import type { Flight, FlightTarget, Lift } from "../../../shell/motion/index.ts";
 import { findAtHome, setAway } from "../opening/at-home.ts";
 import { leap } from "../opening/leap.ts";
 import { putInPlace } from "../opening/pieces.ts";
@@ -12,12 +12,11 @@ import { createCues } from "../opening/cues.ts";
 import {
   findListeningPieces,
   holdUp,
-  hum,
   type ListeningPieces,
   moveHeadphones,
   inPlayer,
   ON_TABLE,
-  press,
+  sway,
 } from "./listening-pieces.ts";
 import { wayUp } from "../opening/way-up.ts";
 
@@ -25,11 +24,8 @@ import { wayUp } from "../opening/way-up.ts";
 const COVERED = 150;
 const COMES = 40;
 const LANDS = 420;
-const READY = 640;
-/** In milliseconds from the moment at which the paw goes to the button. */
-const SOUNDS = 110;
-const HUMS = 230;
-const LEAVES = 620;
+const SWAYS = 640;
+const READY = 900;
 
 const PUT_ON_MS = 130;
 const LEAVE_MS = 300;
@@ -39,10 +35,10 @@ const LONGEST_WAIT_MS = 6000;
 const LEAVE = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 /** Plays it in this element. */
-export function playStarting(layer: HTMLElement, lift: Lift): Flight {
+export function playPuttingOn(layer: HTMLElement, lift: Lift): Flight {
   const { cues, pieces, stand, home, book } = bringIn(layer, lift);
-  let stage: SoundStage | undefined;
-  let state: "covering" | "coming" | "waiting" | "sounding" | "over" = "covering";
+  let place: (() => FlightTarget) | undefined;
+  let state: "covering" | "coming" | "waiting" | "over" = "covering";
 
   const end = (): void => {
     if (state === "over") return;
@@ -57,47 +53,36 @@ export function playStarting(layer: HTMLElement, lift: Lift): Flight {
     layer.dataset["covered"] = "";
     lift.onCovered();
   };
-  /** Whoever taps wants to hear it at once. */
+  /** Whoever taps wants to be in the player at once. */
   const hurry = (): void => {
     covered();
-    const next = state === "sounding" ? undefined : stage;
     end();
-    next?.begin();
   };
-  const startIt = (): void => {
-    if (state !== "waiting" || stage === undefined) return;
-    state = "coming"; // until the button gives way, a tap still lets the sound begin
-    stand("presses");
-    cues.after(SOUNDS, () => {
-      state = "sounding";
-      press(pieces);
-      layer.dataset["sounds"] = "";
-      stage?.begin();
-    });
-    cues.after(HUMS, () => {
-      stand("hums");
-      hum(pieces);
-    });
-    cues.after(LEAVES, () => {
-      const target = stage?.place();
-      if (target === undefined || target.width === 0) end();
-      else goOn(pieces, inPlayer(book, target)).addEventListener("finish", end);
-    });
+  const goOn = (): void => {
+    if (state !== "waiting" || place === undefined) return;
+    state = "coming";
+    const target = place();
+    if (target.width === 0) end();
+    else leave(pieces, inPlayer(book, target)).addEventListener("finish", end);
   };
 
   cues.after(COVERED, covered);
+  cues.after(SWAYS, () => {
+    stand("hums");
+    sway(pieces);
+  });
   cues.after(READY, () => {
     state = "waiting";
-    startIt();
+    goOn();
   });
   cues.after(LONGEST_WAIT_MS, () => {
-    if (stage === undefined) end();
+    if (place === undefined) end();
   });
   listenForHurry(layer, { hurry, end, signal: cues.signal });
   return {
-    start: (next) => {
-      stage = next;
-      startIt();
+    land: (next) => {
+      place = next;
+      goOn();
     },
     end,
   };
@@ -136,7 +121,7 @@ interface Hurry {
   readonly signal: AbortSignal;
 }
 
-/** A tap or a key goes past the scene. Escape closes the player, so there is nothing to be heard. */
+/** A tap or a key goes past the scene. Escape closes the player below it. */
 function listenForHurry(layer: HTMLElement, { hurry, end, signal }: Hurry): void {
   const hearKey = ({ key, repeat }: KeyboardEvent): void => {
     if (repeat) return;
@@ -148,10 +133,9 @@ function listenForHurry(layer: HTMLElement, { hurry, end, signal }: Hurry): void
 }
 
 /** The cover goes to its place in the player, and what lay over that goes. */
-function goOn({ sky, book, button, figure }: ListeningPieces, target: Keyframe): Animation {
+function leave({ sky, book, figure }: ListeningPieces, target: Keyframe): Animation {
   const way = { duration: LEAVE_MS, easing: LEAVE, fill: "forwards" } as const;
   sky.animate({ opacity: [1, 0] }, way);
-  button.animate({ opacity: [1, 0] }, { ...way, duration: LEAVE_MS * 0.5 });
   figure.animate(
     { transform: ["none", "translate(20%, 60%) scale(0.8)"], opacity: [1, 0] },
     { ...way, duration: LEAVE_MS * 0.8 },

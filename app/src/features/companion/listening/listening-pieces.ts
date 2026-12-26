@@ -1,4 +1,4 @@
-// What of the scene moves (listening-scene.tsx), and the ways in which it does so both when a recording starts and when it stops.
+// What of the scene moves (listening-scene.tsx), and the ways in which it does so both when a recording is opened and when it is put back.
 import { move } from "../opening/pieces.ts";
 import type { Box } from "../opening/ball.ts";
 
@@ -11,7 +11,6 @@ export interface ListeningPieces {
   readonly sky: HTMLElement;
   readonly book: HTMLElement;
   readonly front: HTMLElement;
-  readonly button: HTMLElement;
   readonly figure: HTMLElement;
   readonly headphones: Element;
   readonly notes: readonly Element[];
@@ -28,7 +27,6 @@ export function findListeningPieces(layer: HTMLElement): ListeningPieces {
     sky: find(".opening-sky"),
     book: find(".opening-book"),
     front: find(".listening-front"),
-    button: find(".listening-button"),
     figure: find(".opening-figure"),
     headphones: find(".listening-headphones"),
     notes: [...find(".listening-notes").children],
@@ -54,17 +52,18 @@ export function moveHeadphones(
   );
 }
 
-/** The button gives way below the paw. */
-export function press({ button }: ListeningPieces): void {
-  button.animate({ scale: ["1", "0.8", "1.08", "1"] }, { duration: 260, easing: "ease-out" });
-}
-
-/** The hedgehog sways with what it hears, and notes rise. */
-export function hum({ figure, notes }: ListeningPieces): void {
+/** The hedgehog sways from one side to the other. */
+export function sway({ figure }: ListeningPieces): void {
   figure.animate(
     { rotate: ["0deg", "-5deg", "0deg", "5deg", "0deg"] },
     { duration: 520, iterations: Infinity, easing: "ease-in-out" },
   );
+}
+
+/** It sways with what it hears, and notes rise: the sound goes on. */
+export function hum(pieces: ListeningPieces): void {
+  sway(pieces);
+  const { notes } = pieces;
   for (const [at, note] of notes.entries()) {
     const aside = (at - 1) * 8;
     note.animate(

@@ -25,6 +25,10 @@
     overflow: clip;
     container-type: size;
 
+    &:not([data-drawn]) {
+      visibility: hidden;
+    }
+
     /* As wide as the room: a single page is no wider than a text may be, and the room goes on beside it. */
     [data-pages="1"] & {
       inset-inline: min(0px, (100cqi - 100vw) / 2);

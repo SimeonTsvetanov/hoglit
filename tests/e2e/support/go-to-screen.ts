@@ -48,10 +48,8 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     await (await addPreparedRecording(page)).click();
     const button = PLAYER_SCREENS.get(name);
     const player = page.locator('[data-screen="full.player"]');
-    // It has begun by itself, and a screen is looked at while it rests. Not a click: that would take the focus from where it began.
     await expect(player).toBeAttached();
     await expect(page.locator(".flight")).toHaveCount(0);
-    await player.getByRole("button", { name: /^(Pause|Пауза)$/ }).dispatchEvent("click");
     await expect(player.getByRole("button", { name: /^(Play|Пусни)$/ })).toBeVisible();
     if (button) await player.getByRole("button", { name: button }).first().click();
   } else if (BOOK_SHEETS.has(name)) {

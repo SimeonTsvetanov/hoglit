@@ -8,6 +8,7 @@ export {
   type FlightTarget,
   isCoverOnWay,
   landCover,
+  landInPlayer,
   type Landing,
   leaveSound,
   type Lift,
@@ -15,8 +16,6 @@ export {
   openCover,
   playFlightsWith,
   playLandingsWith,
-  type SoundStage,
-  startSound,
 } from "./flight.ts";
 export { shellMotion } from "./module.ts";
 export { type Movement, startMovement } from "./movement.ts";
