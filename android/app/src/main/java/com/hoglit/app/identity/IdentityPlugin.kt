@@ -1,5 +1,6 @@
 package com.hoglit.app.identity
 
+import androidx.core.content.ContextCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialManagerCallback
 import androidx.credentials.CustomCredential
@@ -35,7 +36,7 @@ class IdentityPlugin : Plugin() {
             activity,
             GetCredentialRequest.Builder().addCredentialOption(option).build(),
             null, // nothing else ends the question: the reader closes the window
-            context.mainExecutor,
+            ContextCompat.getMainExecutor(context),
             object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
                 override fun onResult(result: GetCredentialResponse) = answer(call, result)
 
