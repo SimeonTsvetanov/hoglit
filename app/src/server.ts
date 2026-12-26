@@ -1,8 +1,5 @@
-// Where our server is, and how Google knows the app. All of it is public: whoever looks into the app can read it. The server has
+// How Google knows the app. All of it is public: whoever looks into the app can read it. The server has
 // the same number of the app in edge/wrangler.jsonc, and takes no proof that was made for another.
-
-/** Our server, `edge/`. The security policy lets the app talk to it and to nobody else (`app/build/security-policy.ts`). */
-export const SERVER = "https://api.hoglit.com";
 
 /** The app at Google. The Android app names the same number, because the proof is for our server. */
 export const GOOGLE_APP = {

@@ -11,7 +11,7 @@ others' work, to which `feature.about` leads, `main.report` with a letter that t
 to open without a script: its texts are in `site/pages/privacy/`, and the build puts it beside the app.
 
 ## Hears and sends
-Nothing.
+Sends `history.deleted`, so that the profile of a signed-in reader loses the history too.
 
 ## Data it owns
 None. `shell.recorder` deletes the history; here is the question before it (`ui/delete-history-alert.tsx`), and what the reader

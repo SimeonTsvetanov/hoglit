@@ -36,6 +36,7 @@ export async function startDeletion(context: ModuleContext): Promise<void> {
   if (current.step === "running") return;
   show({ step: "running" });
   const deleted = await tryToDelete(context);
+  if (deleted.ok) context.send("history.deleted", { at: Date.now() });
   if (!deleted.ok) show({ step: "failed", failure: deleted.error });
   // Settings was closed meanwhile. A failure waits for the reader, but "is deleted" would be wrong once they have read on.
   else show(listeners.size === 0 ? NONE : { step: "done" });

@@ -1,0 +1,28 @@
+# feature.profile
+
+## What it is for
+The way into the profile, and everything that a reader can do with it: sign in with Google, have the hedgehog and the reading on every
+device, let the list of books go along, see what we hold, sign out, delete. Whoever does not sign in misses nothing else.
+
+## Its door
+`app/src/features/profile/index.ts`: `featureProfile`, the manifest. Its parts are the screen `main.profile`, to which Google also sends
+the reader back, the alert before the deletion, a section in Settings with the row that leads there, and a note on the shelf.
+
+## Hears and sends
+Hears `session.ended`, `book.removed`, `reward.earned`, `history.deleted` and `companion.renamed`: a moment later both sides are made the same. What
+sends no event, such as a thing in the room, goes along the next time. It sends nothing.
+
+## Data it owns
+None. It writes the consent `bookListChoice` of `core.sync`; the key to the profile is `signedIn` of `platform.profile`.
+
+## Switches
+Free. Switch: release. When it is off, the reader notices: The hedgehog lives only on this phone and in the backup file.
+
+## How to extend it
+Files: `profile-store.ts` how it stands, for all who draw it; `when-to-catch-up.ts` when; `old-enough.ts` who may sign in; `book-list.ts`
+the consent. **What goes along** is decided by `core.sync` alone. **Another text of the consent** that asks for more gets a new
+`CONSENT_TEXT`. The rules behind the screens, with their reasons: `docs/PROFILE.md`.
+What comes from another device is shown when the app begins anew, `startAnew`: the screens have read what was there before.
+
+## How to remove it
+Delete this folder and its two lines in `app/src/modules.ts`, the place `profile` in `packages/core/src/contracts/places.ts`. What else goes, and what stays: `docs/STACK.md`, "The removal test".

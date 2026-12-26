@@ -105,7 +105,7 @@ export function knownBook(id: string, title: string, isFinished = false): readon
 }
 
 /** As `feature.onboarding` keeps it: whoever has done the first run begins on the shelf. */
-const FIRST_RUN_DONE: Cell = cellOf("firstRun", { id: "app", version: 17, isDone: true });
+export const FIRST_RUN_DONE: Cell = cellOf("firstRun", { id: "app", version: 17, isDone: true });
 
 /** The name that the reader has given the hedgehog. With one, a tap on it leads into its room at once. */
 export const namedAs = (name: string): Cell => [

@@ -63,7 +63,7 @@ function summarise({ about, records, files }: OpenedBackup): BackupSummary {
 /**
  * Brings everything onto the device: the files first, and then all records in one step. When it fails, everything is as it was.
  *
- * The running app has read much of what changes here, so it has to begin anew afterwards: {@link beginAnew}.
+ * The running app has read much of what changes here, so it has to begin anew afterwards: `startAnew`.
  *
  * @param onProgress - Hears a part of the whole, from 0 to 1.
  */
@@ -84,9 +84,4 @@ export function restore(
           CARRIED_KINDS.map(({ kind, bring }) => bring(records.get(kind.name) ?? [], there)),
         ),
   });
-}
-
-/** Starts the app again with its first screen. Without the part behind the "#" the browser loads the page and does not only move on it. */
-export function beginAnew(): void {
-  location.replace(location.pathname + location.search);
 }

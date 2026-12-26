@@ -36,4 +36,5 @@ export const SAVED_PAYLOADS = {
   "companion.renamed": [{ name: "Бодил" }],
   "look.changed": [{ look: "automatic" }],
   "reward.earned": [{ code: "day-300" }],
+  "history.deleted": [{ at: 1_798_300_800_000 }],
 } satisfies { readonly [Name in EventName]: readonly EventPayload<Name>[] };

@@ -24,5 +24,6 @@
   "room.changed": [{ "itemCode": "armchair", "place": "window" }],
   "companion.renamed": [{ "name": "Бодил" }],
   "look.changed": [{ "look": "automatic" }],
-  "reward.earned": [{ "code": "day-300" }]
+  "reward.earned": [{ "code": "day-300" }],
+  "history.deleted": [{ "at": 1798300800000 }]
 }

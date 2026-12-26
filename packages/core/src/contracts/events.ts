@@ -108,6 +108,10 @@ export const EVENTS = {
     /** Its permanent code, such as "day-300". A text, so that a new reward changes no contract. */
     code: string;
   }>("The reader has earned a reward"),
+  "history.deleted": describeEvent<{
+    /** Milliseconds since 1970. */
+    at: number;
+  }>("The reader has deleted the reading history on this device"),
   "look.changed": describeEvent<{
     /** The chosen look, or "automatic" when it follows the day. A text, so that a new look changes no contract. */
     look: string;

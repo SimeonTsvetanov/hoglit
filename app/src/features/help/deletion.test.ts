@@ -7,6 +7,8 @@ import { type Deletion, forgetOutcome, startDeletion, useDeletion } from "./dele
 
 vi.mock("../../shell/recorder/index.ts", () => ({ deleteHistory: vi.fn() }));
 
+const send = vi.fn();
+
 const settings = vi.hoisted(() => ({ redraw: () => undefined, close: (): void => undefined }));
 
 // Without a page there is nothing to draw again, so this says only that the section is there.
@@ -20,8 +22,8 @@ vi.mock(import("react"), async (importOriginal) => ({
 
 const DELETED: Result<void> = { ok: true, value: undefined };
 const BLOCKED: Result<void> = { ok: false, error: { code: "STORAGE_BLOCKED" } };
-// because the only thing asked of it is the context of the recorder, which the replaced deletion does not look at
-const CONTEXT = { contextOf: () => undefined } as unknown as ModuleContext;
+// because only two things are asked of it: the context of the recorder, which the replaced deletion does not look at, and to send
+const CONTEXT = { contextOf: () => undefined, send } as unknown as ModuleContext;
 
 /** Draws the section in Settings, and returns what it has to say. */
 function Settings(): Deletion {
@@ -43,6 +45,7 @@ function startSlowly() {
 
 beforeEach(() => {
   vi.mocked(deleteHistory).mockReset();
+  send.mockReset();
   closeSettings();
 });
 
@@ -95,6 +98,7 @@ describe("a deletion that is still running when Settings is closed", () => {
     resolve(answer);
     await ended;
     expect(Settings()).toEqual(later);
+    expect(send).toHaveBeenCalledTimes(answer.ok ? 1 : 0);
   });
 
   it("is still shown to who comes back before its end", async () => {

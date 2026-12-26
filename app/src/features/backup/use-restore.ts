@@ -2,7 +2,8 @@
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
 import { useEffect, useState } from "react";
-import { beginAnew, type GivenBackup, openGiven, restore } from "./restore-backup.ts";
+import { startAnew } from "../../shell/layers/index.ts";
+import { type GivenBackup, openGiven, restore } from "./restore-backup.ts";
 
 /** Where the reader is. */
 export type RestoreStep =
@@ -24,7 +25,7 @@ export interface Restoring {
 export function useRestore(context: ModuleContext): Restoring {
   const [step, setStep] = useState<RestoreStep>({ at: "choose" });
   const isDone = step.at === "done";
-  useEffect(() => (isDone ? beginAnew : undefined), [isDone]);
+  useEffect(() => (isDone ? startAnew : undefined), [isDone]);
   const choose = async (): Promise<void> => {
     const [file] = await context.bodyOf(filesPort).pick({ several: false });
     if (file === undefined) return; // the window was closed: what was there stays

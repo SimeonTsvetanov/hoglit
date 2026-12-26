@@ -10,7 +10,7 @@ export const featureHelp = defineModule({
   what: "Help, privacy, licences, report a problem",
   needs: ["shell.layers", "shell.look", "shell.recorder", "shell.words"],
   switchedOff: "never",
-  emits: [],
+  emits: ["history.deleted"],
   hears: {},
   slots: {
     "main.help": () => import("./ui/help-screen.tsx").then((file) => file.HelpScreen),

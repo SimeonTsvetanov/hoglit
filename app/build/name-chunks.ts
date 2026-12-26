@@ -24,6 +24,10 @@ const FOR_EVERYBODY = /\/(module|words|knows-\w+|sound-types)\.ts$/;
 const isOfListener = (id: string): boolean =>
   PLACES.some((place) => id.includes(place)) && !FOR_EVERYBODY.test(id);
 
+/** What only a reader needs who signs in. */
+const OF_PROFILE =
+  /\/(features\/profile\/((profile-store|book-list|old-enough)\.ts|ui\/(?!shelf-news|profile-section))|platform\/src\/(profile|identity|net)\/(web|android|open-profile)\.ts)/;
+
 /** The engines for the kinds of books after EPUB, each with the packages that only it uses. */
 const FORMATS = [
   { id: "engine.comic", packages: [] },
@@ -64,7 +68,8 @@ export function nameChunk({ moduleIds, facadeModuleId }: UnnamedChunk): string {
   const holds = moduleIds.length > 0 ? moduleIds : [facadeModuleId ?? ""];
   const format = FORMAT_PARTS.find(({ isOfFormat }) => holds.every(isOfFormat));
   const forFormat = format === undefined ? "" : `${format.name}-`;
-  const kind = holds.every(isOfListener) ? "recording-" : forFormat;
+  const forProfile = holds.every((id) => OF_PROFILE.test(id)) ? "profile-" : forFormat;
+  const kind = holds.every(isOfListener) ? "recording-" : forProfile;
   return `assets/${kind}[name]-[hash].js`;
 }
 

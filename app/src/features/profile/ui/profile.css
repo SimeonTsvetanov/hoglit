@@ -1,0 +1,74 @@
+/* The screen of the profile (profile-screen.tsx). */
+@layer components {
+  .profile-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    max-inline-size: 40rem;
+    margin: var(--space-2) auto 0;
+
+    & p {
+      margin: 0;
+      overflow-wrap: break-word;
+    }
+  }
+
+  /* It is always there for a screen reader, and takes no room while it says nothing. */
+  .profile-status:empty {
+    position: absolute;
+  }
+
+  .profile-lead {
+    font: 750 var(--text-lead) / 1.35 var(--look-font);
+    text-wrap: pretty;
+  }
+
+  .profile-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: 1.25em;
+  }
+
+  .profile-form,
+  .profile-now,
+  .profile-data {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+
+  .profile-form > label {
+    font-weight: 800;
+  }
+
+  .profile-year {
+    box-sizing: border-box;
+    inline-size: 8rem;
+    max-inline-size: 100%;
+    min-block-size: var(--size-target);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: var(--look-alt);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-ink);
+    font: 700 var(--text-body) / 1.4 var(--look-font);
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid FieldText;
+    }
+  }
+
+  .profile-google {
+    inline-size: 1.75em;
+    block-size: 1.75em;
+    margin-inline-end: var(--space-2);
+    vertical-align: middle;
+  }
+}

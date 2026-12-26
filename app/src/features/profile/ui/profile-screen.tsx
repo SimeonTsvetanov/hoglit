@@ -1,0 +1,34 @@
+// The screen of the profile: the way in for somebody who is not signed in, and everything about the profile for who is.
+import { type ReactNode, useEffect } from "react";
+import { FailureNote, type PartProps, Screen, startAnew } from "../../../shell/layers/index.ts";
+import { useWords } from "../../../shell/words/index.ts";
+import { goOnAfterGoogle, lookUp, useProfile } from "../profile-store.ts";
+import { profileWords } from "../words.ts";
+import { SignInForm } from "./sign-in-form.tsx";
+import { SignedIn } from "./signed-in.tsx";
+import "./profile.css";
+
+/** Google sends the reader back to this screen, so it looks for the answer first. */
+export function ProfileScreen({ context }: PartProps): ReactNode {
+  const say = useWords(profileWords);
+  const view = useProfile();
+  useEffect(() => {
+    void lookUp(context).then(() => goOnAfterGoogle(context));
+  }, [context]);
+  const hasNews = view.arrived > 0;
+  // The other screens have read what was there before. Whoever leaves this one finds what has come.
+  useEffect(() => (hasNews ? startAnew : undefined), [hasNews]);
+  return (
+    <Screen title={say("title")}>
+      <div className="profile-page">
+        <p role="status" className="profile-status">
+          {view.doing === "signingIn" && say("signingIn")}
+          {view.isDeleted && say("deleted")}
+        </p>
+        {view.isSignedIn === true && <SignedIn context={context} view={view} />}
+        {view.failure && <FailureNote failure={view.failure} />}
+        {view.isSignedIn === false && view.doing === "nothing" && <SignInForm context={context} />}
+      </div>
+    </Screen>
+  );
+}

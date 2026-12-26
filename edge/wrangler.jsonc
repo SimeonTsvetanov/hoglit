@@ -14,9 +14,10 @@
   "observability": { "enabled": false },
 
   // The pages that may read the answers, separated by one space. Local ones go into .dev.vars (see .dev.vars.example).
+  // `https://localhost` is where the pages of the Android app stand on every phone (Capacitor).
   // GOOGLE_CLIENT_ID is the number of our app at Google. It is public: every address of a sign-in carries it.
   "vars": {
-    "ALLOWED_ORIGINS": "https://app.hoglit.com",
+    "ALLOWED_ORIGINS": "https://app.hoglit.com https://localhost",
     "GOOGLE_CLIENT_ID": "1070955369012-mdgbqbnistau4bnd7vmhibrj3mejtv6f.apps.googleusercontent.com",
     // A trial with people the owner knows. `all` opens it to everybody, after a lawyer has looked at it (docs/DECISIONS.md, R9).
     "MOST_READERS": "20",

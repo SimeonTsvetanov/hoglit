@@ -3,4 +3,5 @@ export type { CaughtUp } from "./catch-up.ts";
 export { platformProfile } from "./module.ts";
 export { openProfile } from "./open-profile.ts";
 export type { HeldPart, Profile } from "./open-profile.ts";
-export { SIGNED_IN } from "./records.ts";
+export { SERVER } from "./server-address.ts";
+export { SIGNED_IN, SIGNED_IN_ID } from "./records.ts";

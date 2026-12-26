@@ -65,9 +65,14 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "backup",
       files:
-        /^\/assets\/(backup|backup-(file|sheet|[a-z]{2})|restore-sheet|carry)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(backup|backup-(file|sheet|[a-z]{2})|restore-sheet|carry|join-rules)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     },
+  },
+  // Who signs in has a connection.
+  {
+    of: ["feature.profile"],
+    part: { name: "profile", files: /^\/assets\/(profile-(?!section)|google-)/ },
   },
   // The room of the hedgehog, its way through the levels and the months, its finds and its clothes, with the drawings of its later ages.
   // What stands beside the shelf is kept at once, also the page of the hedgehog in a wide window, or a reader who loses the

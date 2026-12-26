@@ -5,7 +5,7 @@ The app's side of the profile on our server. It keeps this device and the server
 of reading and, when the reader wants it, the list of books. Nothing here runs before the reader has signed in.
 
 ## Its door
-`@app/platform/profile`: `openProfile`, which gives a `Profile`, with `CaughtUp` and `HeldPart`; the kind `SIGNED_IN`; the manifest
+`@app/platform/profile`: `openProfile`, which gives a `Profile`, and the address of our `SERVER`, with `CaughtUp` and `HeldPart`; the kind `SIGNED_IN` with `SIGNED_IN_ID`; the manifest
 `platformProfile`. It is no port: it stands on those of `platform.net` and `platform.storage`.
 
 ## Hears and sends

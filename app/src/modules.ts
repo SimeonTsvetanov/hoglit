@@ -36,6 +36,7 @@ import { featureNotes } from "./features/notes/index.ts";
 import { featureNowbar } from "./features/nowbar/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
 import { featurePlayer } from "./features/player/index.ts";
+import { featureProfile } from "./features/profile/index.ts";
 import { featureReadaloud } from "./features/readaloud/index.ts";
 import { featureReader } from "./features/reader/index.ts";
 import { featureRewards } from "./features/rewards/index.ts";
@@ -106,6 +107,7 @@ export const MODULES: readonly AppModule[] = [
   featureNowbar,
   featureOnboarding,
   featurePlayer,
+  featureProfile,
   featureReadaloud,
   featureReader,
   featureRewards,

@@ -1,7 +1,7 @@
 // A composition root for tests, never shipped: the app as it ships, over a storage that a spec prepares. What it keeps
 // outlives a reload, so a spec can start the app again, or lay a record in it before the first start.
 // The address asks for more: `?storage=<name in STORAGES>` gives the storage a fault, `?without=<module id>` builds the
-// app without that module, and can stand there more than once.
+// app without that module, `?awake=<module id>` wakes one that sleeps in the app as it ships. Both can stand there more than once.
 import "../../../../app/src/app.css";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
@@ -91,10 +91,11 @@ if (spoil === undefined) {
   throw new Error(`No storage is called "${storageName}": write a name from STORAGES in the spec.`);
 }
 const without = new Set(asked.getAll("without"));
-const unknown = [...without].filter((name) => !MODULES.some(({ id }) => id === name));
+const awake = new Set(asked.getAll("awake"));
+const unknown = [...without, ...awake].filter((name) => !MODULES.some(({ id }) => id === name));
 if (unknown.length > 0) {
   throw new Error(
-    `No module is called "${unknown.join(", ")}": write an id from MODULES after ?without=.`,
+    `No module is called "${unknown.join(", ")}": write an id from MODULES after ?without= or ?awake=.`,
   );
 }
 
@@ -118,7 +119,7 @@ const registry = startRegistry({
     keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],
-  dormant: DORMANT,
+  dormant: new Set([...DORMANT].filter((id) => !awake.has(id))),
   hasPro: false,
   personalOff: new Set(),
   savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),

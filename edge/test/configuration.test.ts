@@ -16,6 +16,7 @@ describe("wrangler.jsonc", () => {
   it("lets only the pages of the app read answers", () => {
     expect(allowedOrigins(WRANGLER_CONFIG.vars.ALLOWED_ORIGINS)).toEqual([
       "https://app.hoglit.com",
+      "https://localhost", // the pages of the Android app
     ]);
   });
 

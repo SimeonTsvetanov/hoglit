@@ -132,7 +132,21 @@ const LOOKUP = {
 const BACKUP = {
   name: "backup",
   includeDependenciesRecursively: false,
-  test: /\/features\/backup\/(?!(module|words|drawings)\.ts|ui\/backup-section).*\.tsx?$|\/shell\/import\/keep-with-files\.ts$|\/core\/src\/companion\/join-growth\.ts$|\/engines\/src\/backup\/(?!(index|module)\.ts).*\.ts$/,
+  test: /\/features\/backup\/(?!(module|words|drawings)\.ts|ui\/backup-section).*\.tsx?$|\/shell\/import\/keep-with-files\.ts$|\/engines\/src\/backup\/(?!(index|module)\.ts).*\.ts$/,
+};
+
+/** How two devices with the same reader become one. A backup asks for it, and the profile. */
+const JOIN_RULES = {
+  name: "join-rules",
+  includeDependenciesRecursively: false,
+  test: /\/core\/src\/(sync\/(?!(index|module|records)\.ts)|companion\/join-growth\.ts)/,
+};
+
+/** The screen of the profile, and what talks to our server. Only who wants to sign in loads it. */
+const PROFILE = {
+  name: "profile",
+  includeDependenciesRecursively: false,
+  test: /\/features\/profile\/(?!(module|words|when-to-catch-up)\.ts|words\/|ui\/(shelf-news|profile-section)).*\.tsx?$|\/platform\/src\/(profile|identity|net)\/(?!(index|module|late|port|records|server-address)\.ts|words\/).*\.ts$/,
 };
 
 /** The search in the open book, with the list of what it found. */
@@ -257,6 +271,8 @@ export default defineConfig({
             NOTES,
             LOOKUP,
             BACKUP,
+            JOIN_RULES,
+            PROFILE,
             SEARCH,
             KNOWS,
             BOOKS,
