@@ -10,13 +10,9 @@ const CURRENT: Version = {
   number: NEWEST_VERSION,
   day: "2026-12-26",
   news: {
-    en: [
-      "Close a book, and your hedgehog shuts it, rolls itself into a ball and bounces back into its boat.",
-      "Whoever has not read for a week finds it rolled up. It is never ill: read a page or two, and it unrolls.",
-    ],
+    en: ["In the Android app the file window offers audiobooks again. They were grey there."],
     bg: [
-      "Затвориш ли книга, таралежът ти я захлопва, свива се на кълбо и подскача обратно в лодката си.",
-      "Ако не си чел седмица, ще го намериш свит на кълбо. Нищо му няма: прочети страничка и ще се разгъне.",
+      "В приложението за Android прозорецът за файлове отново дава и аудиокнигите. Досега там бяха сиви.",
     ],
   },
 };
@@ -24,6 +20,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.30",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Close a book, and your hedgehog shuts it, rolls itself into a ball and bounces back into its boat.",
+        "Whoever has not read for a week finds it rolled up. It is never ill: read a page or two, and it unrolls.",
+      ],
+      bg: [
+        "Затвориш ли книга, таралежът ти я захлопва, свива се на кълбо и подскача обратно в лодката си.",
+        "Ако не си чел седмица, ще го намериш свит на кълбо. Нищо му няма: прочети страничка и ще се разгъне.",
+      ],
+    },
+  },
   {
     number: "0.29",
     day: "2026-12-26",

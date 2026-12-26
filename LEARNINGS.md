@@ -190,3 +190,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: what an animal really does (a hedgehog rolls up) tells of absence without blame, and every beginning that is shown has its ending
 - Evidence: `app/src/features/companion/pictures/hedgehog-curled.svg`; `app/src/features/companion/opening/play-closing.ts`
 - Scope guess: general
+
+## L-2026-12-26-06 · What the system shows is tested where the system shows it
+- Said by the owner: on the web everything is fine, but the Android app does not let me load an audiobook
+- What went wrong: a hint that was right for a browser went into the web view of the app too, and the phone greyed out every recording. The test of the installed app chose its recording with a helper that goes past the file window, so it was green
+- Expected: each way in that ends in a window of the system (files, folder, share, open with) has one test that opens that window and taps in it, for every kind of file that the app promises
+- Evidence: `packages/platform/src/files/android.ts`; `tests/e2e/android/installed-app.spec.ts`
+- Scope guess: general

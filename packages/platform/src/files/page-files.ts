@@ -11,13 +11,17 @@ export interface PageFiles {
   readonly deliver: (delivery: Delivery) => void;
 }
 
-/** Takes the drops of this window from now on. The page has to have its `body` by then. */
-export function createPageFiles(): PageFiles {
+/**
+ * Takes the drops of this window from now on. The page has to have its `body` by then.
+ *
+ * @param accept - The kinds of files that the file window offers. Empty: all of them.
+ */
+export function createPageFiles(accept: string): PageFiles {
   const receivers = createReceivers();
   takeDrops(receivers);
   return {
     port: {
-      pick: createWebPick(),
+      pick: createWebPick(accept),
       save: saveByDownload,
       ...shareWithBrowser(),
       receiveWith: receivers.add,

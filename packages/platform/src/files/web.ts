@@ -2,6 +2,7 @@
 import { createPageFiles } from "./page-files.ts";
 import type { FilesPort } from "./port.ts";
 import type { SharedPlace } from "./shared-place.ts";
+import { ANDROID_BROWSER_ACCEPT } from "./web-pick.ts";
 import { takeOpened, takeShared } from "./web-shared.ts";
 
 /**
@@ -12,7 +13,9 @@ import { takeOpened, takeShared } from "./web-shared.ts";
  * @param shared - Where the service worker puts a shared file. Left out where there is no such worker.
  */
 export function createWebFiles(shared?: SharedPlace): FilesPort {
-  const { port, deliver } = createPageFiles();
+  const { port, deliver } = createPageFiles(
+    navigator.userAgent.includes("Android") ? ANDROID_BROWSER_ACCEPT : "",
+  );
   takeOpened(deliver);
   if (shared) {
     takeShared(shared, deliver).catch((cause: unknown) => {

@@ -9,7 +9,7 @@ import {
   type Page,
   test,
 } from "@playwright/test";
-import { pick, recording, sample } from "../support/given-files.ts";
+import { type FileToPick, pick, recording, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
 import {
@@ -146,6 +146,15 @@ async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
   await run(device, `input tap ${String((left + right) / 2)} ${String((top + bottom) / 2)}`);
 }
 
+/** Puts a file among the downloads of the phone, and tells the phone of it. */
+async function download(device: AndroidDevice, { name, buffer }: FileToPick): Promise<void> {
+  await device.push(buffer, `/sdcard/Download/${name}`);
+  await run(
+    device,
+    "content call --uri content://media --method scan_volume --arg external_primary",
+  );
+}
+
 /** Installs the app anew: nothing of an earlier test is left. */
 async function findDevice(): Promise<AndroidDevice> {
   // Without its own helper on the device: it is only for touching other apps.
@@ -221,15 +230,11 @@ test("a book is added, is still there at its page after the app was ended, and B
 test("a book that another app opens with ours comes onto the shelf", async () => {
   const device = await findDevice();
   await passFirstRunByHand(await startApp(device));
-  const { name, buffer } = sample(PREPARED_BOOK);
-  await device.push(buffer, `/sdcard/Download/${name}`);
-  await run(
-    device,
-    "content call --uri content://media --method scan_volume --arg external_primary",
-  );
+  const book = sample(PREPARED_BOOK);
+  await download(device, book);
   const found = await run(
     device,
-    `content query --uri content://media/external/file --projection _id --where "_display_name='${name}'"`,
+    `content query --uri content://media/external/file --projection _id --where "_display_name='${book.name}'"`,
   );
   const id = /_id=(\d+)/.exec(found)?.[1];
   expect(id, found).toBeDefined();
@@ -240,6 +245,27 @@ test("a book that another app opens with ours comes onto the shelf", async () =>
   );
   const page = await (await device.webView({ pkg: APP })).page();
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  await device.close();
+});
+
+test("a recording is chosen in the file window of the phone", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  const name = "The Tide.mp3";
+  await download(device, recording(name, { seconds: 60, title: "The Tide" }));
+  // Playwright would hand the file to the page, past the window that this is about. A finger opens the real one.
+  const box = await shelfOf(page).getByRole("button", { name: "Add book" }).boundingBox();
+  if (box === null) throw new Error("The empty book cannot be seen.");
+  const scale = await page.evaluate(() => devicePixelRatio);
+  const at = [box.x + box.width / 2, box.y + box.height / 2].map((one) => Math.round(one * scale));
+  await run(device, `input tap ${at.join(" ")}`);
+  await expect
+    .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
+    .not.toContain(APP);
+  await takePicture(device, "11-file-window");
+  await tapOnPhone(device, name.replace(".", "\\."));
+  await expect(shelfOf(page).getByRole("button", { name: "The Tide", exact: true })).toBeVisible();
   await device.close();
 });
 

@@ -16,7 +16,9 @@ export { openPlace } from "./file-at-place.ts";
  * @param bridge - `window.Capacitor`, which is there before the first script of the page.
  */
 export function createAndroidFiles(bridge: FilesBridge & FolderBridge & SaveBridge): FilesPort {
-  const { port, deliver } = createPageFiles();
+  // Every file. The list of the browser would grey out the recordings: a web view hands it to the phone as it stands, and does not
+  // drop it as Chrome does (docs/STACK.md, "Gotchas", 11).
+  const { port, deliver } = createPageFiles("");
   takeHandedOver(bridge, deliver);
   return {
     ...port,

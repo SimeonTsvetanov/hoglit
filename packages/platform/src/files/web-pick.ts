@@ -3,30 +3,34 @@ import { giveFile } from "./given-file.ts";
 import type { FilesPort, GivenFile } from "./port.ts";
 
 /**
- * What the file window offers on Android. Without it Chrome and Firefox there ask for the camera and the microphone before a
+ * What the file window of a browser offers on Android. Without it Chrome and Firefox there ask for the camera and the microphone before a
  * book can be chosen, and Chrome asks for the microphone with every type of a sound. The first type is the way around: with it
  * Chrome lets every file be chosen, sounds too, and asks for nothing. Firefox offers what the list says, so an audiobook is
  * grey there unless it lies in a ZIP. Elsewhere nothing is said, because an iPhone and a computer hide or grey out what does
  * not fit. Read at the source: `docs/STACK.md`, "Gotchas", 11.
  */
-const ANDROID_ACCEPT = "application/octet-stream,application/*,text/*,font/*";
+export const ANDROID_BROWSER_ACCEPT = "application/octet-stream,application/*,text/*,font/*";
 
 /**
  * Creates the one input. It stands in the page as a precaution, because nobody has tried on an iPhone whether one outside of
  * it reports a choice. The source of WebKit asks for no page (`FileInputType.cpp`, read on 2026-12-23).
  */
-function createInput(): HTMLInputElement {
+function createInput(accept: string): HTMLInputElement {
   const input = document.createElement("input");
   input.type = "file";
   input.hidden = true;
-  if (navigator.userAgent.includes("Android")) input.accept = ANDROID_ACCEPT;
+  input.accept = accept;
   document.body.append(input);
   return input;
 }
 
-/** Creates the `pick` of the web body. */
-export function createWebPick(): FilesPort["pick"] {
-  const input = createInput();
+/**
+ * Creates the `pick` of a body whose app is a page.
+ *
+ * @param accept - The kinds of files that the window offers. Empty: all of them.
+ */
+export function createWebPick(accept: string): FilesPort["pick"] {
+  const input = createInput(accept);
   /** Whether the system may still show its window. */
   let isOpen = false;
   /** Answers the last call. Calling it again does nothing: a promise settles once. */

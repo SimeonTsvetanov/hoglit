@@ -1019,6 +1019,9 @@ updates skip the cooldown, so such a pull request can stay red until the version
    question about the microphone. But with `application/octet-stream` in the list Chrome drops the list and offers all
    files, and asks for nothing. So the app says `application/octet-stream,application/*,text/*,font/*`. Firefox keeps to
    the list: there an audiobook can be chosen only as a ZIP.
+   **Android, our app:** the web view gives the list to the phone as it stands (`showFilePicker` in Capacitor's
+   `BridgeWebChromeClient.java`), so every recording was grey until 2026-12-26. It asks for no camera, so the app says
+   nothing there. Only the real file window shows this: `setFiles` of Playwright goes past it.
    **iPhone:** a type hides all others, so a book with a wrong ending cannot be chosen; an unknown ending is passed
    over. Without a value the reader gets a menu with "Photo Library", "Take Photo or Video" and "Choose Files".
    **Computer:** a value hides the rest behind "All files". So the app says nothing on both. Read on 2026-12-23 in the main branches: Chromium,
