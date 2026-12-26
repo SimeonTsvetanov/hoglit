@@ -4,6 +4,7 @@ import { APP_LANGUAGES, errorWordKeys } from "@app/core/contracts";
 import type { Page } from "@playwright/test";
 import en from "../../../app/src/shell/layers/words/en.json" with { type: "json" };
 import bg from "../../../app/src/shell/layers/words/bg.json" with { type: "json" };
+import { endWaiting } from "../support/pass-time.ts";
 import { expect, test } from "../support/test.ts";
 
 /** docs/PLAN.md §9.4, in bytes: the script of the first screen, and all that has to come before it can be read. */
@@ -47,6 +48,25 @@ test.describe("the first screen", () => {
   });
 });
 
+test("the app begins with the rolled-up hedgehog, before any of its code has come", async ({
+  page,
+}) => {
+  const code = Promise.withResolvers<undefined>();
+  await page.route(/assets\/index-.*\.js/, async (route) => {
+    await code.promise;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const ball = page.locator("#start .start-ball");
+  await expect(ball).toBeVisible();
+  await expect
+    .poll(() => ball.evaluate((picture: HTMLImageElement) => picture.naturalWidth))
+    .toBeGreaterThan(0);
+  code.resolve(undefined);
+  await expect(page.locator("h1").last()).toBeVisible();
+  await expect(page.locator(".start-scene")).toHaveCount(0);
+});
+
 test.describe("the app does not open", () => {
   test.use({ serviceWorkers: "block" }); // or the worker has the file that is missing here
 
@@ -67,9 +87,7 @@ test.describe("the app does not open", () => {
       await page.goto("/");
       const note = page.locator(".start-note");
       await expect(note).toBeHidden(); // it would only flash before an app that opens in time
-      await page.evaluate(() => {
-        for (const waiting of document.getAnimations()) waiting.finish();
-      });
+      await endWaiting(page);
       const { sentence, nextStep } = errorWordKeys("APP_NOT_STARTED");
       const texts: Readonly<Record<string, Readonly<Record<string, string>>>> = { en, bg };
       for (const language of APP_LANGUAGES) {

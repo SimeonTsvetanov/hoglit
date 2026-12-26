@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises";
 import type { BrowserContext, Page, Worker } from "@playwright/test";
 import { passFirstRunByHand } from "../support/open-book.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
+import { endWaiting } from "../support/pass-time.ts";
 import { expect, test } from "../support/test.ts";
 import {
   buildVersion,
@@ -217,9 +218,7 @@ test.describe("a window that opens in the moment of the change", () => {
         .some((entry) => (entry as PerformanceNavigationTiming).type === "reload"),
     );
     await page.waitForLoadState();
-    await page.evaluate(() => {
-      for (const waiting of document.getAnimations()) waiting.finish();
-    });
+    await endWaiting(page);
     await expect(page.locator(".start-note")).toBeVisible();
     expect(visits()).toBe(2);
   });
