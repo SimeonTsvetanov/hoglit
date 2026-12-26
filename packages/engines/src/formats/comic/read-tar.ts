@@ -2,14 +2,7 @@
 // visited one by one.
 import { type BookFile, type Bytes, charactersOf, type Result } from "@app/core/contracts";
 import { type ArchiveLimits, failDamaged, failTooLarge } from "@app/engines/books";
-
-/** The files that hold the pages, whatever archive they lie in. */
-export interface PageFiles {
-  /** The paths of all files, in the order of the archive. */
-  readonly paths: readonly string[];
-  /** Reads one of them anew each time. */
-  readonly read: (path: string) => Promise<Result<Bytes>>;
-}
+import type { PageFiles } from "./page-files.ts";
 
 const BLOCK = 512;
 /** The kinds of what follows a header: a file, also as very old programs write it. A folder or a link is none. */

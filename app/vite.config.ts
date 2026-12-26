@@ -15,6 +15,7 @@ import {
   FORMAT_PARTS,
   namesToFetchAhead,
   nameChunk,
+  nameWorker,
   RECORDING_FILES,
 } from "./build/name-chunks.ts";
 import { addServiceWorker } from "./build/offline.ts";
@@ -336,6 +337,7 @@ export default defineConfig({
       },
     },
   },
+  worker: { rolldownOptions: { output: { entryFileNames: nameWorker } } },
   plugins: [
     leaveOutZipPasswords(),
     leaveOutDescriptions(),

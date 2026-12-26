@@ -32,9 +32,9 @@ const FIRST_VISIT_LIMIT = 375_000 + 20_000 * (APP_LANGUAGES.length - 2);
  * The same for all later parts together, which only somebody who uses every one of them pays. The four reading fonts, upright
  * and italic, Latin and Cyrillic, have 602 KB of it beside the letters of the app; the player and what reads the tags of a
  * recording have 51 KB; all parts had 801 KB on 2026-12-24 and 956 KB on 2026-12-25. What opens a PDF has 770 KB by itself since
- * 2026-12-26 (docs/DECISIONS.md), and only who adds one gets it.
+ * 2026-12-26 (docs/DECISIONS.md), and only who adds one gets it. What unpacks a RAR has 113 KB.
  */
-const LATER_PARTS_LIMIT = 2_000_000;
+const LATER_PARTS_LIMIT = 2_250_000;
 
 /** The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). */
 const FOR_EVERYBODY_LIMIT = 100_000;

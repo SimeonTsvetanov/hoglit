@@ -14,7 +14,7 @@ letter, for the pages, the places and the statistics.
 - `makeChapter` turns such a tree into a `ReadChapter`: HTML without an address, and its measures. `freeOfAddresses` does the
   same for a style sheet. `findPictureType` tells what a picture is by its first bytes.
 - `createPublication` makes the `Publication` of `BookParts`; the contents are `BookLists` of `ContentsLine`s.
-- `failDamaged`, `failLocked`, `failWithPassword` and `failTooLarge` say why a book does not open; `isDamage` tells a broken part from a lost file.
+- `failDamaged`, `failLocked`, `failWithPassword`, `failNotUnpacked` and `failTooLarge` say why a book does not open; `isDamage` tells a broken part from a lost file.
 - `engineBooks`: the manifest. The kit, for tests: `fileOf`, `watchFile`, `makeNoise`, `packFiles`, `findListLine`, `bodyOf`,
   `textOfBody`, `chapterOf` and `outlineOf` from `@app/engines/books/kit`.
 

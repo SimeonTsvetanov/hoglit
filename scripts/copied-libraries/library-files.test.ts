@@ -121,11 +121,14 @@ describe("the copied libraries of this repository", () => {
     },
   );
 
-  it.each(folders)("%s names its commit in its README too", (folder) => {
+  it.each(folders)("%s names its commit or its version in its README too", (folder) => {
     const files = readLibraryFiles(`${root}/${folder}`);
     const { version } = parseCopiedLibrary(files.get(SOURCE_FILE) ?? "", folder);
 
-    expect(files.get("README.md")).toContain(`| Commit | \`${version}\``);
+    const row = (files.get("README.md") ?? "")
+      .split("\n")
+      .find((line) => /^\| (Commit|Versions) /.test(line));
+    expect(row).toContain(version);
   });
 
   it("have foliate-js among them, at the commit that W1-02 tried", () => {

@@ -4,6 +4,7 @@ import {
   type BookFile,
   type BookOpener,
   type Bytes,
+  charactersOf,
   measurePicture,
   type Picture,
   type Publication,
@@ -13,6 +14,7 @@ import {
   createPublication,
   decodeText,
   failDamaged,
+  failNotUnpacked,
   failTooLarge,
   findEncoding,
   findPictureType,
@@ -24,26 +26,32 @@ import {
 import { type ComicInfo, NO_INFO, readComicInfo } from "./comic-info.ts";
 import { COMIC_LIMITS, MOST_POINTS } from "./limits.ts";
 import { type ComicChapter, listFolders, listPages } from "./list-pages.ts";
-import { openTar, type PageFiles } from "./read-tar.ts";
+import { openPacked } from "./packed/open-packed.ts";
+import type { PageFiles } from "./page-files.ts";
+import { openTar } from "./read-tar.ts";
 
-/** Opens comics in a ZIP and in a tar. */
+/** Opens comics in a ZIP, a RAR, a 7z and a tar. */
 export const comicOpener: BookOpener = { open: openComic };
 
 async function openComic(file: BookFile): Promise<Result<Publication>> {
   const files = await openFiles(file);
   if (!files.ok) return files;
   const pages = listPages(files.value.paths);
-  if (pages.length === 0) return failDamaged("The archive holds no page.");
-  const info = await findInfo(files.value);
-  if (!info.ok) return info;
-  return { ok: true, value: publish(files.value, pages, info.value) };
+  const info =
+    pages.length === 0
+      ? failNotUnpacked("The archive holds no page.")
+      : await findInfo(files.value);
+  if (info.ok) return { ok: true, value: publish(files.value, pages, info.value) };
+  files.value.close?.();
+  return info;
 }
 
 async function openFiles(file: BookFile): Promise<Result<PageFiles>> {
   const mark = await file.read(0, 2);
   if (!mark.ok) return mark;
-  const isZip = mark.value[0] === 0x50 && mark.value[1] === 0x4b;
-  return isZip ? openArchive(file, COMIC_LIMITS) : openTar(file, COMIC_LIMITS);
+  const letters = charactersOf(mark.value);
+  if (letters === "PK") return openArchive(file, COMIC_LIMITS);
+  return letters === "Ra" || letters === "7z" ? openPacked(file) : openTar(file, COMIC_LIMITS);
 }
 
 /** A damaged note keeps no comic closed. */
@@ -80,6 +88,10 @@ function publish(files: PageFiles, pages: readonly string[], info: ComicInfo): P
     fixedPages: {
       direction: isRightToLeft ? "rtl" : "ltr",
       draw: (page) => publication.loadPicture(nameOf(page)),
+    },
+    close: () => {
+      publication.close();
+      files.close?.();
     },
   };
 }

@@ -1,7 +1,7 @@
 # engine.comic
 
 ## What it is for
-Opens comics: pictures in a ZIP (CBZ) or in a tar (CBT), one for each page. The pages follow one another by the numbers in their names,
+Opens comics: pictures in a ZIP (CBZ), a RAR (CBR), a 7z (CB7) or a tar (CBT), one for each page. The pages follow one another by the numbers in their names,
 folders are chapters, and the file "ComicInfo.xml", when there is one, says the title, the writer, the series and whether the comic
 goes from right to left. Showing them is the work of `engine.fixed`.
 
@@ -21,7 +21,8 @@ Free. Switch: release. When it is off, the reader notices: Comics do not open. T
 ## How to extend it
 - **Another archive:** something that gives `PageFiles`, chosen in `openFiles` of `opener.ts`, and its first bytes in `knows-comic.ts`.
 - **Another detail of the comic:** `comic-info.ts`.
-- **What it does not read yet:** CBR and CB7, which are packed in ways that no browser knows.
+- **The RAR and the 7z** are unpacked in a worker by `src/vendor/libarchive/`, whose README says what that cannot do. The whole archive lies
+  in memory, so it may be smaller than a ZIP (`limits.ts`).
 
 ## How to remove it
 Delete this folder, its door `./comic` in `packages/engines/package.json`, its two lines in `app/src/modules.ts` and its line in

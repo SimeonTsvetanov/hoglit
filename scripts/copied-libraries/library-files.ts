@@ -23,10 +23,11 @@ const ORIGINALS = "original";
 export function makeUsedFiles(files: LibraryFiles): LibraryFiles {
   const library = parseCopiedLibrary(textOf(SOURCE_FILE, files), SOURCE_FILE);
   refuseTouchedOriginals(library, files);
-  const places = parseChanges(textOf(CHANGES_FILE, files));
   const names = [...library.originals.keys()]
     .filter((path) => path.startsWith(`${ORIGINALS}/`))
     .map((path) => posix.relative(ORIGINALS, path));
+  // One that we use as it is has no changes, and no second copy either: its files stand beside its README.
+  const places = names.length === 0 ? [] : parseChanges(textOf(CHANGES_FILE, files));
   const lost = places.find(({ file }) => !names.includes(file));
   if (lost !== undefined) {
     throw new ExpectedFailure(

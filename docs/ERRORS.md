@@ -12,8 +12,10 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `READER_FILE_DAMAGED` | `core.contracts` | bg | Файлът на тази книга е повреден и приложението не може да го отвори. | Изтегли книгата отново оттам, откъдето я имаш, и добави новия файл. |
 | `READER_FILE_LOCKED` | `core.contracts` | en | This book has copy protection (DRM). Only the app of the shop that sold it can open it. | Read it in the app of that shop, or look for the book without copy protection. |
 | `READER_FILE_LOCKED` | `core.contracts` | bg | Тази книга е със защита срещу копиране (DRM). Отваря я само приложението на магазина, който я е продал. | Чети я в приложението на магазина или потърси книгата без защита. |
-| `READER_FILE_PASSWORD` | `core.contracts` | en | This file is locked with a password, and the app cannot ask for it yet. | Open it in a program for PDF files, save a copy without the password, and add that one. |
-| `READER_FILE_PASSWORD` | `core.contracts` | bg | Този файл е заключен с парола, а приложението още не може да я поиска. | Отвори го в програма за PDF, запази копие без паролата и добави него. |
+| `READER_FILE_PASSWORD` | `core.contracts` | en | This file is locked with a password, and the app cannot ask for it yet. | Save a copy of it without the password in another program, and add that one. |
+| `READER_FILE_PASSWORD` | `core.contracts` | bg | Този файл е заключен с парола, а приложението още не може да я поиска. | Запази копие без паролата с друга програма и добави него. |
+| `READER_FILE_NOT_UNPACKED` | `core.contracts` | en | The app cannot unpack this file, or it holds no comic. | If it is a comic, unpack it with another program, pack its pages as a ZIP file, and add that one. |
+| `READER_FILE_NOT_UNPACKED` | `core.contracts` | bg | Приложението не може да разопакова този файл или в него няма комикс. | Ако е комикс, разопаковай го с друга програма, събери страниците му в ZIP файл и добави него. |
 | `READER_FILE_TOO_LARGE` | `core.contracts` | en | The file of this book is too large for the app. | Look for a smaller edition, for example one with fewer pictures. |
 | `READER_FILE_TOO_LARGE` | `core.contracts` | bg | Файлът на тази книга е твърде голям за приложението. | Потърси по-малко издание, например с по-малко картинки. |
 | `STORAGE_BLOCKED` | `platform.storage` | en | The app cannot save anything on this device. | Close the app and open it again. In a browser, close its other tabs too, and use a normal window, not a private one. |

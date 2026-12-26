@@ -17,6 +17,11 @@ export function failWithPassword(cause: unknown): Result<never> {
   return { ok: false, error: { code: "READER_FILE_PASSWORD", cause } };
 }
 
+/** Makes the failure of an archive that holds no book, or that is packed in a way that the app does not know. */
+export function failNotUnpacked(cause: unknown): Result<never> {
+  return { ok: false, error: { code: "READER_FILE_NOT_UNPACKED", cause } };
+}
+
 /** Makes the failure of a book over one of the limits of its format. */
 export function failTooLarge(cause: unknown): Result<never> {
   return { ok: false, error: { code: "READER_FILE_TOO_LARGE", cause } };

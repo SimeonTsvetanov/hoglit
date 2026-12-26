@@ -1,5 +1,5 @@
 // A comic in the app as it is published: from the file to the page, how it fits, a bookmark, and again without a connection (docs/SPEC.md AC-59).
-import { makePage, packTar, packZip, type Rgb } from "@app/samples";
+import { makePage, packTar, packZip, readPackedComic, type Rgb } from "@app/samples";
 import { pick } from "../support/given-files.ts";
 import {
   passFirstRunByHand,
@@ -29,6 +29,9 @@ const PAGES = new Map([
 for (const [name, file] of [
   ["a.cbz", packZip(PAGES)],
   ["b.cbt", packTar(PAGES)],
+  // These hold the same pages. A worker unpacks them, as plain JavaScript under the policy of the app.
+  ["c.cbr", readPackedComic("solid")],
+  ["d.cb7", readPackedComic("seven")],
 ] as const) {
   test(`${name} opens, turns, keeps its page, and is there without a connection`, async ({
     page,

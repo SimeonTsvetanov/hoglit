@@ -13,6 +13,12 @@ export const COMIC_LIMITS: ArchiveLimits = {
 };
 
 /**
+ * The most bytes of a comic in a RAR or a 7z, which has to lie in the memory as a whole. A tab in the browser of a phone gets about twice
+ * that.
+ */
+export const PACKED_BYTES: number = 512 * MEGABYTE;
+
+/**
  * The most points of a page. The browser takes four bytes of memory for each, whatever the file weighs. A page scanned for print
  * has 35 million.
  */

@@ -49,8 +49,6 @@ const LATER: readonly KnownFormat[] = [
   { name: "DOCX", fits: isZipWith("word/") },
   { name: "ODT", fits: isZipWith("mimetypeapplication/vnd.oasis.opendocument.text") },
   { name: "RTF", fits: beginsWith("{\\rtf") },
-  { name: "CBR (RAR)", fits: beginsWith("Rar!\x1a\x07") },
-  { name: "CB7 (7z)", fits: beginsWith("7z\xbc\xaf\x27\x1c") },
 ];
 
 /** What the app will not open (docs/DECISIONS.md, P10). */

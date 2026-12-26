@@ -135,9 +135,9 @@ describe("a page that cannot be drawn", () => {
   });
 });
 
-it("an archive without a page is damaged, and no archive does harm", async () => {
+it("an archive without a page is no comic, and no archive does harm", async () => {
   const none = await comicOpener.open(fileOf(packZip(new Map([["ComicInfo.xml", INFO]]))));
-  expect(none).toMatchObject({ ok: false, error: { code: "READER_FILE_DAMAGED" } });
+  expect(none).toMatchObject({ ok: false, error: { code: "READER_FILE_NOT_UNPACKED" } });
   const sound = [packZip(FILES), packTar(FILES)] as const;
   await fc.assert(
     fc.property(

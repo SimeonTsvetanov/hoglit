@@ -6,7 +6,7 @@ import { comicWords } from "./words.ts";
 export const engineComic = defineModule({
   id: "engine.comic",
   wave: 5,
-  what: "CBZ and CBT: pictures in an archive, one for each page",
+  what: "CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page",
   needs: ["core.contracts", "engine.books"],
   switchedOff: { by: ["release"], readerNotices: "Comics do not open" },
   emits: [],

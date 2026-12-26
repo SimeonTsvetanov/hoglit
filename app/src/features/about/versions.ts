@@ -10,22 +10,30 @@ const CURRENT: Version = {
   number: NEWEST_VERSION,
   day: "2026-12-26",
   news: {
-    en: [
-      "PDF files open, page by page as they were printed, with their contents. Also old scanned books.",
-      "Two fingers or two taps make a page larger, and it becomes sharp again. “Pages” shows it as wide as the window.",
-      "Where a PDF holds letters and not only pictures of them, you can search in it and have it read aloud.",
-    ],
-    bg: [
-      "Отварят се PDF файлове, страница по страница, както са отпечатани, със съдържанието им. Също и стари сканирани книги.",
-      "Два пръста или две докосвания уголемяват страницата и тя отново става ясна. „Страници“ я показва широка колкото екрана.",
-      "Когато в един PDF има букви, а не само техни снимки, можеш да търсиш в него и да го слушаш на глас.",
-    ],
+    en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
+    bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
   },
 };
 
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.25",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "PDF files open, page by page as they were printed, with their contents. Also old scanned books.",
+        "Two fingers or two taps make a page larger, and it becomes sharp again. “Pages” shows it as wide as the window.",
+        "Where a PDF holds letters and not only pictures of them, you can search in it and have it read aloud.",
+      ],
+      bg: [
+        "Отварят се PDF файлове, страница по страница, както са отпечатани, със съдържанието им. Също и стари сканирани книги.",
+        "Два пръста или две докосвания уголемяват страницата и тя отново става ясна. „Страници“ я показва широка колкото екрана.",
+        "Когато в един PDF има букви, а не само техни снимки, можеш да търсиш в него и да го слушаш на глас.",
+      ],
+    },
+  },
   {
     number: "0.24",
     day: "2026-12-26",

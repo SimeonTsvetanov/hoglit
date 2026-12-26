@@ -88,6 +88,7 @@
     "node:url": ["app/build"],
     "node:zlib": ["app/build"],
     "packages/engines/src/vendor/foliate-js/paginator.js": ["packages/engines/src/pages"],
+    "packages/engines/src/vendor/libarchive/unpacker.js": ["packages/engines/src/formats/comic"],
     "pdfjs-dist/legacy/build/pdf.mjs": ["packages/engines/src/formats/pdf"],
     "react": ["app/src"],
     "react-dom": ["app/src/show-app.tsx"],

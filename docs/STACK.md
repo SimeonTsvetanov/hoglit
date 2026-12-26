@@ -42,6 +42,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | pdfjs-dist | 6.5.438 | reads and draws PDF files | Apache-2.0, no dependencies: its optional `@napi-rs/canvas` is left out in `pnpm-workspace.yaml`. In `engine.pdf` only, from `legacy/build`, the one for older browsers (checked 2026-12-26: the other needs `Promise.try`, which Chrome has since 128). 153 KB gzipped, and 620 KB beside it that it loads by itself: the worker, the decoders without WebAssembly and the letters of Foxit (`app/build/pdf-helpers.ts`). Its `LiberationSans` files stand under the GPL and are not shipped. |
 | music-metadata | 13.6.3 | reads tags, chapters, cover and length of sound files | MIT, with 9 small packages behind it. In `engine.audiofile` only, in `read-tags.ts` alone; loaded with the first recording. It asks for the bytes that it needs through a `Blob` of ours (`file-as-blob.ts`), so no recording lies in memory. |
 | foliate-js | commit 78914ae of 2026-05-01 | lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `paginator.js` 8.2 KB. |
+| libarchive, xz | 3.8.11, 5.8.4 | unpacks RAR and 7z | BSD-2-Clause and 0BSD. No package: compiled by us with Emscripten 3.1.6 to plain JavaScript, 113 KB gzipped, in `packages/engines/src/vendor/libarchive/`; its README says how and why. |
 
 **Hyphens have no library.** The pages say `hyphens: auto`. Chrome divides English words from 55 on and Bulgarian ones from 87 on, also
 on Android; Firefox does both, Safari only English (MDN's compatibility data, read on 2026-12-24; tried on no phone, and the test
@@ -470,6 +471,9 @@ after 10 seconds.
 created with the EU setting, which cannot be added later; what is logged and for how long.
 
 ## Copied libraries
+
+`libarchive` is compiled and not copied, so it has no `original/` and no `CHANGES.md`: its files are used as they are, and the ids in its
+`source.json` hold them. What follows is about a library whose code we change.
 
 `foliate-js` has no releases, so one file of one commit lies in `packages/engines/src/vendor/foliate-js/`. Its `README.md`
 says what each file there is, who may import it, how to change something and how to take a newer commit.

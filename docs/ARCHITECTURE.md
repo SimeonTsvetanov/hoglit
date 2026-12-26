@@ -628,7 +628,7 @@ Versions checked with `npm view` on 2026-12-21; check again at Plan.
 | EPUB | our own reader, over `@zip.js/zip.js` | also works in a worker, where a browser reads no XML; follows no entity (`DECISIONS.md`, W1-13) |
 | Not chosen | `@readium/navigator` 2.19.1 | better governed, but EPUB-side only: needs our own unpacker and gives nothing for MOBI, FB2 or CBZ. Stays the fallback |
 | PDF | `pdfjs-dist` 6.5.438 | Apache-2.0; MuPDF is AGPL |
-| CBR, CB7 | `libarchive.js` 2.0.2 | MIT; last changed January 2024, so test it early |
+| CBR, CB7 | `libarchive` 3.8.11, compiled by us to plain JavaScript | BSD-2; the package `libarchive.js` needs WebAssembly and brings an OpenSSL (`DECISIONS.md`, 0.26) |
 | DOCX | `mammoth` 1.13.1 | BSD-2 |
 | ODT, RTF, SFB, TXT | own small readers | no library chosen yet for RTF |
 | Audio tags and chapters | `music-metadata` 13.6.3 | MIT; both M4B chapter kinds to be tested |

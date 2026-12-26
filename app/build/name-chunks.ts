@@ -66,6 +66,11 @@ export function nameChunk({ moduleIds, facadeModuleId }: UnnamedChunk): string {
   return `assets/${kind}[name]-[hash].js`;
 }
 
+/** Names a worker, for `worker.rolldownOptions.output.entryFileNames`. It brings its own copy of what it shares, so only its first file counts. */
+export function nameWorker({ facadeModuleId }: UnnamedChunk): string {
+  return nameChunk({ moduleIds: [], facadeModuleId });
+}
+
 /**
  * Leaves the scripts of a listener and of the formats after EPUB out of the lists of what is fetched ahead, for `modulePreload.resolveDependencies`. Every
  * reader would load the lists with the first screen, and the service worker fetches the whole part at once anyway. The style

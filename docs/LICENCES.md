@@ -19,6 +19,7 @@ the computer that runs the check are checked; none is listed here.
 | Library | Commit | Licence |
 |---|---|---|
 | foliate-js | 78914aef4466eb960965702401634c2cb348e9b1 | MIT |
+| libarchive | 3.8.11 | BSD-2-Clause |
 
 ## Packages
 

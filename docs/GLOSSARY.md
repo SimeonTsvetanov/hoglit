@@ -37,7 +37,7 @@ One line per name; a name used in several layers has one line that covers them a
 | backup | `engine.backup`, `feature.backup` | everything in one file, and back again: the engine writes and reads the file, the feature decides what goes in and what becomes of it |
 | billing | `platform.billing` | the store purchase: Google Play, App Store later |
 | catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
-| comic | `engine.comic` | opens CBZ and CBT |
+| comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |
 | companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, stars, ages, gifts and finds; the feature shows it, its boat and its room |
 | contracts | `core.contracts` | the types and checks every layer shares: records, events, module manifest |
 | convert | `core.convert` | turns an opened book into EPUB, KEPUB, TXT or Markdown |

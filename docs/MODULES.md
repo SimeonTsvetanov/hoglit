@@ -60,7 +60,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 | `engine.plain` | [built](../packages/engines/src/formats/plain/) | TXT, Markdown, HTML, SFB | `core.contracts`, `engine.books` | — | Plain-text files do not open | 5 |
 | `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | Office documents do not open | 5 |
 | `engine.pdf` | [built](../packages/engines/src/formats/pdf/) | PDF: its pages as they are, and the text in them | `core.contracts`, `engine.books` | — | PDF files do not open | 5 |
-| `engine.comic` | [built](../packages/engines/src/formats/comic/) | CBZ and CBT: pictures in an archive, one for each page | `core.contracts`, `engine.books` | — | Comics do not open | 5 |
+| `engine.comic` | [built](../packages/engines/src/formats/comic/) | CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page | `core.contracts`, `engine.books` | — | Comics do not open | 5 |
 | `engine.audiofile` | [built](../packages/engines/src/formats/audiofile/) | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book | `core.contracts` | — | Audio files do not open | 2 |
 | `engine.pages` | [built](../packages/engines/src/pages/) | Lays out flowing text in pages; themes, fonts, page turns | `core.library`, `core.locator`, `core.text`, `core.pagebreak`, `engine.marks` | — | — | 1 |
 | `engine.fixed` | [built](../packages/engines/src/fixed/) | Shows fixed pages (PDF, comics): zoom, fit, spreads; a second page renderer that the reader shows through the same socket | `core.locator`, `engine.pages` | — | — | 1 |

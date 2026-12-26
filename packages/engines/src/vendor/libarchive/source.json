@@ -1,0 +1,9 @@
+{
+  "name": "libarchive",
+  "version": "3.8.11",
+  "license": "BSD-2-Clause",
+  "originals": {
+    "LICENSE": "9d0bcf81ff613bf5f36d71983b75e20cd0f69213",
+    "unpacker.js": "120d71d3bcaca70cdcf30b033bd3c6164559e64a"
+  }
+}

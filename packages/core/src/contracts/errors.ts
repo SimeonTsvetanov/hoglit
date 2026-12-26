@@ -21,6 +21,8 @@ export const ERROR_CODES = {
   READER_FILE_LOCKED: "core.contracts",
   /** The file of a book asks for a password. */
   READER_FILE_PASSWORD: "core.contracts",
+  /** The archive holds no book, or it is packed in a way that the app does not know. */
+  READER_FILE_NOT_UNPACKED: "core.contracts",
   /** The file of a book, or what is packed in it, is over a limit of its format. */
   READER_FILE_TOO_LARGE: "core.contracts",
   /** The device refuses to store anything. */

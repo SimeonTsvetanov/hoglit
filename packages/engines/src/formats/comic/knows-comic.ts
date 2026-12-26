@@ -4,9 +4,13 @@ import { type Bytes, charactersOf, firstNameInZip } from "@app/core/contracts";
 
 const FIRST_FILE = /\.(?:avif|gif|jpe?g|png|webp)$|(?:^|\/)ComicInfo\.xml$/i;
 
-/** Says whether a file is a comic in a ZIP (CBZ) or in a tar (CBT), whatever its name. */
+/** A RAR (CBR) and a 7z (CB7) say nothing about their files here. No other kind of book lies in one, so each is taken for a comic. */
+const PACKED = ["Rar!\x1a\x07", "7z\xbc\xaf\x27\x1c"];
+
+/** Says whether a file is a comic in a ZIP (CBZ), in a tar (CBT), or in one of the archives that no browser unpacks, whatever its name. */
 export function knowsComic(firstBytes: Bytes): boolean {
   const beginning = charactersOf(firstBytes);
+  if (PACKED.some((mark) => beginning.startsWith(mark))) return true;
   return FIRST_FILE.test(firstNameInZip(beginning)) || FIRST_FILE.test(firstNameInTar(beginning));
 }
 

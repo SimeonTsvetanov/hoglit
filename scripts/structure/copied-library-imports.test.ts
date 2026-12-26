@@ -23,18 +23,17 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   const PAGES = "packages/engines/src/pages";
   const COPY = "packages/engines/src/vendor/foliate-js";
   const ZIP_READER = "@zip.js/zip.js/lib/zip-core-custom.js";
+  const COMIC = "packages/engines/src/formats/comic";
+  const UNPACKER = "packages/engines/src/vendor/libarchive/unpacker.js";
   const HOSTS = [
     { library: `${COPY}/paginator.js`, hosts: [PAGES] },
+    { library: UNPACKER, hosts: [COMIC] },
     { library: ZIP_READER, hosts: [BACKUP, DICTIONARY, SOUNDS, BOOKS] },
   ];
   const SETTINGS = fileURLToPath(new URL("../../structure.config.json", import.meta.url));
   const FOLDERS = [
     ...[BACKUP, DICTIONARY, SOUNDS, BOOKS, PAGES],
-    ...[
-      "packages/engines/src/formats/epub",
-      "packages/engines/src/formats/comic",
-      "packages/engines/src/speech",
-    ],
+    ...["packages/engines/src/formats/epub", COMIC, "packages/engines/src/speech"],
   ];
 
   /** Writes the import as a file in that folder would: a package by its name, a file by its path. */

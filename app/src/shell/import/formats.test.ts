@@ -35,8 +35,6 @@ describe("a format of a later wave", () => {
     ["DOCX", zipOf("[Content_Types].xml", "_rels/.rels", "word/document.xml")],
     ["ODT", `${zipOf("").slice(0, 26)}\x08\0\0\0mimetypeapplication/vnd.oasis.opendocument.text`],
     ["RTF", "{\\rtf1\\ansi"],
-    ["CBR (RAR)", "Rar!\x1a\x07\x01\0"],
-    ["CB7 (7z)", "7z\xbc\xaf\x27\x1c\0\x04"],
   ])("%s has its own sentence, and is not called damaged or unknown: %j", async (format, text) => {
     expect(await refusalOf(text)).toEqual({ code: "FORMAT_LATER", values: { format } });
   });
