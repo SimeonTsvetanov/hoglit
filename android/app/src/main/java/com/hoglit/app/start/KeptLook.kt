@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.annotation.StyleRes
+import androidx.core.content.edit
 import com.hoglit.app.R
 
 /**
@@ -20,7 +21,7 @@ enum class KeptLook(@param:ColorRes val colour: Int, @param:StyleRes val window:
     ;
 
     /** Keeps this one for the next start. */
-    fun keep(context: Context) = placeOf(context).edit().putString(KEY, name).apply()
+    fun keep(context: Context) = placeOf(context).edit { putString(KEY, name) }
 
     /**
      * Gives the window this colour, which is seen beside the page while that has not said its own yet (BarsPlugin.kt). The theme gets it
