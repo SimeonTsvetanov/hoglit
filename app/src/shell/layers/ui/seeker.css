@@ -10,14 +10,15 @@
     }
   }
 
-  /* The picture, and beside it the answer. */
+  /* The picture, and beside it the answer; below it where a narrow window or large letters leave too little room. */
   .seeker-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-2) var(--space-5);
 
     & > :last-child {
-      flex: 1;
+      flex: 1 1 11rem;
       min-inline-size: 0;
     }
   }
