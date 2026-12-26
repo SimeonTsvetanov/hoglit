@@ -31,11 +31,10 @@ function startProbe(environment: Partial<Environment> = {}): Pick<TestServer, "a
 
 /** A database that fails with this error. */
 function brokenDatabase(error: Error): Database {
-  return {
-    prepare: () => {
-      throw error;
-    },
+  const fail = (): never => {
+    throw error;
   };
+  return { prepare: fail, batch: fail };
 }
 
 describe("security headers", () => {
@@ -248,7 +247,10 @@ describe("a failure of the server itself", () => {
     });
 
   it.each([
-    { waitsFor: "the database", environment: { DATABASE: { prepare: () => silent } } },
+    {
+      waitsFor: "the database",
+      environment: { DATABASE: { prepare: () => silent, batch: () => never } },
+    },
     { waitsFor: "the count of requests", environment: { RATE_LIMITER: { limit: () => never } } },
     { waitsFor: "the rest of a body", request: { method: "POST", duplex: "half" as const } },
   ])("gives up when it waits too long for $waitsFor", async ({ environment, request }) => {

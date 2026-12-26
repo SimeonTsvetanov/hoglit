@@ -47,6 +47,10 @@ export const SERVER_ERRORS = {
     status: 413,
     message: "The body is larger than the server reads. Send it in smaller parts.",
   },
+  PROFILE_FULL: {
+    status: 413,
+    message: "This reader has sent more than a profile can hold. Nothing was stored.",
+  },
   BODY_NOT_JSON: {
     status: 415,
     message: "This address reads JSON. Send it with Content-Type: application/json.",

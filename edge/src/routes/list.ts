@@ -3,11 +3,12 @@
 // To add a route: one file in this folder, its line in ROUTES, and a sample in edge/test/support/route-bench.ts.
 // `pnpm new:piece server-route <name>` drafts all three; `pnpm test` then runs the route kit on it.
 //
-// Addresses that change something are in ACTIONS (`action.ts`). The first that changes a reader's own records brings the
-// reader to it, and a promise to the kit: another reader's record stays as it was.
-import type { OpenAction } from "../action.ts";
+// Addresses that do something are in ACTIONS (`action.ts`). Those for readers are tried in
+// edge/test/profile/actions.test.ts: a stranger is refused, and another reader's records stay as they were.
+import type { ServerAction } from "../action.ts";
 import type { ServerRoute } from "../route.ts";
 import { createGoogleKeys } from "../signing-in/google-keys.ts";
+import { createExchangeAction, deleteProfileAction, readProfileAction } from "./profile-actions.ts";
 import { profileRecordRoute } from "./profile-record.ts";
 import { createSignInAction } from "./sign-in.ts";
 import { signOutAction } from "./sign-out.ts";
@@ -18,8 +19,11 @@ const keysOfGoogle = createGoogleKeys({ fetch: (address) => fetch(address), now 
 /** Every address that is read. */
 export const ROUTES: readonly ServerRoute[] = [profileRecordRoute];
 
-/** Every address that changes something. */
-export const ACTIONS: readonly OpenAction[] = [
+/** Every address that does something. */
+export const ACTIONS: readonly ServerAction[] = [
   createSignInAction({ keysOfGoogle, now }),
   signOutAction,
+  createExchangeAction(now),
+  readProfileAction,
+  deleteProfileAction,
 ];

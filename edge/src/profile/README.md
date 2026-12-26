@@ -1,34 +1,38 @@
 # edge.profile
 
 ## What it is for
-Keeps what the server holds for a signed-in reader, under a scrambled account number. So far it can only find one
-record: nothing writes to the database before wave 6 and the legal review (`docs/SPEC.md` §8). Its route is
-`edge/src/routes/profile-record.ts`; the guards before every route are in `edge/src/create-server.ts`.
+Keeps what the server holds for a signed-in reader, under a scrambled account number, and lets the reader's phones catch
+up with each other. It joins nothing: a phone does that, by the rules of the app. Its addresses are in
+`edge/src/routes/profile-actions.ts` and `profile-record.ts`; the guards before them in `edge/src/create-server.ts`.
 
 ## Its door
 `index.ts`, for the files in `edge/src/routes`.
 - `findRecord(database, reader, key)`: a reader's own record as the JSON text that was stored, or `undefined`.
+- `exchange`: takes what is new on a phone and gives what came after the last change it has seen. `Exchange`, `Exchanged`,
+  `SentRecord`: what goes there and back. `RECORDS_IN_ANSWER`, `MOST_BYTES_SENT`: its limits.
+- `readPart` and `ProfilePart`: everything we hold, part by part, for "My data". `deleteProfile`: all of it gone.
 - `RecordKey`: the kind and the id of a record. `edgeProfile`: the manifest.
 
 ## Hears and sends
 Nothing: the event bus does not reach the server.
 
 ## Data it owns
-The table `profile_record` (`edge/migrations/`): account, kind, id and the record as the app sent it. Never a real name,
-an email, a password or a book file (P12).
+The tables `profile_record` (account, kind, id, the record, the number of its last change; `null` for one that was deleted)
+and `profile_sent`, in `edge/migrations/`. Only the kinds in `kept-kinds.ts` get in. Never a real name, an email, a
+password or a book file (P12).
 
 ## Switches
 Free. Build: without its line in `edge/src/routes/list.ts` the server has no such address. The reader then notices that
 nothing new is saved on the server; every phone keeps its own copy and sends it later.
 
 ## How to extend it
+**To keep another kind,** add it to `kept-kinds.ts`, and to what the app sends.
+
 **To add a query,** add a function to `records.ts` that takes the `Reader` and names the account in its SQL. Values go
 through `bind`; SQL built from values does not compile.
-
-**To add a route** (the socket `ServerRoute`), follow the recipe at the top of `edge/src/routes/list.ts`.
 
 **To change the table,** add the next numbered file to `edge/migrations`. A released one is never edited.
 
 ## How to remove it
-Delete this folder, `edge/src/routes/profile-record.ts` with its line in `ROUTES`, and `edge/test/profile` with the sample
+Delete this folder, both files of `edge/src/routes` named above with their lines in `list.ts`, and `edge/test/profile` with the sample
 in `edge/test/support/route-bench.ts`. A new migration drops the table. No other test knows this module.

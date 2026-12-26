@@ -1,0 +1,237 @@
+// The addresses of the profile as the phones of two readers use them.
+import { describe, expect, it } from "vitest";
+import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
+import { REWARD } from "@app/core/rewards";
+import { SESSION } from "@app/core/sessions";
+import {
+  type Exchanged,
+  MOST_BYTES_SENT,
+  type ProfilePart,
+  RECORDS_IN_ANSWER,
+  type SentRecord,
+} from "../../src/profile/index.ts";
+import {
+  readRefusal,
+  signedInAs,
+  startTestServer,
+  type TestServer,
+} from "../support/test-server.ts";
+
+const HOUR = 60 * 60 * 1000;
+
+/** The name of the hedgehog, as a phone sends it. */
+const named = (name: string): SentRecord => ({
+  kind: COMPANION_NAME.name,
+  id: COMPANION_NAME_ID,
+  record: { id: COMPANION_NAME_ID, version: COMPANION_NAME.version, name },
+});
+
+const reward = (id: string): SentRecord => ({
+  kind: REWARD.name,
+  id,
+  record: { id, version: REWARD.version, isSeen: true },
+});
+
+/** An hour of reading that ended just now, except for what is changed. */
+function session(changes: Readonly<Record<string, unknown>> = {}): SentRecord {
+  const now = Date.now();
+  const around = { before: "", after: "" };
+  const place = { chapter: 0, charactersBefore: 0, countingRule: 1, around, progress: 0 };
+  const record = {
+    id: "s1",
+    version: SESSION.version,
+    editionId: "e1",
+    mode: "read",
+    startedAt: now - HOUR,
+    endedAt: now,
+    day: "2027-01-01",
+    timeZone: "Europe/Sofia",
+    utcOffsetMinutes: 120,
+    activeSeconds: 3600,
+    idleSeconds: 0,
+    from: place,
+    to: place,
+    words: 9000,
+    wordSeconds: 3600,
+    audioSeconds: 0,
+    playbackSpeed: null,
+    appVersion: "0.36",
+    ...changes,
+  };
+  return { kind: SESSION.name, id: "s1", record };
+}
+
+interface Phone {
+  readonly post: (address: string, body: unknown) => Promise<Response>;
+  /** Exchanges and expects that it works. */
+  readonly exchange: (since: number, records?: readonly SentRecord[]) => Promise<Exchanged>;
+  readonly readAll: () => Promise<readonly SentRecord[]>;
+}
+
+function phoneOf(account: string, { ask }: TestServer): Phone {
+  const headers = { ...signedInAs(account), "Content-Type": "application/json" };
+  const post: Phone["post"] = (address, body) =>
+    ask(address, { method: "POST", headers, body: JSON.stringify(body) });
+  return {
+    post,
+    exchange: async (since, records = []) => {
+      const answer = await post("/v1/profile/exchange", { since, records });
+      expect(answer.status).toBe(200);
+      return (await answer.json()) as Exchanged; // because the test compares what is in it
+    },
+    readAll: async () => {
+      const all: SentRecord[] = [];
+      for (let from: number | undefined = 0; from !== undefined;) {
+        const part = (await (await post("/v1/profile/read", { from })).json()) as ProfilePart; // as above
+        all.push(...part.records);
+        from = part.next;
+      }
+      return all;
+    },
+  };
+}
+
+describe("two phones of one reader", () => {
+  it("get what the other has sent, once, and never their own back", async () => {
+    const server = startTestServer();
+    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
+    const anHour = session();
+    const sent = await poco.exchange(0, [named("Бодли"), anHour]);
+    expect(sent).toEqual({ records: [], upTo: 2, hasMore: false, refused: [] });
+    const got = await tablet.exchange(0);
+    expect(got.records).toEqual([named("Бодли"), anHour]);
+    expect(await tablet.exchange(got.upTo)).toMatchObject({ records: [], upTo: 2 });
+  });
+
+  it("cannot undo each other unseen: the later one gets the newer record and sends anew", async () => {
+    const server = startTestServer();
+    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
+    await poco.exchange(0, [named("Бодли")]);
+    const late = await tablet.exchange(0, [named("Quill"), reward("r1")]);
+    expect(late.records).toEqual([named("Бодли")]);
+    expect(await tablet.readAll()).toEqual([named("Бодли"), reward("r1")]);
+    await tablet.exchange(late.upTo, [named("Quill")]);
+    expect(await poco.exchange(1)).toMatchObject({ records: [reward("r1"), named("Quill")] });
+  });
+
+  it("tell each other what was deleted", async () => {
+    const server = startTestServer();
+    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
+    const { upTo } = await poco.exchange(0, [session()]);
+    const gone = { kind: SESSION.name, id: "s1", record: null };
+    await poco.exchange(upTo, [gone]);
+    expect((await tablet.exchange(0)).records).toEqual([gone]);
+    expect(await tablet.readAll()).toEqual([]);
+  });
+
+  it("get a long list in parts, in the order in which it grew", async () => {
+    const server = startTestServer();
+    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
+    const rewards = Array.from({ length: RECORDS_IN_ANSWER + 1 }, (_, index) =>
+      reward(`r${String(index)}`),
+    );
+    const { upTo } = await poco.exchange(0, rewards);
+    expect(upTo).toBe(rewards.length);
+    const first = await tablet.exchange(0, [named("Quill")]);
+    expect(first).toMatchObject({ upTo: RECORDS_IN_ANSWER, hasMore: true });
+    const second = await tablet.exchange(first.upTo);
+    expect(second.hasMore).toBe(false);
+    expect([...first.records, ...second.records]).toEqual([...rewards, named("Quill")]);
+    expect(await tablet.readAll()).toHaveLength(rewards.length + 1);
+  });
+});
+
+describe("another reader", () => {
+  it("neither sees nor changes nor deletes a record", async () => {
+    const server = startTestServer();
+    const [ana, boris] = [phoneOf("ana", server), phoneOf("boris", server)];
+    await ana.exchange(0, [named("Бодли")]);
+    expect((await boris.exchange(0, [named("Quill")])).records).toEqual([]);
+    expect(await boris.readAll()).toEqual([named("Quill")]);
+    await boris.post("/v1/profile/delete", { confirm: "delete my profile" });
+    expect(await ana.readAll()).toEqual([named("Бодли")]);
+    expect(await boris.readAll()).toEqual([]);
+  });
+
+  it.each(["exchange", "read", "delete"])(
+    "who is not signed in gets nothing from %s, whatever is sent",
+    async (what) => {
+      const { ask } = startTestServer();
+      for (const body of ["{}", "no JSON"]) {
+        const answer = await ask(`/v1/profile/${what}`, { method: "POST", body });
+        expect(answer.status).toBe(401);
+      }
+    },
+  );
+});
+
+describe("a record that the server does not keep", () => {
+  const { record } = named("Бодли");
+
+  it.each([
+    { what: "a kind nobody has approved", sent: { kind: "note", id: "n1", record: {} } },
+    { what: "the file of a book", sent: { kind: "file", id: "f1", record: {} } },
+    { what: "a damaged one", sent: { ...named("Бодли"), record: { ...Object(record), name: 5 } } },
+    { what: "one under another id", sent: { ...named("Бодли"), id: "other" } },
+    { what: "no record at all", sent: { ...named("Бодли"), record: "text" } },
+    { what: "a day in the future", sent: session({ endedAt: Date.now() + 25 * HOUR }) },
+    { what: "more than a day in one session", sent: session({ activeSeconds: 86_401 }) },
+    { what: "a session that ends before it begins", sent: session({ endedAt: 1 }) },
+  ])("is $what, and it says so", async ({ sent }) => {
+    const ana = phoneOf("ana", startTestServer());
+    const { refused, upTo } = await ana.exchange(0, [sent]);
+    expect(refused).toEqual([{ kind: sent.kind, id: sent.id }]);
+    expect(upTo).toBe(0);
+    expect(await ana.readAll()).toEqual([]);
+  });
+
+  it("does not stop the others", async () => {
+    const ana = phoneOf("ana", startTestServer());
+    await ana.exchange(0, [{ kind: "note", id: "n1", record: {} }, named("Бодли")]);
+    expect(await ana.readAll()).toEqual([named("Бодли")]);
+  });
+});
+
+it("keeps a record of a newer app, with everything it does not know", async () => {
+  const ana = phoneOf("ana", startTestServer());
+  const newer = {
+    ...named("Бодли"),
+    record: { id: COMPANION_NAME_ID, version: COMPANION_NAME.version + 1, names: ["a"] },
+  };
+  await ana.exchange(0, [newer]);
+  expect(await ana.readAll()).toEqual([newer]);
+});
+
+it("takes nothing more from a reader who has sent more than anybody can read", async () => {
+  const server = startTestServer();
+  const ana = phoneOf("ana", server);
+  await ana.exchange(0, [named("Бодли")]);
+  server.database.run("UPDATE profile_sent SET bytes = ?", MOST_BYTES_SENT + 1);
+  const answer = await ana.post("/v1/profile/exchange", { since: 1, records: [named("Quill")] });
+  expect(answer.status).toBe(413);
+  expect(await readRefusal(answer)).toMatchObject({ code: "PROFILE_FULL" });
+  expect(await ana.readAll()).toEqual([named("Бодли")]);
+});
+
+it.each([
+  { address: "exchange", body: {} },
+  { address: "exchange", body: { since: -1, records: [] } },
+  { address: "exchange", body: { since: 1.5, records: [] } },
+  { address: "exchange", body: { since: 0, records: [{ kind: "reward", id: "" }] } },
+  { address: "read", body: { from: "0" } },
+  { address: "delete", body: {} },
+  { address: "delete", body: { confirm: true } },
+])("refuses $body at $address", async ({ address, body }) => {
+  const answer = await phoneOf("ana", startTestServer()).post(`/v1/profile/${address}`, body);
+  expect(answer.status).toBe(400);
+  expect(await readRefusal(answer)).toMatchObject({ code: "BODY_INVALID" });
+});
+
+it("finds the changes of a reader by their number and reads nobody else's on the way", () => {
+  const { database } = startTestServer();
+  const plan = database.run(
+    "EXPLAIN QUERY PLAN SELECT kind FROM profile_record WHERE account = 'ana' AND change > 5 ORDER BY change",
+  );
+  expect(JSON.stringify(plan)).toMatch(/profile_record_by_change \(account=\? AND change>\?\)/);
+  expect(plan).toHaveLength(1);
+});

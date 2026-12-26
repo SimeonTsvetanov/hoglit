@@ -7,7 +7,7 @@ import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 import { timeout } from "hono/timeout";
 import { expandIPv6 } from "hono/utils/ipaddr";
-import type { OpenAction } from "./action.ts";
+import type { ServerAction } from "./action.ts";
 import { allowedOrigins, type Environment } from "./environment.ts";
 import { MAX_ANSWER_MILLISECONDS, MAX_BODY_BYTES, RATE_PERIOD_SECONDS } from "./limits.ts";
 import type { RouteAnswer, ServerRoute } from "./route.ts";
@@ -24,7 +24,7 @@ export interface ServerParts {
   /** What is read. */
   readonly routes: readonly ServerRoute[];
   /** What changes something. */
-  readonly actions: readonly OpenAction[];
+  readonly actions: readonly ServerAction[];
 }
 
 /** The server as Cloudflare calls it. */
@@ -58,7 +58,7 @@ export function createServer({ signIn, routes, actions }: ServerParts): Server {
     }),
   );
   for (const route of routes) mount(server, route, signIn);
-  for (const action of actions) mountAction(server, action);
+  for (const action of actions) mountAction(server, action, signIn);
   server.notFound((c) => refuse(c, "ADDRESS_UNKNOWN"));
   server.onError((error, c) => {
     console.error(`Request ${c.get("requestId")} failed.`, error);
@@ -139,22 +139,35 @@ function mount(server: Hono<ServerEnv>, route: ServerRoute, signIn: SignInCheck)
   server.all(route.path, (c) => refuseMethod(c, "GET, HEAD"));
 }
 
+/** Puts an action at its address. Who has to be signed in for it is asked before the server reads what was sent. */
+function mountAction(server: Hono<ServerEnv>, action: ServerAction, signIn: SignInCheck): void {
+  const { path } = action;
+  server.post(path, async (c) => {
+    if (action.isFor === "anyone") {
+      return withJson(c, (body) => action.answer({ body, environment: c.env }));
+    }
+    const reader = await signIn.readerOf(c.req.raw, c.env);
+    if (reader === undefined) return refuse(c, "SIGN_IN_REQUIRED");
+    return withJson(c, (body) => action.answer({ reader, body, environment: c.env }));
+  });
+  server.all(path, (c) => refuseMethod(c, "POST"));
+}
+
 /**
- * Puts an action at its address.
+ * Reads the JSON of a request and answers it.
  *
  * Only JSON that is named as such is read. A browser asks us before it sends that from another page, so no other site can
  * make a reader's browser send it.
  */
-function mountAction(server: Hono<ServerEnv>, { path, answer }: OpenAction): void {
-  server.post(path, async (c) => {
-    if (!/^application\/json\b/i.test(c.req.header("Content-Type") ?? "")) {
-      return refuse(c, "BODY_NOT_JSON");
-    }
-    // What is not JSON at all is refused like JSON of the wrong form.
-    const body: unknown = await c.req.json().catch(() => undefined);
-    return send(c, await answer({ body, environment: c.env }));
-  });
-  server.all(path, (c) => refuseMethod(c, "POST"));
+async function withJson(
+  c: Context<ServerEnv>,
+  answer: (body: unknown) => Promise<RouteAnswer>,
+): Promise<Response> {
+  if (!/^application\/json\b/i.test(c.req.header("Content-Type") ?? "")) {
+    return refuse(c, "BODY_NOT_JSON");
+  }
+  // What is not JSON at all is refused like JSON of the wrong form.
+  return send(c, await answer(await c.req.json().catch(() => undefined)));
 }
 
 function send(c: Context<ServerEnv>, answer: RouteAnswer): Response {

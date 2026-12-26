@@ -1,5 +1,5 @@
 // A server for tests: the real one, with a test sign-in, a real SQLite and a limiter that counts in memory.
-import type { OpenAction } from "../../src/action.ts";
+import type { ServerAction } from "../../src/action.ts";
 import { createServer } from "../../src/create-server.ts";
 import type { Environment, RateLimiter } from "../../src/environment.ts";
 import type { ServerRoute } from "../../src/route.ts";
@@ -48,7 +48,7 @@ export function createTestEnvironment(
 /** What a test may choose. The rest is as it ships. */
 interface TestServerOptions {
   readonly routes?: readonly ServerRoute[];
-  readonly actions?: readonly OpenAction[];
+  readonly actions?: readonly ServerAction[];
   /** How a reader is recognised. Without it the header of the tests is believed. */
   readonly signIn?: SignInCheck;
   readonly environment?: Partial<Environment>;

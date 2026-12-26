@@ -183,6 +183,6 @@ export const MODULES = [
 
   // ── Edge ──────────────────────────────────────────────────────────────────
   m('edge.licence', 'Checks a store purchase and links it to a hashed Google account', ['core.contracts', 'core.entitlements'], { wave: 6, off: 'Pro works only on the phone that bought it' }),
-  m('edge.profile', 'Keeps each profile under a scrambled account number; grants special items; refuses impossible data', ['core.contracts', 'core.companion', 'core.items', 'core.sync', 'core.entitlements'], { wave: 6, off: 'Nothing new is saved on the server; every phone keeps its own copy and sends it later' }),
+  m('edge.profile', 'Keeps each profile under a scrambled account number; grants special items; refuses impossible data', ['core.contracts', 'core.companion', 'core.items', 'core.library', 'core.rewards', 'core.sessions', 'core.sync', 'core.entitlements'], { wave: 6, off: 'Nothing new is saved on the server; every phone keeps its own copy and sends it later' }),
   m('edge.relay', 'Fetches for the website from approved free catalogues that refuse browsers', ['core.contracts'], { wave: 5, off: 'Those catalogues open in the browser instead' }),
 ];

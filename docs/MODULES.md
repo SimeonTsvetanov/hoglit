@@ -136,5 +136,5 @@ One small Cloudflare Worker with one database. Never stores book files, names, e
 | Module | State | What it does | Uses | Switched off | Wave |
 |---|---|---|---|---|---|
 | `edge.licence` | planned | Checks a store purchase and links it to a hashed Google account | `core.contracts`, `core.entitlements` | Pro works only on the phone that bought it | 6 |
-| `edge.profile` | [built](../edge/src/profile/) | Keeps each profile under a scrambled account number; grants special items; refuses impossible data | `core.contracts`, `core.companion`, `core.items`, `core.sync`, `core.entitlements` | Nothing new is saved on the server; every phone keeps its own copy and sends it later | 6 |
+| `edge.profile` | [built](../edge/src/profile/) | Keeps each profile under a scrambled account number; grants special items; refuses impossible data | `core.contracts`, `core.companion`, `core.items`, `core.library`, `core.rewards`, `core.sessions`, `core.sync`, `core.entitlements` | Nothing new is saved on the server; every phone keeps its own copy and sends it later | 6 |
 | `edge.relay` | planned | Fetches for the website from approved free catalogues that refuse browsers | `core.contracts` | Those catalogues open in the browser instead | 5 |

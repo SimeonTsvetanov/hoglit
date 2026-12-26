@@ -38,4 +38,12 @@ export interface Query {
  */
 export interface Database {
   readonly prepare: <Sql extends string>(sql: WrittenOut<Sql>) => Query;
+  /**
+   * Runs statements one after the other as one step: all of them or none, and nothing of another request between them.
+   *
+   * @returns the rows of each, in the same order. They come from outside: check them with a schema.
+   */
+  readonly batch: (
+    queries: readonly Query[],
+  ) => Promise<readonly { readonly results: readonly unknown[] }[]>;
 }

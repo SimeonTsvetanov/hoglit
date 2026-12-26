@@ -28,12 +28,37 @@ export function openTestDatabase(): TestDatabase {
   for (const name of migrationNames()) sqlite.exec(readFileSync(new URL(name, MIGRATIONS), "utf8"));
   return {
     prepare: (sql) => describeQuery(sqlite, sql, []),
+    batch: (queries) => {
+      sqlite.exec("BEGIN");
+      try {
+        const answers = queries.map((query) => ({ results: rowsOf(query) }));
+        sqlite.exec("COMMIT");
+        return Promise.resolve(answers);
+      } catch (error) {
+        sqlite.exec("ROLLBACK");
+        throw error;
+      }
+    },
     run: (sql, ...values) => sqlite.prepare(sql).all(...values),
   };
 }
 
-function describeQuery(sqlite: DatabaseSync, sql: string, values: readonly BoundValue[]): Query {
+/** A query that can also give all its rows, which only `batch` asks for. */
+interface TestQuery extends Query {
+  readonly all: () => readonly unknown[];
+}
+
+function rowsOf(query: Query): readonly unknown[] {
+  return (query as TestQuery).all(); // because `prepare` above makes every query that gets here
+}
+
+function describeQuery(
+  sqlite: DatabaseSync,
+  sql: string,
+  values: readonly BoundValue[],
+): TestQuery {
   return {
+    all: () => sqlite.prepare(sql).all(...values),
     bind: (...given) => describeQuery(sqlite, sql, given),
     first: () => Promise.resolve(sqlite.prepare(sql).get(...values) ?? null),
     run: () => Promise.resolve(sqlite.prepare(sql).run(...values)),

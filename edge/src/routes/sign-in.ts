@@ -1,6 +1,6 @@
 // POST /v1/sign-in — takes Google's proof of who somebody is and gives a session for this phone.
 import * as z from "zod/mini";
-import { defineOpenAction, type OpenAction } from "../action.ts";
+import { defineOpenAction, type ServerAction } from "../action.ts";
 import { signInSettings } from "../environment.ts";
 import { scrambledWith } from "../signing-in/bytes.ts";
 import type { KeySource } from "../signing-in/google-keys.ts";
@@ -29,7 +29,7 @@ interface SignInTools {
  * The number of the Google account is scrambled in the same step and forgotten: it is neither stored nor logged, nor
  * given back to the app. "google:" stands before it, so that an account at Apple with the same number is another reader.
  */
-export function createSignInAction({ keysOfGoogle, now }: SignInTools): OpenAction {
+export function createSignInAction({ keysOfGoogle, now }: SignInTools): ServerAction {
   return defineOpenAction({
     path: "/v1/sign-in",
     body,

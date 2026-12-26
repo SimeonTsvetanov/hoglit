@@ -119,6 +119,8 @@ describe("findRecord", () => {
       first: () => Promise.resolve({ record: 5 }),
       run: () => Promise.resolve(),
     };
-    await expect(findRecord({ prepare: () => strange }, reader, key)).rejects.toThrow("record");
+    await expect(
+      findRecord({ ...openTestDatabase(), prepare: () => strange }, reader, key),
+    ).rejects.toThrow("record");
   });
 });
