@@ -24,8 +24,7 @@ class StartPlugin : Plugin() {
     private var onPage: Float? = null
 
     override fun load() {
-        // Seen beside the page while that has not said its colour yet (BarsPlugin.kt).
-        KeptLook.last(context)?.let { activity.window.decorView.setBackgroundColor(context.getColor(it.colour)) }
+        KeptLook.last(context)?.paint(activity)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) holdCover()
     }
 
