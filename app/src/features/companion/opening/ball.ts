@@ -8,7 +8,7 @@ export type Box = Pick<FlightTarget, "left" | "top" | "width" | "height">;
 /** The sheet of every drawing of the hedgehog, and the middle of the ball on it. */
 const SHEET = { width: 304, height: 376 } as const;
 /** The middle of the ball by the height of the sheet, as in opening.css. */
-const MIDDLE = 222 / SHEET.height;
+export const BALL_MIDDLE = 222 / SHEET.height;
 /** By how much its sheet is lower than the square in which the hedgehog stands beside the book. */
 const SIZE = 0.94;
 /** Where the hedgehog beside the book and its other drawings touch the ground, by their own heights. */
@@ -66,7 +66,9 @@ export function wayHome(
   const x = isInSight
     ? home.left + home.width / 2 - ball.left - ball.width / 2
     : windowWidth - ball.left + ball.width;
-  const y = isInSight ? home.top + home.height * MIDDLE - ball.top - ball.height * MIDDLE : 0;
+  const y = isInSight
+    ? home.top + home.height * BALL_MIDDLE - ball.top - ball.height * BALL_MIDDLE
+    : 0;
   // As a thing that is thrown: it rises over its boat, and falls into it.
   const falls = Math.max(0, y) + (isInSight ? heightOver(ball, home) : ball.height * 0.12);
   return thrownTo({ x, y, size }, falls).map(({ part, ...step }) => ({
@@ -78,6 +80,6 @@ export function wayHome(
 /** Returns how high over its boat the ball may rise. The boat is far up, and above the window nobody would see the ball. */
 function heightOver(ball: Box, home: Box): number {
   const radius = ((ball.width + home.width) / 4) * 0.9;
-  const room = home.top + home.height * MIDDLE - radius;
+  const room = home.top + home.height * BALL_MIDDLE - radius;
   return Math.min(ball.height * 0.4, Math.max(LEAST_FALL, room));
 }

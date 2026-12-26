@@ -95,7 +95,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "bringing",
       files:
-        /^\/assets\/(bringing|book-flights|seeker|lens|feast-scene|parachute|present|sparks|hedgehog-curled|bodli-(young|eyes|face)|faces|things)-/,
+        /^\/assets\/(bringing|book-flights|seeker|lens|feast-scene|parachute|present|sparks|bodli-(young|eyes|face)|faces|things)-/,
       isForEverybody: true,
     },
   },

@@ -11,6 +11,7 @@ import {
   openFirstScreen,
 } from "./shell/layers/index.ts";
 import { startLook } from "./shell/look/index.ts";
+import { endStartInTime } from "./shell/motion/index.ts";
 import { readSides } from "./shell/panes/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
@@ -73,6 +74,7 @@ export async function showApp(
   // Before the first drawing, because a screen may open a book at once. What a killed app left open is closed later.
   void startRecorder(registry.contextOf("shell.recorder"), { appVersion: APP_VERSION, tellReader });
   draw(known);
+  endStartInTime();
   // After the first drawing, because nobody has to wait for it: it reads the storage, and a whole book if one was left.
   const context = registry.contextOf("shell.import");
   // One after the other: both write onto the shelf.

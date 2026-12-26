@@ -1,6 +1,7 @@
 package com.hoglit.app
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.addCallback
@@ -13,6 +14,7 @@ import com.hoglit.app.files.FolderPlugin
 import com.hoglit.app.files.SavePlugin
 import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.sound.MediaPlugin
+import com.hoglit.app.start.StartPlugin
 import com.hoglit.app.voice.VoicePlugin
 import org.json.JSONObject
 
@@ -35,11 +37,14 @@ class MainActivity : BridgeActivity() {
                 KeysPlugin::class.java,
                 MediaPlugin::class.java,
                 SavePlugin::class.java,
+                StartPlugin::class.java,
                 VoicePlugin::class.java,
             ),
         )
         super.onCreate(savedInstanceState)
         enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
+        // Or Android lays a veil under its three buttons, in the colour with which the app began and not in that of the page.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         letBackLeaveTheScreen()
     }
 

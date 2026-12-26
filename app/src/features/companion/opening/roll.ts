@@ -4,7 +4,7 @@ import { move } from "./pieces.ts";
 import type { Table } from "./set-table.ts";
 
 /** How long it takes to roll itself up or to unroll, in milliseconds. */
-const CURL_MS = 130;
+export const CURL_MS = 130;
 /** How long it takes to bounce home, in milliseconds. */
 export const HOME_MS = 560;
 
@@ -37,6 +37,21 @@ export function rollUp({ element }: Ball, figure: HTMLElement, until: number): v
   element.animate(
     { opacity: [0, 1], scale: ["0.86 1.1", "1.1 0.9"] },
     { delay, duration: CURL_MS, fill: "both", easing: "ease-out" },
+  );
+}
+
+/** Lets the hedgehog come out of a ball that lies where it will stand, wherever that has just rolled to. */
+export function unroll(ball: HTMLElement, figure: HTMLElement): void {
+  ball.animate(
+    [
+      { opacity: 1, offset: 0.5 },
+      { opacity: 0, transform: "none", scale: "0.9 1.15" },
+    ],
+    { duration: CURL_MS, fill: "forwards" },
+  );
+  figure.animate(
+    { opacity: [0, 1], scale: ["0.72", "1.06", "1"] },
+    { duration: 2 * CURL_MS, easing: "ease-out" },
   );
 }
 

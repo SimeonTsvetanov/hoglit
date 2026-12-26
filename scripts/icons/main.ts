@@ -1,14 +1,19 @@
-// `pnpm icons:write` draws the PNG files of the app's icon from app/public/icon.svg, also the one of the Android app. Run it
-// after a change to that file.
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// `pnpm icons:write` draws the PNG files of the app's icon from app/public/icon.svg, also the one of the Android app, and what that
+// shows while it starts. Run it after a change to that file or to the rolled-up hedgehog.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import playwright from "../../playwright.config.ts";
 import { ANDROID_LAYER, type Icon, ICONS } from "./icons.ts";
+import { readGradients, readShapes } from "./browser/read-shapes.ts";
+import { START_FILE, writeStart } from "./write-start.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PUBLIC = join(ROOT, "app/public");
+
+/** The hedgehog with which the app begins. */
+const CURLED = "app/src/features/companion/pictures/hedgehog-curled.svg";
 
 /** The width of the sheet of the drawing. */
 const SHEET = 512;
@@ -46,7 +51,21 @@ async function draw(path: string, icon: Drawn): Promise<void> {
 
 for (const icon of ICONS) await draw(join(PUBLIC, "icons", icon.file), icon);
 await draw(join(ROOT, ANDROID_LAYER.file), ANDROID_LAYER);
+
+/** Reads the rolled-up hedgehog in the browser, and writes it as a drawing of Android. */
+async function writeStartOfAndroid(): Promise<void> {
+  const page = await browser.newPage();
+  await page.setContent(readFileSync(join(ROOT, CURLED), "utf8"));
+  const path = join(ROOT, START_FILE);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(
+    path,
+    writeStart(await page.evaluate(readShapes), await page.evaluate(readGradients)),
+  );
+}
+
+await writeStartOfAndroid();
 await browser.close();
 process.stdout.write(
-  `icons: wrote ${[...ICONS, ANDROID_LAYER].map(({ file }) => file).join(", ")}\n`,
+  `icons: wrote ${[...ICONS, ANDROID_LAYER, { file: START_FILE }].map(({ file }) => file).join(", ")}\n`,
 );

@@ -1,6 +1,7 @@
 // Draws the open screens on the pages of the window.
 import type { Failure, ModuleContext } from "@app/core/contracts";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { endStart } from "../../motion/index.ts";
 import { type Pages, useIsSwapped, usePages } from "../../panes/index.ts";
 import { type AppModule, useRunningModules } from "../../registry/index.ts";
 import { useOpenScreens } from "../address.ts";
@@ -82,12 +83,21 @@ interface LayersProps {
   readonly newVersion: NewVersion;
 }
 
+/** Uncovers any other screen than a home screen as soon as it is drawn: nobody greets the reader there. */
+function useUncovered(open: readonly OpenScreen[]): void {
+  const isAway = open.some(({ name }) => !HOME_SCREENS.includes(name));
+  useEffect(() => {
+    if (isAway) endStart();
+  }, [isAway]);
+}
+
 /** Draws the home screens, what is open over them, and above all of it what the reader has to be told. */
 export function Layers({ context, failures, newVersion }: LayersProps): ReactNode {
   const { pages, hasHinge, isDivided } = usePages(context.contextOf("shell.panes"));
   const isSwapped = useIsSwapped();
   const running = useRunningModules();
   const open = useOpenScreens();
+  useUncovered(open.screens);
   const hasLeftHome = isDivided && pages.length === 2;
   const shown = layOutScreens(
     listDrawn(open.screens, running, hasLeftHome),

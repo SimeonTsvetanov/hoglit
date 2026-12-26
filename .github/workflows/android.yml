@@ -11,6 +11,7 @@ on:
         android/**,
         app/src/main.android.ts,
         app/src/android-bars.ts,
+        app/src/android-start.ts,
         tests/e2e/android/**,
         .github/workflows/android.yml,
       ]
@@ -91,7 +92,7 @@ jobs:
           pip install --quiet pillow
           shopt -s nullglob
           for picture in test-results/android/hoglit/*.png; do
-            python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((400, 900)); i.save("small.jpg", quality=70)' "$picture"
+            python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((240, 540) if "-start-" in sys.argv[1] else (400, 900)); i.save("small.jpg", quality=70)' "$picture"
             echo "picture $(basename "$picture") $(base64 -w0 small.jpg)"
           done
       # Hands the file to the next job, which runs no code of ours and alone may write.

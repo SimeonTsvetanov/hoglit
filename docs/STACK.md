@@ -970,6 +970,13 @@ Read on 2026-12-24 in the npm packages of Capacitor 9.2.0 and in its guide "Upda
 `android/app/build.gradle.kts` are the ones Capacitor names: move them together with it. Dependabot does not look there. What the
 job does and where the file lies: `android/README.md`. It is not part of the rule on `main`, because it does not run for every push.
 
+**What Android shows at the start** (read on developer.android.com on 2026-12-26: [launch screens](https://developer.android.com/develop/ui/views/launch/splash-screen),
+[SplashScreen](https://developer.android.com/reference/android/window/SplashScreen)). From Android 12 on it cannot be switched off, only given
+another picture: an `AnimatedVectorDrawable` on a sheet of 288 dp, seen in a circle of 192 dp, on one colour. Android takes it away when the
+window has drawn something, which a web view does long before its page. `setOnExitAnimationListener` hands it over instead (`StartPlugin.kt`).
+`setSplashScreenTheme` chooses the colour of the next start, by the name of a style, so `Start.Glass` and `Start.Dusk` keep their names.
+Before Android 12 there is only the colour. An installed web app has the screen of Chrome, made of the manifest; nobody can change that.
+
 ### The rule on `main`
 
 A red check blocks merging only with this rule, which is a setting on GitHub and not a file. **Not set yet.**

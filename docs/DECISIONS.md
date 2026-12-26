@@ -2270,3 +2270,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   choices in it: (1) what comes from another device is shown when the app begins anew, after a tap or when the profile is left, because the
   screens have read what was there before; (2) somebody who turns 16 this year waits until the next, because only the year is asked;
   (3) a new event `history.deleted` lets the server lose the history a few seconds after the device.
+- 2026-12-26 · The app begins with the rolled-up hedgehog, and no icon is seen. · Moni had asked for a movement at the opening and got one
+  after the icon and after the shelf. Now `app/index.html` itself has the ball, on the colour of the look, before any script; Android shows the
+  same ball, rocking, in place of its icon and goes over to the page without a gap. Three choices in it: (1) it is always the young ball without
+  clothes, because nothing is read from the storage yet; the hedgehog that comes out of it has its age and its clothes; (2) it covers the
+  shelf for two seconds at the most after that is drawn, a touch ends it, and less motion or another first screen ends it at once; (3) Android
+  begins in the colour of the last start, so the first one after sunset may still have that of the day for a moment.

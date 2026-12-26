@@ -10,7 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { useIsTop } from "../../../shell/layers/index.ts";
 import { isStill } from "../../../shell/look/index.ts";
-import { isCoverOnWay } from "../../../shell/motion/index.ts";
+import { endStart, isCoverOnWay, type StartScene, takeStart } from "../../../shell/motion/index.ts";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
 import { findAtHome } from "../opening/at-home.ts";
 import { SHEET_SIZE } from "../opening/poses.ts";
@@ -32,17 +32,24 @@ interface GreeterProps extends FigureProps {
 export function Greeter({ onChange, ...figure }: GreeterProps): ReactNode {
   const isTop = useIsTop();
   const [isShown, setIsShown] = useState(false);
+  const [start, setStart] = useState<StartScene>();
   const change = (next: boolean): void => {
     setIsShown(next);
     onChange(next);
   };
   const begin = useEffectEvent(() => {
-    if (isTop && !isStill() && !isCoverOnWay()) change(true);
+    if (!isTop || isStill() || isCoverOnWay()) {
+      endStart();
+      return;
+    }
+    setStart(takeStart());
+    change(true);
   });
   useEffect(() => whenOpened(begin), []);
   if (!isShown) return null;
   return createPortal(
     <Greeting
+      start={start}
       onEnd={() => {
         change(false);
       }}
@@ -59,7 +66,13 @@ function findInSight(): SVGSVGElement | undefined {
   return home && place && place.width > 0 && place.top >= 0 ? home : undefined;
 }
 
-function Greeting({ onEnd, ...figure }: FigureProps & { readonly onEnd: () => void }): ReactNode {
+interface GreetingProps extends FigureProps {
+  /** With what the app has begun, when that still covers the shelf. */
+  readonly start: StartScene | undefined;
+  readonly onEnd: () => void;
+}
+
+function Greeting({ start, onEnd, ...figure }: GreetingProps): ReactNode {
   const layer = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const end = useEffectEvent(onEnd);
@@ -76,12 +89,13 @@ function Greeting({ onEnd, ...figure }: FigureProps & { readonly onEnd: () => vo
         return;
       }
       drawing.dataset["drawn"] = "";
-      signal.addEventListener("abort", playGreeting(drawing, { figure: moving, home }, end));
+      signal.addEventListener("abort", playGreeting(drawing, { figure: moving, home, start }, end));
     });
     return () => {
       over.abort();
+      start?.leave();
     };
-  }, []);
+  }, [start]);
   return (
     <div className="greeting" aria-hidden="true" ref={layer}>
       <div className="opening-figure" ref={body}>

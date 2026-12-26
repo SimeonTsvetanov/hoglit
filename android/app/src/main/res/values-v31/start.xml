@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android shows from the tap on the icon until the page is there: the rolled-up hedgehog, rocking, in the colour of the look. The
+     page begins with the same (app/src/shell/motion/start-scene.css), and StartPlugin.kt takes this away over it.
+     Without this Android shows the icon of the app, large and still. Before Android 12 there is only the colour. -->
+<resources>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/first_colour</item>
+        <item name="android:windowSplashScreenBackground">@color/first_colour</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/start_ball</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
+        <item name="android:navigationBarColor">@color/first_colour</item>
+        <item name="android:statusBarColor">@color/first_colour</item>
+    </style>
+
+    <!-- One for each look. Android keeps the name of the last one for the next start, so a name never changes. -->
+    <style name="Start.Glass" parent="AppTheme.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/look_glass</item>
+        <item name="android:navigationBarColor">@color/look_glass</item>
+        <item name="android:statusBarColor">@color/look_glass</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Start.Dusk" parent="AppTheme.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/look_dusk</item>
+        <item name="android:navigationBarColor">@color/look_dusk</item>
+        <item name="android:statusBarColor">@color/look_dusk</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

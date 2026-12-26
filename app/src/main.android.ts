@@ -24,6 +24,7 @@ import type { VoiceBridge } from "@app/platform/voice/android";
 import { createLateVoice } from "@app/platform/voice/late";
 import { createWebWindow } from "@app/platform/window/web";
 import { colourSystemBars } from "./android-bars.ts";
+import { followStart } from "./android-start.ts";
 import { GOOGLE_APP } from "./server.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
@@ -38,6 +39,12 @@ const { Capacitor: bridge } = globalThis as {
     MediaBridge &
     VoiceBridge;
 };
+
+// Before anything is waited for: the page is already there, with the hedgehog that begins the app.
+if (bridge) {
+  colourSystemBars(bridge);
+  followStart(bridge);
+}
 
 await showApp(
   await startApp({
@@ -60,4 +67,3 @@ await showApp(
     window: createWebWindow(),
   }),
 );
-if (bridge) colourSystemBars(bridge);

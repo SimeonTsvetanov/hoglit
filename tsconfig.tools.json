@@ -18,6 +18,7 @@
     "docs/architecture/modules.mjs",
     "tests/e2e/pages/vite.config.ts" // it builds the pages with parts of app/build
   ],
+  "exclude": ["scripts/icons/browser"], // runs inside a page, and alone knows what a page has
   // A script that checks or generates from the contracts imports them through their door; app/test and the
   // scaffold read the module list, a test of the scaffold also the kit of a socket. The settings of the browser tests read
   // what was chosen for a run. Two devices and the server between them are tried in app/test, with the server of its own tests.
@@ -27,6 +28,7 @@
     { "path": "./app" },
     { "path": "./samples" },
     { "path": "./tests/e2e" },
-    { "path": "./edge/test" }
+    { "path": "./edge/test" },
+    { "path": "./scripts/icons/browser" }
   ]
 }

@@ -19,5 +19,6 @@ export {
 } from "./flight.ts";
 export { shellMotion } from "./module.ts";
 export { type Movement, startMovement } from "./movement.ts";
+export { endStart, endStartInTime, isStartOn, type StartScene, takeStart } from "./start-scene.ts";
 export { CountedUp } from "./ui/counted-up.tsx";
 export { expectRecordings, recordingsExpected } from "./recordings-expected.ts";

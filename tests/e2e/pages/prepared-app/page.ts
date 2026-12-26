@@ -2,6 +2,7 @@
 // outlives a reload, so a spec can start the app again, or lay a record in it before the first start.
 // The address asks for more: `?storage=<name in STORAGES>` gives the storage a fault, `?without=<module id>` builds the
 // app without that module, `?awake=<module id>` wakes one that sleeps in the app as it ships. Both can stand there more than once.
+// `?start` begins with the rolled-up hedgehog, as app/index.html does; without it a spec has the app before it at once.
 import "../../../../app/src/app.css";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
@@ -11,6 +12,7 @@ import { identityPort } from "@app/platform/identity";
 import { createWebIdentity } from "@app/platform/identity/web";
 import { netPort } from "@app/platform/net";
 import { createWebNet } from "@app/platform/net/web";
+import curled from "../../../../app/src/features/companion/pictures/hedgehog-curled.svg";
 import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import { voicePort } from "@app/platform/voice";
 import { createWebVoice } from "@app/platform/voice/web";
@@ -97,6 +99,16 @@ if (unknown.length > 0) {
   throw new Error(
     `No module is called "${unknown.join(", ")}": write an id from MODULES after ?without= or ?awake=.`,
   );
+}
+
+if (asked.has("start")) {
+  const [scene, ball] = [document.createElement("div"), new Image()];
+  scene.id = "start";
+  scene.className = "start-scene";
+  ball.className = "start-ball";
+  ball.src = curled;
+  scene.append(ball);
+  document.body.append(scene);
 }
 
 const cells = new LastingCells(Object.entries(sessionStorage));

@@ -237,3 +237,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: what must not be cut is the face; everything else goes up to the edge. An icon is looked at in a circle and in a square at 48 pixels before it is shown
 - Evidence: `app/public/icon.svg`; `scripts/icons/icons.ts`
 - Scope guess: general
+
+## L-2026-12-26-13 · "When the app opens" means the first picture
+- Said by the owner: with a film of their phone: first the big logo of the app comes, then the shelf, and only then the new movement. That is not what they wanted: exactly this movement should be the beginning itself
+- What went wrong: the greeting was built where the code of the app begins, not where the reader begins. What the phone shows before that, a large icon on a colour for more than a second, was taken as given and not mentioned. Only the page was looked at, never a film from the tap on the icon on
+- Expected: a wish about the opening is about everything from the tap on the icon to the first screen, also what the system draws. Such a change is judged on a film of a cold start on a phone or an emulator
+- Evidence: `app/index.html`; `app/src/shell/motion/start-scene.ts`; `android/app/src/main/res/values-v31/start.xml`
+- Scope guess: general

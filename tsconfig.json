@@ -12,6 +12,7 @@
     { "path": "./edge" },
     { "path": "./edge/test" },
     { "path": "./tests/e2e" },
+    { "path": "./scripts/icons/browser" },
     { "path": "./tsconfig.tools.json" }
   ]
 }

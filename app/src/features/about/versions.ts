@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Open the app, and your hedgehog comes to say hello, rolls into a ball and bounces back into its boat.",
-      "The icon of the app is your hedgehog as a baby, with its book.",
+      "The app begins with your hedgehog: it lies there as a ball from the first moment on, unrolls to say hello, and bounces into its boat as the shelf appears.",
     ],
     bg: [
-      "Отвориш ли приложението, таралежът излиза да те поздрави, свива се на кълбо и скача обратно в лодката си.",
-      "Иконата на приложението вече е бебето таралеж с книжката си.",
+      "Приложението започва с таралежа ти: още от първия миг лежи на кълбо, разгъва се да те поздрави и скача в лодката си, докато се появява рафтът.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.38",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Open the app, and your hedgehog comes to say hello, rolls into a ball and bounces back into its boat.",
+        "The icon of the app is your hedgehog as a baby, with its book.",
+      ],
+      bg: [
+        "Отвориш ли приложението, таралежът излиза да те поздрави, свива се на кълбо и скача обратно в лодката си.",
+        "Иконата на приложението вече е бебето таралеж с книжката си.",
+      ],
+    },
+  },
   {
     number: "0.37",
     day: "2026-12-26",

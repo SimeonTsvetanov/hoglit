@@ -48,6 +48,17 @@ sleep 15
 "$ADB" shell "mkdir -p /sdcard/hoglit && screencap -p /sdcard/hoglit/6-trial.png"
 "$ADB" shell pidof com.hoglit.app.trial || { echo "The trial has ended by itself." && status=1; }
 
+# What a reader sees from the tap on the icon on, as fast as the phone can take pictures: how the app goes over from what Android shows
+# (values-v31/start.xml) to its page is for the eye to judge. With what moves, and with the three buttons that some phones have below.
+"$ADB" shell settings put global animator_duration_scale 1
+"$ADB" shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+sleep 3
+for start in 7 8; do # the second one knows the look of the first
+  "$ADB" shell am force-stop com.hoglit.app.trial
+  "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.trial/com.hoglit.app.MainActivity >/dev/null
+    for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do screencap -p /sdcard/hoglit/$start-start-\$picture.png; done"
+done
+
 mkdir -p test-results/android
 "$ADB" pull /sdcard/hoglit test-results/android || true
 # What the app wrote into the log of the phone, for a run that failed.

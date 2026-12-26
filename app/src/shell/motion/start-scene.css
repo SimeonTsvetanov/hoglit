@@ -1,0 +1,52 @@
+/* What the app begins with, over everything (app/index.html): the hedgehog rolled up, in the middle of the colour of the bars. Android
+   shows the same before there is a page (android/app/src/main/res/values-v31/start.xml). */
+@layer components {
+  .start-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    overflow: hidden;
+    container-type: size;
+    background: var(--look-bar);
+    /* When no script comes, what stands below it says so from then on (`.start-note`). */
+    animation: start-over 0s 10s both;
+  }
+
+  /* As large as the ball that it is everywhere, and its middle in the middle of the window: `centreOf` in figure-place.ts of
+     feature.companion reckons with the same. Without its "zzz", which would turn with it. */
+  .start-ball {
+    position: absolute;
+    inset-block-start: 50%;
+    left: 50%;
+    inline-size: calc(0.76 * min(58cqi, 34cqb, 320px));
+    aspect-ratio: 304 / 376;
+    translate: -50% -59.04%;
+    transform-origin: 50% 59.04%;
+    clip-path: circle(41.53% at 50% 59.04%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .start-ball {
+      animation: start-rocks 0.55s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes start-over {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* It rolls a little to and fro, as far as it turns. */
+  @keyframes start-rocks {
+    from {
+      transform: translateX(-9%) rotate(-13deg);
+    }
+    50% {
+      transform: translateY(-2%) scale(1.02, 0.99);
+    }
+    to {
+      transform: translateX(9%) rotate(13deg);
+    }
+  }
+}

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The colour behind the page until it is drawn: that of the first look by day (app/public/manifest.webmanifest). -->
-    <color name="first_colour">#FCBBB7</color>
+    <!-- The colour of the bars in each look: app/src/shell/look/looks. app/test/android-start.test.ts compares them. -->
+    <color name="look_glass">#FCBBB7</color>
+    <color name="look_dusk">#3C174A</color>
+    <!-- The colour behind the page until it is drawn: that of the first look by day. -->
+    <color name="first_colour">@color/look_glass</color>
     <!-- The sky of the icon. Its picture covers all of it, but Android asks for a lower layer. -->
     <color name="icon_background">#FFA79F</color>
 
-    <!-- Capacitor puts the style with this name on the window; this one stands in the place of its own. -->
+    <!-- Capacitor puts the style with this name on the window; this one stands in the place of its own.
+         From Android 12 on there is more of it: values-v31/start.xml. -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/first_colour</item>
     </style>
