@@ -44,6 +44,8 @@ test("finds every place of a word, however it is written, and without a connecti
 }) => {
   await openSearch(page);
   await expect(fieldOf(page)).toBeFocused();
+  // It comes as a part of its own. In the app the service worker has it by then; these pages have none.
+  await expect(sheetOf(page).locator(".seeker svg")).not.toHaveCount(0);
   await goOffline(page);
   await searchFor(page, "Queen", `${String(KNOWN_COUNT)} places`);
   await searchFor(page, "  QUEEN ", `${String(KNOWN_COUNT)} places`);
