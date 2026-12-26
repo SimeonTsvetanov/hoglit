@@ -307,7 +307,6 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   const tomorrow = await startApp(device);
   await expect(shelfOf(tomorrow).locator("[data-book]")).toHaveCount(2);
   await shelfOf(tomorrow).getByRole("button", { name: "The Sea", exact: true }).click();
-  await playerOf(tomorrow).getByRole("button", { name: "Play" }).click();
   await expect
     .poll(async () => Number(await playerOf(tomorrow).getByRole("slider").inputValue()))
     .toBeGreaterThan(1);
@@ -337,7 +336,6 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   await passFirstRunByHand(page);
   await pick(page, [recording("The Sea.mp3", { seconds: 300, title: "The Sea" })]);
   await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
-  await playerOf(page).getByRole("button", { name: "Play" }).click();
   const place = async (): Promise<number> =>
     Number(await playerOf(page).getByRole("slider").inputValue());
   await expect.poll(place).toBeGreaterThan(1);

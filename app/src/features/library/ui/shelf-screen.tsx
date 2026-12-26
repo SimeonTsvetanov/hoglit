@@ -8,7 +8,7 @@ import type { ShelfView } from "../shelf-store.ts";
 import { findBook } from "../arrange-shelf.ts";
 import { type CanOpen, useCanOpen } from "../open-book.ts";
 import { useBringing } from "../use-bringing.ts";
-import { usePuttingBack } from "../use-putting-back.ts";
+import { usePuttingBack, useRecordingsTold } from "../use-putting-back.ts";
 import { useBookImport } from "../use-book-import.ts";
 import { useNewBooks } from "../use-new-books.ts";
 import { useSearch } from "../use-search.ts";
@@ -42,6 +42,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   useBringing();
   usePuttingBack();
+  useRecordingsTold(view);
   const newBooks = useNewBooks(imported);
   return (
     <Screen

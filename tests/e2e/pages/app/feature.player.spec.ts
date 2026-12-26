@@ -36,7 +36,7 @@ const pressOutside = (page: Page, action: MediaSessionAction): Promise<void> =>
     (window as unknown as { pressOutside: (action: string) => void }).pressOutside(name);
   }, action);
 
-/** Adds the book and opens it. */
+/** Adds the book, opens it, and pauses it: it has begun by itself. */
 async function openRecording(page: Page): Promise<Locator> {
   await page.goto("/app/#main.shelf");
   await pick(page, CHAPTERS);
@@ -44,6 +44,7 @@ async function openRecording(page: Page): Promise<Locator> {
   await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
   const player = playerOf(page);
   await expect(player.getByRole("heading", { level: 1 })).toHaveText("The Sea");
+  await player.getByRole("button", { name: "Pause" }).click();
   await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
   return player;
 }
@@ -149,11 +150,13 @@ test("from the start of a recording that is open begins at its start", async ({ 
   const shelf = shelfOf(page);
   await shelf.getByRole("button", { name: "More" }).press("Enter");
   await page.getByRole("button", { name: "From the start" }).press("Enter");
-  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
-  expect(await placeOf(page)).toBe(0);
+  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible();
+  expect(await placeOf(page)).toBeLessThan(5);
 });
 
-test("an audiobook out of a ZIP is removed like any other book", async ({ page }) => {
+test("an audiobook out of a ZIP is removed like any other book, also while it plays", async ({
+  page,
+}) => {
   await page.goto("/app/#main.shelf");
   const sounds = ["2.mp3", "1.mp3"].map(
     (name) => [name, makeMp3({ seconds: 30, album: "The Sea" })] as const,
@@ -165,9 +168,11 @@ test("an audiobook out of a ZIP is removed like any other book", async ({ page }
   const cover = shelf.getByRole("button", { name: "The Sea", exact: true });
   await cover.click();
   await expect(playerOf(page)).toContainText("Chapter 1 of 2");
+  await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeVisible();
   await playerOf(page).getByRole("button", { name: "Close" }).click();
   await shelf.getByRole("button", { name: "More" }).press("Enter");
   await page.getByRole("button", { name: "Remove from the shelf" }).press("Enter");
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).press("Enter");
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Now playing" })).toHaveCount(0);
 });

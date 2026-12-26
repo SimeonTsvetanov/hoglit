@@ -5,11 +5,16 @@ import { BOOK, EDITION, FILE } from "@app/core/library";
 import { storagePort } from "@app/platform/storage";
 import { removeUnnamed, waitForShelf } from "../../shell/import/index.ts";
 import { isBeingRead } from "../../shell/recorder/index.ts";
+import { silenceRecording } from "./silence-recording.ts";
 
 const DONE: Result<void> = { ok: true, value: undefined };
 
-/** Fails with `BOOK_STILL_OPEN` while the book is open in any window. */
+/**
+ * Closes the book if it still sounds in this window: the bar has it there while the reader looks at the shelf. Fails with
+ * `BOOK_STILL_OPEN` while it is open in another one.
+ */
 export async function checkClosed(context: ModuleContext, bookId: string): Promise<Result<void>> {
+  await silenceRecording(bookId);
   const editions = await context.bodyOf(storagePort).list(EDITION);
   if (!editions.ok) return editions;
   const ids = editions.value.records.filter((one) => one.bookId === bookId).map(({ id }) => id);

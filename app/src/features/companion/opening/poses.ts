@@ -1,4 +1,4 @@
-// The three ways in which the hedgehog stands while it opens a book or shuts it.
+// The ways in which the hedgehog stands while it opens a book or shuts it, and while it starts a recording.
 import { drawFigure, FIGURE_PARTS, HANDS_UP, type Pose } from "../bringing/draw-figure.ts";
 import { findParts } from "../bringing/find-parts.ts";
 import { MIDDLE, SCALE, SEAT } from "../bringing/stage.ts";
@@ -18,6 +18,19 @@ const POSES = {
   holds: { ...STRAIGHT, pawA: [38, 262], pawB: [92, 316], mood: "calm", look: [-16, 4], nod: -4 },
   /** The book is open. */
   cheers: { ...STRAIGHT, ...HANDS_UP, mood: "glad", look: [10, -6] },
+  /** Its headphones are on, and its paws still at them. */
+  hears: { ...STRAIGHT, pawA: [92, 196], pawB: [308, 196], mood: "calm", look: [0, 0] },
+  /** It presses the button on the cover. */
+  presses: {
+    ...STRAIGHT,
+    pawA: [-14, 104],
+    pawB: [300, 312],
+    mood: "calm",
+    look: [-16, -4],
+    nod: -4,
+  },
+  /** It likes what it hears. */
+  hums: { ...STRAIGHT, pawA: [112, 316], pawB: [306, 198], mood: "glad", look: [0, 0] },
 } as const satisfies Readonly<Record<string, Pose>>;
 
 /** Names one of them. */

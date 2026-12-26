@@ -7,13 +7,14 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one and puts it back",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back",
   needs: [
     "core.companion",
     "core.library",
     "core.metrics",
     "core.rewards",
     "core.sessions",
+    "engine.player",
     "platform.storage",
     "shell.daylight",
     "shell.emblems",

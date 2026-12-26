@@ -1,7 +1,7 @@
 // The listening screen: what plays, how far it is, and the buttons. What plays is kept in now-listening.ts, because the sheets
 // over this screen speak of it too.
 import type { Failure, ModuleContext } from "@app/core/contracts";
-import { type ReactNode, useEffect, useEffectEvent, useId, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import {
   CloseButton,
   FailureNote,
@@ -13,6 +13,7 @@ import {
   useHasBar,
 } from "../../../shell/layers/index.ts";
 import { Button } from "../../../shell/look/index.ts";
+import { dropCover } from "../../../shell/motion/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { Listening } from "../listening.ts";
 import {
@@ -21,6 +22,7 @@ import {
   useListeningView,
   useOpenRecording,
 } from "../now-listening.ts";
+import { useCoverOnItsWay } from "../use-cover-on-its-way.ts";
 import { playerWords } from "../words.ts";
 import { Controls } from "./controls.tsx";
 import { CoverPicture } from "./cover-picture.tsx";
@@ -77,12 +79,14 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
   const say = useWords(playerWords);
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(true);
+  const cover = useRef<HTMLDivElement>(null);
+  useCoverOnItsWay(listening, cover);
   const book = listening?.opened.book;
   const authors = book?.authors.join(", ") ?? "";
   return (
     <section className="player" aria-labelledby={titleId} aria-busy={listening === undefined}>
       <div className="player-content">
-        <CoverPicture cover={listening?.opened.cover} />
+        <CoverPicture ref={cover} cover={listening?.opened.cover} />
         <div className="player-side">
           <div className="player-names" lang={book?.language}>
             <h1 id={titleId} className="player-title" tabIndex={-1} ref={first}>
@@ -121,6 +125,7 @@ interface NotOpenedProps {
 function NotOpened({ failure, onTryAgain }: NotOpenedProps): ReactNode {
   const say = useWords(playerWords);
   const sayInShell = useWords(layersWords);
+  useEffect(dropCover, []);
   return (
     <Screen title={say("notOpened")}>
       <FailureNote failure={failure}>

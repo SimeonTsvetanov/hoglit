@@ -1,7 +1,7 @@
 // Plays the opening of a book. The browser itself moves everything, piece by piece as a whole: the same moment the book is unpacked, and
 // what a script moved would stand still then.
 import { paintPage } from "../../../shell/look/index.ts";
-import type { Flight, Lift } from "../../../shell/motion/index.ts";
+import type { Flight, FlightTarget, Lift } from "../../../shell/motion/index.ts";
 import {
   findPieces,
   LINES_SEEN,
@@ -38,7 +38,7 @@ const DIVE = "cubic-bezier(0.5, 0, 0.25, 1)";
 
 /** Plays it in this element. */
 export function playOpening(layer: HTMLElement, lift: Lift): Flight {
-  const { cover, place, target, onCovered, onEnd } = lift;
+  const { cover, place, target = place, onCovered, onEnd } = lift;
   const table = setTable({ width: window.innerWidth, height: window.innerHeight });
   const parts = findPieces(layer);
   const stand = poser(parts.figure);
@@ -69,7 +69,7 @@ export function playOpening(layer: HTMLElement, lift: Lift): Flight {
     covered();
     end();
   }
-  const open: Flight["open"] = (paper) => {
+  const open: NonNullable<Flight["open"]> = (paper) => {
     if (state !== "waiting") return;
     state = "turning";
     paintPage(layer, paper);
@@ -88,7 +88,7 @@ export function playOpening(layer: HTMLElement, lift: Lift): Flight {
   putInPlace(parts, table);
   parts.front.append(cover.cloneNode(true));
   stand("comes");
-  land(parts, { table, place });
+  land(parts, { table, place, covered: COVERED });
   bringIn(layer, parts, table);
   after(COVERED, covered);
   after(HOLDS, () => {
@@ -101,15 +101,23 @@ export function playOpening(layer: HTMLElement, lift: Lift): Flight {
   return { open, end };
 }
 
+interface Landing {
+  readonly table: Pick<Table, "book">;
+  /** Where the cover is on the shelf. */
+  readonly place: DOMRect;
+  /** How long it takes until the sky lies over the shelf. */
+  readonly covered: number;
+}
+
 /** The book flies from the shelf in a curve. */
-function land(
-  { sky, book }: Pieces,
-  { table, place }: { readonly table: Table; readonly place: DOMRect },
+export function land(
+  { sky, book }: Pick<Pieces, "sky" | "book">,
+  { table, place, covered }: Landing,
 ): void {
   const from = table.book;
   const size = place.width / from.width;
   const [x, y] = [place.left - from.left, place.top - from.top];
-  sky.animate({ opacity: [0, 1] }, { duration: COVERED, fill: "both" });
+  sky.animate({ opacity: [0, 1] }, { duration: covered, fill: "both" });
   book.animate(
     [
       { transform: `${move(x, y)} scale(${size.toFixed(4)})` },
@@ -181,7 +189,7 @@ function turn({ figure, turning, shade }: Pieces, table: Table): void {
 function dive(
   { world, lines, figure }: Pieces,
   layer: HTMLElement,
-  { table, target }: { readonly table: Table; readonly target: Lift["target"] },
+  { table, target }: { readonly table: Table; readonly target: FlightTarget },
 ): Animation {
   const way = { duration: DIVE_MS, easing: DIVE, fill: "forwards" } as const;
   world.animate({ transform: ["none", onPage(table, target)] }, way);

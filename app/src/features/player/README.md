@@ -3,7 +3,7 @@
 ## What it is for
 The listening screen: chapters, a line to drag, steps back and forward, speed and sleep timer, on the lock screen too. It keeps
 the place and tells `shell.recorder` what was heard. `engine.player` makes the sound. When the screen is closed the sound goes
-on, and `feature.nowbar` shows it; one that was never heard ends, and without that module every one does.
+on, and `feature.nowbar` shows it. A recording that comes off the shelf begins by itself (`use-cover-on-its-way.ts`); one that was never heard ends, and without that module every one does.
 
 ## Its door
 `app/src/features/player/index.ts`. `featurePlayer`: the manifest, with the screen `full.player`, which takes `bookId`, and the

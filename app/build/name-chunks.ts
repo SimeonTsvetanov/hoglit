@@ -12,6 +12,7 @@ const PLACES = [
     (id) => `/${moduleFolder(id)}/`,
   ),
   `/${moduleFolder("feature.library")}/close-recording.ts`,
+  `/${moduleFolder("feature.companion")}/listening/`,
   ..."music-metadata strtok3 token-types @tokenizer/token @borewit/text-codec media-typer obug win-guid ieee754"
     .split(" ")
     .map((name) => `/node_modules/${name}/`),
@@ -86,4 +87,4 @@ export function namesToFetchAhead(script: string, names: string[]): string[] {
 
 /** Fits the address of each file that only a listener needs. The style files are named after their screens. */
 export const RECORDING_FILES =
-  /^\/assets\/(recording-|(player-screen|chapters-sheet|choices|now-bar)-)/;
+  /^\/assets\/(recording-|(player-screen|chapters-sheet|choices|now-bar|recording-flights|headphones)-)/;

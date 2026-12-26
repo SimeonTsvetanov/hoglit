@@ -6,6 +6,7 @@ import { SESSION } from "@app/core/sessions";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import { percentAt, type ShelfBook } from "./arrange-shelf.ts";
 import { tellShelves } from "./shelf-store.ts";
+import { silenceRecording } from "./silence-recording.ts";
 
 /** The farthest place that somebody has come to in a book. */
 export interface ReachedPlace {
@@ -39,11 +40,7 @@ export async function movePlace(
   locator: Locator,
 ): Promise<Result<void>> {
   // Before the writing: a recording that is open keeps where it stands once more when it is closed.
-  // What cannot be loaded now has not been loaded before either, so nothing is open.
-  if (medium === "audio") {
-    const loaded = await import("./close-recording.ts").catch(() => undefined);
-    loaded?.closeRecording(bookId);
-  }
+  if (medium === "audio") await silenceRecording(bookId);
   // A book has the id of the edition it began with, and a place that of its edition.
   const saved = await saveChoice(bodyOf(storagePort), {
     kind: PLACE,

@@ -1,11 +1,17 @@
-// The cover of the recording, large. It says nothing that the title below it does not say, so nobody hears it.
-import { type ReactNode, useEffect, useRef, useState } from "react";
+// The cover of the recording, large. It flies here from the shelf, and back when the player is closed. It says nothing that the title below it does not say, so nobody hears it.
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+
+interface CoverPictureProps {
+  /** Its only child is what is seen. */
+  readonly ref: Ref<HTMLDivElement>;
+  readonly cover: Blob | undefined;
+}
 
 /** Shows the picture, or a quiet evening at sea when the recording has none that the browser can draw. */
-export function CoverPicture({ cover }: { readonly cover: Blob | undefined }): ReactNode {
+export function CoverPicture({ ref, cover }: CoverPictureProps): ReactNode {
   const [unusable, setUnusable] = useState<Blob>();
   return (
-    <div className="player-cover" aria-hidden="true">
+    <div ref={ref} className="player-cover" aria-hidden="true">
       {cover === undefined || cover === unusable ? (
         <div className="player-cover-drawn" />
       ) : (

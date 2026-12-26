@@ -1,5 +1,6 @@
 // The hedgehog rolled up: how large it is, and the way that it bounces home. Only numbers, in CSS pixels of the window.
 import type { FlightTarget } from "../../../shell/motion/index.ts";
+import { thrownTo } from "./thrown.ts";
 
 /** A place in the window. */
 export type Box = Pick<FlightTarget, "left" | "top" | "width" | "height">;
@@ -10,10 +11,8 @@ const SHEET = { width: 304, height: 376 } as const;
 const MIDDLE = 222 / SHEET.height;
 /** By how much its sheet is lower than the square in which the hedgehog stands beside the book. */
 const SIZE = 0.94;
-/** Where both of them touch the ground, by their own heights. */
-const SEAT = { figure: 0.9, ball: 358 / SHEET.height } as const;
-/** In how many straight pieces the way is drawn. */
-const PIECES = 16;
+/** Where the hedgehog beside the book and its other drawings touch the ground, by their own heights. */
+export const SEAT = { figure: 0.9, ball: 358 / SHEET.height } as const;
 /** How often it turns until it is home, in degrees: whole turns, so that it lies there upright. */
 const TURNED = 720;
 
@@ -59,17 +58,10 @@ export function wayHome(
   const y = isInSight ? home.top + home.height * MIDDLE - ball.top - ball.height * MIDDLE : 0;
   // As a thing that is thrown: it rises over its boat, and falls into it.
   const falls = Math.max(0, y) + (isInSight ? heightOver(ball, home) : ball.height * 0.12);
-  const rises = falls - y;
-  const top = Math.sqrt(rises) / (Math.sqrt(rises) + Math.sqrt(falls));
-  return Array.from({ length: PIECES + 1 }, (_, at) => {
-    const part = at / PIECES;
-    return {
-      x: x * part,
-      y: rises * ((part - top) / top) ** 2 - rises,
-      size: 1 + (size - 1) * part,
-      turned: TURNED * part * (x < 0 ? -1 : 1),
-    };
-  });
+  return thrownTo({ x, y, size }, falls).map(({ part, ...step }) => ({
+    ...step,
+    turned: TURNED * part * (x < 0 ? -1 : 1),
+  }));
 }
 
 /** Returns how high over its boat the ball may rise. The boat is far up, and above the window nobody would see the ball. */

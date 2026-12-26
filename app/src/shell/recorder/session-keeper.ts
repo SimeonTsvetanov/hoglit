@@ -11,6 +11,7 @@ import {
   startSession,
   toRecord,
 } from "@app/core/sessions";
+import { noteEnding } from "./ending-sessions.ts";
 import { createOpenSessionStore } from "./open-session.ts";
 import { toolsOf } from "./tools.ts";
 
@@ -112,7 +113,9 @@ export function keepSession(context: ModuleContext, openedAt: OpenedAt): Session
     save: () => afterOthers(saveNow),
     end: () => {
       closedAt ??= lookAtClock();
-      return afterOthers(endNow);
+      const end = afterOthers(endNow);
+      noteEnding(end);
+      return end;
     },
   };
 }

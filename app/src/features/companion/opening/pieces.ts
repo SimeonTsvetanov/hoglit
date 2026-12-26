@@ -56,7 +56,7 @@ export function findPieces(layer: HTMLElement): Pieces {
 }
 
 /** Puts the book and the hedgehog where they belong on the table. */
-export function putInPlace({ book, figure }: Pieces, table: Table): void {
+export function putInPlace({ book, figure }: Pick<Pieces, "book" | "figure">, table: Table): void {
   for (const [piece, { left, top, width, height }] of [
     [book, table.book],
     [figure, table.figure],

@@ -120,6 +120,8 @@ export class Listening implements OpenSound {
     this.#lookedAt = performance.now();
     this.#recorder.play(speed, placeAt(this.chapters, isAtEnd ? 0 : position));
     this.#player.play();
+    // Now, and not only in a while: the shelf moves a book to the front that is begun, best while nobody looks at it.
+    this.#keep();
   }
 
   pause(): void {

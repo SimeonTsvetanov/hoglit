@@ -1,7 +1,8 @@
 // Plays how a book is put back: the page becomes a book again, the hedgehog shuts it, rolls itself up and bounces home into its boat.
 // The browser itself moves everything, as in play-opening.ts. The shelf below can be used all the while.
-import { paintPage } from "../../../shell/look/index.ts";
-import type { Landing } from "../../../shell/motion/index.ts";
+import { paintPage, type ShownColour } from "../../../shell/look/index.ts";
+import type { FlightTarget } from "../../../shell/motion/index.ts";
+import { findAtHome, landAtHome, setAway } from "./at-home.ts";
 import {
   findPieces,
   LINES_SEEN,
@@ -25,13 +26,21 @@ const FLIES = 640;
 const SHRINK_MS = 300;
 const TURN_MS = SHUT - TURNS;
 const FLY_MS = 380;
-const HELLO_MS = 280;
 
 const SHRINK = "cubic-bezier(0.25, 0.6, 0.2, 1)";
 const TURN = "cubic-bezier(0.5, 0, 0.6, 1)";
 
-/** Where the hedgehog is at home: its picture in the boat on the shelf (../ui/hero.tsx). */
-const AT_HOME = '.companion-hero[data-place="shelf"] .companion-hero-hedgehog';
+/** A text that was closed just now. */
+export interface ClosedPage {
+  /** Its cover on the shelf. */
+  readonly cover: Element;
+  /** Returns where that is now. */
+  readonly place: () => DOMRect;
+  /** Where its page was. */
+  readonly from: FlightTarget;
+  /** The colour that the page had. */
+  readonly lastSeen: { readonly paper: ShownColour };
+}
 
 /**
  * Plays it in this element.
@@ -40,21 +49,23 @@ const AT_HOME = '.companion-hero[data-place="shelf"] .companion-hero-hedgehog';
  */
 export function playClosing(
   layer: HTMLElement,
-  landing: Omit<Landing, "onEnd">,
+  { cover, place, from, lastSeen }: ClosedPage,
   onEnd: () => void,
 ): () => void {
   const table = setTable({ width: window.innerWidth, height: window.innerHeight });
   const pieces = findPieces(layer);
   const stand = poser(pieces.figure);
-  const home = document.querySelector<HTMLElement>(AT_HOME);
-  const timers = [setTimeout(stand, SHUT, "cheers"), setTimeout(finish, ROLLS + HOME_MS)];
+  const home = findAtHome();
+  const timers = [
+    setTimeout(stand, SHUT, "cheers"),
+    setTimeout(() => {
+      putBack(pieces.book, table, place());
+    }, FLIES),
+    setTimeout(finish, ROLLS + HOME_MS),
+  ];
   function finish(): void {
     stop();
-    // The one in the boat has just landed there.
-    home?.animate(
-      { transform: ["scale(1.12, 0.8)", "scale(0.96, 1.06)", "none"] },
-      { duration: HELLO_MS, easing: "ease-out" },
-    );
+    landAtHome(home);
     onEnd();
   }
   function stop(): void {
@@ -62,23 +73,22 @@ export function playClosing(
     window.removeEventListener("pointerdown", onEnd, true);
     window.removeEventListener("keydown", onEnd, true);
     window.removeEventListener("wheel", onEnd, true);
-    home?.style.removeProperty("visibility");
+    setAway(home, false);
   }
 
   layer.dataset["covered"] = "";
-  paintPage(layer, landing.paper);
+  paintPage(layer, lastSeen.paper);
   putInPlace(pieces, table);
-  pieces.front.replaceChildren(landing.cover.cloneNode(true));
+  pieces.front.replaceChildren(cover.cloneNode(true));
   stand("holds");
-  leavePage(pieces, table, landing);
+  leavePage(pieces, table, from);
   shut(pieces, table);
-  putBack(pieces, table, landing.cover.getBoundingClientRect());
   const ball = layBall(layer, table);
   if (ball) {
     rollUp(ball, pieces.figure, ROLLS);
     goHome(ball, home?.getBoundingClientRect(), ROLLS);
   }
-  home?.style.setProperty("visibility", "hidden"); // it is on its way
+  setAway(home, true);
   // Whoever touches the shelf goes on with something else, and the touch counts there.
   window.addEventListener("pointerdown", onEnd, true);
   window.addEventListener("keydown", onEnd, true);
@@ -87,11 +97,7 @@ export function playClosing(
 }
 
 /** The page in the window gets smaller until it is the page of a book on the table. */
-function leavePage(
-  { sky, world, lines }: Pieces,
-  table: Table,
-  { from }: Pick<Landing, "from">,
-): void {
+function leavePage({ sky, world, lines }: Pieces, table: Table, from: FlightTarget): void {
   sky.animate({ opacity: [1, 0] }, { duration: SHRINK_MS, fill: "both", easing: "ease-in" });
   world.animate(
     { transform: [onPage(table, from), "none"] },
@@ -113,11 +119,15 @@ function shut({ turning, shade, figure }: Pieces, table: Table): void {
   );
 }
 
-/** The shut book flies to its cover on the shelf, and is gone as it lies on it. */
-function putBack({ book }: Pieces, { book: from }: Table, place: DOMRect): void {
+/** The shut book flies to its cover on the shelf, which is at `place`, and is gone as it lies on it. */
+export function putBack(
+  book: HTMLElement,
+  { book: from }: Pick<Table, "book">,
+  place: DOMRect,
+): void {
   const size = place.width / from.width;
   const [x, y] = [place.left - from.left, place.top - from.top];
-  const way = { delay: FLIES, duration: FLY_MS, fill: "forwards" } as const;
+  const way = { duration: FLY_MS, fill: "forwards" } as const;
   book.animate(
     [
       { transform: "none", easing: "ease-in" },

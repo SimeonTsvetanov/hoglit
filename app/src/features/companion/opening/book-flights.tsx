@@ -1,21 +1,47 @@
-// What the hedgehog does with the books of the shelf: it opens each that is taken off it, and puts each back that is closed.
+// What the hedgehog does with the texts of the shelf: it opens each that is taken off it, and puts each back that is closed. With the
+// recordings it does something else (../listening/recording-flights.tsx).
 import type { Mood } from "@app/core/companion";
-import type { ReactNode } from "react";
+import { recordingsExpected } from "../../../shell/motion/index.ts";
+import { lazy, type ReactNode, Suspense } from "react";
 import type { FigureProps } from "../bringing/figure.tsx";
-import { BookCloser } from "./book-closer.tsx";
-import { BookOpener } from "./book-opener.tsx";
+import { Closer } from "./closer.tsx";
+import { Opener } from "./opener.tsx";
+import { OpeningScene } from "./opening-scene.tsx";
+import { type ClosedPage, playClosing } from "./play-closing.ts";
+import { playOpening } from "./play-opening.ts";
 
 /** The hedgehog as it is just now. */
 export interface FlightsProps extends FigureProps {
   readonly mood: Mood;
 }
 
+const RecordingFlights = lazy(() =>
+  recordingsExpected
+    .then(() => import("../listening/recording-flights.tsx"))
+    .then(
+      (file) => ({ default: file.RecordingFlights }),
+      // Without a connection and never fetched before: a recording opens by itself, and the next start tries again.
+      () => ({ default: () => null }),
+    ),
+);
+
 /** Shows both, for as long as this is there. */
 export function BookFlights({ mood, ...figure }: FlightsProps): ReactNode {
   return (
     <>
-      <BookOpener isRolledUp={mood === "curled"} {...figure} />
-      <BookCloser {...figure} />
+      <Opener isFor={({ target }) => target !== undefined} play={playOpening}>
+        {/* When nobody has read for long, it comes as a ball, and unrolls. */}
+        {(ref) => <OpeningScene ref={ref} hasBall={mood === "curled"} {...figure} />}
+      </Opener>
+      <Closer
+        isFor={(closed): closed is ClosedPage => "paper" in closed.lastSeen}
+        play={playClosing}
+      >
+        {(ref) => <OpeningScene ref={ref} hasBall {...figure} />}
+      </Closer>
+      <Suspense>
+        <RecordingFlights mood={mood} {...figure} />
+      </Suspense>
     </>
   );
 }

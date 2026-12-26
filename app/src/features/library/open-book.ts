@@ -41,7 +41,7 @@ export const coverOnShelf = (bookId: string): Element | null =>
   document.getElementById(coverId(bookId))?.firstElementChild ?? null;
 
 /**
- * Opens a book where the reader or the listener was. The cover of a text flies there, and the hedgehog opens it.
+ * Opens a book where the reader or the listener was. Its cover flies there: the hedgehog opens a text, and starts a recording.
  *
  * @param leave - Closes the screen that the reader comes from. Called when the book opens: a Back before that only closes it.
  */
@@ -53,7 +53,8 @@ export function openBook(
     leave?.();
     openScreen(SCREEN_OF[medium], { bookId: id });
   };
-  if (medium === "text") {
-    liftCover(coverOnShelf(id), bookPage(), { open, isOpen: () => isScreenOpen(SCREEN_OF.text) });
-  } else open();
+  liftCover(coverOnShelf(id), medium === "text" ? bookPage() : undefined, {
+    open,
+    isOpen: () => isScreenOpen(SCREEN_OF[medium]),
+  });
 }

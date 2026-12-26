@@ -3,6 +3,7 @@ import type { ModuleContext, Result } from "@app/core/contracts";
 import { OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { storagePort } from "@app/platform/storage";
 import { sendEnded } from "./ended-session.ts";
+import { waitForEnding } from "./ending-sessions.ts";
 import { toolsOf } from "./tools.ts";
 
 /** Closes every open session that no window reads in any more. What the storage refuses is told, and waits for the next start. */
@@ -26,6 +27,7 @@ export async function isBeingRead(
   context: ModuleContext,
   editionIds: ReadonlySet<string>,
 ): Promise<Result<boolean>> {
+  await waitForEnding(); // or a book that was closed a moment ago would still count as open
   const found = await context.bodyOf(storagePort).list(OPEN_SESSION);
   if (!found.ok) return found;
   let isRead = false;

@@ -1,0 +1,78 @@
+/* A recording is started or stopped (listening-scene.tsx), and the hedgehog in its boat listens to it (boat-listener.tsx). */
+@layer components {
+  /* Unlike a page, the player below has buttons where a tap would do something that nobody sees. */
+  .listening[data-covered] {
+    pointer-events: auto;
+  }
+  .listening[data-passes] {
+    pointer-events: none;
+  }
+
+  .listening-front {
+    position: absolute;
+    inset: 0;
+  }
+
+  .listening-button {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    inline-size: 44cqi;
+    block-size: 44cqi;
+    border-radius: 50%;
+    background: var(--look-main);
+    color: var(--look-on-main);
+    box-shadow: var(--look-shadow-cover);
+    font-size: 24cqi;
+
+    & > span {
+      grid-area: 1 / 1;
+      display: grid;
+    }
+  }
+  .listening:not([data-sounds]) .listening-pause,
+  .listening[data-sounds] .listening-play {
+    visibility: hidden;
+  }
+
+  .listening-notes {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    fill: none;
+    stroke: var(--look-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    & > path {
+      opacity: 0;
+    }
+  }
+
+  .listening-worn {
+    animation: listening-on 260ms var(--look-ease-press) backwards;
+
+    &[data-off] {
+      opacity: 0;
+      animation: listening-off 260ms ease-in;
+    }
+  }
+  @keyframes listening-on {
+    from {
+      opacity: 0;
+      transform: translateY(-90px);
+    }
+  }
+  @keyframes listening-off {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-90px);
+    }
+  }
+}

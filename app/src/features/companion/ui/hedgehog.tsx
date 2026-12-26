@@ -6,10 +6,11 @@ import { drawingOfClothes } from "../wardrobe/drawn-clothes.ts";
 import { type Chosen, wornBy } from "../wardrobe/worn.ts";
 import "./hedgehog.css";
 
-/** The sheet of the drawings, and where on the older, larger sheet it lies: the clothes are drawn for that one. */
+/** The sheet of the drawings. */
 const WIDTH = 304;
 const HEIGHT = 376;
-const ON_THE_LARGER_SHEET = "translate(-88 -142)";
+/** Where on the older, larger sheet it lies: the clothes are drawn for that one. */
+export const ON_THE_LARGER_SHEET = "translate(-88 -142)";
 
 interface FigureProps {
   readonly age: Age;

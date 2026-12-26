@@ -18,6 +18,7 @@ export const featurePlayer = defineModule({
     "platform.storage",
     "shell.layers",
     "shell.look",
+    "shell.motion",
     "shell.recorder",
     "shell.sound",
     "shell.words",

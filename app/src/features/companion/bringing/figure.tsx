@@ -18,8 +18,13 @@ export interface FigureProps {
   readonly chosen: Chosen;
 }
 
+interface WholeFigureProps extends FigureProps {
+  /** What it has on its head over its clothes, drawn where they are. */
+  readonly onHead?: ReactNode;
+}
+
 /** Draws all of it but the paws, which hold what is drawn over it. */
-export function Figure({ age, chosen }: FigureProps): ReactNode {
+export function Figure({ age, chosen, onHead }: WholeFigureProps): ReactNode {
   const { body, head, headAt, sleeve } = CUTS[age];
   return (
     <g {...part("body")}>
@@ -43,6 +48,7 @@ export function Figure({ age, chosen }: FigureProps): ReactNode {
           {wornBy(age, chosen).map((code) => (
             <use key={code} href={drawingOfClothes(code)} />
           ))}
+          {onHead}
         </g>
       </g>
     </g>

@@ -1,6 +1,6 @@
 // A cover that grows out of its place on the shelf and swings open like that of a book, without anybody who opens it. It lies over
 // everything and takes no touch, so the page below it can be read and turned before it is gone.
-import type { Flight, Lift } from "./flight.ts";
+import type { Flight, FlightTarget, Lift } from "./flight.ts";
 
 /** So long the cover grows, and so long it swings open. */
 const GROW_MS = 380;
@@ -13,8 +13,13 @@ const LONGEST_WAIT_MS = 900;
 const GROW = "cubic-bezier(0.3, 0.7, 0.2, 1)";
 const SWING = "cubic-bezier(0.45, 0, 0.6, 1)";
 
+/** A cover that has a page to open on. */
+interface PageLift extends Lift {
+  readonly target: FlightTarget;
+}
+
 /** Plays it when nobody else does, as while the hedgehog is off or not there yet. It takes no touch. */
-export function flyPlainly({ cover, place, target, onCovered, onEnd }: Lift): Flight {
+export function flyPlainly({ cover, place, target, onCovered, onEnd }: PageLift): Flight {
   onCovered();
   const { layer, book, front } = drawCopy(cover, place);
   // As wide or as high as the page, whichever is more, with the spine on its left edge.

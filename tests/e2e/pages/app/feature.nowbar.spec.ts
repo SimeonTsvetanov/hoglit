@@ -27,21 +27,19 @@ const CHAPTERS = [
   recording("b.mp3", { seconds: 60, album: "The Sea", author: "Ada", title: "Home", track: 2 }),
 ];
 
-/** Adds a recording and a text, and opens the player. */
+/** Adds a recording and a text, and opens the recording, which begins by itself. */
 async function openPlayer(page: Page): Promise<Locator> {
   await page.goto("/app/#main.shelf");
   await pick(page, [...CHAPTERS, sample("alice")]);
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(2);
   await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
-  await expect(playerOf(page).getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeVisible();
   return playerOf(page);
 }
 
-/** Plays, and closes the player. */
+/** Opens the recording, and closes the player while it plays. */
 async function listenOnShelf(page: Page): Promise<Locator> {
   const player = await openPlayer(page);
-  await player.getByRole("button", { name: "Play" }).click();
-  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible();
   await player.getByRole("button", { name: "Close" }).click();
   await expect(barOf(page)).toBeVisible();
   await waitOutDoubleTap(page);
@@ -124,9 +122,9 @@ test("the bar is put away with one press, and what was never heard gets none", a
   await expect(bar).toHaveCount(0);
   await expect(shelfOf(page).locator(":focus")).toHaveCount(1);
   await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
-  await expect(playerOf(page).getByRole("button", { name: "Play" })).toBeVisible();
-  await waitOutDoubleTap(page);
-  await playerOf(page).getByRole("button", { name: "Close" }).click();
+  await expect(playerOf(page)).toBeAttached();
+  await page.keyboard.press("Escape"); // before the hedgehog has pressed the button
+  await expect(playerOf(page)).toHaveCount(0);
   await expect(shelfOf(page).getByRole("button", { name: "Menu" })).toBeVisible();
   await expect(bar).toHaveCount(0);
 });
@@ -136,9 +134,10 @@ test("without the module, closing the player ends the sound", async ({ page }) =
   await pick(page, CHAPTERS);
   const cover = shelfOf(page).getByRole("button", { name: "The Sea, Ada" });
   await cover.click();
-  await playerOf(page).getByRole("button", { name: "Play" }).click();
-  await waitOutDoubleTap(page);
+  await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeVisible();
+  const heard = (): Promise<string | undefined> =>
+    page.evaluate(() => navigator.mediaSession.metadata?.title);
+  await expect.poll(heard).toBe("Out");
   await playerOf(page).getByRole("button", { name: "Close" }).click();
-  await cover.click();
-  await expect(playerOf(page).getByRole("button", { name: "Play" })).toBeVisible();
+  await expect.poll(heard).toBeUndefined();
 });
