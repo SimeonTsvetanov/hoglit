@@ -30,9 +30,9 @@ const WORKER = join(import.meta.dirname, "../service-worker/service-worker.ts");
 /**
  * The most that the files of the first visit may weigh together, in bytes on their way to the reader. Everybody pays it,
  * also for what they never open. When more is needed, a large part is kept when it is first used (`keepLater`), and this
- * number stays. Only one more language may raise it, by the 20 KB of its words: 330 KB are for the first two.
+ * number stays. Only one more language may raise it, by the 24 KB of its words: 330 KB are for the first two.
  */
-const FIRST_VISIT_LIMIT = 330_000 + 20_000 * (APP_LANGUAGES.length - 2);
+const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
 
 /**
  * The same for all later parts together, which only somebody who uses every one of them pays. The four reading fonts, upright

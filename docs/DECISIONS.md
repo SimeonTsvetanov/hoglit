@@ -2292,3 +2292,4 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   The sum of the first two is what it was. Nobody needs the screen of a book before the first book, and that is there without a connection
   as before. What shows a comic or a PDF comes with the first of them, as its engine does. The third limit grew by those 23 KB and by the
   licences of Google's libraries.
+  One more language may raise the first limit by 24 KB and not by 20: the recipe "A language" weighed 23 KB with the words of the profile.

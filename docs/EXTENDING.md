@@ -1444,12 +1444,14 @@ screen.
 +    eo: () => import("./words/eo.json"),
 ```
 
-**Step 5.** The website and the privacy page: their texts, the name and region of the language, the letters it needs, the
+**Step 5.** The website, the privacy page, the terms and the page about deleting: their texts, the name and region of the language, the letters it needs, the
 sentence about the app, and the name of its owner.
 
 ```sh
 cp site/pages/home/en.ts site/pages/home/eo.ts
 cp site/pages/privacy/en.ts site/pages/privacy/eo.ts
+cp site/pages/terms/en.ts site/pages/terms/eo.ts
+cp site/pages/delete-profile/en.ts site/pages/delete-profile/eo.ts
 ```
 
 ```diff
@@ -1486,6 +1488,42 @@ cp site/pages/privacy/en.ts site/pages/privacy/eo.ts
 +++ scripts/public/privacy-page.ts
    bg: PRIVACY_BG,
 +  eo: PRIVACY_EO,
+```
+
+```diff
++++ site/pages/terms/eo.ts
+-export const TERMS_EN: TextPageTexts = {
++export const TERMS_EO: TextPageTexts = {
+```
+
+```diff
++++ site/pages/delete-profile/eo.ts
+-export const DELETE_PROFILE_EN: TextPageTexts = {
++export const DELETE_PROFILE_EO: TextPageTexts = {
+```
+
+```diff
++++ scripts/public/text-pages.ts
+ import { DELETE_PROFILE_EN } from "../../site/pages/delete-profile/en.ts";
++import { DELETE_PROFILE_EO } from "../../site/pages/delete-profile/eo.ts";
+```
+
+```diff
++++ scripts/public/text-pages.ts
+ import { TERMS_EN } from "../../site/pages/terms/en.ts";
++import { TERMS_EO } from "../../site/pages/terms/eo.ts";
+```
+
+```diff
++++ scripts/public/text-pages.ts
+-    terms: { en: TERMS_EN, bg: TERMS_BG },
++    terms: { en: TERMS_EN, bg: TERMS_BG, eo: TERMS_EO },
+```
+
+```diff
++++ scripts/public/text-pages.ts
+-    "delete-profile": { en: DELETE_PROFILE_EN, bg: DELETE_PROFILE_BG },
++    "delete-profile": { en: DELETE_PROFILE_EN, bg: DELETE_PROFILE_BG, eo: DELETE_PROFILE_EO },
 ```
 
 ```diff
@@ -1533,7 +1571,7 @@ pnpm public:check
 pnpm build
 ```
 
-**By hand.** Translate the new word files, the new home page and the new privacy page. Then `pnpm typecheck` and `pnpm
+**By hand.** Translate the new word files and the new pages of step 5. Then `pnpm typecheck` and `pnpm
 test` list the tests whose made-up modules and pages have texts in every language: each needs its line too.
 
 **Forgotten.**
