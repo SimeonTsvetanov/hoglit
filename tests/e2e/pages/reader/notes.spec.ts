@@ -155,6 +155,7 @@ test.describe("with a finger", () => {
     await expect(bar).toBeVisible();
     await bar.getByRole("button", { name: "Blue" }).click();
     await expect.poll(async () => (await marked(page)).split(/\s+/).length).toBeGreaterThan(5);
-    expect(await page.evaluate(() => window.readerPage.handles())).toEqual({});
+    // The colour is there a moment before the words are put down, because they stay selected when it cannot be kept.
+    await expect.poll(() => page.evaluate(() => window.readerPage.handles())).toEqual({});
   });
 });
