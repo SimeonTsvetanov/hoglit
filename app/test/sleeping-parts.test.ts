@@ -89,6 +89,9 @@ describe("the parts of a made-up module that sleeps", () => {
   });
 });
 
+/** What knows the files of a format: a few lines of every engine in one script, which all are asked with (`KNOWS_FILES`). */
+const KNOWS_FILE = /\/knows-\w+\.ts$/;
+
 describe("the app as it ships", () => {
   it("keeps of a module that sleeps only its manifest, which comes with the first screen", async () => {
     // A line in DORMANT may outlive its module.
@@ -102,9 +105,9 @@ describe("the app as it ships", () => {
         const first = findFirstScripts(bundle);
         for (const file of Object.values(bundle)) {
           if (file.type !== "chunk" || first.has(file.fileName)) continue;
-          const isPart = file.moduleIds.some((id) =>
-            asleep.some((folder) => normalizePath(id).includes(folder)),
-          );
+          const isPart = file.moduleIds
+            .filter((id) => !KNOWS_FILE.test(id))
+            .some((id) => asleep.some((folder) => normalizePath(id).includes(folder)));
           if (isPart) partsOfSleepers.push(`/${file.fileName}`);
         }
       },

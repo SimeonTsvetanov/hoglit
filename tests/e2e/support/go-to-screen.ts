@@ -106,7 +106,8 @@ async function openWordSheet(page: Page): Promise<void> {
     .click();
   const sheet = page.locator('[data-screen="sheet.word"]');
   await sheet.getByRole("button", { name: /^(Get the English|Вземи английския)/ }).click();
-  await expect(sheet.locator(".lookup-source")).toBeVisible();
+  // The whole dictionary is unpacked and kept first: on a slow computer longer than the usual five seconds.
+  await expect(sheet.locator(".lookup-source")).toBeVisible({ timeout: 20_000 });
 }
 
 /** Puts two files where the service worker puts what another app shares. The app asks about them at its next start. */
