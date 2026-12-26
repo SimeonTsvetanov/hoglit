@@ -12,7 +12,8 @@ const HEIGHT = 376;
 /** Where on the older, larger sheet it lies: the clothes are drawn for that one. */
 export const ON_THE_LARGER_SHEET = "translate(-88 -142)";
 
-interface FigureProps {
+/** Who is drawn. */
+export interface FigureProps {
   readonly age: Age;
   /** How it feels. Lively when nothing else is said. */
   readonly mood?: Mood | undefined;

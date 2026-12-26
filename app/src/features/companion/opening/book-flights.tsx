@@ -1,4 +1,5 @@
-// What the hedgehog does with the texts of the shelf: it opens each that is taken off it, and puts each back that is closed. With the
+// What the hedgehog does with the books of the shelf: it opens each text that is taken off it, puts each back that is closed, and
+// carries off what is removed. With the
 // recordings it does something else (../listening/recording-flights.tsx). And it celebrates what was reached meanwhile.
 import type { Mood } from "@app/core/companion";
 import { recordingsExpected } from "../../../shell/motion/index.ts";
@@ -8,6 +9,7 @@ import { Feasts } from "../feasts/feasts.tsx";
 import { Closer } from "./closer.tsx";
 import { Opener } from "./opener.tsx";
 import { OpeningScene } from "./opening-scene.tsx";
+import { type CarriedBook, playCarrying } from "./play-carrying.ts";
 import { type ClosedPage, playClosing } from "./play-closing.ts";
 import { playOpening } from "./play-opening.ts";
 
@@ -40,6 +42,12 @@ export function BookFlights({ mood, level, ...figure }: FlightsProps): ReactNode
         play={playClosing}
       >
         {(ref) => <OpeningScene ref={ref} hasBall hasTrophy {...figure} />}
+      </Closer>
+      <Closer
+        isFor={(closed): closed is CarriedBook => "carried" in closed.lastSeen}
+        play={playCarrying}
+      >
+        {(ref) => <OpeningScene ref={ref} {...figure} />}
       </Closer>
       <Suspense>
         <RecordingFlights mood={mood} {...figure} />

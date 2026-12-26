@@ -3,16 +3,18 @@ import { useEffect, useState } from "react";
 
 /**
  * Returns the function that shows a book. It does so after the next drawing and not at once: what the same press takes away,
- * such as the panel with the answers, no longer lies over the book then.
+ * such as the panel with the answers, no longer lies over the book then. `onShown` is called when the book is in its place.
  */
-export function useShowBook(): (bookId: string) => void {
+export function useShowBook(): (bookId: string, onShown?: () => void) => void {
   // An object, because the same book can be asked for twice.
-  const [asked, setAsked] = useState<{ readonly bookId: string }>();
+  const [asked, setAsked] = useState<{ readonly bookId: string; readonly onShown?: () => void }>();
   useEffect(() => {
-    if (asked !== undefined) goToBook(asked.bookId);
+    if (asked === undefined) return;
+    goToBook(asked.bookId);
+    asked.onShown?.();
   }, [asked]);
-  return (bookId) => {
-    setAsked({ bookId });
+  return (bookId, onShown) => {
+    setAsked({ bookId, ...(onShown && { onShown }) });
   };
 }
 

@@ -1,14 +1,11 @@
 // The hedgehog goes into its room through the door of its burrow, and comes back into its boat. The wait for the room has no words.
-import { COMPANION_NAME, OUTFIT, OUTFIT_ID } from "@app/core/companion";
+import { OUTFIT, OUTFIT_ID } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { type Cell, openShelf, readFor, shelfOf } from "./kept-reading.ts";
+import { type Cell, namedAs, openShelf, readFor, shelfOf } from "./kept-reading.ts";
 
-const NAMED: Cell = [
-  `${INTERNAL_ID}:${COMPANION_NAME.name}:app`,
-  { id: "app", version: COMPANION_NAME.version, name: "Quill" },
-];
+const NAMED = namedAs("Quill");
 const CROWNED: Cell = [
   `${INTERNAL_ID}:${OUTFIT.name}:${OUTFIT_ID}`,
   { id: OUTFIT_ID, version: OUTFIT.version, seen: 24, head: "crown" },

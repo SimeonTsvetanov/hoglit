@@ -1,22 +1,17 @@
 // The backup as a reader meets it: saved in Settings, and brought back into an app that has never been used. What becomes of each
 // kind of record is tested without a browser in app/test/backup.test.ts, and the books in tests/e2e/shipped/backup.spec.ts.
 import { readFile } from "node:fs/promises";
-import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
-import { INTERNAL_ID } from "@app/core/contracts";
 import type { Page } from "@playwright/test";
 import { type FileToPick, letter, pick } from "../../support/given-files.ts";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
-import { type Cell, openShelf, readFor, shelfOf } from "./kept-reading.ts";
+import { type Cell, namedAs, openShelf, readFor, shelfOf } from "./kept-reading.ts";
 
 const sheet = (page: Page, name: "backup" | "restore") =>
   page.locator(`[data-screen="sheet.${name}"]`);
 const firstRun = (page: Page) => page.locator('[data-screen="main.first-run"]');
 
-const NAME: Cell = [
-  `${INTERNAL_ID}:${COMPANION_NAME.name}:${COMPANION_NAME_ID}`,
-  { id: COMPANION_NAME_ID, version: COMPANION_NAME.version, name: "Thistle" },
-];
+const NAME = namedAs("Thistle");
 /** Three days of reading: enough for a level, and a different number for each thing that is shown. */
 const READING = [readFor(60, 0), readFor(60, 1), readFor(120, 2), NAME];
 

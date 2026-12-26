@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- The hammer lies on the sheet of the hedgehog, 304 by 376, as it is when it hits the
+       nail; it turns round the paw, at 248 236. -->
+  <symbol id="hammer" viewBox="0 0 304 376" overflow="visible">
+    <path d="M248 236 330 146" stroke="#8a5230" stroke-width="17" stroke-linecap="round" />
+    <path d="M247 232 326 145" stroke="#c98a52" stroke-width="8" stroke-linecap="round" />
+    <g transform="translate(331 143) rotate(42)">
+      <rect x="-46" y="-20" width="78" height="40" rx="9" fill="#4b5672" />
+      <rect x="-46" y="-20" width="78" height="17" rx="8" fill="#8190b3" />
+      <rect x="26" y="-24" width="17" height="48" rx="7" fill="#343c55" />
+    </g>
+    <circle cx="248" cy="236" r="25" fill="#7a4328" />
+    <circle cx="246" cy="233" r="22" fill="#f2c79c" />
+  </symbol>
+</svg>

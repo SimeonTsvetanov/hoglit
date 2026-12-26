@@ -1,6 +1,6 @@
 // The clothes of the hedgehog as a reader meets them: the word on the shelf that something new came, the wardrobe, and what is
 // worn afterwards everywhere. Which book brings which piece is tested beside the code.
-import { COMPANION_NAME, GIFTS, OUTFIT, OUTFIT_ID, ROOM_THING } from "@app/core/companion";
+import { GIFTS, OUTFIT, OUTFIT_ID, ROOM_THING } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
@@ -11,6 +11,7 @@ import {
   openShelf,
   readFor,
   shelfOf as shelf,
+  namedAs,
 } from "./kept-reading.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
@@ -24,10 +25,7 @@ const worn = async (inside: Locator, className: string): Promise<readonly (strin
     .locator(`${className} use`)
     .evaluateAll((all) => all.map((one) => one.getAttribute("href")?.split("#")[1]));
 
-const NAMED: Cell = [
-  `${INTERNAL_ID}:${COMPANION_NAME.name}:app`,
-  { id: "app", version: COMPANION_NAME.version, name: "Бодли" },
-];
+const NAMED = namedAs("Бодли");
 /** So many books, each read for ten minutes on a day of its own and finished. The first gifts are unwrapped, so none waits. */
 const finished = (count: number): readonly Cell[] => [
   NAMED,

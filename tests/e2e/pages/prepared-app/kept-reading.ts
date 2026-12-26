@@ -1,4 +1,5 @@
 // Reading that is kept already when the prepared app opens, for the specs of the hedgehog and of the months.
+import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
 import { BOOK, EDITION } from "@app/core/library";
 import { INTERNAL_ID, type SessionMode } from "@app/core/contracts";
 import { FACT, SESSION } from "@app/core/sessions";
@@ -105,6 +106,12 @@ export function knownBook(id: string, title: string, isFinished = false): readon
 
 /** As `feature.onboarding` keeps it: whoever has done the first run begins on the shelf. */
 const FIRST_RUN_DONE: Cell = cellOf("firstRun", { id: "app", version: 17, isDone: true });
+
+/** The name that the reader has given the hedgehog. With one, a tap on it leads into its room at once. */
+export const namedAs = (name: string): Cell => [
+  `${INTERNAL_ID}:${COMPANION_NAME.name}:${COMPANION_NAME_ID}`,
+  { id: COMPANION_NAME_ID, version: COMPANION_NAME.version, name },
+];
 
 /** The shelf of the prepared app. */
 export const shelfOf = (page: Page): Locator => page.locator('[data-screen="main.shelf"]');

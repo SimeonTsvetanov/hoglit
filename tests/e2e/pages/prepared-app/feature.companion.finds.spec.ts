@@ -1,10 +1,10 @@
 // The finds from the sea as a reader meets them: the shell on the boat, the sheet with what came, the collection and the jar in
 // the room. Which find comes with which step is tested beside the code.
-import { COMPANION_NAME, OPENED_FINDS, OPENED_FINDS_ID } from "@app/core/companion";
+import { OPENED_FINDS, OPENED_FINDS_ID } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { type Cell, openShelf, readFor, shelfOf as shelf } from "./kept-reading.ts";
+import { type Cell, namedAs, openShelf, readFor, shelfOf as shelf } from "./kept-reading.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
 
@@ -14,10 +14,7 @@ const sheet = (page: Page): Locator => page.locator('[data-screen="sheet.finds"]
 const collection = (page: Page): Locator => page.locator('[data-screen="companion.finds"]');
 const room = (page: Page): Locator => page.locator('[data-screen="companion.room"]');
 
-const NAMED: Cell = [
-  `${INTERNAL_ID}:${COMPANION_NAME.name}:app`,
-  { id: "app", version: COMPANION_NAME.version, name: "Бодли" },
-];
+const NAMED = namedAs("Бодли");
 /** So many days in a row with a step on each. */
 const steps = (count: number): readonly Cell[] => [
   NAMED,

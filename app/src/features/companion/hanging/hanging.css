@@ -1,0 +1,70 @@
+/* The hedgehog that hangs up a thing (hanging-scene.tsx). play-hanging.ts gives everything its place. */
+@layer components {
+  .hanging {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    visibility: hidden;
+
+    &[data-plays] {
+      visibility: visible;
+    }
+
+    .feast-sparks > svg {
+      position: absolute;
+    }
+  }
+
+  .hanging-ladder,
+  .hanging-figure,
+  .hanging-thing {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  .hanging-ladder {
+    background: url("./rungs.svg") 50% 0 / 100% 1.4rem repeat-y;
+    transform-origin: 50% 100%;
+  }
+
+  .hanging-figure {
+    transform-origin: 50% 100%;
+  }
+
+  .hanging-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+
+    [data-mirrored] > & {
+      scale: -1 1;
+    }
+  }
+
+  .hanging-hedgehog,
+  .hanging-hammer,
+  .hanging-hammer > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .hanging-hammer {
+    /* Its paw. */
+    transform-origin: 81.6% 62.8%;
+  }
+
+  .hanging-thing {
+    transform-origin: 0 0;
+
+    > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+}

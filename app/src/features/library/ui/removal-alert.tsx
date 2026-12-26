@@ -1,7 +1,9 @@
 // The question before a book leaves the shelf.
 import type { ReactNode } from "react";
 import { Alert, closeScreen, type PartProps, useBookId } from "../../../shell/layers/index.ts";
+import { carryCover } from "../../../shell/motion/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
+import { coverOnShelf } from "../open-book.ts";
 import { startRemoval } from "../removal.ts";
 import { useShelfBook } from "../use-shelf.ts";
 import { libraryWords } from "../words.ts";
@@ -27,7 +29,9 @@ export function RemovalAlert({ context }: PartProps): ReactNode {
         kind: "danger",
         onClick: () => {
           closeScreen("sheet.book");
-          void startRemoval(context, { bookId, title });
+          void startRemoval(context, { bookId, title }, () => {
+            carryCover("away", () => coverOnShelf(bookId));
+          });
         },
       }}
     >

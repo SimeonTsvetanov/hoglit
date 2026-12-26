@@ -1,13 +1,13 @@
 // The gifts of the levels as a reader meets them: the note on the shelf, the box, and the room that they arrange. Which level
 // gives what, and which things change places, is tested beside the code.
-import { COMPANION_NAME, type GiftCode, giftsUpTo, ROOM_THING } from "@app/core/companion";
+import { type GiftCode, giftsUpTo, ROOM_THING } from "@app/core/companion";
 import { INTERNAL_ID } from "@app/core/contracts";
 import { REWARD } from "@app/core/rewards";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 import { SMALL_PHONE } from "../../support/windows.ts";
 import { WALL_BY_THE_WINDOW } from "./in-room.ts";
-import { type Cell, openShelf, readFor, shelfOf as shelf } from "./kept-reading.ts";
+import { type Cell, namedAs, openShelf, readFor, shelfOf as shelf } from "./kept-reading.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
 
@@ -17,10 +17,7 @@ const button = (page: Page, name: RegExp | string): Locator =>
   room(page).getByRole("button", { name });
 const chest = (page: Page): Locator => room(page).getByRole("list", { name: "Сандък" });
 
-const NAMED: Cell = [
-  `${INTERNAL_ID}:${COMPANION_NAME.name}:app`,
-  { id: "app", version: COMPANION_NAME.version, name: "Бодли" },
-];
+const NAMED = namedAs("Бодли");
 /** Two days with a book: more than one gift, and the first are the picture with a boat and the mug. */
 const TWO_DAYS: readonly Cell[] = [NAMED, readFor(25, 0), readFor(25, 1)];
 

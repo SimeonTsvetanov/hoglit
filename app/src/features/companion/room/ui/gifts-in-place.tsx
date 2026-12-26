@@ -25,6 +25,12 @@ interface GiftsInPlaceProps extends GiftsProps {
   readonly isTurned?: boolean;
 }
 
+interface InPlace {
+  readonly code: ThingCode;
+  readonly place: GiftPlace;
+  readonly box: Box;
+}
+
 /** Draws the gifts that are at these places. */
 export function GiftsInPlace({
   placed,
@@ -34,10 +40,12 @@ export function GiftsInPlace({
 }: GiftsInPlaceProps): ReactNode {
   const gifts = places.flatMap((place) => {
     const code = placed.get(place);
-    return code === undefined ? [] : [{ code, box: boxOf(place, isTurned) }];
+    return code === undefined ? [] : [{ code, place, box: boxOf(place, isTurned) }];
   });
-  const draw = ({ code, box }: { readonly code: ThingCode; readonly box: Box }): ReactNode => (
-    <Thing key={code} of={code} box={box} lamps={lamps} />
+  const draw = ({ code, place, box }: InPlace): ReactNode => (
+    <g key={code} className="room-put" data-put={code} data-at={place}>
+      <Thing of={code} box={box} lamps={lamps} />
+    </g>
   );
   const { lamp = [], plain = [] } = Object.groupBy(gifts, ({ code }) =>
     shines(code) ? "lamp" : "plain",
@@ -62,13 +70,13 @@ export function Garland({ placed, light: { lamps } }: GiftsProps): ReactNode {
   if (code === undefined || !isGarland(code)) return null;
   const { picture, lit }: GarlandPictures = GARLANDS[code];
   return (
-    <>
+    <g className="room-put" data-put={code} data-at="garland">
       <Picture of={picture} />
       {lit && (
         <g opacity={lamps}>
           <Picture of={lit} />
         </g>
       )}
-    </>
+    </g>
   );
 }

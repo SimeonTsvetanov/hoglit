@@ -43,8 +43,13 @@ function show(change: Partial<RemovalView>): void {
  * Takes a book out of sight and offers "Undo". A book that was removed just before goes for good now.
  *
  * @param context - The context of `feature.library`.
+ * @param onLeave - Called while the book is still on the shelf, when it is about to go out of sight.
  */
-export async function startRemoval(context: ModuleContext, book: LeavingBook): Promise<void> {
+export async function startRemoval(
+  context: ModuleContext,
+  book: LeavingBook,
+  onLeave?: () => void,
+): Promise<void> {
   void endRemoval();
   show({ failure: undefined });
   // Asked now and once more at the end: the reader should not hear only after six seconds that it cannot go.
@@ -62,6 +67,7 @@ export async function startRemoval(context: ModuleContext, book: LeavingBook): P
     hideBook(book.bookId, false);
     show({ ended: view.ended + 1, ...(refused !== undefined && { failure: refused }) });
   };
+  onLeave?.();
   hideBook(book.bookId, true);
   show({ undoable: book });
 }

@@ -4,6 +4,7 @@ import { FailureNote, type PartProps, Screen, useFrame } from "../../../../shell
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { useThingName } from "../../thing-names.ts";
 import type { CompanionView } from "../../companion-store.ts";
+import { Hanging } from "../../hanging/hanging.tsx";
 import { useCompanion } from "../../use-companion.ts";
 import { useRoomWords } from "../../use-later-texts.ts";
 import { companionWords, roomWords } from "../../words.ts";
@@ -78,7 +79,6 @@ function Room({ context, onShown, known }: RoomProps): ReactNode {
   const gifts = useGifts({ context, level, things, medals, near, bringNear });
   const { describe, nameOf } = useDescribe({ facts, time, ways, gifts });
   const view = sizes && viewRoom(sizes, near);
-  const spot = spotIn(near);
   useTellShown(view !== undefined, onShown);
   const pet = {
     label: say("room.pet"),
@@ -108,9 +108,10 @@ function Room({ context, onShown, known }: RoomProps): ReactNode {
         onLeave={close}
       />
       {view && <Scene {...{ view, near, facts, time, gifts, nameOf, pet }} onTouch={touch} />}
+      <Hanging put={gifts.lastPut} facts={facts} />
       <p className="room-told" role="status">
         {pets > 0 && near === undefined && say("room.pet.likes")}
-        {(near === "arrange" || spot) && <WhatWasPut gifts={gifts} />}
+        {(near === "arrange" || spotIn(near)) && <WhatWasPut gifts={gifts} />}
       </p>
       <Panels
         near={near}

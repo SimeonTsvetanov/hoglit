@@ -1,5 +1,7 @@
 // The door of shell.motion.
 export {
+  type CarriedWay,
+  carryCover,
   dropCover,
   type Flight,
   type FlightScreen,

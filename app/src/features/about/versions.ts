@@ -11,16 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Reach the goal of the day, and your hedgehog hops for joy, with hearts and stars around it.",
-      "For a new level a gift comes down on a parachute, and your hedgehog catches it.",
-      "Close a book that you have read or heard to its end, and your hedgehog holds it up like a cup.",
-      "A book of one page counts as read too, once it was open long enough.",
+      "Take a book off the shelf, and your hedgehog carries it away. With Undo it brings the book back.",
+      "Give a gift or a reward a place in the room: your hedgehog climbs its ladder and hangs it up with a hammer.",
     ],
     bg: [
-      "Стигнеш ли дневната цел, таралежът подскача от радост сред сърца и звезди.",
-      "За ново ниво пада подарък с парашут и таралежът го хваща.",
-      "Затвориш ли книга, която си прочел или изслушал докрай, той я вдига като купа.",
-      "И книга от една страница вече се брои за прочетена, щом е била отворена достатъчно дълго.",
+      "Махнеш ли книга от рафта, таралежът я отнася. С „Върни“ я донася обратно.",
+      "Избереш ли място за подарък или награда в стаята, таралежът се качва по стълбата и ги закача с чукче.",
     ],
   },
 };
@@ -28,6 +24,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.34",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Reach the goal of the day, and your hedgehog hops for joy, with hearts and stars around it.",
+        "For a new level a gift comes down on a parachute, and your hedgehog catches it.",
+        "Close a book that you have read or heard to its end, and your hedgehog holds it up like a cup.",
+        "A book of one page counts as read too, once it was open long enough.",
+      ],
+      bg: [
+        "Стигнеш ли дневната цел, таралежът подскача от радост сред сърца и звезди.",
+        "За ново ниво пада подарък с парашут и таралежът го хваща.",
+        "Затвориш ли книга, която си прочел или изслушал докрай, той я вдига като купа.",
+        "И книга от една страница вече се брои за прочетена, щом е била отворена достатъчно дълго.",
+      ],
+    },
+  },
   {
     number: "0.33",
     day: "2026-12-26",

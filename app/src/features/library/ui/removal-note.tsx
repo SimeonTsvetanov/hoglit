@@ -3,13 +3,15 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
 import { Button, IconButton } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
+import { carryCover } from "../../../shell/motion/index.ts";
+import { coverOnShelf } from "../open-book.ts";
 import { closeRemovalFailure, endRemoval, undoRemoval, useRemoval } from "../removal.ts";
 import { libraryWords } from "../words.ts";
 import "./removal-note.css";
 
 interface RemovalNoteProps {
-  /** The reader has taken the removal back. */
-  readonly onUndo: (bookId: string) => void;
+  /** The reader has taken the removal back. Shows the book, and calls `onShown` when it is in its place again. */
+  readonly onUndo: (bookId: string, onShown: () => void) => void;
   /** The note goes and takes the button that has the focus with it. */
   readonly onFocusLost: () => void;
 }
@@ -67,7 +69,10 @@ function UndoNote({
         ref={undo}
         onClick={() => {
           const bookId = undoRemoval();
-          if (bookId !== undefined) onUndo(bookId);
+          if (bookId === undefined) return;
+          onUndo(bookId, () => {
+            carryCover("back", () => coverOnShelf(bookId));
+          });
         }}
       >
         {say("removal.undo")}

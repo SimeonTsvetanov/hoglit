@@ -255,6 +255,11 @@
     --room-height: 156px;
   }
 
+  /* A thing in its place. ../../hanging/ lets it swing on its nail. */
+  .room-put {
+    transform-box: fill-box;
+  }
+
   .room-hedgehog {
     position: absolute;
     left: 117px;

@@ -53,16 +53,22 @@ export interface Flight {
 /** Shows a cover on its way, or returns `undefined` when it cannot just now, or not one of this kind. */
 export type FlightPlayer = (lift: Lift) => Flight | undefined;
 
-/** What was seen of a book when it was closed: the colour of its page, or whether its recording plays on. */
-type LastSeen = { readonly paper: ShownColour } | { readonly isPlaying: boolean };
+/** Where a book goes that was not open: it is removed from the shelf, or its removal is taken back. */
+export type CarriedWay = "away" | "back";
 
-/** A book that is put back on the shelf. */
+/** What was seen of a book when it was closed: the colour of its page, or whether its recording plays on. Or it was not open at all. */
+type LastSeen =
+  | { readonly paper: ShownColour }
+  | { readonly isPlaying: boolean }
+  | { readonly carried: CarriedWay };
+
+/** A book that is put back on the shelf, or carried off it. */
 export interface Landing {
   /** Its cover on the shelf. It stays where it is: what flies is a copy. */
   readonly cover: Element;
   /** Returns where that is now: the shelf moves a book to the front that was just opened for the first time. */
   readonly place: () => DOMRect;
-  /** Where the page was, or the cover in the player. */
+  /** Where the page was, or the cover in the player, or on the shelf when it is carried off. */
   readonly from: FlightTarget;
   readonly lastSeen: LastSeen;
   /** To be called when nothing is shown any more. Once more does no harm. */
@@ -224,4 +230,19 @@ export function landCover(findCover: () => Element | null, page: FlightTarget): 
   return () => {
     if (flight === own) own?.end();
   };
+}
+
+/**
+ * Shows how a book is carried off the shelf, or back to its place there. Call it for a book that goes while its cover is still there,
+ * and for one that comes back as soon as it is there again. Nothing is shown when its cover is out of sight.
+ *
+ * @example
+ * carryCover("away", () => coverOnShelf(bookId));
+ * hideBook(bookId, true);
+ */
+export function carryCover(carried: CarriedWay, findCover: () => Element | null): void {
+  const from = findCover()?.getBoundingClientRect();
+  if (from === undefined || from.bottom <= 0 || from.top >= window.innerHeight) return;
+  shown = { lastSeen: { carried } };
+  landCover(findCover, from);
 }
