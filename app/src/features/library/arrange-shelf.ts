@@ -2,7 +2,7 @@
 import type { Edition, Stored } from "@app/core/contracts";
 import { type Book, shelfByLastUse } from "@app/core/library";
 import type { Place } from "@app/core/locator";
-import { measureLeft } from "@app/core/sessions";
+import { measureBook, measureLeft } from "@app/core/sessions";
 
 /** How far the reader is in a book. */
 export type Reading =
@@ -150,6 +150,7 @@ export function percentAt(edition: Edition, locator: Place["locator"]): number |
 /** Multiplies before it divides: 29 of 100 is 29, and 0.29 times 100 is a little less. */
 function percentOfText(outline: Edition["outline"], locator: Place["locator"]): number | undefined {
   const left = measureLeft(outline, locator)?.book.characters;
-  const all = outline?.chapters.reduce((sum, { characters }) => sum + characters, 0) ?? 0;
-  return left === undefined || all === 0 ? undefined : ((all - left) * 100) / all;
+  const all = outline === undefined ? 0 : measureBook(outline).characters;
+  // One piece without a letter, or with a single one, has nothing between its beginning and its end.
+  return left === undefined || all <= 1 ? undefined : ((all - left) * 100) / all;
 }

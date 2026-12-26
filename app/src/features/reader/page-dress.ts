@@ -34,6 +34,7 @@ export function readDress(
     markColours: markColours(style.color, style.backgroundColor),
     usesPublisherStyle: settings.usesPublisherStyle ?? USUAL.usesPublisherStyle,
     columns,
+    fit: settings.fit,
   };
 }
 

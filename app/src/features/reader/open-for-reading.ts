@@ -10,8 +10,10 @@ import type {
 } from "@app/core/contracts";
 import { EDITION } from "@app/core/library";
 import { PLACE, type Place } from "@app/core/locator";
+import { fixedRenderer } from "@app/engines/fixed";
 import { pageRenderer } from "@app/engines/pages";
 import { storagePort, storedFilesPort } from "@app/platform/storage";
+import { chooseTurn } from "./choose-turn.ts";
 import { markUnshown } from "./mark-unshown.ts";
 
 /** What stands on this device of a book: enough to open it where the reader was. */
@@ -97,9 +99,15 @@ async function showPages(
   const opened = await opener.value.open(file);
   if (!opened.ok) return opened;
   const publication = opened.value;
+  const renderer = publication.fixedPages === undefined ? pageRenderer : fixedRenderer;
   let shown: Result<OpenPages> | undefined;
   try {
-    shown = await pageRenderer.open({ ...options, publication, place: place?.locator });
+    shown = await renderer.open({
+      ...options,
+      isMiddle: (across) => chooseTurn(across) === undefined,
+      publication,
+      place: place?.locator,
+    });
   } finally {
     // Also after a mistake of ours, or every other try would open the file once more.
     if (!shown?.ok) publication.close();

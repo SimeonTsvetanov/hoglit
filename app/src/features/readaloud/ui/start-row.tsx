@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { closeScreen, type PartProps, useBookId } from "../../../shell/layers/index.ts";
 import { Row } from "../../../shell/look/index.ts";
-import { useOpenBook } from "../../../shell/reading/index.ts";
+import { hasNoWords, useOpenBook } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { startAloud } from "../now-aloud.ts";
 import { readaloudWords } from "../words.ts";
@@ -11,7 +11,7 @@ import { readaloudWords } from "../words.ts";
 export function StartRow({ context }: PartProps): ReactNode {
   const say = useWords(readaloudWords);
   const book = useOpenBook(useBookId());
-  if (book?.outline === undefined || book.isReadAloud) return null;
+  if (book?.outline === undefined || book.isReadAloud || hasNoWords(book)) return null;
   return (
     <Row
       icon="voices"

@@ -39,7 +39,8 @@ export function QuietLine({
   const sayPercent = useSayPercent();
   const hasText = useHasScreen("sheet.text");
   const percent = position?.percent;
-  const hasNumbers = position?.minutesLeft !== undefined || percent !== undefined;
+  const hasNumbers =
+    position?.minutesLeft !== undefined || position?.page !== undefined || percent !== undefined;
   return (
     <div className="reader-foot" data-bars={hasBars} data-is-shared={beside !== undefined}>
       {hasBars && (
@@ -58,7 +59,12 @@ export function QuietLine({
       </button>
       {!hasBars && beside}
       {hasBars && hasText && (
-        <SheetButton icon={LETTERS} text={say("text")} sheet="sheet.text" onOpen={onOpen} />
+        <SheetButton
+          icon={LETTERS}
+          text={say(position?.page === undefined ? "text" : "pages")}
+          sheet="sheet.text"
+          onOpen={onOpen}
+        />
       )}
     </div>
   );
@@ -86,10 +92,14 @@ function SheetButton({ icon, text, sheet, onOpen }: SheetButtonProps): ReactNode
   );
 }
 
-/** Says it in a sentence, and on a page that is too narrow for that in short: a second line would move the text. */
-function TimeLeft({ minutesLeft, nextEnd }: Position): ReactNode {
+/** Says how long it takes, or in a comic which page it is. The time is said in a sentence, and on a page that is too narrow for that in short: a second line would move the text. */
+function TimeLeft({ minutesLeft, nextEnd, page }: Position): ReactNode {
   const say = useWords(readerWords);
   const sayCount = useSayCount(readerWords);
+  if (page !== undefined) {
+    const numbers = { page: String(page.number), count: String(page.count) };
+    return fillText(say("page"), numbers);
+  }
   if (minutesLeft === undefined) return null;
   return (
     <>

@@ -15,6 +15,7 @@ export const featureReader = defineModule({
     "core.library",
     "core.locator",
     "core.sessions",
+    "engine.fixed",
     "engine.pages",
     "platform.files",
     "platform.keys",

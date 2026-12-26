@@ -74,7 +74,7 @@
   "folder.other": "Choose another folder",
   "folder.leave": "Stop using it",
   "folder.found": "Found: {count}. Your shelf says what became of each.",
-  "folder.nothing": "There is no new EPUB, MOBI, AZW3, FB2, SFB, MP3 or M4B in it.",
+  "folder.nothing": "There is no new EPUB, MOBI, AZW3, FB2, SFB, CBZ, CBT, MP3 or M4B in it.",
   "folder.left": "The books from that folder stay on the shelf. They open again when you choose it again.",
   "folder.before": "The books from the folder before stay on the shelf. They open again when you choose it again.",
   "folder.refused": "The folder did not open. Try again, or choose another one.",

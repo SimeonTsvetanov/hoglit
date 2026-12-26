@@ -2,6 +2,7 @@
 import type { KeptNote } from "@app/core/notes";
 import type { ReactNode } from "react";
 import { Entry, Icon, IconButton } from "../../../shell/look/index.ts";
+import type { KnownBooks } from "../../../shell/reading/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { openNote } from "../chosen-note.ts";
 import { PEN, RIBBON } from "../drawings.ts";
@@ -14,7 +15,7 @@ import "./note-sheet.css";
 
 interface NoteEntryProps {
   readonly note: KeptNote;
-  readonly chapter: string | undefined;
+  readonly known: KnownBooks;
   /** The language of the book, for a screen reader and the hyphens. */
   readonly lang: string | undefined;
   /** `false` when the book is not on the shelf: then the note can be read, and leads nowhere. */
@@ -22,7 +23,7 @@ interface NoteEntryProps {
 }
 
 /** Draws it, with a small button that opens the note itself. */
-export function NoteEntry({ note, chapter, lang, canGo }: NoteEntryProps): ReactNode {
+export function NoteEntry({ note, known, lang, canGo }: NoteEntryProps): ReactNode {
   const say = useWords(notesWords);
   const [language] = useLanguage();
   return (
@@ -56,7 +57,9 @@ export function NoteEntry({ note, chapter, lang, canGo }: NoteEntryProps): React
           </span>
         )}
         {note.text !== undefined && <span className="notes-entry-text">{note.text}</span>}
-        <span className="notes-entry-place">{writePlace(note, chapter, language)}</span>
+        <span className="notes-entry-place">
+          {writePlace(note, { known, language, page: say("page") })}
+        </span>
       </span>
     </Entry>
   );

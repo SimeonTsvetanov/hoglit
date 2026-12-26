@@ -35,6 +35,25 @@ export interface ChapterDocument {
   readonly styles: readonly string[];
 }
 
+/** The points that a page is drawn for. */
+export interface PageRoom {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** What a book has whose pages are pictures of their own, such as a comic. Each chapter of it is one page. */
+export interface FixedPages {
+  /** Which way the pages follow one another: `"rtl"` in a manga, where the first one stands on the right. */
+  readonly direction: "ltr" | "rtl";
+  /**
+   * Draws a page anew each time. A number that the book does not have rejects.
+   *
+   * @param room - So many points across and down it is wanted to fill, whole. A format that has its pages as pictures gives them
+   * as they are.
+   */
+  readonly draw: (page: number, room: PageRoom) => Promise<Result<Picture>>;
+}
+
 /**
  * An opened book, from `BookOpener.open` until {@link Publication.close}.
  *
@@ -61,6 +80,8 @@ export interface Publication {
   readonly cover?: string | undefined;
   /** At least one. A chapter is one part of the file in its reading order, counted from 0, as in a `Locator`. */
   readonly chapterCount: number;
+  /** Missing in a book whose text flows. With it the chapters hold the text of their pages, which can be none. */
+  readonly fixedPages?: FixedPages | undefined;
   /**
    * Counts the text of every chapter and finds the contents. Slow, because it walks through the whole book, one chapter in
    * memory at a time: ask once, when the book is added, and keep the answer in its edition.

@@ -11,6 +11,7 @@ export {
 export type { Rgb, Tone } from "./colours.ts";
 export { describeBook } from "./describe-book.ts";
 export type { BookDescription, SelfDescription } from "./describe-book.ts";
+export { hasFixedPages } from "./fixed-formats.ts";
 export { HIGHLIGHT_COLOURS, highlightOn, MARK_TONES } from "./highlight-colours.ts";
 export type { HighlightColour } from "./highlight-colours.ts";
 export { coreLibrary } from "./module.ts";

@@ -13,6 +13,7 @@ makeMp3({ seconds: 60, album: "Alice" }); // a recording of silence, with what i
 makeStarDict([{ word: "sea", text: "salt water" }], { name: "Made up", types: "m" }); // the files of a dictionary, by their endings
 makeFb2({ info: "<book-title>Tea</book-title>" }); // an FB2 as a text
 makeMobi({ text: "<h1>Tea</h1>" }); // a MOBI; with `files` an AZW3, and with a second book both in one file
+packZip(new Map([["1.png", makePage({ width: 20, height: 30, colours: [[200, 60, 60]] })]])); // a comic; `packTar` makes a CBT
 makeOversizedBook({ unpackedBytes: 301 * 1024 * 1024, claimedBytes: 1000 }); // a huge book that lies about it
 ```
 
@@ -45,7 +46,7 @@ in the folder of a sample says more: author, licence, source, what we changed. T
 `pnpm samples:write` puts all books into `samples/dist/`, to open one by hand.
 
 A recording is never a file here: `makeMp3` and `makeWav` make a silent one while a test runs. So
-is a dictionary: `makeStarDict`. An FB2 is `makeFb2` and a Kindle book `makeMobi`, with what the test puts into it.
+is a dictionary: `makeStarDict`. An FB2 is `makeFb2` and a Kindle book `makeMobi`, and the pages of a comic are `makePage`, with what the test puts into it.
 
 `pnpm dictionary:write <folder>` is the one command here whose file ships: the English dictionary of the app (`docs/STACK.md`, "The
 English dictionary"). It stands here because it writes the same form as the made-up dictionaries of the tests.

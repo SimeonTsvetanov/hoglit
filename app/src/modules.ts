@@ -4,9 +4,11 @@
 import { engineAudiofile } from "@app/engines/audiofile";
 import { engineBackup } from "@app/engines/backup";
 import { engineBooks } from "@app/engines/books";
+import { engineComic } from "@app/engines/comic";
 import { engineDictionary } from "@app/engines/dictionary";
 import { engineEpub } from "@app/engines/epub";
 import { engineFb2 } from "@app/engines/fb2";
+import { engineFixed } from "@app/engines/fixed";
 import { engineMobi } from "@app/engines/mobi";
 import { engineMarks } from "@app/engines/marks";
 import { enginePages } from "@app/engines/pages";
@@ -60,9 +62,11 @@ export const MODULES: readonly AppModule[] = [
   engineAudiofile,
   engineBackup,
   engineBooks,
+  engineComic,
   engineDictionary,
   engineEpub,
   engineFb2,
+  engineFixed,
   engineMobi,
   engineMarks,
   enginePages,

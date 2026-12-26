@@ -3,6 +3,7 @@
 export type { Files } from "./files.ts";
 export { HOSTILE_HOST, HOSTILE_MESSAGE } from "./hostile.ts";
 export { type DictionaryForm, type DictionaryWord, makeStarDict } from "./make-dictionary.ts";
+export { makePage, packTar, type PageLook, type Rgb } from "./make-comic.ts";
 export { type Fb2Parts, type Fb2Picture, makeFb2 } from "./make-fb2.ts";
 export { type MadeSound, makeMp3, makeWav } from "./made-sounds.ts";
 export { makeMobi, type MobiFile, type MobiLine, type MobiParts } from "./mobi/make-mobi.ts";

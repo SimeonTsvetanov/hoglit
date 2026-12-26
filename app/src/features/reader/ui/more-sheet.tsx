@@ -11,6 +11,7 @@ import {
   useHasScreen,
 } from "../../../shell/layers/index.ts";
 import { type IconName, Row, Rows } from "../../../shell/look/index.ts";
+import { hasNoWords, useOpenBook } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { useBook } from "../use-book.ts";
 import { readerWords } from "../words.ts";
@@ -35,11 +36,13 @@ export function MoreSheet({ context }: PartProps): ReactNode {
   const say = useWords(readerWords);
   const bookId = useBookId();
   const book = useBook(context, bookId);
+  const page = useOpenBook(bookId);
+  const rows = ROWS.filter(({ screen }) => screen !== "sheet.search" || !page || !hasNoWords(page));
   return (
     <Sheet title={book?.title ?? say("more.title")}>
       <Rows>
         <SlotParts slot="reader.row" />
-        {ROWS.map((row) => (
+        {rows.map((row) => (
           <WayOn key={row.screen} {...row} bookId={bookId} />
         ))}
       </Rows>

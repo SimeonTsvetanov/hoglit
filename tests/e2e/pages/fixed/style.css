@@ -1,0 +1,7 @@
+/* The host of the pages: the whole window, as in the reading screen. */
+body {
+  margin: 0;
+}
+main {
+  height: 100vh;
+}

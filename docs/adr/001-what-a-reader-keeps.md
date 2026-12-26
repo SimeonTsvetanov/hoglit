@@ -588,9 +588,9 @@ it. Like a note it stays when the book leaves the shelf and when the history is 
 ### The settings
 
 **`readingSettings`.** One form serves the reader and every book, and a field that is missing is the app's default. So a
-default can improve for everyone who never chose. By S-013 of the SPEC a book remembers `font`, `size`, `lineSpacing` and
-`usesPublisherStyle`; the other three belong to the reader. What is chosen in a book is written into both records. A book
-that is opened for the first time gets a record of its own, with those four as they were chosen last (W1-38). From then on
+default can improve for everyone who never chose. By S-013 of the SPEC a book remembers `font`, `size`, `lineSpacing`,
+`usesPublisherStyle` and `fit`; the other three belong to the reader. What is chosen in a book is written into both records. A book
+that is opened for the first time gets a record of its own, with those five as they were chosen last (W1-38). From then on
 a choice in another book does not change it, also in a field that is missing in its record.
 
 | Field | Type and unit | Why it is stored |
@@ -599,6 +599,7 @@ a choice in another book does not change it, also in a field that is missing in 
 | *`size`* | number, CSS pixels | the size itself and not a step of our scale: a new scale then changes no book |
 | *`lineSpacing`* | number, times the size | the page looks the same after a restart (AC-10) |
 | *`usesPublisherStyle`* | yes or no | our style spoils some books, their own spoils others (AC-10) |
+| *`fit`* | text: "page" or "width" | a comic is seen whole, a page of a newspaper is not (AC-59); missing: whole |
 | *`margins`* | number, CSS pixels on the left and on the right | the length of a line that suits this reader (S-011) |
 | *`pageColour`* | text: "paper", "sepia", "graphite", "night" or the id of an `ownPageColours` | missing: it follows the look, Graphite in the evening |
 | *`columns`* | whole number, 1 or 2 | the choice on a large window; missing: as the window allows |
@@ -611,6 +612,7 @@ a choice in another book does not change it, also in a field that is missing in 
   "size": 19,
   "lineSpacing": 1.5,
   "usesPublisherStyle": false,
+  "fit": "width",
   "margins": 24,
   "pageColour": "sepia",
   "columns": 1

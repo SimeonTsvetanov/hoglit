@@ -13,6 +13,8 @@ export interface Position {
   readonly minutesLeft: number | undefined;
   /** What ends after these minutes. A book without chapters is one piece (docs/SPEC.md E-16), and a cover is no chapter. */
   readonly nextEnd: "chapter" | "book";
+  /** The page and how many there are, in a book whose pages are the same on every screen. */
+  readonly page: PagesShown["page"];
   /** From 0 to 100, as a whole number. */
   readonly percent: number | undefined;
   /** The title of the entry in the contents. Missing before the first one; empty when the book gives it none. */
@@ -27,7 +29,7 @@ export interface Position {
  */
 export function describePosition(
   outline: Outline | undefined,
-  { place, isEnd }: PagesShown,
+  { place, isEnd, page }: PagesShown,
   wordsPerMinute: number,
 ): Position {
   const left = measureLeft(outline, place);
@@ -35,6 +37,7 @@ export function describePosition(
     return {
       minutesLeft: undefined,
       nextEnd: "book",
+      page,
       percent: isEnd ? 100 : undefined,
       chapterTitle: undefined,
     };
@@ -49,6 +52,7 @@ export function describePosition(
     // Behind the last word there can be a picture, and that takes nobody a minute.
     minutesLeft: minutes === 0 ? undefined : minutes,
     nextEnd,
+    page,
     // Rounded down, as on the shelf: only the last page says 100.
     percent: isEnd ? 100 : sharePercent(characters - left.book.characters, characters),
     chapterTitle: entry === undefined ? undefined : outline.contents[entry]?.title,

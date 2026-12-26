@@ -13,7 +13,7 @@ export type { RecordedEvent } from "./recorded-events.ts";
 export { FACT, OPEN_SESSION, SESSION } from "./records.ts";
 export type { Fact } from "./records.ts";
 export { canBeReadIn, FIRST_WORDS_PER_MINUTE, learnSpeed } from "./speed.ts";
-export { countWordsBetween, measureBook } from "./text-length.ts";
+export { countWordsBetween, lengthsOf, measureBook } from "./text-length.ts";
 export type { TextLength } from "./text-length.ts";
 export { measureLeft, secondsToRead } from "./time-left.ts";
 export type { TextLeft } from "./time-left.ts";

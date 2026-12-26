@@ -176,6 +176,13 @@ const BOOKS = {
   test: /\/engines\/src\/books\/(?!module\.ts)/,
 };
 
+/** What shows the pages of a comic. */
+const FIXED = {
+  name: "fixed",
+  includeDependenciesRecursively: false,
+  test: /\/engines\/src\/fixed\/(?!(index|module|fixed-renderer)\.ts).*\.ts$/,
+};
+
 /** What the player and the voice share. Whoever loads one of them loads this. */
 const SOUND = {
   name: "sound",
@@ -320,6 +327,7 @@ export default defineConfig({
             SEARCH,
             KNOWS,
             BOOKS,
+            FIXED,
             SOUND,
             READALOUD,
           ],
@@ -339,8 +347,12 @@ export default defineConfig({
     addSecurityPolicy(),
     addLicenceTexts(),
     keepLater({ name: "privacy", files: /^\/privacy\// }),
-    // What lays out the pages of a book: nobody needs it before the first book, which comes long after this part.
-    keepLater({ name: "pages", files: /^\/assets\/open-pages-/, isForEverybody: true }),
+    // What lays out the pages of a book, and what shows those of a comic: nobody needs it before the first book, which comes long after this part.
+    keepLater({
+      name: "pages",
+      files: /^\/assets\/(open-(pages|fixed)|fixed|swipe)-/,
+      isForEverybody: true,
+    }),
     // The sheet of a book and its question: nobody needs them before there is a book.
     keepLater({ name: "book-sheet", files: /^\/assets\/(book-sheet|removal-alert)-/ }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing

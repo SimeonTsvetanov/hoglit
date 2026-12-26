@@ -17,13 +17,13 @@ faster than anybody reads. The whole rule stands at the top of `what-was-read.ts
 `unshownBook`: a book that is being opened and has shown no page yet. `hint` of `shell.layers`: that the bands over the first book were shown
 ([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator`, `readingSettings`, `ownFont` and
 `ownPageColours` of `core.library`, and reads `book`, `edition` and `session`.
-**A book remembers** font, size, line spacing and whether its own style counts. **Page colour and margins** are the same for all books.
+**A book remembers** font, size, line spacing, whether its own style counts, and how a comic fits the window. **Page colour and margins** are the same for all books.
 
 ## Switches
 None: a reader cannot be without it. When the engine of a book is off, the screen says so and leads back.
 
 ## How to extend it
-The way of a book: `open-for-reading.ts` opens the pages, `read-open-book.ts` turns them, `keep-place.ts` writes the place,
+The way of a book: `open-for-reading.ts` opens the pages, those of a comic with `engine.fixed`, `read-open-book.ts` turns them, `keep-place.ts` writes the place,
 `record-session.ts` sends the ends, `reading.ts` holds it from first to last, `read-in-dress.ts` dresses it, `ui/` draws it.
 **A sheet over the page** asks `useOpenBook` (`shell.reading`) where the reader is, and goes to a place with its `goTo`: Back then
 returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch** calls

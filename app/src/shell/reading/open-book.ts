@@ -10,6 +10,7 @@ import {
   type Result,
   type SelectedText,
 } from "@app/core/contracts";
+import { measureBook } from "@app/core/sessions";
 import { useSyncExternalStore } from "react";
 
 /** What the reader has in hand on the page: a text that was just selected, or a mark that was tapped. */
@@ -80,6 +81,14 @@ export function showOpenBook(bookId: string, now: OpenBook | undefined): void {
 /** Returns the open book, or nothing while none is open or it is another one. */
 export function currentBook(bookId: string | undefined): OpenBook | undefined {
   return open?.bookId === bookId ? open : undefined;
+}
+
+/**
+ * Says whether a book has no word that could be searched or read aloud, as a comic. `false` until its text was counted: nobody can
+ * know yet.
+ */
+export function hasNoWords({ outline }: Pick<OpenBook, "outline">): boolean {
+  return outline !== undefined && measureBook(outline).words === 0;
 }
 
 /** Calls back whenever the open book changes, and when it closes. Returns the function that ends it. */

@@ -2,7 +2,7 @@
 import type { AppLanguage, ModuleContext, Result } from "@app/core/contracts";
 import { writeNotes } from "@app/core/notes";
 import { filesPort } from "@app/platform/files";
-import { chapterAt, type KnownBooks } from "../../shell/reading/index.ts";
+import type { KnownBooks } from "../../shell/reading/index.ts";
 import type { NotesGroup } from "./noted-books.ts";
 import { writePlace } from "./write-place.ts";
 
@@ -15,6 +15,8 @@ export interface NotesToSave {
     /** The name of the file, without its ending. */
     readonly name: string;
     readonly bookmark: string;
+    /** "Page {page}". */
+    readonly page: string;
     /** Stands for the title of a book that nobody knows any more. */
     readonly noBook: string;
   };
@@ -29,7 +31,7 @@ export function writeFile({ groups, known, language, texts }: NotesToSave): stri
       notes,
     })),
     {
-      describe: (note) => writePlace(note, chapterAt(note.editionId, note.from, known), language),
+      describe: (note) => writePlace(note, { known, language, page: texts.page }),
       bookmark: texts.bookmark,
     },
   );

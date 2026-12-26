@@ -260,6 +260,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `size` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
 | `lineSpacing` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
 | `usesPublisherStyle` | may be missing | `{"type":"boolean"}` |
+| `fit` | may be missing | `{"type":"string","enum":["page","width"]}` |
 | `margins` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
 | `pageColour` | may be missing | `{"type":"string","minLength":1}` |
 | `columns` | may be missing | `{"type":"number","enum":[1,2]}` |

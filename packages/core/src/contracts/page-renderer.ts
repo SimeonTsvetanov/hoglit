@@ -47,6 +47,11 @@ export interface PageDress {
    * top of it, and the middle of `host` lies in the middle of that space.
    */
   readonly columns: { readonly count: 1 | 2; readonly gap: number };
+  /**
+   * How a page of a fixed size stands in the window: whole, which is also meant when nothing is said, or as wide as the window. Then a
+   * turn goes down on the page first.
+   */
+  readonly fit?: "page" | "width" | undefined;
 }
 
 /** Which way a turn goes: towards the end of the book, or towards its beginning. */
@@ -65,6 +70,8 @@ export interface PagesShown {
   readonly place: Locator;
   /** Whether they hold the end of the book. */
   readonly isEnd: boolean;
+  /** The number of the first page, from 1, and of all. Only for a book with `fixedPages`: any other has as many as the letters are large. */
+  readonly page?: { readonly number: number; readonly count: number } | undefined;
 }
 
 /** What a renderer needs to show a book. */
@@ -81,6 +88,11 @@ export interface PagesOptions<Host> {
   readonly dress: PageDress;
   /** Hears of a tap that belongs to the reading screen: where it was, from 0 at the left edge of `host` to 1 at the right. */
   readonly onTap: (across: number) => void;
+  /**
+   * Says whether a tap there turns no page. Two quick taps in such a place make a page of a fixed size larger, or whole again, so
+   * there a single one is told a moment later.
+   */
+  readonly isMiddle?: ((across: number) => boolean) | undefined;
   /**
    * Hears of a finger that has pushed the page aside, and answers it with {@link OpenPages.turn}. Without it a finger that is
    * dragged moves nothing.

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- As strict as the app's own page. A page of a book is a picture in memory. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:"
+    />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" href="data:," />
+    <title>Fixed pages</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body>
+    <main></main>
+  </body>
+</html>

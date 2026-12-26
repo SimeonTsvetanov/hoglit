@@ -19,6 +19,8 @@ interface OfOneBook {
   readonly lineSpacing?: number | undefined;
   /** Whether the styles of the book are used too. */
   readonly usesPublisherStyle?: boolean | undefined;
+  /** How a page of a fixed size stands in the window, as in a comic: whole, or as wide as the window. Missing: whole. */
+  readonly fit?: "page" | "width" | undefined;
 }
 
 /** The settings that belong to the reader, whatever the book. */
@@ -52,13 +54,14 @@ export const READING_SETTINGS: RecordKind<ReadingSettings> = defineRecord({
     size: z.optional(lengthField("size")),
     lineSpacing: z.optional(lengthField("lineSpacing")),
     usesPublisherStyle: z.optional(z.boolean(refusalOf("usesPublisherStyle", "true or false"))),
+    fit: z.optional(z.literal(["page", "width"], refusalOf("fit", '"page" or "width"'))),
     margins: z.optional(lengthField("margins")),
     pageColour: z.optional(filledTextField("pageColour")),
     columns: z.optional(z.literal([1, 2], refusalOf("columns", "1 or 2"))),
   } satisfies SchemasOf<ReadingSettings>,
 });
 
-const FOR_ONE_BOOK = ["font", "size", "lineSpacing", "usesPublisherStyle"] as const;
+const FOR_ONE_BOOK = ["font", "size", "lineSpacing", "usesPublisherStyle", "fit"] as const;
 const FOR_EVERY_BOOK = ["margins", "pageColour", "columns"] as const;
 
 /** Takes out of a record or a change the fields with these names, and leaves out those that nobody chose. */

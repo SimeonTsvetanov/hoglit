@@ -44,13 +44,15 @@ interface ChaptersProps extends PartProps {
 function Chapters({ context, bookId, page, current }: ChaptersProps): ReactNode {
   const { outline, shown, wordsPerMinute, goTo } = page;
   const book = useBook(context, bookId);
+  const isFixed = shown.page !== undefined;
   const { tree, words } = useMemo(() => {
-    const contents = listEntries(outline, book?.title ?? "");
+    const listed = listEntries(outline, book?.title ?? "");
+    const contents = isFixed ? listed.map(numberEntry) : listed;
     return {
       tree: nestEntries(contents),
-      words: outline === undefined ? [] : measureEntries({ ...outline, contents }),
+      words: outline === undefined || isFixed ? [] : measureEntries({ ...outline, contents }),
     };
-  }, [outline, book]);
+  }, [outline, book, isFixed]);
   // A book that is one piece, or was not counted, is read in its only entry.
   const currentIndex =
     outline === undefined || outline.contents.length === 0 ? 0 : findEntryAt(outline, shown.place);
@@ -80,6 +82,12 @@ function listEntries(outline: Outline | undefined, title: string): readonly Cont
   const contents = outline?.contents ?? [];
   return contents.length > 0 ? contents : [{ title, depth: 0, chapter: 0, charactersBefore: 0 }];
 }
+
+/** Gives an entry the number of its page, in a book whose chapters are pages. */
+const numberEntry = (entry: ContentsEntry): ContentsEntry => ({
+  ...entry,
+  printedPage: String(entry.chapter + 1),
+});
 
 /** What every entry of the list needs beside itself. */
 interface EntryLook {

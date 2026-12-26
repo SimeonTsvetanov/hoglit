@@ -47,3 +47,13 @@ it("says nothing of a book that nobody has counted", () => {
     percent: undefined,
   });
 });
+
+it("says the page of a comic, and no minutes", () => {
+  const comic = { ...OUTLINE, chapters: Array(4).fill({ characters: 0, words: 0 }), contents: [] };
+  const shown = { ...onPage(0), page: { number: 1, count: 4 } };
+  expect(describePosition(comic, shown, 200)).toMatchObject({
+    page: { number: 1, count: 4 },
+    percent: 0,
+    minutesLeft: undefined,
+  });
+});

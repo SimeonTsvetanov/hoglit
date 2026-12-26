@@ -2,6 +2,7 @@
 // it only looks as if it came from the side. So a turn is never slower for its movement, and the next one never waits for it.
 import type { PagesOptions, TurnWay } from "@app/core/contracts";
 import type { Paginator } from "../vendor/foliate-js/paginator.js";
+import { slideFrom } from "./slide-from.ts";
 
 /** The pages as they are seen, a little beside where they stand. */
 export interface PageSlide {
@@ -14,9 +15,6 @@ export interface PageSlide {
   /** Leads back a page that was dragged and not turned. */
   readonly settle: () => void;
 }
-
-/** Quick at first, so that the new page can be read long before it stands still. */
-const EASING = "cubic-bezier(0.22, 0.8, 0.3, 1)";
 
 /** Moves the pages of a paginator. Only by `transform`, which needs no layout. */
 export function createPageSlide(
@@ -42,8 +40,7 @@ export function createPageSlide(
     if (strip === undefined) return;
     strip.style.transform = "";
     if (duration === 0 || from === 0) return;
-    const frames = [{ transform: `translate${axis}(${String(from)}px)` }, { transform: "none" }];
-    moving = strip.animate(frames, { duration, easing: EASING });
+    moving = slideFrom(strip, `translate${axis}(${String(from)}px)`, duration);
   };
 
   return {

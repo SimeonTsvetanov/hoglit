@@ -12,7 +12,7 @@ arrives as an argument. It stores nothing and does not know what a level or a st
 - `learnSpeed`: words per minute, from the sessions; `FIRST_WORDS_PER_MINUTE` for a new reader. `measureLeft`: the text to the
   end of the chapter and of the book. `secondsToRead`: how long it takes.
 - `canBeReadIn`: the line between reading and skipping. `countWordsBetween`: the words between two places;
-  `measureBook`: those of the whole book. `localTimeOf`: the reader's day at a moment. `endsChapter`, `hasChapters`: the chapters as the contents name them;
+  `measureBook`: those of the whole book; `lengthsOf`: those of each chapter, or a page for each in a book without a letter. `localTimeOf`: the reader's day at a moment. `endsChapter`, `hasChapters`: the chapters as the contents name them;
   `findEntryAt`, `measureEntries`: in which entry a place lies, and how many words each has.
 - `RECORDED_EVENTS`, `factOf`: which events are kept, and the fact that one becomes.
 - `SESSION`, `OPEN_SESSION`, `FACT`: the kinds. `Session` itself is in `core.contracts`.

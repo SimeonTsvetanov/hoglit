@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { CloseButton, SlotParts } from "../../../shell/layers/index.ts";
 import { IconButton } from "../../../shell/look/index.ts";
 import { type OpenBook } from "../../../shell/reading/index.ts";
-import { useSayPercent, useWords } from "../../../shell/words/index.ts";
+import { fillText, useSayPercent, useWords } from "../../../shell/words/index.ts";
 import { readerWords } from "../words.ts";
 import { BookLine } from "./book-line.tsx";
 import "./bars.css";
@@ -63,6 +63,8 @@ interface LowerBarProps {
 export function LowerBar({ page, percent, onTurn }: LowerBarProps): ReactNode {
   const say = useWords(readerWords);
   const sayPercent = useSayPercent();
+  const { number, count } = page?.shown.page ?? {};
+  const heardPage = number && fillText(say("page"), { page: String(number), count: String(count) });
   return (
     <div className="reader-bar reader-bar--lower">
       <IconButton
@@ -84,7 +86,7 @@ export function LowerBar({ page, percent, onTurn }: LowerBarProps): ReactNode {
       />
       {/* A screen reader hears that a button has turned the page. */}
       <p className="reader-heard" role="status">
-        {percent !== undefined && sayPercent(percent)}
+        {percent !== undefined && (heardPage ?? sayPercent(percent))}
       </p>
     </div>
   );

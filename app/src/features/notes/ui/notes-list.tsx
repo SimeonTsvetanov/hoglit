@@ -4,7 +4,7 @@ import { type KeptNote, notesOfBook } from "@app/core/notes";
 import { type ReactNode, useEffect } from "react";
 import { RemovedLine } from "../../../shell/layers/index.ts";
 import { Entries } from "../../../shell/look/index.ts";
-import { chapterAt, type KnownBooks } from "../../../shell/reading/index.ts";
+import type { KnownBooks } from "../../../shell/reading/index.ts";
 import { useNotes } from "../use-notes.ts";
 import { NoteEntry } from "./note-entry.tsx";
 
@@ -29,7 +29,7 @@ export function NotesList({ context, bookId, notes, known }: NotesListProps): Re
           ) : (
             <NoteEntry
               note={note}
-              chapter={chapterAt(note.editionId, note.from, known)}
+              known={known}
               lang={book?.language}
               canGo={book?.isOnShelf === true}
             />

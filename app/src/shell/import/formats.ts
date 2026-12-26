@@ -6,7 +6,6 @@ import {
   charactersOf,
   FIRST_BYTES,
   type Failure,
-  firstNameInZip,
   type Result,
 } from "@app/core/contracts";
 
@@ -17,9 +16,6 @@ interface KnownFormat {
   /** Tells whether a file is one. It gets the first {@link FIRST_BYTES}, each byte as the character with its number. */
   readonly fits: (beginning: string) => boolean;
 }
-
-/** What a comic begins with: a page, which is a picture, or the file that many programs put before the pages. */
-const COMIC_NAME = /\.(?:avif|gif|jpe?g|png|webp)$|(?:^|\/)ComicInfo\.xml$/i;
 
 /** Stands before every file in a ZIP. */
 const ZIP_MARK = "PK\x03\x04";
@@ -55,15 +51,8 @@ const LATER: readonly KnownFormat[] = [
   { name: "DOCX", fits: isZipWith("word/") },
   { name: "ODT", fits: isZipWith("mimetypeapplication/vnd.oasis.opendocument.text") },
   { name: "RTF", fits: beginsWith("{\\rtf") },
-  { name: "CBZ", fits: (beginning) => COMIC_NAME.test(firstNameInZip(beginning)) },
   { name: "CBR (RAR)", fits: beginsWith("Rar!\x1a\x07") },
   { name: "CB7 (7z)", fits: beginsWith("7z\xbc\xaf\x27\x1c") },
-  {
-    name: "CBT",
-    // A tar begins with the name of its first file, filled up with zeros.
-    fits: (beginning) =>
-      beginning.startsWith("ustar", 257) && COMIC_NAME.test(beginning.split("\0", 1)[0] ?? ""),
-  },
 ];
 
 /** What the app will not open (docs/DECISIONS.md, P10). */

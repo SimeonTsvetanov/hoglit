@@ -8,6 +8,7 @@ import {
   useBookId,
   useHasTwoPages,
 } from "../../../shell/layers/index.ts";
+import { useOpenBook } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { LINE_SPACINGS, MARGINS, SIZES, USUAL, usualSize } from "../text-steps.ts";
 import { useBook } from "../use-book.ts";
@@ -15,6 +16,7 @@ import { useTextSettings } from "../use-text-settings.ts";
 import { readerWords } from "../words.ts";
 import { FontChoice } from "./font-choice.tsx";
 import { PageColours } from "./page-colours.tsx";
+import { ChoiceRow } from "./choice-row.tsx";
 import { StepRow } from "./step-row.tsx";
 import { YesNoRow } from "./yes-no-row.tsx";
 import { WideRows } from "./wide-rows.tsx";
@@ -34,12 +36,14 @@ export function TextSheet({ context, sample }: TextSheetProps): ReactNode {
   const bookId = useBookId();
   const inUse = useTextSettings(context, bookId);
   const isWide = useHasTwoPages();
+  const isFixed = useOpenBook(bookId)?.shown.page !== undefined;
+  const Rows = isFixed ? PageChoices : Choices;
   return (
-    <Sheet title={say("text.title")} showsBehind={bookId !== undefined}>
+    <Sheet title={say(isFixed ? "pages" : "text.title")} showsBehind={bookId !== undefined}>
       {inUse && (
         <div className="reader-text">
           {sample?.(inUse.settings)}
-          <Choices context={context} bookId={bookId} {...inUse} />
+          <Rows context={context} bookId={bookId} {...inUse} />
           {isWide && <WideRows context={context} {...inUse} />}
           {inUse.failure && <FailureNote failure={inUse.failure} />}
         </div>
@@ -52,6 +56,34 @@ interface ChoicesProps extends PartProps {
   readonly bookId: string | undefined;
   readonly settings: ReadingSettings;
   readonly choose: (change: ReadingSettings) => void;
+}
+
+const FITS = [
+  { value: "page", name: "fit.page" },
+  { value: "width", name: "fit.width" },
+] as const;
+
+/** What can be chosen for pages that are pictures: they have no letters that could be larger. */
+function PageChoices({ context, settings, choose }: ChoicesProps): ReactNode {
+  return (
+    <>
+      <ChoiceRow<"page" | "width">
+        name="text.fit"
+        choices={FITS}
+        chosen={settings.fit ?? "page"}
+        onChoose={(fit) => {
+          choose({ fit });
+        }}
+      />
+      <PageColours
+        context={context}
+        chosen={settings.pageColour}
+        onChoose={(pageColour) => {
+          choose({ pageColour });
+        }}
+      />
+    </>
+  );
 }
 
 function Choices({ context, bookId, settings, choose }: ChoicesProps): ReactNode {

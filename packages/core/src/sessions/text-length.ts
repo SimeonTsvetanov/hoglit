@@ -8,6 +8,15 @@ export interface TextLength {
   readonly words: number;
 }
 
+/**
+ * Returns the length of every chapter, as everything here counts them. A book without a letter, such as a comic, has a page in the place of
+ * each chapter: every one is then as long as the others, and takes no time that anybody could know.
+ */
+export function lengthsOf({ chapters }: Outline): readonly TextLength[] {
+  const hasText = chapters.some(({ characters }) => characters > 0);
+  return hasText ? chapters : chapters.map(() => ({ characters: 1, words: 0 }));
+}
+
 /** Finds the letter of a place in the outline. `undefined` when the outline has no such chapter: they do not belong together. */
 export function pointOf(outline: Outline, place: Locator): TextPoint | undefined {
   const { chapter, charactersBefore, countingRule, progress } = place;
@@ -25,7 +34,8 @@ export function pointOf(outline: Outline, place: Locator): TextPoint | undefined
  * Inside a chapter the words are spread evenly over its characters, because the outline knows only their sum. A letter past
  * the end of its chapter, as a damaged count can name it, is taken for the end.
  */
-export function measureBefore({ chapters }: Outline, point: TextPoint): TextLength {
+export function measureBefore(outline: Outline, point: TextPoint): TextLength {
+  const chapters = lengthsOf(outline);
   const { characters = 0, words = 0 } = chapters[point.chapter] ?? {};
   const charactersBefore = Math.min(point.charactersBefore, characters);
   const share = characters === 0 ? 0 : charactersBefore / characters;
@@ -35,8 +45,8 @@ export function measureBefore({ chapters }: Outline, point: TextPoint): TextLeng
 }
 
 /** Returns the length of the whole text. */
-export function measureBook({ chapters }: Outline): TextLength {
-  return chapters.reduce(addLengths, { characters: 0, words: 0 });
+export function measureBook(outline: Outline): TextLength {
+  return lengthsOf(outline).reduce(addLengths, { characters: 0, words: 0 });
 }
 
 function addLengths(a: TextLength, b: TextLength): TextLength {

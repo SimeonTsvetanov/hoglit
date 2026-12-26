@@ -29,3 +29,13 @@ it("stays in a book without a letter", () => {
     charactersBefore: 0,
   });
 });
+
+it.each([
+  [0, 0],
+  [20, 1],
+  [50, 2],
+  [100, 3],
+])("finds the page at %i per cent of a comic of four pages", (percent, chapter) => {
+  const comic = { ...OUTLINE, chapters: Array(4).fill({ characters: 0, words: 0 }) };
+  expect(placeAtPercent(comic, percent)).toEqual({ chapter, charactersBefore: 0 });
+});

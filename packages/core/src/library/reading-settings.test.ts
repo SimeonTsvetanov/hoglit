@@ -60,6 +60,7 @@ describe("the stored settings", () => {
       margins: [0, "wide"],
       pageColour: ["", 3],
       columns: [0, 3, "1"],
+      fit: ["", "height", 1],
     } satisfies Record<keyof ReadingSettings, readonly unknown[]>),
   )("refuse a %s that is %j", (path, value) => {
     assertRefused(READING_SETTINGS, putInto(stored, path, value), path);

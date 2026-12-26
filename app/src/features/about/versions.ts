@@ -11,12 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Kindle books open: MOBI and AZW3, with their cover, their contents, their links and their pictures.",
-      "A book from the Amazon store has a lock that only their own apps can open. The app says so when you add one.",
+      "Comics open: CBZ and CBT. A page stands whole in the window, and grows under two fingers or two taps.",
+      "In a wide window two pages lie side by side, and a manga goes from right to left when its file says so.",
+      "The line under a comic says which page you are on, and a bookmark remembers the page.",
     ],
     bg: [
-      "Отварят се и книги за Kindle: MOBI и AZW3, с корицата, съдържанието, връзките и картинките им.",
-      "Книга от магазина на Amazon има заключване, което отварят само техните приложения. Приложението ти го казва, когато добавиш такава.",
+      "Отварят се комикси: CBZ и CBT. Страницата се вижда цяла и се уголемява с два пръста или с две докосвания.",
+      "На широк екран две страници стоят една до друга, а мангата върви отдясно наляво, когато файлът ѝ го казва.",
+      "Редът под комикса казва на коя страница си, а отметката помни страницата.",
     ],
   },
 };
@@ -24,6 +26,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.23",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Kindle books open: MOBI and AZW3, with their cover, their contents, their links and their pictures.",
+        "A book from the Amazon store has a lock that only their own apps can open. The app says so when you add one.",
+      ],
+      bg: [
+        "Отварят се и книги за Kindle: MOBI и AZW3, с корицата, съдържанието, връзките и картинките им.",
+        "Книга от магазина на Amazon има заключване, което отварят само техните приложения. Приложението ти го казва, когато добавиш такава.",
+      ],
+    },
+  },
   {
     number: "0.22",
     day: "2026-12-26",

@@ -17,7 +17,7 @@ begins, or the first letter of the page when that sentence began over 700 charac
 30 ms (94); 50 fast taps: longest pause 32 (86); a new chapter, by turn, jump: 36, 115 (207, 308), with 419 pictures 94, 114 (542, 522).
 
 ## Its door
-`@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine.
+`@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine. `@app/engines/pages/renderers`, for another renderer: `readChapterText`, `slideFrom`, `beginSwipe`, `Swipe`, `STILL_A_TAP`.
 
 ## Hears and sends
 Nothing. A tap, also on a link, is told through `onTap`; a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; what is selected through `onSelect`, and a tap on a mark through `onMark`.

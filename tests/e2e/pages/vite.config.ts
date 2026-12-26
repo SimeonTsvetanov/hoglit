@@ -42,6 +42,7 @@ export default defineConfig({
         "book-pages/index.html",
         "epub/index.html",
         "files/index.html",
+        "fixed/index.html",
         "import/index.html",
         "layers/index.html",
         "prepared-app/index.html",

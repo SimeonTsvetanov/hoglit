@@ -27,8 +27,14 @@ const BOOK: Book = {
 const KNOWN: KnownBooks = {
   books: new Map([["walden", BOOK]]),
   outlines: new Map([["walden", OUTLINE]]),
+  fixed: new Set(),
 };
-const TEXTS = { name: "Hoglit notes", bookmark: "Bookmark", noBook: "No longer here" };
+const TEXTS = {
+  name: "Hoglit notes",
+  bookmark: "Bookmark",
+  page: "Page {page}",
+  noBook: "No longer here",
+};
 
 const toSave = (notes: Parameters<typeof groupNotes>[0]): NotesToSave => ({
   groups: groupNotes(notes, KNOWN),
@@ -62,6 +68,12 @@ describe("the file with the notes", () => {
   it("says in which chapter a note stands, and when it was made", () => {
     const file = writeFile(toSave([madeUpNote({ from: placeAt(0, 6_000), madeAt: DAY })]));
     expect(file).toContain("The boat · January 2, 1970");
+  });
+
+  it("says the page of a bookmark in a comic", () => {
+    const note = madeUpNote({ what: "bookmark", quote: "", from: placeAt(11, 0), madeAt: DAY });
+    const known = { ...KNOWN, outlines: new Map(), fixed: new Set([note.editionId]) };
+    expect(writeFile({ ...toSave([note]), known })).toContain("Page 12 · January 2, 1970");
   });
 
   it("keeps the notes of a book that nobody knows any more", () => {
