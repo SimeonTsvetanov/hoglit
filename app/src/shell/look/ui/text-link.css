@@ -12,7 +12,14 @@
     text-decoration: none;
     -webkit-tap-highlight-color: transparent;
 
+    /* Large letters in a narrow window: a long word breaks before it leaves the screen. */
+    & > span {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
     & > .icon {
+      flex: none;
       inline-size: 1.25rem;
       block-size: 1.25rem;
     }

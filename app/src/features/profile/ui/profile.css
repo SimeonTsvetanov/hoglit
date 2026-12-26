@@ -51,7 +51,10 @@
     border: 0;
     border-radius: var(--look-corner-button);
     background: var(--look-alt);
-    box-shadow: var(--look-shadow-alt);
+    /* It is empty at first, so its edge alone says that there is a field. */
+    box-shadow:
+      inset 0 0 0 1.5px var(--look-soft),
+      var(--look-shadow-alt);
     color: var(--look-ink);
     font: 700 var(--text-body) / 1.4 var(--look-font);
 
