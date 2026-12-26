@@ -61,6 +61,12 @@ jobs:
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       - run: ls -l android/app/build/outputs/apk/*/
+      # Before the emulator, because it takes half a minute and that a quarter of an hour. Also for a short run, or `main` hears of it first.
+      - run: ./gradlew lintTrial --console=plain
+        if: env.TRIES == 'true'
+        working-directory: android
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       # Lets the emulator use the processor directly. Without it a phone needs many minutes to start.
       - if: env.TRIES == 'true'
         run: |
@@ -79,12 +85,6 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
         timeout-minutes: 20
-      # After the emulator, and also when that has found something: so one run tells all that is wrong.
-      - run: ./gradlew lintTrial --console=plain
-        if: "!cancelled() && env.TRIES == 'true' && !inputs.only"
-        working-directory: android
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       # Small pictures of the emulator in the log, on a branch only: nobody else sees them, and the log is the one place that
       # can be read without a phone. Cut a block out and decode it as Base64 to look at it.
       - if: always() && github.ref != 'refs/heads/main'
