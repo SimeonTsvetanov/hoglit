@@ -21,12 +21,19 @@ interface ScreenToOpen {
  */
 const NEVER_AT_REST: ReadonlySet<ScreenName> = new Set(["alert.bringing"]);
 
+/** The first screen: the hedgehog greets whoever opens the app there, for two seconds and over everything that is to be measured. */
+const GREETS: ScreenName = "main.shelf";
+
 /** Opens a screen of the app with every module awake, and waits until its words, its part and its fonts are there. */
 export async function openScreen(page: Page, { name, window }: ScreenToOpen): Promise<Locator> {
   await setWindow(page, window.shape);
-  if (NEVER_AT_REST.has(name)) await page.emulateMedia({ reducedMotion: "reduce" });
+  if (NEVER_AT_REST.has(name) || name === GREETS) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  }
   const screen = await goToScreen(page, { app: "/app/", name });
   await waitForFonts(page);
+  // Nobody was greeted, and from here on the screen has to stand still by itself.
+  if (name === GREETS) await page.emulateMedia({ reducedMotion: "no-preference" });
   await waitForAppearing(screen);
   return screen;
 }

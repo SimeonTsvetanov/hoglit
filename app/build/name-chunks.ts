@@ -73,16 +73,19 @@ export function nameWorker({ facadeModuleId }: UnnamedChunk): string {
   return nameChunk({ moduleIds: [], facadeModuleId });
 }
 
+/** The scripts of what somebody sees who opens the app for the first time, before any worker has kept a file. */
+const DRAWN_AT_FIRST = /^assets\/(shelf-screen|hero|first-run-screen|first-hello)-/;
+
 /**
- * Leaves the scripts of a listener and of the formats after EPUB out of the lists of what is fetched ahead, for `modulePreload.resolveDependencies`. Every
- * reader would load the lists with the first screen, and the service worker fetches the whole part at once anyway. The style
- * files stay: they are loaded by these lists alone. The script itself, which the build names among them, goes too: whoever asks for
- * its list is about to load it.
+ * Says which files a script brings along at once, for `modulePreload.resolveDependencies`. Only the first screens have their
+ * scripts in such a list. Every reader loads the lists with the first script, where they were 2 KB of 145, and a moment later the
+ * service worker has all other parts on the device, so that they come one after the other just as fast. The style files stay in
+ * every list: nothing else loads them. The script itself, which the build names among them, always goes: whoever asks for its
+ * list is about to load it.
  */
 export function namesToFetchAhead(script: string, names: string[]): string[] {
-  return names.filter(
-    (name) => name !== script && !/^assets\/(recording|format)-.*\.js$/.test(name),
-  );
+  const isAhead = DRAWN_AT_FIRST.test(script);
+  return names.filter((name) => name !== script && (isAhead || name.endsWith(".css")));
 }
 
 /** Fits the address of each file that only a listener needs. The style files are named after their screens. */
