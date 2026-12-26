@@ -61,6 +61,8 @@ export const HEADER_RULES: readonly HeaderRule[] = [
   { pattern: "/", headers: PAGE_CACHING },
   { pattern: "/index.html", headers: PAGE_CACHING },
   { pattern: "/privacy/*", headers: PAGE_CACHING },
+  { pattern: "/terms/*", headers: PAGE_CACHING },
+  { pattern: "/delete-profile/*", headers: PAGE_CACHING },
   { pattern: `${NOT_KEPT_NOTE}*`, headers: PAGE_CACHING },
   { pattern: "/404", headers: PAGE_CACHING }, // Cloudflare names a page without its ending
   { pattern: "/signed-in", headers: PAGE_CACHING },

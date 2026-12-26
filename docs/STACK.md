@@ -313,7 +313,9 @@ pnpm dictionary:write package/dict
 
 `/privacy/` in English and `/privacy/bg/` in Bulgarian, beside the app and on its address. The addresses are permanent,
 because listings in stores will name them; `privacyPath` in `core.contracts` decides them. The first run and Settings
-lead there.
+lead there. Beside it stand the terms of the profile, `/terms/`, and how to delete it without the app, `/delete-profile/`, in every
+language too: only headings and paragraphs from `site/pages/`, made by `scripts/public/text-pages.ts`, at `textPagePath`. What
+follows holds for all three.
 
 **It needs no script.** It has to open also where the app does not start. `scripts/public/privacy-page.ts` makes it from
 the texts in `site/pages/privacy/` and the facts, and `app/build/privacy-pages.ts` hands it to Vite as one more entry.

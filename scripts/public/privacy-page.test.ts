@@ -1,6 +1,6 @@
 // What the privacy page says and how it is made. That it names every kind the app stores is tested in
 // app/test/stored-kinds.test.ts; how it looks and that it opens without a connection, in tests/e2e/shipped/privacy.spec.ts.
-import { APP_LANGUAGES, type AppLanguage, privacyPath } from "@app/core/contracts";
+import { APP_LANGUAGES, type AppLanguage, privacyPath, textPagePath } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { APP, type AppFacts } from "../../app.config.ts";
 import { fillWith } from "./fill.ts";
@@ -96,6 +96,9 @@ describe.each(APP_LANGUAGES)("the privacy page in %s", (language) => {
         ...["/", "/icon.svg", "/build/privacy-page.css"],
         ...APP_LANGUAGES.filter((one) => one !== language).map(privacyPath),
         "https://www.cloudflare.com/privacypolicy/",
+        "https://policies.google.com/privacy/",
+        `https://read.example.com${textPagePath("terms", language)}`,
+        `https://read.example.com${textPagePath("delete-profile", language)}`,
         "mailto:privacy@example.com",
         "mailto:kzld@cpdp.bg",
       ]),

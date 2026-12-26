@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What Android has to know before it starts the app.
-     There is no permission for the internet: the app has everything with it and sends nothing to anyone. The three below are
-     for listening with the screen off. Android gives them at once and asks the reader nothing. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     The internet is for the profile alone, and the security policy of the pages lets them talk to our own server only. The app
+     has everything else with it and sends nothing before the reader signs in. The other three are for listening with the screen
+     off. Android gives all four at once and asks the reader nothing. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- The library that signs in could also ask for a finger or a face. Ours never does, so the app has no right to. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
 
     <!-- Android hides other apps from this one, also those that give the phone its voices. -->
     <queries>

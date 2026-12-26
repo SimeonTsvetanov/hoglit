@@ -9,7 +9,7 @@ export const PRIVACY_EN: PrivacyTexts = {
   back: "Back to {name}",
   changedOn: "Last updated:",
   inShort:
-    "{name} has no account, no ads and no tracking. Your books, your reading and what you choose stay on this device, and we cannot see them.",
+    "You can use {name} without signing in. Your books and your reading then stay on your device alone, and we cannot see them. If you sign in with Google, our server keeps your profile, so that you have it on your other devices too. There are no ads and no tracking, and we sell nothing.",
   keptRecords: {
     language: "The language you choose.",
     firstRun:
@@ -46,11 +46,11 @@ export const PRIVACY_EN: PrivacyTexts = {
     session:
       "Each time you read or listen: which book, from where to where, when and in which time zone, how long you did and how long the book only lay open, how many words, how much of the recording and how fast, and with which version of the app.",
     bookNumber:
-      "A random number for each book that you have read, if you are signed in. Sign-in is not in the app yet, so there is none.",
+      "A random number for each book that you have read, if you are signed in. The server sees only the number.",
     bookListChoice:
-      "Whether the list of your books may be kept in your profile, and when you said so. Profiles are not in the app yet, so there is no answer.",
+      "Whether the list of your books may be kept in your profile, and when you said so.",
     signedIn:
-      "If you are signed in: the key to your profile, and a short mark of each record that is in it. Sign-in is not in the app yet, so there is none.",
+      "If you are signed in: the key to your profile, and a short mark of each record that is in it.",
     earlierGrowth:
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date. Beside them the random codes of the deleted entries, so that an older backup does not count them twice.",
     companionName: "The name that you have given the hedgehog.",
@@ -67,6 +67,13 @@ export const PRIVACY_EN: PrivacyTexts = {
   keptBookFiles:
     "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, the files of the fonts and the dictionaries that you add. A file that you send from another app waits here until it is on the shelf.",
   keptFiles: "The files of the app, so that it opens without a connection.",
+  serverKeeps: [
+    "The number of your profile: a scrambled code that does not show who you are. To find exactly your profile. Under our contract with you, until you delete the profile.",
+    "Each time you read or listen: when, in which time zone, from where to where as numbers, and for how long. The book is only a random number. To keep your statistics going on all your devices. Under our contract with you, until you delete it.",
+    "Your hedgehog: name, level, rewards, clothes, room and daily goal. So that you do not lose it with a new phone. Under our contract with you, until you delete it.",
+    "The list of your books, only if you switch it on: titles, authors, series, language and a code of the file. To show you your books on your other devices too. With your explicit consent, until you switch it off.",
+    "On which devices you are signed in. So that you do not have to sign in every time. Under our contract with you, for up to 180 days without use.",
+  ],
   sections: {
     kept: {
       heading: "What {name} keeps on this device",
@@ -81,12 +88,12 @@ export const PRIVACY_EN: PrivacyTexts = {
         "Your books are part of this data, so keep their files somewhere else as well. Safari may also delete everything when you have not opened the app for seven days.",
         "A backup that you save is a copy of all this in one file, with your books if you want them. It is not locked: whoever has the file can read it. It goes only where you put it, we do not get it, and what you delete here stays in it until you delete the file as well.",
         "To remove one book, press the three dots below its cover and choose “Remove from the shelf”. For six seconds “Undo” brings it back. Then the book, its file and its cover are deleted from this device. Its title and authors, your place in it, when you read it and whether it is finished stay, so that your reading history stays whole and the same file opens where you were if you add it again.",
-        "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read. What you have marked and written in books, and the words that you have looked up, stay until you remove them, also those from books that are off the shelf.",
+        "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read. What you have marked and written in books, and the words that you have looked up, stay until you remove them, also those from books that are off the shelf. If you are signed in, the history is deleted from the server too.",
       ],
     },
     reachesUs: {
       heading: "What reaches us",
-      paragraphs: ["Nothing of what the app keeps on your device. Only this:"],
+      paragraphs: ["Without signing in, nothing of what the app keeps on your device. Only this:"],
     },
     loading: {
       heading: "When the app loads or updates",
@@ -101,29 +108,70 @@ export const PRIVACY_EN: PrivacyTexts = {
         "We get your e-mail address and your message. We use them to answer you and to fix problems. We delete them at the latest one month after we finish talking.",
       ],
     },
+    profile: {
+      heading: "If you sign in with Google",
+      paragraphs: [
+        "Signing in is optional. With it, your hedgehog and your reading are on all your devices.",
+      ],
+    },
+    serverKeeps: {
+      heading: "What the server keeps",
+      paragraphs: [
+        "We never keep: the files of your books, their covers, their text, your notes, your name, your e-mail and your picture.",
+        "A profile that has not been used for 2 years is deleted by itself. That is so for the server only. Nothing on your device is deleted.",
+      ],
+    },
+    bookList: {
+      heading: "The list of your books",
+      paragraphs: [
+        "What you read can tell of your beliefs, your health or your private life. So the server does not keep it until you switch it on yourself. Signing in works without it. The list is used for nothing else. When you switch it off, it is deleted from the server.",
+      ],
+    },
+    google: {
+      heading: "What Google gives us",
+      paragraphs: [
+        "Google tells us the number of your account there. We scramble it with a secret key and keep only the result. If Google also sends a name, an e-mail or a picture, we do not keep them. Your password never reaches us.",
+        "Google knows that you sign in here, and its own rules hold for that: https://policies.google.com/privacy/",
+      ],
+    },
+    deletingProfile: {
+      heading: "How to delete your profile",
+      paragraphs: [
+        "In the app: “Delete my profile”. It happens at once and signs you out on all devices. Without the app: https://{appHost}/delete-profile/",
+        "The backups of the database are gone within 30 days. Until then we keep only the scrambled number, so that a deleted profile does not come back by mistake.",
+        "When you delete a single record, we keep a mark for up to about 6 months that it is gone, so that it is deleted on your other devices too.",
+      ],
+    },
     reason: {
       heading: "Our reason in law",
       paragraphs: [
-        "Our legitimate interest in delivering a safe, working app and in answering you (Article 6(1)(f) of the GDPR). You can object at any time. You do not have to give us anything, but without your internet address the app cannot load.",
+        "For the profile: our contract with you (Article 6(1)(b) of the GDPR). Its terms are here: https://{appHost}/terms/",
+        "For the list of your books: your explicit consent (Article 9(2)(a)). You can take it back at any time with the switch in the profile. What was done until then stays lawful.",
+        "For everything else: our legitimate interest in delivering a safe, working app and in answering you (Article 6(1)(f) of the GDPR). You can object at any time. You do not have to give us anything, but without your internet address the app cannot load.",
       ],
     },
     others: {
       heading: "Who else is involved",
       paragraphs: [
-        "Cloudflare (hosting and mail forwarding) and {mailProvider} (our mailbox). They may handle data outside the European Union.",
+        "Cloudflare (hosting, the server with the profiles and mail forwarding) and {mailProvider} (our mailbox). They may handle data outside the European Union.",
+        "The database with the profiles is in the European Union, but a request itself may pass through another country. We have a contract with Cloudflare with the standard clauses of the EU, and we give you a copy if you ask.",
         "We do not sell your data, and we give it to nobody else. No decisions about you are made by machines.",
       ],
     },
     rights: {
       heading: "Your rights",
       paragraphs: [
+        "If you are signed in, “My data” gives you a copy of everything on the server, “Delete my profile” deletes it, and the switch for the list of your books ends your consent. We do not know your name or your e-mail, so we cannot find your profile from a letter alone.",
         "You can ask us for a copy of your data, to correct it, delete it, limit its use or hand it over to you, and you can object. Write to {privacyMail}. What is only on your device we cannot see; you can delete it there yourself.",
         "You can also complain to the Bulgarian Commission for Personal Data Protection: 2 Prof. Tsvetan Lazarov Blvd, 1592 Sofia, kzld@cpdp.bg, or to the authority of your own country.",
       ],
     },
     age: {
       heading: "Age",
-      paragraphs: ["{name} is for readers from {minimumAge}. We do not ask how old you are."],
+      paragraphs: [
+        "{name} is for readers from {minimumAge}.",
+        "Signing in with Google is for people from 16. We ask for the year of your birth then, and do not keep the answer.",
+      ],
     },
     owner: {
       heading: "Who we are",
@@ -132,7 +180,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     changes: {
       heading: "Changes",
       paragraphs: [
-        "If something changes, we change this page first. The date at the top says when that last was.",
+        "If something changes, we change this page first. The date at the top says when that last was. If something changes for the profiles, we also say so in the app before it takes effect. If we want to use the data for something new, we ask again.",
       ],
     },
   },

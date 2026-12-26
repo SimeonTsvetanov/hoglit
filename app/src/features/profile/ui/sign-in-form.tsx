@@ -1,5 +1,5 @@
 // What somebody reads and answers before they sign in: what goes to the server, how old they are, and the button.
-import { privacyPath } from "@app/core/contracts";
+import { privacyPath, textPagePath } from "@app/core/contracts";
 import { type ReactNode, useId, useRef, useState } from "react";
 import type { PartProps } from "../../../shell/layers/index.ts";
 import { Button, Section, TextLink } from "../../../shell/look/index.ts";
@@ -12,6 +12,7 @@ import google from "./google.svg";
 /** The question for the year stands before the button, and its answer is kept nowhere. */
 export function SignInForm({ context }: PartProps): ReactNode {
   const say = useWords(profileWords);
+  const [language] = useLanguage();
   const [written, setWritten] = useState("");
   const [refusal, setRefusal] = useState<"year.unclear" | "year.tooYoung">();
   const field = useRef<HTMLInputElement>(null);
@@ -59,6 +60,10 @@ export function SignInForm({ context }: PartProps): ReactNode {
           <img className="profile-google" src={google} alt="" />
           {say("signIn")}
         </Button>
+        <div>
+          <p>{say("terms.accept")}</p>
+          <TextLink href={textPagePath("terms", language)}>{say("terms")}</TextLink>
+        </div>
       </form>
     </>
   );

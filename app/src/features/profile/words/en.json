@@ -14,6 +14,8 @@
   "year.unclear": "Write the year with four digits, such as 1986.",
   "year.tooYoung": "Signing in is for readers of 16 and older. Everything else in the app works without it.",
   "signIn": "Sign in with Google",
+  "terms.accept": "You accept the terms of the profile by signing in.",
+  "terms": "Terms of the profile",
   "signingIn": "Signing in…",
   "same": "You are signed in. This device and your profile are the same.",
   "waits": "You are signed in. What is new here goes along next time.",

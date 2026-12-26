@@ -1,5 +1,5 @@
 // Signs in with Google in the Android app, with the window of the phone that shows its accounts. The Kotlin half:
-// the plugin "Identity" of the Android app, which comes with the opening of the sign-in.
+// android/app/src/main/java/com/hoglit/app/identity/IdentityPlugin.kt.
 import type { IdentityPort } from "./port.ts";
 import { makeSecret } from "./secret.ts";
 

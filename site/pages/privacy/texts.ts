@@ -1,13 +1,21 @@
 // What the privacy page has to say in every language. The texts are beside this file, one file for each language.
 import type { Section } from "../home/texts.ts";
 
-/** The parts of the page, in the order the page shows them. `loading` and `writing` stand under `reachesUs`. */
+/**
+ * The parts of the page, in the order the page shows them. `loading` and `writing` stand under `reachesUs`, and what follows
+ * `profile` up to `deletingProfile` stands under that one.
+ */
 export type PrivacySectionId =
   | "kept"
   | "deleting"
   | "reachesUs"
   | "loading"
   | "writing"
+  | "profile"
+  | "serverKeeps"
+  | "bookList"
+  | "google"
+  | "deletingProfile"
   | "reason"
   | "others"
   | "rights"
@@ -39,5 +47,7 @@ export interface PrivacyTexts {
   readonly keptBookFiles: string;
   /** The files that the service worker keeps. They are no record, so no check asks for this one. */
   readonly keptFiles: string;
+  /** What our server keeps of somebody who has signed in: what, why, on which reason in law and until when. */
+  readonly serverKeeps: readonly string[];
   readonly sections: Readonly<Record<PrivacySectionId, Section>>;
 }

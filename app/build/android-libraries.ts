@@ -9,6 +9,9 @@ const ANDROID = join(import.meta.dirname, "../../android");
 const APACHE_GROUPS =
   /^(?:androidx\.|org\.jetbrains|com\.google\.guava:|org\.jspecify:|org\.apache\.cordova:)/;
 
+/** Google's own libraries for signing in, under the licence of the Android SDK. Each brings the notices of what is in it. */
+const GOOGLE_GROUPS = /^com\.google\.android\.(?:gms|libraries\.identity\.googleid):/;
+
 /** The folder of Capacitor: a package like any other, with its licence in it. */
 export const CAPACITOR_FOLDER = join(ANDROID, "node_modules/@capacitor/android");
 
@@ -20,21 +23,37 @@ export function readLockfile(lockfile: string): readonly string[] {
     .map((line) => line.slice(0, line.indexOf("=")));
 }
 
-/** One licence for all of them, so its text comes once. */
+/** Tells whether a library, "group:name:version", is one of Google's own. */
+export function isOfGoogle(library: string): boolean {
+  return GOOGLE_GROUPS.test(library);
+}
+
+/** The libraries that share a licence, so its text comes once. */
 export interface AndroidLibraries {
   readonly title: string;
   readonly text: string;
 }
 
+/** The files that the description is made from. A test gives its own. */
+export interface AndroidLibraryFiles {
+  readonly lockfile: string;
+  /** What `pnpm android:notices` has written. */
+  readonly googleNotices: string;
+}
+
 /**
- * Describes the libraries.
+ * Describes the libraries, those of one licence together.
  *
- * @throws Error when one of them comes from somebody whose licence nobody has looked up yet.
+ * @throws Error when one of them comes from somebody whose licence nobody has looked up yet, or when the notices of Google are
+ * those of other versions.
  */
-export function describeAndroidLibraries(
+export function describeAndroidLibraries({
   lockfile = readFileSync(join(ANDROID, "app/gradle.lockfile"), "utf8"),
-): AndroidLibraries {
-  const libraries = readLockfile(lockfile);
+  googleNotices = readFileSync(join(ANDROID, "licences/google-libraries.txt"), "utf8"),
+}: Partial<AndroidLibraryFiles> = {}): readonly AndroidLibraries[] {
+  const all = readLockfile(lockfile);
+  const ofGoogle = all.filter(isOfGoogle);
+  const libraries = all.filter((library) => !isOfGoogle(library));
   const unknown = libraries.filter((library) => !APACHE_GROUPS.test(library));
   if (libraries.length === 0 || unknown.length > 0) {
     throw new Error(
@@ -43,8 +62,26 @@ export function describeAndroidLibraries(
     );
   }
   const text = readFileSync(join(ANDROID, "licences/Apache-2.0.txt"), "utf8").trim();
+  return [
+    {
+      title: "AndroidX, Kotlin and the other libraries of the Android app: Apache-2.0",
+      text: `${libraries.join("\n")}\n\n${text}`,
+    },
+    ...(ofGoogle.length === 0 ? [] : [describeGoogle(ofGoogle, googleNotices)]),
+  ];
+}
+
+/** Describes Google's own libraries. The first line of their notices names those they are of. */
+function describeGoogle(libraries: readonly string[], notices: string): AndroidLibraries {
+  const end = notices.indexOf("\n");
+  if (notices.slice(0, end) !== libraries.join(" ")) {
+    throw new Error(
+      "android/licences/google-libraries.txt has the notices of other versions than android/app/gradle.lockfile names: run " +
+        "`pnpm android:notices`.",
+    );
+  }
   return {
-    title: "AndroidX, Kotlin and the other libraries of the Android app: Apache-2.0",
-    text: `${libraries.join("\n")}\n\n${text}`,
+    title: "Sign in with Google: Android Software Development Kit License",
+    text: `${libraries.join("\n")}\n\nhttps://developer.android.com/studio/terms.html\n\nWhat these libraries contain:\n${notices.slice(end).trimEnd()}`,
   };
 }

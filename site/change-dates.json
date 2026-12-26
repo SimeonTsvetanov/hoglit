@@ -1,18 +1,34 @@
 {
   "/en/": {
-    "changedOn": "2026-12-23",
-    "fingerprint": "2c1293e9ef0899e8"
+    "changedOn": "2026-12-26",
+    "fingerprint": "413fb9317a5a7028"
   },
   "/bg/": {
-    "changedOn": "2026-12-23",
-    "fingerprint": "da25440d82434572"
+    "changedOn": "2026-12-26",
+    "fingerprint": "3be4987f41b04b78"
   },
   "/privacy/": {
     "changedOn": "2026-12-26",
-    "fingerprint": "cb984f28c4dccc91"
+    "fingerprint": "7d057157ede82aff"
   },
   "/privacy/bg/": {
     "changedOn": "2026-12-26",
-    "fingerprint": "08a02ff768490bc2"
+    "fingerprint": "5bfcd5bcd0d08417"
+  },
+  "/terms/": {
+    "changedOn": "2026-12-26",
+    "fingerprint": "40caf75f5688505c"
+  },
+  "/terms/bg/": {
+    "changedOn": "2026-12-26",
+    "fingerprint": "f18e8c03fefcc553"
+  },
+  "/delete-profile/": {
+    "changedOn": "2026-12-26",
+    "fingerprint": "805aead8b773009a"
+  },
+  "/delete-profile/bg/": {
+    "changedOn": "2026-12-26",
+    "fingerprint": "9b01467cda635bcb"
   }
 }

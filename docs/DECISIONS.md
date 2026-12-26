@@ -2276,3 +2276,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   clothes, because nothing is read from the storage yet; the hedgehog that comes out of it has its age and its clothes; (2) it covers the
   shelf for three and a half seconds at the most after the first drawing, on a slow phone, a touch ends it, and less motion or another first screen ends it at once; (3) Android
   begins in the colour of the last start, so the first one after sunset may still have that of the day for a moment.
+- 2026-12-26 · What opens with the sign-in, all in one commit. · (1) The privacy page has the approved text, in both languages. (2) Beside
+  it stand two pages of plain text: `/terms/` for the free profile, which Pro will not share, and `/delete-profile/`, because Google
+  Play wants an address where somebody without the app can delete a profile; it leads into the web app, where that is one tap.
+  (3) `pnpm publish:server` runs before `pnpm publish:app`, so no app ever asks a server older than itself. (4) The policy of the pages
+  names one address outside, `https://api.hoglit.com`.
+- 2026-12-26 · The Android app may use the internet, which replaces (4) of T-22. · The profile cannot be reached otherwise. The policy of
+  its pages lets them talk to our server alone, and nothing is asked before the reader signs in; a test on the emulator lists every
+  permission. Google's window comes from `androidx.credentials` with `googleid`, and `credentials-play-services-auth` for phones before
+  Android 14: without it Android 8 to 13 could not sign in. They are under the licence of the Android SDK, which every app with this
+  button accepts, and bring notices of what is in them; `pnpm android:notices` collects those for the page "Licences". Their right to
+  ask for a finger is taken out. · Not checked: a real phone, and one without Google's services.

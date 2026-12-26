@@ -59,7 +59,13 @@ jobs:
           persist-credentials: false # no later step talks to GitHub, so none gets the token
       - uses: ./.github/actions/setup
         if: steps.settings.outputs.complete == 'true'
-      # Only this step gets the token: installing the packages runs without it.
+      # Only the next two steps get the token: installing the packages runs without it. The server goes first, because a new app
+      # may ask it for something new, and every server still answers the apps before it.
+      - run: pnpm publish:server
+        if: steps.settings.outputs.complete == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       - run: pnpm publish:app
         if: steps.settings.outputs.complete == 'true'
         env:

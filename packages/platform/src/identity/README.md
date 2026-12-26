@@ -22,7 +22,7 @@ None. Who does not sign in never meets it.
 
 ## How to extend it
 **Another account,** such as that of Apple on an iPhone: a second value of `with` in `IdentityProof`, a body that brings it, and its check in
-`edge/src/signing-in`. **The Android half**, the plugin "Identity", comes with the opening.
+`edge/src/signing-in`. **The Android half** is `IdentityPlugin.kt`.
 **The numbers of the app at Google** stand in `app/src/server.ts`. They are public; the secret that Google shows beside them is not used and
 belongs nowhere.
 

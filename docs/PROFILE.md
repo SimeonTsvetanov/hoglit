@@ -18,11 +18,11 @@ extracts, so quote none of them from here. The owner decided to go on without a 
 
 ## Before the first tester signs in
 
-- [ ] The switch for the list of books, and random numbers for books: the rules and the server have both (2026-12-26), the app not yet
-- [ ] The question about the year of birth
+- [x] The switch for the list of books, and random numbers for books (2026-12-26)
+- [x] The question about the year of birth (2026-12-26)
 - [ ] "My data" and "Delete my profile" in the app, tried by the owner; a page on the web that deletes too
-- [ ] "Delete my reading history" reaches the server
-- [ ] The privacy page in both languages, and short terms
+- [x] "Delete my reading history" reaches the server (2026-12-26)
+- [x] The privacy page in both languages, and short terms: `/terms/`, `/delete-profile/` (2026-12-26)
 - [ ] The processing terms of Cloudflare saved with their date; database in the EU and logs off, looked at after the deployment
 - [ ] The assessment below, dated by the owner
 

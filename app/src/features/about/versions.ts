@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "The app begins with your hedgehog: it lies there as a ball from the first moment on, unrolls to say hello, and bounces into its boat as the shelf appears.",
+      "Sign in with Google, if you like, and your hedgehog and your reading are on all your devices. The app works just as well without it.",
+      "In your profile: “My data” as a file, a switch for the list of your books, and “Delete my profile”.",
     ],
     bg: [
-      "Приложението започва с таралежа ти: още от първия миг лежи на кълбо, разгъва се да те поздрави и скача в лодката си, докато се появява рафтът.",
+      "Влез с Google, ако искаш, и таралежът и четенето ти са на всичките ти устройства. Приложението работи също толкова добре и без това.",
+      "В профила: „Моите данни“ във файл, ключ за списъка с книгите ти и „Изтрий профила ми“.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.39",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "The app begins with your hedgehog: it lies there as a ball from the first moment on, unrolls to say hello, and bounces into its boat as the shelf appears.",
+      ],
+      bg: [
+        "Приложението започва с таралежа ти: още от първия миг лежи на кълбо, разгъва се да те поздрави и скача в лодката си, докато се появява рафтът.",
+      ],
+    },
+  },
   {
     number: "0.38",
     day: "2026-12-26",

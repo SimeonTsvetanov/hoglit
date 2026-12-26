@@ -9,5 +9,4 @@ import type { ModuleId } from "@app/core/contracts";
  */
 export const DORMANT: ReadonlySet<ModuleId> = new Set<ModuleId>([
   // One line for each, with what it waits for. No line: everything in the app is awake.
-  "feature.profile", // the server at api.hoglit.com, the privacy page and the terms (docs/PROFILE.md)
 ]);

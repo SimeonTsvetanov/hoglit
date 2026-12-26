@@ -223,7 +223,17 @@ test("a book is added, is still there at its page after the app was ended, and B
     .not.toContain(APP);
   expect(await run(device, `pidof ${APP}`)).not.toBe("");
 
-  expect(await run(device, `dumpsys package ${APP}`)).not.toContain("android.permission.INTERNET");
+  // The app asks for these and for nothing else: a library that wants more shows here.
+  const [, asked = ""] =
+    /requested permissions:\n([\s\S]*?)\n\s*install permissions:/.exec(
+      await run(device, `dumpsys package ${APP}`),
+    ) ?? [];
+  expect(asked.match(/android\.permission\.\w+/g)?.toSorted()).toEqual([
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.INTERNET",
+    "android.permission.WAKE_LOCK",
+  ]);
   await device.close();
 });
 

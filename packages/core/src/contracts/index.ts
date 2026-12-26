@@ -73,6 +73,7 @@ export { measurePicture } from "./picture-size.ts";
 export { definePort } from "./port.ts";
 export type { BoundBody, Port } from "./port.ts";
 export { privacyPath } from "./privacy-path.ts";
+export { type TextPage, textPagePath } from "./text-page-path.ts";
 export type { ChapterDocument, FixedPages, PageRoom, Picture, Publication } from "./publication.ts";
 export { defineFact, defineRecord } from "./record.ts";
 export type { FactKind, RecordKind, Stored, StoredRecord } from "./record.ts";

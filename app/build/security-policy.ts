@@ -1,6 +1,7 @@
 // The security policy of the app: what its page may run and load. The browser enforces it, so that a text from a book or a
 // file, should it ever get into the page as code, still does nothing.
 import type { Plugin } from "vite";
+import { SERVER } from "@app/platform/profile";
 
 /**
  * Only our own files, and nothing written into the page: neither an inline script nor an inline `style`.
@@ -25,7 +26,7 @@ export const SECURITY_POLICY: string = [
   "font-src 'self'",
   "img-src 'self' blob:",
   "media-src 'self' blob:",
-  "connect-src 'self'",
+  `connect-src 'self' ${SERVER}`, // the profile of a reader who signs in (platform.profile)
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",

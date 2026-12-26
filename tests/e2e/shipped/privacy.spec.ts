@@ -1,6 +1,6 @@
 // The privacy page beside the app: a reader finds it, can read it without a script and without a connection, and comes
 // back. What it says is tested without a browser in scripts/public/privacy-page.test.ts.
-import { APP_LANGUAGES, type AppLanguage, privacyPath } from "@app/core/contracts";
+import { APP_LANGUAGES, type AppLanguage, privacyPath, textPagePath } from "@app/core/contracts";
 import type { Page } from "@playwright/test";
 import { setTextSize, SMALLEST_WINDOW } from "../matrix/open-screen.ts";
 import { runChecks } from "../matrix/run-checks.ts";
@@ -216,8 +216,15 @@ test.describe("looks right", () => {
     }
   }
 
-  // Their own addresses, NOT_KEPT_NOTE and NOT_FOUND_PAGE in app/build/addresses.ts.
+  // Their own addresses: textPagePath, and NOT_KEPT_NOTE and NOT_FOUND_PAGE in app/build/addresses.ts.
   for (const [name, address] of [
+    ...APP_LANGUAGES.flatMap((language) => [
+      [`the terms in ${language}`, textPagePath("terms", language)] as const,
+      [
+        `how to delete the profile, in ${language}`,
+        textPagePath("delete-profile", language),
+      ] as const,
+    ]),
     ["the note in its place", "/not-kept/"],
     ["the page for a wrong address", "/404.html"],
   ] as const) {

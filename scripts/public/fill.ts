@@ -24,6 +24,7 @@ export function fillWith(facts: AppFacts, language: AppLanguage): Fill {
     ["ownerName", owner.name[language]],
     ["mailProvider", owner.mailProvider],
     ["privacyMail", mailAddress(facts, "privacy")],
+    ["supportMail", mailAddress(facts, "support")],
     ...(webApp === undefined ? [] : [["appHost", new URL(webApp).host] as const]),
     ...Object.entries(formats).map(([kind, names]) => [kind, names.join(", ")] as const),
   ]);

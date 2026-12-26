@@ -70,8 +70,10 @@ export function addLicenceTexts(): Plugin[] {
 
 /** Writes the blocks of what is in the Android app beside the pages. */
 function writeAndroidBlocks(): readonly string[] {
-  const { title, text } = describeAndroidLibraries();
-  return [writeBlock(CAPACITOR_FOLDER), `${LINE}\n${title}\n${LINE}\n\n${text}`];
+  const libraries = describeAndroidLibraries().map(
+    ({ title, text }) => `${LINE}\n${title}\n${LINE}\n\n${text}`,
+  );
+  return [writeBlock(CAPACITOR_FOLDER), ...libraries];
 }
 
 /** Data that ships as it is, such as a dictionary, has its licence beside it: the first line of the file is the title. */

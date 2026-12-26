@@ -42,7 +42,7 @@ export const HOME_EN: HomeTexts = {
       heading: "Your books stay on your device",
       paragraphs: [
         "{name} will work without an account and, once it has been opened, without the internet. The books you add will stay on your own device exactly as they came. Our server will never store them.",
-        "Signing in will be your choice. The server will then keep the hedgehog, its room, your statistics and the list of your books, so that you find them again on a new phone. With Pro it will also keep your places, highlights and notes.",
+        "Signing in will be your choice. The server will then keep the hedgehog, its room and your reading: when, how long and from where to where. It will keep the list of your books only if you switch that on. So you find them again on a new phone. With Pro it will also keep your places, highlights and notes.",
       ],
     },
     formats: {

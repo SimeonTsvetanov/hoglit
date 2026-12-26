@@ -298,7 +298,7 @@ export default defineConfig({
     addSecurityPolicy(),
     addPdfHelpers(), // before the licences, which name what is in the build
     addLicenceTexts(),
-    keepLater({ name: "privacy", files: /^\/privacy\// }),
+    keepLater({ name: "privacy", files: /^\/(privacy|terms|delete-profile)\// }),
     // What lays out the pages of a book, and what shows those of a comic: nobody needs it before the first book, which comes long after this part.
     keepLater({
       name: "pages",

@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "exports": {
     "./reading/kit": "./src/shell/reading/test/made-up-book.ts",
+    "./android-libraries": "./build/android-libraries.ts",
     "./server-headers": "./build/server-headers.ts"
   },
   "scripts": {

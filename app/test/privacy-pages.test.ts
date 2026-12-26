@@ -1,6 +1,6 @@
 // The privacy page in the app as it ships. What it says is tested in scripts/public/privacy-page.test.ts.
 import { join } from "node:path";
-import { APP_LANGUAGES, privacyPath } from "@app/core/contracts";
+import { APP_LANGUAGES, privacyPath, textPagePath } from "@app/core/contracts";
 import { createServer } from "vite";
 import { describe, expect, it, onTestFinished } from "vitest";
 import {
@@ -24,10 +24,18 @@ describe("the built app", async () => {
   const withoutLook = (page: string): string =>
     page.replace(/<script src="\/assets\/first-look-[\w-]+\.js"><\/script>/, "");
 
-  it.each(APP_LANGUAGES)(
-    "has the page in %s, with its policy first and no script but that of the look",
-    (language) => {
-      const page = fileAt(`${privacyPath(language)}index.html`) ?? "";
+  const addresses = APP_LANGUAGES.flatMap((language) =>
+    [
+      privacyPath(language),
+      textPagePath("terms", language),
+      textPagePath("delete-profile", language),
+    ].map((address) => ({ address, language })),
+  );
+
+  it.each(addresses)(
+    "has the page $address, with its policy first and no script but that of the look",
+    ({ address, language }) => {
+      const page = fileAt(`${address}index.html`) ?? "";
       const [, first = ""] = /<head>\s*(<[^>]*>)/.exec(page) ?? [];
       expect(first.replaceAll("&#39;", "'")).toContain(`content="${SECURITY_POLICY}"`);
       expect(page).toContain(`<html lang="${language}"`);
@@ -65,7 +73,7 @@ describe("the built app", async () => {
 
   it("has no page that Cloudflare may change on the way, or it would not fit its hash", () => {
     const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
-    expect(pages).toHaveLength(4 + APP_LANGUAGES.length);
+    expect(pages).toHaveLength(4 + addresses.length);
     for (const page of pages) {
       const address = `/${page.replace(/index\.html$|\.html$/, "")}`;
       expect(headersOf(address)["Cache-Control"], address).toContain("no-transform");

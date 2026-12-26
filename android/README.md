@@ -32,6 +32,7 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/src/main/java/com/hoglit/app/MainActivity.kt`: the one window, the settings of Capacitor and the Back of the phone.
 - `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
   plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
+- `identity/` beside it: asks which Google account of the phone signs in; [its half](../packages/platform/src/identity/android.ts).
 - `files/`, `keys/`, `bars/` and `start/` beside it: a book that another app shares or opens, the folder that the reader has chosen for
   books, the volume keys, the colour behind the clock, and the start. The same division of work, with
   [files](../packages/platform/src/files/android-handed-over.ts), [folder](../packages/platform/src/files/android-folder.ts),
@@ -40,9 +41,10 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/build.gradle.kts`: the builds, the versions and the step that packs the pages.
 - `app/gradle.lockfile`: every library in the app with its version, for the page "Licences"
   ([android-libraries.ts](../app/build/android-libraries.ts)). After a change of the libraries the build stops until
-  `./gradlew :app:dependencies --write-locks` has written it anew.
-- `app/src/main/AndroidManifest.xml`: what Android has to know. The app has no permission for the internet, and the
-  reader is asked for none.
+  `./gradlew :app:dependencies --write-locks` has written it anew; without an SDK, `ANDROID_HOME` may be an empty folder. When a library
+  of Google changed, `pnpm android:notices` fetches the notices that it has to show, `licences/google-libraries.txt`.
+- `app/src/main/AndroidManifest.xml`: what Android has to know. The app may use the internet, for the profile
+  alone: the policy of its pages lets them talk to our own server only. The reader is asked for nothing.
 - `try-on-emulator.sh`: starts an emulator and runs `tests/e2e/android`.
 
 ## Not there yet

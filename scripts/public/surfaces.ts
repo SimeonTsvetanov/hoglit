@@ -1,5 +1,5 @@
 // The list of public surfaces. What each one says is decided in the files beside this one; main.ts reads and writes.
-import { APP_LANGUAGES, type AppLanguage, privacyPath } from "@app/core/contracts";
+import { APP_LANGUAGES, type AppLanguage, privacyPath, textPagePath } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
 import { DEFAULT_LANGUAGE, homePath, type SitePath } from "./addresses.ts";
 import {
@@ -16,6 +16,7 @@ import { renderPrivacyPage } from "./privacy-page.ts";
 import { putReadmeHead, README } from "./readme.ts";
 import { renderRootPage } from "./root-page.ts";
 import { renderStoreTexts } from "./store-texts.ts";
+import { renderTextPage, TEXT_PAGE_IDS } from "./text-pages.ts";
 import { fillTexts } from "./texts.ts";
 
 /** Path → text. */
@@ -72,10 +73,19 @@ const NO_DAY = "2000-01-01";
 export function renderKeptFiles({ facts, readme, dates, today }: KeptSources): Files {
   const pages = new Map([
     ...renderPages({ facts, isPublic: true, changedOn: () => NO_DAY }),
-    // Not of the website: the app has it at this path. Its day is kept in the same way, so it stands in the same file.
+    // Not of the website: the app has these at their paths. Their days are kept in the same way, so they stand in the same file.
     ...APP_LANGUAGES.map(
       (language) =>
         [privacyPath(language), renderPrivacyPage({ facts, language, changedOn: NO_DAY })] as const,
+    ),
+    ...TEXT_PAGE_IDS.flatMap((page) =>
+      APP_LANGUAGES.map(
+        (language) =>
+          [
+            textPagePath(page, language),
+            renderTextPage({ page, facts, language, changedOn: NO_DAY }),
+          ] as const,
+      ),
     ),
   ]);
   return new Map([
