@@ -35,7 +35,8 @@ done
 "$ADB" shell settings put global hide_error_dialogs 1
 # A phone that has just started does a lot by itself, and puts its own windows over ours meanwhile.
 nproc && free -m
-timeout 120 "$ADB" shell 'while [ "$(cut -d. -f1 /proc/loadavg)" -gt 2 ]; do sleep 3; done; cat /proc/loadavg' || true
+wait_for_rest() { timeout 120 "$ADB" shell 'while [ "$(cut -d. -f1 /proc/loadavg)" -gt 2 ]; do sleep 3; done; cat /proc/loadavg' || true; }
+wait_for_rest
 "$ADB" install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 status=0
@@ -52,12 +53,15 @@ sleep 15
 # (values-v31/start.xml) to its page is for the eye to judge. With what moves, and with the three buttons that some phones have below.
 "$ADB" shell settings put global animator_duration_scale 1
 "$ADB" shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
-sleep 3
+"$ADB" logcat -c
 for start in 7:trial 8:debug 9:debug; do # the trial for somebody new, the debug build with the shelf that the tests have left
   "$ADB" shell am force-stop "com.hoglit.app.${start#*:}"
+  wait_for_rest
   "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.${start#*:}/com.hoglit.app.MainActivity >/dev/null
     for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18; do screencap -p /sdcard/hoglit/${start%:*}-start-\$picture.png; done"
 done
+# "Activity transferring splash screen timeout": Android has not waited for our hand-over, and has shown its own one.
+"$ADB" logcat -d | grep -iE "splash.?screen" | tail -n 20 || true
 
 mkdir -p test-results/android
 "$ADB" pull /sdcard/hoglit test-results/android || true

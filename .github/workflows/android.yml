@@ -78,7 +78,7 @@ jobs:
         run: android/try-on-emulator.sh
         env:
           ONLY: ${{ inputs.only }}
-        timeout-minutes: 15
+        timeout-minutes: 20
       # After the emulator, and also when that has found something: so one run tells all that is wrong.
       - run: ./gradlew lintTrial --console=plain
         if: "!cancelled() && env.TRIES == 'true' && !inputs.only"

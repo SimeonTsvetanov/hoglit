@@ -6,8 +6,11 @@ import { isStill } from "../look/index.ts";
 const ID = "start";
 const FADE_MS = 220;
 
-/** So long after the first drawing somebody may still take it. No reader waits longer for a scene. */
-const PATIENCE_MS = 2000;
+/**
+ * So long after the first drawing somebody may still take it. A slow phone needs it to draw the shelf, and shows that whole then. Who knows
+ * that nobody will come ends it at once.
+ */
+const PATIENCE_MS = 3500;
 
 /** The scene in the hands of whoever goes on with it. */
 export interface StartScene {

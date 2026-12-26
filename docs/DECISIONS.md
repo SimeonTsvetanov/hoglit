@@ -2274,5 +2274,5 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   after the icon and after the shelf. Now `app/index.html` itself has the ball, on the colour of the look, before any script; Android shows the
   same ball, rocking, in place of its icon and goes over to the page without a gap. Three choices in it: (1) it is always the young ball without
   clothes, because nothing is read from the storage yet; the hedgehog that comes out of it has its age and its clothes; (2) it covers the
-  shelf for two seconds at the most after that is drawn, a touch ends it, and less motion or another first screen ends it at once; (3) Android
+  shelf for three and a half seconds at the most after the first drawing, on a slow phone, a touch ends it, and less motion or another first screen ends it at once; (3) Android
   begins in the colour of the last start, so the first one after sunset may still have that of the day for a moment.

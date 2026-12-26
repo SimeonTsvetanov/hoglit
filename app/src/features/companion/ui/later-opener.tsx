@@ -1,6 +1,6 @@
 // What opens and closes the books, fetched once the shelf stands there and nothing else is to be done.
 import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
-import { isStartOn } from "../../../shell/motion/index.ts";
+import { endStart, isStartOn } from "../../../shell/motion/index.ts";
 import type { FlightsProps } from "../opening/book-flights.tsx";
 
 /** So long after the shelf is there, or at once while the app still waits for the hedgehog to greet. A book that is opened sooner has the plain flight of its cover. */
@@ -11,7 +11,10 @@ const BookFlights = lazy(() =>
   loadFlights().then(
     (file) => ({ default: file.BookFlights }),
     // Without a connection and never fetched before: the covers fly by themselves, and the next start tries again.
-    () => ({ default: () => null }),
+    () => {
+      endStart(); // there will be no greeting
+      return { default: () => null };
+    },
   ),
 );
 

@@ -71,11 +71,20 @@ test("whoever opens the app on another screen has that before them", async ({ pa
   await expect(greeting(page)).toHaveCount(0);
 });
 
-test("when what greets does not come, the shelf is seen all the same", async ({ page }) => {
+test("when what greets is slow, the shelf is seen all the same", async ({ page }) => {
   const letGo = await holdBack(page, /book-flights/);
   await start(page);
   await expect(shelfOf(page)).toBeAttached();
-  await expect(cover(page)).toHaveCount(0, { timeout: 5000 });
+  await expect(cover(page)).toHaveCount(0, { timeout: 7000 });
   await expect(atHome(page)).toBeVisible();
   letGo();
+});
+
+test("when what greets cannot be fetched, nobody waits for it", async ({ page }) => {
+  page.removeAllListeners("console"); // the browser writes there that a file is missing
+  await page.route(/book-flights/, (route) => route.abort());
+  await start(page);
+  await expect(shelfOf(page)).toBeAttached();
+  await expect(cover(page)).toHaveCount(0, { timeout: 2000 });
+  await expect(atHome(page)).toBeVisible();
 });
