@@ -14,6 +14,7 @@ import com.hoglit.app.files.FolderPlugin
 import com.hoglit.app.files.SavePlugin
 import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.sound.MediaPlugin
+import com.hoglit.app.start.KeptLook
 import com.hoglit.app.start.StartPlugin
 import com.hoglit.app.voice.VoicePlugin
 import org.json.JSONObject
@@ -63,9 +64,14 @@ class MainActivity : BridgeActivity() {
         CapConfig.Builder(this)
             .setLoggingEnabled(BuildConfig.DEBUG)
             .setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-            // Our page reaches under the bars. Said ahead, so that it does not jump when it is there.
-            .setPluginsConfiguration(JSONObject("""{ "SystemBars": { "initialViewportFitValueHint": "cover" } }"""))
+            .setPluginsConfiguration(JSONObject().put("SystemBars", bars()))
             .create()
+
+    /** What is known of the bars of the phone before there is a page: that it reaches under them, and which signs can be read there. */
+    private fun bars() =
+        JSONObject()
+            .put("initialViewportFitValueHint", "cover")
+            .put("style", KeptLook.last(this)?.behindSigns ?: "DEFAULT")
 
     /**
      * The Back of the phone goes the way of the pages, which know what lies over what. On the first screen the app goes to the

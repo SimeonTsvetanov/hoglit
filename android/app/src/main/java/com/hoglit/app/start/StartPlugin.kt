@@ -24,6 +24,8 @@ class StartPlugin : Plugin() {
     private var onPage: Float? = null
 
     override fun load() {
+        // Seen beside the page while that has not said its colour yet (BarsPlugin.kt).
+        KeptLook.last(context)?.let { activity.window.decorView.setBackgroundColor(context.getColor(it.colour)) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) holdCover()
     }
 
@@ -46,8 +48,10 @@ class StartPlugin : Plugin() {
     /** The next start begins in the colour of this look. */
     @PluginMethod
     fun keepLook(call: PluginCall) {
+        val look = KeptLook.named(call.getString("look"))
+        look.keep(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val theme = if (call.getString("look") == "dusk") R.style.Start_Dusk else R.style.Start_Glass
+            val theme = if (look == KeptLook.DUSK) R.style.Start_Dusk else R.style.Start_Glass
             activity.splashScreen.setSplashScreenTheme(theme)
         }
         call.resolve()

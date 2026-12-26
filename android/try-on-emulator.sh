@@ -58,7 +58,7 @@ for start in 7:trial 8:debug 9:debug; do # the trial for somebody new, the debug
   "$ADB" shell am force-stop "com.hoglit.app.${start#*:}"
   wait_for_rest
   "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.${start#*:}/com.hoglit.app.MainActivity >/dev/null
-    for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18; do screencap -p /sdcard/hoglit/${start%:*}-start-\$picture.png; done"
+    for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do screencap -p /sdcard/hoglit/${start%:*}-start-\$picture.png; done"
 done
 # "Activity transferring splash screen timeout": Android has not waited for our hand-over, and has shown its own one.
 "$ADB" logcat -d | grep -iE "splash.?screen" | tail -n 20 || true
