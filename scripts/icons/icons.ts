@@ -17,6 +17,12 @@ export interface Icon {
   readonly namedIn: "manifest" | "page";
 }
 
+/**
+ * Which drawing this is, by number: it stands behind the address of each icon in the manifest. Chrome looks for a new icon of an
+ * installed app only when the address is a new one, so count on after every change to icon.svg that a reader shall see.
+ */
+export const DRAWING = 2;
+
 /** Every PNG file, with the reason why it is there. */
 export const ICONS: readonly Icon[] = [
   // Chrome offers to install an app only when its manifest has these two sizes.
@@ -35,5 +41,5 @@ export const ICONS: readonly Icon[] = [
 export const ANDROID_LAYER = {
   file: "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
   size: 432, // 108 parts at the finest screen, which has 4 pixels for each
-  drawnSize: 330,
+  drawnSize: 312,
 } as const;

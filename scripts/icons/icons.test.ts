@@ -1,7 +1,7 @@
 // The icons as they lie in app/public, beside what the manifest and the page say about them.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ANDROID_LAYER, ICONS } from "./icons.ts";
+import { ANDROID_LAYER, DRAWING, ICONS } from "./icons.ts";
 
 const read = (path: string): Buffer => readFileSync(new URL(`../../app/${path}`, import.meta.url));
 
@@ -40,9 +40,14 @@ describe("the icons", () => {
     const manifest: unknown = JSON.parse(read("public/manifest.webmanifest").toString());
     expect(manifest).toMatchObject({
       icons: [
-        { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+        {
+          src: `/icon.svg?${String(DRAWING)}`,
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "any",
+        },
         ...ICONS.filter(({ namedIn }) => namedIn === "manifest").map(({ file, size, corners }) => ({
-          src: `/icons/${file}`,
+          src: `/icons/${file}?${String(DRAWING)}`,
           sizes: `${String(size)}x${String(size)}`,
           type: "image/png",
           purpose: corners === "full" ? "maskable" : "any",

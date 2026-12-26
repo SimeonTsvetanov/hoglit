@@ -3,7 +3,7 @@
     <!-- The colour behind the page until it is drawn: that of the first look by day (app/public/manifest.webmanifest). -->
     <color name="first_colour">#FCBBB7</color>
     <!-- The sky of the icon, for where its picture ends. -->
-    <color name="icon_background">#FFB9B4</color>
+    <color name="icon_background">#FFA79F</color>
 
     <!-- Capacitor puts the style with this name on the window; this one stands in the place of its own. -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">

@@ -282,8 +282,11 @@ read. The limit was 300 KB until 2026-12-24 and is 360 KB since the room of the 
 Cyrillic one too, 26 KB, because the hidden start note is also in Bulgarian; `font-family: system-ui` on `.start-note`
 would spare them that.
 
-**The icon** is drawn once, in `app/public/icon.svg`. `pnpm icons:write` makes the four PNG files from it with the
-browser of the tests; run it after a change to the drawing.
+**The icon** is drawn once, in `app/public/icon.svg`: the baby hedgehog of the app, line for line, and a test says when one of the
+two was changed alone. `pnpm icons:write` makes the PNG files from it with the browser of the tests, also that of the Android app;
+run it after a change to the drawing, and count `DRAWING` on in `scripts/icons/icons.ts` and in the manifest: Chrome takes a
+new icon for an installed app only from a new address (developer.chrome.com, read on 2026-12-26). The two signs in one colour (`sign.xml`, `ic_launcher_monochrome.xml` in `android/`) are the
+outline of its head, drawn by hand from the same lines.
 
 **Tests of the built app in a browser** lie in `tests/e2e/shipped/`, one file per subject. The worker answers before
 Playwright's `page.route` does: a test that changes or blocks an answer needs `test.use({ serviceWorkers: "block" })`.

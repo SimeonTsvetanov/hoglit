@@ -14,9 +14,14 @@ const FeastScene = lazy(() =>
   ),
 );
 
+interface FeastsProps extends Reached, FigureProps {
+  /** Whether the hedgehog does something else just now. */
+  readonly isWaiting: boolean;
+}
+
 /** Shows each once, when it is reached. */
-export function Feasts({ level, hasGoal, ...figure }: Reached & FigureProps): ReactNode {
-  const [feast, onEnd] = useFeast({ level, hasGoal });
+export function Feasts({ level, hasGoal, isWaiting, ...figure }: FeastsProps): ReactNode {
+  const [feast, onEnd] = useFeast({ level, hasGoal }, isWaiting);
   if (feast === undefined) return null;
   return createPortal(
     <Suspense>

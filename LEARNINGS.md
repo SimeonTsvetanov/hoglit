@@ -218,3 +218,10 @@ goes to the forge through `/learn`, with his approval.
 - Expected: sound begins and ends with the button for it. An animation shows a wait or a way, and draws no press of a button that nobody has pressed
 - Evidence: `app/src/features/companion/listening/play-putting-on.ts`; `app/src/features/player/use-cover-on-its-way.ts`
 - Scope guess: general
+
+## L-2026-12-26-11 · The icon is as good as the best drawing in the app
+- Said by the owner: they do not like the logo at all, it looks far too basic; the baby hedgehog from the beginning is much more detailed and beautiful and should be the official icon everywhere. When the app is opened they want the same movement as when a book is closed: the hedgehog comes out, rolls sweetly and takes its place
+- What went wrong: the icon was marked as a placeholder on the first day, the character was drawn anew several times since, and nothing asked for the icon again. The app had an ending for a book, and no beginning of its own
+- Expected: a placeholder has a task that replaces it before anybody outside sees the app; the icon is made from the drawing of the character, and changes with it. The first seconds of the app belong to the character
+- Evidence: `app/public/icon.svg`; `app/src/features/companion/greeting/`
+- Scope guess: general

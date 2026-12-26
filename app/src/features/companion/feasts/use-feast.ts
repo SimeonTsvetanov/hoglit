@@ -12,8 +12,13 @@ const LOOK_MS = 250;
  *
  * It knows only what has changed since the shelf is there. An app that was closed over a book does not make up for it: the heart
  * is full all the same, and the gift waits.
+ *
+ * @param isWaiting - Whether the hedgehog does something else just now.
  */
-export function useFeast(now: Reached): readonly [feast: Feast | undefined, onEnd: () => void] {
+export function useFeast(
+  now: Reached,
+  isWaiting: boolean,
+): readonly [feast: Feast | undefined, onEnd: () => void] {
   const isTop = useIsTop();
   const [before, setBefore] = useState(now);
   const [due, setDue] = useState<readonly Feast[]>([]);
@@ -22,7 +27,7 @@ export function useFeast(now: Reached): readonly [feast: Feast | undefined, onEn
     setBefore(now);
     setDue([...due, ...feastsBetween(before, now)]);
   }
-  const waits = due.length > 0 && isTop && !isShown;
+  const waits = due.length > 0 && isTop && !isShown && !isWaiting;
   useEffect(() => {
     if (!waits) return undefined;
     const looking = setInterval(() => {

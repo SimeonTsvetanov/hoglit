@@ -21,6 +21,13 @@ it("sleeps with the same face when it is rolled up, and has the same coat", () =
   }
 });
 
+it("is the same on the icon of the app", () => {
+  const icon = new Set(linesOf("../../../public/icon"));
+  const baby = linesOf("pictures/hedgehog-young");
+  // The first line is that of the sheet, which has another size there.
+  expect(baby.filter((line) => !line.startsWith("<svg") && !icon.has(line))).toEqual([]);
+});
+
 describe.each(["young", "grown", "old"])("the %s hedgehog", (age) => {
   it.each(["proud", "hungry", "asleep"])("is the same when it is %s, but for its face", (mood) => {
     const lively = linesOf(`pictures/hedgehog-${age}`);

@@ -1,0 +1,15 @@
+/* The hedgehog greets the reader (greeter.tsx). What moves looks as in ../opening/opening.css. */
+@layer components {
+  .greeting {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: hidden;
+    pointer-events: none;
+
+    /* Until all of its drawings are there. */
+    &:not([data-drawn]) {
+      visibility: hidden;
+    }
+  }
+}

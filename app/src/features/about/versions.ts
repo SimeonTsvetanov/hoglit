@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "An audiobook that you open waits for you: it plays when you press Play. Leave the player, and it goes on or stays paused, as you left it.",
-      "Your hedgehog sets off only when all of it is drawn: no more empty sleeves in the air on the way to its room.",
+      "Open the app, and your hedgehog comes to say hello, rolls into a ball and bounces back into its boat.",
+      "The icon of the app is your hedgehog as a baby, with its book.",
     ],
     bg: [
-      "Отворената аудиокнига те чака: тръгва, когато натиснеш „Пусни“. Излезеш ли от плейъра, тя продължава или стои на пауза, както си я оставил.",
-      "Таралежът тръгва чак когато е нарисуван целият: край на празните ръкави във въздуха по пътя към стаята.",
+      "Отвориш ли приложението, таралежът излиза да те поздрави, свива се на кълбо и скача обратно в лодката си.",
+      "Иконата на приложението вече е бебето таралеж с книжката си.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.37",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "An audiobook that you open waits for you: it plays when you press Play. Leave the player, and it goes on or stays paused, as you left it.",
+        "Your hedgehog sets off only when all of it is drawn: no more empty sleeves in the air on the way to its room.",
+      ],
+      bg: [
+        "Отворената аудиокнига те чака: тръгва, когато натиснеш „Пусни“. Излезеш ли от плейъра, тя продължава или стои на пауза, както си я оставил.",
+        "Таралежът тръгва чак когато е нарисуван целият: край на празните ръкави във въздуха по пътя към стаята.",
+      ],
+    },
+  },
   {
     number: "0.36",
     day: "2026-12-26",
