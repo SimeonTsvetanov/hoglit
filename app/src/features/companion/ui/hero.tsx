@@ -44,13 +44,15 @@ function Hero({ context, place }: HeroProps): ReactNode {
   if (place === "menu") return <Shown view={view} place={place} />;
   const { records, openedFinds } = view;
   const growth = growthOf(records.sessions, records.earlierGrowth);
+  const level = levelOf(growth);
   const hasFind = stepsOf(growth) > openedFinds;
   return (
     <div className="companion-berth">
       <Shown view={view} place={place} />
       {hasFind && <FindAboard />}
       <LaterOpener
-        age={ageOf(levelOf(growth))}
+        age={ageOf(level)}
+        level={level}
         mood={todayOf(records, view.goal).mood}
         chosen={view.outfit}
       />

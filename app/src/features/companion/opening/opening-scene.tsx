@@ -2,6 +2,7 @@
 import type { ReactNode, Ref } from "react";
 import { Hedgehog } from "../ui/hedgehog.tsx";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
+import { TrophyWords } from "../feasts/trophy-words.tsx";
 import { SHEET_SIZE } from "./poses.ts";
 import "./opening.css";
 
@@ -12,10 +13,17 @@ interface OpeningSceneProps extends FigureProps {
   readonly ref: Ref<HTMLDivElement>;
   /** Whether the hedgehog is also there rolled up. */
   readonly hasBall?: boolean;
+  /** Whether it can hold the book up, because it was read to its end. */
+  readonly hasTrophy?: boolean;
 }
 
 /** Draws it, out of sight until play-opening.ts or play-closing.ts puts everything into its place. */
-export function OpeningScene({ ref, hasBall = false, ...figure }: OpeningSceneProps): ReactNode {
+export function OpeningScene({
+  ref,
+  hasBall = false,
+  hasTrophy = false,
+  ...figure
+}: OpeningSceneProps): ReactNode {
   return (
     // `flight` as the plain one has it: for the tests, and for whoever looks for it in the tools of the browser.
     <div className="flight opening" aria-hidden="true" ref={ref}>
@@ -52,6 +60,7 @@ export function OpeningScene({ ref, hasBall = false, ...figure }: OpeningScenePr
           </div>
         )}
       </div>
+      {hasTrophy && <TrophyWords of="feast.read" />}
     </div>
   );
 }

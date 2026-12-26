@@ -28,6 +28,13 @@ import { followInstall } from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 
+declare global {
+  interface Window {
+    /** Keeps a record while the app runs, as another window of it would. */
+    keepRecord: (key: string, text: string) => void;
+  }
+}
+
 /** The cells of the memory storage, written through to the storage of the tab, which a reload does not empty. */
 class LastingCells extends Map<string, string> {
   override set(key: string, text: string): this {
@@ -86,9 +93,11 @@ if (unknown.length > 0) {
   );
 }
 
-const storage = spoil(
-  createMemoryStorage({ cells: new LastingCells(Object.entries(sessionStorage)) }),
-);
+const cells = new LastingCells(Object.entries(sessionStorage));
+const storage = spoil(createMemoryStorage({ cells }));
+window.keepRecord = (key, text) => {
+  cells.set(key, text);
+};
 const registry = startRegistry({
   modules: MODULES.filter(({ id }) => !without.has(id)),
   bodies: [

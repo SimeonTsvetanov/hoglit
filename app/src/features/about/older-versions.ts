@@ -1,8 +1,44 @@
-// The versions before 0.16, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
+// The versions before 0.18, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
 import type { Version } from "./version.ts";
 
 /** The oldest versions that readers got. */
 export const OLDER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.17",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Tap a reward or a gift in the room, and it says what it is and how you came by it. It stays where it is.",
+        "“Move” takes it to another place, and “Put away” lays it into the chest. It stays yours.",
+        "There is room for more side by side: on the walls, on the bookcase and on the floor.",
+        "Tap a wall, and a + marks each free place for something from the chest.",
+      ],
+      bg: [
+        "Докосни награда или подарък в стаята, за да видиш какво е и откъде го имаш. Стои си на мястото.",
+        "„Премести“ го слага другаде, а „Прибери“ го връща в сандъка. Остава си твое.",
+        "Има място за повече неща едно до друго: по стените, върху библиотеката и на пода.",
+        "Докосни стена и + ще покаже всяко свободно място за нещо от сандъка.",
+      ],
+    },
+  },
+  {
+    number: "0.16",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "Search in the book: the three dots above the page, then “Search in the book”. You see every place with the words around it, and a tap leads there.",
+        "Back returns to the page where you were, and the list waits for you until you close the book.",
+        "A note or a place that you tap opens with its whole sentence.",
+        "Highlights stay on their words when the page is laid out anew, in larger letters or another window.",
+      ],
+      bg: [
+        "Търсене в книгата: трите точки над страницата, после „Търсене в книгата“. Виждаш всяко място с думите около него, а с едно докосване отиваш там.",
+        "„Назад“ връща на страницата, където беше, а списъкът те чака, докато затвориш книгата.",
+        "Бележка или място, което докоснеш, се отваря с цялото изречение.",
+        "Подчертаното остава на думите си, когато страницата се подреди наново – с по-големи букви или в друг прозорец.",
+      ],
+    },
+  },
   {
     number: "0.15",
     day: "2026-12-25",

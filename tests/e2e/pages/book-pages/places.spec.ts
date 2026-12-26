@@ -268,3 +268,16 @@ test("closed pages still tell the last place, and answer every call", async ({ p
   });
   expect(answers).toEqual({ isEmpty: true, chapters: [0, 0, 0, 0] });
 });
+
+test("pages that were taken out of the window still know that their end was shown", async ({
+  page,
+}) => {
+  await showChapter(page, chapterOf(sentences(2, 5)));
+  const ends = await page.evaluate(() => {
+    const pages = window.bookPages.openedPages();
+    const { isEnd } = pages.shown();
+    document.querySelector("main")?.remove();
+    return [isEnd, pages.shown().isEnd];
+  });
+  expect(ends).toEqual([true, true]);
+});

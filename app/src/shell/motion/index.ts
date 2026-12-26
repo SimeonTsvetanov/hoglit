@@ -4,6 +4,7 @@ export {
   type Flight,
   type FlightScreen,
   type FlightTarget,
+  isCoverOnWay,
   landCover,
   type Landing,
   leaveSound,

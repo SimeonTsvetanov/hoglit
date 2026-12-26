@@ -87,6 +87,7 @@
   .opening-ball {
     position: absolute;
     transform-origin: 50% 59.04%;
+    opacity: 0; /* until it rolls */
 
     & image {
       clip-path: circle(142px at 152px 222px);

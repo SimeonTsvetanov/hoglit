@@ -180,7 +180,7 @@ const READALOUD = {
 const BRINGING = {
   name: "bringing",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/(bringing\/(?!words\/)|opening\/)/,
+  test: /\/features\/companion\/(bringing\/(?!words\/)|opening\/|feasts\/(?!feast-scene|play-|finished-now))/,
 };
 
 /** The door through which the hedgehog goes into its room. It is there long before the room itself. */

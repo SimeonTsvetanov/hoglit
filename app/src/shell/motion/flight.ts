@@ -92,6 +92,9 @@ function firstOf<Way, Shown>(
   return undefined;
 }
 
+/** Tells whether a cover is on its way just now, from the shelf or back. */
+export const isCoverOnWay = (): boolean => flight !== undefined;
+
 /**
  * Lets somebody else show the covers on their way, instead of the plain flight.
  *

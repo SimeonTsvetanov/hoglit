@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ballOf, type BallStep, type Box, wayHome } from "./ball.ts";
+import { ballOf, type BallStep, type Box, figureOf, wayHome } from "./ball.ts";
 import { setTable } from "./set-table.ts";
 
 const phone = { width: 412, height: 915 };
@@ -51,4 +51,12 @@ describe("the way of the ball into the boat", () => {
       }),
     );
   });
+});
+
+it("finds the drawing that stands where the hedgehog sits, as the other way round", () => {
+  const { figure } = setTable(phone);
+  const back = figureOf(ballOf(figure));
+  expect(back.left).toBeCloseTo(figure.left);
+  expect(back.top).toBeCloseTo(figure.top);
+  expect(back.width).toBeCloseTo(figure.width);
 });

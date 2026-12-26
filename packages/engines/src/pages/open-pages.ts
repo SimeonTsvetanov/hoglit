@@ -9,7 +9,7 @@ import { createMoves, type PieceViewer } from "./moves.ts";
 import { createNearChapters, type NearChapters, type PieceInBook } from "./near-chapters.ts";
 import { createNearPictures, type NearPictures } from "./near-pictures.ts";
 import { createPageSlide, type PageSlide } from "./page-slide.ts";
-import { createPageTurner } from "./page-turner.ts";
+import { createPageTurner, type PageTurner } from "./page-turner.ts";
 import { passOnInput } from "./pass-on-input.ts";
 import { prepareChapter } from "./prepare-chapter.ts";
 
@@ -101,6 +101,14 @@ async function isShownOnPage(showing: Promise<void>, paginator: Paginator): Prom
   }
 }
 
+/**
+ * Says which page is shown. Only for pages that are in the window: once they are taken out of it they have no size any more, and
+ * the last page seems to be none.
+ */
+function placeIn(at: PieceInBook, turner: PageTurner): ReturnType<PieceViewer["where"]> {
+  return { at, letter: turner.letter(), isLastPage: turner.isLastPage() };
+}
+
 /** What the pieces of a book are shown with. */
 interface PieceParts {
   readonly paginator: Paginator;
@@ -159,7 +167,7 @@ function createPieceViewer(
       return hasTurned;
     },
     wear: async (next) => (at ? turner.wear(next) : undefined),
-    where: () => at && { at, letter: turner.letter(), isLastPage: turner.isLastPage() },
+    where: () => (host.isConnected ? at && placeIn(at, turner) : undefined),
     close: () => {
       if (at === undefined) return;
       at = undefined;

@@ -15,7 +15,7 @@ export interface Ball {
 }
 
 /** Puts the ball where the hedgehog stands. `undefined`: the scene was drawn without one. */
-export function layBall(layer: HTMLElement, { figure }: Table): Ball | undefined {
+export function layBall(layer: HTMLElement, { figure }: Pick<Table, "figure">): Ball | undefined {
   const element = layer.querySelector<HTMLElement>(".opening-ball");
   if (element === null) return undefined;
   const box = ballOf(figure);

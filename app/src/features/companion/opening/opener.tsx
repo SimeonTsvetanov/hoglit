@@ -1,4 +1,5 @@
 // Shows covers on their way into their books, with one kind of scene. Nothing is drawn until then.
+import { takeFinished } from "../feasts/finished-now.ts";
 import { type ReactNode, type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { type Flight, type Lift, playFlightsWith } from "../../../shell/motion/index.ts";
@@ -21,6 +22,7 @@ export function Opener({ children, ...own }: OpenerProps): ReactNode {
   useEffect(
     () =>
       playFlightsWith((lift) => {
+        takeFinished(); // that was the book before
         if (!isFor(lift)) return undefined;
         // Drawn at once, because the cover has to fly off in the frame after the tap.
         flushSync(() => {

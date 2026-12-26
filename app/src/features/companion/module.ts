@@ -29,7 +29,7 @@ export const featureCompanion = defineModule({
   emits: ["companion.renamed"],
   hears: {
     "session.ended": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
-    "book.finished": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
+    "book.finished": () => import("./hear-finished.ts").then((file) => file.hearFinished),
     "reward.earned": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
   },
   slots: {

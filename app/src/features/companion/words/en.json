@@ -70,5 +70,9 @@
   "trail.afterDays": "after {days} of reading",
   "numbers.months": "Months and years",
   "numbers.finds": "Finds from the sea",
-  "numbers.wardrobe": "Wardrobe"
+  "numbers.wardrobe": "Wardrobe",
+  "feast.goal": "Today's goal is done!",
+  "feast.gift": "There is a gift for the room.",
+  "feast.read": "Read to the end!",
+  "feast.heard": "Heard to the end!"
 }

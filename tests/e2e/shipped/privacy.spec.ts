@@ -143,6 +143,8 @@ test("the link follows a language that is chosen in the first run", async ({ pag
 // The page is one column that no script changes, so nothing but room changes from window to window: what is slow to look at runs
 // only where there is the least.
 test.describe("looks right", () => {
+  // The longest text we have, in letters twice as large: 16 seconds on a computer of GitHub, and twice that when it is busy.
+  test.describe.configure({ timeout: 90_000 });
   test.use({ serviceWorkers: "block" }); // or the worker answers for the script of the checks
 
   const { cut, covered, contrast, targets, axe, rest, focusRing, textSize } = SCREEN_CHECKS;

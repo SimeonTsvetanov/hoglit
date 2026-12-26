@@ -1,0 +1,35 @@
+/* The sparks (sparks.tsx) and the words of a feast, over the shelf or as a book is put back. */
+@layer components {
+  .feast-sparks > svg {
+    position: fixed;
+    inset-block-start: -0.7rem;
+    inset-inline-start: -0.7rem;
+    inline-size: 1.4rem;
+    block-size: 1.4rem;
+    opacity: 0;
+    overflow: visible;
+  }
+
+  .feast-words {
+    position: absolute;
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * var(--space-4));
+    margin: 0 auto;
+    padding: var(--space-2) var(--space-5);
+    border-radius: 1.75rem;
+    background: var(--look-panel);
+    box-shadow: var(--look-shadow-cover);
+    color: var(--look-ink);
+    font: 800 var(--text-body) / 1.25 var(--look-font);
+    text-align: center;
+    text-wrap: balance;
+
+    &[data-hidden] {
+      opacity: 0;
+    }
+  }
+}

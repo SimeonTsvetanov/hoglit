@@ -1,9 +1,10 @@
 // What the hedgehog does with the texts of the shelf: it opens each that is taken off it, and puts each back that is closed. With the
-// recordings it does something else (../listening/recording-flights.tsx).
+// recordings it does something else (../listening/recording-flights.tsx). And it celebrates what was reached meanwhile.
 import type { Mood } from "@app/core/companion";
 import { recordingsExpected } from "../../../shell/motion/index.ts";
 import { lazy, type ReactNode, Suspense } from "react";
 import type { FigureProps } from "../bringing/figure.tsx";
+import { Feasts } from "../feasts/feasts.tsx";
 import { Closer } from "./closer.tsx";
 import { Opener } from "./opener.tsx";
 import { OpeningScene } from "./opening-scene.tsx";
@@ -13,6 +14,7 @@ import { playOpening } from "./play-opening.ts";
 /** The hedgehog as it is just now. */
 export interface FlightsProps extends FigureProps {
   readonly mood: Mood;
+  readonly level: number;
 }
 
 const RecordingFlights = lazy(() =>
@@ -26,7 +28,7 @@ const RecordingFlights = lazy(() =>
 );
 
 /** Shows both, for as long as this is there. */
-export function BookFlights({ mood, ...figure }: FlightsProps): ReactNode {
+export function BookFlights({ mood, level, ...figure }: FlightsProps): ReactNode {
   return (
     <>
       <Opener isFor={({ target }) => target !== undefined} play={playOpening}>
@@ -37,11 +39,12 @@ export function BookFlights({ mood, ...figure }: FlightsProps): ReactNode {
         isFor={(closed): closed is ClosedPage => "paper" in closed.lastSeen}
         play={playClosing}
       >
-        {(ref) => <OpeningScene ref={ref} hasBall {...figure} />}
+        {(ref) => <OpeningScene ref={ref} hasBall hasTrophy {...figure} />}
       </Closer>
       <Suspense>
         <RecordingFlights mood={mood} {...figure} />
       </Suspense>
+      <Feasts level={level} hasGoal={mood === "proud"} {...figure} />
     </>
   );
 }

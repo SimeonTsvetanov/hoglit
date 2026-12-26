@@ -70,5 +70,9 @@
   "trail.afterDays": "след {days} четене",
   "numbers.months": "Месеци и години",
   "numbers.finds": "Находки от морето",
-  "numbers.wardrobe": "Гардероб"
+  "numbers.wardrobe": "Гардероб",
+  "feast.goal": "Целта за днес е готова!",
+  "feast.gift": "Има подарък за стаята.",
+  "feast.read": "Прочетена докрай!",
+  "feast.heard": "Изслушана докрай!"
 }

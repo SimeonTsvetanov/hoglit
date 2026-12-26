@@ -93,6 +93,7 @@
     "react": ["app/src"],
     "react-dom": [
       "app/src/show-app.tsx",
+      "app/src/features/companion/feasts/feasts.tsx",
       "app/src/features/companion/opening/opener.tsx",
       "app/src/features/companion/opening/closer.tsx",
       "app/src/features/companion/listening/boat-listener.tsx"

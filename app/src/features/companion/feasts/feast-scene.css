@@ -1,0 +1,66 @@
+/* The hedgehog celebrates over the shelf (feast-scene.tsx). Where everything is say play-goal.ts and play-level.ts. */
+@layer components {
+  .feast {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: hidden;
+    pointer-events: none;
+
+    /* The shelf is out of sight then: a touch ends the feast, and opens no book that nobody sees. */
+    &[data-feast="level"]:not([data-still]) {
+      pointer-events: auto;
+    }
+
+    &[data-still] > :not(.feast-words),
+    &[data-feast="goal"] > .feast-veil {
+      display: none;
+    }
+    &[data-still] > .feast-words {
+      inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom));
+    }
+
+    & strong {
+      font-size: var(--text-title);
+      line-height: 1.1;
+    }
+  }
+
+  .feast-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--look-ground);
+  }
+
+  .feast-figure {
+    position: absolute;
+    transform-origin: 50% 90%;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+  }
+
+  /* It hangs where the paws of the hedgehog are when they are up. */
+  .feast-gift {
+    position: absolute;
+    inset-inline: 28%;
+    inset-block-end: 86%;
+    display: grid;
+    justify-items: center;
+    transform-origin: 50% 0;
+  }
+
+  .feast-parachute {
+    inline-size: 230%;
+    margin-block-end: -8%;
+    transform-origin: 50% 100%;
+  }
+
+  .feast-box {
+    inline-size: 100%;
+  }
+}

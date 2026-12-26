@@ -1,5 +1,8 @@
-// Plays how a book is put back: the page becomes a book again, the hedgehog shuts it, rolls itself up and bounces home into its boat.
+// Plays how a book is put back: the page becomes a book again, the hedgehog shuts it, rolls itself up and bounces home into its boat. One
+// that was read to its end is held up before that.
 // The browser itself moves everything, as in play-opening.ts. The shelf below can be used all the while.
+import { liftTrophy, TROPHY_MS } from "../feasts/trophy.ts";
+import { takeFinished } from "../feasts/finished-now.ts";
 import { paintPage, type ShownColour } from "../../../shell/look/index.ts";
 import type { FlightTarget } from "../../../shell/motion/index.ts";
 import { findAtHome, landAtHome, setAway } from "./at-home.ts";
@@ -12,6 +15,7 @@ import {
   putInPlace,
   turnedBy,
 } from "./pieces.ts";
+import { createCues } from "./cues.ts";
 import { poser } from "./poses.ts";
 import { setTable, type Table } from "./set-table.ts";
 import { goHome, HOME_MS, layBall, rollUp } from "./roll.ts";
@@ -20,8 +24,8 @@ import { leapWith, OPEN } from "./swing.ts";
 /** In milliseconds from the moment at which the page is left. */
 const TURNS = 190;
 const SHUT = 540;
-const ROLLS = 660;
-const FLIES = 640;
+const ROLLS = 680;
+const FLIES = 660;
 
 const SHRINK_MS = 300;
 const TURN_MS = SHUT - TURNS;
@@ -56,25 +60,11 @@ export function playClosing(
   const pieces = findPieces(layer);
   const stand = poser(pieces.figure);
   const home = findAtHome();
-  const timers = [
-    setTimeout(stand, SHUT, "cheers"),
-    setTimeout(() => {
-      putBack(pieces.book, table, place());
-    }, FLIES),
-    setTimeout(finish, ROLLS + HOME_MS),
-  ];
-  function finish(): void {
-    stop();
-    landAtHome(home);
-    onEnd();
-  }
-  function stop(): void {
-    for (const timer of timers) clearTimeout(timer);
-    window.removeEventListener("pointerdown", onEnd, true);
-    window.removeEventListener("keydown", onEnd, true);
-    window.removeEventListener("wheel", onEnd, true);
+  const cues = createCues();
+  const stop = (): void => {
+    cues.end();
     setAway(home, false);
-  }
+  };
 
   layer.dataset["covered"] = "";
   paintPage(layer, lastSeen.paper);
@@ -83,16 +73,32 @@ export function playClosing(
   stand("holds");
   leavePage(pieces, table, from);
   shut(pieces, table);
-  const ball = layBall(layer, table);
-  if (ball) {
-    rollUp(ball, pieces.figure, ROLLS);
-    goHome(ball, home?.getBoundingClientRect(), ROLLS);
-  }
   setAway(home, true);
-  // Whoever touches the shelf goes on with something else, and the touch counts there.
-  window.addEventListener("pointerdown", onEnd, true);
-  window.addEventListener("keydown", onEnd, true);
-  window.addEventListener("wheel", onEnd, true); // the cover on the shelf would no longer be where the book flies
+  cues.after(SHUT, () => {
+    stand("cheers");
+    // Asked only now: a book of one page tells that it was read as it is closed.
+    const isTrophy = takeFinished();
+    const figure = isTrophy ? liftTrophy(layer, { ...pieces, table }) : table.figure;
+    const rest = (isTrophy ? TROPHY_MS : 0) - SHUT;
+    const ball = layBall(layer, { figure });
+    if (ball) {
+      rollUp(ball, pieces.figure, ROLLS + rest);
+      goHome(ball, home?.getBoundingClientRect(), ROLLS + rest);
+    }
+    cues.after(FLIES + rest, () => {
+      putBack(pieces.book, table, place());
+    });
+    cues.after(ROLLS + rest + HOME_MS, () => {
+      stop();
+      landAtHome(home);
+      onEnd();
+    });
+  });
+  // Whoever touches the shelf goes on with something else, and the touch counts there. The cover on the shelf would also no longer be
+  // where the book flies once the shelf has scrolled.
+  for (const touch of ["pointerdown", "keydown", "wheel"]) {
+    window.addEventListener(touch, onEnd, { capture: true, signal: cues.signal });
+  }
   return stop;
 }
 
@@ -130,7 +136,7 @@ export function putBack(
   const way = { duration: FLY_MS, fill: "forwards" } as const;
   book.animate(
     [
-      { transform: "none", easing: "ease-in" },
+      { easing: "ease-in", offset: 0 }, // from wherever it is held
       {
         transform: `${move(x * 0.45, y * 0.45 - 24)} scale(${(size * 0.45 + 0.55).toFixed(4)}) rotate(-4deg)`,
         offset: 0.45,

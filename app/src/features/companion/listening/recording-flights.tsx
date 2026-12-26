@@ -10,7 +10,7 @@ import { playStarting } from "./play-starting.ts";
 import { type ClosedPlayer, playStopping } from "./play-stopping.ts";
 
 /** Shows all three, for as long as this is there. */
-export function RecordingFlights({ mood, ...figure }: FlightsProps): ReactNode {
+export function RecordingFlights({ mood, ...figure }: Omit<FlightsProps, "level">): ReactNode {
   return (
     <>
       <Opener isFor={({ target }) => target === undefined} play={playStarting}>
@@ -20,7 +20,7 @@ export function RecordingFlights({ mood, ...figure }: FlightsProps): ReactNode {
         isFor={(closed): closed is ClosedPlayer => "isPlaying" in closed.lastSeen}
         play={playStopping}
       >
-        {(ref) => <ListeningScene ref={ref} {...figure} />}
+        {(ref) => <ListeningScene ref={ref} hasTrophy {...figure} />}
       </Closer>
       <BoatListener age={figure.age} mood={mood} />
     </>

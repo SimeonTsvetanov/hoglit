@@ -3,6 +3,7 @@
 import type { ReactNode, Ref } from "react";
 import { Icon } from "../../../shell/look/index.ts";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
+import { TrophyWords } from "../feasts/trophy-words.tsx";
 import { SHEET_SIZE } from "../opening/poses.ts";
 import headphones from "./headphones.svg";
 import "../opening/opening.css";
@@ -13,10 +14,16 @@ export const HEADPHONES = `${headphones}#headphones`;
 
 interface ListeningSceneProps extends FigureProps {
   readonly ref: Ref<HTMLDivElement>;
+  /** Whether it can hold the recording up, because it was heard to its end. */
+  readonly hasTrophy?: boolean;
 }
 
 /** Draws it, out of sight until play-starting.ts or play-stopping.ts puts everything into its place. */
-export function ListeningScene({ ref, ...figure }: ListeningSceneProps): ReactNode {
+export function ListeningScene({
+  ref,
+  hasTrophy = false,
+  ...figure
+}: ListeningSceneProps): ReactNode {
   return (
     // `flight` as every way of a cover has it: for the tests, and for whoever looks for it in the tools of the browser.
     <div className="flight opening listening" aria-hidden="true" ref={ref}>
@@ -46,6 +53,7 @@ export function ListeningScene({ ref, ...figure }: ListeningSceneProps): ReactNo
           <Paws />
         </svg>
       </div>
+      {hasTrophy && <TrophyWords of="feast.heard" />}
     </div>
   );
 }

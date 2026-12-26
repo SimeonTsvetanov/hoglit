@@ -4,6 +4,8 @@
 import type { FlightTarget } from "../../../shell/motion/index.ts";
 import { findAtHome, landAtHome, setAway } from "../opening/at-home.ts";
 import { leap } from "../opening/leap.ts";
+import { takeFinished } from "../feasts/finished-now.ts";
+import { liftTrophy, TROPHY_MS } from "../feasts/trophy.ts";
 import { putInPlace } from "../opening/pieces.ts";
 import { putBack } from "../opening/play-closing.ts";
 import { type PoseName, poser } from "../opening/poses.ts";
@@ -78,20 +80,25 @@ export function playStopping(
   } else {
     stopIt(layer, { pieces, stand, cues });
   }
-  const leaps = LEAPS[isPlaying ? "playing" : "silent"];
-  cues.after(leaps, () => {
-    putBack(pieces.book, table, place());
-  });
-  leap(pieces.figure, {
-    steps: wayUp(table.figure, home?.getBoundingClientRect(), window.innerWidth),
-    delay: leaps,
-    duration: LEAP_MS,
-  });
   setAway(home, true);
-  cues.after(leaps + LEAP_MS, () => {
-    stop();
-    landAtHome(home);
-    onEnd();
+  cues.after(LEAPS[isPlaying ? "playing" : "silent"], () => {
+    const isTrophy = takeFinished() && !isPlaying;
+    if (isTrophy) stand("cheers");
+    const figure = isTrophy ? liftTrophy(layer, { ...pieces, table }) : table.figure;
+    const leaps = isTrophy ? TROPHY_MS : 0;
+    cues.after(leaps, () => {
+      putBack(pieces.book, table, place());
+    });
+    leap(pieces.figure, {
+      steps: wayUp(figure, home?.getBoundingClientRect(), window.innerWidth),
+      delay: leaps,
+      duration: LEAP_MS,
+    });
+    cues.after(leaps + LEAP_MS, () => {
+      stop();
+      landAtHome(home);
+      onEnd();
+    });
   });
   // Whoever touches the shelf goes on with something else, and the touch counts there.
   for (const touch of ["pointerdown", "keydown", "wheel"]) {

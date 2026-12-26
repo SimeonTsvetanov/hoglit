@@ -39,6 +39,17 @@ export function ballOf(figure: Box): Box {
   };
 }
 
+/** Returns the square with the drawing that stands where the hedgehog sits in this place: the other way round. */
+export function figureOf(seated: Box): Box {
+  const size = seated.height / SIZE;
+  return {
+    left: seated.left + (seated.width - size) / 2,
+    top: seated.top + seated.height * SEAT.ball - size * SEAT.figure,
+    width: size,
+    height: size,
+  };
+}
+
 /**
  * Lists the steps of its way.
  *
