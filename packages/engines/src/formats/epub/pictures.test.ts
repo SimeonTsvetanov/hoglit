@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Publication } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
+import { fileOf } from "@app/engines/books/kit";
 import { epubOpener } from "./opener.ts";
-import { fileOf, makeEpub } from "./test/epub-files.ts";
+import { makeEpub } from "./test/epub-files.ts";
 
 const PICTURE = '<item id="p" href="a.png" media-type="image/png"/>';
 

@@ -60,13 +60,14 @@ test("a book whose file is gone says why, offers another try and the way back", 
   await expect(shelfOf(page).getByRole("button", { name: TITLE })).toBeFocused();
 });
 
-test("with the engine off a cover is a picture, and a book that was open says why it stays closed", async ({
+test("with all engines for texts off a cover is a picture, and a book that was open says why it stays closed", async ({
   page,
 }) => {
   await openBook(page);
-  // The page is loaded again with the engine off, and the entry of the history still knows the book.
+  // The page is loaded again with the engines off, and the entry of the history still knows the book.
   await page.evaluate(() => {
-    history.replaceState(history.state, "", `/reader/?off=engine.epub${location.hash}`);
+    const off = "off=engine.epub&off=engine.fb2&off=engine.plain";
+    history.replaceState(history.state, "", `/reader/?${off}${location.hash}`);
   });
   await page.reload();
   await expect(readerOf(page).getByRole("alert")).toContainText("is switched off");

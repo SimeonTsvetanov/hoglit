@@ -1,9 +1,8 @@
 // Which engine opens a file. Every engine of the build is asked whether it knows the first bytes, and only the one that does
-// is loaded. The question stands in the manifest, so asking costs the reader no download.
+// is loaded. What asks is one small file for all of them, which comes with the first book that is added.
 import {
   FIRST_BYTES,
   type Bytes,
-  type FileOpener,
   type ModuleContext,
   type ModuleId,
   type OpensBooks,
@@ -37,7 +36,9 @@ export function createOpenerFinder({
   return async (file) => {
     const firstBytes = await file.read(0, FIRST_BYTES);
     if (!firstBytes.ok) return firstBytes;
-    const engine = findEngine(engines, firstBytes.value);
+    const asked = await loadPart(() => askAll(engines, firstBytes.value));
+    if (!asked.ok) return asked;
+    const engine = findEngine(engines.filter((_, index) => asked.value[index]));
     if (engine === undefined) return failWith("FORMAT_UNKNOWN");
     const off = offBy(engine.id);
     if (off !== undefined) {
@@ -46,18 +47,26 @@ export function createOpenerFinder({
         `${engine.id} knows this file, and its switch "${off}" is off.`,
       );
     }
-    return loadOpener(engine);
+    return loadPart(engine.opens.opener);
   };
 }
 
+/** Asks every engine whether it knows a file. */
+async function askAll(
+  engines: readonly FormatEngine[],
+  firstBytes: Bytes,
+): Promise<readonly boolean[]> {
+  const all = await Promise.all(engines.map(({ opens }) => opens.knows()));
+  return all.map((knows) => knows(firstBytes));
+}
+
 /**
- * Finds the one engine that knows a file.
+ * Takes the one engine that knows a file.
  *
  * Engines that are off are asked too: otherwise their books would be "unknown", and a second engine that wrongly knows the
  * same file would show only on the day the switch moves.
  */
-function findEngine(engines: readonly FormatEngine[], firstBytes: Bytes): FormatEngine | undefined {
-  const knowing = engines.filter(({ opens }) => opens.knows(firstBytes));
+function findEngine(knowing: readonly FormatEngine[]): FormatEngine | undefined {
   if (knowing.length > 1) {
     // Thrown and not decided by the order of the list: the reader would get the wrong engine, and we would not hear of it.
     throw new Error(
@@ -68,9 +77,9 @@ function findEngine(engines: readonly FormatEngine[], firstBytes: Bytes): Format
   return knowing[0];
 }
 
-async function loadOpener({ opens }: FormatEngine): Promise<Result<FileOpener>> {
+async function loadPart<Part>(load: () => Promise<Part>): Promise<Result<Part>> {
   try {
-    return { ok: true, value: await opens.opener() };
+    return { ok: true, value: await load() };
   } catch (cause) {
     return failWith("ENGINE_NOT_LOADED", cause);
   }

@@ -1,4 +1,4 @@
-// Leaves the part of zip.js that opens files with a password out of the build: `openArchive` of engine.epub refuses such a
+// Leaves the part of zip.js that opens files with a password out of the build: `openArchive` of engine.books refuses such a
 // book before it reads a file of it. zip.js has no entrance without this part, and it would come with the first visit.
 import type { Plugin } from "vite";
 

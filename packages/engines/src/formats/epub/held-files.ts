@@ -1,6 +1,6 @@
 // Finds the files of a book although its own lists are wrong: a chapter that is missing, a path in other capitals, no
 // reading order. Books are packed by many programs, and a reader forgives what a reader can still read.
-import type { Archive } from "./archive.ts";
+import type { Archive } from "@app/engines/books";
 import type { PackageDocument, PackageItem } from "./package-document.ts";
 
 /**

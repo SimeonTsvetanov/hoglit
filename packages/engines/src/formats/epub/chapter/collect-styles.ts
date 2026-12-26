@@ -1,12 +1,17 @@
 // The style sheets of a chapter: the files that it names, those that they name, and what stands in the chapter itself.
 import type { Result } from "@app/core/contracts";
-import type { Archive } from "../archive.ts";
+import {
+  type Archive,
+  attributeOf,
+  decodeText,
+  freeOfAddresses,
+  isDamage,
+  type MarkupElement,
+  resolveAddress,
+  textOf,
+  walk,
+} from "@app/engines/books";
 import { EPUB_LIMITS } from "../limits.ts";
-import { isDamage } from "../failures.ts";
-import { decodeText } from "../markup/decode-text.ts";
-import { attributeOf, type MarkupElement, textOf, walk } from "../markup/markup.ts";
-import { resolveAddress } from "../paths.ts";
-import { freeOfAddresses } from "./style-addresses.ts";
 
 /** Styles beyond this many characters are left out. Those of an honest chapter are far smaller; a hostile one names a thousand files. */
 const MOST_CHARACTERS = 2_000_000;

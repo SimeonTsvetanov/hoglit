@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { outlineOf } from "@app/engines/books/kit";
 import type { EpubParts } from "../test/epub-files.ts";
-import { openChapters, outlineOf } from "../test/open-made.ts";
+import { openChapters } from "../test/open-made.ts";
 import { describeOutline } from "../test/saved-outlines.ts";
 
 const CHAPTERS = {

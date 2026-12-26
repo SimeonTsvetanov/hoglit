@@ -1,7 +1,6 @@
-// The manifest of this module. Every reader loads it with the first screen, so it imports only what tells a sound by its first
-// bytes; the rest comes when the first recording is opened.
+// The manifest of this module. Every reader loads it with the first screen, so the rest comes when it is needed: what knows its files
+// with the first book that is added, and the opener with the first of its own.
 import { defineModule } from "@app/core/contracts";
-import { knowsSound } from "./knows-sound.ts";
 import { audiofileWords } from "./words.ts";
 
 /** Describes `engine.audiofile`. */
@@ -14,7 +13,7 @@ export const engineAudiofile = defineModule({
   emits: [],
   hears: {},
   opens: {
-    knows: knowsSound,
+    knows: () => import("./knows-sound.ts").then((file) => file.knowsSound),
     medium: "audio",
     opener: () => import("./opener.ts").then((file) => file.soundOpener),
   },

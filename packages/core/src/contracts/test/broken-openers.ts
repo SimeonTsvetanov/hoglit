@@ -1,5 +1,6 @@
 // Openers that are wrong in one place. For the test of the kit only: a promise that no broken opener fails would prove
 // nothing.
+import type { KnowsFile } from "../book-opener.ts";
 import type { Publication } from "../publication.ts";
 import { createTaleBench, tellTale } from "./made-up-opener.ts";
 import { WRONG_ABOUT_LINKS } from "./broken-links.ts";
@@ -63,21 +64,24 @@ const closingOnce = (): OpenerBench =>
 
 const KEPT_BYTES = Uint8Array.of(1, 2, 3);
 
+/** Loads what is here already. */
+const knowing = (knows: KnowsFile) => () => Promise.resolve(knows);
+
 /** Openers with a wrong `knows`, and one that reads too much. */
 const WRONG_ABOUT_FILES: readonly BrokenOpener[] = [
   {
     fault: "does not know its own files",
-    bench: createTaleBench({ knows: () => false }),
+    bench: createTaleBench({ knows: knowing(() => false) }),
     breaks: [KNOWS],
   },
   {
     fault: "knows only a file with a sound end",
-    bench: createTaleBench({ knows: (bytes) => bytes.at(-1) === "\n".charCodeAt(0) }),
+    bench: createTaleBench({ knows: knowing((bytes) => bytes.at(-1) === "\n".charCodeAt(0)) }),
     breaks: [KNOWS],
   },
   {
     fault: "knows every file that is not empty",
-    bench: createTaleBench({ knows: ({ length }) => length > 0 }),
+    bench: createTaleBench({ knows: knowing(({ length }) => length > 0) }),
     breaks: [FOREIGN],
   },
   {
@@ -88,16 +92,18 @@ const WRONG_ABOUT_FILES: readonly BrokenOpener[] = [
   {
     fault: "looks for a wrong letter, and finds none in an empty file",
     bench: createTaleBench({
-      knows: (bytes) =>
+      knows: knowing((bytes) =>
         bytes.subarray(0, 4).every((byte, index) => byte === "TALE".charCodeAt(index)),
+      ),
     }),
     breaks: [FOREIGN],
   },
   {
     fault: "throws for a file shorter than its mark",
     bench: createTaleBench({
-      knows: ({ buffer, length }) =>
-        length > 0 && new DataView(buffer).getUint32(0) === 0x54_41_4c_45, // "TALE"
+      knows: knowing(
+        ({ buffer, length }) => length > 0 && new DataView(buffer).getUint32(0) === 0x54_41_4c_45, // "TALE"
+      ),
     }),
     breaks: [FOREIGN],
   },

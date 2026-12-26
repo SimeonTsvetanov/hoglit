@@ -1,4 +1,4 @@
-// The three reasons why an EPUB does not open, each with its code. What is wrong in detail goes along as the cause: for
+// The three reasons why a book does not open, each with its code. What is wrong in detail goes along as the cause: for
 // whoever looks for the bug, never for the reader.
 import type { Failure, Result } from "@app/core/contracts";
 
@@ -12,7 +12,7 @@ export function failLocked(cause: unknown): Result<never> {
   return { ok: false, error: { code: "READER_FILE_LOCKED", cause } };
 }
 
-/** Makes the failure of a book over one of the `EPUB_LIMITS`. */
+/** Makes the failure of a book over one of the limits of its format. */
 export function failTooLarge(cause: unknown): Result<never> {
   return { ok: false, error: { code: "READER_FILE_TOO_LARGE", cause } };
 }

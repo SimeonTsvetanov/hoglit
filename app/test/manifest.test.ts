@@ -35,6 +35,8 @@ it("sends a shared file where the service worker waits for it", () => {
 it("offers the app for the same endings when a file is shared and when it is opened", () => {
   const shared = manifest.share_target.params.files.flatMap(({ accept }) => accept);
   const opened = manifest.file_handlers.flatMap(({ accept }) => Object.values(accept).flat());
-  expect(opened).toEqual(expect.arrayContaining([".epub", ".zip", ".m4b", ".m4a", ".mp3"]));
+  expect(opened).toEqual(
+    expect.arrayContaining([".epub", ".fb2", ".txt", ".zip", ".m4b", ".m4a", ".mp3"]),
+  );
   expect(shared.filter((kind) => kind.startsWith(".")).toSorted()).toEqual(opened.toSorted());
 });

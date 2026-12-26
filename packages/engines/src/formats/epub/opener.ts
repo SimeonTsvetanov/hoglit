@@ -1,18 +1,24 @@
 // Opens an EPUB. This is what the manifest loads when the first book is opened, and with it the zip package. From here the
 // way of a book can be read from top to bottom: archive, lock, container, package document, publication.
 import type { BookFile, BookOpener, Publication, Result } from "@app/core/contracts";
-import { type Archive, openArchive } from "./archive.ts";
-import { type Chapters, createChapters } from "./chapters.ts";
+import {
+  type Archive,
+  createPublication,
+  decodeText,
+  failDamaged,
+  failLocked,
+  failTooLarge,
+  type MarkupElement,
+  openArchive,
+  readMarkup,
+} from "@app/engines/books";
+import { createChapters } from "./chapters.ts";
 import { describeEpub, type EpubDescription } from "./describe-epub.ts";
-import { failDamaged, failLocked, failTooLarge } from "./failures.ts";
 import { findLock } from "./find-lock.ts";
 import { keepHeld } from "./held-files.ts";
 import { EPUB_LIMITS } from "./limits.ts";
-import { decodeText } from "./markup/decode-text.ts";
-import type { MarkupElement } from "./markup/markup.ts";
-import { readMarkup } from "./markup/read-markup.ts";
 import { findPackagePath, type PackageDocument, readPackage } from "./package-document.ts";
-import { collectPictures, findCover, type Pictures } from "./pictures.ts";
+import { collectPictures, findCover } from "./pictures.ts";
 
 const CONTAINER = "META-INF/container.xml";
 const ENCRYPTION = "META-INF/encryption.xml";
@@ -32,7 +38,7 @@ async function openEpub(file: BookFile): Promise<Result<Publication>> {
   }
   const listed = await readPackageDocument(archive.value);
   if (!listed.ok) return listed;
-  return createPublication(archive.value, keepHeld(archive.value, listed.value));
+  return describeBook(archive.value, keepHeld(archive.value, listed.value));
 }
 
 async function readPackageDocument(archive: Archive): Promise<Result<PackageDocument>> {
@@ -53,42 +59,17 @@ async function readDocument(archive: Archive, path: string): Promise<Result<Mark
   return bytes.ok ? { ok: true, value: readMarkup(decodeText(bytes.value)) } : bytes;
 }
 
-/** What an open book holds: the ways to its chapters and pictures, but none of their bytes. */
-interface BookParts {
-  readonly chapters: Chapters;
-  readonly pictures: Pictures;
-}
-
 /** @param listed - Only what the archive holds, see `keepHeld`. */
-function createPublication(archive: Archive, listed: PackageDocument): Result<Publication> {
+function describeBook(archive: Archive, listed: PackageDocument): Result<Publication> {
   if (listed.spine.length === 0) {
     return failDamaged("The package document names no chapter that is there.");
   }
   const said: EpubDescription = describeEpub(listed.metadata);
   const pictures = collectPictures(archive, listed);
+  const description = { format: "epub", ...said, cover: findCover(pictures, listed) };
   const chapters = createChapters({ archive, listed, pictures, language: said.language });
-  const cover = findCover(pictures, listed);
-
-  let parts: BookParts | undefined = { chapters, pictures };
-  /** Throws once the book is closed. The callers are async, so the reader of the book sees a rejection. */
-  const requireParts = (): BookParts => {
-    if (parts === undefined) throw new Error("The book is closed. Open its file again.");
-    return parts;
-  };
   return {
     ok: true,
-    value: {
-      format: "epub",
-      ...said,
-      cover,
-      chapterCount: chapters.count,
-      countOutline: async () => requireParts().chapters.countOutline(),
-      loadChapter: async (chapter) => requireParts().chapters.load(chapter),
-      loadPicture: async (name) => requireParts().pictures.load(name),
-      findLink: async (name) => requireParts().chapters.findLink(name),
-      close: () => {
-        parts = undefined;
-      },
-    },
+    value: createPublication(description, { ...chapters, loadPicture: pictures.load }),
   };
 }

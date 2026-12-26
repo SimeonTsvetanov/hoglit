@@ -3,31 +3,21 @@
 import {
   attributeOf,
   attributesOf,
+  type BookAddress,
+  type BookLists,
+  type ContentsLine,
   elementsIn,
   type MarkupElement,
+  resolveAddress,
   textOf,
-} from "../markup/markup.ts";
-import { type BookAddress, resolveAddress } from "../paths.ts";
+} from "@app/engines/books";
 
-/** One line of a list: a title, or the number of a printed page. */
-export interface ContentsLine {
-  readonly title: string;
-  /** How deep it is nested, from 0. */
-  readonly depth: number;
-  /** Missing when the line leads nowhere, such as the name of a part above its chapters, or out of the book. */
-  readonly address: BookAddress | undefined;
-}
-
-/** The two lists of a book. Each is empty when the file has none. */
-export interface BookLists {
-  readonly contents: readonly ContentsLine[];
-  readonly printedPages: readonly ContentsLine[];
-}
+type Line = ContentsLine<BookAddress>;
 
 /** Reads the lists of an EPUB 3. */
-export function readNavigation(page: MarkupElement, path: string): BookLists {
+export function readNavigation(page: MarkupElement, path: string): BookLists<BookAddress> {
   const lists = elementsIn(page, "nav");
-  const listOf = (type: string): readonly ContentsLine[] => {
+  const listOf = (type: string): readonly Line[] => {
     const list = lists.find((nav) => isOfType(nav, type));
     return list === undefined ? [] : readList(list, path);
   };
@@ -44,7 +34,7 @@ function isOfType(nav: MarkupElement, type: string): boolean {
 }
 
 /** Reads the lines of a list, `ol` in `li` in `ol`. It calls itself, and `readHtml` makes no tree deeper than a hundred. */
-function readList(list: MarkupElement, path: string, depth = 0): readonly ContentsLine[] {
+function readList(list: MarkupElement, path: string, depth = 0): readonly Line[] {
   return elementsIn(list, "ol", ["ol"])
     .flatMap((lines) => elementsIn(lines, "li", ["li"]))
     .flatMap((line) => {
@@ -56,7 +46,7 @@ function readList(list: MarkupElement, path: string, depth = 0): readonly Conten
 }
 
 /** Reads the lists of an EPUB 2. */
-export function readNcx(ncx: MarkupElement, path: string): BookLists {
+export function readNcx(ncx: MarkupElement, path: string): BookLists<BookAddress> {
   const [map] = elementsIn(ncx, "navMap");
   const [pages] = elementsIn(ncx, "pageList");
   return {
@@ -66,12 +56,7 @@ export function readNcx(ncx: MarkupElement, path: string): BookLists {
 }
 
 /** Reads the points of a list, one in another. It calls itself, and `readMarkup` makes no tree deeper than a hundred. */
-function readPoints(
-  list: MarkupElement,
-  name: string,
-  path: string,
-  depth = 0,
-): readonly ContentsLine[] {
+function readPoints(list: MarkupElement, name: string, path: string, depth = 0): readonly Line[] {
   return elementsIn(list, name, [name]).flatMap((point) => {
     const [label] = elementsIn(point, "navLabel", [name]);
     const [content] = elementsIn(point, "content", [name]);
@@ -81,12 +66,7 @@ function readPoints(
   });
 }
 
-function makeLine(
-  title: string,
-  depth: number,
-  address: string | undefined,
-  path: string,
-): ContentsLine {
+function makeLine(title: string, depth: number, address: string | undefined, path: string): Line {
   return {
     title,
     depth,

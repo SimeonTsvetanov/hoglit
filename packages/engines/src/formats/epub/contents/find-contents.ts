@@ -1,13 +1,18 @@
 // Which files of an EPUB hold its contents and its printed pages.
 import type { Result } from "@app/core/contracts";
-import type { Archive } from "../archive.ts";
-import { isDamage } from "../failures.ts";
+import {
+  type Archive,
+  type BookAddress,
+  type BookLists,
+  type ContentsLine,
+  decodeText,
+  isDamage,
+  readHtml,
+  readMarkup,
+} from "@app/engines/books";
 import { EPUB_LIMITS } from "../limits.ts";
-import { decodeText } from "../markup/decode-text.ts";
-import { readHtml, readMarkup } from "../markup/read-markup.ts";
 import type { PackageDocument, PackageItem } from "../package-document.ts";
-import type { BookAddress } from "../paths.ts";
-import { type BookLists, type ContentsLine, readNavigation, readNcx } from "./read-contents.ts";
+import { readNavigation, readNcx } from "./read-contents.ts";
 
 /**
  * Reads the lists of a book: from the page of EPUB 3 and, where that leads nowhere, from the file of EPUB 2.
@@ -19,15 +24,15 @@ export async function findContents(
   archive: Archive,
   { items }: PackageDocument,
   leads: (address: BookAddress) => boolean,
-): Promise<Result<BookLists>> {
+): Promise<Result<BookLists<BookAddress>>> {
   const all = [...items.values()];
   const candidates: readonly (readonly [PackageItem | undefined, ReadLists])[] = [
     [all.find(({ properties }) => properties.includes("nav")), readNavigationText],
     [all.find(isNcx), readNcxText],
   ];
-  const isUseful = (lines: readonly ContentsLine[]): boolean =>
+  const isUseful = (lines: readonly ContentsLine<BookAddress>[]): boolean =>
     lines.some(({ address }) => address !== undefined && leads(address));
-  let found: BookLists = { contents: [], printedPages: [] };
+  let found: BookLists<BookAddress> = { contents: [], printedPages: [] };
   for (const [item, readLists] of candidates) {
     if (item === undefined) continue;
     const bytes = await archive.read(item.path, EPUB_LIMITS.textBytes);
@@ -43,7 +48,7 @@ export async function findContents(
 }
 
 /** Reads the lists out of the text of a file. */
-type ReadLists = (text: string, path: string) => BookLists;
+type ReadLists = (text: string, path: string) => BookLists<BookAddress>;
 const readNavigationText: ReadLists = (text, path) => readNavigation(readHtml(text), path);
 const readNcxText: ReadLists = (text, path) => readNcx(readMarkup(text), path);
 

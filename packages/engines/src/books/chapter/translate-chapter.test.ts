@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { bodyOf, chapterOf, openChapters } from "../test/open-made.ts";
+import { translated } from "../test/translated.ts";
+import { bodyOf } from "../test/written-body.ts";
 
 /** Returns what becomes of what a book writes into the body of a chapter. The book has a picture, `sea.png`. */
-async function translate(body: string): Promise<string> {
-  const items = '<item id="sea" href="Pictures/sea.png" media-type="image/png"/>';
-  const files = { "OEBPS/Pictures/sea.png": "waves" };
+function translate(body: string): string {
   const page = `<html><head><title>No text of the book</title></head><body>${body}</body></html>`;
-  return bodyOf(await chapterOf(await openChapters({ "a.xhtml": page }, { items, files })));
+  return bodyOf(translated(page));
 }
 
 describe("a text", () => {
@@ -33,8 +32,8 @@ describe("a text", () => {
       "<pre>a</pre><b>b</b>",
     ],
     ["in a second body stays", "a<body>b</body><p>c</p>", "ab<p>c</p>"],
-  ])("%s", async (_, body, expected) => {
-    expect(await translate(body)).toBe(expected);
+  ])("%s", (_, body, expected) => {
+    expect(translate(body)).toBe(expected);
   });
 });
 
@@ -47,22 +46,22 @@ it.each([
     "<ruby>a<rt>b</rt></ruby>",
   ],
   ["the second form of a formula", "<math><annotation>1</annotation></math>", "<math></math>"],
-])("leaves out %s", async (_, element, expected) => {
-  expect(await translate(`x${element}`)).toBe(`x${expected}`);
+])("leaves out %s", (_, element, expected) => {
+  expect(translate(`x${element}`)).toBe(`x${expected}`);
 });
 
 describe("a table", () => {
   const SOUND =
     "<table><caption>c</caption>\n<tbody><tr><td>1</td> <th>2</th></tr></tbody></table>";
 
-  it("stays one when each part is in its place", async () => {
-    expect(await translate(SOUND)).toBe(SOUND);
+  it("stays one when each part is in its place", () => {
+    expect(translate(SOUND)).toBe(SOUND);
   });
 
-  it("stays one with all its parts, and with what is left out between them", async () => {
+  it("stays one with all its parts, and with what is left out between them", () => {
     const written = (rest: string): string =>
       `<table><colgroup><col></colgroup><thead><tr><td>1</td></tr></thead>${rest}<tfoot><tr><td>2</td></tr></tfoot></table>`;
-    expect(await translate(written("<script>3</script>"))).toBe(written(""));
+    expect(translate(written("<script>3</script>"))).toBe(written(""));
   });
 
   it.each([
@@ -77,8 +76,8 @@ describe("a table", () => {
       `<table><p>x</p><tr><td>${SOUND}</td></tr></table>`,
       `<div><p>x</p><div><div>${SOUND}</div></div></div>`,
     ],
-  ])("becomes boxes, whose text a browser does not move, with %s", async (_, body, expected) => {
-    expect(await translate(body)).toBe(expected);
+  ])("becomes boxes, whose text a browser does not move, with %s", (_, body, expected) => {
+    expect(translate(body)).toBe(expected);
   });
 });
 
@@ -90,48 +89,44 @@ describe("a picture", () => {
       ' width="300" height="50%" alt="Sea"',
     ],
     ["nowhere", '<img src="Pictures/sea.png"/>', ""],
-  ])(
-    "has a name for its address, and the size that the book gives it %s",
-    async (_, body, rest) => {
-      expect(await translate(body)).toBe(`<img${rest} data-picture="p0">`);
-    },
-  );
+  ])("has a name for its address, and the size that the book gives it %s", (_, body, rest) => {
+    expect(translate(body)).toBe(`<img${rest} data-picture="p0">`);
+  });
 
-  it("keeps the size that stands in its style, as a rule for a class", async () => {
+  it("keeps the size that stands in its style, as a rule for a class", () => {
     const page = '<img class="map" style="width: 5.5ex; height: 2ex" src="a.png"/>';
-    const chapter = await chapterOf(await openChapters({ "a.xhtml": page }));
+    const chapter = translated(page);
     expect(bodyOf(chapter)).toBe('<img class="map own-style-0">');
-    expect(chapter.styles).toEqual([".own-style-0:not(#a#b#c) { width: 5.5ex; height: 2ex }"]);
+    expect(chapter.ownStyles).toEqual([".own-style-0:not(#a#b#c) { width: 5.5ex; height: 2ex }"]);
   });
 
-  it("is found in what old pages use for one", async () => {
-    expect(await translate('<embed src="Pictures/sea.png">')).toBe('<img data-picture="p0">');
+  it("is found in what old pages use for one", () => {
+    expect(translate('<embed src="Pictures/sea.png">')).toBe('<img data-picture="p0">');
   });
 
-  it("is found in a drawing and in an object, which shows nothing else then", async () => {
+  it("is found in a drawing and in an object, which shows nothing else then", () => {
     const drawing = '<svg><image xlink:href="Pictures/sea.png" width="9"/></svg>';
-    expect(await translate(drawing)).toBe('<svg><image width="9" data-picture="p0"></image></svg>');
+    expect(translate(drawing)).toBe('<svg><image width="9" data-picture="p0"></image></svg>');
     const object =
       '<object data="Pictures/sea.png">No sea</object><object data="no">No sea</object>';
-    expect(await translate(object)).toBe('<img data-picture="p0"><span>No sea</span>');
+    expect(translate(object)).toBe('<img data-picture="p0"><span>No sea</span>');
   });
 });
 
 describe("the style of an element", () => {
-  const load = async (page: string) => chapterOf(await openChapters({ "a.xhtml": page }));
   const RULE = " { width:5ex }";
 
-  it("has one rule for all that have the same, behind the sheets of the book", async () => {
+  it("has one rule for all that have the same", () => {
     const picture = '<img style="width:5ex"/>';
-    const chapter = await load(`<style>c{}</style>${picture}${picture}`);
+    const chapter = translated(picture + picture);
     expect(bodyOf(chapter)).toBe('<img class="own-style-0">'.repeat(2));
-    expect(chapter.styles).toEqual(["c{}", `.own-style-0:not(#a#b#c)${RULE}`]);
+    expect(chapter.ownStyles).toEqual([`.own-style-0:not(#a#b#c)${RULE}`]);
   });
 
-  it("is left out when it would write a rule for the page", async () => {
-    const chapter = await load('<p style="} body{display:none">x</p>');
+  it("is left out when it would write a rule for the page", () => {
+    const chapter = translated('<p style="} body{display:none">x</p>');
     expect(bodyOf(chapter)).toBe("<p>x</p>");
-    expect(chapter.styles).toEqual([]);
+    expect(chapter.ownStyles).toEqual([]);
   });
 
   it.each([
@@ -146,9 +141,9 @@ describe("the style of an element", () => {
     ["a rule for another sheet", "@import b", " "],
     ["a comment that begins where a rule goes", "a:b/@import x;*c", "a:b/ *c"],
     ["nothing", "a:b(c) [d] 'e\\\\'", "a:b(c) [d] 'e\\\\'"],
-  ])("harms no rule behind it when it leaves %s open", async (_, style, closed) => {
-    const { styles } = await load(`<p style="${style}">x</p><img style="width:5ex"/>`);
-    expect(styles).toEqual([
+  ])("harms no rule behind it when it leaves %s open", (_, style, closed) => {
+    const { ownStyles } = translated(`<p style="${style}">x</p><img style="width:5ex"/>`);
+    expect(ownStyles).toEqual([
       `.own-style-0:not(#a#b#c) { ${closed} }\n.own-style-1:not(#a#b#c)${RULE}`,
     ]);
   });
@@ -176,18 +171,16 @@ describe("an attribute", () => {
       '<path d="M0">',
     ],
     ["brings no handler", '<p onclick="run()" OnLoad=run() formaction="x">', "<p>"],
-  ])("%s", async (_, element, expected) => {
-    expect((await translate(`${element}1`)).split(">")[0]).toBe(expected.slice(0, -1));
+  ])("%s", (_, element, expected) => {
+    expect(translate(`${element}1`).split(">")[0]).toBe(expected.slice(0, -1));
   });
 
-  it("of the page is kept, with the language of the book when the page names none", async () => {
-    const attributes = async (page: string): Promise<string | undefined> => {
-      const { html } = await chapterOf(await openChapters({ "a.xhtml": page }));
+  it("of the page is kept, with the language of the book when the page names none", () => {
+    const attributes = (page: string): string | undefined => {
+      const { html } = translated(page);
       return /<html[^>]*>|/.exec(html.slice(html.indexOf("<html")))?.[0];
     };
-    expect(await attributes('<html dir="rtl"><body>a</body></html>')).toBe(
-      '<html lang="" dir="rtl">',
-    );
-    expect(await attributes('<html xml:lang="bg" lang="en">a</html>')).toBe('<html lang="bg">');
+    expect(attributes('<html dir="rtl"><body>a</body></html>')).toBe('<html lang="" dir="rtl">');
+    expect(attributes('<html xml:lang="bg" lang="en">a</html>')).toBe('<html lang="bg">');
   });
 });

@@ -60,31 +60,34 @@ export interface GatheredFile {
 export type FileOpener = BookOpener | SoundOpener;
 
 /**
+ * Tells whether a file is of an engine by its first {@link FIRST_BYTES}, or all of it when it is shorter. Nobody asks for the name
+ * of the file: names are often wrong.
+ *
+ * @remarks
+ * Say yes to a damaged file too, so that the reader hears "damaged" and not "unknown". Say no to what another engine may know: two
+ * that know the same file are a mistake of ours, and the registry then throws. So a ZIP is known by what is in it, and plain text by
+ * not beginning like any other format.
+ *
+ * It never throws, however few bytes there are, and says no when there is none. Every engine is asked about every file, also when it
+ * is off, so a throw in one would stop the books of all formats.
+ *
+ * It is loaded together with those of all other engines and runs for every file. Keep it to a few comparisons in a file named
+ * `knows-….ts`, without an import of the engine.
+ */
+export type KnowsFile = (firstBytes: Bytes) => boolean;
+
+/**
  * What the manifest of a format engine says: which files are its own, and where the part is that opens them.
  *
  * @example
  * opens: {
- *   knows: (firstBytes) => hasTextAt(firstBytes, 60, "BOOKMOBI"),
+ *   knows: () => import("./knows-mobi.ts").then((file) => file.knowsMobi),
  *   opener: () => import("./opener.ts").then((file) => file.mobiOpener),
  * },
  */
 export interface OpensBooks<Opener extends FileOpener = FileOpener> {
-  /**
-   * Tells whether a file is of this engine by its first {@link FIRST_BYTES}, or all of it when it is shorter. Nobody asks
-   * for the name of the file: names are often wrong.
-   *
-   * @remarks
-   * Say yes to a damaged file too, so that the reader hears "damaged" and not "unknown". Say no to what another engine may
-   * know: two that know the same file are a mistake of ours, and the registry then throws. So a ZIP is known by what is
-   * in it, and plain text by not beginning like any other format.
-   *
-   * It never throws, however few bytes there are, and says no when there is none. Every engine is asked about every file,
-   * also when it is off, so a throw in one would stop the books of all formats.
-   *
-   * It stands in the manifest, so every reader loads it with the first screen, and it runs for every file. Keep it to a few
-   * comparisons, without an import of the engine.
-   */
-  readonly knows: (firstBytes: Bytes) => boolean;
+  /** Loads what knows the files of this engine. All engines are asked together, when the first file is added. */
+  readonly knows: LoadPart<KnowsFile>;
   /** Says that its files are recordings, so that nobody takes the engine for one that opens texts. */
   readonly medium?: "audio";
   /** Loads the opener when the first file of the engine is opened. */

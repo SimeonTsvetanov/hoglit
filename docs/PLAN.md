@@ -279,7 +279,7 @@ The forge's AGENTS and STATUS limits apply too: `structure.config.json` names bo
 | rules are right | core ≥ 90 % lines; property tests on every reader of outside input (files, backups, catalogue pages) |
 | real books work | the sample shelf: every format, both languages, the ugly cases; a sample without licence or source fails a test, and none is in the built app |
 | nothing is cut, covered or too pale | screen matrix (phone, Fold, tablet × day, evening, E-ink), overlap and contrast checks — the ones used on the drawings |
-| it stays fast | first screen ≤ 145 KB of script; files kept at the first visit ≤ 375 KB, all that are kept when they are first used ≤ 1,100 KB; what the first screen does not need loads on first use; frame lines from the prototypes kept as tests |
+| it stays fast | first screen ≤ 145 KB of script; files kept at the first visit ≤ 375 KB, all that are kept when they are first used ≤ 1,200 KB; what the first screen does not need loads on first use; frame lines from the prototypes kept as tests |
 | books cannot attack | security policy test on every screen, sheet, language and offline |
 | the server keeps readers apart | a test that tries to read and change another reader's data |
 | everyone can use it | axe with every WCAG 2.x A and AA tag and a keyboard walk on every screen and sheet; no serious finding |

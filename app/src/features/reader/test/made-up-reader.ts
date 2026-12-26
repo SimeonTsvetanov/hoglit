@@ -196,7 +196,7 @@ const createEngine = (onClose: () => void) =>
     hears: {},
     publicWords: "none",
     opens: {
-      knows: () => true,
+      knows: () => Promise.resolve(() => true),
       opener: () =>
         Promise.resolve({
           open: () =>

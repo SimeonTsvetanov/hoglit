@@ -1,7 +1,6 @@
 // Chapters in which anything can stand anywhere, for the property tests here and for the same question to a real browser.
 import * as fc from "fast-check";
-import { attributeOf, type MarkupElement } from "../markup/markup.ts";
-import { readHtml } from "../markup/read-markup.ts";
+import { attributeOf, type MarkupElement, readHtml } from "@app/engines/books";
 
 /** Elements that a browser reads in many ways: boxes, parts of tables, drawings, and those that swallow what follows. */
 const NAMES =

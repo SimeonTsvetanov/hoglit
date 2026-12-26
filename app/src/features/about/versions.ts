@@ -11,16 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "“Save a backup” in Settings puts everything into one file: your hedgehog, reading time, places, notes, words and, if you want them, the books.",
-      "The file goes only where you put it. With it you move to another phone, or from the browser into the Android app.",
-      "A new device asks at the start whether you already have a hedgehog, and takes the file at once.",
-      "Restoring joins the two: nothing that is on the device already is lost, and no hour counts twice.",
+      "Five more kinds of books open: FB2, SFB, plain text, Markdown and web pages, each also in a ZIP.",
+      "The chapters are found by their titles, so the contents, the search and the statistics work as in any book.",
+      "Old Bulgarian texts open with the right letters, whatever program wrote them.",
     ],
     bg: [
-      "„Запази копие“ в Настройки събира всичко в един файл: таралежа, времето за четене, местата, бележките, думите и, ако искаш, книгите.",
-      "Файлът отива само там, където го сложиш. С него се местиш на друг телефон или от браузъра в приложението за Android.",
-      "Новото устройство още в началото пита дали вече имаш таралеж и взема файла веднага.",
-      "При връщането двете се събират: нищо от устройството не се губи и никой час не се брои два пъти.",
+      "Отварят се още пет вида книги: FB2, SFB, обикновен текст, Markdown и уеб страници, всеки и в ZIP.",
+      "Главите се намират по заглавията им, така че съдържанието, търсенето и статистиката работят като във всяка книга.",
+      "Старите български текстове се отварят с правилните букви, независимо с каква програма са писани.",
     ],
   },
 };
@@ -28,6 +26,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.21",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "“Save a backup” in Settings puts everything into one file: your hedgehog, reading time, places, notes, words and, if you want them, the books.",
+        "The file goes only where you put it. With it you move to another phone, or from the browser into the Android app.",
+        "A new device asks at the start whether you already have a hedgehog, and takes the file at once.",
+        "Restoring joins the two: nothing that is on the device already is lost, and no hour counts twice.",
+      ],
+      bg: [
+        "„Запази копие“ в Настройки събира всичко в един файл: таралежа, времето за четене, местата, бележките, думите и, ако искаш, книгите.",
+        "Файлът отива само там, където го сложиш. С него се местиш на друг телефон или от браузъра в приложението за Android.",
+        "Новото устройство още в началото пита дали вече имаш таралеж и взема файла веднага.",
+        "При връщането двете се събират: нищо от устройството не се губи и никой час не се брои два пъти.",
+      ],
+    },
+  },
   {
     number: "0.20",
     day: "2026-12-26",

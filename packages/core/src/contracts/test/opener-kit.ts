@@ -16,9 +16,10 @@ export interface OpenerBench {
    */
   readonly sound: BookFile;
   /**
-   * A whole book that is mostly pictures, or many chapters, at least ten times larger than what has to be read to open it.
+   * A whole book that is mostly pictures, or many chapters, at least ten times larger than what has to be read to open it. For a
+   * format whose files have to be read whole, the reason, and the size above which they are refused: a file of that size.
    */
-  readonly large: BookFile;
+  readonly large: BookFile | { readonly isReadWholeBecause: string; readonly tooLarge: BookFile };
   /** Begins like a book of this format, and cannot be opened. */
   readonly damaged: BookFile;
   /** Files that are not of this engine: a sound one of every other format that the app opens, and some that are no book. At least one. */
@@ -168,8 +169,9 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
   {
     promise: "knows its files by their first bytes, a damaged one too",
     run: async ({ opens, sound, damaged }: OpenerBench): Promise<void> => {
+      const knows = await opens.knows();
       for (const [name, file] of Object.entries({ sound, damaged })) {
-        if (!opens.knows(await firstBytesOf(file))) throw new Error(`The ${name} file is unknown.`);
+        if (!knows(await firstBytesOf(file))) throw new Error(`The ${name} file is unknown.`);
       }
     },
   },
@@ -181,22 +183,24 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
           'Nothing in "foreign" shows that the engine says no. Add a file of another format, or one that is no book.',
         );
       }
+      const knows = await opens.knows();
       for (const [index, file] of foreign.entries()) {
-        if (opens.knows(await firstBytesOf(file))) {
+        if (knows(await firstBytesOf(file))) {
           throw new Error(`The file at ${String(index)} in "foreign" is taken for one of its own.`);
         }
       }
       const firstBytes = await firstBytesOf(sound);
-      if (opens.knows(firstBytes.slice(0, 0))) throw new Error("An empty file is known.");
+      if (knows(firstBytes.slice(0, 0))) throw new Error("An empty file is known.");
       // Any answer will do here, but no throw: every engine is asked about every file, so it would stop all formats.
       for (let length = 1; length < firstBytes.length; length += 1) {
-        opens.knows(firstBytes.slice(0, length));
+        knows(firstBytes.slice(0, length));
       }
     },
   },
   {
-    promise: "opens a large book without reading most of it",
-    run: async ({ opens, large }: OpenerBench): Promise<void> => {
+    promise: "opens a large book without reading most of it, or refuses it before it reads it",
+    run: async ({ opens, large: given }: OpenerBench): Promise<void> => {
+      const large = "tooLarge" in given ? given.tooLarge : given;
       let bytesRead = 0;
       const read: BookFile["read"] = async (from, to) => {
         const part = await large.read(from, to);
@@ -204,7 +208,9 @@ export const OPENER_KIT: readonly KitCheck<OpenerBench>[] = [
         return part;
       };
       const opener = await loadTextOpener(opens);
-      valueOf(await opener.open({ size: large.size, read }), "the large book").close();
+      const opened = await opener.open({ size: large.size, read });
+      if ("tooLarge" in given) assertFails(opened, "READER_FILE_TOO_LARGE");
+      else valueOf(opened, "the large book").close();
       if (bytesRead > large.size / 2) {
         throw new Error(`It read ${String(bytesRead)} of ${String(large.size)} bytes to open it.`);
       }

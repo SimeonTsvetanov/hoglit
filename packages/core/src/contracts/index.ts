@@ -1,4 +1,5 @@
 // The door of core.contracts, imported as "@app/core/contracts": what every layer agrees on.
+export { charactersOf, firstNameInZip } from "./beginning.ts";
 export { FIRST_BYTES } from "./book-file.ts";
 export type { BookFile, Bytes, FilePlace } from "./book-file.ts";
 export type {
@@ -6,6 +7,7 @@ export type {
   FileOpener,
   GatheredFile,
   NamedFile,
+  KnowsFile,
   OpensBooks,
   SoundBook,
   SoundOpener,

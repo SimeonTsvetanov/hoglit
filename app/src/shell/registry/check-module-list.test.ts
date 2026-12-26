@@ -49,7 +49,10 @@ describe("startRegistry throws for", () => {
     featureModule("feature.reader", { needs: ["shell.registry", "engine.epub"] }),
     engineModule("engine.comic", { needs: ["engine.epub"] }),
   ])("a book format that $id needs by name", (module) => {
-    const opens = { knows: () => false, opener: () => Promise.reject(new Error("not loaded")) };
+    const opens = {
+      knows: () => Promise.resolve(() => false),
+      opener: () => Promise.reject(new Error("not loaded")),
+    };
     const epub = engineModule("engine.epub", { opens });
     expect(() => startWith({ modules: [epub, shellModule("shell.registry"), module] })).toThrow(
       `${module.id} needs engine.epub, which opens a book format, and nobody may rely on one format. ` +

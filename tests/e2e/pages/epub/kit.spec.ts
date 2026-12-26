@@ -1,10 +1,8 @@
 // The engine for EPUB keeps its promises where the browser unpacks the book, and not Node.
 import { OPENER_KIT } from "@app/core/contracts/kit";
 import { makeOversizedBook, readBook, readRecord } from "@app/samples";
-import {
-  makeEpub,
-  makeNoise,
-} from "../../../../packages/engines/src/formats/epub/test/epub-files.ts";
+import { makeNoise } from "@app/engines/books/kit";
+import { makeEpub } from "../../../../packages/engines/src/formats/epub/test/epub-files.ts";
 import { expect, test } from "../../support/test.ts";
 import type { GivenBooks } from "./page.ts";
 

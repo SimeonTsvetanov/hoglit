@@ -1529,15 +1529,16 @@ Without step 5, pnpm test scripts/public says: fit the store in eo
 
 **When.** The app is to open files of one more kind. One engine opens one format, or a few that are close to each other. It
 is found by what is in a file, never by its name, so nothing else in the app has to hear of it. The example is a tale: the
-word `TALE`, and then chapters of exactly 1000 bytes. A real one to read:
-[engine.epub](../packages/engines/src/formats/epub/README.md), from its `opener.ts` on.
+word `TALE` with a byte 0, and then chapters of exactly 1000 bytes. Without that byte it would be a text, which `engine.plain` opens. A
+real one to read: [engine.fb2](../packages/engines/src/formats/fb2/README.md), from its `opener.ts` on. What the formats share is in
+[engine.books](../packages/engines/src/books/README.md).
 
 **Step 1.** Its line in the module plan. Only what stands there may be used.
 
 ```diff
 +++ docs/architecture/modules.mjs
    // ── Engines ───────────────────────────────────────────────────────────────
-+  m('engine.tale', 'Tales', ['core.contracts', 'core.text'], { tier: 'free', off: 'Tales do not open' }),
++  m('engine.tale', 'Tales', ['core.contracts', 'engine.books'], { tier: 'free', off: 'Tales do not open' }),
 ```
 
 **Step 2.** Its word in the glossary.
@@ -1574,11 +1575,17 @@ not throw: `READER_FILE_DAMAGED`, `READER_FILE_LOCKED` and `READER_FILE_TOO_LARG
 
 ```diff
 +++ packages/engines/src/formats/tale/opener.ts
-+// Opens a tale: the word "TALE", and then chapters of exactly 1000 bytes.
-+import type { BookFile, BookOpener, Publication, Result } from "@app/core/contracts";
-+import { countCharacters, countWords, COUNTING_RULE } from "@app/core/text";
++// Opens a tale: the word "TALE" with a byte 0, and then chapters of exactly 1000 bytes.
++import type { BookFile, BookOpener, Publication } from "@app/core/contracts";
++import {
++  createPublication,
++  decodeText,
++  failDamaged,
++  makeChapter,
++  makeElement,
++} from "@app/engines/books";
 +
-+const MARK_LENGTH = 4;
++const MARK_LENGTH = 5;
 +/** In bytes, not in characters: a Cyrillic letter has two. */
 +const CHAPTER_LENGTH = 1000;
 +
@@ -1589,66 +1596,60 @@ not throw: `READER_FILE_DAMAGED`, `READER_FILE_LOCKED` and `READER_FILE_TOO_LARG
 +    if (!mark.ok) return mark;
 +    const chapterCount = (file.size - MARK_LENGTH) / CHAPTER_LENGTH;
 +    if (chapterCount < 1 || !Number.isInteger(chapterCount)) {
-+      return { ok: false, error: { code: "READER_FILE_DAMAGED" } };
++      return failDamaged("Its last chapter is cut short.");
 +    }
 +    return { ok: true, value: createTale(file, chapterCount) };
 +  },
 +};
 +
 +function createTale(file: BookFile, chapterCount: number): Publication {
-+  let isOpen = true;
-+  const readChapter = async (chapter: number): Promise<Result<string>> => {
-+    if (!isOpen) throw new Error("The tale is closed. Open its file again.");
-+    if (!Number.isInteger(chapter) || chapter < 0 || chapter >= chapterCount) {
-+      throw new Error(`The tale has no chapter ${String(chapter)}.`);
-+    }
-+    const from = MARK_LENGTH + chapter * CHAPTER_LENGTH;
-+    const part = await file.read(from, from + CHAPTER_LENGTH);
-+    return part.ok ? { ok: true, value: new TextDecoder().decode(part.value) } : part;
-+  };
-+  return {
-+    format: "tale",
-+    title: "",
-+    authors: [],
-+    chapterCount,
-+    countOutline: async () => {
-+      const chapters = [];
-+      for (let chapter = 0; chapter < chapterCount; chapter += 1) {
-+        const text = await readChapter(chapter);
-+        if (!text.ok) return text;
-+        chapters.push({ characters: countCharacters(text.value), words: countWords(text.value) });
-+      }
-+      return { ok: true, value: { countingRule: COUNTING_RULE, chapters, contents: [] } };
++  const nothing = (): undefined => undefined;
++  const names = { language: "", pictureAt: nothing, goalAt: nothing };
++  return createPublication(
++    { format: "tale", title: "", authors: [] },
++    {
++      chapterCount,
++      goalAt: nothing,
++      readLists: () => Promise.resolve({ ok: true, value: { contents: [], printedPages: [] } }),
++      readChapter: async (chapter) => {
++        const from = MARK_LENGTH + chapter * CHAPTER_LENGTH;
++        const part = await file.read(from, from + CHAPTER_LENGTH);
++        if (!part.ok) return part;
++        const text = makeElement("p", {}, [decodeText(part.value)]);
++        return { ok: true, value: makeChapter(makeElement("", {}, [text]), names) };
++      },
++      loadPicture: (name) => Promise.reject(new Error(`The tale has no picture "${name}".`)),
 +    },
-+    loadChapter: async (chapter) => {
-+      const text = await readChapter(chapter);
-+      if (!text.ok) return text;
-+      const safe = text.value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-+      return { ok: true, value: { html: `<html><body><p>${safe}</p></body></html>`, styles: [] } };
-+    },
-+    loadPicture: (name) => Promise.reject(new Error(`The tale has no picture "${name}".`)),
-+    close: () => {
-+      isOpen = false;
-+    },
-+  };
++  );
 +}
 ```
 
-**Step 6.** What the manifest says: which files are its own, and where the opener is. `knows` comes with the
-first screen, so it is a few comparisons; the opener comes with the first tale.
+**Step 6.** What knows its files, and what the manifest says: where this is, and where the opener is. What knows the files of all
+engines comes with the first book that is added, so it is a few comparisons; the opener comes with the first tale.
+
+```diff
++++ packages/engines/src/formats/tale/knows-tale.ts
++// Tells a tale by its first bytes.
++import { type Bytes, charactersOf } from "@app/core/contracts";
++
++/** Says whether a file is a tale. */
++export function knowsTale(firstBytes: Bytes): boolean {
++  return charactersOf(firstBytes).startsWith("TALE\0");
++}
+```
 
 ```diff
 +++ packages/engines/src/formats/tale/module.ts
--  // TODO(engine.tale): the module plan names core.text. Add each together with the code that uses it.
+-  // TODO(engine.tale): the module plan names engine.books. Add each together with the code that uses it.
 -  needs: ["core.contracts"],
-+  needs: ["core.contracts", "core.text"],
++  needs: ["core.contracts", "engine.books"],
 ```
 
 ```diff
 +++ packages/engines/src/formats/tale/module.ts
 -  // TODO(engine.tale): say here which files are its own, and load its opener: docs/EXTENDING.md, "A book format".
 +  opens: {
-+    knows: (firstBytes) => String.fromCharCode(...firstBytes.subarray(0, 4)) === "TALE",
++    knows: () => import("./knows-tale.ts").then((file) => file.knowsTale),
 +    opener: () => import("./opener.ts").then((file) => file.taleOpener),
 +  },
 ```
@@ -1659,18 +1660,15 @@ ones is a sound book of every other format that the app opens.
 ```diff
 +++ packages/engines/src/formats/tale/opener.test.ts
 +// The promises of every opener, tried on tales.
-+import type { BookFile, Bytes } from "@app/core/contracts";
++import type { Bytes } from "@app/core/contracts";
 +import { OPENER_KIT, type OpenerBench } from "@app/core/contracts/kit";
++import { fileOf } from "@app/engines/books/kit";
 +import { readBook } from "@app/samples";
 +import { describe, it } from "vitest";
 +import { engineTale } from "./module.ts";
 +
-+const fileOf = (bytes: Bytes): BookFile => ({
-+  size: bytes.length,
-+  read: (from, to) => Promise.resolve({ ok: true, value: bytes.slice(from, to) }),
-+});
 +const tellTale = (chapterCount: number): Bytes =>
-+  new TextEncoder().encode(`TALE${"Once there was a sea.".padEnd(1000).repeat(chapterCount)}`);
++  new TextEncoder().encode(`TALE\0${"Once there was a sea.".padEnd(1000).repeat(chapterCount)}`);
 +
 +describe("engine.tale", () => {
 +  it.each(OPENER_KIT)("$promise", async ({ run }) => {
@@ -1692,14 +1690,25 @@ ones is a sound book of every other format that the app opens.
 rm packages/engines/src/formats/tale/module.test.ts
 ```
 
-**Step 8.** The documents that list what each module needs.
+**Step 8.** Its part of the app, which is fetched when somebody opens a first tale. A package that only this engine uses stands in the
+same line.
+
+```diff
++++ app/build/name-chunks.ts
+   { id: "engine.plain", packages: ["marked"] },
++  { id: "engine.tale", packages: [] },
+```
+
+**Step 9.** The documents that list what each module needs.
 
 ```sh
 pnpm generate
 ```
 
 **You write** the limits of the format, a sentence for readers in its word files, its card, and real books of this format on
-[sample shelf](../samples/README.md). One of them joins the `foreign` files of every other format. On the day it
+[sample shelf](../samples/README.md). One of them joins the `foreign` files of every other format. Its endings stand in
+`app/public/manifest.webmanifest`, its types in `android/app/src/main/AndroidManifest.xml`, and its line in
+`app/src/shell/import/formats.ts`, which says that it comes later, goes. On the day it
 wakes, its line in `dormant.ts` goes and its name goes to the facts of the website ("A public text").
 
 **Proof.**
@@ -1720,7 +1729,7 @@ Without step 2, pnpm docs:check says: engine.tale
 Without step 3, pnpm structure says: packages/engines/src/formats/tale/opener.ts is imported by nothing
 Without step 5, pnpm typecheck says: Cannot find module './opener.ts'
 Without step 6, pnpm test packages/engines/src/formats/tale says: The manifest names no opener.
-Without step 8, pnpm generate --check says: docs/MODULES.md
+Without step 9, pnpm generate --check says: docs/MODULES.md
 ```
 
 ### A sound format

@@ -6,10 +6,14 @@
   "exports": {
     "./audiofile": "./src/formats/audiofile/index.ts",
     "./backup": "./src/backup/index.ts",
+    "./books": "./src/books/index.ts",
+    "./books/kit": "./src/books/test/kit.ts",
     "./dictionary": "./src/dictionary/index.ts",
     "./epub": "./src/formats/epub/index.ts",
+    "./fb2": "./src/formats/fb2/index.ts",
     "./marks": "./src/marks/index.ts",
     "./pages": "./src/pages/index.ts",
+    "./plain": "./src/formats/plain/index.ts",
     "./player": "./src/player/index.ts",
     "./speech": "./src/speech/index.ts"
   },
@@ -17,6 +21,7 @@
     "@app/core": "workspace:^",
     "@app/platform": "workspace:^",
     "@zip.js/zip.js": "2.28.0",
+    "marked": "18.4.4",
     "music-metadata": "13.6.3"
   },
   "devDependencies": {

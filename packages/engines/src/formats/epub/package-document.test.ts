@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textOf } from "./markup/markup.ts";
-import { readMarkup } from "./markup/read-markup.ts";
+import { readMarkup, textOf } from "@app/engines/books";
 import { readPackage } from "./package-document.ts";
 
 describe("readPackage", () => {

@@ -1,14 +1,16 @@
-// The ZIP that an EPUB is, opened within limits: first only its list of files, then one file at a time. This is the only
+// The ZIP that a book is, opened within limits: first only its list of files, then one file at a time. This is the only
 // file that knows the zip package. Of that it takes the part without an unpacker: every browser we support unpacks
 // "deflate", and the standard of EPUB allows nothing else but files that are not packed at all.
 import type { BookFile, Bytes, Failure, Result } from "@app/core/contracts";
 import { type FileEntry, Reader, ZipReader } from "@zip.js/zip.js/lib/zip-core-custom.js";
-import { failDamaged, failLocked, failTooLarge } from "./failures.ts";
-import { EPUB_LIMITS, type EpubLimits } from "./limits.ts";
+import { failDamaged, failLocked, failTooLarge } from "../failures.ts";
+import { ARCHIVE_LIMITS, type ArchiveLimits } from "./limits.ts";
 import { loosenPath } from "./paths.ts";
 
 /** The files in an opened ZIP. Nothing unpacked is kept. */
 export interface Archive {
+  /** The paths of all files in it, in the order of its list. */
+  readonly paths: readonly string[];
   /**
    * Returns the path of a file as the archive writes it, or `undefined` when it has none there. A file is also found by a path
    * in other capitals and the like (`loosenPath`): many books were made where these make no difference.
@@ -72,7 +74,7 @@ class PartReader extends Reader<BookFile> {
  */
 export async function openArchive(
   file: BookFile,
-  limits: EpubLimits = EPUB_LIMITS,
+  limits: ArchiveLimits = ARCHIVE_LIMITS,
 ): Promise<Result<Archive>> {
   if (file.size > limits.fileBytes) return failTooLarge(`The file has ${String(file.size)} bytes.`);
   const files = new Map<string, FileEntry>();
@@ -97,10 +99,12 @@ export async function openArchive(
   } catch (cause) {
     return failWith(cause);
   }
-  const find = createFinder([...files.keys()]);
+  const paths = [...files.keys()];
+  const find = createFinder(paths);
   return {
     ok: true,
     value: {
+      paths,
       find,
       read: async (path, mostBytes = limits.unpackedBytesOfOne) => {
         const entry = files.get(find(path) ?? "");
@@ -122,7 +126,7 @@ function createFinder(paths: readonly string[]): Archive["find"] {
 
 /** Says which limit for unpacked bytes is passed, if one is, by this file or by all up to it together. */
 function findExcess(
-  limits: EpubLimits,
+  limits: ArchiveLimits,
   { filename, uncompressedSize }: FileEntry,
   unpackedBytes: number,
 ): string | undefined {

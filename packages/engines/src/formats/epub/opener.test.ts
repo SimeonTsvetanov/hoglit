@@ -11,10 +11,11 @@ import {
   readText,
   SOUND_BOOKS,
 } from "@app/samples";
+import { findListLine, fileOf, makeNoise } from "@app/engines/books/kit";
 import { EPUB_LIMITS } from "./limits.ts";
 import { engineEpub } from "./module.ts";
 import { epubOpener } from "./opener.ts";
-import { type EpubParts, fileOf, findListLine, makeEpub, makeNoise } from "./test/epub-files.ts";
+import { type EpubParts, makeEpub } from "./test/epub-files.ts";
 
 // The registry does the same: it knows the engine only by its manifest.
 const { opens } = engineEpub;
@@ -72,7 +73,7 @@ describe.each(SOUND_BOOKS)("%s", (name) => {
 /** Opens a file as the registry does, which asks first whether the engine knows it. */
 async function openKnown(file: BookFile): Promise<string> {
   const firstBytes = valueOf(await file.read(0, FIRST_BYTES), "the first bytes");
-  if (!opens?.knows(firstBytes)) return "not an EPUB";
+  if (opens === undefined || !(await opens.knows())(firstBytes)) return "not an EPUB";
   const opened = await (await loadTextOpener(opens)).open(file);
   return opened.ok ? opened.value.title : opened.error.code;
 }

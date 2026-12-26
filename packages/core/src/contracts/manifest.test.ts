@@ -100,7 +100,10 @@ describe("defineModule", () => {
       sentence: "public.sentence",
       questions: [{ question: "public.which.question", answer: "public.which.answer" }],
     };
-    const opens = { knows: () => true, opener: () => Promise.reject(new Error("not loaded")) };
+    const opens = {
+      knows: () => Promise.resolve(() => true),
+      opener: () => Promise.reject(new Error("not loaded")),
+    };
     defineModule({ ...jobs, id: "engine.epub", publicWords, opens });
   });
 });
@@ -140,7 +143,10 @@ describe("a manifest does not compile", () => {
     defineModule({ ...text, emits: [] });
     // @ts-expect-error -- the server is not on the bus of the app
     defineModule({ ...relay, emits: [] });
-    const opens = { knows: () => true, opener: () => Promise.reject(new Error("not loaded")) };
+    const opens = {
+      knows: () => Promise.resolve(() => true),
+      opener: () => Promise.reject(new Error("not loaded")),
+    };
     // @ts-expect-error -- only an engine opens files
     defineModule({ ...notes, opens });
     // @ts-expect-error -- what a feature costs is its row in core.entitlements

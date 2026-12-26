@@ -1,6 +1,6 @@
 // The app with every module awake and the prepared book on its shelf. Its records lie in the real database, because what a page
 // can still write while it is being left, only the browser shows. The file of the book lies in memory and comes anew with each
-// load: the spec gives it, as `BOOK_FILE`. `?off=<module id>` turns a module off,
+// load: the spec gives it, as `BOOK_FILE`. `?off=<module id>`, also several times, turns a module off,
 // `?first` lets the bands show that explain where to tap.
 import "../../../../app/src/app.css";
 import { defineModule } from "@app/core/contracts";
@@ -41,7 +41,7 @@ const voice = createMadeUpVoice();
 const storage = createIndexedDbStorage();
 const files = createMemoryFiles();
 const asked = new URLSearchParams(location.search);
-const off = asked.get("off");
+const off = new Set(asked.getAll("off"));
 
 /** While a spec says so, no place and no choice for the pages can be written, as on a full disk. */
 let isFull = false;
@@ -89,7 +89,7 @@ const registry = startRegistry({
     keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),
   ],
-  dormant: new Set(MODULES.map(({ id }) => id).filter((id) => id === off)),
+  dormant: new Set(MODULES.map(({ id }) => id).filter((id) => off.has(id))),
   hasPro: true,
   personalOff: new Set(),
   savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),

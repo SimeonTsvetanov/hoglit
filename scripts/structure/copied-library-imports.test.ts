@@ -12,23 +12,29 @@ const rulesBrokenBy = (path: string, code: string): readonly string[] =>
   findBrokenRules({ [path]: code });
 
 describe("the host folders of the copied engine and the zip reader, in the real settings", () => {
-  const EPUB = "packages/engines/src/formats/epub";
+  // The ZIPs of all formats for texts are opened there.
+  const BOOKS = "packages/engines/src/books";
   // A ZIP of sound files is an audiobook (docs/SPEC.md S-029).
   const SOUNDS = "packages/engines/src/formats/audiofile";
   // A dictionary comes as a ZIP of its files.
   const DICTIONARY = "packages/engines/src/dictionary";
   const BACKUP = "packages/engines/src/backup";
+  const EPUB = "packages/engines/src/formats/epub";
   const PAGES = "packages/engines/src/pages";
   const COPY = "packages/engines/src/vendor/foliate-js";
   const ZIP_READER = "@zip.js/zip.js/lib/zip-core-custom.js";
   const HOSTS = [
     { library: `${COPY}/paginator.js`, hosts: [PAGES] },
-    { library: ZIP_READER, hosts: [BACKUP, DICTIONARY, SOUNDS, EPUB] },
+    { library: ZIP_READER, hosts: [BACKUP, DICTIONARY, SOUNDS, BOOKS] },
   ];
   const SETTINGS = fileURLToPath(new URL("../../structure.config.json", import.meta.url));
   const FOLDERS = [
-    ...[BACKUP, DICTIONARY, SOUNDS, EPUB, PAGES],
-    ...["packages/engines/src/formats/comic", "packages/engines/src/speech"],
+    ...[BACKUP, DICTIONARY, SOUNDS, BOOKS, PAGES],
+    ...[
+      "packages/engines/src/formats/epub",
+      "packages/engines/src/formats/comic",
+      "packages/engines/src/speech",
+    ],
   ];
 
   /** Writes the import as a file in that folder would: a package by its name, a file by its path. */
@@ -110,7 +116,7 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   ])(
     "keep the parts of the zip package that bring an unpacker of their own out, even at home: %s",
     (address) => {
-      expect(rulesBrokenBy(`${EPUB}/a.ts`, `import "${address}";`)).toEqual(["host folders"]);
+      expect(rulesBrokenBy(`${BOOKS}/a.ts`, `import "${address}";`)).toEqual(["host folders"]);
     },
   );
 

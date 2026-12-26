@@ -91,7 +91,11 @@ export function createTaleBench(own: Partial<OpenerBench["opens"]> = {}): Opener
   const knows = (firstBytes: Bytes): boolean =>
     String.fromCharCode(...firstBytes.subarray(0, MARK.length)) === MARK;
   return {
-    opens: { knows, opener: () => Promise.resolve(taleOpener), ...own },
+    opens: {
+      knows: () => Promise.resolve(knows),
+      opener: () => Promise.resolve(taleOpener),
+      ...own,
+    },
     sound: fileOf(MARK + CHAPTERS.join("\n") + END),
     large: fileOf(MARK + CHAPTERS.join("\n") + END + "waves".repeat(1000)),
     damaged: fileOf(`${MARK}Once there was a s`),

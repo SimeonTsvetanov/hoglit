@@ -4,9 +4,10 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Bytes, Result } from "@app/core/contracts";
 import { readBook } from "@app/samples";
+import { fileOf } from "@app/engines/books/kit";
 import { knowsEpub } from "./knows-epub.ts";
 import { epubOpener } from "./opener.ts";
-import { fileOf, makeEpub } from "./test/epub-files.ts";
+import { makeEpub } from "./test/epub-files.ts";
 
 const CODES = ["READER_FILE_DAMAGED", "READER_FILE_LOCKED", "READER_FILE_TOO_LARGE"];
 

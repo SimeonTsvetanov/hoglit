@@ -2157,3 +2157,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   recorded fact, a kind of record, a settings section and a language had fallen behind the code. All are followed and proved again. · Two rules came out of it: a section in Settings is kept with the
   others by its name alone, and one more language raises the limit of the first visit by the 9 KB of its words. When a third one comes, think first about keeping only the words that a reader has
   chosen.
+- 2026-12-26 · **FB2, TXT, Markdown, HTML and SFB open** (0.22). (1) What EPUB shared with them moved out of its engine into `engine.books`: archives, encodings, markup, the way of
+  a chapter into HTML and the count of its text. A new format is only what is its own. (2) **Chapters.** FB2 is cut at its sections, a text at its titles, at the smallest size of title that gives
+  two chapters or more; a chapter above 100,000 characters is cut once more. These numbers are in the records of every reader, so the rules do not change any more. (3) The pictures of an FB2 are
+  read one by one when a page shows them; its text is read at the start. (4) A text without marks is guessed: whether its lines are broken shows in their lengths, and a title in its words
+  ("Chapter", „Глава“, a number alone). A wrong guess costs a line that looks like a title, and never a word. (5) An encoding that no file names is UTF-8 when it can be, else Windows-1251 or
+  1252 by the share of Cyrillic letters. (6) No official description of SFB was found. Its marks were learned from 27 texts of the public domain in it. (7) From a page of the web only the pictures inside
+  the file are shown: the app fetches nothing. (8) A folder of the phone offers FB2 and SFB by itself, but not TXT and HTML, which are mostly lists and saved pages. (9) Each of these engines is a part
+  that is fetched and kept with the first book of its kind.
+- 2026-12-26 · What knows the files of an engine left the first screen (`opens.knows` loads it), because with two more formats the scripts had 145.6 KB of their 145. It is one small script for all engines
+  and comes with the first book that is added. · The parts that are kept when they are first used may now weigh 1,200 KB together and not 1,100: each format is one, and nobody gets them all.

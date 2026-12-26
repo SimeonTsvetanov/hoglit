@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**92 modules: 56 built, 36 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**93 modules: 59 built, 34 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -53,10 +53,11 @@ Open files, lay out pages, play sound. No buttons, no React.
 
 | Module | State | What it does | Uses | Sends | Switched off | Wave |
 |---|---|---|---|---|---|---|
-| `engine.epub` | [built](../packages/engines/src/formats/epub/) | EPUB 2/3, KEPUB | `core.contracts`, `core.text` | — | EPUB files do not open | 1 |
-| `engine.fb2` | planned | FB2, FB2.ZIP | `core.contracts` | — | FB2 files do not open | 5 |
+| `engine.books` | [built](../packages/engines/src/books/) | What the engines for texts share: files in a ZIP, markup as a tree, a chapter in HTML with its measures | `core.contracts`, `core.text` | — | — | 1 |
+| `engine.epub` | [built](../packages/engines/src/formats/epub/) | EPUB 2/3, KEPUB | `core.contracts`, `engine.books` | — | EPUB files do not open | 1 |
+| `engine.fb2` | [built](../packages/engines/src/formats/fb2/) | FB2, FB2.ZIP | `core.contracts`, `engine.books` | — | FB2 files do not open | 5 |
 | `engine.mobi` | planned | MOBI, AZW3 without DRM | `core.contracts` | — | Kindle files do not open | 5 |
-| `engine.plain` | planned | TXT, Markdown, HTML, SFB | `core.contracts`, `core.text` | — | Plain-text files do not open | 5 |
+| `engine.plain` | [built](../packages/engines/src/formats/plain/) | TXT, Markdown, HTML, SFB | `core.contracts`, `engine.books` | — | Plain-text files do not open | 5 |
 | `engine.office` | planned | DOCX, ODT, RTF | `core.contracts` | — | Office documents do not open | 5 |
 | `engine.pdf` | planned | PDF through PDF.js | `core.contracts` | — | PDF files do not open | 5 |
 | `engine.comic` | planned | CBZ, CBR, CB7, CBT | `core.contracts` | — | Comics do not open | 5 |

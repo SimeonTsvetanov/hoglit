@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readMarkup } from "@app/engines/books";
 import { describeEpub, type EpubDescription } from "./describe-epub.ts";
-import { readMarkup } from "./markup/read-markup.ts";
 
 const describeFrom = (metadata: string): EpubDescription => describeEpub(readMarkup(metadata));
 

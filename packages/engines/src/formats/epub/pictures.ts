@@ -1,7 +1,6 @@
 // The pictures in an EPUB: which one is the cover, and each under a name that says nothing of the archive.
 import type { Bytes, Picture, Result } from "@app/core/contracts";
-import type { Archive } from "./archive.ts";
-import { attributeOf, elementsIn } from "./markup/markup.ts";
+import { type Archive, attributeOf, elementsIn } from "@app/engines/books";
 import type { PackageDocument } from "./package-document.ts";
 
 /** The form that a stored edition takes for the type of its cover. */

@@ -1,6 +1,7 @@
 // That a book costs no more than its length, whatever shape it has.
 import { describe, expect, it, vi } from "vitest";
-import { chapterOf, openChapters, outlineOf } from "./test/open-made.ts";
+import { chapterOf, outlineOf } from "@app/engines/books/kit";
+import { openChapters } from "./test/open-made.ts";
 
 // Every shape is a file of half a megabyte to four. That takes a second or two, and more on a busy computer; work that grows
 // with the square of the length needs minutes. So the time limit is what these tests check.

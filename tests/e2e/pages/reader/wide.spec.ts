@@ -108,6 +108,7 @@ test("the sides can be swapped, and stay so after a restart", async ({ page }) =
   await sheet.getByRole("button", { name: "On the left" }).click();
   await expect(sheet).toHaveAttribute("data-page", "left");
   await expect(readerOf(page)).toHaveAttribute("data-page", "right");
+  await page.waitForTimeout(300); // the sides are swapped at once, and written a moment later
   await page.reload();
   await waitForPage(page);
   await openText();

@@ -11,7 +11,12 @@ import { addLicenceTexts } from "./build/licence-texts.ts";
 import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
-import { namesToFetchAhead, nameChunk, RECORDING_FILES } from "./build/recording-chunks.ts";
+import {
+  FORMAT_PARTS,
+  namesToFetchAhead,
+  nameChunk,
+  RECORDING_FILES,
+} from "./build/name-chunks.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
 import { addSecurityPolicy } from "./build/security-policy.ts";
@@ -46,9 +51,13 @@ const READING_FONTS = [
   keepLater({ name: "font-sofia-sans", files: /^\/assets\/sofia-sans-.*-italic-/ }),
 ];
 
-/** What the shell has for later screens alone. Its doors name these files, so without this list they would come with the first screen. */
+/** What asks whose file it is. All engines are asked together, when the first book is added. */
+const KNOWS_FILES =
+  /\/engines\/src\/formats\/\w+\/(knows-\w+|sound-types)\.ts$|\/core\/src\/contracts\/beginning\.ts$/;
+
+/** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/(keep-with-files|look-into-folder)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|sheet)\.tsx)|import\/(keep-with-files|look-into-folder)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -59,7 +68,9 @@ const FIRST_SCREEN = {
   tags: ["$initial" as const],
   includeDependenciesRecursively: false,
   test: (id: string) =>
-    !FOR_LATER_SCREENS.test(id) && !/(\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/.test(id),
+    !KNOWS_FILES.test(id) &&
+    !FOR_LATER_SCREENS.test(id) &&
+    !/(\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/.test(id),
 };
 
 /**
@@ -149,6 +160,20 @@ const SEARCH = {
   name: "search",
   includeDependenciesRecursively: false,
   test: /\/features\/search\/(?!(module|words)\.ts).*\.tsx?$|\/core\/src\/text\/find-in-text\.ts$/,
+};
+
+/** What every engine for texts needs. */
+/** One script for the files of {@link KNOWS_FILES}: each has a few lines. */
+const KNOWS = {
+  name: "knows",
+  includeDependenciesRecursively: false,
+  test: KNOWS_FILES,
+};
+
+const BOOKS = {
+  name: "books",
+  includeDependenciesRecursively: false,
+  test: /\/engines\/src\/books\/(?!module\.ts)/,
 };
 
 /** What the player and the voice share. Whoever loads one of them loads this. */
@@ -268,7 +293,12 @@ export default defineConfig({
     // Without the script for browsers that cannot fetch ahead: none of them runs this app (`target`).
     modulePreload: { resolveDependencies: namesToFetchAhead, polyfill: false },
     rolldownOptions: {
-      treeshake: { moduleSideEffects: [{ test: FOR_LATER_SCREENS, sideEffects: false }] },
+      treeshake: {
+        moduleSideEffects: [
+          { test: FOR_LATER_SCREENS, sideEffects: false },
+          { test: KNOWS_FILES, sideEffects: false },
+        ],
+      },
       output: {
         chunkFileNames: nameChunk,
         codeSplitting: {
@@ -288,6 +318,8 @@ export default defineConfig({
             LOOKUP,
             BACKUP,
             SEARCH,
+            KNOWS,
+            BOOKS,
             SOUND,
             READALOUD,
           ],
@@ -318,6 +350,8 @@ export default defineConfig({
     }),
     keepLater({ name: "help", files: /^\/assets\/(help|report-screen)-/, isForEverybody: true }),
     keepLater({ name: "settings", files: SETTINGS_FILES, isForEverybody: true }),
+    // Whoever opens a first book of such a kind gets its engine then, and keeps it.
+    ...FORMAT_PARTS.map(({ name, files }) => keepLater({ name, files })),
     ...keepNotesLater(),
     ...keepLookupLater(),
     ...keepBackupLater(),

@@ -90,3 +90,21 @@ export function elementsIn(
 export function textOf(element: MarkupElement, leftOut?: readonly string[]): string {
   return [...walk(element, leftOut)].filter((inside) => typeof inside === "string").join("");
 }
+
+/**
+ * Makes an element, for a format whose files are no HTML and are translated into it.
+ *
+ * @param attributes - By name. One without a value is left out.
+ */
+export function makeElement(
+  name: string,
+  attributes: Readonly<Record<string, string | undefined>> = {},
+  content: MarkupElement["content"] = [],
+): MarkupElement {
+  const written = Object.entries(attributes).flatMap(([key, value]) =>
+    value === undefined
+      ? []
+      : `${key}="${value.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}"`,
+  );
+  return { name, attributes: written.join(" "), content };
+}

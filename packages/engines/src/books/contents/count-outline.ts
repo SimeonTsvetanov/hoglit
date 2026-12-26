@@ -3,25 +3,38 @@ import type { Outline, Result } from "@app/core/contracts";
 import { COUNTING_RULE } from "@app/core/text";
 import type { LinkGoal } from "../chapter/link-names.ts";
 import { createTextMeter, pointAt, type TextMeasures } from "../chapter/measure-text.ts";
-import { type ChapterBook, readChapter } from "../chapter/read-chapter.ts";
 import { isDamage } from "../failures.ts";
-import type { PackageDocument } from "../package-document.ts";
-import { findContents } from "./find-contents.ts";
-import { placeContents } from "./place-contents.ts";
+import { type BookLists, placeContents } from "./place-contents.ts";
+
+/** A book, as far as it has to be known to count it. */
+export interface CountedBook<Address> {
+  readonly chapterCount: number;
+  /** Reads a chapter and measures it. */
+  readonly measure: (chapter: number) => Promise<Result<TextMeasures>>;
+  /** Reads its contents and its printed pages as they are written. */
+  readonly readLists: () => Promise<Result<BookLists<Address>>>;
+  /** Returns the chapter and the element at an address, or `undefined` when no chapter is there. */
+  readonly goalAt: (address: Address) => LinkGoal | undefined;
+}
 
 /** Counts a book. Only one chapter is in memory at a time, and no picture is unpacked. */
-export async function countOutline(
-  book: ChapterBook,
-  listed: PackageDocument,
-): Promise<Result<Outline>> {
-  const { archive, goalAt } = book;
-  const lists = await findContents(archive, listed, (address) => goalAt(address) !== undefined);
+export async function countOutline<Address>({
+  chapterCount,
+  measure,
+  readLists,
+  goalAt,
+}: CountedBook<Address>): Promise<Result<Outline>> {
+  const lists = await readLists();
   if (!lists.ok) return lists;
   const { contents, printedPages } = lists.value;
-  const wanted = new Set([...contents, ...printedPages].map(({ address }) => address?.id));
+  const wanted = new Set(
+    [...contents, ...printedPages].map(({ address }) =>
+      address === undefined ? undefined : goalAt(address)?.id,
+    ),
+  );
   const chapters: TextMeasures[] = [];
-  for (const item of listed.spine) {
-    const chapter = await readChapter(item, book);
+  for (let number = 0; number < chapterCount; number += 1) {
+    const chapter = await measure(number);
     if (!chapter.ok && !isDamage(chapter.error)) return chapter;
     chapters.push(chapter.ok ? keepWanted(chapter.value, wanted) : NOTHING_COUNTED);
   }

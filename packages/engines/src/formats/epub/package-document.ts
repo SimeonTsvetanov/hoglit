@@ -1,7 +1,6 @@
 // The package document of an EPUB, the file that ends in ".opf": the list of its files, their reading order, and what the
 // book says about itself.
-import { attributeOf, elementsIn, type MarkupElement } from "./markup/markup.ts";
-import { resolvePath } from "./paths.ts";
+import { attributeOf, elementsIn, type MarkupElement, resolvePath } from "@app/engines/books";
 
 /** One file of the book, as the package document lists it. */
 export interface PackageItem {

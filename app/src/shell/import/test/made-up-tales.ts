@@ -77,7 +77,10 @@ export const songEngine: EngineManifest = defineModule({
   hears: {},
   publicWords: "none",
   opens: {
-    knows: (firstBytes) => new TextDecoder().decode(firstBytes.subarray(0, 4)) === "SONG",
+    knows: () =>
+      Promise.resolve(
+        (firstBytes) => new TextDecoder().decode(firstBytes.subarray(0, 4)) === "SONG",
+      ),
     medium: "audio",
     opener: () => {
       const recording = {
@@ -132,7 +135,10 @@ export function createTaleEngine(onClose: () => void): EngineManifest {
     hears: {},
     publicWords: "none",
     opens: {
-      knows: (firstBytes) => new TextDecoder().decode(firstBytes.subarray(0, MARK.length)) === MARK,
+      knows: () =>
+        Promise.resolve(
+          (firstBytes) => new TextDecoder().decode(firstBytes.subarray(0, MARK.length)) === MARK,
+        ),
       opener: () => Promise.resolve(opener),
     },
   });

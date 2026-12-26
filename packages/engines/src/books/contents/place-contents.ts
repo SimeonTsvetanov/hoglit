@@ -1,29 +1,42 @@
 // From the lines of the contents to entries that lead to a letter of the text, each with its page in the printed book.
 import type { ContentsEntry, TextPoint } from "@app/core/contracts";
-import type { BookAddress } from "../paths.ts";
-import type { BookLists, ContentsLine } from "./read-contents.ts";
+
+/** One line of a list as the file writes it: a title, or the number of a printed page. */
+export interface ContentsLine<Address> {
+  readonly title: string;
+  /** How deep it is nested, from 0. */
+  readonly depth: number;
+  /** Missing when the line leads nowhere, such as the name of a part above its chapters, or out of the book. */
+  readonly address: Address | undefined;
+}
+
+/** The two lists of a book. Each is empty when the file has none. */
+export interface BookLists<Address> {
+  readonly contents: readonly ContentsLine<Address>[];
+  readonly printedPages: readonly ContentsLine<Address>[];
+}
 
 /** Finds the letter at an address, or `undefined` when it leads nowhere. */
-export type FindPoint = (address: BookAddress) => TextPoint | undefined;
+type FindPoint<Address> = (address: Address) => TextPoint | undefined;
 
 /** How the two lists of a book find their letters. */
-export interface PointFinders {
+export interface PointFinders<Address> {
   /** For a line of the contents. It leads to the beginning of the chapter when its element is not there. */
-  readonly findPoint: FindPoint;
+  readonly findPoint: FindPoint<Address>;
   /**
    * For a printed page. It finds nothing when its mark is not there: nobody can tell where that page begins, and at the
    * beginning of the chapter it would give its number to every entry before the next mark.
    */
-  readonly findMark: FindPoint;
+  readonly findMark: FindPoint<Address>;
 }
 
 /**
  * Finds where each line begins. A line that leads nowhere takes the point of the first line under it, as the name of a part
  * takes that of its first chapter; when there is none, it is left out.
  */
-export function placeContents(
-  { contents, printedPages }: BookLists,
-  { findPoint, findMark }: PointFinders,
+export function placeContents<Address>(
+  { contents, printedPages }: BookLists<Address>,
+  { findPoint, findMark }: PointFinders<Address>,
 ): readonly ContentsEntry[] {
   const printedPageAt = createPrintedPageFinder(printedPages, findMark);
   const entries: ContentsEntry[] = [];
@@ -31,7 +44,7 @@ export function placeContents(
   for (const { title, depth, address } of contents.toReversed()) {
     const next = entries.at(-1);
     const point =
-      (address && findPoint(address)) ??
+      (address === undefined ? undefined : findPoint(address)) ??
       (next !== undefined && next.depth > depth ? next : undefined);
     if (point === undefined) continue;
     const { chapter, charactersBefore } = point;
@@ -41,13 +54,13 @@ export function placeContents(
 }
 
 /** Creates what says on which printed page a letter stands: on the last one that begins at it or before it. */
-function createPrintedPageFinder(
-  pages: readonly ContentsLine[],
-  findMark: FindPoint,
+function createPrintedPageFinder<Address>(
+  pages: BookLists<Address>["printedPages"],
+  findMark: FindPoint<Address>,
 ): (point: TextPoint) => string | undefined {
   const begins = pages
     .flatMap(({ title, address }) => {
-      const point = address && findMark(address);
+      const point = address === undefined ? undefined : findMark(address);
       return point === undefined || title === "" ? [] : [{ title, point }];
     })
     .sort((one, other) => compare(one.point, other.point));

@@ -4,19 +4,20 @@ import type { BookFile, Publication } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
 import { countCharacters } from "@app/core/text";
 import { HOSTILE_HOST, readBook, SOUND_BOOKS } from "@app/samples";
-import { type AddressNames, translateChapter } from "./chapter/translate-chapter.ts";
-import { writeChapter } from "./chapter/write-chapter.ts";
-import { readHtml } from "./markup/read-markup.ts";
-import { epubOpener } from "./opener.ts";
+import { makeChapter, readHtml } from "@app/engines/books";
 import {
-  type EpubParts,
-  fileOf,
   findListLine,
-  makeEpub,
+  bodyOf,
+  chapterOf,
+  fileOf,
   makeNoise,
+  outlineOf,
+  textOfBody,
   watchFile,
-} from "./test/epub-files.ts";
-import { bodyOf, chapterOf, openChapters, outlineOf, textOfBody } from "./test/open-made.ts";
+} from "@app/engines/books/kit";
+import { epubOpener } from "./opener.ts";
+import { type EpubParts, makeEpub } from "./test/epub-files.ts";
+import { openChapters } from "./test/open-made.ts";
 import { randomChapter, textForReaders } from "./test/random-chapters.ts";
 import { describeOutline, SAVED_OUTLINES } from "./test/saved-outlines.ts";
 
@@ -73,12 +74,12 @@ describe("the hostile book", () => {
 
 describe("counting", () => {
   it("counts all that a reader can see, and just the text that it writes, whatever a chapter holds", async () => {
-    const names: AddressNames = { pictureAt: () => undefined, linkTo: () => undefined };
+    const names = { language: "", pictureAt: () => undefined, goalAt: () => undefined };
     // Replay a failure with fc.assert(property, { seed, path, endOnFailure: true }) from its message.
     await fc.assert(
       fc.property(randomChapter, (chapter) => {
         // The way of a chapter without its book, because opening one takes a hundred times as long.
-        const written = writeChapter(translateChapter(readHtml(chapter), names), "");
+        const written = makeChapter(readHtml(chapter), names);
         const text = textOfBody(bodyOf(written));
         expect(text).toBe(textForReaders(chapter));
         expect(written.characters).toBe(countCharacters(text));

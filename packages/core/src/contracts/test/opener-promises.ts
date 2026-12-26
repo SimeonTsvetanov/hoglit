@@ -15,7 +15,7 @@ export interface BrokenOpener {
 export const PROMISES = {
   KNOWS: "knows its files by their first bytes, a damaged one too",
   FOREIGN: "says no to a file that is not its own and to an empty one, and bears a short one",
-  LARGE: "opens a large book without reading most of it",
+  LARGE: "opens a large book without reading most of it, or refuses it before it reads it",
   CHAPTERS:
     "gives each chapter, the same however often it is asked for, and refuses one that is not there",
   PICTURES:

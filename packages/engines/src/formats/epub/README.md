@@ -10,7 +10,7 @@ place for every format, by `engine.pages`, which cleans. That may take an elemen
 ## Its door
 `@app/engines/epub`: `engineEpub`, the manifest. Nobody else names the engine: the registry finds it by the content of a
 file and gets a `BookOpener` (`@app/core/contracts`), which keeps the promises of `OPENER_KIT`. To read the code, begin
-with `opener.ts`, which follows a book from the archive to the `Publication`; then `chapter/read-chapter.ts`.
+with `opener.ts`, which follows a book from the archive to the `Publication`; then `chapters.ts`.
 
 ## Hears and sends
 Nothing.
@@ -25,8 +25,8 @@ Free. Release: it is awake since W1-30. When it is off, EPUB files do
 not open: the shelf stays and says why.
 
 ## How to extend it
-- **An element or an attribute:** a word in `chapter/html-names.ts`, and an element also in `test/random-chapters.ts`. Then run
-  `pnpm e2e pages/epub`: in a thousand random chapters a browser has to find the text that was counted.
+- **An element or an attribute** of a chapter: in [engine.books](../../books/README.md), which turns the chapters of all formats into
+  HTML. Then run `pnpm e2e pages/epub`: in a thousand random chapters a browser has to find the text that was counted.
 - **Another list of contents:** a reader beside `readNcx` (`contents/read-contents.ts`), and its line in `find-contents.ts`.
 - **A limit** (`limits.ts`) may grow and never shrink: `docs/adr/003-where-the-files-of-books-lie.md`.
 - **Another way to write a title, a series or a cover:** a function in `describe-epub.ts` or `pictures.ts`, with its test.

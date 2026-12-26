@@ -15,13 +15,16 @@ const FIRST_LINE_LENGTH = 300;
  *
  * @returns The text. It never throws: what is no character in the encoding becomes "�". A line ends with one "\n", as every
  * reader of XML and of HTML has it, so that the lines of a file from Windows count no more than others.
+ *
+ * @param encoding - For a part out of the middle of a file: what {@link findEncoding} found at its beginning.
  */
-export function decodeText(bytes: Bytes): string {
-  const text = createDecoder(findEncoding(bytes)).decode(bytes);
+export function decodeText(bytes: Bytes, encoding: string = findEncoding(bytes)): string {
+  const text = createDecoder(encoding).decode(bytes);
   return text.replace(/\r\n?/g, "\n").replaceAll("\0", "\ufffd");
 }
 
-function findEncoding(bytes: Bytes): string {
+/** Finds the name of the encoding of an XML file by its beginning. "utf-8" when it says nothing. */
+export function findEncoding(bytes: Bytes): string {
   const [first, second] = bytes;
   if (first === 0xff && second === 0xfe) return "utf-16le";
   if (first === 0xfe && second === 0xff) return "utf-16be";

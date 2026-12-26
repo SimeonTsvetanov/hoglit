@@ -1,7 +1,7 @@
 // What an EPUB says about itself: title, authors, language, series. It is given as it stands in the file; `core.library`
 // makes it fit to be shown.
 import type { Publication } from "@app/core/contracts";
-import { attributeOf, elementsIn, type MarkupElement, textOf } from "./markup/markup.ts";
+import { attributeOf, elementsIn, type MarkupElement, textOf } from "@app/engines/books";
 
 /** The part of a publication that this file finds. */
 export type EpubDescription = Pick<Publication, "title" | "authors" | "language" | "series">;

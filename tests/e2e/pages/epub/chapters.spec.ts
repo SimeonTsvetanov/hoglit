@@ -3,12 +3,8 @@
 import * as fc from "fast-check";
 import { countCharacters } from "@app/core/text";
 import { packBook, readBook, SOUND_BOOKS } from "@app/samples";
-import {
-  bodyOf,
-  chapterOf,
-  openChapters,
-  textOfBody,
-} from "../../../../packages/engines/src/formats/epub/test/open-made.ts";
+import { bodyOf, chapterOf, textOfBody } from "@app/engines/books/kit";
+import { openChapters } from "../../../../packages/engines/src/formats/epub/test/open-made.ts";
 import { randomChapter } from "../../../../packages/engines/src/formats/epub/test/random-chapters.ts";
 import { expect, test } from "../../support/test.ts";
 import type { SeenChapter } from "./page.ts";

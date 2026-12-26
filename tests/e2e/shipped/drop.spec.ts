@@ -14,7 +14,7 @@ for (const [where, address] of [
     page,
   }, testInfo) => {
     const book = testInfo.outputPath("walden.epub");
-    writeFileSync(book, "I went to the woods"); // no book, whatever its name says
+    writeFileSync(book, "\0I went to the woods"); // no book, whatever its name says
     await page.goto(address);
     await expect(page.locator("h1").last()).toBeVisible();
 

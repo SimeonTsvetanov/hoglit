@@ -60,9 +60,15 @@ async function settleAll(folder: BookFolder): Promise<void> {
 
 describe("the folder for books", () => {
   it("gives what can be a book, with its place", async () => {
-    const { folder } = createFolder(["Морето.EPUB", "cover.jpg", "notes.txt", "sea.m4b"]);
+    const { folder } = createFolder([
+      "Морето.EPUB",
+      "cover.jpg",
+      "notes.txt",
+      "sea.m4b",
+      "sea.fb2.zip",
+    ]);
     const { files } = await folder.findNew();
-    expect(namesOf(files)).toEqual(["Морето.EPUB", "sea.m4b"]);
+    expect(namesOf(files)).toEqual(["Морето.EPUB", "sea.m4b", "sea.fb2.zip"]);
     expect(files[1]?.folder).toBe("at");
     expect(files[1]?.place).toEqual({ address: "/at/sea.m4b", size: TEXT.length });
   });

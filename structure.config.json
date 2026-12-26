@@ -76,9 +76,10 @@
       "packages/engines/src/backup",
       "packages/engines/src/dictionary",
       "packages/engines/src/formats/audiofile",
-      "packages/engines/src/formats/epub"
+      "packages/engines/src/books"
     ],
     "hono": ["edge/src"],
+    "marked": ["packages/engines/src/formats/plain"],
     "music-metadata": ["packages/engines/src/formats/audiofile"],
     "node:crypto": ["app/build"],
     "node:fs": ["app/build"],

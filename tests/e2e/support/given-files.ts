@@ -23,8 +23,8 @@ export const sample = (name: SoundBookName): FileToPick => fileOf(`${name}.epub`
 export const recording = (name: string, sound: MadeSound): FileToPick =>
   fileOf(name, makeMp3(sound));
 
-/** Returns a file that no engine knows, so the shelf refuses it. */
-export const letter = (name = "letter.txt"): FileToPick => fileOf(name, "Dear reader");
+/** Returns a file that no engine knows, so the shelf refuses it: a 0 stands in no text. */
+export const letter = (name = "letter.txt"): FileToPick => fileOf(name, "\0Dear reader");
 
 /** Picks files as a reader does: with the empty book on the shelf, in the language that the page has. */
 export async function pick(

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { chapterOf, openChapters } from "../test/open-made.ts";
+import { chapterOf } from "@app/engines/books/kit";
+import { openChapters } from "../test/open-made.ts";
 
 /** Returns the style sheets of a chapter with this head, in a book with these files. */
 async function stylesOf(head: string, files: Readonly<Record<string, string>>) {

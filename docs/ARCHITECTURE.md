@@ -52,6 +52,7 @@ mindmap
       analytics
       ads
     Engines
+      books
       epub
       fb2
       mobi
@@ -686,7 +687,7 @@ The order, what each one measures and the proposed pass lines: forge report `Rea
 <!-- gen:waves -->
 | Wave | Goal | New modules |
 |---|---|---|
-| **1 · First book** | Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence. | `core.contracts`, `core.locator`, `core.text`, `core.pagebreak`, `core.library`, `core.sessions`, `core.metrics`, `core.companion`, `core.lookup`, `core.entitlements`, `platform.storage`, `platform.files`, `platform.keys`, `platform.window`, `engine.epub`, `engine.pages`, `engine.marks`, `engine.player`, `shell.registry`, `shell.events`, `shell.recorder`, `shell.import`, `shell.panes`, `shell.layers`, `shell.look`, `shell.reading`, `shell.motion`, `shell.daylight`, `shell.words`, `feature.library`, `feature.reader`, `feature.onboarding`, `feature.settings`, `feature.help`, `feature.about` |
+| **1 · First book** | Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence. | `core.contracts`, `core.locator`, `core.text`, `core.pagebreak`, `core.library`, `core.sessions`, `core.metrics`, `core.companion`, `core.lookup`, `core.entitlements`, `platform.storage`, `platform.files`, `platform.keys`, `platform.window`, `engine.books`, `engine.epub`, `engine.pages`, `engine.marks`, `engine.player`, `shell.registry`, `shell.events`, `shell.recorder`, `shell.import`, `shell.panes`, `shell.layers`, `shell.look`, `shell.reading`, `shell.motion`, `shell.daylight`, `shell.words`, `feature.library`, `feature.reader`, `feature.onboarding`, `feature.settings`, `feature.help`, `feature.about` |
 | **2 · Listening** | Play an MP3 folder or M4B from the same shelf with lock-screen controls. | `platform.media`, `engine.audiofile`, `shell.sound`, `feature.player`, `feature.nowbar` |
 | **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `core.notes`, `platform.net`, `platform.voice`, `engine.speech`, `engine.backup`, `engine.dictionary`, `feature.notes`, `feature.search`, `feature.lookup`, `feature.readaloud` |
 | **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `core.rewards`, `platform.system`, `engine.stage`, `shell.emblems`, `feature.backup`, `feature.companion`, `feature.reminder`, `feature.stats`, `feature.rewards` |

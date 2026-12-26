@@ -3,10 +3,13 @@
 // Core modules are not listed: whoever needs a core rule imports it directly.
 import { engineAudiofile } from "@app/engines/audiofile";
 import { engineBackup } from "@app/engines/backup";
+import { engineBooks } from "@app/engines/books";
 import { engineDictionary } from "@app/engines/dictionary";
 import { engineEpub } from "@app/engines/epub";
+import { engineFb2 } from "@app/engines/fb2";
 import { engineMarks } from "@app/engines/marks";
 import { enginePages } from "@app/engines/pages";
+import { enginePlain } from "@app/engines/plain";
 import { enginePlayer } from "@app/engines/player";
 import { engineSpeech } from "@app/engines/speech";
 import { platformFiles } from "@app/platform/files";
@@ -55,10 +58,13 @@ export const MODULES: readonly AppModule[] = [
   platformWindow,
   engineAudiofile,
   engineBackup,
+  engineBooks,
   engineDictionary,
   engineEpub,
+  engineFb2,
   engineMarks,
   enginePages,
+  enginePlain,
   enginePlayer,
   engineSpeech,
   shellDaylight,

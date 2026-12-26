@@ -33,6 +33,7 @@ One line per name; a name used in several layers has one line that covers them a
 | aivoice | `feature.aivoice` | turns a book into audio with a cloud voice |
 | analytics | `platform.analytics` | usage counters without an identifier (Umami) |
 | audiofile | `engine.audiofile` | opens MP3, M4B/M4A, Opus, Vorbis, FLAC and WAV with chapters, cover and tags |
+| books | `engine.books` | what the engines for texts share: files in a ZIP, markup, chapters in HTML |
 | backup | `engine.backup`, `feature.backup` | everything in one file, and back again: the engine writes and reads the file, the feature decides what goes in and what becomes of it |
 | billing | `platform.billing` | the store purchase: Google Play, App Store later |
 | catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
@@ -253,7 +254,7 @@ The words after the dot, for a new event to reuse:
 | alert | a question before something that cannot be undone, or a message that has to be read first; the highest layer. Its first button changes nothing | ARCHITECTURE §7, `shell.layers` |
 | now bar | the small bar that shows what is playing; `nowbar` in code | N1 |
 | page | in the window: one of the one or two places a screen is drawn for, at most 800 wide; in a book: one screenful of text; on the web and in tests: an HTML page. A page of the book on paper is always called a printed page | L15, ARCHITECTURE §6 |
-| translate | what a format engine does to a chapter: it becomes HTML with names for its addresses, and what no reader sees is left out before the text is counted | `engine.epub`, `chapter/translate-chapter.ts` |
+| translate | what a format engine does to a chapter: it becomes HTML with names for its addresses, and what no reader sees is left out before the text is counted | `engine.books`, `chapter/translate-chapter.ts` |
 | clean | what `engine.pages` does to every chapter before it is shown: takes out what could run or fetch, never a text | ADR 002 |
 | link name | what stands in `data-link` in the place of an address, for `findLink` | `publication.ts` |
 | veil | a transparent element of our page over the pages of a book, which takes the taps where the frame is deaf; not a layer of `shell.layers` | ADR 002, `veil.ts` in `engine.pages` |
@@ -302,7 +303,7 @@ The words after the dot, for a new event to reuse:
 | opener | the part of a format engine that opens a file: a `BookOpener`. "To know" a file is to say by its first bytes that it is one's own | `book-opener.ts` |
 | `Publication` | an opened book, as a format engine gives it, until it is closed. Not a publication of the app, which has its own line | `publication.ts` |
 | first bytes | the beginning of a file, at most 4 KB, by which the engine for it is found | `book-file.ts` |
-| archive | the ZIP that an EPUB is, opened within limits; one file of it is unpacked at a time | `epub/archive.ts` |
+| archive | the ZIP that an EPUB and other books are, opened within limits; one file of it is unpacked at a time | `books/archive/open-archive.ts` |
 | package document | the file of an EPUB (`.opf`) that lists its files, their reading order and what the book says of itself | `epub/package-document.ts` |
 | spine | the files of the chapters in their reading order, as the package document lists them | `epub/package-document.ts` |
 | lock | the encryption with which a shop closes a book (DRM); scrambled fonts are none | `epub/find-lock.ts` |

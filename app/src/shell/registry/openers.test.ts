@@ -5,7 +5,7 @@ import {
   type FileOpener,
   type Failure,
   FIRST_BYTES,
-  type OpensBooks,
+  type KnowsFile,
   type Result,
 } from "@app/core/contracts";
 import { describe, expect, it, vi } from "vitest";
@@ -30,12 +30,12 @@ const LETTER = fileOf("Dear reader");
 function formatEngine(id: "engine.tale" | "engine.poem", mark: string, at: number) {
   const opener: FileOpener = { open: () => Promise.reject(new Error("No test opens a book")) };
   const load = vi.fn(() => Promise.resolve(opener));
-  const knows = vi.fn<OpensBooks["knows"]>(
+  const knows = vi.fn<KnowsFile>(
     (firstBytes) => new TextDecoder().decode(firstBytes.subarray(at, at + mark.length)) === mark,
   );
   const module = engineModule(id, {
     switchedOff: { by: ["release", "personal"], readerNotices: "Such books do not open" },
-    opens: { knows, opener: load },
+    opens: { knows: () => Promise.resolve(knows), opener: load },
   });
   return { module, opener, load, knows };
 }

@@ -28,7 +28,7 @@ for (const { id, switchedOff } of MODULES) {
     await expect(page.locator(`[data-part="${id}"]`)).toHaveCount(0);
   });
 
-  if (id === "engine.epub") continue; // the one exception: without the only format no book opens
+  if (id === "engine.epub") continue; // the one exception: the book that is opened here is an EPUB
   test(`without ${id} a book is added, opened and turned`, async ({ page }) => {
     await goToScreen(page, { app: `/app/?off=${id}`, name: "full.reader" });
     await waitUntilTapsCount(page);
@@ -38,7 +38,8 @@ for (const { id, switchedOff } of MODULES) {
 
 // What the shelf says of a book that is on it already: ../reader/opening.spec.ts.
 test("without an engine the shelf takes no book", async ({ page }) => {
-  await page.goto("/app/?off=engine.epub&off=engine.audiofile#main.shelf");
+  const engines = MODULES.filter((module) => "opens" in module).map(({ id }) => `off=${id}`);
+  await page.goto(`/app/?${engines.join("&")}#main.shelf`);
   await expect(shelfOf(page).getByRole("heading", { level: 1 })).toBeVisible();
   await expect(shelfOf(page).getByRole("button", { name: "Add book" })).toHaveCount(0);
 });

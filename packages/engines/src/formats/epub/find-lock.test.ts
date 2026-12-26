@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readMarkup } from "@app/engines/books";
 import { findLock } from "./find-lock.ts";
-import { readMarkup } from "./markup/read-markup.ts";
 
 /** Writes `encryption.xml` with one encrypted file for each way that is named. */
 const encryptedWith = (...ways: readonly string[]): string =>

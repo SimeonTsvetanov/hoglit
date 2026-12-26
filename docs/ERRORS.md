@@ -28,10 +28,10 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `NO_FILE_DROPPED` | `platform.files` | bg | Това е връзка, текст или картинка от страница, а не файл. | Ако зад нея има книга, първо я запази на устройството. После добави запазения файл. |
 | `FILE_EMPTY` | `shell.import` | en | There is nothing in this file. | Perhaps it was not downloaded to the end. Get it again and add the new one. |
 | `FILE_EMPTY` | `shell.import` | bg | В този файл няма нищо. | Може да не се е изтеглил докрай. Изтегли го отново и добави новия. |
-| `FORMAT_LATER` | `shell.import` | en | This file is in the format {format}, which the app does not open yet. | {format} comes later. If the book also exists as an EPUB file, add that one. |
-| `FORMAT_LATER` | `shell.import` | bg | Този файл е във формат {format}, който приложението още не отваря. | {format} идва по-късно. Ако книгата я има и като EPUB файл, добави него. |
-| `FORMAT_NOT_TAKEN` | `shell.import` | en | This file is in the format {format}, which the app does not open. | Look for the book as an EPUB file and add that one. |
-| `FORMAT_NOT_TAKEN` | `shell.import` | bg | Този файл е във формат {format}, който приложението не отваря. | Потърси книгата като EPUB файл и добави него. |
+| `FORMAT_LATER` | `shell.import` | en | This file is in the format {format}, which the app does not open yet. | {format} comes later. If the book also exists as an EPUB or FB2 file, add that one. |
+| `FORMAT_LATER` | `shell.import` | bg | Този файл е във формат {format}, който приложението още не отваря. | {format} идва по-късно. Ако книгата я има и като EPUB или FB2 файл, добави него. |
+| `FORMAT_NOT_TAKEN` | `shell.import` | en | This file is in the format {format}, which the app does not open. | Look for the book as an EPUB or FB2 file and add that one. |
+| `FORMAT_NOT_TAKEN` | `shell.import` | bg | Този файл е във формат {format}, който приложението не отваря. | Потърси книгата като EPUB или FB2 файл и добави него. |
 | `NO_SPACE_FOR_BOOK` | `shell.import` | en | There is not enough space for this book, so it was not added. It needs {needed}, and the books in the app already take up {used}. | Free up some space on the device and add the book again. What was there before has not changed. |
 | `NO_SPACE_FOR_BOOK` | `shell.import` | bg | Няма достатъчно място за тази книга и тя не е добавена. Нужни са ѝ {needed}, а книгите в приложението вече заемат {used}. | Освободи място на устройството и я добави отново. Каквото имаше досега, не е засегнато. |
 | `BOOKS_NOT_ARRIVED` | `shell.import` | en | The app was closed while it was adding books. These did not arrive: {names}. | Add them again. What was added before is still there. |
@@ -74,8 +74,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `PAGE_NOT_KEPT` | `shell.layers` | bg | Тази страница още не е на устройството ти. | Провери връзката с интернет и зареди страницата отново. |
 | `PART_NOT_SHOWN` | `shell.layers` | en | This part of the app did not open. | Try again. If that does not help, close the app and open it again. |
 | `PART_NOT_SHOWN` | `shell.layers` | bg | Тази част от приложението не се отвори. | Опитай отново. Ако това не помогне, затвори приложението и го отвори отново. |
-| `FORMAT_UNKNOWN` | `shell.registry` | en | The app cannot open this kind of file. | If it is a book, look for it as an EPUB file and add that one. |
-| `FORMAT_UNKNOWN` | `shell.registry` | bg | Приложението не може да отвори такъв файл. | Ако е книга, потърси я като EPUB файл и добави него. |
+| `FORMAT_UNKNOWN` | `shell.registry` | en | The app cannot open this kind of file. | If it is a book, look for it as an EPUB or FB2 file and add that one. |
+| `FORMAT_UNKNOWN` | `shell.registry` | bg | Приложението не може да отвори такъв файл. | Ако е книга, потърси я като EPUB или FB2 файл и добави него. |
 | `FORMAT_OFF` | `shell.registry` | en | The part of the app that opens books of this kind is switched off. | The book is not lost. If you switched this part off in Settings, turn it on there. Otherwise see whether there is an update of the app. |
 | `FORMAT_OFF` | `shell.registry` | bg | Частта от приложението, която отваря такива книги, е изключена. | Книгата не е изгубена. Ако тази част е изключена от „Настройки“, включи я оттам. Ако не е, провери дали има обновление на приложението. |
 | `ENGINE_NOT_LOADED` | `shell.registry` | en | The part of the app that opens this book did not load. | Check the connection and try again. |

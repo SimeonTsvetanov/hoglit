@@ -1,5 +1,5 @@
 // Whether a shop has locked a book (DRM). Then its chapters are noise, and only the program of the shop has the key.
-import { attributeOf, elementsIn, type MarkupElement } from "./markup/markup.ts";
+import { attributeOf, elementsIn, type MarkupElement } from "@app/engines/books";
 
 /**
  * The two ways to scramble the fonts of a book so that nobody copies them out of it. Its text stays open, and most books of
