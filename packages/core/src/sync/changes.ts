@@ -27,7 +27,8 @@ export interface HeldRecords {
 }
 
 /**
- * Finds what the server does not know yet.
+ * Finds what the server does not know yet. What is gone comes first: another device that catches up in between would else have the
+ * sum of a deleted history beside the sessions that it stands for, and take them out of it.
  *
  * @param marks - Of everything that both sides had when they last agreed. What has a mark and is no longer here was deleted.
  */
@@ -53,7 +54,7 @@ export function findChanges(held: readonly HeldRecords[], marks: Marks): readonl
     if (here.has(key) || !kinds.has(kind) || marks[key] === GONE) return [];
     return [{ kind, id: key.slice(colon + 1), record: null }];
   });
-  return [...changed, ...deleted];
+  return [...deleted, ...changed];
 }
 
 /** The mark of what both sides know to be deleted. */

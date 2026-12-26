@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**93 modules: 65 built, 28 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**93 modules: 68 built, 25 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -35,14 +35,14 @@ Doors to the device and to outside services. One port, several implementations.
 |---|---|---|---|---|---|
 | `platform.storage` | [built](../packages/platform/src/storage/) | Records and settings in IndexedDB, book files in OPFS | `core.contracts` | — | 1 |
 | `platform.files` | [built](../packages/platform/src/files/) | Pick, drop, share-in, open-with; save-out from wave 3 | `core.contracts` | — | 1 |
-| `platform.net` | planned | Requests with limits, retries and offline state; uses the relay when allowed | `core.contracts` | — | 3 |
+| `platform.net` | [built](../packages/platform/src/net/) | Requests with limits, retries and offline state | `core.contracts` | — | 3 |
 | `platform.media` | [built](../packages/platform/src/media/) | What plays now, on the lock screen and the buttons of a headset; keep-screen-on later | `core.contracts` | — | 2 |
 | `platform.voice` | [built](../packages/platform/src/voice/) | The phone's own voices | `core.contracts` | — | 3 |
 | `platform.system` | planned | Haptics, sounds, local reminder, widget data | `core.contracts` | — | 4 |
 | `platform.keys` | [built](../packages/platform/src/keys/) | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
 | `platform.window` | [built](../packages/platform/src/window/) | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
-| `platform.identity` | planned | Optional Google sign-in; a second login on iPhone | `platform.net` | — | 6 |
-| `platform.profile` | planned | The app's side of the profile on our server: sends changes, keeps a queue while offline | `platform.identity`, `platform.net`, `platform.storage` | — | 6 |
+| `platform.identity` | [built](../packages/platform/src/identity/) | Optional Google sign-in; a second login on iPhone | `core.contracts` | — | 6 |
+| `platform.profile` | [built](../packages/platform/src/profile/) | The app's side of the profile on our server: sends what is new here, brings in what is new there | `core.companion`, `core.sessions`, `core.sync`, `platform.identity`, `platform.net`, `platform.storage` | — | 6 |
 | `platform.billing` | planned | Google Play purchase; App Store later | `platform.net` | — | 6 |
 | `platform.analytics` | planned | Counters without an identifier (Umami) | `platform.net` | Nothing visible; no usage counters | 6 |
 | `platform.ads` | planned | Empty slot. No ad code is in the build | `core.contracts` | Already off (D9) | 6 |

@@ -1,0 +1,6 @@
+{
+  "error.SIGN_IN_FAILED.sentence": "Влизането не стана.",
+  "error.SIGN_IN_FAILED.nextStep": "Опитай пак. Приложението работи и без него, нищо не е изгубено.",
+  "error.SIGN_IN_IMPOSSIBLE.sentence": "На този телефон няма Google профил, с който да влезеш.",
+  "error.SIGN_IN_IMPOSSIBLE.nextStep": "Добави профил от настройките на телефона и опитай пак."
+}

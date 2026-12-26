@@ -1,13 +1,16 @@
 // The composition root of the web app, started by app/index.html. It chooses the bodies and does nothing else.
 import { createWebFiles } from "@app/platform/files/web";
+import { createLateIdentity } from "@app/platform/identity/late";
 import { createWebKeys } from "@app/platform/keys/web";
 import { createWebMedia } from "@app/platform/media/web";
+import { createLateNet } from "@app/platform/net/late";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createLateVoice } from "@app/platform/voice/late";
 import { createWebWindow } from "@app/platform/window/web";
 import { isInstalled } from "./shell/import/index.ts";
 import { createAppVersions, followInstall } from "./shell/layers/index.ts";
+import { GOOGLE_APP } from "./server.ts";
 import { SHARED_FILES } from "./shared-files.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
@@ -32,8 +35,12 @@ followInstall(isInstalled);
 await showApp(
   await startApp({
     files: createWebFiles(SHARED_FILES),
+    identity: createLateIdentity(async () =>
+      (await import("@app/platform/identity/web")).createWebIdentity(GOOGLE_APP),
+    ),
     keys: createWebKeys(),
     media: createWebMedia(),
+    net: createLateNet(async () => (await import("@app/platform/net/web")).createWebNet()),
     storedFiles: createPrivateFolder(),
     storage: createIndexedDbStorage(),
     voice: createLateVoice(async () => (await import("@app/platform/voice/web")).createWebVoice()),

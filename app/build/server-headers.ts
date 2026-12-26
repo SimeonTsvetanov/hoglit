@@ -24,7 +24,7 @@ const UNTIL_THE_LAUNCH: HeaderValues = { "X-Robots-Tag": "noindex" };
  * What Cloudflare itself sends with a file that no rule of ours names: ask before every use whether it is still the same
  * (https://developers.cloudflare.com/workers/static-assets/headers/, "Default headers").
  *
- * That is right for `service-worker.js`, `load-again.js`, `manifest.webmanifest`, `third-party-licenses.txt` and the icons,
+ * That is right for `service-worker.js`, `load-again.js`, `signed-in.js`, `manifest.webmanifest`, `third-party-licenses.txt` and the icons,
  * whose names never change: a new version reaches the reader at the next question, and an unchanged file costs only that
  * question. So they get no rule of their own. For the service worker it hardly matters: a browser looks for a new one
  * without its cache (`updateViaCache` is `imports` unless `register` says otherwise). The live check demands the value, so
@@ -63,6 +63,7 @@ export const HEADER_RULES: readonly HeaderRule[] = [
   { pattern: "/privacy/*", headers: PAGE_CACHING },
   { pattern: `${NOT_KEPT_NOTE}*`, headers: PAGE_CACHING },
   { pattern: "/404", headers: PAGE_CACHING }, // Cloudflare names a page without its ending
+  { pattern: "/signed-in", headers: PAGE_CACHING },
   {
     // The name of such a file holds a hash of its content: another content is another file.
     pattern: "/assets/*",

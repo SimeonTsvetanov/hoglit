@@ -8,7 +8,13 @@ import { APP_LANGUAGES, INTERNAL_ID } from "@app/core/contracts";
 import { type Plugin, type Rolldown, transformWithOxc } from "vite";
 import { SHARED_FILES } from "../src/shared-files.ts";
 import { VERSION_MESSAGES } from "../src/version-messages.ts";
-import { addressOf, NOT_FOUND_PAGE, NOT_KEPT_NOTE } from "./addresses.ts";
+import {
+  addressOf,
+  NOT_FOUND_PAGE,
+  NOT_KEPT_NOTE,
+  SIGNED_IN_PAGE,
+  SIGNED_IN_SCRIPT,
+} from "./addresses.ts";
 import {
   divideFiles,
   type FilledPart,
@@ -70,6 +76,8 @@ export function addServiceWorker(sleepingFolders: readonly string[] = []): Plugi
         const asleep = new Set([...findSleepingFiles(bundle, sleepingFolders)].map(addressOf));
         // Only the server sends its page for an address that it does not have.
         asleep.add(NOT_FOUND_PAGE);
+        // Whoever comes to this page comes from Google, so with a connection.
+        asleep.add(SIGNED_IN_PAGE).add(SIGNED_IN_SCRIPT);
         const awake = files.filter(({ address }) => !asleep.has(address));
         const { first, later } = divideFiles(awake, parts);
         const problem = findPartProblem(bundle, files, parts) ?? findHeavyGroup(first, later);

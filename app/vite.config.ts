@@ -12,6 +12,7 @@ import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
 import { FORMAT_PARTS, namesToFetchAhead, nameChunk, nameWorker } from "./build/name-chunks.ts";
+import { addSignedInPage } from "./build/signed-in-page.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPdfHelpers } from "./build/pdf-helpers.ts";
 import { addPrivacyPages } from "./build/privacy-pages.ts";
@@ -39,7 +40,7 @@ const KNOWS_FILES =
 
 /** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|seeker|sheet)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|seeker|sheet)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/sync\/(?!index|module|records).*\.ts$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -274,6 +275,7 @@ export default defineConfig({
     addPrivacyPages(),
     addNotKeptNote(),
     addNotFoundPage(),
+    addSignedInPage(),
     addStartNote(),
     addLoadAgain(),
     addFirstLook(),

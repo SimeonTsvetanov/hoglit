@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { APP_LANGUAGES, privacyPath } from "@app/core/contracts";
 import { createServer } from "vite";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { NOT_FOUND_PAGE, NOT_KEPT_NOTE } from "../build/addresses.ts";
+import {
+  NOT_FOUND_PAGE,
+  NOT_KEPT_NOTE,
+  SIGNED_IN_PAGE,
+  SIGNED_IN_SCRIPT,
+} from "../build/addresses.ts";
 import { SECURITY_POLICY } from "../build/security-policy.ts";
 import { headersOf } from "../build/server-headers.ts";
 import { buildInMemory } from "./build-app.ts";
@@ -50,9 +55,17 @@ describe("the built app", async () => {
     expect(withoutLook(note)).not.toMatch(/<script|modulepreload/);
   });
 
+  it("has the page that Google sends the reader back to, with one small script and none of the app", () => {
+    const page = withoutLook(fileAt(SIGNED_IN_PAGE) ?? "");
+    expect(page.match(/<script[^>]*>/g)).toEqual([`<script src="${SIGNED_IN_SCRIPT}">`]);
+    expect(page).not.toContain("modulepreload");
+    expect(fileAt(SIGNED_IN_SCRIPT)).toContain("sign-in-answer");
+    expect(fileAt("/service-worker.js")).not.toContain("signed-in");
+  });
+
   it("has no page that Cloudflare may change on the way, or it would not fit its hash", () => {
     const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
-    expect(pages).toHaveLength(3 + APP_LANGUAGES.length);
+    expect(pages).toHaveLength(4 + APP_LANGUAGES.length);
     for (const page of pages) {
       const address = `/${page.replace(/index\.html$|\.html$/, "")}`;
       expect(headersOf(address)["Cache-Control"], address).toContain("no-transform");

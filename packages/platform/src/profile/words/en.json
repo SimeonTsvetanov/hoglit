@@ -1,0 +1,8 @@
+{
+  "error.SIGN_IN_NOT_OPEN.sentence": "Signing in is not open to everybody yet.",
+  "error.SIGN_IN_NOT_OPEN.nextStep": "Everything works without it, and nothing on this device has changed. Try again after one of the next versions.",
+  "error.SIGN_IN_ENDED.sentence": "This device is signed out.",
+  "error.SIGN_IN_ENDED.nextStep": "Sign in again. Everything on this device is still here.",
+  "error.PROFILE_FULL.sentence": "Your profile takes no more.",
+  "error.PROFILE_FULL.nextStep": "Write to us from Help. Everything on this device is still here."
+}

@@ -10,10 +10,13 @@ import {
   openPlace,
 } from "@app/platform/files/android";
 import { createWebFiles } from "@app/platform/files/web";
+import type { IdentityBridge } from "@app/platform/identity/android";
+import { createLateIdentity } from "@app/platform/identity/late";
 import { createAndroidKeys, type KeysBridge } from "@app/platform/keys/android";
 import { createWebKeys } from "@app/platform/keys/web";
 import { createAndroidMedia, type MediaBridge } from "@app/platform/media/android";
 import { createWebMedia } from "@app/platform/media/web";
+import { createLateNet } from "@app/platform/net/late";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createLinkedFiles } from "@app/platform/storage/linked-files";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
@@ -21,6 +24,7 @@ import type { VoiceBridge } from "@app/platform/voice/android";
 import { createLateVoice } from "@app/platform/voice/late";
 import { createWebWindow } from "@app/platform/window/web";
 import { colourSystemBars } from "./android-bars.ts";
+import { GOOGLE_APP } from "./server.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
 
@@ -29,6 +33,7 @@ const { Capacitor: bridge } = globalThis as {
   readonly Capacitor?: FilesBridge &
     FolderBridge &
     SaveBridge &
+    IdentityBridge &
     KeysBridge &
     MediaBridge &
     VoiceBridge;
@@ -37,8 +42,14 @@ const { Capacitor: bridge } = globalThis as {
 await showApp(
   await startApp({
     files: bridge ? createAndroidFiles(bridge) : createWebFiles(),
+    identity: createLateIdentity(async () =>
+      bridge
+        ? (await import("@app/platform/identity/android")).createAndroidIdentity(bridge, GOOGLE_APP)
+        : (await import("@app/platform/identity/web")).createWebIdentity(GOOGLE_APP),
+    ),
     keys: bridge ? createAndroidKeys(bridge, createWebKeys()) : createWebKeys(),
     media: bridge ? createAndroidMedia(bridge) : createWebMedia(),
+    net: createLateNet(async () => (await import("@app/platform/net/web")).createWebNet()),
     storedFiles: createLinkedFiles({ copies: createPrivateFolder(), openPlace }),
     storage: createIndexedDbStorage(),
     voice: createLateVoice(async () =>

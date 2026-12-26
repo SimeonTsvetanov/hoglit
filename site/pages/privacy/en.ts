@@ -49,6 +49,8 @@ export const PRIVACY_EN: PrivacyTexts = {
       "A random number for each book that you have read, if you are signed in. Sign-in is not in the app yet, so there is none.",
     bookListChoice:
       "Whether the list of your books may be kept in your profile, and when you said so. Profiles are not in the app yet, so there is no answer.",
+    signedIn:
+      "If you are signed in: the key to your profile, and a short mark of each record that is in it. Sign-in is not in the app yet, so there is none.",
     earlierGrowth:
       "If you delete your reading history: how much the hedgehog had grown and on how many days you had read, two numbers without a book and without a date. Beside them the random codes of the deleted entries, so that an older backup does not count them twice.",
     companionName: "The name that you have given the hedgehog.",

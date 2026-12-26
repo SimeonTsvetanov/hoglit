@@ -1,8 +1,10 @@
 // What all composition roots share. A root only chooses the bodies, so this file imports none.
 import type { BoundBody, Failure } from "@app/core/contracts";
 import { type FilesPort, filesPort } from "@app/platform/files";
+import { type IdentityPort, identityPort } from "@app/platform/identity";
 import { type KeysPort, keysPort } from "@app/platform/keys";
 import { type MediaPort, mediaPort } from "@app/platform/media";
+import { type NetPort, netPort } from "@app/platform/net";
 import {
   carrierPort,
   eraserPort,
@@ -27,8 +29,10 @@ import {
 /** The body of every port. A root that leaves one out does not compile. */
 export interface AppBodies {
   readonly files: FilesPort;
+  readonly identity: IdentityPort;
   readonly keys: KeysPort;
   readonly media: MediaPort;
+  readonly net: NetPort;
   readonly storedFiles: StoredFilesPort;
   /** Bound to all three ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
   readonly storage: StorageBody;
@@ -58,8 +62,10 @@ export async function startApp(
   // A record and not a list: the compiler then asks for a line here as soon as `AppBodies` gains a port.
   const boundBodies: Readonly<Record<keyof AppBodies | "carrier" | "eraser", BoundBody>> = {
     files: filesPort.bind(bodies.files),
+    identity: identityPort.bind(bodies.identity),
     keys: keysPort.bind(bodies.keys),
     media: mediaPort.bind(bodies.media),
+    net: netPort.bind(bodies.net),
     storedFiles: storedFilesPort.bind(bodies.storedFiles),
     storage: storagePort.bind(bodies.storage),
     eraser: eraserPort.bind(bodies.storage),

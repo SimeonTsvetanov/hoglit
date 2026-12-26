@@ -5,7 +5,10 @@ import { SHARED_FILES } from "../../../../app/src/shared-files.ts";
 import "../../../../app/src/app.css";
 import { tierOf } from "@app/core/entitlements";
 import { createWebFiles } from "@app/platform/files/web";
+import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
+import { createWebNet } from "@app/platform/net/web";
+import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import type { StorageBody } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -63,7 +66,9 @@ await showApp(
   await startApp(
     {
       files: createWebFiles(SHARED_FILES),
+      identity: createWebIdentity(GOOGLE_APP),
       media: createWebMedia(),
+      net: createWebNet(),
       voice: createMadeUpVoice().port,
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,

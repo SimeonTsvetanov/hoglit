@@ -2,7 +2,8 @@
 // one file. The app's own script comes too late, because a module waits for the whole page, and the security policy allows
 // no script inside the page. So this one is a file of its own, and a script of the old kind, for which the browser waits.
 import { join } from "node:path";
-import { build, type Plugin } from "vite";
+import type { Plugin } from "vite";
+import { bundleSmallScript } from "./small-script.ts";
 
 const SOURCE = join(import.meta.dirname, "../src/shell/look/first-look.ts");
 /** Where the development server hands it out. The built one has a hash in its name. */
@@ -17,7 +18,7 @@ export function addFirstLook(): Plugin {
     async buildStart() {
       // The development server builds it when the page asks for it. "Watch mode" would also be `vite build --watch`.
       if (this.environment.mode === "dev") return;
-      const source = await bundleFirstLook();
+      const source = await bundleSmallScript(SOURCE);
       reference = this.emitFile({ type: "asset", name: "first-look.js", source });
     },
     generateBundle: {
@@ -28,7 +29,7 @@ export function addFirstLook(): Plugin {
     },
     configureServer: (server) => {
       server.middlewares.use(ADDRESS_WHILE_DEVELOPING, (_request, response, next) => {
-        bundleFirstLook().then((source) => {
+        bundleSmallScript(SOURCE).then((source) => {
           response.setHeader("Content-Type", "text/javascript").end(source);
         }, next);
       });
@@ -38,30 +39,4 @@ export function addFirstLook(): Plugin {
       handler: () => [{ tag: "script", attrs: { src: address }, injectTo: "head" }],
     },
   };
-}
-
-/** Builds the script, for the same browsers as the app. */
-async function bundleFirstLook(): Promise<string> {
-  const built = await build({
-    configFile: false,
-    publicDir: false,
-    logLevel: "warn",
-    build: {
-      write: false,
-      target: "es2024", // as in vite.config.ts
-      rolldownOptions: {
-        input: SOURCE,
-        output: { format: "iife" },
-        // The doors it goes through also give away what only the app needs, such as the manifests.
-        treeshake: { moduleSideEffects: false },
-      },
-    },
-  });
-  const [script] = "output" in built ? built.output : [];
-  if (script?.type !== "chunk") {
-    throw new Error(
-      `Vite made no script of ${SOURCE}. Look at the options in app/build/first-look.ts.`,
-    );
-  }
-  return script.code;
 }

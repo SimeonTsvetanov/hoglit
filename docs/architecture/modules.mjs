@@ -100,14 +100,14 @@ export const MODULES = [
   // ── Platform ──────────────────────────────────────────────────────────────
   m('platform.storage', 'Records and settings in IndexedDB, book files in OPFS', ['core.contracts']), // answer 1
   m('platform.files', 'Pick, drop, share-in, open-with; save-out from wave 3', ['core.contracts']), // answer 16
-  m('platform.net', 'Requests with limits, retries and offline state; uses the relay when allowed', ['core.contracts'], { wave: 3 }), // answer 2
+  m('platform.net', 'Requests with limits, retries and offline state', ['core.contracts'], { wave: 3 }), // answer 2
   m('platform.media', 'What plays now, on the lock screen and the buttons of a headset; keep-screen-on later', ['core.contracts'], { wave: 2 }),
   m('platform.voice', 'The phone\'s own voices', ['core.contracts'], { wave: 3 }),
   m('platform.system', 'Haptics, sounds, local reminder, widget data', ['core.contracts'], { wave: 4 }),
   m('platform.keys', 'Volume keys, keyboards and Bluetooth page turners as page-turn buttons', ['core.contracts']),
   m('platform.window', 'The window: its size, a hinge that divides it, how the device is held; says when they change', ['core.contracts']),
-  m('platform.identity', 'Optional Google sign-in; a second login on iPhone', ['platform.net'], { wave: 6 }),
-  m('platform.profile', 'The app\'s side of the profile on our server: sends changes, keeps a queue while offline', ['platform.identity', 'platform.net', 'platform.storage'], { wave: 6 }),
+  m('platform.identity', 'Optional Google sign-in; a second login on iPhone', ['core.contracts'], { wave: 6 }),
+  m('platform.profile', 'The app\'s side of the profile on our server: sends what is new here, brings in what is new there', ['core.companion', 'core.sessions', 'core.sync', 'platform.identity', 'platform.net', 'platform.storage'], { wave: 6 }),
   m('platform.billing', 'Google Play purchase; App Store later', ['platform.net'], { wave: 6 }),
   m('platform.analytics', 'Counters without an identifier (Umami)', ['platform.net'], { wave: 6, off: 'Nothing visible; no usage counters' }),
   m('platform.ads', 'Empty slot. No ad code is in the build', ['core.contracts'], { wave: 6, off: 'Already off (D9)' }),

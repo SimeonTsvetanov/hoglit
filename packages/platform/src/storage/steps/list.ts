@@ -28,6 +28,7 @@ import { notesStep } from "./026-notes.ts";
 import { readingVoiceStep } from "./027-reading-voice.ts";
 import { dictionariesAndWordsStep } from "./028-dictionaries-and-words.ts";
 import { profileBooksStep } from "./029-profile-books.ts";
+import { signedInStep } from "./030-signed-in.ts";
 
 /** Every storage step, in the order of its number: a record passes through those after its own version. */
 export const STORAGE_STEPS: readonly StorageStep[] = [
@@ -58,4 +59,5 @@ export const STORAGE_STEPS: readonly StorageStep[] = [
   readingVoiceStep,
   dictionariesAndWordsStep,
   profileBooksStep,
+  signedInStep,
 ];

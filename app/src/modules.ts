@@ -18,8 +18,11 @@ import { enginePlain } from "@app/engines/plain";
 import { enginePlayer } from "@app/engines/player";
 import { engineSpeech } from "@app/engines/speech";
 import { platformFiles } from "@app/platform/files";
+import { platformIdentity } from "@app/platform/identity";
 import { platformKeys } from "@app/platform/keys";
 import { platformMedia } from "@app/platform/media";
+import { platformNet } from "@app/platform/net";
+import { platformProfile } from "@app/platform/profile";
 import { platformStorage } from "@app/platform/storage";
 import { platformVoice } from "@app/platform/voice";
 import { platformWindow } from "@app/platform/window";
@@ -56,8 +59,11 @@ import { shellWords } from "./shell/words/index.ts";
 /** The modules of this app. A module without a line here is not in the built files. */
 export const MODULES: readonly AppModule[] = [
   platformFiles,
+  platformIdentity,
   platformKeys,
   platformMedia,
+  platformNet,
+  platformProfile,
   platformStorage,
   platformVoice,
   platformWindow,

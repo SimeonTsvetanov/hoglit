@@ -1,0 +1,12 @@
+{
+  "signedIn": [
+    {
+      "id": "app",
+      "version": 30,
+      "session": "c2Vzc2lvbi1vZi1hLXNhdmVkLWNvcHktZm9yLXRlc3Rz",
+      "since": 7,
+      "marks": { "companionName:companion": "1x2y3z" },
+      "step": 29
+    }
+  ]
+}

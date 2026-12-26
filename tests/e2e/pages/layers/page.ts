@@ -8,6 +8,11 @@ import { createWebFiles } from "@app/platform/files/web";
 import { storagePort, storedFilesPort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
+import { identityPort } from "@app/platform/identity";
+import { createWebIdentity } from "@app/platform/identity/web";
+import { netPort } from "@app/platform/net";
+import { createWebNet } from "@app/platform/net/web";
+import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import { voicePort } from "@app/platform/voice";
 import { createWebVoice } from "@app/platform/voice/web";
 import { windowPort } from "@app/platform/window";
@@ -43,6 +48,8 @@ const registry = startRegistry({
     filesPort.bind(createWebFiles()),
     storagePort.bind(storage),
     storedFilesPort.bind(createMemoryFiles()),
+    identityPort.bind(createWebIdentity(GOOGLE_APP)),
+    netPort.bind(createWebNet()),
     voicePort.bind(createWebVoice()),
     keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),

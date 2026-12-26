@@ -2,7 +2,10 @@
 import { type Failure, INTERNAL_ID, type Locator } from "@app/core/contracts";
 import { SESSION } from "@app/core/sessions";
 import type { StoragePort } from "@app/platform/storage";
+import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
+import { createWebNet } from "@app/platform/net/web";
+import { GOOGLE_APP } from "./server.ts";
 import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -35,7 +38,9 @@ const OTHER_BODIES = {
     handOver: () => undefined,
     save: () => Promise.resolve({ ok: true, value: true } as const),
   },
+  identity: createWebIdentity(GOOGLE_APP),
   media: createWebMedia(),
+  net: createWebNet(),
   voice: createWebVoice(),
   storedFiles: createMemoryFiles(),
   window: WINDOW,

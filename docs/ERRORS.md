@@ -30,6 +30,20 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `FOLDER_NOT_TAKEN` | `platform.files` | bg | Това е папка, а приложението приема само файлове. | Отвори папката и пусни файловете от нея. |
 | `NO_FILE_DROPPED` | `platform.files` | en | This is a link, a text or a picture from a page, not a file. | If a book is behind it, save the book on this device first. Then add the saved file. |
 | `NO_FILE_DROPPED` | `platform.files` | bg | Това е връзка, текст или картинка от страница, а не файл. | Ако зад нея има книга, първо я запази на устройството. После добави запазения файл. |
+| `SERVER_NOT_REACHED` | `platform.net` | en | The server cannot be reached. | Check the connection and try again. |
+| `SERVER_NOT_REACHED` | `platform.net` | bg | Няма връзка със сървъра. | Провери връзката с интернет и опитай пак. |
+| `SERVER_BUSY` | `platform.net` | en | The server cannot answer right now. | Try again in a few minutes. Nothing on this device was lost. |
+| `SERVER_BUSY` | `platform.net` | bg | Сървърът не може да отговори в момента. | Опитай пак след няколко минути. На това устройство нищо не е изгубено. |
+| `SIGN_IN_FAILED` | `platform.identity` | en | Signing in did not work. | Try again. The app works as before without it, and nothing was lost. |
+| `SIGN_IN_FAILED` | `platform.identity` | bg | Влизането не стана. | Опитай пак. Приложението работи и без него, нищо не е изгубено. |
+| `SIGN_IN_IMPOSSIBLE` | `platform.identity` | en | This phone has no Google account to sign in with. | Add one in the settings of the phone and try again. |
+| `SIGN_IN_IMPOSSIBLE` | `platform.identity` | bg | На този телефон няма Google профил, с който да влезеш. | Добави профил от настройките на телефона и опитай пак. |
+| `SIGN_IN_NOT_OPEN` | `platform.profile` | en | Signing in is not open to everybody yet. | Everything works without it, and nothing on this device has changed. Try again after one of the next versions. |
+| `SIGN_IN_NOT_OPEN` | `platform.profile` | bg | Влизането още не е отворено за всички. | Всичко работи и без него, а на това устройство нищо не се е променило. Опитай пак след някоя от следващите версии. |
+| `SIGN_IN_ENDED` | `platform.profile` | en | This device is signed out. | Sign in again. Everything on this device is still here. |
+| `SIGN_IN_ENDED` | `platform.profile` | bg | Това устройство вече не е в профила ти. | Влез отново. Всичко на устройството си е тук. |
+| `PROFILE_FULL` | `platform.profile` | en | Your profile takes no more. | Write to us from Help. Everything on this device is still here. |
+| `PROFILE_FULL` | `platform.profile` | bg | Профилът ти не побира повече. | Пиши ни от Помощ. Всичко на това устройство си е тук. |
 | `FILE_EMPTY` | `shell.import` | en | There is nothing in this file. | Perhaps it was not downloaded to the end. Get it again and add the new one. |
 | `FILE_EMPTY` | `shell.import` | bg | В този файл няма нищо. | Може да не се е изтеглил докрай. Изтегли го отново и добави новия. |
 | `FORMAT_NOT_TAKEN` | `shell.import` | en | This file is in the format {format}, which the app does not open. | Look for the book as an EPUB or FB2 file and add that one. |

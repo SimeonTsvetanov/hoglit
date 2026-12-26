@@ -1,5 +1,8 @@
 // The whole app over a device in memory, without a screen. For tests only.
+import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
+import { createWebNet } from "@app/platform/net/web";
+import { GOOGLE_APP } from "../src/server.ts";
 import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryDisk, createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -27,7 +30,9 @@ export function startInMemory({
       handOver: () => undefined,
       save: () => Promise.resolve({ ok: true, value: true }),
     },
+    identity: createWebIdentity(GOOGLE_APP),
     media: createWebMedia(),
+    net: createWebNet(),
     voice: createWebVoice(),
     window: {
       current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),

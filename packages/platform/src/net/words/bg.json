@@ -1,0 +1,6 @@
+{
+  "error.SERVER_NOT_REACHED.sentence": "Няма връзка със сървъра.",
+  "error.SERVER_NOT_REACHED.nextStep": "Провери връзката с интернет и опитай пак.",
+  "error.SERVER_BUSY.sentence": "Сървърът не може да отговори в момента.",
+  "error.SERVER_BUSY.nextStep": "Опитай пак след няколко минути. На това устройство нищо не е изгубено."
+}

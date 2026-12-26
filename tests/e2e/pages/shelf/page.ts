@@ -9,6 +9,11 @@ import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
 import { mediaPort } from "@app/platform/media";
 import { createWebMedia } from "@app/platform/media/web";
+import { identityPort } from "@app/platform/identity";
+import { createWebIdentity } from "@app/platform/identity/web";
+import { netPort } from "@app/platform/net";
+import { createWebNet } from "@app/platform/net/web";
+import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import { voicePort } from "@app/platform/voice";
 import { createWebVoice } from "@app/platform/voice/web";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
@@ -48,6 +53,8 @@ const registry = startRegistry({
   bodies: [
     filesPort.bind(createWebFiles()),
     mediaPort.bind(createWebMedia()),
+    identityPort.bind(createWebIdentity(GOOGLE_APP)),
+    netPort.bind(createWebNet()),
     voicePort.bind(createWebVoice()),
     storagePort.bind(storage),
     storedFilesPort.bind({

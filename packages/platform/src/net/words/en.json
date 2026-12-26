@@ -1,0 +1,6 @@
+{
+  "error.SERVER_NOT_REACHED.sentence": "The server cannot be reached.",
+  "error.SERVER_NOT_REACHED.nextStep": "Check the connection and try again.",
+  "error.SERVER_BUSY.sentence": "The server cannot answer right now.",
+  "error.SERVER_BUSY.nextStep": "Try again in a few minutes. Nothing on this device was lost."
+}

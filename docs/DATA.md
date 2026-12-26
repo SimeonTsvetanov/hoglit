@@ -347,6 +347,17 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `appVersion` | always | `{"type":"string","minLength":1}` |
 | `continues` | may be missing | `{"type":"string","minLength":1}` |
 
+## `signedIn`
+
+`SIGNED_IN` of `platform.profile`, version 30 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `session` | always | `{"type":"string","minLength":1}` |
+| `since` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `marks` | always | `{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}` |
+| `step` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `swappedPages`
 
 `SWAPPED_PAGES` of `shell.panes`, version 15 · a record: only the latest state is kept

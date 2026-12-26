@@ -1,0 +1,6 @@
+{
+  "error.SIGN_IN_FAILED.sentence": "Signing in did not work.",
+  "error.SIGN_IN_FAILED.nextStep": "Try again. The app works as before without it, and nothing was lost.",
+  "error.SIGN_IN_IMPOSSIBLE.sentence": "This phone has no Google account to sign in with.",
+  "error.SIGN_IN_IMPOSSIBLE.nextStep": "Add one in the settings of the phone and try again."
+}

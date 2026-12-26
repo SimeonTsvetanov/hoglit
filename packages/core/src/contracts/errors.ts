@@ -36,6 +36,20 @@ export const ERROR_CODES = {
   FOLDER_NOT_TAKEN: "platform.files",
   /** What was dropped is a link, a text or a picture from a page. */
   NO_FILE_DROPPED: "platform.files",
+  /** No answer came from the server: there is no connection, or it stands still. */
+  SERVER_NOT_REACHED: "platform.net",
+  /** The server says that it has too much to do, or that something in it failed. */
+  SERVER_BUSY: "platform.net",
+  /** Google gave no proof, or not to this window. */
+  SIGN_IN_FAILED: "platform.identity",
+  /** The phone has no Google account, or none of the services of Google. */
+  SIGN_IN_IMPOSSIBLE: "platform.identity",
+  /** As many readers have a profile as the server takes for now. */
+  SIGN_IN_NOT_OPEN: "platform.profile",
+  /** The server no longer knows this device: it was signed out from another one, or was not used for long. */
+  SIGN_IN_ENDED: "platform.profile",
+  /** The reader has sent more than anybody can read. */
+  PROFILE_FULL: "platform.profile",
   /** There is nothing in the file. */
   FILE_EMPTY: "shell.import",
   /** A format that the app will not open, such as a DjVu. */

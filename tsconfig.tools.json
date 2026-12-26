@@ -20,12 +20,13 @@
   ],
   // A script that checks or generates from the contracts imports them through their door; app/test and the
   // scaffold read the module list, a test of the scaffold also the kit of a socket. The settings of the browser tests read
-  // what was chosen for a run.
+  // what was chosen for a run. Two devices and the server between them are tried in app/test, with the server of its own tests.
   "references": [
     { "path": "./packages/core" },
     { "path": "./packages/platform" },
     { "path": "./app" },
     { "path": "./samples" },
-    { "path": "./tests/e2e" }
+    { "path": "./tests/e2e" },
+    { "path": "./edge/test" }
   ]
 }

@@ -3,7 +3,10 @@ import { INTERNAL_ID, type Result } from "@app/core/contracts";
 import { tierOf } from "@app/core/entitlements";
 import type { FilesPort } from "@app/platform/files";
 import { type StorageBody, storagePort, storedFilesPort } from "@app/platform/storage";
+import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
+import { createWebNet } from "@app/platform/net/web";
+import { GOOGLE_APP } from "./server.ts";
 import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { createMemoryFiles } from "@app/platform/storage/memory-files";
@@ -66,7 +69,9 @@ const NO_FILES: FilesPort = {
 const OTHER_BODIES = {
   keys: { listen: () => () => undefined },
   files: NO_FILES,
+  identity: createWebIdentity(GOOGLE_APP),
   media: createWebMedia(),
+  net: createWebNet(),
   voice: createWebVoice(),
   storedFiles: createMemoryFiles(),
   window: FLAT_WINDOW,

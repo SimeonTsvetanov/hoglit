@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Thirty kinds: twenty-seven states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
+Thirty-one kinds: twenty-eight states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -57,6 +57,7 @@ the storage step.
 | `savedWord` | state | a random id; the same word of the same book is found before one is made | `core.lookup`, wave 3 | `feature.lookup` when a dictionary has found a word, and when the reader removes it |
 | `bookNumber` | fact | the number itself: `n-` and a random UUID | `core.sessions`, wave 4 | `platform.profile` before a session or a fact of a book goes to the server for the first time |
 | `bookListChoice` | state | one record: "app" | `core.sync`, wave 4 | `feature.profile` when the reader turns the list of books on or off |
+| `signedIn` | state | `app`: there is one, and none while nobody is signed in | `platform.profile`, wave 6 | `platform.profile` when the reader signs in, and each time the device has caught up with the server; removed when the reader signs out |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `readingVoice` | state | the language, such as "bg": no voice speaks two | `core.library`, wave 3 | `feature.readaloud` when a voice or a speed is chosen |
@@ -616,6 +617,21 @@ server follow one answer. Two answers at once: the no holds. Without a record th
 { "id": "app", "version": 1, "isKept": true, "at": 1798138900000, "text": 1 }
 ```
 
+### `signedIn`
+
+What the device remembers of the profile on our server. It holds the key to the profile, so it never leaves the device.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `session` | text | the server knows the reader by it. It comes from the server and says nothing about the Google account |
+| `since` | number, from 0 | the last change of the server that has come in, so only what is newer is asked for |
+| `marks` | object with one short text under each `kind:id` | the mark of every record that both sides had in common then: what has another one has changed here, and what is missing was deleted here |
+| `step` | number, from 0 | the newest storage step of the profile then. A newer app has everything once more, because it may understand more of it |
+
+```json signedIn
+{ "id": "app", "version": 1, "session": "c2Vzc2lvbg", "since": 7, "marks": { "companionName:app": "1x2y3z" }, "step": 29 }
+```
+
 ### The settings
 
 **`readingSettings`.** One form serves the reader and every book, and a field that is missing is the app's default. So a
@@ -893,7 +909,7 @@ asks about every new kind. All of it comes in as one step of the database, after
 | what the reader has chosen: `companionName`, `outfit`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
 
 **Left behind:** `openSession` and `arrival`, the unfinished work of one device, and `persistenceRequest` and `unshownBook`, which are about
-one browser, and `bookListChoice`, which holds for the profile in which it was given. A key of the reader, when there is one, never goes along.
+one browser, and `bookListChoice`, which holds for the profile in which it was given. `signedIn` stays too: it holds the key to the profile. No key of the reader ever goes along.
 
 **A book without its file** stays on the shelf, with all that belongs to it. The same file, added again, has the same id and finds
 everything at its place.

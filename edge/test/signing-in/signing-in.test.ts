@@ -1,16 +1,12 @@
 // The whole way, as the app walks it: a proof, a session, a record, and out again.
 import { beforeAll, describe, expect, it } from "vitest";
-import { ROUTES } from "../../src/routes/list.ts";
-import { createSignInAction } from "../../src/routes/sign-in.ts";
-import { signOutAction } from "../../src/routes/sign-out.ts";
-import { createSessionCheck } from "../../src/signing-in/session-check.ts";
 import { SESSION_DAYS } from "../../src/signing-in/sessions.ts";
 import { insertProfileRow } from "../profile/rows.ts";
-import { CLIENT_ID, openTestGoogle, SECRET, type TestGoogle } from "../support/google.ts";
-import { readRefusal, startTestServer, type TestServer } from "../support/test-server.ts";
+import { openTestGoogle, SECRET, type TestGoogle } from "../support/google.ts";
+import { readRefusal, type TestServer } from "../support/test-server.ts";
+import { startWholeServer } from "../support/whole-server.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
-const ACCOUNT_KEY = "k".repeat(43);
 const NOTE = '{"id":"n1","version":1,"text":"mine"}';
 
 let google: TestGoogle;
@@ -28,17 +24,7 @@ interface Walk extends TestServer {
 }
 
 function openWalk(environment: Readonly<Record<string, string>> = {}): Walk {
-  const clock = { now: Date.UTC(2027, 0, 1) };
-  const now = (): number => clock.now;
-  const server = startTestServer({
-    routes: ROUTES,
-    actions: [
-      createSignInAction({ keysOfGoogle: () => Promise.resolve(google.keys), now }),
-      signOutAction,
-    ],
-    signIn: createSessionCheck(now),
-    environment: { GOOGLE_CLIENT_ID: CLIENT_ID, ACCOUNT_KEY, MOST_READERS: "all", ...environment },
-  });
+  const { server, clock } = startWholeServer(google, environment);
   const post: Walk["post"] = (address, body, headers = { "Content-Type": "application/json" }) =>
     server.ask(address, {
       method: "POST",

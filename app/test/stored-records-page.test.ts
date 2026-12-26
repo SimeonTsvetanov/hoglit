@@ -26,6 +26,7 @@ import { PLACE } from "@app/core/locator";
 import { REWARD } from "@app/core/rewards";
 import { BOOK_NUMBER, FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { BOOK_LIST_CHOICE } from "@app/core/sync";
+import { SIGNED_IN } from "@app/platform/profile";
 import { describe, expect, it } from "vitest";
 import { isObject } from "../../scripts/shared/json.ts";
 import { UNSHOWN_BOOK } from "../src/features/reader/index.ts";
@@ -60,11 +61,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists twenty-seven states and three facts", () => {
+  it("lists twenty-eight states and three facts", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Thirty kinds: twenty-seven states and three facts.");
-    expect(keptAs).toHaveLength(30);
+    expect(page).toContain("Thirty-one kinds: twenty-eight states and three facts.");
+    expect(keptAs).toHaveLength(31);
     expect(facts).toEqual(["session", "fact", "bookNumber"]);
   });
 
@@ -124,6 +125,7 @@ const CHECKED_KINDS = [
   OWN_PAGE_COLOURS,
   BOOK_NUMBER,
   BOOK_LIST_CHOICE,
+  SIGNED_IN,
 ];
 
 type Fields = Readonly<Record<string, unknown>>;
