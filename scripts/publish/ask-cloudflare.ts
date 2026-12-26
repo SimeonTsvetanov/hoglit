@@ -12,10 +12,12 @@ interface CloudflareRequest {
   /** What it is for, as the failure message says it: "open an upload". */
   readonly purpose: string;
   readonly method: "GET" | "POST" | "PUT";
-  /** Follows `/accounts/<account id>/workers` in the address. */
+  /** The part of Cloudflare that is asked: its programs, or its databases. The programs by default. */
+  readonly product?: "workers" | "d1";
+  /** Follows `/accounts/<account id>/<product>` in the address. */
   readonly path: string;
   /** Sent as JSON, or as a form when it is one. */
-  readonly body?: FormData | Readonly<Record<string, unknown>>;
+  readonly body?: FormData | Readonly<Record<string, unknown>> | readonly unknown[];
   /** The token of one upload. It is sent in place of the API token. */
   readonly uploadToken?: string;
 }
@@ -73,10 +75,10 @@ export function connectToCloudflare(
       .replaceAll(UPLOAD_TOKEN, "(an upload token)");
 
   const send = async (request: CloudflareRequest): Promise<Response> => {
-    const { purpose, method, path, body, uploadToken } = request;
+    const { purpose, method, product = "workers", path, body, uploadToken } = request;
     const authorization = { Authorization: `Bearer ${uploadToken ?? apiToken}` };
     try {
-      return await fetch(`${ACCOUNTS}/${accountId}/workers${path}`, {
+      return await fetch(`${ACCOUNTS}/${accountId}/${product}${path}`, {
         method,
         ...writeBody(body, authorization),
         signal: AbortSignal.timeout(REQUEST_LIMIT_MS),
@@ -133,13 +135,13 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 function describeRefusal(
-  { purpose, uploadToken }: CloudflareRequest,
+  { purpose, product, uploadToken }: CloudflareRequest,
   status: number,
   errors: readonly CloudflareError[],
 ): string {
   const reasons = errors.map(({ code, message }) => `${message} (${String(code)})`);
   const reason = reasons.length === 0 ? undefined : reasons.join("; ");
-  const nextStep = findNextStep({ status, reason, uploadToken });
+  const nextStep = findNextStep({ status, reason, product, uploadToken });
   return `Cloudflare refused to ${purpose}: HTTP ${String(status)}, ${reason ?? "no reason given"}. ${nextStep}`;
 }
 
@@ -147,14 +149,18 @@ function describeRefusal(
 interface Refused {
   readonly status: number;
   readonly reason: string | undefined;
+  readonly product: CloudflareRequest["product"];
   readonly uploadToken: string | undefined;
 }
 
-function findNextStep({ status, reason, uploadToken }: Refused): string {
+function findNextStep({ status, reason, product, uploadToken }: Refused): string {
   if (status >= 500) {
     return "The fault is on Cloudflare's side: look at https://www.cloudflarestatus.com/ and try again later.";
   }
   if (status === 401 || status === 403) {
+    if (product === "d1") {
+      return 'Give CLOUDFLARE_API_TOKEN a token that also has the permission "D1: Edit" for this account.';
+    }
     return uploadToken === undefined
       ? 'Give CLOUDFLARE_API_TOKEN a token with the permission "Workers Scripts: Edit" for this account.'
       : "Its upload token did not arrive. A proxy that writes its own Authorization header does that: publish from GitHub.";

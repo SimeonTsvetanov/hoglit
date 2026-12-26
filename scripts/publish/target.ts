@@ -12,6 +12,12 @@ import { ExpectedFailure } from "../shared/expected-failure.ts";
 export const WORKER_NAME = "hoglit-app";
 
 /**
+ * What our server is called there. The binding of its database and its secret hang on this name: under another one the
+ * server would begin without both.
+ */
+export const SERVER_WORKER_NAME = "hoglit-server";
+
+/**
  * Which behaviour of Cloudflare's runtime the Worker counts on. It has no code of its own, so the day matters little; but
  * it is fixed, so that a publication changes only what a commit changed.
  */

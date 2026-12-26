@@ -452,7 +452,24 @@ and concurrency.
 
 ## The server
 
-`edge/` is one Cloudflare Worker with one D1 database. Nothing is deployed, and `edge/wrangler.jsonc` belongs to no account.
+`edge/` is one Cloudflare Worker with one D1 database. `edge/wrangler.jsonc` says how it is set, and belongs to no account.
+
+| Command | What it does |
+|---|---|
+| `pnpm publish:server` | packs the server into one file, publishes it, asks it as a stranger would, and puts the old version back when an answer is wrong. It refuses when the database lacks a migration |
+| `pnpm publish:server --set-up` | by hand, the first time and after each new migration: creates the database in the European Union when there is none, applies the new migrations, uploads, attaches the address, closes `workers.dev`, sets the hour of the nightly cleaning. What is there stays |
+| `pnpm publish:server --dry-run` | prints the settings and the migrations. Asks nobody |
+| `pnpm publish:server --check` | only asks the live server. Needs no token |
+
+**The two settings** are those of the app (above). `--set-up` needs a token that also has "D1: Edit" and, the first time, "Workers
+Routes: Edit" for the zone; it is used by hand and lies nowhere on GitHub. Every other publication keeps the database that is
+bound already (`inherit`), so the token on GitHub reaches no data of a reader. How many migrations the database has stands
+beside it as `DATABASE_STEPS`; that is how a publication without that permission knows whether the code fits.
+
+**`ACCOUNT_KEY`** is a secret of the Worker: at least 43 random signs, made once by the owner in Cloudflare's dashboard (Workers &
+Pages, `hoglit-server`, Settings, Variables and Secrets) and kept where the owner keeps passwords. No command makes, reads or prints it, and
+a publication leaves it as it is. With another key every reader would be somebody else and find an empty profile. Until it is there
+nobody can sign in, and `pnpm publish:server` says so.
 
 **Its tests** run inside `pnpm test`, without a network and without a new package: the SQLite inside Node stands behind
 our own interface of D1 (`edge/test/support/sqlite-database.ts`), with the real migrations run on it. Node calls that
@@ -463,8 +480,8 @@ runtime, its bindings, its own limits, or how exactly it counts requests: that i
 `@img/sharp-libvips-*` (LGPL-3.0-or-later) and calls its own licence `MIT OR Apache-2.0`; `pnpm licences:check` refuses
 both. The same packages stand behind `miniflare` and `@cloudflare/vitest-pool-workers` (whose 0.23.0 also asks for
 Vitest 4). `@cloudflare/workers-types` has the second licence, so the few types we need are written in
-`edge/src/database.ts` and `environment.ts`. Before the first deployment Moni accepts these packages or another way is
-found; the server's tests in the Workers runtime then become a CI job.
+`edge/src/database.ts` and `environment.ts`. It is published without them, through Cloudflare's API
+(`scripts/publish/server/`).
 
 **To run it on this computer,** in `edge/`: copy `.dev.vars.example` to `.dev.vars`, then
 `pnpm dlx wrangler@4.176.2 d1 migrations apply DATABASE --local` and `pnpm dlx wrangler@4.176.2 dev`. Both stay on this
@@ -472,11 +489,6 @@ computer and need no account. Done once on 2026-12-22 with 4.176.2 in a copy of 
 shipped Worker answered 401, a copy with a test sign-in gave the own record and hid the other one, 65,537 bytes were
 refused with 413, and the 121st request within a minute with 429. Again on 2026-12-23: a body that never ended got 504
 after 10 seconds.
-
-**Before the first deployment:** the address of the server; the database, created with the EU setting, which cannot be
-added later; what is logged and for how long; and the two settings of signing in. `GOOGLE_CLIENT_ID` is the number of the
-app at Google and is public. `ACCOUNT_KEY` is a secret of the Worker: 32 random bytes in base64url, made once, never
-changed, with one copy where Moni keeps passwords. Without them nobody can sign in and the server says 500 there.
 
 ## Copied libraries
 

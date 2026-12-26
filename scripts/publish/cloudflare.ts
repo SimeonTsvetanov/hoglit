@@ -107,10 +107,15 @@ export type VersionShare = z.infer<typeof VERSION_SHARE>;
  */
 export async function readLiveVersions(
   ask: AskCloudflare,
+  worker = WORKER_NAME,
 ): Promise<readonly VersionShare[] | undefined> {
   try {
     const { deployments } = await ask(
-      { purpose: "say which version is live", method: "GET", path: `${SCRIPT}/deployments` },
+      {
+        purpose: "say which version is live",
+        method: "GET",
+        path: `/scripts/${worker}/deployments`,
+      },
       z.object({ deployments: z.array(z.object({ versions: z.array(VERSION_SHARE) })) }),
     );
     return deployments[0]?.versions;
@@ -127,20 +132,25 @@ export async function readLiveVersions(
 export async function showVersions(
   ask: AskCloudflare,
   versions: readonly VersionShare[],
+  worker = WORKER_NAME,
 ): Promise<void> {
   const body = { strategy: "percentage", versions };
   await ask(
-    { purpose: "put a version back", method: "POST", path: `${SCRIPT}/deployments`, body },
+    { purpose: "put a version back", method: "POST", path: `/scripts/${worker}/deployments`, body },
     z.unknown(),
   );
 }
 
 /**
- * Makes sure that the address leads to the app: `GET` and, only when it leads nowhere yet, `PUT …/workers/domains`.
+ * Makes sure that the address leads to the app, or to the other Worker that is named: `GET` and, only when it leads nowhere yet, `PUT …/workers/domains`.
  *
  * @throws {@link ExpectedFailure} when the address leads to another Worker. It is not taken away from it.
  */
-export async function attachDomain(ask: AskCloudflare, hostname: string): Promise<void> {
+export async function attachDomain(
+  ask: AskCloudflare,
+  hostname: string,
+  worker = WORKER_NAME,
+): Promise<void> {
   const domains = await ask(
     {
       purpose: `say where ${hostname} leads`,
@@ -150,13 +160,13 @@ export async function attachDomain(ask: AskCloudflare, hostname: string): Promis
     z.array(z.object({ hostname: z.string(), service: z.string() })),
   );
   const owner = domains.find((domain) => domain.hostname === hostname)?.service;
-  if (owner === WORKER_NAME) return;
+  if (owner === worker) return;
   if (owner !== undefined) {
     throw new ExpectedFailure(
-      `${hostname} leads to the Worker ${owner}, not to ${WORKER_NAME}. Detach it there in Cloudflare's dashboard, or ` +
+      `${hostname} leads to the Worker ${owner}, not to ${worker}. Detach it there in Cloudflare's dashboard, or ` +
         "correct the address in app.config.ts.",
     );
   }
-  const body = { hostname, service: WORKER_NAME };
+  const body = { hostname, service: worker };
   await ask({ purpose: `attach ${hostname}`, method: "PUT", path: "/domains", body }, z.unknown());
 }

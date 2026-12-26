@@ -109,12 +109,24 @@ export async function startServer(folder: string): Promise<VersionServer> {
   return Object.assign(running, { address: `http://localhost:${String(port)}` });
 }
 
+/** The parts that come right behind the first screen (`isForEverybody` in app/vite.config.ts), by the name of their main file. */
+const FOR_EVERYBODY = [
+  "backup",
+  "bringing",
+  "help",
+  "import",
+  "lookup",
+  "notes",
+  "open-pages",
+  "readaloud",
+  "search",
+  "settings",
+];
+
 /** Waits until the service worker has kept the whole app and answers for this page. */
 export async function waitUntilKept(page: Page): Promise<void> {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  await expect
-    .poll(() => page.evaluate(listPartsForEverybody))
-    .toEqual(["help", "notes", "open-pages", "settings"]);
+  await expect.poll(() => page.evaluate(listPartsForEverybody)).toEqual(FOR_EVERYBODY);
 }
 
 /** Runs in the page. Lists the parts for everybody (`isForEverybody` in app/vite.config.ts) that are kept: they come right behind the first screen. */
@@ -122,7 +134,10 @@ async function listPartsForEverybody(): Promise<readonly string[]> {
   const stores = await Promise.all((await caches.keys()).map((name) => caches.open(name)));
   const kept = (await Promise.all(stores.map((store) => store.keys()))).flat();
   const names = kept.map(
-    ({ url }) => /\/assets\/(help|notes|open-pages|settings)-[\w-]{8}\.js$/.exec(url)?.[1],
+    ({ url }) =>
+      /\/assets\/(backup|bringing|help|import|lookup|notes|open-pages|readaloud|search|settings)-[\w-]{8}\.js$/.exec(
+        url,
+      )?.[1],
   );
   return [...new Set(names.filter((name) => name !== undefined))].toSorted();
 }

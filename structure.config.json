@@ -63,6 +63,7 @@
     "scripts/new-piece.ts",
     "scripts/public/main.ts",
     "scripts/publish/main.ts",
+    "scripts/publish/server/main.ts",
     "scripts/recipe-test.ts",
     "scripts/released-steps/main.ts",
     "scripts/removal-test.ts",
