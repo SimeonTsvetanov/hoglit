@@ -3,6 +3,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { pick, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
+import { keptFileNames } from "../support/kept-files.ts";
 import { madeFont } from "../support/made-font.ts";
 import {
   passFirstRunByHand,
@@ -67,7 +68,8 @@ test("a font and colours of the reader are there after a restart without a conne
   await textSheet(page).getByRole("button", { name: "Close", exact: true }).click();
   await expect.poll(() => fontOf(page)).toBe('"Source Serif", serif');
 
-  // It went for good when the sheet closed.
+  // It went for good when the sheet closed: only the book is left on the device.
+  await expect.poll(async () => (await keptFileNames(page)).length).toBe(1);
   await page.goto("/");
   await openTextOfBook(page);
   await expect(textSheet(page).getByRole("button", { name: "Boxes" })).toHaveCount(0);

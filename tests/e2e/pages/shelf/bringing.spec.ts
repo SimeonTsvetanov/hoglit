@@ -107,8 +107,14 @@ test("when no book comes of it, it leaves at once, and the card says why", async
 
 test("after a reload nothing is on its way, and it is not there", async ({ page }) => {
   const shelf = await openHeld(page);
-  await page.goto("/shelf/#main.shelf/alert.bringing");
-  await page.reload();
+  // Both at once: as soon as the app sees such an address it goes back, and that would end the reload.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.evaluate(() => {
+      history.pushState(history.state, "", "/shelf/#main.shelf/alert.bringing");
+      location.reload();
+    }),
+  ]);
   await expect(shelf).toBeVisible();
   await expect(shelf).not.toHaveAttribute("inert");
   await expect(page).not.toHaveURL(/bringing/);
