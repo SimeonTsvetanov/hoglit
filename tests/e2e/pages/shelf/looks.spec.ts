@@ -46,7 +46,8 @@ const WINDOWS = TEST_WINDOWS.filter(({ name }) =>
 );
 
 test.describe("a full shelf", () => {
-  test.use({ locale: "bg" }); // the longer words
+  // The longer words, and the hedgehog at home: whoever opens the app is greeted first, over everything that is measured here.
+  test.use({ locale: "bg", contextOptions: { reducedMotion: "reduce" } });
   for (const look of LOOKS) {
     for (const window of WINDOWS) {
       test(`${look}, ${window.name}`, async ({ page }) => {
