@@ -1,5 +1,12 @@
 // The door of shell.layers.
-export { addBackStep, closeScreen, dropBackStep, openFirstScreen, openScreen } from "./address.ts";
+export {
+  addBackStep,
+  closeScreen,
+  dropBackStep,
+  isScreenOpen,
+  openFirstScreen,
+  openScreen,
+} from "./address.ts";
 export {
   createAppVersions,
   type NewVersion,

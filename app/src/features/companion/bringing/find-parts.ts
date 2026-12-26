@@ -13,7 +13,7 @@ export type Parts<Name extends string> = Readonly<Record<Name, SVGElement>>;
  * @throws Error when one is missing: the scene and what moves it no longer fit together.
  */
 export function findParts<Name extends string>(
-  scene: SVGElement,
+  scene: Element,
   names: readonly Name[],
 ): Parts<Name> {
   const found = names.map((name) => {

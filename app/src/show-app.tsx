@@ -1,4 +1,4 @@
-// The one place that starts React, and the only file that imports react-dom.
+// The one place that starts React. Only this file and the opener of the hedgehog import react-dom.
 import type { Failure } from "@app/core/contracts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

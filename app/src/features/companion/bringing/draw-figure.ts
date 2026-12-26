@@ -69,7 +69,7 @@ function armTo(shoulder: number, [x, y]: Point, isUp: boolean): string {
 /** Draws the pose at a time, in seconds since the scene has begun. */
 export function drawFigure(
   parts: Parts<(typeof FIGURE_PARTS)[number]>,
-  stage: Stage,
+  stage: Pick<Stage, "x" | "y">,
   pose: Pose,
   time: number,
 ): void {

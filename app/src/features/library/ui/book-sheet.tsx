@@ -53,8 +53,9 @@ function BookOnSheet({
   const [failure, setFailure] = useState<Failure>();
   const { authors, medium } = book;
   const open = (): void => {
-    closeScreen("sheet.book");
-    openBook(book);
+    openBook(book, () => {
+      closeScreen("sheet.book");
+    });
   };
   const openAt = async (move: ReturnType<typeof goToStart>): Promise<void> => {
     setFailure(undefined);

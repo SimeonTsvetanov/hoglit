@@ -12,6 +12,7 @@ import { companionWords } from "../words.ts";
 import { DayBar, useMoodWords } from "./day-bar.tsx";
 import { FindAboard } from "./find-aboard.tsx";
 import { Hedgehog } from "./hedgehog.tsx";
+import { LaterOpener } from "./later-opener.tsx";
 import { wardrobeOf } from "../wardrobe/wardrobe.ts";
 import "./hero.css";
 
@@ -42,11 +43,13 @@ function Hero({ context, place }: HeroProps): ReactNode {
   if (view.state !== "read") return null;
   if (place === "menu") return <Shown view={view} place={place} />;
   const { records, openedFinds } = view;
-  const hasFind = stepsOf(growthOf(records.sessions, records.earlierGrowth)) > openedFinds;
+  const growth = growthOf(records.sessions, records.earlierGrowth);
+  const hasFind = stepsOf(growth) > openedFinds;
   return (
     <div className="companion-berth">
       <Shown view={view} place={place} />
       {hasFind && <FindAboard />}
+      <LaterOpener age={ageOf(levelOf(growth))} chosen={view.outfit} />
     </div>
   );
 }

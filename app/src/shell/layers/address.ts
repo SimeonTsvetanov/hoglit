@@ -54,6 +54,13 @@ export function closeScreen(name: ScreenName): void {
   startedHistory().close(name);
 }
 
+/** Says whether a screen is open at this moment, for code that runs once. A component asks {@link useOpenScreens}. */
+export function isScreenOpen(name: ScreenName): boolean {
+  return startedHistory()
+    .current()
+    .screens.some((screen) => screen.name === name);
+}
+
 /**
  * Lets the next Back return to something inside the top screen, instead of closing that screen: to the page of a book from
  * which a reader has jumped away. Close and Escape still close the screen at once, however many such steps there are.

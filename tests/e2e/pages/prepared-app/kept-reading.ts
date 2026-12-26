@@ -109,16 +109,20 @@ const FIRST_RUN_DONE: Cell = cellOf("firstRun", { id: "app", version: 17, isDone
 /** The shelf of the prepared app. */
 export const shelfOf = (page: Page): Locator => page.locator('[data-screen="main.shelf"]');
 
-/** Opens the shelf, at nine in the evening of 2026-12-23 when nothing else is said, for a reader for whom these records are kept. */
+/**
+ * Opens the shelf, at nine in the evening of 2026-12-23 when nothing else is said, for a reader for whom these records are kept.
+ *
+ * A test that opens a book needs `at: "now"`: a fixed time is a script in every frame, and the frame of a book refuses each.
+ */
 export async function openShelf(
   page: Page,
   cells: readonly Cell[] = [],
   {
     at = EVENING + HOUR,
     window = PHONE,
-  }: { readonly at?: number; readonly window?: WindowShape } = {},
+  }: { readonly at?: number | "now"; readonly window?: WindowShape } = {},
 ): Promise<void> {
-  await page.clock.setFixedTime(at);
+  if (at !== "now") await page.clock.setFixedTime(at);
   await setWindow(page, window);
   await page.goto("/prepared-app/#main.shelf");
   await expect(shelfOf(page)).toBeAttached();

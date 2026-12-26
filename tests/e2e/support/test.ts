@@ -8,10 +8,10 @@ export const BRINGING = '[data-screen="alert.bringing"] .bringing-card';
 /** Puts that window away as soon as it is in the way of a test, as a reader does who wants to go on. */
 const putBringingAway = (page: Page): Promise<void> =>
   page.addLocatorHandler(page.locator(BRINGING), async (card) => {
-    // It can leave by itself in the same moment.
+    // Without waiting until it stands still, which takes long on a busy machine. It can also leave by itself in the same moment.
     await card
       .getByRole("button")
-      .click({ timeout: 1000 })
+      .dispatchEvent("click", {}, { timeout: 1000 })
       .catch(() => undefined);
   });
 

@@ -1,6 +1,7 @@
 // What stands in the place of a screen that is not there: while it loads, and when it did not open. Both have the frame
 // of a screen, because the reader has to be able to close them: an installed app on an iPhone has no Back button.
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { dropCover } from "../../motion/index.ts";
 import { useWords } from "../../words/index.ts";
 import { layersWords } from "../words.ts";
 import { Screen } from "./screen.tsx";
@@ -26,6 +27,8 @@ export function FailedScreen({
   children,
 }: StandInProps & { readonly children: ReactNode }): ReactNode {
   const say = useWords(layersWords);
+  // The cover of a book may still be on its way to this screen, and would lie over the note.
+  useEffect(dropCover, []);
   return (
     <div className="stand-in" style={place}>
       <Screen title={say("notOpened")}>{children}</Screen>

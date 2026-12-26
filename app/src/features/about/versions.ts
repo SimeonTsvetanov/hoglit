@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-26",
   news: {
     en: [
-      "Your hedgehog brings the new book now: it pulls it in on a rope, step by step with the file, or catches it with a rod.",
-      "Go on reading meanwhile: a tap beside the picture makes it a small line, and the hedgehog on it brings the picture back.",
-      "An audiobook that is being added says how much of it is there.",
+      "Your hedgehog opens the book: it leaps to it in the clothes you chose, takes the cover by its edge, and you are on the page.",
+      "In a hurry? A tap anywhere, and the page is there at once.",
     ],
     bg: [
-      "Таралежът вече сам носи новата книга: дърпа я с въже, стъпка по стъпка според файла, или я лови с въдица.",
-      "През това време можеш да четеш: докосни встрани от картинката и тя става малка лента, а таралежът на нея я връща.",
-      "Докато се добавя аудиокнига, се вижда колко процента от нея са готови.",
+      "Таралежът ти отваря книгата: доскача с дрехите, които си му избрал, хваща корицата за ръба и вече си на страницата.",
+      "Ако бързаш, докосни където и да е и страницата е там веднага.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.28",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Your hedgehog brings the new book now: it pulls it in on a rope, step by step with the file, or catches it with a rod.",
+        "Go on reading meanwhile: a tap beside the picture makes it a small line, and the hedgehog on it brings the picture back.",
+        "An audiobook that is being added says how much of it is there.",
+      ],
+      bg: [
+        "Таралежът вече сам носи новата книга: дърпа я с въже, стъпка по стъпка според файла, или я лови с въдица.",
+        "През това време можеш да четеш: докосни встрани от картинката и тя става малка лента, а таралежът на нея я връща.",
+        "Докато се добавя аудиокнига, се вижда колко процента от нея са готови.",
+      ],
+    },
+  },
   {
     number: "0.27",
     day: "2026-12-26",

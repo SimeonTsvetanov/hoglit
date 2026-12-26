@@ -37,7 +37,7 @@ const FIRST_VISIT_LIMIT = 375_000 + 20_000 * (APP_LANGUAGES.length - 2);
 const LATER_PARTS_LIMIT = 2_250_000;
 
 /** The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). */
-const FOR_EVERYBODY_LIMIT = 100_000;
+const FOR_EVERYBODY_LIMIT = 110_000;
 
 /**
  * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a

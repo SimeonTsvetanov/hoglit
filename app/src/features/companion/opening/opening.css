@@ -1,0 +1,97 @@
+/* A book is opened (opening-scene.tsx). Where everything lies says play-opening.ts. */
+@layer components {
+  .opening {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow: hidden;
+
+    /* Until the shelf is out of sight a second tap would open another book. */
+    &[data-covered] {
+      pointer-events: none;
+    }
+  }
+
+  .opening-sky {
+    position: absolute;
+    inset: 0;
+    background: var(--look-ground);
+  }
+
+  .opening-world {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+
+  .opening-book {
+    position: absolute;
+    container-type: size;
+    transform-origin: 0 0;
+  }
+
+  .opening-page,
+  .opening-back {
+    background: var(--look-paper, var(--look-page-paper));
+  }
+
+  .opening-page {
+    position: absolute;
+    inset: 0;
+    border-radius: 0 1cqi 1cqi 0;
+    /* The other pages below it. */
+    box-shadow: var(--look-shadow-cover);
+  }
+
+  .opening-lines {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      fill: none;
+      stroke: var(--look-on-paper, var(--look-page-paper-ink));
+      stroke-width: 2.6;
+    }
+  }
+
+  /* The shade that the cover throws on the page, as long as it is over it. */
+  .opening-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--look-shade), transparent 85%);
+  }
+
+  .opening-cover {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+
+    & > div {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+    }
+  }
+
+  .opening-back {
+    transform: rotateY(180deg);
+    border-radius: 1cqi 0 0 1cqi;
+  }
+
+  .opening-figure {
+    position: absolute;
+    transform-origin: 50% 90%;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+  }
+}

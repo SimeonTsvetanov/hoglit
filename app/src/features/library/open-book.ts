@@ -1,6 +1,12 @@
 // The way from the shelf into a book.
 import { useCanOpenTexts } from "../../shell/import/index.ts";
-import { bookPage, openScreen, type ScreenName, useHasScreen } from "../../shell/layers/index.ts";
+import {
+  bookPage,
+  isScreenOpen,
+  openScreen,
+  type ScreenName,
+  useHasScreen,
+} from "../../shell/layers/index.ts";
 import { liftCover } from "../../shell/motion/index.ts";
 import type { ShelfBook } from "./arrange-shelf.ts";
 
@@ -30,10 +36,21 @@ export function useCanOpen(): CanOpen {
 /** Returns the `id` of the button that a cover is. By it the focus finds the cover again, and a book that opens its cover. */
 export const coverId = (bookId: string): string => `cover-${bookId}`;
 
-/** Opens a book where the reader or the listener was. The cover of a text grows into its page meanwhile. */
-export function openBook({ id, medium }: Pick<ShelfBook, "id" | "medium">): void {
+/**
+ * Opens a book where the reader or the listener was. The cover of a text flies there, and the hedgehog opens it.
+ *
+ * @param leave - Closes the screen that the reader comes from. Called when the book opens: a Back before that only closes it.
+ */
+export function openBook(
+  { id, medium }: Pick<ShelfBook, "id" | "medium">,
+  leave?: () => void,
+): void {
+  const open = (): void => {
+    leave?.();
+    openScreen(SCREEN_OF[medium], { bookId: id });
+  };
   if (medium === "text") {
-    liftCover(document.getElementById(coverId(id))?.firstElementChild ?? null, bookPage());
-  }
-  openScreen(SCREEN_OF[medium], { bookId: id });
+    const cover = document.getElementById(coverId(id))?.firstElementChild ?? null;
+    liftCover(cover, bookPage(), { open, isOpen: () => isScreenOpen(SCREEN_OF.text) });
+  } else open();
 }

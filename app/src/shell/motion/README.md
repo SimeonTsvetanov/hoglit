@@ -6,12 +6,13 @@ shares one frame loop, which stops with the last movement; an app at rest asks f
 
 ## Its door
 `app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it.
-`liftCover` (from the shelf), `openCover` and `dropCover` (from the reader): the cover that grows into the page and swings
-open (`flight.ts`); `FlightTarget`, where it lands. The manifest `shellMotion`.
+`liftCover` (from the shelf), `openCover` and `dropCover` (from the reader): the cover on its way into its book (`flight.ts`);
+`FlightTarget`, where it lands, and `FlightScreen`, what it opens. `playFlightsWith`: another module shows it, from a `Lift` to a `Flight`, as the hedgehog does;
+without one the cover grows into the page and swings open by itself (`plain-flight.ts`). The manifest `shellMotion`.
 
 **What the style files can move stays there:** a press, a colour, a sheet that slides in, with the times of the look
 (`--look-time-short`, `--look-time-sheet`). The browser moves those without our code, and
-the cover too: `flight.ts` only says from where to where.
+the cover too: our code only says from where to where. So it moves on while a book is unpacked.
 
 ## Hears and sends
 Nothing. Whoever starts a movement also stops it, when its screen closes.

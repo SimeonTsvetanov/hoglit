@@ -47,7 +47,7 @@ function keepHedgehogLater(): Plugin[] {
 /** The scenes in which it brings a book: kept for everybody, because a book from the device can be added without a connection. */
 function keepBringingLater(): Plugin[] {
   if (!existsSync(join(REPOSITORY, moduleFolder("feature.companion")))) return [];
-  const files = /^\/assets\/(bringing|bodli-(young|eyes|face)|faces|things)-/;
+  const files = /^\/assets\/(bringing|book-opener|bodli-(young|eyes|face)|faces|things)-/;
   return [keepLater({ name: "bringing", files, isForEverybody: true })];
 }
 
@@ -131,7 +131,7 @@ const FIRST_MEETING = {
 const HEDGEHOG = {
   name: "companion",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/((companion-store|use-companion|today|things|thing-codes|next-step)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|companion-screen|growth-now|day-bar)\.tsx)$/,
+  test: /\/features\/companion\/((companion-store|use-companion|today|things|thing-codes|next-step)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|later-opener|companion-screen|growth-now|day-bar)\.tsx)$/,
 };
 
 /** The names of the rewards and the way to their emblems: small, and shared by the shelf, the cabinet and the room. */
@@ -210,7 +210,7 @@ const READALOUD = {
 const BRINGING = {
   name: "bringing",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/bringing\/(?!words\/)/,
+  test: /\/features\/companion\/(bringing\/(?!words\/)|opening\/)/,
 };
 
 /** What puts a file on the shelf. Its parts are loaded one after the other for every book. */

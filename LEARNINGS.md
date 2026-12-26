@@ -169,3 +169,17 @@ goes to the forge through `/learn`, with his approval.
 - Expected: a wait that can last more than a few seconds shows how much is done, measured and not played, and never keeps the reader from going on
 - Evidence: `app/src/shell/import/watch-reading.ts`; `tests/e2e/pages/shelf/bringing.spec.ts`
 - Scope guess: general
+
+## L-2026-12-26-03 · What the reader has made of the character shows wherever the character is seen
+- Said by the owner: does the hedgehog in the animation have the clothes and the age that it has got by then, always, and is that too heavy
+- What went wrong: nothing in the code, which did so; but the prototype was shown only with the little one in its first clothes, so nobody could know
+- Expected: whatever shows the character is shown to the owner with several ages and clothes at once, and says what it weighs
+- Evidence: `app/src/features/companion/bringing/figure.tsx`
+- Scope guess: general
+
+## L-2026-12-26-04 · A plain effect in a place of joy looks ugly: opening a book belongs to the character as well
+- Said by the owner: the cover that swings open by itself looks rather ugly; the hedgehog should come out and open the first page
+- What went wrong: the opening was built as a movement of a surface, without anybody who does it
+- Expected: at the moments that a reader sees every day (adding, opening, finishing) the character does what happens, in about a second, and a tap goes past it
+- Evidence: `app/src/features/companion/opening/`; `tests/e2e/pages/prepared-app/feature.companion.opening.spec.ts`
+- Scope guess: general

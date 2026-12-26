@@ -1,7 +1,7 @@
 // The reading screen: the page of a book, and nothing else but one quiet line. The bars come over it when they are asked for.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import {
   FailureNote,
   layersWords,
@@ -77,10 +77,7 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
   const page = useOpenBook(bookId);
   useFollowers(bookId, page !== undefined);
   const { touched } = page ?? {};
-  useEffect(() => {
-    if (view.state === "open") openCover();
-    if (view.state === "failed") dropCover();
-  }, [view.state]);
+  useLandedCover(view.state, pageColour);
   if (view.state === "failed") return <NotOpened failure={view.failure} onTryAgain={onTryAgain} />;
   const isOpening = view.state === "opening";
   const position = page && describePosition(page.outline, page.shown, page.wordsPerMinute);
@@ -115,6 +112,17 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
       )}
     </PageFrame>
   );
+}
+
+/** The cover that came along from the shelf opens on the first page, and leaves when there is none. */
+function useLandedCover(state: "opening" | "open" | "failed", pageColour: ShownColour): void {
+  const open = useEffectEvent(() => {
+    openCover(pageColour);
+  });
+  useEffect(() => {
+    if (state === "open") open();
+    if (state === "failed") dropCover();
+  }, [state]);
 }
 
 /** What can be done with a text stands on the other half of the page, or it would cover the words. */

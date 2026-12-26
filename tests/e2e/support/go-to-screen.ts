@@ -84,6 +84,8 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     await page.goto(`${app}#${name}`);
   }
   await expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
+  // The hedgehog that opens a book lies over the page for a second.
+  await expect(page.locator(".flight")).toHaveCount(0);
   return screen;
 }
 

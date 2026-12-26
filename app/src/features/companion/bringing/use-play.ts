@@ -2,17 +2,18 @@
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
 import { isStill } from "../../../shell/look/index.ts";
 import { startMovement } from "../../../shell/motion/index.ts";
+import { stepsFor } from "./frame-steps.ts";
 import { playFishing } from "./play-fishing.ts";
 import { playRope } from "./play-rope.ts";
 import type { Arrival } from "./rope-run.ts";
 import type { Play, PlayedMoment } from "./scene-props.ts";
 import type { Stage } from "./stage.ts";
 
-/** A frame can come late, and after a while in the background very late. The scene then goes on from where it was. */
-const LONGEST_FRAME = 0.05;
-
 /** For how many seconds the hedgehog shows the book. */
 const HELD_FOR = 2.6;
+
+/** The window leaves so many seconds after the book is there, however slowly the scene goes. A whole one needs about six. */
+const LONGEST_END = 9;
 
 /** What is said about the scene. */
 export type Told = Pick<PlayedMoment, "moment" | "percent">;
@@ -39,7 +40,11 @@ export function usePlay(
     if (heldFor > HELD_FOR) onEnd();
   });
   const move = useEffectEvent((seconds: number) => {
-    if (play.current) tell(play.current.move(seconds, arrival));
+    const { current: scenePlay } = play;
+    if (scenePlay === undefined) return;
+    const told = stepsFor(seconds).map((step) => scenePlay.move(step, arrival));
+    const last = told.at(-1);
+    if (last) tell(last);
   });
   const settle = useEffectEvent(() => {
     if (play.current) tell({ ...play.current.settle(arrival), heldFor: undefined });
@@ -56,23 +61,25 @@ export function usePlay(
     let before = 0;
     return startMovement((elapsedMs) => {
       const now = elapsedMs / 1000;
-      move(Math.min(LONGEST_FRAME, now - before));
+      move(now - before);
       before = now;
       return "moving";
     });
   }, [scene, stage]);
 
-  // With less motion the picture changes only when the file has made a step, and leaves by the clock.
   const { part, isThere } = arrival;
   const end = useEffectEvent(onEnd);
   useEffect(() => {
-    if (!isStill()) return;
-    settle();
+    // With less motion the picture changes only when the file has made a step.
+    if (isStill()) settle();
+  }, [part]);
+  useEffect(() => {
     if (!isThere) return;
-    const waiting = setTimeout(end, HELD_FOR * 1000);
+    if (isStill()) settle();
+    const waiting = setTimeout(end, (isStill() ? HELD_FOR : LONGEST_END) * 1000);
     return () => {
       clearTimeout(waiting);
     };
-  }, [part, isThere]);
+  }, [isThere]);
   return told;
 }
