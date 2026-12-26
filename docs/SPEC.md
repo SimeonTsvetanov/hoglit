@@ -340,7 +340,7 @@ This section states only what the decisions and reports state. It gives no legal
 
 **To a legal or security review before release** (each named in the sources):
 
-1. The sign-in age, 13 or 14, by `forge:legal-reviewer` and a lawyer before the server stores anything (R9).
+1. The sign-in age: settled on 2026-12-26, 16 (`docs/PROFILE.md`).
 2. The profile on our server, by `forge:legal-reviewer` and `forge:security-auditor` before launch (ROOM §5).
 3. Highlights and notes readable by us or encrypted, with `forge:security-auditor` (DEC "Open before SPEC").
 4. The editions of the three English first books to bundle in a paid app, and the status of each work outside the
@@ -485,7 +485,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 | Final Pro price (F7; research range €8–15, P5) | Moni, before launch |
 | The exact hue of each look's accent (D1, L1) | with `design/scripts/color.mjs check`, at PLAN |
 | Whether the npm font package keeps the Bulgarian forms; system font for English on Apple devices (D4) | at PLAN |
-| Sign-in from 13 or from 14 (R9) | legal review, before the server stores anything |
+| Sign-in from 16 (settled 2026-12-26, `docs/PROFILE.md`) | done |
 | Highlights and notes on our server: readable by us or encrypted | Moni with `forge:security-auditor` |
 | Standard Ebooks: its OPDS feed is for donors (P7); terms of each library; the bundled editions; which short story by Yovkov is the 10-minute book (RLF §8) | `forge:legal-reviewer`; Moni |
 | The five prototypes and their pass lines (proposals); which Fold; the Kindle's model; where throwaway code lives; how a prototype reaches the phone | Moni, before the first prototype (PROTO §4) |

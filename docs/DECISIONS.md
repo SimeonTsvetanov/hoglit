@@ -2253,3 +2253,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   things are finished before the server is opened to them: the privacy page says what is kept and why, everybody can delete
   the own profile in the app, and the app asks for the age (14 or older) before signing in. The owner signs in first. Before `all`, the
   questions for a lawyer in the entry above still stand.
+- 2026-12-26 · The questions on law are settled by our own research and by a design that is safe in every reading; no lawyer is asked. · The
+  owner decided it ("за да го направим и без адвокат"), which replaces R9. The rules, the assessment and what has to be done before the first
+  tester are in `docs/PROFILE.md`. New by it: signing in is for readers from **16** (the trial: adults), not 14; the list of
+  books is a **switch that is off at first**, with a consent of its own, and without it the server gets a random number for each
+  book, not even the fingerprint of the file; sign-in opens in the EU and EEA first. An accountant is still asked before Pro is
+  sold: that is a question of money and of an address, not of privacy.

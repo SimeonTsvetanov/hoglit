@@ -58,9 +58,14 @@ describe("a book", () => {
 });
 
 describe("an edition", () => {
-  it("leaves its cover and its contents behind, and gets no loss from their absence", () => {
+  it("leaves its cover and the titles of its chapters behind, and gets no loss from their absence", () => {
     const rule = JOIN_RULES.find(({ kind }) => kind.name === EDITION.name);
-    const here = { title: "По жицата", cover: { fingerprint: "c" }, outline: { chapters: [] } };
+    const here = {
+      title: "По жицата",
+      cover: { fingerprint: "c" },
+      outline: { chapters: [] },
+      recording: { chapters: ["Глава 1"] },
+    };
     const gone = JSON.parse(JSON.stringify(rule?.strip?.(asRecord(here)))) as object;
     expect(gone).toEqual(asRecord({ title: "По жицата" }));
     expect(join(EDITION.name, { here, coming: gone, isChanged: false })).toMatchObject(here);

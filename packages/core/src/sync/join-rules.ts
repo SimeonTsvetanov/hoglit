@@ -80,7 +80,8 @@ const EDITIONS: JoinRule<Edition> = {
     outline: here?.outline ?? coming.outline,
     recording: here?.recording ?? coming.recording,
   }),
-  strip: (edition) => ({ ...edition, cover: undefined, outline: undefined }),
+  // The titles of chapters stand in two places: a recording has its own.
+  strip: (edition) => ({ ...edition, cover: undefined, outline: undefined, recording: undefined }),
 };
 
 /**

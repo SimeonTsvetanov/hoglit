@@ -1,0 +1,50 @@
+# The profile of a signed-in reader: what is allowed, and why
+
+Written on 2026-12-26 from two pieces of research: the laws in force, and the policies of 18 similar apps (8 read in full, 10 seen as
+search extracts). It is work of engineers with sources, not legal advice, and no lawyer has read it. The law pages were seen as search
+extracts, so quote none of them from here. The owner decided to go on without a lawyer on these terms.
+
+## The rules
+
+| Question | What we do | Why it is safe |
+|---|---|---|
+| Basis | Contract for the profile, explicit consent for the list of books, legitimate interest for security | A contract cannot carry sensitive data (GDPR Art. 9), consent can; nothing is used for statistics of ours |
+| Titles | A switch, off at first. While it is off the server gets a random number for a book, never the title or the fingerprint of the file | The Court reads Art. 9 broadly ([C-21/23](https://dpcuria.eu/case?reference=C-21%2F23)); whoever has the same file could find the title from its fingerprint |
+| Age | 16 for signing in, asked as a year of birth that is not kept; 13 for the app | 16 is the highest limit of any EU country (Art. 8) |
+| Trial | Up to 20 adults whom the owner knows, invited one by one | The household exemption does not cover the test of a public product |
+| Countries | Sign-in opens in the EU and EEA first | The UK wants a representative there; several US states want an age signal from the store |
+| Unused | A profile goes after 730 days, `UNUSED_PROFILE_DAYS` | A period in numbers, not "as long as necessary" |
+| Paid Pro | Not sold before the seller has an address that may be public, and an accountant has answered | The address of the seller is owed in every case ([C-649/17](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0649)) |
+
+## Before the first tester signs in
+
+- [ ] The switch for the list of books, and random numbers for books
+- [ ] The question about the year of birth
+- [ ] "My data" and "Delete my profile" in the app, tried by the owner; a page on the web that deletes too
+- [ ] "Delete my reading history" reaches the server
+- [ ] The privacy page in both languages, and short terms
+- [ ] The processing terms of Cloudflare saved with their date; database in the EU and logs off, looked at after the deployment
+- [ ] The assessment below, dated by the owner
+
+## Impact assessment (GDPR Art. 35)
+
+- **What:** an optional profile in a reading app, for up to 20 adults now and readers from 16 later.
+- **Kept:** times of reading with a random number for the book, rewards, daily goal, the hedgehog. With consent: titles, authors, series, language, fingerprint. Never: files, covers, text, notes, name, e-mail.
+- **Needed for:** the same reading and the same hedgehog on several devices. The app works fully without it.
+- **Where:** Cloudflare, database in the EU, logs off. A request can be handled elsewhere, under the standard clauses.
+
+| Risk | What stands against it | What is left (likely / harm) |
+|---|---|---|
+| The list of books tells of beliefs, health or sexuality | Off at first, a consent of its own, no other use | low / medium |
+| Times and time zone show habits | No name and no internet address beside them | low / low |
+| The database leaks | Scrambled accounts and sessions, no names | low / medium |
+| `ACCOUNT_KEY` leaks or is lost | A secret of the Worker, one copy that is not online | low / medium |
+| A child signs in | 16, a neutral question, deletion on request | medium / low |
+| A database that is set back brings a deleted profile back | `deleted_reader`, 30 days | low / low |
+
+**Result:** no high risk is left. Looked at again before opening to everybody, before Pro, before another country, and once a year.
+
+## When something goes wrong
+
+Data of readers that somebody else has seen, lost or changed: stop the Worker, write down what happened and when, and tell the
+[Bulgarian commission](https://www.cpdp.bg/en/) within 72 hours of knowing it. Readers are told in the app: we have no address of theirs.
