@@ -35,6 +35,7 @@ const RecordingFlights = lazy(() =>
 export function BookFlights({ mood, level, ...figure }: FlightsProps): ReactNode {
   useEffect(() => {
     // Without a connection nothing is lost: the door of the room asks for them itself.
+    if (!navigator.onLine) return;
     import("../entering/burrow-ahead.ts").then(
       (file) => {
         file.fetchBurrow();

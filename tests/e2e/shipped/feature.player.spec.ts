@@ -37,6 +37,7 @@ test("an audiobook of two files is heard, and goes on the next day at its second
   );
   await pick(page, chapters);
   await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
+  await playerOf(page).getByRole("button", { name: "Play" }).click();
   await playerOf(page).getByRole("button", { name: "Next chapter" }).click();
   await playerOf(page).getByRole("button", { name: "Forward 30 seconds" }).click();
   await expect.poll(() => placeOf(page)).toBeGreaterThan(31);
@@ -49,6 +50,7 @@ test("an audiobook of two files is heard, and goes on the next day at its second
   await shelfOf(next).getByRole("button", { name: "The Sea", exact: true }).click();
   await expect(playerOf(next)).toContainText("Home");
   await expect.poll(() => placeOf(next)).toBeGreaterThanOrEqual(30);
+  await playerOf(next).getByRole("button", { name: "Play" }).click();
   await expect.poll(() => placeOf(next)).toBeGreaterThan(32);
   await tomorrow.close();
 });
