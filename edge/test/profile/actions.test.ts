@@ -124,6 +124,16 @@ describe("two phones of one reader", () => {
     expect(await tablet.readAll()).toEqual([]);
   });
 
+  it("give the server no word of a book, even when an app sends it", async () => {
+    const server = startTestServer();
+    const around = { before: "It was a dark", after: "and stormy night" };
+    const place = { chapter: 2, charactersBefore: 9, countingRule: 1, around, progress: 0.5 };
+    await phoneOf("ana", server).exchange(0, [session({ from: place, to: place })]);
+    const stored = JSON.stringify(server.database.run("SELECT record FROM profile_record"));
+    expect(stored).not.toMatch(/dark|stormy/);
+    expect(stored).toContain("charactersBefore");
+  });
+
   it("get a long list in parts, in the order in which it grew", async () => {
     const server = startTestServer();
     const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];

@@ -103,7 +103,7 @@ One line per name; a name used in several layers has one line that covers them a
 | stage | `engine.stage` | plays the hedgehog animation. In the plan, "stage 0" is the skeleton built before wave 1 |
 | stats | `feature.stats` | the month that opens first and folds into the home screen; year and total |
 | storage | `platform.storage` | records and small settings in IndexedDB, book files in OPFS (DECISIONS, 2026-12-23, wave 1, answer 1) |
-| sync | `core.sync`, `feature.sync` | core merges change logs from several devices without losing anything; the feature keeps places, highlights and notes on every device |
+| sync | `core.sync`, `feature.sync` | core joins what two devices, or a device and a backup, have of one reader without losing anything; the feature keeps places, highlights and notes on every device |
 | system | `platform.system` | haptics, sounds, the local reminder, widget data |
 | text | `core.text` | sentences with their abbreviations and dialogue dashes, the number of characters and words, hyphenation points, Cyrillic charset detection |
 | voice | `platform.voice` | the phone's own voices |

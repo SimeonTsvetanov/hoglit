@@ -17,6 +17,7 @@ export const featureBackup = defineModule({
     "core.notes",
     "core.rewards",
     "core.sessions",
+    "core.sync",
     "engine.backup",
     "platform.files",
     "platform.storage",

@@ -1,38 +1,12 @@
 // What of a reader the server keeps: the kinds, and nothing that is not on this list. Places, highlights and notes join it
 // with Pro (docs/DECISIONS.md, P12). A book file, a cover or a key to an AI has no kind here, so none can be sent.
-import {
-  COMPANION_NAME,
-  DAILY_GOAL,
-  EARLIER_GROWTH,
-  OPENED_FINDS,
-  OUTFIT,
-  ROOM_THING,
-} from "@app/core/companion";
-import type { FactKind, RecordKind } from "@app/core/contracts";
-import { BOOK, EDITION } from "@app/core/library";
-import { REWARD } from "@app/core/rewards";
-import { FACT, SESSION } from "@app/core/sessions";
+import { SESSION } from "@app/core/sessions";
+import { JOIN_RULES } from "@app/core/sync";
 
 const DAY = 24 * 60 * 60 * 1000;
 const SECONDS_IN_A_DAY = 24 * 60 * 60;
 
-type AnyKind = RecordKind<unknown> | FactKind<unknown>;
-
-const KEPT_KINDS: ReadonlyMap<string, AnyKind> = new Map(
-  [
-    SESSION,
-    FACT,
-    EARLIER_GROWTH,
-    BOOK,
-    EDITION,
-    REWARD,
-    OPENED_FINDS,
-    OUTFIT,
-    ROOM_THING,
-    COMPANION_NAME,
-    DAILY_GOAL,
-  ].map((kind: AnyKind) => [kind.name, kind]),
-);
+const RULES = new Map(JOIN_RULES.map((rule) => [rule.kind.name, rule]));
 
 /** A record on its way to the server, or the word that it is gone. */
 export interface SentRecord {
@@ -53,7 +27,7 @@ export interface SentRecord {
  * @param now - Milliseconds since 1970.
  */
 export function isKept({ kind: name, id, record }: SentRecord, now: number): boolean {
-  const kind = KEPT_KINDS.get(name);
+  const kind = RULES.get(name)?.kind;
   if (kind === undefined) return false;
   if (record === null) return true;
   const checked = kind.check(record);
@@ -62,6 +36,16 @@ export function isKept({ kind: name, id, record }: SentRecord, now: number): boo
   if (name !== SESSION.name) return true;
   const session = SESSION.check(record);
   return session.ok && isPossible(session.value, now);
+}
+
+/**
+ * Takes out what the server never keeps, such as the words of a book. An app does it before it sends. An older or a changed app may
+ * not, and the promise is ours.
+ */
+export function withoutTheRest({ kind: name, record }: SentRecord): unknown {
+  const rule = RULES.get(name);
+  const checked = rule?.kind.check(record);
+  return checked?.ok === true && rule?.strip ? rule.strip(checked.value) : record;
 }
 
 function idOf(record: unknown): unknown {

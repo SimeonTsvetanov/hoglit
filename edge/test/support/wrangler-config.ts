@@ -8,7 +8,11 @@ const PATH = fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url));
 const wranglerConfig = z.looseObject({
   name: z.string(),
   main: z.string(),
-  vars: z.object({ ALLOWED_ORIGINS: z.string(), GOOGLE_CLIENT_ID: z.string() }),
+  vars: z.object({
+    ALLOWED_ORIGINS: z.string(),
+    GOOGLE_CLIENT_ID: z.string(),
+    MOST_READERS: z.string(),
+  }),
   d1_databases: z.tuple([
     z.looseObject({ binding: z.string(), migrations_dir: z.string(), jurisdiction: z.string() }),
   ]),

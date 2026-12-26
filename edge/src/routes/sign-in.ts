@@ -5,6 +5,7 @@ import { signInSettings } from "../environment.ts";
 import { scrambledWith } from "../signing-in/bytes.ts";
 import type { KeySource } from "../signing-in/google-keys.ts";
 import { googleAccountOf } from "../signing-in/google-proof.ts";
+import { admitReader } from "../signing-in/readers.ts";
 import { beginSession } from "../signing-in/sessions.ts";
 
 const body = z.object({
@@ -34,11 +35,15 @@ export function createSignInAction({ keysOfGoogle, now }: SignInTools): ServerAc
     path: "/v1/sign-in",
     body,
     answer: async ({ body: { proof, secret }, environment }) => {
-      const { clientId, accountKey } = signInSettings(environment);
+      const { clientId, accountKey, mostReaders } = signInSettings(environment);
       const number = await googleAccountOf({ proof, secret }, { clientId, keysOfGoogle });
       if (number === undefined) return { ok: false, code: "PROOF_REFUSED" };
       const reader = { account: await scrambledWith(accountKey, `google:${number}`) };
-      const session = await beginSession(reader, { database: environment.DATABASE, now: now() });
+      const tools = { database: environment.DATABASE, now: now() };
+      if (!(await admitReader(reader, { ...tools, mostReaders }))) {
+        return { ok: false, code: "NOT_OPEN_YET" };
+      }
+      const session = await beginSession(reader, tools);
       return { ok: true, json: JSON.stringify({ session }) };
     },
   });

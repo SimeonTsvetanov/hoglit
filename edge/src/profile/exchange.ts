@@ -7,7 +7,7 @@
 import * as z from "zod/mini";
 import type { Database } from "../database.ts";
 import type { Reader } from "../sign-in.ts";
-import { isKept, type SentRecord } from "./kept-kinds.ts";
+import { isKept, type SentRecord, withoutTheRest } from "./kept-kinds.ts";
 import type { RecordKey } from "./records.ts";
 
 /** How many records go into one answer. The phone asks again until it has all. */
@@ -56,9 +56,7 @@ export async function exchange(
 ): Promise<Exchanged | undefined> {
   const isGood = (one: SentRecord): boolean => isKept(one, now);
   const sent = JSON.stringify(
-    records
-      .filter(isGood)
-      .map(({ kind, id, record }) => ({ kind, id, record: JSON.stringify(record) })),
+    records.filter(isGood).map((one) => ({ ...one, record: JSON.stringify(withoutTheRest(one)) })),
   );
   if (await isFull(database, reader)) return undefined;
   const { account } = reader;

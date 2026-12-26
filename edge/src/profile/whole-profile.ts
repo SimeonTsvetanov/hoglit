@@ -44,5 +44,6 @@ export async function deleteProfile(database: Database, { account }: Reader): Pr
     database.prepare("DELETE FROM profile_record WHERE account = ?1").bind(account),
     database.prepare("DELETE FROM profile_sent WHERE account = ?1").bind(account),
     database.prepare("DELETE FROM session WHERE account = ?1").bind(account),
+    database.prepare("DELETE FROM reader WHERE account = ?1").bind(account),
   ]);
 }

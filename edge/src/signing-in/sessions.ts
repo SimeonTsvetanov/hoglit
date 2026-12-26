@@ -56,6 +56,10 @@ export async function readerOfSession(
       .prepare("UPDATE session SET last_day = ?2 WHERE scrambled = ?1")
       .bind(id, lastDay)
       .run();
+    await database
+      .prepare("UPDATE reader SET last_used_day = ?2 WHERE account = ?1")
+      .bind(row.account, dayOf(now))
+      .run();
   }
   return { account: row.account };
 }

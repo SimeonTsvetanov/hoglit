@@ -29,6 +29,10 @@ export const SERVER_ERRORS = {
     status: 403,
     message: "The proof of who signs in is not good. Ask for a new one and send it at once.",
   },
+  NOT_OPEN_YET: {
+    status: 403,
+    message: "All places are taken: MOST_READERS in edge/wrangler.jsonc says how many there are.",
+  },
   ADDRESS_UNKNOWN: {
     status: 404,
     message:

@@ -18,6 +18,8 @@
   "vars": {
     "ALLOWED_ORIGINS": "https://app.hoglit.com",
     "GOOGLE_CLIENT_ID": "1070955369012-mdgbqbnistau4bnd7vmhibrj3mejtv6f.apps.googleusercontent.com",
+    // One place, for the owner: before others sign in, a lawyer looks at it (docs/DECISIONS.md, R9). `all` opens it.
+    "MOST_READERS": "1",
   },
 
   "d1_databases": [

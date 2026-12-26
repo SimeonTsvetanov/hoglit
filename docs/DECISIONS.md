@@ -2235,3 +2235,15 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   has one return address, `https://app.hoglit.com/signed-in`; its secret is not used and is kept nowhere. The trial for Android
   is `com.hoglit.app.trial` and gets a client of its own; the app from the store will need another, with the key of the store.
   None is marked for AI agents: that mark is for agents that reach a person's data at Google.
+- 2026-12-26 · One rule for each kind joins two devices, and a backup too. · The rules stood in `feature.backup`; the profile needs the
+  same ones, so they moved to `core.sync`, which also says what never leaves the device. (1) **Only one side has changed a record:**
+  the other one takes it as it is, so a book that was taken off the shelf goes everywhere. Both have: they are joined as before.
+  (2) **The server takes the words of a book out itself,** whatever an app sends: a session names its two places, and a
+  place carries up to 200 characters around it. The home page promised that places stay on the device without Pro; the
+  sentence has to name these two before sign-in opens. (3) **A device tells what has changed by a mark** of 53 bits for each record.
+- 2026-12-26 · Sign-in opens to one reader first, the owner. · `MOST_READERS` in `edge/wrangler.jsonc` is 1, and the first who signs in has
+  the place. R9 asks for a lawyer before the server stores anything of readers; `forge:legal-reviewer` looked at it today and
+  found no obstacle to a trial of the owner with the owner's own data. Before `all` stands there, a lawyer answers: contract or
+  consent, and the age (14 in Bulgaria for consent); whether titles of books are a special category; the terms; the impact assessment;
+  whether a paid app has to show a postal address. Google's list of test users does not help: it does not hold for an app that
+  asks for `openid` alone.

@@ -37,7 +37,7 @@ function openWalk(environment: Readonly<Record<string, string>> = {}): Walk {
       signOutAction,
     ],
     signIn: createSessionCheck(now),
-    environment: { GOOGLE_CLIENT_ID: CLIENT_ID, ACCOUNT_KEY, ...environment },
+    environment: { GOOGLE_CLIENT_ID: CLIENT_ID, ACCOUNT_KEY, MOST_READERS: "all", ...environment },
   });
   const post: Walk["post"] = (address, body, headers = { "Content-Type": "application/json" }) =>
     server.ask(address, {
@@ -109,6 +109,31 @@ describe("a reader who signs in", () => {
     await one.signIn("42");
     await other.signIn("42");
     expect(accountIn(one)).not.toBe(accountIn(other));
+  });
+});
+
+describe("while there are few places", () => {
+  const knock = async (walk: Walk, sub: string): Promise<Response> =>
+    walk.post("/v1/sign-in", {
+      with: "google",
+      proof: await google.prove({ sub }),
+      secret: SECRET,
+    });
+
+  it("the first reader gets in on every phone, and the next one leaves no trace", async () => {
+    const walk = openWalk({ MOST_READERS: "1" });
+    await walk.signIn("42");
+    await walk.signIn("42");
+    const answer = await knock(walk, "43");
+    expect(answer.status).toBe(403);
+    expect(await readRefusal(answer)).toMatchObject({ code: "NOT_OPEN_YET" });
+    expect(walk.database.run("SELECT * FROM reader")).toHaveLength(1);
+    expect(sessionsIn(walk)).toHaveLength(2);
+  });
+
+  it("nobody gets in when there is none, or when nobody has said how many there are", async () => {
+    expect((await knock(openWalk({ MOST_READERS: "0" }), "42")).status).toBe(403);
+    expect((await knock(openWalk({ MOST_READERS: "" }), "42")).status).toBe(500);
   });
 });
 

@@ -3,21 +3,9 @@
 // app/test/backup.test.ts asks about every kind that the app can store.
 //
 // All rules keep one promise: nothing that is here is lost, and what the reader has chosen becomes as it was in the backup.
+import { EARLIER_GROWTH } from "@app/core/companion";
+import type { FactKind, RecordKind, Stored } from "@app/core/contracts";
 import {
-  COMPANION_NAME,
-  DAILY_GOAL,
-  EARLIER_GROWTH,
-  EARLIER_GROWTH_ID,
-  type EarlierGrowth,
-  joinGrowth,
-  NO_GROWTH,
-  OPENED_FINDS,
-  OUTFIT,
-  ROOM_THING,
-} from "@app/core/companion";
-import type { Edition, FactKind, RecordKind } from "@app/core/contracts";
-import {
-  BOOK,
   EDITION,
   FILE,
   OWN_FONT,
@@ -29,8 +17,7 @@ import {
 import { PLACE } from "@app/core/locator";
 import { DICTIONARY, SAVED_WORD } from "@app/core/lookup";
 import { NOTE } from "@app/core/notes";
-import { REWARD } from "@app/core/rewards";
-import { FACT, SESSION } from "@app/core/sessions";
+import { JOIN_RULES, type JoinRule, NOTHING_EARLIER } from "@app/core/sync";
 import { type IncomingRecords, incoming } from "@app/platform/storage";
 import { FIRST_RUN, HINT } from "../../shell/layers/index.ts";
 import { LOOK } from "../../shell/look/index.ts";
@@ -71,10 +58,6 @@ const carry = <Fields>(
 const chosen = <Fields>(kind: RecordKind<Fields>): CarriedKind =>
   carry(kind, (_, coming) => coming);
 
-/** What never changes under its id. */
-const lasting = <Fields>(kind: RecordKind<Fields> | FactKind<Fields>): CarriedKind =>
-  carry(kind, (here, coming) => (here === undefined ? coming : undefined));
-
 /** What goes on while it is used, such as the place in a book: the later one. */
 const latest = <Fields>(
   kind: RecordKind<Fields>,
@@ -84,58 +67,37 @@ const latest = <Fields>(
     here !== undefined && timeOf(here) >= timeOf(coming) ? undefined : coming,
   );
 
-/** A book that is on one of the two shelves is on the shelf, and one that was finished stays so. */
-const carryBooks = carry(BOOK, (here, coming) => {
-  if (here === undefined) return coming;
-  return {
-    ...here,
-    isOnShelf: here.isOnShelf || coming.isOnShelf,
-    isFinished: here.isFinished || coming.isFinished,
-    // It comes back to the place that it had on the shelf of the backup.
-    addedAt: !here.isOnShelf && coming.isOnShelf ? coming.addedAt : here.addedAt,
-  };
-});
-
-/** What was found out about an edition, such as its cover, is filled in where it is missing. */
-const carryEditions = carry(EDITION, (here, coming, _kept, there): Edition => {
-  const hasCover = coming.cover !== undefined && there.has(coming.cover.fingerprint);
-  const whole: Edition = { ...coming, cover: hasCover ? coming.cover : undefined };
-  if (here === undefined) return whole;
-  return {
-    ...here,
-    cover: here.cover ?? whole.cover,
-    outline: here.outline ?? whole.outline,
-    recording: here.recording ?? whole.recording,
-  };
-});
-
 /**
- * The growth of deleted histories. A backup from before the deletion brings the sessions back, and they may not count twice.
- * So it is joined anew also when the backup has none: with nothing.
+ * A kind that the profile on the server has too. Both follow one rule, which stands in `core.sync`. A backup never agreed on
+ * anything with this device, so every record here counts as changed.
  */
-const carryGrowth: CarriedKind = {
-  ...carry(EARLIER_GROWTH, () => undefined),
-  bring: (records) => {
-    const nothing = { ...NO_GROWTH, id: EARLIER_GROWTH_ID, version: EARLIER_GROWTH.version };
-    return incoming<EarlierGrowth>({
-      kind: EARLIER_GROWTH,
-      records: [nothing, ...records],
-      choose: (here, coming, { list }) => {
-        const sessions = list(SESSION).records;
-        const joined = joinGrowth({ here: here ?? NO_GROWTH, coming, sessions });
-        // Who never deleted anything needs no record that says so.
-        return here === undefined && joined.days === 0 ? undefined : joined;
-      },
-    });
-  },
-};
-
-/** Of two things in one place only one is seen, so the one that comes to a taken place waits in the chest. */
-const carryRoom = carry(ROOM_THING, (_, coming, { list }) => {
-  const isTaken = list(ROOM_THING).records.some(
-    ({ id, place }) => id !== coming.id && place !== undefined && place === coming.place,
+const carryJoined = ({ kind, join }: JoinRule<object>): CarriedKind =>
+  carry(kind, (here, coming, { list }, there) =>
+    join({
+      here,
+      coming: kind.name === EDITION.name ? withCoverOnly(coming, there) : coming,
+      list,
+      isChanged: () => true,
+    }),
   );
-  return isTaken ? {} : coming;
+
+/** A cover whose picture is not there is no cover. */
+function withCoverOnly(edition: Stored<object>, there: ReadonlySet<string>): Stored<object> {
+  const checked = EDITION.check(edition);
+  if (!checked.ok || checked.value.cover === undefined) return edition;
+  return there.has(checked.value.cover.fingerprint)
+    ? edition
+    : Object.assign({ ...edition }, { cover: undefined });
+}
+
+const JOINED: readonly CarriedKind[] = JOIN_RULES.map((rule) => {
+  const carried = carryJoined(rule);
+  if (rule.kind.name !== EARLIER_GROWTH.name) return carried;
+  // A backup from before a deletion brings the sessions back, so the sum is joined anew also when the backup has none.
+  return {
+    ...carried,
+    bring: (records, there) => carried.bring([NOTHING_EARLIER, ...records], there),
+  };
 });
 
 /** A font keeps every file that either of the two has, as long as its bytes are there. */
@@ -156,26 +118,16 @@ const carryFonts = carry(OWN_FONT, (here, coming, _kept, there) => {
  * Every kind that goes into a backup, in the order in which they come in: a rule that looks at another kind stands behind it.
  */
 export const CARRIED_KINDS: readonly CarriedKind[] = [
-  lasting(SESSION),
-  lasting(FACT),
-  carryGrowth,
-  carryBooks,
-  carryEditions,
+  ...JOINED,
   carry(FILE, (here, coming, _kept, there) =>
     here === undefined && there.has(coming.id) ? coming : undefined,
   ),
   latest(PLACE, ({ movedAt }) => movedAt),
   latest(NOTE, ({ changedAt }) => changedAt),
-  lasting(SAVED_WORD),
+  carry(SAVED_WORD, (here, coming) => (here === undefined ? coming : undefined)),
   carry(DICTIONARY, (here, coming, _kept, there) =>
     here === undefined && there.has(coming.id) ? coming : undefined,
   ),
-  carry(REWARD, (here, coming) => ({ isSeen: coming.isSeen || here?.isSeen === true })),
-  carry(OPENED_FINDS, (here, coming) => ({ count: Math.max(coming.count, here?.count ?? 0) })),
-  carry(OUTFIT, (here, coming) => ({ ...coming, seen: Math.max(coming.seen, here?.seen ?? 0) })),
-  carryRoom,
-  chosen(COMPANION_NAME),
-  chosen(DAILY_GOAL),
   chosen(READING_SETTINGS),
   chosen(PLAYBACK_SPEED),
   chosen(READING_VOICE),

@@ -20,6 +20,7 @@
     "./pagebreak": "./src/pagebreak/index.ts",
     "./rewards": "./src/rewards/index.ts",
     "./sessions": "./src/sessions/index.ts",
+    "./sync": "./src/sync/index.ts",
     "./text": "./src/text/index.ts"
   },
   "dependencies": {

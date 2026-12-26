@@ -15,6 +15,8 @@ export interface Environment {
   readonly ALLOWED_ORIGINS?: string;
   /** The number under which Google knows our app. Public. Missing until sign-in is switched on. */
   readonly GOOGLE_CLIENT_ID?: string;
+  /** How many readers may have a profile, or `all`. Whoever signs in first gets a place. */
+  readonly MOST_READERS?: string;
   /**
    * The key that scrambles account numbers. A secret of the Worker, never in the repository or the database.
    *
@@ -53,10 +55,15 @@ export function allowedOrigins(text: string | undefined): readonly string[] {
 /** The shortest key that is accepted: 32 random bytes in base64url have 43 letters. */
 const SHORTEST_ACCOUNT_KEY = 43;
 
+/** More readers than there are people. SQLite knows no `Infinity`. */
+const MOST_EVER = 100_000_000_000;
+
 /** What sign-in needs from the environment. */
 export interface SignInSettings {
   readonly clientId: string;
   readonly accountKey: string;
+  /** How many may have a profile. */
+  readonly mostReaders: number;
 }
 
 /**
@@ -68,6 +75,7 @@ export interface SignInSettings {
 export function signInSettings({
   GOOGLE_CLIENT_ID: clientId = "",
   ACCOUNT_KEY: accountKey = "",
+  MOST_READERS: most = "",
 }: Environment): SignInSettings {
   if (!clientId.endsWith(".apps.googleusercontent.com")) {
     throw new Error("GOOGLE_CLIENT_ID is not the number of an app at Google.");
@@ -75,5 +83,8 @@ export function signInSettings({
   if (accountKey.length < SHORTEST_ACCOUNT_KEY) {
     throw new Error("ACCOUNT_KEY is missing or shorter than 32 random bytes in base64url.");
   }
-  return { clientId, accountKey };
+  if (most !== "all" && !/^\d{1,6}$/.test(most)) {
+    throw new Error("MOST_READERS is neither a number nor `all`.");
+  }
+  return { clientId, accountKey, mostReaders: most === "all" ? MOST_EVER : Number(most) };
 }
