@@ -1363,7 +1363,7 @@ find app/src -name '*-en.json' | sed 'p;s/en\.json$/eo.json/' | xargs -n 2 cp
 
 The files of the second line hold the names of rewards, clothes and finds, which load later than the rest.
 
-**Step 4.** Their line in every `words.ts`, beside the names that load later, and in the three manifests that have texts but no
+**Step 4.** Their line in every `words.ts`, beside the names that load later, and in the manifests that have texts but no
 screen.
 
 ```diff
@@ -1416,6 +1416,24 @@ screen.
 
 ```diff
 +++ packages/platform/src/files/module.ts
+     bg: () => import("./words/bg.json"),
++    eo: () => import("./words/eo.json"),
+```
+
+```diff
++++ packages/platform/src/identity/module.ts
+     bg: () => import("./words/bg.json"),
++    eo: () => import("./words/eo.json"),
+```
+
+```diff
++++ packages/platform/src/net/module.ts
+     bg: () => import("./words/bg.json"),
++    eo: () => import("./words/eo.json"),
+```
+
+```diff
++++ packages/platform/src/profile/module.ts
      bg: () => import("./words/bg.json"),
 +    eo: () => import("./words/eo.json"),
 ```
