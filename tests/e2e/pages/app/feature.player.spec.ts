@@ -142,7 +142,7 @@ test("a Play of the headphones while it plays does not go back", async ({ page }
   await expect.poll(() => placeOf(page)).toBeGreaterThan(40);
 });
 
-test("from the start of a recording that is open begins at its start", async ({ page }) => {
+test("from the start of a recording that is open waits at its start", async ({ page }) => {
   const player = await openRecording(page);
   await player.getByRole("button", { name: "Play" }).click();
   await lineOf(page).fill("40");
@@ -150,7 +150,7 @@ test("from the start of a recording that is open begins at its start", async ({ 
   const shelf = shelfOf(page);
   await shelf.getByRole("button", { name: "More" }).press("Enter");
   await page.getByRole("button", { name: "From the start" }).press("Enter");
-  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
   expect(await placeOf(page)).toBeLessThan(5);
 });
 
