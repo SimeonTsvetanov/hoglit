@@ -1,3 +1,5 @@
+import { globSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { contentTypeOf, isPage, isSameType } from "./content-types.ts";
 
@@ -11,8 +13,17 @@ describe("contentTypeOf", () => {
     ["/icon.svg", "image/svg+xml"],
     ["/icons/icon-192.png", "image/png"],
     ["/assets/sofia.woff2", "font/woff2"],
+    ["/dictionaries/english.zip", "application/zip"],
   ])("sends %s as %s", (path, type) => {
     expect(contentTypeOf(path)).toBe(type);
+  });
+
+  // Without this one nobody hears of a new kind of file before the publication stops (2026-12-26, the dictionary of 0.20).
+  it("knows every file that lies beside the app", () => {
+    const folder = fileURLToPath(new URL("../../app/public", import.meta.url));
+    const files = globSync("**/*.*", { cwd: folder });
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) expect(() => contentTypeOf(`/${file}`)).not.toThrow();
   });
 
   it.each(["/assets/engine.wasm", "/LICENSE"])("stops at %s and names it", (path) => {
