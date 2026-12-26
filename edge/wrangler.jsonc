@@ -22,6 +22,9 @@
     "MOST_READERS": "20",
   },
 
+  // Once a day, in the night of Europe: what nobody needs any more is deleted (src/profile/forget-old.ts).
+  "triggers": { "crons": ["17 2 * * *"] },
+
   "d1_databases": [
     {
       "binding": "DATABASE",

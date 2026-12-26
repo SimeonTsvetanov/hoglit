@@ -5,6 +5,7 @@ import worker from "../src/worker.ts";
 import { sampleOf } from "./support/route-bench.ts";
 import { openTestDatabase } from "./support/sqlite-database.ts";
 import { createTestEnvironment, readRefusal, signedInAs } from "./support/test-server.ts";
+import { WRANGLER_CONFIG } from "./support/wrangler-config.ts";
 
 describe("the shipped Worker", () => {
   it.each([
@@ -24,5 +25,13 @@ describe("the shipped Worker", () => {
       expect(answer.headers.get("WWW-Authenticate")).toBe("Bearer");
       expect(await readRefusal(answer)).toMatchObject({ code: "SIGN_IN_REQUIRED" });
     }
+  });
+
+  it("forgets what is old when Cloudflare starts it, and the configuration names a time for that", async () => {
+    const database = openTestDatabase();
+    database.run("INSERT INTO deleted_reader VALUES ('ana', 1)");
+    await worker.scheduled(undefined, createTestEnvironment({ DATABASE: database }));
+    expect(database.run("SELECT * FROM deleted_reader")).toEqual([]);
+    expect(WRANGLER_CONFIG.triggers.crons).toHaveLength(1);
   });
 });

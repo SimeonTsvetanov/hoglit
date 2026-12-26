@@ -10,7 +10,9 @@ up with each other. It joins nothing: a phone does that, by the rules of the app
 - `findRecord(database, reader, key)`: a reader's own record as the JSON text that was stored, or `undefined`.
 - `exchange`: takes what is new on a phone and gives what came after the last change it has seen. `Exchange`, `Exchanged`,
   `SentRecord`: what goes there and back. `RECORDS_IN_ANSWER`, `MOST_BYTES_SENT`: its limits.
-- `readPart` and `ProfilePart`: everything we hold, part by part, for "My data". `deleteProfile`: all of it gone.
+- `readPart`, `ProfilePart` and `AboutProfile`: everything we hold, part by part, for "My data". `deleteProfile`: all of it gone.
+- `forgetOld`: once a day, what nobody has used or needed for its times: `UNUSED_PROFILE_DAYS`, `DELETED_MARK_DAYS`,
+  `DELETED_READER_DAYS`.
 - `RecordKey`: the kind and the id of a record. `edgeProfile`: the manifest.
 
 ## Hears and sends
@@ -18,7 +20,7 @@ Nothing: the event bus does not reach the server.
 
 ## Data it owns
 The tables `profile_record` (account, kind, id, the record, the number of its last change; `null` for one that was deleted)
-and `profile_sent`, in `edge/migrations/`. Only the kinds in `kept-kinds.ts` get in. Never a real name, an email, a
+`profile_sent` and `deleted_reader` (read there what to do before the database is set back), in `edge/migrations/`. Only the kinds in `kept-kinds.ts` get in. Never a real name, an email, a
 password or a book file (P12).
 
 ## Switches

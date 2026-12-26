@@ -21,8 +21,8 @@ export interface SentRecord {
  * Says whether the server keeps a record that an app has sent.
  *
  * @remarks
- * A record of a newer app is kept unread, as the phone does it: the server may be older than the app for some minutes. What
- * comes back to a phone is checked there once more.
+ * A record of a newer app is refused, although a phone would keep it: nobody could say what is in it, and the privacy page
+ * does. So the server is published before the app. What comes back to a phone is checked there once more.
  *
  * @param now - Milliseconds since 1970.
  */
@@ -31,8 +31,7 @@ export function isKept({ kind: name, id, record }: SentRecord, now: number): boo
   if (kind === undefined) return false;
   if (record === null) return true;
   const checked = kind.check(record);
-  if (!checked.ok) return checked.error.code === "RECORD_NEWER" && idOf(record) === id;
-  if (idOf(record) !== id) return false;
+  if (!checked.ok || idOf(record) !== id) return false;
   if (name !== SESSION.name) return true;
   const session = SESSION.check(record);
   return session.ok && isPossible(session.value, now);

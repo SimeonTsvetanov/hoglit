@@ -16,6 +16,8 @@ export const RECORDS_IN_ANSWER = 500;
 /** All that one reader may send, in letters of JSON. All records of a busy year were measured at less than 1 MB. */
 export const MOST_BYTES_SENT = 50 * 1024 * 1024;
 
+const DAY = 24 * 60 * 60 * 1000;
+
 /** What a phone says. */
 export interface Exchange {
   /** The number of the last change that this phone has seen; 0 when it has seen none. */
@@ -31,7 +33,7 @@ export interface Exchanged {
   readonly upTo: number;
   /** There is more: ask again at once. */
   readonly hasMore: boolean;
-  /** What the server will never take, such as a day in the future. The phone keeps it and need not send it again. */
+  /** What the server does not take, such as a day in the future. The phone keeps it, and may offer it again after an update. */
   readonly refused: readonly RecordKey[];
 }
 
@@ -66,7 +68,7 @@ export async function exchange(
         "SELECT kind, id, record, change FROM profile_record WHERE account = ?1 AND change > ?2 ORDER BY change LIMIT ?3",
       )
       .bind(account, since, RECORDS_IN_ANSWER + 1),
-    database.prepare(TAKE).bind(account, sent, since),
+    database.prepare(TAKE).bind(account, sent, since, Math.floor(now / DAY)),
     database.prepare(COUNT_BYTES).bind(account, records.length === 0 ? 0 : sent.length),
     database
       .prepare("SELECT coalesce(max(change), 0) AS last FROM profile_record WHERE account = ?1")
@@ -95,11 +97,12 @@ export async function exchange(
  * seen it yet.
  */
 const TAKE = `
-  INSERT INTO profile_record (account, kind, id, record, change)
+  INSERT INTO profile_record (account, kind, id, record, change, deleted_day)
   SELECT ?1, value ->> 'kind', value ->> 'id', value ->> 'record',
-    key + 1 + (SELECT coalesce(max(change), 0) FROM profile_record WHERE account = ?1)
+    key + 1 + (SELECT coalesce(max(change), 0) FROM profile_record WHERE account = ?1),
+    CASE WHEN value ->> 'record' = 'null' THEN ?4 END
   FROM json_each(?2) WHERE true
-  ON CONFLICT (account, kind, id) DO UPDATE SET record = excluded.record, change = excluded.change
+  ON CONFLICT (account, kind, id) DO UPDATE SET record = excluded.record, change = excluded.change, deleted_day = excluded.deleted_day
   WHERE profile_record.change <= ?3`;
 
 const COUNT_BYTES = `

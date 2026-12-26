@@ -36,12 +36,14 @@ export const readProfileAction = defineReaderAction({
   }),
 });
 
-/** `POST /v1/profile/delete`: deletes all of it and signs every phone out. The word keeps a slip from doing it. */
-export const deleteProfileAction = defineReaderAction({
-  path: "/v1/profile/delete",
-  body: z.object({ confirm: z.literal("delete my profile", 'confirm is "delete my profile"') }),
-  answer: async ({ reader, environment: { DATABASE: database } }) => {
-    await deleteProfile(database, reader);
-    return { ok: true, json: "{}" };
-  },
-});
+/** Makes `POST /v1/profile/delete`: deletes all of it and signs every phone out. The word keeps a slip from doing it. */
+export function createDeleteAction(now: () => number): ServerAction {
+  return defineReaderAction({
+    path: "/v1/profile/delete",
+    body: z.object({ confirm: z.literal("delete my profile", 'confirm is "delete my profile"') }),
+    answer: async ({ reader, environment: { DATABASE: database } }) => {
+      await deleteProfile(database, reader, now());
+      return { ok: true, json: "{}" };
+    },
+  });
+}

@@ -8,7 +8,7 @@
 import type { ServerAction } from "../action.ts";
 import type { ServerRoute } from "../route.ts";
 import { createGoogleKeys } from "../signing-in/google-keys.ts";
-import { createExchangeAction, deleteProfileAction, readProfileAction } from "./profile-actions.ts";
+import { createDeleteAction, createExchangeAction, readProfileAction } from "./profile-actions.ts";
 import { profileRecordRoute } from "./profile-record.ts";
 import { createSignInAction } from "./sign-in.ts";
 import { signOutAction } from "./sign-out.ts";
@@ -25,5 +25,5 @@ export const ACTIONS: readonly ServerAction[] = [
   signOutAction,
   createExchangeAction(now),
   readProfileAction,
-  deleteProfileAction,
+  createDeleteAction(now),
 ];

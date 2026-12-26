@@ -121,7 +121,14 @@ describe("two phones of one reader", () => {
     const gone = { kind: SESSION.name, id: "s1", record: null };
     await poco.exchange(upTo, [gone]);
     expect((await tablet.exchange(0)).records).toEqual([gone]);
-    expect(await tablet.readAll()).toEqual([]);
+    expect(await tablet.readAll()).toEqual([gone]); // "My data" does not hide the mark that is left
+    expect(server.database.run("SELECT deleted_day FROM profile_record")).toEqual([
+      { deleted_day: Math.floor(Date.now() / (24 * HOUR)) },
+    ]);
+    await tablet.exchange(upTo + 1, [session()]);
+    expect(server.database.run("SELECT deleted_day FROM profile_record")).toEqual([
+      { deleted_day: null },
+    ]);
   });
 
   it("give the server no word of a book, even when an app sends it", async () => {
@@ -148,6 +155,32 @@ describe("two phones of one reader", () => {
     expect(second.hasMore).toBe(false);
     expect([...first.records, ...second.records]).toEqual([...rewards, named("Quill")]);
     expect(await tablet.readAll()).toHaveLength(rewards.length + 1);
+  });
+});
+
+describe("a reader who asks for everything or for nothing more", () => {
+  it("sees with the first part what is held beside the records", async () => {
+    const server = startTestServer();
+    const ana = phoneOf("ana", server);
+    await ana.exchange(0, [named("Бодли")]);
+    server.database.run("INSERT INTO reader VALUES ('ana', 21000)");
+    server.database.run("INSERT INTO session VALUES ('s', 'ana', 21180), ('t', 'boris', 21190)");
+    const first = (await (await ana.post("/v1/profile/read", { from: 0 })).json()) as ProfilePart; // because the test compares it
+    expect(first.about).toMatchObject({ lastUsedDay: 21_000, signedInUntil: [21_180] });
+    expect(first.about?.bytesSent).toBeGreaterThan(0);
+    expect(await (await ana.post("/v1/profile/read", { from: 1 })).json()).toEqual({ records: [] });
+  });
+
+  it("leaves nothing but the scrambled number, for the weeks in which an older database could come back", async () => {
+    const server = startTestServer();
+    const ana = phoneOf("ana", server);
+    await ana.exchange(0, [named("Бодли")]);
+    server.database.run("INSERT INTO reader VALUES ('ana', 21000)");
+    await ana.post("/v1/profile/delete", { confirm: "delete my profile" });
+    for (const table of ["profile_record", "profile_sent", "session", "reader"]) {
+      expect(server.database.run(`SELECT * FROM ${table}`)).toEqual([]);
+    }
+    expect(server.database.run("SELECT account FROM deleted_reader")).toEqual([{ account: "ana" }]);
   });
 });
 
@@ -202,14 +235,16 @@ describe("a record that the server does not keep", () => {
   });
 });
 
-it("keeps a record of a newer app, with everything it does not know", async () => {
+it("refuses a record of a newer app, because it cannot say what is in it", async () => {
   const ana = phoneOf("ana", startTestServer());
   const newer = {
     ...named("Бодли"),
     record: { id: COMPANION_NAME_ID, version: COMPANION_NAME.version + 1, names: ["a"] },
   };
-  await ana.exchange(0, [newer]);
-  expect(await ana.readAll()).toEqual([newer]);
+  expect(await ana.exchange(0, [newer])).toMatchObject({
+    refused: [{ kind: newer.kind, id: newer.id }],
+  });
+  expect(await ana.readAll()).toEqual([]);
 });
 
 it("takes nothing more from a reader who has sent more than anybody can read", async () => {

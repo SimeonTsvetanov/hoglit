@@ -13,6 +13,7 @@ const wranglerConfig = z.looseObject({
     GOOGLE_CLIENT_ID: z.string(),
     MOST_READERS: z.string(),
   }),
+  triggers: z.object({ crons: z.array(z.string()) }),
   d1_databases: z.tuple([
     z.looseObject({ binding: z.string(), migrations_dir: z.string(), jurisdiction: z.string() }),
   ]),
