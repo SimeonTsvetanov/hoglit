@@ -36,5 +36,6 @@ function describeQuery(sqlite: DatabaseSync, sql: string, values: readonly Bound
   return {
     bind: (...given) => describeQuery(sqlite, sql, given),
     first: () => Promise.resolve(sqlite.prepare(sql).get(...values) ?? null),
+    run: () => Promise.resolve(sqlite.prepare(sql).run(...values)),
   };
 }

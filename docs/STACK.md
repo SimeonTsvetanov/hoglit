@@ -473,8 +473,10 @@ shipped Worker answered 401, a copy with a test sign-in gave the own record and 
 refused with 413, and the 121st request within a minute with 429. Again on 2026-12-23: a body that never ended got 504
 after 10 seconds.
 
-**Before the first deployment:** the sign-in check in `edge/src/worker.ts`; the address of the server; the database,
-created with the EU setting, which cannot be added later; what is logged and for how long.
+**Before the first deployment:** the address of the server; the database, created with the EU setting, which cannot be
+added later; what is logged and for how long; and the two settings of signing in. `GOOGLE_CLIENT_ID` is the number of the
+app at Google and is public. `ACCOUNT_KEY` is a secret of the Worker: 32 random bytes in base64url, made once, never
+changed, with one copy where Moni keeps passwords. Without them nobody can sign in and the server says 500 there.
 
 ## Copied libraries
 

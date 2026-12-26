@@ -1,10 +1,13 @@
 // The program Cloudflare starts ("main" in wrangler.jsonc), and the one place that chooses how a reader is recognised.
 import { createServer } from "./create-server.ts";
-import { ROUTES } from "./routes/list.ts";
-import { NOBODY_SIGNED_IN } from "./sign-in.ts";
+import { ACTIONS, ROUTES } from "./routes/list.ts";
+import { createSessionCheck } from "./signing-in/session-check.ts";
 
-// TODO(wave 6): the check of a Google or Apple sign-in takes the place of NOBODY_SIGNED_IN.
-const worker = createServer({ signIn: NOBODY_SIGNED_IN, routes: ROUTES });
+const worker = createServer({
+  signIn: createSessionCheck(() => Date.now()),
+  routes: ROUTES,
+  actions: ACTIONS,
+});
 
 // eslint-disable-next-line no-restricted-syntax -- Cloudflare calls the default export of this file and no other name.
 export default worker;

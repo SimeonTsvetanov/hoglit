@@ -13,6 +13,14 @@ export interface Environment {
   readonly RATE_LIMITER: RateLimiter;
   /** The origins whose pages may read the answers, separated by one space. Missing when the configuration is wrong. */
   readonly ALLOWED_ORIGINS?: string;
+  /** The number under which Google knows our app. Public. Missing until sign-in is switched on. */
+  readonly GOOGLE_CLIENT_ID?: string;
+  /**
+   * The key that scrambles account numbers. A secret of the Worker, never in the repository or the database.
+   *
+   * It must never change: with another key every reader would be somebody else and find an empty profile.
+   */
+  readonly ACCOUNT_KEY?: string;
 }
 
 const LOCAL_HOSTS: readonly string[] = ["localhost", "127.0.0.1"];
@@ -40,4 +48,32 @@ export function allowedOrigins(text: string | undefined): readonly string[] {
       `Write exact origins such as https://app.example.com, separated by one space, in edge/wrangler.jsonc or ` +
       `edge/.dev.vars; http:// is accepted for this computer only.`,
   );
+}
+
+/** The shortest key that is accepted: 32 random bytes in base64url have 43 letters. */
+const SHORTEST_ACCOUNT_KEY = 43;
+
+/** What sign-in needs from the environment. */
+export interface SignInSettings {
+  readonly clientId: string;
+  readonly accountKey: string;
+}
+
+/**
+ * Reads what sign-in needs.
+ *
+ * @throws {@link Error} when a part is missing or the key is short. Nobody can sign in then; a short key that is accepted
+ * would be noticed by nobody. The message never holds the key.
+ */
+export function signInSettings({
+  GOOGLE_CLIENT_ID: clientId = "",
+  ACCOUNT_KEY: accountKey = "",
+}: Environment): SignInSettings {
+  if (!clientId.endsWith(".apps.googleusercontent.com")) {
+    throw new Error("GOOGLE_CLIENT_ID is not the number of an app at Google.");
+  }
+  if (accountKey.length < SHORTEST_ACCOUNT_KEY) {
+    throw new Error("ACCOUNT_KEY is missing or shorter than 32 random bytes in base64url.");
+  }
+  return { clientId, accountKey };
 }

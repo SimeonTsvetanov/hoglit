@@ -15,10 +15,19 @@ export const SERVER_ERRORS = {
     status: 400,
     message: "The address has a part of the wrong form. Correct it and send the request again.",
   },
+  BODY_INVALID: {
+    status: 400,
+    message: "What was sent has the wrong form. Correct it and send the request again.",
+  },
   SIGN_IN_REQUIRED: {
     status: 401,
     message: "The request carries no valid sign-in. Sign in and send it again.",
     headers: { "WWW-Authenticate": "Bearer" },
+  },
+  // Does not say what is wrong with the proof: that would help only somebody who tries to make one.
+  PROOF_REFUSED: {
+    status: 403,
+    message: "The proof of who signs in is not good. Ask for a new one and send it at once.",
   },
   ADDRESS_UNKNOWN: {
     status: 404,
@@ -32,12 +41,15 @@ export const SERVER_ERRORS = {
   },
   METHOD_NOT_ALLOWED: {
     status: 405,
-    message: "This address can only be read. Send the request with GET.",
-    headers: { Allow: "GET, HEAD" },
+    message: "This address does not know the method. The header Allow names those it knows.",
   },
   BODY_TOO_LARGE: {
     status: 413,
     message: "The body is larger than the server reads. Send it in smaller parts.",
+  },
+  BODY_NOT_JSON: {
+    status: 415,
+    message: "This address reads JSON. Send it with Content-Type: application/json.",
   },
   RATE_LIMITED: {
     status: 429,

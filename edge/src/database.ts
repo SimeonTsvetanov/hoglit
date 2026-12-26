@@ -26,6 +26,8 @@ export interface Query {
   readonly bind: (...values: BoundValue[]) => Query;
   /** Runs the statement and returns its first row, or `null`. The row comes from outside: check it with a schema. */
   readonly first: () => Promise<unknown>;
+  /** Runs a statement that changes something. What it returns is Cloudflare's report, which nothing here reads. */
+  readonly run: () => Promise<unknown>;
 }
 
 /**

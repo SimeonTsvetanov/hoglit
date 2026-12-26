@@ -1,8 +1,9 @@
 // A server for tests: the real one, with a test sign-in, a real SQLite and a limiter that counts in memory.
+import type { OpenAction } from "../../src/action.ts";
 import { createServer } from "../../src/create-server.ts";
 import type { Environment, RateLimiter } from "../../src/environment.ts";
 import type { ServerRoute } from "../../src/route.ts";
-import { ROUTES } from "../../src/routes/list.ts";
+import { ACTIONS, ROUTES } from "../../src/routes/list.ts";
 import type { ErrorBody } from "../../src/server-errors.ts";
 import type { SignInCheck } from "../../src/sign-in.ts";
 import { openTestDatabase, type TestDatabase } from "./sqlite-database.ts";
@@ -47,6 +48,9 @@ export function createTestEnvironment(
 /** What a test may choose. The rest is as it ships. */
 interface TestServerOptions {
   readonly routes?: readonly ServerRoute[];
+  readonly actions?: readonly OpenAction[];
+  /** How a reader is recognised. Without it the header of the tests is believed. */
+  readonly signIn?: SignInCheck;
   readonly environment?: Partial<Environment>;
 }
 
@@ -57,12 +61,14 @@ export interface TestServer {
   readonly ask: (address: string, init?: RequestInit) => Promise<Response>;
 }
 
-/** Starts a server that believes the test sign-in. */
+/** Starts a server. */
 export function startTestServer({
   routes = ROUTES,
+  actions = ACTIONS,
+  signIn = TEST_SIGN_IN,
   environment,
 }: TestServerOptions = {}): TestServer {
-  const server = createServer({ signIn: TEST_SIGN_IN, routes });
+  const server = createServer({ signIn, routes, actions });
   const database = openTestDatabase();
   const bindings = createTestEnvironment({ DATABASE: database, ...environment });
   return {

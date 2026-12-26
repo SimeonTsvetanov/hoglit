@@ -80,7 +80,7 @@ describe("origins", () => {
     }
   });
 
-  it("answers the browser's question before a request: reading and the sign-in header only", async () => {
+  it("answers the browser's question before a request: the methods and the headers we use only", async () => {
     const { ask } = startProbe();
     const answer = await ask(ADDRESS, {
       method: "OPTIONS",
@@ -88,8 +88,8 @@ describe("origins", () => {
     });
     expect(answer.status).toBe(204);
     expect(answer.headers.get("Access-Control-Allow-Origin")).toBe(APP);
-    expect(answer.headers.get("Access-Control-Allow-Methods")).toBe("GET,HEAD");
-    expect(answer.headers.get("Access-Control-Allow-Headers")).toBe("Authorization");
+    expect(answer.headers.get("Access-Control-Allow-Methods")).toBe("GET,HEAD,POST");
+    expect(answer.headers.get("Access-Control-Allow-Headers")).toBe("Authorization,Content-Type");
   });
 });
 
@@ -239,7 +239,7 @@ describe("a failure of the server itself", () => {
   });
 
   const never = new Promise<never>(() => undefined);
-  const silent: Query = { bind: () => silent, first: () => never };
+  const silent: Query = { bind: () => silent, first: () => never, run: () => never };
   const endlessBody = (): ReadableStream =>
     new ReadableStream({
       start: (stream) => {

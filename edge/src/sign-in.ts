@@ -1,4 +1,5 @@
 // Who is asking. The one question on which it depends whose records a request may see, so it has one small answer.
+import type { Environment } from "./environment.ts";
 
 /** A signed-in reader, as far as the server knows one. */
 export interface Reader {
@@ -16,10 +17,5 @@ export interface Reader {
  */
 export interface SignInCheck {
   /** Returns the reader, or `undefined` when the proof is missing or not valid. */
-  readonly readerOf: (request: Request) => Promise<Reader | undefined>;
+  readonly readerOf: (request: Request, environment: Environment) => Promise<Reader | undefined>;
 }
-
-/** Recognises nobody. The server runs with it until sign-in is built, and refuses every request for a record. */
-export const NOBODY_SIGNED_IN: SignInCheck = {
-  readerOf: () => Promise.resolve(undefined),
-};

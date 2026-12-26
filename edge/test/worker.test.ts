@@ -1,4 +1,4 @@
-// The Worker as it ships: until sign-in is built it recognises nobody, whatever a request claims.
+// The Worker as it ships: it recognises nobody who only claims to be somebody.
 import { describe, expect, it } from "vitest";
 import { ROUTES } from "../src/routes/list.ts";
 import worker from "../src/worker.ts";

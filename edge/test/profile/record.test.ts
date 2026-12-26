@@ -114,7 +114,11 @@ describe("findRecord", () => {
   });
 
   it("fails on a row of the wrong form instead of sending it on", async () => {
-    const strange: Query = { bind: () => strange, first: () => Promise.resolve({ record: 5 }) };
+    const strange: Query = {
+      bind: () => strange,
+      first: () => Promise.resolve({ record: 5 }),
+      run: () => Promise.resolve(),
+    };
     await expect(findRecord({ prepare: () => strange }, reader, key)).rejects.toThrow("record");
   });
 });
