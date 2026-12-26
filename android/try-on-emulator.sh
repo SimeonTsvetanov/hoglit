@@ -53,10 +53,10 @@ sleep 15
 "$ADB" shell settings put global animator_duration_scale 1
 "$ADB" shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
 sleep 3
-for start in 7 8; do # the second one knows the look of the first
-  "$ADB" shell am force-stop com.hoglit.app.trial
-  "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.trial/com.hoglit.app.MainActivity >/dev/null
-    for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do screencap -p /sdcard/hoglit/$start-start-\$picture.png; done"
+for start in 7:trial 8:debug 9:debug; do # the trial for somebody new, the debug build with the shelf that the tests have left
+  "$ADB" shell am force-stop "com.hoglit.app.${start#*:}"
+  "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.${start#*:}/com.hoglit.app.MainActivity >/dev/null
+    for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18; do screencap -p /sdcard/hoglit/${start%:*}-start-\$picture.png; done"
 done
 
 mkdir -p test-results/android

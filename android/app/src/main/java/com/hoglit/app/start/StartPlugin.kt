@@ -68,6 +68,9 @@ class StartPlugin : Plugin() {
     private fun uncover() {
         val view = cover ?: return
         cover = null
+        // The page has the same colour. Were this one to fade, there would be a moment with neither of the two hedgehogs: Android draws
+        // its own on a surface of its own, which is gone sooner than the rest.
+        view.background = null
         val icon = view.iconView
         val wanted = (onPage ?: 0f) * activity.resources.displayMetrics.density
         if (icon != null && icon.width > 0 && wanted > 0) {
