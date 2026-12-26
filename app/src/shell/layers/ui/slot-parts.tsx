@@ -16,3 +16,8 @@ export function SlotParts({ slot }: { readonly slot: PlainSlot }): ReactNode {
     return load && <Part key={of.id} of={of} load={load} />;
   });
 }
+
+/** Tells whether a running module has a part for a slot, for a screen that has to make room for it. */
+export function useHasPart(slot: PlainSlot): boolean {
+  return useRunningModules().some((of) => "slots" in of && of.slots[slot] !== undefined);
+}

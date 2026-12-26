@@ -18,8 +18,6 @@
   "notCopied": "Not copied",
   "share": "Share",
   "remove": "Remove",
-  "removed": "Removed",
-  "undo": "Undo",
   "text": "Your note",
   "text.hint": "What did you think here?",
   "go": "Go to this place",
@@ -35,5 +33,7 @@
   "save.name": "Hoglit notes",
   "saved": "The file with your notes is saved.",
   "count.one": "{count} note",
-  "count.other": "{count} notes"
+  "count.other": "{count} notes",
+  "tabs": "What is shown",
+  "words": "My words"
 }

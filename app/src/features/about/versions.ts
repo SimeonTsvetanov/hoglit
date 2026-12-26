@@ -8,19 +8,19 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-25",
+  day: "2026-12-26",
   news: {
     en: [
-      "The app reads your books aloud, with a voice of your device: “Read aloud”, behind the three dots of an open book.",
-      "The sentence that is read is marked, and the pages turn by themselves. Turn to another page, and the voice goes on there.",
-      "It has its own speed, voice and sleep timer, and the buttons of the lock screen work.",
-      "The hedgehog counts these minutes as listening.",
+      "Hold a word in a book and press “Dictionary”: its meaning is there, also without a connection.",
+      "The English dictionary, with 147,000 words, is fetched once. For any other language add one of your own as a file.",
+      "Every word that is found is kept with its sentence in “My words”, beside your notes. A press leads back to its page.",
+      "The list can be saved as a table, for a program that helps you to learn words.",
     ],
     bg: [
-      "Приложението чете книгите ти на глас, с глас от устройството: „Прочети на глас“ зад трите точки в отворена книга.",
-      "Изречението, което се чете, е отбелязано, а страниците се обръщат сами. Обърни на друга страница и гласът продължава оттам.",
-      "Има своя скорост, глас и таймер за сън, а бутоните на заключения екран работят.",
-      "Таралежът брои тези минути като слушане.",
+      "Задръж дума в книга и натисни „Речник“: значението ѝ е там, и без интернет.",
+      "Английският речник със 147 000 думи се взема веднъж. За всеки друг език добави свой речник като файл.",
+      "Всяка намерена дума се пази с изречението си в „Моите думи“, до бележките. С едно натискане се връщаш на страницата ѝ.",
+      "Списъкът може да се запази като таблица за програма, с която се учат думи.",
     ],
   },
 };
@@ -28,6 +28,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.19",
+    day: "2026-12-25",
+    news: {
+      en: [
+        "The app reads your books aloud, with a voice of your device: “Read aloud”, behind the three dots of an open book.",
+        "The sentence that is read is marked, and the pages turn by themselves. Turn to another page, and the voice goes on there.",
+        "It has its own speed, voice and sleep timer, and the buttons of the lock screen work.",
+        "The hedgehog counts these minutes as listening.",
+      ],
+      bg: [
+        "Приложението чете книгите ти на глас, с глас от устройството: „Прочети на глас“ зад трите точки в отворена книга.",
+        "Изречението, което се чете, е отбелязано, а страниците се обръщат сами. Обърни на друга страница и гласът продължава оттам.",
+        "Има своя скорост, глас и таймер за сън, а бутоните на заключения екран работят.",
+        "Таралежът брои тези минути като слушане.",
+      ],
+    },
+  },
   {
     number: "0.18",
     day: "2026-12-25",

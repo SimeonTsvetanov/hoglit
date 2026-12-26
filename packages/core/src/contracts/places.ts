@@ -10,6 +10,7 @@ export const SETTINGS_PLACES = [
   "goal",
   "numbers",
   "reading",
+  "dictionaries",
   "e-ink",
   "language",
   "install",

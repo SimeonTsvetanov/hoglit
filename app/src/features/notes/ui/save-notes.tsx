@@ -4,7 +4,8 @@ import { type ReactNode, useState } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
 import { Button } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
-import type { KnownBooks, NotesGroup } from "../noted-books.ts";
+import type { KnownBooks } from "../../../shell/reading/index.ts";
+import type { NotesGroup } from "../noted-books.ts";
 import { saveNotes } from "../save-notes.ts";
 import { notesWords } from "../words.ts";
 

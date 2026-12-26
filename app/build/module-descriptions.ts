@@ -1,5 +1,6 @@
-// Leaves the sentence `what` of every manifest out of the build. People, the map of the modules and the checks read it in the
-// source; the running app never does, and with 36 modules it is 1.5 KB of the first screen.
+// Leaves out of the build what a manifest says for people: the sentence `what`, what a reader notices without the module, and where
+// its public words stand. The map of the modules, the checks and the site read them in the source; the running app never does, and
+// with 40 modules they are 4 KB of the first screen.
 import type { Plugin } from "vite";
 
 /**
@@ -7,6 +8,12 @@ import type { Plugin } from "vite";
  * quotes when the text has double ones.
  */
 const DESCRIPTION = /^ {2}what:\s*(["'])(?:\\.|(?!\1)[^\\\n])*\1,$/gm;
+
+/** The text after `readerNotices:`. The field stays, empty, because it stands in the middle of a line. */
+const WHAT_IS_MISSED = /(\breaderNotices:)\s*(["'])(?:\\.|(?!\2)[^\\\n])*\2/g;
+
+/** The line `publicWords: …,`, which the formatter always writes as one. */
+const PUBLIC_WORDS = /^ {2}publicWords: .*,$/gm;
 
 /**
  * Takes the sentence out of each `module.ts` before it is compiled. Fails the build when a manifest does not have exactly
@@ -28,10 +35,14 @@ export function leaveOutDescriptions(): Plugin {
   };
 }
 
-/** The source of a manifest without its sentence, or `undefined` when it has none, or more than one. */
+/** The source of a manifest without what is for people, or `undefined` when it has no sentence `what`, or more than one. */
 export function withoutDescription(manifest: string): string | undefined {
   // Its lines stay, so that an error still names the right one.
   const lines = [...manifest.matchAll(DESCRIPTION)];
   if (lines.length !== 1) return undefined;
-  return manifest.replace(DESCRIPTION, (line) => "\n".repeat(line.split("\n").length - 1));
+  const keepLines = (text: string): string => "\n".repeat(text.split("\n").length - 1);
+  return manifest
+    .replace(DESCRIPTION, keepLines)
+    .replace(PUBLIC_WORDS, "")
+    .replace(WHAT_IS_MISSED, (text, name: string) => `${name}${keepLines(text)}""`);
 }

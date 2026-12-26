@@ -1,15 +1,7 @@
 // The notes in the groups in which they are shown: one for each book, the book with the latest note first.
-import type { Outline } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import { type KeptNote, notesOfBook } from "@app/core/notes";
-import { findEntryAt, hasChapters } from "@app/core/sessions";
-
-/** What a list knows of the books. */
-export interface KnownBooks {
-  readonly books: ReadonlyMap<string, Book>;
-  /** By the id of the edition. */
-  readonly outlines: ReadonlyMap<string, Outline | undefined>;
-}
+import type { KnownBooks } from "../../shell/reading/index.ts";
 
 /** The notes of one book. */
 export interface NotesGroup {
@@ -31,16 +23,4 @@ export function groupNotes(
     book: books.get(bookId),
     notes: notesOfBook(notes, bookId),
   }));
-}
-
-/** Returns the title of the chapter in which a note stands. `undefined` in a book without chapters, or without a title for it. */
-export function chapterOf(
-  { editionId, from }: KeptNote,
-  { outlines }: KnownBooks,
-): string | undefined {
-  const outline = outlines.get(editionId);
-  if (outline === undefined || !hasChapters(outline)) return undefined;
-  const entry = findEntryAt(outline, from);
-  const title = entry === undefined ? "" : (outline.contents[entry]?.title ?? "");
-  return title === "" ? undefined : title;
 }

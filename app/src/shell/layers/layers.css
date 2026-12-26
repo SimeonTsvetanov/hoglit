@@ -1,5 +1,6 @@
 /* The styles of shell.layers: the pages of the window, the frame of a screen and the notes. */
 @import "./ui/alert.css";
+@import "./ui/removed-line.css";
 @import "./ui/sheet.css";
 
 @layer base {

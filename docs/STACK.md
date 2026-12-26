@@ -282,6 +282,24 @@ browser of the tests; run it after a change to the drawing.
 **Tests of the built app in a browser** lie in `tests/e2e/shipped/`, one file per subject. The worker answers before
 Playwright's `page.route` does: a test that changes or blocks an answer needs `test.use({ serviceWorkers: "block" })`.
 
+## The English dictionary
+
+`app/public/dictionaries/english.zip` (9.6 MB, 146,906 entries, StarDict) explains English words in English. It is written out of
+WordNet 3.1 by `pnpm dictionary:write <folder>`, once for each version of WordNet:
+
+```sh
+npm pack wordnet-db@3.1.14 && tar -xzf wordnet-db-3.1.14.tgz # checked 2026-12-25; the folder is package/dict
+pnpm dictionary:write package/dict
+```
+
+- **Licence.** WordNet may be used, changed and sold for a fee, as long as its notice comes along, and the name of its university is
+  not used in advertising. The notice is `english.licence.txt`, and the build puts it among the licences of the app.
+- **Ours in it.** WordNet has only nouns, verbs, adjectives and adverbs. The small words, such as "the" and "although", are written by us
+  (`samples/src/english/small-words.ts`), and so is the list of irregular forms.
+- **Where it lies.** In a browser it is fetched when the reader asks for it, and never with the app (`NEVER_KEPT` in
+  `app/build/offline.ts`). In the Android app it is in the file of the app, which it makes 9 MB larger.
+- **English–Bulgarian.** We found none with a licence that fits a paid app (2026-12-25). The reader can add one from a file.
+
 ## The privacy page
 
 `/privacy/` in English and `/privacy/bg/` in Bulgarian, beside the app and on its address. The addresses are permanent,

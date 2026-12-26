@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Twenty-six kinds: twenty-four states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
+Twenty-eight kinds: twenty-six states and two facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -53,6 +53,8 @@ the storage step.
 | `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
 | `outfit` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader opens the wardrobe or dresses the hedgehog |
 | `note` | state | a random id | `core.notes`, wave 3 | `feature.notes` when the reader marks a place or a text, writes to it or removes it |
+| `dictionary` | state | the fingerprint of the file in which it is kept: the same dictionary is there once | `core.lookup`, wave 3 | `feature.lookup` when the reader adds a dictionary or removes it |
+| `savedWord` | state | a random id; the same word of the same book is found before one is made | `core.lookup`, wave 3 | `feature.lookup` when a dictionary has found a word, and when the reader removes it |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
 | `readingVoice` | state | the language, such as "bg": no voice speaks two | `core.library`, wave 3 | `feature.readaloud` when a voice or a speed is chosen |
@@ -539,6 +541,47 @@ deleted: it is the reader's own work, and only the reader removes it.
 { "id": "n1", "version": 1, "bookId": "b1", "editionId": "e1", "what": "bookmark", "quote": "Reading",
   "from": { "chapter": 3, "charactersBefore": 0, "countingRule": 1, "around": { "before": "", "after": "Reading" }, "progress": 0 },
   "madeAt": 1798138900000, "changedAt": 1798138900000 }
+```
+
+### `dictionary`
+
+A dictionary that the reader has added. Its one file holds the list of its words and then their texts, as `engine.dictionary` has
+written it, and lies among the files of the books.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `name` | text | what the dictionary calls itself; Settings and the sheet of a word show it |
+| `wordCount` | whole number | Settings shows it |
+| `bytes` | whole number | Settings shows the size |
+| `indexBytes` | whole number, bytes | where in the file the list of the words ends and the texts begin |
+| `form` | text: the word of the engine for how the texts are written | a text is marked up in one of several ways |
+| `addedAt` | moment | the older one answers first |
+
+```json dictionary
+{ "id": "f00d", "version": 1, "name": "English (WordNet 3.1)", "wordCount": 147859, "bytes": 11700000, "indexBytes": 2500000,
+  "form": "stardict h", "addedAt": 1798138900000 }
+```
+
+### `savedWord`
+
+A word that was looked up, for the list My words. It is written by itself when a dictionary has found it, and only the reader removes
+it. Like a note it stays when the book leaves the shelf and when the history is deleted, and both texts say so.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `word` | text | as it stands in the book |
+| *`headword`* | text | only when the dictionary writes it otherwise: "begin" for "began" |
+| *`meaning`* | text, one line | the first meaning, so that the list can be read without the dictionary |
+| `sentence` | text | the sentence in which it was looked up last; also when the book is gone |
+| `bookId` | text | the list names the book, and a tap opens it |
+| `editionId` | text | the place is counted in the text of this edition |
+| `place` | place | a tap leads there |
+| `savedAt` | moment | the latest word comes first |
+
+```json savedWord
+{ "id": "w1", "version": 1, "word": "began", "headword": "begin", "meaning": "take the first step", "sentence": "It began to rain.",
+  "bookId": "b1", "editionId": "e1", "savedAt": 1798138900000,
+  "place": { "chapter": 3, "charactersBefore": 3, "countingRule": 1, "around": { "before": "It ", "after": "began" }, "progress": 0 } }
 ```
 
 ### The settings

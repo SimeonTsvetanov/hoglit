@@ -1,11 +1,7 @@
 // The one way in for every book. Every screen that takes files calls this one function.
 import type { Failure, ModuleContext, Result } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
-import { noteArrivals, removeArrivals } from "./arrivals.ts";
-import { askToPersist } from "./ask-to-persist.ts";
-import { gatherBooks } from "./gather-books.ts";
-import type { importFile } from "./import-file.ts";
-import type { ShelfAnswer } from "./put-on-shelf.ts";
+import type { importInTurn } from "./import-in-turn.ts";
 import { waitForShelf } from "./shelf-claim.ts";
 
 /** What became of one file. */
@@ -45,14 +41,6 @@ export interface ImportOptions {
   readonly onSettled?: (files: readonly GivenFile[]) => void;
 }
 
-/** Refusals for which the file can do nothing: another time it may come in. */
-const PASSING: ReadonlySet<Failure["code"]> = new Set([
-  "ENGINE_NOT_LOADED",
-  "NO_SPACE_FOR_BOOK",
-  "STORAGE_BLOCKED",
-  "STORAGE_FULL",
-]);
-
 /**
  * Brings files to the shelf, one after another, and sends `book.added` once for each new book, after all of it is kept. One
  * import waits for the other, in this window and in all others, so a drop during a long import does not disturb it.
@@ -87,71 +75,22 @@ export async function importBooks(
   if (files.length === 0 || options.signal?.aborted) return [];
   const refuseAll = (error: Failure): readonly ImportAnswer[] =>
     files.map(({ name }) => ({ name, outcome: "refused", error }));
-  const loaded = await loadImportFile();
+  const loaded = await loadImport();
   if (!loaded.ok) return refuseAll(loaded.error);
   const shelf = await waitForShelf(context, options.signal);
   if (!shelf.ok) return refuseAll(shelf.error);
   if (shelf.value === undefined) return []; // because it was stopped before the shelf was free
   try {
-    return await importHoldingShelf(context, files, { ...options, importOne: loaded.value });
+    return await loaded.value(context, files, options);
   } finally {
     await shelf.value.release();
   }
 }
 
 /** Loads what only an import needs, with the first one: the first screen has to come without it. */
-function loadImportFile(): Promise<Result<typeof importFile>> {
-  return import("./import-file.ts").then(
-    (file) => ({ ok: true, value: file.importFile }),
+function loadImport(): Promise<Result<typeof importInTurn>> {
+  return import("./import-in-turn.ts").then(
+    (file) => ({ ok: true, value: file.importInTurn }),
     (cause: unknown) => ({ ok: false, error: { code: "ENGINE_NOT_LOADED", cause } }),
   );
-}
-
-async function importHoldingShelf(
-  context: ModuleContext,
-  files: readonly GivenFile[],
-  {
-    onProgress,
-    onSettled,
-    signal,
-    importOne,
-  }: ImportOptions & { readonly importOne: typeof importFile },
-): Promise<readonly ImportAnswer[]> {
-  const answers: ImportAnswer[] = [];
-  const books = await gatherBooks(context, files);
-  const notedFiles = await noteArrivals(
-    context,
-    books.map(({ file }) => file),
-  );
-  const toRemove = new Set(notedFiles.map(({ arrivalId }) => arrivalId));
-  try {
-    for (const [at, noted] of notedFiles.entries()) {
-      if (signal?.aborted) break;
-      const { name, number } = noted.arrival;
-      onProgress?.({ name, number, count: books.length });
-      const shelved = await importOne(context, noted);
-      // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
-      if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
-      const madeOf = books[at]?.madeOf ?? [];
-      const fileCount = madeOf.length;
-      answers.push({ ...answerOf(name, shelved), ...(fileCount > 1 && { fileCount }) });
-      if (shelved.ok || !PASSING.has(shelved.error.code)) onSettled?.(madeOf);
-    }
-    // Only now: of a refused file the reader hears with these answers, and before them the app can end. Those that were not
-    // begun go too, because the reader has stopped them.
-    await removeArrivals(context, [...toRemove]);
-  } finally {
-    // Also after a mistake of ours, because the books that were added before it stay.
-    if (answers.some(({ outcome }) => outcome === "added")) {
-      // Nobody waits, because some browsers show the reader a question, and it can stay open for long.
-      void askToPersist(context);
-    }
-  }
-  return answers;
-}
-
-function answerOf(name: string, shelved: ShelfAnswer): ImportAnswer {
-  if (!shelved.ok) return { name, outcome: "refused", error: shelved.error };
-  const { bookId, isNew } = shelved.value;
-  return { name, outcome: isNew ? "added" : "alreadyThere", bookId };
 }

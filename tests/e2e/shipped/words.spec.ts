@@ -55,7 +55,7 @@ test("of two choices whose files are slow, the last one wins, also on a screen t
   page,
 }) => {
   await page.goto("/#main.settings");
-  const button = (name: string) => page.getByRole("button", { name });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
   await expect(button("Български")).toBeVisible();
   await page.route(WORD_FILES, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 200));

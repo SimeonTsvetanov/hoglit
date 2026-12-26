@@ -2132,3 +2132,13 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   recording alive keeps the voice alive too. Not verified: an hour with the screen off on a real phone (AC-36), and what a browser does with its voice in the background.
 - 2026-12-25 · The way back from a jump is written **before** the jump. It was written after it, when all of the new page was done. The page is seen some milliseconds earlier, and a Back in
   between closed the book. `search.spec.ts` found it once on GitHub, and 3 times in 60 under load here; afterwards 100 of 100 passed.
+- 2026-12-25 · **Dictionary and My words** (0.20). (1) **The English dictionary is WordNet 3.1**, in a form of ours (`docs/STACK.md`, "The English dictionary"). Its licence allows a
+  paid app; Wiktionary's asks that what is built on it is shared alike. Its notice ships, and "Princeton" stands in no advertising. The small words that WordNet lacks are written by us.
+  (2) It lies in the repository and weighs 9.6 MB. A browser fetches it on request, so the first visit grows by nothing; the Android file grows by it. (3) For any other language the reader adds a
+  file: StarDict, also in a ZIP, or dictd. Files packed with bzip2 or 7z are refused with a sentence. No English–Bulgarian data with a licence that fits was found. (4) A whole dictionary
+  is one file on the device: the list of its words, then its texts as they came. A word is found by halving the list. (5) The markup of a dictionary never reaches the page: it becomes lines
+  with three tones. (6) A selection of up to four words can be looked up. Forms are tried by simple rules of English and Bulgarian. (7) A word that is found is saved by itself (S-041), once
+  for each book. (8) Undo stays until the list closes, and not for six seconds (S-042, AC-33): so it is in the notes, and nobody has to hurry. (9) "Translate in another app" hands the word to the window of
+  the device; an own translation comes with wave 7.
+- 2026-12-25 · The privacy page and the question before "Delete my reading history" say now that notes and saved words stay. Since the notes came (0.15) the page said that everything about books
+  off the shelf goes, and that was not true of them.

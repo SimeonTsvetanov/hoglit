@@ -97,7 +97,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-039 | Bookmarks, highlights and notes; a word that is held is chosen with a handle at each side at once, and a handle takes more or fewer letters; chosen words show at most five actions: colour, Note, Dictionary, Translation, more | Free | DEC Free and Pro table, S2 | AC-31 |
 | S-040 | Notes and My words are one page with two tabs, opened from Menu → Notes | Free | W3 | AC-32 |
 | S-041 | Looking a word up saves it by itself with its sentence, book and chapter; the dictionary sheet says so | Free | C3, W4 | AC-32 |
-| S-042 | A word is removed at once, with an undo line for six seconds and no confirmation question | Free | N8 | AC-33 |
+| S-042 | A word is removed at once, with an undo line until the list closes and no confirmation question | Free | N8 | AC-33 |
 | S-043 | Dictionary of the selected word from StarDict or dictd files, offline; translation of the selected word | Free | ARCH §4 `engine.dictionary`, `feature.lookup` | AC-32 |
 | S-044 | Notes and words export to a file | Free | DEC Free and Pro table, C3 | AC-34 |
 | S-045 | More sheet: search in the book, notes and bookmarks, read aloud, share a quote, about the book | Free | S2, RLF §2 | AC-35 |
@@ -394,7 +394,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-30 | Android app, screen off, on battery: 60 minutes of sound with 0 stops; lock-screen and headphone buttons work; sound returns after a call (PROTO) |
 | AC-31 | Chosen words show ≤ 5 actions; a highlight, a note and a bookmark each survive a restart and a change of font |
 | AC-32 | Hold a word → Dictionary, offline: the sheet shows the meaning and says the word is saved; My words lists it with its sentence, book and chapter; Notes and Words are two tabs of one page |
-| AC-33 | Removing a word: gone at once, the undo line stays 6 s, undo puts it back in its place, 0 confirmation questions |
+| AC-33 | Removing a word: gone at once, the undo line stays until the list closes, undo puts it back in its place, 0 confirmation questions |
 | AC-34 | Without Pro, 100 notes and words go out to a file and compare equal (100 of 100) |
 | AC-35 | Search finds every occurrence of a test word in a sample book (count equals the known count); the More sheet lists its 5 entries |
 | AC-36 | Read-aloud with the phone's voice, screen off, without Pro: 60 minutes with 0 stops (PROTO); the spoken sentence is marked |

@@ -22,6 +22,8 @@ const FINISHED = {
 };
 
 const settings = (page: Page) => page.locator('[data-screen="main.settings"]');
+/** The section of Settings that has the button, in English. */
+const privacy = (page: Page) => settings(page).getByRole("region", { name: "Privacy" });
 const question = (page: Page) => page.getByRole("alertdialog");
 const isKept = (page: Page) =>
   page.evaluate((key) => sessionStorage.getItem(key) !== null, FINISHED.key);
@@ -103,11 +105,11 @@ test("what was said is gone when the reader comes back to Settings", async ({ pa
   await openSettings(page);
   await page.getByRole("button", { name: "Delete my reading history" }).click();
   await question(page).getByRole("button", { name: "Delete" }).click();
-  await expect(settings(page).getByRole("status")).toHaveText("Your reading history is deleted.");
+  await expect(privacy(page).getByRole("status")).toHaveText("Your reading history is deleted.");
   await settings(page).getByRole("button", { name: "Close" }).click();
   await expect(settings(page)).toHaveCount(0);
   await openFromMenu(page, "Settings");
-  await expect(settings(page).getByRole("status")).toBeEmpty();
+  await expect(privacy(page).getByRole("status")).toBeEmpty();
 });
 
 test("a storage that refuses deletes nothing, and the reader hears what to do", async ({
@@ -117,6 +119,6 @@ test("a storage that refuses deletes nothing, and the reader hears what to do", 
   await page.getByRole("button", { name: "Delete my reading history" }).click();
   await question(page).getByRole("button", { name: "Delete" }).click();
   await expect(settings(page).getByRole("alert").locator("p")).toHaveCount(2);
-  await expect(settings(page).getByRole("status")).toBeEmpty();
+  await expect(privacy(page).getByRole("status")).toBeEmpty();
   expect(await isKept(page)).toBe(true);
 });

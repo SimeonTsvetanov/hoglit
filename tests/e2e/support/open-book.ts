@@ -54,6 +54,12 @@ export async function turnPage(page: Page): Promise<string> {
   return readShownWords(page);
 }
 
+/** Turns over the title and the contents to a page full of text. */
+export async function turnToText(page: Page): Promise<void> {
+  const FULL = 250; // letters: the smallest phone has room for them
+  while ((await turnPage(page)).length < FULL);
+}
+
 /** Returns the words that stand on the page now, or an empty text while there is none. */
 export async function readShownWords(page: Page): Promise<string> {
   // The book lies in a frame without an address of its own. Its scripts are off, but a test may look into it.

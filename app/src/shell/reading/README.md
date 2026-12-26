@@ -9,6 +9,7 @@ marks on the page. So none of them knows the reader, and the reader knows none o
 `app/src/shell/reading/index.ts`.
 - For whoever adds: `useOpenBook`, or `currentBook` outside a component: the `OpenBook` with its page, what is `Touched`,
   `goTo`, `mark` and `putDown`; `followOpenBook` calls back at every change; `openAt`, which leads to a place in any book and opens it first when it is closed.
+- For a list of what belongs to books: `useKnownBooks` gives the `KnownBooks`, `chapterAt` the title of the chapter around a place.
 - For the module that reads the book aloud: `OpenBook.follow` turns the page under the voice, and `OpenBook.readAloud` hands it over.
 - For the module that shows the book: `showOpenBook`, `takeWantedPlace`.
 - `shellReading`: the manifest. The kit, for tests: `madeUpBook` from `@app/app/reading/kit`.

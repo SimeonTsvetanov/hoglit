@@ -1,6 +1,6 @@
-/* The line after a note was removed (removed-line.tsx). */
+/* The line after something was removed (removed-line.tsx). */
 @layer components {
-  .notes-removed {
+  .removed-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

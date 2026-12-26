@@ -1,7 +1,14 @@
 // The app as it is installed on a phone: what only the phone can do or take away. It keeps a book after it was ended, Back goes
 // the way of the pages, the volume keys turn, a book comes from another app, a recording plays on with the screen off, and so
 // does a voice of the phone. What the screens do is tried in the browsers, with the same code.
-import { _android as android, type AndroidDevice, expect, type Page, test } from "@playwright/test";
+import {
+  _android as android,
+  type AndroidDevice,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from "@playwright/test";
 import { pick, recording, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
@@ -47,8 +54,8 @@ async function openOnlyBook(page: Page): Promise<string> {
 /** So many letters stand on a page that is no title and no list. */
 const FULL_PAGE = 500;
 
-/** Holds a word with a finger of the phone: ours are the handles and the bar, and the phone shows none of its own. */
-async function holdWord(device: AndroidDevice, page: Page): Promise<void> {
+/** Holds a word with a finger of the phone, and returns the bar that then stands on the page. */
+async function holdWord(device: AndroidDevice, page: Page): Promise<Locator> {
   const { x, y } = await page.evaluate(() => {
     const box = document.querySelector("[data-book-pages]")?.getBoundingClientRect();
     if (box === undefined) throw new Error("No book is open.");
@@ -62,6 +69,12 @@ async function holdWord(device: AndroidDevice, page: Page): Promise<void> {
     await run(device, `input swipe ${place} ${place} 900`);
     await expect(bar).toBeVisible({ timeout: 2000 });
   }).toPass();
+  return bar;
+}
+
+/** Marks a held word: ours are the handles and the bar, and the phone shows none of its own. */
+async function markHeldWord(device: AndroidDevice, page: Page): Promise<void> {
+  const bar = await holdWord(device, page);
   await takePicture(device, "3a-held-word");
   expect(await run(device, "dumpsys window windows")).not.toMatch(/PopupWindow|Floating ?Toolbar/i);
   await bar.getByRole("button", { name: "Yellow" }).click();
@@ -161,7 +174,7 @@ test("a book is added, is still there at its page after the app was ended, and B
   await openOnlyBook(today);
   const { before: first, now: left } = await turnToFullPage(today);
   await takePicture(device, "3-reader");
-  await holdWord(device, today);
+  await markHeldWord(device, today);
 
   await run(device, "input keyevent KEYCODE_VOLUME_UP");
   await expect.poll(() => readShownWords(today)).toBe(first);
@@ -353,6 +366,27 @@ test("a voice of the phone reads on with the screen off", async () => {
   const last = await said();
   await run(device, "input keyevent KEYCODE_MEDIA_PLAY");
   await expect.poll(said, "It goes on").not.toBe(last);
+  await device.close();
+});
+
+test("the English dictionary is on the phone, and explains a word without a connection", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pick(page, [sample(PREPARED_BOOK)]);
+  await openOnlyBook(page);
+  await turnToFullPage(page);
+  await run(device, "svc wifi disable");
+  await run(device, "svc data disable");
+  const bar = await holdWord(device, page);
+  await bar.getByRole("button", { name: "Dictionary" }).click();
+  const sheet = page.locator('[data-screen="sheet.word"]');
+  await sheet.getByRole("button", { name: /English dictionary/ }).click();
+  // The finger may have come down on a name. Then no dictionary has it, but ours was read to say so.
+  await expect(sheet).toContainText(/Saved in My words|None of your dictionaries/);
+  await takePicture(device, "9-dictionary");
+  await run(device, "svc wifi enable");
+  await run(device, "svc data enable");
   await device.close();
 });
 

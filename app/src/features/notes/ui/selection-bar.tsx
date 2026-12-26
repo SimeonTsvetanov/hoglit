@@ -3,8 +3,14 @@ import type { Failure, SelectedText } from "@app/core/contracts";
 import type { HighlightColour } from "@app/core/library";
 import type { KeptNote } from "@app/core/notes";
 import { type ReactNode, useState } from "react";
-import { FailureNote, type PartProps, useBookId } from "../../../shell/layers/index.ts";
-import { Icon, type IconName } from "../../../shell/look/index.ts";
+import {
+  FailureNote,
+  type PartProps,
+  RemovedLine,
+  SlotParts,
+  useBookId,
+} from "../../../shell/layers/index.ts";
+import { Action } from "../../../shell/look/index.ts";
 import { type OpenBook, useOpenBook } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { openNote } from "../chosen-note.ts";
@@ -15,7 +21,6 @@ import { useNotes } from "../use-notes.ts";
 import { notesWords } from "../words.ts";
 import { ColourChoice } from "./colour-choice.tsx";
 import { CopyButton } from "./copy-button.tsx";
-import { RemovedLine } from "./removed-line.tsx";
 import "./selection-bar.css";
 
 /** The part for the slot `reader.selection`. */
@@ -64,6 +69,7 @@ function ForSelected({ context, book, text }: ForSelectedProps): ReactNode {
       <ColourChoice onChoose={(colour) => void highlight(colour)} />
       <div className="notes-actions">
         <Action icon="notes" text={say("note")} onClick={() => void write()} />
+        <SlotParts slot="reader.word" />
         <CopyButton words={text.words} />
         {share && (
           <Action
@@ -116,20 +122,5 @@ function ForHighlight({ context, book, note }: ForHighlightProps): ReactNode {
         />
       </div>
     </div>
-  );
-}
-
-interface ActionProps {
-  readonly icon: IconName;
-  readonly text: string;
-  readonly onClick: () => void;
-}
-
-function Action({ icon, text, onClick }: ActionProps): ReactNode {
-  return (
-    <button type="button" className="notes-action" onClick={onClick}>
-      <Icon name={icon} />
-      <span>{text}</span>
-    </button>
   );
 }

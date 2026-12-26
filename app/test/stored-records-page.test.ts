@@ -59,11 +59,11 @@ describe("the page about all stored data", () => {
     expect(kinds.toSorted()).toEqual(listed.toSorted());
   });
 
-  it("lists twenty-four states and two facts, the session and the fact", () => {
+  it("lists twenty-six states and two facts, the session and the fact", () => {
     const keptAs = [...page.matchAll(/^\| `(\w+)` \| \**(state|fact)\** \|/gm)];
     const facts = keptAs.filter(([, , form]) => form === "fact").map(([, kind]) => kind);
-    expect(page).toContain("Twenty-six kinds: twenty-four states and two facts.");
-    expect(keptAs).toHaveLength(26);
+    expect(page).toContain("Twenty-eight kinds: twenty-six states and two facts.");
+    expect(keptAs).toHaveLength(28);
     expect(facts).toEqual(["session", "fact"]);
   });
 

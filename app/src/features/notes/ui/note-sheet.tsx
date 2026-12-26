@@ -2,9 +2,15 @@
 import type { Failure } from "@app/core/contracts";
 import type { KeptNote } from "@app/core/notes";
 import { type ReactNode, useState } from "react";
-import { FailureNote, type PartProps, Sheet, useBookId } from "../../../shell/layers/index.ts";
+import {
+  FailureNote,
+  type PartProps,
+  RemovedLine,
+  Sheet,
+  useBookId,
+} from "../../../shell/layers/index.ts";
 import { Row, Rows } from "../../../shell/look/index.ts";
-import { useOpenBook } from "../../../shell/reading/index.ts";
+import { useKnownBooks, useOpenBook } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { chosenNote } from "../chosen-note.ts";
 import { COPY, SHARE } from "../drawings.ts";
@@ -12,12 +18,10 @@ import { copyWords, shareOf } from "../hand-over.ts";
 import { goToNote } from "../go-to-note.ts";
 import type { NotesStore } from "../notes-store.ts";
 import { colouredWith } from "../swatch.ts";
-import { useKnownBooks } from "../use-known-books.ts";
 import { useNotes } from "../use-notes.ts";
 import { notesWords } from "../words.ts";
 import { ColourChoice } from "./colour-choice.tsx";
 import { NoteField } from "./note-field.tsx";
-import { RemovedLine } from "./removed-line.tsx";
 import "./note-sheet.css";
 
 /** Shows the note that was opened last. */

@@ -2,7 +2,9 @@
 @import "./looks/glass.css";
 @import "./looks/dusk.css";
 @import "./fonts.css";
+@import "./ui/action.css";
 @import "./ui/button.css";
+@import "./ui/entry.css";
 @import "./ui/icon.css";
 @import "./ui/news-note.css";
 @import "./ui/page-colours.css";

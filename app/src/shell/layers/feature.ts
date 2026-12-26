@@ -136,6 +136,10 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "reader.opened"?: LoadPart<FollowBook>;
   /** What can be done with the text or the mark that the reader has in hand. It is drawn while there is one. */
   readonly "reader.selection"?: LoadComponent;
+  /** One more action beside those of `reader.selection`, for the words that are selected (`OpenBook.touched`). */
+  readonly "reader.word"?: LoadComponent;
+  /** The words that the reader has looked up: the second tab of the page of all notes. */
+  readonly "notes.words"?: LoadComponent;
   /** A round button in the bar above the page. */
   readonly "reader.button"?: LoadComponent;
   /** A row in the sheet with everything else that can be done with the open book. */

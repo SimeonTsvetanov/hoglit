@@ -38,8 +38,11 @@ const LATER_PARTS_LIMIT = 1_100_000;
 /** The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). */
 const FOR_EVERYBODY_LIMIT = 100_000;
 
-/** Only the phone asks for the pictures in this folder, when it installs the app, and then it has a connection. */
-const FOR_THE_PHONE = "/icons/";
+/**
+ * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a
+ * connection. A dictionary is asked for by the reader, once, and the app then has it among the files of the reader.
+ */
+const NEVER_KEPT = /^\/(icons|dictionaries)\//;
 
 /**
  * Adds the service worker to the build. Fails the build when the files it would keep are too heavy, or a later part of
@@ -90,7 +93,7 @@ function readPublicFiles(folder: string): readonly BuiltFile[] {
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
     .map((path) => ({ path, address: addressOf(relative(folder, path)) }))
-    .filter(({ address }) => !address.startsWith(FOR_THE_PHONE))
+    .filter(({ address }) => !NEVER_KEPT.test(address))
     .map(({ path, address }) => ({ address, content: readFileSync(path) }));
 }
 

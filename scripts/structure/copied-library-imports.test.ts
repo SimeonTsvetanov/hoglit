@@ -15,16 +15,18 @@ describe("the host folders of the copied engine and the zip reader, in the real 
   const EPUB = "packages/engines/src/formats/epub";
   // A ZIP of sound files is an audiobook (docs/SPEC.md S-029).
   const SOUNDS = "packages/engines/src/formats/audiofile";
+  // A dictionary comes as a ZIP of its files.
+  const DICTIONARY = "packages/engines/src/dictionary";
   const PAGES = "packages/engines/src/pages";
   const COPY = "packages/engines/src/vendor/foliate-js";
   const ZIP_READER = "@zip.js/zip.js/lib/zip-core-custom.js";
   const HOSTS = [
     { library: `${COPY}/paginator.js`, hosts: [PAGES] },
-    { library: ZIP_READER, hosts: [SOUNDS, EPUB] },
+    { library: ZIP_READER, hosts: [DICTIONARY, SOUNDS, EPUB] },
   ];
   const SETTINGS = fileURLToPath(new URL("../../structure.config.json", import.meta.url));
   const FOLDERS = [
-    ...[SOUNDS, EPUB, PAGES],
+    ...[DICTIONARY, SOUNDS, EPUB, PAGES],
     ...["packages/engines/src/formats/comic", "packages/engines/src/speech"],
   ];
 

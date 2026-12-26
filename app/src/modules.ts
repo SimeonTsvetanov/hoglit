@@ -2,6 +2,7 @@
 // the list in dormant.ts.
 // Core modules are not listed: whoever needs a core rule imports it directly.
 import { engineAudiofile } from "@app/engines/audiofile";
+import { engineDictionary } from "@app/engines/dictionary";
 import { engineEpub } from "@app/engines/epub";
 import { engineMarks } from "@app/engines/marks";
 import { enginePages } from "@app/engines/pages";
@@ -17,6 +18,7 @@ import { featureAbout } from "./features/about/index.ts";
 import { featureCompanion } from "./features/companion/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
+import { featureLookup } from "./features/lookup/index.ts";
 import { featureNotes } from "./features/notes/index.ts";
 import { featureNowbar } from "./features/nowbar/index.ts";
 import { featureOnboarding } from "./features/onboarding/index.ts";
@@ -50,6 +52,7 @@ export const MODULES: readonly AppModule[] = [
   platformVoice,
   platformWindow,
   engineAudiofile,
+  engineDictionary,
   engineEpub,
   engineMarks,
   enginePages,
@@ -72,6 +75,7 @@ export const MODULES: readonly AppModule[] = [
   featureCompanion,
   featureHelp,
   featureLibrary,
+  featureLookup,
   featureNotes,
   featureNowbar,
   featureOnboarding,

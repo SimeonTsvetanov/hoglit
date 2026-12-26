@@ -55,7 +55,7 @@ test("unfolding keeps the screen, its scrolling and the focus, and asks for no f
     html.style.fontSize = "250%";
   });
   const settings = screen(page, "main.settings").locator(".screen-content");
-  const english = page.getByRole("button", { name: "English" });
+  const english = page.getByRole("button", { name: "English", exact: true });
   await english.focus();
   const before = await settings.evaluate((element) => {
     element.scrollTop = 20;

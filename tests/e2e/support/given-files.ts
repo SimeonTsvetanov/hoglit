@@ -1,4 +1,5 @@
 // Files that a spec hands over to the shelf, and the way through the file window.
+import { fileURLToPath } from "node:url";
 import type { Locator, Page } from "@playwright/test";
 import { type MadeSound, makeMp3, readBook, type SoundBookName } from "@app/samples";
 
@@ -35,6 +36,14 @@ export async function pick(
   await page.getByRole("button", { name: add }).click();
   await (await opened).setFiles([...files]);
 }
+
+const ENGLISH = fileURLToPath(
+  new URL("../../../app/public/dictionaries/english.zip", import.meta.url),
+);
+
+/** Lets our dictionary come to a test page: what lies in app/public/ is only beside the app as it ships. */
+export const serveDictionary = (page: Page): Promise<unknown> =>
+  page.route("**/dictionaries/english.zip", (route) => route.fulfill({ path: ENGLISH }));
 
 /** Returns the note that says how many books are new. It leaves by itself. */
 export const noteOn = (shelf: Locator): Locator => shelf.locator(".library-added");

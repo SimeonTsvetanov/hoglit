@@ -10,14 +10,10 @@ import {
   turnPage,
   waitOutDoubleTap,
 } from "../../support/open-book.ts";
+import { selectWord } from "../../support/select-word.ts";
 import { expect, test } from "../../support/test.ts";
 import { openBook, openShelfWithBook, TITLE, waitForPage } from "./open-book.ts";
 
-const bookFrame = (page: Page) => {
-  const frame = page.frames().find((one) => one.url() === "about:srcdoc");
-  if (frame === undefined) throw new Error("No book is open.");
-  return frame;
-};
 /** The words on a colour. */
 const marked = (page: Page): Promise<string> =>
   page.evaluate(() => window.readerPage.markedWords());
@@ -26,17 +22,6 @@ const barOf = (page: Page, name: "Selected words" | "Highlight") =>
 
 /** Opens the bars above and below the page. */
 const openBars = (page: Page): Promise<void> => tapAt(page, 0.5);
-
-/** Selects the word in the middle of the page with two clicks, and returns it. */
-async function selectWord(page: Page): Promise<string> {
-  const box = await readerOf(page).locator("[data-book-pages]").boundingBox();
-  if (box === null) throw new Error("No book is open.");
-  await page.mouse.dblclick(box.x + box.width * 0.45, box.y + box.height * 0.4);
-  await expect(barOf(page, "Selected words")).toBeVisible();
-  const word = await bookFrame(page).evaluate(() => getSelection()?.toString() ?? "");
-  expect(word.trim()).toMatch(/^[\p{L}’'-]+$/u);
-  return word.trim();
-}
 
 /** Taps the first word that is marked. */
 async function tapMark(page: Page): Promise<void> {

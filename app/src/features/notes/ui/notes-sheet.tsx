@@ -1,9 +1,9 @@
 // The notes of the book that is open, over its page.
 import type { ReactNode } from "react";
 import { FailureNote, type PartProps, Sheet, useBookId } from "../../../shell/layers/index.ts";
+import { useKnownBooks } from "../../../shell/reading/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { groupNotes } from "../noted-books.ts";
-import { useKnownBooks } from "../use-known-books.ts";
 import { useNotes } from "../use-notes.ts";
 import { notesWords } from "../words.ts";
 import { EmptyNotes } from "./empty-notes.tsx";

@@ -41,7 +41,7 @@ describe("listSections", () => {
   });
 
   it("has the order that was decided: W5, then installing, the space and the privacy", () => {
-    const six = ["look", "goal", "numbers", "reading", "e-ink", "language"];
+    const six = ["look", "goal", "numbers", "reading", "dictionaries", "e-ink", "language"];
     expect(SETTINGS_PLACES).toEqual([...six, "install", "space", "privacy"]);
   });
 

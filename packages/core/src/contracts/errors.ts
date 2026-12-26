@@ -62,6 +62,12 @@ export const ERROR_CODES = {
   VOICE_FAILED: "feature.readaloud",
   /** The device has no voice for the language of the text. */
   NO_VOICE: "feature.readaloud",
+  /** What the reader gave as a dictionary is none that the app can read, or it is broken. */
+  DICTIONARY_NOT_TAKEN: "feature.lookup",
+  /** A dictionary on the device cannot be read any more, or its file has gone. */
+  DICTIONARY_DAMAGED: "feature.lookup",
+  /** The dictionary of ours did not come: there is no connection. */
+  DICTIONARY_NOT_LOADED: "feature.lookup",
   /** The app itself did not open. Its words stand in the page from the start (app/build/start-note.ts). */
   APP_NOT_STARTED: "shell.layers",
   /** There is no connection, and this page beside the app was never opened here before (app/build/not-kept-note.ts). */
@@ -115,6 +121,7 @@ export const VALUES_IN_WORDS = {
   NO_SPACE_FOR_BOOK: ["needed", "used"],
   BOOKS_NOT_ARRIVED: ["names"],
   FONT_NOT_TAKEN: ["names"],
+  DICTIONARY_NOT_TAKEN: ["names"],
 } as const satisfies Readonly<Partial<Record<ErrorCode, readonly (keyof SentenceValues)[]>>>;
 
 /** Names a failure whose words need a value. */

@@ -2,11 +2,11 @@
 import type { ModuleContext } from "@app/core/contracts";
 import { type KeptNote, notesOfBook } from "@app/core/notes";
 import { type ReactNode, useEffect } from "react";
-import { chapterOf, type KnownBooks } from "../noted-books.ts";
+import { RemovedLine } from "../../../shell/layers/index.ts";
+import { Entries } from "../../../shell/look/index.ts";
+import { chapterAt, type KnownBooks } from "../../../shell/reading/index.ts";
 import { useNotes } from "../use-notes.ts";
 import { NoteEntry } from "./note-entry.tsx";
-import { RemovedLine } from "./removed-line.tsx";
-import "./note-entry.css";
 
 interface NotesListProps {
   readonly context: ModuleContext;
@@ -21,7 +21,7 @@ export function NotesList({ context, bookId, notes, known }: NotesListProps): Re
   useEffect(() => store.forgetRemoved, [store]);
   const book = known.books.get(bookId);
   return (
-    <ul className="notes-list">
+    <Entries>
       {notesOfBook([...notes, ...removed.values()], bookId).map((note) => (
         <li key={note.id}>
           {removed.has(note.id) ? (
@@ -29,13 +29,13 @@ export function NotesList({ context, bookId, notes, known }: NotesListProps): Re
           ) : (
             <NoteEntry
               note={note}
-              chapter={chapterOf(note, known)}
+              chapter={chapterAt(note.editionId, note.from, known)}
               lang={book?.language}
               canGo={book?.isOnShelf === true}
             />
           )}
         </li>
       ))}
-    </ul>
+    </Entries>
   );
 }

@@ -5,8 +5,9 @@ import type { Locator, Page } from "@playwright/test";
 import { listScreens, needsBook, type ScreenName } from "../../../app/src/shell/layers/index.ts";
 import { opensOf } from "../../../app/src/shell/registry/index.ts";
 import { SHARED_FILES } from "../../../app/src/shared-files.ts";
-import { type FileToPick, pick, recording, sample } from "./given-files.ts";
-import { tapAt, waitUntilTapsCount } from "./open-book.ts";
+import { type FileToPick, pick, recording, sample, serveDictionary } from "./given-files.ts";
+import { tapAt, turnToText, waitUntilTapsCount } from "./open-book.ts";
+import { selectionBarOf, selectWord } from "./select-word.ts";
 import { expect } from "./test.ts";
 
 /** The prepared book: a whole one, in letters that every browser has. */
@@ -64,6 +65,10 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     await page.goto(`${app}#main.shelf`);
     await (await addPreparedBook(page)).click();
     await openVoiceSheet(page);
+  } else if (name === "sheet.word") {
+    await page.goto(`${app}#main.shelf`);
+    await (await addPreparedBook(page)).click();
+    await openWordSheet(page);
   } else if (name === "alert.add-shared") {
     await page.goto(`${app}#main.shelf`);
     await letShareWait(page);
@@ -88,6 +93,20 @@ async function openVoiceSheet(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^(Read aloud|Прочети на глас)/ }).click();
   await reader.getByRole("button", { name: /^(Pause|Пауза)$/ }).click();
   await reader.getByRole("button", { name: /^(Voice, speed|Глас, скорост)/ }).click();
+}
+
+/** Looks a word up in our own dictionary, which comes for it. */
+async function openWordSheet(page: Page): Promise<void> {
+  await serveDictionary(page);
+  await waitUntilTapsCount(page);
+  await turnToText(page);
+  await selectWord(page);
+  await selectionBarOf(page)
+    .getByRole("button", { name: /^(Dictionary|Речник)$/ })
+    .click();
+  const sheet = page.locator('[data-screen="sheet.word"]');
+  await sheet.getByRole("button", { name: /^(Get the English|Вземи английския)/ }).click();
+  await expect(sheet.locator(".lookup-source")).toBeVisible();
 }
 
 /** Puts two files where the service worker puts what another app shares. The app asks about them at its next start. */

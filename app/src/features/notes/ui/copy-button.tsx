@@ -1,6 +1,6 @@
 // The button that copies words and says in its own place whether that worked.
 import { type ReactNode, useState } from "react";
-import { Icon } from "../../../shell/look/index.ts";
+import { Action } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { COPY } from "../drawings.ts";
 import { copyWords } from "../hand-over.ts";
@@ -14,9 +14,11 @@ export function CopyButton({ words }: { readonly words: string }): ReactNode {
     setOutcome((await copyWords(words)) ? "copied" : "notCopied");
   };
   return (
-    <button type="button" className="notes-action" onClick={() => void copy()}>
-      <Icon name={outcome === "copied" ? "tick" : COPY} />
-      <span role="status">{say(outcome ?? "copy")}</span>
-    </button>
+    <Action
+      icon={outcome === "copied" ? "tick" : COPY}
+      text={say(outcome ?? "copy")}
+      saysOutcome
+      onClick={() => void copy()}
+    />
   );
 }

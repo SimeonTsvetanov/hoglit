@@ -56,6 +56,12 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `VOICE_FAILED` | `feature.readaloud` | bg | Гласът на устройството спря. | Натисни „Пусни“, за да продължи. Ако пак спре, избери друг глас. |
 | `NO_VOICE` | `feature.readaloud` | en | This device has no voice for the language of this book. | Add one in the settings of the device, under text-to-speech, and try again. |
 | `NO_VOICE` | `feature.readaloud` | bg | Това устройство няма глас за езика на книгата. | Добави го от настройките на устройството, в „Преобразуване на текст в говор“, и опитай пак. |
+| `DICTIONARY_NOT_TAKEN` | `feature.lookup` | en | {names}: not a dictionary that Hoglit can read, or the file is damaged. | Choose a StarDict dictionary as a ZIP, or all its files together: .ifo, .idx and .dict.dz. |
+| `DICTIONARY_NOT_TAKEN` | `feature.lookup` | bg | {names}: не е речник, който Hoglit може да прочете, или файлът е повреден. | Избери речник StarDict като ZIP или всичките му файлове заедно: .ifo, .idx и .dict.dz. |
+| `DICTIONARY_DAMAGED` | `feature.lookup` | en | This dictionary cannot be read any more. | Remove it in Settings and add it again. |
+| `DICTIONARY_DAMAGED` | `feature.lookup` | bg | Този речник вече не може да се прочете. | Махни го от Настройки и го добави отново. |
+| `DICTIONARY_NOT_LOADED` | `feature.lookup` | en | The dictionary did not load. | Check the connection and try again. |
+| `DICTIONARY_NOT_LOADED` | `feature.lookup` | bg | Речникът не се зареди. | Провери връзката с интернет и опитай пак. |
 | `APP_NOT_STARTED` | `shell.layers` | en | Hoglit has not opened yet. | Check the connection and load the page again. |
 | `APP_NOT_STARTED` | `shell.layers` | bg | Hoglit все още не се е отворил. | Провери връзката с интернет и зареди страницата отново. |
 | `PAGE_NOT_KEPT` | `shell.layers` | en | This page is not on this device yet. | Check the connection and load the page again. |

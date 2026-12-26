@@ -37,6 +37,10 @@ export const PRIVACY_EN: PrivacyTexts = {
     place:
       "Where you are in each book, with a few words of the text around that place, and when you last turned a page. In an audiobook, the second.",
     note: "Your bookmarks, highlights and notes: which book, the words you marked and their place in it, the colour, what you wrote, and when.",
+    dictionary:
+      "The dictionaries that you add: the name, the size and the number of words of each, and when you added it.",
+    savedWord:
+      "The words that you look up and a dictionary finds: the word, its meaning, the sentence around it, which book and where in it, and when you looked it up.",
     openSession:
       "The reading or listening that is going on now: the same as below, saved every 30 seconds until you close the book.",
     session:
@@ -55,7 +59,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
-    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, and the files of the fonts that you add. A file that you send from another app waits here until it is on the shelf.",
+    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, the files of the fonts and the dictionaries that you add. A file that you send from another app waits here until it is on the shelf.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   sections: {
     kept: {
@@ -70,7 +74,7 @@ export const PRIVACY_EN: PrivacyTexts = {
         "Delete the data of {appHost} in your browser's settings. The app then begins again from the first screen. Your browser may also delete the data by itself when space runs out.",
         "Your books are part of this data, so keep their files somewhere else as well. Safari may also delete everything when you have not opened the app for seven days.",
         "To remove one book, press the three dots below its cover and choose “Remove from the shelf”. For six seconds “Undo” brings it back. Then the book, its file and its cover are deleted from this device. Its title and authors, your place in it, when you read it and whether it is finished stay, so that your reading history stays whole and the same file opens where you were if you add it again.",
-        "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read.",
+        "To delete only what the app has recorded about your reading, open Settings, Privacy and press “Delete my reading history”. Everything about books that are no longer on the shelf is deleted too. The books on your shelf stay, each with its place, when it was last read and whether it is finished. Two numbers stay too, without a book and without a date: how much the hedgehog has grown, and on how many days you read. What you have marked and written in books, and the words that you have looked up, stay until you remove them, also those from books that are off the shelf.",
       ],
     },
     reachesUs: {

@@ -45,15 +45,17 @@ interface PackageFacts {
 export function addLicenceTexts(): Plugin[] {
   const files = new Set<string>();
   let isAndroid = false;
+  let publicFolder = "";
   return [
     collectSourceFiles(files),
     {
       name: "licence-texts",
-      configResolved({ mode }) {
+      configResolved({ mode, publicDir }) {
         isAndroid = mode === "android";
+        publicFolder = publicDir;
       },
       generateBundle() {
-        const more = isAndroid ? writeAndroidBlocks() : [];
+        const more = [...writeDataBlocks(publicFolder), ...(isAndroid ? writeAndroidBlocks() : [])];
         const source = writeLicenceTexts(files, more);
         this.emitFile({ type: "asset", fileName: FILE_NAME, source });
       },
@@ -65,6 +67,16 @@ export function addLicenceTexts(): Plugin[] {
 function writeAndroidBlocks(): readonly string[] {
   const { title, text } = describeAndroidLibraries();
   return [writeBlock(CAPACITOR_FOLDER), `${LINE}\n${title}\n${LINE}\n\n${text}`];
+}
+
+/** Data that ships as it is, such as a dictionary, has its licence beside it: the first line of the file is the title. */
+function writeDataBlocks(folder: string): readonly string[] {
+  return readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((path) => path.endsWith(".licence.txt"))
+    .map((path) => {
+      const [title = "", ...text] = readFileSync(join(folder, path), "utf8").trim().split("\n");
+      return `${LINE}\n${title}\n${LINE}\n\n${text.join("\n").trim()}`;
+    });
 }
 
 /** Writes one block per package, in alphabetical order. Our own files belong to no package. */

@@ -10,6 +10,7 @@ readRecord("alice").title; // what the book says about itself: title, author, la
 readText("chestnut-yard-1"); // a chapter as plain text
 readMarkedText("magi-marked").paragraphs; // the sentences of each paragraph
 makeMp3({ seconds: 60, album: "Alice" }); // a recording of silence, with what it says about itself
+makeStarDict([{ word: "sea", text: "salt water" }], { name: "Made up", types: "m" }); // the files of a dictionary, by their endings
 makeOversizedBook({ unpackedBytes: 301 * 1024 * 1024, claimedBytes: 1000 }); // a huge book that lies about it
 ```
 
@@ -41,7 +42,11 @@ in the folder of a sample says more: author, licence, source, what we changed. T
 
 `pnpm samples:write` puts all books into `samples/dist/`, to open one by hand.
 
-A recording is never a file here: `makeMp3` and `makeWav` make a silent one while a test runs.
+A recording is never a file here: `makeMp3` and `makeWav` make a silent one while a test runs. So
+is a dictionary: `makeStarDict`.
+
+`pnpm dictionary:write <folder>` is the one command here whose file ships: the English dictionary of the app (`docs/STACK.md`, "The
+English dictionary"). It stands here because it writes the same form as the made-up dictionaries of the tests.
 
 ## Add a sample
 

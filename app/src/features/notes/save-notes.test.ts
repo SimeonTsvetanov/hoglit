@@ -3,7 +3,8 @@ import type { Outline } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import { describe, expect, it } from "vitest";
 import { madeUpNote, placeAt } from "@app/core/notes/kit";
-import { groupNotes, type KnownBooks } from "./noted-books.ts";
+import type { KnownBooks } from "../../shell/reading/index.ts";
+import { groupNotes } from "./noted-books.ts";
 import { type NotesToSave, saveNotes, writeFile } from "./save-notes.ts";
 import { startApp } from "./test/made-up-app.ts";
 

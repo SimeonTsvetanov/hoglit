@@ -11,7 +11,6 @@ export const featureNotes = defineModule({
   needs: [
     "core.library",
     "core.notes",
-    "core.sessions",
     "platform.files",
     "platform.storage",
     "shell.layers",

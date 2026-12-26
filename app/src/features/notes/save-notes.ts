@@ -2,7 +2,8 @@
 import type { AppLanguage, ModuleContext, Result } from "@app/core/contracts";
 import { writeNotes } from "@app/core/notes";
 import { filesPort } from "@app/platform/files";
-import { chapterOf, type KnownBooks, type NotesGroup } from "./noted-books.ts";
+import { chapterAt, type KnownBooks } from "../../shell/reading/index.ts";
+import type { NotesGroup } from "./noted-books.ts";
 import { writePlace } from "./write-place.ts";
 
 /** What the file is made of. */
@@ -28,7 +29,7 @@ export function writeFile({ groups, known, language, texts }: NotesToSave): stri
       notes,
     })),
     {
-      describe: (note) => writePlace(note, chapterOf(note, known), language),
+      describe: (note) => writePlace(note, chapterAt(note.editionId, note.from, known), language),
       bookmark: texts.bookmark,
     },
   );

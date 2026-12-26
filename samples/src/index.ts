@@ -2,6 +2,7 @@
 // the structure check refuses it (rule "test code"). What lies on the shelf, and how to add to it: samples/README.md.
 export type { Files } from "./files.ts";
 export { HOSTILE_HOST, HOSTILE_MESSAGE } from "./hostile.ts";
+export { type DictionaryForm, type DictionaryWord, makeStarDict } from "./make-dictionary.ts";
 export { type MadeSound, makeMp3, makeWav } from "./made-sounds.ts";
 export type { MarkedText } from "./marked-text.ts";
 export {

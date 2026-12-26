@@ -20,12 +20,12 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.doUnmock("./import-file.ts");
+  vi.doUnmock("./import-in-turn.ts");
   vi.doUnmock("./left-arrivals.ts");
 });
 
 it("an import without its part refuses every file, writes nothing and holds nobody up", async () => {
-  vi.doMock("./import-file.ts", doNotLoad);
+  vi.doMock("./import-in-turn.ts", doNotLoad);
   const { context, calls } = startOn(createDevice());
   const notLoaded = {
     outcome: "refused",
@@ -37,7 +37,7 @@ it("an import without its part refuses every file, writes nothing and holds nobo
   ]);
   expect(calls).toEqual([]);
 
-  vi.doUnmock("./import-file.ts");
+  vi.doUnmock("./import-in-turn.ts");
   expect(await importBooks(context, FILES)).toMatchObject([
     { outcome: "added" },
     { outcome: "added" },

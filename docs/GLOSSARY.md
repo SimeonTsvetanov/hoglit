@@ -66,7 +66,7 @@ One line per name; a name used in several layers has one line that covers them a
 | licence | `edge.licence` | checks a store purchase and links it to a hashed Google account. Not the licence of an outside package (see software licence) |
 | locator | `core.locator` | makes and reads a `Locator` (see place); maps text to audio |
 | look | `shell.look` | one replaceable block of values: colours, fonts, corners, surfaces, shadows, motion (A8) |
-| lookup | `feature.lookup` | dictionary and translation of the selected word |
+| lookup | `core.lookup`, `feature.lookup` | the selected word in the dictionaries of the reader, and the list of the words that were looked up |
 | marks | `engine.marks` | draws highlights, search hits and the spoken sentence over the text |
 | media | `platform.media` | lock-screen controls, background audio, keep-screen-on |
 | metrics | `core.metrics` | one small named query per number, calculated from facts |

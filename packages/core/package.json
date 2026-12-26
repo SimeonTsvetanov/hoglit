@@ -11,6 +11,8 @@
     "./entitlements": "./src/entitlements/index.ts",
     "./library": "./src/library/index.ts",
     "./locator": "./src/locator/index.ts",
+    "./lookup": "./src/lookup/index.ts",
+    "./lookup/kit": "./src/lookup/test/made-up-word.ts",
     "./metrics": "./src/metrics/index.ts",
     "./metrics/kit": "./src/metrics/test/made-up-records.ts",
     "./notes": "./src/notes/index.ts",

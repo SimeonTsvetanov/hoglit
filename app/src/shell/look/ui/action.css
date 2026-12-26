@@ -1,0 +1,31 @@
+/* A button with a drawing and a word below it (action.tsx). */
+@layer components {
+  .action {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-inline-size: 3.75rem;
+    min-block-size: var(--size-target);
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    border-radius: var(--look-corner-button);
+    background: none;
+    color: var(--look-ink);
+    font: 700 var(--text-small) / 1.2 var(--look-font);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+    &:active {
+      opacity: 0.6;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+  }
+}

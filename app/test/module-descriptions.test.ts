@@ -18,6 +18,16 @@ describe("a manifest in the build", () => {
     );
   });
 
+  it("says neither what a reader misses without it, nor where its public words stand", () => {
+    const line =
+      '  what: "One",\n  switchedOff: { by: ["release"], readerNotices: "No \\"book\\"" },\n';
+    expect(withoutDescription(line)).toBe(
+      '\n  switchedOff: { by: ["release"], readerNotices:"" },\n',
+    );
+    const lines = '  what: "One",\n    readerNotices:\n      "No book",\n  publicWords: "none",\n';
+    expect(withoutDescription(lines)).toBe('\n    readerNotices:\n"",\n\n');
+  });
+
   it("stops the build without a sentence, or with two", () => {
     expect(withoutDescription("a({\n  needs: [],\n});\n")).toBeUndefined();
     expect(withoutDescription('  what: "One",\n  what: "Two",\n')).toBeUndefined();

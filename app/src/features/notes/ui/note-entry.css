@@ -1,62 +1,8 @@
-/* One note in a list (note-entry.tsx), and the list (notes-list.tsx). */
+/* What stands on the plate of one note (note-entry.tsx). */
 @layer components {
-  .notes-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .notes-entry {
-    display: flex;
-    align-items: start;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    border-radius: 1.5rem;
-    background: var(--look-alt);
-
-    & > .icon-button {
-      background: none;
-
-      & > .icon {
-        inline-size: 1.25rem;
-        block-size: 1.25rem;
-        opacity: 0.7;
-      }
-    }
-  }
-
-  .notes-entry-way {
-    flex: 1;
-    display: flex;
-    gap: var(--space-2);
-    min-inline-size: 0;
-    min-block-size: var(--size-target);
-    padding: var(--space-3);
-    border: 0;
-    border-radius: 1.25rem;
-    background: none;
-    color: var(--look-ink);
-    font: 500 var(--text-body) / 1.4 var(--look-font);
-    text-align: start;
-    -webkit-tap-highlight-color: transparent;
-
-    &:is(button) {
-      cursor: pointer;
-    }
-    &:is(button):active {
-      opacity: 0.7;
-    }
-    &:focus-visible {
-      outline: 3px solid var(--look-ink);
-      outline-offset: -3px;
-    }
-    & > .icon {
-      inline-size: 1.125rem;
-      fill: currentcolor;
-    }
+  .notes-entry-ribbon > .icon {
+    inline-size: 1.125rem;
+    fill: currentcolor;
   }
 
   .notes-entry-words {

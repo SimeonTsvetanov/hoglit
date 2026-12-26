@@ -48,6 +48,8 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   openedFinds: () => true,
   outfit: () => true,
   note: () => true,
+  dictionary: () => true,
+  savedWord: () => true,
   session: () => false,
   unshownBook: () => true,
 };

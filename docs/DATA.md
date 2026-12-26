@@ -46,6 +46,19 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `minutes` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
 
+## `dictionary`
+
+`DICTIONARY` of `core.lookup`, version 28 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `name` | always | `{"type":"string","minLength":1}` |
+| `wordCount` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+| `bytes` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+| `indexBytes` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+| `form` | always | `{"type":"string","minLength":1}` |
+| `addedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `earlierGrowth`
 
 `EARLIER_GROWTH` of `core.companion`, version 9 · a record: only the latest state is kept
@@ -274,6 +287,21 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | Field | Present | Form |
 |---|---|---|
 | `place` | may be missing | `{"type":"string","minLength":1}` |
+
+## `savedWord`
+
+`SAVED_WORD` of `core.lookup`, version 28 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `word` | always | `{"type":"string","minLength":1}` |
+| `headword` | may be missing | `{"type":"string","minLength":1}` |
+| `meaning` | may be missing | `{"type":"string","minLength":1}` |
+| `sentence` | always | `{"type":"string"}` |
+| `bookId` | always | `{"type":"string","minLength":1}` |
+| `editionId` | always | `{"type":"string","minLength":1}` |
+| `place` | always | `{"type":"object","properties":{"chapter":{"type":"integer","minimum":0,"maximum":9007199254740991},"charactersBefore":{"type":"integer","minimum":0,"maximum":9007199254740991},"countingRule":{"type":"integer","minimum":1,"maximum":9007199254740991},"around":{"type":"object","properties":{"before":{"type":"string"},"after":{"type":"string"}},"required":["before","after"]},"progress":{"type":"number","minimum":0,"maximum":1},"secondsBefore":{"type":"integer","minimum":0,"maximum":9007199254740991}},"required":["chapter","charactersBefore","countingRule","around","progress"]}` |
+| `savedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 
 ## `session`
 

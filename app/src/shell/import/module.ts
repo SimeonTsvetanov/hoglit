@@ -10,6 +10,7 @@ export const shellImport = defineModule({
   needs: [
     "core.contracts",
     "core.library",
+    "core.lookup",
     "platform.files",
     "platform.storage",
     "shell.registry",
