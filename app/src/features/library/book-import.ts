@@ -17,7 +17,7 @@ export type ImportView =
       readonly state: "running";
       /** Missing until the first file is begun: another window may be adding books, and this one waits for it. */
       readonly progress: ImportProgress | undefined;
-      /** The reader has pressed Stop, and the file that is under way still gets its answer. */
+      /** The reader has pressed Stop, and the file that is under way is being let go of. */
       readonly isStopping: boolean;
     }
   | {
@@ -36,7 +36,7 @@ export interface BookImport {
   readonly subscribe: (onChange: () => void) => () => void;
   /** Adds files. What comes while others are on their way joins them, and all get their answers together. */
   readonly add: (given: Omit<Delivery, "way">) => Promise<void>;
-  /** Stops after the file that is under way. */
+  /** Stops at once: the file that is under way is let go of, and nothing of it stays. */
   readonly stop: () => void;
   /** Takes the answers away. While files are on their way it does nothing. */
   readonly close: () => void;

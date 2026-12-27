@@ -129,7 +129,7 @@ describe("the import of the shelf", () => {
     expect(told).toHaveBeenLastCalledWith({ state: "none" });
   });
 
-  it("stops after the file that is under way, and says how many had none", async () => {
+  it("tells the import to stop, and says how many files had no answer", async () => {
     const { bookImport, seen } = start();
     bookImport.subscribe(() => {
       const view = bookImport.current();

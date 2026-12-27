@@ -1,6 +1,7 @@
 // The menu: the one place that leads to every other. Each feature brings its own row, so this sheet names none. Below the rows
 // stand the few settings that one changes often, such as the language.
 import type { MenuPlace } from "@app/core/contracts";
+import { filesPort } from "@app/platform/files";
 import { Fragment, type ReactNode } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
 import {
@@ -71,7 +72,7 @@ export function MenuSheet({ context }: PartProps): ReactNode {
               <MenuRow
                 icon="add"
                 text={say("shelf.add")}
-                onPress={() => void pickBooks(context, say("place.copying"))}
+                onPress={() => void pickBooks(context.bodyOf(filesPort))}
               />
             )}
           </Fragment>

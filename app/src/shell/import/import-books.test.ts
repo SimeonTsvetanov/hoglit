@@ -1,5 +1,6 @@
 // What a screen hears of an import: an answer for each file, how far it is, and how to stop it.
 import type { GivenFile } from "@app/platform/files";
+import { storedFilesPort } from "@app/platform/storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type ImportProgress, importBooks } from "./index.ts";
 import { createDevice, startOn } from "./test/made-up-app.ts";
@@ -68,17 +69,18 @@ describe("importBooks", () => {
     ]);
   });
 
-  it("stops after the file that is under way, which is still brought in whole", async () => {
+  it("stops at once: the file that is under way gets no answer, and nothing of it is left", async () => {
     const { context, look } = startOn(createDevice());
     const stop = new AbortController();
     const answers = await importBooks(context, [SEA, LAND], {
-      onProgress: () => {
-        stop.abort();
+      onProgress: ({ name }) => {
+        if (name === "land.tale") stop.abort();
       },
       signal: stop.signal,
     });
     expect(answers).toEqual([expect.objectContaining({ name: "sea.tale", outcome: "added" })]);
     expect(await look()).toMatchObject({ books: [{ title: "The sea" }], arrivals: [] });
+    expect(await context.bodyOf(storedFilesPort).list()).toMatchObject({ value: { length: 1 } });
   });
 
   it("takes no file when it is stopped before it begins", async () => {

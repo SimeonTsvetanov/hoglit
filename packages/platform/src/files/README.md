@@ -9,8 +9,8 @@ and keeps nothing but a shared file, until it is on the shelf. What is in a file
 ## Its door
 `@app/platform/files`: `filesPort` and `FilesPort` (`pick`, `receiveWith`, `handOver`: what was picked on one screen goes to the receiver on another; `save`, an `OutgoingFile` where the reader wants it); `GivenFile`, `Delivery`, `RefusedItem` and
 `FileReceiver`; the manifest `platformFiles`.
-`FilesPort.folder`: the `BookFolder` of the Android app, whose files keep their `place`, and into which `add` copies what the reader picks; `FoundFiles`: what is new in it.
-`createWebFiles` from `./files/web`, `createAndroidFiles` with `FilesBridge`, `FolderBridge` and `SaveBridge`, and `openPlace`, from `./files/android`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.
+`FilesPort.folder`: the `BookFolder` of the Android app, whose files keep their `place`; `FoundFiles`: what is new in it.
+`createWebFiles` from `./files/web`, `createAndroidFiles` with `FilesBridge`, `FolderBridge`, `PickBridge` and `SaveBridge`, and `openPlace`, from `./files/android`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.
 
 ## Hears and sends
 Nothing. A drop goes to the newest receiver alone, and an event would go to everyone.
@@ -25,7 +25,7 @@ None: without files there are no books.
 **Files from other apps.** The browser posts a shared file to the address in the manifest of the app; the worker puts it into a
 store, and `web-shared.ts` delivers it at the next start, at most three times, until `Delivery.done` is called.
 **Another kind of file** that the app opens is two entries in `app/public/manifest.webmanifest`.
-**On Android** another app hands its file to `FilesPlugin.kt`, which tells `android-handed-over.ts`. Another kind of file is a
+**On Android** another app hands its file to `FilesPlugin.kt`, which tells `android-handed-over.ts`. Books are picked in the window of the phone (`android-pick.ts`): one on the phone that Android lets us read for good keeps its `place` and is never copied, one from a cloud is fetched once. Another kind of file is a
 line in both filters of `AndroidManifest.xml` too. `FolderPlugin.kt` tells `android-folder.ts` what lies in the folder for books; `SavePlugin.kt` writes for `android-save.ts`, piece by piece. Whatever else a page does is in `page-files.ts`, and the kit runs there.
 **A new promise of the kit** goes into `test/pick-checks.ts` or `test/drop-checks.ts`, with a body in `test/broken-bodies.ts`
 that breaks it. Older broken bodies that break it too name it in their `breaks`; `kit.test.ts` shows which.

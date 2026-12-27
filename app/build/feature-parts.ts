@@ -69,10 +69,15 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
       isForEverybody: true,
     },
   },
-  // Who signs in has a connection.
+  // The first screen offers the profile, so its part is kept as soon as the app stands: a first run without a connection draws
+  // the button too. What talks to Google and to our server comes with the first tap on it: who signs in has a connection.
   {
     of: ["feature.profile"],
-    part: { name: "profile", files: /^\/assets\/(profile-(?!section)|google-)/ },
+    part: {
+      name: "profile",
+      files: /^\/assets\/(profile-(?!section)|google-)/,
+      isForEverybody: true,
+    },
   },
   {
     of: ["platform.identity", "platform.net"],

@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "On Android your books can live in a folder of the phone: the first time you add a book the app asks where. What you add is copied there, and you see it from other apps too.",
+      "On Android a book that you add from the phone stays where it is: the app reads it there and makes no second copy. A book from a cloud is still fetched and kept inside the app.",
+      "The X while a book is being added stops it at once.",
     ],
     bg: [
-      "На Android книгите ти могат да стоят в папка на телефона: при първата добавена книга приложението пита къде. Каквото добавиш, се копира там и го виждаш и от други приложения.",
+      "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
+      "Хиксът, докато се добавя книга, я спира веднага.",
     ],
   },
 };

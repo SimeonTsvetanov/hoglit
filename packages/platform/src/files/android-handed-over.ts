@@ -33,14 +33,14 @@ export function takeHandedOver(bridge: FilesBridge, deliver: (delivery: Delivery
 
 /** Opens all files of a delivery, in their order. */
 async function open({ way, files }: HandedOver): Promise<Delivery> {
-  const opened = await Promise.all(files.map(openOne));
+  const opened = await Promise.all(files.map(openWhole));
   const refused: RefusedItem[] = opened.filter((one) => "error" in one);
   if (opened.length === 0) refused.push(refuse("")); // it was no file, or one that only the other app can read
   return { way, files: opened.filter((one) => "read" in one), refused };
 }
 
 /** Opens one file. The browser holds its bytes, on the disk when they are many: the other app may take its file back. */
-async function openOne({
+export async function openWhole({
   name,
   address,
 }: HandedOver["files"][number]): Promise<GivenFile | RefusedItem> {

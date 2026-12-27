@@ -9,7 +9,7 @@ import {
   type Page,
   test,
 } from "@playwright/test";
-import { type FileToPick, pick, recording, sample } from "../support/given-files.ts";
+import { type FileToPick, recording, sample } from "../support/given-files.ts";
 import { PREPARED_BOOK } from "../support/go-to-screen.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
 import {
@@ -155,6 +155,23 @@ async function download(device: AndroidDevice, { name, buffer }: FileToPick): Pr
   );
 }
 
+/**
+ * Adds a book as a reader does: it lies among the downloads, and a finger picks it in the file window of the phone. Playwright
+ * cannot hand a file to the page here, because the app opens the window of the phone itself.
+ */
+async function pickOnPhone(device: AndroidDevice, page: Page, file: FileToPick): Promise<void> {
+  await download(device, file);
+  await shelfOf(page).getByRole("button", { name: "Add book" }).click();
+  await expect
+    .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
+    .not.toContain(APP);
+  // It opens with what is new on the phone, and Android lists no sound there.
+  await tapOnPhone(device, "Show roots");
+  await tapOnPhone(device, "Downloads");
+  await tapOnPhone(device, file.name.replace(/[.()[\]]/g, "\\$&"));
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+}
+
 /** Installs the app anew: nothing of an earlier test is left. */
 async function findDevice(): Promise<AndroidDevice> {
   // Without its own helper on the device: it is only for touching other apps.
@@ -177,8 +194,7 @@ test("a book is added, is still there at its page after the app was ended, and B
   const today = await startApp(device);
   await takePicture(device, "1-first-run");
   await passFirstRunByHand(today);
-  await pick(today, [sample(PREPARED_BOOK)]);
-  await expect(shelfOf(today).locator("[data-book]")).toHaveCount(1);
+  await pickOnPhone(device, today, sample(PREPARED_BOOK));
   await takePicture(device, "2-shelf");
   await openOnlyBook(today);
   const { before: first, now: left } = await turnToFullPage(today);
@@ -258,27 +274,30 @@ test("a book that another app opens with ours comes onto the shelf", async () =>
   await device.close();
 });
 
-test("a recording is chosen in the file window of the phone", async () => {
+test("a picked recording stays where it lies: it plays from there, and says so when its file is gone", async () => {
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
   const name = "The Tide.mp3";
-  await download(device, recording(name, { seconds: 60, title: "The Tide" }));
-  // Playwright would hand the file to the page, past the window that this is about. A finger opens the real one.
-  const box = await shelfOf(page).getByRole("button", { name: "Add book" }).boundingBox();
-  if (box === null) throw new Error("The empty book cannot be seen.");
-  const scale = await page.evaluate(() => devicePixelRatio);
-  const at = [box.x + box.width / 2, box.y + box.height / 2].map((one) => Math.round(one * scale));
-  await run(device, `input tap ${at.join(" ")}`);
+  await pickOnPhone(device, page, recording(name, { seconds: 60, title: "The Tide" }));
+  await takePicture(device, "11-picked");
+  const book = shelfOf(page).getByRole("button", { name: "The Tide", exact: true });
+  await book.click();
+  await playerOf(page).getByRole("button", { name: "Play" }).click();
   await expect
-    .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
-    .not.toContain(APP);
-  await takePicture(device, "11-file-window");
-  // It opens with what is new on the phone, and Android lists no sound there.
-  await tapOnPhone(device, "Show roots");
-  await tapOnPhone(device, "Downloads");
-  await tapOnPhone(device, name.replace(".", "\\."));
-  await expect(shelfOf(page).getByRole("button", { name: "The Tide", exact: true })).toBeVisible();
+    .poll(async () => Number(await playerOf(page).getByRole("slider").inputValue()))
+    .toBeGreaterThan(1);
+  await playerOf(page).getByRole("button", { name: "Pause" }).click();
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(playerOf(page)).toHaveCount(0);
+
+  // The phone remembers that we may read it, also after the app was ended. No copy lies inside the app: without the file
+  // there is no book.
+  await run(device, `am force-stop ${APP}`);
+  await run(device, `rm "/sdcard/Download/${name}"`);
+  const tomorrow = await startApp(device);
+  await shelfOf(tomorrow).getByRole("button", { name: "The Tide", exact: true }).click();
+  await expect(tomorrow.getByText("This file can no longer be read.")).toBeVisible();
   await device.close();
 });
 
@@ -329,7 +348,7 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   // When the file is gone, the book says so.
   await openFromMenu(tomorrow, "Settings");
   await expect(tomorrow.getByRole("region", { name: "Folder for your books" })).toContainText(
-    "Your books are in “Reading”",
+    "Your books come from “Reading”",
   );
   await run(device, "input keyevent KEYCODE_BACK");
   await run(device, "rm -rf /sdcard/Reading/Novels");
@@ -341,45 +360,11 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   await device.close();
 });
 
-test("the first book asks where books are kept, and what is picked is copied into the chosen folder", async () => {
-  const device = await findDevice();
-  const page = await startApp(device);
-  await passFirstRunByHand(page);
-  const book = sample(PREPARED_BOOK);
-  await run(device, "rm -rf /sdcard/Shelf && mkdir -p /sdcard/Shelf");
-  await download(device, book);
-
-  await shelfOf(page).getByRole("button", { name: "Add book" }).click();
-  await takePicture(device, "12-where-books-live");
-  await page.getByRole("alertdialog").getByRole("button", { name: "In a folder" }).click();
-  await tapOnPhone(device, "Shelf");
-  await tapOnPhone(device, "Use this folder");
-  await tapOnPhone(device, "Allow");
-  // The folder is empty, so the file window follows at once.
-  await tapOnPhone(device, "Show roots");
-  await tapOnPhone(device, "Downloads");
-  await tapOnPhone(device, book.name.replace(".", "\\."));
-  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
-  expect(await run(device, "ls /sdcard/Shelf")).toContain(book.name);
-  await takePicture(device, "13-copied-into-folder");
-  expect(await openOnlyBook(page)).not.toBe("");
-
-  // The question does not come again, and the same file is not copied twice.
-  await run(device, "input keyevent KEYCODE_BACK");
-  await shelfOf(page).getByRole("button", { name: "Add book" }).click();
-  await tapOnPhone(device, "Show roots");
-  await tapOnPhone(device, "Downloads");
-  await tapOnPhone(device, book.name.replace(".", "\\."));
-  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
-  expect((await run(device, "ls /sdcard/Shelf")).trim().split("\n")).toHaveLength(1);
-  await device.close();
-});
-
 test("a recording plays on with the screen off, and the buttons outside of the app work", async () => {
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
-  await pick(page, [recording("The Sea.mp3", { seconds: 300, title: "The Sea" })]);
+  await pickOnPhone(device, page, recording("The Sea.mp3", { seconds: 300, title: "The Sea" }));
   await shelfOf(page).getByRole("button", { name: "The Sea", exact: true }).click();
   await playerOf(page).getByRole("button", { name: "Play" }).click();
   const place = async (): Promise<number> =>
@@ -410,7 +395,7 @@ test("a voice of the phone reads on with the screen off", async () => {
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
-  await pick(page, [sample(PREPARED_BOOK)]);
+  await pickOnPhone(device, page, sample(PREPARED_BOOK));
   await openOnlyBook(page);
   await turnToFullPage(page);
   const said = (): Promise<string> =>
@@ -448,7 +433,7 @@ test("the English dictionary is on the phone, and explains a word without a conn
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
-  await pick(page, [sample(PREPARED_BOOK)]);
+  await pickOnPhone(device, page, sample(PREPARED_BOOK));
   await openOnlyBook(page);
   await turnToFullPage(page);
   await run(device, "svc wifi disable");

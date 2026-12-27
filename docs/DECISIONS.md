@@ -2342,3 +2342,16 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the reader picks, and never changes or removes anything (this replaces "reading only" of 2026-12-25). A file that lies there already is not
   copied again. A folder chosen before 0.47 is for reading only and is asked for once more. Still copied inside the app: what another app
   shares or opens with ours, and the books that were added before; moving those is a later step.
+- 2026-12-27 · On Android a book that the reader picks stays where it lies, without a question and without a copy; the question about a
+  folder and the copying into it (the entry before) are not built. · Decided by Moni the same evening: simpler for the reader. The app opens
+  the file window of the phone itself and asks Android for lasting leave to read each picked file; with it the book keeps its place, as a
+  book in the folder does. Copied into the app as before: a file that does not lie on the phone (a cloud would send it again for every
+  page; it is fetched one time), one whose app lends it only for the moment, and what another app shares or opens with ours. Android
+  remembers 512 such files for an app (128 before Android 11); we stop at 500 (120) and copy from then on. Known and left for later: the
+  leave for a book that was removed is not given back. The folder in Settings stays, for reading only: it is one leave for any number of books.
+- 2026-12-27 · Stop ends an import at once: the file that is under way is let go of and gets no answer, and nothing of it stays. · Seen
+  by a tester: with a PDF of 500 MB "stops after this one" meant minutes in which the X did nothing. From the stop on, the file answers
+  every read with a failure, so the engine, the count and the copy all end with their next part.
+- 2026-12-27 · The part of the profile is kept on every device as soon as the app stands, and the parts that everybody gets behind the
+  first screen may weigh 180 KB instead of 170. · Since 0.46 the first screen offers the profile, so a first run without a connection
+  asked for a part that was not on the device and wrote an error. The part weighs 7.6 KB; the first visit itself stays as light as it was.

@@ -6,6 +6,7 @@ import { askToPersist } from "./ask-to-persist.ts";
 import { gatherBooks } from "./gather-books.ts";
 import type { ImportAnswer, ImportOptions } from "./import-books.ts";
 import { importFile } from "./import-file.ts";
+import { stopReading } from "./stop-reading.ts";
 import type { ShelfAnswer } from "./put-on-shelf.ts";
 import { createTellers } from "./tell-progress.ts";
 
@@ -44,9 +45,12 @@ export async function importInTurn(
       const { name } = noted.arrival;
       const teller = tellers[at];
       teller?.begin(name);
-      const shelved = await importFile(context, noted, teller);
+      const stoppable = { ...noted, file: stopReading(noted.file, signal) };
+      const shelved = await importFile(context, stoppable, teller);
       // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
       if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
+      // The file that the reader has stopped gets no answer, like those that were not begun: the reader knows what became of it.
+      if (!shelved.ok && signal?.aborted) break;
       const madeOf = books[at]?.madeOf ?? [];
       const fileCount = madeOf.length;
       answers.push({ ...answerOf(name, shelved), ...(fileCount > 1 && { fileCount }) });

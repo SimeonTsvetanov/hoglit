@@ -113,7 +113,7 @@ test("Add book in the menu stands right below the shelf and brings the book onto
   await expect(shelf.locator("[data-book]")).toHaveCount(1);
 });
 
-test("Stop ends the import after the book that is under way, and the note says so", async ({
+test("Stop ends the import at once, with the book that is under way, and the note says so", async ({
   page,
 }) => {
   const shelf = await openShelf(page);
@@ -127,14 +127,16 @@ test("Stop ends the import after the book that is under way, and the note says s
 
   const stop = line.getByRole("button", { name: "Stop" });
   await stop.click();
-  await expect(line).toContainText("Stops after this one.");
+  await expect(line).toContainText("Stopping…");
   await expect(stop).toHaveAttribute("aria-disabled", "true");
 
+  // What holds the file here is the page of the test; the app lets go of it with the next part that it reads.
   await page.evaluate(() => {
     window.shelfPage.releaseImport();
   });
-  await expect(noteOn(shelf)).toHaveText("Stopped. 1 book added");
+  await expect(noteOn(shelf)).toHaveText("Stopped.");
   await expect(answersOn(shelf)).toHaveCount(0);
+  await expect(shelf.locator("[data-book]")).toHaveCount(0);
 });
 
 test("the note leaves by itself after two and a half seconds, but not while somebody points at it", async ({

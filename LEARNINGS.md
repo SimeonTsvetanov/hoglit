@@ -297,3 +297,10 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-27-10** · speed · "Cut the tests down a lot, so that the build is there almost at once; test fully when the product is fuller."
   → While an app has no readers but its owner, a change is released after the quick checks and the long ones run beside it. The gate
   comes back before the app is opened.
+- **L-2026-12-27-11** · stop means stop · A tester added a PDF of 500 MB; the X said "stops after this one" and did nothing for minutes.
+  "If the X is pressed, the operation is stopped." → A button that stops a long step stops the step itself, at once, and says "Stopped".
+  Every long step gets a way to be cut short when it is built, and is tried with a file of hundreds of megabytes.
+- **L-2026-12-27-12** · the simplest thing first · I built a question and a folder with copies; Moni asked why the app does not just read
+  the picked file where it is. → Before a flow with a question is built, the flow without one is offered first, with what it costs.
+- **L-2026-12-27-13** · tests follow the screen · After 0.46 the checks on main were red, because they still pressed the old button. "Make
+  no more mistakes." → A change of a screen changes its tests in the same commit, found by searching the tests for its old words.

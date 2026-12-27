@@ -80,8 +80,8 @@ describe("the question whether the browser keeps the data", () => {
     const stop = new AbortController();
     const stopped = startOn(createDevice());
     await importBooks(stopped.context, tales("The sea", "The land"), {
-      onProgress: () => {
-        stop.abort();
+      onProgress: ({ number }) => {
+        if (number === 2) stop.abort();
       },
       signal: stop.signal,
     });

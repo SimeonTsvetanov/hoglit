@@ -43,7 +43,7 @@ export interface ImportProgress {
 export interface ImportOptions {
   /** Hears of each file before it is read, when it is known what it is, and after every 4 MB that are kept. */
   readonly onProgress?: (progress: ImportProgress) => void;
-  /** Stops the import after the file that is under way: that one still gets its answer. */
+  /** Stops the import at once. The file that is under way is let go of, unless every byte of it was read already. */
   readonly signal?: AbortSignal;
   /**
    * Hears after each book which files need not be given again: it is on the shelf, or refused for what it is. Files that were
@@ -67,7 +67,7 @@ export interface ImportOptions {
  * @param context - The context of `shell.import`.
  * @param files - Picked or dropped files.
  * @returns One answer for each book, in the order of the files: sounds that belong together have one. After a stop there are
- * fewer: none for a book that was not begun.
+ * fewer: none for a book that was not begun, nor for the one that was under way.
  * @throws Error, as a rejection, for a mistake of ours with the records. What was added before stays. A file on which an engine
  * makes a mistake is refused as damaged, and the next one goes on.
  *

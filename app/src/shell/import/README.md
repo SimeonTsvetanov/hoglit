@@ -8,7 +8,7 @@ changes nothing; what a killed app has left is finished or named at the next sta
 ## Its door
 `app/src/shell/import/index.ts`.
 - `importBooks`: files in, one `ImportAnswer` for each out: added, already there, or refused with a failure. `ImportOptions`:
-  a screen can hear the `ImportProgress`, how much is kept and which `BookOnItsWay` it is, and stop after the file that is under way.
+  a screen can hear the `ImportProgress`, how much is kept and which `BookOnItsWay` it is, and stop at once: the file that is under way is let go of (`stop-reading.ts`).
 - `tellUnderWay`, for the shelf alone, says it to all; `useUnderWay` hears it (`UnderWay`), as the hedgehog does that brings the book.
 - `useCanImport`: whether any engine that is on opens a book; `useCanOpenTexts`: one that is no recording. `isInstalled`: whether the app has a window of its own.
 - `finishLeftImports`, for `show-app.tsx` alone: clears up at the start; `addNewFromFolder`: hands over what is new in the folder for books (Android). `claimShelf`, `waitForShelf`: keep imports out;
