@@ -10,6 +10,7 @@ export const featureNotes = defineModule({
   what: "Bookmarks, highlights, notes; export to a file",
   needs: [
     "core.library",
+    "core.locator",
     "core.notes",
     "platform.files",
     "platform.storage",

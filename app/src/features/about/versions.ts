@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "On Android a book that you add from the phone stays where it is: the app reads it there and makes no second copy. A book from a cloud is still fetched and kept inside the app.",
-      "The X while a book is being added stops it at once.",
-      "The menu has no row “Home” any more: its X, Back or a pull down lead there.",
+      "Words that are highlighted already take the new colour in place of the old one, and no second colour lies on top.",
+      "Select highlighted words again, and “Remove” takes the highlight away.",
     ],
     bg: [
-      "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
-      "Хиксът, докато се добавя книга, я спира веднага.",
-      "В менюто вече няма ред „Начало“: дотам водят хиксът, „Назад“ или дръпване надолу.",
+      "Вече маркирани думи приемат новия цвят на мястото на стария и върху тях не ляга втори цвят.",
+      "Избери маркирани думи пак и „Махни“ маха маркирането.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.47",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "On Android a book that you add from the phone stays where it is: the app reads it there and makes no second copy. A book from a cloud is still fetched and kept inside the app.",
+        "The X while a book is being added stops it at once.",
+        "The menu has no row “Home” any more: its X, Back or a pull down lead there.",
+      ],
+      bg: [
+        "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
+        "Хиксът, докато се добавя книга, я спира веднага.",
+        "В менюто вече няма ред „Начало“: дотам водят хиксът, „Назад“ или дръпване надолу.",
+      ],
+    },
+  },
   {
     number: "0.46",
     day: "2026-12-27",

@@ -304,3 +304,6 @@ goes to the forge through `/learn`, with his approval.
   the picked file where it is. → Before a flow with a question is built, the flow without one is offered first, with what it costs.
 - **L-2026-12-27-13** · tests follow the screen · After 0.46 the checks on main were red, because they still pressed the old button. "Make
   no more mistakes." → A change of a screen changes its tests in the same commit, found by searching the tests for its old words.
+- **L-2026-12-27-14** · one way in is not enough · A tester held a finger on highlighted words, got the bar for new words, laid a
+  second colour on top and found no "Remove": that was only behind a short tap. → What can be done with a thing is offered on every way
+  that leads to it, and an action on something that exists changes it and never stacks a second one on top.

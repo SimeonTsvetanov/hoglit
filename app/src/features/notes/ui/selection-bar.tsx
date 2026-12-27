@@ -1,4 +1,5 @@
 // What can be done with the words that are selected on the page, or with a highlight that was tapped: five actions at most.
+// Words that are highlighted already keep one colour: the new one takes the place of the old, and "Remove" takes it away.
 import type { Failure, SelectedText } from "@app/core/contracts";
 import type { HighlightColour } from "@app/core/library";
 import type { KeptNote } from "@app/core/notes";
@@ -17,6 +18,7 @@ import { openNote } from "../chosen-note.ts";
 import { SHARE } from "../drawings.ts";
 import { shareOf } from "../hand-over.ts";
 import { highlightOf, lastColour } from "../make-note.ts";
+import { highlightOver, highlightsUnder, removeHighlights } from "../over-highlights.ts";
 import { useNotes } from "../use-notes.ts";
 import { notesWords } from "../words.ts";
 import { ColourChoice } from "./colour-choice.tsx";
@@ -47,31 +49,43 @@ interface ForSelectedProps extends PartProps {
   readonly text: SelectedText;
 }
 
-/** Nothing is kept before a colour or "Note" is pressed. */
+/** Nothing is kept before a colour or "Note" is pressed. Over a highlight, "Remove" stands where "Share" is otherwise. */
 function ForSelected({ context, book, text }: ForSelectedProps): ReactNode {
   const say = useWords(notesWords);
   const { store, notes } = useNotes(context);
   const [failure, setFailure] = useState<Failure>();
   const share = shareOf(context);
+  const under = highlightsUnder(notes, book, text);
+  const [only] = under.length === 1 ? under : [];
   const highlight = async (colour: HighlightColour): Promise<string | undefined> => {
-    const kept = await store.add(highlightOf(book, text, colour));
+    const kept = await highlightOver(store, under, highlightOf(book, text, colour));
     setFailure(kept.ok ? undefined : kept.error);
     if (kept.ok) book.putDown();
     return kept.ok ? kept.value : undefined;
   };
   const write = async (): Promise<void> => {
-    const id = await highlight(lastColour(notes));
+    // The note of a highlight that lies there is the one to write on, in the colour that it has.
+    const id = only?.id ?? (await highlight(lastColour(notes)));
+    if (only !== undefined) book.putDown();
     if (id !== undefined) openNote(id, book.bookId);
+  };
+  const remove = async (): Promise<void> => {
+    const refused = await removeHighlights(store, under);
+    setFailure(refused);
+    if (refused === undefined) book.putDown();
   };
   return (
     <div className="notes-bar" role="group" aria-label={say("selected")}>
       {failure && <FailureNote failure={failure} />}
-      <ColourChoice onChoose={(colour) => void highlight(colour)} />
+      <ColourChoice chosen={only?.colour} onChoose={(colour) => void highlight(colour)} />
       <div className="notes-actions">
         <Action icon="notes" text={say("note")} onClick={() => void write()} />
         <SlotParts slot="reader.word" />
         <CopyButton words={text.words} />
-        {share && (
+        {under.length > 0 && (
+          <Action icon="remove" text={say("remove")} onClick={() => void remove()} />
+        )}
+        {under.length === 0 && share && (
           <Action
             icon={SHARE}
             text={say("share")}

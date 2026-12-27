@@ -92,6 +92,35 @@ test("a tap on a highlight opens it: a note to it is kept, and it can go and com
   await expect(bar).toContainText("Look this up.");
 });
 
+test("words that are highlighted take the new colour in place of the old, and can lose it", async ({
+  page,
+}) => {
+  const word = await selectWord(page);
+  const bar = barOf(page, "Selected words");
+  await bar.getByRole("button", { name: "Yellow" }).click();
+  await expect.poll(() => marked(page)).toBe(word);
+
+  // Selected again, the bar says which colour lies there, and the new one is the only one.
+  await waitOutDoubleTap(page);
+  expect(await selectWord(page)).toBe(word);
+  await expect(bar.getByRole("button", { name: "Yellow" })).toHaveAttribute("aria-pressed", "true");
+  await bar.getByRole("button", { name: "Blue" }).click();
+  await expect(bar).toBeHidden();
+  await expect.poll(() => marked(page)).toBe(word);
+  await tapMark(page);
+  const highlight = barOf(page, "Highlight");
+  await expect(highlight.getByRole("button", { name: "Blue" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await waitOutDoubleTap(page);
+  await selectWord(page);
+  await bar.getByRole("button", { name: "Remove" }).click();
+  await expect.poll(() => marked(page)).toBe("");
+  await expect(bar).toBeHidden();
+});
+
 test("the ribbon marks the page, and the list of the book leads back to it", async ({ page }) => {
   const reader = readerOf(page);
   const there = await readShownWords(page);

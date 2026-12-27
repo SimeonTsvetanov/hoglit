@@ -2360,3 +2360,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   beside a release on the short way. To get back under 145, the first screen would take only the button and the store, not the screen of
   the profile; left for the full checks before the app is opened.
 - 2026-12-27 · The menu has no row for the shelf. · Asked for by Moni: the menu only opens over the shelf, so the row did what its X does.
+- 2026-12-27 · One piece of text has one highlight. A colour chosen for words that are highlighted already changes that highlight when
+  it is exactly these words; else the new highlight takes the place of every one that it shares a letter with, and what the reader wrote to
+  them goes over to it. The bar of selected words then offers "Remove" where "Share" stands otherwise. · Seen by a tester: two colours lay on
+  top of each other, and "Remove" was only behind a tap on the highlight, which nobody found after holding a finger on the words.

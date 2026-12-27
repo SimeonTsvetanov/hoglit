@@ -19,7 +19,7 @@ The kind `note` of `core.notes`. `notes-store.ts` reads all of them once and is 
 Free. Switch: release. When it is off, the reader notices: No highlights or notes; existing ones stay saved.
 
 ## How to extend it
-**Something to do with the selected words** is a button in `ui/selection-bar.tsx`; there may be five at most. A module that has more
+**Something to do with the selected words** is a button in `ui/selection-bar.tsx`; there may be five at most. One piece of text has one highlight (`over-highlights.ts`): a colour for words that are highlighted takes the place of the old one, and "Remove" stands there in the place of "Share". A module that has more
 to say puts a part of its own into the slot `reader.selection`. **A colour** is a line of `HIGHLIGHT_COLOURS` in `core.library` and
 its name in `words/`.
 
