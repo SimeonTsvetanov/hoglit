@@ -22,7 +22,9 @@ class SoundFocus(context: Context, private val onLost: () -> Unit) {
 
     /** Asks for it. Returns false during a call. */
     fun take(): Boolean {
-        if (!hasIt) hasIt = sounds.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (hasIt) return true
+        hasIt = sounds.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (hasIt) OwnSilence.play()
         return hasIt
     }
 

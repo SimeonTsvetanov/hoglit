@@ -370,6 +370,8 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   await device.close();
 });
 
+// No test before it on the same phone may play a sound: Android gives the keys of a headset to the app that was heard last, and so
+// the recording above once hid that a voice alone never got them (2026-12-27). The parts of android.yml keep the two apart.
 test("a voice of the phone reads on with the screen off", async () => {
   const device = await findDevice();
   const page = await startApp(device);

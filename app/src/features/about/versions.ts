@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "Your profile is better protected. “Sign out on all devices” helps when you have lost a phone, and for now a new profile needs an invitation.",
-      "Files that somebody sends you can no longer fill the memory of your device: pictures in a PDF, comics and backups are looked at first.",
+      "On Android the buttons of a headset and of the lock screen stop a book that is read aloud, also when no recording was played before it.",
     ],
     bg: [
-      "Профилът ти е по-добре защитен. „Излез от всички устройства“ помага, ако загубиш телефон, а нов профил засега се прави с покана.",
-      "Файл, който някой ти изпрати, вече не може да запълни паметта на устройството ти: картинките в PDF, комиксите и резервните копия първо се проверяват.",
+      "На Android бутоните на слушалките и на заключения екран спират четенето на глас, и когато преди това не е пускана аудиокнига.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.43",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "Your profile is better protected. “Sign out on all devices” helps when you have lost a phone, and for now a new profile needs an invitation.",
+        "Files that somebody sends you can no longer fill the memory of your device: pictures in a PDF, comics and backups are looked at first.",
+      ],
+      bg: [
+        "Профилът ти е по-добре защитен. „Излез от всички устройства“ помага, ако загубиш телефон, а нов профил засега се прави с покана.",
+        "Файл, който някой ти изпрати, вече не може да запълни паметта на устройството ти: картинките в PDF, комиксите и резервните копия първо се проверяват.",
+      ],
+    },
+  },
   {
     number: "0.42",
     day: "2026-12-27",
@@ -256,38 +268,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
     news: {
       en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
       bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
-    },
-  },
-  {
-    number: "0.25",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "PDF files open, page by page as they were printed, with their contents. Also old scanned books.",
-        "Two fingers or two taps make a page larger, and it becomes sharp again. “Pages” shows it as wide as the window.",
-        "Where a PDF holds letters and not only pictures of them, you can search in it and have it read aloud.",
-      ],
-      bg: [
-        "Отварят се PDF файлове, страница по страница, както са отпечатани, със съдържанието им. Също и стари сканирани книги.",
-        "Два пръста или две докосвания уголемяват страницата и тя отново става ясна. „Страници“ я показва широка колкото екрана.",
-        "Когато в един PDF има букви, а не само техни снимки, можеш да търсиш в него и да го слушаш на глас.",
-      ],
-    },
-  },
-  {
-    number: "0.24",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Comics open: CBZ and CBT. A page stands whole in the window, and grows under two fingers or two taps.",
-        "In a wide window two pages lie side by side, and a manga goes from right to left when its file says so.",
-        "The line under a comic says which page you are on, and a bookmark remembers the page.",
-      ],
-      bg: [
-        "Отварят се комикси: CBZ и CBT. Страницата се вижда цяла и се уголемява с два пръста или с две докосвания.",
-        "На широк екран две страници стоят една до друга, а мангата върви отдясно наляво, когато файлът ѝ го казва.",
-        "Редът под комикса казва на коя страница си, а отметката помни страницата.",
-      ],
     },
   },
   ...OLDER_VERSIONS,
