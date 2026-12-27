@@ -6,7 +6,7 @@ import {
   readProfileAction,
 } from "../../src/routes/profile-actions.ts";
 import { createSignInAction } from "../../src/routes/sign-in.ts";
-import { signOutAction } from "../../src/routes/sign-out.ts";
+import { signOutAction, signOutEverywhereAction } from "../../src/routes/sign-out.ts";
 import { createSessionCheck } from "../../src/signing-in/session-check.ts";
 import { CLIENT_ID, type TestGoogle } from "./google.ts";
 import { startTestServer, type TestServer } from "./test-server.ts";
@@ -29,6 +29,7 @@ export function startWholeServer(
   const actions = [
     createSignInAction({ keysOfGoogle, now }),
     signOutAction,
+    signOutEverywhereAction,
     createExchangeAction(now),
     readProfileAction,
     createDeleteAction(now),

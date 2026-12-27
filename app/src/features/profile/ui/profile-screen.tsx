@@ -5,6 +5,7 @@ import { useWords } from "../../../shell/words/index.ts";
 import { goOnAfterGoogle, lookUp, type ProfileView, useProfile } from "../profile-store.ts";
 import { useOpenedWords } from "../use-opened-words.ts";
 import { openedWords, profileWords } from "../words.ts";
+import { InvitationForm } from "./invitation-form.tsx";
 import { SignInForm } from "./sign-in-form.tsx";
 import { SignedIn } from "./signed-in.tsx";
 import "./profile.css";
@@ -41,7 +42,12 @@ function State({ context, view }: PartProps & { readonly view: ProfileView }): R
       </p>
       {view.isSignedIn === true && <SignedIn context={context} view={view} />}
       {view.failure && <FailureNote failure={view.failure} />}
-      {view.isSignedIn === false && view.doing === "nothing" && <SignInForm context={context} />}
+      {view.isSignedIn === false && view.invitation !== "none" && (
+        <InvitationForm context={context} view={view} />
+      )}
+      {view.isSignedIn === false && view.invitation === "none" && view.doing === "nothing" && (
+        <SignInForm context={context} />
+      )}
     </div>
   );
 }

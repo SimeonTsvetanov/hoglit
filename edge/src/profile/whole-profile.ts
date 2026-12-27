@@ -78,7 +78,8 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /**
  * Deletes everything about a reader in one step, and signs all phones out. For some weeks the scrambled number alone stays, so
- * that a database that is set back does not bring the profile back (`deleted_reader`).
+ * that a database that is set back does not bring the profile back (`deleted_reader`). It stays there also when the reader comes back
+ * in those weeks: the moment beside it says which profile was meant.
  */
 export async function deleteProfile(
   database: Database,
@@ -88,9 +89,9 @@ export async function deleteProfile(
   await database.batch([
     database
       .prepare(
-        "INSERT INTO deleted_reader (account, day) VALUES (?1, ?2) ON CONFLICT (account) DO UPDATE SET day = excluded.day",
+        "INSERT INTO deleted_reader (account, day, at) VALUES (?1, ?2, ?3) ON CONFLICT (account) DO UPDATE SET day = excluded.day, at = excluded.at",
       )
-      .bind(account, Math.floor(now / DAY)),
+      .bind(account, Math.floor(now / DAY), now),
     database.prepare("DELETE FROM profile_record WHERE account = ?1").bind(account),
     database.prepare("DELETE FROM profile_sent WHERE account = ?1").bind(account),
     database.prepare("DELETE FROM session WHERE account = ?1").bind(account),

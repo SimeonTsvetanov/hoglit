@@ -16,6 +16,8 @@ export interface ProfileView {
   readonly arrived: number;
   /** The reader has just deleted the profile. */
   readonly isDeleted: boolean;
+  /** A new profile needs an invitation for now: `"asked"` for its code, or what was written was the `"wrong"` one. */
+  readonly invitation: "none" | "asked" | "wrong";
 }
 
 let view: ProfileView = {
@@ -24,6 +26,7 @@ let view: ProfileView = {
   failure: undefined,
   arrived: 0,
   isDeleted: false,
+  invitation: "none",
 };
 const subscribers = createSubscribers((cause) => {
   console.error("A function that follows the profile failed. Repair it:", cause);
@@ -68,13 +71,41 @@ export async function signIn(context: ModuleContext): Promise<void> {
   else show({ doing: "nothing", failure: answer.ok ? undefined : answer.error });
 }
 
-async function signInWith(context: ModuleContext, proof: IdentityProof): Promise<void> {
+/** The proof of somebody who is asked for the invitation. It is kept nowhere else and good for an hour, so nobody goes to Google twice. */
+let waiting: IdentityProof | undefined;
+
+async function signInWith(
+  context: ModuleContext,
+  proof: IdentityProof,
+  invitation?: string,
+): Promise<void> {
   show({ doing: "signingIn", failure: undefined, isDeleted: false });
-  const signedIn = await profileOf(context).signIn(proof);
+  const signedIn = await profileOf(context).signIn(proof, invitation);
+  waiting = undefined;
   if (signedIn.ok) {
-    show({ isSignedIn: true, doing: "nothing" });
+    show({ isSignedIn: true, doing: "nothing", invitation: "none" });
     await catchUp(context);
-  } else show({ doing: "nothing", failure: signedIn.error });
+    return;
+  }
+  const { code } = signedIn.error;
+  if (code === "SIGN_IN_INVITED_ONLY") {
+    waiting = proof;
+    show({ doing: "nothing", invitation: invitation === undefined ? "asked" : "wrong" });
+  } else if (code === "SERVER_NOT_REACHED" && invitation !== undefined) {
+    waiting = proof; // what was written stands there, and can be sent once more
+    show({ doing: "nothing", failure: signedIn.error });
+  } else show({ doing: "nothing", invitation: "none", failure: signedIn.error });
+}
+
+/** Goes on with the code that the reader has written. */
+export async function joinInvited(context: ModuleContext, code: string): Promise<void> {
+  if (waiting !== undefined && view.doing === "nothing") await signInWith(context, waiting, code);
+}
+
+/** The reader has no invitation, or does not want a profile after all. */
+export function leaveInvitation(): void {
+  waiting = undefined;
+  show({ invitation: "none", failure: undefined });
 }
 
 /** Tells of a failure, which may also have ended the sign-in. */
@@ -106,12 +137,14 @@ export async function catchUp(context: ModuleContext): Promise<void> {
   } while (asked !== askedAgain);
 }
 
-/** Signs this device out. */
-export async function signOut(context: ModuleContext): Promise<void> {
+/** Signs this device out, or every one of the reader. */
+export async function signOut(context: ModuleContext, which: "this" | "all"): Promise<void> {
   if (view.doing !== "nothing") return;
   show({ doing: "signingOut", failure: undefined });
-  const out = await profileOf(context).signOut();
-  show({ doing: "nothing", ...(out.ok ? { isSignedIn: false } : { failure: out.error }) });
+  const profile = profileOf(context);
+  const out = await (which === "this" ? profile.signOut() : profile.signOutEverywhere());
+  if (out.ok) show({ doing: "nothing", isSignedIn: false });
+  else showFailure(out.error);
 }
 
 /** Deletes the profile on the server. Everything on this device stays. */

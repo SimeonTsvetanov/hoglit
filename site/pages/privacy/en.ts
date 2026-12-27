@@ -69,10 +69,12 @@ export const PRIVACY_EN: PrivacyTexts = {
   keptFiles: "The files of the app, so that it opens without a connection.",
   serverKeeps: [
     "The number of your profile: a scrambled code that does not show who you are. To find exactly your profile. Under our contract with you, until you delete the profile.",
-    "Each time you read or listen: when, in which time zone, from where to where as numbers, and for how long. The book is only a random number. To keep your statistics going on all your devices. Under our contract with you, until you delete it.",
+    "Each time you read or listen: when, in which time zone, from where to where as numbers, for how long and how many words, how fast, and with which version of the app. The book is only a random number. To keep your statistics going on all your devices. Under our contract with you, until you delete it.",
+    "When a book was added, removed or finished, again only by its random number, and when you earned each reward: the day, the time and the time zone. To show you the same rewards and statistics everywhere. Under our contract with you, until you delete it.",
     "Your hedgehog: name, level, rewards, clothes, room and daily goal. So that you do not lose it with a new phone. Under our contract with you, until you delete it.",
     "The list of your books, only if you switch it on: titles, authors, series, language and a code of the file. To show you your books on your other devices too. With your explicit consent, until you switch it off.",
-    "On which devices you are signed in. So that you do not have to sign in every time. Under our contract with you, for up to 180 days without use.",
+    "On which devices you are signed in. So that you do not have to sign in every time. Under our contract with you, for up to 180 days without use, and for at most a year after you signed in.",
+    "When your profile was last used, and how many records were sent to it: in all, and on the last day. To delete forgotten profiles, and so that one profile cannot fill the server. For our legitimate interest in a server that works for everybody, until you delete the profile.",
   ],
   sections: {
     kept: {
@@ -139,7 +141,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       paragraphs: [
         "In the app: “Delete my profile”. It happens at once and signs you out on all devices. Without the app: https://{appHost}/delete-profile/",
         "The backups of the database are gone within 30 days. Until then we keep only the scrambled number, so that a deleted profile does not come back by mistake.",
-        "When you delete a single record, we keep a mark for up to about 6 months that it is gone, so that it is deleted on your other devices too.",
+        "When you delete a single record, we keep a mark that it is gone, so that it is deleted on your other devices too. It holds only the code of the record. We delete it after about 6 months, or, when nothing newer has come to your profile by then, as soon as something does.",
       ],
     },
     reason: {

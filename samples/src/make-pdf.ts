@@ -14,6 +14,8 @@ export interface PdfParts {
   readonly isRightToLeft?: boolean;
   /** Puts one more page at the end, which is a scan packed like a fax: a black band on white, from a quarter to the half of its width. */
   readonly hasScan?: boolean;
+  /** The points of the scan from the top to the bottom, 32 without this. The file hardly grows with them. */
+  readonly scanHeight?: number;
   /** So many bytes stand in the file that no page needs, as those of the pictures of other pages do. */
   readonly ballast?: number;
   /** Says that a password is needed, which nobody knows. */
@@ -119,17 +121,19 @@ function writePage(
 }
 
 /**
- * The scan has 32 points across and down. Its first line says "8 white, 8 black, and white to the end"; each other one says three
+ * The scan has 32 points across, and as many down. Its first line says "8 white, 8 black, and white to the end"; each other one says three
  * times "as in the line above", which is a single bit.
  */
 function writeScan(parts: PdfParts): readonly PdfObject[] {
   const { width, height } = sizeOf(parts);
-  const bits = `001100110001011${"111".repeat(31)}`;
+  const { scanHeight = 32 } = parts;
+  const bits = `001100110001011${"111".repeat(scanHeight - 1)}`;
+  const rows = String(scanHeight);
   const bytes = bits.match(/.{1,8}/g) ?? [];
   const codes = bytes.map((byte) => toHex(Number.parseInt(byte.padEnd(8, "0"), 2), 2)).join("");
   const picture =
-    "/Type /XObject /Subtype /Image /Width 32 /Height 32 /BitsPerComponent 1 /ColorSpace /DeviceGray " +
-    "/Filter [/ASCIIHexDecode /CCITTFaxDecode] /DecodeParms [null << /K -1 /Columns 32 /Rows 32 >>]";
+    `/Type /XObject /Subtype /Image /Width 32 /Height ${rows} /BitsPerComponent 1 /ColorSpace /DeviceGray ` +
+    `/Filter [/ASCIIHexDecode /CCITTFaxDecode] /DecodeParms [null << /K -1 /Columns 32 /Rows ${rows} >>]`;
   const resources = "/Resources << /XObject << /S @picture@ >> >>";
   return [
     { name: "scan", text: `<< /Type /Page /Parent @pages@ ${resources} /Contents @drawing@ >>` },

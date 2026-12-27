@@ -473,6 +473,19 @@ Pages, `hoglit-server`, Settings, Variables and Secrets) and kept where the owne
 a publication leaves it as it is. With another key every reader would be somebody else and find an empty profile. Until it is there
 nobody can sign in, and `pnpm publish:server` says so.
 
+**`INVITE_CODE`** is the second secret, at least 12 letters and numbers, made at the same place. Whoever has no profile yet has to write it while
+`MOST_READERS` is a number; whoever has one is never asked. Without it nobody new comes in, and everybody else does. Another code there closes
+the door behind those who had the old one. With `MOST_READERS` "all" nobody is asked.
+
+**A new column or table** goes live before the code that needs it: `--set-up` with the migration first, then `main`. So a migration only adds.
+
+**When the database is set back** (Time Travel of D1), profiles come back that were deleted since. So in this order, with the Worker stopped:
+1. Before it: `SELECT account, at FROM deleted_reader` and keep the answer. The older database does not have the newest lines.
+2. Set the database back to the moment T, in milliseconds.
+3. For each kept line whose `at` is later than T: delete the account from `profile_record`, `profile_sent`, `session` and `reader`. One whose
+   `at` is earlier had deleted an older profile and may have come back since: that one stays.
+4. Put the kept lines into `deleted_reader` again, and `DELETE FROM session`: a phone may have been signed out after T. Everybody signs in once more.
+
 **Its tests** run inside `pnpm test`, without a network and without a new package: the SQLite inside Node stands behind
 our own interface of D1 (`edge/test/support/sqlite-database.ts`), with the real migrations run on it. Node calls that
 module experimental and prints a warning. They prove our SQL, the guards and the routes. They do not prove Cloudflare's

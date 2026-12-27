@@ -24,12 +24,17 @@ export interface OtherSide {
  * Starts it.
  *
  * @param origin - Where the pages of the tests are, because the server answers only pages that it knows.
+ * @param settings - What the server is told besides, such as that a new reader needs an invitation.
  */
-export async function startOtherSide(origin: string): Promise<OtherSide> {
+export async function startOtherSide(
+  origin: string,
+  settings: Parameters<typeof startWholeServer>[1] = {},
+): Promise<OtherSide> {
   const google = await openTestGoogle();
   const whole = startWholeServer(google, {
     GOOGLE_CLIENT_ID: GOOGLE_APP.clientId,
     ALLOWED_ORIGINS: origin,
+    ...settings,
   });
   const line = { isReached: true };
   return {

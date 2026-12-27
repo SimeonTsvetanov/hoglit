@@ -40,6 +40,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `SIGN_IN_IMPOSSIBLE` | `platform.identity` | bg | На този телефон няма Google профил, с който да влезеш. | Добави профил от настройките на телефона и опитай пак. |
 | `SIGN_IN_NOT_OPEN` | `platform.profile` | en | Signing in is not open to everybody yet. | Everything works without it, and nothing on this device has changed. Try again after one of the next versions. |
 | `SIGN_IN_NOT_OPEN` | `platform.profile` | bg | Влизането още не е отворено за всички. | Всичко работи и без него, а на това устройство нищо не се е променило. Опитай пак след някоя от следващите версии. |
+| `SIGN_IN_INVITED_ONLY` | `platform.profile` | en | A new profile needs an invitation for now. | Write the code of your invitation. Everything works without a profile too. |
+| `SIGN_IN_INVITED_ONLY` | `platform.profile` | bg | Нов профил засега се прави само с покана. | Напиши кода от поканата. Всичко работи и без профил. |
 | `SIGN_IN_ENDED` | `platform.profile` | en | This device is signed out. | Sign in again. Everything on this device is still here. |
 | `SIGN_IN_ENDED` | `platform.profile` | bg | Това устройство вече не е в профила ти. | Влез отново. Всичко на устройството си е тук. |
 | `PROFILE_FULL` | `platform.profile` | en | Your profile takes no more. | Write to us from Help. Everything on this device is still here. |

@@ -1,8 +1,8 @@
 // The name of the hedgehog: asked for once, with a suggestion that can be kept as it is, and changed whenever the reader likes.
 import type { Failure } from "@app/core/contracts";
-import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { FailureNote, type PartProps } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, TextField } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { keepName, LONGEST_NAME, tidyName } from "../name.ts";
 import { companionWords } from "../words.ts";
@@ -87,10 +87,13 @@ function NameForm({ context, name, onKept, onCancel }: NameFormProps): ReactNode
         void keep();
       }}
     >
-      <NameField
+      <TextField
         field={field}
+        label={say("name.label")}
         written={written}
-        isEmpty={isEmpty}
+        longest={LONGEST_NAME}
+        enter="done"
+        problem={isEmpty ? say("name.empty") : undefined}
         onWrite={(text) => {
           setWritten(text);
           setIsEmpty(false);
@@ -104,43 +107,5 @@ function NameForm({ context, name, onKept, onCancel }: NameFormProps): ReactNode
         {onCancel && <Button onClick={onCancel}>{say("name.cancel")}</Button>}
       </div>
     </form>
-  );
-}
-
-interface NameFieldProps {
-  readonly field: RefObject<HTMLInputElement | null>;
-  readonly written: string;
-  /** Nothing was written, and the reader has tried to keep that. */
-  readonly isEmpty: boolean;
-  readonly onWrite: (text: string) => void;
-}
-
-function NameField({ field, written, isEmpty, onWrite }: NameFieldProps): ReactNode {
-  const say = useWords(companionWords);
-  const [fieldId, hintId] = [useId(), useId()];
-  return (
-    <>
-      <label htmlFor={fieldId}>{say("name.label")}</label>
-      <input
-        ref={field}
-        id={fieldId}
-        className="companion-name-field"
-        type="text"
-        value={written}
-        maxLength={LONGEST_NAME}
-        autoComplete="off"
-        enterKeyHint="done"
-        aria-invalid={isEmpty}
-        aria-describedby={isEmpty ? hintId : undefined}
-        onChange={(event) => {
-          onWrite(event.target.value);
-        }}
-      />
-      {isEmpty && (
-        <p id={hintId} role="alert">
-          {say("name.empty")}
-        </p>
-      )}
-    </>
   );
 }

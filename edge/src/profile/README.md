@@ -9,7 +9,7 @@ up with each other. It joins nothing: a phone does that, by the rules of the app
 `index.ts`, for the files in `edge/src/routes`.
 - `findRecord(database, reader, key)`: a reader's own record as the JSON text that was stored, or `undefined`.
 - `exchange`: takes what is new on a phone and gives what came after the last change it has seen. `Exchange`, `Exchanged`,
-  `SentRecord`: what goes there and back. `RECORDS_IN_ANSWER`, `MOST_BYTES_SENT`: its limits.
+  `SentRecord`: what goes there and back. `RECORDS_IN_ANSWER`, `RECORDS_IN_A_DAY`, `MOST_BYTES_SENT`: its limits; `TooMuch`: why it took nothing.
 - `readPart`, `ProfilePart` and `AboutProfile`: everything we hold, part by part, for "My data". `deleteProfile`: all of it gone.
 - `forgetOld`: once a day, what nobody has used or needed for its times: `UNUSED_PROFILE_DAYS`, `DELETED_MARK_DAYS`,
   `DELETED_READER_DAYS`.

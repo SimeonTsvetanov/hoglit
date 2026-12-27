@@ -19,6 +19,12 @@ export const COMIC_LIMITS: ArchiveLimits = {
 export const PACKED_BYTES: number = 512 * MEGABYTE;
 
 /**
+ * As much of what was unpacked on the way to another page is kept. Pictures are packed already, so a whole comic of that size fits in;
+ * a file that is made to grow without end does not, and the device stays usable.
+ */
+export const KEPT_BYTES: number = 2 * PACKED_BYTES;
+
+/**
  * The most points of a page. The browser takes four bytes of memory for each, whatever the file weighs. A page scanned for print
  * has 35 million.
  */

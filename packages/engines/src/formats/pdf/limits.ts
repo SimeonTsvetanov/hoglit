@@ -9,5 +9,11 @@ export const MOST_PAGES = 20_000;
  */
 export const MOST_POINTS = 16_777_216;
 
+/**
+ * The most points of a picture in a page: the browser takes four bytes of memory for each, whatever the file weighs. A page scanned
+ * for print has 35 million. A larger picture is left out, and the rest of its page is there.
+ */
+export const MOST_POINTS_OF_PICTURE = 80_000_000;
+
 /** The most lines that the contents take from a file. */
 export const MOST_CONTENTS = 5_000;

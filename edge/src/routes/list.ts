@@ -11,7 +11,7 @@ import { createGoogleKeys } from "../signing-in/google-keys.ts";
 import { createDeleteAction, createExchangeAction, readProfileAction } from "./profile-actions.ts";
 import { profileRecordRoute } from "./profile-record.ts";
 import { createSignInAction } from "./sign-in.ts";
-import { signOutAction } from "./sign-out.ts";
+import { signOutAction, signOutEverywhereAction } from "./sign-out.ts";
 
 const now = (): number => Date.now();
 const keysOfGoogle = createGoogleKeys({ fetch: (address) => fetch(address), now });
@@ -23,6 +23,7 @@ export const ROUTES: readonly ServerRoute[] = [profileRecordRoute];
 export const ACTIONS: readonly ServerAction[] = [
   createSignInAction({ keysOfGoogle, now }),
   signOutAction,
+  signOutEverywhereAction,
   createExchangeAction(now),
   readProfileAction,
   createDeleteAction(now),

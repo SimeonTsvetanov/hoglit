@@ -26,7 +26,15 @@ import type {
 } from "../contracts/index.ts";
 import { BOOK, EDITION } from "../library/index.ts";
 import { REWARD } from "../rewards/index.ts";
-import { BOOK_NUMBER, FACT, renameInFact, renameInSession, SESSION } from "../sessions/index.ts";
+import {
+  BOOK_NUMBER,
+  type Fact,
+  FACT,
+  type RecordedEvent,
+  renameInFact,
+  renameInSession,
+  SESSION,
+} from "../sessions/index.ts";
 import type { JoinRule } from "./join-rule.ts";
 import { BOOK_LIST_CHOICE } from "./records.ts";
 
@@ -63,6 +71,21 @@ const SESSIONS: JoinRule<Session> = {
     to: withoutWords(session.to),
   }),
 };
+
+/** What the facts of the profile carry. The other phones need no more: the days of the books and of the rewards. */
+const DETAIL_OF_FACT: Partial<Record<string, string>> = {
+  "book.added": "bookId",
+  "book.removed": "bookId",
+  "book.finished": "bookId",
+  "reward.earned": "code",
+} satisfies Partial<Record<RecordedEvent, string>>;
+
+/** The privacy page names these facts one by one, so nothing else may go: neither another fact nor another detail. */
+function isFactOfProfile({ what, details }: Fact): boolean {
+  const detail = DETAIL_OF_FACT[what];
+  const names = Object.keys(details);
+  return detail !== undefined && names.length === 1 && typeof details[detail] === "string";
+}
 
 /** A book that is on one of the two shelves is on the shelf, and one that was finished stays so. */
 const BOOKS = joined(BOOK, (here, coming) => ({
@@ -143,7 +166,7 @@ function anyRule<Fields>(rule: JoinRule<Fields>): JoinRule<object> {
  */
 export const JOIN_RULES: readonly JoinRule<object>[] = [
   anyRule(SESSIONS),
-  anyRule({ ...facts(FACT), renameBooks: renameInFact }),
+  anyRule({ ...facts(FACT), renameBooks: renameInFact, isOfProfile: isFactOfProfile }),
   anyRule(GROWTH),
   anyRule({ ...BOOKS, isBookList: true }),
   anyRule({ ...EDITIONS, isBookList: true }),

@@ -99,6 +99,16 @@ test("draws a page as large as its room is, and an old scan without WebAssembly"
   expect(typeof huge === "string" ? 0 : huge.width * huge.height).toBeLessThanOrEqual(4096 * 4096);
 });
 
+test("leaves out a picture that would fill the memory, and draws the rest of the book", async ({
+  page,
+}) => {
+  await open(page, { ...BOOK, scanHeight: 80_000_000 / 32 + 1 });
+  const draw = (number: number) =>
+    page.evaluate((one) => window.pdf.draw(one, { width: 300, height: 400 }), number);
+  expect(await draw(2)).toMatchObject({ darkness: Array(10).fill(0) as number[] });
+  expect(await draw(0)).toMatchObject({ width: 300, height: 400 });
+});
+
 test("goes on when a file is back that could not be reached", async ({ page }) => {
   // The page is so long that nobody reads its middle before it is drawn.
   const long = Array(3000).fill("The sea was calm, and the ship long.") as string[];

@@ -16,6 +16,9 @@ export interface Growth {
 /** Nothing earned yet. It is the earlier growth of every reader who has never deleted a history. */
 export const NO_GROWTH: Growth = { tenths: 0, days: 0 };
 
+/** A step on every day of a hundred years. No reader has more, and a damaged or made-up sum may not keep the app counting. */
+const MOST_EARLIER_TENTHS = 100 * 366 * 300;
+
 /** The part of a session that growth needs. */
 export type ActiveTime = Pick<Session, "day" | "activeSeconds">;
 
@@ -86,7 +89,7 @@ export function growthOf(sessions: readonly ActiveTime[], earlier: Growth): Grow
   return {
     tenths: minutesByDay.reduce(
       (sum, [day, minutes]) => sum + tenthsOfDay(day, minutes),
-      earlier.tenths,
+      Math.min(earlier.tenths, MOST_EARLIER_TENTHS),
     ),
     days: earlier.days + minutesByDay.filter(([, minutes]) => minutes > 0).length,
   };

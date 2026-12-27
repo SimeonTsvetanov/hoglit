@@ -1,4 +1,5 @@
 // What a signed-in reader's app asks about the profile: to catch up, to have everything, and to have it gone.
+import { RECORDS_IN_REQUEST } from "@app/core/sync";
 import * as z from "zod/mini";
 import { defineReaderAction, type ServerAction } from "../action.ts";
 import { deleteProfile, exchange, readPart } from "../profile/index.ts";
@@ -12,15 +13,20 @@ const sentRecord = z.object({
   record: z.unknown(),
 });
 
+const MOST = `records has at most ${String(RECORDS_IN_REQUEST)}`;
+const sentRecords = z
+  .array(sentRecord, "records is a list")
+  .check(z.maxLength(RECORDS_IN_REQUEST, MOST));
+
 /** Makes `POST /v1/profile/exchange`. `now` gives the time in milliseconds. */
 export function createExchangeAction(now: () => number): ServerAction {
   return defineReaderAction({
     path: "/v1/profile/exchange",
-    body: z.object({ since: count, records: z.array(sentRecord, "records is a list") }),
+    body: z.object({ since: count, records: sentRecords }),
     answer: async ({ reader, body, environment: { DATABASE: database } }) => {
       const exchanged = await exchange(body, { reader, database, now: now() });
-      return exchanged === undefined
-        ? { ok: false, code: "PROFILE_FULL" }
+      return typeof exchanged === "string"
+        ? { ok: false, code: exchanged }
         : { ok: true, json: JSON.stringify(exchanged) };
     },
   });

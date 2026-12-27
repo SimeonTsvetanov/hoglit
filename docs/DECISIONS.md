@@ -2310,3 +2310,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   Distance shows what belongs together: a frame is needed only where distance is not enough ([proximity](https://www.nngroup.com/articles/gestalt-proximity/),
   [common region](https://www.nngroup.com/articles/common-region/)). Up to six covers stand in the middle; from the seventh on they are a
   grid of six columns whose last row begins at the left edge, because a list is read from there.
+- 2026-12-27 · The profile and the files from outside are checked more strictly (0.43). · (1) **A new profile needs an invitation**, one code for
+  the trial (`INVITE_CODE`): the number of places alone does not choose who gets them. Who has a profile is never asked. (2) **One account has
+  limits**: 200 records in a request, 5,000 in a day, 8 KB for each, and numbers that a life of reading can reach. All readers share what D1
+  writes in a day. (3) **Only four facts belong to the profile**: a book added, removed or finished, and a reward earned. Which look somebody
+  chose and earlier names of the hedgehog stay on the device; no other phone needs them. (4) **A sign-in ends after a year** at the latest, ten
+  devices are the most, and one tap signs all of them out. (5) **A signed-out device forgets the consent** to the list of books: the next one who
+  signs in there has not given it. (6) **A cover from a backup** has to pass what the cover of a new book passes, a comic in one block keeps at
+  most 1 GB of what it unpacked on the way, and a picture of more than 80 million points in a PDF is left out.

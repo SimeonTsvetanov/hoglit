@@ -1,5 +1,6 @@
 // What of a reader the server keeps: the kinds, and nothing that is not on this list. Places, highlights and notes join it
 // with Pro (docs/DECISIONS.md, P12). A book file, a cover or a key to an AI has no kind here, so none can be sent.
+import { DAILY_GOAL, EARLIER_GROWTH, OPENED_FINDS, OUTFIT } from "@app/core/companion";
 import { isBookNumber, SESSION } from "@app/core/sessions";
 import { booksNamedIn, JOIN_RULES } from "@app/core/sync";
 
@@ -7,6 +8,17 @@ const DAY = 24 * 60 * 60 * 1000;
 const SECONDS_IN_A_DAY = 24 * 60 * 60;
 
 const RULES = new Map(JOIN_RULES.map((rule) => [rule.kind.name, rule]));
+
+/** A record is some hundred letters long. This is as many as the longest list of authors could need. */
+const MOST_LETTERS = 8 * 1024;
+
+/** No reader has more, and an app that counts up to such a number has to come to its end. */
+const MOST: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  [EARLIER_GROWTH.name]: { tenths: 100 * 366 * 300, days: 100 * 366 },
+  [OPENED_FINDS.name]: { count: 100 * 366 },
+  [OUTFIT.name]: { seen: 10_000 },
+  [DAILY_GOAL.name]: { minutes: 24 * 60 },
+};
 
 /** The kinds that tell which books somebody has. The server keeps them only while the choice of the reader says yes. */
 export const BOOK_LIST_KINDS: readonly string[] = JOIN_RULES.filter(
@@ -36,7 +48,8 @@ export function isKept({ kind: name, id, record }: SentRecord, now: number): boo
   if (rule === undefined) return false;
   if (record === null) return true;
   const checked = rule.kind.check(record);
-  if (!checked.ok || idOf(record) !== id) return false;
+  if (!checked.ok || idOf(record) !== id || !isOfUsualSize(name, record)) return false;
+  if (rule.isOfProfile?.(checked.value) === false) return false;
   // The id of a book comes from the bytes of its file and would tell which one it is. An app sends a random number for it.
   if (!booksNamedIn(rule, checked.value).every(isBookNumber)) return false;
   if (name !== SESSION.name) return true;
@@ -52,6 +65,15 @@ export function withoutTheRest({ kind: name, record }: SentRecord): unknown {
   const rule = RULES.get(name);
   const checked = rule?.kind.check(record);
   return checked?.ok === true && rule?.strip ? rule.strip(checked.value) : record;
+}
+
+/** The sum of a deleted history names every session that it stands for, so only the request limits its length. */
+function isOfUsualSize(name: string, record: unknown): boolean {
+  if (name !== EARLIER_GROWTH.name && JSON.stringify(record).length > MOST_LETTERS) return false;
+  const fields = new Map(Object.entries(Object(record) as Record<string, unknown>)); // because the kind has checked that it is an object
+  return Object.entries(MOST[name] ?? {}).every(
+    ([field, most]) => Number(fields.get(field)) <= most,
+  );
 }
 
 function idOf(record: unknown): unknown {

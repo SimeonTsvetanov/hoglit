@@ -19,9 +19,9 @@ const forgetOn = (database: TestDatabase, day: number): Promise<void> =>
 
 function addReader(database: TestDatabase, account: string, lastUsedDay: number): void {
   database.run("INSERT INTO reader VALUES (?, ?)", account, lastUsedDay);
-  database.run("INSERT INTO profile_sent VALUES (?, 9)", account);
+  database.run("INSERT INTO profile_sent (account, bytes) VALUES (?, 9)", account);
   database.run(
-    "INSERT INTO session VALUES (?, ?, ?)",
+    "INSERT INTO session (scrambled, account, last_day) VALUES (?, ?, ?)",
     `of ${account}`,
     account,
     TODAY + 2 * UNUSED_PROFILE_DAYS,
@@ -68,6 +68,15 @@ describe("a profile", () => {
   });
 });
 
+it("takes away what belongs to nobody, should a request ever leave such a row", async () => {
+  const database = openTestDatabase();
+  addReader(database, "ana", TODAY);
+  addReader(database, "ghost", TODAY);
+  database.run("DELETE FROM reader WHERE account = 'ghost'");
+  await forgetOn(database, TODAY);
+  for (const table of TABLES) expect(accountsIn(database, table)).toEqual([{ account: "ana" }]);
+});
+
 describe("the mark of a deleted record", () => {
   const idsIn = (database: TestDatabase): readonly unknown[] =>
     database
@@ -76,6 +85,7 @@ describe("the mark of a deleted record", () => {
 
   it("goes after its time, and what is there stays", async () => {
     const database = openTestDatabase();
+    database.run("INSERT INTO reader VALUES ('ana', ?)", TODAY + DELETED_MARK_DAYS);
     addRecord(database, "ana", { id: "gone", change: 1, deletedDay: TODAY });
     addRecord(database, "ana", { id: "kept", change: 2 });
     await forgetOn(database, TODAY + DELETED_MARK_DAYS);
@@ -86,6 +96,7 @@ describe("the mark of a deleted record", () => {
 
   it("stays while it is the newest change, so that no number is given twice", async () => {
     const database = openTestDatabase();
+    database.run("INSERT INTO reader VALUES ('ana', ?)", TODAY + DELETED_MARK_DAYS);
     addRecord(database, "ana", { id: "gone", change: 7, deletedDay: TODAY });
     await forgetOn(database, TODAY + 2 * DELETED_MARK_DAYS);
     expect(idsIn(database)).toEqual([{ id: "gone" }]);
@@ -98,7 +109,7 @@ describe("the mark of a deleted record", () => {
 
 it("forgets who has deleted the profile, once no older database can come back", async () => {
   const database = openTestDatabase();
-  database.run("INSERT INTO deleted_reader VALUES ('ana', ?)", TODAY);
+  database.run("INSERT INTO deleted_reader (account, day) VALUES ('ana', ?)", TODAY);
   await forgetOn(database, TODAY + DELETED_READER_DAYS);
   expect(accountsIn(database, "deleted_reader")).toHaveLength(1);
   await forgetOn(database, TODAY + DELETED_READER_DAYS + 1);

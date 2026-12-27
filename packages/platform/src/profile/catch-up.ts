@@ -9,6 +9,7 @@ import {
   keyOfChange,
   type Marks,
   markOf,
+  RECORDS_IN_REQUEST,
 } from "@app/core/sync";
 import * as z from "zod/mini";
 import type { StorageBody } from "../storage/index.ts";
@@ -33,7 +34,7 @@ export interface CatchUpTools {
 
 /** The server reads 64 KB at once, and what stands around the records needs some of it. */
 const PIECE = {
-  most: 200,
+  most: RECORDS_IN_REQUEST,
   bytes: 60_000,
   measure: (text: string): number => new TextEncoder().encode(text).length,
 };

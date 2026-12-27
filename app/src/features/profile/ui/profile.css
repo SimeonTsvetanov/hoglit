@@ -38,6 +38,17 @@
     gap: var(--space-3);
   }
 
+  .profile-invite {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .profile-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
   .profile-question {
     font-weight: 800;
   }

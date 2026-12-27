@@ -33,6 +33,12 @@ export async function forgetOld(database: Database, now: number): Promise<void> 
       )
       .bind(unusedSince, today),
     database.prepare("DELETE FROM reader WHERE last_used_day < ?1").bind(unusedSince),
+    // Whatever belongs to nobody: no request can leave such a row, and if one ever does, it lies here for a day and not for ever.
+    database.prepare(
+      "DELETE FROM profile_record WHERE account NOT IN (SELECT account FROM reader)",
+    ),
+    database.prepare("DELETE FROM profile_sent WHERE account NOT IN (SELECT account FROM reader)"),
+    database.prepare("DELETE FROM session WHERE account NOT IN (SELECT account FROM reader)"),
     // The newest change of a reader stays: the next number is counted from it, and no phone may see a number twice.
     database
       .prepare(

@@ -29,7 +29,7 @@ describe("the shipped Worker", () => {
 
   it("forgets what is old when Cloudflare starts it, and the configuration names a time for that", async () => {
     const database = openTestDatabase();
-    database.run("INSERT INTO deleted_reader VALUES ('ana', 1)");
+    database.run("INSERT INTO deleted_reader VALUES ('ana', 1, 1)");
     await worker.scheduled(undefined, createTestEnvironment({ DATABASE: database }));
     expect(database.run("SELECT * FROM deleted_reader")).toEqual([]);
     expect(WRANGLER_CONFIG.triggers.crons).toHaveLength(1);

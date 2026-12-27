@@ -1,6 +1,6 @@
 // The door of core.sync.
 export { booksNamedIn } from "./books-named.ts";
-export { divideChanges, findChanges, GONE } from "./changes.ts";
+export { divideChanges, findChanges, GONE, RECORDS_IN_REQUEST } from "./changes.ts";
 export type { Change, HeldRecords, PieceLimits } from "./changes.ts";
 export { JOIN_RULES, NOTHING_EARLIER } from "./join-rules.ts";
 export type { Join, JoinRule, Meeting } from "./join-rule.ts";

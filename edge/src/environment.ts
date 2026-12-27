@@ -23,6 +23,8 @@ export interface Environment {
    * It must never change: with another key every reader would be somebody else and find an empty profile.
    */
   readonly ACCOUNT_KEY?: string;
+  /** The word that lets a new reader in while `MOST_READERS` is a number. A secret of the Worker. Without it nobody new comes in. */
+  readonly INVITE_CODE?: string;
 }
 
 const LOCAL_HOSTS: readonly string[] = ["localhost", "127.0.0.1"];
@@ -64,6 +66,8 @@ export interface SignInSettings {
   readonly accountKey: string;
   /** How many may have a profile. */
   readonly mostReaders: number;
+  /** The invitation that a new reader has to know. Empty when none is set: then nobody new comes in. */
+  readonly invitation: string;
 }
 
 /**
@@ -76,6 +80,7 @@ export function signInSettings({
   GOOGLE_CLIENT_ID: clientId = "",
   ACCOUNT_KEY: accountKey = "",
   MOST_READERS: most = "",
+  INVITE_CODE: invitation = "",
 }: Environment): SignInSettings {
   if (!clientId.endsWith(".apps.googleusercontent.com")) {
     throw new Error("GOOGLE_CLIENT_ID is not the number of an app at Google.");
@@ -86,5 +91,8 @@ export function signInSettings({
   if (most !== "all" && !/^\d{1,6}$/.test(most)) {
     throw new Error("MOST_READERS is neither a number nor `all`.");
   }
-  return { clientId, accountKey, mostReaders: most === "all" ? MOST_EVER : Number(most) };
+  if (most === "all") {
+    return { clientId, accountKey, mostReaders: MOST_EVER, invitation: "nobody needs one" };
+  }
+  return { clientId, accountKey, mostReaders: Number(most), invitation };
 }

@@ -1,14 +1,20 @@
 // The addresses of the profile as the phones of two readers use them.
 import { describe, expect, it } from "vitest";
-import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
+import {
+  COMPANION_NAME,
+  COMPANION_NAME_ID,
+  EARLIER_GROWTH,
+  EARLIER_GROWTH_ID,
+} from "@app/core/companion";
 import { REWARD } from "@app/core/rewards";
 import { BOOK, EDITION } from "@app/core/library";
-import { BOOK_NUMBER, SESSION } from "@app/core/sessions";
-import { BOOK_LIST_CHOICE, BOOK_LIST_CHOICE_ID } from "@app/core/sync";
+import { BOOK_NUMBER, FACT, SESSION } from "@app/core/sessions";
+import { BOOK_LIST_CHOICE, BOOK_LIST_CHOICE_ID, RECORDS_IN_REQUEST } from "@app/core/sync";
 import {
   type Exchanged,
   MOST_BYTES_SENT,
   type ProfilePart,
+  RECORDS_IN_A_DAY,
   RECORDS_IN_ANSWER,
   type SentRecord,
 } from "../../src/profile/index.ts";
@@ -107,6 +113,29 @@ function session(changes: Readonly<Record<string, unknown>> = {}): SentRecord {
   return { kind: SESSION.name, id: "s1", record };
 }
 
+/** Something that happened, as a phone keeps it. */
+const fact = (what: string, details: Readonly<Record<string, unknown>>): SentRecord => ({
+  kind: FACT.name,
+  id: "f1",
+  record: {
+    id: "f1",
+    version: FACT.version,
+    what,
+    at: 1,
+    day: "2027-01-01",
+    timeZone: "Europe/Sofia",
+    utcOffsetMinutes: 120,
+    details,
+  },
+});
+
+/** The sum of a deleted history. */
+const growth = (tenths: number): SentRecord => ({
+  kind: EARLIER_GROWTH.name,
+  id: EARLIER_GROWTH_ID,
+  record: { id: EARLIER_GROWTH_ID, version: EARLIER_GROWTH.version, tenths, days: 1 },
+});
+
 interface Phone {
   readonly post: (address: string, body: unknown) => Promise<Response>;
   /** Exchanges and expects that it works. */
@@ -114,7 +143,9 @@ interface Phone {
   readonly readAll: () => Promise<readonly SentRecord[]>;
 }
 
-function phoneOf(account: string, { ask }: TestServer): Phone {
+/** A phone of somebody who has a profile. */
+function phoneOf(account: string, { ask, database }: TestServer): Phone {
+  database.run("INSERT INTO reader VALUES (?, 21000) ON CONFLICT DO NOTHING", account);
   const headers = { ...signedInAs(account), "Content-Type": "application/json" };
   const post: Phone["post"] = (address, body) =>
     ask(address, { method: "POST", headers, body: JSON.stringify(body) });
@@ -193,7 +224,10 @@ describe("two phones of one reader", () => {
     const rewards = Array.from({ length: RECORDS_IN_ANSWER + 1 }, (_, index) =>
       reward(`r${String(index)}`),
     );
-    const { upTo } = await poco.exchange(0, rewards);
+    let upTo = 0;
+    for (let sent = 0; sent < rewards.length; sent += RECORDS_IN_REQUEST) {
+      ({ upTo } = await poco.exchange(upTo, rewards.slice(sent, sent + RECORDS_IN_REQUEST)));
+    }
     expect(upTo).toBe(rewards.length);
     const first = await tablet.exchange(0, [named("Quill")]);
     expect(first).toMatchObject({ upTo: RECORDS_IN_ANSWER, hasMore: true });
@@ -250,8 +284,9 @@ describe("a reader who asks for everything or for nothing more", () => {
     const server = startTestServer();
     const ana = phoneOf("ana", server);
     await ana.exchange(0, [named("Бодли")]);
-    server.database.run("INSERT INTO reader VALUES ('ana', 21000)");
-    server.database.run("INSERT INTO session VALUES ('s', 'ana', 21180), ('t', 'boris', 21190)");
+    server.database.run(
+      "INSERT INTO session VALUES ('s', 'ana', 21180, 21000), ('t', 'boris', 21190, 21010)",
+    );
     const first = (await (await ana.post("/v1/profile/read", { from: 0 })).json()) as ProfilePart; // because the test compares it
     expect(first.about).toMatchObject({ lastUsedDay: 21_000, signedInUntil: [21_180] });
     expect(first.about?.bytesSent).toBeGreaterThan(0);
@@ -262,7 +297,6 @@ describe("a reader who asks for everything or for nothing more", () => {
     const server = startTestServer();
     const ana = phoneOf("ana", server);
     await ana.exchange(0, [named("Бодли")]);
-    server.database.run("INSERT INTO reader VALUES ('ana', 21000)");
     await ana.post("/v1/profile/delete", { confirm: "delete my profile" });
     for (const table of ["profile_record", "profile_sent", "session", "reader"]) {
       expect(server.database.run(`SELECT * FROM ${table}`)).toEqual([]);
@@ -311,6 +345,14 @@ describe("a record that the server does not keep", () => {
     { what: "a day in the future", sent: session({ endedAt: Date.now() + 25 * HOUR }) },
     { what: "more than a day in one session", sent: session({ activeSeconds: 86_401 }) },
     { what: "a session that ends before it begins", sent: session({ endedAt: 1 }) },
+    { what: "which look was chosen", sent: fact("look.changed", { look: "dusk" }) },
+    { what: "an earlier name of the hedgehog", sent: fact("companion.renamed", { name: "Ежко" }) },
+    {
+      what: "a fact with more than it needs",
+      sent: fact("reward.earned", { code: "day-300", mood: "good" }),
+    },
+    { what: "a name as long as a book", sent: named("a".repeat(9_000)) },
+    { what: "more growth than a hundred years can bring", sent: growth(30_000_000_000) },
   ])("is $what, and it says so", async ({ sent }) => {
     const ana = phoneOf("ana", startTestServer());
     const { refused, upTo } = await ana.exchange(0, [sent]);
@@ -349,7 +391,49 @@ it("takes nothing more from a reader who has sent more than anybody can read", a
   expect(await ana.readAll()).toEqual([named("Бодли")]);
 });
 
+describe("one account that sends without end", () => {
+  const gone = (id: string): SentRecord => ({ kind: REWARD.name, id, record: null });
+
+  it("leaves no mark of a record that never was here", async () => {
+    const server = startTestServer();
+    await phoneOf("ana", server).exchange(0, [gone("r1"), gone("r2")]);
+    expect(server.database.run("SELECT * FROM profile_record")).toEqual([]);
+  });
+
+  it("may send so many records in one day, and the rest on the next", async () => {
+    const server = startTestServer();
+    const ana = phoneOf("ana", server);
+    const { upTo } = await ana.exchange(0, [reward("r1")]);
+    server.database.run("UPDATE profile_sent SET day_records = ?", RECORDS_IN_A_DAY);
+    const answer = await ana.post("/v1/profile/exchange", { since: upTo, records: [reward("r2")] });
+    expect([answer.status, answer.headers.get("Retry-After")]).toEqual([429, "3600"]);
+    expect(await readRefusal(answer)).toMatchObject({ code: "ENOUGH_FOR_TODAY" });
+    await ana.exchange(upTo); // to ask what is new is never too much
+    server.database.run("UPDATE profile_sent SET day = day - 1");
+    await ana.exchange(upTo, [reward("r2")]);
+    expect(server.database.run("SELECT day_records FROM profile_sent")).toEqual([
+      { day_records: 1 },
+    ]);
+  });
+});
+
+describe("a profile that is deleted while a phone still sends", () => {
+  it("does not come back with what that phone has sent", async () => {
+    const server = startTestServer();
+    const ana = phoneOf("ana", server);
+    await ana.post("/v1/profile/delete", { confirm: "delete my profile" });
+    await ana.exchange(0, [named("Бодли")]); // it was recognised before the deletion, and stored after it
+    for (const table of ["profile_record", "profile_sent"]) {
+      expect(server.database.run(`SELECT * FROM ${table}`)).toEqual([]);
+    }
+  });
+});
+
 it.each([
+  {
+    address: "exchange",
+    body: { since: 0, records: Array(RECORDS_IN_REQUEST + 1).fill(named("Бодли")) },
+  },
   { address: "exchange", body: {} },
   { address: "exchange", body: { since: -1, records: [] } },
   { address: "exchange", body: { since: 1.5, records: [] } },
@@ -357,7 +441,7 @@ it.each([
   { address: "read", body: { from: "0" } },
   { address: "delete", body: {} },
   { address: "delete", body: { confirm: true } },
-])("refuses $body at $address", async ({ address, body }) => {
+])("refuses a body of the wrong form at $address", async ({ address, body }) => {
   const answer = await phoneOf("ana", startTestServer()).post(`/v1/profile/${address}`, body);
   expect(answer.status).toBe(400);
   expect(await readRefusal(answer)).toMatchObject({ code: "BODY_INVALID" });

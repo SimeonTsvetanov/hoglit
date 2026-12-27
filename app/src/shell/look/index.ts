@@ -21,5 +21,6 @@ export { SearchField } from "./ui/search-field.tsx";
 export { Section } from "./ui/section.tsx";
 export { type Segment, Segments } from "./ui/segments.tsx";
 export { Slider } from "./ui/slider.tsx";
+export { TextField } from "./ui/text-field.tsx";
 export { TextLink } from "./ui/text-link.tsx";
 export { Water } from "./ui/water.tsx";

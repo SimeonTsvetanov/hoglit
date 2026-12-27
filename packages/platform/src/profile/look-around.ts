@@ -54,7 +54,9 @@ export async function lookAround(storage: StoragePort): Promise<Result<Surroundi
         return {
           kind: rule.kind.name,
           areFacts: rule.kind.keeps === "all",
-          records: records.map((record) => goingAway(rule, record, numbered.value)),
+          records: records
+            .filter((record) => rule.isOfProfile?.(record) ?? true)
+            .map((record) => goingAway(rule, record, numbered.value)),
           unread: unread.map(({ id }) => id),
         };
       }),

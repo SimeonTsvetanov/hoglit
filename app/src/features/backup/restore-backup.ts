@@ -1,6 +1,6 @@
 // A backup on its way back: what is in it, and then all of it onto this device.
 import type { BookFile, ModuleContext, Result } from "@app/core/contracts";
-import { BOOK, FILE } from "@app/core/library";
+import { BOOK, EDITION, FILE } from "@app/core/library";
 import { SAVED_WORD } from "@app/core/lookup";
 import { NOTE } from "@app/core/notes";
 import { SESSION } from "@app/core/sessions";
@@ -9,6 +9,7 @@ import { type BroughtIn, carrierPort } from "@app/platform/storage";
 import { keepWithFiles } from "../../shell/import/index.ts";
 import { CARRIED_KINDS } from "./carried-kinds.ts";
 import { loadEngine } from "./load-engine.ts";
+import { withSoundCovers } from "./sound-covers.ts";
 
 /** What the reader sees of a backup before anything is changed. */
 export interface BackupSummary {
@@ -67,13 +68,15 @@ function summarise({ about, records, files }: OpenedBackup): BackupSummary {
  *
  * @param onProgress - Hears a part of the whole, from 0 to 1.
  */
-export function restore(
+export async function restore(
   context: ModuleContext,
   { opened: { records, files } }: GivenBackup,
   onProgress: (part: number) => void,
 ): Promise<Result<BroughtIn>> {
+  const sound = await withSoundCovers(files, records.get(EDITION.name) ?? []);
+  if (!sound.ok) return sound;
   return keepWithFiles(context.contextOf("shell.import"), {
-    files,
+    files: sound.value,
     onProgress: (done, all) => {
       onProgress(done / Math.max(all, 1));
     },

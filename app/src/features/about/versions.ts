@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "On a computer and on a tablet that lies the home screen is laid out anew: the hedgehog in the middle, below it the book that you are reading, large, and then your other books.",
+      "Your profile is better protected. “Sign out on all devices” helps when you have lost a phone, and for now a new profile needs an invitation.",
+      "Files that somebody sends you can no longer fill the memory of your device: pictures in a PDF, comics and backups are looked at first.",
     ],
     bg: [
-      "На компютър и на легнал таблет началният екран е подреден наново: таралежът е в средата, под него е голяма книгата, която четеш, а после идват другите ти книги.",
+      "Профилът ти е по-добре защитен. „Излез от всички устройства“ помага, ако загубиш телефон, а нов профил засега се прави с покана.",
+      "Файл, който някой ти изпрати, вече не може да запълни паметта на устройството ти: картинките в PDF, комиксите и резервните копия първо се проверяват.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.42",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "On a computer and on a tablet that lies the home screen is laid out anew: the hedgehog in the middle, below it the book that you are reading, large, and then your other books.",
+      ],
+      bg: [
+        "На компютър и на легнал таблет началният екран е подреден наново: таралежът е в средата, под него е голяма книгата, която четеш, а после идват другите ти книги.",
+      ],
+    },
+  },
   {
     number: "0.41",
     day: "2026-12-27",

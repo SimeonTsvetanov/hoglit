@@ -11,6 +11,9 @@ export interface Change {
   readonly record: StoredRecord | null;
 }
 
+/** As many records as the server takes at once. An installed app sends its pieces by this number, so it may only ever grow. */
+export const RECORDS_IN_REQUEST = 200;
+
 /** Everything of one kind on this device. */
 export interface HeldRecords {
   /** The name of the kind. */

@@ -80,9 +80,14 @@ export class ArchiveWalk {
     return new TextDecoder().decode(memory.slice(from, memory.indexOf(0, from)));
   }
 
+  /** How many bytes the file that it stands at says it has, unpacked. */
+  readSize(): number {
+    return Math.max(0, this.#door._unpack_size());
+  }
+
   /** Unpacks the file that it stands at, once. */
   unpack(mostBytes: number): Result<Bytes> {
-    const size = this.#door._unpack_size();
+    const size = this.readSize();
     if (size > mostBytes) return failTooLarge(`A page has ${String(size)} bytes.`);
     const place = this.#door._malloc(Math.max(size, 1));
     if (place === 0) return failTooLarge("There is no room for a page.");

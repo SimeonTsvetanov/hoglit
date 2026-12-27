@@ -1,6 +1,10 @@
 // The whole way, as the app walks it: a proof, a session, a record, and out again.
 import { beforeAll, describe, expect, it } from "vitest";
-import { SESSION_DAYS } from "../../src/signing-in/sessions.ts";
+import {
+  LONGEST_SESSION_DAYS,
+  MOST_SESSIONS,
+  SESSION_DAYS,
+} from "../../src/signing-in/sessions.ts";
 import { insertProfileRow } from "../profile/rows.ts";
 import { openTestGoogle, SECRET, type TestGoogle } from "../support/google.ts";
 import { readRefusal, type TestServer } from "../support/test-server.ts";
@@ -99,18 +103,20 @@ describe("a reader who signs in", () => {
 });
 
 describe("while there are few places", () => {
-  const knock = async (walk: Walk, sub: string): Promise<Response> =>
+  const INVITE_CODE = "BODLI-7KQM-92XT";
+  const knock = async (walk: Walk, sub: string, invite?: string): Promise<Response> =>
     walk.post("/v1/sign-in", {
       with: "google",
       proof: await google.prove({ sub }),
       secret: SECRET,
+      invite,
     });
 
   it("the first reader gets in on every phone, and the next one leaves no trace", async () => {
-    const walk = openWalk({ MOST_READERS: "1" });
-    await walk.signIn("42");
-    await walk.signIn("42");
-    const answer = await knock(walk, "43");
+    const walk = openWalk({ MOST_READERS: "1", INVITE_CODE });
+    expect((await knock(walk, "42", INVITE_CODE)).status).toBe(200);
+    await walk.signIn("42"); // who has a profile needs no invitation
+    const answer = await knock(walk, "43", INVITE_CODE);
     expect(answer.status).toBe(403);
     expect(await readRefusal(answer)).toMatchObject({ code: "NOT_OPEN_YET" });
     expect(walk.database.run("SELECT * FROM reader")).toHaveLength(1);
@@ -118,8 +124,28 @@ describe("while there are few places", () => {
   });
 
   it("nobody gets in when there is none, or when nobody has said how many there are", async () => {
-    expect((await knock(openWalk({ MOST_READERS: "0" }), "42")).status).toBe(403);
+    const none = openWalk({ MOST_READERS: "0", INVITE_CODE });
+    expect((await knock(none, "42", INVITE_CODE)).status).toBe(403);
     expect((await knock(openWalk({ MOST_READERS: "" }), "42")).status).toBe(500);
+  });
+
+  it.each([
+    { what: "no code", invite: undefined, code: INVITE_CODE },
+    { what: "a wrong one", invite: "BODLI-7KQM-92XX", code: INVITE_CODE },
+    { what: "nothing, while no invitation is set", invite: "", code: "" },
+    { what: "the right one, which is too short to be one", invite: "bodli", code: "bodli" },
+  ])("somebody new with $what is asked for the invitation", async ({ invite, code }) => {
+    const walk = openWalk({ MOST_READERS: "20", INVITE_CODE: code });
+    const answer = await knock(walk, "42", invite);
+    expect(answer.status).toBe(403);
+    expect(await readRefusal(answer)).toMatchObject({ code: "INVITE_NEEDED" });
+    expect(walk.database.run("SELECT * FROM reader")).toEqual([]);
+    expect(sessionsIn(walk)).toEqual([]);
+  });
+
+  it("the invitation is good however somebody writes it down", async () => {
+    const walk = openWalk({ MOST_READERS: "20", INVITE_CODE });
+    expect((await knock(walk, "42", " bodli 7kqm 92xt")).status).toBe(200);
   });
 });
 
@@ -147,10 +173,31 @@ describe("a session", () => {
   it("goes on for a reader who comes back within that time", async () => {
     const walk = openWalk();
     const session = await walk.signIn("42");
-    for (let month = 1; month <= 24; month += 1) {
+    for (let month = 1; month <= 12; month += 1) {
       walk.clock.now += 30 * DAY;
       expect(await walk.statusWith(session)).toBe(404);
     }
+    walk.clock.now += (LONGEST_SESSION_DAYS - 12 * 30 + 1) * DAY; // and once a year the reader signs in anew
+    expect(await walk.statusWith(session)).toBe(401);
+  });
+
+  it("ends on every phone at once when the reader asks for that, and on nobody else's", async () => {
+    const walk = openWalk();
+    const [here, lost] = [await walk.signIn("42"), await walk.signIn("42")];
+    const boris = await walk.signIn("43");
+    const headers = { "Content-Type": "application/json", Authorization: `Bearer ${here}` };
+    expect((await walk.post("/v1/sign-out-everywhere", {}, headers)).status).toBe(200);
+    expect(await Promise.all([here, lost, boris].map(walk.statusWith))).toEqual([401, 401, 404]);
+  });
+
+  it("gives way to the newest when one reader has too many", async () => {
+    const walk = openWalk();
+    const first = await walk.signIn("42");
+    walk.clock.now += DAY;
+    let last = "";
+    for (let phone = 1; phone <= MOST_SESSIONS; phone += 1) last = await walk.signIn("42");
+    expect(sessionsIn(walk)).toHaveLength(MOST_SESSIONS);
+    expect([await walk.statusWith(first), await walk.statusWith(last)]).toEqual([401, 404]);
   });
 
   it("is removed from the database once it has ended", async () => {

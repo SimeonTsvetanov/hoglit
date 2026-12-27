@@ -320,10 +320,25 @@ describe("a profile", () => {
   });
 
   it("opens to no more readers than there are places", async () => {
-    const server = startWholeServer(google, { MOST_READERS: "1" });
-    await turnOn(server).signInAs("1");
-    const proof = await google.prove({ sub: "2" });
-    const refused = await turnOn(server).signIn({ with: "google", proof, secret: SECRET });
-    expect(codeOf(refused)).toBe("SIGN_IN_NOT_OPEN");
+    const INVITE_CODE = "BODLI-7KQM-92XT";
+    const server = startWholeServer(google, { MOST_READERS: "1", INVITE_CODE });
+    const knock = async (sub: string, invitation?: string) => {
+      const proof = await google.prove({ sub });
+      return turnOn(server).signIn({ with: "google", proof, secret: SECRET }, invitation);
+    };
+    expect(codeOf(await knock("1"))).toBe("SIGN_IN_INVITED_ONLY");
+    valueOf(await knock("1", INVITE_CODE));
+    valueOf(await knock("1")); // on the next phone nobody is asked again
+    expect(codeOf(await knock("2", INVITE_CODE))).toBe("SIGN_IN_NOT_OPEN");
+  });
+
+  it("is left by every device at once, also by one that was lost", async () => {
+    const server = startWholeServer(google);
+    const [phone, lost] = [turnOn(server), turnOn(server)];
+    await phone.signInAs("1");
+    await lost.signInAs("1");
+    valueOf(await phone.signOutEverywhere());
+    expect(valueOf(await phone.isSignedIn())).toBe(false);
+    expect(codeOf(await lost.catchUp())).toBe("SIGN_IN_ENDED");
   });
 });

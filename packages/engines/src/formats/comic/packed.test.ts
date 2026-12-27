@@ -4,10 +4,11 @@ import type { Bytes, Publication } from "@app/core/contracts";
 import { OPENER_KIT, type OpenerBench, valueOf } from "@app/core/contracts/kit";
 import { fileOf, outlineOf } from "@app/engines/books/kit";
 import { makeFb2, makeMp3, makePage, packOldRar, readBook, readPackedComic } from "@app/samples";
-import { PACKED_BYTES } from "./limits.ts";
+import { COMIC_LIMITS, KEPT_BYTES, PACKED_BYTES } from "./limits.ts";
 import { engineComic } from "./module.ts";
 import { comicOpener } from "./opener.ts";
 import { InOneThread } from "./packed/test/in-one-thread.ts";
+import { createUnpacker } from "./packed/unpacker.ts";
 
 const { opens } = engineComic;
 if (opens === undefined) throw new Error("The manifest names no opener.");
@@ -106,6 +107,32 @@ describe("an archive that is no comic for the app", () => {
   it("an old solid RAR is refused as one that nobody here can unpack", async () => {
     const opened = await comicOpener.open(fileOf(packOldRar(OLD_FILES, true)));
     expect(opened).toMatchObject({ ok: false, error: { code: "READER_FILE_NOT_UNPACKED" } });
+  });
+});
+
+describe("an archive that grows without end", () => {
+  const unpackerOf = async (keptBytes: number, unpackedBytes = COMIC_LIMITS.unpackedBytes) => {
+    const packed = readPackedComic("solid");
+    const limits = { ...COMIC_LIMITS, unpackedBytes };
+    const unpacker = await createUnpacker(packed.byteLength, limits, keptBytes);
+    unpacker.take(0, packed);
+    return unpacker;
+  };
+
+  it("is refused before anything of it is unpacked", async () => {
+    const unpacker = await unpackerOf(KEPT_BYTES, 100);
+    const refused = { ok: false, error: { code: "READER_FILE_TOO_LARGE" } };
+    expect(unpacker.list()).toMatchObject(refused);
+  });
+
+  it("gives every page, in any order, also when nothing on the way is kept", async () => {
+    const [keeps, forgets] = [await unpackerOf(KEPT_BYTES), await unpackerOf(0)];
+    const paths = valueOf(keeps.list());
+    expect(valueOf(forgets.list())).toEqual(paths);
+    for (const path of [...paths.toReversed(), ...paths]) {
+      const expected = valueOf(await keeps.read(path));
+      expect(valueOf(await forgets.read(path))).toEqual(expected);
+    }
   });
 });
 

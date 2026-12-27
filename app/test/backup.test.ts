@@ -6,12 +6,13 @@ import { fileURLToPath } from "node:url";
 import { EARLIER_GROWTH, growthOf, NO_GROWTH } from "@app/core/companion";
 import type { BookFile, ModuleContext } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
-import { BOOK, FILE } from "@app/core/library";
+import { BOOK, EDITION, FILE } from "@app/core/library";
 import { NOTE } from "@app/core/notes";
 import { REWARD } from "@app/core/rewards";
 import { SESSION } from "@app/core/sessions";
 import { storagePort, storedFilesPort } from "@app/platform/storage";
 import { createMemoryDisk } from "@app/platform/storage/memory-files";
+import { makePage } from "@app/samples";
 import { describe, expect, it, vi } from "vitest";
 import { loadBuiltModules } from "../../scripts/generate/built-modules.ts";
 import { CONFIG_FILE, parseConfig } from "../../scripts/structure/config.ts";
@@ -36,6 +37,8 @@ const LEFT_BEHIND: Readonly<Record<string, string>> = {
 
 /** What the saved copies need as a file, by the name that it has there. */
 const FILE_NAME = /\b[\da-f]{64}\b/g;
+/** The one among them that is a cover: a backup brings only what the shelf can show. */
+const COVER_NAME = /"cover":\{"fingerprint":"([\da-f]{64})"/;
 
 /** The rewards that the sessions of the saved copies earn. */
 const EARNED = ["christmas", "day-1"];
@@ -62,10 +65,15 @@ async function startUsed(): Promise<Device> {
   // A later step may have a newer copy of the same record: the last one wins, as on a device.
   const copies = new Map(readSavedCopies(ROOT).flatMap(({ cells }) => [...cells]));
   const names = new Set([...copies].flat().flatMap((text) => text.match(FILE_NAME) ?? []));
+  const covers = [...copies.values()].flatMap((text) => COVER_NAME.exec(text)?.[1] ?? []);
+  const fileFor = (name: string): BookFile =>
+    covers.includes(name)
+      ? fileOf(makePage({ width: 20 + covers.indexOf(name), height: 30, colours: [[9, 9, 9]] }))
+      : memoryFile(`The file ${name}`);
   const { context } = await startOn();
   const real = new Map<string, string>();
   for (const name of names) {
-    const kept = await context.bodyOf(storedFilesPort).keep(memoryFile(`The file ${name}`));
+    const kept = await context.bodyOf(storedFilesPort).keep(fileFor(name));
     real.set(name, valueOf(kept).fingerprint);
   }
   const rename = (text: string): string =>
@@ -73,7 +81,7 @@ async function startUsed(): Promise<Device> {
   const cells = new Map([...copies].map(([key, text]) => [rename(key), rename(text)]));
   const used = await startOn(cells);
   for (const name of names) {
-    await used.context.bodyOf(storedFilesPort).keep(memoryFile(`The file ${name}`));
+    await used.context.bodyOf(storedFilesPort).keep(fileFor(name));
   }
   // Such as the one for reading at Christmas: the app looks at its start what the sessions have earned.
   await vi.waitFor(async () => {
@@ -83,8 +91,9 @@ async function startUsed(): Promise<Device> {
   return used;
 }
 
-function memoryFile(text: string): BookFile {
-  const bytes = new TextEncoder().encode(text);
+const memoryFile = (text: string): BookFile => fileOf(new TextEncoder().encode(text));
+
+function fileOf(bytes: Uint8Array<ArrayBuffer>): BookFile {
   return {
     size: bytes.byteLength,
     read: (from, to) => Promise.resolve({ ok: true, value: bytes.slice(from, to) }),
@@ -260,6 +269,39 @@ describe("a backup whose file was changed on the way", () => {
     expect(await filesOn(fresh)).toEqual((await named(old)).filter((one) => one !== name));
   });
 });
+
+describe("a backup that somebody else has made", () => {
+  it("brings the books, and no cover that would fill the memory of the shelf", async () => {
+    const old = await startUsed();
+    const [small, giant] = [
+      makePage({ width: 20, height: 30, colours: [[9, 9, 9]] }),
+      giantPicture(),
+    ];
+    const drawing = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>');
+    const { context } = old;
+    const books = ["one", "two", "three"];
+    for (const [index, picture] of [small, giant, drawing].entries()) {
+      const { fingerprint } = valueOf(await context.bodyOf(storedFilesPort).keep(fileOf(picture)));
+      const id = books[index] ?? "";
+      const cover = { fingerprint, mediaType: "image/png" };
+      const edition = { bookId: id, medium: "text", format: "epub", cover } as const;
+      valueOf(await context.bodyOf(storagePort).change(EDITION, id, () => edition));
+    }
+    const fresh = await startOn();
+    await bringBack(fresh, await save(old, "all"));
+    const { records } = valueOf(await fresh.context.bodyOf(storagePort).list(EDITION));
+    const hasCover = books.map((id) => records.find((one) => one.id === id)?.cover !== undefined);
+    expect(hasCover).toEqual([true, false, false]);
+  });
+});
+
+/** A picture that says it has 22,000 by 22,000 points. Nobody has to unpack it to know that. */
+function giantPicture(): Uint8Array<ArrayBuffer> {
+  const picture = makePage({ width: 20, height: 30, colours: [[9, 9, 9]] });
+  const [width, height] = [16, 20]; // where a PNG says it
+  for (const at of [width, height]) new DataView(picture.buffer).setUint32(at, 22_000);
+  return picture;
+}
 
 /** The fingerprints of all files on a device. */
 async function filesOn({ context }: Device): Promise<readonly string[]> {

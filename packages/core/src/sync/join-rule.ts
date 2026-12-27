@@ -33,6 +33,11 @@ export interface JoinRule<Fields> {
   /** Puts another name for every book into a record that names one. On the way to the server that is a random number. */
   readonly renameBooks?:
     ((record: Stored<Fields>, nameOf: NameOfBook) => Stored<Fields>) | undefined;
+  /**
+   * Chooses which records of the kind belong to the profile. The others never leave the device, except in a backup. All belong to it when
+   * there is no such function.
+   */
+  readonly isOfProfile?: ((record: Stored<Fields>) => boolean) | undefined;
   /** It tells which books somebody has, so the server keeps it only for a reader who has said yes: `BOOK_LIST_CHOICE`. */
   readonly isBookList?: true | undefined;
 }

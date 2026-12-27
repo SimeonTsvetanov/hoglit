@@ -1,7 +1,6 @@
 // What a file says about itself, asked of the engine that knows it.
 import {
   type Edition,
-  measurePicture,
   type ModuleContext,
   type Picture,
   type Publication,
@@ -10,6 +9,7 @@ import {
 } from "@app/core/contracts";
 import { type BookDescription, describeBook } from "@app/core/library";
 import type { GivenFile } from "@app/platform/files";
+import { checkCover } from "./check-cover.ts";
 import { refuseUnknown } from "./formats.ts";
 
 /** A file that is a book: what its records will hold, before anything of it is kept. */
@@ -86,18 +86,4 @@ async function loadCover({ cover, loadPicture }: Publication): Promise<Picture |
   if (cover === undefined) return undefined;
   const picture = await loadPicture(cover);
   return picture.ok ? checkCover(picture.value) : undefined;
-}
-
-/** The points of the largest cover that is shown, about 5000 by 5000: the browser takes four bytes for each. */
-const MOST_COVER_POINTS = 25_000_000;
-
-/**
- * Returns a picture that can be a cover, with the type that its bytes have, or nothing. The shelf is the first screen: a cover
- * that takes all the memory would end the app at every start, and nobody could reach the book to remove it. So a drawing (SVG)
- * is none: a thousand letters of it can be work without end.
- */
-function checkCover({ bytes }: Picture): Picture | undefined {
-  const size = measurePicture(bytes);
-  if (size === undefined || size.width * size.height > MOST_COVER_POINTS) return undefined;
-  return { bytes, mediaType: size.mediaType };
 }

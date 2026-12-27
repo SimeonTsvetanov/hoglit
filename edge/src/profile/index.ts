@@ -1,6 +1,6 @@
 // The door of edge.profile: what the server keeps for a signed-in reader.
-export { exchange, MOST_BYTES_SENT, RECORDS_IN_ANSWER } from "./exchange.ts";
-export type { Exchange, Exchanged } from "./exchange.ts";
+export { exchange, MOST_BYTES_SENT, RECORDS_IN_A_DAY, RECORDS_IN_ANSWER } from "./exchange.ts";
+export type { Exchange, Exchanged, TooMuch } from "./exchange.ts";
 export type { SentRecord } from "./kept-kinds.ts";
 export { edgeProfile } from "./module.ts";
 export {

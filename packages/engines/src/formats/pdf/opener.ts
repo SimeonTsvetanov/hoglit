@@ -27,7 +27,7 @@ import { listContents, type PdfInfo, readInfo } from "./describe-pdf.ts";
 import { drawPage } from "./draw-page.ts";
 import { FilePieces } from "./file-pieces.ts";
 import { HELPERS } from "./helpers.ts";
-import { MOST_PAGES } from "./limits.ts";
+import { MOST_PAGES, MOST_POINTS_OF_PICTURE } from "./limits.ts";
 import { findParagraphs, type TextPiece } from "./page-text.ts";
 
 /** Opens PDF files. */
@@ -76,6 +76,7 @@ function startReading(range: FilePieces): Reading {
     // The security policy of the app allows no WebAssembly. The same decoders lie there in plain JavaScript, a little slower.
     useWasm: false,
     ...{ wasmUrl: HELPERS, standardFontDataUrl: HELPERS, useWorkerFetch: true },
+    maxImageSize: MOST_POINTS_OF_PICTURE,
     verbosity: 0, // it writes each small mistake of a file to the console
   });
   const stop = (): void => {

@@ -46,6 +46,8 @@ export const ERROR_CODES = {
   SIGN_IN_IMPOSSIBLE: "platform.identity",
   /** As many readers have a profile as the server takes for now. */
   SIGN_IN_NOT_OPEN: "platform.profile",
+  /** A new profile needs the invitation for now, and what was written is not it. */
+  SIGN_IN_INVITED_ONLY: "platform.profile",
   /** The server no longer knows this device: it was signed out from another one, or was not used for long. */
   SIGN_IN_ENDED: "platform.profile",
   /** The reader has sent more than anybody can read. */

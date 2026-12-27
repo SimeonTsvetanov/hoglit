@@ -1,9 +1,9 @@
 // The hedgehog in the first run: its picture, and the step in which it says hello and gets its name.
 import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
 import { storagePort } from "@app/platform/storage";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type FirstRunStepProps, Step } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
+import { Button, TextField } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { keepName, LONGEST_NAME, tidyName } from "../name.ts";
 import { companionWords } from "../words.ts";
@@ -67,7 +67,6 @@ interface NameFieldProps {
 
 function NameField({ name, onWrite, onKeep }: NameFieldProps): ReactNode {
   const say = useWords(companionWords);
-  const [fieldId, hintId] = [useId(), useId()];
   return (
     <form
       className="companion-name"
@@ -76,21 +75,14 @@ function NameField({ name, onWrite, onKeep }: NameFieldProps): ReactNode {
         onKeep();
       }}
     >
-      <label htmlFor={fieldId}>{say("hello.label")}</label>
-      <input
-        id={fieldId}
-        className="companion-name-field"
-        type="text"
-        value={name}
-        maxLength={LONGEST_NAME}
-        autoComplete="off"
-        enterKeyHint="next"
-        aria-describedby={hintId}
-        onChange={(event) => {
-          onWrite(event.target.value);
-        }}
+      <TextField
+        label={say("hello.label")}
+        written={name}
+        longest={LONGEST_NAME}
+        enter="next"
+        hint={say("hello.hint")}
+        onWrite={onWrite}
       />
-      <p id={hintId}>{say("hello.hint")}</p>
     </form>
   );
 }

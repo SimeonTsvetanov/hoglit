@@ -33,6 +33,11 @@ export const SERVER_ERRORS = {
     status: 403,
     message: "All places are taken: MOST_READERS in edge/wrangler.jsonc says how many there are.",
   },
+  INVITE_NEEDED: {
+    status: 403,
+    message:
+      "This account has no profile yet. A new one needs the invitation: send it as `invite`.",
+  },
   ADDRESS_UNKNOWN: {
     status: 404,
     message:
@@ -54,6 +59,11 @@ export const SERVER_ERRORS = {
   PROFILE_FULL: {
     status: 413,
     message: "This reader has sent more than a profile can hold. Nothing was stored.",
+  },
+  ENOUGH_FOR_TODAY: {
+    status: 429,
+    message: "This reader has sent as many records as one day may hold. Send the rest tomorrow.",
+    headers: { "Retry-After": "3600" },
   },
   BODY_NOT_JSON: {
     status: 415,

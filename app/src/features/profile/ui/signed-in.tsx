@@ -34,7 +34,13 @@ export function SignedIn({ context, view }: PartProps & { readonly view: Profile
             icon="return"
             text={say("signOut")}
             note={say("signOut.note")}
-            onClick={() => void signOut(context)}
+            onClick={() => void signOut(context, "this")}
+          />
+          <Row
+            icon="shield"
+            text={say("signOutAll")}
+            note={say("signOutAll.note")}
+            onClick={() => void signOut(context, "all")}
           />
           <Row
             icon="remove"

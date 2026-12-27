@@ -74,6 +74,7 @@ function WhatGoes(): ReactNode {
           <li>{say("goes.reading")}</li>
           <li>{say("goes.never")}</li>
         </ul>
+        <p>{say("goes.device")}</p>
         <TextLink href={privacyPath(language)}>{say("privacy")}</TextLink>
       </Section>
     </>

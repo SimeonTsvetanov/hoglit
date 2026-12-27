@@ -21,6 +21,7 @@ const REFUSALS = {
   SIGN_IN_REQUIRED: "SIGN_IN_ENDED",
   PROOF_REFUSED: "SIGN_IN_FAILED",
   NOT_OPEN_YET: "SIGN_IN_NOT_OPEN",
+  INVITE_NEEDED: "SIGN_IN_INVITED_ONLY",
   PROFILE_FULL: "PROFILE_FULL",
 } as const satisfies Readonly<Record<string, ErrorCode>>;
 

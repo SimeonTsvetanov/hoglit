@@ -107,11 +107,64 @@ test("signs out, and in again", async ({ page }) => {
   await openDevice(page, READING);
   await signIn(page);
   await profile(page)
-    .getByRole("button", { name: /^Sign out/ })
+    .getByRole("button", { name: /^Sign out Everything/ })
     .click();
   await expect(profile(page).getByRole("button", { name: "Sign in with Google" })).toBeVisible();
   await page.reload();
   await expect(profile(page).getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+});
+
+// The server refuses a wrong code, which the browser writes down as an error. `page` may write none.
+test("somebody new writes the code of the invitation, and is not sent to Google twice", async ({
+  context,
+  baseURL,
+}) => {
+  const page = await context.newPage();
+  const invited = await startOtherSide(new URL(baseURL ?? "").origin, {
+    MOST_READERS: "20",
+    INVITE_CODE: "BODLI-7KQM-92XT",
+  });
+  await invited.join(page);
+  await openDevice(page, READING);
+  await signIn(page);
+  const field = profile(page).getByRole("textbox", { name: "Code of your invitation" });
+  await expect(field).toBeVisible();
+  const go = profile(page).getByRole("button", { name: "Sign in with the invitation" });
+  await go.click();
+  await expect(profile(page).getByRole("alert")).toHaveText("Write the code of your invitation.");
+  await field.fill("bodli 7kqm 92xx");
+  await field.press("Enter");
+  await expect(profile(page).getByRole("alert")).toHaveText(/^This code is not right\./);
+  await expect(field).toHaveValue("bodli 7kqm 92xx");
+  await field.fill("bodli 7kqm 92xt");
+  await go.click();
+  await expect(profile(page).getByText(SAME)).toBeVisible();
+});
+
+test("whoever has no invitation goes back to where they were", async ({ context, baseURL }) => {
+  const page = await context.newPage();
+  const invited = await startOtherSide(new URL(baseURL ?? "").origin, { MOST_READERS: "20" });
+  await invited.join(page);
+  await openDevice(page);
+  await signIn(page);
+  await profile(page).getByRole("button", { name: "I have none" }).click();
+  await expect(profile(page).getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+});
+
+test("signs out on all devices at once", async ({ page, context }) => {
+  const lost = await context.newPage();
+  await other.join(lost);
+  await openDevice(lost);
+  await signIn(lost);
+  await expect(profile(lost).getByText(SAME)).toBeVisible();
+  await openDevice(page);
+  await signIn(page);
+  await profile(page)
+    .getByRole("button", { name: /^Sign out on all devices/ })
+    .click();
+  await expect(profile(page).getByRole("button", { name: "Sign in with Google" })).toBeVisible();
+  await profile(lost).getByRole("button", { name: "Check now" }).click();
+  await expect(profile(lost).getByText("This device is signed out.")).toBeVisible();
 });
 
 test("deletes the profile after a question, and keeps everything on the device", async ({

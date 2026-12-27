@@ -5,7 +5,7 @@ import { signInSettings } from "../environment.ts";
 import { scrambledWith } from "../signing-in/bytes.ts";
 import type { KeySource } from "../signing-in/google-keys.ts";
 import { googleAccountOf } from "../signing-in/google-proof.ts";
-import { admitReader } from "../signing-in/readers.ts";
+import { isInvitation } from "../signing-in/invitation.ts";
 import { beginSession } from "../signing-in/sessions.ts";
 
 const body = z.object({
@@ -14,6 +14,10 @@ const body = z.object({
     .string("proof is the ID token")
     .check(z.maxLength(4096, "proof has at most 4096 letters")),
   secret: z.string().check(z.regex(/^[\w-]{43}$/, "secret is 32 random bytes in base64url")),
+  // Asked for only when INVITE_NEEDED was the answer: whoever has a profile never sees the question.
+  invite: z.optional(
+    z.string("invite is a text").check(z.maxLength(100, "invite has at most 100 letters")),
+  ),
 });
 
 /** What signing in works with. A test gives its own keys and its own time. */
@@ -34,16 +38,18 @@ export function createSignInAction({ keysOfGoogle, now }: SignInTools): ServerAc
   return defineOpenAction({
     path: "/v1/sign-in",
     body,
-    answer: async ({ body: { proof, secret }, environment }) => {
-      const { clientId, accountKey, mostReaders } = signInSettings(environment);
+    answer: async ({ body: { proof, secret, invite = "" }, environment }) => {
+      const { clientId, accountKey, mostReaders, invitation } = signInSettings(environment);
       const number = await googleAccountOf({ proof, secret }, { clientId, keysOfGoogle });
       if (number === undefined) return { ok: false, code: "PROOF_REFUSED" };
       const reader = { account: await scrambledWith(accountKey, `google:${number}`) };
-      const tools = { database: environment.DATABASE, now: now() };
-      if (!(await admitReader(reader, { ...tools, mostReaders }))) {
-        return { ok: false, code: "NOT_OPEN_YET" };
-      }
+      const isInvited =
+        invitation === "nobody needs one" || (await isInvitation(invitation, invite));
+      const tools = { database: environment.DATABASE, now: now(), mostReaders, isInvited };
       const session = await beginSession(reader, tools);
+      if (session === undefined) {
+        return { ok: false, code: isInvited ? "NOT_OPEN_YET" : "INVITE_NEEDED" };
+      }
       return { ok: true, json: JSON.stringify({ session }) };
     },
   });

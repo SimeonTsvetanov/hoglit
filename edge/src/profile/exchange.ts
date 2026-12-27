@@ -17,6 +17,12 @@ export const RECORDS_IN_ANSWER = 500;
 /** All that one reader may send, in letters of JSON. All records of a busy year were measured at less than 1 MB. */
 export const MOST_BYTES_SENT = 50 * 1024 * 1024;
 
+/**
+ * As many records as one reader may send in a day. A phone with years of reading needs fewer for its first time. All readers together
+ * share what the database may write in a day: 100,000 rows, and a record is up to four of them.
+ */
+export const RECORDS_IN_A_DAY = 5_000;
+
 const DAY = 24 * 60 * 60 * 1000;
 
 /** What a phone says. */
@@ -42,13 +48,12 @@ const changedRows = z.array(
   z.object({ kind: z.string(), id: z.string(), record: z.string(), change: z.number() }),
 );
 const lastRows = z.array(z.object({ last: z.number() }));
-const sentRow = z.nullable(z.object({ bytes: z.number() }));
+const sentRow = z.nullable(z.object({ bytes: z.number(), today: z.number() }));
 
-/**
- * Exchanges records with one phone of a reader, all in one step.
- *
- * @returns the answer, or `undefined` when this reader has sent more than anybody can read.
- */
+/** Why nothing was exchanged: this reader has sent more than anybody can read, or as much as one day may hold. */
+export type TooMuch = "PROFILE_FULL" | "ENOUGH_FOR_TODAY";
+
+/** Exchanges records with one phone of a reader, all in one step. Nothing is stored of a reader whose profile is gone by then. */
 export async function exchange(
   { since, records }: Exchange,
   {
@@ -56,16 +61,17 @@ export async function exchange(
     database,
     now,
   }: { readonly reader: Reader; readonly database: Database; readonly now: number },
-): Promise<Exchanged | undefined> {
+): Promise<Exchanged | TooMuch> {
   const isGood = (one: SentRecord): boolean => isKept(one, now);
   const good = records.filter(isGood);
   const isChoice = ({ kind }: SentRecord): boolean => kind === BOOK_LIST_CHOICE.name;
   // The choice of the reader goes in before the books that it lets in.
   const choices = asRows(good.filter(isChoice));
   const others = asRows(good.filter((one) => !isChoice(one)));
-  if (await isFull(database, reader)) return undefined;
   const { account } = reader;
   const today = Math.floor(now / DAY);
+  const tooMuch = await findTooMuch(database, { account, today, more: records.length });
+  if (tooMuch !== undefined) return tooMuch;
   const list = JSON.stringify(BOOK_LIST_KINDS);
   const [newer, , , , , last] = await database.batch([
     database
@@ -78,7 +84,12 @@ export async function exchange(
     database.prepare(FORGET_BOOK_LIST).bind(account, list),
     database
       .prepare(COUNT_BYTES)
-      .bind(account, records.length === 0 ? 0 : choices.length + others.length),
+      .bind(
+        account,
+        records.length === 0 ? 0 : choices.length + others.length,
+        today,
+        records.length,
+      ),
     database
       .prepare("SELECT coalesce(max(change), 0) AS last FROM profile_record WHERE account = ?1")
       .bind(account),
@@ -107,7 +118,8 @@ const asRows = (records: readonly SentRecord[]): string =>
 
 /**
  * Stores what was sent, each record with the next number. A record that has changed after `?3` stays: this phone has not
- * seen it yet. What belongs to the list of books, `?5`, comes in only while the reader has chosen that.
+ * seen it yet. What belongs to the list of books, `?5`, comes in only while the reader has chosen that. The word that a record is
+ * gone is kept only of one that was here. And the profile has to be there: it may have been deleted since the phone was recognised.
  */
 const TAKE = `
   INSERT INTO profile_record (account, kind, id, record, change, deleted_day)
@@ -115,8 +127,11 @@ const TAKE = `
     sent.key + 1 + (SELECT coalesce(max(change), 0) FROM profile_record WHERE account = ?1),
     CASE WHEN sent.value ->> 'record' = 'null' THEN ?4 END
   FROM json_each(?2) AS sent
-  WHERE sent.value ->> 'kind' NOT IN (SELECT value FROM json_each(?5)) OR EXISTS (
-    SELECT 1 FROM profile_record WHERE account = ?1 AND kind = 'bookListChoice' AND record ->> 'isKept' = 1)
+  WHERE EXISTS (SELECT 1 FROM reader WHERE account = ?1)
+    AND (sent.value ->> 'kind' NOT IN (SELECT value FROM json_each(?5)) OR EXISTS (
+      SELECT 1 FROM profile_record WHERE account = ?1 AND kind = 'bookListChoice' AND record ->> 'isKept' = 1))
+    AND (sent.value ->> 'record' <> 'null' OR EXISTS (
+      SELECT 1 FROM profile_record WHERE account = ?1 AND kind = sent.value ->> 'kind' AND id = sent.value ->> 'id'))
   ON CONFLICT (account, kind, id) DO UPDATE SET record = excluded.record, change = excluded.change, deleted_day = excluded.deleted_day
   WHERE profile_record.change <= ?3`;
 
@@ -129,10 +144,26 @@ const FORGET_BOOK_LIST = `
     SELECT 1 FROM profile_record WHERE account = ?1 AND kind = 'bookListChoice' AND record ->> 'isKept' = 1)`;
 
 const COUNT_BYTES = `
-  INSERT INTO profile_sent (account, bytes) SELECT ?1, ?2 WHERE ?2 > 0
-  ON CONFLICT (account) DO UPDATE SET bytes = bytes + excluded.bytes`;
+  INSERT INTO profile_sent (account, bytes, day, day_records) SELECT ?1, ?2, ?3, ?4
+  WHERE ?2 > 0 AND EXISTS (SELECT 1 FROM reader WHERE account = ?1)
+  ON CONFLICT (account) DO UPDATE SET bytes = bytes + excluded.bytes, day = excluded.day,
+    day_records = excluded.day_records + CASE WHEN day = excluded.day THEN day_records ELSE 0 END`;
 
-async function isFull(database: Database, { account }: Reader): Promise<boolean> {
-  const query = database.prepare("SELECT bytes FROM profile_sent WHERE account = ?1").bind(account);
-  return (z.parse(sentRow, await query.first())?.bytes ?? 0) > MOST_BYTES_SENT;
+/** Looks whether this reader may send `more` records today. Who only asks what is new is never refused for the number. */
+async function findTooMuch(
+  database: Database,
+  {
+    account,
+    today,
+    more,
+  }: { readonly account: string; readonly today: number; readonly more: number },
+): Promise<TooMuch | undefined> {
+  const query = database
+    .prepare(
+      "SELECT bytes, CASE WHEN day = ?2 THEN day_records ELSE 0 END AS today FROM profile_sent WHERE account = ?1",
+    )
+    .bind(account, today);
+  const sent = z.parse(sentRow, await query.first()) ?? { bytes: 0, today: 0 };
+  if (sent.bytes > MOST_BYTES_SENT) return "PROFILE_FULL";
+  return more > 0 && sent.today + more > RECORDS_IN_A_DAY ? "ENOUGH_FOR_TODAY" : undefined;
 }
