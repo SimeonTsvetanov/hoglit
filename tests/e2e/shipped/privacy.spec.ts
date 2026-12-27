@@ -16,14 +16,15 @@ import { waitUntilKept } from "./versions.ts";
 const WORDS: Readonly<
   Record<
     AppLanguage,
-    Readonly<Record<"title" | "back" | "link" | "start" | "settings" | "missing", string>>
+    Readonly<Record<"title" | "back" | "link" | "first" | "start" | "settings" | "missing", string>>
   >
 > = {
   en: {
     title: "What Hoglit keeps, and what reaches us",
     back: "Back to Hoglit",
     link: "What the app keeps, and what reaches us",
-    start: "Start",
+    first: "Privacy",
+    start: "Go on without a profile",
     settings: "Settings",
     missing: "This page is not on this device yet. Check the connection and load the page again.",
   },
@@ -31,7 +32,8 @@ const WORDS: Readonly<
     title: "Какво пази Hoglit и какво стига до нас",
     back: "Обратно към Hoglit",
     link: "Какво се пази и какво стига до нас",
-    start: "Започни",
+    first: "Поверителност",
+    start: "Продължи без профил",
     settings: "Настройки",
     missing:
       "Тази страница още не е на устройството ти. Провери връзката с интернет и зареди страницата отново.",
@@ -70,7 +72,7 @@ for (const language of APP_LANGUAGES) {
 
     test("the first run leads there, and from there back to the first run", async ({ page }) => {
       await page.goto("/");
-      await page.getByRole("link", { name: words.link }).click();
+      await page.getByRole("link", { name: words.first }).click();
       await expect(page).toHaveURL(privacyPath(language));
       await expect(title(page)).toHaveText(words.title);
       await page.getByRole("link", { name: words.back }).first().click();
@@ -114,7 +116,7 @@ for (const language of APP_LANGUAGES) {
       page.removeAllListeners("console"); // the browser writes there that a file is missing
       await visitApp(page);
       await context.setOffline(true);
-      await page.getByRole("link", { name: words.link }).click();
+      await page.getByRole("link", { name: words.first }).click();
       const note = page.locator(`p[lang="${language}"]`);
       await expect(note).toHaveText(words.missing);
       await expect(page).toHaveURL(privacyPath(language));

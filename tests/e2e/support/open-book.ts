@@ -32,7 +32,9 @@ export async function passFirstRunByHand(page: Page): Promise<void> {
   // "Step 1 of 3": a build without a module can have fewer.
   const steps = Number((await firstRun.locator(".screen-progress").innerText()).at(-1));
   // A key and no click: what lies under the button would take a quick second tap for a double one (double-tap.ts).
-  await firstRun.getByRole("button", { name: /^(Start|Започни)$/ }).press("Enter");
+  await firstRun
+    .getByRole("button", { name: /^(Go on without a profile|Продължи без профил|Start|Започни)$/ })
+    .press("Enter");
   for (let step = 2; step <= steps; step += 1) {
     await expect(firstRun.locator(".screen-progress")).toContainText(` ${String(step)} `);
     await firstRun.getByRole("button", { name: /^(Next|Напред|Later|По-късно)$/ }).press("Enter");

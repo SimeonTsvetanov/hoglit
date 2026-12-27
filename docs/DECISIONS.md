@@ -2334,3 +2334,5 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   every other app, with the terms and the privacy page accepted there. The profile stays a choice. On that screen the age is no question: the
   line below the button says that who signs in is 16 or older and accepts the terms, with both pages one tap away. The screen of the profile
   still asks. A browser that comes back from Google goes on with the first run.
+- 2026-12-27 · The trial of sign-in is for up to 100 people: `MOST_READERS` is 100. · Asked for by Moni, to be sure that there are enough
+  places for the test. It is also the most that Google lets into an app in testing. The invitation code stays.

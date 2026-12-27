@@ -20,6 +20,9 @@ const keptLanguage = (page: Page) =>
   page.evaluate((key) => sessionStorage.getItem(key), `${INTERNAL_ID}:language:app`);
 
 /** Opens the app without a screen in the address, as a reader does. */
+/** The button that leads on from the first screen without a profile. */
+const START = "Go on without a profile";
+
 async function openApp(page: Page, address = "/prepared-app/"): Promise<void> {
   await page.goto(address);
   await expect(shelfTitle(page)).toBeAttached();
@@ -29,16 +32,23 @@ for (const reader of [
   {
     locale: "en-GB",
     title: TITLE.en,
-    privacy: "What the app keeps, and what reaches us",
-    words: ["Start", "Hello! What is my name?", "Quill", "Next", "Which book first?", "Later"],
+    signIn: ["Sign in with Google", "Terms", "Privacy"],
+    words: [
+      "Go on without a profile",
+      "Hello! What is my name?",
+      "Quill",
+      "Next",
+      "Which book first?",
+      "Later",
+    ],
     shelf: "Home",
   },
   {
     locale: "bg-BG",
     title: TITLE.bg,
-    privacy: "Какво се пази и какво стига до нас",
+    signIn: ["Вход с Google", "Условия", "Поверителност"],
     words: [
-      "Започни",
+      "Продължи без профил",
       "Здравей! Как се казвам?",
       "Бодли",
       "Напред",
@@ -59,7 +69,9 @@ for (const reader of [
       await openApp(page);
       await expect(page.getByRole("heading", { name: reader.title })).toBeFocused();
       await expect(progress).toHaveText(/1 (of|от) 3$/);
-      for (const text of ["English", "Български", reader.privacy, start]) {
+      // The way into the profile is fetched after the screen.
+      await expect(button(page, reader.signIn[0])).toBeVisible();
+      for (const text of ["English", "Български", ...reader.signIn, start]) {
         await page.keyboard.press("Tab");
         await expect(page.locator(":focus")).toHaveText(text);
       }
@@ -98,7 +110,7 @@ const namesTold = (page: Page) =>
 test("the hedgehog gets its name, Back asks again, and the name is told once", async ({ page }) => {
   await setWindow(page, PHONE); // with two pages the hedgehog stands on the left one, and the shelf has no button to it
   await openApp(page);
-  await button(page, "Start").press("Enter");
+  await button(page, START).press("Enter");
   const field = firstRun(page).getByLabel("Name of the hedgehog");
   await field.fill("  Bodil  ");
   await field.press("Enter");
@@ -107,7 +119,7 @@ test("the hedgehog gets its name, Back asks again, and the name is told once", a
   await expect(field).toHaveValue("Bodil");
   await page.goBack(); // that of the phone
   await expect(firstRun(page).locator("h1")).toHaveText(TITLE.en);
-  await button(page, "Start").press("Enter");
+  await button(page, START).press("Enter");
   await button(page, "Next").press("Enter");
   await button(page, "Later").press("Enter");
   await expect(button(page, "Bodil Level 1")).toBeVisible();
@@ -117,7 +129,7 @@ test("the hedgehog gets its name, Back asks again, and the name is told once", a
 test("the usual name stays when nothing is written", async ({ page }) => {
   await setWindow(page, PHONE);
   await openApp(page);
-  await button(page, "Start").press("Enter");
+  await button(page, START).press("Enter");
   await firstRun(page).getByLabel("Name of the hedgehog").fill("  ");
   await button(page, "Next").press("Enter");
   await button(page, "Later").press("Enter");
@@ -129,7 +141,7 @@ test("the first book is added from the first run, and the shelf says what became
   page,
 }) => {
   await openApp(page);
-  await button(page, "Start").press("Enter");
+  await button(page, START).press("Enter");
   await button(page, "Next").press("Enter");
   await pick(page, [], "Add your first book");
   await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
@@ -144,7 +156,7 @@ test("an app that ends in the middle goes on at the same step, and Back still le
   page,
 }) => {
   await openApp(page);
-  await button(page, "Start").press("Enter");
+  await button(page, START).press("Enter");
   await button(page, "Next").press("Enter");
   await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
   await page.reload();
@@ -162,7 +174,7 @@ test("without the module of the hedgehog the first run speaks of none", async ({
   await openApp(page, "/prepared-app/?without=feature.companion");
   await expect(firstRun(page).locator("h1")).toHaveText("Read and listen.");
   await expect(firstRun(page).locator(".screen-progress")).toHaveText("Step 1 of 2");
-  await button(page, "Start").press("Enter");
+  await button(page, START).press("Enter");
   await expect(firstRun(page).locator("h1")).toHaveText("Which book first?");
 });
 
@@ -210,13 +222,13 @@ test("no Close and no Escape leads past the question", async ({ page }) => {
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  // "Next" and "Later" lie where Start was.
-  test("the second of two quick taps on Start presses nothing in the next step", async ({
+  // "Next" and "Later" lie where that button was.
+  test("the second of two quick taps on the way on presses nothing in the next step", async ({
     page,
   }) => {
     await openApp(page);
-    const box = await button(page, "Start").boundingBox();
-    if (box === null) throw new Error("Start is not on the screen: repair the first run.");
+    const box = await button(page, START).boundingBox();
+    if (box === null) throw new Error("The way on is not on the screen: repair the first run.");
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     await page.touchscreen.tap(x, y);
     await page.touchscreen.tap(x, y);

@@ -115,7 +115,9 @@ test("when nothing can be written the reader hears it, and the first run stays",
 
 test("without the module there is neither the section nor the button", async ({ page }) => {
   await page.goto("/prepared-app/?without=feature.backup");
-  await expect(firstRun(page).getByRole("button", { name: "Start" })).toBeVisible();
+  await expect(
+    firstRun(page).getByRole("button", { name: "Go on without a profile" }),
+  ).toBeVisible();
   await expect(firstRun(page).getByRole("button", { name: /hedgehog/ })).toHaveCount(0);
   await page.goto("/prepared-app/?without=feature.backup#main.settings");
   await expect(page.getByRole("region", { name: "Privacy" })).toBeVisible();
