@@ -1,7 +1,11 @@
 # Builds the Android app and tries it on an emulator. On `main` it also puts the installable file under "Releases", where a
-# phone can fetch it: android/README.md. A push to `main` only brings what a branch has tried already, so it is built there and
-# not tried again; started by hand it is. It is apart from ci.yml, because most changes do not touch the shell and it takes long.
+# phone can fetch it: android/README.md. What a branch has tried is built on `main` and not tried again: so start it by hand on
+# the branch while CI runs there, and `main` has the file after three minutes. It is apart from ci.yml, because most changes do
+# not touch the shell and it takes long.
 name: Android
+
+# A short run has a name of its own, so that `tried-before` never takes it for a whole one.
+run-name: ${{ inputs.only && format('Android, only {0}', inputs.only) || 'Android' }}
 
 on:
   push:
@@ -30,12 +34,33 @@ concurrency:
 
 env:
   TRIAL: android/app/build/outputs/apk/trial/app-trial.apk
-  TRIES: ${{ github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
+  DEBUG: android/app/build/outputs/apk/debug/app-debug.apk
 
 jobs:
+  # Did a whole run of this workflow pass on this very commit, on its branch? Then the emulator is left out. The question of ci.yml,
+  # with the same rule: without a clear yes everything is tried.
+  tried-before:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read # the list of runs, and nothing else: no code of ours runs here
+    outputs:
+      answer: ${{ steps.ask.outputs.answer }}
+    steps:
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(timeout 60 gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs" \
+            -f head_sha="$GITHUB_SHA" -f status=success \
+            --jq '.workflow_runs[] | select(.head_repository.full_name == env.GITHUB_REPOSITORY and .display_title == "Android") | .html_url') || runs=""
+          if [ -n "$runs" ]; then echo "answer=yes" >> "$GITHUB_OUTPUT"; fi
+          echo "::notice title=Tried before::${runs:-No, so the emulator tries it now.}"
+
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,29 +86,53 @@ jobs:
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
       - run: ls -l android/app/build/outputs/apk/*/
-      # Before the emulator, because it takes half a minute and that a quarter of an hour. Also for a short run, or `main` hears of it first.
+      # Before the emulator, because it takes half a minute and that a quarter of an hour.
       - run: ./gradlew lintTrial --console=plain
-        if: env.TRIES == 'true'
         working-directory: android
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_21_X64 }}
+      # Hands the files to the next jobs. The last one runs no code of ours and alone may write.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.TRIAL }}
+            ${{ env.DEBUG }}
+          key: trial-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # Three emulators side by side, because each test needs minutes on one: tests/e2e/android/playwright.config.ts.
+  try:
+    needs: [tried-before, build]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.tried-before.outputs.answer != 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false # a red part says nothing about the others, and all answers are wanted
+      matrix:
+        part: ${{ fromJSON(inputs.only && '["1/3"]' || '["1/3", "2/3", "3/3"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ env.TRIAL }}
+            ${{ env.DEBUG }}
+          key: trial-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
       # Lets the emulator use the processor directly. Without it a phone needs many minutes to start.
-      - if: env.TRIES == 'true'
-        run: |
+      - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       # The disk of the emulator needs more room than this computer has left. Its kits for C++ take gigabytes, and we have no C++.
-      - if: env.TRIES == 'true'
-        run: sudo rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" && df -h /
-      # Two of Gradle's helpers wait for more work, with gigabytes of memory that the emulator needs.
-      - if: env.TRIES == 'true'
-        run: ./gradlew --stop
-        working-directory: android
-      - if: env.TRIES == 'true'
-        run: android/try-on-emulator.sh
+      - run: sudo rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" && df -h /
+      - run: android/try-on-emulator.sh
         env:
           ONLY: ${{ inputs.only }}
+          PART: ${{ inputs.only && '1/1' || matrix.part }}
+          PICTURES: ${{ github.event_name == 'push' && matrix.part == '1/3' }}
         timeout-minutes: 20
       # Small pictures of the emulator in the log, on a branch only: nobody else sees them, and the log is the one place that
       # can be read without a phone. Cut a block out and decode it as Base64 to look at it.
@@ -95,16 +144,10 @@ jobs:
             python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); i.thumbnail((240, 540) if "-start-" in sys.argv[1] else (400, 900)); i.save("small.jpg", quality=70)' "$picture"
             echo "picture $(basename "$picture") $(base64 -w0 small.jpg)"
           done
-      # Hands the file to the next job, which runs no code of ours and alone may write.
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: ${{ env.TRIAL }}
-          key: trial-${{ github.run_id }}-${{ github.run_attempt }}
 
   offer:
-    needs: build
-    if: github.ref == 'refs/heads/main'
+    needs: [build, try]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.try.result) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -112,7 +155,9 @@ jobs:
     steps:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ env.TRIAL }}
+          path: |
+            ${{ env.TRIAL }}
+            ${{ env.DEBUG }}
           key: trial-${{ github.run_id }}-${{ github.run_attempt }}
           fail-on-cache-miss: true
       # One release that always has the newest file, under one address. Who may see the repository may fetch it.

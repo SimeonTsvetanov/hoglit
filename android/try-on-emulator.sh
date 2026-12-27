@@ -40,7 +40,7 @@ wait_for_rest
 "$ADB" install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 status=0
-pnpm e2e:android ${ONLY:+--grep "$ONLY"} || status=$?
+pnpm e2e:android --shard "${PART:-1/1}" ${ONLY:+--grep "$ONLY"} || status=$?
 
 # The trial is shrunk and the debug build is not, and nothing may look into it. So a look from outside: it starts and stays.
 "$ADB" install -r android/app/build/outputs/apk/trial/app-trial.apk
@@ -51,17 +51,20 @@ sleep 15
 
 # What a reader sees from the tap on the icon on, as fast as the phone can take pictures: how the app goes over from what Android shows
 # (values-v31/start.xml) to its page is for the eye to judge. With what moves, and with the three buttons that some phones have below.
-"$ADB" shell settings put global animator_duration_scale 1
-"$ADB" shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
-"$ADB" logcat -c
-for start in 7:trial 8:debug 9:debug; do # the trial for somebody new, the debug build with the shelf that the tests have left
-  "$ADB" shell am force-stop "com.hoglit.app.${start#*:}"
-  wait_for_rest
-  "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.${start#*:}/com.hoglit.app.MainActivity >/dev/null
-    for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do screencap -p /sdcard/hoglit/${start%:*}-start-\$picture.png; done"
-done
-# "Activity transferring splash screen timeout": Android has not waited for our hand-over, and has shown its own one.
-"$ADB" logcat -d | grep -iE "splash.?screen" | tail -n 20 || true
+# It takes three minutes, so only where somebody may look: PICTURES=true.
+if [ "${PICTURES:-true}" = true ]; then
+  "$ADB" shell settings put global animator_duration_scale 1
+  "$ADB" shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+  "$ADB" logcat -c
+  for start in 7:trial 8:debug 9:debug; do # the trial for somebody new, the debug build with the shelf that the tests have left
+    "$ADB" shell am force-stop "com.hoglit.app.${start#*:}"
+    wait_for_rest
+    "$ADB" shell "am start --splashscreen-show-icon -n com.hoglit.app.${start#*:}/com.hoglit.app.MainActivity >/dev/null
+      for picture in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do screencap -p /sdcard/hoglit/${start%:*}-start-\$picture.png; done"
+  done
+  # "Activity transferring splash screen timeout": Android has not waited for our hand-over, and has shown its own one.
+  "$ADB" logcat -d | grep -iE "splash.?screen" | tail -n 20 || true
+fi
 
 mkdir -p test-results/android
 "$ADB" pull /sdcard/hoglit test-results/android || true

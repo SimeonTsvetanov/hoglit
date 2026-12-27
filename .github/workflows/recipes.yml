@@ -1,0 +1,25 @@
+# Follows every recipe of docs/EXTENDING.md on each push to a branch, beside CI. Nothing waits for it: a recipe that has fallen
+# behind harms no reader, and is repaired with the next change. What it checks: docs/STACK.md, "The recipes".
+name: Recipes
+
+on:
+  push:
+    branches-ignore: [main] # a commit comes there from a branch, where this has run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recipes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recipes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no later step talks to GitHub, so none gets the token
+      - uses: ./.github/actions/setup
+      - run: pnpm test:recipes

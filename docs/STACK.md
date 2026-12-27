@@ -873,7 +873,7 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 | Check | Runs | Red means |
 |---|---|---|
 | `verify` | `pnpm verify`, then `pnpm licences:check` and `pnpm audit` | the step tells: the code is not right; or a package may not be used, or has a known weakness |
-| `browser`, in two halves | `pnpm e2e` in Chromium, without the tests marked `@at-night` | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
+| `browser`, in six parts | `pnpm e2e` in Chromium, without the tests marked `@at-night` | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
 
 **A commit is checked once.** It is checked on its branch, and `main` then moves to the same commit. So on `main` the
 job `passed-before` first asks GitHub's API: did CI pass on this commit, in a run that a push to this repository
@@ -913,6 +913,17 @@ notifications on; it runs only what is on `main`, may start late, and drops a ru
 2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
 actions/cache v6.1.0.
 
+**The way of a change to the readers.** Each check runs once, and what can run side by side does (2026-12-27: the same checks ran on
+the developer's computer and then again here, one after the other, and the web had a finished change after half an hour).
+
+1. On the own computer only what is quick, and the tests of what was changed.
+2. Push the branch. `ci.yml` and `recipes.yml` start by themselves; start `android.yml` by hand on the branch at the same time.
+   This is also the time in which somebody looks at the pictures of a changed screen.
+3. CI is green and the change is approved: move `main` to the commit. The web has it about two minutes later.
+4. The run of `android.yml` on the branch is green: start it on `main`, which builds the file and leaves the emulator out.
+
+A repair of a weakness is the exception to 2: it is not pushed before it may go out, because everybody can read a branch.
+
 **After a green CI on `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). It
 is not in the rule on `main` either. Red means that readers still have the version from before, unless the log
 says otherwise.
@@ -925,12 +936,11 @@ System libraries are installed at every run; that step may take 5 minutes.
 
 **Few jobs, because each is paid up to a full minute** (`COSTS.md`), and each begins with the same 10 to 20 seconds of
 set-up. So licences and audit are steps of the job `verify`, and the drafts of the scaffold are checked by the `pnpm verify` that ends
-the recipes. Chromium is in two halves since 2026-12-24: that costs about two minutes of set-up, and the answer comes in half the
-time.
+the recipes. Chromium is in six parts since 2026-12-27: the
+repository is public, so minutes cost nothing, and the answer comes after about five minutes instead of twelve.
 
-**Two tests at a time on GitHub.** Its computers for a private repository have two processors, and by itself Playwright
-then runs one test after the other. The tests wait more than they compute, so two at a time take about half as long: on
-two processors here 3.2 minutes instead of 6.8 for 353 tests, measured on 2026-12-23.
+**Every processor runs a test on GitHub.** Its computers for a public repository have four, and by itself Playwright uses half
+of them. The tests wait more than they compute.
 
 **Why licences and audit are not in the command `pnpm verify`.** PLAN §8 fixes its steps and names neither. `pnpm audit`
 asks the registry, so its answer changes while the code does not; `verify` has to work offline and give the same answer
