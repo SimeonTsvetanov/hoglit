@@ -27,9 +27,24 @@
     white-space: pre-line;
   }
 
+  /* Up to five in one row, each as wide as the others. On a narrow phone their words get smaller and never go into a second row. */
   .notes-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    flex: 1 1 100%;
+    max-inline-size: 26rem;
+
+    /* The button of another module comes in the box of its part. */
+    & > .part {
+      display: grid;
+    }
+
+    & .action {
+      min-inline-size: 0;
+      padding-inline: 0;
+      font-size: clamp(0.6875rem, 3.6cqi, var(--text-small));
+      overflow-wrap: anywhere;
+    }
   }
 }

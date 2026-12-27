@@ -1,7 +1,12 @@
 // Saving on a bridge that is made up. A real phone is asked in tests/e2e/android.
 import type { BookFile } from "@app/core/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createAndroidSave, createAndroidShare, type SaveBridge } from "./android-save.ts";
+import {
+  createAndroidSave,
+  createAndroidShare,
+  createAndroidTranslate,
+  type SaveBridge,
+} from "./android-save.ts";
 
 const TEXT = "Морето. ".repeat(100_000);
 const FILE = { name: "Notes.md", content: new Blob([TEXT], { type: "text/markdown" }) };
@@ -82,5 +87,15 @@ describe("saving on Android", () => {
     const { nativePromise } = createPhone();
     await createAndroidShare({ nativePromise })("The sea was calm.");
     expect(nativePromise).toHaveBeenCalledWith("Save", "share", { text: "The sea was calm." });
+  });
+
+  it("asks for a translation with the words for the app and the address for a phone without it", async () => {
+    const { nativePromise } = createPhone();
+    await createAndroidTranslate({ nativePromise })(" Морето беше тихо. ", "en");
+    expect(nativePromise).toHaveBeenCalledWith("Save", "translate", {
+      text: "Морето беше тихо.",
+      address:
+        "https://translate.google.com/?sl=auto&tl=en&text=%D0%9C%D0%BE%D1%80%D0%B5%D1%82%D0%BE+%D0%B1%D0%B5%D1%88%D0%B5+%D1%82%D0%B8%D1%85%D0%BE.&op=translate",
+    });
   });
 });

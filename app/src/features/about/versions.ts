@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "The first screens are new: everything is on one page, on a small phone as on a tablet, standing or lying.",
-      "“Sign in with Google” is the button that you know from other apps, and the language is a small switch in the corner.",
-      "A backup is restored in Settings. The first screen no longer asks for it.",
+      "“Translate” is new beside “Copy”: the words you select, or a highlight, open in Google Translate.",
+      "Words stay whole at the end of a line. Who wants them split switches it on in “Text”.",
     ],
     bg: [
-      "Първите екрани са нови: всичко е на една страница, на малък телефон и на таблет, изправен или легнал.",
-      "„Вход с Google“ е бутонът, който познаваш от другите приложения, а езикът е малък превключвател в ъгъла.",
-      "Резервно копие се връща от Настройки. Първият екран вече не пита за него.",
+      "„Преведи“ е нов бутон до „Копирай“: избраните думи или подчертаното се отварят в Google Преводач.",
+      "Думите вече не се пренасят в края на реда. Който го иска, го включва от „Текст“.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.49",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "The first screens are new: everything is on one page, on a small phone as on a tablet, standing or lying.",
+        "“Sign in with Google” is the button that you know from other apps, and the language is a small switch in the corner.",
+        "A backup is restored in Settings. The first screen no longer asks for it.",
+      ],
+      bg: [
+        "Първите екрани са нови: всичко е на една страница, на малък телефон и на таблет, изправен или легнал.",
+        "„Вход с Google“ е бутонът, който познаваш от другите приложения, а езикът е малък превключвател в ъгъла.",
+        "Резервно копие се връща от Настройки. Първият екран вече не пита за него.",
+      ],
+    },
+  },
   {
     number: "0.48",
     day: "2026-12-27",

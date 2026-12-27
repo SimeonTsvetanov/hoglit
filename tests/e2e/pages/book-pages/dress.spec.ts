@@ -63,6 +63,18 @@ test("the text keeps the margins of the dress on both sides", async ({ page }) =
   }
 });
 
+test("a reader who wants whole words gets them, also where the book asks for divided ones", async ({
+  page,
+}) => {
+  const style = "<style>p { hyphens: auto !important }</style>";
+  await showChapter(page, numbered(200).replace("<body>", `${style}<body>`));
+  expect((await stylesOf(page, "hyphens"))[0]).toBe("auto");
+  await wear(page, { usesHyphens: false });
+  expect((await stylesOf(page, "hyphens"))[0]).toBe("none");
+  await wear(page, {});
+  expect((await stylesOf(page, "hyphens"))[0]).toBe("auto");
+});
+
 test("without the style of the book its text stands in ours, at the same place, and comes back", async ({
   page,
 }) => {

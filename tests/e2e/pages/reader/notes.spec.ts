@@ -92,6 +92,36 @@ test("a tap on a highlight opens it: a note to it is kept, and it can go and com
   await expect(bar).toContainText("Look this up.");
 });
 
+test("“Translate” opens the selected words in Google Translate, and nothing before it is pressed", async ({
+  page,
+}) => {
+  // The page of Google is not opened here: what the app asks the browser for is the whole of its part.
+  await page.evaluate(() => {
+    const asked: string[] = [];
+    Object.assign(window, { asked, open: (address: string) => void asked.push(address) });
+  });
+  const asked = (): Promise<readonly string[]> =>
+    page.evaluate(() => (window as unknown as { asked: readonly string[] }).asked); // because the lines above put it there
+  const word = await selectWord(page);
+  const bar = barOf(page, "Selected words");
+  await expect(bar.getByRole("button", { name: "Translate" })).toBeVisible();
+  expect(await asked()).toEqual([]);
+  await bar.getByRole("button", { name: "Translate" }).click();
+  const [address = ""] = await asked();
+  expect(address.startsWith("https://translate.google.com/?")).toBe(true);
+  expect(Object.fromEntries(new URL(address).searchParams)).toEqual({
+    sl: "auto",
+    tl: "en",
+    text: word,
+    op: "translate",
+  });
+
+  await bar.getByRole("button", { name: "Yellow" }).click();
+  await tapMark(page);
+  await barOf(page, "Highlight").getByRole("button", { name: "Translate" }).click();
+  expect(await asked()).toHaveLength(2);
+});
+
 test("words that are highlighted take the new colour in place of the old, and can lose it", async ({
   page,
 }) => {

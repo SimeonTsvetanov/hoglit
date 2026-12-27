@@ -60,7 +60,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-012 | Contents sheet: chapters with minutes, the current one marked, nested chapters; printed page numbers when the book carries them | Free | S2, C4 | AC-09 |
 | S-013 | A book remembers its own font, size, spacing and "publisher's style on or off" | Free | C4 | AC-10 |
 | S-014 | A place is a `Locator` (chapter, progress, the words around it): the book reopens at the same sentence after a new font, size or screen | Free | ARCH §2 rule 5 | AC-11 |
-| S-015 | Bulgarian text is tagged `lang="bg"`, shows Bulgarian letterforms and is hyphenated; the interface font is Sofia Sans | Free | P9, D4, ARCH §6 | AC-12 |
+| S-015 | Bulgarian text is tagged `lang="bg"`, shows Bulgarian letterforms and can be hyphenated (a switch of the sheet "Text", off until the reader wants it, since 0.50); the interface font is Sofia Sans | Free | P9, D4, ARCH §6 | AC-12 |
 | S-016 | Two looks: Glass by day, Dusk in the evening. One look is one block of values; screens name no colour, font or radius | Free | L1, L14, A8 | AC-13 |
 | S-017 | All movement lives in `shell.motion`, stops by itself and obeys "less motion"; sheets take 480 ms, short changes at most 300 ms | — | L11, D3, GROW §5 | AC-14 |
 | S-018 | A picture never covers text: text is measured first, and an automatic check runs on every screen at several sizes and with larger text | — | L2 | AC-15 |
@@ -374,7 +374,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-09 | On the sample shelf: nested chapters show nested, the current chapter is marked, printed page numbers show for the books that carry them (yes/no per book) |
 | AC-10 | Font, size, spacing and publisher's style changed in book A leave book B unchanged and survive a restart |
 | AC-11 | Close a book, change font and size, reopen: the first sentence on screen is the same in 10 of 10 places |
-| AC-12 | A Bulgarian book has `lang="bg"`, Bulgarian letterforms in all 4 reading fonts and the interface font, and hyphenation points (yes/no each) |
+| AC-12 | A Bulgarian book has `lang="bg"`, Bulgarian letterforms in all 4 reading fonts and the interface font, and, with the switch "Split words at line ends" on, hyphenation points (yes/no each) |
 | AC-13 | Glass and Dusk: every text ≥ 4.5:1 on every screen; swapping the block of values changes 0 screen files |
 | AC-14 | 0 frames asked for at rest on every screen within 20 s of the last touch; with "less motion" 0 running animations; sheets 480 ms; short changes ≤ 300 ms |
 | AC-15 | Screen matrix (phone, Fold, tablet × looks × text 15 % larger): 0 texts covered or cut; a deliberately covered text fails the check |

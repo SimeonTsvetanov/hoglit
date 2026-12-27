@@ -1,7 +1,12 @@
 // The body for the Android app. Its window is a page, and what another app shares or opens comes from Kotlin.
 import { createBookFolder, type FolderBridge } from "./android-folder.ts";
 import { createAndroidPick, type PickBridge } from "./android-pick.ts";
-import { createAndroidSave, createAndroidShare, type SaveBridge } from "./android-save.ts";
+import {
+  createAndroidSave,
+  createAndroidShare,
+  createAndroidTranslate,
+  type SaveBridge,
+} from "./android-save.ts";
 import { type FilesBridge, takeHandedOver } from "./android-handed-over.ts";
 import { createPageFiles } from "./page-files.ts";
 import type { FilesPort } from "./port.ts";
@@ -29,6 +34,7 @@ export function createAndroidFiles(
     pick: createAndroidPick(bridge, port.pick),
     save: createAndroidSave(bridge),
     shareText: createAndroidShare(bridge),
+    translateText: createAndroidTranslate(bridge),
     folder: createBookFolder(bridge),
   };
 }

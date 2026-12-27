@@ -1,4 +1,5 @@
 // What can be done with the words that are selected on the page, or with a highlight that was tapped: five actions at most.
+// "Translate" and "Share" let the words leave the app, each when it is pressed and never before.
 // Words that are highlighted already keep one colour: the new one takes the place of the old, and "Remove" takes it away.
 import type { Failure, SelectedText } from "@app/core/contracts";
 import type { HighlightColour } from "@app/core/library";
@@ -13,10 +14,10 @@ import {
 } from "../../../shell/layers/index.ts";
 import { Action } from "../../../shell/look/index.ts";
 import { type OpenBook, useOpenBook } from "../../../shell/reading/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { openNote } from "../chosen-note.ts";
-import { SHARE } from "../drawings.ts";
-import { shareOf } from "../hand-over.ts";
+import { SHARE, TRANSLATE } from "../drawings.ts";
+import { shareOf, translateOf } from "../hand-over.ts";
 import { highlightOf, lastColour } from "../make-note.ts";
 import { highlightOver, highlightsUnder, removeHighlights } from "../over-highlights.ts";
 import { useNotes } from "../use-notes.ts";
@@ -81,6 +82,7 @@ function ForSelected({ context, book, text }: ForSelectedProps): ReactNode {
       <div className="notes-actions">
         <Action icon="notes" text={say("note")} onClick={() => void write()} />
         <SlotParts slot="reader.word" />
+        <TranslateAction context={context} words={text.words} />
         <CopyButton words={text.words} />
         {under.length > 0 && (
           <Action icon="remove" text={say("remove")} onClick={() => void remove()} />
@@ -96,6 +98,28 @@ function ForSelected({ context, book, text }: ForSelectedProps): ReactNode {
         )}
       </div>
     </div>
+  );
+}
+
+interface TranslateActionProps extends PartProps {
+  readonly words: string;
+}
+
+/** "Translate": the words in Google Translate, to be read in the language of the app. Not there where nothing can open it. */
+function TranslateAction({ context, words }: TranslateActionProps): ReactNode {
+  const say = useWords(notesWords);
+  const [language] = useLanguage();
+  const translate = translateOf(context, language);
+  return (
+    translate && (
+      <Action
+        icon={TRANSLATE}
+        text={say("translate")}
+        onClick={() => {
+          translate(words);
+        }}
+      />
+    )
   );
 }
 
@@ -128,6 +152,7 @@ function ForHighlight({ context, book, note }: ForHighlightProps): ReactNode {
             openNote(note.id, book.bookId);
           }}
         />
+        <TranslateAction context={context} words={note.quote} />
         <CopyButton words={note.quote} />
         <Action
           icon="remove"

@@ -3,7 +3,7 @@ import type { Delivery, FilesPort } from "./port.ts";
 import { createReceivers } from "./receivers.ts";
 import { takeDrops } from "./web-drop.ts";
 import { createWebPick } from "./web-pick.ts";
-import { saveByDownload, shareWithBrowser } from "./web-save.ts";
+import { saveByDownload, shareWithBrowser, translateInBrowser } from "./web-save.ts";
 
 /** A port that knows nothing of other apps yet, and the way in for whoever does. */
 export interface PageFiles {
@@ -24,6 +24,7 @@ export function createPageFiles(accept: string): PageFiles {
       pick: createWebPick(accept),
       save: saveByDownload,
       ...shareWithBrowser(),
+      translateText: translateInBrowser,
       receiveWith: receivers.add,
       handOver: (given) => {
         receivers.deliver({ way: "pick", ...given });

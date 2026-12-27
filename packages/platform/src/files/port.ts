@@ -121,6 +121,13 @@ export interface FilesPort {
    * tap. Missing where the device has no such window.
    */
   readonly shareText?: (text: string) => Promise<void>;
+  /**
+   * Shows a few words in Google Translate: on a phone in the window of its app, else on its page. So the words leave the app, and
+   * Google gets them: call it only for a button that says so, directly in the handler of a tap. Missing where no page can be opened.
+   *
+   * @param into - The language to read them in, as a code such as "bg".
+   */
+  readonly translateText?: (text: string, into: string) => Promise<void>;
   /** The folder for books. Missing where the app cannot have one: a browser lets no page read a folder for good. */
   readonly folder?: BookFolder | undefined;
 }

@@ -31,6 +31,8 @@ interface OfEveryBook {
   readonly pageColour?: string | undefined;
   /** How many pages stand side by side in a large window. Missing: as the window allows. */
   readonly columns?: 1 | 2 | undefined;
+  /** Whether a word may be divided at the end of a line, where the browser knows the language of the book. Missing: no. */
+  readonly usesHyphens?: boolean | undefined;
 }
 
 /** What the reader has chosen. A field that is missing was never chosen: the app then takes its own value. */
@@ -58,11 +60,12 @@ export const READING_SETTINGS: RecordKind<ReadingSettings> = defineRecord({
     margins: z.optional(lengthField("margins")),
     pageColour: z.optional(filledTextField("pageColour")),
     columns: z.optional(z.literal([1, 2], refusalOf("columns", "1 or 2"))),
+    usesHyphens: z.optional(z.boolean(refusalOf("usesHyphens", "true or false"))),
   } satisfies SchemasOf<ReadingSettings>,
 });
 
 const FOR_ONE_BOOK = ["font", "size", "lineSpacing", "usesPublisherStyle", "fit"] as const;
-const FOR_EVERY_BOOK = ["margins", "pageColour", "columns"] as const;
+const FOR_EVERY_BOOK = ["margins", "pageColour", "columns", "usesHyphens"] as const;
 
 /** Takes out of a record or a change the fields with these names, and leaves out those that nobody chose. */
 function pick(

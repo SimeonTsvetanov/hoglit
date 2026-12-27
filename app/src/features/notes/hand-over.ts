@@ -12,6 +12,26 @@ export async function copyWords(words: string): Promise<boolean> {
   }
 }
 
+/**
+ * Returns the function that shows words in Google Translate, to be read in this language, or nothing where the device cannot open it.
+ * Google gets the words then, so only a button that is named "Translate" may call it.
+ */
+export function translateOf(
+  { bodyOf }: ModuleContext,
+  into: string,
+): ((words: string) => void) | undefined {
+  const translate = bodyOf(filesPort).translateText;
+  if (translate === undefined) return undefined;
+  return (words) => {
+    translate(words, into).catch((cause: unknown) => {
+      console.warn(
+        "Nothing opened for the translation, and the reader sees that. The cause:",
+        cause,
+      );
+    });
+  };
+}
+
 /** Returns the function that gives words to another app, or nothing where the device has no window for that. */
 export function shareOf({ bodyOf }: ModuleContext): ((words: string) => void) | undefined {
   const share = bodyOf(filesPort).shareText;

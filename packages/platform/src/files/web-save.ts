@@ -1,6 +1,7 @@
 // Saving in a browser: the file goes the way of every download, which each browser allows for a tap and without asking us for more.
 import type { BookFile } from "@app/core/contracts";
 import type { FilesPort } from "./port.ts";
+import { translateAddress } from "./translate-address.ts";
 
 /** The `shareText` of the web body, where the browser has a window for it. */
 export function shareWithBrowser(): Pick<FilesPort, "shareText"> {
@@ -16,6 +17,15 @@ export function shareWithBrowser(): Pick<FilesPort, "shareText"> {
     },
   };
 }
+
+/**
+ * The `translateText` of the web body: the page of Google Translate in a new tab, which knows nothing of the one it came from.
+ * A browser allows that for a tap.
+ */
+export const translateInBrowser: NonNullable<FilesPort["translateText"]> = (text, into) => {
+  window.open(translateAddress(text, into), "_blank", "noopener,noreferrer");
+  return Promise.resolve();
+};
 
 /** How long the file stays in the memory after the press: a browser may only then begin to read it. */
 const STAYS_MS = 60_000;

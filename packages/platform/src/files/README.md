@@ -3,11 +3,11 @@
 ## What it is for
 Lets files reach the app, and lets one out: the reader picks them in the file window of the system, drops them on the window, or sends them from
 another app: "Share", where the service worker keeps them until a page is open, and "Open with". A file comes
-with its name and can be read a part at a time. The module sends nothing anywhere
-and keeps nothing but a shared file, until it is on the shelf. What is in a file, and what becomes of it, is the work of `shell.import`.
+with its name and can be read a part at a time. The module sends nothing by itself: only when a reader presses for it, `shareText` hands a few
+words to an app of their choice and `translateText` shows them in Google Translate. It keeps nothing but a shared file, until it is on the shelf. What is in a file, and what becomes of it, is the work of `shell.import`.
 
 ## Its door
-`@app/platform/files`: `filesPort` and `FilesPort` (`pick`, `receiveWith`, `handOver`: what was picked on one screen goes to the receiver on another; `save`, an `OutgoingFile` where the reader wants it); `GivenFile`, `Delivery`, `RefusedItem` and
+`@app/platform/files`: `filesPort` and `FilesPort` (`pick`, `receiveWith`, `handOver`: what was picked on one screen goes to the receiver on another; `save`, an `OutgoingFile` where the reader wants it; `shareText` and `translateText`, a few words to another app or to Google Translate); `GivenFile`, `Delivery`, `RefusedItem` and
 `FileReceiver`; the manifest `platformFiles`.
 `FilesPort.folder`: the `BookFolder` of the Android app, whose files keep their `place`; `FoundFiles`: what is new in it.
 `createWebFiles` from `./files/web`, `createAndroidFiles` with `FilesBridge`, `FolderBridge`, `PickBridge` and `SaveBridge`, and `openPlace`, from `./files/android`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.

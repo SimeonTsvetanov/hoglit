@@ -282,6 +282,7 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `margins` | may be missing | `{"type":"number","exclusiveMinimum":0}` |
 | `pageColour` | may be missing | `{"type":"string","minLength":1}` |
 | `columns` | may be missing | `{"type":"number","enum":[1,2]}` |
+| `usesHyphens` | may be missing | `{"type":"boolean"}` |
 
 ## `readingVoice`
 

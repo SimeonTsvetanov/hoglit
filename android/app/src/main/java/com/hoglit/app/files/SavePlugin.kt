@@ -1,6 +1,7 @@
 package com.hoglit.app.files
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -75,5 +76,42 @@ class SavePlugin : Plugin() {
         call.resolve()
     }
 
+    /**
+     * Shows a few words in Google Translate. Its app lays a small window over the book; a phone without it opens the
+     * page of Google Translate instead, in whatever shows web pages there.
+     */
+    @PluginMethod
+    fun translate(call: PluginCall) {
+        val inApp = Intent(Intent.ACTION_PROCESS_TEXT)
+            .setType("text/plain")
+            .setPackage(TRANSLATE_APP)
+            .putExtra(Intent.EXTRA_PROCESS_TEXT, call.getString("text"))
+            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+        val address = call.getString("address").orEmpty()
+        // Only that page: an address from the web view is never opened as it comes.
+        val onPage = Intent(Intent.ACTION_VIEW, Uri.parse(address)).takeIf { address.startsWith(TRANSLATE_PAGE) }
+        if (opens(inApp) || (onPage != null && opens(onPage))) {
+            call.resolve()
+        } else {
+            call.reject("Nothing on this phone can show a translation.")
+        }
+    }
+
+    /** Starts what answers the wish, and says whether something did. */
+    private fun opens(wish: Intent): Boolean = try {
+        activity.startActivity(wish)
+        true
+    } catch (missing: ActivityNotFoundException) {
+        false // the answer that was asked for: the next way is tried
+    }
+
     private fun placeOf(call: PluginCall): Uri = Uri.parse(call.getString("address"))
+
+    private companion object {
+        /** The app of Google Translate, by the name it has in the store. */
+        const val TRANSLATE_APP = "com.google.android.apps.translate"
+
+        /** The beginning of every address that `translate-address.ts` writes. */
+        const val TRANSLATE_PAGE = "https://translate.google.com/?"
+    }
 }

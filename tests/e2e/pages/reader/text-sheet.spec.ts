@@ -48,8 +48,15 @@ test("each choice is seen at once above the sheet, begins with the same sentence
   await sheet.getByRole("button", { name: "Lines further apart" }).click();
   await sheet.getByRole("button", { name: "Wider margins" }).click();
   await expect.poll(async () => (await lookOf(page)).width).toBeLessThan(before.width);
-  await sheet.getByRole("button", { name: "No", exact: true }).click();
-  await expect(sheet.getByRole("button", { name: "No", exact: true })).toHaveAttribute(
+  // Words are whole until the reader wants them divided.
+  const split = sheet.getByRole("group", { name: "Split words at line ends" });
+  await expect(split.getByRole("button", { name: "No" })).toHaveAttribute("aria-pressed", "true");
+  expect((await lookOf(page)).hyphens).toBe("none");
+  await split.getByRole("button", { name: "Yes" }).click();
+  await expect.poll(async () => (await lookOf(page)).hyphens).toBe("auto");
+  const ownStyle = sheet.getByRole("group", { name: "Use the book's own style" });
+  await ownStyle.getByRole("button", { name: "No" }).click();
+  await expect(ownStyle.getByRole("button", { name: "No" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -125,7 +132,9 @@ test("a tap on the page above closes the sheet, and on the lowest window all of 
   await page.setViewportSize({ width: 320, height: 568 });
   await openBook(page);
   const sheet = await openText(page);
-  const last = sheet.getByRole("button", { name: "No", exact: true });
+  const last = sheet
+    .getByRole("group", { name: "Use the book's own style" })
+    .getByRole("button", { name: "No" });
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 360, height: 640 });

@@ -1,13 +1,14 @@
 // Saving on Android: the reader chooses the place in a window of the system, and the file goes there piece by piece. The other
 // half is android/app/src/main/java/com/hoglit/app/files/SavePlugin.kt.
 import type { FilesPort, OutgoingFile } from "./port.ts";
+import { translateAddress } from "./translate-address.ts";
 
 /** How a page asks Kotlin to write: what Capacitor puts into it, as far as it is used here. */
 export interface SaveBridge {
   /** One call, one answer. It rejects when Kotlin refuses. */
   readonly nativePromise: (
     plugin: "Save",
-    method: "create" | "append" | "discard" | "share",
+    method: "create" | "append" | "discard" | "share" | "translate",
     options: object,
   ) => Promise<unknown>;
 }
@@ -43,6 +44,25 @@ export function createAndroidSave(bridge: SaveBridge): FilesPort["save"] {
 export function createAndroidShare(bridge: SaveBridge): NonNullable<FilesPort["shareText"]> {
   return async (text) => {
     await bridge.nativePromise("Save", "share", { text });
+  };
+}
+
+/** As many letters as the app of Google Translate takes at once. */
+const MOST_LETTERS_IN_APP = 5000;
+
+/**
+ * Makes the `translateText` of the Android body. Kotlin asks the app of Google Translate first, which lays its window over the
+ * book, and opens the address where the phone has no such app.
+ */
+export function createAndroidTranslate(
+  bridge: SaveBridge,
+): NonNullable<FilesPort["translateText"]> {
+  return async (text, into) => {
+    const words = Array.from(text.trim()).slice(0, MOST_LETTERS_IN_APP).join("");
+    await bridge.nativePromise("Save", "translate", {
+      text: words,
+      address: translateAddress(text, into),
+    });
   };
 }
 

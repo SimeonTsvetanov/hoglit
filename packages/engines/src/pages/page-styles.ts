@@ -110,11 +110,14 @@ export function styleOfPages(dress: PageDress): readonly [before: string, after:
   }
   :where(font[size]) { font-size: inherit; }
   :where(font[face]) { font-family: inherit; }`;
+  // `none` and not `manual`: a book that has marked where its words may be divided would divide them all the same.
+  const whole =
+    dress.usesHyphens === false ? "html, body, body * { hyphens: none !important; }\n" : "";
   return [
     `${letters}\n${inks}\n${before}`,
     // In a layer, because there our `!important` wins over that of the book, however much its rule weighs. The size on the root
     // is the reader's: every size of the book is a share of it (fit-letters.ts).
-    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${papers}\n${after}\n}\n${styleOfMarks(dress.markColours)}`,
+    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${whole}${papers}\n${after}\n}\n${styleOfMarks(dress.markColours)}`,
   ];
 }
 

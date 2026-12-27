@@ -16,7 +16,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       "How far you are in the first steps, so that they go on from there, and do not come back once you are through.",
     hint: "Which hints have been shown, so that they do not come back.",
     readingSettings:
-      "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side and whether a book's own style is used, for you and for each book you open.",
+      "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side, whether words are split at the end of a line and whether a book's own style is used, for you and for each book you open.",
     ownFont:
       "The fonts that you add for your books: the name of each, and which files belong to it, how large they are and which letters they have.",
     ownPageColours: "The two colours of the page that you make yourself.",
@@ -157,6 +157,7 @@ export const PRIVACY_EN: PrivacyTexts = {
         "Cloudflare (hosting, the server with the profiles and mail forwarding) and {mailProvider} (our mailbox). They may handle data outside the European Union.",
         "The database with the profiles is in the European Union, but a request itself may pass through another country. We have a contract with Cloudflare with the standard clauses of the EU, and we give you a copy if you ask.",
         "We do not sell your data, and we give it to nobody else. No decisions about you are made by machines.",
+        "Two buttons hand words of a book to somebody else, and only when you press them: “Share” gives the words you selected to the app you choose, and “Translate” opens them in Google Translate. Google then gets these words and nothing else from us, and its own rules hold for them: https://policies.google.com/privacy/",
       ],
     },
     rights: {

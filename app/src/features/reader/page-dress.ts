@@ -35,6 +35,7 @@ export function readDress(
     usesPublisherStyle: settings.usesPublisherStyle ?? USUAL.usesPublisherStyle,
     columns,
     fit: settings.fit,
+    usesHyphens: settings.usesHyphens ?? USUAL.usesHyphens,
   };
 }
 

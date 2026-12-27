@@ -313,3 +313,6 @@ goes to the forge through `/learn`, with his approval.
   languages) before it is shown, let the picture take what is left, and give all buttons of a screen one width.
 - **L-2026-12-28-01** · a button of another company looks as that company draws it · A yellow "Sign in with Google" looked "малко
   странен". → The white button with the sign of Google before the words, in the middle, as every other app has it.
+- **L-2026-12-28-02** · a reading aid that changes the text is off until asked for · Hyphenation was on for every Bulgarian book
+  because the plan said so; Moni found divided words harder to read and wants it off by default. → What changes how the words of a book
+  look (dividing, justifying, replacing letters) starts off and gets a switch; say in the proposal what other readers do.

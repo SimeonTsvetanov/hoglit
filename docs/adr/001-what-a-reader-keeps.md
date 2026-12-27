@@ -637,7 +637,7 @@ What the device remembers of the profile on our server. It holds the key to the 
 
 **`readingSettings`.** One form serves the reader and every book, and a field that is missing is the app's default. So a
 default can improve for everyone who never chose. By S-013 of the SPEC a book remembers `font`, `size`, `lineSpacing`,
-`usesPublisherStyle` and `fit`; the other three belong to the reader. What is chosen in a book is written into both records. A book
+`usesPublisherStyle` and `fit`; the other four belong to the reader. What is chosen in a book is written into both records. A book
 that is opened for the first time gets a record of its own, with those five as they were chosen last (W1-38). From then on
 a choice in another book does not change it, also in a field that is missing in its record.
 
@@ -651,6 +651,7 @@ a choice in another book does not change it, also in a field that is missing in 
 | *`margins`* | number, CSS pixels on the left and on the right | the length of a line that suits this reader (S-011) |
 | *`pageColour`* | text: "paper", "sepia", "graphite", "night" or the id of an `ownPageColours` | missing: it follows the look, Graphite in the evening |
 | *`columns`* | whole number, 1 or 2 | the choice on a large window; missing: as the window allows |
+| *`usesHyphens`* | yes or no | some readers read a divided word with more effort, others want straight edges (0.50); missing: no |
 
 ```json readingSettings
 {
@@ -663,7 +664,8 @@ a choice in another book does not change it, also in a field that is missing in 
   "fit": "width",
   "margins": 24,
   "pageColour": "sepia",
-  "columns": 1
+  "columns": 1,
+  "usesHyphens": false
 }
 ```
 

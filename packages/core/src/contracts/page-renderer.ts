@@ -52,6 +52,11 @@ export interface PageDress {
    * turn goes down on the page first.
    */
   readonly fit?: "page" | "width" | undefined;
+  /**
+   * Whether a word may be divided at the end of a line, which is also meant when nothing is said. `false` holds against the
+   * book too, and against the places for a break that the book itself has put into its words.
+   */
+  readonly usesHyphens?: boolean | undefined;
 }
 
 /** Which way a turn goes: towards the end of the book, or towards its beginning. */

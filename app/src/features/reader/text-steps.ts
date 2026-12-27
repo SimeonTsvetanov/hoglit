@@ -37,11 +37,13 @@ export const MARGINS: readonly TextStep[] = [
 ];
 
 /** What a page has as long as the reader has chosen nothing. */
-export const USUAL: Pick<PageDress, "lineSpacing" | "margins" | "usesPublisherStyle"> = {
+export const USUAL = {
   lineSpacing: 1.5,
   margins: 24,
   usesPublisherStyle: true,
-};
+  // Whole words: a divided one is read with more effort, and who wants straighter lines switches it on (DECISIONS, 2026-12-28).
+  usesHyphens: false,
+} as const satisfies Partial<PageDress>;
 
 /** Returns the usual size, in CSS pixels: that of the texts of the app, which grows with the setting of the browser. */
 export function usualSize(): number {

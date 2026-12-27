@@ -137,7 +137,26 @@ function Choices({ context, bookId, settings, choose }: ChoicesProps): ReactNode
           choose({ margins });
         }}
       />
+      <Answers settings={settings} choose={choose} />
+    </>
+  );
+}
+
+/** The two questions at the end: whether words are divided at the end of a line, and whether the style of the book is used. */
+function Answers({ settings, choose }: Pick<ChoicesProps, "settings" | "choose">): ReactNode {
+  return (
+    <>
       <YesNoRow
+        name="text.hyphens"
+        answers={["hyphens.on", "hyphens.off"]}
+        isOn={settings.usesHyphens ?? USUAL.usesHyphens}
+        onChoose={(usesHyphens) => {
+          choose({ usesHyphens });
+        }}
+      />
+      <YesNoRow
+        name="text.ownStyle"
+        answers={["ownStyle.on", "ownStyle.off"]}
         isOn={settings.usesPublisherStyle ?? USUAL.usesPublisherStyle}
         onChoose={(usesPublisherStyle) => {
           choose({ usesPublisherStyle });

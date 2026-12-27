@@ -156,7 +156,7 @@ const readerPage = {
   openText: (): void => {
     openScreen("sheet.text", { bookId });
   },
-  /** Returns how the page in the frame looks: its paper, the size of its letters, the width of its text, and its font. */
+  /** Returns how the page in the frame looks: its paper, the size of its letters, the width of its text, its font, and whether words are divided. */
   pageLook: () => {
     if (frame === undefined) throw new Error("No book is open.");
     return {
@@ -164,6 +164,7 @@ const readerPage = {
       size: Number.parseFloat(getComputedStyle(frame.documentElement).fontSize),
       width: Math.round(frame.body.getClientRects()[0]?.width ?? 0),
       font: getComputedStyle(frame.body).fontFamily,
+      hyphens: getComputedStyle(frame.body).hyphens,
       /** The fonts of ours that have arrived in the frame. */
       fonts: [...new Set([...frame.fonts].map(({ family }) => family.replaceAll('"', "")))],
     };

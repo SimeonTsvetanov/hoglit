@@ -16,6 +16,7 @@ const CHOSEN = {
   margins: 40,
   pageColour: "sepia",
   columns: 1,
+  usesHyphens: false,
 } as const satisfies ReadingSettings;
 
 describe("settleSettings", () => {
@@ -30,6 +31,7 @@ describe("settleSettings", () => {
       margins: 40,
       pageColour: "sepia",
       columns: 1,
+      usesHyphens: false,
     });
   });
 });
@@ -61,6 +63,7 @@ describe("the stored settings", () => {
       pageColour: ["", 3],
       columns: [0, 3, "1"],
       fit: ["", "height", 1],
+      usesHyphens: ["no", 0],
     } satisfies Record<keyof ReadingSettings, readonly unknown[]>),
   )("refuse a %s that is %j", (path, value) => {
     assertRefused(READING_SETTINGS, putInto(stored, path, value), path);

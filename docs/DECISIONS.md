@@ -2377,3 +2377,12 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-28 · The first run has no button "I already have a hedgehog" any more (it changes SPEC S-049 and answer 17 of 2026-12-23). A
   backup is restored in Settings. · Moni: with a profile the hedgehog comes back by signing in, so the button only made the first screen
   fuller; whoever has no profile finds the same in Settings, and Help says so.
+- 2026-12-28 · Words are not divided at the end of a line unless the reader switches it on: `usesHyphens` of `readingSettings`, an
+  optional field (no storage step), a line of the sheet "Text", for every book. Off, it holds against the book too (`hyphens: none`). It
+  changes SPEC S-015 and AC-12, where Bulgarian text was always hyphenated. · Moni, reading a Bulgarian book: "като чета ми идва леко
+  трудно така да разбирам думите", then "по дефаут искам опцията за пренасяне да е изключена". Other readers have the same switch.
+- 2026-12-28 · "Translate" stands in the bar of selected words and in that of a highlight. It shows the words in Google Translate: on
+  Android in the window of its app (`ACTION_PROCESS_TEXT`, which is how every app there does it), on a phone without it and in a browser on
+  the page translate.google.com, to be read in the language of the app. The address carries 1500 letters at most. The words leave the app
+  with that press and never before, as with "Share"; the privacy page says so ("Who else is involved"). · Moni: "тряба да има опцията и
+  за превод и да ползва Гугъл преводач директно както са си всички апликации". A translation of our own would need a server or a key.
