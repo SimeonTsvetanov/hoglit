@@ -303,7 +303,7 @@ export default defineConfig({
     keepLater({
       name: "pages",
       files:
-        /^\/assets\/(open-pages|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|own-font-rows|bring-font|reading-section)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(open-pages|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
     // What shows the pages of a comic or a PDF, whose engines come late too.

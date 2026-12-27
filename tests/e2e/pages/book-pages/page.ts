@@ -6,6 +6,7 @@ import type {
   PageDress,
   Publication,
   SelectedText,
+  TappedLink,
   TurnWay,
 } from "@app/core/contracts";
 import {
@@ -160,6 +161,8 @@ async function open(opening: Opening): Promise<void> {
       heard.push(next === undefined ? "nothing is selected" : `selected ${next.words}`);
     },
     onMark: (id: string) => heard.push(`mark ${id}`),
+    onLink: ({ name, isNoteMark }: TappedLink) =>
+      heard.push(`link ${name}, ${isNoteMark ? "the mark of a note" : "a place"}`),
   };
   const opened = await (walls === undefined
     ? pageRenderer.open(options)

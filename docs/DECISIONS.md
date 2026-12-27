@@ -2386,3 +2386,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the page translate.google.com, to be read in the language of the app. The address carries 1500 letters at most. The words leave the app
   with that press and never before, as with "Share"; the privacy page says so ("Who else is involved"). · Moni: "тряба да има опцията и
   за превод и да ползва Гугъл преводач директно както са си всички апликации". A translation of our own would need a server or a key.
+- 2026-12-28 · A link inside a book works. The cleaning keeps the name that the engine of the book gave it (`data-link`: letters,
+  digits, "-" and "_", never an address), and a tap on it is told through `onLink`. The mark of a note, a number, a star or a letter,
+  alone or in brackets or raised, or a link that the book calls a note, shows the words at its goal on a sheet over the page: the
+  paragraph there, and the next one when the first holds only the number, 600 letters at most, with "Go to the note". A finger that
+  lands up to 14 px beside such a mark means it, because the mark is smaller than any finger. Every other link leads to its place, and
+  Back returns, as from a line of the contents. A link out of the book stays a text. No book has to say what its notes are, and most
+  do not, so the app goes by the look of the mark; a mark that is none shows the beginning of its goal, one press from the place.
+  · Moni, with a note of "The Hobbit": "като чета EPUB през Kindle или през друг четец, като има такава, ми отваря някакъв вид линк
+  или нещо свързано с тази дума, а тук в нашата апликация това не се случва". Until now a chapter named its links and nothing heard them.
+- 2026-12-28 · The parts that everybody gets behind the first screen may weigh 185 KB instead of 180. · The links and notes of a
+  book belong to the screen of a book, which every reader needs, and brought it to 180.6 KB. The first visit itself stays as it was.

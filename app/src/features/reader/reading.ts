@@ -18,7 +18,7 @@ import { shortTime } from "../../shell/look/index.ts";
 import { chooseTurn } from "./choose-turn.ts";
 import { openForReading, type OpenedBook } from "./open-for-reading.ts";
 import { type OpenReading, readOpenBook } from "./read-open-book.ts";
-import { createWaysToPages } from "./ways-to-pages.ts";
+import { createWaysToPages, type WaysToPages } from "./ways-to-pages.ts";
 
 /** What the screen shows of it. */
 export type ReadingView =
@@ -31,8 +31,11 @@ export type ReadingView =
 /** Without a failure always this one, so that a turn draws nothing anew but the page. */
 const OPEN: ReadingView = { state: "open", failure: undefined };
 
-/** What a reading needs. `onSelect` and `onMark` hear what the reader has in hand on the pages. */
-export interface ReadingOptions extends Pick<PagesOptions<HTMLElement>, "onSelect" | "onMark"> {
+/** What a reading needs. `onSelect`, `onMark` and `onLink` hear what the reader has in hand on the pages. */
+export interface ReadingOptions extends Pick<
+  PagesOptions<HTMLElement>,
+  "onSelect" | "onMark" | "onLink"
+> {
   readonly bookId: string;
   /** The element that the pages fill. */
   readonly host: HTMLElement;
@@ -46,7 +49,10 @@ export interface ReadingOptions extends Pick<PagesOptions<HTMLElement>, "onSelec
 }
 
 /** A book that is being read. */
-export interface Reading extends Pick<OpenPages, "mark" | "seenMarks" | "deselect" | "readText"> {
+export interface Reading
+  extends
+    Pick<OpenPages, "mark" | "seenMarks" | "deselect" | "readText">,
+    Pick<WaysToPages["ways"], "findLink"> {
   readonly turn: (way: TurnWay) => Promise<void>;
   /** Does what a tap on the pages would do, for one beside them: from 0 at the left edge to 1 at the right. */
   readonly tap: (across: number) => void;
@@ -71,20 +77,20 @@ export interface Reading extends Pick<OpenPages, "mark" | "seenMarks" | "deselec
 /** Begins to read a book, and its session once the first page is shown. */
 export function startReading(
   context: ModuleContext,
-  { bookId, host, dress, onView, onShown, onTouch, onSelect, onMark }: ReadingOptions,
+  { bookId, host, dress, onView, onShown, onTouch, ...onPages }: ReadingOptions,
 ): Reading {
   let book: OpenReading | undefined;
   let isHidden = false;
   let worn = dress;
   let isClosed = false;
-  const others = createWaysToPages();
   let tellShown = (): void => undefined;
   const { show, showOpen } = tellViews(onView, () => isClosed);
+  const others = createWaysToPages(showOpen);
   const follow = (move: Promise<void> | undefined): Promise<void> => followMove(move, show);
   const finger = hearFinger(() => book, follow, onTouch);
 
   async function open(): Promise<void> {
-    const looks = { host, dress, slideMs: shortTime, onSelect, onMark };
+    const looks = { host, dress, slideMs: shortTime, ...onPages };
     const opened = await openForReading(context, bookId, { ...looks, ...finger });
     if (!opened.ok) show({ state: "failed", failure: opened.error });
     else if (isClosed) opened.value.close();
@@ -92,7 +98,7 @@ export function startReading(
   }
 
   function begin(opened: OpenedBook): void {
-    others.begin(opened.pages);
+    others.begin(opened);
     tellShown = () => onShown?.(opened.pages.shown(), opened.edition);
     book = readOpenBook(context, opened, { onMoved: showOpen, onShown: tellShown });
     if (isHidden) book.hide();

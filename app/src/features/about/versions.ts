@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "“Translate” is new beside “Copy”: the words you select, or a highlight, open in Google Translate.",
-      "Words stay whole at the end of a line. Who wants them split switches it on in “Text”.",
+      "Tap the small number of a note, such as [1], and the note opens over the page. “Go to the note” leads to where it stands.",
+      "A link inside a book leads to its place, and Back returns to your page.",
     ],
     bg: [
-      "„Преведи“ е нов бутон до „Копирай“: избраните думи или подчертаното се отварят в Google Преводач.",
-      "Думите вече не се пренасят в края на реда. Който го иска, го включва от „Текст“.",
+      "Докосни малкото число на бележка, например [1], и бележката се отваря над страницата. „Към бележката“ води до мястото ѝ.",
+      "Връзка вътре в книгата води до мястото си, а „Назад“ те връща на твоята страница.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.50",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "“Translate” is new beside “Copy”: the words you select, or a highlight, open in Google Translate.",
+        "Words stay whole at the end of a line. Who wants them split switches it on in “Text”.",
+      ],
+      bg: [
+        "„Преведи“ е нов бутон до „Копирай“: избраните думи или подчертаното се отварят в Google Преводач.",
+        "Думите вече не се пренасят в края на реда. Който го иска, го включва от „Текст“.",
+      ],
+    },
+  },
   {
     number: "0.49",
     day: "2026-12-28",

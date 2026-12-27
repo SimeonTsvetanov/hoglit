@@ -35,6 +35,7 @@ describe("isAllowedAttribute", () => {
     [element("p"), "class", "a"],
     [element("img"), "data-picture", "p-3_a"],
     [element("image", SVG), "data-picture", "p3"],
+    [element("a"), "data-link", "3-1m_2x"],
     [element("img"), "alt", "Sofia (1914) \\ a street"], // a text, although it looks like a style
     [element("rect", SVG), "fill", "url(#sky)"],
     [element("mo", MATH), "open", "("],
@@ -55,6 +56,10 @@ describe("isAllowedAttribute", () => {
     [element("img"), "data-picture", "../p"],
     [element("img"), "data-picture", "p/../x"],
     [element("p"), "data-picture", "p3"],
+    [element("a"), "data-link", "https://hostile.invalid"],
+    [element("a"), "data-link", "#note"],
+    [element("p"), "data-link", "3"],
+    [element("a", SVG), "data-link", "3"],
     [element("rect", SVG), "fill", "url(https://hostile.invalid)"],
     [element("rect", SVG), "fill", "color-mix(in srgb,".repeat(30)],
     [element("p"), "viewBox", "0 0 1 1"],

@@ -18,7 +18,7 @@ import { openTextSettings } from "./text-settings.ts";
 /** What the screen hears of it. */
 interface Listeners extends Pick<
   ReadingOptions,
-  "onView" | "onShown" | "onTouch" | "onSelect" | "onMark"
+  "onView" | "onShown" | "onTouch" | "onSelect" | "onMark" | "onLink"
 > {
   /** The colour of the page, also for what stands around it. */
   readonly onPageColour: (colour: ShownColour) => void;
@@ -27,7 +27,16 @@ interface Listeners extends Pick<
 /** What the screen can do with it. As long as the book is still opening, only `close` does something. */
 export interface DressedReading extends Pick<
   Reading,
-  "turn" | "jump" | "touch" | "readAloud" | "mark" | "seenMarks" | "deselect" | "readText" | "close"
+  | "turn"
+  | "jump"
+  | "findLink"
+  | "touch"
+  | "readAloud"
+  | "mark"
+  | "seenMarks"
+  | "deselect"
+  | "readText"
+  | "close"
 > {
   /** Takes the two pages of the window, when it has them, and lays the text out for them. The place stays. */
   readonly stand: (spread: Spread | undefined) => void;
@@ -99,6 +108,7 @@ function waysInto(reading: () => Reading | undefined): Omit<DressedReading, "sta
   return {
     turn: async (way) => reading()?.turn(way),
     jump: async (to, begin) => reading()?.jump(to, begin),
+    findLink: async (name) => reading()?.findLink(name),
     touch: () => reading()?.touch(),
     readAloud: (isReadAloud) => reading()?.readAloud(isReadAloud),
     mark: (marks) => reading()?.mark(marks),

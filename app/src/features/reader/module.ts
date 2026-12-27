@@ -15,6 +15,7 @@ export const featureReader = defineModule({
     "core.library",
     "core.locator",
     "core.sessions",
+    "core.text",
     "engine.fixed",
     "engine.pages",
     "platform.files",
@@ -42,6 +43,7 @@ export const featureReader = defineModule({
     "full.reader": () => import("./ui/reader-screen.tsx").then((file) => file.ReaderScreen),
     "sheet.more": () => import("./ui/more-sheet.tsx").then((file) => file.MoreSheet),
     "sheet.contents": () => import("./ui/contents-sheet.tsx").then((file) => file.ContentsSheet),
+    "sheet.book-note": () => import("./ui/book-note-sheet.tsx").then((file) => file.BookNoteSheet),
     "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),
   },
   settings: {

@@ -1,0 +1,15 @@
+/* The sheet of a note of the book (book-note-sheet.tsx). */
+@layer components {
+  .reader-book-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-inline-size: 34rem;
+
+    & > p {
+      margin: 0;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+  }
+}

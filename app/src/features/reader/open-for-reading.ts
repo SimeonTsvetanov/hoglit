@@ -5,6 +5,7 @@ import type {
   ModuleContext,
   OpenPages,
   PagesOptions,
+  Publication,
   Result,
   Stored,
 } from "@app/core/contracts";
@@ -27,6 +28,8 @@ interface KeptBook {
 /** A book whose pages can be read. */
 export interface OpenedBook extends Pick<KeptBook, "edition"> {
   readonly pages: OpenPages;
+  /** Says where a link of a chapter leads. Missing for a book whose chapters name none. */
+  readonly findLink?: Publication["findLink"];
   /** Empties the host and lets the file go. */
   readonly close: () => void;
 }
@@ -34,7 +37,7 @@ export interface OpenedBook extends Pick<KeptBook, "edition"> {
 /** Where the pages go and how they look. */
 type OpeningOptions = Pick<
   PagesOptions<HTMLElement>,
-  "host" | "dress" | "onTap" | "onSwipe" | "onSelect" | "onMark" | "slideMs"
+  "host" | "dress" | "onTap" | "onSwipe" | "onSelect" | "onMark" | "onLink" | "slideMs"
 >;
 
 /**
@@ -119,6 +122,7 @@ async function showPages(
     value: {
       edition,
       pages,
+      findLink: publication.findLink,
       close: () => {
         pages.close();
         publication.close(); // after the pages, which read from it until then

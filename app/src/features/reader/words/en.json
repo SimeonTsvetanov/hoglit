@@ -112,5 +112,8 @@
   "wide.two": "Two",
   "wide.side": "Contents and settings",
   "wide.left": "On the left",
-  "wide.right": "On the right"
+  "wide.right": "On the right",
+  "bookNote.title": "Note in the book",
+  "bookNote.go": "Go to the note",
+  "bookNote.gone": "Tap the mark on the page once more."
 }

@@ -20,7 +20,7 @@ begins, or the first letter of the page when that sentence began over 700 charac
 `@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine. `@app/engines/pages/renderers`, for another renderer: `readChapterText`, `slideFrom`, `beginSwipe`, `Swipe`, `STILL_A_TAP`.
 
 ## Hears and sends
-Nothing. A tap, also on a link, is told through `onTap`; a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; what is selected through `onSelect`, and a tap on a mark through `onMark`.
+Nothing. A tap is told through `onTap`, one on a link into the book through `onLink` (`tapped-link.ts`: also beside the small mark of a note); a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; what is selected through `onSelect`, and a tap on a mark through `onMark`.
 **In Safari** the locked frame is deaf: `veil.ts` lies over it, and `follow-focus.ts` stands in for `focusin`. What the mouse selects there, `select-through-veil.ts` works out from the point. **A finger** selects the same way in every browser: `held-words.ts`, with the handles of `selection-handles.ts`; the browser selects nothing then.
 
 ## Data it owns
@@ -32,7 +32,7 @@ None: without it no book can be read.
 ## How to extend it
 - **An element, attribute or function of a style:** `cleaning/allowed-*.ts`; none may run or fetch. **A trick:** `cleaning.spec.ts`. **Endless pages:** a rule in `cleaning/page-limits.ts`, a chapter in `endless.spec.ts`.
 - **Another input:** a field in `PagesOptions`; in `pass-on-input.ts` a function like `answerTap`, called in `listenInFrame` and `listenOnVeil`; a
-  test in the loop of `input.spec.ts`. **What answers a tap or key by itself** (Tab stops there): `ANSWERS_ITSELF`; what a link does: `answerTap`.
+  test in the loop of `input.spec.ts`. **What answers a tap or key by itself** (Tab stops there): `ANSWERS_ITSELF`; what counts as the mark of a note: `tapped-link.ts`.
 - **Where a chapter is cut:** `find-borders.ts`. **What fits no page:** a style, `page-styles.ts`; a box, `fit-boxes.ts`; a long word of a title, `fit-headings.ts`; sizes in px, `fit-letters.ts`; a table, `divide-tables.ts`.
   **The place:** `choose-place.ts`; how a page begins with it: `Way` in `kept-place.ts`. **Paragraphs:** `paragraphs.ts`. **Another way to lay out:** [the recipe](../../../../docs/EXTENDING.md#a-way-to-lay-out-pages).
 

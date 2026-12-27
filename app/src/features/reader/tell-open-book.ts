@@ -8,11 +8,14 @@ import type {
   PagesShown,
   SelectedText,
   Stored,
+  TappedLink,
+  TextPoint,
 } from "@app/core/contracts";
-import { comparePlaces } from "@app/core/locator";
+import { comparePlaces, placeOfEntry } from "@app/core/locator";
 import { FIRST_WORDS_PER_MINUTE } from "@app/core/sessions";
 import { addBackStep, dropBackStep } from "../../shell/layers/index.ts";
 import { type OpenBook, showOpenBook, takeWantedPlace } from "../../shell/reading/index.ts";
+import { followLink } from "./follow-link.ts";
 import type { Reading } from "./reading.ts";
 import { readSpeed } from "./read-speed.ts";
 
@@ -21,13 +24,14 @@ interface OpenBookTeller {
   readonly onShown: (shown: PagesShown, edition: Stored<Edition>) => void;
   readonly onSelect: (selected: SelectedText | undefined) => void;
   readonly onMark: (markId: string, down: number) => void;
+  readonly onLink: (link: TappedLink) => void;
   readonly close: () => void;
 }
 
 /** What it does with the pages. */
 type OnPages = Pick<
   Reading,
-  "turn" | "jump" | "mark" | "seenMarks" | "deselect" | "readText" | "readAloud"
+  "turn" | "jump" | "findLink" | "mark" | "seenMarks" | "deselect" | "readText" | "readAloud"
 >;
 
 /** What is told beside the page itself. */
@@ -95,10 +99,36 @@ export function tellOpenBook(
     onMark: (markId, down) => {
       change({ touched: { markId, down } });
     },
+    onLink: followLinksOf(bookId, () => open, pages, ways.goTo),
     close: () => {
       isClosed = true;
       showOpenBook(bookId, undefined);
     },
+  };
+}
+
+/**
+ * Makes what follows a tapped link of the open book. A link whose name the book does not know is a mistake of its engine: it is
+ * written to the console, and the page stays.
+ */
+function followLinksOf(
+  bookId: string,
+  current: () => { readonly shown: PagesShown; readonly edition: Stored<Edition> } | undefined,
+  { findLink, readText }: Pick<OnPages, "findLink" | "readText">,
+  goTo: OpenBook["goTo"],
+): OpenBookTeller["onLink"] {
+  return (link) => {
+    const open = current();
+    if (open === undefined) return;
+    const { shown, edition } = open;
+    const placeOf = (point: TextPoint): Locator =>
+      placeOfEntry(edition.outline, point, shown.place.countingRule);
+    followLink(link, { bookId, findLink, readText, placeOf, goTo }).catch((cause: unknown) => {
+      console.error(
+        "A link of a book led nowhere. The cause follows; the engine that named the link has to find it.",
+        cause,
+      );
+    });
   };
 }
 

@@ -119,6 +119,22 @@ export interface PagesOptions<Host> {
   readonly onSelect?: ((selected: SelectedText | undefined) => void) | undefined;
   /** Hears of a tap on a mark with a tone, by its id and how far down the page it was (0 to 1). It is not told by `onTap` too. */
   readonly onMark?: ((id: string, down: number) => void) | undefined;
+  /**
+   * Hears of a tap on a link that leads to another place of the book, or beside a small one, which no finger hits. It is not
+   * told by `onTap` too. Without it such a tap is one on the page.
+   */
+  readonly onLink?: ((link: TappedLink) => void) | undefined;
+}
+
+/** A link of the book that the reader has tapped. */
+export interface TappedLink {
+  /** Its name in the chapter, as `ChapterDocument` gives it: {@link Publication.findLink} says where it leads. */
+  readonly name: string;
+  /**
+   * Whether it looks like the mark of a note: a number, a star or a letter, alone or in brackets, or raised above the line.
+   * The book does not have to say so, and most do not.
+   */
+  readonly isNoteMark: boolean;
 }
 
 /** What a page begins with: the letter of a place, or the sentence in which it stands. */

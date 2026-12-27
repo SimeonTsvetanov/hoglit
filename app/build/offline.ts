@@ -43,8 +43,11 @@ const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
  */
 const LATER_PARTS_LIMIT = 2_360_000;
 
-/** The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). */
-const FOR_EVERYBODY_LIMIT = 180_000;
+/**
+ * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until
+ * the part of the profile came (7.6 KB), 180 until the links and notes of a book did (docs/DECISIONS.md, 2026-12-27 and 28).
+ */
+const FOR_EVERYBODY_LIMIT = 185_000;
 
 /**
  * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a

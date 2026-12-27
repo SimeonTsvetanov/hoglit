@@ -12,6 +12,7 @@ import { openPage } from "./open-page.ts";
 const CHAPTER = `<html xmlns="http://www.w3.org/1999/xhtml" lang="en"><body>
 <p id="text">Once there was a sea, and it is there still, and no <span id="word">hedgehog</span> has ever counted its waves.</p>
 <p><a id="link" href="https://hostile.invalid/link">A link to the outside</a></p>
+<p>A town<a id="note" data-link="0-2s">[1]</a> in the north. <a id="place" data-link="1">The next chapter</a> says more.</p>
 <details><summary id="summary">A part that opens</summary><p>It is open.</p></details>
 </body></html>`;
 
@@ -96,6 +97,39 @@ for (const [frame, isDeaf] of BOTH_FRAMES) {
       await expect.poll(() => heardOn(page)).toEqual([await tapAt(page, x)]);
       const text = await page.evaluate(() => window.bookPages.shownPage().body.textContent);
       expect(text).toContain("sea");
+    });
+
+    test("a tap on a link into the book tells the link, and is no tap on the page", async ({
+      page,
+    }) => {
+      const place = await pointOn(page, "#place");
+      await page.touchscreen.tap(place.x, place.y);
+      await expect.poll(() => heardOn(page)).toEqual(["link 1, a place"]);
+      const note = await pointOn(page, "#note");
+      await page.touchscreen.tap(note.x, note.y);
+      await expect
+        .poll(() => heardOn(page))
+        .toEqual(["link 1, a place", "link 0-2s, the mark of a note"]);
+    });
+
+    test("a finger that lands just beside the small mark of a note means the mark", async ({
+      page,
+    }) => {
+      const { x } = await pointOn(page, "#note");
+      const { bottom, right } = await page.evaluate(() => {
+        const mark = window.bookPages.shownPage().querySelector("#note");
+        const frame = window.bookPages.shownPage().defaultView?.frameElement;
+        const { left = 0, top = 0 } = frame?.getBoundingClientRect() ?? {};
+        const box = mark?.getBoundingClientRect();
+        return { bottom: top + (box?.bottom ?? 0), right: left + (box?.right ?? 0) };
+      });
+      await page.touchscreen.tap(x, bottom + 8);
+      await expect.poll(() => heardOn(page)).toEqual(["link 0-2s, the mark of a note"]);
+      // Farther away it is a tap on the page, as beside any other word.
+      await page.touchscreen.tap(right + 60, bottom + 8);
+      await expect
+        .poll(() => heardOn(page))
+        .toEqual(["link 0-2s, the mark of a note", await tapAt(page, right + 60)]);
     });
 
     test("a tap that opens a part of the text is not told", async ({ page }) => {

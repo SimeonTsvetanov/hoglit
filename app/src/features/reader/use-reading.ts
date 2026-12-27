@@ -55,6 +55,7 @@ export function useReading(
     const teller = tellOpenBook(context, bookId, {
       turn: (way) => reading.turn(way),
       jump: (to, begin) => reading.jump(to, begin),
+      findLink: (name) => reading.findLink(name),
       readAloud: (isReadAloud) => {
         reading.readAloud(isReadAloud);
       },
@@ -73,6 +74,7 @@ export function useReading(
       onShown: teller.onShown,
       onSelect: teller.onSelect,
       onMark: teller.onMark,
+      onLink: teller.onLink,
       onTouch: (where) => {
         tellTouch(where);
       },

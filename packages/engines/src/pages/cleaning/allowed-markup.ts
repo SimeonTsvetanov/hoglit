@@ -19,12 +19,13 @@ const EVERYWHERE = namesIn(`
   aria-describedby aria-hidden aria-label aria-labelledby aria-level class dir hidden id lang role title
 `);
 
+const HTML = "http://www.w3.org/1999/xhtml";
 const SVG = "http://www.w3.org/2000/svg";
 
 /** By the address of its namespace, because the same name can mean something else in another language. */
 const ALLOWED: ReadonlyMap<string | null, AllowedNames> = new Map([
   [
-    "http://www.w3.org/1999/xhtml",
+    HTML,
     {
       elements: namesIn(`
         a abbr address article aside b bdi bdo big blockquote body br caption center cite code col colgroup data dd del
@@ -84,8 +85,8 @@ const SHORT_LENGTH = /^\d{0,2}(?:px)?$/;
 
 /** The two elements that can show a picture of the book: `img`, and `image` in a drawing. */
 const SHOWS_PICTURE = namesIn("img image");
-/** The form that `ChapterDocument` promises for the name of a picture. */
-const PICTURE_NAME = /^[\w-]+$/;
+/** The form that `ChapterDocument` promises for the name of a picture, and for that of a link. */
+const GIVEN_NAME = /^[\w-]+$/;
 
 /**
  * Decides about an element: it stays, or it goes and leaves its content, or it goes with its content.
@@ -107,7 +108,11 @@ export function isAllowedAttribute(
   { namespaceURI, localName }: Pick<Element, "namespaceURI" | "localName">,
   { name, value }: Pick<Attr, "name" | "value">,
 ): boolean {
-  if (name === "data-picture") return SHOWS_PICTURE.has(localName) && PICTURE_NAME.test(value);
+  if (name === "data-picture") return SHOWS_PICTURE.has(localName) && GIVEN_NAME.test(value);
+  // No address: only the name under which the publication finds the place.
+  if (name === "data-link") {
+    return namespaceURI === HTML && localName === "a" && GIVEN_NAME.test(value);
+  }
   if (EVERYWHERE.has(name)) return true;
   if (SHORT.has(name) && !SHORT_LENGTH.test(value)) return false;
   if (ALLOWED.get(namespaceURI)?.attributes.has(name) !== true) return false;

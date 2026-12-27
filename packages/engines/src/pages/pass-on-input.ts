@@ -1,7 +1,7 @@
 // What the reader does with his hands, handed from the pages to the app. The frame is a page of its own: a tap or a key in it
 // is not heard outside, and it may run no script. So we listen in it from here, or on the veil over it where a browser does not
 // call us in there. A tap is told the same either way. A key reaches the window either way, but the host only from the frame.
-import type { PagesOptions } from "@app/core/contracts";
+import type { PagesOptions, TappedLink } from "@app/core/contracts";
 import type { Paginator } from "../vendor/foliate-js/paginator.js";
 import { followFinger } from "./follow-finger.ts";
 import { followFocus } from "./follow-focus.ts";
@@ -10,12 +10,13 @@ import { selectThroughVeil } from "./select-through-veil.ts";
 import type { ToFrame } from "./frame-point.ts";
 import { canHoldWords, type HeldWords, holdWords } from "./held-words.ts";
 import { followSelection, type SelectionFollower } from "./selected-text.ts";
+import { linkOf, noteMarkNear } from "./tapped-link.ts";
 import { isDeaf, layVeil, type Veil } from "./veil.ts";
 
 /** Where the reader's hands are, and who wants to know. */
 interface InputPath extends Pick<
   PagesOptions<HTMLElement>,
-  "host" | "onTap" | "onSwipe" | "onMark"
+  "host" | "onTap" | "onSwipe" | "onMark" | "onLink"
 > {
   /** The element around the frame: a tap on the margin beside the text lands on it. */
   readonly paginator: Paginator;
@@ -40,10 +41,7 @@ interface Point {
   readonly y: number;
 }
 
-/**
- * Answers a tap on an element of the book, or beside the text, whichever way it was heard. What a tap on a link does belongs in
- * here too.
- */
+/** Answers a tap on an element of the book, or beside the text, whichever way it was heard. */
 type AnswerTap = (target: Element | null, at: Point) => void;
 
 /** What answers a tap, Enter and Space by itself, so that they are not meant for the reading screen. */
@@ -54,23 +52,17 @@ const STILL_A_TAP = 10;
 
 /** Tells the app of each tap, swipe, key and selection, for as long as the paginator is there. */
 export function passOnInput(path: InputPath): InputListener {
-  const { paginator, host, onTap, onMark, onSelect, findMark } = path;
+  const { paginator, host, onTap, onMark, onLink, onSelect } = path;
   let selection: SelectionFollower | undefined;
   let text: Document | undefined;
-  const markAt = ({ x, y }: Point): string | undefined => {
-    const box = text && frameOf(text)?.getBoundingClientRect();
-    return box && findMark(x - box.left, y - box.top);
-  };
   const answerTap: AnswerTap = (target, at) => {
     if (selection?.takesTap() === true || findAnswering(target) !== null) return;
-    // Beside the text lies no mark: a point there can be over the text of a page that is not shown.
-    const mark = onMark === undefined || target === null ? undefined : markAt(at);
     const { left, width, top, height } = host.getBoundingClientRect();
-    if (mark !== undefined) {
-      onMark?.(mark, (at.y - top) / height);
-      return;
-    }
-    onTap(Math.min(1, Math.max(0, (at.x - left) / width)));
+    // Beside the text lies no mark and no link: a point there can be over the text of a page that is not shown.
+    const { link, mark } = target && text ? findTouched(text, target, at, path) : {};
+    if (link !== undefined) onLink?.(link);
+    else if (mark !== undefined) onMark?.(mark, (at.y - top) / height);
+    else onTap(Math.min(1, Math.max(0, (at.x - left) / width)));
   };
   const around: HTMLElement = paginator; // because its own type knows only the events of the engine
   around.addEventListener("click", ({ clientX: x, clientY: y }) => {
@@ -108,6 +100,29 @@ export function passOnInput(path: InputPath): InputListener {
     passOnDrags(frame, paginator);
   };
   return { listenIn, deselect: () => selection?.end() };
+}
+
+/**
+ * Finds what of the text a tap means, for whoever listens: a link under the finger first, then a mark of the reader, and only
+ * then the mark of a note beside the finger.
+ *
+ * @param at - In the window. A frame counts from its own edge, which lies far outside while a later page is shown.
+ */
+function findTouched(
+  frame: Document,
+  target: Element,
+  at: Point,
+  { onMark, onLink, findMark }: Pick<InputPath, "onMark" | "onLink" | "findMark">,
+): { readonly link?: TappedLink | undefined; readonly mark?: string | undefined } {
+  const box = frameOf(frame)?.getBoundingClientRect();
+  if (box === undefined) return {};
+  const [x, y] = [at.x - box.left, at.y - box.top];
+  const mark = onMark && findMark(x, y);
+  if (!onLink) return { mark };
+  return {
+    mark,
+    link: linkOf(target) ?? (mark === undefined ? noteMarkNear(frame, x, y) : undefined),
+  };
 }
 
 /**
