@@ -9,6 +9,7 @@ export const featureProfile = defineModule({
   wave: 6,
   what: 'Sign in and never lose the hedgehog: name, level, items, room, statistics; new phone; "My data" as a file and delete',
   needs: [
+    "core.library",
     "core.sync",
     "platform.files",
     "platform.identity",

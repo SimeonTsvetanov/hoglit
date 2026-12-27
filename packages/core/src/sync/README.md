@@ -13,7 +13,7 @@ also finds what is new on a device since it last agreed with the server. It send
   what was deleted.
 - `findChanges`: each `Change` since the marks were made, from the `HeldRecords`. `divideChanges`: in pieces, within `PieceLimits`; the server takes `RECORDS_IN_REQUEST` at once.
 - `booksNamedIn`: the books that a record names, by whatever ids it has for them.
-- `BOOK_LIST_CHOICE`, `BOOK_LIST_CHOICE_ID`, `BookListChoice`: whether the reader lets the server keep the list of books.
+- `BOOK_LIST_CHOICE`, `BOOK_LIST_CHOICE_ID`, `BookListChoice`: what a reader answered when versions up to 0.44 asked for the list of books; since 0.45 that list never leaves a device.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.

@@ -12,13 +12,11 @@ import type { RecordList, StoragePort } from "../storage/index.ts";
 
 /** What {@link lookAround} finds. */
 export interface Surroundings {
-  /** One entry for every kind of the profile. The choice about the list of books is the first: it lets the books in on the server. */
+  /** One entry for every kind of the profile. The answer about the list of books is the first: a no makes the server forget it. */
   readonly held: readonly HeldRecords[];
-  /** The reader lets the server keep the list of books. */
-  readonly isListKept: boolean;
 }
 
-/** The kinds that tell which books somebody has. */
+/** The kinds that tell which books somebody has. They stay on the device: the profile neither sends them nor takes them in. */
 export const LIST_KINDS: ReadonlySet<string> = new Set(
   JOIN_RULES.filter(({ isBookList }) => isBookList).map(({ kind }) => kind.name),
 );
@@ -60,7 +58,6 @@ export async function lookAround(storage: StoragePort): Promise<Result<Surroundi
           unread: unread.map(({ id }) => id),
         };
       }),
-      isListKept: listOf(BOOK_LIST_CHOICE).records.some(({ isKept }) => isKept),
     },
   };
 }

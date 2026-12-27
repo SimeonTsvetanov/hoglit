@@ -291,3 +291,6 @@ goes to the forge through `/learn`, with his approval.
   names. "I have no time to read this, and I understand nothing." → One short message: what is ready, then at most one thing to do, with the window
   named by where it is. Nothing about checks, versions under way or repairs that need no answer. A step that can wait is not asked for.
 - **L-2026-12-27-08** · speed · "One change takes 24 hours." → Each check runs once and side by side, and starts while the owner looks at the pictures.
+- **L-2026-12-27-09** · what a profile carries · The tablet showed the books of the phone, and none of them opened. "This should have been thought
+  through already." → Books stay on the device where they are; the profile carries the hedgehog and the reading. What a feature leaves on a
+  second device is tried on two devices before it is released, not only its switch.

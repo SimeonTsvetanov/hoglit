@@ -465,8 +465,8 @@ sequenceDiagram
    `platform.profile` keeps a queue and sends it later.
 2. Changes are lists of facts, so `core.sync` joins them from several devices. Nothing overwrites a list.
 3. For the place in a book the latest wins, with a "Back to where this phone was" button.
-4. **New phone:** sign in, and the hedgehog, room, statistics and list of books are back. A book opens
-   after its file is added again; it is recognised by its fingerprint.
+4. **New phone:** sign in, and the hedgehog, room and statistics are back. Books stay on the device where they are (DECISIONS
+   2026-12-27): a book is on the new phone once its file is added there, and it is recognised by its fingerprint.
 5. Level gifts are worked out on the phone, without the server (R2). Special items are granted only by the server.
 6. The database is created with the EU setting, which cannot be added later.
 

@@ -56,7 +56,7 @@ the storage step.
 | `dictionary` | state | the fingerprint of the file in which it is kept: the same dictionary is there once | `core.lookup`, wave 3 | `feature.lookup` when the reader adds a dictionary or removes it |
 | `savedWord` | state | a random id; the same word of the same book is found before one is made | `core.lookup`, wave 3 | `feature.lookup` when a dictionary has found a word, and when the reader removes it |
 | `bookNumber` | fact | the number itself: `n-` and a random UUID | `core.sessions`, wave 4 | `platform.profile` before a session or a fact of a book goes to the server for the first time |
-| `bookListChoice` | state | one record: "app" | `core.sync`, wave 4 | `feature.profile` when the reader turns the list of books on or off |
+| `bookListChoice` | state | one record: "app" | `core.sync`, wave 4 | `feature.profile`, once, when it ends the list of books that a version before 0.45 has shared |
 | `signedIn` | state | `app`: there is one, and none while nobody is signed in | `platform.profile`, wave 6 | `platform.profile` when the reader signs in, and each time the device has caught up with the server; removed when the reader signs out |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
@@ -591,12 +591,12 @@ it. Like a note it stays when the book leaves the shelf and when the history is 
 ### `bookNumber`
 
 What the server calls a book. The id of a book comes from the bytes of its file, so whoever has the same file could find out by it what
-somebody reads. A random number says nothing. This record tells whose number it is, and goes to the server only with the list of books. A
+somebody reads. A random number says nothing. This record tells whose number it is, and never leaves the device. A
 session that came from another device keeps its number for ever; whoever counts asks `withKnownBooks` first.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
-| `standsFor` | text, the id of a `book` or an `edition` | the reading of another device finds its book as soon as the reader lets the list go along |
+| `standsFor` | text, the id of a `book` or an `edition` | the device that gave the number knows which of its books it stands for |
 
 ```json bookNumber
 { "id": "n-3b2f7c1e-0f5a-4a57-9a39-0a9c1a2f6b11", "version": 1, "standsFor": "e1" }
@@ -604,17 +604,18 @@ session that came from another device keeps its number for ever; whoever counts 
 
 ### `bookListChoice`
 
-The consent of the reader that the server keeps `book`, `edition` and `bookNumber`. It goes along with the profile, so that all devices and the
-server follow one answer. Two answers at once: the no holds. Without a record the answer is no.
+What a reader answered when versions up to 0.44 asked whether the server may keep `book`, `edition` and `bookNumber`. Since 0.45 nobody is asked
+and these three never leave the device. A record with the text 1 is from then: the app takes the books without a file off the shelf of
+this device, they came from another one, and writes a no with the text 2, which goes along with the profile. Two answers at once: the no holds.
 
 | Field | Type and unit | Why it is stored |
 |---|---|---|
 | `isKept` | yes or no | the answer |
 | `at` | moment | we have to be able to show when it was given |
-| `text` | number, from 1 | which text the reader agreed to; another text needs another answer |
+| `text` | number, from 1 | 1: the text that the reader was asked with; 2: no text, the app has ended the list by itself |
 
 ```json bookListChoice
-{ "id": "app", "version": 1, "isKept": true, "at": 1798138900000, "text": 1 }
+{ "id": "app", "version": 1, "isKept": false, "at": 1798138900000, "text": 2 }
 ```
 
 ### `signedIn`

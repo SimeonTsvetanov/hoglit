@@ -48,7 +48,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     bookNumber:
       "A random number for each book that you have read, if you are signed in. The server sees only the number.",
     bookListChoice:
-      "Whether the list of your books may be kept in your profile, and when you said so.",
+      "If a version before 0.45 asked you whether the list of your books may be kept in your profile: that it is no longer kept, and since when.",
     signedIn:
       "If you are signed in: the key to your profile, and a short mark of each record that is in it.",
     earlierGrowth:
@@ -72,7 +72,6 @@ export const PRIVACY_EN: PrivacyTexts = {
     "Each time you read or listen: when, in which time zone, from where to where as numbers, for how long and how many words, how fast, and with which version of the app. The book is only a random number. To keep your statistics going on all your devices. Under our contract with you, until you delete it.",
     "When a book was added, removed or finished, again only by its random number, and when you earned each reward: the day, the time and the time zone. To show you the same rewards and statistics everywhere. Under our contract with you, until you delete it.",
     "Your hedgehog: name, level, rewards, clothes, room and daily goal. So that you do not lose it with a new phone. Under our contract with you, until you delete it.",
-    "The list of your books, only if you switch it on: titles, authors, series, language and a code of the file. To show you your books on your other devices too. With your explicit consent, until you switch it off.",
     "On which devices you are signed in. So that you do not have to sign in every time. Under our contract with you, for up to 180 days without use, and for at most a year after you signed in.",
     "When your profile was last used, and how many records were sent to it: in all, and on the last day. To delete forgotten profiles, and so that one profile cannot fill the server. For our legitimate interest in a server that works for everybody, until you delete the profile.",
   ],
@@ -124,9 +123,10 @@ export const PRIVACY_EN: PrivacyTexts = {
       ],
     },
     bookList: {
-      heading: "The list of your books",
+      heading: "Your books stay on your device",
       paragraphs: [
-        "What you read can tell of your beliefs, your health or your private life. So the server does not keep it until you switch it on yourself. Signing in works without it. The list is used for nothing else. When you switch it off, it is deleted from the server.",
+        "What you read can tell of your beliefs, your health or your private life. So the server never gets the titles, the authors or the files of your books: for the server a book is only a random number. Each device has its own shelf, and a book does not go from one device to another by itself.",
+        "Versions before 0.45 had a switch that let the list of your books go along with the profile. It is gone. A list that was kept then is deleted from the server the next time one of your devices connects.",
       ],
     },
     google: {
@@ -148,7 +148,6 @@ export const PRIVACY_EN: PrivacyTexts = {
       heading: "Our reason in law",
       paragraphs: [
         "For the profile: our contract with you (Article 6(1)(b) of the GDPR). Its terms are here: https://{appHost}/terms/",
-        "For the list of your books: your explicit consent (Article 9(2)(a)). You can take it back at any time with the switch in the profile. What was done until then stays lawful.",
         "For everything else: our legitimate interest in delivering a safe, working app and in answering you (Article 6(1)(f) of the GDPR). You can object at any time. You do not have to give us anything, but without your internet address the app cannot load.",
       ],
     },
@@ -163,7 +162,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     rights: {
       heading: "Your rights",
       paragraphs: [
-        "If you are signed in, “My data” gives you a copy of everything on the server, “Delete my profile” deletes it, and the switch for the list of your books ends your consent. We do not know your name or your e-mail, so we cannot find your profile from a letter alone.",
+        "If you are signed in, “My data” gives you a copy of everything on the server, and “Delete my profile” deletes it. We do not know your name or your e-mail, so we cannot find your profile from a letter alone.",
         "You can ask us for a copy of your data, to correct it, delete it, limit its use or hand it over to you, and you can object. Write to {privacyMail}. What is only on your device we cannot see; you can delete it there yourself.",
         "You can also complain to the Bulgarian Commission for Personal Data Protection: 2 Prof. Tsvetan Lazarov Blvd, 1592 Sofia, kzld@cpdp.bg, or to the authority of your own country.",
       ],

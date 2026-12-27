@@ -153,7 +153,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-080 | Sign-in is optional and the app works fully without it; it is offered once, after the first growth | Free | P6, ROOM §4 | AC-64 |
 | S-081 | After sign-in our server keeps the hedgehog's name, level, item codes, room and statistics. Never: real name, email, password, book files | Free | P12 | AC-65 |
 | S-082 | Special items with a code are granted only by the server; the server refuses impossible data (over the daily maximum, days in the future) | Free | R2, L6, ROOM §5 | AC-65 |
-| S-083 | New phone: sign in and the hedgehog, room, statistics and list of books are back; a book opens after its file is added again, recognised by its fingerprint | Free | P12, ARCH §6 | AC-66 |
+| S-083 | New phone: sign in and the hedgehog, room and statistics are back; books stay on their device, and a book is there after its file is added, recognised by its fingerprint | Free | P12, ARCH §6 | AC-66 |
 | S-084 | "My data" gives everything we hold as a file; "Delete my profile" exists in the app and on a web page | Free | R8, ROOM §5 | AC-67 |
 | S-085 | Automatic sync of places, highlights and notes; for a place the latest wins, with "Back to where this phone was" | Pro | F1, P12, ARCH §6 | AC-68 |
 | S-086 | KOReader Sync in the Android app only: one page from Settings (server, name, password, sign in or new profile); it says that only the place is sent; the web version says it works in the Android app. KOReader's rules are mirrored: send on closing, fetch on opening, ask before going forward (one switch, on), never go back by itself; the question speaks in per cent with two answers | Free | C1, N9, N10, N11, DEC 2026-12-22 (C1) | AC-69 |
@@ -271,7 +271,7 @@ What is kept where (READY B13: two columns, profile and sync; covers and book fi
 |---|---|---|---|
 | Session, Fact, Growth | yes | yes (P12: statistics and level; facts carry book titles, ARCH §6) | — |
 | Item: codes, room layout, the hedgehog's name | yes | yes (P12) | — |
-| Book and Edition: title, authors, format, chapter list | yes | **PROPOSED:** yes, without the cover (the list of books returns on a new phone, ARCH §6) | — |
+| Book and Edition: title, authors, format, chapter list | yes | no: books stay on the device where they are (DECISIONS 2026-12-27) | — |
 | Cover picture | yes | never (READY B13) | never |
 | File: the original, with a fingerprint | reader's choice | never (P12) | never |
 | Place and Note | yes | no | yes (P12, F1) |
@@ -428,7 +428,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-63 | Buying in the Android app unlocks Pro with sign-in never done and with the network off afterwards; the same Google account has Pro on the website; the website has 0 buy buttons; 0 subscriptions exist |
 | AC-64 | Every Free row of §3 works with sign-in never done; the offer to save the hedgehog appears once |
 | AC-65 | A test that reads or changes another reader's data fails; the database holds 0 names, emails, passwords, book files, covers and AI keys; a day with more than one step and a day in the future are refused; a special item appears only when the server grants it |
-| AC-66 | New phone: after sign-in the name, level, items, room, statistics and book list are back; a book opens after the identical file is added |
+| AC-66 | New phone: after sign-in the name, level, items, room and statistics are back; a book is there after its file is added |
 | AC-67 | "My data" gives a file without Pro; "Delete my profile" works in the app and on a web page; afterwards the database holds 0 records of that reader |
 | AC-68 | With Pro a place, a highlight and a note made on device A appear on device B; the latest place wins and "Back to where this phone was" returns; without Pro they stay on each device |
 | AC-69 | KOReader Sync, Android, without Pro: sign-in and new profile work; the place goes out on closing and comes in on opening; further on → the sheet with two per cents; never back by itself; only fingerprint, progress, percentage and device are sent; only `https://` is accepted; 0 passwords stored; within one page in 10 places of 2 books (PROTO); the web page shows the Android-only text |

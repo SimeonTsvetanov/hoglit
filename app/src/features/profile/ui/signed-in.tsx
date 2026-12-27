@@ -5,10 +5,9 @@ import { Button, Row, Rows, Section } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { catchUp, type ProfileView, signOut } from "../profile-store.ts";
 import { openedWords } from "../words.ts";
-import { BookListSwitch } from "./book-list-switch.tsx";
 import { MyData } from "./my-data.tsx";
 
-/** How it stands, the consent to the list of books, and the ways out. */
+/** How it stands, and the ways out. */
 export function SignedIn({ context, view }: PartProps & { readonly view: ProfileView }): ReactNode {
   const say = useWords(openedWords);
   const isBusy = view.doing !== "nothing";
@@ -26,7 +25,6 @@ export function SignedIn({ context, view }: PartProps & { readonly view: Profile
           </Button>
         )}
       </div>
-      <BookListSwitch context={context} />
       <Section title={say("data")}>
         <MyData context={context} />
         <Rows>

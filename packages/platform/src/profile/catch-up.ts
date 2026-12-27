@@ -101,7 +101,10 @@ async function receive(
     hasMore = answered.value.hasMore && answered.value.upTo > from;
     from = answered.value.upTo;
   }
-  const changes = [...news.values()].filter((one) => isNews(one, marks));
+  // The list of books stays on each device. A device with a version before 0.45 may still have sent one.
+  const changes = [...news.values()].filter(
+    (one) => !LIST_KINDS.has(one.kind) && isNews(one, marks),
+  );
   const brought =
     changes.length === 0
       ? { ok: true as const, value: marks }
@@ -131,9 +134,8 @@ async function send(
 ): Promise<Result<"done" | "again">> {
   const looked = await lookAround(storage);
   if (!looked.ok) return looked;
-  const { held, isListKept } = looked.value;
-  let now = isListKept ? state : { ...state, marks: withoutBookList(state.marks) };
-  const leaving = held.filter(({ kind }) => isListKept || !LIST_KINDS.has(kind));
+  let now = { ...state, marks: withoutBookList(state.marks) };
+  const leaving = looked.value.held.filter(({ kind }) => !LIST_KINDS.has(kind));
   const changes = findChanges(leaving, now.marks).filter((one) => !refused.has(nameState(one)));
   for (const piece of divideChanges(changes, PIECE)) {
     const { session, since } = now;

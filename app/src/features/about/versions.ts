@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "On Android the buttons of a headset and of the lock screen stop a book that is read aloud, also when no recording was played before it.",
+      "Your books stay on the device where they are. The profile carries your hedgehog and your reading, and no longer a list of books that the other device could not open.",
     ],
     bg: [
-      "На Android бутоните на слушалките и на заключения екран спират четенето на глас, и когато преди това не е пускана аудиокнига.",
+      "Книгите ти остават на устройството, на което са. Профилът носи таралежа и четенето ти, а вече не и списък с книги, които другото устройство не може да отвори.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.44",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "On Android the buttons of a headset and of the lock screen stop a book that is read aloud, also when no recording was played before it.",
+      ],
+      bg: [
+        "На Android бутоните на слушалките и на заключения екран спират четенето на глас, и когато преди това не е пускана аудиокнига.",
+      ],
+    },
+  },
   {
     number: "0.43",
     day: "2026-12-27",

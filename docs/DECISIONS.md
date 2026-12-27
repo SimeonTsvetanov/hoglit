@@ -2318,3 +2318,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   devices are the most, and one tap signs all of them out. (5) **A signed-out device forgets the consent** to the list of books: the next one who
   signs in there has not given it. (6) **A cover from a backup** has to pass what the cover of a new book passes, a comic in one block keeps at
   most 1 GB of what it unpacked on the way, and a picture of more than 80 million points in a PDF is left out.
+- 2026-12-27 · Books stay on the device where they are; the profile carries the hedgehog, the rewards and the reading, never the list of
+  books. · Decided by Moni after the tablet showed the books of the phone, none of which it could open. (1) **No switch**: the section "The list
+  of my books" is gone from the profile, and `book`, `edition` and `bookNumber` neither leave a device nor come in. (2) **The server** takes none
+  of the three from any version, and deletes what it has of them at the next exchange of a reader, without marks, so no phone takes its own
+  books off the shelf. (3) **A device that was asked** by a version before 0.45 takes the books without a file off its shelf once, they came from
+  another device, and writes a no. Their records stay, as for every book that leaves the shelf. (4) **A backup** carries books as before. (5) No
+  special data reaches the server any more, so the consent under Art. 9 is not needed.

@@ -204,7 +204,7 @@ describe("two devices of one reader", () => {
 });
 
 describe("the list of books", () => {
-  it("stays on the device until the reader says yes, and the reading goes under a random number", async () => {
+  it("is not sent, and the reading goes under a random number", async () => {
     const server = startWholeServer(google);
     const phone = turnOn(server);
     await putOnShelf(phone, "print-of-a-file");
@@ -218,40 +218,17 @@ describe("the list of books", () => {
     expect(isBookNumber(number)).toBe(true);
   });
 
-  it("goes to the other device after a yes, and leaves the server after a no", async () => {
+  it("stays on the device where it is, also when an earlier version was told to share it", async () => {
     const server = startWholeServer(google);
     const [phone, tablet] = [turnOn(server), turnOn(server)];
     await putOnShelf(phone, "one");
+    await allowList(phone, true);
     await phone.signInAs("1");
     await tablet.signInAs("1");
-    await allowList(phone, true);
-    valueOf(await phone.catchUp());
-    valueOf(await tablet.catchUp());
-    expect(await shelfOf(tablet)).toEqual(["one"]);
-    await allowList(tablet, false);
-    valueOf(await tablet.catchUp());
-    expect(JSON.stringify(await heldFor(tablet))).not.toContain("The river");
-    valueOf(await phone.catchUp());
-    expect(JSON.stringify(await heldFor(tablet))).not.toContain("The river");
+    for (const device of [phone, tablet, phone]) valueOf(await device.catchUp());
+    expect(await shelfOf(tablet)).toEqual([]);
     expect(await shelfOf(phone)).toEqual(["one"]);
-    expect(await shelfOf(tablet)).toEqual(["one"]);
-  });
-
-  it("is whole again after a no and a yes, also from a device that has learned only of the yes", async () => {
-    const server = startWholeServer(google);
-    const [phone, tablet, third] = [turnOn(server), turnOn(server), turnOn(server)];
-    await allowList(phone, true);
-    await phone.signInAs("1");
-    await tablet.signInAs("1");
-    await putOnShelf(tablet, "of-the-tablet");
-    valueOf(await tablet.catchUp());
-    await allowList(phone, false);
-    valueOf(await phone.catchUp());
-    await allowList(phone, true);
-    valueOf(await phone.catchUp());
-    valueOf(await tablet.catchUp());
-    await third.signInAs("1");
-    expect(await shelfOf(third)).toEqual(["of-the-tablet"]);
+    expect(JSON.stringify(await heldFor(tablet))).not.toContain("The river");
   });
 });
 
@@ -273,7 +250,8 @@ describe("a profile", () => {
     const tablet = turnOn(server);
     await tablet.signInAs("1");
     expect(await tablet.sessions()).toEqual(await phone.sessions());
-    expect((await shelfOf(tablet)).toSorted()).toEqual((await shelfOf(phone)).toSorted());
+    expect((await shelfOf(phone)).length).toBeGreaterThan(0);
+    expect(await shelfOf(tablet)).toEqual([]);
     // Whatever has been joined is common now: nothing goes back and forth.
     const before = await heldFor(phone);
     for (const device of [phone, tablet, phone]) valueOf(await device.catchUp());

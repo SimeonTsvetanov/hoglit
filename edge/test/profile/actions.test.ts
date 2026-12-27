@@ -239,43 +239,36 @@ describe("two phones of one reader", () => {
 });
 
 describe("the list of books", () => {
-  it("is not kept before the reader has said yes", async () => {
-    const ana = phoneOf("ana", startTestServer());
-    await ana.exchange(0, [...bookList, named("Бодли")]);
-    expect(await ana.readAll()).toEqual([named("Бодли")]);
-  });
-
-  it("comes in with the yes itself, in whatever order they are sent", async () => {
+  it("is never kept, whatever an app before 0.45 sends and whatever the reader answered there", async () => {
     const server = startTestServer();
     const ana = phoneOf("ana", server);
-    await ana.exchange(0, [...bookList, choice(true)]);
+    await ana.exchange(0, [...bookList, choice(true), named("Бодли")]);
     const kept = await phoneOf("ana", server).readAll();
-    expect(kept).toHaveLength(4);
-    expect(kept).toEqual(expect.arrayContaining([choice(true), ...bookList]));
+    expect(kept).toHaveLength(2);
+    expect(kept).toEqual(expect.arrayContaining([choice(true), named("Бодли")]));
+    await ana.exchange(0, bookList);
+    expect(await ana.readAll()).toHaveLength(2);
   });
 
-  it("is gone with the no, and no other phone takes its books off the shelf", async () => {
+  it("that an earlier version left is gone when a phone comes next, and no phone takes books off its shelf", async () => {
     const server = startTestServer();
     const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
-    const { upTo } = await poco.exchange(0, [choice(true), ...bookList, session()]);
-    const seen = await tablet.exchange(0);
-    await poco.exchange(upTo, [choice(false)]);
-    expect((await tablet.exchange(seen.upTo)).records).toEqual([choice(false)]);
+    const { upTo } = await poco.exchange(0, [choice(true), session()]);
+    for (const { kind, id, record } of bookList) {
+      server.database.run(
+        "INSERT INTO profile_record (account, kind, id, record, change) VALUES ('ana', ?, ?, ?, 1)",
+        kind,
+        id,
+        JSON.stringify(record),
+      );
+    }
+    expect((await tablet.exchange(upTo)).records).toEqual([]);
     expect((await tablet.readAll()).map(({ kind }) => kind)).toEqual([
       BOOK_LIST_CHOICE.name,
       SESSION.name,
     ]);
     const stored = JSON.stringify(server.database.run("SELECT * FROM profile_record"));
     expect(stored).not.toMatch(/Под игото|Вазов|c83f5bf7/);
-  });
-
-  it("does not come back from a phone that has not yet heard of the no", async () => {
-    const server = startTestServer();
-    const [poco, tablet] = [phoneOf("ana", server), phoneOf("ana", server)];
-    const { upTo } = await poco.exchange(0, [choice(true)]);
-    await poco.exchange(upTo, [choice(false)]);
-    await tablet.exchange(upTo, [...bookList, choice(true)]);
-    expect(await tablet.readAll()).toEqual([choice(false)]);
   });
 });
 

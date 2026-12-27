@@ -3,7 +3,9 @@
 import { createSubscribers, type Failure, type ModuleContext } from "@app/core/contracts";
 import { type IdentityProof, identityPort } from "@app/platform/identity";
 import { openProfile, type Profile, SERVER } from "@app/platform/profile";
+import { storagePort } from "@app/platform/storage";
 import { useSyncExternalStore } from "react";
+import { takeBookListBack } from "./book-list.ts";
 
 /** What the reader sees of the profile. */
 export interface ProfileView {
@@ -128,7 +130,9 @@ export async function catchUp(context: ModuleContext): Promise<void> {
   do {
     asked = askedAgain;
     show({ doing: "catchingUp" });
-    const caughtUp = await profileOf(context).catchUp();
+    // First, so that a list of books from an earlier version is neither sent again nor taken in.
+    const tidied = await takeBookListBack(context.bodyOf(storagePort));
+    const caughtUp = tidied.ok ? await profileOf(context).catchUp() : tidied;
     if (caughtUp.ok) {
       // Another window at the same work needs no word: it brings everything in for this one too.
       const arrived = caughtUp.value === "elsewhere" ? 0 : caughtUp.value.arrived;

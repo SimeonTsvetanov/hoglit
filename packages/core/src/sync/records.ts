@@ -1,4 +1,5 @@
-// The consent of the reader to the list of books in the profile. Why it needs one: docs/PROFILE.md.
+// What a reader answered when versions up to 0.44 asked for the list of books in the profile. Since 0.45 the list stays on each
+// device, and `feature.profile` writes a no once: docs/PROFILE.md.
 import * as z from "zod/mini";
 import {
   defineRecord,
@@ -11,12 +12,12 @@ import {
 /** The storage step that began it. */
 const CHOICE_STEP = 29;
 
-/** Whether the reader lets the server keep the list of books. */
+/** Whether the server may keep the list of books. Only a no is written now. */
 export interface BookListChoice {
   readonly isKept: boolean;
   /** When the reader chose, in milliseconds since 1970-01-01 UTC. */
   readonly at: number;
-  /** The number of the text that the reader agreed to: a consent holds only for what was said (GDPR, Art. 7). */
+  /** 1: the text that the reader was asked with (GDPR, Art. 7). 2: no text was shown, the app has ended the list by itself. */
   readonly text: number;
 }
 

@@ -76,20 +76,11 @@ test("whoever has not answered, or is too young, is told so, and nothing is aske
   await expect(google).toBeVisible();
 });
 
-test("the list of books goes along only when the reader says so", async ({ page }) => {
+test("books stay on the device: the profile asks for no list of them", async ({ page }) => {
   await openDevice(page, READING);
   await signIn(page);
   await expect(profile(page).getByText(SAME)).toBeVisible();
-  const answers = profile(page).getByRole("group", { name: "The list of my books" });
-  await expect(answers.getByRole("button", { name: "Off" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  const isOn = answers.getByRole("button", { name: "On" });
-  await isOn.click();
-  await expect(profile(page).getByText(SAME)).toBeVisible();
-  await page.reload();
-  await expect(isOn).toHaveAttribute("aria-pressed", "true");
+  await expect(profile(page).getByRole("group", { name: "The list of my books" })).toHaveCount(0);
 });
 
 test("the reader saves everything that the server has", async ({ page }) => {

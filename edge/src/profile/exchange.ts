@@ -4,7 +4,6 @@
 // The server joins nothing. It takes a record only from a phone that has seen the one it replaces. Any other phone gets
 // the newer one with the answer, joins the two by the rules of the app, and sends the result. So no rule of the app is
 // written twice, and two phones can never undo each other unseen.
-import { BOOK_LIST_CHOICE } from "@app/core/sync";
 import * as z from "zod/mini";
 import type { Database } from "../database.ts";
 import type { Reader } from "../sign-in.ts";
@@ -63,33 +62,23 @@ export async function exchange(
   }: { readonly reader: Reader; readonly database: Database; readonly now: number },
 ): Promise<Exchanged | TooMuch> {
   const isGood = (one: SentRecord): boolean => isKept(one, now);
-  const good = records.filter(isGood);
-  const isChoice = ({ kind }: SentRecord): boolean => kind === BOOK_LIST_CHOICE.name;
-  // The choice of the reader goes in before the books that it lets in.
-  const choices = asRows(good.filter(isChoice));
-  const others = asRows(good.filter((one) => !isChoice(one)));
+  const rows = asRows(records.filter(isGood));
   const { account } = reader;
   const today = Math.floor(now / DAY);
   const tooMuch = await findTooMuch(database, { account, today, more: records.length });
   if (tooMuch !== undefined) return tooMuch;
   const list = JSON.stringify(BOOK_LIST_KINDS);
-  const [newer, , , , , last] = await database.batch([
+  const [newer, , , , last] = await database.batch([
     database
       .prepare(
         "SELECT kind, id, record, change FROM profile_record WHERE account = ?1 AND change > ?2 ORDER BY change LIMIT ?3",
       )
       .bind(account, since, RECORDS_IN_ANSWER + 1),
-    database.prepare(TAKE).bind(account, choices, since, today, list),
-    database.prepare(TAKE).bind(account, others, since, today, list),
+    database.prepare(TAKE).bind(account, rows, since, today, list),
     database.prepare(FORGET_BOOK_LIST).bind(account, list),
     database
       .prepare(COUNT_BYTES)
-      .bind(
-        account,
-        records.length === 0 ? 0 : choices.length + others.length,
-        today,
-        records.length,
-      ),
+      .bind(account, records.length === 0 ? 0 : rows.length, today, records.length),
     database
       .prepare("SELECT coalesce(max(change), 0) AS last FROM profile_record WHERE account = ?1")
       .bind(account),
@@ -118,7 +107,7 @@ const asRows = (records: readonly SentRecord[]): string =>
 
 /**
  * Stores what was sent, each record with the next number. A record that has changed after `?3` stays: this phone has not
- * seen it yet. What belongs to the list of books, `?5`, comes in only while the reader has chosen that. The word that a record is
+ * seen it yet. What belongs to the list of books, `?5`, never comes in: an app before 0.45 may still send it. The word that a record is
  * gone is kept only of one that was here. And the profile has to be there: it may have been deleted since the phone was recognised.
  */
 const TAKE = `
@@ -128,20 +117,18 @@ const TAKE = `
     CASE WHEN sent.value ->> 'record' = 'null' THEN ?4 END
   FROM json_each(?2) AS sent
   WHERE EXISTS (SELECT 1 FROM reader WHERE account = ?1)
-    AND (sent.value ->> 'kind' NOT IN (SELECT value FROM json_each(?5)) OR EXISTS (
-      SELECT 1 FROM profile_record WHERE account = ?1 AND kind = 'bookListChoice' AND record ->> 'isKept' = 1))
+    AND sent.value ->> 'kind' NOT IN (SELECT value FROM json_each(?5))
     AND (sent.value ->> 'record' <> 'null' OR EXISTS (
       SELECT 1 FROM profile_record WHERE account = ?1 AND kind = sent.value ->> 'kind' AND id = sent.value ->> 'id'))
   ON CONFLICT (account, kind, id) DO UPDATE SET record = excluded.record, change = excluded.change, deleted_day = excluded.deleted_day
   WHERE profile_record.change <= ?3`;
 
 /**
- * Takes the list of books away as soon as the reader no longer lets us keep it. No mark of a deletion stays: another phone would
- * follow it and take its books off the shelf.
+ * Takes away the list of books that a version before 0.45 has left here, the next time one of the reader's phones comes. No mark of
+ * a deletion stays: another phone would follow it and take its own books off the shelf.
  */
 const FORGET_BOOK_LIST = `
-  DELETE FROM profile_record WHERE account = ?1 AND kind IN (SELECT value FROM json_each(?2)) AND NOT EXISTS (
-    SELECT 1 FROM profile_record WHERE account = ?1 AND kind = 'bookListChoice' AND record ->> 'isKept' = 1)`;
+  DELETE FROM profile_record WHERE account = ?1 AND kind IN (SELECT value FROM json_each(?2))`;
 
 const COUNT_BYTES = `
   INSERT INTO profile_sent (account, bytes, day, day_records) SELECT ?1, ?2, ?3, ?4
