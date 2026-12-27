@@ -59,3 +59,21 @@
     }
   }
 }
+
+/* In a corner, beside something else. */
+@layer components {
+  .segments--small {
+    flex-wrap: nowrap;
+    padding: 0.1875rem;
+
+    & > .segment {
+      min-block-size: 2.25rem;
+      padding: var(--space-1) var(--space-3);
+      font-size: 0.8125rem;
+    }
+
+    & .icon {
+      display: none;
+    }
+  }
+}

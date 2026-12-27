@@ -17,6 +17,8 @@ interface SegmentsProps<Value> {
   readonly choices: readonly Segment<Value>[];
   readonly chosen: Value;
   readonly onChoose: (value: Value) => void;
+  /** `true` for a strip in a corner, beside something else: as narrow as its words, and lower. */
+  readonly isSmall?: boolean;
 }
 
 /**
@@ -31,9 +33,15 @@ export function Segments<Value>({
   choices,
   chosen,
   onChoose,
+  isSmall = false,
 }: SegmentsProps<Value>): ReactNode {
   return (
-    <div className="segments" role="group" aria-label={label} aria-labelledby={labelledBy}>
+    <div
+      className={isSmall ? "segments segments--small" : "segments"}
+      role="group"
+      aria-label={label}
+      aria-labelledby={labelledBy}
+    >
       {choices.map(({ value, text, lang }) => (
         <button
           key={text}

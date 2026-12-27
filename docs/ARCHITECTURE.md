@@ -573,8 +573,8 @@ forge report `Reader app removing a word, e-ink reader connection and English re
 - The Android WebView has no Media Session and no `speechSynthesis`, so sound and voices depend on
   plugins from the first Android build. This is now the biggest technical risk and the first prototype.
 - The website and the app do **not** share data. A reader who starts on the website moves with the
-  free backup file, or with sync in Pro. From wave 3, when the backup exists, the first run has the weak button
-  "I already have a hedgehog" for this (drawn; SPEC S-049; `DECISIONS.md`, 2026-12-23, wave 1, answer 17).
+  free backup file, or with sync in Pro. From wave 3 the backup exists; since 0.49 it is restored in Settings and
+  no longer from the first run (SPEC S-049; `DECISIONS.md`, 2026-12-28).
 - The app carries its own copy of the screens. Fixes reach the website at once and the app through a
   Google Play update. Both must read each other's backup and sync formats, one version back.
 - The five ports with native versions are `files`, `media`, `voice`, `billing` and `identity`, plus

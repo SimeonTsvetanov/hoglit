@@ -12,16 +12,8 @@ const NAME_OF = { en: "language.en", bg: "language.bg" } as const satisfies Reco
   string
 >;
 
-/**
- * Shows a strip with the languages. A press changes every word of the app at once (N7) and keeps the choice; when one of
- * the two fails, a note under the buttons says so.
- *
- * It takes nothing from outside, so the first run and Settings show the same section.
- *
- * @example
- * <LanguageSection />
- */
-export function LanguageSection(): ReactNode {
+/** The strip itself, and the note for a choice that was not kept. */
+function LanguageStrip({ isSmall }: { readonly isSmall: boolean }): ReactNode {
   const say = useWords(onboardingWords);
   const [language, choose] = useLanguage();
   const [failure, setFailure] = useState<Failure>();
@@ -36,14 +28,38 @@ export function LanguageSection(): ReactNode {
     if (!result.ok && press === presses.current) setFailure(result.error);
   };
   return (
-    <Section title={say("language.title")}>
+    <>
       <Segments
         label={say("language.title")}
         choices={APP_LANGUAGES.map((one) => ({ value: one, text: say(NAME_OF[one]), lang: one }))}
         chosen={language}
         onChoose={(next) => void change(next)}
+        isSmall={isSmall}
       />
       {failure && <FailureNote failure={failure} />}
+    </>
+  );
+}
+
+/**
+ * Shows a strip with the languages. A press changes every word of the app at once (N7) and keeps the choice; when one of
+ * the two fails, a note under the buttons says so.
+ *
+ * It takes nothing from outside, so Settings shows it as it is.
+ *
+ * @example
+ * <LanguageSection />
+ */
+export function LanguageSection(): ReactNode {
+  const say = useWords(onboardingWords);
+  return (
+    <Section title={say("language.title")}>
+      <LanguageStrip isSmall={false} />
     </Section>
   );
+}
+
+/** The same choice as a small strip, for the corner of the first screen. */
+export function LanguageCorner(): ReactNode {
+  return <LanguageStrip isSmall />;
 }

@@ -2,33 +2,21 @@
 import { privacyPath } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
 import type { ReactNode } from "react";
-import {
-  Part,
-  type PartProps,
-  Step,
-  useHasScreen,
-  openScreen,
-} from "../../../shell/layers/index.ts";
+import { Part, type PartProps, Step, StepDots } from "../../../shell/layers/index.ts";
 import { Button, TextLink } from "../../../shell/look/index.ts";
 import { type AppModule, useRunningModules } from "../../../shell/registry/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { type Steps, useSteps } from "../use-steps.ts";
 import { onboardingWords } from "../words.ts";
-import { LanguageSection } from "./language-section.tsx";
+import { LanguageCorner } from "./language-section.tsx";
 
-/** Finds what the module of the hedgehog has for a slot of the first run. A build can leave that module out. */
-function usePartFor(slot: "first-run.picture" | "first-run.name") {
+/** Finds what a module has for a slot of the first run. A build can leave out the hedgehog, and the profile as well. */
+function usePartFor(
+  slot: "first-run.picture" | "first-run.name" | "first-run.sign-in" | "first-run.small-print",
+) {
   const slotsOf = (of: AppModule) => ("slots" in of ? of.slots : {});
   return useRunningModules()
     .map((of) => ({ of, load: slotsOf(of)[slot] }))
-    .find(({ load }) => load !== undefined);
-}
-
-/** Finds the module that signs a reader in on the first screen. A build can leave it out as well. */
-function useSignInPart() {
-  const slotsOf = (of: AppModule) => ("slots" in of ? of.slots : {});
-  return useRunningModules()
-    .map((of) => ({ of, load: slotsOf(of)["first-run.sign-in"] }))
     .find(({ load }) => load !== undefined);
 }
 
@@ -39,9 +27,15 @@ export function FirstRunScreen({ context }: PartProps): ReactNode {
   const picture = usePartFor("first-run.picture");
   const steps = useSteps(context, name !== undefined);
   const { step, number, count, goOn, goBack } = steps;
-  const progress = say("firstRun.progress")
-    .replace("{number}", String(number))
-    .replace("{count}", String(count));
+  const progress = (
+    <StepDots
+      number={number}
+      count={count}
+      label={say("firstRun.progress")
+        .replace("{number}", String(number))
+        .replace("{count}", String(count))}
+    />
+  );
   const shared: SharedProps = {
     steps,
     progress,
@@ -78,7 +72,7 @@ export function FirstRunScreen({ context }: PartProps): ReactNode {
 
 interface SharedProps {
   readonly steps: Steps;
-  readonly progress: string;
+  readonly progress: ReactNode;
   readonly picture: ReactNode;
 }
 
@@ -94,30 +88,17 @@ function NextButton({ onClick }: { readonly onClick: () => void }): ReactNode {
 function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
   const say = useWords(onboardingWords);
   const [language] = useLanguage();
-  // After a backup the first run does not come again, because the backup knows that it is done (docs/SPEC.md S-049).
-  const hasWayBack = useHasScreen("sheet.restore");
-  const signIn = useSignInPart();
-  const goOn = (
-    <Button kind={signIn === undefined ? "main" : "plain"} onClick={steps.goOn}>
-      {say(signIn === undefined ? "firstRun.start" : "firstRun.without")}
-    </Button>
-  );
-  const already = hasWayBack && (
-    <Button
-      onClick={() => {
-        openScreen("sheet.restore");
-      }}
-    >
-      {say("firstRun.already")}
-    </Button>
-  );
+  const signIn = usePartFor("first-run.sign-in");
+  const smallPrint = usePartFor("first-run.small-print");
   return (
     <Step
+      title={say("firstRun.title")}
       // The hedgehog is promised only where it is.
-      title={say(picture === undefined ? "firstRun.title" : "firstRun.titleWithCompanion")}
+      lead={picture === undefined ? undefined : say("firstRun.lead")}
       progress={progress}
       picture={picture}
-      // With a profile in the build its button is the main one, and "without" stands beside the other ways.
+      corner={<LanguageCorner />}
+      // With a profile in the build its button is the main one, and "without" is the other way.
       next={
         signIn?.load ? (
           <Part
@@ -127,26 +108,21 @@ function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
             whileLoading={null}
           />
         ) : (
-          goOn
+          <Button kind="main" onClick={steps.goOn}>
+            {say("firstRun.start")}
+          </Button>
         )
       }
-      other={
-        signIn === undefined ? (
-          already || undefined
+      other={signIn && <Button onClick={steps.goOn}>{say("firstRun.without")}</Button>}
+      // Whoever wants to know what the app keeps can read it before beginning. The way into a profile has its own words.
+      foot={
+        smallPrint?.load ? (
+          <Part of={smallPrint.of} load={smallPrint.load} whileLoading={null} />
         ) : (
-          <>
-            {goOn}
-            {already}
-          </>
+          <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
         )
       }
-    >
-      <LanguageSection />
-      {/* Above Start: whoever wants to know what the app keeps can read it before beginning. The way into a profile has its own. */}
-      {signIn === undefined && (
-        <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
-      )}
-    </Step>
+    />
   );
 }
 

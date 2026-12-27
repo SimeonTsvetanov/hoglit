@@ -11,10 +11,7 @@ const screen = (page: Page, name: string) => page.locator(`[data-screen="${name}
 const firstRun = (page: Page) => screen(page, "main.first-run");
 const shelfTitle = (page: Page) => screen(page, "main.shelf").locator("h1");
 const button = (page: Page, name: string) => page.getByRole("button", { name });
-const TITLE = {
-  en: "Read and listen. The hedgehog grows with you.",
-  bg: "Чети и слушай. Таралежът расте с теб.",
-};
+const TITLE = { en: "Read and listen.", bg: "Чети и слушай." };
 /** What the storage keeps about the language, or `null`. */
 const keptLanguage = (page: Page) =>
   page.evaluate((key) => sessionStorage.getItem(key), `${INTERNAL_ID}:language:app`);
@@ -71,8 +68,17 @@ for (const reader of [
       await expect(progress).toHaveText(/1 (of|от) 3$/);
       // The way into the profile is fetched after the screen.
       await expect(button(page, reader.signIn[0])).toBeVisible();
-      for (const text of ["English", "Български", ...reader.signIn, start]) {
-        await page.keyboard.press("Tab");
+      const [signIn, ...texts] = reader.signIn;
+      for (const text of texts) await expect(page.getByRole("link", { name: text })).toBeVisible();
+      // The language stands above the heading, so the keyboard goes back to it; the ways on come after the heading.
+      for (const [key, text] of [
+        ["Shift+Tab", "Български"],
+        ["Shift+Tab", "English"],
+        ["Tab", "Български"],
+        ["Tab", signIn],
+        ["Tab", start],
+      ] as const) {
+        await page.keyboard.press(key);
         await expect(page.locator(":focus")).toHaveText(text);
       }
       await page.keyboard.press("Enter");
@@ -227,6 +233,8 @@ test.describe("on a phone", () => {
     page,
   }) => {
     await openApp(page);
+    // The way into the profile is fetched after the screen. Its place is kept free, and still: measure when all is there.
+    await expect(button(page, "Sign in with Google")).toBeVisible();
     const box = await button(page, START).boundingBox();
     if (box === null) throw new Error("The way on is not on the screen: repair the first run.");
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -330,3 +338,28 @@ test("a damaged language is told at the start, and choosing one again repairs it
   await expect(shelfTitle(page)).toHaveText("Начало");
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [360, 800],
+  [800, 1280],
+  [1280, 800],
+] as const) {
+  test(`every step is whole on a page of ${String(width)} by ${String(height)}, with nothing to scroll`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openApp(page);
+    await expect(button(page, "Sign in with Google")).toBeVisible();
+    for (const way of [START, "Next", undefined]) {
+      const step = firstRun(page).locator(".screen-step");
+      await expect
+        .poll(() => step.evaluate((box) => box.scrollHeight - box.clientHeight))
+        .toBeLessThanOrEqual(1);
+      await expect(firstRun(page).locator(".screen-picture svg").first()).toBeInViewport({
+        ratio: 0.9,
+      });
+      if (way !== undefined) await button(page, way).press("Enter");
+    }
+  });
+}

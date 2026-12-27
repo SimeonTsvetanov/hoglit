@@ -36,6 +36,8 @@ export const featureProfile = defineModule({
     "alert.delete-profile": () =>
       import("./ui/delete-profile-alert.tsx").then((file) => file.DeleteProfileAlert),
     "first-run.sign-in": () => import("./ui/first-sign-in.tsx").then((file) => file.FirstSignIn),
+    "first-run.small-print": () =>
+      import("./ui/first-sign-in.tsx").then((file) => file.FirstSmallPrint),
     "shelf.news": () => import("./ui/shelf-news.tsx").then((file) => file.ShelfNews),
   },
   menu: { place: "profile", label: "menu.row", opens: "main.profile" },

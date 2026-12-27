@@ -54,7 +54,9 @@ test("a book moves to another device with its place, and opens there at once", a
   await phone.close();
 
   const fresh = await openApp(tablet);
-  await fresh.getByRole("button", { name: "I already have a hedgehog" }).click();
+  await passFirstRunByHand(fresh);
+  await openFromMenu(fresh, "Settings");
+  await fresh.getByRole("button", { name: /^Restore a backup/ }).click();
   await pick(fresh, [{ name: "a.zip", mimeType: "", buffer }], "Choose the file");
   const restoring = sheet(fresh, "restore");
   await expect(restoring.getByRole("listitem").first()).toHaveText("1 book with its file");

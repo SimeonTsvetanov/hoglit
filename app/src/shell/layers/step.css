@@ -1,0 +1,271 @@
+/* One step of several, as in the first run (ui/step.tsx, ui/step-dots.tsx). */
+@layer components {
+  /* A step (ui/step.tsx) fills its page and never more, on a small phone as on a wide table: the picture is as large as the
+     room that the words and the buttons leave, the room that is over lies above the heading and in the water, and what
+     leads on is where the thumb is. Only when even the smallest picture has no room does the page scroll. */
+  .screen-step {
+    display: flex;
+    flex-direction: column;
+
+    /* On a wide page the step is a column in the middle, and only the water goes from edge to edge. */
+    @container page (width >= 44rem) {
+      padding-inline: calc((100cqi - 32rem) / 2);
+    }
+
+    & > .water {
+      /* The water goes on below the buttons, to the edge of the page. */
+      --water-above: 5rem;
+      flex: 2 0 auto;
+      gap: var(--space-4);
+      min-block-size: 0;
+
+      /* A low page: less air, before the picture gets too small. */
+      @container page (height < 38rem) {
+        gap: var(--space-3);
+        padding-block-start: var(--space-4);
+      }
+    }
+
+    /* The heading and its sentence stand in the middle, over the picture. With room to spare they come down to it. */
+    & .screen-head {
+      flex: 3 0 auto;
+      align-items: flex-end;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* As large as the page allows: 26 on the narrowest phone, 44 on a tablet. */
+    & .screen-title {
+      font-size: clamp(1.5rem, 5cqi + 0.65rem, 2.75rem);
+      text-wrap: balance;
+    }
+
+    & .screen-lead {
+      font-size: clamp(1rem, 2cqi + 0.55rem, 1.25rem);
+      text-align: center;
+    }
+  }
+  /* A lying phone: the picture stands beside the heading, and the ways on beside each other, so that all of it is still on
+     one page. */
+  @container page (height < 40rem) and (orientation: landscape) {
+    .screen-step {
+      display: grid;
+      grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+      /* Never lower than their words: then the page scrolls. */
+      grid-template-rows: auto minmax(min-content, 1fr) minmax(min-content, 1fr) auto;
+      grid-template-areas:
+        "top top"
+        "picture head"
+        "picture lead"
+        "water water";
+      column-gap: var(--space-4);
+
+      /* A wider column than that of a standing page. */
+      @container page (width >= 44rem) {
+        padding-inline: calc((100cqi - min(100cqi - 2 * var(--space-5), 50rem)) / 2);
+      }
+
+      & > .screen-step-top {
+        grid-area: top;
+      }
+
+      & > .screen-head {
+        grid-area: head;
+      }
+
+      & > .screen-lead {
+        grid-area: lead;
+        align-self: start;
+      }
+
+      /* By the height here: the page is wide, and low. */
+      & .screen-title {
+        font-size: clamp(1.5rem, 7cqb, 2.5rem);
+      }
+
+      /* A heading without a sentence stands in the middle of the picture's height. */
+      & > .screen-head:not(:has(~ .screen-lead)) {
+        grid-row: 2 / 4;
+        align-items: center;
+      }
+
+      & > .screen-picture {
+        grid-area: picture;
+        margin-block-start: 0;
+      }
+
+      /* What the step asks for stands beside its button. */
+      & > .water {
+        grid-area: water;
+        --water-wave: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: var(--space-2) var(--space-4);
+        padding-block-start: var(--space-3);
+
+        & > * {
+          grid-column: 1 / -1;
+        }
+
+        & > .water-surface + :not(.screen-ways, .screen-foot) {
+          grid-column: 1;
+
+          & + .screen-ways {
+            grid-column: 2;
+          }
+        }
+      }
+
+      & .screen-ways:has(> .screen-other-ways) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+    }
+  }
+  /* A step that another module draws. */
+  .part:has(> [data-step]) {
+    block-size: 100%;
+  }
+  /* The line above the heading: the way back, the dots, and at its end a small choice, which goes below where it has no
+     room beside them. */
+  .screen-step-top {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-block-size: var(--size-target);
+    margin-block-end: var(--space-2);
+  }
+  .screen-step-end {
+    margin-inline-start: auto;
+  }
+  .screen-progress,
+  .screen-lead {
+    margin: 0;
+    color: var(--look-soft);
+    text-wrap: balance;
+  }
+  .screen-lead {
+    flex: none;
+    margin-block-start: var(--space-2);
+  }
+  .step-dots {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .step-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--look-alt);
+
+    &[data-done] {
+      background: var(--look-soft);
+    }
+
+    &[data-open] {
+      inline-size: 1.75rem;
+      background: var(--look-main);
+    }
+  }
+  /* Only for a screen reader. */
+  .step-words {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The picture. It wants the height of a drawing as wide as the column, gives way down to a small one, and what stands in
+     it measures itself by this box (`cqi`, `cqb`), so it can never push anything out of the page. */
+  .screen-picture {
+    --picture-most: min(100cqi - 2 * var(--space-5), 28rem);
+    flex: 0 1 calc(var(--picture-most) * 0.95);
+    container-type: size;
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-block-size: 6.5rem;
+    margin-block-start: var(--space-2);
+
+    /* A light behind the picture, and a few sparks in the sky around it. Both are of the look. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    &::before {
+      inset-block-end: -12%;
+      inset-inline-start: 50%;
+      block-size: 125%;
+      aspect-ratio: 1;
+      translate: -50% 0;
+      background: var(--look-halo);
+    }
+
+    &::after {
+      --spark: radial-gradient(circle, var(--look-spark) 0 44%, transparent 50%);
+      inset: 0;
+      background:
+        var(--spark) 6% 20% / 0.4rem 0.4rem,
+        var(--spark) 15% 58% / 0.25rem 0.25rem,
+        var(--spark) 26% 30% / 0.2rem 0.2rem,
+        var(--spark) 79% 10% / 0.3rem 0.3rem,
+        var(--spark) 93% 40% / 0.4rem 0.4rem,
+        var(--spark) 86% 70% / 0.2rem 0.2rem,
+        var(--spark) 67% 24% / 0.2rem 0.2rem,
+        var(--spark) 40% 6% / 0.25rem 0.25rem,
+        var(--spark) 3% 82% / 0.25rem 0.25rem,
+        var(--spark) 55% 14% / 0.15rem 0.15rem,
+        var(--spark) 97% 88% / 0.2rem 0.2rem;
+      background-repeat: no-repeat;
+      opacity: 0.7;
+      /* It ends by itself, as the water does. */
+      animation: step-sparks calc(6 * var(--look-time-sheet)) ease-in-out 3 alternate;
+    }
+  }
+  @keyframes step-sparks {
+    from {
+      opacity: 0.25;
+    }
+  }
+  /* One below the other, in the middle of the water, and all as wide as each other. */
+  .screen-ways,
+  .screen-other-ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .screen-ways {
+    margin-block: auto;
+
+    & .button {
+      box-sizing: border-box;
+      inline-size: min(100%, 17.5rem);
+      min-block-size: 3rem;
+      margin-inline: auto;
+      padding-block: var(--space-2);
+
+      @container page (width >= 44rem) {
+        inline-size: min(100%, 20rem);
+        min-block-size: 3.25rem;
+      }
+    }
+  }
+  .screen-foot {
+    display: grid;
+    justify-items: center;
+    color: var(--look-soft);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+  }
+}

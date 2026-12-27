@@ -46,7 +46,6 @@ interface WayProps {
 
 function Way({ view, onSignIn, onDone }: WayProps): ReactNode {
   const say = useWords(openedWords);
-  const [language] = useLanguage();
   if (view.isSignedIn === true) {
     return (
       <div className="profile-first">
@@ -59,15 +58,41 @@ function Way({ view, onSignIn, onDone }: WayProps): ReactNode {
   }
   return (
     <div className="profile-first">
-      <Button kind="main" disabled={view.doing !== "nothing"} onClick={onSignIn}>
+      <button
+        type="button"
+        className="profile-google-button"
+        disabled={view.doing !== "nothing"}
+        onClick={onSignIn}
+      >
         <img className="profile-google" src={google} alt="" />
         {say("signIn")}
-      </Button>
+      </button>
       <p role="status" className="profile-status">
         {view.doing === "signingIn" && say("signingIn")}
       </p>
       {view.failure && <FailureNote failure={view.failure} />}
-      <p className="profile-small">{say("first.agree")}</p>
+    </div>
+  );
+}
+
+/**
+ * Says what somebody says yes to with the button, and leads to both texts. It stands below all buttons of the screen, and
+ * only while the button is there.
+ */
+export function FirstSmallPrint(): ReactNode {
+  const view = useProfile();
+  const hasWords = useOpenedWords();
+  const hasButton =
+    view.isSignedIn !== true && !(view.isSignedIn === false && view.invitation !== "none");
+  return hasWords && hasButton ? <SmallPrint /> : null;
+}
+
+function SmallPrint(): ReactNode {
+  const say = useWords(openedWords);
+  const [language] = useLanguage();
+  return (
+    <div className="profile-print">
+      <p>{say("first.agree")}</p>
       <div className="profile-links">
         <TextLink href={textPagePath("terms", language)}>{say("first.terms")}</TextLink>
         <TextLink href={privacyPath(language)}>{say("first.privacy")}</TextLink>

@@ -8,15 +8,17 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-27",
+  day: "2026-12-28",
   news: {
     en: [
-      "Words that are highlighted already take the new colour in place of the old one, and no second colour lies on top.",
-      "Select highlighted words again, and “Remove” takes the highlight away.",
+      "The first screens are new: everything is on one page, on a small phone as on a tablet, standing or lying.",
+      "“Sign in with Google” is the button that you know from other apps, and the language is a small switch in the corner.",
+      "A backup is restored in Settings. The first screen no longer asks for it.",
     ],
     bg: [
-      "Вече маркирани думи приемат новия цвят на мястото на стария и върху тях не ляга втори цвят.",
-      "Избери маркирани думи пак и „Махни“ маха маркирането.",
+      "Първите екрани са нови: всичко е на една страница, на малък телефон и на таблет, изправен или легнал.",
+      "„Вход с Google“ е бутонът, който познаваш от другите приложения, а езикът е малък превключвател в ъгъла.",
+      "Резервно копие се връща от Настройки. Първият екран вече не пита за него.",
     ],
   },
 };
@@ -24,6 +26,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.48",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "Words that are highlighted already take the new colour in place of the old one, and no second colour lies on top.",
+        "Select highlighted words again, and “Remove” takes the highlight away.",
+      ],
+      bg: [
+        "Вече маркирани думи приемат новия цвят на мястото на стария и върху тях не ляга втори цвят.",
+        "Избери маркирани думи пак и „Махни“ маха маркирането.",
+      ],
+    },
+  },
   {
     number: "0.47",
     day: "2026-12-27",

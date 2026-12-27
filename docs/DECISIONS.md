@@ -2364,3 +2364,16 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   it is exactly these words; else the new highlight takes the place of every one that it shares a letter with, and what the reader wrote to
   them goes over to it. The bar of selected words then offers "Remove" where "Share" stands otherwise. · Seen by a tester: two colours lay on
   top of each other, and "Remove" was only behind a tap on the highlight, which nobody found after holding a finger on the words.
+- 2026-12-28 · The first run is drawn anew, as the pictures that Moni approved on 2026-12-28 ("Да, направи го така"): the heading is
+  short and in the middle with its sentence below it, the progress is a row of dots, the way back an arrow beside them, the language a
+  small strip in the corner, the buttons stand one below the other and are as wide as each other, and the small print of the sign-in
+  stands below all of them (slot `first-run.small-print`). "Sign in with Google" is white with a dark word in every look, as Google asks
+  (`--look-brand`, `--look-on-brand`). · The old first screen had a heading of five lines on a phone, buttons of three sizes, and scrolled.
+- 2026-12-28 · A step fills its page and never more ("да се променят динамично като големина всички елементи, без да се препокриват или
+  да се скрива текст"): the picture takes the height that the words and buttons leave (its box is a size container, the drawing measures
+  itself by it), the letters of the heading grow with the width of the page, and a lying page puts the picture beside the heading and
+  the ways on beside each other. Only when the smallest picture, 6.5rem, has no room does the page scroll. Checked from 320 by 568 to
+  1440 by 900, standing and lying, in both languages. · One layout for every device, and nothing may lie on anything else.
+- 2026-12-28 · The first run has no button "I already have a hedgehog" any more (it changes SPEC S-049 and answer 17 of 2026-12-23). A
+  backup is restored in Settings. · Moni: with a profile the hedgehog comes back by signing in, so the button only made the first screen
+  fuller; whoever has no profile finds the same in Settings, and Help says so.

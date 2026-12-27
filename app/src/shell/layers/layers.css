@@ -292,69 +292,6 @@
     padding: var(--space-5);
     animation: layers-appear 0s 10s both;
   }
-  /* A step (ui/step.tsx) fills its page: the picture takes the room that is left, and what leads on is where the thumb is. */
-  .screen-step {
-    display: flex;
-    flex-direction: column;
-
-    /* On a wide page the step is a column in the middle, and only the water goes from edge to edge. */
-    @container page (width >= 44rem) {
-      padding-inline: calc((100cqi - 32rem) / 2);
-    }
-
-    & > .water {
-      /* The water goes on below the buttons, to the edge of the page. */
-      --water-above: 5rem;
-      flex: 1 0 auto;
-      min-block-size: 0;
-    }
-    /* On a small phone a heading of three lines would push the buttons out of sight. */
-    & .screen-title {
-      font-size: max(var(--text-lead), min(var(--text-title), 6cqb));
-      text-wrap: balance;
-    }
-  }
-  /* A step that another module draws. */
-  .part:has(> [data-step]) {
-    block-size: 100%;
-  }
-  .screen-progress,
-  .screen-lead {
-    margin: 0;
-    color: var(--look-soft);
-    text-wrap: balance;
-  }
-  .screen-progress {
-    margin-block-end: var(--space-2);
-    font-size: var(--text-small);
-    font-weight: 700;
-  }
-  .screen-lead {
-    margin-block-start: var(--space-2);
-  }
-  .screen-picture {
-    flex: 1000 0 auto; /* all of the room, and the water only what it needs */
-    display: grid;
-    align-content: end;
-  }
-  .screen-ways {
-    display: grid;
-    gap: var(--space-3);
-    margin-block-start: auto;
-  }
-  /* Beside each other where both have room, else one below the other. */
-  .screen-other-ways {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-
-    /* Words alone: a step has one main way. */
-    & > .button {
-      flex: 1 1 0;
-      background: none;
-      box-shadow: none;
-    }
-  }
   .layers-note {
     padding: var(--space-4) var(--space-5);
     background: var(--look-panel);

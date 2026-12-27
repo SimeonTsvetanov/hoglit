@@ -24,7 +24,31 @@ interface ScreenProps {
   readonly isToRead?: boolean;
   /** A small line above the heading, for a screen that is one step of several: see `Step`. */
   readonly progress?: ReactNode;
+  /** What stands before and behind the progress in its line, such as the way back and a small choice: see `Step`. */
+  readonly progressStart?: ReactNode;
+  readonly progressEnd?: ReactNode;
   readonly children: ReactNode;
+}
+
+interface StepTopProps {
+  /** Names the progress, for the heading that it describes. */
+  readonly id: string;
+  readonly progress: ReactNode;
+  /** What stands before the progress, and what stands at the end of its line. */
+  readonly at: readonly [start: ReactNode, end: ReactNode];
+}
+
+/** The line above the heading of a step. */
+function StepTop({ id, progress, at: [start, end] }: StepTopProps): ReactNode {
+  return (
+    <div className="screen-step-top">
+      {start}
+      <p id={id} className="screen-progress">
+        {progress}
+      </p>
+      {end !== undefined && <div className="screen-step-end">{end}</div>}
+    </div>
+  );
 }
 
 /**
@@ -49,6 +73,8 @@ export function Screen({
   isWide = false,
   isToRead = false,
   progress,
+  progressStart,
+  progressEnd,
   children,
 }: ScreenProps): ReactNode {
   const { name, isTop, hasLeftHome } = useCurrentScreen();
@@ -89,9 +115,7 @@ export function Screen({
         {...(isToRead && scrollWithKeys(titleId))}
       >
         {isStep && (
-          <p id={progressId} className="screen-progress">
-            {progress}
-          </p>
+          <StepTop id={progressId} progress={progress} at={[progressStart, progressEnd]} />
         )}
         {!canClose && head}
         {children}

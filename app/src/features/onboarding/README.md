@@ -24,7 +24,7 @@ Release: the app opens straight into the library, and Settings has no language s
 
 ## How to extend it
 **A new step of the first run** is a name in `use-steps.ts` and a component in `ui/first-run-screen.tsx`, drawn with `Step` of
-`shell.layers`. **One that another module draws** comes from a slot, as `first-run.name` does; without that module it is not there. "I already have a hedgehog" is there while a module has the screen `sheet.restore`.
+`shell.layers`. **One that another module draws** comes from a slot, as `first-run.name` does; without that module it is not there. The first screen is as the picture approved on 2026-12-28: the language is a small strip in its corner (`LanguageCorner`), and the way into a profile and its small print come from the slots `first-run.sign-in` and `first-run.small-print`.
 **A feature like this one** is a folder like this one and its two lines in `app/src/modules.ts`. A screen is a line in `slots`,
 a section in Settings the line `settings`. A kind of record needs a storage step: `platform.storage`, "A new kind".
 **A language** is its word file here and its line in `words.ts`, as in every module. Here it also needs its name: a key in

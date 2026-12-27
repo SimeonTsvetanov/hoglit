@@ -30,6 +30,20 @@
     --look-shadow-main:
       inset 0 1.5px 0 rgba(255, 255, 255, 0.22), 0 16px 26px -12px rgba(40, 6, 30, 0.6);
 
+    /* The light behind the picture of a step, and the sparks in the sky around it. Ours: the drawings have none. */
+    --look-halo: radial-gradient(
+      closest-side,
+      rgba(255, 210, 122, 0.42),
+      rgba(255, 210, 122, 0.14) 58%,
+      transparent
+    );
+    --look-spark: #fff3ea;
+
+    /* The button of another company that asks for its own colours, such as "Sign in with Google": white with a dark word,
+       the same in every look. Ours: the drawings have none. */
+    --look-brand: #ffffff;
+    --look-on-brand: #1f1f1f;
+
     /* What deletes: the ground of its button in an alert and the word on it, and the ink of a quiet row on a panel. Ours: the
        drawings have none. */
     --look-danger: #ff9a8f;

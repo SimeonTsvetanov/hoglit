@@ -1,11 +1,11 @@
-// The backup as a reader meets it: saved in Settings, and brought back into an app that has never been used. What becomes of each
+// The backup as a reader meets it: saved in Settings, and brought back in the Settings of an app that is new. What becomes of each
 // kind of record is tested without a browser in app/test/backup.test.ts, and the books in tests/e2e/shipped/backup.spec.ts.
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { type FileToPick, letter, pick } from "../../support/given-files.ts";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
-import { type Cell, namedAs, openShelf, readFor, shelfOf } from "./kept-reading.ts";
+import { type Cell, FIRST_RUN_DONE, namedAs, openShelf, readFor, shelfOf } from "./kept-reading.ts";
 
 const sheet = (page: Page, name: "backup" | "restore") =>
   page.locator(`[data-screen="sheet.${name}"]`);
@@ -28,22 +28,23 @@ async function saveBackup(page: Page, cells: readonly Cell[] = READING): Promise
   return { name, mimeType: "", buffer: await readFile(await download.path()) };
 }
 
-/** Opens the app as somebody who has just installed it. */
+/** Opens Settings of an app that somebody has just installed and begun. */
 async function openNew(page: Page, search = ""): Promise<void> {
-  await page.evaluate(() => {
+  await page.evaluate(([key, record]) => {
     sessionStorage.clear();
-  });
-  await page.goto(`/prepared-app/${search}`);
-  await expect(firstRun(page)).toBeVisible();
+    sessionStorage.setItem(key, JSON.stringify(record));
+  }, FIRST_RUN_DONE);
+  await page.goto(`/prepared-app/${search}#main.settings`);
+  await expect(page.getByRole("region", { name: "Backup" })).toBeVisible();
 }
 
-/** Goes from the first run to the summary of this file. */
+/** Goes from Settings to the summary of this file. */
 async function chooseBackup(page: Page, file: FileToPick): Promise<void> {
-  await firstRun(page).getByRole("button", { name: "I already have a hedgehog" }).click();
+  await page.getByRole("button", { name: /^Restore a backup/ }).click();
   await pick(page, [file], "Choose the file");
 }
 
-test("a reader with a backup skips the first run, and has everything back", async ({ page }) => {
+test("a reader with a backup has everything back on a new device", async ({ page }) => {
   const file = await saveBackup(page);
   expect(file.name).toBe("Hoglit backup 2026-12-23.zip");
   await openNew(page);
@@ -99,9 +100,7 @@ test("an entry that cannot be read is left out, and the reader hears of it", asy
   await expect(restoring.getByRole("status")).toContainText("1 entry in the file was damaged");
 });
 
-test("when nothing can be written the reader hears it, and the first run stays", async ({
-  page,
-}) => {
+test("when nothing can be written the reader hears it, and can try again", async ({ page }) => {
   const file = await saveBackup(page);
   await openNew(page, "?storage=unwritable");
   await chooseBackup(page, file);
@@ -109,16 +108,9 @@ test("when nothing can be written the reader hears it, and the first run stays",
   await restoring.getByRole("button", { name: "Restore" }).click();
   await expect(restoring.getByRole("alert")).toBeVisible();
   await expect(restoring.getByRole("button", { name: "Restore" })).toBeEnabled();
-  await page.keyboard.press("Escape");
-  await expect(firstRun(page)).toBeVisible();
 });
 
-test("without the module there is neither the section nor the button", async ({ page }) => {
-  await page.goto("/prepared-app/?without=feature.backup");
-  await expect(
-    firstRun(page).getByRole("button", { name: "Go on without a profile" }),
-  ).toBeVisible();
-  await expect(firstRun(page).getByRole("button", { name: /hedgehog/ })).toHaveCount(0);
+test("without the module Settings has no section for it", async ({ page }) => {
   await page.goto("/prepared-app/?without=feature.backup#main.settings");
   await expect(page.getByRole("region", { name: "Privacy" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Backup" })).toHaveCount(0);

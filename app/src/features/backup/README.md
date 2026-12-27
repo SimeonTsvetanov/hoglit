@@ -6,8 +6,7 @@ reader decides where the file goes. How the file is written is the work of `engi
 
 ## Its door
 `app/src/features/backup/index.ts`.
-- `featureBackup`: the manifest. Its parts are a section in Settings and two sheets. While there is one to restore a backup, the first run
-  has the button "I already have a hedgehog".
+- `featureBackup`: the manifest. Its parts are a section in Settings and two sheets.
 - `loadBothWays`: the rules and both ways, for the test over the whole app, `app/test/backup.test.ts`.
 
 ## Hears and sends

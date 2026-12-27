@@ -16,7 +16,7 @@ export interface PartProps {
 
 /** What a step of the first run gets that another module draws: `feature.onboarding` shows the way, the module the step. */
 export interface FirstRunStepProps extends PartProps {
-  /** Which step this is, in words. It stands above the heading. */
+  /** Which step this is, for `Step`. It stands above the heading. */
   readonly progress: ReactNode;
   /** Leads on, once the step has kept what it asked for. */
   readonly onDone: () => void;
@@ -147,6 +147,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "first-run.name"?: LoadPart<ComponentType<FirstRunStepProps>>;
   /** The way into a profile on the first screen of the first run, in the place of its main button. */
   readonly "first-run.sign-in"?: LoadPart<ComponentType<FirstRunSignInProps>>;
+  /** The small print of that way in, below all buttons of the first screen. */
+  readonly "first-run.small-print"?: LoadComponent;
   /** What stands below the screens while `showBar` asks for it. It loads then, and not before. */
   readonly "app.bar"?: LoadComponent;
   /** A quiet note above the buttons of the shelf. */

@@ -307,3 +307,9 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-27-14** · one way in is not enough · A tester held a finger on highlighted words, got the bar for new words, laid a
   second colour on top and found no "Remove": that was only behind a short tap. → What can be done with a thing is offered on every way
   that leads to it, and an action on something that exists changes it and never stacks a second one on top.
+- **L-2026-12-27-15** · the first screen is the shop window · Moni on the first run of 0.48: "различни големини скролване ... не е
+  яко така". A heading of five lines, buttons of three widths and a page that scrolled, on the one screen that every new reader sees. →
+  A screen of one question fits one page on every device: measure it in a matrix of sizes (320 to 1440 wide, standing and lying, both
+  languages) before it is shown, let the picture take what is left, and give all buttons of a screen one width.
+- **L-2026-12-28-01** · a button of another company looks as that company draws it · A yellow "Sign in with Google" looked "малко
+  странен". → The white button with the sign of Google before the words, in the middle, as every other app has it.

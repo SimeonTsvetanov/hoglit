@@ -33,9 +33,11 @@
     }
   }
 
-  /* In a step of the first run the buttons below it have to stay in sight, also on a small phone. */
+  /* In a step of the first run it fills the box of the picture, which is as high as the words and buttons allow (`cqb` and
+     `cqi` are those of that box): 434 wide for every 400 of height. */
   .screen-picture .companion-scene {
-    --companion-scene-width: min(66cqi, 26cqb, 21rem);
+    --companion-scene-width: min(100cqi, 108.5cqb);
+    margin-block-start: 0;
   }
 
   .companion-boat,

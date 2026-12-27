@@ -104,7 +104,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-046 | Read-aloud with the phone's voice, also in the background and with the screen locked; the spoken sentence is marked on the page | Free | F3, P4, ARCH §4 `engine.marks` | AC-36 |
 | S-047 | Sentence-aware pages: a sentence that starts within two lines of the bottom moves to the next page; the page being read is laid out first | Free | A1, ARCH §6 | AC-37 |
 | S-048 | Manual backup and restore as one file; the AI key is never in it; book files are in it by the reader's choice | Free | F1, ARCH §5 | AC-38 |
-| S-049 | Step 1 of the first run has a weak button for a reader who already has a hedgehog: the backup file now, sign-in from wave 6. Label: "I already have a hedgehog" | Free | RLF §4, ARCH §8 | AC-38 |
+| S-049 | A reader who already has a hedgehog gets it back by signing in on step 1 of the first run, or from a backup file in Settings. The button "I already have a hedgehog" of the first run is gone since 0.49 (`DECISIONS.md`, 2026-12-28) | Free | RLF §4, ARCH §8 | AC-38 |
 
 ### 3.4 Wave 4 · The hedgehog
 

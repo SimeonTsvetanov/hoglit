@@ -57,6 +57,7 @@ export { listMenuSettings, type MenuSetting } from "./list-menu.ts";
 export { Seeker } from "./ui/seeker.tsx";
 export { SlotParts, useHasPart } from "./ui/slot-parts.tsx";
 export { Step } from "./ui/step.tsx";
+export { StepDots } from "./ui/step-dots.tsx";
 export { type MenuRow, useMenuRows } from "./use-menu-rows.ts";
 export { useFrame } from "./use-frame.ts";
 export { layersWords } from "./words.ts";
