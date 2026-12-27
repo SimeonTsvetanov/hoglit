@@ -36,6 +36,8 @@ const storedFiles = createPrivateFolder();
 /** While a spec holds the import, the file that is under way does not get into the folder. */
 let mayKeep = Promise.resolve();
 let releaseImport = (): void => undefined;
+/** How many files wait for that. */
+let waiting = 0;
 
 /** Stands for the reading screen, which sends these two. */
 const madeUpReader = defineModule({
@@ -60,7 +62,9 @@ const registry = startRegistry({
     storedFilesPort.bind({
       ...storedFiles,
       keep: async (file) => {
+        waiting += 1;
         await mayKeep;
+        waiting -= 1;
         return storedFiles.keep(file);
       },
     }),
@@ -150,6 +154,13 @@ const shelfPage = {
   releaseImport: (): void => {
     releaseImport();
   },
+  /** Lets the file through that is under way, and holds the next one. */
+  letOneThrough: (): void => {
+    releaseImport();
+    shelfPage.holdImport();
+  },
+  /** Whether a file has come as far as the hold. */
+  isHeld: (): boolean => waiting > 0,
   /** Reads on in a book. */
   read: async (id: string, progress: number): Promise<void> => {
     const locator = locatorAt(progress);

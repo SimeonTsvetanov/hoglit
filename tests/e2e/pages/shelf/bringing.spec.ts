@@ -75,9 +75,9 @@ test("a tap beside it puts it away, the book goes on, and the hedgehog on the li
   await expect(cardOf(page)).toHaveCount(0);
 
   // The first book is there, and the second one waits: a part of the way is done.
+  await page.waitForFunction(() => window.shelfPage.isHeld()); // or on a slow computer it would be held again before it has got there
   await page.evaluate(() => {
-    window.shelfPage.releaseImport();
-    window.shelfPage.holdImport();
+    window.shelfPage.letOneThrough();
   });
   await expect(lineOn(shelf)).toContainText("Adding 2 of 2");
   await expect(lineOn(shelf)).toContainText(/\b[1-9]\d?%/);

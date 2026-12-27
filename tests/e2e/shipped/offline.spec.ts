@@ -44,6 +44,10 @@ test.describe("after one visit the app opens without a connection", () => {
     await passFirstRunByHand(page);
     const hedgehog = page.locator(".companion-hero-hedgehog");
     await expect(hedgehog).toBeVisible();
+    // The door of its room is fetched ahead right behind it. Cut off in the middle, that would write an error into the console.
+    await page.waitForFunction(() =>
+      performance.getEntriesByType("resource").some(({ name }) => name.includes("/burrow-lit-")),
+    );
     await context.setOffline(true);
     await page.goto("/wrong#main.shelf");
     await expect(hedgehog).toBeVisible();
