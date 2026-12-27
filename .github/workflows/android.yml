@@ -9,7 +9,8 @@ run-name: ${{ inputs.only && format('Android, only {0}', inputs.only) || 'Androi
 
 on:
   push:
-    branches: ["**"]
+    # Not on `main`: a push there would begin before the run of the branch has ended, find no answer, and try it all again.
+    branches-ignore: [main]
     paths:
       [
         android/**,
@@ -19,7 +20,7 @@ on:
         tests/e2e/android/**,
         .github/workflows/android.yml,
       ]
-  workflow_dispatch: # by hand, from the Actions tab, for a file with the newest screens
+  workflow_dispatch: # by hand: on a branch to try it, on `main` for the file that a phone fetches
     inputs:
       only:
         description: "Try only the tests whose names hold this, to look for a fault. Empty: all of them."
