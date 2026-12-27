@@ -90,6 +90,8 @@ function fillFrame(
   const page = frame.documentElement;
   page.lang = language;
   page.dir = root.dir;
+  // A book is read as it was written: no browser offers to translate its pages, or does so by itself.
+  page.setAttribute("translate", "no");
   page.className = root.className; // the styles of the book speak of it
   // Copied and not moved: the reader may turn back to this piece.
   const copy = frame.importNode(body, true);

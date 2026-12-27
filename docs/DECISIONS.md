@@ -2397,3 +2397,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   или нещо свързано с тази дума, а тук в нашата апликация това не се случва". Until now a chapter named its links and nothing heard them.
 - 2026-12-28 · The parts that everybody gets behind the first screen may weigh 185 KB instead of 180. · The links and notes of a
   book belong to the screen of a book, which every reader needs, and brought it to 180.6 KB. The first visit itself stays as it was.
+- 2026-12-28 · Every sign of a book stands on the page as it was written, and the page of a book is marked `translate="no"`. The
+  list of fonts of a page ends with "serif", the font of the device, so a sign that our four reading fonts lack (they hold Latin and
+  Cyrillic) is drawn by the device: more Latin and Cyrillic, Greek, Chinese, Japanese, Korean, Arabic, Hebrew, Hindi, Thai, pictures,
+  dashes, tildes and the signs of a printer. `tests/e2e/pages/reader/signs.spec.ts` holds a book with them and fails when one is
+  changed, left out or takes no room. Known and left: such a sign stands in another typeface than its neighbours; the files of fonts
+  inside a book are still not used (the cleaning, ADR 002), so a book that draws invented letters with its own font shows plain ones.
+  · Moni: "всичко да може да се визуализира както е било написано в книгата. Не да се автопревежда"; "ако тире си има да си е тире,
+  ако има тилта да си е тилта".
