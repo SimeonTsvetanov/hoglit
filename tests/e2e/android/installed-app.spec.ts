@@ -329,7 +329,7 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   // When the file is gone, the book says so.
   await openFromMenu(tomorrow, "Settings");
   await expect(tomorrow.getByRole("region", { name: "Folder for your books" })).toContainText(
-    "Your books come from “Reading”",
+    "Your books are in “Reading”",
   );
   await run(device, "input keyevent KEYCODE_BACK");
   await run(device, "rm -rf /sdcard/Reading/Novels");
@@ -338,6 +338,40 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
     .first()
     .click();
   await expect(tomorrow.getByText("This file can no longer be read.")).toBeVisible();
+  await device.close();
+});
+
+test("the first book asks where books are kept, and what is picked is copied into the chosen folder", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  const book = sample(PREPARED_BOOK);
+  await run(device, "rm -rf /sdcard/Shelf && mkdir -p /sdcard/Shelf");
+  await download(device, book);
+
+  await shelfOf(page).getByRole("button", { name: "Add book" }).click();
+  await takePicture(device, "12-where-books-live");
+  await page.getByRole("alertdialog").getByRole("button", { name: "In a folder" }).click();
+  await tapOnPhone(device, "Shelf");
+  await tapOnPhone(device, "Use this folder");
+  await tapOnPhone(device, "Allow");
+  // The folder is empty, so the file window follows at once.
+  await tapOnPhone(device, "Show roots");
+  await tapOnPhone(device, "Downloads");
+  await tapOnPhone(device, book.name.replace(".", "\\."));
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  expect(await run(device, "ls /sdcard/Shelf")).toContain(book.name);
+  await takePicture(device, "13-copied-into-folder");
+  expect(await openOnlyBook(page)).not.toBe("");
+
+  // The question does not come again, and the same file is not copied twice.
+  await run(device, "input keyevent KEYCODE_BACK");
+  await shelfOf(page).getByRole("button", { name: "Add book" }).click();
+  await tapOnPhone(device, "Show roots");
+  await tapOnPhone(device, "Downloads");
+  await tapOnPhone(device, book.name.replace(".", "\\."));
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
+  expect((await run(device, "ls /sdcard/Shelf")).trim().split("\n")).toHaveLength(1);
   await device.close();
 });
 

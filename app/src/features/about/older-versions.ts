@@ -1,4 +1,4 @@
-// The versions from 0.10 to 0.25, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones move here.
+// The versions from 0.10 to 0.25, the newest first. Nobody changes them any more.
 import { FIRST_VERSIONS } from "./first-versions.ts";
 import type { Version } from "./version.ts";
 

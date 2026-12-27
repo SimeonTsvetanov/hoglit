@@ -122,8 +122,9 @@ export interface FilesPort {
 }
 
 /**
- * A folder of the device that the reader has chosen for books. The app reads it and never writes into it: what lies there
- * belongs to the reader. The system remembers the choice until the reader takes it back or removes the app.
+ * A folder of the device that the reader has chosen for books. What lies there belongs to the reader: the app reads it, puts
+ * into it the copy of a file that the reader adds, and never changes or removes anything. The system remembers the choice until
+ * the reader takes it back or removes the app.
  */
 export interface BookFolder {
   /** The name of the chosen folder; `undefined` when there is none, or when it is gone. */
@@ -142,6 +143,14 @@ export interface BookFolder {
    * back by itself. After `choose` everything is new.
    */
   readonly findNew: () => Promise<FoundFiles>;
+  /**
+   * Lets the reader pick files in a window of the system and copies them into the folder, so that they are read from there
+   * as everything else in it. A file that lies there already is not copied again. Call it only while there is a folder.
+   *
+   * @param notice - What the device says while it copies, in the language of the reader.
+   * @returns The picked files as they lie in the folder, whatever their ending. Empty when the window was closed.
+   */
+  readonly add: (notice: string) => Promise<FoundFiles>;
 }
 
 /**

@@ -9,7 +9,7 @@ and keeps nothing but a shared file, until it is on the shelf. What is in a file
 ## Its door
 `@app/platform/files`: `filesPort` and `FilesPort` (`pick`, `receiveWith`, `handOver`: what was picked on one screen goes to the receiver on another; `save`, an `OutgoingFile` where the reader wants it); `GivenFile`, `Delivery`, `RefusedItem` and
 `FileReceiver`; the manifest `platformFiles`.
-`FilesPort.folder`: the `BookFolder` of the Android app, whose files keep their `place`; `FoundFiles`: what is new in it.
+`FilesPort.folder`: the `BookFolder` of the Android app, whose files keep their `place`, and into which `add` copies what the reader picks; `FoundFiles`: what is new in it.
 `createWebFiles` from `./files/web`, `createAndroidFiles` with `FilesBridge`, `FolderBridge` and `SaveBridge`, and `openPlace`, from `./files/android`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.
 
 ## Hears and sends

@@ -154,7 +154,14 @@ function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
 function BookStep({ context, steps, progress, picture }: PartProps & SharedProps): ReactNode {
   const say = useWords(onboardingWords);
   const files = context.bodyOf(filesPort);
+  // A phone that can keep books in a folder asks where they are to live, on the shelf, before the first one is picked.
+  const asksPlace = useHasScreen("alert.book-place") && files.folder !== undefined;
   const pick = async (): Promise<void> => {
+    if (asksPlace) {
+      steps.finish();
+      openScreen("alert.book-place");
+      return;
+    }
     const picked = await files.pick({ several: true }); // first of all, or the browser opens no window
     if (picked.length === 0) return; // it was closed: the question still stands
     steps.finish();

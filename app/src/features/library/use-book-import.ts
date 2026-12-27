@@ -3,10 +3,12 @@ import type { ModuleContext } from "@app/core/contracts";
 import { type Delivery, filesPort } from "@app/platform/files";
 import { type RefObject, useEffect, useState, useSyncExternalStore } from "react";
 import { openScreen } from "../../shell/layers/index.ts";
+import { useWords } from "../../shell/words/index.ts";
 import { type BookImport, createBookImport, type ImportView } from "./book-import.ts";
 import { pickBooks } from "./pick-books.ts";
 import { endRemoval } from "./removal.ts";
 import { askAboutShared } from "./shared-question.ts";
+import { libraryWords } from "./words.ts";
 
 /** What the screen needs to let the reader add books. */
 interface BookImportControls extends Pick<BookImport, "stop" | "close"> {
@@ -31,6 +33,7 @@ export function useBookImport(
   const [bookImport] = useState(() => createBookImport(context.contextOf("shell.import")));
   const [isDropNear, setIsDropNear] = useState(false);
   const files = context.bodyOf(filesPort);
+  const notice = useWords(libraryWords)("place.copying");
   useEffect(() => {
     if (!canImport) return;
     const add = (delivery: Delivery): void => {
@@ -53,7 +56,7 @@ export function useBookImport(
   return {
     view: useSyncExternalStore(bookImport.subscribe, bookImport.current),
     isDropNear,
-    pick: () => void pickBooks(files),
+    pick: () => void pickBooks(context, notice),
     stop: bookImport.stop,
     close: bookImport.close,
   };

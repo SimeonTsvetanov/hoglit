@@ -1,0 +1,161 @@
+// The versions from 0.26 to 0.36, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// move to a file like this one.
+import { OLDER_VERSIONS } from "./older-versions.ts";
+import type { Version } from "./version.ts";
+
+/** The versions before those of versions.ts, down to the very first. */
+export const EARLIER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.36",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Search in a book or in the dictionary, and your hedgehog looks with its magnifying glass.",
+        "In “Your reading” the numbers count up, and the days, the months and the books on the shelf grow into place.",
+      ],
+      bg: [
+        "Потърсиш ли нещо в книга или в речника, таралежът гледа с лупата си.",
+        "В „Твоето четене“ числата се броят нагоре, а дните, месеците и книгите на рафта порастват.",
+      ],
+    },
+  },
+  {
+    number: "0.35",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Take a book off the shelf, and your hedgehog carries it away. With Undo it brings the book back.",
+        "Give a gift or a reward a place in the room: your hedgehog climbs its ladder and hangs it up with a hammer.",
+      ],
+      bg: [
+        "Махнеш ли книга от рафта, таралежът я отнася. С „Върни“ я донася обратно.",
+        "Избереш ли място за подарък или награда в стаята, таралежът се качва по стълбата и ги закача с чукче.",
+      ],
+    },
+  },
+  {
+    number: "0.34",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Reach the goal of the day, and your hedgehog hops for joy, with hearts and stars around it.",
+        "For a new level a gift comes down on a parachute, and your hedgehog catches it.",
+        "Close a book that you have read or heard to its end, and your hedgehog holds it up like a cup.",
+        "A book of one page counts as read too, once it was open long enough.",
+      ],
+      bg: [
+        "Стигнеш ли дневната цел, таралежът подскача от радост сред сърца и звезди.",
+        "За ново ниво пада подарък с парашут и таралежът го хваща.",
+        "Затвориш ли книга, която си прочел или изслушал докрай, той я вдига като купа.",
+        "И книга от една страница вече се брои за прочетена, щом е била отворена достатъчно дълго.",
+      ],
+    },
+  },
+  {
+    number: "0.33",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Tap your hedgehog, and it leaps to the round door of its burrow, goes in, and sits down on its rug.",
+        "When you leave the room, it leaps back into its boat.",
+      ],
+      bg: [
+        "Докоснеш ли таралежа, той скача до кръглата врата на къщичката си, влиза и сяда на килимчето.",
+        "Излезеш ли от стаята, той скача обратно в лодката.",
+      ],
+    },
+  },
+  {
+    number: "0.32",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Open an audiobook, and your hedgehog puts its headphones on, presses the button, and the sound begins.",
+        "Close it, and the headphones come off. While the sound goes on, your hedgehog keeps them on in its boat.",
+        "An audiobook that still plays can be removed from the shelf. The app said that it was open elsewhere.",
+      ],
+      bg: [
+        "Отвориш ли аудиокнига, таралежът ти слага слушалките, натиска копчето и звукът тръгва.",
+        "Затвориш ли я, той ги сваля. Докато звукът продължава, си слуша с тях в лодката.",
+        "Аудиокнига, която още звучи, вече може да се махне от рафта. Досега излизаше, че е отворена другаде.",
+      ],
+    },
+  },
+  {
+    number: "0.31",
+    day: "2026-12-26",
+    news: {
+      en: ["In the Android app the file window offers audiobooks again. They were grey there."],
+      bg: [
+        "В приложението за Android прозорецът за файлове отново дава и аудиокнигите. Досега там бяха сиви.",
+      ],
+    },
+  },
+  {
+    number: "0.30",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Close a book, and your hedgehog shuts it, rolls itself into a ball and bounces back into its boat.",
+        "Whoever has not read for a week finds it rolled up. It is never ill: read a page or two, and it unrolls.",
+      ],
+      bg: [
+        "Затвориш ли книга, таралежът ти я захлопва, свива се на кълбо и подскача обратно в лодката си.",
+        "Ако не си чел седмица, ще го намериш свит на кълбо. Нищо му няма: прочети страничка и ще се разгъне.",
+      ],
+    },
+  },
+  {
+    number: "0.29",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Your hedgehog opens the book: it leaps to it in the clothes you chose, takes the cover by its edge, and you are on the page.",
+        "In a hurry? A tap anywhere, and the page is there at once.",
+      ],
+      bg: [
+        "Таралежът ти отваря книгата: доскача с дрехите, които си му избрал, хваща корицата за ръба и вече си на страницата.",
+        "Ако бързаш, докосни където и да е и страницата е там веднага.",
+      ],
+    },
+  },
+  {
+    number: "0.28",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Your hedgehog brings the new book now: it pulls it in on a rope, step by step with the file, or catches it with a rod.",
+        "Go on reading meanwhile: a tap beside the picture makes it a small line, and the hedgehog on it brings the picture back.",
+        "An audiobook that is being added says how much of it is there.",
+      ],
+      bg: [
+        "Таралежът вече сам носи новата книга: дърпа я с въже, стъпка по стъпка според файла, или я лови с въдица.",
+        "През това време можеш да четеш: докосни встрани от картинката и тя става малка лента, а таралежът на нея я връща.",
+        "Докато се добавя аудиокнига, се вижда колко процента от нея са готови.",
+      ],
+    },
+  },
+  {
+    number: "0.27",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Documents open: DOCX, ODT and RTF, with their headings, notes, lists, tables and pictures.",
+        "Letters and colours are yours and not those of the document, and one without headings gets its chapters by their titles.",
+      ],
+      bg: [
+        "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
+        "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
+      ],
+    },
+  },
+  {
+    number: "0.26",
+    day: "2026-12-26",
+    news: {
+      en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
+      bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
+    },
+  },
+  ...OLDER_VERSIONS,
+];

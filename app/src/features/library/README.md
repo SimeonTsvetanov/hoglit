@@ -3,7 +3,7 @@
 ## What it is for
 The shelf: the screen under all others, with the reader's books. On top the one to continue, then the others, the last used
 first; before them the cover "Add book". The title of the screen is the name of the hedgehog; "Home" is there for a screen reader, or without the hedgehog. The three dots at the top lead to the menu, and that to every other screen; "Add book" stands there too. From eight books on there is a field to find one. A tap on a cover or its title opens the book; its three dots open the sheet of the book: go on,
-begin anew, finished or not, "Remove from the shelf". A book without a cover gets one that is drawn from its title. In Settings: the folder for books, where the app can have one, how much space the books use, and what the browser has promised.
+begin anew, finished or not, "Remove from the shelf". A book without a cover gets one that is drawn from its title. On a phone that can keep books in a folder, the first "Add book" asks where they are to live (`alert.book-place`), and from then on they are copied into the folder. In Settings: the folder for books, where the app can have one, how much space the books use, and what the browser has promised.
 
 ## Its door
 `app/src/features/library/index.ts`: `featureLibrary`, the manifest. Nobody else needs more: the shell finds the screen

@@ -2336,3 +2336,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   still asks. A browser that comes back from Google goes on with the first run.
 - 2026-12-27 · The trial of sign-in is for up to 100 people: `MOST_READERS` is 100. · Asked for by Moni, to be sure that there are enough
   places for the test. It is also the most that Google lets into an app in testing. The invitation code stays.
+- 2026-12-27 · On Android the books that a reader adds are copied into the folder for books; the first "Add book" asks once whether they
+  live in a folder or inside the app. · Asked for by Moni: books in the storage of a browser are lost with its data, and no other app sees
+  them. The folder is chosen in the window of the system, with leave to read and to write; the app writes there only the copy of a file that
+  the reader picks, and never changes or removes anything (this replaces "reading only" of 2026-12-25). A file that lies there already is not
+  copied again. A folder chosen before 0.47 is for reading only and is asked for once more. Still copied inside the app: what another app
+  shares or opens with ours, and the books that were added before; moving those is a later step.

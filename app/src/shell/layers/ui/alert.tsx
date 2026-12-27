@@ -11,8 +11,8 @@ interface AlertAction {
   readonly label: string;
   /** Called after the alert has closed. */
   readonly onClick: () => void;
-  /** `"danger"`: it deletes something, and its button has the colour that says so. */
-  readonly kind?: "danger";
+  /** `"danger"`: it deletes something, and its button has the colour that says so. `"main"`: it is what we advise. */
+  readonly kind?: "danger" | "main";
 }
 
 interface AlertProps {

@@ -9,15 +9,21 @@ export interface FolderBridge {
   /** One call, one answer. It rejects when Kotlin refuses. */
   readonly nativePromise: (
     plugin: "Folder",
-    method: "choose" | "look" | "leave",
+    method: "choose" | "look" | "leave" | "add",
     options: object,
   ) => Promise<unknown>;
 }
+
+type Method = Parameters<FolderBridge["nativePromise"]>[1];
 
 /** What Kotlin says about the folder: nothing when there is none. */
 interface Folder {
   readonly name?: string;
   readonly files?: readonly FolderFile[];
+  /** Whether the app may put a file into it. A folder that was chosen with a version before 0.47 is for reading only. */
+  readonly canWrite?: boolean;
+  /** The names of the picked files that could not be copied. */
+  readonly failed?: readonly string[];
 }
 
 interface FolderFile {
@@ -49,25 +55,31 @@ export function createBookFolder(
   bridge: FolderBridge,
   openMemory: () => Memory = () => localStorage,
 ): BookFolder {
-  const ask = async (method: "choose" | "look" | "leave", withFiles = false): Promise<Folder> => {
+  const ask = async (method: Method, options: object = {}): Promise<Folder> => {
     // because both halves are ours and are released together
-    const answer = (await bridge.nativePromise("Folder", method, { withFiles })) as
-      Folder | undefined;
+    const answer = (await bridge.nativePromise("Folder", method, options)) as Folder | undefined;
     return answer ?? {};
+  };
+  const choose = async (): Promise<boolean> => {
+    if ((await ask("choose")).name === undefined) return false;
+    openMemory().removeItem(GIVEN);
+    openMemory().removeItem(TRIED);
+    return true;
   };
   return {
     name: async () => (await ask("look")).name,
-    choose: async () => {
-      if ((await ask("choose")).name === undefined) return false;
-      openMemory().removeItem(GIVEN);
-      openMemory().removeItem(TRIED);
-      return true;
+    choose,
+    add: async (notice) => {
+      let picked = await ask("add", { notice });
+      // Chosen for reading only, by an earlier version: the reader gives it once more, and then picks.
+      if (picked.canWrite === false && (await choose())) picked = await ask("add", { notice });
+      return givePicked(picked, openMemory());
     },
     leave: async () => {
       await ask("leave");
     },
     findNew: async () => {
-      const { files = [] } = await ask("look", true);
+      const { files = [] } = await ask("look", { withFiles: true });
       return findIn(
         files.filter(({ name }) => BOOK_NAME.test(name)),
         openMemory(),
@@ -76,15 +88,42 @@ export function createBookFolder(
   };
 }
 
+const readGiven = (memory: Memory): string[] =>
+  (memory.getItem(GIVEN) ?? "").split("\n").filter(Boolean);
+
+/** Writes down that these need not come again. */
+function settleIn(memory: Memory, places: readonly FilePlace[]): void {
+  // Added to those of before: a folder in it that does not answer today is there again tomorrow.
+  memory.setItem(GIVEN, [...new Set([...readGiven(memory), ...places.map(markOf)])].join("\n"));
+  memory.removeItem(TRIED);
+}
+
+/**
+ * Gives what the reader has just picked, as it lies in the folder now. Every file comes, whatever its ending and also when it
+ * was settled before: the reader has asked for it.
+ */
+function givePicked({ files = [], failed = [] }: Folder, memory: Memory): FoundFiles {
+  return {
+    files: files.map(giveFromFolder),
+    refused: failed.map((name) => ({ name, error: { code: "FILE_NOT_READ" } })),
+    settle: (settled) => {
+      settleIn(
+        memory,
+        settled.flatMap(({ place }) => place ?? []),
+      );
+    },
+    done: () => {
+      memory.removeItem(TRIED);
+    },
+  };
+}
+
 /** Finds what is new among the books of the folder. */
 function findIn(books: readonly FolderFile[], memory: Memory): FoundFiles {
-  const readGiven = () => (memory.getItem(GIVEN) ?? "").split("\n").filter(Boolean);
   const settle = (places: readonly FilePlace[]): void => {
-    // Added to those of before: a folder in it that does not answer today is there again tomorrow.
-    memory.setItem(GIVEN, [...new Set([...readGiven(), ...places.map(markOf)])].join("\n"));
-    memory.removeItem(TRIED);
+    settleIn(memory, places);
   };
-  const given = new Set(readGiven());
+  const given = new Set(readGiven(memory));
   const fresh = books.filter((file) => !given.has(markOf(file)));
   const [first] = fresh;
   const isStuck = first !== undefined && countTry(markOf(first), memory) > MOST_TRIES;
