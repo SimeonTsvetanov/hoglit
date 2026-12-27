@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Base64
 import androidx.activity.result.ActivityResult
+import androidx.core.net.toUri
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -89,7 +90,7 @@ class SavePlugin : Plugin() {
             .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
         val address = call.getString("address").orEmpty()
         // Only that page: an address from the web view is never opened as it comes.
-        val onPage = Intent(Intent.ACTION_VIEW, Uri.parse(address)).takeIf { address.startsWith(TRANSLATE_PAGE) }
+        val onPage = Intent(Intent.ACTION_VIEW, address.toUri()).takeIf { address.startsWith(TRANSLATE_PAGE) }
         if (opens(inApp) || (onPage != null && opens(onPage))) {
             call.resolve()
         } else {
