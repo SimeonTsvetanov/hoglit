@@ -2330,3 +2330,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   the app has no readers yet but its owner. `publish.yml` starts on a push to `main`, `android.yml` offers the file before the emulators have
   answered. Nothing of the tests is deleted. The long way, in which `main` gets only what CI has passed, comes back before the app is opened
   to readers, with the whole run of all browsers and phones. What is never left out stands in `docs/STACK.md`, "CI".
+- 2026-12-27 · The first screen of the first run signs in with Google; "Go on without a profile" stands beside it. · Asked for by Moni: as in
+  every other app, with the terms and the privacy page accepted there. The profile stays a choice. On that screen the age is no question: the
+  line below the button says that who signs in is 16 or older and accepts the terms, with both pages one tap away. The screen of the profile
+  still asks. A browser that comes back from Google goes on with the first run.

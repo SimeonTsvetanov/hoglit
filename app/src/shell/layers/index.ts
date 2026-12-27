@@ -31,6 +31,7 @@ export type {
   Feature,
   FindHeldBack,
   FollowBook,
+  FirstRunSignInProps,
   FirstRunStepProps,
   HasBook,
   PartProps,

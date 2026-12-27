@@ -23,6 +23,12 @@ export interface FirstRunStepProps extends PartProps {
   readonly onBack: () => void;
 }
 
+/** What the first screen of the first run gives to the module that signs the reader in there. */
+export interface FirstRunSignInProps extends PartProps {
+  /** Leads on, once somebody is signed in. */
+  readonly onDone: () => void;
+}
+
 /** Loads a component that the shell can draw. */
 export type LoadComponent = LoadPart<ComponentType<PartProps>>;
 
@@ -139,6 +145,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "first-run.picture"?: LoadComponent;
   /** The step of the first run in which the hedgehog gets its name. */
   readonly "first-run.name"?: LoadPart<ComponentType<FirstRunStepProps>>;
+  /** The way into a profile on the first screen of the first run, in the place of its main button. */
+  readonly "first-run.sign-in"?: LoadPart<ComponentType<FirstRunSignInProps>>;
   /** What stands below the screens while `showBar` asks for it. It loads then, and not before. */
   readonly "app.bar"?: LoadComponent;
   /** A quiet note above the buttons of the shelf. */

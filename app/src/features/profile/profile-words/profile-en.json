@@ -50,5 +50,10 @@
   "delete.note": "Everything on this device stays",
   "delete.question": "Delete your profile?",
   "delete.goes": "Everything about you is deleted from our server, and all your devices are signed out. What is on your devices stays there. This cannot be undone.",
-  "delete.yes": "Delete"
+  "delete.yes": "Delete",
+  "first.agree": "By signing in you confirm that you are 16 or older, and you accept the terms.",
+  "first.terms": "Terms",
+  "first.privacy": "Privacy",
+  "first.in": "You are signed in.",
+  "first.next": "Next"
 }

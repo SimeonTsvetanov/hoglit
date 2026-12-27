@@ -11,17 +11,27 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "Your books stay on the device where they are. The profile carries your hedgehog and your reading, and no longer a list of books that the other device could not open.",
+      "The first screen of the app lets you sign in with Google at once, or go on without a profile.",
     ],
-    bg: [
-      "Книгите ти остават на устройството, на което са. Профилът носи таралежа и четенето ти, а вече не и списък с книги, които другото устройство не може да отвори.",
-    ],
+    bg: ["Още на първия екран можеш да влезеш с Google или да продължиш без профил."],
   },
 };
 
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.45",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "Your books stay on the device where they are. The profile carries your hedgehog and your reading, and no longer a list of books that the other device could not open.",
+      ],
+      bg: [
+        "Книгите ти остават на устройството, на което са. Профилът носи таралежа и четенето ти, а вече не и списък с книги, които другото устройство не може да отвори.",
+      ],
+    },
+  },
   {
     number: "0.44",
     day: "2026-12-27",

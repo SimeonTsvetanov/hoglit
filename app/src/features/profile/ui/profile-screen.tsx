@@ -1,6 +1,16 @@
 // The screen of the profile: the way in for somebody who is not signed in, and everything about the profile for who is.
-import { type ReactNode, useEffect } from "react";
-import { FailureNote, type PartProps, Screen, startAnew } from "../../../shell/layers/index.ts";
+import { storagePort } from "@app/platform/storage";
+import { type ReactNode, useEffect, useState } from "react";
+import {
+  closeScreen,
+  FailureNote,
+  FIRST_RUN,
+  openScreen,
+  type PartProps,
+  Screen,
+  startAnew,
+  useHasScreen,
+} from "../../../shell/layers/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { goOnAfterGoogle, lookUp, type ProfileView, useProfile } from "../profile-store.ts";
 import { useOpenedWords } from "../use-opened-words.ts";
@@ -14,9 +24,13 @@ import "./profile.css";
 export function ProfileScreen({ context }: PartProps): ReactNode {
   const say = useWords(profileWords);
   const view = useProfile();
+  const [isBack, setIsBack] = useState(false);
   useEffect(() => {
-    void lookUp(context).then(() => goOnAfterGoogle(context));
+    void lookUp(context)
+      .then(() => goOnAfterGoogle(context))
+      .then(setIsBack);
   }, [context]);
+  useBackToFirstRun(context, isBack && view.isSignedIn === true && view.doing === "nothing");
   const hasNews = view.arrived > 0;
   // The other screens have read what was there before. Whoever leaves this one finds what has come.
   useEffect(() => (hasNews ? startAnew : undefined), [hasNews]);
@@ -25,6 +39,25 @@ export function ProfileScreen({ context }: PartProps): ReactNode {
       <OpenedProfile context={context} view={view} />
     </Screen>
   );
+}
+
+/**
+ * A browser comes back from Google to this screen. Whoever had left from the first run goes on there, and does not land on a
+ * shelf without having met the hedgehog.
+ */
+function useBackToFirstRun(context: PartProps["context"], isIn: boolean): void {
+  const hasFirstRun = useHasScreen("main.first-run");
+  useEffect(() => {
+    if (!isIn || !hasFirstRun) return;
+    void context
+      .bodyOf(storagePort)
+      .read(FIRST_RUN, "app")
+      .then((kept) => {
+        if (!kept.ok || kept.value?.isDone === true) return;
+        closeScreen("main.profile");
+        openScreen("main.first-run");
+      });
+  }, [context, isIn, hasFirstRun]);
 }
 
 function OpenedProfile(props: PartProps & { readonly view: ProfileView }): ReactNode {

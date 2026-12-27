@@ -214,3 +214,22 @@ test("without a connection it says so, and goes on when it is asked again", asyn
   await expect(profile(device).getByText("The server cannot be reached.")).toBeHidden();
   await expect(profile(device).getByText(SAME)).toBeVisible();
 });
+
+const firstRun = (page: Page) => page.locator('[data-screen="main.first-run"]');
+
+test("a new reader signs in on the first screen, and goes on from there", async ({ page }) => {
+  await page.goto(APP);
+  await firstRun(page).getByRole("button", { name: "Sign in with Google" }).click();
+  // A browser comes back from Google to the screen of the profile, which gives way to the first run.
+  await expect(firstRun(page).getByText("You are signed in.")).toBeVisible();
+  await firstRun(page).getByRole("button", { name: "Next" }).click();
+  await expect(firstRun(page).getByText("Step 2 of")).toBeVisible();
+});
+
+test("a new reader can go on without a profile", async ({ page }) => {
+  await page.goto(APP);
+  await expect(firstRun(page).getByRole("link", { name: "Terms" })).toBeVisible();
+  await expect(firstRun(page).getByRole("link", { name: "Privacy" })).toBeVisible();
+  await firstRun(page).getByRole("button", { name: "Go on without a profile" }).click();
+  await expect(firstRun(page).getByText("Step 2 of")).toBeVisible();
+});

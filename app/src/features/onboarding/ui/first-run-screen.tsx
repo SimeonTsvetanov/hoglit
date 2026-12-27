@@ -24,6 +24,14 @@ function usePartFor(slot: "first-run.picture" | "first-run.name") {
     .find(({ load }) => load !== undefined);
 }
 
+/** Finds the module that signs a reader in on the first screen. A build can leave it out as well. */
+function useSignInPart() {
+  const slotsOf = (of: AppModule) => ("slots" in of ? of.slots : {});
+  return useRunningModules()
+    .map((of) => ({ of, load: slotsOf(of)["first-run.sign-in"] }))
+    .find(({ load }) => load !== undefined);
+}
+
 /** Asks for the language, then for the name of the hedgehog, then for the first book. */
 export function FirstRunScreen({ context }: PartProps): ReactNode {
   const say = useWords(onboardingWords);
@@ -88,32 +96,56 @@ function LanguageStep({ steps, progress, picture }: SharedProps): ReactNode {
   const [language] = useLanguage();
   // After a backup the first run does not come again, because the backup knows that it is done (docs/SPEC.md S-049).
   const hasWayBack = useHasScreen("sheet.restore");
+  const signIn = useSignInPart();
+  const goOn = (
+    <Button kind={signIn === undefined ? "main" : "plain"} onClick={steps.goOn}>
+      {say(signIn === undefined ? "firstRun.start" : "firstRun.without")}
+    </Button>
+  );
+  const already = hasWayBack && (
+    <Button
+      onClick={() => {
+        openScreen("sheet.restore");
+      }}
+    >
+      {say("firstRun.already")}
+    </Button>
+  );
   return (
     <Step
       // The hedgehog is promised only where it is.
       title={say(picture === undefined ? "firstRun.title" : "firstRun.titleWithCompanion")}
       progress={progress}
       picture={picture}
+      // With a profile in the build its button is the main one, and "without" stands beside the other ways.
       next={
-        <Button kind="main" onClick={steps.goOn}>
-          {say("firstRun.start")}
-        </Button>
+        signIn?.load ? (
+          <Part
+            of={signIn.of}
+            load={signIn.load}
+            given={{ onDone: steps.goOn }}
+            whileLoading={null}
+          />
+        ) : (
+          goOn
+        )
       }
       other={
-        hasWayBack ? (
-          <Button
-            onClick={() => {
-              openScreen("sheet.restore");
-            }}
-          >
-            {say("firstRun.already")}
-          </Button>
-        ) : undefined
+        signIn === undefined ? (
+          already || undefined
+        ) : (
+          <>
+            {goOn}
+            {already}
+          </>
+        )
       }
     >
       <LanguageSection />
-      {/* Above Start: whoever wants to know what the app keeps can read it before beginning. */}
-      <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
+      {/* Above Start: whoever wants to know what the app keeps can read it before beginning. The way into a profile has its own. */}
+      {signIn === undefined && (
+        <TextLink href={privacyPath(language)}>{say("firstRun.privacy")}</TextLink>
+      )}
     </Step>
   );
 }

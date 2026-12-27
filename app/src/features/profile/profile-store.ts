@@ -56,12 +56,17 @@ export async function lookUp(context: ModuleContext): Promise<void> {
   show(signedIn.ok ? { isSignedIn: signedIn.value } : { failure: signedIn.error });
 }
 
-/** Takes the answer that the page has come back with from Google, when there is one, and goes on where the reader left. */
-export async function goOnAfterGoogle(context: ModuleContext): Promise<void> {
+/**
+ * Takes the answer that the page has come back with from Google, when there is one, and goes on where the reader left.
+ *
+ * @returns Whether there was an answer.
+ */
+export async function goOnAfterGoogle(context: ModuleContext): Promise<boolean> {
   const answer = await context.bodyOf(identityPort).takeAnswer();
-  if (answer === undefined) return;
+  if (answer === undefined) return false;
   if (answer.ok) await signInWith(context, answer.value);
   else show({ failure: answer.error });
+  return true;
 }
 
 /** Lets the reader choose an account. On the web the page leaves here, and `goOnAfterGoogle` goes on. */

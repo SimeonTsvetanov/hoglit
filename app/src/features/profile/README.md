@@ -6,7 +6,7 @@ device, see what we hold, sign out, delete. Books stay on the device where they 
 
 ## Its door
 `app/src/features/profile/index.ts`: `featureProfile`, the manifest. Its parts are the screen `main.profile`, to which Google also sends
-the reader back, the alert before the deletion, a row in the menu and a section in Settings that lead there, and a note on the shelf.
+the reader back, the alert before the deletion, a row in the menu and a section in Settings that lead there, a note on the shelf, and the button on the first screen of the first run.
 
 ## Hears and sends
 Hears `session.ended`, `book.removed`, `reward.earned`, `history.deleted` and `companion.renamed`: a moment later both sides are made the same. What

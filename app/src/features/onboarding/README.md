@@ -3,7 +3,7 @@
 ## What it is for
 The first run: what a new reader sees once, before the shelf, one thing at a time: the language, with the way to the privacy
 page; the name of the hedgehog; the first book, or "Later". An app that ends in the middle goes on at the same step. It is also
-the example of a feature.
+the example of a feature. With `feature.profile` in the build the first screen signs in with Google, or goes on without a profile.
 
 ## Its door
 `app/src/features/onboarding/index.ts`: `featureOnboarding`, the manifest. No other module imports it.
