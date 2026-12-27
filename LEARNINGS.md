@@ -280,3 +280,10 @@ goes to the forge through `/learn`, with his approval.
 - **Expected:** The tour of all screens is made at 1536 × 730 as well, and what stands on a screen only at times has a test for its absence.
 - **Evidence:** screenshot of 2026-12-27, 12:44; `app/src/shell/look/ui/news-note.tsx`, `app/src/features/library/ui/book-grid.css`.
 - **Scope guess:** general
+
+## L-2026-12-27-06 · A large window is composed by the rules of layout, without boxes, and shown before it is released
+- **Said by the owner:** the new home screen for a computer is disproportionate; it shall be symmetrical, logical and beautiful. Then, about the next try: no little windows around the books to make sections, no change of the style on one's own; read the science of layout first, then show, and release only after a yes.
+- **What went wrong:** The answer to "it is not centred" was to move the covers into the free half, and it was released without a picture. The next try put a plate around each group, which is a new style that nobody had asked for.
+- **Expected:** Groups are made by distance, not by boxes; one axis, one large thing, edges in line. The look that is approved stays. A change of the look is shown as a picture and released only after the owner's yes, also when other changes are approved in advance.
+- **Evidence:** screenshots of 2026-12-27.
+- **Scope guess:** general: forge-standards `design`, forge `flow`

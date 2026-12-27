@@ -11,14 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-27",
   news: {
     en: [
-      "Signing in stands in the menu now: “Profile and sign-in”, just above Settings.",
-      "It no longer asks for your year of birth, only whether you are 16.",
-      "On a computer the first covers stand beside the book that you are reading, and the empty bar at the lower edge is gone.",
+      "On a computer and on a tablet that lies the home screen is laid out anew: the hedgehog in the middle, below it the book that you are reading, large, and then your other books.",
     ],
     bg: [
-      "Входът вече е в менюто: „Профил и вход“, точно над „Настройки“.",
-      "Вече не те питаме за годината на раждане, а само дали имаш 16.",
-      "На компютър първите корици стоят до книгата, която четеш, а празната лента най-долу я няма.",
+      "На компютър и на легнал таблет началният екран е подреден наново: таралежът е в средата, под него е голяма книгата, която четеш, а после идват другите ти книги.",
     ],
   },
 };
@@ -26,6 +22,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.41",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "Signing in stands in the menu now: “Profile and sign-in”, just above Settings.",
+        "It no longer asks for your year of birth, only whether you are 16.",
+        "On a computer the first covers stand beside the book that you are reading, and the empty bar at the lower edge is gone.",
+      ],
+      bg: [
+        "Входът вече е в менюто: „Профил и вход“, точно над „Настройки“.",
+        "Вече не те питаме за годината на раждане, а само дали имаш 16.",
+        "На компютър първите корици стоят до книгата, която четеш, а празната лента най-долу я няма.",
+      ],
+    },
+  },
   {
     number: "0.40",
     day: "2026-12-26",
@@ -261,36 +273,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "Отварят се комикси: CBZ и CBT. Страницата се вижда цяла и се уголемява с два пръста или с две докосвания.",
         "На широк екран две страници стоят една до друга, а мангата върви отдясно наляво, когато файлът ѝ го казва.",
         "Редът под комикса казва на коя страница си, а отметката помни страницата.",
-      ],
-    },
-  },
-  {
-    number: "0.23",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Kindle books open: MOBI and AZW3, with their cover, their contents, their links and their pictures.",
-        "A book from the Amazon store has a lock that only their own apps can open. The app says so when you add one.",
-      ],
-      bg: [
-        "Отварят се и книги за Kindle: MOBI и AZW3, с корицата, съдържанието, връзките и картинките им.",
-        "Книга от магазина на Amazon има заключване, което отварят само техните приложения. Приложението ти го казва, когато добавиш такава.",
-      ],
-    },
-  },
-  {
-    number: "0.22",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Five more kinds of books open: FB2, SFB, plain text, Markdown and web pages, each also in a ZIP.",
-        "The chapters are found by their titles, so the contents, the search and the statistics work as in any book.",
-        "Old Bulgarian texts open with the right letters, whatever program wrote them.",
-      ],
-      bg: [
-        "Отварят се още пет вида книги: FB2, SFB, обикновен текст, Markdown и уеб страници, всеки и в ZIP.",
-        "Главите се намират по заглавията им, така че съдържанието, търсенето и статистиката работят като във всяка книга.",
-        "Старите български текстове се отварят с правилните букви, независимо с каква програма са писани.",
       ],
     },
   },

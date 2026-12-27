@@ -2304,3 +2304,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-27 · What the opened profile says has word files of its own, loaded with it (0.41). · With two more lines about the news the first
   visit weighed its 330 KB as soon as the recipes added their modules. The long texts of the consent and the deletion are for those who open
   the profile, and who does that has a connection. It is 2.5 KB less for everybody, and the limit stays.
+- 2026-12-27 · From 60rem of width the home screen stands on one line down the middle: the hedgehog with its name on the left and the day on
+  the right, the book to continue, large and without a card, then the other books (0.42). It replaces the grid of five columns from 0.41. ·
+  The owner found that disproportionate and wanted no boxes around the books either, and chose this one of two drawn proposals ("вариант А").
+  Distance shows what belongs together: a frame is needed only where distance is not enough ([proximity](https://www.nngroup.com/articles/gestalt-proximity/),
+  [common region](https://www.nngroup.com/articles/common-region/)). Up to six covers stand in the middle; from the seventh on they are a
+  grid of six columns whose last row begins at the left edge, because a list is read from there.

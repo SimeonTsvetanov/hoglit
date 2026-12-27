@@ -75,6 +75,8 @@
     --hero-width: min(44cqi, 34cqb, 11rem);
     /* How far from the end of its line the boat ends: below the three dots there is room for a piece of it. */
     --hero-edge: calc(-1 * (max(44px, 2rem) + var(--space-2)));
+    /* How deep it lies in the wave. */
+    --hero-depth: 1.9rem;
 
     @container page (width < 19.5rem) {
       --hero-width: 32cqi;
@@ -82,6 +84,12 @@
     @container page (width >= 600px) {
       --hero-width: min(34cqb, 12rem);
       --hero-edge: 0rem;
+    }
+    @container page (width >= 60rem) and (height >= 30rem) {
+      --hero-width: min(28cqb, 15rem);
+      --hero-edge: calc(50% - var(--hero-width) / 2);
+      /* The wave is higher in the middle. */
+      --hero-depth: 1.25rem;
     }
   }
 
@@ -93,11 +101,11 @@
 
     /* As high as the boat stands above the water, or few words would leave the tip of the hat outside the window. */
     @container page (width >= 600px) {
-      min-block-size: calc(var(--hero-width) * 400 / 434 - 1.9rem);
+      min-block-size: calc(var(--hero-width) * 400 / 434 - var(--hero-depth));
     }
 
     & > .companion-hero-picture {
-      inset-block-end: -1.9rem;
+      inset-block-end: calc(-1 * var(--hero-depth));
       inset-inline-end: var(--hero-edge);
       inline-size: var(--hero-width);
       aspect-ratio: 434 / 400;
@@ -165,6 +173,68 @@
     & .companion-day-read {
       transform-origin: 0 0;
       animation: companion-fill calc(2 * var(--look-time-sheet)) var(--look-ease-sheet) backwards;
+    }
+
+    /* A large window: it stands in the middle, its name and level on one side of it, the day on the other. */
+    @container page (width >= 60rem) and (height >= 30rem) {
+      --hero-gap: 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--hero-width) minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      gap: var(--space-2) var(--hero-gap);
+      min-block-size: calc(var(--hero-width) * 400 / 434 - var(--hero-depth));
+      padding: 0;
+
+      & > .companion-hero-picture {
+        grid-area: 1 / 2 / -1;
+        position: relative;
+        inset: auto;
+        /* The flag on the left belongs to the picture: without it the hedgehog would stand a little to the right of the middle. */
+        inset-inline-start: calc(-0.028 * var(--hero-width));
+        align-self: end;
+        margin-block-end: calc(-1 * var(--hero-depth));
+      }
+      & > .companion-hero-words {
+        display: contents;
+      }
+      & .companion-hero-name {
+        grid-area: 2 / 1;
+        align-self: end;
+        text-align: end;
+        font-size: 2.75rem;
+
+        &[data-long] {
+          font-size: 2rem;
+        }
+        &:not(:last-child) {
+          margin: 0;
+        }
+      }
+      & .companion-hero-level {
+        grid-area: 3 / 1;
+        justify-self: end;
+        font-size: var(--text-body);
+      }
+      & .companion-hero-gift {
+        grid-area: 4 / 1;
+        align-self: start;
+        justify-self: end;
+      }
+      & .companion-day {
+        grid-area: 2 / 3 / span 2;
+        align-content: center;
+        gap: var(--space-3) var(--space-2);
+        max-inline-size: 16rem;
+      }
+      & .companion-day-bar {
+        max-inline-size: none;
+        block-size: 1.125rem;
+      }
+      & .companion-day-amount {
+        order: -1;
+        font: 900 1.625rem / 1.2 var(--look-title-font);
+        letter-spacing: var(--look-title-spacing);
+      }
     }
 
     /* A lying phone: all that is read there stands in two lines, or the books would have no room. */

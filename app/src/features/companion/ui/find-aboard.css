@@ -2,7 +2,7 @@
 @layer components {
   .companion-find {
     position: absolute;
-    inset-block-end: -2.1rem;
+    inset-block-end: calc(-1 * var(--hero-depth) - 0.2rem);
     inset-inline-end: calc(var(--hero-edge) - 0.6rem);
     display: grid;
     place-items: center;

@@ -25,6 +25,7 @@ import { ShelfSearchField } from "./shelf-search-field.tsx";
 import { RemovalNote } from "./removal-note.tsx";
 import { ShelfNews } from "./shelf-news.tsx";
 import "./shelf-screen.css";
+import "./wide-shelf.css";
 
 /** Shows the reader's books, and lets them add more while an engine can open one. */
 export function ShelfScreen({ context }: PartProps): ReactNode {

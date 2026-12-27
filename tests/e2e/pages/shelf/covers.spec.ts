@@ -1,4 +1,5 @@
 // The covers of the shelf: from the file, or drawn when it has none that can be shown.
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 import { type BookToPut, fillShelf } from "./shelf.ts";
 
@@ -55,25 +56,42 @@ test("a cover that leaves the page gives its address back, so its picture can go
   expect(await openAddresses()).toEqual(await shownAddresses());
 });
 
-test("in the window of a computer the first covers stand beside the book to continue, in line with it", async ({
+test("in the window of a computer the book to continue and the others stand on one line down the middle", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1536, height: 730 });
+  await page.setViewportSize({ width: 1536, height: 834 });
   await page.emulateMedia({ reducedMotion: "reduce" }); // or the covers would still be on their way up
   const shelf = await fillShelf(page, [
     { id: "read", title: "Magi", place: { progress: 0.4, movedAt: 9 } },
     { id: "second", title: "Garden", addedAt: 8 },
     { id: "third", title: "Walden", addedAt: 7 },
   ]);
-  const boxOf = async (id: string) => {
-    const box = await shelf.locator(`[data-book="${id}"]`).boundingBox();
-    return box ?? { x: 0, y: 0, width: 0, height: 0 };
-  };
-  const [read, second, third] = [await boxOf("read"), await boxOf("second"), await boxOf("third")];
-  expect(Math.abs(second.y - read.y)).toBeLessThan(2);
-  expect(second.x).toBeGreaterThan(read.x + read.width);
-  // The next row begins at the same edge, below both.
-  expect(Math.abs(third.x - read.x)).toBeLessThan(2);
-  expect(third.y).toBeGreaterThan(second.y + second.height);
-  expect(third.y).toBeGreaterThan(read.y + read.height);
+  const boxOf = async (part: Locator) =>
+    (await part.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const read = await boxOf(shelf.locator(".library-continue"));
+  const first = await boxOf(shelf.locator(".library-place"));
+  const last = await boxOf(shelf.locator('[data-book="third"]'));
+  const hedgehog = await boxOf(page.locator(".companion-hero-hedgehog"));
+  // As much is free on the left as on the right.
+  expect(Math.abs(read.x + read.width / 2 - 768)).toBeLessThan(1);
+  expect(Math.abs((first.x + last.x + last.width) / 2 - 768)).toBeLessThan(1);
+  expect(Math.abs(hedgehog.x + hedgehog.width / 2 - 768)).toBeLessThan(3); // a drawing: the eye sees no less
+  expect(first.y).toBeGreaterThan(read.y + read.height);
+  expect(Math.abs(last.y - first.y)).toBeLessThan(1);
+});
+
+test("from the seventh cover on they are a grid, and its last row begins at the left edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1536, height: 834 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const titles = ["Magi", "Garden", "Walden", "Dracula", "Emma", "Alice", "Ulysses"];
+  const shelf = await fillShelf(
+    page,
+    titles.map((title, index) => ({ id: title, title, addedAt: 20 - index })),
+  );
+  const leftOf = async (part: Locator) => (await part.boundingBox())?.x ?? -1;
+  // The cover that adds a book is the first of the six.
+  const edge = await leftOf(shelf.locator(".library-place"));
+  expect(Math.abs((await leftOf(shelf.locator('[data-book="Alice"]'))) - edge)).toBeLessThan(1);
 });

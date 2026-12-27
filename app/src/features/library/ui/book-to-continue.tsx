@@ -16,6 +16,18 @@ import "./book-to-continue.css";
 /** From so many letters on a title gets smaller ones, or beside the cover it would fill the whole window of a phone. */
 const LONG_TITLE = 32;
 
+/** A longer one has no room in two lines of large letters, not even in the window of a computer. */
+const LONGEST_TITLE = 48;
+
+/** Returns the classes of a title with so many letters. */
+function titleClass(letters: number): string {
+  const name = "library-continue-title";
+  if (letters <= LONG_TITLE) return name;
+  return letters <= LONGEST_TITLE
+    ? `${name} ${name}--long`
+    : `${name} ${name}--long ${name}--longest`;
+}
+
 interface BookToContinueProps {
   readonly book: ShelfBook;
   readonly context: ModuleContext;
@@ -44,7 +56,7 @@ export function BookToContinue({ book, context, canOpen }: BookToContinueProps):
         </p>
         <h2
           id={titleId}
-          className={`library-continue-title${title.length > LONG_TITLE ? " library-continue-title--long" : ""}`}
+          className={titleClass(title.length)}
           lang={language}
           data-shortened="" // a file without a proper title can have a very long one; the sheet of the book shows all of it
         >

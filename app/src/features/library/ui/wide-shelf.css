@@ -1,0 +1,112 @@
+/* The home screen in a large window, a tablet that lies or a computer. Everything stands on one line down the middle, below the hedgehog:
+   the book to continue, large, and then the others. What belongs together is seen by the distance, so nothing has a frame. Every rule
+   names the shelf too, so that it wins over those of book-to-continue.css, whichever of the two files comes first. */
+@layer components {
+  @container page (width >= 60rem) {
+    .library-shelf {
+      align-items: center;
+      gap: 2.25rem;
+
+      & > * {
+        max-inline-size: 100%;
+      }
+    }
+
+    /* The label is there for a screen reader; the field itself says what to write. */
+    .library-shelf > .search-area {
+      inline-size: 32rem;
+      margin-block-end: calc(-1 * var(--space-3));
+
+      & > label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      & .search-answer {
+        justify-content: center;
+      }
+    }
+
+    .library-shelf .library-continue {
+      --cover-width: 10.5rem;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 0 2.5rem;
+      inline-size: 40rem;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+
+      & > .library-more {
+        inset-block-start: -0.5rem;
+        inset-inline-end: 0;
+      }
+    }
+    .library-shelf .library-continue-cover {
+      grid-area: 1 / 1 / -1;
+    }
+    .library-shelf .library-continue-words {
+      display: contents;
+    }
+    .library-shelf .library-continue-kind {
+      margin-block-end: var(--space-2);
+      font-size: 1rem;
+    }
+    .library-shelf .library-continue-title {
+      font-size: 2.125rem;
+      line-height: 1.12;
+      -webkit-line-clamp: 2;
+    }
+    .library-shelf .library-continue-title--longest {
+      font-size: 1.5rem;
+      line-height: 1.2;
+      -webkit-line-clamp: 3;
+    }
+    .library-shelf .library-continue-authors {
+      margin-block-start: var(--space-2);
+      font-size: 1rem;
+    }
+    .library-shelf .library-continue-way {
+      align-self: end;
+      gap: var(--space-4);
+      margin-block-start: var(--space-3);
+    }
+
+    /* One row, in the middle. */
+    .library-shelf .library-books {
+      --caption-lines: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.75rem 2rem;
+
+      & > li {
+        inline-size: 8.75rem;
+      }
+
+      /* From the seventh on they are a grid from edge to edge, and its last row begins where the others do. */
+      &:has(> :nth-child(7)) {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 9.75rem));
+
+        & > li {
+          inline-size: auto;
+        }
+      }
+    }
+
+    /* The first cover of a reader who has no book yet, and what is said about it. */
+    .library-shelf .library-add-alone,
+    .library-shelf .library-empty-words {
+      --caption-lines: 1;
+      justify-items: center;
+
+      &,
+      & .library-caption {
+        text-align: center;
+      }
+    }
+  }
+}
