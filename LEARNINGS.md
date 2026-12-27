@@ -316,3 +316,6 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-28-02** · a reading aid that changes the text is off until asked for · Hyphenation was on for every Bulgarian book
   because the plan said so; Moni found divided words harder to read and wants it off by default. → What changes how the words of a book
   look (dividing, justifying, replacing letters) starts off and gets a switch; say in the proposal what other readers do.
+- **L-2026-12-28-03** · a note that lies over the content leaves by itself · "Removed" with "Undo" lay over the first lines of the
+  page until the reader did something else; a tap in the middle of the page did not take it away. → What lies over the thing that the
+  reader came for stays a few seconds (six here) and leaves with a tap beside it. A line that stands in a list, and hides nothing, may stay.

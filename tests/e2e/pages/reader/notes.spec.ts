@@ -92,6 +92,30 @@ test("a tap on a highlight opens it: a note to it is kept, and it can go and com
   await expect(bar).toContainText("Look this up.");
 });
 
+test("“Removed” leaves the page by itself after a few seconds, and at once with a tap on the page", async ({
+  page,
+}) => {
+  const undo = readerOf(page).getByRole("button", { name: "Undo" });
+  const remove = async (): Promise<void> => {
+    await selectWord(page);
+    await barOf(page, "Selected words").getByRole("button", { name: "Yellow" }).click();
+    await tapMark(page);
+    await barOf(page, "Highlight").getByRole("button", { name: "Remove" }).click();
+    await expect(undo).toBeVisible();
+  };
+
+  await remove();
+  await waitOutDoubleTap(page);
+  await tapAt(page, 0.5);
+  await expect(undo).toHaveCount(0);
+  await expect(readerOf(page).getByRole("button", { name: "More", exact: true })).toBeHidden(); // no bars for that tap
+
+  await remove();
+  await page.mouse.move(2, 2); // a pointer that rests on it would hold it
+  await expect(undo).toHaveCount(0, { timeout: 9000 });
+  await expect.poll(() => marked(page)).toBe("");
+});
+
 test("“Translate” opens the selected words in Google Translate, and nothing before it is pressed", async ({
   page,
 }) => {

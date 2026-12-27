@@ -2405,3 +2405,14 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   inside a book are still not used (the cleaning, ADR 002), so a book that draws invented letters with its own font shows plain ones.
   · Moni: "всичко да може да се визуализира както е било написано в книгата. Не да се автопревежда"; "ако тире си има да си е тире,
   ако има тилта да си е тилта".
+- 2026-12-28 · "Removed" with "Undo" over the page of a book leaves by itself after six seconds, and at once with a tap on the page;
+  that tap does nothing else. A mouse that rests on it holds it. In a list the same line stays until the list closes, as before: there
+  it hides nothing. After it has left, the highlight cannot come back, and a note that was written to it is lost with it. · Moni, with
+  a picture of it over the first lines of a page: "Това съобщение обаче не се маха доста време и се седи на екрана. Може би го направи
+  с някакъв доста по-бейсик период, да кажем от няколко секундички, или ако кликнеш на друго място на екрана, също да изчезва."
+- 2026-12-28 · To do with the store: the Android app from Google Play brings itself up to date, always and in time, and the reader is
+  never left to do it. Play does that for whoever has automatic updates on; for whoever has switched them off, the app asks Play itself
+  at its start (in-app updates) and shows that a newer version is there. Until the store, a newer trial file is put over the older one
+  by hand, and no note in the app says so. · Moni: "като имаме андроидовата версия качена в стора, да си се апдейтва самичко и винаги
+  на време. Не да оставяме човека да го апдейтва. Ако няма такъв вариант или може да се изключва това, тогава вече ще трябва да го
+  добавим това съобщение."

@@ -63,8 +63,11 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
     spread: useSpread(),
     onTouch: (where) => {
       hint.hide();
+      // A tap beside what lies over the page, such as "Removed", takes that away and nothing more.
+      const wasInHand = touched !== undefined;
+      if (wasInHand) page?.putDown();
       // Whoever turns a page at the edge goes on reading, so the bars leave with that too.
-      setHasBars(where === "middle" && !hasBars);
+      setHasBars(where === "middle" && !hasBars && !wasInHand);
     },
   });
   useTurnKeys(context, (way) => {

@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "Tap the small number of a note, such as [1], and the note opens over the page. “Go to the note” leads to where it stands.",
-      "A link inside a book leads to its place, and Back returns to your page.",
+      "“Removed” no longer stays over your page: it leaves after six seconds, or at once when you tap the page.",
     ],
     bg: [
-      "Докосни малкото число на бележка, например [1], и бележката се отваря над страницата. „Към бележката“ води до мястото ѝ.",
-      "Връзка вътре в книгата води до мястото си, а „Назад“ те връща на твоята страница.",
+      "„Махнато“ вече не стои над страницата: изчезва след шест секунди или веднага щом докоснеш страницата.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.51",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "Tap the small number of a note, such as [1], and the note opens over the page. “Go to the note” leads to where it stands.",
+        "A link inside a book leads to its place, and Back returns to your page.",
+      ],
+      bg: [
+        "Докосни малкото число на бележка, например [1], и бележката се отваря над страницата. „Към бележката“ води до мястото ѝ.",
+        "Връзка вътре в книгата води до мястото си, а „Назад“ те връща на твоята страница.",
+      ],
+    },
+  },
   {
     number: "0.50",
     day: "2026-12-28",
