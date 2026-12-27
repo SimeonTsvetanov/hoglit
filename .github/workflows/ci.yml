@@ -19,16 +19,15 @@ on:
 permissions:
   contents: read
 
-# A newer push to a branch makes its running check pointless: stop it. On `main` no run is stopped, because `Publish`
-# waits for each of them. So each commit is a group of its own: in a shared group a third push would also cancel the one
-# that waits.
+# A newer push to a branch makes its running check pointless: stop it. On `main` no run is stopped: each commit there has
+# reached readers, and its answer is wanted. So each commit is a group of its own.
 concurrency:
   group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
   # Was this very commit checked before? A commit comes to `main` from a branch, where CI has usually passed on it. Then the
-  # other jobs are left out, and this run ends green after a minute, which `Publish` waits for: publish.yml.
+  # other jobs are left out, and this run ends green after a minute. `Publish` does not wait for it for now: publish.yml.
   #
   # The answer comes from GitHub's own list of runs, not from a mark that a run leaves behind: a cache written on a branch
   # cannot be read from `main`. Only a run counts that a push to this repository started and in which every job passed.

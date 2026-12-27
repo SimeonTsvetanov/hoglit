@@ -350,7 +350,7 @@ script cannot start the service worker.
 ## Publishing the app
 
 The app stands at the address of the platform `web` in `app.config.ts`. Cloudflare hands out its files from a Worker without
-any code, `hoglit-app`. After each green CI on `main` the workflow `.github/workflows/publish.yml` publishes that commit.
+any code, `hoglit-app`. After each push to `main` the workflow `.github/workflows/publish.yml` publishes that commit ("CI", the short way).
 
 | Command | What it does |
 |---|---|
@@ -913,20 +913,23 @@ notifications on; it runs only what is on `main`, may start late, and drops a ru
 2026-12-23 in github/docs, "Events that trigger workflows" and "Notifications for workflow runs", and in `action.yml` of
 actions/cache v6.1.0.
 
-**The way of a change to the readers.** Each check runs once, and what can run side by side does (2026-12-27: the same checks ran on
-the developer's computer and then again here, one after the other, and the web had a finished change after half an hour).
+**The way of a change to the readers: the short way, while the app is being built up** (decided by the owner on 2026-12-27; before
+the app is opened to readers the long way comes back, in which `main` gets only what CI has passed on a branch).
 
-1. On the own computer only what is quick, and the tests of what was changed.
-2. Push the branch. `ci.yml` and `recipes.yml` start by themselves; start `android.yml` by hand on the branch at the same time.
-   This is also the time in which somebody looks at the pictures of a changed screen.
-3. CI is green and the change is approved: move `main` to the commit. The web has it about two minutes later.
-4. The run of `android.yml` on the branch is green: start it on `main`, which builds the file and leaves the emulator out.
+1. On the own computer only what is quick: the types, the rules of the structure and of the documents, and the tests of what was
+   changed.
+2. Push to `main`. `publish.yml` builds and publishes at once, and `android.yml` puts the file for the phone under "Releases": both
+   within a few minutes. A change of the look is shown to the owner as a picture before that, and waits for the yes.
+3. `ci.yml`, `recipes.yml` and the emulators of `android.yml` run beside it on the same commit and block nothing. What they find is
+   repaired with the next change, and nothing new is begun while one of them is red for a known reason.
 
-A repair of a weakness is the exception to 2: it is not pushed before it may go out, because everybody can read a branch.
+What the short way never leaves out: a released step of the storage is not changed, no book of a reader is lost knowingly, nothing
+is sent without a sign-in, the page on privacy is true, and no secret is in the repository.
 
-**After a green CI on `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). It
-is not in the rule on `main` either. Red means that readers still have the version from before, unless the log
-says otherwise.
+A repair of a weakness is still not pushed before it may go out, because everybody can read a branch.
+
+**After each push to `main`** `.github/workflows/publish.yml` publishes that commit ("Publishing the app"). Red means that readers
+still have the version from before, unless the log says otherwise.
 
 **The browsers of CI** belong to the installed Playwright. Chromium is the whole one (`--no-shell`). Its small one, the
 headless shell, has no back/forward cache, so a test of Back fails there (seen in CI on 2026-12-23). The browsers are

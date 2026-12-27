@@ -1,37 +1,30 @@
-# Shows readers what is on `main`: publishes each commit that passed CI at the address of the web app, and proves it.
+# Shows readers what is on `main`: publishes each commit at the address of the web app, and proves it.
 # What the command sends and proves, and the two settings it needs: docs/STACK.md, "Publishing the app".
 #
-# A workflow that starts after another one runs with the secrets of the repository and with this file as it is on `main`,
-# also when what came before was a pull request with foreign code. That is why the first job asks three things: the run
-# was a push, to `main`, in this repository. Only who may write to `main` can cause such a run, and that person could
-# change this file as well. No code of a pull request ever gets here.
+# It does not wait for CI: while the app is being built up, a change shall be with the owner within minutes (docs/DECISIONS.md,
+# 2026-12-27, "the short way"). CI runs beside it on the same commit and says afterwards what the change has broken. Before the
+# app is opened to readers this file waits for CI again.
+#
+# Only who may write to `main` can start it, and that person could change this file as well. No code of a pull request ever gets here.
 name: Publish
 
 on:
-  workflow_run: # GitHub counts it only once this file is on `main`
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
-  workflow_dispatch: # by hand, from the Actions tab: the newest commit of `main`, so look first whether its CI is green
+  workflow_dispatch: # by hand, from the Actions tab: the newest commit of `main`
 
 permissions:
   contents: read
 
 # One publication at a time, and never stopped in the middle: it could end between a new version and its proof. Of several
-# that wait GitHub keeps the newest, which is the one that readers should have. A run after a red CI publishes nothing, so
-# it gets a group of its own: in the shared one it would push out a good commit that waits.
+# that wait GitHub keeps the newest, which is the one that readers should have.
 concurrency:
-  group: publish${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && github.run_id || '' }}
+  group: publish
   cancel-in-progress: false
 
 jobs:
   publish:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Above the longest way, so that GitHub never ends the job between a new version and its put back. At most: set-up and
     # build 3 minutes, the look before 20 seconds, 5 requests 5 minutes, the live check 70 seconds, the put back 1 minute,
@@ -54,8 +47,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.settings.outputs.complete == 'true'
         with:
-          # The commit that CI has checked. Without this line it would be the newest one, whose checks may still run.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false # no later step talks to GitHub, so none gets the token
       - uses: ./.github/actions/setup
         if: steps.settings.outputs.complete == 'true'

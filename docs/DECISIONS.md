@@ -2325,3 +2325,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   books off the shelf. (3) **A device that was asked** by a version before 0.45 takes the books without a file off its shelf once, they came from
   another device, and writes a no. Their records stay, as for every book that leaves the shelf. (4) **A backup** carries books as before. (5) No
   special data reaches the server any more, so the consent under Art. 9 is not needed.
+- 2026-12-27 · The short way: while the app is being built up, a change goes to `main` after the quick checks, and is published and built
+  for Android at once; the long checks run beside it and block nothing. · Decided by Moni: a change took too long to reach the phone, and
+  the app has no readers yet but its owner. `publish.yml` starts on a push to `main`, `android.yml` offers the file before the emulators have
+  answered. Nothing of the tests is deleted. The long way, in which `main` gets only what CI has passed, comes back before the app is opened
+  to readers, with the whole run of all browsers and phones. What is never left out stands in `docs/STACK.md`, "CI".

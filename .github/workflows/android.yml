@@ -1,7 +1,7 @@
 # Builds the Android app and tries it on an emulator. On `main` it also puts the installable file under "Releases", where a
-# phone can fetch it: android/README.md. What a branch has tried is built on `main` and not tried again: so start it by hand on
-# the branch while CI runs there, and `main` has the file after three minutes. It is apart from ci.yml, because most changes do
-# not touch the shell and it takes long.
+# phone can fetch it: android/README.md. The file does not wait for the emulator: while the app is being built up, a change shall be
+# on the owner's phone within minutes (docs/DECISIONS.md, 2026-12-27, "the short way"). The emulator runs after it and says what
+# the change has broken. It is apart from ci.yml, because it takes long.
 name: Android
 
 # A short run has a name of its own, so that `tried-before` never takes it for a whole one.
@@ -9,17 +9,7 @@ run-name: ${{ inputs.only && format('Android, only {0}', inputs.only) || 'Androi
 
 on:
   push:
-    # Not on `main`: a push there would begin before the run of the branch has ended, find no answer, and try it all again.
-    branches-ignore: [main]
-    paths:
-      [
-        android/**,
-        app/src/main.android.ts,
-        app/src/android-bars.ts,
-        app/src/android-start.ts,
-        tests/e2e/android/**,
-        .github/workflows/android.yml,
-      ]
+    branches: [main] # every change: the pages of the app lie inside the file
   workflow_dispatch: # by hand: on a branch to try it, on `main` for the file that a phone fetches
     inputs:
       only:
@@ -147,8 +137,8 @@ jobs:
           done
 
   offer:
-    needs: [build, try]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.try.result) }}
+    needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

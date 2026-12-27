@@ -294,3 +294,6 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-27-09** · what a profile carries · The tablet showed the books of the phone, and none of them opened. "This should have been thought
   through already." → Books stay on the device where they are; the profile carries the hedgehog and the reading. What a feature leaves on a
   second device is tried on two devices before it is released, not only its switch.
+- **L-2026-12-27-10** · speed · "Cut the tests down a lot, so that the build is there almost at once; test fully when the product is fuller."
+  → While an app has no readers but its owner, a change is released after the quick checks and the long ones run beside it. The gate
+  comes back before the app is opened.
