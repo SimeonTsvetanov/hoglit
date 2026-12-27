@@ -1397,6 +1397,12 @@ screen.
 ```
 
 ```diff
++++ app/src/features/profile/words.ts
+   bg: () => import("./profile-words/profile-bg.json"),
++  eo: () => import("./profile-words/profile-eo.json"),
+```
+
+```diff
 +++ app/src/shell/emblems/emblem-words.ts
    bg: () => import("./names/emblems-bg.json"),
 +  eo: () => import("./names/emblems-eo.json"),

@@ -19,7 +19,7 @@ None. It writes the consent `bookListChoice` of `core.sync`; the key to the prof
 Free. Switch: release. When it is off, the reader notices: The hedgehog lives only on this phone and in the backup file.
 
 ## How to extend it
-Files: `profile-store.ts` how it stands, for all who draw it; `when-to-catch-up.ts` when; `book-list.ts`
+Files: `profile-words/` what the opened profile says, loaded with it; `profile-store.ts` how it stands, for all who draw it; `when-to-catch-up.ts` when; `book-list.ts`
 the consent. **What goes along** is decided by `core.sync` alone. **Another text of the consent** that asks for more gets a new
 `CONSENT_TEXT`. The rules behind the screens, with their reasons: `docs/PROFILE.md`.
 What comes from another device is shown when the app begins anew, `startAnew`: the screens have read what was there before.

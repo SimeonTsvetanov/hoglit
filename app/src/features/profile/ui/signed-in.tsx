@@ -4,13 +4,13 @@ import { openScreen, type PartProps, startAnew } from "../../../shell/layers/ind
 import { Button, Row, Rows, Section } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { catchUp, type ProfileView, signOut } from "../profile-store.ts";
-import { profileWords } from "../words.ts";
+import { openedWords } from "../words.ts";
 import { BookListSwitch } from "./book-list-switch.tsx";
 import { MyData } from "./my-data.tsx";
 
 /** How it stands, the consent to the list of books, and the ways out. */
 export function SignedIn({ context, view }: PartProps & { readonly view: ProfileView }): ReactNode {
-  const say = useWords(profileWords);
+  const say = useWords(openedWords);
   const isBusy = view.doing !== "nothing";
   return (
     <>

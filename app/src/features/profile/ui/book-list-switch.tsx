@@ -6,11 +6,11 @@ import { Section, Segments } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { keepAnswer, readsAlong } from "../book-list.ts";
 import { catchUp, useProfile } from "../profile-store.ts";
-import { profileWords } from "../words.ts";
+import { openedWords } from "../words.ts";
 
 /** Asks with the whole text of the consent in sight. What it says is done at once. */
 export function BookListSwitch({ context }: PartProps): ReactNode {
-  const say = useWords(profileWords);
+  const say = useWords(openedWords);
   const { doing } = useProfile();
   const [isKept, setIsKept] = useState<boolean>();
   const [failure, setFailure] = useState<Failure>();

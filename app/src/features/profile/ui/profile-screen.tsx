@@ -2,8 +2,9 @@
 import { type ReactNode, useEffect } from "react";
 import { FailureNote, type PartProps, Screen, startAnew } from "../../../shell/layers/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
-import { goOnAfterGoogle, lookUp, useProfile } from "../profile-store.ts";
-import { profileWords } from "../words.ts";
+import { goOnAfterGoogle, lookUp, type ProfileView, useProfile } from "../profile-store.ts";
+import { useOpenedWords } from "../use-opened-words.ts";
+import { openedWords, profileWords } from "../words.ts";
 import { SignInForm } from "./sign-in-form.tsx";
 import { SignedIn } from "./signed-in.tsx";
 import "./profile.css";
@@ -20,15 +21,27 @@ export function ProfileScreen({ context }: PartProps): ReactNode {
   useEffect(() => (hasNews ? startAnew : undefined), [hasNews]);
   return (
     <Screen title={say("title")}>
-      <div className="profile-page">
-        <p role="status" className="profile-status">
-          {view.doing === "signingIn" && say("signingIn")}
-          {view.isDeleted && say("deleted")}
-        </p>
-        {view.isSignedIn === true && <SignedIn context={context} view={view} />}
-        {view.failure && <FailureNote failure={view.failure} />}
-        {view.isSignedIn === false && view.doing === "nothing" && <SignInForm context={context} />}
-      </div>
+      <OpenedProfile context={context} view={view} />
     </Screen>
+  );
+}
+
+function OpenedProfile(props: PartProps & { readonly view: ProfileView }): ReactNode {
+  return useOpenedWords() && <State {...props} />;
+}
+
+/** What there is to do depends on whether the reader is signed in. */
+function State({ context, view }: PartProps & { readonly view: ProfileView }): ReactNode {
+  const say = useWords(openedWords);
+  return (
+    <div className="profile-page">
+      <p role="status" className="profile-status">
+        {view.doing === "signingIn" && say("signingIn")}
+        {view.isDeleted && say("deleted")}
+      </p>
+      {view.isSignedIn === true && <SignedIn context={context} view={view} />}
+      {view.failure && <FailureNote failure={view.failure} />}
+      {view.isSignedIn === false && view.doing === "nothing" && <SignInForm context={context} />}
+    </div>
   );
 }

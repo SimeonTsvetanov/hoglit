@@ -2301,3 +2301,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   profile, which is everything else. A profile for children, opened by a parent, is a question of its own (`docs/PROFILE.md`).
 - 2026-12-27 · From 56rem of width the first two covers stand beside the book to continue, all in one grid of five columns (0.41). · On a computer
   the right half of the home screen was empty beside that book, and the owner found it ugly. One grid keeps every edge in line.
+- 2026-12-27 · What the opened profile says has word files of its own, loaded with it (0.41). · With two more lines about the news the first
+  visit weighed its 330 KB as soon as the recipes added their modules. The long texts of the consent and the deletion are for those who open
+  the profile, and who does that has a connection. It is 2.5 KB less for everybody, and the limit stays.

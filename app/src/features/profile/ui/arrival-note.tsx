@@ -2,13 +2,18 @@
 import type { ReactNode } from "react";
 import { openScreen, startAnew } from "../../../shell/layers/index.ts";
 import { NewsNote, Row } from "../../../shell/look/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { useLaterWords, useWords } from "../../../shell/words/index.ts";
 import { forgetNews, useProfile } from "../profile-store.ts";
-import { profileWords } from "../words.ts";
+import { openedWords } from "../words.ts";
+
+/** Without a connection its texts may be missing. Then the shelf says nothing, for there is no news either. */
+export function ArrivalNote(): ReactNode {
+  return useLaterWords(openedWords) === "there" && <Note />;
+}
 
 /** Other failures, such as no connection, need no word here: the next time goes on from there. */
-export function ArrivalNote(): ReactNode {
-  const say = useWords(profileWords);
+function Note(): ReactNode {
+  const say = useWords(openedWords);
   const { arrived, failure } = useProfile();
   const hasEnded = failure?.code === "SIGN_IN_ENDED";
   return (
@@ -20,7 +25,7 @@ export function ArrivalNote(): ReactNode {
 
 /** What has come is told first: the reader signs in again after it. */
 function ProfileRow({ hasArrived }: { readonly hasArrived: boolean }): ReactNode {
-  const say = useWords(profileWords);
+  const say = useWords(openedWords);
   return hasArrived ? (
     <Row icon="hedgehog" text={say("arrived")} note={say("arrived.show")} onClick={startAnew} />
   ) : (

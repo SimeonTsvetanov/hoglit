@@ -5,7 +5,7 @@ import type { PartProps } from "../../../shell/layers/index.ts";
 import { Button, Section, Segments, TextLink } from "../../../shell/look/index.ts";
 import { useLanguage, useWords } from "../../../shell/words/index.ts";
 import { signIn } from "../profile-store.ts";
-import { profileWords } from "../words.ts";
+import { openedWords } from "../words.ts";
 import google from "./google.svg";
 
 /**
@@ -13,7 +13,7 @@ import google from "./google.svg";
  * of the EU has set (docs/PROFILE.md).
  */
 export function SignInForm({ context }: PartProps): ReactNode {
-  const say = useWords(profileWords);
+  const say = useWords(openedWords);
   const [language] = useLanguage();
   const [isOldEnough, setIsOldEnough] = useState<boolean>();
   const [isAsking, setIsAsking] = useState(false);
@@ -63,7 +63,7 @@ export function SignInForm({ context }: PartProps): ReactNode {
 }
 
 function WhatGoes(): ReactNode {
-  const say = useWords(profileWords);
+  const say = useWords(openedWords);
   const [language] = useLanguage();
   return (
     <>

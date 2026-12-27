@@ -6,7 +6,7 @@ import { FailureNote, type PartProps } from "../../../shell/layers/index.ts";
 import { Button } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { readMyData } from "../profile-store.ts";
-import { profileWords } from "../words.ts";
+import { openedWords } from "../words.ts";
 
 type Step =
   | { readonly is: "idle" | "fetching" }
@@ -16,7 +16,7 @@ type Step =
 
 /** One tap has it from the server, a second saves it: a browser lets a file out only right after a tap. */
 export function MyData({ context }: PartProps): ReactNode {
-  const say = useWords(profileWords);
+  const say = useWords(openedWords);
   const [step, setStep] = useState<Step>({ is: "idle" });
   const fetchAll = async (): Promise<void> => {
     setStep({ is: "fetching" });

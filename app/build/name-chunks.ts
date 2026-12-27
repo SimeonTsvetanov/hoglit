@@ -26,7 +26,7 @@ const isOfListener = (id: string): boolean =>
 
 /** What only a reader needs who signs in. */
 const OF_PROFILE =
-  /\/(features\/profile\/((profile-store|book-list)\.ts|ui\/(?!shelf-news|profile-section))|platform\/src\/profile\/open-profile\.ts)/;
+  /\/(features\/profile\/((profile-store|book-list|use-opened-words)\.ts|ui\/(?!shelf-news|profile-section))|platform\/src\/profile\/open-profile\.ts)/;
 
 /** What the ports to Google and to our server load, whichever module asks. */
 const OF_PORTS = /\/platform\/src\/(identity|net)\/(?!(index|module|late|port)\.ts|words\/)/;
