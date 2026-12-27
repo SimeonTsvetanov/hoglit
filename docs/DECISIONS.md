@@ -2293,3 +2293,11 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   as before. What shows a comic or a PDF comes with the first of them, as its engine does. The third limit grew by those 23 KB and by the
   licences of Google's libraries.
   One more language may raise the first limit by 24 KB and not by 20: the recipe "A language" weighed 23 KB with the words of the profile.
+- 2026-12-27 · The menu has a row for the profile, right above Settings, also for somebody who is not signed in (0.41, CF-4). · The owner looked for
+  the way to sign in on the first screen and in the menu and did not find it: it stood only in Settings. The row says "Profile and sign-in", so
+  that it is found by both words. The section in Settings stays.
+- 2026-12-27 · The age is asked as "Are you 16 or older?" with Yes and No, and no longer as a year of birth (0.41). · The owner did not like to
+  write the year. For a trial with invited adults a word of one's own is enough, and less is asked. Whoever says No reads what works without a
+  profile, which is everything else. A profile for children, opened by a parent, is a question of its own (`docs/PROFILE.md`).
+- 2026-12-27 · From 56rem of width the first two covers stand beside the book to continue, all in one grid of five columns (0.41). · On a computer
+  the right half of the home screen was empty beside that book, and the owner found it ugly. One grid keeps every edge in line.

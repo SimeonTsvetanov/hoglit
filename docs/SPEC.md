@@ -497,7 +497,7 @@ From the sources' own "not verified" and prototype sections, each with the mitig
 | A largest size of a recording; Google's crash and freeze limits (CODE §9.3) | PLAN, after the prototype with the 1 GB audiobook |
 | The provider of "Translation" for a selected word: none is named, and P5 allows no running cost per reader | PLAN |
 | The set of short sounds (D12); the wording of every error sentence (CODE §6) | PLAN |
-| Where Pro is shown and bought, and the profile screen: not drawn yet (the menu's eight rows have no Pro row, CF-4) | to draw before wave 6 |
+| Where Pro is shown and bought, and the profile screen: not drawn yet (the menu has no Pro row, CF-4) | to draw before wave 6 |
 | What step 2 of the first run shows before the hedgehog is built: settled for internal builds only (CF-5) | — |
 | Whether the website opens to the public before the Play launch (A5 speaks only of the launch) | Moni |
 | Hoglit for AI agents (MCP): a reader's own assistant makes a gamebook or asks for the statistics. It signs in to our server like the reader does and reaches nothing at Google, so it needs no agent client there (Moni, 2026-12-26) | after the gamebooks of wave 7 |
@@ -561,6 +561,7 @@ documents are corrected.
   Voices, Settings, Help; Reading is hidden with numbers off (W6). The architecture's diagram is corrected. No row
   for Pro is drawn: see §11. **2026-12-24:** a ninth row at the end, About; and with two pages no row leads to the hedgehog, who
   stands on the left one. **2026-12-25:** a row Rewards after Growth.
+  **2026-12-27:** a row "Profile and sign-in" right above Settings.
 - **CF-5 · The hedgehog in the first run before wave 4.** **PROPOSED:** in the builds of waves 1–3, which no
   reader ever receives (the launch is after wave 7, A5), step 2 shows the name field with one still drawing of the
   hedgehog, kept inside `feature.onboarding`; the name is recorded as a fact from wave 1. From wave 4 the living

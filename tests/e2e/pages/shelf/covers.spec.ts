@@ -54,3 +54,26 @@ test("a cover that leaves the page gives its address back, so its picture can go
   expect(atFirst).toBeDefined();
   expect(await openAddresses()).toEqual(await shownAddresses());
 });
+
+test("in the window of a computer the first covers stand beside the book to continue, in line with it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1536, height: 730 });
+  await page.emulateMedia({ reducedMotion: "reduce" }); // or the covers would still be on their way up
+  const shelf = await fillShelf(page, [
+    { id: "read", title: "Magi", place: { progress: 0.4, movedAt: 9 } },
+    { id: "second", title: "Garden", addedAt: 8 },
+    { id: "third", title: "Walden", addedAt: 7 },
+  ]);
+  const boxOf = async (id: string) => {
+    const box = await shelf.locator(`[data-book="${id}"]`).boundingBox();
+    return box ?? { x: 0, y: 0, width: 0, height: 0 };
+  };
+  const [read, second, third] = [await boxOf("read"), await boxOf("second"), await boxOf("third")];
+  expect(Math.abs(second.y - read.y)).toBeLessThan(2);
+  expect(second.x).toBeGreaterThan(read.x + read.width);
+  // The next row begins at the same edge, below both.
+  expect(Math.abs(third.x - read.x)).toBeLessThan(2);
+  expect(third.y).toBeGreaterThan(second.y + second.height);
+  expect(third.y).toBeGreaterThan(read.y + read.height);
+});

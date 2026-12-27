@@ -8,15 +8,17 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-26",
+  day: "2026-12-27",
   news: {
     en: [
-      "Sign in with Google, if you like, and your hedgehog and your reading are on all your devices. The app works just as well without it.",
-      "In your profile: “My data” as a file, a switch for the list of your books, and “Delete my profile”.",
+      "Signing in stands in the menu now: “Profile and sign-in”, just above Settings.",
+      "It no longer asks for your year of birth, only whether you are 16.",
+      "On a computer the first covers stand beside the book that you are reading, and the empty bar at the lower edge is gone.",
     ],
     bg: [
-      "Влез с Google, ако искаш, и таралежът и четенето ти са на всичките ти устройства. Приложението работи също толкова добре и без това.",
-      "В профила: „Моите данни“ във файл, ключ за списъка с книгите ти и „Изтрий профила ми“.",
+      "Входът вече е в менюто: „Профил и вход“, точно над „Настройки“.",
+      "Вече не те питаме за годината на раждане, а само дали имаш 16.",
+      "На компютър първите корици стоят до книгата, която четеш, а празната лента най-долу я няма.",
     ],
   },
 };
@@ -24,6 +26,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.40",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Sign in with Google, if you like, and your hedgehog and your reading are on all your devices. The app works just as well without it.",
+        "In your profile: “My data” as a file, a switch for the list of your books, and “Delete my profile”.",
+      ],
+      bg: [
+        "Влез с Google, ако искаш, и таралежът и четенето ти са на всичките ти устройства. Приложението работи също толкова добре и без това.",
+        "В профила: „Моите данни“ във файл, ключ за списъка с книгите ти и „Изтрий профила ми“.",
+      ],
+    },
+  },
   {
     number: "0.39",
     day: "2026-12-26",

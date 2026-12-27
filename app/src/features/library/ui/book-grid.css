@@ -25,6 +25,28 @@
     }
   }
 
+  /* On a tablet that lies and on a computer the first two covers stand beside the book to continue, and the others below: one grid for
+     all, or half of the window would be empty. */
+  @container page (width >= 56rem) {
+    .library-shelf:has(> .library-continue) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-content: start;
+
+      & > :not(.library-continue, .library-books) {
+        grid-column: 1 / -1;
+      }
+      & > .library-continue {
+        --cover-width: 12rem; /* as high as the covers beside it, with their words */
+        grid-column: span 3;
+        max-inline-size: none;
+      }
+      & > .library-books {
+        display: contents;
+      }
+    }
+  }
+
   .library-book,
   .library-place {
     position: relative;

@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 import { namedAs, readFor, shelfOf } from "./kept-reading.ts";
-import { openDevice, type OtherSide, startOtherSide } from "./signed-in.ts";
+import { APP, openDevice, type OtherSide, startOtherSide } from "./signed-in.ts";
 
 const profile = (page: Page) => page.locator('[data-screen="main.profile"]');
 const READING = [readFor(60, 0), readFor(60, 1), readFor(120, 2), namedAs("Thistle")];
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 async function signIn(page: Page): Promise<void> {
   await openFromMenu(page, "Settings");
   await page.getByRole("button", { name: /^One hedgehog on all your devices/ }).click();
-  await profile(page).getByLabel("Your year of birth").fill("1986");
+  await profile(page).getByRole("button", { name: "Yes" }).click();
   await profile(page).getByRole("button", { name: "Sign in with Google" }).click();
 }
 
@@ -38,21 +38,42 @@ test("a second device has the hedgehog of the first", async ({ page, context }) 
   await expect(shelfOf(second).getByText("Thistle").first()).toBeVisible();
 });
 
-test("whoever is too young, or slips, is told so, and nothing is asked of Google", async ({
+test("whoever is signed in finds no empty note on the shelf while there is no news", async ({
   page,
 }) => {
   await openDevice(page);
-  await openFromMenu(page, "Settings");
-  await page.getByRole("button", { name: /^One hedgehog on all your devices/ }).click();
-  const year = profile(page).getByLabel("Your year of birth");
-  await year.fill("86");
-  await year.press("Enter");
-  await expect(profile(page).getByRole("alert")).toHaveText(/four digits/);
-  await expect(year).toBeFocused();
-  await year.fill(String(new Date().getFullYear() - 12));
-  await year.press("Enter");
-  await expect(profile(page).getByRole("alert")).toHaveText(/16 and older/);
-  await expect(profile(page)).toBeVisible();
+  await signIn(page);
+  await expect(profile(page).getByText(SAME)).toBeVisible();
+  await page.goto(APP);
+  // The place of a note is there as soon as its module is, and three modules have one: the app, the rewards and the profile.
+  await expect(shelfOf(page).locator('.library-news [data-part] > [role="status"]')).toHaveCount(3);
+  await expect(shelfOf(page).locator(".news-note")).toHaveCount(0);
+});
+
+test("the menu leads to signing in, right above Settings", async ({ page }) => {
+  await openDevice(page);
+  await shelfOf(page).getByRole("button", { name: "Menu" }).press("Enter");
+  const rows = page.locator('[data-screen="sheet.menu"] .library-menu-row');
+  await expect(rows.first()).toBeVisible();
+  const texts = await rows.allInnerTexts();
+  expect(texts[texts.indexOf("Settings") - 1]).toBe("Profile and sign-in");
+  await rows.filter({ hasText: "Profile and sign-in" }).press("Enter");
+  await expect(profile(page).getByText("Are you 16 or older?")).toBeVisible();
+});
+
+test("whoever has not answered, or is too young, is told so, and nothing is asked of Google", async ({
+  page,
+}) => {
+  await openDevice(page);
+  await openFromMenu(page, "Profile and sign-in");
+  const google = profile(page).getByRole("button", { name: "Sign in with Google" });
+  await google.click();
+  await expect(profile(page).getByText("Answer the question first.")).toBeVisible();
+  await profile(page).getByRole("button", { name: "No", exact: true }).click();
+  await expect(profile(page).getByText(/work without a profile/)).toBeVisible();
+  await expect(google).toHaveCount(0);
+  await profile(page).getByRole("button", { name: "Yes" }).click();
+  await expect(google).toBeVisible();
 });
 
 test("the list of books goes along only when the reader says so", async ({ page }) => {

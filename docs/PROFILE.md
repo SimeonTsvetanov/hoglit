@@ -10,7 +10,7 @@ extracts, so quote none of them from here. The owner decided to go on without a 
 |---|---|---|
 | Basis | Contract for the profile, explicit consent for the list of books, legitimate interest for security | A contract cannot carry sensitive data (GDPR Art. 9), consent can; nothing is used for statistics of ours |
 | Titles | A switch, off at first. While it is off the server gets a random number for a book, never the title or the fingerprint of the file | The Court reads Art. 9 broadly ([C-21/23](https://dpcuria.eu/case?reference=C-21%2F23)); whoever has the same file could find the title from its fingerprint |
-| Age | 16 for signing in, asked as a year of birth that is not kept; 13 for the app | 16 is the highest limit of any EU country (Art. 8) |
+| Age | 16 for signing in, asked as a yes or no that is not kept; 13 for the app | 16 is the highest limit of any EU country (Art. 8) |
 | Trial | Up to 20 adults whom the owner knows, invited one by one | The household exemption does not cover the test of a public product |
 | Countries | Sign-in opens in the EU and EEA first | The UK wants a representative there; several US states want an age signal from the store |
 | Unused | A profile goes after 730 days, `UNUSED_PROFILE_DAYS` | A period in numbers, not "as long as necessary" |
@@ -19,7 +19,7 @@ extracts, so quote none of them from here. The owner decided to go on without a 
 ## Before the first tester signs in
 
 - [x] The switch for the list of books, and random numbers for books (2026-12-26)
-- [x] The question about the year of birth (2026-12-26)
+- [x] The question about the age (2026-12-26; a yes or no since 2026-12-27)
 - [ ] "My data" and "Delete my profile" in the app, tried by the owner; a page on the web that deletes too
 - [x] "Delete my reading history" reaches the server (2026-12-26)
 - [x] The privacy page in both languages, and short terms: `/terms/`, `/delete-profile/` (2026-12-26)

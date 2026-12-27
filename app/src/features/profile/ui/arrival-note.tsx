@@ -13,20 +13,25 @@ export function ArrivalNote(): ReactNode {
   const hasEnded = failure?.code === "SIGN_IN_ENDED";
   return (
     <NewsNote closeLabel={say("news.close")} onClose={forgetNews}>
-      {arrived > 0 && (
-        <Row icon="hedgehog" text={say("arrived")} note={say("arrived.show")} onClick={startAnew} />
-      )}
-      {arrived === 0 && hasEnded && (
-        <Row
-          icon="hedgehog"
-          text={say("ended")}
-          note={say("ended.note")}
-          onClick={() => {
-            forgetNews();
-            openScreen("main.profile");
-          }}
-        />
-      )}
+      {(arrived > 0 || hasEnded) && <ProfileRow hasArrived={arrived > 0} />}
     </NewsNote>
+  );
+}
+
+/** What has come is told first: the reader signs in again after it. */
+function ProfileRow({ hasArrived }: { readonly hasArrived: boolean }): ReactNode {
+  const say = useWords(profileWords);
+  return hasArrived ? (
+    <Row icon="hedgehog" text={say("arrived")} note={say("arrived.show")} onClick={startAnew} />
+  ) : (
+    <Row
+      icon="hedgehog"
+      text={say("ended")}
+      note={say("ended.note")}
+      onClick={() => {
+        forgetNews();
+        openScreen("main.profile");
+      }}
+    />
   );
 }

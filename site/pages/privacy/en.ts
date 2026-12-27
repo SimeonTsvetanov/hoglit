@@ -170,7 +170,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       heading: "Age",
       paragraphs: [
         "{name} is for readers from {minimumAge}.",
-        "Signing in with Google is for people from 16. We ask for the year of your birth then, and do not keep the answer.",
+        "Signing in with Google is for people from 16. We ask only whether you are 16 then, and do not keep the answer.",
       ],
     },
     owner: {

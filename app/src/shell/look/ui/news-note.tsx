@@ -1,10 +1,10 @@
 // A quiet note on the shelf with something new, and a way to put it away. Its styles are in news-note.css.
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { IconButton } from "./icon-button.tsx";
 
 interface NewsNoteProps {
-  /** One `Row` that leads on, or nothing (`false`) while there is no news. */
-  readonly children: ReactNode;
+  /** One `Row` that leads on, or `false` while there is no news. Two conditions beside each other would be a list, never empty. */
+  readonly children: ReactElement | false | undefined;
   readonly closeLabel: string;
   readonly onClose: () => void;
 }

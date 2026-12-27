@@ -252,3 +252,31 @@ goes to the forge through `/learn`, with his approval.
 - **Expected:** One small step in a message, with its direct link and what will be seen there. The next one only after a screenshot or "done".
 - **Evidence:** The rights of two API tokens, 2026-12-27.
 - **Scope guess:** Every step that the owner does by hand in a service: forge `flow`.
+
+## L-2026-12-27-02 · A new thing needs a way to it that is seen
+- **Said by the owner:** "it gives me nowhere to log in", with the home screen of the live app.
+- **What went wrong:** Signing in could be reached only from a section far down in Settings. The direct address opened in a tab that still ran the version before, which did not know the screen and went home.
+- **Expected:** What a release is about is one tap from the menu or the first screen. A link to a new screen is given together with the way by hand, and with a word about loading twice after an update.
+- **Evidence:** `app/src/features/profile/module.ts` had no `menu`, 2026-12-27.
+- **Scope guess:** general
+
+## L-2026-12-27-03 · Ask a reader for as little as the rule needs
+- **Said by the owner:** writing the year of birth is not liked, a plain "over 16, yes or no" is wanted; and children read books too.
+- **What went wrong:** The strictest form of the question was built without showing the choice between the two.
+- **Expected:** The shortest question that the rule allows, answered with one tap, and a friendly way on for whoever says no.
+- **Evidence:** `app/src/features/profile/ui/sign-in-form.tsx`, 2026-12-27.
+- **Scope guess:** general
+
+## L-2026-12-27-04 · A new domain that asks for a sign-in can be called dangerous
+- **Said by the owner:** "look what screen I get while I log in", with Chrome's red page "Dangerous site" for our own address.
+- **What went wrong:** The address was five days old and unknown to Google's Safe Browsing when it began to offer signing in with Google. Nobody had made it known in Search Console, so there was no warning and no report.
+- **Expected:** Before a release with a sign-in the domain stands in Search Console and its page "Security issues" is looked at, and the sign-in is tried in Chrome with its protection on.
+- **Evidence:** screenshot of 2026-12-27, 12:41; the reason itself is not known yet.
+- **Scope guess:** general: every app of the forge that gets a sign-in
+
+## L-2026-12-27-05 · Look at every screen in the window of a computer too, before a release
+- **Said by the owner:** on a computer everything looks ugly, nothing is centred alike, and there is an empty field at the lower edge.
+- **What went wrong:** The pictures that were looked at were of phones and tablets. A note with two conditions inside was drawn while neither held, and no test looked for a note that should not be there.
+- **Expected:** The tour of all screens is made at 1536 × 730 as well, and what stands on a screen only at times has a test for its absence.
+- **Evidence:** screenshot of 2026-12-27, 12:44; `app/src/shell/look/ui/news-note.tsx`, `app/src/features/library/ui/book-grid.css`.
+- **Scope guess:** general

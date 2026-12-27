@@ -91,6 +91,11 @@
     min-block-size: var(--size-target);
     padding-inline-end: calc(var(--hero-width) + var(--hero-edge) + var(--space-2));
 
+    /* As high as the boat stands above the water, or few words would leave the tip of the hat outside the window. */
+    @container page (width >= 600px) {
+      min-block-size: calc(var(--hero-width) * 400 / 434 - 1.9rem);
+    }
+
     & > .companion-hero-picture {
       inset-block-end: -1.9rem;
       inset-inline-end: var(--hero-edge);
