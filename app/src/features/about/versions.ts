@@ -13,10 +13,12 @@ const CURRENT: Version = {
     en: [
       "On Android a book that you add from the phone stays where it is: the app reads it there and makes no second copy. A book from a cloud is still fetched and kept inside the app.",
       "The X while a book is being added stops it at once.",
+      "The menu has no row “Home” any more: its X, Back or a pull down lead there.",
     ],
     bg: [
       "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
       "Хиксът, докато се добавя книга, я спира веднага.",
+      "В менюто вече няма ред „Начало“: дотам водят хиксът, „Назад“ или дръпване надолу.",
     ],
   },
 };

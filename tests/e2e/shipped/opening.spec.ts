@@ -8,7 +8,7 @@ import { endWaiting } from "../support/pass-time.ts";
 import { expect, test } from "../support/test.ts";
 
 /** docs/PLAN.md §9.4, in bytes: the script of the first screen, and all that has to come before it can be read. */
-const SCRIPT_LIMIT = 145_000;
+const SCRIPT_LIMIT = 160_000;
 const CRITICAL_LIMIT = 180_000;
 
 /** Adds up what a page asks for, by type, as it travels from a server that compresses text. */

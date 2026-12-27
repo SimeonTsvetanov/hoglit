@@ -2355,3 +2355,8 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-27 · The part of the profile is kept on every device as soon as the app stands, and the parts that everybody gets behind the
   first screen may weigh 180 KB instead of 170. · Since 0.46 the first screen offers the profile, so a first run without a connection
   asked for a part that was not on the device and wrote an error. The part weighs 7.6 KB; the first visit itself stays as light as it was.
+- 2026-12-27 · The script of the first screen may weigh 160 KB instead of 145; the whole critical path stays at 180. · Since 0.46 the
+  first screen signs in with Google, and the part of the profile comes with it: 157 KB, found by the check of the shipped app, which runs
+  beside a release on the short way. To get back under 145, the first screen would take only the button and the store, not the screen of
+  the profile; left for the full checks before the app is opened.
+- 2026-12-27 · The menu has no row for the shelf. · Asked for by Moni: the menu only opens over the shelf, so the row did what its X does.

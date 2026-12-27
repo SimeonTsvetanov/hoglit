@@ -88,9 +88,9 @@ test("the menu has a row for each screen of the build, in its order, and none fo
   // The rows of the hedgehog and of the numbers are left out here: their modules may go, and have specs of their own.
   const rows = menu.getByRole("button", { name: /^(Home|Settings|Help|About Hoglit)$/ });
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Home", "Settings", "Help", "About Hoglit"]);
-  // The row of the screen that lies below only puts the menu away, and Back then leads out of nothing else.
-  await rows.first().press("Enter");
+  // The shelf lies below the menu and has no row: the X, Back and a pull down lead there.
+  await expect(rows).toHaveText(["Settings", "Help", "About Hoglit"]);
+  await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(title(page)).toHaveText("Home");
   await openFromMenu(page, "Help");
@@ -101,7 +101,7 @@ test("the menu has a row for each screen of the build, in its order, and none fo
 
   await page.goto("/prepared-app/?without=feature.settings#main.shelf");
   await page.getByRole("button", { name: "Menu" }).press("Enter");
-  await expect(rows).toHaveText(["Home", "Help", "About Hoglit"]);
+  await expect(rows).toHaveText(["Help", "About Hoglit"]);
 });
 
 // On the test page `app`, the only one that can use the release switch: here a module can only be missing from the

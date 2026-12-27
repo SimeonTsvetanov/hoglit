@@ -60,14 +60,17 @@ export function MenuSheet({ context }: PartProps): ReactNode {
       <nav className="library-menu" aria-label={say("shelf.menu")}>
         {rows.map(({ opens, place, text }) => (
           <Fragment key={opens}>
-            <MenuRow
-              icon={ICON_OF[place]}
-              text={text}
-              leadsOn
-              onPress={() => {
-                openScreen(opens);
-              }}
-            />
+            {/* The menu lies over the shelf, so a row that leads there would only put the menu away, as its X does. */}
+            {place !== "shelf" && (
+              <MenuRow
+                icon={ICON_OF[place]}
+                text={text}
+                leadsOn
+                onPress={() => {
+                  openScreen(opens);
+                }}
+              />
+            )}
             {place === "shelf" && canImport && (
               <MenuRow
                 icon="add"

@@ -136,7 +136,7 @@ for (const language of APP_LANGUAGES) {
 test("the link follows a language that is chosen in the first run", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Български" }).click();
-  await page.getByRole("link", { name: WORDS.bg.link }).click();
+  await page.getByRole("link", { name: WORDS.bg.first }).click();
   await expect(page).toHaveURL(privacyPath("bg"));
 });
 

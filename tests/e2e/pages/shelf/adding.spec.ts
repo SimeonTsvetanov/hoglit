@@ -95,7 +95,7 @@ test("only what is no new book gets an answer of its own, the refused file first
   await expect(shelf.getByRole("button", { name: "Add book" })).toBeFocused();
 });
 
-test("Add book in the menu stands right below the shelf and brings the book onto it", async ({
+test("Add book in the menu brings the book onto the shelf, and no row leads to the shelf below", async ({
   page,
 }, testInfo) => {
   const shelf = await openShelf(page);
@@ -104,7 +104,8 @@ test("Add book in the menu stands right below the shelf and brings the book onto
   const rows = menu.locator(".library-menu-row");
   await expect(rows.first()).toBeVisible();
   const texts = await rows.allInnerTexts();
-  expect(texts[texts.indexOf("Home") + 1]).toBe("Add book");
+  expect(texts).toContain("Add book");
+  expect(texts).not.toContain("Home");
 
   const opened = page.waitForEvent("filechooser");
   await menu.getByRole("button", { name: "Add book" }).press("Enter");
