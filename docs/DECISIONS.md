@@ -2416,3 +2416,9 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   by hand, and no note in the app says so. · Moni: "като имаме андроидовата версия качена в стора, да си се апдейтва самичко и винаги
   на време. Не да оставяме човека да го апдейтва. Ако няма такъв вариант или може да се изключва това, тогава вече ще трябва да го
   добавим това съобщение."
+- 2026-12-28 · The Android app asks for the display mode with the most pictures a second at the size the screen has
+  (`preferredDisplayModeId`, in `MainActivity`). The pages and their movement are the same files as on the web, and the build is a
+  release build, so the only known difference is the screen: phones of Xiaomi and OnePlus give an app that does not ask 60 Hz and
+  their browser 120. Not measured on a phone: no device is attached here. If it still moves less smoothly, the next thing to look at
+  is the blur behind sheets, which the web view of an app draws inside the window of the app. · Moni, on the Poco: "откакто ползвам
+  повече андроидовото приложение, отколкото web версията, сякаш самите анимации са малко по-накъсващи".

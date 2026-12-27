@@ -319,3 +319,6 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-28-03** · a note that lies over the content leaves by itself · "Removed" with "Undo" lay over the first lines of the
   page until the reader did something else; a tap in the middle of the page did not take it away. → What lies over the thing that the
   reader came for stays a few seconds (six here) and leaves with a tap beside it. A line that stands in a list, and hides nothing, may stay.
+- **L-2026-12-28-04** · the same pages can move worse in the Android app than in the browser · Moni saw more stutter in the app
+  than in the web app on the Poco. Nothing in the pages differs; an app that does not ask gets 60 Hz on some phones. → An Android
+  shell asks for the fastest display mode from its first version, and movement is compared on a real phone in both, app and browser.

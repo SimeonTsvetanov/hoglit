@@ -49,6 +49,7 @@ class MainActivity : BridgeActivity() {
         // Or Android lays a veil under its three buttons, in the colour with which the app began and not in that of the page.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         letBackLeaveTheScreen()
+        askForFastestScreen()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -74,6 +75,22 @@ class MainActivity : BridgeActivity() {
         JSONObject()
             .put("initialViewportFitValueHint", "cover")
             .put("style", KeptLook.last(this)?.behindSigns ?: "DEFAULT")
+
+    /**
+     * Asks for the most pictures a second that the screen can show at the size it has now. Some phones and tablets give an app
+     * that does not ask 60 and keep 90 or 120 for apps they know, their browser among them: the same pages then move less
+     * smoothly here than there. The phone still decides, and gives fewer when it saves its battery.
+     */
+    private fun askForFastestScreen() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val screen = display ?: return
+        val now = screen.mode
+        val fastest = screen.supportedModes
+            .filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        if (fastest.refreshRate <= now.refreshRate) return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = fastest.modeId }
+    }
 
     /**
      * The Back of the phone goes the way of the pages, which know what lies over what. On the first screen the app goes to the

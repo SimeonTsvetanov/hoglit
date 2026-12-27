@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "“Removed” no longer stays over your page: it leaves after six seconds, or at once when you tap the page.",
+      "The Android app asks the phone for its smoothest screen, 120 pictures a second where it has them, as the browser gets.",
     ],
     bg: [
-      "„Махнато“ вече не стои над страницата: изчезва след шест секунди или веднага щом докоснеш страницата.",
+      "Android приложението иска от телефона най-плавния му екран, 120 кадъра в секунда, където го има, както го получава браузърът.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.52",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "“Removed” no longer stays over your page: it leaves after six seconds, or at once when you tap the page.",
+      ],
+      bg: [
+        "„Махнато“ вече не стои над страницата: изчезва след шест секунди или веднага щом докоснеш страницата.",
+      ],
+    },
+  },
   {
     number: "0.51",
     day: "2026-12-28",
