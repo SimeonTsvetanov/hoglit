@@ -244,3 +244,11 @@ goes to the forge through `/learn`, with his approval.
 - Expected: a wish about the opening is about everything from the tap on the icon to the first screen, also what the system draws. Such a change is judged on a film of a cold start on a phone or an emulator
 - Evidence: `app/index.html`; `app/src/shell/motion/start-scene.ts`; `android/app/src/main/res/values-v31/start.xml`
 - Scope guess: general
+
+## L-2026-12-27-01 · Guide through a dashboard one step at a time
+
+- **Said by the owner:** "step by step, you began to hurry again and I cannot follow, there are many things there."
+- **What went wrong:** One message held two tasks in two places of Cloudflare, nine steps in all. The one before it led to the wrong list.
+- **Expected:** One small step in a message, with its direct link and what will be seen there. The next one only after a screenshot or "done".
+- **Evidence:** The rights of two API tokens, 2026-12-27.
+- **Scope guess:** Every step that the owner does by hand in a service: forge `flow`.
