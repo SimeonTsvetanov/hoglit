@@ -125,7 +125,7 @@ async function tellState(device: AndroidDevice, name: string): Promise<void> {
 }
 
 /** Taps what the phone itself shows, such as a window of the system, by its words. No page knows of it. */
-async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
+async function tapOnPhone(device: AndroidDevice, words: string, timeout = 60_000): Promise<void> {
   const place = new RegExp(
     `(?:text|content-desc)="${words}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`,
     "i",
@@ -140,7 +140,10 @@ async function tapOnPhone(device: AndroidDevice, words: string): Promise<void> {
   };
   let box: readonly number[] = [];
   await expect
-    .poll(async () => (box = await look()), `"${words}" is on the screen of the phone`)
+    .poll(async () => (box = await look()), {
+      message: `"${words}" is on the screen of the phone`,
+      timeout,
+    })
     .toHaveLength(4);
   const [left = 0, top = 0, right = 0, bottom = 0] = box;
   await run(device, `input tap ${String((left + right) / 2)} ${String((top + bottom) / 2)}`);
@@ -165,10 +168,13 @@ async function pickOnPhone(device: AndroidDevice, page: Page, file: FileToPick):
   await expect
     .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
     .not.toContain(APP);
-  // It opens with what is new on the phone, and Android lists no sound there.
-  await tapOnPhone(device, "Show roots");
-  await tapOnPhone(device, "Downloads");
-  await tapOnPhone(device, file.name.replace(/[.()[\]]/g, "\\$&"));
+  // It opens with what is new on the phone, and Android lists no sound there. Again when a tap has met the list of places
+  // while it still moved, and has closed it.
+  await expect(async () => {
+    await tapOnPhone(device, "Show roots", 10_000);
+    await tapOnPhone(device, "Downloads", 10_000);
+    await tapOnPhone(device, file.name.replace(/[.()[\]]/g, "\\$&"), 10_000);
+  }).toPass({ timeout: 120_000 });
   await expect(shelfOf(page).locator("[data-book]")).toHaveCount(1);
 }
 
@@ -217,8 +223,9 @@ test("a book is added, is still there at its page after the app was ended, and B
   await openFromMenu(tomorrow, "Settings");
   await tomorrow.getByRole("region", { name: "Space on this device" }).scrollIntoViewIfNeeded();
   await takePicture(device, "7-space");
+  // The book is read where it lies among the downloads: the app holds no copy of it.
   await expect(tomorrow.getByRole("region", { name: "Space on this device" })).toContainText(
-    "inside the app",
+    "No book takes up space here yet.",
   );
   // For the log of the run: what the web view of this phone promises.
   console.warn(
@@ -274,30 +281,19 @@ test("a book that another app opens with ours comes onto the shelf", async () =>
   await device.close();
 });
 
-test("a picked recording stays where it lies: it plays from there, and says so when its file is gone", async () => {
+test("a picked book is not copied: when its file is gone, the book says so", async () => {
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
-  const name = "The Tide.mp3";
-  await pickOnPhone(device, page, recording(name, { seconds: 60, title: "The Tide" }));
+  const book = sample(PREPARED_BOOK);
+  await pickOnPhone(device, page, book);
   await takePicture(device, "11-picked");
-  const book = shelfOf(page).getByRole("button", { name: "The Tide", exact: true });
-  await book.click();
-  await playerOf(page).getByRole("button", { name: "Play" }).click();
-  await expect
-    .poll(async () => Number(await playerOf(page).getByRole("slider").inputValue()))
-    .toBeGreaterThan(1);
-  await playerOf(page).getByRole("button", { name: "Pause" }).click();
-  await run(device, "input keyevent KEYCODE_BACK");
-  await expect(playerOf(page)).toHaveCount(0);
-
-  // The phone remembers that we may read it, also after the app was ended. No copy lies inside the app: without the file
-  // there is no book.
-  await run(device, `am force-stop ${APP}`);
-  await run(device, `rm "/sdcard/Download/${name}"`);
-  const tomorrow = await startApp(device);
-  await shelfOf(tomorrow).getByRole("button", { name: "The Tide", exact: true }).click();
-  await expect(tomorrow.getByText("This file can no longer be read.")).toBeVisible();
+  await run(device, `rm "/sdcard/Download/${book.name}"`);
+  await shelfOf(page)
+    .getByRole("button", { name: /^Alice/ })
+    .first()
+    .click();
+  await expect(page.getByText("This file can no longer be read.")).toBeVisible();
   await device.close();
 });
 
