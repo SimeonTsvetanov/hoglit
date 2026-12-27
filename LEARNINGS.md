@@ -287,3 +287,7 @@ goes to the forge through `/learn`, with his approval.
 - **Expected:** Groups are made by distance, not by boxes; one axis, one large thing, edges in line. The look that is approved stays. A change of the look is shown as a picture and released only after the owner's yes, also when other changes are approved in advance.
 - **Evidence:** screenshots of 2026-12-27.
 - **Scope guess:** general: forge-standards `design`, forge `flow`
+- **L-2026-12-27-07** · messages to the owner · Reports of background work and a half-finished step in a dashboard came in one message, long and full of
+  names. "I have no time to read this, and I understand nothing." → One short message: what is ready, then at most one thing to do, with the window
+  named by where it is. Nothing about checks, versions under way or repairs that need no answer. A step that can wait is not asked for.
+- **L-2026-12-27-08** · speed · "One change takes 24 hours." → Each check runs once and side by side, and starts while the owner looks at the pictures.
