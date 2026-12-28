@@ -333,3 +333,6 @@ goes to the forge through `/learn`, with his approval.
   because the wall is seen from the side. → What everybody knows as round is drawn round on the page; judge a shape in the finished picture.
 - **L-2026-12-28-08** · a closed room is closed, and a ship has its emblem · The sky was seen over the walls of the cabins, and the flag was
   small and plain. → Nothing of the outside is seen in a room but through its window; a world gets one large sign of its own.
+- **L-2026-12-28-09** · what hangs on a wall follows the wall · To make the portholes round, they were drawn as true circles on a wall that is
+  seen from the side, so they looked as if seen from the front, beside everything else on that wall. → "Round" means round in its own plane: the
+  ring is slanted as its wall, its thickness is seen, and only what is outside stays level. Compare a thing with the lines beside it before showing it.

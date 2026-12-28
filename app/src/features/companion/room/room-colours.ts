@@ -31,6 +31,10 @@ export const ROOM_COLOURS = {
   shade: "#3A142850",
   /** The shadow under a small cover. */
   shadow: "#B9834F",
+  /** A porthole: the side of its ring, the way through the wall, and the edge around the glass. */
+  rimSide: "#7A3D24",
+  rimDeep: "#A65A32",
+  rimEdge: "#5E2C18",
   /** The lighthouse: its white floors, their side in the shade, the red one's, the rock, the sea around it and the roof. */
   tower: "#FFF9EC",
   towerShade: "#E4CBB4",

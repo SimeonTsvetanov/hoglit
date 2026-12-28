@@ -1,0 +1,36 @@
+/* The layers of a porthole (drawings/round-window.tsx) in the units of the right wall. That wall is seen from the side: what stands out of
+   it by one is moved by one to the left and down, and what lies in it to the right and up. When the wall turns to the reader, all of it
+   lies behind each other, and the turn of the wall takes as long. */
+@layer components {
+  .porthole-side,
+  .porthole-face,
+  .porthole-glass,
+  .porthole-view {
+    transform-origin: 0 0;
+    transition: transform calc(1.3 * var(--look-time-sheet)) var(--look-ease-sheet);
+
+    [data-near="true"] & {
+      transform: none;
+    }
+  }
+
+  .porthole-side {
+    /* How far it is from the wall to the face, from 0 to 1. Each ring sets its own. */
+    --room-step: 0;
+
+    transform: translate(calc(-5px * var(--room-step)), calc(5px * var(--room-step)));
+  }
+
+  .porthole-face {
+    transform: translate(-5px, 5px);
+  }
+
+  .porthole-glass {
+    transform: translate(8px, -8px);
+  }
+
+  /* The opposite of the wall itself (room.css). */
+  .porthole-view {
+    transform: scale(1.1547, 1) skewY(-30deg);
+  }
+}
