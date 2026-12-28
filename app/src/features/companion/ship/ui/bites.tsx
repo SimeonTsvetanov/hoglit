@@ -14,7 +14,7 @@ export function Bites({ count, onPull }: BitesProps): ReactNode {
   const say = useWords(shipWords);
   if (count === 0) return null;
   return (
-    <button type="button" className="ship-bites" onClick={onPull}>
+    <button type="button" className="ship-bites" data-scenery onClick={onPull}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 1.5v7" />
         <circle cx="12" cy="13" r="4.5" />

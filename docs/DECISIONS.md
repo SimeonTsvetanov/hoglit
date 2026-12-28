@@ -2434,6 +2434,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-28 · No sentence speaks of lack: "hungry for a story" is now "fishing, and waiting for the next one". The stored mood keeps its
   name. The whole ship is free; Pro sells tools for reading. Nothing about the ship is measured or sent.
 - 2026-12-28 · The ship is one drawing in cross-section, and a tap flies into the cabin; both are SVG that the phone scales, so one
-  drawing serves every screen. `LATER_PARTS_LIMIT` goes from 2,360,000 to 2,480,000 bytes for it: the ship, its 84 pieces and its
-  words weigh 170 KB, and come only when a reader goes aboard. The first visit stays below its 330 KB.
+  drawing serves every screen. `LATER_PARTS_LIMIT` goes from 2,360,000 to 2,580,000 bytes for it (the Android app has 100 KB more than
+  the web, the licences of Google's libraries among them): the ship, its 84 pieces and its words weigh 170 KB, and come only when a
+  reader goes aboard. The first visit stays below its 330 KB: the answers of Help, 6 KB, now come behind the first screen, so
+  `FOR_EVERYBODY_LIMIT` goes from 185,000 to 192,000. Both the web and the Android build are weighed before a release.
+- 2026-12-28 · The sea around the ship moves for at most a minute after it appears, and then lies still, so that a ship left open costs no
+  battery. Such scenery is marked with `data-scenery`; the check "rest" lets it end, and finds what goes on for longer.
 - 2026-12-28 · To do before the store: a switch in Settings that hides the companion, and a lawyer's look at it (decision 17 of the 21).

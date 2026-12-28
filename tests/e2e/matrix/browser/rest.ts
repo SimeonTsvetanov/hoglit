@@ -9,8 +9,15 @@ const WATCHED_FOR = 200;
 /** Two things that the browser moves are none of ours: the line that blinks in a field, a scroll bar that fades out. */
 const NOT_OURS = "* { caret-color: transparent !important; scrollbar-width: none !important }";
 
+/**
+ * How long scenery may move after it appears, in milliseconds. The sea around the ship is alive while a reader looks at it for the
+ * first time, and then lies still (docs/DECISIONS.md, 2026-12-28).
+ */
+const SCENERY_ENDS_WITHIN = 60_000;
+
 /** Finds a loop that asks for frames, every animation that still runs, and any other change of the whole window. */
 export async function findMovement(): Promise<readonly string[]> {
+  endScenery();
   const { frames, hasChanged } = await watch();
   const loop =
     `Something asks for ${String(frames)} frames in ${String(WATCHED_FOR)} ms at rest. ` +
@@ -21,6 +28,18 @@ export async function findMovement(): Promise<readonly string[]> {
     `The window changes while nobody does anything. ` +
       `Look for a timer that moves or writes something, or an <animate> in a drawing, and let it end.`,
   ];
+}
+
+/** Goes to the end of what an element marked with `data-scenery` moves. What never ends, or later than allowed, goes on and is found. */
+function endScenery(): void {
+  for (const animation of listRunning()) {
+    const { effect } = animation;
+    const isScenery =
+      effect instanceof KeyframeEffect && effect.target?.closest("[data-scenery]") != null;
+    if (isScenery && Number(effect.getComputedTiming().endTime) <= SCENERY_ENDS_WITHIN) {
+      animation.finish();
+    }
+  }
 }
 
 /** What went on in the window for a moment. */

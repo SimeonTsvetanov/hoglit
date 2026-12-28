@@ -162,6 +162,7 @@ export const PROOFS: readonly Proof[] = [
   { check: "targets", screen: "small-stop", says: "span “x” is 23x23 px and needs 24x24." },
   { check: "rest", screen: "endless-animation", says: "An animation of div.endless still runs." },
   { check: "rest", screen: "frame-loop", says: "Something asks for" },
+  { check: "rest", screen: "endless-scenery", says: "An animation of div.endless still runs." },
   { check: "rest", screen: "long-animation", says: "An animation of div.long still runs." },
   {
     check: "rest",

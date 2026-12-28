@@ -49,6 +49,7 @@ export function ShipView(props: ShipViewProps): ReactNode {
         "--room-ink": ROOM_COLOURS.ink,
       })}
       className="ship-camera"
+      data-scenery
       data-telling={telling}
     >
       <Sea water={WATER_AT[stage]} light={light} isBehind />

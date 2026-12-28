@@ -177,6 +177,15 @@
     font: 700 clamp(13px, calc(12px / var(--room-seen)), 19px) / 1.2 var(--look-font);
     white-space: nowrap;
   }
+  /* Very large letters on a small upright phone: the words need the whole page, and they say the name themselves. */
+  @container page (height < 28rem) and (aspect-ratio <= 1) {
+    .room:has(.ship-card) .room-name {
+      z-index: 0; /* below the words, and still there for a screen reader */
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
   /* While something is told, only the ship speaks. */
   .ship-camera:not([data-telling="ship"]) > button {
     visibility: hidden;

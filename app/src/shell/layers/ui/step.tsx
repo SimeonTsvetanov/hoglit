@@ -50,7 +50,11 @@ export function Step(props: StepProps): ReactNode {
       progressEnd={corner}
     >
       {lead !== undefined && <p className="screen-lead">{lead}</p>}
-      {picture !== undefined && <div className="screen-picture">{picture}</div>}
+      {picture !== undefined && (
+        <div className="screen-picture" data-scenery>
+          {picture}
+        </div>
+      )}
       <Water>
         {children}
         <div className="screen-ways">

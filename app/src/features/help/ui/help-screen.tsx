@@ -3,8 +3,8 @@ import { privacyPath } from "@app/core/contracts";
 import type { ReactNode } from "react";
 import { openScreen, Screen, useInstallWay } from "../../../shell/layers/index.ts";
 import { Icon, Row, Rows, Section } from "../../../shell/look/index.ts";
-import { useLanguage, useWords } from "../../../shell/words/index.ts";
-import { helpWords } from "../words.ts";
+import { useLanguage, useLaterWords, useWords } from "../../../shell/words/index.ts";
+import { answerWords, helpWords } from "../words.ts";
 import "./help-screen.css";
 
 /** The questions, the first ones first. An answer says only what the app does today: it changes with the app. */
@@ -34,9 +34,20 @@ const IN_A_BROWSER = [
 /** The same for the app out of a store. */
 const IN_AN_APP = [{ question: "help.keep.title", answer: "help.keep.inApp" }] as const;
 
-/** Shows the questions. A press on one opens its answer below it, and more than one can be open. */
+/**
+ * Shows the questions once their texts are there. A press on one opens its answer below it, and more than one can be open.
+ *
+ * @throws When the texts do not load. The shell then says that this screen cannot be shown, as it does for one without its code.
+ */
 export function HelpScreen(): ReactNode {
+  const texts = useLaterWords(answerWords);
+  if (texts === "missing") throw new Error("The answers of feature.help did not load.");
+  return texts === "there" && <Answers />;
+}
+
+function Answers(): ReactNode {
   const say = useWords(helpWords);
+  const sayAnswer = useWords(answerWords);
   const [language] = useLanguage();
   const topics = [...TOPICS, ...(useInstallWay() === "none" ? IN_AN_APP : IN_A_BROWSER)];
   return (
@@ -46,10 +57,10 @@ export function HelpScreen(): ReactNode {
           {topics.map(({ question, answer }) => (
             <details key={question} className="help-topic">
               <summary>
-                <span>{say(question)}</span>
+                <span>{sayAnswer(question)}</span>
                 <Icon name="onward" />
               </summary>
-              <p>{say(answer)}</p>
+              <p>{sayAnswer(answer)}</p>
             </details>
           ))}
         </div>

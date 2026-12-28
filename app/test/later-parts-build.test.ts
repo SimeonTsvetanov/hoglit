@@ -39,11 +39,11 @@ describe("the build", () => {
     // Each of the two is below the limit.
     const files = {
       ...FILES,
-      [LATIN]: makeHeavy(18_900),
-      "public/terms/index.html": makeHeavy(18_800),
+      [LATIN]: makeHeavy(19_700),
+      "public/terms/index.html": makeHeavy(19_600),
     };
     await expect(buildWorker(files, PARTS)).rejects.toThrow(
-      /first used weigh 2\d\d\d\.\d KB, more than 2480\.0 KB\. The heaviest: \/fonts\/latin\.woff2 1\d\d\d\.\d KB, .*leave one out/,
+      /first used weigh 2\d\d\d\.\d KB, more than 2580\.0 KB\. The heaviest: \/fonts\/latin\.woff2 1\d\d\d\.\d KB, .*leave one out/,
     );
   });
 

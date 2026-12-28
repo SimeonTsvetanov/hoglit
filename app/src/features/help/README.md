@@ -25,7 +25,7 @@ None: the way to the privacy page and the deletion have to be there for every re
 every language, and runs `pnpm public:write`. `docs/STACK.md`, "The privacy page", says what a check finds and what it
 cannot.
 **The deletion takes something more, or leaves it.** Say so in `deletion.goes` or `deletion.stays`, and on the privacy page.
-**An answer** is a line in `TOPICS` (`ui/help-screen.tsx`) and its two texts. It says only what the app does today, so whoever changes
+**An answer** is a line in `TOPICS` (`ui/help-screen.tsx`) and its two texts in `help-words/`. It says only what the app does today, so whoever changes
 the app changes the answer. **What the letter says:** `write-report.ts` and `ui/report-screen.tsx`, never a book.
 
 ## How to remove it
