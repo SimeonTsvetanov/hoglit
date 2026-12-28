@@ -19,7 +19,8 @@ import { LeftWall, RightWall } from "./walls.tsx";
 
 const ROOM = "0 0 390 844";
 
-interface PetButtonProps {
+/** How a screen reader calls it, and what a tap does. */
+export interface PetButtonProps {
   readonly label: string;
   readonly onPet: () => void;
 }
@@ -81,6 +82,11 @@ export function Scene({
       <LeftWall {...wall} />
       <RightWall {...wall} />
       <div className="room-rest">
+        <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
+          <Shade darkness={darkness}>
+            <Picture of="aside" />
+          </Shade>
+        </svg>
         <BehindHedgehog {...floor} />
         <HedgehogOnRug facts={facts} pets={pet.count} />
         <BeforeHedgehog {...floor} />
@@ -99,7 +105,8 @@ export function Scene({
   );
 }
 
-function PetButton({ label, onPet }: PetButtonProps): ReactNode {
+/** The button over the hedgehog. */
+export function PetButton({ label, onPet }: PetButtonProps): ReactNode {
   return (
     <button
       type="button"

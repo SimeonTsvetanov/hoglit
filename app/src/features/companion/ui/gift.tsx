@@ -1,7 +1,7 @@
 // A thing that a level has given: in the room, on the tray and on the trail. All of them are parts of one file.
 import type { Age, GiftCode, Mood } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { GIFT_PICTURES } from "../room/pictures.ts";
+import { drawingOfGift } from "../room/pictures.ts";
 import type { Box } from "../room/places.ts";
 import { ROOM_COLOURS } from "../room/room-colours.ts";
 import { HedgehogFigure } from "./hedgehog.tsx";
@@ -27,6 +27,9 @@ const LIGHT_OF: Readonly<Partial<Record<GiftCode, readonly [x: number, y: number
   "moon-lamp": [24, 22],
   "mushroom-lamp": [24, 24],
   "star-lamp": [24, 19],
+  "harbour-lamp": [24, 18],
+  "light-bulb": [24, 18],
+  "cloud-lamp": [24, 20],
 };
 
 /** Says whether a thing has a light of its own. */
@@ -57,7 +60,7 @@ export function Gift({ of, box, lamps = 0 }: GiftProps): ReactNode {
           <circle r={25 * scale} />
         </g>
       )}
-      <use href={`${GIFT_PICTURES}#${of}`} x={x} y={y} width={width} height={height} />
+      <use href={drawingOfGift(of)} x={x} y={y} width={width} height={height} />
       {portrait && <Portrait of={portrait} box={box} scale={scale} />}
     </>
   );

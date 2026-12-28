@@ -1,6 +1,7 @@
-// Where the reader can put a gift of a level or an earned reward. The names of the places lie on the devices of readers: one is never
+// Where the reader can put a gift, a piece of furniture or an earned reward: the many places of the first cabin, and the twelve that each
+// other cabin has. The names of the places lie on the devices of readers: one is never
 // renamed, and a new one gets a new name. Lengths are those of the drawings, as in places.ts.
-import type { Holding } from "@app/core/companion";
+import { type CabinCode, CABINS, type Holding } from "@app/core/companion";
 import { holdingOfThing, type ThingCode } from "../thing-codes.ts";
 import type { Box, Wall } from "./places.ts";
 
@@ -13,6 +14,8 @@ export interface GiftSpot {
   readonly takes: readonly Holding[];
   /** Where it is while the wall behind it faces the reader. Only for what stands on the bookcase. */
   readonly onTurnedWall?: Box;
+  /** Whether what stands there looks the other way, into the cabin. */
+  readonly isMirrored?: boolean;
 }
 
 const BOARD: readonly Holding[] = ["stands", "hangs"];
@@ -30,6 +33,9 @@ const standing = (x: number, y: number, size: number): Box => ({
 });
 const hanging = (x: number, y: number, size: number): Box => ({ x, y, width: size, height: size });
 
+/** The rug under the hedgehog. */
+const RUG: Box = { x: 89, y: 545, width: 212, height: 122 };
+
 const UPPER_BOARD = 60;
 const LOWER_BOARD = 102;
 const onShelf = (x: number, board: number): GiftSpot => ({
@@ -45,7 +51,7 @@ const onWall = (on: Wall, x: number, y: number, size: number): GiftSpot => ({
   takes: NAIL,
 });
 
-/** Every place by its permanent name, in the order in which a screen reader meets them. */
+/** Every place of the first cabin by its permanent name, in the order in which a screen reader meets them. */
 export const GIFT_PLACES = {
   garland: {
     on: "floor",
@@ -90,22 +96,83 @@ export const GIFT_PLACES = {
   "right-wall-8": onWall("rightWall", 137, 223, 40),
   sill: { on: "rightWall", box: standing(162, 208, 36), takes: BOARD },
   desk: { on: "floor", box: standing(262, 414, 38), takes: BOARD },
+  rug: { on: "floor", box: RUG, takes: ["rug"] },
   floor: { on: "floor", box: standing(202, 688, 42), takes: BOARD },
   "floor-2": { on: "floor", box: standing(245, 690, 42), takes: BOARD },
 } as const satisfies Readonly<Record<string, GiftSpot>>;
 
-/** The permanent name of a place. */
-export type GiftPlace = keyof typeof GIFT_PLACES;
+const large = (x: number, y: number, isMirrored = false): GiftSpot => ({
+  on: "floor",
+  box: { x, y, width: 124, height: 124 },
+  takes: ["floor"],
+  isMirrored,
+});
+const onBoard = (x: number): GiftSpot => ({
+  on: "leftWall",
+  box: hanging(x, 86, 32),
+  takes: BOARD,
+});
 
-// The keys of the table are its names, which the type of `Object.keys` does not say.
-/** The names of all places. */
-export const GIFT_PLACE_NAMES = Object.keys(GIFT_PLACES) as readonly GiftPlace[];
+/** The places of every cabin but the first one, in the order in which a screen reader meets them. */
+export const CABIN_PLACES = {
+  garland: GIFT_PLACES.garland,
+  "shelf-1": onBoard(140),
+  "shelf-2": onBoard(173),
+  "shelf-3": onBoard(206),
+  "left-1": onWall("leftWall", 258, 76, 46),
+  "left-2": onWall("leftWall", 300, 132, 40),
+  "right-1": onWall("rightWall", 10, 88, 46),
+  "right-2": onWall("rightWall", 170, 88, 46),
+  rug: GIFT_PLACES.rug,
+  "floor-1": large(4, 412),
+  "floor-2": large(266, 520, true),
+  "floor-3": large(0, 566),
+} as const satisfies Readonly<Record<string, GiftSpot>>;
+
+/** The name of a place inside a cabin. */
+export type CabinPlace = keyof typeof CABIN_PLACES;
+/** A cabin that has these places: every one but the first. */
+export type FurnishedCabin = Exclude<CabinCode, "home">;
+
+/** The permanent name of a place. That of a later cabin begins with the code of the cabin. */
+export type GiftPlace = keyof typeof GIFT_PLACES | `${FurnishedCabin}:${CabinPlace}`;
+
+// The keys of a table are its names, which the type of `Object.keys` does not say.
+const NAMES_AT_HOME = Object.keys(GIFT_PLACES) as readonly (keyof typeof GIFT_PLACES)[];
+const NAMES_IN_CABIN = Object.keys(CABIN_PLACES) as readonly CabinPlace[];
+
+const PLACES_IN: ReadonlyMap<CabinCode, readonly GiftPlace[]> = new Map(
+  CABINS.map(({ code }) => [
+    code,
+    code === "home" ? NAMES_AT_HOME : NAMES_IN_CABIN.map((name) => `${code}:${name}` as const),
+  ]),
+);
+
+const SPOTS: ReadonlyMap<string, { readonly spot: GiftSpot; readonly cabin: CabinCode }> = new Map(
+  [...PLACES_IN].flatMap(([cabin, places]) =>
+    places.map((place) => {
+      const spot = place in GIFT_PLACES ? GIFT_PLACES[place as keyof typeof GIFT_PLACES] : undefined;
+      return [place, { cabin, spot: spot ?? CABIN_PLACES[nameInCabin(place)] }] as const;
+    }),
+  ),
+);
+
+/** Returns the name of a place without that of its cabin. */
+export function nameInCabin(place: GiftPlace): CabinPlace {
+  return place.slice(place.indexOf(":") + 1) as CabinPlace; // because only this file makes such names
+}
+
+/** Lists the places of a cabin. */
+export const placesIn = (cabin: CabinCode): readonly GiftPlace[] => PLACES_IN.get(cabin) ?? [];
+
+/** Returns the cabin in which a place is. */
+export const cabinOf = (place: GiftPlace): CabinCode => SPOTS.get(place)?.cabin ?? "home";
 
 /** Returns the place itself, in the form that all of them share. */
-export const spotOf = (place: GiftPlace): GiftSpot => GIFT_PLACES[place];
+export const spotOf = (place: GiftPlace): GiftSpot => SPOTS.get(place)?.spot ?? GIFT_PLACES.floor;
 
-/** Tells a name of this table from one that only a newer version of the app knows. */
-export const isGiftPlace = (name: string): name is GiftPlace => Object.hasOwn(GIFT_PLACES, name);
+/** Tells the name of a place from one that only a newer version of the app knows. */
+export const isGiftPlace = (name: string): name is GiftPlace => SPOTS.has(name);
 
 /** Says whether a thing can be at a place. */
 export const fits = (code: ThingCode, place: GiftPlace): boolean =>

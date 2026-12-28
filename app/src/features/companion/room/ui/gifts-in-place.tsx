@@ -44,7 +44,13 @@ export function GiftsInPlace({
   });
   const draw = ({ code, place, box }: InPlace): ReactNode => (
     <g key={code} className="room-put" data-put={code} data-at={place}>
-      <Thing of={code} box={box} lamps={lamps} />
+      {spotOf(place).isMirrored ? (
+        <g transform={`matrix(-1 0 0 1 ${String(2 * box.x + box.width)} 0)`}>
+          <Thing of={code} box={box} lamps={lamps} />
+        </g>
+      ) : (
+        <Thing of={code} box={box} lamps={lamps} />
+      )}
     </g>
   );
   const { lamp = [], plain = [] } = Object.groupBy(gifts, ({ code }) =>
@@ -65,12 +71,16 @@ function boxOf(place: GiftPlace, isTurned: boolean): Box {
 }
 
 /** Draws the garland along the ceiling, with its light when it has one. */
-export function Garland({ placed, light: { lamps } }: GiftsProps): ReactNode {
-  const code = placed.get("garland");
+export function Garland({
+  placed,
+  light: { lamps },
+  place = "garland",
+}: GiftsProps & { readonly place?: GiftPlace }): ReactNode {
+  const code = placed.get(place);
   if (code === undefined || !isGarland(code)) return null;
   const { picture, lit }: GarlandPictures = GARLANDS[code];
   return (
-    <g className="room-put" data-put={code} data-at="garland">
+    <g className="room-put" data-put={code} data-at={place}>
       <Picture of={picture} />
       {lit && (
         <g opacity={lamps}>

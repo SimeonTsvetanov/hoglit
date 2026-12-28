@@ -18,6 +18,7 @@ interface FloorProps extends GiftsProps {
   readonly facts: RoomFacts;
 }
 
+const RUG: readonly GiftPlace[] = ["rug"];
 const BEHIND: readonly GiftPlace[] = ["bookcase-1", "bookcase-3", "bookcase-2", "desk"];
 const BEFORE: readonly GiftPlace[] = ["floor", "floor-2"];
 
@@ -26,6 +27,13 @@ export function BehindHedgehog({ light, facts, placed }: FloorProps): ReactNode 
   const { darkness } = light;
   return (
     <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
+      {placed.has("rug") ? (
+        <GiftsInPlace placed={placed} places={RUG} light={light} />
+      ) : (
+        <Shade darkness={darkness}>
+          <Picture of="rug" />
+        </Shade>
+      )}
       <Shade darkness={darkness}>
         <Picture of="behind" />
         <Picture of={facts.toRead === undefined ? "closedBook" : "openBook"} />

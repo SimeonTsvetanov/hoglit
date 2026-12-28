@@ -13,13 +13,26 @@ interface PanelsProps extends Omit<SpotPanelProps, "place"> {
   readonly near: NearPlace | undefined;
   /** What a thing of the room says. */
   readonly describe: (thing: NearThing) => NearWords;
+  /** What the one thing with a function in a later cabin says. `undefined` in the first one, which has many. */
+  readonly fixture: NearWords | undefined;
+  /** What the panel for arranging holds besides the chest. */
+  readonly whileArranging: ReactNode;
 }
 
 /** Draws the panel of what is near, if anything is. */
-export function Panels({ near, describe, ...rest }: PanelsProps): ReactNode {
+export function Panels({ near, describe, fixture, whileArranging, ...rest }: PanelsProps): ReactNode {
   const { gifts, panel, onBack } = rest;
   if (near === undefined) return null;
-  if (near === "arrange") return <ArrangePanel gifts={gifts} panel={panel} onBack={onBack} />;
+  if (near === "arrange") {
+    return (
+      <ArrangePanel gifts={gifts} panel={panel} onBack={onBack}>
+        {whileArranging}
+      </ArrangePanel>
+    );
+  }
+  if (near === "fixture") {
+    return fixture && <RoomPanel words={fixture} panel={panel} onBack={onBack} />;
+  }
   const spot: GiftPlace | undefined = spotIn(near);
   if (spot !== undefined) return <SpotPanel place={spot} {...rest} />;
   return (

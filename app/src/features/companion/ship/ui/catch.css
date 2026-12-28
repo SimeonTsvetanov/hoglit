@@ -1,0 +1,187 @@
+/* What was pulled out of the sea (catch.tsx). It is over in less than two seconds, and the buttons answer at once. */
+@layer components {
+  .ship-catch {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    padding-block-end: calc(var(--space-4) + var(--safe-bottom));
+    overflow: clip;
+    background: color-mix(in oklab, var(--look-panel) 55%, transparent);
+    backdrop-filter: blur(14px);
+    animation: ship-appears calc(0.8 * var(--look-time-sheet)) ease-out;
+
+    /* A lying phone: beside each other. */
+    @container page (height < 480px) and (aspect-ratio > 1) {
+      grid-auto-flow: column;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .ship-catch-scene {
+    position: relative;
+    container-type: inline-size;
+    inline-size: min(17rem, 72cqi, 42cqb);
+    aspect-ratio: 1;
+  }
+
+  .ship-catch-piece {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    animation: ship-rises calc(4 * var(--look-time-sheet)) var(--look-ease-sheet) both;
+  }
+
+  .ship-catch-glow {
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(#fff6cf 10%, #ffd84f66 42%, transparent 68%);
+    animation: ship-glows calc(4 * var(--look-time-sheet)) ease-out both;
+  }
+
+  .ship-catch-water {
+    position: absolute;
+    inset-block-end: -8%;
+    inset-inline: -10%;
+    block-size: 26%;
+    border-radius: 50%;
+    background: radial-gradient(#bfede6 30%, #36a89f 72%);
+    animation: ship-water-goes calc(3.2 * var(--look-time-sheet)) ease-in both;
+  }
+
+  .ship-catch-drop {
+    position: absolute;
+    inset-block-end: 10%;
+    inset-inline-start: 46%;
+    inline-size: 6%;
+    aspect-ratio: 1;
+    border-radius: 60% 60% 60% 8%;
+    background: #8fe0d6;
+    animation: ship-splashes calc(2.4 * var(--look-time-sheet)) calc(0.7 * var(--look-time-sheet))
+      ease-out both;
+  }
+
+  .ship-catch-words {
+    box-sizing: border-box;
+    inline-size: min(100%, 22rem);
+    padding: var(--space-5);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-panel);
+    color: var(--look-ink);
+    box-shadow: var(--look-shadow-alt);
+    text-align: center;
+    animation: ship-words-come calc(4 * var(--look-time-sheet)) var(--look-ease-sheet);
+
+    h2 {
+      margin: 0;
+      font-size: var(--text-lead);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      outline: none;
+    }
+    p {
+      margin-block: var(--space-1) 0;
+    }
+    .button {
+      inline-size: 100%;
+      margin-block-start: var(--space-3);
+    }
+  }
+}
+
+@keyframes ship-appears {
+  from {
+    opacity: 0;
+  }
+}
+
+/* As a shadow under the water, up over it, and down onto its feet in its own colours. */
+@keyframes ship-rises {
+  0% {
+    opacity: 0;
+    transform: translateY(58%) scale(0.5) rotate(-9deg);
+    filter: brightness(0.12);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(30%) scale(0.66) rotate(7deg);
+    filter: brightness(0.16);
+  }
+  52% {
+    transform: translateY(-16%) scale(1.06) rotate(-3deg);
+    filter: brightness(0.3);
+  }
+  70% {
+    filter: none;
+  }
+  80% {
+    transform: translateY(3%) scale(1.05, 0.94);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes ship-glows {
+  0%,
+  46% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  74% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0.85;
+    transform: none;
+  }
+}
+
+@keyframes ship-water-goes {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  25% {
+    opacity: 0.95;
+    transform: none;
+  }
+  60% {
+    opacity: 0.8;
+    transform: scale(1.15, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4, 0.3);
+  }
+}
+
+@keyframes ship-splashes {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ship-drop-x), var(--ship-drop-y)) scale(0.7) rotate(180deg);
+  }
+}
+
+@keyframes ship-words-come {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}

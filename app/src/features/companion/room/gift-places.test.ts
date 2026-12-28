@@ -1,20 +1,23 @@
 // The places for gifts: enough of them, none over another, and each with something that fits.
-import { GIFTS } from "@app/core/companion";
+import { CABINS, FURNITURE, GIFTS } from "@app/core/companion";
 import { describe, expect, it } from "vitest";
-import { fits, GIFT_PLACE_NAMES, isGiftPlace, spotOf } from "./gift-places.ts";
+import { fits, isGiftPlace, placesIn, spotOf } from "./gift-places.ts";
 import { PLACE_OF, THINGS } from "./places.ts";
+
+const AT_HOME = placesIn("home");
+const EVERY_THING = [...GIFTS, ...FURNITURE];
 
 describe("the places for gifts", () => {
   it("every gift fits somewhere, and every place takes something", () => {
     for (const { code } of GIFTS) {
       expect(
-        GIFT_PLACE_NAMES.some((place) => fits(code, place)),
+        AT_HOME.some((place) => fits(code, place)),
         code,
       ).toBe(true);
     }
-    for (const place of GIFT_PLACE_NAMES) {
+    for (const place of CABINS.flatMap(({ code }) => placesIn(code))) {
       expect(
-        GIFTS.some(({ code }) => fits(code, place)),
+        EVERY_THING.some(({ code }) => fits(code, place)),
         place,
       ).toBe(true);
     }
@@ -22,7 +25,7 @@ describe("the places for gifts", () => {
 
   it("on a wall no place covers another, or a thing that answers a tap", () => {
     const boxes = [
-      ...GIFT_PLACE_NAMES.map((name) => ({ name, ...spotOf(name) })),
+      ...AT_HOME.map((name) => ({ name, ...spotOf(name) })),
       ...THINGS.map((name) => ({ name, ...PLACE_OF[name] })),
     ].filter(({ on }) => on !== "floor");
     const covered = boxes.flatMap((one, index) =>
@@ -39,6 +42,8 @@ describe("the places for gifts", () => {
 
   it("knows its own names, and no others", () => {
     expect(isGiftPlace("sill")).toBe(true);
+    expect(isGiftPlace("galley:floor-1")).toBe(true);
+    expect(isGiftPlace("home:floor-1")).toBe(false);
     expect([isGiftPlace("roof"), isGiftPlace("toString")]).toEqual([false, false]);
   });
 });

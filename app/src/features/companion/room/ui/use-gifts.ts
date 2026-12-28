@@ -1,17 +1,20 @@
-// What the reader does with the gifts and the rewards: looks at one where it is, unwraps a gift, takes a thing into the hand, and
-// puts it somewhere. The hand holds one thing at a time, and only while the room is being arranged.
+// What the reader does with the gifts, the furniture and the rewards: looks at one where it is, unwraps a gift, takes a thing into the
+// hand, and puts it somewhere, also in another cabin. The hand holds one thing at a time, and only while a cabin is being arranged.
+import type { CabinCode } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { useState } from "react";
 import { useCarriedReward } from "../../../../shell/emblems/index.ts";
 import { type MedalCode, medalOf, type ThingCode } from "../../thing-codes.ts";
 import { keepThings } from "../../things.ts";
-import { arrange, type Arrangement, type KeptThings, movesFor } from "../arrangement.ts";
-import { fits, GIFT_PLACE_NAMES, type GiftPlace } from "../gift-places.ts";
+import { arrange, type Arrangement, fitsIn, type KeptThings, movesFor } from "../arrangement.ts";
+import { fits, type GiftPlace, placesIn } from "../gift-places.ts";
 import { type NearPlace, nearSpot, wallFor } from "../near-place.ts";
 
 /** The gifts of the room, and what can be done with them now. */
 export interface Gifts {
   readonly arrangement: Arrangement;
+  /** What lies in the chest and has a place in the cabin that is seen: gifts with furniture, and rewards. */
+  readonly chestHere: Readonly<Record<"things" | "medals", readonly ThingCode[]>>;
   readonly hand: ThingCode | undefined;
   /** What was put somewhere last, for a screen reader. */
   readonly lastPut: { readonly code: ThingCode; readonly place: GiftPlace | undefined } | undefined;
@@ -40,11 +43,16 @@ export interface Gifts {
   /** Opens the box with the first gift that waits, and takes the gift into the hand. */
   readonly unwrap: () => void;
   readonly startArranging: () => void;
+  /** Keeps that a thing is the reader's from now on. It lies in the chest. */
+  readonly keep: (code: ThingCode) => void;
 }
 
 interface GiftsNeed {
   readonly context: ModuleContext;
-  readonly level: number;
+  /** What the hedgehog has reached: its level and its steps. */
+  readonly reached: Parameters<typeof arrange>[0];
+  /** The cabin that is seen. */
+  readonly cabin: CabinCode;
   readonly things: KeptThings;
   /** The rewards that were earned. */
   readonly medals: readonly MedalCode[];
@@ -96,9 +104,10 @@ function useChanges(context: ModuleContext, arrangement: Arrangement): Changes {
 }
 
 /** Keeps the hand, and says what each touch does. */
-export function useGifts({ context, level, things, medals, near, bringNear }: GiftsNeed): Gifts {
+export function useGifts(need: GiftsNeed): Gifts {
+  const { context, reached, cabin, things, medals, near, bringNear } = need;
   const [held, setHeld] = useState<{ readonly code: ThingCode; readonly isOneMove: boolean }>();
-  const arrangement = arrange(level, things, medals);
+  const arrangement = arrange(reached, things, medals);
   const { lastPut, failure, put, openNext } = useChanges(context, arrangement);
   const hand = near === "arrange" ? held?.code : undefined; // whoever leaves lays down what is in the hand
   const hold = (code: ThingCode | undefined, isOneMove = false): void => {
@@ -115,12 +124,17 @@ export function useGifts({ context, level, things, medals, near, bringNear }: Gi
     if (held.isOneMove && place !== undefined) bringNear(nearSpot(place));
   };
   const thingAt = (place: GiftPlace): ThingCode | undefined => arrangement.placed.get(place);
+  const isForHere = fitsIn(cabin);
   return {
     arrangement,
+    chestHere: {
+      things: arrangement.chest.filter(isForHere),
+      medals: arrangement.medals.filter(isForHere),
+    },
     hand,
     lastPut,
     failure,
-    places: GIFT_PLACE_NAMES.filter((place) =>
+    places: placesIn(cabin).filter((place) =>
       hand === undefined
         ? thingAt(place) !== undefined || isFreeOn(near, place, arrangement)
         : fits(hand, place),
@@ -148,6 +162,9 @@ export function useGifts({ context, level, things, medals, near, bringNear }: Gi
     },
     startArranging: () => {
       hold(undefined);
+    },
+    keep: (code) => {
+      put(code, undefined);
     },
   };
 }

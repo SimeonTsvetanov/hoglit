@@ -1,9 +1,11 @@
-// A thing of the room, whatever it is: a gift, or a reward on its ribbon.
+// A thing of a cabin, whatever it is: a gift, a piece of furniture, or a reward on its ribbon.
+import { isFurnitureCode } from "@app/core/companion";
 import type { ReactNode } from "react";
 import { drawingOfEmblem } from "../../../shell/emblems/index.ts";
 import type { Box } from "../room/places.ts";
 import { ROOM_COLOURS } from "../room/room-colours.ts";
 import { isMedal, type MedalCode, type ThingCode } from "../thing-codes.ts";
+import { drawingOfFurniture, isLowerThanWide } from "../ship/pictures.ts";
 import { Gift } from "./gift.tsx";
 
 /** Its sheet is as large as that of a gift. */
@@ -18,6 +20,7 @@ interface ThingProps {
 
 /** Draws a thing into a drawing, as large as its box. */
 export function Thing({ of, box, lamps = 0 }: ThingProps): ReactNode {
+  if (isFurnitureCode(of)) return <use href={drawingOfFurniture(of)} {...box} />;
   return isMedal(of) ? <Medal of={of} box={box} /> : <Gift of={of} box={box} lamps={lamps} />;
 }
 
@@ -37,9 +40,11 @@ function Medal({ of, box }: { readonly of: MedalCode; readonly box: Box }): Reac
 
 /** Draws a thing beside words. The name beside it says what it is. */
 export function ThingIcon({ of }: { readonly of: ThingCode }): ReactNode {
+  // A rug is wide and low: it lies in the middle of its sheet.
+  const height = isLowerThanWide(of) ? SHEET * 0.58 : SHEET;
   return (
     <svg className="gift-icon" viewBox="0 0 48 48" aria-hidden="true">
-      <Thing of={of} box={{ x: 0, y: 0, width: SHEET, height: SHEET }} />
+      <Thing of={of} box={{ x: 0, y: (SHEET - height) / 2, width: SHEET, height }} />
     </svg>
   );
 }

@@ -1,14 +1,13 @@
 // The panel of one place for gifts: what is there and how the reader came by it. The thing stays where it is until the reader
 // moves it, puts it away, or chooses another one for the same place.
-import { levelOfGift } from "@app/core/companion";
 import type { RewardCode } from "@app/core/rewards";
 import type { ReactNode, RefCallback } from "react";
 import { useRewardNamesState, useSayHowEarned } from "../../../../shell/emblems/index.ts";
 import { FailureNote } from "../../../../shell/layers/index.ts";
 import { Button } from "../../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeDay } from "../../../../shell/words/index.ts";
-import { isMedal, rewardIn, type ThingCode } from "../../thing-codes.ts";
-import { useThingName } from "../../thing-names.ts";
+import { rewardIn, type ThingCode } from "../../thing-codes.ts";
+import { useSayFrom, useThingName } from "../../thing-names.ts";
 import { ThingIcon } from "../../ui/thing.tsx";
 import { roomWords } from "../../words.ts";
 import type { GiftPlace } from "../gift-places.ts";
@@ -103,8 +102,10 @@ function useSpotWords(
 
 function HowItCame({ of }: { readonly of: ThingCode }): ReactNode {
   const say = useWords(roomWords);
+  const sayFrom = useSayFrom();
   const areTextsThere = useRewardNamesState() === "there";
-  if (!isMedal(of)) return fillText(say("arrange.from"), { level: String(levelOfGift(of)) });
+  const from = sayFrom(of);
+  if (from !== undefined) return from;
   const code = rewardIn(of);
   // Without a connection its texts can be missing. The reward is the reader's all the same.
   return code !== undefined && areTextsThere ? <HowEarned code={code} /> : say("arrange.earned");

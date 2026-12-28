@@ -1,7 +1,7 @@
 // Where the room and what is near lie on the page: always inside what the words leave free.
 import { describe, expect, it } from "vitest";
 import { placeRoom, type RoomSizes, type RoomView, viewRoom } from "./camera.ts";
-import { GIFT_PLACE_NAMES, spotOf } from "./gift-places.ts";
+import { placesIn, spotOf } from "./gift-places.ts";
 import { nearSpot } from "./near-place.ts";
 import { PICTURES } from "./pictures.ts";
 import { type Box, isWall, PLACE_OF, SEEN_OF_WALL, THINGS, WALLS } from "./places.ts";
@@ -95,7 +95,7 @@ describe.each([
     expect(seen.y + seen.height).toBeLessThanOrEqual((isLying ? 390 : (sizes.panel?.y ?? 0)) + 1);
   });
 
-  it.each(GIFT_PLACE_NAMES)("what is at %s is seen beside the words", (place) => {
+  it.each(placesIn("home"))("what is at %s is seen beside the words", (place) => {
     const { box, onTurnedWall } = spotOf(place);
     const view = viewRoom(sizes, nearSpot(place));
     const { x, y, width, height } = seenAt(view, (view.wall && onTurnedWall) ?? box);
@@ -124,7 +124,7 @@ describe("the room while its things are arranged", () => {
   it.each(sizes)("shows every place for a gift beside the panel: %s", (_, size) => {
     const view = viewRoom(size, "arrange");
     expect(view.wall).toBeUndefined();
-    for (const place of GIFT_PLACE_NAMES) {
+    for (const place of placesIn("home")) {
       const { on, box } = spotOf(place);
       const { x, y } = middleOf(
         on === "floor" ? seenAt(view, box) : seenAt(view, leaning(on, box)),

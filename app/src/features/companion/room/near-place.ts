@@ -1,11 +1,14 @@
 // What of the room is near, and the way back from there: from a thing on a wall to the wall, and from the wall into the room.
-import { type GiftPlace, isGiftPlace, spotOf } from "./gift-places.ts";
+import { cabinOf, type GiftPlace, isGiftPlace, spotOf } from "./gift-places.ts";
 import { isWall, type NearThing, type Wall, wallOf } from "./places.ts";
 
 const PREFIX = "place:";
 
-/** What the reader is occupied with: a thing, a wall, a place for gifts, or the whole room while its things are arranged. */
-export type NearPlace = NearThing | `place:${GiftPlace}` | "arrange";
+/**
+ * What the reader is occupied with: a thing, a wall, a place for gifts, the one thing with a function that each later cabin has, or
+ * the whole cabin while its things are arranged.
+ */
+export type NearPlace = NearThing | `place:${GiftPlace}` | "fixture" | "arrange";
 
 /** Returns how a place for gifts is called while it is near. */
 export const nearSpot = (place: GiftPlace): NearPlace => `${PREFIX}${place}`;
@@ -21,10 +24,11 @@ export function wallFor(near: NearPlace): Wall | undefined {
   const place = spotIn(near);
   if (place !== undefined) {
     const { on, onTurnedWall } = spotOf(place);
+    if (cabinOf(place) !== "home") return undefined; // only the walls of the first cabin turn
     if (onTurnedWall) return "leftWall";
     return on === "floor" ? undefined : on;
   }
-  return near === "arrange" ? undefined : wallOf(near as NearThing);
+  return near === "arrange" || near === "fixture" ? undefined : wallOf(near as NearThing);
 }
 
 /**

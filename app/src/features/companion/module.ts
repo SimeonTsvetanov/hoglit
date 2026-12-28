@@ -7,7 +7,7 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its room with the gifts of the levels and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its ship, which grows with the levels from one cabin to nine, with the gifts, the furniture from the sea and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back",
   needs: [
     "core.companion",
     "core.library",
@@ -28,7 +28,7 @@ export const featureCompanion = defineModule({
   switchedOff: { by: ["release"], readerNotices: "No hedgehog anywhere; reading is unchanged" },
   emits: ["companion.renamed"],
   hears: {
-    "session.ended": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
+    "session.ended": () => import("./ship/voyage.ts").then((file) => file.hearSession),
     "book.finished": () => import("./hear-finished.ts").then((file) => file.hearFinished),
     "reward.earned": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
   },

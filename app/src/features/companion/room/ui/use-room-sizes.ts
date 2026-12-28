@@ -3,7 +3,10 @@ import { type RefCallback, useLayoutEffect, useMemo, useRef, useState } from "re
 import type { RoomSizes } from "../camera.ts";
 import type { Box } from "../places.ts";
 
-type Part = keyof RoomSizes;
+type Part = keyof RoomSizes | "bar";
+
+/** Below this height, in pixels, a page is that of a lying phone. */
+const LYING_PHONE = 480;
 
 interface MeasuredRoom {
   /** `undefined` until the first measure, which comes before anything is painted. */
@@ -26,11 +29,17 @@ export function useRoomSizes(): MeasuredRoom {
   const elements = useRef(new Map<Part, HTMLElement>());
   const { measure, refs } = useMemo(() => {
     const measure = (): void => {
-      const [page, name, panel] = (["page", "name", "panel"] as const).map((part) =>
+      const [page, name, panel, bar] = (["page", "name", "panel", "bar"] as const).map((part) =>
         elements.current.get(part),
       );
       if (page === undefined || name === undefined || page.clientWidth === 0) return;
-      setSizes({ page: boxOf(page), name: boxOf(name), panel: panel && boxOf(panel) });
+      const { width, height } = boxOf(page);
+      setSizes({
+        // What stands below the bar is no place for a thing: the floor goes on there. A lying phone has no height to give away.
+        page: { width, height: bar && height >= LYING_PHONE ? boxOf(bar).y : height },
+        name: boxOf(name),
+        panel: panel && boxOf(panel),
+      });
     };
     const observer = new ResizeObserver(measure);
     const follow =
@@ -46,7 +55,12 @@ export function useRoomSizes(): MeasuredRoom {
       };
     return {
       measure,
-      refs: { page: follow("page"), name: follow("name"), panel: follow("panel") },
+      refs: {
+        page: follow("page"),
+        name: follow("name"),
+        panel: follow("panel"),
+        bar: follow("bar"),
+      },
     };
   }, []);
   // The observer comes after the first paint, and the name would stand for a moment on an empty page.

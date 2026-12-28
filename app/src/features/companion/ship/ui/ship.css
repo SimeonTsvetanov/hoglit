@@ -1,0 +1,502 @@
+/* The ship (ship-screen.tsx): its layers, the whole ship on the sea, and the bar between the cabins. Everything that moves changes
+   only its place, its size or how much of it can be seen. */
+@layer components {
+  .ship-page,
+  .ship-layer,
+  .ship-layer-in,
+  .ship-painted {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* In front of the sky, and behind the name and all words. */
+  .ship-layer-in {
+    overflow: clip;
+  }
+
+  .ship-layer[data-moves="true"] {
+    will-change: transform, opacity;
+  }
+
+  /* Only who comes into the ship steps in. From cabin to cabin the reader flies (../play-travel.ts). */
+  .ship-page[data-first="false"] .room-camera {
+    animation: none;
+  }
+
+  /* The post between two cabins, on the side from which the next one comes: 28 pixels, as in ../play-travel.ts. */
+  .ship-layer[data-side]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 28px;
+    background: linear-gradient(90deg, #6b3a22, #b8683f 22%, #d58a58 48%, #a85c38 76%, #5e301c);
+    box-shadow: 0 0 24px #3a142866;
+  }
+  .ship-layer[data-side="start"]::before {
+    left: -28px;
+  }
+  .ship-layer[data-side="end"]::before {
+    right: -28px;
+  }
+
+  /* In a later cabin no wall turns: a tap on it is one beside everything. */
+  .room:not([data-at="home"]) .room-wall {
+    pointer-events: none;
+  }
+
+  .ship-fixture {
+    --room-left: 246px;
+    --room-top: 372px;
+    --room-width: 144px;
+    --room-height: 144px;
+    --room-light-x: 72px;
+    --room-light-y: 60px;
+  }
+
+  /* The whole ship. */
+  .ship-camera {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 0;
+    block-size: 0;
+    transform-origin: 0 0;
+    transform: translate(var(--room-x), var(--room-y)) scale(var(--room-scale));
+    transition: transform calc(2.4 * var(--look-time-sheet)) var(--look-ease-sheet);
+  }
+
+  .ship-drawing,
+  .ship-sea {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ship-drawing {
+    left: -330px;
+    top: -470px;
+    inline-size: 660px;
+    block-size: 680px;
+    transform-origin: 50% 80%;
+    animation: ship-rocks calc(12 * var(--look-time-sheet)) ease-in-out 6;
+  }
+  .ship-sea {
+    left: 0;
+    top: 0;
+    inline-size: 1px;
+    block-size: 1px;
+  }
+
+  .ship-waves {
+    animation: ship-waves-go calc(16 * var(--look-time-sheet)) ease-in-out 5 alternate;
+  }
+  .ship-waves--far {
+    animation-duration: calc(22 * var(--look-time-sheet));
+    animation-direction: alternate-reverse;
+  }
+  .ship-gulls {
+    animation: ship-gulls-fly calc(26 * var(--look-time-sheet)) ease-in-out 3 alternate;
+  }
+  .ship-swims {
+    animation: ship-swims calc(20 * var(--look-time-sheet)) ease-in-out 4 alternate;
+  }
+
+  .ship-dream {
+    opacity: 0.5;
+    animation: ship-dreams calc(10 * var(--look-time-sheet)) ease-in-out 5;
+  }
+  .ship-camera[data-telling="boat"] .ship-dream {
+    opacity: 0;
+    animation: none;
+  }
+
+  /* The last part of the story: the great ship comes out of the light, over the small one. */
+  .ship-wish {
+    animation: ship-comes calc(4.5 * var(--look-time-sheet)) ease-out;
+  }
+
+  /* A new cabin: the old ship becomes the larger one, and the door of the cabin opens. */
+  .ship-before {
+    opacity: 0;
+    animation: ship-goes calc(3 * var(--look-time-sheet)) ease-in;
+  }
+  .ship-grown {
+    animation: ship-comes calc(3 * var(--look-time-sheet)) ease-out;
+  }
+  .ship-door {
+    transform-box: fill-box;
+  }
+  .ship-door--opens {
+    opacity: 0;
+    transform-origin: 0 50%;
+    animation: ship-door-opens calc(2 * var(--look-time-sheet)) calc(2.6 * var(--look-time-sheet))
+      var(--look-ease-sheet) backwards;
+  }
+
+  /* A cabin of it. */
+  .ship-cabin {
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    transition: transform var(--look-time-short);
+
+    &:active {
+      transform: scale(0.96);
+    }
+    &[data-state="dream"] {
+      border: 2px dashed #ffffffb0;
+      background: #ffffff24;
+    }
+    &[data-shown="true"] {
+      box-shadow:
+        0 0 0 3px var(--room-light),
+        0 0 14px 5px var(--room-glow);
+    }
+  }
+  .ship-level {
+    padding: 3px 10px 4px;
+    border-radius: 99px;
+    background: #fff3de;
+    box-shadow: 0 2px 5px #3a142840;
+    color: #3a1428;
+    font: 700 clamp(13px, calc(12px / var(--room-seen)), 19px) / 1.2 var(--look-font);
+    white-space: nowrap;
+  }
+  /* While something is told, only the ship speaks. */
+  .ship-camera:not([data-telling="ship"]) > button {
+    visibility: hidden;
+  }
+
+  /* What bites is a dark shape under the water, and pulls. */
+  .ship-bite-spot svg {
+    position: absolute;
+    inset: 24px 0 0 6px;
+    inline-size: 58px;
+    block-size: 58px;
+    filter: brightness(0.1) opacity(0.62);
+    animation: ship-pulls calc(4 * var(--look-time-sheet)) ease-in-out 12;
+  }
+
+  /* The words below the ship. */
+  .ship-card {
+    text-align: center;
+    text-wrap: balance;
+
+    .room-panel-head {
+      justify-content: center;
+    }
+    &:not(:has(.icon-button)) h2 {
+      padding-block: 0;
+    }
+    &:has(.icon-button) h2 {
+      text-align: start;
+    }
+    &:has(.icon-button) p {
+      text-align: start;
+    }
+    p.ship-card-more {
+      color: var(--look-quiet, inherit);
+      font-size: var(--text-small);
+    }
+    > .button {
+      margin-block-start: var(--space-3);
+    }
+  }
+  .ship-story-part {
+    animation: ship-part-comes calc(1.2 * var(--look-time-sheet)) var(--look-ease-sheet);
+  }
+  .ship-story-dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+
+    span {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 99px;
+      background: var(--look-ink);
+      opacity: 0.25;
+      transition:
+        opacity var(--look-time-sheet),
+        inline-size var(--look-time-sheet);
+    }
+    span[data-now="true"] {
+      inline-size: 1.4rem;
+      opacity: 1;
+    }
+  }
+
+  /* The bar. */
+  .ship-bar {
+    --look-alt: var(--look-alt-on-panel);
+    position: absolute;
+    inset-block-end: calc(var(--space-3) + var(--safe-bottom));
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - var(--room-left-edge) - var(--room-right-edge));
+    margin-inline: auto;
+    padding: 2px;
+    border-radius: 99px;
+    background: var(--look-panel);
+    color: var(--look-ink);
+    box-shadow: var(--look-shadow-alt);
+    transition:
+      opacity var(--look-time-sheet),
+      transform var(--look-time-sheet) var(--look-ease-sheet);
+
+    &[data-hidden="true"] {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+
+    .icon-button {
+      flex: none;
+      background: none;
+    }
+
+    /* A lying phone has no height to give away: the bar stands in the corner, and the room goes on behind it. */
+    @container page (height < 480px) and (aspect-ratio > 1) {
+      margin-inline: auto var(--room-right-edge);
+    }
+  }
+  .ship-bar-end {
+    flex: none;
+    inline-size: 2.75rem;
+  }
+  .ship-bar-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: min(9.5rem, 42cqi);
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: 99px;
+    background: var(--look-alt);
+    color: inherit;
+    font: 700 var(--text-body) / 1.15 var(--look-font);
+    cursor: pointer;
+
+    span {
+      overflow-wrap: anywhere;
+    }
+    .icon {
+      flex: none;
+    }
+  }
+
+  .ship-bites {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-2));
+    inset-inline: -4rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    inline-size: fit-content;
+    max-inline-size: 92cqi;
+    min-block-size: 2.75rem;
+    margin-inline: auto;
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: 99px;
+    background: var(--look-main);
+    box-shadow: var(--look-shadow-alt);
+    color: var(--look-on-main);
+    font: 700 var(--text-body) / 1.2 var(--look-font);
+    white-space: nowrap;
+    cursor: pointer;
+    animation: ship-calls calc(5 * var(--look-time-sheet)) ease-in-out 6;
+
+    svg {
+      flex: none;
+      inline-size: 1.5rem;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+  }
+
+  /* While something is arranged: the way to the next cabin with it, and the paints. */
+  .ship-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: var(--space-3);
+    border-radius: 99px;
+    background: var(--look-alt);
+
+    strong {
+      text-align: center;
+      line-height: 1.2;
+    }
+    .icon-button {
+      background: none;
+    }
+  }
+  .ship-paints {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+  }
+  .ship-paint-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    > span {
+      min-inline-size: 4rem;
+      font-size: var(--text-small);
+      font-weight: 700;
+    }
+  }
+  .ship-paint {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      box-sizing: border-box;
+      inline-size: 1.7rem;
+      block-size: 1.7rem;
+      border: 2px solid var(--look-panel);
+      border-radius: 50%;
+      background: var(--ship-paint);
+      box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--look-ink) 35%, transparent);
+    }
+    &[data-paint="none"]::before {
+      background: linear-gradient(
+        135deg,
+        transparent 46%,
+        var(--look-ink) 47% 53%,
+        transparent 54%
+      );
+    }
+    &[aria-pressed="true"]::before {
+      box-shadow: 0 0 0 3px var(--look-main);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -2px;
+    }
+  }
+}
+
+@keyframes ship-rocks {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(3px) rotate(0.7deg);
+  }
+  75% {
+    transform: translateY(-3px) rotate(-0.7deg);
+  }
+}
+
+@keyframes ship-waves-go {
+  from {
+    transform: translate(-34px, 0);
+  }
+  to {
+    transform: translate(34px, 5px);
+  }
+}
+
+@keyframes ship-gulls-fly {
+  to {
+    transform: translate(70px, -24px);
+  }
+}
+
+@keyframes ship-swims {
+  to {
+    transform: translate(-46px, 8px);
+  }
+}
+
+@keyframes ship-dreams {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes ship-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ship-goes {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes ship-door-opens {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  25% {
+    transform: translateX(3px);
+  }
+  50% {
+    transform: translateX(-3px);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.05);
+  }
+}
+
+@keyframes ship-pulls {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(3px, 9px) rotate(5deg);
+  }
+  45% {
+    transform: translate(-3px, -2px) rotate(-5deg);
+  }
+  60% {
+    transform: translate(2px, 6px) rotate(3deg);
+  }
+}
+
+@keyframes ship-calls {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+  80% {
+    transform: translateY(1px) rotate(1.5deg);
+  }
+  90% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes ship-part-comes {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}

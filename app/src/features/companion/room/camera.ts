@@ -1,7 +1,7 @@
 // Where the room stands on its page, and what moves when something comes near: the whole picture for a thing on the floor, one
 // wall for a thing that hangs on it. Only places and sizes; `ui/scene.tsx` turns them into transforms.
 import { type Box, isWall, type NearThing, PLACE_OF, SEEN_OF_WALL, type Wall } from "./places.ts";
-import { spotOf } from "./gift-places.ts";
+import { type GiftPlace, spotOf } from "./gift-places.ts";
 import { type NearPlace, spotIn, wallFor } from "./near-place.ts";
 
 /** How a drawing lies on what it stands on: its upper left corner, and how much larger it is. */
@@ -95,10 +95,44 @@ export function viewRoom(sizes: RoomSizes, near: NearPlace | undefined): RoomVie
   };
 }
 
+/** Where the thing with a function stands in every later cabin. */
+export const FIXTURE: Box = { x: 246, y: 372, width: 144, height: 144 };
+
+/** Works out how a later cabin lies while `near` is near. Its walls never turn. */
+export function viewCabin(sizes: RoomSizes, near: NearPlace | undefined): RoomView {
+  const room = placeRoom(sizes);
+  if (near === undefined) return { room, wall: undefined };
+  const free = freePart(sizes);
+  if (near === "arrange") return { room: placeAll(free, room.scale), wall: undefined };
+  const place = spotIn(near);
+  const thing = near === "fixture" ? FIXTURE : place && boxOnPicture(place);
+  return { room: thing ? placeNear(thing, free, room.scale) : room, wall: undefined };
+}
+
+/** Where the walls stand on the picture (ui/room.css), and which way they lean. */
+const STANDS = { leftWall: { x: -109.83, y: 240, up: -1 }, rightWall: { x: 195, y: 64, up: 1 } };
+const LEAN = 0.5;
+const NARROWER = 0.866;
+
+/** Returns the part of the picture that a place takes up, also of one on a wall. */
+function boxOnPicture(place: GiftPlace): Box {
+  const { on, box } = spotOf(place);
+  if (on === "floor") return box;
+  const wall = STANDS[on];
+  const highest = wall.up < 0 ? box.x + box.width : box.x;
+  return {
+    x: wall.x + box.x * NARROWER,
+    y: wall.y + box.y + wall.up * highest * LEAN,
+    width: box.width * NARROWER,
+    height: box.height + box.width * LEAN,
+  };
+}
+
 /** Returns where the thing is that is near, or `undefined` for a wall. */
 function boxNear(near: Exclude<NearPlace, "arrange">): Box | undefined {
   const place = spotIn(near);
   if (place !== undefined) return spotOf(place).box;
+  if (near === "fixture") return undefined; // no such thing in the first cabin
   return isWall(near) ? undefined : PLACE_OF[near as Exclude<NearThing, Wall>].box;
 }
 

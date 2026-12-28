@@ -1,11 +1,9 @@
-// The panel while the room is being arranged: what is in the hand, the chest with the gifts and the rewards that are nowhere, and
-// the next gift.
+// The panel while a cabin is being arranged: what is in the hand, the chest with all that is nowhere and has a place there, and the
+// next gift.
 import type { ReactNode, RefCallback } from "react";
 import { FailureNote } from "../../../../shell/layers/index.ts";
-import { fillText, useWords } from "../../../../shell/words/index.ts";
-import { levelOfGift } from "@app/core/companion";
-import { isMedal } from "../../thing-codes.ts";
-import { useThingName } from "../../thing-names.ts";
+import { useWords } from "../../../../shell/words/index.ts";
+import { useSayFrom, useThingName } from "../../thing-names.ts";
 import { roomWords } from "../../words.ts";
 import { Chest } from "./chest.tsx";
 import type { NearWords } from "./describe-kit.ts";
@@ -17,13 +15,15 @@ interface ArrangePanelProps {
   readonly gifts: Gifts;
   readonly panel: RefCallback<HTMLElement>;
   readonly onBack: () => void;
+  /** What belongs to the cabin that is seen: the way to the others, and its paints. */
+  readonly children?: ReactNode;
 }
 
 /** Says what to do next, and holds the chest. */
-export function ArrangePanel({ gifts, panel, onBack }: ArrangePanelProps): ReactNode {
+export function ArrangePanel({ gifts, panel, onBack, children }: ArrangePanelProps): ReactNode {
   const say = useWords(roomWords);
   const words = useArrangeWords(gifts, onBack);
-  const { hand, failure, arrangement, takeUp } = gifts;
+  const { hand, failure, chestHere, takeUp } = gifts;
   const row = { hand, onTake: takeUp };
   return (
     <RoomPanel
@@ -33,8 +33,9 @@ export function ArrangePanel({ gifts, panel, onBack }: ArrangePanelProps): React
       onBack={onBack}
     >
       {failure && <FailureNote failure={failure} />}
-      <Chest name={say("arrange.chest")} things={arrangement.chest} {...row} />
-      <Chest name={say("arrange.medals")} things={arrangement.medals} {...row} />
+      {children}
+      <Chest name={say("arrange.chest")} things={chestHere.things} {...row} />
+      <Chest name={say("arrange.medals")} things={chestHere.medals} {...row} />
     </RoomPanel>
   );
 }
@@ -42,11 +43,10 @@ export function ArrangePanel({ gifts, panel, onBack }: ArrangePanelProps): React
 function useArrangeWords(gifts: Gifts, onDone: () => void): NearWords {
   const say = useWords(roomWords);
   const sayThing = useThingName();
+  const sayFrom = useSayFrom();
   const { hand, arrangement, unwrap, putIntoChest } = gifts;
   if (hand !== undefined) {
-    const from = isMedal(hand)
-      ? say("arrange.earned")
-      : fillText(say("arrange.from"), { level: String(levelOfGift(hand)) });
+    const from = sayFrom(hand) ?? say("arrange.earned");
     return {
       title: sayThing(hand),
       lines: [{ id: "from", text: `${from} ${say("arrange.where")}` }],

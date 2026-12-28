@@ -10,7 +10,7 @@ import type { FigureProps } from "../bringing/figure.tsx";
 import { useCompanion } from "../use-companion.ts";
 import { whenDrawn } from "../wings/when-drawn.ts";
 import { companionWords } from "../words.ts";
-import type { RoomScreenProps } from "../room/ui/room-screen.tsx";
+import type { ShipScreenProps } from "../ship/ui/ship-screen.tsx";
 import { Burrow } from "./burrow.tsx";
 import { leapHome } from "./leap-home.ts";
 import { type Entering, playEntering } from "./play-entering.ts";
@@ -101,7 +101,7 @@ function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
   return <Burrow ref={layer} {...figure} />;
 }
 
-type RoomScreen = ComponentType<RoomScreenProps>;
+type RoomScreen = ComponentType<ShipScreenProps>;
 
 /** Kept once it is there, so that the room is entered at once the next time. */
 let loaded: RoomScreen | undefined;
