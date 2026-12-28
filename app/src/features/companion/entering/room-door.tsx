@@ -11,7 +11,7 @@ import { useCompanion } from "../use-companion.ts";
 import { whenDrawn } from "../wings/when-drawn.ts";
 import { companionWords } from "../words.ts";
 import type { ShipScreenProps } from "../ship/ui/ship-screen.tsx";
-import { Burrow } from "./burrow.tsx";
+import { Deck } from "./deck.tsx";
 import { leapHome } from "./leap-home.ts";
 import { type Entering, playEntering } from "./play-entering.ts";
 
@@ -76,7 +76,7 @@ function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
     if (isThere) scene.open();
     return scene;
   });
-  // Before anything is painted: its place in the boat has to be empty in the same moment. Until the hill and the hedgehog are drawn
+  // Before anything is painted: its place in the boat has to be empty in the same moment. Until the deck and the hedgehog are drawn
   // the shelf stays in sight, and when they do not come, the room is there without them.
   useLayoutEffect(() => {
     const { current: drawing } = layer;
@@ -98,7 +98,7 @@ function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
   useEffect(() => {
     if (isThere) entering.current?.open();
   }, [isThere]);
-  return <Burrow ref={layer} {...figure} />;
+  return <Deck ref={layer} {...figure} />;
 }
 
 type RoomScreen = ComponentType<ShipScreenProps>;

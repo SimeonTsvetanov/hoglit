@@ -1,6 +1,6 @@
 // The screen About: what Hoglit is, which version runs, what is new in it, and the ways to us and to the small print.
 import { type AppLanguage, privacyPath } from "@app/core/contracts";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { openScreen, Screen, useHasScreen } from "../../../shell/layers/index.ts";
 import { Row, Rows, Section } from "../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords } from "../../../shell/words/index.ts";
@@ -9,16 +9,30 @@ import { VERSIONS } from "../versions.ts";
 import { aboutWords } from "../words.ts";
 import "./about.css";
 
+/** So many taps on the sign of the app open the tour of the finished ship. Nobody is told of it: it would take the joy out of the way there. */
+const TAPS_TO_TOUR = 7;
+
 /** Shows what somebody wants to know of the app itself. */
 export function AboutScreen(): ReactNode {
   const say = useWords(aboutWords);
   const [language] = useLanguage();
   const hasReport = useHasScreen("main.report");
   const hasLicences = useHasScreen("main.licences");
+  const hasTour = useHasScreen("full.tour");
+  const taps = useRef(0);
   return (
     <Screen title={say("about.title")}>
       <div className="about-page">
-        <div className="about-head">
+        <div
+          className="about-head"
+          onClick={({ target }) => {
+            taps.current = target instanceof HTMLImageElement ? taps.current + 1 : 0;
+            if (hasTour && taps.current >= TAPS_TO_TOUR) {
+              taps.current = 0;
+              openScreen("full.tour");
+            }
+          }}
+        >
           <img className="about-mark" src="/icon.svg" alt="" />
           <p className="about-sentence">{say("about.sentence")}</p>
         </div>

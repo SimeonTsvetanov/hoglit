@@ -4,7 +4,7 @@ import type { Placing, RoomSizes } from "../room/camera.ts";
 import type { Box } from "../room/places.ts";
 
 /** The sheet of the ship. */
-export const SHIP_SHEET: Box = { x: -330, y: -470, width: 660, height: 680 };
+export const SHIP_SHEET: Box = { x: -330, y: -560, width: 660, height: 770 };
 /** How large a cabin is on it. */
 const TILE = { width: 130, height: 100 };
 
@@ -44,7 +44,7 @@ export const BOAT_WIDTH = 330;
 export const LINE_AT_X = -212;
 
 /** So much of the ship is always seen: from the line of the rod to the bow, and from the flag of the great ship down to its keel. */
-const SEEN = { left: -236, top: -452, width: 526, height: 656 };
+const SEEN = { left: -236, top: -546, width: 526, height: 750 };
 const AIR = 8;
 
 /**

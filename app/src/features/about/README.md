@@ -24,6 +24,8 @@ is unchanged.
 [newest-version.ts](newest-version.ts): the app shows it, and a reader of an older version gets one note on the shelf. **Another note** is one word in `News` (`news.ts`) and its row in
 `ui/shelf-news.tsx`. The slot `shelf.news` is drawn by the shelf, above its buttons.
 
+**The seventh tap** on the sign of the app opens the tour of the finished ship (`full.tour`), for whoever shows or checks it.
+
 ## How to remove it
 Delete this folder and its two lines in `app/src/modules.ts`. What else goes, and what stays: `docs/STACK.md`, "The
 removal test".

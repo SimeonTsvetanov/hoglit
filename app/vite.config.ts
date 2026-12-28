@@ -105,7 +105,7 @@ const FIRST_MEETING = {
 const HEDGEHOG = {
   name: "companion",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/((companion-store|use-companion|today|things|medal-codes|next-step)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|later-opener|companion-screen|growth-now|day-bar)\.tsx)$/,
+  test: /\/features\/companion\/((companion-store|use-companion|today|things|medal-codes|next-step|tour\/kept-by)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|later-opener|companion-screen|growth-now|day-bar)\.tsx)$/,
 };
 
 /** The names of the rewards and the way to their emblems: small, and shared by the shelf, the cabinet and the room. */
@@ -198,9 +198,9 @@ const BRINGING = {
   test: /\/features\/companion\/(bringing\/(?!words\/)|opening\/|feasts\/(?!feast-scene|play-|finished-now))/,
 };
 
-/** The door through which the hedgehog goes into its room. It is there long before the room itself. */
-const BURROW = {
-  name: "burrow",
+/** The deck with the door through which the hedgehog goes into its cabin. It is there long before the room itself. */
+const DECK = {
+  name: "deck",
   includeDependenciesRecursively: false,
   test: /\/features\/companion\/(entering\/|room\/(room-colours|room-light)\.ts|room\/ui\/(sky|use-room-light)\.tsx?|room\/ui\/drawings\/shade\.tsx)|\/shell\/daylight\/(?!(index|module|moment)\.ts)/,
 };
@@ -272,7 +272,7 @@ export default defineConfig({
             SHIP,
             EMBLEMS,
             BRINGING,
-            BURROW,
+            DECK,
             IMPORT,
             EARNING,
             CABINET,

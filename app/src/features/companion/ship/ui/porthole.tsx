@@ -1,6 +1,7 @@
 // The round window of a later cabin, with the sky and the sea as they are now.
 import type { ReactNode } from "react";
 import { ROOM_COLOURS } from "../../room/room-colours.ts";
+import { Shade } from "../../room/ui/drawings/shade.tsx";
 import type { RoomTime } from "../../room/ui/use-room-light.ts";
 
 const MIDDLE = { x: 112, y: 135 };
@@ -16,14 +17,23 @@ const STARS = [
 /** The larger window of the first cabin, for which the place of the sun is counted, lies so far away. */
 const NEARER = 0.62;
 
-/** Draws the glass. Its frame and what hangs around it are in the drawing of the cabin. */
-export function Porthole({ time: { light } }: { readonly time: RoomTime }): ReactNode {
+/** Takes back how the wall stands, around the middle of the window: a porthole is round, also on a wall that is seen from the side. */
+const ROUND = "translate(112 135) matrix(1.1547 -.5774 0 1 0 0) translate(-112 -135)";
+
+interface PortholeProps {
+  readonly time: RoomTime;
+  /** Its frame, and what hangs around it: a part of the drawing of the cabin. */
+  readonly children: ReactNode;
+}
+
+/** Draws the glass with the frame over it. */
+export function Porthole({ time: { light }, children }: PortholeProps): ReactNode {
   const { pane, sea, inSky, darkness, at } = light;
   const { light: white, goldShade } = ROOM_COLOURS;
   const sunX = MIDDLE.x + (at.x - 149) * NEARER;
   const sunY = MIDDLE.y + (at.y - 140) * NEARER;
   return (
-    <>
+    <g transform={ROUND}>
       <circle cx={MIDDLE.x} cy={MIDDLE.y} r={FRAME} fill={goldShade} />
       <clipPath id="ship-glass">
         <circle cx={MIDDLE.x} cy={MIDDLE.y} r={GLASS} />
@@ -53,6 +63,7 @@ export function Porthole({ time: { light } }: { readonly time: RoomTime }): Reac
           opacity=".6"
         />
       </g>
-    </>
+      <Shade darkness={darkness}>{children}</Shade>
+    </g>
   );
 }

@@ -78,6 +78,7 @@ export function CabinBar(props: CabinBarProps): ReactNode {
   const sayCabin = useCabinName();
   const { at, cabins, go } = neighbours;
   const isAlone = cabins.length < 2;
+  const name = at === "ship" || isAlone ? say("ship.whole") : sayCabin(at);
   return (
     <nav
       ref={bar}
@@ -91,13 +92,14 @@ export function CabinBar(props: CabinBarProps): ReactNode {
       <button
         type="button"
         className="ship-bar-name"
-        aria-label={say("ship.see")}
+        // What is written there comes first, for whoever says it to the phone.
+        aria-label={[name, say("ship.see")].join(". ")}
         onClick={() => {
           go("ship");
         }}
       >
         <Icon name={SHIP} />
-        <span>{at === "ship" || isAlone ? say("ship.whole") : sayCabin(at)}</span>
+        <span>{name}</span>
       </button>
       {onArrange && <IconButton icon={CHEST} label={say("bar.arrange")} onClick={onArrange} />}
       {!isAlone && <Step neighbours={neighbours} side={1} />}

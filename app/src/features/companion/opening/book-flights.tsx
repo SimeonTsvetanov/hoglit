@@ -36,8 +36,8 @@ const RecordingFlights = lazy(() =>
 async function fetchAhead(): Promise<void> {
   if (!navigator.onLine) return;
   try {
-    const { fetchBurrow } = await import("../entering/burrow-ahead.ts");
-    fetchBurrow();
+    const { fetchDeck } = await import("../entering/deck-ahead.ts");
+    fetchDeck();
   } catch {
     return;
   }

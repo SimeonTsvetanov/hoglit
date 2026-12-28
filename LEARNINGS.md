@@ -326,3 +326,10 @@ goes to the forge through `/learn`, with his approval.
   сладък", with small details everywhere, full screen on every device, gentle ways between the cabins, and a hint at the first visit that
   much more is to come. → Draw the whole world first and the parts out of it; scale the drawing and not the layout; show the far goal
   once at the beginning, as an outline of what will be there; every way between two places is one movement of the same camera.
+- **L-2026-12-28-06** · every scene of a world belongs to it · The room had become the cabin of a ship, but the way in still led through
+  the door of a burrow: "сега влиза в къща и изведнъж е в кораб". → When the theme of a world changes, go through every scene that
+  leads into it, out of it and past it, and look at them one after the other as a reader sees them.
+- **L-2026-12-28-07** · a round thing looks round to the eye · A porthole that is a circle on its wall was a narrow ellipse on the page,
+  because the wall is seen from the side. → What everybody knows as round is drawn round on the page; judge a shape in the finished picture.
+- **L-2026-12-28-08** · a closed room is closed, and a ship has its emblem · The sky was seen over the walls of the cabins, and the flag was
+  small and plain. → Nothing of the outside is seen in a room but through its window; a world gets one large sign of its own.

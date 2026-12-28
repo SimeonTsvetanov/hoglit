@@ -79,6 +79,7 @@
   }
 
   .room-rest {
+    isolation: isolate;
     pointer-events: none;
 
     [data-turned="true"] > & {
@@ -128,6 +129,17 @@
     block-size: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+
+  /* The porthole is round for the reader, however its wall stands: the step back takes as long as the turn of the wall. */
+  .room-porthole {
+    transform-origin: 136px 150px;
+    transform: scale(1.1547, 1) skewY(-30deg);
+    transition: transform calc(1.3 * var(--look-time-sheet)) var(--look-ease-sheet);
+
+    [data-near="true"] & {
+      transform: scale(1, 1) skewY(0deg);
+    }
   }
 
   /* The rest of the wall, which nobody sees in the room. */
@@ -210,6 +222,11 @@
 
     min-inline-size: var(--least);
     margin-inline-start: min(0px, var(--room-width) - var(--least));
+  }
+
+  /* The rug lies under all that stands on it, also for a finger. */
+  .room-place:is([data-place$="rug"], [data-place$="garland"]) {
+    z-index: -1;
   }
 
   /* Where the thing in the hand fits. It shines over every colour of the room: a light plate with a dark edge around it. */

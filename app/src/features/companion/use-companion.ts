@@ -1,17 +1,17 @@
 // The hedgehog of the storage, for a component.
 import type { ModuleContext } from "@app/core/contracts";
 import { localTimeOf } from "@app/core/sessions";
-import { storagePort } from "@app/platform/storage";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { readMoment } from "../../shell/daylight/index.ts";
 import { type CompanionView, createCompanionStore } from "./companion-store.ts";
 import { followChanges } from "./tell-companions.ts";
+import { storageOf } from "./tour/kept-by.ts";
 
 /** Reads the hedgehog and draws the component again when somebody has read, or has given it another name. */
 export function useCompanion(context: ModuleContext): CompanionView {
   const [store] = useState(() =>
     createCompanionStore({
-      storage: context.bodyOf(storagePort),
+      storage: storageOf(context),
       today: () => localTimeOf(readMoment()).day,
     }),
   );

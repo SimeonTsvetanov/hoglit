@@ -9,11 +9,12 @@ import {
   paintsOf,
 } from "@app/core/companion";
 import type { ModuleContext } from "@app/core/contracts";
-import { saveChoice, storagePort } from "@app/platform/storage";
+import { saveChoice } from "@app/platform/storage";
 import type { ReactNode } from "react";
 import { useWords } from "../../../../shell/words/index.ts";
 import { type MedalCode, rewardIn } from "../../medal-codes.ts";
 import { tellCompanions } from "../../tell-companions.ts";
+import { storageOf } from "../../tour/kept-by.ts";
 import { shipWords } from "../../words.ts";
 import { shadesOf } from "../cabin-looks.ts";
 import { usePaintName } from "../thing-from-sea.ts";
@@ -34,7 +35,7 @@ export function Paints({ context, cabin, colours = {}, medals }: PaintsProps): R
   const own = paintsOf(new Set(medals.flatMap((medal) => rewardIn(medal) ?? [])));
   if (own.length === 0) return null;
   const choose = (material: PaintMaterial, paint: PaintCode | undefined): void => {
-    void saveChoice(context.bodyOf(storagePort), {
+    void saveChoice(storageOf(context), {
       kind: CABIN_COLOURS,
       id: cabin,
       fields: () => ({ ...colours, [material]: paint }),

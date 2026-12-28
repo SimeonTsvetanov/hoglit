@@ -4,19 +4,20 @@ import type { Arrangement } from "../../room/arrangement.ts";
 import type { FurnishedCabin, GiftPlace } from "../../room/gift-places.ts";
 import { GiftsInPlace } from "../../room/ui/gifts-in-place.tsx";
 import { Shade } from "../../room/ui/drawings/shade.tsx";
+import {
+  LEFT_ENDS,
+  ON_LEFT,
+  ON_RIGHT,
+  RIGHT_ENDS,
+  WallsAbove,
+} from "../../room/ui/drawings/walls-above.tsx";
+import { ROOM_COLOURS } from "../../room/room-colours.ts";
 import type { RoomTime } from "../../room/ui/use-room-light.ts";
 import { CABIN_LOOKS, type CabinLook, paintedBoard } from "../cabin-looks.ts";
 import { CABIN_PICTURES } from "../pictures.ts";
 import { Balloons, HANGING_LEFT, HANGING_RIGHT } from "./balloons.tsx";
 import { Part } from "./part.tsx";
 import { Porthole } from "./porthole.tsx";
-
-/** How each wall stands in the corner, the same as in ../../room/ui/room.css. */
-const LEFT = "matrix(.866 -.5 0 1 -109.83 240)";
-const RIGHT = "matrix(.866 .5 0 1 195 64)";
-/** From where to where the walls go: beyond the edges of the widest page. */
-const LEFT_ENDS = [-1800, 352] as const;
-const RIGHT_ENDS = [0, 2150] as const;
 
 const HEIGHT = 336;
 const PLANK = 24;
@@ -42,8 +43,11 @@ export function CabinWalls({ cabin, cosiness, months, time, placed }: CabinWalls
   return (
     <>
       <Shade darkness={light.darkness}>
+        {cabin !== "lookout" && (
+          <WallsAbove left={look} right={look} beam={look.trim} beamLight={ROOM_COLOURS.light} />
+        )}
         <Floor look={look} />
-        <g transform={LEFT}>
+        <g transform={ON_LEFT}>
           <Planks look={look} ends={LEFT_ENDS} />
           <Part of={cabin} name="left" />
           {cosiness > 0 && <Part of={cabin} name="cosy-left" />}
@@ -55,18 +59,23 @@ export function CabinWalls({ cabin, cosiness, months, time, placed }: CabinWalls
           {cabin === "garden" && <Plants months={months} />}
         </g>
       </Shade>
-      <g transform={LEFT}>
+      <g transform={ON_LEFT}>
         <GiftsInPlace
           {...put}
           places={["shelf-1", "shelf-2", "shelf-3", "left-1", "left-2"].map(at)}
         />
       </g>
-      <g transform={RIGHT}>
+      <g transform={ON_RIGHT}>
         <Shade darkness={light.darkness}>
           <Planks look={look} ends={RIGHT_ENDS} />
         </Shade>
-        {cabin !== "lookout" && <Porthole time={time} />}
-        {cabin === "lookout" && <Balloons placed={placed} on={HANGING_RIGHT} />}
+        {cabin === "lookout" ? (
+          <Balloons placed={placed} on={HANGING_RIGHT} />
+        ) : (
+          <Porthole time={time}>
+            <Part of={cabin} name="frame" />
+          </Porthole>
+        )}
         <Shade darkness={light.darkness}>
           <Part of={cabin} name="right" />
           {cosiness > 0 && <Part of={cabin} name="cosy-right" />}

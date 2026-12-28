@@ -89,10 +89,10 @@
   }
   .ship-drawing {
     left: -330px;
-    top: -470px;
+    top: -560px;
     inline-size: 660px;
-    block-size: 680px;
-    transform-origin: 50% 80%;
+    block-size: 770px;
+    transform-origin: 50% 82%;
     animation: ship-rocks calc(12 * var(--look-time-sheet)) ease-in-out 6;
   }
   .ship-sea {

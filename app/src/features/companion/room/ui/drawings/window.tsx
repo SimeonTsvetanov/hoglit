@@ -7,7 +7,11 @@ import type { RoomLight } from "../../room-light.ts";
 import { Picture } from "./picture.tsx";
 import { Shade } from "./shade.tsx";
 
-const ARCH = "M85 208V130Q85 80 134 80Q183 80 183 130V208Z";
+/** The middle of the porthole on its wall, and how far its glass goes. */
+const MIDDLE = { x: 136, y: 150 };
+const GLASS = 41;
+/** What is outside is drawn for a larger window, around this point. */
+const VIEW = `translate(${String(MIDDLE.x)} ${String(MIDDLE.y)}) scale(.74) translate(-134 -140)`;
 const STARS = [
   [99, 120, 1.6],
   [115, 100, 1.3],
@@ -37,34 +41,43 @@ export function Outside({ light, moonPhase, season }: OutsideProps): ReactNode {
   const { light: white } = ROOM_COLOURS;
   return (
     <>
-      <defs>
-        <clipPath id="room-pane">
-          <path d={ARCH} />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#room-pane)">
-        <path d="M80 76H190V210H80Z" fill={pane} />
-        <g fill={white} opacity={darkness}>
-          {STARS.map(([x, y, r]) => (
-            <circle key={x} cx={x} cy={y} r={r} />
-          ))}
+      <g className="room-porthole">
+        <defs>
+          <clipPath id="room-pane">
+            <circle cx={MIDDLE.x} cy={MIDDLE.y} r={GLASS} />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#room-pane)">
+          <g transform={VIEW}>
+            <path d="M70 76H198V210H70Z" fill={pane} />
+            <g fill={white} opacity={darkness}>
+              {STARS.map(([x, y, r]) => (
+                <circle key={x} cx={x} cy={y} r={r} />
+              ))}
+            </g>
+            <g transform={`translate(${(at.x - ASIDE).toFixed(1)} ${at.y.toFixed(1)})`}>
+              <circle r="20" fill={inSky} opacity=".28" />
+              {isSunUp ? <circle r="12" fill={inSky} /> : <Moon phase={moonPhase} colour={inSky} />}
+            </g>
+            <path d={CLOUDS} fill={white} opacity={(1 - darkness) * 0.85} />
+            <path d="M65 171H75Q87 164 99 171T123 171T147 171T171 171T203 171V210H65Z" fill={sea} />
+            <path
+              d="M65 183H75Q87 177 99 183T123 183T147 183T171 183T203 183V210H65Z"
+              fill={white}
+              opacity=".14"
+            />
+            <Shade darkness={darkness}>
+              <use href={`${SEASON_PICTURES}#${season}`} x="80" y="76" width="110" height="134" />
+            </Shade>
+          </g>
         </g>
-        <g transform={`translate(${(at.x - ASIDE).toFixed(1)} ${at.y.toFixed(1)})`}>
-          <circle r="20" fill={inSky} opacity=".28" />
-          {isSunUp ? <circle r="12" fill={inSky} /> : <Moon phase={moonPhase} colour={inSky} />}
-        </g>
-        <path d={CLOUDS} fill={white} opacity={(1 - darkness) * 0.85} />
-        <path d="M75 184Q87 177 99 184T123 184T147 184T171 184T195 184V210H75Z" fill={sea} />
-        <path
-          d="M75 194Q87 188 99 194T123 194T147 194T171 194T195 194V210H75Z"
-          fill={white}
-          opacity=".14"
-        />
-        <Shade darkness={darkness}>
-          <use href={`${SEASON_PICTURES}#${season}`} x="80" y="76" width="110" height="134" />
+        <Shade darkness={darkness * 0.6}>
+          <Picture of="porthole" />
         </Shade>
       </g>
-      <Picture of="window" />
+      <Shade darkness={darkness}>
+        <Picture of="window" />
+      </Shade>
     </>
   );
 }

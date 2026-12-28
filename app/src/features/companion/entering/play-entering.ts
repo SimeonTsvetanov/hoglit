@@ -39,7 +39,7 @@ type Pieces = Readonly<Record<"glow" | "front" | "door" | "figure", HTMLElement>
 function findPieces(layer: HTMLElement): Pieces {
   const find = (name: string): HTMLElement => {
     const piece = layer.querySelector<HTMLElement>(`.entering-${name}`);
-    if (piece === null) throw new Error(`burrow.tsx draws no .entering-${name}: add it there.`);
+    if (piece === null) throw new Error(`deck.tsx draws no .entering-${name}: add it there.`);
     return piece;
   };
   return { glow: find("glow"), front: find("front"), door: find("door"), figure: find("figure") };
@@ -117,7 +117,7 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   };
 }
 
-/** The hill comes over the shelf, and the hedgehog leaps out of its boat onto the step. */
+/** The deck comes over the shelf, and the hedgehog leaps up onto it, before the door. */
 function come({ front, glow, figure }: Pieces, home: Element | null): void {
   for (const piece of [front, glow]) {
     piece.animate({ opacity: [0, 1] }, { duration: COVERED, fill: "both" });
@@ -133,7 +133,7 @@ function come({ front, glow, figure }: Pieces, home: Element | null): void {
   });
 }
 
-/** Its place in the boat is empty, and the room may be seen once the hill hides the shelf. */
+/** Its place in the boat is empty, and the room may be seen once the deck hides the shelf. */
 function hide(layer: HTMLElement, home: SVGSVGElement | null, cues: Cues): void {
   setAway(home, true);
   cues.after(COVERED, () => {

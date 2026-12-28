@@ -1,4 +1,4 @@
-// What is seen above the walls of the room: the sky with its clouds or stars.
+// What is seen around the ship, behind its deck and over the lookout: the sky with its clouds or stars.
 import type { ReactNode } from "react";
 import { ROOM_COLOURS } from "../room-colours.ts";
 import type { RoomLight } from "../room-light.ts";

@@ -55,7 +55,8 @@ const onWall = (on: Wall, x: number, y: number, size: number): GiftSpot => ({
 export const GIFT_PLACES = {
   garland: {
     on: "floor",
-    box: { x: 145, y: 62, width: 100, height: 48 },
+    // It hangs along both walls. Its button lies where nothing else is in any window: to the right of the corner.
+    box: { x: 238, y: 104, width: 96, height: 42 },
     takes: ["garland"],
   },
   "shelf-1": onShelf(156, UPPER_BOARD),

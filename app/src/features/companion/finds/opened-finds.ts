@@ -1,8 +1,8 @@
 // How it is kept that the reader has taken the finds out of the boat.
 import { OPENED_FINDS, OPENED_FINDS_ID } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
-import { storagePort } from "@app/platform/storage";
 import { tellCompanions } from "../tell-companions.ts";
+import { storageOf } from "../tour/kept-by.ts";
 
 /**
  * Keeps that the finds of so many steps are in the jar, and draws the hedgehog anew. Never less than before: two windows of the
@@ -15,9 +15,9 @@ export async function keepOpened(
   context: ModuleContext,
   steps: number,
 ): Promise<Failure | undefined> {
-  const kept = await context
-    .bodyOf(storagePort)
-    .change(OPENED_FINDS, OPENED_FINDS_ID, (old) => ({ count: Math.max(old?.count ?? 0, steps) }));
+  const kept = await storageOf(context).change(OPENED_FINDS, OPENED_FINDS_ID, (old) => ({
+    count: Math.max(old?.count ?? 0, steps),
+  }));
   if (!kept.ok) return kept.error;
   await tellCompanions();
   return undefined;

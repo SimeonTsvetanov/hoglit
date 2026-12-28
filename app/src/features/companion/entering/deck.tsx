@@ -1,5 +1,5 @@
-// What is seen while the hedgehog goes into its room: the hill in which it lives, a round door, and the hedgehog before it. The hill has a
-// hole where the door is, and the room is seen through it.
+// What is seen while the hedgehog goes into its cabin: the deck of its ship, a round door, and the hedgehog before it. The wall of the
+// cabin has a hole where the door is, and the room is seen through it.
 import type { ReactNode, Ref } from "react";
 import { Figure, type FigureProps, Paws } from "../bringing/figure.tsx";
 import { SHEET_SIZE } from "../opening/poses.ts";
@@ -7,26 +7,26 @@ import { ROOM_COLOURS } from "../room/room-colours.ts";
 import { Shade } from "../room/ui/drawings/shade.tsx";
 import { Sky } from "../room/ui/sky.tsx";
 import { useRoomLight } from "../room/ui/use-room-light.ts";
-import lamps from "./burrow-lit.svg";
-import hill from "./burrow.svg";
-import door from "./door.svg";
+import lamps from "./deck-lit.svg";
+import deck from "./deck.svg";
+import door from "./hatch.svg";
 import "./entering.css";
 
 /** The door on its own sheet: a circle around the middle. */
 const DOOR = "-100 -100 200 200";
-/** The hill reaches so far from the middle of the door, on every side: beyond the edges of the widest page. */
-const HILL = { x: -1300, y: -1300, width: 2600, height: 2600 } as const;
-/** The lantern and the small window, lit: over the evening, as the lamps in the room. */
+/** The deck reaches so far from the middle of the door, on every side: beyond the edges of the widest page. */
+const DECK = { x: -1300, y: -1300, width: 2600, height: 2600 } as const;
+/** The two lanterns, lit: over the evening, as the lamps in the room. */
 const LAMPS = { x: -400, y: -200, width: 800, height: 400 } as const;
-/** What has a lamp of its own is not as dark as the hill. */
+/** What has a lamp of its own is not as dark as the deck. */
 const LIT = 0.35;
 
-interface BurrowProps extends FigureProps {
+interface DeckProps extends FigureProps {
   readonly ref: Ref<HTMLDivElement>;
 }
 
 /** Draws it over the page. Outside it is as light as the window of the room will show it. */
-export function Burrow({ ref, ...figure }: BurrowProps): ReactNode {
+export function Deck({ ref, ...figure }: DeckProps): ReactNode {
   const { light } = useRoomLight();
   return (
     // `flight` as every scene has it: for the tests, and for whoever looks for it in the tools of the browser.
@@ -40,7 +40,7 @@ export function Burrow({ ref, ...figure }: BurrowProps): ReactNode {
             <Sky light={light} />
             <svg className="entering-at-door" viewBox={DOOR}>
               <Shade darkness={light.darkness}>
-                <image href={hill} {...HILL} />
+                <image href={deck} {...DECK} />
               </Shade>
               <image href={lamps} {...LAMPS} opacity={light.lamps} />
             </svg>

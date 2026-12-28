@@ -12,6 +12,7 @@ import { type RoomTime, useRoomLight } from "../../room/ui/use-room-light.ts";
 import { useRoomSizes } from "../../room/ui/use-room-sizes.ts";
 import { useTouches } from "../../room/ui/use-touches.ts";
 import { useWays, type Ways } from "../../room/ui/use-ways.ts";
+import { storageOf } from "../../tour/kept-by.ts";
 import { companionWords } from "../../words.ts";
 import { gatherShipFacts, type ShipFacts } from "../ship-facts.ts";
 import { suitableCabin } from "../suitable-cabin.ts";
@@ -111,7 +112,7 @@ export function useShip(context: ModuleContext, known: Known): OnShip {
       const next = tale && goOn(tale);
       setTale(next);
       if (tale === undefined || next !== undefined) return;
-      void keepVoyage(context, { level, cabins: cabins.length });
+      void keepVoyage(storageOf(context), { level, cabins: cabins.length });
       travel.go(tale.kind === "built" ? tale.cabin : "home");
     },
     ...useCatch(gifts, cabins, travel),

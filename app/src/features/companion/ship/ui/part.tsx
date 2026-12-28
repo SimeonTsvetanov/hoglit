@@ -12,6 +12,8 @@ const FIXTURE: Box = { x: 246, y: 372, width: 144, height: 144 };
 const PARTS = {
   left: WALL,
   right: WALL,
+  /** What is around the window. It is drawn as somebody sees it who stands before it. */
+  frame: WALL,
   "cosy-left": WALL,
   "cosy-right": WALL,
   floor: PICTURE,

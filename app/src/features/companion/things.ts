@@ -1,9 +1,10 @@
 // The things of the room: how it is kept that a gift was unwrapped, and where everything is.
 import { ROOM_THING } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
-import { saveChoice, storagePort } from "@app/platform/storage";
+import { saveChoice } from "@app/platform/storage";
 import { tellCompanions } from "./tell-companions.ts";
 import type { ThingCode } from "./thing-codes.ts";
+import { storageOf } from "./tour/kept-by.ts";
 
 /** A thing, and the name of its place. `undefined` is the chest. */
 interface ThingToKeep {
@@ -21,7 +22,7 @@ export async function keepThings(
   context: ModuleContext,
   things: readonly ThingToKeep[],
 ): Promise<Failure | undefined> {
-  const storage = context.bodyOf(storagePort);
+  const storage = storageOf(context);
   let failure: Failure | undefined;
   for (const { code, place } of things) {
     const saved = await saveChoice(storage, {

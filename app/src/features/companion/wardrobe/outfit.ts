@@ -1,8 +1,8 @@
 // How it is kept what the hedgehog wears.
 import { OUTFIT, OUTFIT_ID, type Outfit, type WearPlace } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
-import { storagePort } from "@app/platform/storage";
 import { tellCompanions } from "../tell-companions.ts";
+import { storageOf } from "../tour/kept-by.ts";
 
 /**
  * Puts something on one place, and draws the hedgehog anew wherever it is.
@@ -24,9 +24,7 @@ async function change(
   context: ModuleContext,
   next: (old: Outfit) => Outfit,
 ): Promise<Failure | undefined> {
-  const kept = await context
-    .bodyOf(storagePort)
-    .change(OUTFIT, OUTFIT_ID, (old) => next(chosenOf(old)));
+  const kept = await storageOf(context).change(OUTFIT, OUTFIT_ID, (old) => next(chosenOf(old)));
   if (!kept.ok) return kept.error;
   await tellCompanions();
   return undefined;

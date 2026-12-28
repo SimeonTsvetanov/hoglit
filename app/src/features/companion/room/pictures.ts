@@ -23,6 +23,7 @@ import lightsLit from "./pictures/room-lights-lit.svg";
 import lit from "./pictures/room-lit.svg";
 import openBook from "./pictures/room-open-book.svg";
 import paperStars from "./pictures/room-paper-stars.svg";
+import porthole from "./pictures/room-porthole.svg";
 import rightBeyond from "./pictures/room-right-beyond.svg";
 import rightFurther from "./pictures/room-right-further.svg";
 import rightWall from "./pictures/room-right-wall.svg";
@@ -85,7 +86,9 @@ export const PICTURES = {
   rightBeyond: aroundWall(rightBeyond),
   /** The light of the lamps on a wall. */
   wallGlow: aroundWall(wallGlow),
-  window: placed(window, 70, 70, 130, 152),
+  /** The frame of the window, and the board below it. */
+  porthole: placed(porthole, 76, 90, 120, 120),
+  window: placed(window, 70, 200, 130, 22),
   bookcase: placed(bookcase, 136, 140, 108, 196),
   // Each on the board that it has while there are few books.
   globe: placed(globe, 141, 220, 98, 38),

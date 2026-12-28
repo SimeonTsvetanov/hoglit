@@ -9,6 +9,7 @@ import type { RoomFacts } from "../room-facts.ts";
 import { Sunbeam } from "./drawings/measures.tsx";
 import { Picture } from "./drawings/picture.tsx";
 import { Shade } from "./drawings/shade.tsx";
+import { WallsAbove } from "./drawings/walls-above.tsx";
 import { BeforeHedgehog, BehindHedgehog, HedgehogOnRug } from "./floor.tsx";
 import { placeBy } from "./place-by.ts";
 import { Garland, type GiftsProps } from "./gifts-in-place.tsx";
@@ -18,6 +19,13 @@ import type { RoomTime } from "./use-room-light.ts";
 import { LeftWall, RightWall } from "./walls.tsx";
 
 const ROOM = "0 0 390 844";
+/** The walls above the picture, in the colours of ../pictures/room-left-wall.svg and room-right-wall.svg. */
+const ABOVE = {
+  left: { wall: "#FFE6CB", wall2: "#FFDDBB", line: "#F0BE92" },
+  right: { wall: "#FFDBB9", wall2: "#FFD0A8", line: "#E9AE80" },
+  beam: "#C97A52",
+  beamLight: ROOM_COLOURS.light,
+} as const;
 
 /** How a screen reader calls it, and what a tap does. */
 export interface PetButtonProps {
@@ -75,6 +83,7 @@ export function Scene({
     >
       <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
         <Shade darkness={darkness}>
+          <WallsAbove {...ABOVE} />
           <Picture of="ground" />
         </Shade>
         <Sunbeam colour={beam} darkness={darkness} />
