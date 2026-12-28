@@ -1,6 +1,7 @@
 // Patience with the edge: "The deployment change takes time to reach every location on the network"
-// (https://developers.cloudflare.com/workers/static-assets/direct-upload/), a few seconds as a rule. What is wrong in the
-// first moment is therefore looked at again before it is called wrong.
+// (https://developers.cloudflare.com/workers/static-assets/direct-upload/), a few seconds as a rule. On
+// 2026-12-28 a single file of 592 was still missing after more than a minute, twice, and a good version was taken back. What is wrong
+// in the first moments is therefore looked at again before it is called wrong.
 import type { Difference } from "./live-check.ts";
 
 /** The time of a publication. A test hands over one that only counts. */
@@ -14,7 +15,7 @@ export interface Clock {
  * How long the edge may need. No look begins later, whether the time went into the pauses or into an address that hangs. The
  * job in publish.yml has a limit too, and must not end between a publication and its put back.
  */
-const PATIENCE_MS = 60_000;
+const PATIENCE_MS = 240_000;
 const PAUSE_MS = 5000;
 
 /**

@@ -367,12 +367,12 @@ bytes, the right type, every header, and no `noindex` that the build no longer s
 a header that makes the browser report somewhere (`NEL`, `Report-To`, `Reporting-Endpoints`). The page is asked for twice,
 as a browser asks and plainly, because on 2026-12-23 the edge wrote an analytics script into it only for browsers. An
 address that does not exist has to answer 404, and the address with `http` has to lead to the one with `https`. The edge
-gets one minute to show the new version, the slow answers counted. A charset that is missing in the type is no difference;
+gets four minutes to show the new version, the slow answers counted. A charset that is missing in the type is no difference;
 `isSameType` says why. Only the first problem is told, one that a setting causes before all others, and the rest are
 counted.
 
 **When something fails,** readers get back what they had. Until the upload is complete nothing has changed for them. After
-that they can have the new version for up to a minute or so, before it is found wrong; then the one from before is shown
+that they can have the new version for up to four minutes or so, before it is found wrong; then the one from before is shown
 again. The command looks whether every address answers as it did, also the scripts and styles that only the old version
 has, and the page as a browser asks for it. It ends as failed, with the first file that differed and what it answered. When
 the way back fails too, it says which button to press. When Cloudflare gave no clear answer and still shows the old

@@ -27,10 +27,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Above the longest way, so that GitHub never ends the job between a new version and its put back. At most: set-up and
-    # build 3 minutes, the look before 20 seconds, 5 requests 5 minutes, the live check 70 seconds, the put back 1 minute,
-    # 1 more to ask whether it happened when its answer is lost, and 70 seconds to look at it: 13 minutes. The rest is for
+    # build 3 minutes, the look before 20 seconds, 5 requests 5 minutes, the live check 250 seconds, the put back 1 minute,
+    # 1 more to ask whether it happened when its answer is lost, and 250 seconds to look at it: 19 minutes. The rest is for
     # the groups of files, up to 1 minute each.
-    timeout-minutes: 20
+    timeout-minutes: 26
     steps:
       # A step can look at a secret, the `if` of a job cannot. Without the settings there is nothing to repair in the code,
       # so `main` stays green and the notice says who has to do what.

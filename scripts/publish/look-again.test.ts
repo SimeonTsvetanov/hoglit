@@ -22,11 +22,11 @@ async function timeOf(oneLook: number): Promise<number> {
 }
 
 describe("lookAgain", () => {
-  it("gives up after a minute", async () => {
-    expect(await timeOf(0)).toBe(60_000);
+  it("gives up after four minutes", async () => {
+    expect(await timeOf(0)).toBe(240_000);
   });
 
   it("counts the looks too: with an address that hangs only the last one may end later", async () => {
-    expect(await timeOf(10_000)).toBe(70_000);
+    expect(await timeOf(10_000)).toBe(250_000);
   });
 });

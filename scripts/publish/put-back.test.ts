@@ -46,7 +46,7 @@ describe("the old version", () => {
     const cloudflare = await publishOldBuild({ brokenFile: BROKEN, delay: 12_000 });
     const start = cloudflare.clock.now();
     await expectOldVersion(cloudflare, await publish(cloudflare, NEW));
-    expect(cloudflare.clock.now() - start).toBe(75_000); // a minute for the new version, then 15 seconds for the old one
+    expect(cloudflare.clock.now() - start).toBe(255_000); // four minutes for the new version, then 15 seconds for the old one
   });
 
   it("comes back also after a mistake of our own, and the sentence about it is not lost", async () => {
