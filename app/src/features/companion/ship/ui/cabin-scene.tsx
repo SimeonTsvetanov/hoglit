@@ -1,6 +1,6 @@
 // A later cabin: its walls and its floor in its own colours, what always stands there, and what the reader has put into it. It holds no
 // text.
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { RoomView } from "../../room/camera.ts";
 import type { FurnishedCabin, GiftPlace } from "../../room/gift-places.ts";
 import { type NearPlace, spotIn } from "../../room/near-place.ts";
@@ -91,9 +91,28 @@ export function CabinScene(props: CabinSceneProps): ReactNode {
           <Part of={cabin} name="front" />
         </Shade>
         <Garland {...put} place={`${cabin}:garland`} />
+        <LampLight strength={light.lamps} />
       </svg>
       <CabinButtons {...{ gifts, near, pet, fixture }} />
     </div>
+  );
+}
+
+/** The warm light of the lamps in the evening, over the middle of the cabin and beside its fixture. */
+function LampLight({ strength }: { readonly strength: number }): ReactNode {
+  const id = useId();
+  if (strength === 0) return null;
+  const warm = `url(#${CSS.escape(id)})`;
+  return (
+    <g opacity={strength}>
+      <radialGradient id={id}>
+        <stop offset="0" stopColor={ROOM_COLOURS.goldLight} stopOpacity=".42" />
+        <stop offset=".5" stopColor={ROOM_COLOURS.goldLight} stopOpacity=".17" />
+        <stop offset="1" stopColor={ROOM_COLOURS.goldLight} stopOpacity="0" />
+      </radialGradient>
+      <ellipse cx="195" cy="470" rx="330" ry="270" fill={warm} />
+      <ellipse cx="322" cy="420" rx="130" ry="115" fill={warm} />
+    </g>
   );
 }
 

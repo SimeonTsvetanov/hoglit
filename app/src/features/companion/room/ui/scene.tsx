@@ -82,11 +82,7 @@ export function Scene({
       <LeftWall {...wall} />
       <RightWall {...wall} />
       <div className="room-rest">
-        <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
-          <Shade darkness={darkness}>
-            <Picture of="aside" />
-          </Shade>
-        </svg>
+        <Aside darkness={darkness} />
         <BehindHedgehog {...floor} />
         <HedgehogOnRug facts={facts} pets={pet.count} />
         <BeforeHedgehog {...floor} />
@@ -102,6 +98,17 @@ export function Scene({
         hedgehog={<PetButton {...pet} />}
       />
     </div>
+  );
+}
+
+/** What only a wide page shows, beside the bookcase and the bed. */
+function Aside({ darkness }: { readonly darkness: number }): ReactNode {
+  return (
+    <svg className="room-drawing" viewBox={ROOM} aria-hidden="true">
+      <Shade darkness={darkness}>
+        <Picture of="aside" />
+      </Shade>
+    </svg>
   );
 }
 

@@ -5,7 +5,7 @@ import type bringing from "./bringing/words/bringing-en.json";
 import type clothes from "./wardrobe/words/clothes-en.json";
 import type finds from "./finds/words/finds-en.json";
 import type room from "./room-words/room-en.json";
-import type ship from "./ship/words/ship-en.json";
+import type ship from "./ship-words/ship-en.json";
 
 /** The word files of `feature.companion`. */
 export const companionWords = defineWords({
@@ -21,8 +21,8 @@ export const roomWords = defineWords({
 
 /** What is said on the ship, and the names of its cabins and of the furniture. Wait for them with `useShipWords` first. */
 export const shipWords = defineWords({
-  en: () => import("./ship/words/ship-en.json"),
-  bg: () => import("./ship/words/ship-bg.json"),
+  en: () => import("./ship-words/ship-en.json"),
+  bg: () => import("./ship-words/ship-bg.json"),
 });
 
 /** The keys of the texts of the ship. */

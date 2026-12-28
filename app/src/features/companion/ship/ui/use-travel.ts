@@ -38,11 +38,12 @@ function wayBetween(from: Where, to: Where, cabins: readonly CabinCode[]): Way {
  * @param cabins - The open cabins in their order: the next one comes from the right.
  */
 export function useTravel(start: Where, cabins: readonly CabinCode[]): Travel {
-  const [{ at, from, hasMoved }, setPosition] = useState<Position>({
+  const [position, setPosition] = useState<Position>({
     at: start,
     from: undefined,
     hasMoved: false,
   });
+  const { at, from, hasMoved } = position;
   const page = useRef<HTMLDivElement>(null);
   const play = useEffectEvent((): (() => void) | undefined => {
     if (from === undefined || page.current === null) return undefined;

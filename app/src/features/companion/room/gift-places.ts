@@ -151,7 +151,8 @@ const PLACES_IN: ReadonlyMap<CabinCode, readonly GiftPlace[]> = new Map(
 const SPOTS: ReadonlyMap<string, { readonly spot: GiftSpot; readonly cabin: CabinCode }> = new Map(
   [...PLACES_IN].flatMap(([cabin, places]) =>
     places.map((place) => {
-      const spot = place in GIFT_PLACES ? GIFT_PLACES[place as keyof typeof GIFT_PLACES] : undefined;
+      const spot =
+        place in GIFT_PLACES ? GIFT_PLACES[place as keyof typeof GIFT_PLACES] : undefined;
       return [place, { cabin, spot: spot ?? CABIN_PLACES[nameInCabin(place)] }] as const;
     }),
   ),

@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { drawingOfEmblem } from "../../../shell/emblems/index.ts";
 import type { Box } from "../room/places.ts";
 import { ROOM_COLOURS } from "../room/room-colours.ts";
-import { isMedal, type MedalCode, type ThingCode } from "../thing-codes.ts";
+import { isMedal, type MedalCode } from "../medal-codes.ts";
+import type { ThingCode } from "../thing-codes.ts";
 import { drawingOfFurniture, isLowerThanWide } from "../ship/pictures.ts";
 import { Gift } from "./gift.tsx";
 

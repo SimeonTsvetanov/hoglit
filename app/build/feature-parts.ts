@@ -94,6 +94,8 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
         /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|burrow|door|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen)-/,
     },
   },
+  // The ship around that room: its cabins, their furniture and its words. It comes when a reader goes aboard for the first time.
+  { of: ["feature.companion"], part: { name: "ship", files: /^\/assets\/ship-/ } },
   // The scenes in which it brings a book: a book from the device can be added without a connection.
   {
     of: ["feature.companion"],

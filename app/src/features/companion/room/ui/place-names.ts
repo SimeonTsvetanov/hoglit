@@ -47,7 +47,9 @@ const NAMES_IN_CABIN = {
   "floor-1": ["place.large", 1],
   "floor-2": ["place.large", 2],
   "floor-3": ["place.large", 3],
-} as const satisfies Readonly<Record<CabinPlace, readonly [key: string, number?: number] | undefined>>;
+} as const satisfies Readonly<
+  Record<CabinPlace, readonly [key: string, number?: number] | undefined>
+>;
 
 const isNamedAtHome = (place: GiftPlace): place is keyof typeof NAMES => place in NAMES;
 

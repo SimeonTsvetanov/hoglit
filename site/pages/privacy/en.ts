@@ -59,7 +59,8 @@ export const PRIVACY_EN: PrivacyTexts = {
     roomThing:
       "Which gifts of your hedgehog you have unwrapped, and where in its room you have put each.",
     openedFinds: "How many finds from the sea you have taken out of the boat.",
-    voyage: "The highest level your hedgehog has reached, and how many cabins of its ship you have seen open.",
+    voyage:
+      "The highest level your hedgehog has reached, and how many cabins of its ship you have seen open.",
     cabinColours: "How you have painted the furniture of a cabin.",
     outfit: "What your hedgehog wears, and how many of its clothes you have seen.",
     dailyGoal: "Your goal for a day in minutes, if it is another than the usual one.",

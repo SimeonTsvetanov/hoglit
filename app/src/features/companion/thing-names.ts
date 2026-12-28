@@ -5,7 +5,8 @@ import { isFurnitureCode, levelOfGift } from "@app/core/companion";
 import { fillText, useWords } from "../../shell/words/index.ts";
 import { useGiftName } from "./gift-names.ts";
 import { useFurnitureName, useSayFromSea } from "./ship/thing-from-sea.ts";
-import { isMedal, rewardIn, type ThingCode } from "./thing-codes.ts";
+import { isMedal, rewardIn } from "./medal-codes.ts";
+import type { ThingCode } from "./thing-codes.ts";
 import { roomWords } from "./words.ts";
 
 /** Returns how to say what a thing is. Only for what is drawn after `useRoomWords` and `useShipWords`. */

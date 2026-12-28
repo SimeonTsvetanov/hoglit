@@ -64,7 +64,9 @@ export function ShipView(props: ShipViewProps): ReactNode {
             level={level}
             stage={stage}
             light={light}
-            built={telling === "built" ? CABINS.filter((cabin) => cabin.fromLevel > levelBefore) : []}
+            built={
+              telling === "built" ? CABINS.filter((cabin) => cabin.fromLevel > levelBefore) : []
+            }
           />
           <InCabin cabin={hedgehogIn} figure={figure} light={light} />
         </g>

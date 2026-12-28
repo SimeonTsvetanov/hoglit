@@ -1,5 +1,5 @@
 {
-  "room.back": "Назад в стаята",
+  "room.back": "Назад в каютата",
   "room.pet": "Погали таралежа",
   "room.pet.likes": "Това му харесва.",
   "room.leftWall": "Стената с календара",
@@ -77,7 +77,7 @@
   "room.lighthouse.floors.one": "{count} етаж",
   "room.lighthouse.floors.other": "{count} етажа",
   "room.lighthouse.grows": "Всяка стъпка го вдига с един етаж и той светва. На първо число започва нов.",
-  "arrange.title": "Подреди стаята",
+  "arrange.title": "Подреди каютата",
   "arrange.how": "Докосни нещо, а после мястото, където го искаш.",
   "arrange.from": "Подаръкът ти за ниво {level}.",
   "arrange.earned": "Награда, която си спечели.",

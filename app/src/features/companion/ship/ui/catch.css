@@ -11,7 +11,7 @@
     padding: var(--space-4);
     padding-block-end: calc(var(--space-4) + var(--safe-bottom));
     overflow: clip;
-    background: color-mix(in oklab, var(--look-panel) 55%, transparent);
+    background: var(--look-shade);
     backdrop-filter: blur(14px);
     animation: ship-appears calc(0.8 * var(--look-time-sheet)) ease-out;
 
@@ -41,7 +41,7 @@
     position: absolute;
     inset: -14%;
     border-radius: 50%;
-    background: radial-gradient(#fff6cf 10%, #ffd84f66 42%, transparent 68%);
+    background: var(--ship-shine);
     animation: ship-glows calc(4 * var(--look-time-sheet)) ease-out both;
   }
 
@@ -51,7 +51,7 @@
     inset-inline: -10%;
     block-size: 26%;
     border-radius: 50%;
-    background: radial-gradient(#bfede6 30%, #36a89f 72%);
+    background: var(--ship-water);
     animation: ship-water-goes calc(3.2 * var(--look-time-sheet)) ease-in both;
   }
 
@@ -62,7 +62,7 @@
     inline-size: 6%;
     aspect-ratio: 1;
     border-radius: 60% 60% 60% 8%;
-    background: #8fe0d6;
+    background: var(--ship-drop);
     animation: ship-splashes calc(2.4 * var(--look-time-sheet)) calc(0.7 * var(--look-time-sheet))
       ease-out both;
   }

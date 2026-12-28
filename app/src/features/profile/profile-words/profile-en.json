@@ -1,7 +1,7 @@
 {
   "lead": "Sign in with Google, and your hedgehog and your reading are on all your devices. The app works just as well without it.",
   "goes": "What goes to our server",
-  "goes.hedgehog": "The hedgehog: its name, level, rewards, clothes and room.",
+  "goes.hedgehog": "The hedgehog: its name, level, rewards, clothes and ship.",
   "goes.reading": "When and how much you read. Every book is only a random number there, without its title.",
   "goes.never": "Never: your books, their titles, your notes, your name, your e-mail or your picture. Books stay on the device that they are on.",
   "goes.device": "The reading and the hedgehog of this device go into the profile that you sign in with. If the device belongs to somebody else, sign in on your own.",

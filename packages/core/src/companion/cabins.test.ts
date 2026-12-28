@@ -33,8 +33,9 @@ describe("the ship", () => {
 
   it("grows from a boat to a great ship, never without a new cabin", () => {
     expect([1, 9, 10, 27, 52, 80, 100].map(stageOf)).toEqual([1, 1, 2, 3, 4, 5, 5]);
-    for (const level of [10, 27, 52, 80])
+    for (const level of [10, 27, 52, 80]) {
       expect(CABINS.some((cabin) => cabin.fromLevel === level)).toBe(true);
+    }
   });
 
   it("opens no cabin on the day of a new age", () => {

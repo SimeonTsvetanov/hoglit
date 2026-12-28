@@ -40,8 +40,9 @@ const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
  * recording have 51 KB; all parts had 801 KB on 2026-12-24 and 956 KB on 2026-12-25. What opens a PDF has 770 KB by itself since
  * 2026-12-26 (docs/DECISIONS.md), and only who adds one gets it. What unpacks a RAR has 113 KB.
  * The screen of a book came here from the first visit, 23 KB, and the licences of Google's libraries in the Android app grew by 60.
+ * The ship of the hedgehog came on 2026-12-28 with 170 KB, 100 of them more than the 70 that were free (docs/DECISIONS.md).
  */
-const LATER_PARTS_LIMIT = 2_360_000;
+const LATER_PARTS_LIMIT = 2_480_000;
 
 /**
  * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until

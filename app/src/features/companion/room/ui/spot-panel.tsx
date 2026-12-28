@@ -6,7 +6,8 @@ import { useRewardNamesState, useSayHowEarned } from "../../../../shell/emblems/
 import { FailureNote } from "../../../../shell/layers/index.ts";
 import { Button } from "../../../../shell/look/index.ts";
 import { fillText, useLanguage, useWords, writeDay } from "../../../../shell/words/index.ts";
-import { rewardIn, type ThingCode } from "../../thing-codes.ts";
+import { rewardIn } from "../../medal-codes.ts";
+import type { ThingCode } from "../../thing-codes.ts";
 import { useSayFrom, useThingName } from "../../thing-names.ts";
 import { ThingIcon } from "../../ui/thing.tsx";
 import { roomWords } from "../../words.ts";

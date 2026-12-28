@@ -230,8 +230,9 @@ export function nextFurniture(steps: number): Furniture | undefined {
 /** Returns all that the list says about a piece. */
 export function furnitureOf(code: FurnitureCode): Furniture {
   const piece = BY_CODE.get(code) ?? FURNITURE[0];
-  if (piece === undefined)
+  if (piece === undefined) {
     throw new Error("The list of the furniture is empty. Repair furniture.ts.");
+  }
   return piece;
 }
 

@@ -28,7 +28,11 @@ interface SeaProps {
 
 /** Draws one of its two layers. */
 export function Sea({ water, light, isBehind = false }: SeaProps): ReactNode {
-  return isBehind ? <FarSea water={water} light={light} /> : <NearSea water={water} light={light} />;
+  return isBehind ? (
+    <FarSea water={water} light={light} />
+  ) : (
+    <NearSea water={water} light={light} />
+  );
 }
 
 function FarSea({ water, light: { sea, darkness } }: SeaProps): ReactNode {

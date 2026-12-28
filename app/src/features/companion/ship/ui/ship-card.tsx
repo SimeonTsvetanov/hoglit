@@ -10,7 +10,7 @@ import type { ReactNode, RefCallback } from "react";
 import { Button, IconButton } from "../../../../shell/look/index.ts";
 import { fillText, useSayCount, useWords } from "../../../../shell/words/index.ts";
 import { roomWords, shipWords } from "../../words.ts";
-import { useCabinName } from "../thing-from-sea.ts";
+import { useCabinName, useStageName } from "../thing-from-sea.ts";
 
 interface ShipCardProps {
   readonly level: number;
@@ -30,23 +30,25 @@ export function ShipCard(props: ShipCardProps): ReactNode {
   const sayRoom = useWords(roomWords);
   const sayCount = useSayCount(shipWords);
   const sayCabin = useCabinName();
+  const sayStage = useStageName();
   const next = asked ?? nextCabin(level);
   const furniture = nextFurniture(steps);
+  const whatIsNext =
+    next &&
+    fillText(say("ship.next.level"), { level: String(levelOfCabin(next)), now: String(level) });
   return (
     <div ref={panel} className="room-panel ship-card" aria-live="polite">
       <div className="room-panel-head">
-        <h2>{asked ? sayCabin(asked) : say(`ship.stage.${stageOf(level)}`)}</h2>
+        <h2>{asked ? sayCabin(asked) : sayStage(stageOf(level))}</h2>
         {asked && <IconButton icon="close" label={sayRoom("room.back")} onClick={onForget} />}
       </div>
       {next === undefined ? (
-        <p>{`${say("ship.all")}. ${say("ship.all.how")}`}</p>
+        <p>
+          {say("ship.all")} {say("ship.all.how")}
+        </p>
       ) : (
         <p>
-          {!asked && `${fillText(say("ship.next"), { cabin: sayCabin(next) })}. `}
-          {fillText(say("ship.next.level"), {
-            level: String(levelOfCabin(next)),
-            now: String(level),
-          })}
+          {!asked && fillText(say("ship.next"), { cabin: sayCabin(next) })} {whatIsNext}
         </p>
       )}
       {!asked && furniture && (

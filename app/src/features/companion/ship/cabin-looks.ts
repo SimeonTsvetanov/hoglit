@@ -15,6 +15,9 @@ export interface CabinLook {
   readonly board: string;
 }
 
+/** Returns the colour of a board: that of the paint for wood where the reader has chosen one. */
+export const paintedBoard = (own: string): string => `var(--w1, ${own})`;
+
 /** Every cabin that is drawn from this table. The first one has pictures of its own. */
 export const CABIN_LOOKS: Readonly<Record<FurnishedCabin, CabinLook>> = {
   galley: {

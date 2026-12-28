@@ -1,7 +1,7 @@
 import { GIFTS } from "@app/core/companion";
 import { REWARDS } from "@app/core/rewards";
 import { expect, it } from "vitest";
-import { isMedal, medalOf, medalsOf, rewardIn } from "./thing-codes.ts";
+import { isMedal, medalOf, medalsOf, rewardIn } from "./medal-codes.ts";
 
 it("never gives a gift and a reward the same code", () => {
   const codes = [...GIFTS.map(({ code }) => code), ...REWARDS.map(({ code }) => medalOf(code))];

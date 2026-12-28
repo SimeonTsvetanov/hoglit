@@ -94,9 +94,7 @@ const guest: Describe = ({ facts: { guests }, ways }, { say }) =>
 const chart: Describe = ({ ship, ways }, { say, sayCount, language }) =>
   wordsOf(
     sayCount("fixture.chart.days", ship.daysWithBook),
-    [
-      fillText(say("fixture.chart.hours"), { time: writeSeconds(ship.secondsInAll, language) }),
-    ],
+    [fillText(say("fixture.chart.hours"), { time: writeSeconds(ship.secondsInAll, language) })],
     say("fixture.chart.open"),
     ways.growth,
   );
@@ -150,7 +148,9 @@ export function isAwake(cabin: FurnishedCabin, { facts, ship }: Omit<Told, "ways
       return facts.finds.found > 0;
     case "guest":
       return facts.guests.met > 0;
-    default:
+    case "chart":
+    case "garden":
+    case "lookout":
       return true;
   }
 }

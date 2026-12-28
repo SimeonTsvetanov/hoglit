@@ -4,7 +4,8 @@ import type { CabinCode } from "@app/core/companion";
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import { useState } from "react";
 import { useCarriedReward } from "../../../../shell/emblems/index.ts";
-import { type MedalCode, medalOf, type ThingCode } from "../../thing-codes.ts";
+import { type MedalCode, medalOf } from "../../medal-codes.ts";
+import type { ThingCode } from "../../thing-codes.ts";
 import { keepThings } from "../../things.ts";
 import { arrange, type Arrangement, fitsIn, type KeptThings, movesFor } from "../arrangement.ts";
 import { fits, type GiftPlace, placesIn } from "../gift-places.ts";
@@ -44,7 +45,7 @@ export interface Gifts {
   readonly unwrap: () => void;
   readonly startArranging: () => void;
   /** Keeps that a thing is the reader's from now on. It lies in the chest. */
-  readonly keep: (code: ThingCode) => void;
+  readonly keep: (codes: readonly ThingCode[]) => void;
 }
 
 interface GiftsNeed {
@@ -64,12 +65,16 @@ interface GiftsNeed {
 const choicesFor = (place: GiftPlace, { chest, medals }: Arrangement): readonly ThingCode[] =>
   [...chest, ...medals].filter((code) => fits(code, place));
 
-/** Says whether a place is on the wall that faces the reader, and something waits in the chest that would fit there. */
-function isFreeOn(
+/**
+ * Says whether an empty hand can touch a place: something is there, or the place is on the wall that faces the reader and
+ * something waits in the chest that would fit there.
+ */
+function isTouched(
   near: NearPlace | undefined,
   place: GiftPlace,
   arrangement: Arrangement,
 ): boolean {
+  if (arrangement.placed.has(place)) return true;
   const wall = near && wallFor(near);
   const isOnIt = wall !== undefined && wall === wallFor(nearSpot(place));
   return isOnIt && choicesFor(place, arrangement).length > 0;
@@ -77,6 +82,7 @@ function isFreeOn(
 
 interface Changes extends Pick<Gifts, "lastPut" | "failure"> {
   readonly put: (code: ThingCode, place: GiftPlace | undefined) => void;
+  readonly keep: (codes: readonly ThingCode[]) => void;
   /** Opens the first gift that waits, and tells which it was once that is kept. */
   readonly openNext: (onOpen: (code: ThingCode) => void) => void;
 }
@@ -91,6 +97,12 @@ function useChanges(context: ModuleContext, arrangement: Arrangement): Changes {
     put: (code, place) => {
       setLastPut({ code, place });
       void keepThings(context, movesFor(arrangement, code, place)).then(setFailure);
+    },
+    keep: (codes) => {
+      void keepThings(
+        context,
+        codes.map((code) => ({ code, place: undefined })),
+      ).then(setFailure);
     },
     openNext: (onOpen) => {
       const [code] = arrangement.waiting;
@@ -108,7 +120,7 @@ export function useGifts(need: GiftsNeed): Gifts {
   const { context, reached, cabin, things, medals, near, bringNear } = need;
   const [held, setHeld] = useState<{ readonly code: ThingCode; readonly isOneMove: boolean }>();
   const arrangement = arrange(reached, things, medals);
-  const { lastPut, failure, put, openNext } = useChanges(context, arrangement);
+  const { lastPut, failure, put, keep, openNext } = useChanges(context, arrangement);
   const hand = near === "arrange" ? held?.code : undefined; // whoever leaves lays down what is in the hand
   const hold = (code: ThingCode | undefined, isOneMove = false): void => {
     setHeld(code && { code, isOneMove });
@@ -135,9 +147,7 @@ export function useGifts(need: GiftsNeed): Gifts {
     lastPut,
     failure,
     places: placesIn(cabin).filter((place) =>
-      hand === undefined
-        ? thingAt(place) !== undefined || isFreeOn(near, place, arrangement)
-        : fits(hand, place),
+      hand === undefined ? isTouched(near, place, arrangement) : fits(hand, place),
     ),
     touchPlace: (place) => {
       if (near !== "arrange") bringNear(nearSpot(place));
@@ -163,8 +173,6 @@ export function useGifts(need: GiftsNeed): Gifts {
     startArranging: () => {
       hold(undefined);
     },
-    keep: (code) => {
-      put(code, undefined);
-    },
+    keep,
   };
 }

@@ -20,7 +20,13 @@ interface PanelsProps extends Omit<SpotPanelProps, "place"> {
 }
 
 /** Draws the panel of what is near, if anything is. */
-export function Panels({ near, describe, fixture, whileArranging, ...rest }: PanelsProps): ReactNode {
+export function Panels({
+  near,
+  describe,
+  fixture,
+  whileArranging,
+  ...rest
+}: PanelsProps): ReactNode {
   const { gifts, panel, onBack } = rest;
   if (near === undefined) return null;
   if (near === "arrange") {

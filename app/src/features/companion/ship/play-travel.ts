@@ -75,7 +75,10 @@ function fly(
         { transform: "none", opacity: 1, easing: GENTLY },
         { opacity: 1, offset: 0.35 },
         { opacity: 0, offset: 0.75 },
-        { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${larger.toFixed(3)})`, opacity: 0 },
+        {
+          transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${larger.toFixed(3)})`,
+          opacity: 0,
+        },
       ],
       timing,
     ),

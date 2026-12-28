@@ -113,6 +113,12 @@ function Ship({ context, onShown, known }: ShipProps): ReactNode {
   );
 }
 
-function Caught({ ship: { caught, placeCaught, layDown } }: { readonly ship: OnShip }): ReactNode {
-  return caught && <Catch code={caught} onPlace={placeCaught} onChest={layDown} />;
+function Caught({ ship }: { readonly ship: OnShip }): ReactNode {
+  const { caught, placeCaught, layDown, pullAll, gifts } = ship;
+  const more = gifts.arrangement.inSea.length;
+  return (
+    caught && (
+      <Catch code={caught} onPlace={placeCaught} onChest={layDown} more={more} onAll={pullAll} />
+    )
+  );
 }

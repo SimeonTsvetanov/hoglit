@@ -5,7 +5,7 @@ import type { FurnishedCabin, GiftPlace } from "../../room/gift-places.ts";
 import { GiftsInPlace } from "../../room/ui/gifts-in-place.tsx";
 import { Shade } from "../../room/ui/drawings/shade.tsx";
 import type { RoomTime } from "../../room/ui/use-room-light.ts";
-import { CABIN_LOOKS, type CabinLook } from "../cabin-looks.ts";
+import { CABIN_LOOKS, type CabinLook, paintedBoard } from "../cabin-looks.ts";
 import { CABIN_PICTURES } from "../pictures.ts";
 import { Balloons, HANGING_LEFT, HANGING_RIGHT } from "./balloons.tsx";
 import { Part } from "./part.tsx";
@@ -47,12 +47,19 @@ export function CabinWalls({ cabin, cosiness, months, time, placed }: CabinWalls
           <Planks look={look} ends={LEFT_ENDS} />
           <Part of={cabin} name="left" />
           {cosiness > 0 && <Part of={cabin} name="cosy-left" />}
-          {cabin === "lookout" ? <Balloons placed={placed} on={HANGING_LEFT} /> : <Board look={look} />}
+          {cabin === "lookout" ? (
+            <Balloons placed={placed} on={HANGING_LEFT} />
+          ) : (
+            <Board look={look} />
+          )}
           {cabin === "garden" && <Plants months={months} />}
         </g>
       </Shade>
       <g transform={LEFT}>
-        <GiftsInPlace {...put} places={["shelf-1", "shelf-2", "shelf-3", "left-1", "left-2"].map(at)} />
+        <GiftsInPlace
+          {...put}
+          places={["shelf-1", "shelf-2", "shelf-3", "left-1", "left-2"].map(at)}
+        />
       </g>
       <g transform={RIGHT}>
         <Shade darkness={light.darkness}>
@@ -74,7 +81,7 @@ function Board({ look }: { readonly look: CabinLook }): ReactNode {
   return (
     <>
       <path d="M142 124H238V129H142Z" fill={look.low2} opacity=".35" />
-      <rect x="138" y="118" width="102" height="6" rx="2" fill={`var(--w1, ${look.board})`} />
+      <rect x="138" y="118" width="102" height="6" rx="2" fill={paintedBoard(look.board)} />
     </>
   );
 }

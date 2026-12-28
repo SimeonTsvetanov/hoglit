@@ -8,8 +8,8 @@
   "name.change": "Смени името",
   "name.cancel": "Отказ",
   "name.empty": "Напиши поне една буква.",
-  "room.title": "Стаята",
-  "room.open": "Влез в стаята",
+  "room.title": "Корабът",
+  "room.open": "Влез в каютата",
   "hero.gift": "Подарък те чака",
   "hero.clothes": "Нова дреха",
   "hero.guest": "Имаш гост",
@@ -41,7 +41,7 @@
   "day.today": "{amount} днес",
   "mood.proud": "Целта за днес е изпълнена. Сияе!",
   "mood.lively": "Бодър е.",
-  "mood.hungry": "Гладен е за приказка.",
+  "mood.hungry": "Лови риба и чака следващата история.",
   "mood.asleep": "Спи и те чака с книга.",
   "mood.curled": "Сви се на кълбо. Прочети страничка и ще се разгъне.",
   "hero.label": "{name}, ниво {level}, {amount} днес.",
@@ -72,7 +72,7 @@
   "numbers.finds": "Находки от морето",
   "numbers.wardrobe": "Гардероб",
   "feast.goal": "Целта за днес е готова!",
-  "feast.gift": "Има подарък за стаята.",
+  "feast.gift": "Има подарък за каютата.",
   "feast.read": "Прочетена докрай!",
   "feast.heard": "Изслушана докрай!"
 }

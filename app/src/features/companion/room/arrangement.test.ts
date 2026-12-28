@@ -1,7 +1,7 @@
 // Where every gift of the hedgehog is, and what moves when one of them does.
 import { GIFTS, holdingOf } from "@app/core/companion";
 import { describe, expect, it } from "vitest";
-import { medalOf } from "../thing-codes.ts";
+import { medalOf } from "../medal-codes.ts";
 import {
   arrange as arrangeAll,
   fitsIn,
@@ -115,7 +115,10 @@ describe("the places", () => {
 
 describe("the rewards in the room", () => {
   const [first, second] = [medalOf("day-1"), medalOf("books-1")];
-  const room = arrangeAll({ level: 5, steps: 0 }, things(["mug", "desk"], [first, "left-wall-1"]), [first, second]);
+  const room = arrangeAll({ level: 5, steps: 0 }, things(["mug", "desk"], [first, "left-wall-1"]), [
+    first,
+    second,
+  ]);
 
   it("lie ready as soon as they are earned, and hang where the reader has put them", () => {
     expect(room.medals).toEqual([second]);

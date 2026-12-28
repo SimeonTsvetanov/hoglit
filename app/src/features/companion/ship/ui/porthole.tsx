@@ -44,7 +44,14 @@ export function Porthole({ time: { light } }: { readonly time: RoomTime }): Reac
         />
         <path d="M70 146q7-4 14 0t14 0t14 0t14 0t14 0t14 0V180H70Z" fill={sea} />
         <path d="M70 156q7-4 14 0t14 0t14 0t14 0t14 0t14 0V180H70Z" fill={white} opacity=".16" />
-        <path d="M84 122Q90 106 106 102" fill="none" stroke={white} strokeWidth="3" strokeLinecap="round" opacity=".6" />
+        <path
+          d="M84 122Q90 106 106 102"
+          fill="none"
+          stroke={white}
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity=".6"
+        />
       </g>
     </>
   );

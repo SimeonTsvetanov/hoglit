@@ -4,7 +4,7 @@ import { type ReactNode, type RefCallback, useEffect, useRef } from "react";
 import { Button } from "../../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { shipWords } from "../../words.ts";
-import { useCabinName } from "../thing-from-sea.ts";
+import { useCabinName, useStageName } from "../thing-from-sea.ts";
 import type { Telling } from "./ship-view.tsx";
 
 /** What is being told. `part` counts from 0. */
@@ -75,13 +75,14 @@ function useTaleWords(
 ): Readonly<Record<"title" | "text" | "next", string>> {
   const say = useWords(shipWords);
   const sayCabin = useCabinName();
+  const sayStage = useStageName();
   if (tale.kind === "built") {
     const stage = stageOf(level);
     const hasGrown = stageOf(tale.levelBefore) !== stage;
     return {
       title: fillText(say("built.title"), { cabin: sayCabin(tale.cabin) }),
       text: hasGrown
-        ? fillText(say("built.ship"), { stage: say(`ship.stage.${stage}`) })
+        ? fillText(say("built.ship"), { stage: sayStage(stage) })
         : say("ship.all.how"),
       next: say("built.enter"),
     };

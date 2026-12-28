@@ -10,7 +10,8 @@ import {
   GIFTS,
   giftsUpTo,
 } from "@app/core/companion";
-import type { MedalCode, ThingCode } from "../thing-codes.ts";
+import type { MedalCode } from "../medal-codes.ts";
+import type { ThingCode } from "../thing-codes.ts";
 import { cabinOf, fits, type GiftPlace, isGiftPlace, placesIn } from "./gift-places.ts";
 
 /** The things that were unwrapped or put somewhere, by their code, each with the name of its place. `undefined` is the chest. */

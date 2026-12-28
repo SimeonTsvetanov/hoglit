@@ -1,11 +1,6 @@
 // Everything that happens on the ship while it is open: where the reader is, what is near, what is in the hand, what was pulled out of
 // the sea and what is being told.
-import {
-  type CabinCode,
-  cabinsUpTo,
-  type FurnitureCode,
-  levelOfCabin,
-} from "@app/core/companion";
+import { type CabinCode, cabinsUpTo, type FurnitureCode, levelOfCabin } from "@app/core/companion";
 import type { ModuleContext } from "@app/core/contracts";
 import { useState } from "react";
 import { useWords } from "../../../../shell/words/index.ts";
@@ -55,6 +50,8 @@ export interface OnShip extends Pick<ReturnType<typeof useRoomSizes>, "sizes" | 
   readonly pull: () => void;
   readonly placeCaught: (() => void) | undefined;
   readonly layDown: () => void;
+  /** Lays all that still bites into the chest too. */
+  readonly pullAll: () => void;
 }
 
 /** What there is to tell when the reader comes in: the story once, and later each cabin that was built meanwhile. */
@@ -77,7 +74,7 @@ export function useShip(context: ModuleContext, known: Known): OnShip {
   const { level } = facts.growth;
   const cabins = cabinsUpTo(level);
   const [tale, setTale] = useState(() => taleFor(known.cabins, cabins));
-  const [asked, ask] = useState<CabinCode>();
+  const [asked, setAsked] = useState<CabinCode>();
   const [pets, setPets] = useState(0);
   const travel = useTravel(tale ? "ship" : "home", cabins);
   const [last, setLast] = useState<CabinCode>("home");
@@ -88,7 +85,22 @@ export function useShip(context: ModuleContext, known: Known): OnShip {
   const gifts = useGifts({ context, reached, cabin, things, medals, near, bringNear });
   return {
     name: known.name ?? sayHedgehog("screen.title"),
-    ...{ sizes, refs, facts, time, ways, touches, near, gifts, travel, cabin, pets, tale, asked, ask },
+    ...{
+      sizes,
+      refs,
+      facts,
+      time,
+      ways,
+      touches,
+      near,
+      gifts,
+      travel,
+      cabin,
+      pets,
+      tale,
+      asked,
+      ask: setAsked,
+    },
     numbers: gatherShipFacts(known.records, facts, medals.length),
     neighbours: { at: travel.at, cabins, go: travel.go },
     colours: known.colours,
@@ -106,7 +118,7 @@ export function useShip(context: ModuleContext, known: Known): OnShip {
   };
 }
 
-type Catching = Pick<OnShip, "caught" | "pull" | "placeCaught" | "layDown">;
+type Catching = Pick<OnShip, "caught" | "pull" | "placeCaught" | "layDown" | "pullAll">;
 
 /** Pulls the oldest piece that bites. It is the reader's in the same moment, whatever they do with it then. */
 function useCatch(gifts: Gifts, cabins: readonly CabinCode[], { go }: Travel): Catching {
@@ -118,7 +130,7 @@ function useCatch(gifts: Gifts, cabins: readonly CabinCode[], { go }: Travel): C
       const [code] = gifts.arrangement.inSea;
       if (code === undefined) return;
       setCaught(code);
-      gifts.keep(code);
+      gifts.keep([code]);
     },
     placeCaught:
       caught && suits
@@ -130,6 +142,10 @@ function useCatch(gifts: Gifts, cabins: readonly CabinCode[], { go }: Travel): C
         : undefined,
     layDown: () => {
       setCaught(undefined);
+    },
+    pullAll: () => {
+      setCaught(undefined);
+      gifts.keep(gifts.arrangement.inSea);
     },
   };
 }

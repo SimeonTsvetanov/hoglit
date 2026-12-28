@@ -29,7 +29,9 @@ export function gatherShipFacts(
   const year = records.today.slice(0, 4);
   const inMonth = (month: number): number => {
     const start = `${year}-${String(month).padStart(2, "0")}`;
-    return measure("days.active", records, { days: { from: `${start}-01`, to: `${start}-31` } }) ?? 0;
+    return (
+      measure("days.active", records, { days: { from: `${start}-01`, to: `${start}-31` } }) ?? 0
+    );
   };
   const thisYear = { days: { from: `${year}-01-01`, to: `${year}-12-31` } };
   return {
@@ -39,7 +41,9 @@ export function gatherShipFacts(
     secondsHeard: measure("time.listened", records) ?? 0,
     daysWithBook: measure("days.active", records) ?? 0,
     secondsInAll: measure("time.total", records) ?? 0,
-    months: Array.from({ length: 12 }, (_, index) => index + 1).filter((month) => inMonth(month) > 0),
+    months: Array.from({ length: 12 }, (_, index) => index + 1).filter(
+      (month) => inMonth(month) > 0,
+    ),
     rewards: { found: Math.min(rewards, REWARDS.length), all: REWARDS.length },
   };
 }

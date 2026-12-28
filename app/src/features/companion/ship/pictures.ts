@@ -1,5 +1,10 @@
 // The drawings of the ship: the whole of it, each cabin, and the furniture, one file for each set.
-import { type CabinCode, type FurnitureCode, furnitureOf, type FurnitureSet } from "@app/core/companion";
+import {
+  type CabinCode,
+  type FurnitureCode,
+  furnitureOf,
+  type FurnitureSet,
+} from "@app/core/companion";
 import { holdingOfThing, type ThingCode } from "../thing-codes.ts";
 import type { FurnishedCabin } from "../room/gift-places.ts";
 import galleyCabin from "./pictures/ship-cabin-galley.svg";

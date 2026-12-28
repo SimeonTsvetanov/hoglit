@@ -22,7 +22,7 @@ import type { ReadingRecords } from "@app/core/metrics";
 import { REWARD } from "@app/core/rewards";
 import type { StoragePort } from "@app/platform/storage";
 import { readKeptReading } from "../../shell/recorder/index.ts";
-import { type MedalCode, medalsOf } from "./thing-codes.ts";
+import { type MedalCode, medalsOf } from "./medal-codes.ts";
 
 /** What is known of the hedgehog now. */
 export type CompanionView =

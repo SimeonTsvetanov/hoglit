@@ -1,5 +1,5 @@
 {
-  "room.back": "Back to the room",
+  "room.back": "Back to the cabin",
   "room.pet": "Pet the hedgehog",
   "room.pet.likes": "It likes that.",
   "room.leftWall": "The wall with the calendar",
@@ -77,7 +77,7 @@
   "room.lighthouse.floors.one": "{count} floor",
   "room.lighthouse.floors.other": "{count} floors",
   "room.lighthouse.grows": "Every step makes it one floor higher and lights it. A new one begins on the first of the month.",
-  "arrange.title": "Arrange the room",
+  "arrange.title": "Arrange the cabin",
   "arrange.how": "Tap a thing, and then the place where you want it.",
   "arrange.from": "Your gift for level {level}.",
   "arrange.earned": "A reward that you have earned.",

@@ -6,7 +6,9 @@ import { useDescribe } from "../../room/ui/describe.tsx";
 import { Scene } from "../../room/ui/scene.tsx";
 import { useWords } from "../../../../shell/words/index.ts";
 import { roomWords, shipWords } from "../../words.ts";
-import { placeShip } from "../ship-map.ts";
+import { BOAT_WIDTH, placeShip } from "../ship-map.ts";
+import { placeBy } from "../../room/ui/place-by.ts";
+import { SHIP_COLOURS } from "../ship-colours.ts";
 import { CabinScene } from "./cabin-scene.tsx";
 import { isAwake } from "./describe-fixture.ts";
 import { paintedBy } from "./paints.tsx";
@@ -31,6 +33,7 @@ export function Layers({ ship, sizes }: LayersProps): ReactNode {
         .map((name) => (
           <div
             key={name}
+            ref={placeBy(SHIP_COLOURS)}
             className="ship-layer"
             data-layer={name}
             data-moves={from !== undefined}
@@ -56,7 +59,7 @@ function WholeShip({ ship, sizes }: LayersProps): ReactNode {
   const telling = tellingOf(tale, level);
   return (
     <ShipView
-      placing={placeShip(sizes, telling === "boat")}
+      placing={placeShip(sizes, telling === "boat" ? BOAT_WIDTH : undefined)}
       light={time.light}
       telling={telling}
       level={level}

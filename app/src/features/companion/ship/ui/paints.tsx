@@ -12,7 +12,7 @@ import type { ModuleContext } from "@app/core/contracts";
 import { saveChoice, storagePort } from "@app/platform/storage";
 import type { ReactNode } from "react";
 import { useWords } from "../../../../shell/words/index.ts";
-import { type MedalCode, rewardIn } from "../../thing-codes.ts";
+import { type MedalCode, rewardIn } from "../../medal-codes.ts";
 import { tellCompanions } from "../../tell-companions.ts";
 import { shipWords } from "../../words.ts";
 import { shadesOf } from "../cabin-looks.ts";
@@ -93,7 +93,9 @@ function PaintRow({ material, chosen, own, onChoose }: PaintRowProps): ReactNode
 }
 
 /** Returns the ref that paints everything inside of an element. */
-export function paintedBy(colours: CabinColours | undefined): (element: HTMLElement | null) => void {
+export function paintedBy(
+  colours: CabinColours | undefined,
+): (element: HTMLElement | null) => void {
   return (element) => {
     for (const [name, paint] of [
       ["w", colours?.wood],

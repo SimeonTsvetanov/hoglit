@@ -32,7 +32,9 @@ export async function hearSession(_ended: unknown, context: ModuleContext): Prom
   const reading = await readKeptReading(context.bodyOf(storagePort), day);
   if (reading.state === "read") {
     const { sessions, earlierGrowth } = reading.records;
-    const failure = await keepVoyage(context, { level: levelOf(growthOf(sessions, earlierGrowth)) });
+    const failure = await keepVoyage(context, {
+      level: levelOf(growthOf(sessions, earlierGrowth)),
+    });
     if (failure === undefined) return;
   }
   await tellCompanions();

@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Thirty-one kinds: twenty-eight states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
+Thirty-three kinds: thirty states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records

@@ -55,7 +55,13 @@ function OfTheShip({ ship }: Pick<ShipPanelsProps, "ship">): ReactNode {
   const { level } = facts.growth;
   if (tale !== undefined) {
     return (
-      <ShipStory tale={tale} name={ship.name} level={level} onNext={ship.tellOn} panel={refs.panel} />
+      <ShipStory
+        tale={tale}
+        name={ship.name}
+        level={level}
+        onNext={ship.tellOn}
+        panel={refs.panel}
+      />
     );
   }
   return (

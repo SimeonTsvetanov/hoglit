@@ -29,7 +29,16 @@ export const isInHull = (cabin: CabinCode, stage: ShipStage): boolean =>
   cabin !== "lookout" && AT[cabin].hull <= stage;
 
 /** How high the water stands at the ship: a larger one lies deeper. */
-export const WATER_AT: Readonly<Record<ShipStage, number>> = { 1: 66, 2: 76, 3: 118, 4: 118, 5: 118 };
+export const WATER_AT: Readonly<Record<ShipStage, number>> = {
+  1: 66,
+  2: 76,
+  3: 118,
+  4: 118,
+  5: 118,
+};
+
+/** How wide the smallest boat is, which is looked at alone when the ship is told of for the first time. */
+export const BOAT_WIDTH = 330;
 
 /** Where the line of the rod goes into the water. */
 export const LINE_AT_X = -212;
@@ -41,9 +50,9 @@ const AIR = 8;
 /**
  * Lays the ship on its page, between the name of the hedgehog and the words below.
  *
- * @param isNear - Whether only the small boat is looked at.
+ * @param near - How wide the ship is that alone is looked at. Without it there is room for the great ship.
  */
-export function placeShip({ page, name, panel }: RoomSizes, isNear = false): Placing {
+export function placeShip({ page, name, panel }: RoomSizes, near?: number): Placing {
   const isBeside = panel !== undefined && panel.x > page.width * 0.4 && page.height < 480;
   const width = isBeside ? panel.x : page.width;
   const bottom = isBeside || panel === undefined ? page.height : panel.y;
@@ -52,10 +61,10 @@ export function placeShip({ page, name, panel }: RoomSizes, isNear = false): Pla
   const top = isBesideName ? 0 : name.y + name.height;
   const free = Math.max(120, bottom - top - 2 * AIR);
   const scale = Math.min(width / SEEN.width, free / SEEN.height);
-  if (!isNear) {
+  if (near === undefined) {
     const spare = (free - SEEN.height * scale) / 2;
     return { x: width / 2, y: top + AIR + spare - SEEN.top * scale, scale };
   }
-  const near = Math.min(width / 330, free / 250);
-  return { x: width / 2, y: top + AIR + free / 2 + 10 * near, scale: near };
+  const closer = Math.min(width / near, free / (near * 0.76));
+  return { x: width / 2, y: top + AIR + free / 2 + 10 * closer, scale: closer };
 }

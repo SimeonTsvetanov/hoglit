@@ -9,6 +9,22 @@
     inset: 0;
   }
 
+  /* The colours of the pictures (../ship-colours.ts sets them): the ship follows the sun and not the look. */
+  .ship-layer,
+  .ship-catch {
+    --ship-post: none;
+    --ship-shade: transparent;
+    --ship-chalk: transparent;
+    --ship-mist: transparent;
+    --ship-paper: transparent;
+    --ship-ink: currentcolor;
+    --ship-shine: none;
+    --ship-water: none;
+    --ship-drop: transparent;
+    --ship-drop-x: 0;
+    --ship-drop-y: 0;
+  }
+
   /* In front of the sky, and behind the name and all words. */
   .ship-layer-in {
     overflow: clip;
@@ -29,8 +45,8 @@
     position: absolute;
     inset-block: 0;
     inline-size: 28px;
-    background: linear-gradient(90deg, #6b3a22, #b8683f 22%, #d58a58 48%, #a85c38 76%, #5e301c);
-    box-shadow: 0 0 24px #3a142866;
+    background: var(--ship-post);
+    box-shadow: 0 0 24px var(--ship-shade);
   }
   .ship-layer[data-side="start"]::before {
     left: -28px;
@@ -143,8 +159,8 @@
       transform: scale(0.96);
     }
     &[data-state="dream"] {
-      border: 2px dashed #ffffffb0;
-      background: #ffffff24;
+      border: 2px dashed var(--ship-chalk);
+      background: var(--ship-mist);
     }
     &[data-shown="true"] {
       box-shadow:
@@ -155,9 +171,9 @@
   .ship-level {
     padding: 3px 10px 4px;
     border-radius: 99px;
-    background: #fff3de;
-    box-shadow: 0 2px 5px #3a142840;
-    color: #3a1428;
+    background: var(--ship-paper);
+    box-shadow: 0 2px 5px var(--ship-shade);
+    color: var(--ship-ink);
     font: 700 clamp(13px, calc(12px / var(--room-seen)), 19px) / 1.2 var(--look-font);
     white-space: nowrap;
   }
@@ -194,7 +210,7 @@
       text-align: start;
     }
     p.ship-card-more {
-      color: var(--look-quiet, inherit);
+      color: var(--look-soft);
       font-size: var(--text-small);
     }
     > .button {
@@ -354,6 +370,7 @@
     }
   }
   .ship-paint {
+    --ship-paint: transparent;
     display: grid;
     place-items: center;
     inline-size: 2.5rem;
@@ -372,7 +389,7 @@
       border: 2px solid var(--look-panel);
       border-radius: 50%;
       background: var(--ship-paint);
-      box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--look-ink) 35%, transparent);
+      box-shadow: 0 0 0 1.5px var(--look-soft);
     }
     &[data-paint="none"]::before {
       background: linear-gradient(

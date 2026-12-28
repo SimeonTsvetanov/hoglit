@@ -105,7 +105,7 @@ const FIRST_MEETING = {
 const HEDGEHOG = {
   name: "companion",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/((companion-store|use-companion|today|things|thing-codes|next-step)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|later-opener|companion-screen|growth-now|day-bar)\.tsx)$/,
+  test: /\/features\/companion\/((companion-store|use-companion|today|things|medal-codes|next-step)\.ts|wardrobe\/wardrobe\.ts|ui\/(hero|later-opener|companion-screen|growth-now|day-bar)\.tsx)$/,
 };
 
 /** The names of the rewards and the way to their emblems: small, and shared by the shelf, the cabinet and the room. */
@@ -236,6 +236,13 @@ const CABINET = {
   test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
 };
 
+/** The furniture and the paints of the ship. Without a group of its own it would come with the goal of a day, which everybody needs. */
+const SHIP = {
+  name: "room-things",
+  includeDependenciesRecursively: false,
+  test: /\/core\/src\/companion\/(furniture|paints|full-codes)\.ts$/,
+};
+
 export default defineConfig({
   mode: "web",
   build: {
@@ -262,6 +269,7 @@ export default defineConfig({
             SETTINGS,
             FIRST_MEETING,
             HEDGEHOG,
+            SHIP,
             EMBLEMS,
             BRINGING,
             BURROW,
