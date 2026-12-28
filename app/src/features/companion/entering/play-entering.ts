@@ -1,5 +1,5 @@
-// Plays how the hedgehog goes into its room: it leaps out of its boat to the round door, knocks as long as the room is not there, and
-// goes in; the reader goes with it, through the door. The browser itself moves everything, as in ../opening/play-opening.ts: the
+// Plays how the hedgehog goes into its room: it leaps out of its boat onto the deck, where the round door opens for it, and goes in at
+// once; the reader goes with it, through the door. As long as the room is not there, light falls out of the open door and it looks in. The browser itself moves everything, as in ../opening/play-opening.ts: the
 // room is unpacked at that very moment.
 import { findAtHome, landAtHome, setAway } from "../opening/at-home.ts";
 import { type Cues, createCues } from "../opening/cues.ts";
@@ -11,12 +11,12 @@ import { wayUp } from "../opening/way-up.ts";
 const COVERED = 170;
 const COMES = 40;
 const LANDS = 430;
-/** In milliseconds from the moment at which the door begins to open. */
-const GOES = 170;
+const OPENS = 120;
 
-const SWING_MS = 380;
+const SWING_MS = 340;
+const GLOW_MS = 180;
 const GO_MS = 480;
-const KNOCK_MS = 1100;
+const BREATH_MS = 1500;
 
 const THROUGH = "cubic-bezier(0.55, 0, 0.35, 1)";
 /** So far the door opens, in degrees, and so near to it the eye is, by its own width. */
@@ -63,7 +63,7 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   const cues = createCues();
   let state: "coming" | "waiting" | "going" | "over" = "coming";
   let isThere = false;
-  let stopKnocking = (): void => undefined;
+  let waiting: Animation | undefined;
 
   const end = (): void => {
     state = "over";
@@ -78,15 +78,11 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   const go = (): void => {
     if (state !== "waiting" || !isThere) return;
     state = "going";
-    stopKnocking();
-    stand("cheers");
-    swing(pieces);
-    cues.after(GOES, () => {
-      goThrough(layer, pieces).addEventListener("finish", () => {
-        const rug = onRug(layer); // the scene is gone with the next line
-        arrive();
-        landAtHome(rug);
-      });
+    waiting?.cancel();
+    goThrough(layer, pieces).addEventListener("finish", () => {
+      const rug = onRug(layer); // the scene is gone with the next line
+      arrive();
+      landAtHome(rug);
     });
   };
 
@@ -95,11 +91,9 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   hide(layer, home, cues);
   cues.after(LANDS, () => {
     state = "waiting";
+    stand("cheers");
     if (isThere) go();
-    else {
-      stand("presses");
-      stopKnocking = knock(pieces);
-    }
+    else waiting = breathe(pieces);
   });
   layer.addEventListener(
     "click",
@@ -117,11 +111,12 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   };
 }
 
-/** The deck comes over the shelf, and the hedgehog leaps up onto it, before the door. */
-function come({ front, glow, figure }: Pieces, home: Element | null): void {
+/** The deck comes over the shelf, its door opens, and the hedgehog leaps up onto it. */
+function come({ front, glow, door, figure }: Pieces, home: Element | null): void {
   for (const piece of [front, glow]) {
     piece.animate({ opacity: [0, 1] }, { duration: COVERED, fill: "both" });
   }
+  swing(door);
   leap(figure, {
     steps: wayUp(
       figure.getBoundingClientRect(),
@@ -141,30 +136,26 @@ function hide(layer: HTMLElement, home: SVGSVGElement | null, cues: Cues): void 
   });
 }
 
-/** Knocks twice, waits a little, and knocks again. The door gives way each time. Returns what ends it. */
-function knock({ figure, door }: Pieces): () => void {
-  const often = { duration: KNOCK_MS, iterations: Infinity, easing: "ease-in-out" } as const;
-  const offset = [0, 0.1, 0.2, 0.3, 0.4, 1];
-  const leaning = ["0deg", "-7deg", "0deg", "-7deg", "0deg", "0deg"];
-  const both = [
-    figure.animate({ rotate: leaning, offset }, often),
-    door.animate({ scale: ["1", "0.975", "1", "0.975", "1", "1"], offset }, often),
-  ];
-  return () => {
-    for (const one of both) one.cancel();
-  };
+/** It stands at the open door and breathes, until the room is there. */
+function breathe({ figure }: Pieces): Animation {
+  return figure.animate(
+    { scale: ["1 1", "1.015 0.975", "1 1"] },
+    { duration: BREATH_MS, iterations: Infinity, easing: "ease-in-out" },
+  );
 }
 
 /** The door swings open towards the reader. */
-function swing({ door, glow }: Pieces): void {
+function swing(door: HTMLElement): void {
   const eye = `perspective(${String(door.offsetWidth * EYE)}px)`;
-  const way = { duration: SWING_MS, easing: "ease-in-out", fill: "forwards" } as const;
-  door.animate({ transform: [`${eye} rotateY(0deg)`, `${eye} rotateY(${String(OPEN)}deg)`] }, way);
-  glow.animate({ opacity: [1, 0] }, way);
+  door.animate(
+    { transform: [`${eye} rotateY(0deg)`, `${eye} rotateY(${String(OPEN)}deg)`] },
+    { delay: OPENS, duration: SWING_MS, easing: "ease-in-out", fill: "both" },
+  );
 }
 
 /** The hedgehog leaps in onto its rug, and the hole of the door gets larger until the whole page lies in it. */
-function goThrough(layer: HTMLElement, { front, door, figure }: Pieces): Animation {
+function goThrough(layer: HTMLElement, { front, glow, door, figure }: Pieces): Animation {
+  glow.animate({ opacity: [1, 0] }, { duration: GLOW_MS, fill: "forwards" });
   const way = { duration: GO_MS, easing: THROUGH, fill: "forwards" } as const;
   const half = door.offsetWidth / 2;
   const [x, y] = [door.offsetLeft + half, door.offsetTop + half];

@@ -342,3 +342,6 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-28-11** · one round cut, never two · In a porthole a clip path lay within another. The browser here drew it well, a phone cut
   the inner one as a rectangle, so the sea ran over the ring. → Never nest clip paths in a drawing: cut once, and paint what lies before
   over what lies behind. A picture from this browser alone does not prove what a phone shows.
+- **L-2026-12-28-12** · a way in has no stop · Before its cabin the hedgehog knocked and the door opened after that: "да е само как влиза
+  вътре без да чука". → A scene that the reader sees every day does one thing. The door opens while the hedgehog comes, and it goes in
+  without a stop.

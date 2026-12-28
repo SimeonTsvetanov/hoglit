@@ -11,11 +11,11 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "The hedgehog now goes into its cabin from the deck of its ship, through a round door.",
+      "The hedgehog now goes into its cabin from the deck of its ship, through a round door that opens for it.",
       "Every cabin has a round porthole, and walls up to the ceiling. Above the ship waves a large flag with a hedgehog on it.",
     ],
     bg: [
-      "Таралежът вече влиза в каютата си от палубата на кораба, през кръгла врата.",
+      "Таралежът вече влиза в каютата си от палубата на кораба, през кръгла врата, която се отваря пред него.",
       "Всяка каюта има кръгъл прозорец и стени чак до тавана. Над кораба се вее голямо знаме с таралеж.",
     ],
   },

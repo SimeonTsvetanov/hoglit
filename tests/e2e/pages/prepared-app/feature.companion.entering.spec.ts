@@ -47,7 +47,7 @@ test("it leaps back into its boat when the room is left, and the shelf can be us
   await expect(room(page).locator(".room-hedgehog")).toBeVisible();
 });
 
-test("it knocks while the room is on its way, and whoever does not want to wait can leave", async ({
+test("it stands at the open door while the room is on its way, and whoever does not want to wait can leave", async ({
   page,
 }) => {
   await page.route(/\/room-entry.*\.js$/, () => undefined); // it never comes
