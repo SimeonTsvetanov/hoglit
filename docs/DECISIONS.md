@@ -2445,6 +2445,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-28 · To do before the store: a switch in Settings that hides the companion, and a lawyer's look at it (decision 17 of the 21).
 - 2026-12-28 · 0.55: the hedgehog goes in from the deck of its ship; every cabin has a round porthole and walls up to the edge of the page; the
   main mast carries a large dark flag with an abstract hedgehog and crossed bones, at every size of the ship. · Moni looked at the ship.
-- 2026-12-28 · Seven taps on the sign of the app in About, or the address `#full.tour`, open the finished ship with everything in it. It has
+- 2026-12-28 · Seven taps on the sign of the app in About, or the address `#main.tour`, open the finished ship with everything in it. It has
   a storage of its own that forgets; the progress of the reader stays as it is. · Moni wants to see all cabins at once. No name and no
   e-mail address may stand in a public repository, so everybody who knows the taps can look; nobody can keep anything.

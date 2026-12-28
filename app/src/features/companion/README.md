@@ -7,7 +7,7 @@ on the water of the shelf, whose title is its name, and on top of the menu, with
 name (`ui/first-hello.tsx`). All of it is worked out from what was recorded.
 
 ## Its door
-`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room`, `full.tour` (the finished ship to look at: `tour/`, with a storage that forgets), `companion.finds`,
+`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room`, `main.tour` (the finished ship to look at: `tour/`, with a storage that forgets), `companion.finds`,
 `sheet.finds`, `sheet.guests`, `sheet.wardrobe`, `main.growth` and `alert.bringing`; for others `shelf.companion`, `shelf.bringing`, `menu.companion`, `stats.companion`, `first-run.name` and `first-run.picture`.
 
 ## Hears and sends

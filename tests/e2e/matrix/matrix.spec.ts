@@ -54,7 +54,7 @@ function isForEveryPush(language: string, window: TestWindow): boolean {
  * The tour is `companion.room` with every place filled, and is offered to nobody. In the smallest windows the things of a full shelf stand
  * closer than 24 px; a tap on the wall brings it near, where they are large. What a reader arranges, feature.companion.gifts.spec.ts tries.
  */
-const SEEN_AS_ANOTHER: ReadonlySet<string> = new Set(["full.tour"]);
+const SEEN_AS_ANOTHER: ReadonlySet<string> = new Set(["main.tour"]);
 
 for (const language of APP_LANGUAGES) {
   test.describe(language, () => {

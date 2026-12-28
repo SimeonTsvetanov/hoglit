@@ -18,7 +18,7 @@ export function AboutScreen(): ReactNode {
   const [language] = useLanguage();
   const hasReport = useHasScreen("main.report");
   const hasLicences = useHasScreen("main.licences");
-  const hasTour = useHasScreen("full.tour");
+  const hasTour = useHasScreen("main.tour");
   const taps = useRef(0);
   return (
     <Screen title={say("about.title")}>
@@ -29,7 +29,7 @@ export function AboutScreen(): ReactNode {
             taps.current = target instanceof HTMLImageElement ? taps.current + 1 : 0;
             if (hasTour && taps.current >= TAPS_TO_TOUR) {
               taps.current = 0;
-              openScreen("full.tour");
+              openScreen("main.tour");
             }
           }}
         >
