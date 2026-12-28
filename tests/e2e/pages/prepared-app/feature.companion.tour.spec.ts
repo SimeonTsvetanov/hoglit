@@ -35,4 +35,8 @@ test("its address opens it too", async ({ page }) => {
   await page.goto("/prepared-app/#main.tour");
   const tour = page.locator('[data-screen="main.tour"]');
   await expect(tour.getByText("Level 100")).toBeVisible();
+
+  // A phone cut a round clip path within another one as a rectangle, and the sea ran over the ring of the window.
+  await expect(tour.locator("[clip-path]").first()).toBeAttached();
+  await expect(tour.locator("[clip-path] [clip-path]")).toHaveCount(0);
 });

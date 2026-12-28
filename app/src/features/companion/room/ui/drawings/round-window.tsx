@@ -11,6 +11,12 @@ import "../porthole.css";
 /** So many rings lie behind each other between the wall and the face of the frame: near enough to look like one piece. */
 const SIDES = [0, 0.2, 0.4, 0.6, 0.8] as const;
 
+/**
+ * How wide the way through the wall is drawn around the glass: a little more than is ever seen of it. It is painted over the sea and not cut
+ * out of it: a round cut within a round cut came out as a rectangle on a phone, and the water ran over the ring.
+ */
+const WAY = 20;
+
 interface RoundWindowProps {
   /** Its middle on the wall. */
   readonly middle: { readonly x: number; readonly y: number };
@@ -22,7 +28,7 @@ interface RoundWindowProps {
   readonly darkness: number;
   /** The face of the frame, in the units of the wall. */
   readonly frame: ReactNode;
-  /** What is outside, around 0, 0, in the units of the wall. */
+  /** What is outside, around 0, 0, in the units of the wall. It has to reach past the glass on every side. */
   readonly children: ReactNode;
 }
 
@@ -64,13 +70,11 @@ export function RoundWindow(props: RoundWindowProps): ReactNode {
             fill={rimSide}
           />
         ))}
-        <circle className="porthole-face" r={glass + 1} fill={rimDeep} />
       </Shade>
       <g className="porthole-face">
         <g clipPath={hole}>
           <g className="porthole-glass">
-            <circle r={glass + 1.6} fill={rimEdge} />
-            <g clipPath={hole}>{children}</g>
+            {children}
             <path
               d={`M${String(-glass * 0.72)} ${String(-glass * 0.2)}Q${String(-glass * 0.6)} ${String(-glass * 0.62)} ${String(-glass * 0.16)} ${String(-glass * 0.76)}`}
               fill="none"
@@ -79,6 +83,10 @@ export function RoundWindow(props: RoundWindowProps): ReactNode {
               strokeLinecap="round"
               opacity=".55"
             />
+            <Shade darkness={darkness}>
+              <circle r={glass + WAY / 2} fill="none" stroke={rimDeep} strokeWidth={WAY} />
+              <circle r={glass + 0.8} fill="none" stroke={rimEdge} strokeWidth="1.6" />
+            </Shade>
           </g>
         </g>
       </g>

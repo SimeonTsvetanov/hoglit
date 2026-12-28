@@ -339,3 +339,6 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-28-10** · one perspective for everything in a picture · The sea behind the slanted portholes was drawn level, as in a photograph,
   in a room where every line runs along the floor. → A room seen from above has no level line: the sea, its waves and the light on the floor
   follow the same directions as the boards. Only a ball, the sun or the moon, stays round. After such a fault, look for its likes in the room.
+- **L-2026-12-28-11** · one round cut, never two · In a porthole a clip path lay within another. The browser here drew it well, a phone cut
+  the inner one as a rectangle, so the sea ran over the ring. → Never nest clip paths in a drawing: cut once, and paint what lies before
+  over what lies behind. A picture from this browser alone does not prove what a phone shows.
