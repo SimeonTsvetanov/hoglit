@@ -351,3 +351,7 @@ goes to the forge through `/learn`, with his approval.
   a little surprise, and still clear about what happens and what to do. No template phrases.
 - **L-2026-12-28-15** · weight follows importance · The way to the whole ship was the largest button in the middle. → The centre belongs to
   the companion and to what is new; ways that are used now and then are small and stand at the edge.
+- **L-2026-12-28-16** · the Bulgarian voice of the phone sounds odd · Reading aloud uses the voice that the device has, and in Bulgarian there
+  is little choice. → Judge a voice by a whole page in Bulgarian before it is offered, and name where a better one comes from and what it costs.
+- **L-2026-12-28-17** · a test pressed a bar that was still sliding in · Playwright let go where the button had been. → A helper that waits for
+  something that moves waits until it lies still, and a test that loads the page again first waits for the storage.

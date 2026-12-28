@@ -121,6 +121,10 @@ test("another voice and another speed are heard at once and kept", async ({ page
   await sheet.getByRole("button", { name: "1.5×" }).click();
   const last = () => page.evaluate(() => window.readerPage.voice.said().at(-1));
   await expect.poll(last).toMatch(/^en-us-x-tpf-local 1\.5 /);
+  // The voice changes at once, and the storage a moment later: a reload in between would cut it off.
+  await expect
+    .poll(() => page.evaluate(() => window.readerPage.keptVoice("en")))
+    .toEqual({ voiceId: "en-us-x-tpf-local", speed: 1.5 });
   await page.reload();
   await waitForPage(page);
   await readAloud(page);

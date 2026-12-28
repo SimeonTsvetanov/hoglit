@@ -28,8 +28,21 @@ export async function selectWord(page: Page): Promise<string> {
   });
   if (word === undefined) throw new Error("There is no word on the page.");
   await page.mouse.dblclick(word.x + frameBox.x, word.y + frameBox.y);
-  await expect(selectionBarOf(page)).toBeVisible();
+  await waitForSelectionBar(page);
   return (await frame.evaluate(() => getSelection()?.toString() ?? "")).trim();
+}
+
+/**
+ * Waits until the bar is there and lies still. It slides in for a moment, and on a slow machine Playwright presses it on the way:
+ * the button is gone from under the mouse before that is released, and nothing opens.
+ */
+async function waitForSelectionBar(page: Page): Promise<void> {
+  const bar = selectionBarOf(page);
+  await expect(bar).toBeVisible();
+  await bar.evaluate(async (element) => {
+    const sliding = element.closest(".reader-in-hand")?.getAnimations() ?? [];
+    await Promise.allSettled(sliding.map(({ finished }) => finished));
+  });
 }
 
 /** Runs in the page of the book. */

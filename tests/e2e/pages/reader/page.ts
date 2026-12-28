@@ -5,7 +5,7 @@
 import "../../../../app/src/app.css";
 import { defineModule } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
-import { BOOK, OWN_FONT, READING_SETTINGS } from "@app/core/library";
+import { BOOK, OWN_FONT, READING_SETTINGS, READING_VOICE } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { FACT, OPEN_SESSION, SESSION } from "@app/core/sessions";
 import { filesPort } from "@app/platform/files";
@@ -200,6 +200,11 @@ const readerPage = {
     sessions: valueOf(await storage.list(SESSION)).records,
     openSessions: valueOf(await storage.list(OPEN_SESSION)).records,
   }),
+  /** Returns the voice and the speed that the storage has for a language. */
+  keptVoice: async (language: string) => {
+    const { voiceId, speed } = valueOf(await storage.read(READING_VOICE, language)) ?? {};
+    return { voiceId, speed };
+  },
   fillDisk: (): void => {
     isFull = true;
   },
