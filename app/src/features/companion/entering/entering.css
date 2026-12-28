@@ -120,7 +120,7 @@
     }
   }
 
-  /* The clouds stand still for this one second: with each of their steps the wall would be drawn anew. */
+  /* The clouds stand still for these two seconds: with each of their steps the wall would be drawn anew. */
   .entering .room-drift {
     animation: none;
   }

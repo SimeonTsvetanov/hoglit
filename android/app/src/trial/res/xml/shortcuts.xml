@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- targetPackage is the id of this build: Android fills in no other here. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="meter"
+        android:shortcutShortLabel="@string/meter">
+        <intent
+            android:action="com.hoglit.app.trial.METER"
+            android:targetClass="com.hoglit.app.MainActivity"
+            android:targetPackage="com.hoglit.app.trial" />
+    </shortcut>
+</shortcuts>

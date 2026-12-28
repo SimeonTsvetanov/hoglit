@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the build for trying the app has: a hold on its icon offers to start it with the measure of the movement. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
+        <!-- It gives nothing to anybody. Android makes it before the first window, and so the app itself need not know of it. -->
+        <provider
+            android:name=".trial.MeterStart"
+            android:authorities="${applicationId}.meter"
+            android:exported="false" />
+    </application>
+</manifest>

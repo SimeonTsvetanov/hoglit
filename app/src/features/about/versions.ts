@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "What moves is smoother on phones: the way into the ship and out of it, opening and closing a book, the start of the app.",
-      "Small notes such as “off the shelf” with “Undo” go by themselves after a few seconds, or at once when you touch anything else.",
-      "When you close a book, the shelf glides back to its top.",
+      "The Android app asks the phone for the full speed of its screen, and again each time you come back to it, so that everything moves as smoothly as on the web.",
+      "The door of the cabin opens more slowly, and there is time to look in before you go through it.",
     ],
     bg: [
-      "Движенията са по-плавни на телефон: влизането в кораба и излизането от него, отварянето и затварянето на книга, началото на приложението.",
-      "Малките съобщения като „вече не е на рафта“ с „Върни“ изчезват сами след няколко секунди или веднага щом докоснеш нещо друго.",
-      "Когато затвориш книга, рафтът плавно се връща най-горе.",
+      "Приложението за Android иска от телефона пълната скорост на екрана, и то всеки път, когато се върнеш в него, за да е всичко толкова плавно, колкото и в уеб.",
+      "Вратата на каютата се отваря по-бавно и има време да надникнеш, преди да влезеш.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.59",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "What moves is smoother on phones: the way into the ship and out of it, opening and closing a book, the start of the app.",
+        "Small notes such as “off the shelf” with “Undo” go by themselves after a few seconds, or at once when you touch anything else.",
+        "When you close a book, the shelf glides back to its top.",
+      ],
+      bg: [
+        "Движенията са по-плавни на телефон: влизането в кораба и излизането от него, отварянето и затварянето на книга, началото на приложението.",
+        "Малките съобщения като „вече не е на рафта“ с „Върни“ изчезват сами след няколко секунди или веднага щом докоснеш нещо друго.",
+        "Когато затвориш книга, рафтът плавно се връща най-горе.",
+      ],
+    },
+  },
   {
     number: "0.58",
     day: "2026-12-28",

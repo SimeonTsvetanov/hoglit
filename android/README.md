@@ -37,6 +37,9 @@ whether the browser may install apps. A newer file goes over the older one and t
   books, the volume keys, the colour behind the clock, and the start. The same division of work, with
   [files](../packages/platform/src/files/android-handed-over.ts), [folder](../packages/platform/src/files/android-folder.ts),
   [keys](../packages/platform/src/keys/android.ts), [bars](../app/src/android-bars.ts) and [start](../app/src/android-start.ts).
+- `screen/` beside it: asks the phone for the full speed of its screen, whenever the app comes to the front.
+- `app/src/trial/`: only in the trial. A hold on its icon offers "Measure": for each second with movement a row with the rate of the
+  screen, how many pictures were ours and how long the slowest took. A low first number is the phone, a lower second one is us.
 - `app/src/main/res/values-v31/start.xml`: what Android shows until the page is there, the rolled-up hedgehog. `pnpm icons:write` draws it anew.
 - `app/build.gradle.kts`: the builds, the versions and the step that packs the pages.
 - `app/gradle.lockfile`: every library in the app with its version, for the page "Licences"

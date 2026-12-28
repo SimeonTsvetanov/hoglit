@@ -3,7 +3,8 @@
 //
 // It is played in two parts, and in each of them the browser only moves pictures that are drawn already. A phone that has to draw
 // while something moves shows fewer pictures in a second, and that is seen as a stutter (docs/DECISIONS.md, 2026-12-28):
-//   1. the deck comes, its door swings open and the hedgehog leaps up to it; the room is put together meanwhile, unseen and undrawn;
+//   1. the deck comes, the hedgehog leaps up to its door, the door swings open and the hedgehog looks in, so that the reader can look in
+//      too; the room is put together meanwhile, unseen and undrawn;
 //   2. when all of that has ended and the room is there, the room is shown under the deck and the way through the door begins, both in
 //      the same task: the browser then draws the room first and starts every movement together, in the first frame that has it.
 // Nothing in here waits for a clock: each part begins when the one before has ended.
@@ -16,11 +17,13 @@ import { wayUp } from "../opening/way-up.ts";
 const COVERED = 170;
 const COMES = 40;
 const LANDS = 430;
-const OPENS = 120;
+const OPENS = 260;
 
-const SWING_MS = 340;
+// The door takes its time: this is the one moment in which the reader sees what lies behind it.
+const SWING_MS = 700;
+const LOOK_MS = 520;
 const FADE_MS = 160;
-const GO_MS = 560;
+const GO_MS = 860;
 const BREATH_MS = 1500;
 /** Later than any scene lasts: what begins then never begins. */
 const NEVER_MS = 3_600_000;
@@ -34,7 +37,7 @@ const FAR = 0.55;
 
 /** The scene while it is played. */
 export interface Entering {
-  /** The room is there: the hedgehog goes in as soon as it stands at the open door. A second call does nothing. */
+  /** The room is there: the hedgehog goes in as soon as it has looked through the open door. A second call does nothing. */
   readonly open: () => void;
   /** Ends it at once, wherever it is, and leaves everything as it was. */
   readonly end: () => void;
@@ -82,18 +85,16 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   const stand = poser(pieces.figure);
   const home = findAtHome();
   const over = new AbortController();
-  let state: "coming" | "waiting" | "going" | "over" = "coming";
+  let state: "coming" | "looking" | "waiting" | "going" | "over" = "coming";
   let isRoomThere = false;
-  let waiting: Animation | undefined;
+  let atDoor: Animation | undefined;
   let nearer: Animation | undefined;
 
   const end = (): void => {
     state = "over";
     nearer?.cancel(); // whoever taps past it finds the room in its place
-    waiting?.cancel();
-    for (const held of pieces.front.getAnimations()) {
-      if (held.playState !== "finished") held.cancel(); // what kept the deck sharp, for a way that is not gone after all
-    }
+    atDoor?.cancel();
+    letGo(pieces); // for a way that is not gone after all
     over.abort();
     setAway(home, false);
   };
@@ -105,7 +106,7 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   const go = (): void => {
     if (state !== "waiting" || !isRoomThere) return;
     state = "going";
-    waiting?.cancel();
+    atDoor?.cancel();
     const through = goThrough(layer, pieces);
     nearer = through.nearer;
     whenOver(through.all, () => {
@@ -119,10 +120,15 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   setAway(home, true);
   whenOver(come(layer, pieces, home), () => {
     if (state !== "coming") return;
-    state = "waiting";
+    state = "looking";
     stand("cheers");
-    waiting = breathe(pieces);
-    go();
+    atDoor = lookIn(pieces);
+    whenOver([atDoor], () => {
+      if (state !== "looking") return;
+      state = "waiting";
+      atDoor = breathe(pieces);
+      go();
+    });
   });
   const passBy = (): void => {
     if (isRoomThere) arrive();
@@ -164,6 +170,15 @@ function come(layer: HTMLElement, pieces: Pieces, home: Element | null): readonl
   ];
 }
 
+/** It leans to the open door, looks in and stands straight again. */
+function lookIn({ figure }: Pieces): Animation {
+  const leaning = "translateX(-7%) rotate(-7deg)";
+  return figure.animate(
+    { transform: ["none", leaning, leaning, "none"], offset: [0, 0.35, 0.65, 1] },
+    { duration: LOOK_MS, easing: "ease-in-out" },
+  );
+}
+
 /** It stands at the open door and breathes, until the room is there. */
 function breathe({ figure }: Pieces): Animation {
   return figure.animate(
@@ -179,6 +194,13 @@ function swing(door: HTMLElement): Animation {
     { transform: [`${eye} rotateY(0deg)`, `${eye} rotateY(${String(OPEN)}deg)`] },
     { delay: OPENS, duration: SWING_MS, easing: "ease-in-out", fill: "both" },
   );
+}
+
+/** Ends what kept the deck sharp: a movement that has never begun (`come`). */
+function letGo({ front }: Pieces): void {
+  for (const held of front.getAnimations()) {
+    if (held.playState !== "finished") held.cancel();
+  }
 }
 
 /** The middle of the door on the page, and half of its width. */
@@ -243,9 +265,7 @@ function goThrough(layer: HTMLElement, pieces: Pieces): Through {
   const reach = reachOf(layer, door);
   const around = aroundRoom(layer);
   const nearer = around ? comeNearer(around, door) : undefined;
-  for (const held of front.getAnimations()) {
-    if (held.playState !== "finished") held.cancel(); // what kept the deck sharp: its real movement comes now
-  }
+  letGo(pieces); // its real movement comes now
   layer.dataset["seen"] = "";
   const all = [
     picture.animate({ opacity: [1, 0] }, { duration: FADE_MS, fill: "forwards" }),
