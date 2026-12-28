@@ -2422,3 +2422,18 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   their browser 120. Not measured on a phone: no device is attached here. If it still moves less smoothly, the next thing to look at
   is the blur behind sheets, which the web view of an app draws inside the window of the app. · Moni, on the Poco: "откакто ползвам
   повече андроидовото приложение, отколкото web версията, сякаш самите анимации са малко по-накъсващи".
+- 2026-12-28 · The room becomes the first cabin of a boat, and the boat grows with the level: five sizes, eight cabins and a lookout, at
+  the levels 1, 10, 20, 27, 38, 52, 66, 80 and 92 (`CABINS`). A new cabin opens at once, with a short scene. The highest level that
+  was ever reached is kept (`voyage`) and never becomes less, whatever happens to the records or to the curve. · Moni approved the 21
+  recommendations of the report on companions, and asked for all of it in one night: "супер сладък и красив детайл", a full screen on
+  every device, gentle ways between the cabins, one theme, and a hint at the first visit of how large it can become.
+- 2026-12-28 · Furniture comes with every sixth step from a fixed list, never by luck: 84 pieces in 14 sets of six (`FURNITURE`). The
+  paints for it come from the rewards for hours, so there is no currency. The levels 52 to 100 give 49 new gifts. Every thing has one
+  permanent code, `family.set.name` (`fullCodeOf`). The list ends at step 1547; between the steps 351 and 459, and between the late
+  sets, a level brings its gift and the sea only finds. Counted, not played: nobody has lived with this curve yet.
+- 2026-12-28 · No sentence speaks of lack: "hungry for a story" is now "fishing, and waiting for the next one". The stored mood keeps its
+  name. The whole ship is free; Pro sells tools for reading. Nothing about the ship is measured or sent.
+- 2026-12-28 · The ship is one drawing in cross-section, and a tap flies into the cabin; both are SVG that the phone scales, so one
+  drawing serves every screen. `LATER_PARTS_LIMIT` goes from 2,360,000 to 2,480,000 bytes for it: the ship, its 84 pieces and its
+  words weigh 170 KB, and come only when a reader goes aboard. The first visit stays below its 330 KB.
+- 2026-12-28 · To do before the store: a switch in Settings that hides the companion, and a lawyer's look at it (decision 17 of the 21).

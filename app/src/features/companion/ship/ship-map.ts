@@ -43,8 +43,8 @@ export const BOAT_WIDTH = 330;
 /** Where the line of the rod goes into the water. */
 export const LINE_AT_X = -212;
 
-/** So much of the ship is always seen: every cabin and the line of the rod, from the flag of the great ship down to its keel. */
-const SEEN = { width: 456, top: -452, height: 656 };
+/** So much of the ship is always seen: from the line of the rod to the bow, and from the flag of the great ship down to its keel. */
+const SEEN = { left: -236, top: -452, width: 526, height: 656 };
 const AIR = 8;
 
 /**
@@ -63,7 +63,8 @@ export function placeShip({ page, name, panel }: RoomSizes, near?: number): Plac
   const scale = Math.min(width / SEEN.width, free / SEEN.height);
   if (near === undefined) {
     const spare = (free - SEEN.height * scale) / 2;
-    return { x: width / 2, y: top + AIR + spare - SEEN.top * scale, scale };
+    const x = width / 2 - (SEEN.left + SEEN.width / 2) * scale;
+    return { x, y: top + AIR + spare - SEEN.top * scale, scale };
   }
   const closer = Math.min(width / near, free / (near * 0.76));
   return { x: width / 2, y: top + AIR + free / 2 + 10 * closer, scale: closer };

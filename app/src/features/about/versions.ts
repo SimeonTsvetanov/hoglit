@@ -11,10 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "The Android app asks the phone for its smoothest screen, 120 pictures a second where it has them, as the browser gets.",
+      "The room of the hedgehog is now the first cabin of a boat, and the boat grows with your reading: eight cabins and a lookout among the stars, one after the other.",
+      "Every sixth day with a book, a piece of furniture bites. Pull it out of the sea and put it into the cabin you like: 84 pieces in 14 sets.",
+      "The new levels bring 49 more gifts, and the rewards for hours bring paints for the furniture. A level that you have reached is never lost.",
     ],
     bg: [
-      "Android приложението иска от телефона най-плавния му екран, 120 кадъра в секунда, където го има, както го получава браузърът.",
+      "Стаята на таралежа вече е първата каюта на лодка, а лодката расте с четенето ти: осем каюти и наблюдателница сред звездите, една след друга.",
+      "На всеки шести ден с книга кълве по една мебел. Издърпай я от морето и я сложи в каютата, която харесваш: 84 неща в 14 комплекта.",
+      "Новите нива носят още 49 подаръка, а наградите за часове: бои за мебелите. Стигнато ниво вече никога не се губи.",
     ],
   },
 };
@@ -22,6 +26,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.53",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "The Android app asks the phone for its smoothest screen, 120 pictures a second where it has them, as the browser gets.",
+      ],
+      bg: [
+        "Android приложението иска от телефона най-плавния му екран, 120 кадъра в секунда, където го има, както го получава браузърът.",
+      ],
+    },
+  },
   {
     number: "0.52",
     day: "2026-12-28",

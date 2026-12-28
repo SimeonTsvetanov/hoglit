@@ -81,9 +81,7 @@ function useTaleWords(
     const hasGrown = stageOf(tale.levelBefore) !== stage;
     return {
       title: fillText(say("built.title"), { cabin: sayCabin(tale.cabin) }),
-      text: hasGrown
-        ? fillText(say("built.ship"), { stage: sayStage(stage) })
-        : say("ship.all.how"),
+      text: hasGrown ? fillText(say("built.ship"), { stage: sayStage(stage) }) : say("built.how"),
       next: say("built.enter"),
     };
   }

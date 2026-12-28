@@ -322,3 +322,7 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-28-04** · the same pages can move worse in the Android app than in the browser · Moni saw more stutter in the app
   than in the web app on the Poco. Nothing in the pages differs; an app that does not ask gets 60 Hz on some phones. → An Android
   shell asks for the fastest display mode from its first version, and movement is compared on a real phone in both, app and browser.
+- **L-2026-12-28-05** · a companion is a world with one theme, and it fills the screen · Moni wanted the boat and its cabins "супер
+  сладък", with small details everywhere, full screen on every device, gentle ways between the cabins, and a hint at the first visit that
+  much more is to come. → Draw the whole world first and the parts out of it; scale the drawing and not the layout; show the far goal
+  once at the beginning, as an outline of what will be there; every way between two places is one movement of the same camera.

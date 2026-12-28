@@ -26,7 +26,7 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   await shelf(page).getByRole("button", { name: "Твоят таралеж Ниво 1" }).click();
   const screen = hedgehog(page);
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Твоят таралеж");
-  await expect(screen.getByRole("button", { name: "Влез в стаята" }).last()).toBeVisible();
+  await expect(screen.getByRole("button", { name: "Влез в каютата" }).last()).toBeVisible();
   await expect(screen).toContainText("Още 2 мин четене до ниво 2.");
   await expect(screen).toContainText("Отвори книга и почети минута-две.");
   await expect(screen.locator("dl")).toHaveCount(0);

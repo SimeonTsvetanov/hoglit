@@ -111,7 +111,7 @@ test("every thing says its name and its number, and has its words when it is nea
   await page.emulateMedia({ reducedMotion: "reduce" }); // so that the test need not wait for ten ways there and back
   await openShelf(page, READER);
   await shelf(page).getByRole("button", { name: "Меню" }).click();
-  await page.getByRole("button", { name: "Стаята", exact: true }).click();
+  await page.getByRole("button", { name: "Корабът", exact: true }).click();
   const panel = room(page).locator(".room-panel");
   const things = [
     [/^Календар: 3 дни с книга$/, "2 ч 5 мин през декември."],
@@ -129,7 +129,7 @@ test("every thing says its name and its number, and has its words when it is nea
     await thing(page, name).click();
     await expect(panel).toContainText(words);
     await expect(panel.getByRole("heading", { level: 2 })).toBeFocused();
-    await panel.getByRole("button", { name: "Назад в стаята" }).click();
+    await panel.getByRole("button", { name: "Назад в каютата" }).click();
     await expect(panel).toHaveCount(0);
     await expect(thing(page, name)).toBeFocused();
   }

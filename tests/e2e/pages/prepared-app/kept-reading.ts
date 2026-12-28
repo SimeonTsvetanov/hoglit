@@ -1,5 +1,5 @@
 // Reading that is kept already when the prepared app opens, for the specs of the hedgehog and of the months.
-import { COMPANION_NAME, COMPANION_NAME_ID } from "@app/core/companion";
+import { CABINS, COMPANION_NAME, COMPANION_NAME_ID, VOYAGE, VOYAGE_ID } from "@app/core/companion";
 import { BOOK, EDITION } from "@app/core/library";
 import { INTERNAL_ID, type SessionMode } from "@app/core/contracts";
 import { FACT, SESSION } from "@app/core/sessions";
@@ -113,11 +113,20 @@ export const namedAs = (name: string): Cell => [
   { id: COMPANION_NAME_ID, version: COMPANION_NAME.version, name },
 ];
 
+/** Who has been on board before: the ship tells nothing, neither its story nor of a new cabin. */
+export const KNOWS_THE_SHIP: Cell = cellOf(VOYAGE.name, {
+  id: VOYAGE_ID,
+  version: VOYAGE.version,
+  level: 1,
+  cabins: CABINS.length,
+});
+
 /** The shelf of the prepared app. */
 export const shelfOf = (page: Page): Locator => page.locator('[data-screen="main.shelf"]');
 
 /**
  * Opens the shelf, at nine in the evening of 2026-12-23 when nothing else is said, for a reader for whom these records are kept.
+ * Who comes on board has been there before, unless the records say otherwise.
  *
  * A test that opens a book needs `at: "now"`: a fixed time is a script in every frame, and the frame of a book refuses each.
  */
@@ -137,7 +146,7 @@ export async function openShelf(
     (all) => {
       for (const [key, record] of all) sessionStorage.setItem(key, JSON.stringify(record));
     },
-    [FIRST_RUN_DONE, ...cells],
+    [FIRST_RUN_DONE, KNOWS_THE_SHIP, ...cells],
   );
   await page.reload();
 }

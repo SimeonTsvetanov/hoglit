@@ -27,6 +27,7 @@
   "story.on": "Go on",
   "story.go": "Into the cabin",
   "built.title": "Built: {cabin}",
+  "built.how": "Your reading built it.",
   "built.enter": "Go in",
   "built.ship": "Your ship has grown: {stage}",
   "bar.back": "Previous cabin: {cabin}",

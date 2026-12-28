@@ -27,6 +27,7 @@
   "story.on": "Напред",
   "story.go": "Влез в каютата",
   "built.title": "Построено: {cabin}",
+  "built.how": "Построи я четенето ти.",
   "built.enter": "Влез",
   "built.ship": "Корабът ти порасна: {stage}",
   "bar.back": "Предишна каюта: {cabin}",

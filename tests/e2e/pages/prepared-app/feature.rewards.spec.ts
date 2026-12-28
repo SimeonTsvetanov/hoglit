@@ -79,7 +79,7 @@ const inRoom = (page: Page, name: RegExp | string): Locator =>
 /** Takes the medal of five hours from the cabinet into the room. */
 async function carryMedal(page: Page): Promise<void> {
   await reward(page, /^Медал за пет часа\. Спечелена/).click();
-  await oneReward(page).getByRole("button", { name: "Закачи в стаята" }).click();
+  await oneReward(page).getByRole("button", { name: "Закачи в каютата" }).click();
   await expect(oneReward(page)).toHaveCount(0);
   await expect(room(page).locator(".room-panel").getByRole("heading", { level: 2 })).toHaveText(
     "Медал за пет часа",
@@ -126,5 +126,5 @@ test("a reward that is still to come cannot hang anywhere", async ({ page }) => 
   await openFromMenu(page, "Награди");
   await reward(page, /^Раницата\. Още не е спечелена/).click();
   await expect(oneReward(page).getByRole("heading")).toHaveText("Раницата");
-  await expect(oneReward(page).getByRole("button", { name: "Закачи в стаята" })).toHaveCount(0);
+  await expect(oneReward(page).getByRole("button", { name: "Закачи в каютата" })).toHaveCount(0);
 });

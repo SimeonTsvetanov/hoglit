@@ -58,7 +58,7 @@ test("a gift that waits is told on the shelf, unwrapped in the room, and stays w
   await expect(button(page, /^Под тавана/)).toHaveCount(0);
   await button(page, /^Стената с прозореца, място 1: свободно\. Сложи тук$/).click();
   await expect(room(page).getByRole("status")).toContainText("Картина с лодка");
-  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Подреди стаята");
+  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Подреди каютата");
 
   await button(page, "Отвори следващия подарък").click();
   await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Червена чаша");
@@ -99,8 +99,8 @@ test("the box says what the next level brings, and leads into the arranging", as
   await button(page, /^Кутия с панделка: До ниво \d+$/).click();
   await expect(panel(page)).toContainText(/Вътре: .+\./);
   await expect(button(page, "Виж наградите")).toBeVisible();
-  await button(page, "Подреди стаята").click();
-  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Подреди стаята");
+  await button(page, "Подреди каютата").click();
+  await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Подреди каютата");
   await button(page, "Готово").click();
   await expect(panel(page)).toHaveCount(0);
   await expect(button(page, /^Кутия с панделка/)).toBeFocused();
