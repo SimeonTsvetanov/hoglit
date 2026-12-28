@@ -276,9 +276,23 @@
       transform: translateY(1.5rem);
     }
 
+    strong {
+      min-inline-size: min(7rem, 36cqi);
+      font: 700 var(--text-body) / 1.15 var(--look-font);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
     .icon-button {
       flex: none;
       background: none;
+    }
+
+    /* A boat with one cabin: only what stands above the bar is there. */
+    &[data-alone="true"] {
+      inline-size: min(20rem, 92cqi);
+      padding: 0;
+      background: none;
+      box-shadow: none;
     }
 
     /* A lying phone has no height to give away: the bar stands in the corner, and the room goes on behind it. */
@@ -290,26 +304,27 @@
     flex: none;
     inline-size: 2.75rem;
   }
-  .ship-bar-name {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-inline-size: min(9.5rem, 42cqi);
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-3);
-    border: 0;
-    border-radius: 99px;
-    background: var(--look-alt);
-    color: inherit;
-    font: 700 var(--text-body) / 1.15 var(--look-font);
-    cursor: pointer;
 
-    span {
-      overflow-wrap: anywhere;
+  /* Below the X, one under the other: at the edge, where they cover nothing. */
+  .ship-tools {
+    --look-alt: var(--look-alt-on-panel);
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(
+      var(--space-3) + var(--page-safe-top, var(--safe-top)) + 2.75rem + var(--space-2)
+    );
+    inset-inline-end: var(--room-right-edge);
+    display: grid;
+    gap: var(--space-2);
+    color: var(--look-ink);
+    transition: opacity var(--look-time-sheet);
+
+    &[data-hidden="true"] {
+      opacity: 0;
     }
-    .icon {
-      flex: none;
+    .icon-button {
+      background: var(--look-panel);
+      box-shadow: var(--look-shadow-alt);
     }
   }
 

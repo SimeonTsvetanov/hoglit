@@ -2448,3 +2448,10 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2026-12-28 · Seven taps on the sign of the app in About, or the address `#main.tour`, open the finished ship with everything in it. It has
   a storage of its own that forgets; the progress of the reader stays as it is. · Moni wants to see all cabins at once. No name and no
   e-mail address may stand in a public repository, so everybody who knows the taps can look; nobody can keep anything.
+- 2026-12-28 · While the door of the deck opens, the cabin itself is seen behind it from afar, and as long as it loads a drawing of it (4 KB).
+  The way to the whole ship and the chest are small buttons below the X; at the bottom only the arrows with the name of the cabin are
+  left. · Moni: behind the door there was nothing but light, and the button of the ship looked like the most important thing.
+- 2026-12-28 · In its short words the hedgehog speaks itself ("Look what washed up!"), in both languages. Every sentence still says what
+  happens or what to do; numbers and rules stay exact. · Moni wants the texts sweet and playful.
+- 2026-12-28 · `LATER_PARTS_LIMIT` goes from 2,580,000 to 2,600,000 bytes: the drawing of the cabin behind the door and the longer words
+  need 2.6 KB, and all drawings together could be written only 0.5 KB shorter without a visible change.

@@ -20,7 +20,7 @@ async function takePicture(page: Page): Promise<void> {
   await openShelf(page, [NAMED, readFor(25, 0), readFor(25, 1)]);
   await shelfOf(page).locator("button.companion-hero").click();
   await room(page).locator('button[data-thing="gift"]').click();
-  await button(page, "Unwrap it").click();
+  await button(page, "Pull the ribbon").click();
 }
 
 test("it leaves its rug with the picture, hangs it up, and comes back", async ({ page }) => {

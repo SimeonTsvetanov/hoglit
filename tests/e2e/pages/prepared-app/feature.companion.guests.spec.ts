@@ -29,30 +29,30 @@ test("the fifth step brings a guest, whom the shelf, the window and the guest bo
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShelf(page, daysWithBook(5));
-  await expect(hero(page)).toContainText("Имаш гост");
+  await expect(hero(page)).toContainText("Имаме гост!");
   await hero(page).click();
   await room(page)
-    .getByRole("button", { name: /^Прозорец: На гости: Белият заек$/ })
+    .getByRole("button", { name: /^Прозорец: Кой наднича\? Белият заек!$/ })
     .click();
   await expect(room(page).locator(".room-panel")).toContainText("Луис Карол");
   await room(page).getByRole("button", { name: "Книга за гости" }).click();
   await expect(book(page)).toContainText("Гости досега: 1 от 12");
   await expect(book(page).getByRole("listitem")).toHaveCount(12);
   await expect(book(page).getByRole("listitem").first()).toContainText("Белият заек");
-  await expect(book(page).getByText("Още не е идвал")).toHaveCount(11);
+  await expect(book(page).getByText("Още пътува насам")).toHaveCount(11);
 });
 
 test("without a guest the window says when the next one comes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShelf(page, daysWithBook(4));
-  await expect(hero(page)).not.toContainText("Имаш гост");
+  await expect(hero(page)).not.toContainText("Имаме гост!");
   await hero(page).click();
   await room(page)
-    .getByRole("button", { name: /^Прозорец: Навън е тъмно$/ })
+    .getByRole("button", { name: /^Прозорец: Тъмно е, звездите четат$/ })
     .click();
   const panel = room(page).locator(".room-panel");
   await expect(panel).toContainText("Зима е.");
   await expect(panel).toContainText(
-    "Със следващата ти стъпка, тоест ден с 20 минути четене, идва гост.",
+    "Още една стъпчица и някой чука на прозореца. Стъпчица е ден с 20 минути четене.",
   );
 });

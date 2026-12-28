@@ -14,7 +14,7 @@ import { whenDrawn } from "../../wings/when-drawn.ts";
 import { companionWords } from "../../words.ts";
 import { ArtAtHand } from "./art-at-hand.tsx";
 import { Bites } from "./bites.tsx";
-import { CabinBar, neighbourOf } from "./cabin-bar.tsx";
+import { CabinBar, neighbourOf, ShipTools } from "./cabin-bar.tsx";
 import { Catch } from "./catch.tsx";
 import { Layers } from "./layers.tsx";
 import { ShipPanels } from "./ship-panels.tsx";
@@ -117,13 +117,15 @@ function Ship({ context, onShown, known }: ShipProps): ReactNode {
         refs={{ name: refs.name, first }}
         onLeave={close}
       />
-      {sizes && <Layers ship={ship} sizes={sizes} />}
-      <CabinBar
-        neighbours={ship.neighbours}
+      <ShipTools
         isHidden={!isAboard || !isBare}
-        bar={refs.bar}
+        onShip={() => {
+          travel.go("ship");
+        }}
         onArrange={gifts.startArranging}
-      >
+      />
+      {sizes && <Layers ship={ship} sizes={sizes} />}
+      <CabinBar neighbours={ship.neighbours} isHidden={!isAboard || !isBare} bar={refs.bar}>
         <Bites count={gifts.arrangement.inSea.length} onPull={ship.pull} />
       </CabinBar>
       <Hanging put={gifts.lastPut} facts={facts} />

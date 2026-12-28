@@ -26,16 +26,16 @@ test("a new reader finds the hedgehog on the shelf, names it, and later gives it
   await shelf(page).getByRole("button", { name: "Твоят таралеж Ниво 1" }).click();
   const screen = hedgehog(page);
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Твоят таралеж");
-  await expect(screen.getByRole("button", { name: "Влез в каютата" }).last()).toBeVisible();
+  await expect(screen.getByRole("button", { name: "Хайде вътре" }).last()).toBeVisible();
   await expect(screen).toContainText("Още 2 мин четене до ниво 2.");
-  await expect(screen).toContainText("Отвори книга и почети минута-две.");
+  await expect(screen).toContainText("Почети минута-две и тук ще се появят първите числа.");
   await expect(screen.locator("dl")).toHaveCount(0);
 
-  const field = screen.getByRole("textbox", { name: "Как да го наречем?" });
+  const field = screen.getByRole("textbox", { name: "Как да му викаме?" });
   await expect(field).toHaveValue("Бодли");
   await field.fill("   ");
   await field.press("Enter");
-  await expect(screen.getByRole("alert")).toHaveText("Напиши поне една буква.");
+  await expect(screen.getByRole("alert")).toHaveText("Поне една буквичка, моля.");
   await field.fill(" Бодли ");
   await screen.getByRole("button", { name: "Запази името" }).click();
   await expect(screen.getByRole("heading", { level: 1 })).toHaveText("Бодли");
@@ -90,7 +90,7 @@ test("who stayed away finds the hedgehog rolled up on top of the menu, and a tap
   await openShelf(page, [readFor(20, 30)]);
   await shelf(page).getByRole("button", { name: "Меню" }).click();
   const menu = page.locator('[data-screen="sheet.menu"]');
-  const inMenu = menu.getByRole("button", { name: "Сви се на кълбо." });
+  const inMenu = menu.getByRole("button", { name: "Аз съм кълбо!" });
   await expect(inMenu).toContainText("0 от 30 мин");
   await expect(inMenu.locator("image")).toHaveAttribute("href", /hedgehog-curled/);
   // It looks out over the edge of the panel.
@@ -102,7 +102,7 @@ test("who stayed away finds the hedgehog rolled up on top of the menu, and a tap
     .toBeGreaterThan(20);
   await inMenu.click();
   await expect(menu).toHaveCount(0);
-  await expect(hedgehog(page)).toContainText("Сви се на кълбо.");
+  await expect(hedgehog(page)).toContainText("Аз съм кълбо!");
   await expect(hedgehog(page)).toContainText("Ниво");
   // The bar ends where the line below it ends, and does not run out of the page.
   const right = async (one: Locator): Promise<number> => {
@@ -122,7 +122,7 @@ test("the bar fills up to a goal of the reader's own, and with it the hedgehog b
   await openShelf(page, [readFor(20, 0)]);
   const onShelf = shelf(page).getByRole("button", { name: "Твоят таралеж Ниво" });
   await expect(onShelf).toContainText("20 от 30 мин днес");
-  await expect(onShelf).toHaveAccessibleDescription("Бодър е.");
+  await expect(onShelf).toHaveAccessibleDescription("Наострил съм ушички!");
   await page.goto("/prepared-app/#main.settings");
   const settings = page.locator('[data-screen="main.settings"]');
   const line = settings.getByRole("slider", { name: "Цел за четене" });
@@ -134,7 +134,9 @@ test("the bar fills up to a goal of the reader's own, and with it the hedgehog b
   await expect(line).toHaveAttribute("aria-valuetext", "20 мин на ден");
   await page.goto("/prepared-app/#main.shelf");
   await expect(onShelf).toContainText("20 от 20 мин днес");
-  await expect(onShelf).toHaveAccessibleDescription("Целта за днес е изпълнена. Сияе!");
+  await expect(onShelf).toHaveAccessibleDescription(
+    "Днешната цел е наша! Сияя до последната бодличка.",
+  );
   await expect(onShelf.locator("image").last()).toHaveAttribute("href", /hedgehog-young-proud/);
 });
 

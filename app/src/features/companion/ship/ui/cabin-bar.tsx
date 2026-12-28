@@ -1,7 +1,7 @@
-// The bar below a cabin: the way to its neighbours, to the whole ship, and to the chest.
+// The ways out of a cabin: below it to its neighbours, and small beside the X to the whole ship and to the chest.
 import type { CabinCode } from "@app/core/companion";
 import type { ReactNode, RefCallback } from "react";
-import { Icon, IconButton } from "../../../../shell/look/index.ts";
+import { IconButton } from "../../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { shipWords } from "../../words.ts";
 import { useCabinName } from "../thing-from-sea.ts";
@@ -65,44 +65,51 @@ interface CabinBarProps {
   /** While something is near, its words stand there. */
   readonly isHidden: boolean;
   readonly bar: RefCallback<HTMLElement>;
-  /** Missing while there is nothing to put anywhere. */
-  readonly onArrange: (() => void) | undefined;
   /** What stands above the bar. */
   readonly children: ReactNode;
 }
 
-/** Draws the bar. */
-export function CabinBar(props: CabinBarProps): ReactNode {
-  const { neighbours, isHidden, bar, onArrange, children } = props;
+/** Draws the bar: the arrows with the name of the cabin. With a single cabin there is nowhere to go, and the floor stays free. */
+export function CabinBar({ neighbours, isHidden, bar, children }: CabinBarProps): ReactNode {
   const say = useWords(shipWords);
   const sayCabin = useCabinName();
-  const { at, cabins, go } = neighbours;
+  const { at, cabins } = neighbours;
   const isAlone = cabins.length < 2;
-  const name = at === "ship" || isAlone ? say("ship.whole") : sayCabin(at);
   return (
     <nav
       ref={bar}
       className="ship-bar"
       aria-label={say("bar.label")}
+      data-alone={isAlone}
       data-hidden={isHidden}
       inert={isHidden}
     >
       {children}
-      {!isAlone && <Step neighbours={neighbours} side={-1} />}
-      <button
-        type="button"
-        className="ship-bar-name"
-        // What is written there comes first, for whoever says it to the phone.
-        aria-label={[name, say("ship.see")].join(". ")}
-        onClick={() => {
-          go("ship");
-        }}
-      >
-        <Icon name={SHIP} />
-        <span>{name}</span>
-      </button>
-      {onArrange && <IconButton icon={CHEST} label={say("bar.arrange")} onClick={onArrange} />}
-      {!isAlone && <Step neighbours={neighbours} side={1} />}
+      {!isAlone && at !== "ship" && (
+        <>
+          <Step neighbours={neighbours} side={-1} />
+          <strong>{sayCabin(at)}</strong>
+          <Step neighbours={neighbours} side={1} />
+        </>
+      )}
     </nav>
+  );
+}
+
+interface ShipToolsProps {
+  readonly isHidden: boolean;
+  readonly onShip: () => void;
+  /** Missing while there is nothing to put anywhere. */
+  readonly onArrange: (() => void) | undefined;
+}
+
+/** Draws the two small buttons below the X: they are at hand, and nobody looks at them first. */
+export function ShipTools({ isHidden, onShip, onArrange }: ShipToolsProps): ReactNode {
+  const say = useWords(shipWords);
+  return (
+    <div className="ship-tools" data-hidden={isHidden} inert={isHidden}>
+      <IconButton icon={SHIP} label={say("ship.see")} onClick={onShip} />
+      {onArrange && <IconButton icon={CHEST} label={say("bar.arrange")} onClick={onArrange} />}
+    </div>
   );
 }

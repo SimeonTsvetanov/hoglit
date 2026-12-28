@@ -46,21 +46,19 @@ test("a gift that waits is told on the shelf, unwrapped in the room, and stays w
   page,
 }) => {
   await openShelf(page, TWO_DAYS);
-  await expect(shelf(page).getByRole("button", { name: /^Бодли/ })).toContainText(
-    "Подарък те чака",
-  );
+  await expect(shelf(page).getByRole("button", { name: /^Бодли/ })).toContainText("Пст… подарък!");
   await enterRoom(page);
-  await button(page, /^Кутия с панделка: Подарък за ниво 2$/).click();
-  await button(page, "Отвори го").click();
+  await button(page, /^Кутия с панделка: Шшт… подарък за ниво 2$/).click();
+  await button(page, "Дръпни панделката").click();
   await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Картина с лодка");
-  await expect(panel(page)).toContainText("Подаръкът ти за ниво 2.");
+  await expect(panel(page)).toContainText("Подаръкът за ниво 2.");
   // Only what a picture can hang on or lean against waits for it: not the ceiling.
   await expect(button(page, /^Под тавана/)).toHaveCount(0);
   await button(page, /^Стената с прозореца, място 1: свободно\. Сложи тук$/).click();
   await expect(room(page).getByRole("status")).toContainText("Картина с лодка");
   await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Подреди каютата");
 
-  await button(page, "Отвори следващия подарък").click();
+  await button(page, "Още един подарък!").click();
   await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Червена чаша");
   await button(page, "Прибери в сандъка").click();
   await expect(chest(page).getByRole("button")).toHaveCount(1);
@@ -96,8 +94,8 @@ test("two things change places, by keyboard too, and the focus stays in the room
 test("the box says what the next level brings, and leads into the arranging", async ({ page }) => {
   await openShelf(page, [...TWO_DAYS, ...ALL_KEPT]);
   await enterRoom(page);
-  await button(page, /^Кутия с панделка: До ниво \d+$/).click();
-  await expect(panel(page)).toContainText(/Вътре: .+\./);
+  await button(page, /^Кутия с панделка: Кутията се отваря на ниво \d+$/).click();
+  await expect(panel(page)).toContainText(/вътре е „.+“/);
   await expect(button(page, "Виж наградите")).toBeVisible();
   await button(page, "Подреди каютата").click();
   await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Подреди каютата");
@@ -145,8 +143,8 @@ test("a reward on the wall says what it was given for and stays there, until it 
   await expect(hung).toBeVisible();
 
   await button(page, "Прибери").click();
-  await expect(title).toHaveText("Свободно място");
-  await expect(panel(page)).toContainText("Вече е в сандъка: Чаша чай.");
+  await expect(title).toHaveText("Тук нещо липсва…");
+  await expect(panel(page)).toContainText("Чаша чай: на сигурно в сандъка.");
   await chest(page).getByRole("button", { name: "Първа страница" }).click();
   await expect(title).toHaveText("Първа страница");
   await expect(chest(page).getByRole("button", { name: "Чаша чай" })).toBeVisible();

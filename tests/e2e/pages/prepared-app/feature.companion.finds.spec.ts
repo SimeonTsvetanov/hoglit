@@ -8,8 +8,7 @@ import { type Cell, namedAs, openShelf, readFor, shelfOf as shelf } from "./kept
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
 
-const shell = (page: Page): Locator =>
-  shelf(page).getByRole("button", { name: "Лодката донесе нещо" });
+const shell = (page: Page): Locator => shelf(page).getByRole("button", { name: "Нещо изплува!" });
 const sheet = (page: Page): Locator => page.locator('[data-screen="sheet.finds"]');
 const collection = (page: Page): Locator => page.locator('[data-screen="companion.finds"]');
 const room = (page: Page): Locator => page.locator('[data-screen="companion.room"]');
@@ -33,11 +32,11 @@ test("a find waits on the boat until it is tapped, and is then in the collection
   await shell(page).click();
   await expect(sheet(page).getByRole("heading", { level: 1 })).toHaveText("Писмо в бутилка");
   await expect(sheet(page)).toContainText("Рядка находка");
-  await expect(sheet(page)).toContainText("Нова в сбирката");
+  await expect(sheet(page)).toContainText("Това го нямахме!");
 
   await sheet(page).getByRole("button", { name: "Всички находки" }).click();
   await expect(collection(page)).toContainText("7 от 42 открити");
-  await expect(collection(page)).toContainText("Следващата е след 7 стъпки.");
+  await expect(collection(page)).toContainText("Следващата е след 7 стъпчици.");
   await expect(collection(page).getByText("Писмо в бутилка")).toBeVisible();
   // What was not found yet keeps its name for itself.
   await expect(collection(page).getByText("Перла")).toHaveCount(0);
@@ -54,7 +53,7 @@ test("whoever read long before the finds came gets all of them at once", async (
   await openShelf(page, steps(31));
   await shell(page).click();
   await expect(sheet(page).getByRole("heading", { level: 1 })).toHaveText(
-    "Лодката донесе 31 находки",
+    "Виж, 31 находки изплуваха!",
   );
   await expect(sheet(page).getByText("Пиратски дублон")).toBeVisible();
   // The 31 steps bring 26 common finds of 18 kinds, four rare ones and a treasure.
@@ -69,12 +68,12 @@ test("the jar in the room says what is in it, and leads to what waits", async ({
     .getByRole("button", { name: /^Бодли/ })
     .click();
   await room(page)
-    .getByRole("button", { name: /^Буркан с находки: Лодката донесе нещо/ })
+    .getByRole("button", { name: /^Буркан с находки: Нещо изплува!/ })
     .click();
   await expect(room(page).locator(".room-panel")).toContainText(
-    "След 27 стъпки идва съкровище от книга.",
+    "След 27 стъпчици: съкровище от книга!",
   );
-  await room(page).getByRole("button", { name: "Виж какво има" }).click();
+  await room(page).getByRole("button", { name: "Дай да видя!" }).click();
   await expect(sheet(page).getByRole("heading", { level: 1 })).toHaveText("Перо от чайка");
   await sheet(page).getByRole("button", { name: "Затвори" }).click();
   await expect(room(page).locator(".room-panel")).toContainText("3 от 42 находки");

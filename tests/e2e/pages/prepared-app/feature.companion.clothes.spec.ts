@@ -49,7 +49,7 @@ async function openWardrobe(page: Page): Promise<void> {
   await room(page)
     .getByRole("button", { name: /^Легло/ })
     .click();
-  await room(page).getByRole("button", { name: "Отвори гардероба" }).click();
+  await room(page).getByRole("button", { name: "Да се преоблечем" }).click();
 }
 
 test("a finished book brings something to wear, and the hedgehog has it on everywhere", async ({
@@ -57,7 +57,7 @@ test("a finished book brings something to wear, and the hedgehog has it on every
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShelf(page, finished(3));
-  await expect(hero(page)).toContainText("Нова дреха");
+  await expect(hero(page)).toContainText("Нова дрешка!");
   expect(await worn(shelf(page), ".companion-hero-hedgehog")).toEqual(["beanie"]);
 
   await openWardrobe(page);
@@ -78,7 +78,7 @@ test("a finished book brings something to wear, and the hedgehog has it on every
   await expect(hero(page)).toBeVisible();
   expect(await worn(shelf(page), ".companion-hero-hedgehog")).toEqual(["scarf", "beret"]);
   // It was seen, so nobody is told of it again.
-  await expect(hero(page)).not.toContainText("Нова дреха");
+  await expect(hero(page)).not.toContainText("Нова дрешка!");
 });
 
 test("it can wear nothing, and then again what belongs to its age", async ({ page }) => {

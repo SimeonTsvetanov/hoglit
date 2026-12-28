@@ -53,7 +53,7 @@ test("the goal of the day is celebrated once, and the shelf can be used meanwhil
   await openWatchedShelf(page, [readFor(21, 0)]);
   await readMore(page, readFor(12, 0, { bookId: "emma" }));
   await expect(feast(page, "goal")).toHaveRole("status");
-  await expect(words(page)).toHaveText("Today's goal is done!");
+  await expect(words(page)).toHaveText("Hooray, today's goal is ours!");
   await expect(atHome(page)).toBeHidden();
   await shelfOf(page).getByRole("button", { name: "Menu" }).click();
   await expect(page.locator('[data-screen="sheet.menu"]')).toBeVisible();
@@ -119,7 +119,7 @@ test("with less motion there are only the words, and they leave by themselves", 
   await openWatchedShelf(page, []);
   await readMore(page, readFor(35, 0));
   await expect(words(page)).toBeVisible();
-  await expect(words(page)).toHaveText("Today's goal is done!");
+  await expect(words(page)).toHaveText("Hooray, today's goal is ours!");
   await expect(feast(page).locator(".feast-figure")).toBeHidden();
   await expect(atHome(page)).toBeVisible();
   await expect(feast(page)).toHaveCount(0, { timeout: 8000 });
@@ -153,7 +153,7 @@ async function readStory(page: Page, ms: number): Promise<void> {
 test("a book that was read to its end is held up before it goes back, once", async ({ page }) => {
   await openShelfWithStory(page);
   await readStory(page, 3500); // so long 64 words take the fastest reader
-  await expect(words(page)).toHaveText("Read to the end!");
+  await expect(words(page)).toHaveText("To the very last page. Bravo!");
   await expect(words(page)).toBeVisible();
   await expect(closing(page)).toHaveCount(0);
   await expect(atHome(page)).toBeVisible();
@@ -177,7 +177,7 @@ test("a recording that was heard to its end is held up too", async ({ page }) =>
   await expect(player.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await expect(player.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await player.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(words(page)).toHaveText("Heard to the end!");
+  await expect(words(page)).toHaveText("To the very last word. Bravo!");
   await expect(words(page)).toBeVisible();
   await expect(page.locator(".listening")).toHaveCount(0);
   await expect(atHome(page)).toBeVisible();

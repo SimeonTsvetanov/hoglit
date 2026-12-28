@@ -33,11 +33,11 @@ test("the first visit tells how the boat grows, once", async ({ page }) => {
   await goAboard(page);
   const title = panel(page).getByRole("heading", { level: 2 });
   await expect(title).toHaveText("Това е лодката на Бодли");
-  await button(page, "Напред").click();
-  await expect(title).toHaveText("Расте, когато четеш");
-  await button(page, "Напред").click();
-  await expect(panel(page)).toContainText("Голям кораб с осем каюти");
-  await button(page, "Влез в каютата").click();
+  await button(page, "И после?").click();
+  await expect(title).toHaveText("Ти четеш, тя расте");
+  await button(page, "И после?").click();
+  await expect(panel(page)).toContainText("Осем каюти и наблюдателница");
+  await button(page, "Качвам се!").click();
   await expect(button(page, /^Календар/)).toBeVisible();
   await page.reload();
   await expect(button(page, /^Календар/)).toBeVisible();
@@ -47,11 +47,11 @@ test("the first visit tells how the boat grows, once", async ({ page }) => {
 test("a cabin that was built is shown, and its door leads into it", async ({ page }) => {
   await openShelf(page, [...READER, reached(12, 1)]);
   await goAboard(page);
-  await expect(panel(page)).toContainText("Построено: Камбузът");
-  await button(page, "Влез").click();
+  await expect(panel(page)).toContainText("готово: Камбузът!");
+  await button(page, "Да надникнем").click();
   await expect(button(page, /^Казанчето/)).toBeVisible();
   await button(page, /^Казанчето/).click();
-  await expect(panel(page)).toContainText("Готова е с дневната ти цел.");
+  await expect(panel(page)).toContainText("Стигнеш ли целта за деня, сядаме да ядем.");
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
   // To the first cabin by one arrow, and back by the other.
@@ -66,8 +66,8 @@ test("the whole ship says what comes next, and when a closed cabin opens", async
   await openShelf(page, [...READER, reached(12, 2)], { window: SMALL_PHONE });
   await goAboard(page);
   await button(page, "Виж целия кораб").click();
-  await expect(panel(page)).toContainText("Следва: Библиотеката.");
-  await expect(panel(page)).toContainText("Отваря на ниво 20. Ти си на 12.");
+  await expect(panel(page)).toContainText("Следваща мечта: Библиотеката!");
+  await expect(panel(page)).toContainText("Отключва се на ниво 20, а ти си на 12.");
   await button(page, "Библиотеката: отваря на ниво 20").click();
   await expect(panel(page).getByRole("heading", { level: 2 })).toHaveText("Библиотеката");
   // Its words fit on the smallest phone, and nothing can be scrolled away.
@@ -80,16 +80,16 @@ test("the whole ship says what comes next, and when a closed cabin opens", async
 test("what bites is pulled out, and stands where the reader puts it", async ({ page }) => {
   await openShelf(page, [...READER, reached(1, 1)]);
   await goAboard(page);
-  await button(page, "Нещо кълве!").click();
+  await button(page, "Кълве!").click();
   const caught = ship(page).getByRole("dialog");
   await expect(caught.getByRole("heading")).toBeFocused();
   await expect(caught).toContainText("1 от 6");
-  await caught.getByRole("button", { name: "Постави го" }).click();
+  await caught.getByRole("button", { name: "Да му намерим място" }).click();
   await button(page, /Сложи тук$/)
     .first()
     .click();
   await expect(ship(page).getByRole("status")).not.toBeEmpty();
   await page.reload();
   await expect(button(page, /^Календар/)).toBeVisible();
-  await expect(button(page, "Нещо кълве!")).toHaveCount(0);
+  await expect(button(page, "Кълве!")).toHaveCount(0);
 });

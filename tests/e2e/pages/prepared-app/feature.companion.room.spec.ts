@@ -98,8 +98,8 @@ test("a tap on the hedgehog leads into its room, wherever it stands, and one tap
   await expect(room(page).getByRole("heading", { level: 1 })).toHaveText("Бодли");
   // The room was open already: the focus is where the reader left it.
   await expect(thing(page, /^Бодли, ниво \d+, \d+ (от \d+ )?мин днес\./)).toBeFocused();
-  await thing(page, /^Погали таралежа$/).click();
-  await expect(room(page).getByRole("status")).toHaveText("Това му харесва.");
+  await thing(page, /^Гушни таралежа$/).click();
+  await expect(room(page).getByRole("status")).toHaveText("Мррр… Таралежите мъркат ли?");
   await thing(page, /^Затвори$/).click();
   await expect(room(page)).toHaveCount(0);
   await expect(hedgehog(page).getByRole("heading", { level: 1 })).toHaveText("Бодли");
@@ -115,15 +115,15 @@ test("every thing says its name and its number, and has its words when it is nea
   const panel = room(page).locator(".room-panel");
   const things = [
     [/^Календар: 3 дни с книга$/, "2 ч 5 мин през декември."],
-    [/^Библиотека: 2 книги на рафта$/, "Прочетената книга получава златна лента."],
-    [/^Часовник: Сега е 21:00/, "Днес вече имаш 35 мин с книга."],
-    [/^Прозорец: Навън е тъмно$/, "не пита къде си"],
-    [/^Метър: Ниво \d+$/, "Стрелката се качва с всяко ниво"],
-    [/^Кутия с панделка: Подарък за ниво 2$/, "След него чака"],
-    [/^Бюро: Алиса$/, "Отваря се там, докъдето стигна."],
-    [/^Грамофон: Моби Дик$/, "Продължава оттам, където спря."],
-    [/^Фар: 3 етажа$/, "Днешната стъпка е направена."],
-    [/^Легло: Дрехите под леглото$/, "Всяка дочетена книга носи нова дреха."],
+    [/^Библиотека: 2 книги на рафта$/, "тя си слага златна лента"],
+    [/^Часовник: Тик-так, 21:00 е/, "Днес вече: 35 мин с книга."],
+    [/^Прозорец: Тъмно е, звездите четат$/, "не пита къде си"],
+    [/^Метърът: Ниво \d+$/, "най-долу е ниво 1, най-горе е 100"],
+    [/^Кутия с панделка: Шшт… подарък за ниво 2$/, "Зад него се кри"],
+    [/^Бюро: Алиса$/, "Пази ти страницата."],
+    [/^Грамофон: Моби Дик$/, "Продължава точно от думата, на която спря."],
+    [/^Фар: 3 етажа$/, "Днес пораснах с една стъпчица!"],
+    [/^Легло: Гардеробът под леглото$/, "намираме нова дрешка"],
   ] as const;
   for (const [name, words] of things) {
     await thing(page, name).click();
@@ -146,7 +146,7 @@ test("a wall turns to the reader, and what hangs on it can still be tapped", asy
   // With less motion it is there at once.
   expect(await room(page).evaluate((one) => one.getAnimations({ subtree: true }).length)).toBe(0);
   await thing(page, /^Часовник/).click();
-  await expect(panel).toHaveText(/^Сега е/);
+  await expect(panel).toHaveText(/^Тик-так/);
   // From the clock back to its wall, and from there into the room.
   await page.goBack();
   await expect(panel).toHaveText("Стената с прозореца");
@@ -205,7 +205,7 @@ test("with two pages the room stays on the left, and the bookcase brings the she
 }) => {
   await openShelf(page, READER, { window: OPEN_FOLD, at: EVENING - 9 * HOUR });
   await openAt(page, "companion.room/main.settings");
-  await expect(thing(page, /^Прозорец: Навън е ден$/)).toBeVisible();
+  await expect(thing(page, /^Прозорец: Ден е, морето блести$/)).toBeVisible();
   await expect(page.locator('[data-screen="main.settings"]')).toBeVisible();
   await thing(page, /^Библиотека/).click();
   await expect(shelf(page).getByRole("heading", { level: 1 })).toBeVisible();
@@ -218,8 +218,8 @@ test("the room of a new reader is whole and promises nothing that is not there",
 }) => {
   await openShelf(page);
   await openAt(page, "companion.room");
-  await expect(thing(page, /^Библиотека: Библиотеката е празна$/)).toBeVisible();
-  await expect(thing(page, /^Бюро: Бюрото е свободно$/)).toBeVisible();
-  await thing(page, /^Грамофон: Още няма аудиокнига$/).click();
+  await expect(thing(page, /^Библиотека: Тук е толкова празно, че кънти$/)).toBeVisible();
+  await expect(thing(page, /^Бюро: Бюрото скучае$/)).toBeVisible();
+  await thing(page, /^Грамофон: Тишина… чува се само морето$/).click();
   await expect(room(page).getByRole("button", { name: "Отвори рафта" })).toBeVisible();
 });

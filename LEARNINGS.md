@@ -345,3 +345,9 @@ goes to the forge through `/learn`, with his approval.
 - **L-2026-12-28-12** · a way in has no stop · Before its cabin the hedgehog knocked and the door opened after that: "да е само как влиза
   вътре без да чука". → A scene that the reader sees every day does one thing. The door opens while the hedgehog comes, and it goes in
   without a stop.
+- **L-2026-12-28-13** · nothing is behind an open door · A door opened onto a plain light colour, "все едно че вътре в кораба няма нищо". →
+  What opens shows what is inside from the first moment: the thing itself, or a small drawing of it while it loads.
+- **L-2026-12-28-14** · dry words · "Подарък те чака" was correct and dull. → Texts around the companion are spoken by it: short, playful,
+  a little surprise, and still clear about what happens and what to do. No template phrases.
+- **L-2026-12-28-15** · weight follows importance · The way to the whole ship was the largest button in the middle. → The centre belongs to
+  the companion and to what is new; ways that are used now and then are small and stand at the edge.

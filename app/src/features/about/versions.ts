@@ -11,12 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "The hedgehog now goes into its cabin from the deck of its ship, through a round door that opens for it.",
-      "Every cabin has a round porthole, and walls up to the ceiling. Above the ship waves a large flag with a hedgehog on it.",
+      "Behind the opening door you now see the cabin itself, with its lamp, books and porthole.",
+      "Your hedgehog has found its tongue: presents, finds, guests and the things in the cabin have new, more playful words.",
+      "The whole ship and the chest are now two small buttons at the top right, and the floor of the cabin is free.",
     ],
     bg: [
-      "Таралежът вече влиза в каютата си от палубата на кораба, през кръгла врата, която се отваря пред него.",
-      "Всяка каюта има кръгъл прозорец и стени чак до тавана. Над кораба се вее голямо знаме с таралеж.",
+      "Зад отварящата се врата вече се вижда самата каюта: с лампата, книгите и кръглия прозорец.",
+      "Таралежът се разприказва: подаръците, находките, гостите и нещата в каютата имат нови, по-закачливи думи.",
+      "Целият кораб и сандъкът вече са две малки копчета горе вдясно, а подът на каютата е свободен.",
     ],
   },
 };
@@ -24,6 +26,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.55",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "The hedgehog now goes into its cabin from the deck of its ship, through a round door that opens for it.",
+        "Every cabin has a round porthole, and walls up to the ceiling. Above the ship waves a large flag with a hedgehog on it.",
+      ],
+      bg: [
+        "Таралежът вече влиза в каютата си от палубата на кораба, през кръгла врата, която се отваря пред него.",
+        "Всяка каюта има кръгъл прозорец и стени чак до тавана. Над кораба се вее голямо знаме с таралеж.",
+      ],
+    },
+  },
   {
     number: "0.54",
     day: "2026-12-28",

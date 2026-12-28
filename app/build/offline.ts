@@ -42,7 +42,7 @@ const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
  * The screen of a book came here from the first visit, 23 KB, and the licences of Google's libraries in the Android app grew by 60.
  * The ship of the hedgehog came on 2026-12-28 with 170 KB, 100 of them more than the 70 that were free (docs/DECISIONS.md).
  */
-const LATER_PARTS_LIMIT = 2_580_000;
+const LATER_PARTS_LIMIT = 2_600_000;
 
 /**
  * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until
