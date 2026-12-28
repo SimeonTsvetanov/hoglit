@@ -2440,4 +2440,6 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
   `FOR_EVERYBODY_LIMIT` goes from 185,000 to 192,000. Both the web and the Android build are weighed before a release.
 - 2026-12-28 · The sea around the ship moves for at most a minute after it appears, and then lies still, so that a ship left open costs no
   battery. Such scenery is marked with `data-scenery`; the check "rest" lets it end, and finds what goes on for longer.
+- 2026-12-28 · The door of the ship stays shut until every drawing behind it is there, for 8 seconds at most. · The very first time, while the
+  app still stores itself, the hedgehog sat on the sea without its ship for a moment.
 - 2026-12-28 · To do before the store: a switch in Settings that hides the companion, and a lawyer's look at it (decision 17 of the 21).

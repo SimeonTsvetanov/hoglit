@@ -1,6 +1,6 @@
 // The screen of the ship: the cabin that is seen or the whole ship, the name of the hedgehog, the words of what is near, the way to the
 // next cabin, and the way out.
-import { type ReactNode, useEffect, useEffectEvent } from "react";
+import { type ReactNode, type RefObject, useEffect, useEffectEvent } from "react";
 import { FailureNote, type PartProps, Screen, useFrame } from "../../../../shell/layers/index.ts";
 import { useWords } from "../../../../shell/words/index.ts";
 import type { CompanionView } from "../../companion-store.ts";
@@ -10,6 +10,7 @@ import { RoomHead } from "../../room/ui/room-head.tsx";
 import { Sky } from "../../room/ui/sky.tsx";
 import { useCompanion } from "../../use-companion.ts";
 import { useRoomWords, useShipWords } from "../../use-later-texts.ts";
+import { whenDrawn } from "../../wings/when-drawn.ts";
 import { companionWords } from "../../words.ts";
 import { ArtAtHand } from "./art-at-hand.tsx";
 import { Bites } from "./bites.tsx";
@@ -50,11 +51,32 @@ function OpenShip({ context, onShown }: ShipScreenProps): ReactNode {
   return <Ship context={context} onShown={onShown} known={view} />;
 }
 
-function useTellShown(isShown: boolean, onShown: () => void): void {
+/** So long the door stays shut for the drawings. The very first time the app still stores itself, and they come slowly. */
+const DOOR_WAITS_MS = 8000;
+
+/** Tells once that every drawing is in its place: nobody should see the hedgehog on the sea without its ship. */
+function useTellShown(
+  heading: RefObject<Element | null>,
+  isLaidOut: boolean,
+  onShown: () => void,
+): void {
   const tell = useEffectEvent(onShown);
   useEffect(() => {
-    if (isShown) tell();
-  }, [isShown]);
+    const page = heading.current?.closest(".room");
+    if (!isLaidOut || !page) return undefined;
+    const over = new AbortController();
+    whenDrawn(
+      page,
+      over.signal,
+      () => {
+        tell();
+      },
+      DOOR_WAITS_MS,
+    );
+    return () => {
+      over.abort();
+    };
+  }, [isLaidOut, heading]);
 }
 
 interface ShipProps extends ShipScreenProps {
@@ -68,7 +90,7 @@ function Ship({ context, onShown, known }: ShipProps): ReactNode {
   const { near, facts, gifts, sizes, refs, travel, time, touches } = ship;
   const isAboard = travel.at !== "ship";
   const isBare = near === undefined && ship.caught === undefined;
-  useTellShown(sizes !== undefined, onShown);
+  useTellShown(first, sizes !== undefined, onShown);
   const swipe = useSwipe((side) => {
     const next = isBare ? neighbourOf(ship.neighbours, side) : undefined;
     if (next !== undefined) travel.go(next);

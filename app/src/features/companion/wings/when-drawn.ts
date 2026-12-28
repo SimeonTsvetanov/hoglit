@@ -2,7 +2,7 @@
 // the air while the body is still on its way.
 import { startMovement } from "../../../shell/motion/index.ts";
 
-/** No longer than this a scene waits for its drawings: then the reader goes on without it. */
+/** No longer than this a scene waits for its drawings, unless it says so: then the reader goes on without it. */
 const PATIENCE_MS = 1500;
 
 /** Held here, so that the browser does not forget what it has read. */
@@ -61,11 +61,13 @@ export function isDrawn(scene: Element): boolean {
  * out of sight until then, with `visibility` and not with `display`.
  *
  * @param signal - Ends the waiting.
+ * @param patience - How long it may take, in milliseconds.
  */
 export function whenDrawn(
   scene: Element,
   signal: AbortSignal,
   act: (isDrawn: boolean) => void,
+  patience = PATIENCE_MS,
 ): void {
   fetchPictures(picturesOf(scene));
   if (isDrawn(scene)) {
@@ -74,7 +76,7 @@ export function whenDrawn(
   }
   const stop = startMovement((waited) => {
     const isThere = isDrawn(scene);
-    if (!isThere && waited < PATIENCE_MS) return "moving";
+    if (!isThere && waited < patience) return "moving";
     act(isThere);
     return "still";
   });
