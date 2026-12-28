@@ -1,0 +1,188 @@
+{
+  "cabins": [
+    {
+      "code": "home",
+      "fromLevel": 1
+    },
+    {
+      "code": "galley",
+      "fromLevel": 10
+    },
+    {
+      "code": "library",
+      "fromLevel": 20
+    },
+    {
+      "code": "music",
+      "fromLevel": 27
+    },
+    {
+      "code": "finds",
+      "fromLevel": 38
+    },
+    {
+      "code": "guest",
+      "fromLevel": 52
+    },
+    {
+      "code": "chart",
+      "fromLevel": 66
+    },
+    {
+      "code": "garden",
+      "fromLevel": 80
+    },
+    {
+      "code": "lookout",
+      "fromLevel": 92
+    }
+  ],
+  "furniture": {
+    "furn.drift.rug": 0,
+    "furn.drift.storm-lamp": 3,
+    "furn.drift.lifebuoy": 9,
+    "furn.drift.sea-chest": 15,
+    "furn.drift.barrel-seat": 21,
+    "furn.drift.hammock": 27,
+    "furn.galley.stove": 33,
+    "furn.galley.kettle": 39,
+    "furn.galley.table": 45,
+    "furn.galley.pans": 51,
+    "furn.galley.checked-rug": 57,
+    "furn.galley.cupboard": 63,
+    "furn.reading.armchair": 69,
+    "furn.reading.floor-lamp": 75,
+    "furn.reading.book-stack": 81,
+    "furn.reading.cuckoo-clock": 87,
+    "furn.reading.book-rug": 93,
+    "furn.reading.ladder-shelf": 99,
+    "furn.music.piano": 105,
+    "furn.music.record-rack": 111,
+    "furn.music.metronome": 117,
+    "furn.music.guitar": 123,
+    "furn.music.note-rug": 129,
+    "furn.music.drum-seat": 135,
+    "furn.cloud.bed": 141,
+    "furn.cloud.night-stand": 147,
+    "furn.cloud.moon-rug": 153,
+    "furn.cloud.star-mobile": 159,
+    "furn.cloud.teddy": 165,
+    "furn.cloud.pouf": 171,
+    "furn.forest.stump-table": 177,
+    "furn.forest.mushroom-seat": 183,
+    "furn.forest.tent": 189,
+    "furn.forest.moss-rug": 195,
+    "furn.forest.leaf-wreath": 201,
+    "furn.forest.acorn-lamp": 207,
+    "furn.treasure.display-case": 213,
+    "furn.treasure.globe": 219,
+    "furn.treasure.gold-chest": 225,
+    "furn.treasure.map-rug": 231,
+    "furn.treasure.crossed-oars": 237,
+    "furn.treasure.coin-jar": 243,
+    "furn.winter.fireplace": 249,
+    "furn.winter.rocking-chair": 255,
+    "furn.winter.sledge": 261,
+    "furn.winter.snow-rug": 267,
+    "furn.winter.stockings": 273,
+    "furn.winter.cocoa": 279,
+    "furn.sweet.cake-table": 285,
+    "furn.sweet.donut-seat": 291,
+    "furn.sweet.candy-machine": 297,
+    "furn.sweet.biscuit-rug": 303,
+    "furn.sweet.cookie-clock": 309,
+    "furn.sweet.cupcake": 315,
+    "furn.picnic.basket-table": 321,
+    "furn.picnic.parasol-chair": 327,
+    "furn.picnic.swing": 333,
+    "furn.picnic.picnic-rug": 339,
+    "furn.picnic.sunflower-wreath": 345,
+    "furn.picnic.lemonade": 351,
+    "furn.guest.bunk-bed": 459,
+    "furn.guest.tea-table": 465,
+    "furn.guest.suitcases": 471,
+    "furn.guest.welcome-rug": 477,
+    "furn.guest.coat-hooks": 483,
+    "furn.guest.teacups": 489,
+    "furn.chart.chart-table": 757,
+    "furn.chart.binnacle": 763,
+    "furn.chart.captain-chair": 769,
+    "furn.chart.compass-rug": 775,
+    "furn.chart.pennants": 781,
+    "furn.chart.ink-and-quill": 787,
+    "furn.garden.planter": 1132,
+    "furn.garden.fountain": 1138,
+    "furn.garden.bench": 1144,
+    "furn.garden.leaf-rug": 1150,
+    "furn.garden.hanging-pot": 1156,
+    "furn.garden.watering-can": 1162,
+    "furn.stars.telescope-stand": 1517,
+    "furn.stars.star-sofa": 1523,
+    "furn.stars.moon-boat": 1529,
+    "furn.stars.galaxy-rug": 1535,
+    "furn.stars.constellation": 1541,
+    "furn.stars.star-jar": 1547
+  },
+  "paints": [
+    {
+      "code": "paint.cloth.sunny",
+      "material": "cloth",
+      "reward": "hours-5"
+    },
+    {
+      "code": "paint.wood.snow",
+      "material": "wood",
+      "reward": "hours-10"
+    },
+    {
+      "code": "paint.wood.honey",
+      "material": "wood",
+      "reward": "hours-25"
+    },
+    {
+      "code": "paint.cloth.sea-green",
+      "material": "cloth",
+      "reward": "hours-50"
+    },
+    {
+      "code": "paint.cloth.berry",
+      "material": "cloth",
+      "reward": "hours-100"
+    },
+    {
+      "code": "paint.wood.walnut",
+      "material": "wood",
+      "reward": "hours-200"
+    },
+    {
+      "code": "paint.cloth.sky",
+      "material": "cloth",
+      "reward": "hours-300"
+    },
+    {
+      "code": "paint.wood.mint",
+      "material": "wood",
+      "reward": "hours-500"
+    },
+    {
+      "code": "paint.cloth.midnight",
+      "material": "cloth",
+      "reward": "hours-750"
+    },
+    {
+      "code": "paint.wood.rose",
+      "material": "wood",
+      "reward": "hours-1000"
+    },
+    {
+      "code": "paint.cloth.gold",
+      "material": "cloth",
+      "reward": "hours-2000"
+    },
+    {
+      "code": "paint.wood.gold",
+      "material": "wood",
+      "reward": "hours-3000"
+    }
+  ]
+}

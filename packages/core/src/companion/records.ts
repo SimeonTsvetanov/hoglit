@@ -1,4 +1,4 @@
-// The six kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
+// The eight kinds that keep something of the hedgehog itself. Why each field is there: docs/adr/001-what-a-reader-keeps.md.
 import * as z from "zod/mini";
 import {
   defineRecord,
@@ -76,8 +76,8 @@ export const DAILY_GOAL: RecordKind<{ readonly minutes: number }> = defineRecord
 const ROOM_THING_STEP = 23;
 
 /**
- * One thing that the reader has unwrapped or put somewhere. Its id is the code of the gift, or `reward-` and the code of the reward;
- * this version may not know every one.
+ * One thing that the reader has unwrapped, pulled out of the sea or put somewhere. Its id is the code of the gift or of the piece of
+ * furniture, or `reward-` and the code of the reward; this version may not know every one.
  */
 export interface RoomThing {
   /** The name of the place where the reader has put it. Without one it lies in the chest. */
@@ -139,4 +139,45 @@ export const OUTFIT: RecordKind<Outfit> = defineRecord({
     neck: z.optional(filledTextField("neck")),
     seen: wholeNumberField("seen", { min: 0 }),
   } satisfies SchemasOf<Outfit>,
+});
+
+/** The storage step that began the voyage and the colours of the cabins. */
+const SHIP_STEP = 31;
+
+/** The id of the only record of {@link VOYAGE}. */
+export const VOYAGE_ID = "app";
+
+/** How far this device has seen the ship grow. Neither number ever becomes less. */
+export interface Voyage {
+  /** The highest level that was ever reached. The level of the hedgehog never falls below it. */
+  readonly level: number;
+  /** How many cabins the reader has seen open. 0 until the story of the ship was told. */
+  readonly cabins: number;
+}
+
+/** The kind `voyage`. It is not there before the hedgehog was drawn once, and then counts as level 1 with nothing seen. */
+export const VOYAGE: RecordKind<Voyage> = defineRecord({
+  name: "voyage",
+  version: SHIP_STEP,
+  fields: {
+    level: wholeNumberField("level", { min: 1 }),
+    cabins: wholeNumberField("cabins", { min: 0 }),
+  } satisfies SchemasOf<Voyage>,
+});
+
+/** The paints of a cabin. Without one the furniture has its own colours. */
+export interface CabinColours {
+  /** The code of a paint, of which this version may not know every one. */
+  readonly wood?: string | undefined;
+  readonly cloth?: string | undefined;
+}
+
+/** The kind `cabinColours`: a record for each cabin that was painted. Its id is the code of the cabin. The latest wins. */
+export const CABIN_COLOURS: RecordKind<CabinColours> = defineRecord({
+  name: "cabinColours",
+  version: SHIP_STEP,
+  fields: {
+    wood: z.optional(filledTextField("wood")),
+    cloth: z.optional(filledTextField("cloth")),
+  } satisfies SchemasOf<CabinColours>,
 });

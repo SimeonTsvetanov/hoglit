@@ -48,6 +48,15 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `standsFor` | always | `{"type":"string","minLength":1}` |
 
+## `cabinColours`
+
+`CABIN_COLOURS` of `core.companion`, version 31 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `wood` | may be missing | `{"type":"string","minLength":1}` |
+| `cloth` | may be missing | `{"type":"string","minLength":1}` |
+
 ## `companionName`
 
 `COMPANION_NAME` of `core.companion`, version 13 · a record: only the latest state is kept
@@ -374,3 +383,12 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | Field | Present | Form |
 |---|---|---|
 | `bookId` | always | `{"type":"string","minLength":1}` |
+
+## `voyage`
+
+`VOYAGE` of `core.companion`, version 31 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `level` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
+| `cabins` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |

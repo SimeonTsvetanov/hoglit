@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { AGES } from "./ages.ts";
 import { GIFTS, giftOfLevel, giftsUpTo, holdingOf, isGiftCode, levelOfGift } from "./gifts.ts";
-import { levelOf } from "./levels.ts";
+import { LAST_LEVEL, levelOf } from "./levels.ts";
 import released from "./released-gifts.json" with { type: "json" };
 
 const codes = GIFTS.map(({ code }) => code);
@@ -29,6 +29,11 @@ describe("the gifts of the levels", () => {
     expect(giftsUpTo(100)).toEqual(codes);
   });
 
+  it("go on to the last level, one for each", () => {
+    expect(codes).toHaveLength(LAST_LEVEL - 1);
+    expect(giftOfLevel(LAST_LEVEL)).toBe("golden-hedgehog");
+  });
+
   it("know their level", () => {
     for (const code of codes) expect(giftOfLevel(levelOfGift(code))).toBe(code);
   });
@@ -48,6 +53,6 @@ describe("the gifts of the levels", () => {
 
   it("are told from what a newer version has given", () => {
     expect(isGiftCode("mug")).toBe(true);
-    expect(isGiftCode("flying-carpet")).toBe(false);
+    expect(isGiftCode("time-machine")).toBe(false);
   });
 });

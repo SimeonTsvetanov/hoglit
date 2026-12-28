@@ -2,9 +2,9 @@
 
 /**
  * Where a thing can be. What stands needs a board below it. What hangs has a hook, and can lean on a board too. A garland goes
- * along the ceiling.
+ * along the ceiling. A piece of furniture stands on the floor, and a rug lies there under the hedgehog.
  */
-export type Holding = "stands" | "hangs" | "garland";
+export type Holding = "stands" | "hangs" | "garland" | "floor" | "rug";
 
 /** One thing for the room. */
 interface GiftRow {
@@ -72,6 +72,62 @@ export const GIFTS = [
   stands("train"),
   hangs("planets"),
   stands("star-lamp"),
+  // Levels 52 to 58: the voyage.
+  stands("sextant"),
+  hangs("figurehead"),
+  hangs("barometer"),
+  stands("spyglass"),
+  hangs("signal-flags"),
+  stands("ships-log"),
+  stands("harbour-lamp"),
+  // Levels 59 to 65: the tales.
+  stands("beanstalk"),
+  stands("gingerbread-house"),
+  hangs("magic-mirror"),
+  stands("spinning-wheel"),
+  stands("pumpkin-coach"),
+  hangs("flying-carpet"),
+  stands("enchanted-rose"),
+  // Levels 66 to 72: the music.
+  stands("harp"),
+  hangs("trumpet"),
+  stands("accordion"),
+  stands("xylophone"),
+  hangs("tambourine"),
+  stands("grand-piano"),
+  hangs("golden-record"),
+  // Levels 73 to 79: the garden.
+  stands("bonsai"),
+  hangs("butterfly-frame"),
+  stands("beehive"),
+  hangs("bird-house"),
+  stands("sunflower"),
+  stands("terrarium"),
+  stands("orchid"),
+  // Levels 80 to 86: the inventions.
+  stands("light-bulb"),
+  hangs("airship"),
+  stands("steam-engine"),
+  stands("orrery"),
+  stands("submarine"),
+  stands("camera"),
+  hangs("flying-machine"),
+  // Levels 87 to 93: the sky.
+  hangs("comet"),
+  hangs("sun-mask"),
+  stands("cloud-lamp"),
+  stands("meteorite"),
+  hangs("rainbow"),
+  stands("moon-rover"),
+  hangs("star-map"),
+  // Levels 94 to 100: the legends.
+  stands("phoenix"),
+  stands("unicorn"),
+  stands("mermaid"),
+  stands("dragon-egg"),
+  hangs("round-shield"),
+  stands("golden-book"),
+  stands("golden-hedgehog"),
 ] as const satisfies readonly GiftRow[];
 
 /** The permanent code of a gift. */

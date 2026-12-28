@@ -3,7 +3,7 @@
 // app/test/backup.test.ts asks about every kind that the app can store.
 //
 // All rules keep one promise: nothing that is here is lost, and what the reader has chosen becomes as it was in the backup.
-import { EARLIER_GROWTH } from "@app/core/companion";
+import { CABIN_COLOURS, EARLIER_GROWTH, VOYAGE } from "@app/core/companion";
 import type { FactKind, RecordKind, Stored } from "@app/core/contracts";
 import {
   EDITION,
@@ -131,6 +131,11 @@ export const CARRIED_KINDS: readonly CarriedKind[] = [
   carry(DICTIONARY, (here, coming, _kept, there) =>
     here === undefined && there.has(coming.id) ? coming : undefined,
   ),
+  carry(VOYAGE, (here, coming) => ({
+    level: Math.max(here?.level ?? 1, coming.level),
+    cabins: Math.max(here?.cabins ?? 0, coming.cabins),
+  })),
+  chosen(CABIN_COLOURS),
   chosen(READING_SETTINGS),
   chosen(PLAYBACK_SPEED),
   chosen(READING_VOICE),

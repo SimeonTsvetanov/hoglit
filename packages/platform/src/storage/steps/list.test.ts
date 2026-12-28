@@ -36,6 +36,7 @@ import copy027 from "./027-reading-voice.json";
 import copy028 from "./028-dictionaries-and-words.json";
 import copy029 from "./029-profile-books.json";
 import copy030 from "./030-signed-in.json";
+import copy031 from "./031-ship.json";
 import { STORAGE_STEPS } from "./list.ts";
 
 /** What the app held after each step, in the order of the steps. A new step adds its copy here. */
@@ -68,6 +69,7 @@ const SAVED_COPIES: readonly SavedCopy[] = [
   copy028,
   copy029,
   copy030,
+  copy031,
 ];
 
 /** The kinds that a step creates or changes. */

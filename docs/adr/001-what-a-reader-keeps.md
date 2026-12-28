@@ -49,9 +49,11 @@ the storage step.
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
-| `roomThing` | state | the permanent code of the gift, so it is unwrapped once; or `reward-` and that of the reward | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
+| `roomThing` | state | the permanent code of the gift or of the piece of furniture, so it is unwrapped once; or `reward-` and that of the reward | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
 | `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
 | `outfit` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader opens the wardrobe or dresses the hedgehog |
+| `voyage` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when a level is higher than ever before, and when the reader has seen a cabin open |
+| `cabinColours` | state | the permanent code of the cabin | `core.companion`, wave 4 | `feature.companion` when the reader paints the furniture of a cabin |
 | `note` | state | a random id | `core.notes`, wave 3 | `feature.notes` when the reader marks a place or a text, writes to it or removes it |
 | `dictionary` | state | the fingerprint of the file in which it is kept: the same dictionary is there once | `core.lookup`, wave 3 | `feature.lookup` when the reader adds a dictionary or removes it |
 | `savedWord` | state | a random id; the same word of the same book is found before one is made | `core.lookup`, wave 3 | `feature.lookup` when a dictionary has found a word, and when the reader removes it |
@@ -523,6 +525,33 @@ when the history is deleted, and so do the pieces.
 { "id": "app", "version": 1, "head": "beret", "eyes": "none", "seen": 3 }
 ```
 
+### `voyage`
+
+One record, with the id "app": how far this device has seen the ship grow. It says nothing about what was read or when, so it stays
+when the history is deleted. It is about one device and does not go to the server.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `level` | whole number, 1 or more: the highest level ever reached; it never becomes less | the level is counted anew from the sessions each time. Should some of them be missing one day, the hedgehog stays as grown as it was, and no cabin closes |
+| `cabins` | whole number: how many cabins the reader has seen open; 0 until the story of the ship was told | a new cabin is built before the eyes of the reader once, and the story is told once |
+
+```json voyage
+{ "id": "app", "version": 1, "level": 20, "cabins": 3 }
+```
+
+### `cabinColours`
+
+One record for each cabin that the reader has painted. Its id is the code of the cabin.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| *`wood`* | text: the permanent code of a paint | the colour of all that is of wood there; without it each piece has its own |
+| *`cloth`* | text: the same | the same for the cloth |
+
+```json cabinColours
+{ "id": "galley", "version": 1, "wood": "paint.wood.honey", "cloth": "paint.cloth.berry" }
+```
+
 ### `note`
 
 A bookmark or a highlight, and what the reader has written to it. It stays when the book leaves the shelf and when the history is
@@ -905,11 +934,11 @@ asks about every new kind. All of it comes in as one step of the database, after
 | `place`, `note` | the later one, by `movedAt` and `changedAt` |
 | `savedWord` | the one here stays |
 | `reward`, `hint` | seen in one of the two is seen |
-| `openedFinds`, and `seen` of `outfit` | the larger number |
+| `openedFinds`, `voyage`, and `seen` of `outfit` | the larger number |
 | `roomThing` | the place of the backup, unless something else stands there: then it waits in the chest |
 | `ownFont` | the files of both |
 | `firstRun` | done in one of the two is done, so whoever restores is not greeted as a new reader |
-| what the reader has chosen: `companionName`, `outfit`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
+| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
 
 **Left behind:** `openSession` and `arrival`, the unfinished work of one device, and `persistenceRequest` and `unshownBook`, which are about
 one browser, and `bookListChoice`, which holds for the profile in which it was given. `signedIn` stays too: it holds the key to the profile. No key of the reader ever goes along.

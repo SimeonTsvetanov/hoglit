@@ -51,6 +51,15 @@ export function levelOf(growth: Growth): number {
   return UNITS_FOR_LEVEL.filter((needed) => needed <= units).length;
 }
 
+/**
+ * Returns a growth that is worth at least this level, and the growth itself when it is worth it already. So no reader falls below the
+ * highest level that was ever reached, whatever happens to the sessions: a cabin that has opened stays open.
+ */
+export function raisedToLevel(growth: Growth, level: number): Growth {
+  const units = UNITS_FOR_LEVEL[Math.min(level, LAST_LEVEL) - 1] ?? 0;
+  return units <= unitsOf(growth) ? growth : { ...growth, tenths: units * 10 };
+}
+
 /** Returns how many stars there are beside level 100, without an end. Below that level it is 0. */
 export function starsOf(growth: Growth): number {
   return Math.max(0, Math.floor((unitsOf(growth) - LAST_LEVEL_UNITS) / UNITS_PER_STAR));

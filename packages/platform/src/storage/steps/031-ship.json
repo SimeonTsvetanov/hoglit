@@ -1,0 +1,4 @@
+{
+  "voyage": [{ "id": "app", "version": 31, "level": 20, "cabins": 3 }],
+  "cabinColours": [{ "id": "galley", "version": 31, "wood": "paint.wood.honey" }]
+}

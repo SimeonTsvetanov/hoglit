@@ -1,5 +1,13 @@
 // All that was ever read, from the storage: what `core.metrics` calculates with.
-import { EARLIER_GROWTH, EARLIER_GROWTH_ID, NO_GROWTH } from "@app/core/companion";
+import {
+  EARLIER_GROWTH,
+  EARLIER_GROWTH_ID,
+  growthOf,
+  NO_GROWTH,
+  raisedToLevel,
+  VOYAGE,
+  VOYAGE_ID,
+} from "@app/core/companion";
 import type { Failure } from "@app/core/contracts";
 import { BOOK, EDITION } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
@@ -23,7 +31,7 @@ export type KeptReading =
  * @param today - The reader's day at this moment, YYYY-MM-DD.
  */
 export async function readKeptReading(storage: StoragePort, today: string): Promise<KeptReading> {
-  const [sessions, facts, books, editions, places, growth, numbers] = await Promise.all([
+  const [sessions, facts, books, editions, places, growth, numbers, voyage] = await Promise.all([
     storage.list(SESSION),
     storage.list(FACT),
     storage.list(BOOK),
@@ -31,6 +39,7 @@ export async function readKeptReading(storage: StoragePort, today: string): Prom
     storage.list(PLACE),
     storage.read(EARLIER_GROWTH, EARLIER_GROWTH_ID),
     storage.list(BOOK_NUMBER),
+    storage.read(VOYAGE, VOYAGE_ID),
   ]);
   if (!sessions.ok) return { state: "unreadable", failure: sessions.error };
   if (!facts.ok) return { state: "unreadable", failure: facts.error };
@@ -40,6 +49,11 @@ export async function readKeptReading(storage: StoragePort, today: string): Prom
   // Without them the time is right all the same, and only the books of other devices have no name.
   const known = numbers.ok ? numbers.value.records : [];
   const unread = [sessions, facts].flatMap(({ value }) => value.unread);
+  const earlier = (growth.ok ? growth.value : undefined) ?? NO_GROWTH;
+  // Two devices that are joined, or a deletion, may leave fewer sessions than the level was made of. What is missing up to the highest
+  // level counts as earlier growth, so that every number of the hedgehog stays as high as it was.
+  const all = growthOf(sessions.value.records, earlier);
+  const raised = raisedToLevel(all, (voyage.ok ? voyage.value?.level : undefined) ?? 1);
   return {
     state: "read",
     records: withKnownBooks(
@@ -49,7 +63,7 @@ export async function readKeptReading(storage: StoragePort, today: string): Prom
         books: books.value.records,
         editions: editions.value.records,
         places: places.value.records,
-        earlierGrowth: (growth.ok ? growth.value : undefined) ?? NO_GROWTH,
+        earlierGrowth: { ...earlier, tenths: earlier.tenths + raised.tenths - all.tenths },
         today,
       },
       known,

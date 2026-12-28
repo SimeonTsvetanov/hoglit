@@ -1,6 +1,8 @@
 // What is known of the hedgehog while it is drawn: its name and all that was read, from the storage, and anew when an event
 // says that something has changed.
 import {
+  CABIN_COLOURS,
+  type CabinColours,
   COMPANION_NAME,
   COMPANION_NAME_ID,
   DAILY_GOAL,
@@ -12,6 +14,8 @@ import {
   type Outfit,
   ROOM_THING,
   USUAL_GOAL,
+  VOYAGE,
+  VOYAGE_ID,
 } from "@app/core/companion";
 import { createSubscribers, type Failure } from "@app/core/contracts";
 import type { ReadingRecords } from "@app/core/metrics";
@@ -32,12 +36,16 @@ export type CompanionView =
       readonly records: ReadingRecords;
       /** How many minutes a day the reader wants to read. */
       readonly goal: number;
-      /** The gifts that were unwrapped and the rewards that hang somewhere, by their code, each with the name of its place. `undefined` is the chest. */
+      /** The gifts that were unwrapped, the furniture that was pulled out of the sea and the rewards that hang somewhere, by their code, each with the name of its place. `undefined` is the chest. */
       readonly things: ReadonlyMap<string, string | undefined>;
       /** The rewards that were earned, as things for the room. */
       readonly medals: readonly MedalCode[];
       /** The finds of how many steps were taken out of the boat. The others wait in it. */
       readonly openedFinds: number;
+      /** How many cabins of the ship the reader has seen open. 0 until its story was told. */
+      readonly cabins: number;
+      /** The paints of each cabin that has any, by its code. */
+      readonly colours: ReadonlyMap<string, CabinColours>;
       /** What the hedgehog wears, and how many of its clothes were seen. */
       readonly outfit: Outfit;
       /** Why something is missing in the numbers. */
@@ -91,7 +99,7 @@ export function createCompanionStore({ storage, today }: StoreParts): CompanionS
 }
 
 async function readView(storage: StoragePort, today: string): Promise<CompanionView> {
-  const [kept, name, goal, things, rewards, finds, outfit] = await Promise.all([
+  const [kept, name, goal, things, rewards, finds, outfit, voyage, colours] = await Promise.all([
     readKeptReading(storage, today),
     storage.read(COMPANION_NAME, COMPANION_NAME_ID),
     storage.read(DAILY_GOAL, DAILY_GOAL_ID),
@@ -99,6 +107,8 @@ async function readView(storage: StoragePort, today: string): Promise<CompanionV
     storage.list(REWARD),
     storage.read(OPENED_FINDS, OPENED_FINDS_ID),
     storage.read(OUTFIT, OUTFIT_ID),
+    storage.read(VOYAGE, VOYAGE_ID),
+    storage.list(CABIN_COLOURS),
   ]);
   if (kept.state === "unreadable") return kept;
   return {
@@ -109,6 +119,8 @@ async function readView(storage: StoragePort, today: string): Promise<CompanionV
     things: new Map(things.ok ? things.value.records.map(({ id, place }) => [id, place]) : []),
     medals: medalsOf(new Set(rewards.ok ? rewards.value.records.map(({ id }) => id) : [])),
     openedFinds: (finds.ok ? finds.value?.count : undefined) ?? 0,
+    cabins: (voyage.ok ? voyage.value?.cabins : undefined) ?? 0,
+    colours: new Map(colours.ok ? colours.value.records.map((record) => [record.id, record]) : []),
     outfit: (outfit.ok ? outfit.value : undefined) ?? { seen: 0 },
   };
 }
