@@ -61,16 +61,16 @@ export function Catch({ code, onPlace, onChest, more, onAll }: CatchProps): Reac
             className="ship-catch-drop"
           />
         ))}
-        <svg
-          className="ship-catch-piece"
-          viewBox={isLowerThanWide(code) ? "-10 -45 232 212" : "0 0 124 124"}
-        >
-          <use
-            href={drawingOfFurniture(code)}
-            width={isLowerThanWide(code) ? 212 : 124}
-            height={isLowerThanWide(code) ? 122 : 124}
-          />
-        </svg>
+        {/* The box rises, with the drawing in it: a phone moves a box by itself, and a drawing it draws anew in every frame. */}
+        <span className="ship-catch-piece">
+          <svg viewBox={isLowerThanWide(code) ? "-10 -45 232 212" : "0 0 124 124"}>
+            <use
+              href={drawingOfFurniture(code)}
+              width={isLowerThanWide(code) ? 212 : 124}
+              height={isLowerThanWide(code) ? 122 : 124}
+            />
+          </svg>
+        </span>
         <span className="ship-catch-water" />
       </div>
       <div className="ship-catch-words">

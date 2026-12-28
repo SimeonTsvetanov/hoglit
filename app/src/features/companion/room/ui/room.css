@@ -38,11 +38,33 @@
     }
   }
 
-  .room-sky {
+  .room-sky,
+  .room-sky > svg {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
+  }
+
+  /* A cloud in the sky (sky.tsx). Its drawing is 96 wide, and this box makes it as small as it is seen. It stands still, and the
+     box in it drifts: a phone moves a box as a finished picture, but one that has a size of its own it draws anew when the
+     movement ends (docs/DECISIONS.md, 2026-12-28). */
+  .room-cloud {
+    --room-cloud: 1;
+
+    position: absolute;
+    left: var(--room-left);
+    top: var(--room-top);
+    transform-origin: 0 0;
+    transform: scale(var(--room-cloud));
+  }
+
+  .room-cloud,
+  .room-drift,
+  .room-drift > svg {
+    display: block;
+    inline-size: 96px;
+    block-size: 48px;
   }
 
   /* As long as somebody is there. It ends by itself, and a new touch begins it anew. */
@@ -57,6 +79,15 @@
     .room:not([data-at="ship"], [data-at="lookout"]) & {
       animation: none;
     }
+
+    & > svg {
+      overflow: visible;
+    }
+  }
+
+  /* Where the clouds drift, each is a picture of its own from the beginning: the sky is not drawn anew when they begin or end. */
+  .room:is([data-at="ship"], [data-at="lookout"]) .room-drift {
+    will-change: transform;
   }
 
   .room-camera,
@@ -76,6 +107,9 @@
     transform: translate(var(--room-x), var(--room-y)) scale(var(--room-scale));
     /* The walls go on far beyond the page. What nobody can see is not drawn (use-cut.ts). */
     clip-path: var(--room-cut);
+    /* A picture of its own, always: when a movement of the room ends, the browser keeps what it has drawn. The hint says nothing
+       about its size, so near a wall the room is still drawn as sharp as it is large. */
+    will-change: opacity;
     /* The reader steps in. Only what the room clips may grow: a wider page would make a phone draw everything smaller. */
     animation: room-enter calc(1.3 * var(--look-time-sheet)) var(--look-ease-sheet);
   }
@@ -195,6 +229,13 @@
     transition: opacity var(--look-time-sheet);
   }
 
+  /* Each light and each ring is a small picture of its own from the beginning. The browser only moves and fades them, and the
+     room below them is not drawn anew when their round begins or ends. */
+  .room-light,
+  .room-light::after {
+    will-change: transform, opacity;
+  }
+
   .room-light::after {
     content: "";
     inset: 0;
@@ -274,25 +315,36 @@
     transform-box: fill-box;
   }
 
-  .room-hedgehog {
+  /* Where the hedgehog sits. This box breathes. It is a picture of its own from the beginning, with the hedgehog in it: the room
+     around it is not drawn anew when the hedgehog comes, breathes, hops or lands. */
+  .room-seat {
     position: absolute;
     left: 117px;
     top: 420px;
     inline-size: 156px;
     pointer-events: none;
     transform-origin: 50% 100%;
+    will-change: opacity;
     animation: room-breathe calc(8 * var(--look-time-sheet)) ease-in-out 3;
 
-    /* Drawn once and then only moved, not drawn anew with every breath. Near something the picture is larger, and it has to be sharp. */
+    /* Only after its hop. */
+    &.room-seat--hops {
+      animation-delay: calc(1.4 * var(--look-time-sheet));
+    }
+  }
+
+  /* The hedgehog itself: this box hops, and lands when it has come in (../../opening/at-home.ts). */
+  .room-hedgehog {
+    transform-origin: 50% 100%;
+
+    /* Drawn once and then only moved. Not near something: there the picture is larger, and with the hint the browser would keep
+       the small one and show it blurred. */
     [data-lights="true"] & {
       will-change: transform;
     }
 
-    &.room-hedgehog--hops {
-      animation:
-        room-hop calc(1.4 * var(--look-time-sheet)) ease-out,
-        room-breathe calc(8 * var(--look-time-sheet)) ease-in-out calc(1.4 * var(--look-time-sheet))
-          3;
+    .room-seat--hops > & {
+      animation: room-hop calc(1.4 * var(--look-time-sheet)) ease-out;
     }
   }
 
@@ -304,6 +356,11 @@
     pointer-events: none;
     opacity: 0;
     animation: room-hearts calc(3 * var(--look-time-sheet)) ease-out;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+    }
   }
 }
 

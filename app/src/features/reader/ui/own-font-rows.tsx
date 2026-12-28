@@ -2,7 +2,7 @@
 import type { ModuleContext, Stored } from "@app/core/contracts";
 import type { OwnFont } from "@app/core/library";
 import { type ReactNode, useEffect, useRef } from "react";
-import { FailureNote } from "../../../shell/layers/index.ts";
+import { FailureNote, usePassingNote } from "../../../shell/layers/index.ts";
 import { Button, Icon, IconButton } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { endFontRemoval, takeFontAway, undoFontRemoval, useOwnFonts } from "../own-fonts.ts";
@@ -68,7 +68,7 @@ export function OwnFontRows({ context, chosen, onChoose, children }: OwnFontRows
           <UndoNote
             key={undoable.id}
             font={undoable}
-            onFocusLost={() => addButton.current?.focus()}
+            onFocusLost={() => addButton.current?.focus({ preventScroll: true })}
           />
         )}
       </div>
@@ -114,19 +114,18 @@ interface UndoNoteProps {
 function UndoNote({ font, onFocusLost }: UndoNoteProps): ReactNode {
   const say = useWords(readerWords);
   const undo = useRef<HTMLButtonElement>(null);
+  // It passes by itself, and with a touch anywhere else: the font is then gone for good.
+  const note = usePassingNote<HTMLDivElement>(() => {
+    const hadFocus = note.current?.contains(document.activeElement) === true;
+    void endFontRemoval();
+    if (hadFocus) onFocusLost();
+  });
   useEffect(() => {
     // The button that was pressed has gone with its font.
     if (document.activeElement === document.body) undo.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div
-      className="reader-font-gone"
-      onAnimationEnd={({ currentTarget }) => {
-        const hadFocus = currentTarget.contains(document.activeElement);
-        void endFontRemoval();
-        if (hadFocus) onFocusLost();
-      }}
-    >
+    <div ref={note} className="reader-font-gone">
       <p>{fillText(say("font.removed"), { font: font.name })}</p>
       <Button
         ref={undo}

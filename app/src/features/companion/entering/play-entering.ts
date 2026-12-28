@@ -1,14 +1,18 @@
-// Plays how the hedgehog goes into its room: it leaps out of its boat onto the deck, where the round door opens for it, and goes in at
-// once; the reader goes with it, through the door. The cabin is seen behind the door while it opens: the room itself, seen from afar, or as
-// long as it is not there a small picture of it. The browser itself moves everything, as in ../opening/play-opening.ts: the room is
-// unpacked at that very moment.
+// Plays how the hedgehog goes into its room: it leaps out of its boat onto the deck, where the round door opens for it, and goes in; the
+// reader goes with it, through the door. The cabin is seen behind the door: first a small picture of it, then the room itself, from afar.
+//
+// It is played in two parts, and in each of them the browser only moves pictures that are drawn already. A phone that has to draw
+// while something moves shows fewer pictures in a second, and that is seen as a stutter (docs/DECISIONS.md, 2026-12-28):
+//   1. the deck comes, its door swings open and the hedgehog leaps up to it; the room is put together meanwhile, unseen and undrawn;
+//   2. when all of that has ended and the room is there, the room is shown under the deck and the way through the door begins, both in
+//      the same task: the browser then draws the room first and starts every movement together, in the first frame that has it.
+// Nothing in here waits for a clock: each part begins when the one before has ended.
 import { findAtHome, landAtHome, setAway } from "../opening/at-home.ts";
-import { type Cues, createCues } from "../opening/cues.ts";
 import { leap } from "../opening/leap.ts";
 import { poser } from "../opening/poses.ts";
 import { wayUp } from "../opening/way-up.ts";
 
-/** In milliseconds from the tap. */
+/** In milliseconds from the first frame of the deck. */
 const COVERED = 170;
 const COMES = 40;
 const LANDS = 430;
@@ -16,12 +20,10 @@ const OPENS = 120;
 
 const SWING_MS = 340;
 const FADE_MS = 160;
-/** So long the browser has to draw the room, before it is seen and before anything goes there. */
-const DRAWS_MS = 180;
-/** So long after it the room is not drawn anew: the hedgehog still lands on its rug. */
-const STEADY_MS = 900;
 const GO_MS = 560;
 const BREATH_MS = 1500;
+/** Later than any scene lasts: what begins then never begins. */
+const NEVER_MS = 3_600_000;
 
 const THROUGH = "cubic-bezier(0.55, 0, 0.35, 1)";
 /** So far the door opens, in degrees, and so near to it the eye is, by its own width. */
@@ -32,7 +34,7 @@ const FAR = 0.55;
 
 /** The scene while it is played. */
 export interface Entering {
-  /** The room is there: the hedgehog goes in as soon as it stands at the door. A second call does nothing. */
+  /** The room is there: the hedgehog goes in as soon as it stands at the open door. A second call does nothing. */
   readonly open: () => void;
   /** Ends it at once, wherever it is, and leaves everything as it was. */
   readonly end: () => void;
@@ -58,8 +60,17 @@ function findPieces(layer: HTMLElement): Pieces {
 const roomOf = (layer: Element): Element | null => layer.closest(".entering-page");
 
 /** Finds the hedgehog that sits in the room. */
-const onRug = (layer: Element): SVGSVGElement | null =>
-  roomOf(layer)?.querySelector<SVGSVGElement>(".room-hedgehog") ?? null;
+const onRug = (layer: Element): HTMLElement | null =>
+  roomOf(layer)?.querySelector<HTMLElement>(".room-hedgehog") ?? null;
+
+/** Finds the box around the picture of the room: it fills the page. */
+const aroundRoom = (layer: Element): HTMLElement | null =>
+  roomOf(layer)?.querySelector<HTMLElement>(".room-camera")?.parentElement ?? null;
+
+/** Calls back when all of these have ended by themselves; never when one of them was taken away before. */
+function whenOver(movements: readonly Animation[], act: () => void): void {
+  Promise.all(movements.map((movement) => movement.finished)).then(act, () => undefined);
+}
 
 /**
  * Plays it in this element. A tap goes past it once the room is there.
@@ -70,17 +81,20 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   const pieces = findPieces(layer);
   const stand = poser(pieces.figure);
   const home = findAtHome();
-  const cues = createCues();
+  const over = new AbortController();
   let state: "coming" | "waiting" | "going" | "over" = "coming";
-  let room: "missing" | "there" | "drawn" = "missing";
+  let isRoomThere = false;
   let waiting: Animation | undefined;
-  let seenFar: Animation | undefined;
-  let rug: DOMRect | undefined;
+  let nearer: Animation | undefined;
 
   const end = (): void => {
     state = "over";
-    seenFar?.cancel(); // whoever taps past it finds the room in its place
-    cues.end();
+    nearer?.cancel(); // whoever taps past it finds the room in its place
+    waiting?.cancel();
+    for (const held of pieces.front.getAnimations()) {
+      if (held.playState !== "finished") held.cancel(); // what kept the deck sharp, for a way that is not gone after all
+    }
+    over.abort();
     setAway(home, false);
   };
   const arrive = (): void => {
@@ -89,10 +103,12 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
     onIn();
   };
   const go = (): void => {
-    if (state !== "waiting" || room !== "drawn") return;
+    if (state !== "waiting" || !isRoomThere) return;
     state = "going";
     waiting?.cancel();
-    goThrough(layer, pieces, rug).addEventListener("finish", () => {
+    const through = goThrough(layer, pieces);
+    nearer = through.nearer;
+    whenOver(through.all, () => {
       const sitting = onRug(layer); // the scene is gone with the next line
       arrive();
       landAtHome(sitting);
@@ -100,123 +116,145 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   };
 
   stand("comes");
-  come(pieces, home);
-  hide(layer, home, cues);
-  cues.after(LANDS, () => {
+  setAway(home, true);
+  whenOver(come(layer, pieces, home), () => {
+    if (state !== "coming") return;
     state = "waiting";
     stand("cheers");
     waiting = breathe(pieces);
     go();
   });
   const passBy = (): void => {
-    if (room !== "missing") arrive();
+    if (isRoomThere) arrive();
   };
-  layer.addEventListener("click", passBy, { signal: cues.signal });
+  layer.addEventListener("click", passBy, { signal: over.signal });
   return {
     open: () => {
-      if (room !== "missing") return;
-      room = "there";
-      rug = onRug(layer)?.getBoundingClientRect(); // before the room moves away
-      seenFar = showRoom(layer, pieces, state === "coming" ? COVERED : 0);
-      cues.after(DRAWS_MS, () => {
-        room = "drawn";
-        go();
-      });
+      isRoomThere = true;
+      go();
     },
     end,
   };
 }
 
-/** The deck comes over the shelf, its door opens, and the hedgehog leaps up onto it. */
-function come({ front, picture, door, figure }: Pieces, home: Element | null): void {
-  for (const piece of [front, picture]) {
-    piece.animate({ opacity: [0, 1] }, { duration: COVERED, fill: "both" });
-  }
-  swing(door);
-  leap(figure, {
-    steps: wayUp(
-      figure.getBoundingClientRect(),
-      home?.getBoundingClientRect(),
-      window.innerWidth,
-    ).toReversed(),
-    delay: COMES,
-    duration: LANDS - COMES,
-  });
-}
-
-/** Its place in the boat is empty, and the room may be seen once the deck hides the shelf. */
-function hide(layer: HTMLElement, home: SVGSVGElement | null, cues: Cues): void {
-  setAway(home, true);
-  cues.after(COVERED, () => {
-    layer.dataset["covered"] = "";
-  });
+/** The deck comes over the shelf, its door opens, and the hedgehog leaps up onto it. Returns what has to end before anything else begins. */
+function come(layer: HTMLElement, pieces: Pieces, home: Element | null): readonly Animation[] {
+  const { front, picture, door, figure } = pieces;
+  const appears = { duration: COVERED, fill: "backwards" } as const;
+  // The deck is drawn once, as sharp as it has to be when it is at its largest: the browser draws a picture for the largest size of
+  // a movement that it knows of. Without this it would draw the whole deck a second time in the moment in which the way begins.
+  front.animate(
+    { scale: ["1", String(reachOf(layer, door))] },
+    { delay: NEVER_MS, duration: GO_MS },
+  );
+  return [
+    front.animate({ opacity: [0, 1] }, appears),
+    picture.animate({ opacity: [0, 1] }, appears),
+    swing(door),
+    leap(figure, {
+      steps: wayUp(
+        figure.getBoundingClientRect(),
+        home?.getBoundingClientRect(),
+        window.innerWidth,
+      ).toReversed(),
+      delay: COMES,
+      duration: LANDS - COMES,
+      fill: "backwards",
+    }),
+  ];
 }
 
 /** It stands at the open door and breathes, until the room is there. */
 function breathe({ figure }: Pieces): Animation {
   return figure.animate(
-    { scale: ["1 1", "1.015 0.975", "1 1"] },
+    { transform: ["none", "scale(1.015, 0.975)", "none"] },
     { duration: BREATH_MS, iterations: Infinity, easing: "ease-in-out" },
   );
 }
 
-/** The door swings open towards the reader. */
-function swing(door: HTMLElement): void {
+/** The door swings open towards the reader, and stays open. */
+function swing(door: HTMLElement): Animation {
   const eye = `perspective(${String(door.offsetWidth * EYE)}px)`;
-  door.animate(
+  return door.animate(
     { transform: [`${eye} rotateY(0deg)`, `${eye} rotateY(${String(OPEN)}deg)`] },
     { delay: OPENS, duration: SWING_MS, easing: "ease-in-out", fill: "both" },
   );
 }
 
-/** Where the room is while it is seen through the door: smaller round the middle of the door, as by itself it gets smaller round its corner. */
-function farPose({ door }: Pieces): { readonly translate: string; readonly scale: string } {
+/** The middle of the door on the page, and half of its width. */
+function holeOf(door: HTMLElement): {
+  readonly x: number;
+  readonly y: number;
+  readonly half: number;
+} {
   const half = door.offsetWidth / 2;
-  const [x, y] = [door.offsetLeft + half, door.offsetTop + half];
-  return {
-    translate: `${String(x * (1 - FAR))}px ${String(y * (1 - FAR))}px`,
-    scale: String(FAR),
-  };
+  return { x: door.offsetLeft + half, y: door.offsetTop + half, half };
 }
 
-const cameraOf = (layer: Element): HTMLElement | null =>
-  roomOf(layer)?.querySelector<HTMLElement>(".room-camera") ?? null;
-
-/** Lets the browser draw the room once, in its full size, and only move that drawing until the hedgehog has landed. */
-function keepDrawing(camera: HTMLElement): void {
-  camera.style.willChange = "transform";
-  setTimeout(
-    () => {
-      camera.style.removeProperty("will-change");
-    },
-    DRAWS_MS + LANDS + GO_MS + STEADY_MS,
-  );
-}
-
-/** The room itself takes the place of its picture behind the door, as soon as the deck hides the shelf. */
-function showRoom(layer: HTMLElement, pieces: Pieces, delay: number): Animation | undefined {
-  const far = farPose(pieces);
-  pieces.picture.animate(
-    { opacity: [1, 0] },
-    { delay: delay + DRAWS_MS, duration: FADE_MS, fill: "forwards" },
-  );
-  const camera = cameraOf(layer);
-  if (camera !== null) keepDrawing(camera);
-  return camera?.animate([far, far], { duration: 1, fill: "forwards" });
-}
-
-/** The hedgehog leaps in onto its rug, and the hole of the door gets larger until the whole page lies in it. */
-function goThrough(layer: HTMLElement, pieces: Pieces, rug: DOMRect | undefined): Animation {
-  const { front, door, figure } = pieces;
-  const way = { duration: GO_MS, easing: THROUGH, fill: "forwards" } as const;
-  const half = door.offsetWidth / 2;
-  const [x, y] = [door.offsetLeft + half, door.offsetTop + half];
+/** By how much the deck gets larger until the hole of its door holds the whole page. */
+function reachOf(layer: HTMLElement, door: HTMLElement): number {
+  const { x, y, half } = holeOf(door);
   const farthest = Math.hypot(x, Math.max(y, layer.offsetHeight - y));
-  if (rug) {
-    const steps = wayUp(figure.getBoundingClientRect(), rug, window.innerWidth);
-    leap(figure, { steps, delay: 0, duration: GO_MS });
+  return (farthest / half) * 1.05;
+}
+
+/**
+ * How the room comes nearer: from where it is seen through the door, smaller round the middle of the door, to its own place.
+ *
+ * What moves is the box around the room, which has no size of its own, and not the room, which has one (../room/ui/room.css). The
+ * browser draws a picture as large as the largest size on its way. For the box that is exactly the size the room has afterwards, so
+ * it keeps what it has drawn. For the room itself it takes another size, and draws the whole room a second time in the moment in
+ * which the hedgehog lands (measured: docs/DECISIONS.md, 2026-12-28).
+ */
+function comeNearer(around: HTMLElement, door: HTMLElement): Animation {
+  const { x, y } = holeOf(door);
+  // The box gets smaller round its own middle.
+  const left = (x - around.offsetWidth / 2) * (1 - FAR);
+  const top = (y - around.offsetHeight / 2) * (1 - FAR);
+  return around.animate(
+    {
+      transform: [
+        `translate(${String(left)}px, ${String(top)}px) scale(${String(FAR)})`,
+        "translate(0px, 0px) scale(1)",
+      ],
+    },
+    { duration: GO_MS, easing: THROUGH, fill: "backwards" },
+  );
+}
+
+/** The way through the door. */
+interface Through {
+  /** All of it. */
+  readonly all: readonly Animation[];
+  /** How the room comes nearer. Without it the room stands in its place. */
+  readonly nearer: Animation | undefined;
+}
+
+/**
+ * The room is seen in place of its picture, the hedgehog leaps in onto its rug, and the hole of the door gets larger until the whole
+ * page lies in it. All of it begins in one task: the browser draws the room, and then starts every movement in the same frame.
+ */
+function goThrough(layer: HTMLElement, pieces: Pieces): Through {
+  const { front, picture, door, figure } = pieces;
+  const way = { duration: GO_MS, easing: THROUGH, fill: "forwards" } as const;
+  // Where everything is, before anything is changed: afterwards the browser would have to lay out the page once more to say it.
+  const rug = onRug(layer)?.getBoundingClientRect();
+  const from = figure.getBoundingClientRect();
+  const reach = reachOf(layer, door);
+  const around = aroundRoom(layer);
+  const nearer = around ? comeNearer(around, door) : undefined;
+  for (const held of front.getAnimations()) {
+    if (held.playState !== "finished") held.cancel(); // what kept the deck sharp: its real movement comes now
   }
-  cameraOf(layer)?.animate([farPose(pieces), { translate: "0px 0px", scale: "1" }], way);
-  front.animate({ scale: ["1", String((farthest / half) * 1.05)] }, way);
-  return front.animate({ opacity: [1, 1, 0], offset: [0, 0.6, 1] }, way);
+  layer.dataset["seen"] = "";
+  const all = [
+    picture.animate({ opacity: [1, 0] }, { duration: FADE_MS, fill: "forwards" }),
+    front.animate({ scale: ["1", String(reach)] }, way),
+    front.animate({ opacity: [1, 1, 0], offset: [0, 0.6, 1] }, way),
+    ...(rug
+      ? [leap(figure, { steps: wayUp(from, rug, window.innerWidth), delay: 0, duration: GO_MS })]
+      : []),
+    ...(nearer ? [nearer] : []),
+  ];
+  return { all, nearer };
 }

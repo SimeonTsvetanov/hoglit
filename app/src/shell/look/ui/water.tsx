@@ -3,13 +3,16 @@
 import { type ReactNode, useRef, useState } from "react";
 
 // The drawing is 800 wide and 48 high, and the style stretches it over the page. The water begins in the middle, at 24.
-// Each line goes on beyond both edges, for the moment in which the water sways.
+// Each line goes on beyond both edges, for the moment in which the water sways. What sways are two boxes, each with its drawing: a
+// phone moves a box as a finished picture, and a line inside a drawing it would draw anew in every frame.
 const FAR_WAVE =
   "M-80 22Q-30 21 0 16C70 4 150 2 240 12S420 24 520 12S720 2 800 10Q840 13 880 12V48H-80Z";
 const NEAR_WAVE =
   "M-80 14Q-30 16 0 20C60 28 130 27 210 19S370 9 470 18S650 29 800 17Q840 14 880 16";
 /** Short lines of light on the water, as in the approved drawings. */
 const GLINTS = "M70 38H128M330 34H372M560 41H640";
+/** The sheet with what lies beyond its edges: a tenth of its width on either side. */
+const SHEET = "-80 0 960 48";
 
 interface WaterProps {
   /** `true` where the screen itself stands above the water: it is then only as high as what stands on it. */
@@ -28,7 +31,7 @@ interface WaterProps {
  * </Screen>
  */
 export function Water({ isLow = false, children }: WaterProps): ReactNode {
-  const surface = useRef<SVGSVGElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
   const [swaysBegun, setSwaysBegun] = useState(1);
   const sway = (): void => {
     // Water that still sways goes on: from the beginning it would jump.
@@ -38,19 +41,25 @@ export function Water({ isLow = false, children }: WaterProps): ReactNode {
   };
   return (
     <div className={isLow ? "water water--low" : "water"} onPointerDown={sway}>
-      <svg
+      <div
         key={swaysBegun} // a drawing that is new sways
         ref={surface}
         className="water-surface"
-        viewBox="0 0 800 48"
-        preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path className="water-far" d={FAR_WAVE} />
-        <path className="water-near" d={`${NEAR_WAVE}V48H-80Z`} />
-        <path className="water-light" d={NEAR_WAVE} />
-        <path className="water-light water-glint" d={GLINTS} />
-      </svg>
+        <div className="water-band water-band--far">
+          <svg viewBox={SHEET} preserveAspectRatio="none">
+            <path className="water-far" d={FAR_WAVE} />
+          </svg>
+        </div>
+        <div className="water-band">
+          <svg viewBox={SHEET} preserveAspectRatio="none">
+            <path className="water-near" d={`${NEAR_WAVE}V48H-80Z`} />
+            <path className="water-light" d={NEAR_WAVE} />
+            <path className="water-light water-glint" d={GLINTS} />
+          </svg>
+        </div>
+      </div>
       {children}
     </div>
   );

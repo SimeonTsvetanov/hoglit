@@ -1,6 +1,14 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ballOf, type BallStep, type Box, figureOf, wayHome } from "./ball.ts";
+import {
+  ballOf,
+  type BallStep,
+  type Box,
+  figureOf,
+  roundingOn,
+  SQUASHED,
+  wayHome,
+} from "./ball.ts";
 import { setTable } from "./set-table.ts";
 
 const phone = { width: 412, height: 915 };
@@ -59,4 +67,38 @@ it("finds the drawing that stands where the hedgehog sits, as the other way roun
   expect(back.left).toBeCloseTo(figure.left);
   expect(back.top).toBeCloseTo(figure.top);
   expect(back.width).toBeCloseTo(figure.width);
+});
+
+describe("the squashed ball on its way home", () => {
+  const way = wayHome(ball, boat, phone.width);
+  const steps = roundingOn(way, 160 / 560);
+
+  it("goes the same way: every step of it is there, at its own moment", () => {
+    for (const [at, step] of way.entries()) {
+      const same = steps.find(({ part }) => part === at / (way.length - 1));
+      expect(same).toMatchObject(step);
+    }
+    expect(steps).toHaveLength(way.length + 1);
+    expect(steps.map(({ part }) => part)).toEqual(steps.map(({ part }) => part).toSorted());
+  });
+
+  it("is as squashed as it lay at first, becomes round evenly, and stays round", () => {
+    for (const { part, wide, high } of steps) {
+      const round = Math.min(1, part / (160 / 560));
+      expect(SQUASHED.wide * wide).toBeCloseTo(SQUASHED.wide + (1 - SQUASHED.wide) * round);
+      expect(SQUASHED.high * high).toBeCloseTo(SQUASHED.high + (1 - SQUASHED.high) * round);
+    }
+    expect(steps[0]).toMatchObject({ wide: 1, high: 1 });
+    expect(SQUASHED.wide * (steps.at(-1)?.wide ?? 0)).toBeCloseTo(1);
+  });
+
+  it("is, at the moment at which it is round, straight between the two steps around that moment", () => {
+    const round = steps.find(({ part }) => part === 160 / 560);
+    const [before, after] = [way[4], way[5]];
+    const between = (160 / 560) * (way.length - 1) - 4;
+    expect(round?.x).toBeCloseTo((before?.x ?? 0) + ((after?.x ?? 0) - (before?.x ?? 0)) * between);
+    expect(round?.turned).toBeCloseTo(
+      (before?.turned ?? 0) + ((after?.turned ?? 0) - (before?.turned ?? 0)) * between,
+    );
+  });
 });

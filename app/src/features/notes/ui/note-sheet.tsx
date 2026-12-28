@@ -3,6 +3,7 @@ import type { Failure } from "@app/core/contracts";
 import type { KeptNote } from "@app/core/notes";
 import { type ReactNode, useState } from "react";
 import {
+  closeScreen,
   FailureNote,
   type PartProps,
   RemovedLine,
@@ -40,7 +41,12 @@ export function NoteSheet({ context }: PartProps): ReactNode {
   }
   return removed.has(id) ? (
     <Sheet title={say("note")}>
-      <RemovedLine onUndo={() => store.undo(id)} />
+      <RemovedLine
+        onUndo={() => store.undo(id)}
+        onGone={() => {
+          closeScreen("sheet.note");
+        }}
+      />
     </Sheet>
   ) : (
     <Sheet title={say("missing")} isToRead>

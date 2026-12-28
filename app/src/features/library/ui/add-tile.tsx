@@ -23,13 +23,20 @@ export function AddTile({ ref, onPick }: AddTileProps): ReactNode {
   );
 }
 
-/** The sun of a drawing as wide as 120 and as high as 180, the shape of every cover. The evening lies behind it (add-tile.css). */
+/**
+ * The sun of a drawing as wide as 120 and as high as 180, the shape of every cover. The evening lies behind it (add-tile.css).
+ *
+ * What rises is the box around the drawing: a phone moves a box as a finished picture while the shelf is still being drawn, and a
+ * drawing it would draw anew in every frame (docs/DECISIONS.md, 2026-12-28).
+ */
 function Sun(): ReactNode {
   return (
-    <svg className="library-add-sun" viewBox="0 0 120 180" aria-hidden="true">
-      <circle className="library-add-glow" cx="62" cy="86" r="42" />
-      <circle className="library-add-disc" cx="62" cy="86" r="29" />
-      <path className="library-add-plus" d="M62 73v26M49 86h26" />
-    </svg>
+    <span className="library-add-sun">
+      <svg viewBox="0 0 120 180" aria-hidden="true">
+        <circle className="library-add-glow" cx="62" cy="86" r="42" />
+        <circle className="library-add-disc" cx="62" cy="86" r="29" />
+        <path className="library-add-plus" d="M62 73v26M49 86h26" />
+      </svg>
+    </span>
   );
 }

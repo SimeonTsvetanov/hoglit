@@ -32,7 +32,8 @@ export interface SavedWords {
   /** Removes one at once. `undo` brings it back until `forgetRemoved` is called. */
   readonly remove: (id: string) => Promise<Failure | undefined>;
   readonly undo: (id: string) => Promise<Failure | undefined>;
-  readonly forgetRemoved: () => void;
+  /** The place that offered "Undo" has closed. With an id only the "Undo" of that word has passed. */
+  readonly forgetRemoved: (id?: string) => void;
 }
 
 /** Tells whether two words are one in the list. */
@@ -91,8 +92,11 @@ function create({ bodyOf }: ModuleContext): SavedWords {
       const word = view.removed.get(id);
       return word === undefined ? undefined : write(id, fieldsOf(word));
     },
-    forgetRemoved: () => {
-      if (view.removed.size > 0) show({ removed: new Map() });
+    forgetRemoved: (id) => {
+      const { removed } = view;
+      if (id === undefined ? removed.size > 0 : removed.has(id)) {
+        show({ removed: new Map([...removed].filter(([one]) => id !== undefined && one !== id)) });
+      }
     },
   };
 }

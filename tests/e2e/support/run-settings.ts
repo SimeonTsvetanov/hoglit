@@ -34,6 +34,22 @@ export const CHROMIUM_ALONE = "@chromium-alone";
 /** The mark of a test that a push does not wait for: `--grep-invert` leaves it out in ci.yml, and nightly.yml runs it. */
 export const AT_NIGHT = "@at-night";
 
+/**
+ * The group of tests that runs in a browser which draws as a phone does, and fails when an animation would not run on the
+ * compositor (./refused-animations.ts). `pnpm e2e --project smooth` runs it, and so does the run of the night.
+ */
+export const SMOOTH = "smooth";
+
+/** The specs of that group: those in which something moves, and which pass in a window as narrow as a phone. */
+export const SPECS_WITH_SCENES: readonly string[] = [
+  "**/prepared-app/feature.companion*.spec.ts",
+  "**/prepared-app/feature.rewards.spec.ts",
+  "**/prepared-app/start-scene.spec.ts",
+  "**/prepared-app/shelf-top.spec.ts",
+  "**/shelf/adding.spec.ts",
+  "**/shelf/removing.spec.ts",
+];
+
 /** One run of `pnpm e2e`. */
 export interface RunSettings {
   readonly browsers: readonly Browser[];

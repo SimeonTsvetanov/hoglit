@@ -1,6 +1,6 @@
-// What the shelf says after a book was removed: "Undo" for six seconds, or why the book is still there.
+// What the shelf says after a book was removed: "Undo" for a few seconds, or why the book is still there.
 import { type ReactNode, useEffect, useRef } from "react";
-import { FailureNote } from "../../../shell/layers/index.ts";
+import { FailureNote, usePassingNote } from "../../../shell/layers/index.ts";
 import { Button, IconButton } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { carryCover } from "../../../shell/motion/index.ts";
@@ -37,7 +37,7 @@ export function RemovalNote({ onUndo, onFocusLost }: RemovalNoteProps): ReactNod
         </div>
       )}
       {undoable && (
-        // The key begins the six seconds anew for each book.
+        // The key begins its seconds anew for each book.
         <UndoNote key={undoable.bookId} title={undoable.title} {...{ onUndo, onFocusLost }} />
       )}
     </div>
@@ -51,19 +51,18 @@ function UndoNote({
 }: RemovalNoteProps & { readonly title: string }): ReactNode {
   const say = useWords(libraryWords);
   const undo = useRef<HTMLButtonElement>(null);
+  // It passes by itself, and with a touch anywhere else: the book is then gone for good.
+  const note = usePassingNote<HTMLDivElement>(() => {
+    const hadFocus = note.current?.contains(document.activeElement) === true;
+    void endRemoval();
+    if (hadFocus) onFocusLost();
+  });
   useEffect(() => {
     // The button that was pressed has gone with its book.
     if (document.activeElement === document.body) undo.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div
-      className="library-removed library-removed--leaves"
-      onAnimationEnd={({ currentTarget }) => {
-        const hadFocus = currentTarget.contains(document.activeElement);
-        void endRemoval();
-        if (hadFocus) onFocusLost();
-      }}
-    >
+    <div ref={note} className="library-removed">
       <p>{fillText(say("removal.done"), { title })}</p>
       <Button
         ref={undo}

@@ -63,6 +63,21 @@ it("does not ask one that was put away, brings it back, and removes its file at 
   expect(list.current().dictionaries).toHaveLength(1);
 });
 
+it('removes for good only the one whose "Undo" has passed, and the other one can still come back', async () => {
+  const { context, fileCount } = startApp();
+  const list = dictionariesOf(context);
+  await list.add([...SEA, ...LAND]);
+  const [sea, land] = [idOf(list, "Sea"), idOf(list, "Land")];
+  list.remove(sea);
+  list.remove(land);
+  await list.endRemovals(sea);
+  expect(list.current().dictionaries.map(({ name }) => name)).toEqual(["Land"]);
+  expect([...list.current().removed]).toEqual([land]);
+  expect(fileCount()).toBe(1);
+  list.undo(land);
+  expect(await ask(list, "hills")).toEqual(["Land: a small mountain"]);
+});
+
 it("stays away when the list is opened again while its file still goes", async () => {
   const list = dictionariesOf(startApp().context);
   await list.add(SEA);

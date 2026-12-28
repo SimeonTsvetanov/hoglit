@@ -25,6 +25,7 @@ export {
 } from "./current-screen.ts";
 export { bookPage } from "./book-page.ts";
 export { LONGEST_PAUSE_MS } from "./double-tap.ts";
+export { actsWithoutPointer } from "./last-input.ts";
 export { needsBook } from "./feature.ts";
 export type {
   ChooseOpening,
@@ -43,6 +44,7 @@ export type {
 export { FIRST_RUN, type FirstRun } from "./first-run.ts";
 export { claimHint, HINT } from "./hints.ts";
 export { shellLayers } from "./module.ts";
+export { letNotePass, usePassingNote } from "./passing-note.ts";
 export { listScreens, useHasScreen } from "./screen-list.ts";
 export { startAnew } from "./start-anew.ts";
 export { Alert } from "./ui/alert.tsx";

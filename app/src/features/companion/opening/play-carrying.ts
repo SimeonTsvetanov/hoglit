@@ -1,6 +1,7 @@
 // Plays how a book is carried off the shelf that the reader has removed: the hedgehog leaps to it, lifts it over its head and hops out
 // of the window with it. With "Undo" it comes back the same way, and puts the book down in its place.
-// The browser itself moves everything, as in play-opening.ts. The shelf below can be used all the while.
+// The browser itself moves everything, as in play-opening.ts: the leaps of the hedgehog are its `transform`, its hops with the book
+// their `translate`, so that no piece is moved twice in one way at a time. The shelf below can be used all the while.
 import type { CarriedWay, FlightTarget } from "../../../shell/motion/index.ts";
 import { findAtHome, landAtHome, setAway } from "./at-home.ts";
 import { carrierAt, heldOver, type Stride, strideOut } from "./carrier-place.ts";
@@ -105,12 +106,14 @@ function takeAway({ pieces, cues, table, from, stride, way, home }: Way): number
   stand("comes");
   book.style.transform = onShelf(table, from);
   leap(figure, { steps: way.toReversed(), delay: 0, duration: LEAP_MS });
+  // Told now, with its moment: the shelf is drawn anew meanwhile, and a lift that waited for a turn of the script would fall out of
+  // step with the leap before it and the hops after it.
+  book.animate(
+    { transform: [onShelf(table, from), inPaws(table, from)] },
+    { delay: LEAP_MS, duration: LIFT_MS, fill: "forwards", easing: LIFT },
+  );
   cues.after(LEAP_MS, () => {
     stand("cheers");
-    book.animate(
-      { transform: [onShelf(table, from), inPaws(table, from)] },
-      { duration: LIFT_MS, fill: "forwards", easing: LIFT },
-    );
   });
   const gone = hopAlong(pieces, stride, { delay: LEAP_MS + LIFT_MS, isBack: false });
   cues.after(gone, () => {

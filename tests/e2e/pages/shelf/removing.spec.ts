@@ -6,6 +6,7 @@ import { openFromMenu } from "../../support/open-from-menu.ts";
 import { expect, test } from "../../support/test.ts";
 import { noteOn, pick, sample } from "../../support/given-files.ts";
 import { waitOutDoubleTap } from "../../support/open-book.ts";
+import { touchElsewhere } from "../../support/pass-time.ts";
 import { openBook, openShelfWithBook } from "../reader/open-book.ts";
 import { idsOn, openShelf } from "./shelf.ts";
 
@@ -23,11 +24,10 @@ async function shelfWithAlice(page: Page): Promise<Locator> {
   return shelf;
 }
 
-/** Lets the seconds of a note be over. */
+/** Lets a note go as a touch anywhere else does: nobody has to wait out its seconds. */
 async function endWaiting(leaving: Locator): Promise<void> {
-  await leaving.evaluate((element) => {
-    for (const animation of element.getAnimations()) animation.finish();
-  });
+  await expect(leaving).toBeVisible();
+  await touchElsewhere(leaving.page());
   await expect(leaving).toHaveCount(0);
 }
 
@@ -56,7 +56,7 @@ async function readSpace(page: Page): Promise<string> {
   return text;
 }
 
-test("a removed book comes back with Undo, and after six seconds its space is free; added again it opens where the reader was", async ({
+test("a removed book comes back with Undo, and when the note has gone its space is free; added again it opens where the reader was", async ({
   page,
 }) => {
   const shelf = await shelfWithAlice(page);
@@ -69,7 +69,6 @@ test("a removed book comes back with Undo, and after six seconds its space is fr
   await expect(note(shelf)).toContainText(`“${TITLE}” is off the shelf.`);
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
   await expect(note(shelf).getByRole("button", { name: "Undo" })).toBeFocused();
-  await expect(note(shelf)).toHaveCSS("animation-duration", "6s");
   await page.keyboard.press("Enter");
   await expect(shelf.locator("[data-book]")).toBeFocused();
   await expect(note(shelf)).toHaveCount(0);
@@ -84,7 +83,50 @@ test("a removed book comes back with Undo, and after six seconds its space is fr
   await expect(shelf.locator("[data-book]")).toContainText("1%");
 });
 
-test("an app that is closed within the six seconds leaves the book whole", async ({ page }) => {
+test("the note goes by itself after a few seconds, with nobody touching anything", async ({
+  page,
+}) => {
+  const shelf = await shelfWithAlice(page);
+  await removeBook(page, shelf);
+  await expect(note(shelf)).toBeVisible();
+  // Five seconds and the fade. A finger was the last thing used, so the focus in the note does not hold it.
+  await expect(note(shelf)).toHaveCount(0, { timeout: 9000 });
+  await expect(shelf).toContainText("No books here yet.");
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true });
+
+  test("a second quick tap on “Remove” leaves “Undo” there: nothing is taken away by a double tap", async ({
+    page,
+  }) => {
+    const shelf = await shelfWithAlice(page);
+    await shelf.getByRole("button", { name: "More" }).click();
+    await waitOutDoubleTap(page);
+    await sheet(page).getByRole("button", { name: "Remove from the shelf" }).click();
+    await waitOutDoubleTap(page);
+    const box = await question(page).getByRole("button", { name: "Remove" }).boundingBox();
+    if (box === null) throw new Error("The button “Remove” is not drawn.");
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    const undo = note(shelf).getByRole("button", { name: "Undo" });
+    await expect(undo).toBeVisible();
+    await undo.tap();
+    await expect(shelf.locator("[data-book]")).toHaveCount(1);
+  });
+});
+
+test("a touch on the note itself does not take it away", async ({ page }) => {
+  const shelf = await shelfWithAlice(page);
+  await removeBook(page, shelf);
+  await note(shelf).locator("p").dispatchEvent("pointerdown");
+  await expect(note(shelf).getByRole("button", { name: "Undo" })).toBeVisible();
+  await note(shelf).getByRole("button", { name: "Undo" }).click();
+  await expect(shelf.locator("[data-book]")).toHaveCount(1);
+});
+
+test("an app that is closed while the note is there leaves the book whole", async ({ page }) => {
   const shelf = await shelfWithAlice(page);
   await removeBook(page, shelf);
   await expect(note(shelf)).toBeVisible();

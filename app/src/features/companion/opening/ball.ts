@@ -1,5 +1,6 @@
 // The hedgehog rolled up: how large it is, and the way that it bounces home. Only numbers, in CSS pixels of the window.
 import type { FlightTarget } from "../../../shell/motion/index.ts";
+import { readAt } from "./between.ts";
 import { thrownTo } from "./thrown.ts";
 
 /** A place in the window. */
@@ -75,6 +76,40 @@ export function wayHome(
     ...step,
     turned: TURNED * part * (x < 0 ? -1 : 1),
   }));
+}
+
+/** How the ball lies once it has rolled itself up: wider and lower than it is, by its width and its height. */
+export const SQUASHED = { wide: 1.1, high: 0.9 } as const;
+
+/** A step of the way home of a ball that begins squashed. */
+export interface HomeStep extends BallStep {
+  /** How much of the time has passed, from 0 to 1. */
+  readonly part: number;
+  /** By so much its width and its height are changed over the squash that it has: in the end so that it is round again. */
+  readonly wide: number;
+  readonly high: number;
+}
+
+/**
+ * Lists the steps of a way home on which the squashed ball becomes round again, evenly until the part `roundBy` of the time. That
+ * moment is a step of its own, between two of the way.
+ */
+export function roundingOn(steps: readonly BallStep[], roundBy: number): readonly HomeStep[] {
+  const parts = [...steps.map((_, at) => at / Math.max(1, steps.length - 1)), roundBy];
+  return parts
+    .toSorted((one, other) => one - other)
+    .map((part) => {
+      const round = Math.min(1, part / roundBy);
+      return {
+        part,
+        wide: 1 + (1 / SQUASHED.wide - 1) * round,
+        high: 1 + (1 / SQUASHED.high - 1) * round,
+        x: readAt(steps, part, (step) => step.x),
+        y: readAt(steps, part, (step) => step.y),
+        size: readAt(steps, part, (step) => step.size),
+        turned: readAt(steps, part, (step) => step.turned),
+      };
+    });
 }
 
 /** Returns how high over its boat the ball may rise. The boat is far up, and above the window nobody would see the ball. */

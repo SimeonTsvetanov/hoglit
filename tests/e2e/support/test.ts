@@ -1,6 +1,8 @@
 // The `test` and `expect` of every browser test. Import them from here and not from Playwright.
 import { expect, type Page, test as base } from "@playwright/test";
 import { findException, isHarmless } from "./exceptions.ts";
+import { watchAnimations } from "./refused-animations.ts";
+import { SMOOTH } from "./run-settings.ts";
 
 /** The window in which the hedgehog brings a book that takes a moment. How long that is depends on the computer. */
 export const BRINGING = '[data-screen="alert.bringing"] .bringing-card';
@@ -16,6 +18,13 @@ const putBringingAway = (page: Page): Promise<void> =>
   });
 
 /**
+ * What may move on the main thread, because it lies inside the drawing of its wall, shaded with it and between its layers: a
+ * thing that is hung trembles there for a moment, and the layers of a porthole follow their wall when it turns to the reader
+ * (docs/DECISIONS.md, 2026-12-28).
+ */
+const MOVES_IN_ITS_DRAWING = ["room-put", "porthole-"];
+
+/**
  * Playwright's `test`, which also fails when the page itself complains: an error in the console, an error that nobody
  * caught, a file that did not load, or something that the security policy refused. An error on the list
  * `HARMLESS_COMPLAINTS` of ./exceptions.ts does not count. A page that a test opens by itself, with `context.newPage()`, is
@@ -25,6 +34,8 @@ const putBringingAway = (page: Page): Promise<void> =>
  * `page.removeLocatorHandler(page.locator(BRINGING))` first.
  *
  * A test on the list of ./exceptions.ts has to fail in the browsers named there, or is left out where it hangs.
+ *
+ * In the project `smooth` a test also fails when the page showed an animation that Chromium would not run on the compositor.
  */
 export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined }>({
   exceptions: [
@@ -38,7 +49,11 @@ export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined
     { auto: true },
   ],
   failOnErrors: [
-    async ({ page, browserName }, use) => {
+    async ({ page, browserName }, use, testInfo) => {
+      const refused =
+        testInfo.project.name === SMOOTH
+          ? await watchAnimations(page, MOVES_IN_ITS_DRAWING)
+          : undefined;
       await putBringingAway(page);
       const errors: string[] = [];
       // A broken policy is written into the console too, and in Chromium and WebKit also a missing file. Firefox says
@@ -62,6 +77,12 @@ export const test = base.extend<{ exceptions: undefined; failOnErrors: undefined
       expect(errors, "The page wrote errors. Open it with pnpm e2e --debug to see where.").toEqual(
         [],
       );
+      // Asked last: the answer takes a moment, in which a page that the test has left goes on, and may complain about what
+      // nobody waited for.
+      expect(
+        (await refused?.()) ?? [],
+        "These animations would stutter on a phone. tests/e2e/README.md says what to do.",
+      ).toEqual([]);
     },
     { auto: true },
   ],

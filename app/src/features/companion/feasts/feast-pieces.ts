@@ -37,13 +37,32 @@ interface Span {
   readonly until: number;
 }
 
-/** Shows the words from one moment until another. */
+/** So long the words take to come and to go, in milliseconds. */
+const COME_MS = 260;
+const GO_MS = 160;
+
+/**
+ * Shows the words from one moment until another.
+ *
+ * How clear they are is one animation from their coming to their going, and how large they are is another. A second animation of
+ * their `opacity`, waiting for its moment, would keep the browser from moving them by itself: it would draw them anew in every
+ * frame (one animation for each box and property: docs/DECISIONS.md, 2026-12-28).
+ */
 export function showWords(words: HTMLElement, { from, until }: Span): void {
+  const whole = until - from;
   words.animate(
-    { opacity: [0, 1], scale: ["0.6", "1.08", "1"] },
-    { delay: from, duration: 260, fill: "both", easing: "ease-out" },
+    { scale: ["0.6", "1.08", "1"] },
+    { delay: from, duration: COME_MS, fill: "both", easing: "ease-out" },
   );
-  words.animate({ opacity: [1, 0] }, { delay: until - 160, duration: 160, fill: "forwards" });
+  words.animate(
+    [
+      { opacity: 0, easing: "ease-out" },
+      { opacity: 1, offset: COME_MS / whole },
+      { opacity: 1, offset: 1 - GO_MS / whole },
+      { opacity: 0 },
+    ],
+    { delay: from, duration: whole, fill: "both" },
+  );
 }
 
 interface Hops {

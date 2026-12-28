@@ -7,14 +7,19 @@ import "./sparks.css";
 const SPARKS = sparkWays(15);
 const FLY_MS = 900;
 
-/** Draws them, all in one point. */
+/**
+ * Draws them, all in one point. Each is a box around its drawing, and `burst` throws the box: a phone moves a box as a finished
+ * picture, and a drawing it would draw anew in every frame (docs/DECISIONS.md, 2026-12-28).
+ */
 export function Sparks(): ReactNode {
   return (
     <div className="feast-sparks">
       {SPARKS.map(({ shape, x }) => (
-        <svg key={`${shape} ${x.toFixed(3)}`}>
-          <use href={`${sheet}#${shape}`} />
-        </svg>
+        <span key={`${shape} ${x.toFixed(3)}`}>
+          <svg>
+            <use href={`${sheet}#${shape}`} />
+          </svg>
+        </span>
       ))}
     </div>
   );
@@ -35,7 +40,7 @@ interface Burst {
 
 /** Throws the sparks that are drawn in this layer: up, and down again while they fade. */
 export function burst(layer: HTMLElement, { x, y, far, delay }: Burst): void {
-  layer.querySelectorAll<SVGElement>(".feast-sparks > svg").forEach((drawn, at) => {
+  layer.querySelectorAll<HTMLElement>(".feast-sparks > span").forEach((drawn, at) => {
     const spark = SPARKS[at];
     if (spark === undefined) return;
     const step = (part: number, falls: number, size: number): string =>

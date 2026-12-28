@@ -8,15 +8,16 @@ import { takeFinished } from "../feasts/finished-now.ts";
 import { liftTrophy, TROPHY_MS } from "../feasts/trophy.ts";
 import { putInPlace } from "../opening/pieces.ts";
 import { putBack } from "../opening/play-closing.ts";
-import { poser } from "../opening/poses.ts";
-import { setTable } from "../opening/set-table.ts";
+import { setTable, type Table } from "../opening/set-table.ts";
 import { createCues } from "../opening/cues.ts";
 import {
   findListeningPieces,
   hum,
-  moveHeadphones,
+  type ListeningPieces,
   inPlayer,
   ON_TABLE,
+  poserOf,
+  takeOff,
 } from "./listening-pieces.ts";
 import { wayUp } from "../opening/way-up.ts";
 
@@ -54,7 +55,7 @@ export function playTakingOff(
 ): () => void {
   const table = setTable({ width: window.innerWidth, height: window.innerHeight });
   const pieces = findListeningPieces(layer);
-  const stand = poser(pieces.figure);
+  const stand = poserOf(pieces);
   const home = findAtHome();
   const cues = createCues();
   const stop = (): void => {
@@ -65,33 +66,28 @@ export function playTakingOff(
   putInPlace(pieces, table);
   pieces.front.replaceChildren(cover.cloneNode(true));
   layer.dataset["passes"] = "";
-  const come = { duration: COMES_MS, easing: COME, fill: "both" } as const;
-  pieces.sky.animate({ opacity: [1, 0] }, { ...come, easing: "ease-in" });
-  pieces.book.animate([inPlayer(table.book, from), ON_TABLE], come);
-  pieces.figure.animate({ opacity: [0, 1] }, { duration: 120, fill: "both" });
+  const comes = comeOut(pieces, inPlayer(table.book, from));
   if (isPlaying) {
     stand("hums");
     hum(pieces);
   } else {
     stand("hears");
+    takeOff(pieces, { at: TAKES_OFF, duration: TAKE_OFF_MS });
     cues.after(TAKES_OFF, () => {
       stand("comes");
-      moveHeadphones(pieces, { on: false, duration: TAKE_OFF_MS });
     });
   }
   setAway(home, true);
   cues.after(LEAPS, () => {
+    // By the clock the cover lies on the table. On a busy page its way out of the player began late and may not be over, and beside
+    // it the browser would not move the cover by itself on its way back (one animation for each box and property:
+    // docs/DECISIONS.md, 2026-12-28). So that way ends here.
+    comes.cancel();
     const isTrophy = takeFinished() && !isPlaying;
     if (isTrophy) stand("cheers");
-    const figure = isTrophy ? liftTrophy(layer, { ...pieces, table }) : table.figure;
-    const leaps = isTrophy ? TROPHY_MS : 0;
+    const leaps = leapHome({ layer, pieces, table, home }, isTrophy);
     cues.after(leaps, () => {
       putBack(pieces.book, table, place());
-    });
-    leap(pieces.figure, {
-      steps: wayUp(figure, home?.getBoundingClientRect(), window.innerWidth),
-      delay: leaps,
-      duration: LEAP_MS,
     });
     cues.after(leaps + LEAP_MS, () => {
       stop();
@@ -104,4 +100,50 @@ export function playTakingOff(
     window.addEventListener(touch, onEnd, { capture: true, signal: cues.signal });
   }
   return stop;
+}
+
+/** The cover comes out of the player onto the table, and what lay over the shelf goes. Returns the way of the cover. */
+function comeOut({ sky, book, figure }: ListeningPieces, from: Keyframe): Animation {
+  const come = { duration: COMES_MS, easing: COME, fill: "both" } as const;
+  sky.animate({ opacity: [1, 0] }, { ...come, easing: "ease-in" });
+  figure.animate({ opacity: [0, 1] }, { duration: 120, fill: "both" });
+  return book.animate([from, ON_TABLE], come);
+}
+
+interface Stage {
+  readonly layer: HTMLElement;
+  readonly pieces: ListeningPieces;
+  readonly table: Table;
+  readonly home: HTMLElement | null;
+}
+
+/**
+ * Lets the hedgehog leap up into its boat; with a recording that was heard to its end, after it has held that up.
+ *
+ * @returns After how many milliseconds it leaps.
+ */
+function leapHome({ layer, pieces, table, home }: Stage, isTrophy: boolean): number {
+  const figure = isTrophy ? liftTrophy(layer, { ...pieces, table }) : table.figure;
+  const leaps = isTrophy ? TROPHY_MS : 0;
+  // The leap waits in its first place until it begins, so the hedgehog stands in the middle at once, and the slide that trophy.ts
+  // gives it there was never seen here. That slide ends: two animations that move one box in the same way are both left to the
+  // page, and the leap would be drawn anew in every frame (docs/DECISIONS.md, 2026-12-28).
+  if (isTrophy) endMoves(pieces.figure);
+  leap(pieces.figure, {
+    steps: wayUp(figure, home?.getBoundingClientRect(), window.innerWidth),
+    delay: leaps,
+    duration: LEAP_MS,
+  });
+  return leaps;
+}
+
+/** Ends what moves a box by `transform` and has not come to its end. */
+function endMoves(box: HTMLElement): void {
+  for (const moving of box.getAnimations()) {
+    const { effect } = moving;
+    const frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
+    if (moving.playState !== "finished" && frames.some((frame) => "transform" in frame)) {
+      moving.cancel();
+    }
+  }
 }

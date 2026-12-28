@@ -10,6 +10,12 @@
     block-size: 100%;
   }
 
+  .entering-page {
+    /* Nobody can see it, and yet the browser draws it with the room: what has no opacity at all it would draw only when it
+       comes, and that is the moment in which the hedgehog lands. */
+    --entering-unseen: 0.002;
+  }
+
   /* Only somebody who waits long needs a way out of the wait. */
   .entering-wait {
     position: absolute;
@@ -79,8 +85,14 @@
     overflow: visible;
   }
 
+  /* A picture of its own while the deck is there, as the door and the front: none of them is drawn a second time. */
+  .entering-picture {
+    will-change: opacity;
+  }
+
   .entering-door {
     transform-origin: 0 50%;
+    will-change: transform;
 
     & > svg {
       display: block;
@@ -119,20 +131,29 @@
     animation: none;
   }
 
-  /* A room that was open before is there at once, and would shine through the deck that is just coming. Not `hidden`: it has the
-     focus. */
-  .entering-page[data-door="shut"]:not(:has(.entering[data-covered])) .room {
+  /* The room is put together while the deck comes, and nothing of it is drawn: a phone that draws a room while a door swings
+     shows fewer pictures of the door. It is drawn in the moment in which play-entering.ts shows it, before anything goes on.
+     Not `hidden`: it has the focus. */
+  .entering-page[data-door="shut"]:not(:has(.entering[data-seen])) .room {
     opacity: 0;
   }
 
-  /* It has not come yet. */
-  .entering-page[data-door="shut"] .room-hedgehog {
-    visibility: hidden;
+  /* It has not come yet. Its picture is there all the same (`will-change` in room.css), so that the room is not drawn anew when
+     it comes. */
+  .entering-page[data-door="shut"] .room-seat {
+    opacity: var(--entering-unseen);
+    animation: none;
   }
 
-  /* The lights on the things begin their round when somebody is there to see them. */
-  .entering-page[data-door="shut"] .room-light {
-    display: none;
+  /* The lights on the things begin their round when somebody is there to see them. Said with the camera, so that this counts
+     for more than the rule of room.css that lets them shine. */
+  .entering-page[data-door="shut"] .room-camera .room-light {
+    opacity: var(--entering-unseen);
+    animation: none;
+
+    &::after {
+      animation: none;
+    }
   }
 
   /* The hedgehog of the room on its way back into the boat (leap-home.ts). */

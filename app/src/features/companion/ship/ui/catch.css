@@ -30,11 +30,19 @@
     aspect-ratio: 1;
   }
 
+  /* The box is as wide as the scene and as high as its drawing: a rug is lower than wide, and it turns around its own middle
+     and rises by its own height. */
   .ship-catch-piece {
     position: absolute;
-    inset: 0;
-    overflow: visible;
+    inset: 0 0 auto;
     animation: ship-rises calc(4 * var(--look-time-sheet)) var(--look-ease-sheet) both;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      overflow: visible;
+    }
   }
 
   .ship-catch-glow {

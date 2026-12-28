@@ -15,7 +15,7 @@ export function leapHome(page: Element): void {
     page.matches('[data-door="open"]') && !page.querySelector('.room-camera[data-turned="true"]');
   if (figure === null || !isInSight || isStill()) return;
   const from = figure.getBoundingClientRect();
-  const copy = figure.cloneNode(true) as SVGSVGElement;
+  const copy = figure.cloneNode(true) as HTMLElement;
   // The shelf is on top again only when all of this drawing is done, and nothing has been painted by then.
   queueMicrotask(() => {
     const home = findAtHome();
@@ -30,14 +30,14 @@ const canBeSeen = (home: Element, { width, bottom }: DOMRect): boolean =>
   width > 0 && bottom > 0 && home.closest("[inert]") === null;
 
 interface Leap {
-  readonly copy: SVGSVGElement;
+  readonly copy: HTMLElement;
   readonly from: Box;
-  readonly home: SVGSVGElement;
+  readonly home: HTMLElement;
   readonly to: Box;
 }
 
 function fly({ copy, from, home, to }: Leap): void {
-  copy.setAttribute("class", "flight hedgehog leaping-home");
+  copy.className = "flight hedgehog leaping-home";
   Object.assign(copy.style, {
     left: `${String(from.left)}px`,
     top: `${String(from.top)}px`,

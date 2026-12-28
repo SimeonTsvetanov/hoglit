@@ -1,7 +1,15 @@
 /* The hedgehog (hedgehog.tsx). Its size and its place come from the class of whoever draws it. */
 @layer components {
+  /* The box has the measures of the sheet, so a width alone gives it its height, as it would give it to the drawing. */
   .hedgehog {
     display: block;
-    overflow: visible;
+    aspect-ratio: 304 / 376;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
   }
 }

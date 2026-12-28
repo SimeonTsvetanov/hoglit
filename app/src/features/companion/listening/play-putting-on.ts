@@ -6,16 +6,15 @@ import { findAtHome, setAway } from "../opening/at-home.ts";
 import { leap } from "../opening/leap.ts";
 import { putInPlace } from "../opening/pieces.ts";
 import { land } from "../opening/play-opening.ts";
-import { poser } from "../opening/poses.ts";
 import { setTable } from "../opening/set-table.ts";
 import { createCues } from "../opening/cues.ts";
 import {
   findListeningPieces,
-  holdUp,
   type ListeningPieces,
-  moveHeadphones,
   inPlayer,
   ON_TABLE,
+  poserOf,
+  putOn,
   sway,
 } from "./listening-pieces.ts";
 import { wayUp } from "../opening/way-up.ts";
@@ -93,12 +92,12 @@ function bringIn(layer: HTMLElement, { cover, place }: Lift) {
   const cues = createCues();
   const table = setTable({ width: window.innerWidth, height: window.innerHeight });
   const pieces = findListeningPieces(layer);
-  const stand = poser(pieces.figure);
+  const stand = poserOf(pieces);
   const home = findAtHome();
   putInPlace(pieces, table);
   pieces.front.replaceChildren(cover.cloneNode(true));
   stand("comes");
-  holdUp(pieces);
+  putOn(pieces, { at: LANDS, duration: PUT_ON_MS });
   land(pieces, { table, place, covered: COVERED });
   leap(pieces.figure, {
     steps: wayUp(table.figure, home?.getBoundingClientRect(), window.innerWidth).toReversed(),
@@ -106,9 +105,6 @@ function bringIn(layer: HTMLElement, { cover, place }: Lift) {
     duration: LANDS - COMES,
   });
   setAway(home, true);
-  cues.after(LANDS, () => {
-    moveHeadphones(pieces, { on: true, duration: PUT_ON_MS });
-  });
   cues.after(LANDS + PUT_ON_MS * 0.7, () => {
     stand("hears");
   });

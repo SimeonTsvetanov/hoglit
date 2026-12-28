@@ -5,7 +5,7 @@ Moves what a style file cannot move by itself: a spring, water, a flight from on
 shares one frame loop, which stops with the last movement; an app at rest asks for no frame.
 
 ## Its door
-`app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it.
+`app/src/shell/motion/index.ts`: `startMovement`, which runs a `Movement` and returns the function that stops it. `glideToTop`: what scrolls around an element glides back to its top, as the shelf does after a book is closed; `farFromTop` says how far that is.
 `liftCover` (from the shelf), `openCover` and `dropCover` (from the reader): the cover on its way into its book (`flight.ts`);
 `FlightTarget`, where it lands, and `FlightScreen`, what it opens. `landInPlayer` and `leaveSound` (from the player): the same for a recording; `expectRecordings` (from the shelf) and `recordingsExpected`: one is there. `landCover` (from the shelf): the way back of a book that was closed. `playFlightsWith`, `playLandingsWith`: another module shows it, from a `Lift` to a `Flight` or a `Landing`, as the hedgehog does;
 `carryCover` (from the shelf), with a `CarriedWay`: a book that is removed, or comes back. `isCoverOnWay` says whether one is just now;

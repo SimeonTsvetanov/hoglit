@@ -11,12 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "Going into the ship and coming out of it is smooth again, on phones too.",
-      "While you are in a cabin, the app draws far less, and that spares your battery.",
+      "What moves is smoother on phones: the way into the ship and out of it, opening and closing a book, the start of the app.",
+      "Small notes such as “off the shelf” with “Undo” go by themselves after a few seconds, or at once when you touch anything else.",
+      "When you close a book, the shelf glides back to its top.",
     ],
     bg: [
-      "Влизането в кораба и излизането от него пак са плавни, и на телефон.",
-      "Докато си в каюта, приложението рисува много по-малко и така пази батерията.",
+      "Движенията са по-плавни на телефон: влизането в кораба и излизането от него, отварянето и затварянето на книга, началото на приложението.",
+      "Малките съобщения като „вече не е на рафта“ с „Върни“ изчезват сами след няколко секунди или веднага щом докоснеш нещо друго.",
+      "Когато затвориш книга, рафтът плавно се връща най-горе.",
     ],
   },
 };
@@ -24,6 +26,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.58",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "Going into the ship and coming out of it is smooth again, on phones too.",
+        "While you are in a cabin, the app draws far less, and that spares your battery.",
+      ],
+      bg: [
+        "Влизането в кораба и излизането от него пак са плавни, и на телефон.",
+        "Докато си в каюта, приложението рисува много по-малко и така пази батерията.",
+      ],
+    },
+  },
   {
     number: "0.57",
     day: "2026-12-28",
@@ -203,74 +219,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
       bg: [
         "Книгите ти остават на устройството, на което са. Профилът носи таралежа и четенето ти, а вече не и списък с книги, които другото устройство не може да отвори.",
-      ],
-    },
-  },
-  {
-    number: "0.44",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "On Android the buttons of a headset and of the lock screen stop a book that is read aloud, also when no recording was played before it.",
-      ],
-      bg: [
-        "На Android бутоните на слушалките и на заключения екран спират четенето на глас, и когато преди това не е пускана аудиокнига.",
-      ],
-    },
-  },
-  {
-    number: "0.43",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "Your profile is better protected. “Sign out on all devices” helps when you have lost a phone, and for now a new profile needs an invitation.",
-        "Files that somebody sends you can no longer fill the memory of your device: pictures in a PDF, comics and backups are looked at first.",
-      ],
-      bg: [
-        "Профилът ти е по-добре защитен. „Излез от всички устройства“ помага, ако загубиш телефон, а нов профил засега се прави с покана.",
-        "Файл, който някой ти изпрати, вече не може да запълни паметта на устройството ти: картинките в PDF, комиксите и резервните копия първо се проверяват.",
-      ],
-    },
-  },
-  {
-    number: "0.42",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "On a computer and on a tablet that lies the home screen is laid out anew: the hedgehog in the middle, below it the book that you are reading, large, and then your other books.",
-      ],
-      bg: [
-        "На компютър и на легнал таблет началният екран е подреден наново: таралежът е в средата, под него е голяма книгата, която четеш, а после идват другите ти книги.",
-      ],
-    },
-  },
-  {
-    number: "0.41",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "Signing in stands in the menu now: “Profile and sign-in”, just above Settings.",
-        "It no longer asks for your year of birth, only whether you are 16.",
-        "On a computer the first covers stand beside the book that you are reading, and the empty bar at the lower edge is gone.",
-      ],
-      bg: [
-        "Входът вече е в менюто: „Профил и вход“, точно над „Настройки“.",
-        "Вече не те питаме за годината на раждане, а само дали имаш 16.",
-        "На компютър първите корици стоят до книгата, която четеш, а празната лента най-долу я няма.",
-      ],
-    },
-  },
-  {
-    number: "0.40",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Sign in with Google, if you like, and your hedgehog and your reading are on all your devices. The app works just as well without it.",
-        "In your profile: “My data” as a file, a switch for the list of your books, and “Delete my profile”.",
-      ],
-      bg: [
-        "Влез с Google, ако искаш, и таралежът и четенето ти са на всичките ти устройства. Приложението работи също толкова добре и без това.",
-        "В профила: „Моите данни“ във файл, ключ за списъка с книгите ти и „Изтрий профила ми“.",
       ],
     },
   },

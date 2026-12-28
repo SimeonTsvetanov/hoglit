@@ -5,6 +5,7 @@ import type { Locator, TestInfo } from "@playwright/test";
 import { SOUND_BOOKS } from "@app/samples";
 import { openFromMenu } from "../../support/open-from-menu.ts";
 import { dropFromOutside } from "../../support/outside-drag.ts";
+import { touchElsewhere } from "../../support/pass-time.ts";
 import { expect, test } from "../../support/test.ts";
 import {
   answersOn,
@@ -140,27 +141,19 @@ test("Stop ends the import at once, with the book that is under way, and the not
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
 });
 
-test("the note leaves by itself after two and a half seconds, but not while somebody points at it", async ({
-  page,
-}) => {
+test("the note leaves by itself after two and a half seconds", async ({ page }) => {
   const shelf = await openShelf(page);
   await pick(page, [sample("alice")]);
-  const note = noteOn(shelf);
-  await expect(note).toHaveText("1 book added");
-  const finish = () =>
-    note.evaluate((element) => {
-      const leaving = element
-        .getAnimations()
-        .find((one) => one instanceof CSSAnimation && one.animationName === "library-leave");
-      const seconds = Number(leaving?.effect?.getComputedTiming().duration) / 1000;
-      if (leaving?.playState === "running") leaving.finish();
-      return `${String(leaving?.playState)}, ${String(seconds)} s`;
-    });
-  await note.hover();
-  await expect.poll(finish).toBe("paused, 2.5 s");
-  await page.mouse.move(0, 0);
-  await expect.poll(finish).toBe("finished, 2.5 s");
-  await expect(note).toHaveCount(0);
+  await expect(noteOn(shelf)).toHaveText("1 book added");
+  await expect(noteOn(shelf)).toHaveCount(0, { timeout: 7000 }); // its seconds and the fade
+});
+
+test("a touch anywhere else takes the note away at once", async ({ page }) => {
+  const shelf = await openShelf(page);
+  await pick(page, [sample("alice")]);
+  await expect(noteOn(shelf)).toHaveText("1 book added");
+  await touchElsewhere(page);
+  await expect(noteOn(shelf)).toHaveCount(0, { timeout: 1500 });
 });
 
 test("a drop on Settings brings the shelf with the answers to the top", async ({

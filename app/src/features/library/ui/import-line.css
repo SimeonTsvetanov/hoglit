@@ -34,17 +34,8 @@
 
   .library-added {
     padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
-    /* Two and a half seconds to read it. Not a time of the look: those are 0 for a reader who wants less motion, and the note
-       would be gone at once. */
-    animation:
-      library-rise var(--look-time-short) var(--look-ease-sheet),
-      library-leave 2.5s step-end;
-
-    @media (hover: hover) {
-      &:hover {
-        animation-play-state: paused;
-      }
-    }
+    /* How long it stays is counted by the script (import-line.tsx). */
+    animation: library-rise var(--look-time-short) var(--look-ease-sheet);
   }
 
   .library-adding-part {

@@ -25,6 +25,7 @@
     clip-path: circle(41.53% at 50% 59.04%);
   }
 
+  /* Until a movement takes the ball over, which ends this first (start-scene.ts). */
   @media (prefers-reduced-motion: no-preference) {
     .start-ball {
       animation: start-rocks 0.55s ease-in-out infinite alternate;

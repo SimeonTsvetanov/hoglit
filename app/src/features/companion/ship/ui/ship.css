@@ -81,12 +81,18 @@
     transition: transform calc(2.4 * var(--look-time-sheet)) var(--look-ease-sheet);
   }
 
+  /* Whatever moves on the sea or in the ship is a box with its drawing in it, and each box has one movement (sea.tsx,
+     ship-view.tsx): only so does a phone move it by itself, without drawing it anew in every frame. */
   .ship-drawing,
-  .ship-sea {
+  .ship-sheet,
+  .ship-sea,
+  .ship-sea svg,
+  .ship-moving,
+  .ship-door {
     position: absolute;
-    overflow: visible;
     pointer-events: none;
   }
+  /* The ship: this box rocks, with every sheet in it. */
   .ship-drawing {
     left: -330px;
     top: -560px;
@@ -95,11 +101,27 @@
     transform-origin: 50% 82%;
     animation: ship-rocks calc(12 * var(--look-time-sheet)) ease-in-out 6;
   }
-  .ship-sea {
+  /* One layer of the ship, as large as its sheet. */
+  .ship-sheet {
+    inset: 0;
+
+    & > svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+  }
+  /* The sea and what moves in it have no size: their drawings are in the units of the ship, from where the camera stands. */
+  .ship-sea,
+  .ship-sea svg,
+  .ship-moving {
     left: 0;
     top: 0;
     inline-size: 1px;
     block-size: 1px;
+    overflow: visible;
   }
 
   .ship-waves {
@@ -138,14 +160,22 @@
   .ship-grown {
     animation: ship-comes calc(3 * var(--look-time-sheet)) ease-out;
   }
+  /* The shut door over its tile, in the units of the sheet. It is gone when it has opened. */
   .ship-door {
-    transform-box: fill-box;
-  }
-  .ship-door--opens {
+    left: var(--room-left);
+    top: var(--room-top);
+    inline-size: var(--room-width);
+    block-size: var(--room-height);
     opacity: 0;
     transform-origin: 0 50%;
     animation: ship-door-opens calc(2 * var(--look-time-sheet)) calc(2.6 * var(--look-time-sheet))
       var(--look-ease-sheet) backwards;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
   }
 
   /* A cabin of it. */
@@ -191,14 +221,19 @@
     visibility: hidden;
   }
 
-  /* What bites is a dark shape under the water, and pulls. */
-  .ship-bite-spot svg {
+  /* What bites is a dark shape under the water, and pulls: the box around its drawing, which a phone moves by itself. */
+  .ship-bite {
     position: absolute;
     inset: 24px 0 0 6px;
     inline-size: 58px;
     block-size: 58px;
     filter: brightness(0.1) opacity(0.62);
     animation: ship-pulls calc(4 * var(--look-time-sheet)) ease-in-out 12;
+
+    & > svg {
+      inline-size: 100%;
+      block-size: 100%;
+    }
   }
 
   /* The words below the ship. */

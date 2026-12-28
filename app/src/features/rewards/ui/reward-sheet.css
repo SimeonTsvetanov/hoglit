@@ -11,7 +11,8 @@
     & > p {
       margin: 0;
     }
-    & > .reward-emblem {
+    & > .one-reward-emblem {
+      display: block;
       inline-size: min(9rem, 45cqb);
       animation: one-reward-in var(--look-time-sheet) var(--look-ease-sheet);
     }

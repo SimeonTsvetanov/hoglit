@@ -40,8 +40,8 @@ export interface NotesStore {
   /** Removes a note at once. `undo` brings it back until `forgetRemoved` is called. */
   readonly remove: (id: string) => Promise<Failure | undefined>;
   readonly undo: (id: string) => Promise<Failure | undefined>;
-  /** The place that offered "Undo" has closed. */
-  readonly forgetRemoved: () => void;
+  /** The place that offered "Undo" has closed. With an id only the "Undo" of that note has passed. */
+  readonly forgetRemoved: (id?: string) => void;
 }
 
 /** Creates the store. It has read nothing before the first `reload`. */
@@ -98,8 +98,13 @@ export function createNotesStore(context: ModuleContext): NotesStore {
       if (refused === undefined) tell(id, "edited"); // not "added": the statistics would count it a second time
       return refused;
     },
-    forgetRemoved: () => {
-      if (view.current().removed.size > 0) view.show({ removed: new Map() });
+    forgetRemoved: (id) => {
+      const { removed } = view.current();
+      if (id === undefined ? removed.size > 0 : removed.has(id)) {
+        view.show({
+          removed: new Map([...removed].filter(([one]) => id !== undefined && one !== id)),
+        });
+      }
     },
   };
 }

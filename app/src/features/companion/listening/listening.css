@@ -1,4 +1,7 @@
-/* A recording is opened or put back (listening-scene.tsx), and the hedgehog in its boat listens to it (boat-listener.tsx). */
+/* A recording is opened or put back (listening-scene.tsx), and the hedgehog in its boat listens to it (boat-listener.tsx).
+
+   Whatever moves here is a box around a drawing, never a part of a drawing: a phone moves a box as a finished picture, and a part
+   of a drawing it draws anew in every frame (docs/DECISIONS.md, 2026-12-28). */
 @layer components {
   /* Unlike a page, the player below has buttons where a tap would do something that nobody sees. */
   .listening[data-covered] {
@@ -13,42 +16,96 @@
     inset: 0;
   }
 
+  /* The square on which the notes are drawn: as wide as the cover, at its upper edge. */
   .listening-notes {
     position: absolute;
-    inset: 0;
-    overflow: visible;
-    fill: none;
-    stroke: var(--look-ink);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    aspect-ratio: 1;
+  }
 
-    & > path {
-      opacity: 0;
+  /* One note in its box, which is as large as the square: listening-pieces.ts moves it by parts of that. */
+  .listening-note {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+    opacity: 0;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+      fill: none;
+      stroke: var(--look-ink);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
 
+  /* The hedgehog on its three sheets, inside the box that leaps. It gives way round its seat, as that box does. Kept as one
+     finished picture for as long as the scene lasts, so that nothing is drawn again when one of its ways ends. */
+  .listening-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 90%;
+    will-change: transform;
+
+    & svg {
+      position: absolute;
+      inset: 0;
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+  }
+
+  .listening-headphones {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The headphones in the boat: a box over the drawing of the hedgehog, as large as it, with the same sheet. How far it is
+     lifted says boat-listener.tsx, because that depends on how large the head is drawn. */
   .listening-worn {
+    position: absolute;
+    inset: 0;
+    --listening-lift: 0%; /* until boat-listener.tsx has measured the head */
     animation: listening-on 260ms var(--look-ease-press) backwards;
 
     &[data-off] {
       opacity: 0;
       animation: listening-off 260ms ease-in;
     }
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
   }
   @keyframes listening-on {
     from {
       opacity: 0;
-      transform: translateY(-90px);
+      transform: translateY(var(--listening-lift));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
   @keyframes listening-off {
     from {
       opacity: 1;
+      transform: translateY(0);
     }
     to {
       opacity: 0;
-      transform: translateY(-90px);
+      transform: translateY(var(--listening-lift));
     }
   }
 }

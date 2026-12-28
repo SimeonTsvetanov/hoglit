@@ -1,13 +1,21 @@
 /* The sparks (sparks.tsx) and the words of a feast, over the shelf or as a book is put back. */
 @layer components {
-  .feast-sparks > svg {
-    position: fixed;
+  /* The box of a spark, which is what flies (sparks.tsx). It lies in the corner of its scene, and every scene fills what it is
+     played in: the window, or the wall on which a thing is hung up. */
+  .feast-sparks > span {
+    position: absolute;
     inset-block-start: -0.7rem;
     inset-inline-start: -0.7rem;
     inline-size: 1.4rem;
     block-size: 1.4rem;
     opacity: 0;
-    overflow: visible;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
   }
 
   .feast-words {

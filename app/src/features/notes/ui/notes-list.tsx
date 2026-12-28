@@ -1,4 +1,4 @@
-// The notes of one book, in the order of its text. One that is removed leaves "Undo" in its place until the list closes.
+// The notes of one book, in the order of its text. One that is removed leaves "Undo" in its place for a few seconds.
 import type { ModuleContext } from "@app/core/contracts";
 import { type KeptNote, notesOfBook } from "@app/core/notes";
 import { type ReactNode, useEffect } from "react";
@@ -18,14 +18,24 @@ interface NotesListProps {
 /** Draws them. */
 export function NotesList({ context, bookId, notes, known }: NotesListProps): ReactNode {
   const { store, removed } = useNotes(context);
-  useEffect(() => store.forgetRemoved, [store]);
+  useEffect(
+    () => () => {
+      store.forgetRemoved();
+    },
+    [store],
+  );
   const book = known.books.get(bookId);
   return (
     <Entries>
       {notesOfBook([...notes, ...removed.values()], bookId).map((note) => (
         <li key={note.id}>
           {removed.has(note.id) ? (
-            <RemovedLine onUndo={() => store.undo(note.id)} />
+            <RemovedLine
+              onUndo={() => store.undo(note.id)}
+              onGone={() => {
+                store.forgetRemoved(note.id);
+              }}
+            />
           ) : (
             <NoteEntry
               note={note}

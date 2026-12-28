@@ -61,6 +61,18 @@ describe("the notes", () => {
     expect(await kept(app)).toEqual([]);
   });
 
+  it('are forgotten one by one, as the "Undo" of each passes', async () => {
+    const { app, store, id } = await startWithOne();
+    const other = valueOf(await store.add({ ...HIGHLIGHT, quote: "The shore." }));
+    await store.remove(id);
+    await store.remove(other);
+    store.forgetRemoved(id);
+    expect([...store.current().removed.keys()]).toEqual([other]);
+    await store.undo(id);
+    await store.undo(other);
+    expect(await kept(app)).toMatchObject([{ quote: "The shore." }]);
+  });
+
   it("do not come back because a text was still being written when they were removed", async () => {
     const { app, store, id } = await startWithOne();
     await store.remove(id);

@@ -37,7 +37,7 @@ export interface Hanging {
 /** Plays it as soon as the thing is in its place and the room stands still. Returns what ends it. */
 export function playHanging({ layer, room, code, place, hangs, onEnd }: Hanging): () => void {
   const cues = createCues();
-  const rug = room.querySelector<SVGSVGElement>(".room-hedgehog");
+  const rug = room.querySelector<HTMLElement>(".room-hedgehog");
   const found = whenInPlace({ room, code, place, signal: cues.signal }, (there) => {
     if (there === undefined) onEnd();
     else cues.after(playAt({ layer, rug, cues, hangs, there }), onEnd);
@@ -57,7 +57,7 @@ export function playHanging({ layer, room, code, place, hangs, onEnd }: Hanging)
 interface Play {
   readonly layer: HTMLElement;
   /** The hedgehog on its rug. */
-  readonly rug: SVGSVGElement | null;
+  readonly rug: HTMLElement | null;
   readonly cues: Cues;
   readonly hangs: boolean;
   readonly there: InPlace;
@@ -107,7 +107,7 @@ function playAt({ layer, rug, cues, hangs, there }: Play): number {
 }
 
 /** The hedgehog on its rug, when the reader sees it: not while a wall faces them, nor beside the window. */
-function boxOnRug(rug: SVGSVGElement | null, ground: DOMRect): Box | undefined {
+function boxOnRug(rug: HTMLElement | null, ground: DOMRect): Box | undefined {
   if (rug === null || rug.closest('[data-turned="true"]')) return undefined;
   const box = within(rug.getBoundingClientRect(), ground);
   const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

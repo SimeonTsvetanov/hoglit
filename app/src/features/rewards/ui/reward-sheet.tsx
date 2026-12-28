@@ -52,7 +52,10 @@ function OneReward({ shown }: { readonly shown: ShelvedReward }): ReactNode {
   return (
     <Sheet title={sayName(reward.code)}>
       <div className="one-reward">
-        <Emblem of={`reward-${reward.code}`} isEarned={isEarned} />
+        {/* The box comes, with the drawing in it: a phone moves a box by itself, and a drawing it draws anew in every frame. */}
+        <span className="one-reward-emblem">
+          <Emblem of={`reward-${reward.code}`} isEarned={isEarned} />
+        </span>
         <p>{sayHow(reward.code)}</p>
         {isEarned ? <SinceWhen day={shown.day} /> : <HowFar shown={shown} />}
         {isEarned && <ToRoom code={reward.code} />}

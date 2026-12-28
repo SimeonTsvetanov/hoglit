@@ -14,9 +14,12 @@ const PATIENCE_MS = 3500;
 
 /** The scene in the hands of whoever goes on with it. */
 export interface StartScene {
-  /** The rolled-up hedgehog. It rocks until another movement takes it over. */
+  /**
+   * The rolled-up hedgehog. It rocks until another movement takes it over, and that one has to end the rocking first (`cancel` of
+   * what `getAnimations` lists): beside the rocking the browser would run neither by itself, see `fade`.
+   */
   readonly ball: HTMLElement;
-  /** Fades what covers the app. Whoever has taken the scene has to call it; once is enough. */
+  /** Fades what covers the app. Whoever has taken the scene has to call it; it fades once, however often it is called. */
   readonly leave: () => void;
 }
 
@@ -35,9 +38,12 @@ export function takeStart(): StartScene | undefined {
   const ball = scene?.querySelector<HTMLElement>(".start-ball");
   if (!scene || !ball) return undefined;
   scene.removeAttribute("id");
+  let isLeaving = false;
   return {
     ball,
     leave: () => {
+      if (isLeaving) return;
+      isLeaving = true;
       fade(scene);
     },
   };
@@ -56,13 +62,18 @@ export function endStartInTime(): void {
   setTimeout(endStart, PATIENCE_MS);
 }
 
+/**
+ * Called once for a scene. The browser fades it by itself, beside the work of the page, which is busy with the start of the app just
+ * then; a second fade beside the first would be a second animation of its `opacity`, and then it would draw the scene anew in
+ * every frame, in step with that work (one animation for each element and property: docs/DECISIONS.md, 2026-12-28).
+ */
 function fade(scene: HTMLElement): void {
   if (isStill()) {
     scene.remove();
     return;
   }
   scene.style.pointerEvents = "none"; // what lies below it can be used from now on
-  scene.animate({ opacity: 0 }, { duration: FADE_MS, fill: "forwards" }).onfinish = () => {
+  scene.animate({ opacity: [1, 0] }, { duration: FADE_MS, fill: "forwards" }).onfinish = () => {
     scene.remove();
   };
 }

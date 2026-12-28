@@ -6,6 +6,7 @@ import { serveDictionary } from "../../support/given-files.ts";
 import { goOffline } from "../../support/go-offline.ts";
 import { readShownWords, turnPage, turnToText } from "../../support/open-book.ts";
 import { selectionBarOf, selectWord } from "../../support/select-word.ts";
+import { touchElsewhere } from "../../support/pass-time.ts";
 import { expect, test } from "../../support/test.ts";
 import { openBook, openShelfWithBook, TITLE } from "./open-book.ts";
 
@@ -84,6 +85,24 @@ test("a word that was looked up stands in the list with its sentence, leads to i
   await expect.poll(() => readShownWords(page)).toContain(sentence.replace("…", ""));
 });
 
+test("when “Removed” has passed, the list of words says that it is empty", async ({ page }) => {
+  await lookUp(page);
+  await sheetOf(page)
+    .getByRole("button", { name: /English dictionary/ })
+    .click();
+  await expect(sheetOf(page)).toContainText("Saved in My words");
+  const notes = await openWords(page);
+  await notes
+    .getByRole("listitem")
+    .getByRole("button", { name: /^Remove/ })
+    .click();
+  await expect(notes.getByRole("button", { name: "Undo" })).toBeVisible();
+  await touchElsewhere(page);
+  await expect(notes.getByRole("button", { name: "Undo" })).toHaveCount(0);
+  await expect(notes.getByRole("listitem")).toHaveCount(0);
+  await expect(notes.locator(".lookup-none")).toBeVisible();
+});
+
 test("a dictionary out of a file of the reader is asked too, and goes in Settings", async ({
   page,
 }) => {
@@ -115,4 +134,26 @@ test("a dictionary out of a file of the reader is asked too, and goes in Setting
   await page.goto("/reader/#main.settings");
   await expect(settings.getByRole("heading", { name: "Dictionaries" })).toBeVisible();
   await expect(remove).toHaveCount(0);
+});
+
+test("a dictionary whose “Undo” has passed is gone for good, also when Settings are never closed", async ({
+  page,
+}) => {
+  await lookUp(page);
+  await sheetOf(page)
+    .getByRole("button", { name: /English dictionary/ })
+    .click();
+  await expect(sheetOf(page)).toContainText("Saved in My words");
+  await page.goto("/reader/#main.settings");
+  const settings = page.locator('[data-screen="main.settings"]');
+  const remove = settings.getByRole("button", { name: /^Remove English/ });
+  await remove.click();
+  await expect(settings.getByRole("button", { name: "Undo" })).toBeVisible();
+  await touchElsewhere(page);
+  await expect(settings.getByRole("button", { name: "Undo" })).toHaveCount(0);
+  await expect(async () => {
+    await page.reload();
+    await expect(settings.getByRole("heading", { name: "Dictionaries" })).toBeVisible();
+    await expect(remove).toHaveCount(0);
+  }).toPass();
 });

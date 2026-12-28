@@ -1,6 +1,6 @@
 // The two short forms of an import: the slim line while books come, and the note when all of them are there.
 import type { ReactNode } from "react";
-import { SlotParts } from "../../../shell/layers/index.ts";
+import { SlotParts, usePassingNote } from "../../../shell/layers/index.ts";
 import { Icon, IconButton } from "../../../shell/look/index.ts";
 import { fillText, useSayCount, useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { ImportView } from "../book-import.ts";
@@ -54,7 +54,10 @@ interface AddedNoteProps {
   readonly onLeave: () => void;
 }
 
-/** Says how many books are new, and goes by itself. */
+/** How long it says so: one short line. */
+const ADDED_STAYS_MS = 2500;
+
+/** Says how many books are new, and goes by itself, or with a touch anywhere else. */
 export function AddedNote({ count, wasStopped, onLeave }: AddedNoteProps): ReactNode {
   const say = useWords(libraryWords);
   const sayCount = useSayCount(libraryWords);
@@ -62,13 +65,9 @@ export function AddedNote({ count, wasStopped, onLeave }: AddedNoteProps): React
     ...(wasStopped ? [say("import.stopped")] : []),
     ...(count > 0 ? [sayCount("import.added", count)] : []),
   ];
+  const note = usePassingNote<HTMLDivElement>(onLeave, ADDED_STAYS_MS);
   return (
-    <div
-      className="library-added"
-      onAnimationEnd={({ animationName }) => {
-        if (animationName === "library-leave") onLeave();
-      }}
-    >
+    <div ref={note} className="library-added">
       {count > 0 && <Icon name="tick" />}
       <p>{sentences.join(" ")}</p>
     </div>

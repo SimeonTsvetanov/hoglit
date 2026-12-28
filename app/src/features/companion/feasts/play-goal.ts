@@ -33,11 +33,7 @@ export function playGoal(layer: HTMLElement, onEnd: () => void): () => void {
     poser(figure)("cheers");
     setAway(home ?? null, true);
     hop([figure], { delay: HOPS, times: TIMES, high: box.height * 0.2 });
-    // Over in the third hop, round its middle.
-    figure.animate(
-      { rotate: ["0deg", "360deg"], transformOrigin: ["50% 55%", "50% 55%"] },
-      { delay: HOPS + 2 * HOP_MS, duration: HOP_MS, easing: "ease-in-out" },
-    );
+    turnOver(figure, box.height);
     burst(layer, {
       x: box.left + box.width / 2,
       y: box.top + box.height * 0.55,
@@ -64,9 +60,33 @@ export function playGoal(layer: HTMLElement, onEnd: () => void): () => void {
   return stop;
 }
 
-/** The last piece of the bar fills, and then the heart beats three times. Returns what to take away when the feast ends early. */
+/** By so much of its height the middle of the hedgehog lies over its seat, round which its box is turned (feast-scene.css). */
+const MIDDLE_OVER_SEAT = 0.9 - 0.55;
+
+/**
+ * Over in the third hop, round its middle. The way to its middle and back is a part of the turn itself: were the box given another
+ * middle for the time of the turn, the page would have to do that at the right moment, and the turn would begin round its seat
+ * whenever the page is busy just then. So it is one `transform`, which the browser runs by itself (docs/DECISIONS.md, 2026-12-28).
+ */
+function turnOver(figure: HTMLElement, height: number): void {
+  const up = (height * MIDDLE_OVER_SEAT).toFixed(1);
+  const turned = (degrees: number): string =>
+    `translateY(-${up}px) rotate(${String(degrees)}deg) translateY(${up}px)`;
+  figure.animate(
+    { transform: [turned(0), turned(360)] },
+    { delay: HOPS + 2 * HOP_MS, duration: HOP_MS, easing: "ease-in-out" },
+  );
+}
+
+/**
+ * The last piece of the bar fills, and then the heart beats three times. Both are boxes around their drawings (../ui/day-bar.tsx),
+ * which a phone moves as finished pictures. Returns what to take away when the feast ends early.
+ */
 function beatHeart(day: Element | null | undefined): readonly Animation[] {
-  const [bar, heart] = [day?.querySelector(".companion-day-read"), day?.querySelector(".icon")];
+  const [bar, heart] = [
+    day?.querySelector(".companion-day-read"),
+    day?.querySelector(".companion-day-heart"),
+  ];
   return [
     bar?.animate(
       { transform: ["scaleX(0.6)", "scaleX(1)"] },

@@ -7,6 +7,7 @@ import { opensOf } from "../../../app/src/shell/registry/index.ts";
 import { SHARED_FILES } from "../../../app/src/shared-files.ts";
 import { type FileToPick, pick, recording, sample, serveDictionary } from "./given-files.ts";
 import { tapAt, turnToText, waitUntilTapsCount } from "./open-book.ts";
+import { touchElsewhere } from "./pass-time.ts";
 import { selectionBarOf, selectWord } from "./select-word.ts";
 import { BRINGING, expect } from "./test.ts";
 
@@ -162,9 +163,8 @@ async function addFile(page: Page, file: FileToPick): Promise<void> {
   await pick(page, [file]);
   // The answer leaves by itself after some seconds. Nobody has to wait for that, and it would move the cover below it.
   const answer = page.locator(".library-added");
-  await answer.evaluate((element) => {
-    for (const animation of element.getAnimations()) animation.finish();
-  });
+  await expect(answer).toBeVisible();
+  await touchElsewhere(page);
   await expect(answer).toHaveCount(0);
 }
 

@@ -1,7 +1,12 @@
 // The whole ship on the sea, seen from the side: its open cabins can be looked into, the others are still closed doors or a dream.
+//
+// The ship rocks as one box, and whatever comes, goes or opens in it is a box of its own with its drawing: the dream, the ship
+// before, the ship now, the wish, a door that opens. A phone moves and fades a box as a finished picture; a part inside a drawing it
+// would draw anew in every frame, with the whole ship (docs/DECISIONS.md, 2026-12-28).
 import { type CabinCode, CABINS, type ShipStage, stageOf } from "@app/core/companion";
 import type { ReactNode } from "react";
 import type { Placing } from "../../room/camera.ts";
+import type { Box } from "../../room/places.ts";
 import { ROOM_COLOURS } from "../../room/room-colours.ts";
 import type { RoomLight } from "../../room/room-light.ts";
 import { Shade } from "../../room/ui/drawings/shade.tsx";
@@ -53,14 +58,20 @@ export function ShipView(props: ShipViewProps): ReactNode {
       data-telling={telling}
     >
       <Sea water={WATER_AT[stage]} light={light} isBehind />
-      <svg className="ship-drawing" viewBox={SHEET} aria-hidden="true">
-        {stage < 5 && <use className="ship-dream" href={`${SHIP}#dream`} {...SHIP_SHEET} />}
-        {hasGrown && (
-          <g className="ship-before">
-            <Ship level={levelBefore} stage={stageOf(levelBefore)} light={light} built={[]} />
-          </g>
+      <div className="ship-drawing" aria-hidden="true">
+        {stage < 5 && (
+          <span className="ship-sheet ship-dream">
+            <svg viewBox={SHEET}>
+              <use href={`${SHIP}#dream`} {...SHIP_SHEET} />
+            </svg>
+          </span>
         )}
-        <g className={hasGrown ? "ship-grown" : "ship-now"}>
+        {hasGrown && (
+          <span className="ship-sheet ship-before">
+            <Ship level={levelBefore} stage={stageOf(levelBefore)} light={light} built={[]} />
+          </span>
+        )}
+        <span className={hasGrown ? "ship-sheet ship-grown" : "ship-sheet ship-now"}>
           <Ship
             level={level}
             stage={stage}
@@ -68,15 +79,16 @@ export function ShipView(props: ShipViewProps): ReactNode {
             built={
               telling === "built" ? CABINS.filter((cabin) => cabin.fromLevel > levelBefore) : []
             }
-          />
-          <InCabin cabin={hedgehogIn} figure={figure} light={light} />
-        </g>
+          >
+            <InCabin cabin={hedgehogIn} figure={figure} light={light} />
+          </Ship>
+        </span>
         {telling === "dream" && (
-          <g className="ship-wish">
+          <span className="ship-sheet ship-wish">
             <Ship level={100} stage={5} light={light} built={[]} />
-          </g>
+          </span>
         )}
-      </svg>
+      </div>
       <Sea water={telling === "dream" ? WATER_AT[5] : WATER_AT[stage]} light={light} />
       <ShipButtons {...props} />
     </div>
@@ -89,37 +101,80 @@ interface DrawnShipProps {
   readonly light: Pick<RoomLight, "darkness">;
   /** The cabins whose doors open now. */
   readonly built: readonly { readonly code: CabinCode }[];
+  /** What is drawn over the ship. */
+  readonly children?: ReactNode;
 }
 
-function Ship({ level, stage, light: { darkness }, built }: DrawnShipProps): ReactNode {
+/**
+ * Draws a ship into its sheet. A door that opens lies between the hull and what is before it, so the ship is then two drawings
+ * with the door between them.
+ */
+function Ship({ level, stage, light: { darkness }, built, children }: DrawnShipProps): ReactNode {
   const isOpen = (cabin: (typeof CABINS)[number]): boolean => cabin.fromLevel <= level;
   const isNew = (code: CabinCode): boolean => built.some((cabin) => cabin.code === code);
   const inHull = CABINS.filter(({ code }) => isInHull(code, stage));
-  return (
+  const opening = inHull.filter(({ code }) => isNew(code));
+  const before = (
     <>
       <Shade darkness={darkness}>
-        <use href={`${SHIP}#ship-${String(stage)}`} {...SHIP_SHEET} />
-      </Shade>
-      {/* There is light in the cabins. */}
-      <Shade darkness={darkness * 0.3}>
-        {CABINS.filter(isOpen).map(({ code }) => (
-          <use key={code} href={`${SHIP}#tile-${code}`} {...tileOf(code)} />
-        ))}
-      </Shade>
-      <Shade darkness={darkness}>
-        {inHull
-          .filter((cabin) => !isOpen(cabin) || isNew(cabin.code))
-          .map(({ code }) => (
-            <use
-              key={code}
-              className={isNew(code) ? "ship-door ship-door--opens" : "ship-door"}
-              href={`${SHIP}#tile-shut`}
-              {...tileOf(code)}
-            />
-          ))}
         {stage > 3 && <use href={`${SHIP}#front-${String(stage)}`} {...SHIP_SHEET} />}
       </Shade>
+      {children}
     </>
+  );
+  return (
+    <>
+      <svg viewBox={SHEET}>
+        <Shade darkness={darkness}>
+          <use href={`${SHIP}#ship-${String(stage)}`} {...SHIP_SHEET} />
+        </Shade>
+        {/* There is light in the cabins. */}
+        <Shade darkness={darkness * 0.3}>
+          {CABINS.filter(isOpen).map(({ code }) => (
+            <use key={code} href={`${SHIP}#tile-${code}`} {...tileOf(code)} />
+          ))}
+        </Shade>
+        <Shade darkness={darkness}>
+          {inHull
+            .filter((cabin) => !isOpen(cabin) && !isNew(cabin.code))
+            .map(({ code }) => (
+              <use key={code} href={`${SHIP}#tile-shut`} {...tileOf(code)} />
+            ))}
+        </Shade>
+        {opening.length === 0 && before}
+      </svg>
+      {opening.map(({ code }) => (
+        <OpeningDoor key={code} tile={tileOf(code)} darkness={darkness} />
+      ))}
+      {opening.length > 0 && <svg viewBox={SHEET}>{before}</svg>}
+    </>
+  );
+}
+
+/** The shut door of a new cabin, which opens: a box over its tile, in the units of the sheet. */
+function OpeningDoor({
+  tile,
+  darkness,
+}: {
+  readonly tile: Box;
+  readonly darkness: number;
+}): ReactNode {
+  return (
+    <span
+      ref={placeBy({
+        "--room-left": `${String(tile.x - SHIP_SHEET.x)}px`,
+        "--room-top": `${String(tile.y - SHIP_SHEET.y)}px`,
+        "--room-width": `${String(tile.width)}px`,
+        "--room-height": `${String(tile.height)}px`,
+      })}
+      className="ship-door"
+    >
+      <svg viewBox={[tile.x, tile.y, tile.width, tile.height].join(" ")}>
+        <Shade darkness={darkness}>
+          <use href={`${SHIP}#tile-shut`} {...tile} />
+        </Shade>
+      </svg>
+    </span>
   );
 }
 

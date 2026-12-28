@@ -75,22 +75,26 @@ interface HedgehogOnRugProps {
 export function HedgehogOnRug({ facts, pets }: HedgehogOnRugProps): ReactNode {
   return (
     <>
-      <Hedgehog
+      {/* Two boxes, one in the other: the outer one breathes, the inner one hops and lands. A phone moves a box by itself only
+          while nothing else moves that same box. */}
+      <span
         key={pets} // a new one hops
-        className={pets > 0 ? "room-hedgehog room-hedgehog--hops" : "room-hedgehog"}
-        age={ageOf(facts.growth.level)}
-        mood={facts.day.mood}
-        chosen={facts.clothes.chosen}
-      />
+        className={pets > 0 ? "room-seat room-seat--hops" : "room-seat"}
+      >
+        <Hedgehog
+          className="room-hedgehog"
+          age={ageOf(facts.growth.level)}
+          mood={facts.day.mood}
+          chosen={facts.clothes.chosen}
+        />
+      </span>
+      {/* The hearts rise as a box around their drawing, which a phone moves by itself. */}
       {pets > 0 && (
-        <svg
-          key={`hearts-${String(pets)}`}
-          className="room-hearts"
-          viewBox="0 0 100 60"
-          aria-hidden="true"
-        >
-          <Hearts />
-        </svg>
+        <span key={`hearts-${String(pets)}`} className="room-hearts" aria-hidden="true">
+          <svg viewBox="0 0 100 60">
+            <Hearts />
+          </svg>
+        </span>
       )}
     </>
   );

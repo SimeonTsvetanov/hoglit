@@ -38,10 +38,20 @@ export interface Dictionaries {
   /** Puts one away. It stays on the device until `endRemovals`, so that `undo` is a matter of a moment. */
   readonly remove: (id: string) => void;
   readonly undo: (id: string) => void;
-  /** The place that offered "Undo" has closed: what was put away goes for good. */
-  readonly endRemovals: () => Promise<void>;
+  /** The place that offered "Undo" has closed: what was put away goes for good. With an id only that one, whose "Undo" has passed. */
+  readonly endRemovals: (id?: string) => Promise<void>;
   /** Asks every dictionary for a word. One that has it not is not among the answers. */
   readonly lookUp: (word: string, language: string) => Promise<Result<readonly Answer[]>>;
+}
+
+/** Divides them into those that go for good now, which is all that were put away or only the one that is named, and the rest. */
+function divide({ dictionaries, removed }: DictionariesView, only?: string) {
+  const goes = (id: string): boolean => removed.has(id) && (only ?? id) === id;
+  return {
+    going: dictionaries.filter(({ id }) => goes(id)),
+    staying: dictionaries.filter(({ id }) => !goes(id)),
+    waiting: new Set([...removed].filter((id) => !goes(id))),
+  };
 }
 
 function create(context: ModuleContext): Dictionaries {
@@ -71,12 +81,10 @@ function create(context: ModuleContext): Dictionaries {
     }
   }
 
-  async function endRemovals(): Promise<void> {
-    const { dictionaries, removed } = view();
-    const going = dictionaries.filter(({ id }) => removed.has(id));
+  async function endRemovals(only?: string): Promise<void> {
+    const { going, staying, waiting } = divide(view(), only);
     if (going.length > 0) {
-      const staying = dictionaries.filter((one) => !going.includes(one));
-      show({ removed: new Set(), dictionaries: staying });
+      show({ removed: waiting, dictionaries: staying });
       ending = ending.then(async () => {
         for (const { id } of going) lookups.close(id);
         const refused = await removeAll(context, going);

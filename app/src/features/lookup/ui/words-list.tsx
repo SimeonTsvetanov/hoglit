@@ -19,7 +19,12 @@ export function WordsList({ context }: PartProps): ReactNode {
   const { state, words, removed, failure } = useSavedWords(context);
   const known = useKnownBooks(context);
   const list = savedWordsOf(context);
-  useEffect(() => list.forgetRemoved, [list]);
+  useEffect(
+    () => () => {
+      list.forgetRemoved();
+    },
+    [list],
+  );
   if (state === "reading" || known === undefined) return null; // for a moment
   const shown = wordsInOrder([...words, ...removed.values()]);
   return (
@@ -42,7 +47,12 @@ export function WordsList({ context }: PartProps): ReactNode {
           {shown.map((word) => (
             <li key={word.id}>
               {removed.has(word.id) ? (
-                <RemovedLine onUndo={() => list.undo(word.id)} />
+                <RemovedLine
+                  onUndo={() => list.undo(word.id)}
+                  onGone={() => {
+                    list.forgetRemoved(word.id);
+                  }}
+                />
               ) : (
                 <WordEntry context={context} word={word} known={known} />
               )}

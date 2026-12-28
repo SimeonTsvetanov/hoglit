@@ -94,7 +94,10 @@ function OneFind({ of, times }: { readonly of: FindCode; readonly times: number 
   const story = storyOf(of);
   return (
     <div className="one-find">
-      <FindIcon of={of} />
+      {/* The box comes up, with the drawing in it: a phone moves a box by itself, and a drawing it draws anew in every frame. */}
+      <span className="one-find-icon">
+        <FindIcon of={of} />
+      </span>
       {rarity !== "common" && (
         <strong>{say(rarity === "seldom" ? "is.seldom" : "is.treasure")}</strong>
       )}

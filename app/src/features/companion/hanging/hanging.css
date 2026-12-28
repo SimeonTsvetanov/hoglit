@@ -10,10 +10,6 @@
     &[data-plays] {
       visibility: visible;
     }
-
-    .feast-sparks > svg {
-      position: absolute;
-    }
   }
 
   .hanging-ladder,

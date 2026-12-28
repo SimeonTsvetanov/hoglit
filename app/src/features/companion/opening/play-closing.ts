@@ -1,6 +1,7 @@
 // Plays how a book is put back: the page becomes a book again, the hedgehog shuts it, rolls itself up and bounces home into its boat. One
 // that was read to its end is held up before that.
-// The browser itself moves everything, as in play-opening.ts. The shelf below can be used all the while.
+// The browser itself moves everything, as in play-opening.ts: one piece in one way by one movement at a time. The shelf below can be
+// used all the while.
 import { liftTrophy, TROPHY_MS } from "../feasts/trophy.ts";
 import { takeFinished } from "../feasts/finished-now.ts";
 import { paintPage, type ShownColour } from "../../../shell/look/index.ts";
@@ -72,12 +73,14 @@ export function playClosing(
   pieces.front.replaceChildren(cover.cloneNode(true));
   stand("holds");
   leavePage(pieces, table, from);
-  shut(pieces, table);
+  const leapt = shut(pieces, table);
   setAway(home, true);
   cues.after(SHUT, () => {
     stand("cheers");
     // Asked only now: a book of one page tells that it was read as it is closed.
     const isTrophy = takeFinished();
+    // By the clock the leap is over, but the browser may be a frame behind, and the next leap needs the hedgehog to itself.
+    if (isTrophy) leapt.cancel();
     const figure = isTrophy ? liftTrophy(layer, { ...pieces, table }) : table.figure;
     const rest = (isTrophy ? TROPHY_MS : 0) - SHUT;
     const ball = layBall(layer, { figure });
@@ -112,12 +115,12 @@ function leavePage({ sky, world, lines }: Pieces, table: Table, from: FlightTarg
   lines.animate({ opacity: [0, LINES_SEEN] }, { duration: SHRINK_MS, fill: "both" });
 }
 
-/** The hedgehog leaps with the cover from the left to the right, and it falls shut. */
-function shut({ turning, shade, figure }: Pieces, table: Table): void {
+/** The hedgehog leaps with the cover from the left to the right, and it falls shut. Returns its leap. */
+function shut({ turning, shade, figure }: Pieces, table: Table): Animation {
   const way = { delay: TURNS, duration: TURN_MS, easing: TURN, fill: "both" } as const;
   turning.animate({ transform: [turnedBy(OPEN), turnedBy(0)] }, way);
   shade.animate({ opacity: [0, 1] }, way);
-  figure.animate(
+  return figure.animate(
     leapWith(table)
       .toReversed()
       .map(({ x, y, lean }) => ({ transform: `${move(x, y)} rotate(${(-lean).toFixed(1)}deg)` })),
@@ -125,7 +128,12 @@ function shut({ turning, shade, figure }: Pieces, table: Table): void {
   );
 }
 
-/** The shut book flies to its cover on the shelf, which is at `place`, and is gone as it lies on it. */
+/**
+ * The shut book flies to its cover on the shelf, which is at `place`, and is gone as it lies on it.
+ *
+ * It begins wherever the book is held. That is read and written into the flight: the browser moves the book by itself only when the
+ * flight says where it begins, and not when it has to ask what moved the book before (docs/DECISIONS.md, 2026-12-28).
+ */
 export function putBack(
   book: HTMLElement,
   { book: from }: Pick<Table, "book">,
@@ -136,7 +144,7 @@ export function putBack(
   const way = { duration: FLY_MS, fill: "forwards" } as const;
   book.animate(
     [
-      { easing: "ease-in", offset: 0 }, // from wherever it is held
+      { transform: getComputedStyle(book).transform, easing: "ease-in", offset: 0 },
       {
         transform: `${move(x * 0.45, y * 0.45 - 24)} scale(${(size * 0.45 + 0.55).toFixed(4)}) rotate(-4deg)`,
         offset: 0.45,

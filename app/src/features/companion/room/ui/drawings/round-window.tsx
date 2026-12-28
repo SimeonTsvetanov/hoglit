@@ -4,12 +4,15 @@
 // looks the same from every side: `Ball` draws it. How far each layer is moved says ../porthole.css.
 import { type ReactNode, useId } from "react";
 import { ROOM_COLOURS } from "../../room-colours.ts";
-import { placeBy } from "../place-by.ts";
 import { Shade } from "./shade.tsx";
 import "../porthole.css";
 
-/** So many rings lie behind each other between the wall and the face of the frame: near enough to look like one piece. */
-const SIDES = [0, 0.2, 0.4, 0.6, 0.8] as const;
+/**
+ * So many rings lie behind each other between the wall and the face of the frame: near enough to look like one piece. How far
+ * each stands out of the wall says ../porthole.css by its number. A ring knows it from the beginning: a number that came a
+ * moment after the ring made every ring slide to its place while the cabin came, and the phone drew the wall anew in each frame.
+ */
+const SIDES = [0, 1, 2, 3, 4] as const;
 
 /**
  * How wide the way through the wall is drawn around the glass: a little more than is ever seen of it. It is painted over the sea and not cut
@@ -62,13 +65,7 @@ export function RoundWindow(props: RoundWindowProps): ReactNode {
       <Shade darkness={darkness}>
         <circle r={rim} cx="1" cy="6" fill={ROOM_COLOURS.jarShade} opacity=".18" />
         {SIDES.map((step) => (
-          <circle
-            key={step}
-            ref={placeBy({ "--room-step": step })}
-            className="porthole-side"
-            r={rim}
-            fill={rimSide}
-          />
+          <circle key={step} className="porthole-side" data-step={step} r={rim} fill={rimSide} />
         ))}
       </Shade>
       <g className="porthole-face">

@@ -7,7 +7,9 @@ import {
   type OtherBrowser,
   RUN,
   type ServedFolder,
+  SMOOTH,
   SPECS_FOR_EVERY_BROWSER,
+  SPECS_WITH_SCENES,
 } from "./tests/e2e/support/run-settings.ts";
 
 /** The browser of a cloud session, which may not download one. */
@@ -17,11 +19,40 @@ const { browsers, testPages, shippedApp, results } = RUN;
 
 const isCi = process.env["CI"] !== undefined;
 
-/** Chromium runs everything, in three groups. */
+// The channel is the whole browser. By itself Playwright takes its small one, which has no back/forward cache.
+const CHROMIUM = existsSync(CLOUD_CHROMIUM)
+  ? { executablePath: CLOUD_CHROMIUM }
+  : { channel: "chromium" };
+
+/**
+ * A browser that draws as a phone does: three device pixels for one of CSS, in the whole browser. The scale that Playwright
+ * sets for a page is not enough: with it Chromium moves a drawing on the compositor that it would not move on a phone.
+ */
+const AS_A_PHONE = ["--force-device-scale-factor=3", "--window-size=390,844"];
+
+/** A group of tests in a window of a desktop, where one CSS pixel is one pixel, as `takePicture` promises. */
+const group = (name: string, baseURL: string): PlaywrightTestProject => ({
+  name,
+  testDir: `tests/e2e/${name}`,
+  use: { baseURL, deviceScaleFactor: 1 },
+});
+
+/** Chromium runs everything, in three groups, and the scenes once more as a phone draws them. */
 const IN_CHROMIUM: readonly PlaywrightTestProject[] = [
-  { name: "pages", testDir: "tests/e2e/pages", use: { baseURL: testPages.address } },
-  { name: "matrix", testDir: "tests/e2e/matrix", use: { baseURL: testPages.address } },
-  { name: "shipped", testDir: "tests/e2e/shipped", use: { baseURL: shippedApp.address } },
+  group("pages", testPages.address),
+  group("matrix", testPages.address),
+  group("shipped", shippedApp.address),
+  {
+    name: SMOOTH,
+    testDir: "tests/e2e/pages",
+    testMatch: [...SPECS_WITH_SCENES],
+    // The window of the browser is the window of the page, and its scale the one of the browser.
+    use: {
+      baseURL: testPages.address,
+      viewport: null,
+      launchOptions: { ...CHROMIUM, args: AS_A_PHONE },
+    },
+  },
 ];
 
 const inAnotherBrowser = (
@@ -74,10 +105,9 @@ export default defineConfig({
   reporter: isCi ? [["list"], ["github"], ["./tests/e2e/support/tell-at-once.ts"]] : "list",
   use: {
     ...devices["Desktop Chrome"],
-    // The channel is the whole browser. By itself Playwright takes its small one, which has no back/forward cache.
-    launchOptions: existsSync(CLOUD_CHROMIUM)
-      ? { executablePath: CLOUD_CHROMIUM }
-      : { channel: "chromium" },
+    // Each group says its own: Playwright sets none for a page that takes the window of its browser.
+    deviceScaleFactor: undefined,
+    launchOptions: CHROMIUM,
   },
   projects: browsers.flatMap((browser) => PROJECTS[browser]),
   // Playwright starts both, whichever tests it runs.

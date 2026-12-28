@@ -15,22 +15,30 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 
-    & > svg {
-      inline-size: 2.2rem;
-      block-size: 2.2rem;
-      /* It hops a few times, so that the eye finds it, and then lies still. */
-      animation: companion-find-hops calc(6 * var(--look-time-sheet)) ease-in-out 4;
-
-      [inert] & {
-        animation-play-state: paused;
-      }
-    }
-    &:active > svg {
+    &:active svg {
       scale: 0.9;
     }
     &:focus-visible {
       outline: 3px solid var(--look-ink);
       outline-offset: -2px;
+    }
+  }
+
+  .companion-find-picture {
+    display: block;
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    /* It hops a few times, so that the eye finds it, and then lies still. A picture of its own from the beginning: the boat
+       below it is not drawn anew when the hopping begins or ends. */
+    will-change: transform;
+    animation: companion-find-hops calc(6 * var(--look-time-sheet)) ease-in-out 4;
+
+    [inert] & {
+      animation-play-state: paused;
+    }
+
+    & > svg {
+      display: block;
     }
   }
 
@@ -49,8 +57,7 @@
 
   @keyframes companion-find-hops {
     50% {
-      translate: 0 -0.35rem;
-      rotate: 8deg;
+      transform: translateY(-0.35rem) rotate(8deg);
     }
   }
 }

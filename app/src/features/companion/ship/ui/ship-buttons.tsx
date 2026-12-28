@@ -76,7 +76,9 @@ export function ShipButtons(props: ShipButtonsProps): ReactNode {
           aria-label={say("catch.pull")}
           onClick={onPull}
         >
-          <ThingIcon of={bites} />
+          <span className="ship-bite">
+            <ThingIcon of={bites} />
+          </span>
         </button>
       )}
     </>

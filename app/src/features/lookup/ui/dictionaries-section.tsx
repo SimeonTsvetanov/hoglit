@@ -15,7 +15,7 @@ import { lookupWords } from "../words.ts";
 import { GetDictionary } from "./get-dictionary.tsx";
 import "./lookup.css";
 
-/** Shows them. One that is removed goes for good when Settings closes. */
+/** Shows them. One that is removed goes for good when its "Undo" has passed, or when Settings closes before that. */
 export function DictionariesSection({ context }: PartProps): ReactNode {
   const say = useWords(lookupWords);
   const sayCount = useSayCount(lookupWords);
@@ -36,6 +36,7 @@ export function DictionariesSection({ context }: PartProps): ReactNode {
                     list.undo(id);
                     return Promise.resolve(undefined);
                   }}
+                  onGone={() => void list.endRemovals(id)}
                 />
               ) : (
                 <Entry

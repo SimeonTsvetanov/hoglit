@@ -60,7 +60,7 @@ export function Greeter({ onChange, ...figure }: GreeterProps): ReactNode {
 }
 
 /** Finds the hedgehog in its boat, when the reader sees it there. */
-function findInSight(): SVGSVGElement | undefined {
+function findInSight(): HTMLElement | undefined {
   const home = findAtHome();
   const place = home?.getBoundingClientRect();
   return home && place && place.width > 0 && place.top >= 0 ? home : undefined;

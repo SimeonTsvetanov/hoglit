@@ -63,26 +63,42 @@
     inset-inline-start: var(--water-side);
     inline-size: 100cqi;
     block-size: calc(2 * var(--water-wave));
+    /* What sways out of the page is not seen. */
+    overflow: clip;
     /* A finger reaches what floats behind it. */
     pointer-events: none;
   }
 
   /* Slower than anything else of the look, and as still as the rest of it with less motion. It ends by itself: water that
-     never rests would cost battery all day. */
-  .water-far,
-  .water-near,
-  .water-light {
-    animation: water-sway calc(12 * var(--look-time-sheet)) ease-in-out;
+     never rests would cost battery all day. Each band is a picture of its own from the beginning, so that nothing around it
+     is drawn anew when the swaying begins or ends. */
+  .water-band {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+    animation: water-band-sways calc(12 * var(--look-time-sheet)) ease-in-out;
 
     /* Below an open book, or anything else that lies over it. */
     [inert] & {
       animation-play-state: paused;
     }
+
+    /* Wider than the band by what lies beyond the edges of the sheet. */
+    & > svg {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: -10%;
+      inline-size: 120%;
+      block-size: 100%;
+    }
+  }
+
+  /* Against the near one. */
+  .water-band--far {
+    --water-way: -1;
   }
 
   .water-far {
-    /* Against the near one. */
-    --water-way: -1;
     fill: var(--look-water-far);
     opacity: 0.6;
   }
@@ -105,7 +121,24 @@
   }
 }
 
-/* Each time less, until it is still. The lengths are those of the drawing, which is 800 wide and 48 high. */
+/* Each time less, until it is still. The band: by parts of its own size, which are the lengths below on a sheet 800 wide and 48 high. */
+@keyframes water-band-sways {
+  15% {
+    transform: translate(calc(var(--water-way, 1) * 4.25%), 4.17%);
+  }
+  38% {
+    transform: translate(calc(var(--water-way, 1) * -3%), -3.13%);
+  }
+  62% {
+    transform: translate(calc(var(--water-way, 1) * 1.75%), 2.08%);
+  }
+  82% {
+    transform: translate(calc(var(--water-way, 1) * -0.75%), 0);
+  }
+}
+
+/* The same for what is drawn inside a sheet (the clouds of the room). The lengths are those of the drawing, which is 800 wide and
+   48 high. */
 @keyframes water-sway {
   15% {
     transform: translate(calc(var(--water-way, 1) * 34px), 2px);

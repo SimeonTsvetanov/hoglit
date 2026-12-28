@@ -20,6 +20,7 @@ const LONGEST_MOVEMENT = 1_000;
 /** The water of a screen, the boat on it, and in the room the hedgehog and the lights on what can be tapped (feature.companion). */
 const CALM_IN_THE_END = [
   "water-sway",
+  "water-band-sways",
   "companion-rock",
   "room-breathe",
   "room-light-breathes",

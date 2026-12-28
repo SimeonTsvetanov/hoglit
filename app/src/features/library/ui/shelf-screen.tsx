@@ -42,7 +42,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const hasCompanion = useHasCompanion();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   useBringing();
-  usePuttingBack();
+  usePuttingBack(foot);
   useRecordingsTold(view);
   const newBooks = useNewBooks(imported);
   return (

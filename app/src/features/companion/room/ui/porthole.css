@@ -15,10 +15,23 @@
   }
 
   .porthole-side {
-    /* How far it is from the wall to the face, from 0 to 1. Each ring sets its own. */
+    /* How far it is from the wall to the face, from 0 to 1. Each ring has its own, by its number (drawings/round-window.tsx). */
     --room-step: 0;
 
     transform: translate(calc(-5px * var(--room-step)), calc(5px * var(--room-step)));
+
+    &[data-step="1"] {
+      --room-step: 0.2;
+    }
+    &[data-step="2"] {
+      --room-step: 0.4;
+    }
+    &[data-step="3"] {
+      --room-step: 0.6;
+    }
+    &[data-step="4"] {
+      --room-step: 0.8;
+    }
   }
 
   .porthole-face {

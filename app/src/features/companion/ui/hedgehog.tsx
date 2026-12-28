@@ -27,16 +27,22 @@ interface HedgehogProps extends FigureProps {
   readonly label?: string | undefined;
 }
 
-/** Draws the hedgehog as large as the class says. A tall hat reaches over the upper edge. */
+/**
+ * Draws the hedgehog as large as the class says. A tall hat reaches over the upper edge.
+ *
+ * The class stands on a box around the drawing, and whoever moves the hedgehog moves that box: a phone moves a box as a finished
+ * picture, and a drawing it would draw anew in every frame (docs/DECISIONS.md, 2026-12-28).
+ */
 export function Hedgehog({ className, label, ...figure }: HedgehogProps): ReactNode {
   return (
-    <svg
-      className={`hedgehog ${className}`}
-      viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-      {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
-    >
-      <HedgehogFigure {...figure} />
-    </svg>
+    <span className={`hedgehog ${className}`}>
+      <svg
+        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+        {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
+      >
+        <HedgehogFigure {...figure} />
+      </svg>
+    </span>
   );
 }
 

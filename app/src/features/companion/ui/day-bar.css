@@ -6,10 +6,18 @@
     align-items: center;
     gap: var(--space-1) var(--space-2);
     font: 800 var(--text-small) / 1.2 var(--look-font);
+  }
+
+  /* The box that beats when the goal is reached (play-goal.ts of the feasts), as large as its heart. */
+  .companion-day-heart {
+    display: block;
+    flex: none;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
 
     & > .icon {
-      inline-size: 1.375rem;
-      block-size: 1.375rem;
+      inline-size: 100%;
+      block-size: 100%;
       color: var(--look-heart);
       fill: currentcolor;
     }
@@ -26,24 +34,42 @@
   }
 
   .companion-day-bar {
-    /* Its own width would be a hundred times its height, and what stands around it would grow with it. */
+    position: relative;
+    /* Without a width of its own, what stands around it would decide how long it is. */
     inline-size: 3rem;
     flex: 1 1 3rem;
     min-inline-size: 0;
     block-size: 0.875rem;
+    overflow: hidden; /* its round ends cut what is read */
     border-radius: 1rem;
     background: var(--look-alt);
 
     @media (forced-colors: active) {
       border: 1px solid CanvasText;
     }
+
+    /* What is read, and the step over it: each fills the bar. */
+    & > .companion-day-read,
+    & > svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
   }
 
+  /* The box that fills (hero.css, play-goal.ts of the feasts). Its drawing says how much is read. */
   .companion-day-read {
     fill: var(--look-heart);
 
     @media (forced-colors: active) {
       fill: Highlight;
+    }
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
     }
   }
 

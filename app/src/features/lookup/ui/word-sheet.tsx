@@ -113,11 +113,26 @@ interface SavedProps extends PartProps {
 /** Says that the word is in the list, and takes it out again. */
 function Saved({ context, id, word }: SavedProps): ReactNode {
   const say = useWords(lookupWords);
-  const { removed } = useSavedWords(context);
+  const { words: kept, removed } = useSavedWords(context);
   const words = savedWordsOf(context);
   const [failure, setFailure] = useState<Failure>();
-  useEffect(() => words.forgetRemoved, [words]);
-  if (removed.has(id)) return <RemovedLine onUndo={() => words.undo(id)} />;
+  useEffect(
+    () => () => {
+      words.forgetRemoved();
+    },
+    [words],
+  );
+  if (removed.has(id)) {
+    return (
+      <RemovedLine
+        onUndo={() => words.undo(id)}
+        onGone={() => {
+          words.forgetRemoved(id);
+        }}
+      />
+    );
+  }
+  if (kept.every((one) => one.id !== id)) return null; // taken out, and its "Undo" has passed
   return (
     <div className="lookup-saved">
       <p role="status">

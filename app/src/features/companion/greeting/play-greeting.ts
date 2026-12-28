@@ -24,7 +24,7 @@ const HIGH = 0.12;
 interface Stage {
   readonly figure: HTMLElement;
   /** The hedgehog in its boat. */
-  readonly home: SVGSVGElement;
+  readonly home: HTMLElement;
   /** With what the app has begun, when it still covers the shelf. */
   readonly start: StartScene | undefined;
 }
@@ -71,7 +71,12 @@ export function playGreeting(layer: HTMLElement, stage: Stage, onEnd: () => void
   };
 }
 
-/** Lets it come out of the ball with which the app has begun. Returns when it stands there, in milliseconds. */
+/**
+ * Lets it come out of the ball with which the app has begun. Returns when it stands there, in milliseconds.
+ *
+ * `unroll` ends the rocking of the ball where it is, and shows the hedgehog in ways that `rollUp` does not use, which waits for its
+ * moment from now on: the browser moves a box by itself only while one thing moves it in one way (docs/DECISIONS.md, 2026-12-28).
+ */
 function comeOut({ ball }: StartScene, figure: HTMLElement): number {
   unroll(ball, figure);
   return 2 * CURL_MS;

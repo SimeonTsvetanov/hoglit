@@ -1,11 +1,11 @@
 // What can be done with the words that are selected on the page, or with a highlight that was tapped: five actions at most.
 // "Translate" and "Share" let the words leave the app, each when it is pressed and never before.
 // Words that are highlighted already keep one colour: the new one takes the place of the old, and "Remove" takes it away.
-// "Removed" then lies over the page for six seconds, or until the page is tapped.
+// "Removed" then lies over the page for a few seconds, or until anything else is touched.
 import type { Failure, SelectedText } from "@app/core/contracts";
 import type { HighlightColour } from "@app/core/library";
 import type { KeptNote } from "@app/core/notes";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   FailureNote,
   type PartProps,
@@ -42,39 +42,17 @@ export function SelectionBar({ context }: PartProps): ReactNode {
   return note && <ForHighlight context={context} book={book} note={note} />;
 }
 
-/** How long "Removed" lies over the page. Long enough to read two words and reach "Undo". */
-const REMOVED_STAYS_MS = 6000;
-
 interface RemovedHighlightProps {
   readonly onUndo: () => Promise<Failure | undefined>;
   /** Takes the bar off the page. */
   readonly onLeave: () => void;
 }
 
-/**
- * "Removed" with "Undo", over the page that the reader wants to go on with: it leaves by itself, and a tap on the page takes
- * it away at once (the reader screen). A pointer that rests on it holds it. In a list the same line stays, for there it hides nothing.
- */
+/** "Removed" with "Undo", over the page that the reader wants to go on with: the bar goes when the line has passed. */
 function RemovedHighlight({ onUndo, onLeave }: RemovedHighlightProps): ReactNode {
-  const [isHeld, setIsHeld] = useState(false);
-  useEffect(() => {
-    if (isHeld) return undefined;
-    const timer = window.setTimeout(onLeave, REMOVED_STAYS_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [isHeld, onLeave]);
   return (
-    <div
-      className="notes-bar"
-      onPointerEnter={({ pointerType }) => {
-        setIsHeld(pointerType === "mouse");
-      }}
-      onPointerLeave={() => {
-        setIsHeld(false);
-      }}
-    >
-      <RemovedLine onUndo={onUndo} />
+    <div className="notes-bar">
+      <RemovedLine onUndo={onUndo} onGone={onLeave} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ is a unit test beside its code. `pnpm verify` does not run these tests; `pnpm e2
 ```bash
 pnpm exec playwright install --no-shell chromium      # once
 pnpm e2e                                   # all of them, in Chromium
-pnpm e2e --project matrix                  # one group: pages, matrix or shipped
+pnpm e2e --project matrix                  # one group: pages, matrix, shipped or smooth
 pnpm e2e --project matrix -g "main.shelf"  # the tests with this in their name
 pnpm e2e --debug tests/e2e/pages/app       # step by step, in a window one can see
 ```
@@ -126,6 +126,22 @@ screens and 2 looks, they were 128 in Chromium and 88 in each of the others, and
 screen and look. When it hurts again, the other two browsers can see all but the smallest window only at night; `--shard=1/4` divides the tests between computers, but each
 of these is one more job, paid up to a full minute (`docs/COSTS.md`). Do not leave a combination out without changing this
 table.
+
+## Smooth on a phone
+
+The group `smooth` runs the specs with scenes (`SPECS_WITH_SCENES` in `support/run-settings.ts`) once more, in a Chromium that
+draws as a phone does: three device pixels for one of CSS, in the whole browser. There Chromium refuses the same animations
+as on a phone, and `support/refused-animations.ts` asks it which. A test is red when one was refused for a reason that a scene
+can do something about. It runs with `pnpm e2e --project smooth` before a release, and at night; a push does not wait for it.
+
+```
+Error: These animations would stutter on a phone.
++ "g class='room-put' · script · the target is an SVG element, which a phone cannot move this way"
+```
+
+**What to do:** move an HTML box around the drawing instead of the drawing, and give each box one animation for each property
+at a time (`docs/DECISIONS.md`, 2026-12-28). An element that has to move inside its drawing stands in `MOVES_IN_ITS_DRAWING`
+in `support/test.ts`, with the reason. **A spec with a new scene** joins with a line in `SPECS_WITH_SCENES`.
 
 ## When a test is red
 

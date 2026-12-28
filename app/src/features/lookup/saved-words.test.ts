@@ -44,6 +44,19 @@ it("brings a removed word back, until nobody can ask for it any more", async () 
   expect(words.current().words).toEqual([]);
 });
 
+it('forgets one removed word when its "Undo" has passed, and keeps the other one ready', async () => {
+  const words = savedWordsOf(startApp().context);
+  const burrow = valueOf(await words.remember(BURROW));
+  const shore = valueOf(await words.remember({ ...BURROW, word: "shore" }));
+  await words.remove(burrow);
+  await words.remove(shore);
+  words.forgetRemoved(burrow);
+  expect([...words.current().removed.keys()]).toEqual([shore]);
+  await words.undo(burrow);
+  await words.undo(shore);
+  expect(words.current().words).toMatchObject([{ word: "shore" }]);
+});
+
 it("says when a word could not be kept or removed, and shows nothing that is not so", async () => {
   const refused = { ok: false, error: { code: "STORAGE_FULL" } } as const;
   const full: StoragePort["change"] = () => Promise.resolve(refused);

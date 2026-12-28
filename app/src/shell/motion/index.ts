@@ -18,6 +18,7 @@ export {
   playLandingsWith,
 } from "./flight.ts";
 export { shellMotion } from "./module.ts";
+export { farFromTop, glideToTop } from "./glide-to-top.ts";
 export { type Movement, startMovement } from "./movement.ts";
 export { endStart, endStartInTime, isStartOn, type StartScene, takeStart } from "./start-scene.ts";
 export { CountedUp } from "./ui/counted-up.tsx";

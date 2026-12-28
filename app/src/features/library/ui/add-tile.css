@@ -32,14 +32,20 @@
     }
   }
 
-  /* It rises out of the book when the shelf opens. */
+  /* It rises out of the book when the shelf opens: the box, and the drawing with it. */
   .library-add-sun {
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    stroke-linecap: round;
     animation: library-sunrise calc(3 * var(--look-time-sheet)) var(--look-time-short)
       var(--look-ease-sheet) backwards;
+
+    & > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      stroke-linecap: round;
+    }
   }
   .library-add-glow {
     fill: var(--look-cover-5);

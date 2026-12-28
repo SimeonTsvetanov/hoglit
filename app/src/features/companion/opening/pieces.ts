@@ -24,6 +24,29 @@ export function onPage({ book }: Table, target: FlightTarget): string {
   return `${move(x, y)} scale(${scale.toFixed(4)})`;
 }
 
+/** Moves a piece as `Element.animate` does, in place of what moved it before. */
+export type Turn = (
+  frames: Keyframe[] | PropertyIndexedKeyframes,
+  timing: KeyframeAnimationOptions,
+) => Animation;
+
+/**
+ * Returns the function that moves this piece in one way, each movement in place of the one before it.
+ *
+ * The browser moves a piece by itself, beside the work of the page, only while one thing moves it in that way. A second movement of the
+ * same kind that begins before the first is over, or is told ahead and waits, makes it draw the piece anew in every frame, in step
+ * with that work (docs/DECISIONS.md, 2026-12-28). Each movement here says itself where it begins and is seen from its first moment
+ * on, so nobody misses the one before it.
+ */
+export function takingTurns(piece: HTMLElement): Turn {
+  let last: Animation | undefined;
+  return (frames, timing) => {
+    last?.cancel();
+    last = piece.animate(frames, timing);
+    return last;
+  };
+}
+
 /** The pieces that move, each as a whole. */
 export interface Pieces {
   readonly sky: HTMLElement;

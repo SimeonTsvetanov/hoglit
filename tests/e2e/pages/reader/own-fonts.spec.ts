@@ -2,6 +2,7 @@
 import type { Locator, Page } from "@playwright/test";
 import type { FileToPick } from "../../support/given-files.ts";
 import { madeFont } from "../../support/made-font.ts";
+import { touchElsewhere } from "../../support/pass-time.ts";
 import { expect, test } from "../../support/test.ts";
 import { expectPlaceOf, openBook, openShelfWithBook, turnForward } from "./open-book.ts";
 
@@ -81,9 +82,8 @@ test("a font that is taken away leaves the page to the usual one, and Undo bring
   await expect.poll(() => fontOf(page)).toMatch(/^own-/);
 
   await takeAway.click();
-  await sheet.locator(".reader-font-gone").evaluate((note) => {
-    for (const animation of note.getAnimations()) animation.finish();
-  });
+  await expect(sheet.locator(".reader-font-gone")).toBeVisible();
+  await touchElsewhere(page);
   await expect(sheet.getByRole("button", { name: "Undo" })).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.readerPage.countFonts())).toBe(0);
 });
