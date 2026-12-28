@@ -5,7 +5,7 @@ import { SEASON_PICTURES } from "../../pictures.ts";
 import { ROOM_COLOURS } from "../../room-colours.ts";
 import type { RoomLight } from "../../room-light.ts";
 import { Picture } from "./picture.tsx";
-import { RoundWindow } from "./round-window.tsx";
+import { Ball, RoundWindow } from "./round-window.tsx";
 import { Shade } from "./shade.tsx";
 
 /** The middle of the porthole on its wall, and how far its glass goes. */
@@ -25,8 +25,11 @@ const STARS = [
   [172, 146, 1.5],
   [139, 92, 1],
 ] as const;
-const CLOUDS =
-  "M96 132a5 5 0 0 1 6-5a8 8 0 0 1 15 0a5 5 0 0 1 5 5ZM148 116a4 4 0 0 1 5-4a7 7 0 0 1 12 0a4 4 0 0 1 5 4Z";
+const CLOUD = "M140 116a5 5 0 0 1 6-5a8 8 0 0 1 15 0a5 5 0 0 1 5 5Z";
+/** The edge of the sea is one straight line, as the boards beside it; only near the ship it has small waves. */
+const WAVES =
+  "M65 181q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0V216H65Z";
+const CRESTS = "M92 172h11M114 169h7M126 174h14M152 170h9M104 189h12M136 191h8";
 /** The window hangs so far to the left of the place that `room-light.ts` counts with. */
 const ASIDE = 15;
 
@@ -57,16 +60,20 @@ export function Outside({ light, moonPhase, season }: OutsideProps): ReactNode {
               <circle key={x} cx={x} cy={y} r={r} />
             ))}
           </g>
-          <g transform={`translate(${(at.x - ASIDE).toFixed(1)} ${at.y.toFixed(1)})`}>
+          <Ball x={at.x - ASIDE} y={at.y}>
             <circle r="20" fill={inSky} opacity=".28" />
             {isSunUp ? <circle r="12" fill={inSky} /> : <Moon phase={moonPhase} colour={inSky} />}
-          </g>
-          <path d={CLOUDS} fill={white} opacity={(1 - darkness) * 0.85} />
-          <path d="M65 171H75Q87 164 99 171T123 171T147 171T171 171T203 171V216H65Z" fill={sea} />
+          </Ball>
+          <path d={CLOUD} fill={white} opacity={(1 - darkness) * 0.85} />
+          <path d="M65 164H203V216H65Z" fill={sea} />
+          <path d={WAVES} fill={white} opacity=".16" />
           <path
-            d="M65 183H75Q87 177 99 183T123 183T147 183T171 183T203 183V216H65Z"
-            fill={white}
-            opacity=".14"
+            d={CRESTS}
+            fill="none"
+            stroke={white}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            opacity=".55"
           />
           <Shade darkness={darkness}>
             <use href={`${SEASON_PICTURES}#${season}`} x="80" y="76" width="110" height="134" />

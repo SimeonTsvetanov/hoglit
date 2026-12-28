@@ -1,6 +1,7 @@
 // A porthole in a wall that is seen from the side. Three things make it stand right, and each is needed: its ring lies in the wall, so it
-// is slanted as everything else there; the ring stands out of the wall and the glass lies deep in it, so its thickness is seen; and what is
-// outside does not belong to the wall, so the sea stays level and the sun round. How far each layer is moved says ../porthole.css.
+// is slanted as everything else there; the ring stands out of the wall and the glass lies deep in it, so its thickness is seen; and the
+// lines of the sea run as those of the floor, for this world is seen from above, where no line is level. Only a ball, the sun or the moon,
+// looks the same from every side: `Ball` draws it. How far each layer is moved says ../porthole.css.
 import { type ReactNode, useId } from "react";
 import { ROOM_COLOURS } from "../../room-colours.ts";
 import { placeBy } from "../place-by.ts";
@@ -21,8 +22,24 @@ interface RoundWindowProps {
   readonly darkness: number;
   /** The face of the frame, in the units of the wall. */
   readonly frame: ReactNode;
-  /** What is outside, around 0, 0. It is seen from the front, and has to be a quarter higher than the glass. */
+  /** What is outside, around 0, 0, in the units of the wall. */
   readonly children: ReactNode;
+}
+
+interface BallProps {
+  /** Its middle, in the units of what is outside. */
+  readonly x: number;
+  readonly y: number;
+  readonly children: ReactNode;
+}
+
+/** Draws what is round from every side, around 0, 0: it takes back the slant of the wall. */
+export function Ball({ x, y, children }: BallProps): ReactNode {
+  return (
+    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+      <g className="porthole-ball">{children}</g>
+    </g>
+  );
 }
 
 /** Draws it, in the units of the right wall. */
@@ -53,9 +70,7 @@ export function RoundWindow(props: RoundWindowProps): ReactNode {
         <g clipPath={hole}>
           <g className="porthole-glass">
             <circle r={glass + 1.6} fill={rimEdge} />
-            <g clipPath={hole}>
-              <g className="porthole-view">{children}</g>
-            </g>
+            <g clipPath={hole}>{children}</g>
             <path
               d={`M${String(-glass * 0.72)} ${String(-glass * 0.2)}Q${String(-glass * 0.6)} ${String(-glass * 0.62)} ${String(-glass * 0.16)} ${String(-glass * 0.76)}`}
               fill="none"

@@ -5,7 +5,7 @@
   .porthole-side,
   .porthole-face,
   .porthole-glass,
-  .porthole-view {
+  .porthole-ball {
     transform-origin: 0 0;
     transition: transform calc(1.3 * var(--look-time-sheet)) var(--look-ease-sheet);
 
@@ -30,7 +30,7 @@
   }
 
   /* The opposite of the wall itself (room.css). */
-  .porthole-view {
+  .porthole-ball {
     transform: scale(1.1547, 1) skewY(-30deg);
   }
 }

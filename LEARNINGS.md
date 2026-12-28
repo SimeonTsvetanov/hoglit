@@ -335,4 +335,7 @@ goes to the forge through `/learn`, with his approval.
   small and plain. → Nothing of the outside is seen in a room but through its window; a world gets one large sign of its own.
 - **L-2026-12-28-09** · what hangs on a wall follows the wall · To make the portholes round, they were drawn as true circles on a wall that is
   seen from the side, so they looked as if seen from the front, beside everything else on that wall. → "Round" means round in its own plane: the
-  ring is slanted as its wall, its thickness is seen, and only what is outside stays level. Compare a thing with the lines beside it before showing it.
+  ring is slanted as its wall, and its thickness is seen. Compare a thing with the lines beside it before showing it.
+- **L-2026-12-28-10** · one perspective for everything in a picture · The sea behind the slanted portholes was drawn level, as in a photograph,
+  in a room where every line runs along the floor. → A room seen from above has no level line: the sea, its waves and the light on the floor
+  follow the same directions as the boards. Only a ball, the sun or the moon, stays round. After such a fault, look for its likes in the room.

@@ -1,7 +1,7 @@
 // The round window of a later cabin, with the sky and the sea as they are now.
 import type { ReactNode } from "react";
 import { ROOM_COLOURS } from "../../room/room-colours.ts";
-import { RoundWindow } from "../../room/ui/drawings/round-window.tsx";
+import { Ball, RoundWindow } from "../../room/ui/drawings/round-window.tsx";
 import type { RoomTime } from "../../room/ui/use-room-light.ts";
 
 const MIDDLE = { x: 112, y: 135 };
@@ -14,6 +14,9 @@ const STARS = [
   [134, 124, 1.1],
   [112, 126, 1],
 ] as const;
+/** The edge of the sea is one straight line, as the boards beside it; only near the ship it has small waves. */
+const WAVES = "M70 159q3.5-3 7 0t7 0t7 0t7 0t7 0t7 0t7 0t7 0t7 0t7 0t7 0t7 0V186H70Z";
+const CRESTS = "M82 152h8M99 150h5M108 154h10M127 151h7M92 165h9M113 167h6";
 /** The larger window of the first cabin, for which the place of the sun is counted, lies so far away. */
 const NEARER = 0.62;
 
@@ -38,15 +41,25 @@ export function Porthole({ time: { light }, children }: PortholeProps): ReactNod
             <circle key={x} cx={x} cy={y} r={r} />
           ))}
         </g>
-        <circle cx={sunX} cy={sunY} r="13" fill={inSky} opacity=".28" />
-        <circle cx={sunX} cy={sunY} r="8" fill={inSky} />
+        <Ball x={sunX} y={sunY}>
+          <circle r="13" fill={inSky} opacity=".28" />
+          <circle r="8" fill={inSky} />
+        </Ball>
         <path
-          d="M84 124a4 4 0 0 1 5-4a7 7 0 0 1 13 0a4 4 0 0 1 4 4Z"
+          d="M105 115a4 4 0 0 1 5-4a7 7 0 0 1 13 0a4 4 0 0 1 4 4Z"
           fill={white}
           opacity={(1 - darkness) * 0.85}
         />
-        <path d="M70 146q7-4 14 0t14 0t14 0t14 0t14 0t14 0V186H70Z" fill={sea} />
-        <path d="M70 156q7-4 14 0t14 0t14 0t14 0t14 0t14 0V186H70Z" fill={white} opacity=".16" />
+        <path d="M70 146H154V186H70Z" fill={sea} />
+        <path d={WAVES} fill={white} opacity=".16" />
+        <path
+          d={CRESTS}
+          fill="none"
+          stroke={white}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          opacity=".55"
+        />
       </g>
     </RoundWindow>
   );

@@ -52,9 +52,12 @@ export function Hearts(): ReactNode {
   ));
 }
 
-/** What falls through the window onto the floor: its four panes. */
-const PANES =
-  "M108 66H152L178 130H134ZM158 66H202L228 130H184ZM137 137H181L207 201H163ZM187 137H231L257 201H213Z";
+/**
+ * The glass of the porthole as it falls on the floor. Of the wall to the floor: as wide as the window, and longer, because the light comes
+ * from aside. A higher point of the glass falls further into the room.
+ */
+const FALLEN = "translate(182 133) matrix(1.1 0 .55 1.55 0 0)";
+const GLASS = 43;
 
 /** The light on the floor before the window. */
 export function Sunbeam({
@@ -65,11 +68,8 @@ export function Sunbeam({
   readonly darkness: number;
 }): ReactNode {
   return (
-    <path
-      transform="matrix(.866 .5 -.866 .5 195 400)"
-      d={PANES}
-      fill={colour}
-      opacity={0.5 - darkness * 0.36}
-    />
+    <g transform="matrix(.866 .5 -.866 .5 195 400)">
+      <circle transform={FALLEN} r={GLASS} fill={colour} opacity={0.5 - darkness * 0.36} />
+    </g>
   );
 }
