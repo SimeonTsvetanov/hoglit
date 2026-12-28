@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "On the shelf the book you are reading comes first, and the field to find a book now stands below it.",
-      "While your hedgehog brings a book, a small line at the top asks you to wait.",
-      "When it fishes for the book, you now see the per cent too.",
+      "Going into the ship and coming out of it is smooth again, on phones too.",
+      "While you are in a cabin, the app draws far less, and that spares your battery.",
     ],
     bg: [
-      "На рафта първа е книгата, която четеш, а полето за търсене вече стои под нея.",
-      "Докато таралежът носи книга, малък ред най-горе те моли да изчакаш.",
-      "И при риболова вече се виждат процентите.",
+      "Влизането в кораба и излизането от него пак са плавни, и на телефон.",
+      "Докато си в каюта, приложението рисува много по-малко и така пази батерията.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.57",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "On the shelf the book you are reading comes first, and the field to find a book now stands below it.",
+        "While your hedgehog brings a book, a small line at the top asks you to wait.",
+        "When it fishes for the book, you now see the per cent too.",
+      ],
+      bg: [
+        "На рафта първа е книгата, която четеш, а полето за търсене вече стои под нея.",
+        "Докато таралежът носи книга, малък ред най-горе те моли да изчакаш.",
+        "И при риболова вече се виждат процентите.",
+      ],
+    },
+  },
   {
     number: "0.56",
     day: "2026-12-28",

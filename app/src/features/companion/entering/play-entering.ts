@@ -16,6 +16,10 @@ const OPENS = 120;
 
 const SWING_MS = 340;
 const FADE_MS = 160;
+/** So long the browser has to draw the room, before it is seen and before anything goes there. */
+const DRAWS_MS = 180;
+/** So long after it the room is not drawn anew: the hedgehog still lands on its rug. */
+const STEADY_MS = 900;
 const GO_MS = 560;
 const BREATH_MS = 1500;
 
@@ -68,7 +72,7 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   const home = findAtHome();
   const cues = createCues();
   let state: "coming" | "waiting" | "going" | "over" = "coming";
-  let isThere = false;
+  let room: "missing" | "there" | "drawn" = "missing";
   let waiting: Animation | undefined;
   let seenFar: Animation | undefined;
   let rug: DOMRect | undefined;
@@ -85,7 +89,7 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
     onIn();
   };
   const go = (): void => {
-    if (state !== "waiting" || !isThere) return;
+    if (state !== "waiting" || room !== "drawn") return;
     state = "going";
     waiting?.cancel();
     goThrough(layer, pieces, rug).addEventListener("finish", () => {
@@ -101,23 +105,23 @@ export function playEntering(layer: HTMLElement, onIn: () => void): Entering {
   cues.after(LANDS, () => {
     state = "waiting";
     stand("cheers");
-    if (isThere) go();
-    else waiting = breathe(pieces);
+    waiting = breathe(pieces);
+    go();
   });
-  layer.addEventListener(
-    "click",
-    () => {
-      if (isThere) arrive();
-    },
-    { signal: cues.signal },
-  );
+  const passBy = (): void => {
+    if (room !== "missing") arrive();
+  };
+  layer.addEventListener("click", passBy, { signal: cues.signal });
   return {
     open: () => {
-      if (isThere) return;
-      isThere = true;
+      if (room !== "missing") return;
+      room = "there";
       rug = onRug(layer)?.getBoundingClientRect(); // before the room moves away
       seenFar = showRoom(layer, pieces, state === "coming" ? COVERED : 0);
-      go();
+      cues.after(DRAWS_MS, () => {
+        room = "drawn";
+        go();
+      });
     },
     end,
   };
@@ -175,14 +179,30 @@ function farPose({ door }: Pieces): { readonly translate: string; readonly scale
   };
 }
 
-const cameraOf = (layer: Element): Element | null =>
-  roomOf(layer)?.querySelector(".room-camera") ?? null;
+const cameraOf = (layer: Element): HTMLElement | null =>
+  roomOf(layer)?.querySelector<HTMLElement>(".room-camera") ?? null;
+
+/** Lets the browser draw the room once, in its full size, and only move that drawing until the hedgehog has landed. */
+function keepDrawing(camera: HTMLElement): void {
+  camera.style.willChange = "transform";
+  setTimeout(
+    () => {
+      camera.style.removeProperty("will-change");
+    },
+    DRAWS_MS + LANDS + GO_MS + STEADY_MS,
+  );
+}
 
 /** The room itself takes the place of its picture behind the door, as soon as the deck hides the shelf. */
 function showRoom(layer: HTMLElement, pieces: Pieces, delay: number): Animation | undefined {
   const far = farPose(pieces);
-  pieces.picture.animate({ opacity: [1, 0] }, { delay, duration: FADE_MS, fill: "forwards" });
-  return cameraOf(layer)?.animate([far, far], { duration: 1, fill: "forwards" });
+  pieces.picture.animate(
+    { opacity: [1, 0] },
+    { delay: delay + DRAWS_MS, duration: FADE_MS, fill: "forwards" },
+  );
+  const camera = cameraOf(layer);
+  if (camera !== null) keepDrawing(camera);
+  return camera?.animate([far, far], { duration: 1, fill: "forwards" });
 }
 
 /** The hedgehog leaps in onto its rug, and the hole of the door gets larger until the whole page lies in it. */

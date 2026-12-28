@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { type RoomSizes, viewCabin, viewRoom } from "../../room/camera.ts";
 import { useDescribe } from "../../room/ui/describe.tsx";
 import { Scene } from "../../room/ui/scene.tsx";
+import { useCut } from "../../room/ui/use-cut.ts";
 import { useWords } from "../../../../shell/words/index.ts";
 import { roomWords, shipWords } from "../../words.ts";
 import { BOAT_WIDTH, placeShip } from "../ship-map.ts";
@@ -85,9 +86,10 @@ function Home({ ship, sizes }: LayersProps): ReactNode {
   const { nameOf } = useDescribe({ facts, time, ways, gifts });
   const pet = usePet(ship);
   const view = viewRoom(sizes, near);
+  const cut = useCut(sizes, view);
   return (
     <div ref={paintedBy(ship.colours.get("home"))} className="ship-painted">
-      <Scene {...{ view, near, facts, time, gifts, nameOf, pet }} onTouch={touches.touch} />
+      <Scene {...{ view, cut, near, facts, time, gifts, nameOf, pet }} onTouch={touches.touch} />
     </div>
   );
 }
@@ -100,6 +102,8 @@ function Cabin({
   const say = useWords(shipWords);
   const pet = usePet(ship);
   const { near, facts, numbers, time, gifts, touches } = ship;
+  const view = viewCabin(sizes, near);
+  const cut = useCut(sizes, view);
   const fixture = {
     label: say(`fixture.${cabin}`),
     isAwake: isAwake(cabin, { facts, ship: numbers }),
@@ -110,8 +114,7 @@ function Cabin({
   return (
     <div ref={paintedBy(ship.colours.get(cabin))} className="ship-painted">
       <CabinScene
-        {...{ cabin, near, facts, time, gifts, pet, fixture }}
-        view={viewCabin(sizes, near)}
+        {...{ cabin, view, cut, near, facts, time, gifts, pet, fixture }}
         months={numbers.months}
       />
     </div>

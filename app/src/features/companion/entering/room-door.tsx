@@ -5,6 +5,7 @@ import { createElement, useEffect, useEffectEvent, useLayoutEffect, useRef, useS
 import { ageOf, growthOf, levelOf } from "@app/core/companion";
 import { type PartProps, Screen } from "../../../shell/layers/index.ts";
 import { isStill } from "../../../shell/look/index.ts";
+import { startMovement } from "../../../shell/motion/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { FigureProps } from "../bringing/figure.tsx";
 import { useCompanion } from "../use-companion.ts";
@@ -21,6 +22,7 @@ export function RoomDoor({ context }: PartProps): ReactNode {
   const room = useRoomScreen();
   const view = useCompanion(context);
   const [isShown, setIsShown] = useState(false);
+  const [hasBegun, setHasBegun] = useState(false);
   const [door, setDoor] = useState<"shut" | "open" | "none">(() => (isStill() ? "none" : "shut"));
   const page = useRef<HTMLDivElement>(null);
   // While the page is still there: whoever leaves the room sees the hedgehog go back to its boat.
@@ -32,7 +34,7 @@ export function RoomDoor({ context }: PartProps): ReactNode {
   }, []);
   return (
     <div ref={page} className="entering-page" data-door={door}>
-      {room ? (
+      {room && (hasBegun || door !== "shut") ? (
         // Not as JSX: the rules cannot know that a component found while drawing is the same one each time.
         createElement(room, {
           context,
@@ -50,6 +52,9 @@ export function RoomDoor({ context }: PartProps): ReactNode {
           age={ageOf(levelOf(growthOf(view.records.sessions, view.records.earlierGrowth)))}
           chosen={view.outfit}
           isThere={isShown}
+          onBegun={() => {
+            setHasBegun(true);
+          }}
           onIn={() => {
             setDoor("open");
           }}
@@ -62,14 +67,17 @@ export function RoomDoor({ context }: PartProps): ReactNode {
 interface WayProps extends FigureProps {
   /** Whether the room is there and can be seen through the door. */
   readonly isThere: boolean;
+  /** The deck is seen and everything on it moves by itself. To draw the room takes long, and would hold up that first picture. */
+  readonly onBegun: () => void;
   readonly onIn: () => void;
 }
 
 /** The hedgehog on its way from the boat to its rug. */
-function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
+function Way({ isThere, onBegun, onIn, ...figure }: WayProps): ReactNode {
   const layer = useRef<HTMLDivElement>(null);
   const entering = useRef<Entering>(undefined);
   const arrive = useEffectEvent(onIn);
+  const tellBegun = useEffectEvent(onBegun);
   const begin = useEffectEvent((drawing: HTMLElement): Entering => {
     drawing.toggleAttribute("data-drawn", true);
     const scene = playEntering(drawing, onIn);
@@ -89,6 +97,15 @@ function Way({ isThere, onIn, ...figure }: WayProps): ReactNode {
       }
       const scene = begin(drawing);
       entering.current = scene;
+      // The second of the next pictures comes when the first of them is on the screen.
+      let pictures = 0;
+      const stop = startMovement(() => {
+        pictures += 1;
+        if (pictures < 2) return "moving";
+        tellBegun();
+        return "still";
+      });
+      over.signal.addEventListener("abort", stop);
       over.signal.addEventListener("abort", scene.end);
     });
     return () => {

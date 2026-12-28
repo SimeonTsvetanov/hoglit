@@ -48,6 +48,8 @@
     position: absolute;
     inset: 0;
     transform-origin: 50% var(--door-top);
+    /* Drawn once, and then only made larger: a phone cannot draw the whole deck anew in each picture of the way through the door. */
+    will-change: transform, opacity;
   }
 
   .entering-wall {
@@ -96,6 +98,7 @@
     inline-size: var(--size);
     block-size: var(--size);
     transform-origin: 50% 90%;
+    will-change: transform;
 
     & > svg {
       display: block;
@@ -103,6 +106,11 @@
       block-size: 100%;
       overflow: visible;
     }
+  }
+
+  /* The clouds stand still for this one second: with each of their steps the wall would be drawn anew. */
+  .entering .room-drift {
+    animation: none;
   }
 
   /* The camera goes through the door with the reader, so the room does not come nearer by itself once more. */
@@ -132,6 +140,7 @@
     position: fixed;
     z-index: 10;
     transform-origin: 50% 100%;
+    will-change: transform;
     pointer-events: none;
   }
 

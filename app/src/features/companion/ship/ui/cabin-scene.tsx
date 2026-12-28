@@ -11,7 +11,7 @@ import { Garland, GiftsInPlace } from "../../room/ui/gifts-in-place.tsx";
 import { Shade } from "../../room/ui/drawings/shade.tsx";
 import { placeBy } from "../../room/ui/place-by.ts";
 import { PlaceButtons } from "../../room/ui/place-buttons.tsx";
-import { PetButton, type PetButtonProps } from "../../room/ui/scene.tsx";
+import { LIGHT_ON_THINGS, PetButton, type PetButtonProps } from "../../room/ui/scene.tsx";
 import type { Gifts } from "../../room/ui/use-gifts.ts";
 import type { RoomTime } from "../../room/ui/use-room-light.ts";
 import { OnWall } from "../../room/ui/wall.tsx";
@@ -25,6 +25,8 @@ const COSY_FROM = [4, 8] as const;
 interface CabinSceneProps {
   readonly cabin: FurnishedCabin;
   readonly view: RoomView;
+  /** What of the picture is drawn: ../../room/ui/use-cut.ts. */
+  readonly cut: string;
   readonly near: NearPlace | undefined;
   readonly facts: RoomFacts;
   readonly time: RoomTime;
@@ -42,7 +44,7 @@ interface CabinSceneProps {
 
 /** Draws the cabin. */
 export function CabinScene(props: CabinSceneProps): ReactNode {
-  const { cabin, view, near, facts, time, gifts, pet, fixture, months } = props;
+  const { cabin, view, cut, near, facts, time, gifts, pet, fixture, months } = props;
   const { light } = time;
   const { placed } = gifts.arrangement;
   const at = (...names: readonly string[]): readonly GiftPlace[] =>
@@ -57,11 +59,9 @@ export function CabinScene(props: CabinSceneProps): ReactNode {
         "--room-x": `${String(x)}px`,
         "--room-y": `${String(y)}px`,
         "--room-scale": scale,
+        "--room-cut": cut,
         "--room-seen": scale,
-        "--room-light": ROOM_COLOURS.light,
-        "--room-glow": ROOM_COLOURS.goldLight,
-        "--room-shade": ROOM_COLOURS.shade,
-        "--room-ink": ROOM_COLOURS.ink,
+        ...LIGHT_ON_THINGS,
       })}
       className="room-camera"
       data-lights={near === undefined}

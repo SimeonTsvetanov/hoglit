@@ -12,6 +12,7 @@
     --room-y: 0px;
     --room-scale: 1;
     --room-seen: 1;
+    --room-cut: none;
     --room-flat-x: 0px;
     --room-flat-y: 0px;
     --room-flat-scale: 1;
@@ -51,6 +52,11 @@
     [inert] & {
       animation-play-state: paused;
     }
+
+    /* A cabin has walls up to the edge of the page: behind them the clouds would only make the phone draw. */
+    .room:not([data-at="ship"], [data-at="lookout"]) & {
+      animation: none;
+    }
   }
 
   .room-camera,
@@ -68,6 +74,8 @@
 
   .room-camera {
     transform: translate(var(--room-x), var(--room-y)) scale(var(--room-scale));
+    /* The walls go on far beyond the page. What nobody can see is not drawn (use-cut.ts). */
+    clip-path: var(--room-cut);
     /* The reader steps in. Only what the room clips may grow: a wider page would make a phone draw everything smaller. */
     animation: room-enter calc(1.3 * var(--look-time-sheet)) var(--look-ease-sheet);
   }
@@ -274,6 +282,11 @@
     pointer-events: none;
     transform-origin: 50% 100%;
     animation: room-breathe calc(8 * var(--look-time-sheet)) ease-in-out 3;
+
+    /* Drawn once and then only moved, not drawn anew with every breath. Near something the picture is larger, and it has to be sharp. */
+    [data-lights="true"] & {
+      will-change: transform;
+    }
 
     &.room-hedgehog--hops {
       animation:

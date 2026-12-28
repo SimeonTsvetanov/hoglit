@@ -27,6 +27,14 @@ const ABOVE = {
   beamLight: ROOM_COLOURS.light,
 } as const;
 
+/** The colours of what shines on a thing that can be tapped. */
+export const LIGHT_ON_THINGS = {
+  "--room-light": ROOM_COLOURS.light,
+  "--room-glow": ROOM_COLOURS.goldLight,
+  "--room-shade": ROOM_COLOURS.shade,
+  "--room-ink": ROOM_COLOURS.ink,
+} as const;
+
 /** How a screen reader calls it, and what a tap does. */
 export interface PetButtonProps {
   readonly label: string;
@@ -35,6 +43,8 @@ export interface PetButtonProps {
 
 interface SceneProps {
   readonly view: RoomView;
+  /** What of the picture is drawn: ./use-cut.ts. */
+  readonly cut: string;
   /** What is near, if anything is. */
   readonly near: NearPlace | undefined;
   readonly facts: RoomFacts;
@@ -49,6 +59,7 @@ interface SceneProps {
 /** Draws the room. Whatever leads somewhere is a button. */
 export function Scene({
   view,
+  cut,
   near,
   facts,
   time,
@@ -69,12 +80,10 @@ export function Scene({
         "--room-x": `${String(x)}px`,
         "--room-y": `${String(y)}px`,
         "--room-scale": scale,
+        "--room-cut": cut,
         // How large a pixel of a button is on the screen, for a ring that is everywhere as strong.
         "--room-seen": (view.wall?.scale ?? 1) * scale,
-        "--room-light": ROOM_COLOURS.light,
-        "--room-glow": ROOM_COLOURS.goldLight,
-        "--room-shade": ROOM_COLOURS.shade,
-        "--room-ink": ROOM_COLOURS.ink,
+        ...LIGHT_ON_THINGS,
       })}
       className="room-camera"
       data-turned={isTurned}
