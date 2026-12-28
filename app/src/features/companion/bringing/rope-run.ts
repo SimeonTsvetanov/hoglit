@@ -78,8 +78,8 @@ export function pullOn(run: RopeRun, seconds: number, arrival: Arrival, count: n
   return { ...now, speed, near, percent, liftedAt };
 }
 
-/** It never goes back, and 100 is for the book that is really there. */
-const percentOf = (reached: number, before: number): number =>
+/** Writes a part of the file as per cent. It never goes back, and 100 is for the book that is really there. */
+export const percentOf = (reached: number, before: number): number =>
   Math.min(99, Math.max(before, Math.floor(reached * 100 + 1e-6)));
 
 /** Returns how it stands for a reader who wants no motion: everything is where it belongs, at once. */

@@ -34,7 +34,7 @@ export interface Stage {
 
 /** Places everything for a window of this size, in CSS pixels. */
 export function setStage(kind: SceneKind, box: Readonly<{ width: number; height: number }>): Stage {
-  const width = Math.round(clamp((HEIGHT * box.width) / Math.max(1, box.height), 330, 1300));
+  const width = Math.round(clamp((HEIGHT * box.width) / Math.max(1, box.height), 330, 1600));
   const places =
     kind === "rope"
       ? { x: width - 158, y: 384, dock: width - 232, sea: 246 }

@@ -45,6 +45,20 @@ describe("the fishing", () => {
     expect(isFighting(caught)).toBe(false);
   });
 
+  it("counts what is there, runs up to it, and says 100 only when the book is out", () => {
+    let run = fishOn(FISHING_START, FRAME, { part: 0.4, isThere: false });
+    expect(run.percent).toBeLessThan(3);
+    for (let frame = 0; frame < 60; frame += 1) {
+      run = fishOn(run, FRAME, { part: 0.4, isThere: false });
+    }
+    expect(run.percent).toBe(40);
+    // It never goes back, whatever the import says.
+    expect(fishOn(run, FRAME, { part: 0.1, isThere: false }).percent).toBe(40);
+    const bitten = letPass(run, BITE.lifted, true);
+    expect(bitten).toMatchObject({ percent: 99, liftedAt: undefined });
+    expect(letPass(bitten, 1, true).percent).toBe(100);
+  });
+
   it("swings the rod back, then forward, and holds it still", () => {
     expect(swingAt(0.6)).toBeCloseTo(34, 0);
     expect(swingAt(CAST.forward)).toBeLessThan(-10);
@@ -52,7 +66,10 @@ describe("the fishing", () => {
   });
 
   it("shows a reader who wants no motion either the float or the book", () => {
-    expect(caughtAt({ part: 0.5, isThere: false }).bitAt).toBeUndefined();
-    expect(caughtAt({ part: 1, isThere: true }).liftedAt).toBe(0);
+    expect(caughtAt({ part: 0.5, isThere: false })).toMatchObject({
+      bitAt: undefined,
+      percent: 50,
+    });
+    expect(caughtAt({ part: 1, isThere: true })).toMatchObject({ liftedAt: 0, percent: 100 });
   });
 });

@@ -1,10 +1,50 @@
-// The versions from 0.26 to 0.36, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.26 to 0.39, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { OLDER_VERSIONS } from "./older-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const EARLIER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.39",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "The app begins with your hedgehog: it lies there as a ball from the first moment on, unrolls to say hello, and bounces into its boat as the shelf appears.",
+      ],
+      bg: [
+        "Приложението започва с таралежа ти: още от първия миг лежи на кълбо, разгъва се да те поздрави и скача в лодката си, докато се появява рафтът.",
+      ],
+    },
+  },
+  {
+    number: "0.38",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Open the app, and your hedgehog comes to say hello, rolls into a ball and bounces back into its boat.",
+        "The icon of the app is your hedgehog as a baby, with its book.",
+      ],
+      bg: [
+        "Отвориш ли приложението, таралежът излиза да те поздрави, свива се на кълбо и скача обратно в лодката си.",
+        "Иконата на приложението вече е бебето таралеж с книжката си.",
+      ],
+    },
+  },
+  {
+    number: "0.37",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "An audiobook that you open waits for you: it plays when you press Play. Leave the player, and it goes on or stays paused, as you left it.",
+        "Your hedgehog sets off only when all of it is drawn: no more empty sleeves in the air on the way to its room.",
+      ],
+      bg: [
+        "Отворената аудиокнига те чака: тръгва, когато натиснеш „Пусни“. Излезеш ли от плейъра, тя продължава или стои на пауза, както си я оставил.",
+        "Таралежът тръгва чак когато е нарисуван целият: край на празните ръкави във въздуха по пътя към стаята.",
+      ],
+    },
+  },
   {
     number: "0.36",
     day: "2026-12-26",

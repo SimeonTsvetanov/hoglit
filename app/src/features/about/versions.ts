@@ -11,14 +11,14 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "Behind the opening door you now see the cabin itself, with its lamp, books and porthole.",
-      "Your hedgehog has found its tongue: presents, finds, guests and the things in the cabin have new, more playful words.",
-      "The whole ship and the chest are now two small buttons at the top right, and the floor of the cabin is free.",
+      "On the shelf the book you are reading comes first, and the field to find a book now stands below it.",
+      "While your hedgehog brings a book, a small line at the top asks you to wait.",
+      "When it fishes for the book, you now see the per cent too.",
     ],
     bg: [
-      "Зад отварящата се врата вече се вижда самата каюта: с лампата, книгите и кръглия прозорец.",
-      "Таралежът се разприказва: подаръците, находките, гостите и нещата в каютата имат нови, по-закачливи думи.",
-      "Целият кораб и сандъкът вече са две малки копчета горе вдясно, а подът на каютата е свободен.",
+      "На рафта първа е книгата, която четеш, а полето за търсене вече стои под нея.",
+      "Докато таралежът носи книга, малък ред най-горе те моли да изчакаш.",
+      "И при риболова вече се виждат процентите.",
     ],
   },
 };
@@ -26,6 +26,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.56",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "Behind the opening door you now see the cabin itself, with its lamp, books and porthole.",
+        "Your hedgehog has found its tongue: presents, finds, guests and the things in the cabin have new, more playful words.",
+        "The whole ship and the chest are now two small buttons at the top right, and the floor of the cabin is free.",
+      ],
+      bg: [
+        "Зад отварящата се врата вече се вижда самата каюта: с лампата, книгите и кръглия прозорец.",
+        "Таралежът се разприказва: подаръците, находките, гостите и нещата в каютата имат нови, по-закачливи думи.",
+        "Целият кораб и сандъкът вече са две малки копчета горе вдясно, а подът на каютата е свободен.",
+      ],
+    },
+  },
   {
     number: "0.55",
     day: "2026-12-28",
@@ -241,46 +257,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "Влез с Google, ако искаш, и таралежът и четенето ти са на всичките ти устройства. Приложението работи също толкова добре и без това.",
         "В профила: „Моите данни“ във файл, ключ за списъка с книгите ти и „Изтрий профила ми“.",
-      ],
-    },
-  },
-  {
-    number: "0.39",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "The app begins with your hedgehog: it lies there as a ball from the first moment on, unrolls to say hello, and bounces into its boat as the shelf appears.",
-      ],
-      bg: [
-        "Приложението започва с таралежа ти: още от първия миг лежи на кълбо, разгъва се да те поздрави и скача в лодката си, докато се появява рафтът.",
-      ],
-    },
-  },
-  {
-    number: "0.38",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Open the app, and your hedgehog comes to say hello, rolls into a ball and bounces back into its boat.",
-        "The icon of the app is your hedgehog as a baby, with its book.",
-      ],
-      bg: [
-        "Отвориш ли приложението, таралежът излиза да те поздрави, свива се на кълбо и скача обратно в лодката си.",
-        "Иконата на приложението вече е бебето таралеж с книжката си.",
-      ],
-    },
-  },
-  {
-    number: "0.37",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "An audiobook that you open waits for you: it plays when you press Play. Leave the player, and it goes on or stays paused, as you left it.",
-        "Your hedgehog sets off only when all of it is drawn: no more empty sleeves in the air on the way to its room.",
-      ],
-      bg: [
-        "Отворената аудиокнига те чака: тръгва, когато натиснеш „Пусни“. Излезеш ли от плейъра, тя продължава или стои на пауза, както си я оставил.",
-        "Таралежът тръгва чак когато е нарисуван целият: край на празните ръкави във въздуха по пътя към стаята.",
       ],
     },
   },

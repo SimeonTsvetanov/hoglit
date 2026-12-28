@@ -67,6 +67,31 @@
     inset-inline-end: var(--space-3);
   }
 
+  /* On the sky too, in one line with the button and beside it: seen by whoever looks for it. */
+  .bringing-wait {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline: var(--space-5) calc(var(--space-3) + var(--size-target) + var(--space-2));
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-target);
+    margin: 0;
+    color: var(--look-ink);
+    font: 600 0.75rem / 1.3 var(--look-font);
+    transition: opacity var(--look-time-short);
+
+    &[data-over="true"] {
+      opacity: 0;
+    }
+
+    /* Large letters would cover the picture: then it stands below, with the other words. */
+    @container page (width < 19rem) {
+      position: static;
+      min-block-size: 0;
+      padding: var(--space-3) var(--space-4) 0;
+    }
+  }
+
   .bringing-caption {
     display: flex;
     align-items: baseline;
@@ -75,11 +100,22 @@
     padding: var(--space-4) var(--space-5);
     font: 800 var(--text-lead) / 1.25 var(--look-font);
 
+    @container page (width < 19rem) {
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-3);
+      padding: var(--space-2) var(--space-4) var(--space-3);
+    }
+
     & > p {
       flex: 1;
       min-inline-size: 0;
       margin: 0;
       overflow-wrap: anywhere;
+
+      @container page (width < 19rem) {
+        flex: 1 0 auto;
+        max-inline-size: 100%;
+      }
     }
   }
   .bringing-count {

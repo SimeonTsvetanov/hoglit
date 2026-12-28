@@ -132,7 +132,6 @@ function Books({ view, context, add, canOpen, newBooks }: BooksProps): ReactNode
       {failures.map((failure) => (
         <FailureNote key={failure.code} failure={failure} />
       ))}
-      {hasField && <ShelfSearchField typed={typed} onType={type} found={found?.length} />}
       {toContinue && found === undefined && (
         <BookToContinue
           key={toContinue.id}
@@ -141,6 +140,8 @@ function Books({ view, context, add, canOpen, newBooks }: BooksProps): ReactNode
           canOpen={canOpen(toContinue)}
         />
       )}
+      {/* Below the book that is being read, which comes first. While one types, that book makes room for what is found. */}
+      {hasField && <ShelfSearchField typed={typed} onType={type} found={found?.length} />}
       {isEmpty ? (
         <EmptyShelf add={add} />
       ) : (

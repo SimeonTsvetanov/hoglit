@@ -74,7 +74,7 @@ export function playFishing(scene: SVGElement, stage: Stage): Play {
     drawLifted(parts, stage, heldFor, { at: lastSeen, size: 0.72, turn: 6 });
     drawWater(parts, stage, look, isStill);
     drawSurprise(parts.surprise, stage, bite);
-    return { moment: momentOf(look), percent: heldFor === undefined ? 0 : 100, heldFor };
+    return { moment: momentOf(look), percent: run.percent, heldFor };
   };
 
   return {

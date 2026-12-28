@@ -8,7 +8,7 @@ import { type CompanionView } from "../companion-store.ts";
 import { useCompanion } from "../use-companion.ts";
 import { useBringingWords } from "./use-bringing-words.ts";
 import { bringingWords } from "../words.ts";
-import { Caption } from "./caption.tsx";
+import { Caption, PleaseWait } from "./caption.tsx";
 import { endScene, sceneNow } from "./choose-scene.ts";
 import type { FigureProps } from "./figure.tsx";
 import { FishingScene } from "./fishing-scene.tsx";
@@ -88,12 +88,14 @@ function Card({ arrival, figure, first, close }: CardProps): ReactNode {
           <svg
             ref={scene}
             viewBox={`0 0 ${String(stage.width)} ${String(HEIGHT)}`}
+            preserveAspectRatio="xMaxYMid slice" // no bare edge where the window is slimmer or wider than any scene
             aria-hidden="true"
           >
             <Scene {...{ stage, book }} {...figure} />
           </svg>
         )}
       </div>
+      <PleaseWait {...told} {...arrival} />
       <div className="bringing-close">
         <CloseButton onClick={close} />
       </div>

@@ -38,6 +38,7 @@ test("it brings the book, shows it and leaves by itself", async ({ page }) => {
   await expect(card.getByRole("status")).toContainText("Heave…");
   await expect(card.locator(".bringing-percent")).toHaveText("0%");
   await expect(card.locator('[data-moves="cargo"]')).toContainText("Alice's");
+  await expect(card.getByText("Please wait, the book is loading…")).toBeVisible();
 
   await release(page);
   await expect(card.getByRole("status")).toHaveText("All yours!");
@@ -58,10 +59,12 @@ for (const [one, waits, bites, there] of [
     await pick(page, [sample("walden-economy")]);
     const says = cardOf(page).getByRole("status");
     await expect(says).toHaveText(waits);
-    await expect(cardOf(page).locator(".bringing-percent")).toHaveCount(0);
+    const percent = cardOf(page).locator(".bringing-percent");
+    await expect(percent).toHaveText("0%");
     await release(page);
     await expect(says).toHaveText(bites);
     await expect(says).toHaveText(there);
+    await expect(percent).toHaveText("100%");
   });
 }
 
@@ -71,6 +74,7 @@ test("a tap beside it puts it away, the book goes on, and the hedgehog on the li
   const shelf = await openHeld(page);
   await pick(page, [sample("walden-economy"), sample("alice")]);
   await expect(cardOf(page).locator(".bringing-count")).toHaveText("1 of 2");
+  await expect(cardOf(page).getByText("Please wait, the books are loading…")).toBeVisible();
   await page.mouse.click(4, 4);
   await expect(cardOf(page)).toHaveCount(0);
 

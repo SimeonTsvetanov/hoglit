@@ -355,3 +355,5 @@ goes to the forge through `/learn`, with his approval.
   is little choice. → Judge a voice by a whole page in Bulgarian before it is offered, and name where a better one comes from and what it costs.
 - **L-2026-12-28-17** · a test pressed a bar that was still sliding in · Playwright let go where the button had been. → A helper that waits for
   something that moves waits until it lies still, and a test that loads the page again first waits for the storage.
+- **L-2026-12-28-18** · The search stood before the book that is being read · With eight books the field came in above the card "Now reading" and took its place as the accent. → What is added to a screen later never goes before its accent; look at a screen also with much in it, not only with little.
+- **L-2026-12-28-19** · A waiting scene that did not say that one waits · The hedgehog fished without a number and without a word about the book on its way. → Every scene that covers a wait says so in small words and shows how far it is, in each of its variants.

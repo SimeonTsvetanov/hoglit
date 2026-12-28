@@ -1,4 +1,4 @@
-// The few words below the scene.
+// The few words of the window: a small one over the scene that asks to wait, and below it what the hedgehog says.
 import type { ReactNode } from "react";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import type { Choice } from "./choose-scene.ts";
@@ -41,7 +41,7 @@ interface CaptionProps extends Told, Pick<ShownArrival, "number" | "count"> {
   readonly choice: Choice;
 }
 
-/** Says what happens, which book of several it is, and at the rope how much of the file is there. */
+/** Says what happens, which book of several it is, and how much of the file is there. */
 export function Caption({ choice, moment, percent, number, count }: CaptionProps): ReactNode {
   const say = useWords(bringingWords);
   const { kind, voice } = choice;
@@ -64,11 +64,19 @@ export function Caption({ choice, moment, percent, number, count }: CaptionProps
           {fillText(say("count"), { number: String(number), count: String(count) })}
         </span>
       )}
-      {kind === "rope" && (
-        <strong className="bringing-percent">
-          {fillText(say("percent"), { percent: String(percent) })}
-        </strong>
-      )}
+      <strong className="bringing-percent">
+        {fillText(say("percent"), { percent: String(percent) })}
+      </strong>
     </div>
+  );
+}
+
+/** Asks to wait, in small letters on the sky: the picture stays what one looks at. It goes when the book is there. */
+export function PleaseWait({ moment, count }: Pick<CaptionProps, "moment" | "count">): ReactNode {
+  const say = useWords(bringingWords);
+  return (
+    <p className="bringing-wait" data-over={moment === "there"}>
+      {say(count > 1 ? "wait.more" : "wait.one")}
+    </p>
   );
 }

@@ -29,6 +29,10 @@ test("a book is found by a part of its author, in both alphabets; Back empties t
 }) => {
   const shelf = await fillShelf(page, [...some(9), WALDEN]);
   const field = fieldOn(shelf);
+  // The book that is being read comes first, then the field, then the others.
+  const topOf = async (part: Locator) => (await part.boundingBox())?.y ?? Number.NaN;
+  expect(await topOf(field)).toBeGreaterThan(await topOf(shelf.locator('[data-book="walden"]')));
+  expect(await topOf(field)).toBeLessThan(await topOf(shelf.locator('[data-book="book-8"]')));
   await field.fill("торо");
   await expect(shelf.locator("[data-book]")).toHaveCount(1);
   expect(await idsOn(shelf)).toEqual(["walden"]);

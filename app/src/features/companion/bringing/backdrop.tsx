@@ -26,17 +26,18 @@ export function Backdrop({ stage: { width, sea, kind } }: { readonly stage: Stag
       </defs>
       <circle {...sun} r="140" className="bringing-glow" />
       <circle {...sun} r="46" fill={COLOURS.sun} />
+      {/* Below the line that asks to wait: in the dark look its light letters could not be read on a cloud. */}
       <g {...part("clouds")} className="bringing-clouds">
         <use
           href={thingOf("cloud")}
-          transform={`translate(${String(width * 0.06)} 84) scale(.8)`}
+          transform={`translate(${String(width * 0.06)} 138) scale(.8)`}
         />
         <use
           href={thingOf("cloud")}
-          transform={`translate(${String(width * 0.4)} 52) scale(.55)`}
+          transform={`translate(${String(width * 0.4)} 104) scale(.55)`}
         />
         {width > 600 && (
-          <use href={thingOf("cloud")} transform={`translate(${String(width * 0.62)} 118)`} />
+          <use href={thingOf("cloud")} transform={`translate(${String(width * 0.62)} 128)`} />
         )}
       </g>
       <rect y={sea} width={width} height={HEIGHT - sea} className="bringing-water" />

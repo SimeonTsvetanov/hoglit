@@ -1,6 +1,8 @@
 {
   "window": "The hedgehog brings the book",
   "again": "Watch the book come in",
+  "wait.one": "Please wait, the book is loading…",
+  "wait.more": "Please wait, the books are loading…",
   "count": "{number} of {count}",
   "percent": "{percent}%",
   "one.rope.waits": "Heave…",

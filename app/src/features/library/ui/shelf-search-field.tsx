@@ -1,4 +1,4 @@
-// The field over the shelf with which a reader finds a book.
+// The field over the other books, with which a reader finds a book.
 import type { ReactNode } from "react";
 import { SearchField } from "../../../shell/look/index.ts";
 import { fillText, useSayCount, useWords } from "../../../shell/words/index.ts";
