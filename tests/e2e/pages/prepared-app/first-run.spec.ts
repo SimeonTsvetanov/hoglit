@@ -38,6 +38,7 @@ for (const reader of [
       "Which book first?",
       "Later",
     ],
+    back: "Back",
     shelf: "Home",
   },
   {
@@ -52,6 +53,7 @@ for (const reader of [
       "Коя книга първо?",
       "По-късно",
     ],
+    back: "Назад",
     shelf: "Начало",
   },
 ] as const) {
@@ -70,20 +72,16 @@ for (const reader of [
       await expect(button(page, reader.signIn[0])).toBeVisible();
       const [signIn, ...texts] = reader.signIn;
       for (const text of texts) await expect(page.getByRole("link", { name: text })).toBeVisible();
-      // The language stands above the heading, so the keyboard goes back to it; the ways on come after the heading.
-      for (const [key, text] of [
-        ["Shift+Tab", "Български"],
-        ["Shift+Tab", "English"],
-        ["Tab", "Български"],
-        ["Tab", signIn],
-        ["Tab", start],
-      ] as const) {
-        await page.keyboard.press(key);
+      // The heading has the focus, and Tab reaches all the rest: first the line above it, then the ways on.
+      for (const text of ["English", "Български", signIn, start]) {
+        await page.keyboard.press("Tab");
         await expect(page.locator(":focus")).toHaveText(text);
       }
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { name: hello })).toBeFocused();
       await expect(progress).toHaveText(/2 (of|от) 3$/);
+      await page.keyboard.press("Tab");
+      await expect(button(page, reader.back)).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(page.locator("input:focus")).toHaveValue(name);
       await page.keyboard.press("Tab");
