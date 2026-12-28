@@ -23,5 +23,11 @@ interface SampleOfTextProps extends PartProps {
 
 function SampleOfText({ context, settings }: SampleOfTextProps): ReactNode {
   const letters = useSampleLetters(context, settings);
-  return <PageSample colour={pageColourFor(settings.pageColour)} letters={letters} />;
+  return (
+    <PageSample
+      colour={pageColourFor(settings.pageColour)}
+      letters={letters}
+      warmLight={settings.warmLight}
+    />
+  );
 }

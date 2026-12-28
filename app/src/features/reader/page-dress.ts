@@ -39,6 +39,13 @@ export function readDress(
   };
 }
 
+/** Whether the pages look the same with both. The warm light lies over them and changes nothing on them. */
+export function dressAlike(one: ReadingSettings, other: ReadingSettings): boolean {
+  const ofPages = (settings: ReadingSettings): string =>
+    JSON.stringify({ ...settings, warmLight: undefined });
+  return ofPages(one) === ofPages(other);
+}
+
 /** Returns the ground of every kind of mark on this paper, by its name. */
 function markColours(textColour: string, paperColour: string): PageDress["markColours"] {
   const on = { ink: readRgb(textColour), paper: readRgb(paperColour) };

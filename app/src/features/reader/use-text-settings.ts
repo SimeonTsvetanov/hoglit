@@ -9,6 +9,8 @@ import { openTextSettings, type TextSettings } from "./text-settings.ts";
 interface TextSettingsInUse {
   readonly settings: ReadingSettings;
   readonly choose: (change: ReadingSettings) => void;
+  /** Shows it on the pages and keeps nothing yet. */
+  readonly show: (change: ReadingSettings) => void;
   /** Why the last choice was not kept: the pages show it all the same, until they are closed. Or why its font has not come. */
   readonly failure: Failure | undefined;
 }
@@ -42,5 +44,10 @@ export function useTextSettings(
     const font = await bringFont(context, change.font); // the same try as that of the pages
     if (!font.ok) setFailure(font.error);
   };
-  return { settings: opened.settings, choose: (change) => void choose(change), failure };
+  return {
+    settings: opened.settings,
+    choose: (change) => void choose(change),
+    show: opened.from.show,
+    failure,
+  };
 }

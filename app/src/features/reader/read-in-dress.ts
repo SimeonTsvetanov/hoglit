@@ -10,18 +10,26 @@ import {
   type ShownColour,
 } from "../../shell/look/index.ts";
 import { followFont } from "./follow-font.ts";
-import { readDress } from "./page-dress.ts";
+import { dressAlike, readDress } from "./page-dress.ts";
 import { type Reading, type ReadingOptions, startReading } from "./reading.ts";
 import { placeText } from "./spread.ts";
 import { openTextSettings } from "./text-settings.ts";
+import { USUAL } from "./text-steps.ts";
 
 /** What the screen hears of it. */
 interface Listeners extends Pick<
   ReadingOptions,
   "onView" | "onShown" | "onTouch" | "onSelect" | "onMark" | "onLink"
 > {
+  readonly onPaint: (paint: Paint) => void;
+}
+
+/** What the screen draws itself, so that it goes with the page. */
+export interface Paint {
   /** The colour of the page, also for what stands around it. */
-  readonly onPageColour: (colour: ShownColour) => void;
+  readonly pageColour: ShownColour;
+  /** How warm the light over the page is, in percent. */
+  readonly warmLight: number;
 }
 
 /** What the screen can do with it. As long as the book is still opening, only `close` does something. */
@@ -47,7 +55,7 @@ export function readInDress(
   context: ModuleContext,
   bookId: string,
   box: HTMLElement,
-  { onPageColour, ...listeners }: Listeners,
+  { onPaint, ...listeners }: Listeners,
 ): DressedReading {
   const host = addHost(box);
   const settings = openTextSettings(context, bookId);
@@ -60,16 +68,21 @@ export function readInDress(
   let reading: Reading | undefined;
   let isLeft = false;
   let spread: Spread | undefined;
+  /** What the pages have on. Nothing before they are asked for. */
+  let worn: ReadingSettings | undefined;
 
   const dressHost = (): PageDress => {
-    const colour = pageColourFor(settings.current().pageColour);
-    paintPage(host, colour);
-    giveBarsTo(host);
-    onPageColour(colour);
-    const columns = stand(host, settings.current().columns, spread);
-    return readDress(host, settings.current(), { font: font.now(), columns });
+    worn = settings.current();
+    onPaint(paint(host, worn));
+    const columns = stand(host, worn.columns, spread);
+    return readDress(host, worn, { font: font.now(), columns });
   };
   const wear = (): void => void reading?.wear(dressHost());
+  /** Lays the pages out only for what is seen on them: a thumb on the line of the light asks for it with every movement. */
+  const hearChoice = (): void => {
+    if (worn && dressAlike(worn, settings.current())) onPaint(paint(host, settings.current()));
+    else wear();
+  };
   const followVisibility = (): void => (document.hidden ? reading?.hide() : reading?.show());
 
   void settings.ready.then(font.begin).then(() => {
@@ -79,7 +92,7 @@ export function readInDress(
     followVisibility(); // a book can be opened again in a tab that nobody looks at
   });
   const ends = [
-    settings.subscribe(wear),
+    settings.subscribe(hearChoice),
     settings.subscribe(font.follow),
     font.end,
     settings.end,
@@ -101,6 +114,17 @@ export function readInDress(
       host.remove();
     },
   };
+}
+
+/** Gives the element of the pages its colour, and the bars of the phone the same, as warm as the light makes it. */
+function paint(
+  host: HTMLElement,
+  { pageColour: chosen, warmLight = USUAL.warmLight }: ReadingSettings,
+): Paint {
+  const pageColour = pageColourFor(chosen);
+  paintPage(host, pageColour);
+  giveBarsTo(host, warmLight);
+  return { pageColour, warmLight };
 }
 
 /** What the screen does with the pages, also while they are not there yet: then nothing happens. */

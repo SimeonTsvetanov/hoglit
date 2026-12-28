@@ -19,6 +19,7 @@ import { PageColours } from "./page-colours.tsx";
 import { ChoiceRow } from "./choice-row.tsx";
 import { StepRow } from "./step-row.tsx";
 import { YesNoRow } from "./yes-no-row.tsx";
+import { WarmLightRow } from "./warm-light-row.tsx";
 import { WideRows } from "./wide-rows.tsx";
 import "./text-sheet.css";
 
@@ -56,6 +57,7 @@ interface ChoicesProps extends PartProps {
   readonly bookId: string | undefined;
   readonly settings: ReadingSettings;
   readonly choose: (change: ReadingSettings) => void;
+  readonly show: (change: ReadingSettings) => void;
 }
 
 const FITS = [
@@ -64,7 +66,7 @@ const FITS = [
 ] as const;
 
 /** What can be chosen for pages that are pictures: they have no letters that could be larger. */
-function PageChoices({ context, settings, choose }: ChoicesProps): ReactNode {
+function PageChoices({ context, settings, choose, show }: ChoicesProps): ReactNode {
   return (
     <>
       <ChoiceRow<"page" | "width">
@@ -82,11 +84,12 @@ function PageChoices({ context, settings, choose }: ChoicesProps): ReactNode {
           choose({ pageColour });
         }}
       />
+      <WarmLightRow chosen={settings.warmLight} choose={choose} show={show} />
     </>
   );
 }
 
-function Choices({ context, bookId, settings, choose }: ChoicesProps): ReactNode {
+function Choices({ context, bookId, settings, choose, show }: ChoicesProps): ReactNode {
   const book = useBook(context, bookId);
   return (
     <>
@@ -97,6 +100,7 @@ function Choices({ context, bookId, settings, choose }: ChoicesProps): ReactNode
           choose({ pageColour });
         }}
       />
+      <WarmLightRow chosen={settings.warmLight} choose={choose} show={show} />
       <StepRow
         name="text.size"
         less="size.less"

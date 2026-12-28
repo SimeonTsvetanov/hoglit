@@ -11,6 +11,12 @@
       flex: 1 0 7rem;
     }
 
+    & .reader-slider-value {
+      display: block;
+      color: var(--look-soft);
+      font: 400 var(--text-small) / 1.25 var(--look-font);
+    }
+
     & > input {
       --reader-thumb-size: 34px;
       /* The component sets both. */

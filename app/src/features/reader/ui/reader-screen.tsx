@@ -28,6 +28,7 @@ import { readerWords } from "../words.ts";
 import { LowerBar, UpperBar } from "./bars.tsx";
 import { QuietLine } from "./quiet-line.tsx";
 import { TapBands } from "./tap-bands.tsx";
+import { WarmLight } from "./warm-light.tsx";
 import "./reader-screen.css";
 
 /** Opens the book that the screen was opened with, at the place where the reader was. */
@@ -58,7 +59,7 @@ interface OneReadingProps {
 /** Shows one attempt to read the book: its page, or why it did not open. */
 function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode {
   const [hasBars, setHasBars] = useState(false);
-  const { view, pageColour, box, turn, touch } = useReading(context, {
+  const { view, pageColour, warmLight, box, turn, touch } = useReading(context, {
     bookId,
     spread: useSpread(),
     onTouch: (where) => {
@@ -85,35 +86,34 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
   const isOpening = view.state === "opening";
   const position = page && describePosition(page.outline, page.shown, page.wordsPerMinute);
   return (
-    <PageFrame
-      isBusy={isOpening}
-      book={book}
-      pageColour={pageColour}
-      position={position}
-      hasBars={hasBars && touched === undefined}
-      isReadAloud={page?.isReadAloud ?? false}
-      onToggleBars={() => {
-        page?.putDown();
-        touch();
-        hint.hide();
-        setHasBars(!hasBars);
-      }}
-      lowerBar={<LowerBar page={page} percent={position?.percent} onTurn={turn} />}
-      onOpen={(name) => {
-        openScreen(name, { bookId });
-      }}
-      note={!isOpening && view.failure && <FailureNote failure={view.failure} />}
-    >
-      <OpeningNote isOpening={isOpening} />
-      {/* `data-book-pages`: the screen matrix cannot look into the book, so it asks that nothing lies over this. */}
-      <div className="reader-pages" data-book-pages="" ref={box} />
-      <TapBands isShown={hint.isShown} />
-      {touched && (
-        <div className="reader-in-hand" data-at={isInLowerHalf(touched) ? "top" : "bottom"}>
-          <SlotParts slot="reader.selection" />
-        </div>
-      )}
-    </PageFrame>
+    <>
+      <PageFrame
+        isBusy={isOpening}
+        book={book}
+        pageColour={pageColour}
+        position={position}
+        hasBars={hasBars && touched === undefined}
+        isReadAloud={page?.isReadAloud ?? false}
+        onToggleBars={() => {
+          page?.putDown();
+          touch();
+          hint.hide();
+          setHasBars(!hasBars);
+        }}
+        lowerBar={<LowerBar page={page} percent={position?.percent} onTurn={turn} />}
+        onOpen={(name) => {
+          openScreen(name, { bookId });
+        }}
+        note={!isOpening && view.failure && <FailureNote failure={view.failure} />}
+      >
+        <OpeningNote isOpening={isOpening} />
+        {/* `data-book-pages`: the screen matrix cannot look into the book, so it asks that nothing lies over this. */}
+        <div className="reader-pages" data-book-pages="" ref={box} />
+        <TapBands isShown={hint.isShown} />
+        {touched && <InHand touched={touched} />}
+      </PageFrame>
+      <WarmLight percent={warmLight} />
+    </>
   );
 }
 
@@ -125,7 +125,16 @@ function useLandedCover(state: "opening" | "open" | "failed", pageColour: ShownC
   }, [state, pageColour]);
 }
 
-/** What can be done with a text stands on the other half of the page, or it would cover the words. */
+/** What can be done with a text or a mark that was touched. */
+function InHand({ touched }: { readonly touched: Touched }): ReactNode {
+  return (
+    <div className="reader-in-hand" data-at={isInLowerHalf(touched) ? "top" : "bottom"}>
+      <SlotParts slot="reader.selection" />
+    </div>
+  );
+}
+
+/** It stands on the other half of the page, or it would cover the words. */
 function isInLowerHalf(touched: Touched): boolean {
   return ("text" in touched ? touched.text.down : touched.down) > 0.5;
 }

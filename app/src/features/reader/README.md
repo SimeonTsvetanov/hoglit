@@ -17,7 +17,7 @@ faster than anybody reads. The whole rule stands at the top of `what-was-read.ts
 `unshownBook`: a book that is being opened and has shown no page yet. `hint` of `shell.layers`: that the bands over the first book were shown
 ([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator`, `readingSettings`, `ownFont` and
 `ownPageColours` of `core.library`, and reads `book`, `edition` and `session`.
-**A book remembers** font, size, line spacing, whether its own style counts, and how a comic fits the window. **Page colour and margins** are the same for all books.
+**A book remembers** font, size, line spacing, whether its own style counts, and how a comic fits the window. **Page colour, margins and warm light** are the same for all books.
 
 ## Switches
 None: a reader cannot be without it. When the engine of a book is off, the screen says so and leads back.
@@ -31,7 +31,7 @@ returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-p
 **How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**
 `reading-fonts.ts`, each with a line in `app/vite.config.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
 letters. **Fonts of the reader:** `own-fonts.ts` has the list and "Undo"; `font-files/`, loaded by "Add a font", reads the files; a WOFF2
-says its family only by its file name where the browser cannot unpack Brotli. **Own colours:** `use-own-colours.ts`, `ui/own-colours-sheet.tsx`. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in
+says its family only by its file name where the browser cannot unpack Brotli. **Warm light:** `ui/warm-light.tsx`, a layer beside `.reader` over the whole screen; its line `ui/warm-light-row.tsx`. **Own colours:** `use-own-colours.ts`, `ui/own-colours-sheet.tsx`. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in
 `.reader-middle`, so that no word moves (`shownPlaces` of the tests), and only when asked for: the matrix finds what covers `[data-book-pages]`.
 **A book that ends the app** is marked by `mark-unshown.ts` before it opens; `find-held-back.ts` finds the mark at the next start.
 

@@ -8,7 +8,9 @@ interface ColourSliderProps {
   readonly max: number;
   /** What a screen reader says for the value, such as "green" or "40 %". */
   readonly says: string;
-  /** The colours along the line, each `#rrggbb`. */
+  /** Whether that stands beside the name too, for everybody. */
+  readonly isValueShown?: boolean;
+  /** The colours along the line, each `#rrggbb` or a value of the look. */
   readonly track: readonly string[];
   /** The colour under the thumb. */
   readonly colour: string;
@@ -21,6 +23,7 @@ export function ColourSlider({
   value,
   max,
   says,
+  isValueShown = false,
   track,
   colour,
   onChange,
@@ -31,7 +34,15 @@ export function ColourSlider({
   };
   return (
     <label className="reader-slider">
-      <span className="reader-row-name">{name}</span>
+      <span className="reader-row-name">
+        {name}
+        {/* A screen reader says it with the line and not as a part of its name. */}
+        {isValueShown && (
+          <span className="reader-slider-value" aria-hidden="true">
+            {says}
+          </span>
+        )}
+      </span>
       <input
         ref={paint}
         type="range"

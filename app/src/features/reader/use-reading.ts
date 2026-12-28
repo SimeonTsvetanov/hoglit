@@ -9,16 +9,14 @@ import {
   useState,
 } from "react";
 import type { Spread } from "../../shell/layers/index.ts";
-import { pageColourFor, type ShownColour } from "../../shell/look/index.ts";
-import { type DressedReading, readInDress } from "./read-in-dress.ts";
+import { pageColourFor } from "../../shell/look/index.ts";
+import { type DressedReading, type Paint, readInDress } from "./read-in-dress.ts";
 import type { ReadingView } from "./reading.ts";
 import { tellOpenBook } from "./tell-open-book.ts";
 
 /** What the component draws, and the element that it gives to the pages. */
-interface ReadingInUse {
+interface ReadingInUse extends Paint {
   readonly view: ReadingView;
-  /** The colour of the page, for the frame around it. */
-  readonly pageColour: ShownColour;
   /** Belongs on an empty element: the pages are put into it. */
   readonly box: RefObject<HTMLDivElement | null>;
   readonly turn: (way: TurnWay) => void;
@@ -34,6 +32,9 @@ interface UseReadingOptions {
   readonly onTouch: (where: "edge" | "middle") => void;
 }
 
+/** What the frame has until the choice of the reader is read. */
+const usualPaint = (): Paint => ({ pageColour: pageColourFor(undefined), warmLight: 0 });
+
 /**
  * Opens a book when the component is drawn and closes it with the component. For another try, draw it under another key.
  * Which page is open, `useOpenBook` tells.
@@ -45,7 +46,7 @@ export function useReading(
   const box = useRef<HTMLDivElement>(null);
   const current = useRef<DressedReading>(undefined);
   const [view, setView] = useState<ReadingView>({ state: "opening" });
-  const [pageColour, setPageColour] = useState(() => pageColourFor(undefined));
+  const [paint, setPaint] = useState(usualPaint);
   const tellTouch = useEffectEvent(onTouch);
   const standOnSpread = useEffectEvent((reading: DressedReading) => {
     reading.stand(spread);
@@ -70,7 +71,7 @@ export function useReading(
     });
     const reading = readInDress(context, bookId, box.current, {
       onView: setView,
-      onPageColour: setPageColour,
+      onPaint: setPaint,
       onShown: teller.onShown,
       onSelect: teller.onSelect,
       onMark: teller.onMark,
@@ -93,7 +94,7 @@ export function useReading(
   }, [left, between, right, hasHinge]);
   return {
     view,
-    pageColour,
+    ...paint,
     box,
     turn: (way) => void current.current?.turn(way),
     touch: () => current.current?.touch(),

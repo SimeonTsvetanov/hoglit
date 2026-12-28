@@ -4,6 +4,8 @@
     --reader-sample-family: var(--look-font);
     --reader-sample-size: var(--text-body);
     --reader-sample-lines: 1.45;
+    position: relative;
+    isolation: isolate;
     padding: var(--space-4);
     border-radius: var(--look-corner-panel);
     background: var(--look-paper);

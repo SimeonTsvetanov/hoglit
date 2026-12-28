@@ -1,0 +1,21 @@
+/* The warm light over a page (warm-light.tsx) and its line in the sheet "Text" (warm-light-row.tsx). */
+@layer components {
+  .reader-warm-light {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--look-warm-light);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+
+    /* The strong colours of Windows are the choice of the reader, and a layer over them would have one of those. */
+    @media (forced-colors: active) {
+      display: none;
+    }
+  }
+
+  .reader-warm {
+    display: grid;
+    gap: var(--space-2);
+  }
+}

@@ -10,11 +10,9 @@ import {
   toneOf,
   writeHex,
 } from "@app/core/library";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { keepOwnPair } from "./keep-own-pair.ts";
-
-/** So long the thumb rests before the pages are laid out and the choice is written, in milliseconds. Ours. */
-const REST_MS = 150;
+import { useRest } from "./use-rest.ts";
 
 /** What the picker shows, and how it changes that. */
 interface OwnColoursInUse {
@@ -46,29 +44,16 @@ export function useOwnColours(
     paper: toneOf(readHex(start.paper)),
   }));
   const [failure, setFailure] = useState<Failure>();
-  /** What has still to be written, and the clock that will do it. */
-  const waiting = useRef<{ readonly timer: number; readonly write: () => void }>(undefined);
-  useEffect(
-    () => () => {
-      // Closed before the thumb had rested: the last colour counts all the same.
-      if (waiting.current === undefined) return;
-      clearTimeout(waiting.current.timer);
-      waiting.current.write();
-    },
-    [],
-  );
+  const rest = useRest();
   const change = (next: PageTones): void => {
     setTones(next);
-    const write = (): void => {
-      waiting.current = undefined;
+    rest(() => {
       const pair = pairOfTones(next);
       choose({ pageColour: idOfPair(pair) });
       void keepOwnPair(context, pair).then((kept) => {
         setFailure(kept.ok ? undefined : kept.error);
       });
-    };
-    clearTimeout(waiting.current?.timer);
-    waiting.current = { timer: window.setTimeout(write, REST_MS), write };
+    });
   };
   return { tones, pair: pairOfTones(tones), change, failure };
 }

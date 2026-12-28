@@ -25,6 +25,8 @@ export interface TextSettings {
   readonly subscribe: (onChange: () => void) => () => void;
   /** Shows a choice everywhere at once, and then keeps it for this book and for the next new one. */
   readonly choose: (change: ReadingSettings) => Promise<Result<void>>;
+  /** Only shows a choice everywhere, for a thumb that still moves: `choose` follows when it rests. */
+  readonly show: (change: ReadingSettings) => void;
   /** Gives a book that is opened for the first time a record, so that no choice in another book changes it any more. */
   readonly keepForBook: () => Promise<void>;
   /** Hears of no choice any more. */
@@ -36,6 +38,10 @@ type HearChoice = (change: ReadingSettings, madeIn: string | undefined) => void;
 
 /** Those who use settings now: the pages, the sheet, or both. */
 const inUse = new Set<HearChoice>();
+
+const showEverywhere: HearChoice = (change, madeIn) => {
+  for (const tell of [...inUse]) tell(change, madeIn);
+};
 
 /** Reads the settings of a book. Without a book they are those with which a new one begins. */
 export function openTextSettings(
@@ -81,8 +87,11 @@ export function openTextSettings(
     ready: read(),
     current: () => current,
     subscribe: subscribers.add,
+    show: (change) => {
+      showEverywhere(change, bookId);
+    },
     choose: (change) => {
-      for (const tell of [...inUse]) tell(change, bookId);
+      showEverywhere(change, bookId);
       return keepChoice(storage, bookId, change);
     },
     keepForBook: async () => {

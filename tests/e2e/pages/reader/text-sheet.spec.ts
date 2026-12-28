@@ -161,3 +161,38 @@ test("in the evening a reader who has chosen nothing reads on Graphite", async (
   await page.evaluate(() => (document.documentElement.dataset["look"] = "dusk"));
   await expect.poll(async () => (await lookOf(page)).paper).toBe("rgb(47, 44, 52)");
 });
+
+test("the warm light lies over the pages with no word moved, goes with the thumb, and is there after a restart", async ({
+  page,
+}) => {
+  await openBook(page);
+  const light = page.locator('[data-screen="full.reader"] .reader-warm-light');
+  await expect(light).toHaveCount(0);
+  const before = { look: await lookOf(page), words: await wordsOn(page) };
+  const sheet = await openText(page);
+  const line = sheet.getByRole("slider", { name: "Warm light" });
+  const marks = sheet.getByRole("group", { name: "Warm light" });
+
+  await marks.getByRole("button", { name: "Medium" }).click();
+  await expect(light).toHaveCSS("opacity", "0.5");
+  await expect(light).toHaveCSS("mix-blend-mode", "multiply");
+  await expect(line).toHaveValue("50");
+  await line.press("ArrowRight");
+  await expect(light).toHaveCSS("opacity", "0.51");
+  await expect(marks.locator('[aria-pressed="true"]')).toHaveCount(0);
+  expect({ look: await lookOf(page), words: await wordsOn(page) }).toEqual(before);
+  // Closed before the thumb has rested, and kept all the same.
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await turnForward(page, 1); // a finger goes through the light
+
+  await page.goBack();
+  await expect(readerOf(page)).toHaveCount(0);
+  await page.reload();
+  await shelfOf(page).getByRole("button", { name: "Continue" }).click();
+  await waitForPage(page);
+  await expect(light).toHaveCSS("opacity", "0.51");
+  await openText(page);
+  await marks.getByRole("button", { name: "Off" }).click();
+  await expect(light).toHaveCount(0);
+});

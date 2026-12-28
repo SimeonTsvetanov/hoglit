@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-28",
   news: {
     en: [
-      "The Android app asks the phone for the full speed of its screen, and again each time you come back to it, so that everything moves as smoothly as on the web.",
-      "The door of the cabin opens more slowly, and there is time to look in before you go through it.",
+      "Warm light for the pages of a book: in “Text”, from 0 to 100 %, with the marks weak, medium and strong. It covers pictures, comics and PDF too.",
     ],
     bg: [
-      "Приложението за Android иска от телефона пълната скорост на екрана, и то всеки път, когато се върнеш в него, за да е всичко толкова плавно, колкото и в уеб.",
-      "Вратата на каютата се отваря по-бавно и има време да надникнеш, преди да влезеш.",
+      "Топла светлина за страниците на книгата: в „Текст“, от 0 до 100 %, с отметки слабо, средно и силно. Важи и за картинките, комиксите и PDF.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.60",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "The Android app asks the phone for the full speed of its screen, and again each time you come back to it, so that everything moves as smoothly as on the web.",
+        "The door of the cabin opens more slowly, and there is time to look in before you go through it.",
+      ],
+      bg: [
+        "Приложението за Android иска от телефона пълната скорост на екрана, и то всеки път, когато се върнеш в него, за да е всичко толкова плавно, колкото и в уеб.",
+        "Вратата на каютата се отваря по-бавно и има време да надникнеш, преди да влезеш.",
+      ],
+    },
+  },
   {
     number: "0.59",
     day: "2026-12-28",

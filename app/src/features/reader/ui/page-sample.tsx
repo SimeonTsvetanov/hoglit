@@ -4,16 +4,19 @@ import { paintPage, type ShownColour } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import type { SampleLetters } from "../use-sample-letters.ts";
 import { readerWords } from "../words.ts";
+import { WarmLight } from "./warm-light.tsx";
 import "./page-sample.css";
 
 interface PageSampleProps {
   readonly colour: ShownColour;
   /** How the letters look, when that is chosen here too. */
   readonly letters?: SampleLetters;
+  /** How warm the light over it is, in percent, when that is chosen here too. */
+  readonly warmLight?: number | undefined;
 }
 
 /** Shows everything that has a colour on a page: the text, a link, what is selected, and the quiet line below. */
-export function PageSample({ colour, letters }: PageSampleProps): ReactNode {
+export function PageSample({ colour, letters, warmLight = 0 }: PageSampleProps): ReactNode {
   const say = useWords(readerWords);
   const paint = (page: HTMLElement | null): void => {
     if (page === null) return;
@@ -31,6 +34,7 @@ export function PageSample({ colour, letters }: PageSampleProps): ReactNode {
         {say("sample.text")} <span className="reader-sample-link">{say("sample.link")}</span>
       </p>
       <p className="reader-sample-line">{fillText(say("chapterEnd.other"), { count: "5" })}</p>
+      <WarmLight percent={warmLight} />
     </div>
   );
 }

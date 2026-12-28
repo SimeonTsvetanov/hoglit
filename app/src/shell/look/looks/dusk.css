@@ -79,6 +79,10 @@
     --look-on-paper: #ece5df;
     --look-soft-on-paper: #c4b9be;
     --look-link-on-paper: #ffc08f;
+    /* The light over the pages of a book ("Warm light"): the warmest, which keeps all of the red, two thirds of the green and a
+       third of the blue, and the one that changes nothing. Ours, and the same in every look. */
+    --look-warm-light: #ffad59;
+    --look-plain-light: #ffffff;
     /* What an alert lays over everything beside it. Ours: the ink of this look is light and would brighten it. */
     /* The health of the hedgehog. */
     --look-heart: #ff7d95;
