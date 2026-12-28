@@ -61,6 +61,8 @@ for (const language of APP_LANGUAGES) {
             ...(isForEveryPush(language, window) ? [] : [AT_NIGHT]),
           ];
           test(`${name}, ${look}, ${window.name}`, { tag }, async ({ page }) => {
+            // All that is new in every version stands there, and each check looks at every line of it.
+            if (name === "main.about") test.slow();
             const screen = await openScreen(page, { name, window });
             await expect(page.locator("html")).toHaveAttribute("lang", language);
             await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);

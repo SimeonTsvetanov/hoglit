@@ -114,10 +114,11 @@ export function Screen({
         className={isStep ? "screen-content screen-step" : "screen-content"}
         {...(isToRead && scrollWithKeys(titleId))}
       >
+        {!canClose && head}
         {isStep && (
+          // Drawn above the heading (../step.css). Behind it here, because the heading has the focus, and Tab goes on from there.
           <StepTop id={progressId} progress={progress} at={[progressStart, progressEnd]} />
         )}
-        {!canClose && head}
         {children}
       </div>
     </section>

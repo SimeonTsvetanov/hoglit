@@ -130,6 +130,7 @@
   /* The line above the heading: the way back, the dots, and at its end a small choice, which goes below where it has no
      room beside them. */
   .screen-step-top {
+    order: -1;
     flex: none;
     display: flex;
     flex-wrap: wrap;
