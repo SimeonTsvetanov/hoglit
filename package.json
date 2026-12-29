@@ -41,7 +41,7 @@
     "e2e:android": "playwright test --config tests/e2e/android/playwright.config.ts"
   },
   "dependencies": {
-    "@fontsource-variable/sofia-sans": "5.3.1"
+    "@fontsource-variable/sofia-sans": "6.0.0"
   },
   "devDependencies": {
     "@app/app": "workspace:^",
