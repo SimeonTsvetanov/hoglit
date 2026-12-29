@@ -277,8 +277,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource-variable/merriweather':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource-variable/sofia-sans':
         specifier: 5.3.1
         version: 5.3.1
@@ -516,8 +516,8 @@ packages:
   '@fontsource-variable/lora@5.3.1':
     resolution: {integrity: sha512-kXjw7bJFMe0PThUQpjXZM7L5kX032oawElrlALrzLUSae7nVD3h0UDxDPjJXU/Cq5ZllGt04lrlIuSLdwk+KfQ==}
 
-  '@fontsource-variable/merriweather@5.3.1':
-    resolution: {integrity: sha512-XC98fyLAd0UrK31H0DTDO4pjp6uW0kjcDF45kNsZZeOWXiBB/gZvPmomtdzzEPcUZM++x2tRUWfc/GcWBNC87Q==}
+  '@fontsource-variable/merriweather@6.0.1':
+    resolution: {integrity: sha512-h74z5KWYdnS9zVdXrl8gQFkDejjsyhCYyIc4wXn1RjeaEGpcvPiDjvCMvRwImFacWXwgdC6mzySa1yjmEiVDKA==}
 
   '@fontsource-variable/sofia-sans@5.3.1':
     resolution: {integrity: sha512-qjgEQNQ1HWPF43WRbzQ76zElXdy1wOmQTOE/yVR1Ako+O+NFp0cVZcEW6yUqsrSkrmkYHgniJI/ijTKZw9uQsQ==}
@@ -1732,7 +1732,7 @@ snapshots:
 
   '@fontsource-variable/lora@5.3.1': {}
 
-  '@fontsource-variable/merriweather@5.3.1': {}
+  '@fontsource-variable/merriweather@6.0.1': {}
 
   '@fontsource-variable/sofia-sans@5.3.1': {}
 
