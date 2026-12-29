@@ -20,7 +20,7 @@ export const DELETE_PROFILE_EN: TextPageTexts = {
     {
       heading: "What is deleted",
       paragraphs: [
-        "Everything that the server keeps for you: your reading, your hedgehog, the list of your books if it is on, and the sign-ins of all devices. It happens at once.",
+        "Everything that the server keeps for you: your reading, your hedgehog and the sign-ins of all devices. It happens at once.",
         "The backups of the database are gone within 30 days. Until then we keep only the scrambled number of the profile, so that it does not come back by mistake.",
       ],
     },
@@ -32,9 +32,7 @@ export const DELETE_PROFILE_EN: TextPageTexts = {
     },
     {
       heading: "Only a part of the data",
-      paragraphs: [
-        "You delete your reading history in Settings, Privacy. The list of your books is deleted when you switch it off in the profile. The profile stays.",
-      ],
+      paragraphs: ["You delete your reading history in Settings, Privacy. The profile stays."],
     },
     {
       heading: "If it does not work",

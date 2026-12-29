@@ -16,7 +16,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       "How far you are in the first steps, so that they go on from there, and do not come back once you are through.",
     hint: "Which hints have been shown, so that they do not come back.",
     readingSettings:
-      "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side, whether words are split at the end of a line and whether a book's own style is used, for you and for each book you open.",
+      "How you want the pages of your books to look: colour, size, spacing, margins, how many pages stand side by side, whether words are split at the end of a line, how warm the light over them is and whether a book's own style is used, for you and for each book you open.",
     ownFont:
       "The fonts that you add for your books: the name of each, and which files belong to it, how large they are and which letters they have.",
     ownPageColours: "The two colours of the page that you make yourself.",

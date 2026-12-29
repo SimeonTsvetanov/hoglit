@@ -23,7 +23,7 @@ export const TERMS_EN: TextPageTexts = {
     {
       heading: "Who it is for",
       paragraphs: [
-        "For people from 16. While we are trying it out there are 20 places, only for adults whom we have invited.",
+        "For people from 16. While we are trying it out the places are limited, and only for adults whom we have invited.",
       ],
     },
     {
