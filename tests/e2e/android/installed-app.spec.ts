@@ -311,9 +311,12 @@ test("nothing is lost when the page ends under a book, or when Android empties t
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
-  await pickOnPhone(device, page, sample(PREPARED_BOOK));
+  // A book with a cover of its own, or nobody could see that the cover has come back.
+  await pickOnPhone(device, page, sample("childs-garden"));
+  await expect(shelfOf(page).locator("[data-book] img").first()).toBeVisible();
   await openOnlyBook(page);
-  const { now: left } = await turnToFullPage(page);
+  await turnPage(page);
+  const left = await turnPage(page);
   // The place is written, and the second copy is taken: it waits until the start has been quiet for some seconds.
   await page.waitForTimeout(8000);
 
