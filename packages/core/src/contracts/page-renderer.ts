@@ -104,7 +104,7 @@ export interface PagesOptions<Host> {
   readonly onTap: (across: number) => void;
   /**
    * Says whether a tap there turns no page. Two quick taps in such a place make a page of a fixed size larger, or whole again, so
-   * there a single one is told a moment later.
+   * there a single one is told a moment later. On a picture that fills a page of text, only a tap there opens it: `glass`.
    */
   readonly isMiddle?: ((across: number) => boolean) | undefined;
   /**
@@ -145,7 +145,7 @@ export interface PagesOptions<Host> {
 export interface PictureGlass {
   /** What a screen reader says of it, in the language of the app. */
   readonly label: () => string;
-  /** Hears of a press on it, once the picture is read. That is not told by `onTap` too. */
+  /** Hears of a press on it, or on the picture itself, once the picture is read. That is not told by `onTap` too. */
   readonly onOpen: (picture: TappedPicture) => void;
 }
 

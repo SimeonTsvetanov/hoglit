@@ -9,8 +9,17 @@ type GlassColours = Pick<PageDress, "textColour" | "paperColour">;
 export interface PictureGlasses {
   /** Lays one on each picture that is there and large enough, and takes the others away. To be called after every layout. */
   readonly lay: () => void;
+  /** Opens the picture on which a tap has landed, as its glass does. Returns whether it has a glass, and so was opened. */
+  readonly openAt: OpenPictureAt;
   readonly release: () => void;
 }
+
+/**
+ * Asks for the picture under a tap.
+ *
+ * @param across - Where the tap was, from 0 at the left edge of the window to 1 at the right.
+ */
+export type OpenPictureAt = (target: Element, across: number) => boolean;
 
 /** What they need. */
 export interface GlassParts {
@@ -21,6 +30,8 @@ export interface GlassParts {
   readonly colours: () => GlassColours;
   /** Whether an element stands on the page that is shown. The keyboard and a screen reader find no glass on any other. */
   readonly isSeen: (element: Element) => boolean;
+  /** On a picture that leaves no room for a tap beside it: whether one there may open it. Elsewhere it turns the page. */
+  readonly isMiddle: ((across: number) => boolean) | undefined;
 }
 
 /** Finds them among the elements over the pages. */
@@ -32,6 +43,9 @@ const ROUND = 30;
 
 /** A smaller picture is a sign or an ornament, and the glass would cover it. In CSS pixels, as it stands on the page. */
 const LEAST = { width: 96, height: 72 } as const;
+
+/** Of the height of the page. A picture that takes more, such as a cover, would leave nobody a place to turn the page. */
+const FILLS_PAGE = 0.7;
 
 /** Creates them. None is there before the first `lay`. */
 export function createPictureGlasses(parts: GlassParts): PictureGlasses {
@@ -51,6 +65,7 @@ export function createPictureGlasses(parts: GlassParts): PictureGlasses {
       const button = buttons.get(element) ?? createGlass(parts, element);
       buttons.set(element, button);
       paint(button, colours());
+      (element as HTMLElement | SVGElement).style.cursor = "zoom-in"; // a press on the picture itself opens it too
       button.style.left = `${String(place.right - TARGET)}px`;
       button.style.top = `${String(place.top)}px`;
       button.tabIndex = isOnPage ? 0 : -1;
@@ -60,11 +75,24 @@ export function createPictureGlasses(parts: GlassParts): PictureGlasses {
   };
   return {
     lay,
+    openAt: (target, across) => {
+      const element = target.closest("[data-picture]");
+      const button = element === null ? undefined : buttons.get(element);
+      if (element === null || button === undefined) return false;
+      if (parts.isMiddle?.(across) === false && fillsPage(element)) return false;
+      button.click();
+      return true;
+    },
     release: () => {
       for (const button of buttons.values()) button.remove();
       buttons.clear();
     },
   };
+}
+
+function fillsPage(element: Element): boolean {
+  const page = element.ownerDocument.defaultView?.innerHeight ?? Infinity;
+  return element.getBoundingClientRect().height > page * FILLS_PAGE;
 }
 
 /** The upper right corner of a picture, counted from what holds its frame, which moves with the page. */

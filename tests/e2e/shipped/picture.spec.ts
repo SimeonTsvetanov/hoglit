@@ -84,6 +84,41 @@ test("two fingers make the picture of a book larger", async ({ page }) => {
   await expect(screenOn(page)).toBeVisible();
 });
 
+test("a tap on the picture itself opens it too", async ({ page }) => {
+  const { x, y } = await findGlass(page);
+  await page.mouse.click(x - 150, y + 60);
+  await expect(pictureOn(page)).toBeInViewport({ ratio: 1 });
+});
+
+test("a larger picture is only moved, and never drawn anew when the hand rests", async ({
+  page,
+}) => {
+  await openFirstPicture(page);
+  await waitOutDoubleTap(page);
+  await page.mouse.click(195, 390, { clickCount: 2 });
+  await waitOutDoubleTap(page);
+  const changes = await pictureOn(page).evaluateHandle((sheet) => {
+    const seen: string[] = [];
+    new MutationObserver((records) => {
+      for (const { target, attributeName } of records) {
+        if (target !== sheet) seen.push(`${target.nodeName} ${attributeName ?? "children"}`);
+      }
+      if (sheet.style.willChange !== "transform") seen.push("the sheet is laid down");
+    }).observe(sheet, { attributes: true, childList: true, subtree: true });
+    return seen;
+  });
+  for (const to of [230, 120, 260]) {
+    await page.mouse.move(195, 390);
+    await page.mouse.down();
+    await page.mouse.move(to, 390, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(250); // longer than a hand rests on its way
+  }
+  expect([...new Set(await changes.jsonValue())].filter((one) => one !== "CANVAS style")).toEqual(
+    [],
+  );
+});
+
 const WAYS_BACK: readonly (readonly [name: string, go: (page: Page) => Promise<unknown>])[] = [
   ["the X", (page) => screenOn(page).getByRole("button", { name: "Close" }).click()],
   ["a tap beside the picture", (page) => page.mouse.click(195, 700)],

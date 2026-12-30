@@ -199,14 +199,14 @@ const BOOKS = {
 const FIXED = {
   name: "fixed",
   includeDependenciesRecursively: false,
-  test: /\/engines\/src\/fixed\/(?!(index|module|fixed-renderer|open-picture|hands|follow-fingers|from-middle|taps|zoom)\.ts).*\.ts$/,
+  test: /\/engines\/src\/fixed\/(?!(index|module|fixed-renderer|open-picture|picture-sheet|hands|follow-fingers|from-middle|taps|zoom)\.ts).*\.ts$/,
 };
 
 /** One picture of a book over the window, with the hands that make it larger. They do the same for the pages of a comic. */
 const PICTURE = {
   name: "picture",
   includeDependenciesRecursively: false,
-  test: /\/features\/reader\/picture\/(picture-screen|use-picture)\.tsx?$|\/layers\/ui\/monocle\.tsx$|\/engines\/src\/fixed\/(open-picture|hands|follow-fingers|from-middle|taps|zoom)\.ts$/,
+  test: /\/features\/reader\/picture\/(picture-screen|use-picture)\.tsx?$|\/layers\/ui\/monocle\.tsx$|\/engines\/src\/fixed\/(open-picture|picture-sheet|hands|follow-fingers|from-middle|taps|zoom)\.ts$/,
 };
 
 /** What the player and the voice share. Whoever loads one of them loads this. */

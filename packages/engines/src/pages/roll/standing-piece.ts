@@ -5,6 +5,7 @@ import { createPieceMarks, type PieceMarks } from "../marks-in-piece.ts";
 import type { PieceInBook } from "../near-chapters.ts";
 import { letFontIn } from "../page-fonts.ts";
 import { replaceInks } from "../page-inks.ts";
+import type { OpenPictureAt } from "../picture-glasses.ts";
 import { createPagePictures, type PagePictures } from "../page-pictures.ts";
 import { styleOfPages } from "../page-styles.ts";
 import { chooseTabStop } from "../pass-on-input.ts";
@@ -27,6 +28,8 @@ export interface StandingPiece {
   readonly wear: (room: RollRoom) => void;
   /** Lays it out once more, because something in it has another size now. */
   readonly layAgain: () => void;
+  /** Opens the picture under a tap, when it can be looked at closely. */
+  readonly openPicture: OpenPictureAt;
   /** Draws the pictures around the window, which begins at `from`. */
   readonly drawPictures: (from: number, height: number) => void;
   readonly height: () => number;
@@ -97,6 +100,7 @@ export function standPiece({
     boxOf: (offset) => boxesIn(page.body)(offset),
     firstBelow: (line) => findFirstBelow(text.text, boxesIn(page.body), line),
     bringFont: ({ dress }) => letFontIn(page, dress.font),
+    openPicture: (target, across) => pictures?.openAt(target, across) ?? false,
     drawPictures: (from, height) => {
       window = { from, height };
       pictures?.draw();

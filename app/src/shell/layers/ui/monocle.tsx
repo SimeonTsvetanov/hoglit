@@ -1,7 +1,7 @@
 // The way into a picture: the hedgehog looks at it through its monocle, and the reader goes through the glass. Another module draws
-// the hedgehog. Its styles are in monocle.css.
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { isStill } from "../../look/index.ts";
+// the hedgehog.
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { isStill, shortTime } from "../../look/index.ts";
 import { useRunningModules } from "../../registry/index.ts";
 import { Part } from "./part.tsx";
 
@@ -17,6 +17,17 @@ interface MonocleProps {
 
 /** "waiting": nothing is seen yet. "through": the scene moves what is seen. "open": it stands there. "appearing": the same, without a scene before it. */
 type Stage = "waiting" | "through" | "open" | "appearing";
+
+const FILLS: CSSProperties = { position: "absolute", inset: 0 };
+
+/** Here and not in a style file: those of this module come with the first screen, where nobody looks at a picture. */
+const STYLES: Readonly<Record<Stage, CSSProperties>> = {
+  waiting: { ...FILLS, visibility: "hidden" },
+  // As round as a glass that just holds the whole window. A percent of a circle is one of the diagonal, divided by the root of 2.
+  through: { ...FILLS, zIndex: 1, clipPath: "circle(70.72%)", pointerEvents: "none" },
+  open: FILLS,
+  appearing: FILLS,
+};
 
 /**
  * Shows what stands in it once it is ready. The scene comes before that, unless there is no hedgehog in this build, the reader wants
@@ -46,6 +57,12 @@ export function Monocle({ isReady, children }: MonocleProps): ReactNode {
       clearTimeout(waiting);
     };
   }, [isReady, hasScene]);
+  useEffect(() => {
+    if (stage !== "appearing" || !mayMove) return;
+    seen.current?.animate([{ opacity: 0, transform: "scale(0.94)" }, {}], {
+      ...{ duration: shortTime(), easing: "ease-out" },
+    });
+  }, [stage, mayMove]);
   const given = {
     seen,
     onBegin: () => {
@@ -57,7 +74,7 @@ export function Monocle({ isReady, children }: MonocleProps): ReactNode {
   };
   return (
     <>
-      <div className="monocle-seen" data-stage={stage} ref={seen}>
+      <div className="monocle-seen" data-stage={stage} style={STYLES[stage]} ref={seen}>
         {children}
       </div>
       {isReady &&

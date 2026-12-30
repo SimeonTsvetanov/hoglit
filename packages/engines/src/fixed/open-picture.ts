@@ -2,6 +2,7 @@
 // they do the pages of a comic. Whoever imports it gets nothing of the pages themselves.
 import type { Picture, TurnWay } from "@app/core/contracts";
 import { followHands } from "./hands.ts";
+import { createPictureSheet, type PictureSheet } from "./picture-sheet.ts";
 import type { Movable } from "./stage.ts";
 import { fitInto, type Frame, keepInside, type Size, type View, zoomAt } from "./zoom.ts";
 
@@ -28,8 +29,6 @@ export interface ShownPicture {
 
 /** So many times as large as it is a small picture is shown at first. More than that, and only its dots would be seen. */
 const MOST_AT_FIRST = 3;
-/** Once a picture has rested so long, it is drawn anew in the size in which it is seen. */
-const RESTS_MS = 180;
 /** What one press of a key does: so many times larger, and so many pixels further. */
 const KEY_ZOOM = 1.5;
 const KEY_STEP = 80;
@@ -43,7 +42,7 @@ const KEY_STEP = 80;
 export async function openPicture(options: PictureOptions): Promise<ShownPicture | undefined> {
   const { host, picture, onBeside } = options;
   const address = URL.createObjectURL(new Blob([picture.bytes], { type: picture.mediaType }));
-  const { element, image } = buildElements(options);
+  const image = new Image();
   image.src = address;
   try {
     await image.decode();
@@ -51,13 +50,16 @@ export async function openPicture(options: PictureOptions): Promise<ShownPicture
     URL.revokeObjectURL(address);
     return undefined;
   }
+  const isLines = picture.mediaType.includes("svg");
+  const sheet = createPictureSheet(image, { ...options, isLines });
+  const element = createWindow(sheet.element);
   host.append(element);
-  const stage = createStand(element, image, options.slideMs);
+  const stage = createStand(element, image, sheet, options.slideMs);
   // "The middle" everywhere: there the second of two taps is waited for.
   followHands({ stage, onTap: () => undefined, isMiddle: () => true, hasBeside: () => false });
   // By its place and not by its target: a finger that is held by the whole element taps on that.
   element.addEventListener("click", ({ clientX: x, clientY: y }) => {
-    const { left, right, top, bottom } = image.getBoundingClientRect();
+    const { left, right, top, bottom } = sheet.element.getBoundingClientRect();
     if (x < left || x > right || y < top || y > bottom) onBeside();
   });
   const stopKeys = followKeys(stage);
@@ -67,68 +69,57 @@ export async function openPicture(options: PictureOptions): Promise<ShownPicture
     close: () => {
       watcher.disconnect();
       stopKeys();
-      stage.close();
       element.remove();
       URL.revokeObjectURL(address);
     },
   };
 }
 
-function buildElements({ description, paperColour }: PictureOptions): {
-  readonly element: HTMLElement;
-  readonly image: HTMLImageElement;
-} {
+/** Makes what the hands touch, with the sheet in its middle. */
+function createWindow(sheet: HTMLElement): HTMLElement {
   const element = document.createElement("div");
   Object.assign(element.style, {
     ...{ position: "absolute", inset: "0", overflow: "hidden" },
     ...{ touchAction: "none", userSelect: "none", webkitUserSelect: "none" },
   });
-  const image = document.createElement("img");
-  image.alt = description;
-  image.draggable = false; // or a mouse would take the file along instead of moving the picture
-  Object.assign(image.style, {
-    ...{ position: "absolute", inset: "0", margin: "auto", maxWidth: "none" },
-    ...{ background: paperColour, webkitTouchCallout: "none" },
-  });
-  element.append(image);
-  return { element, image };
+  element.append(sheet);
+  return element;
 }
 
 /** The picture as the hands move it. */
 interface Stand extends Movable {
   /** Fits it into the element, whose size is new, and shows all of it. */
   readonly stand: () => void;
-  readonly close: () => void;
 }
 
 const WHOLE: View = { scale: 1, x: 0, y: 0 };
 
-function createStand(element: HTMLElement, image: HTMLImageElement, slideMs: () => number): Stand {
+function createStand(
+  element: HTMLElement,
+  image: HTMLImageElement,
+  sheet: PictureSheet,
+  slideMs: () => number,
+): Stand {
   let view = WHOLE;
   let frame: Frame = { window: { width: 0, height: 0 }, pages: { width: 0, height: 0 } };
-  let resting: ReturnType<typeof setTimeout> | undefined;
+  const { style } = sheet.element;
   const look: Movable["look"] = (next, isSmooth = false) => {
-    const before = image.style.transform || "none";
+    const before = style.transform || "none";
     view = next;
     const { x, y, scale } = view;
-    image.style.transform = `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})`;
+    style.transform = `translate(${String(x)}px, ${String(y)}px) scale(${String(scale)})`;
+    sheet.seenAt(scale);
     if (isSmooth && slideMs() > 0) {
-      const frames = [{ transform: before }, { transform: image.style.transform }];
-      image.animate(frames, { duration: slideMs(), easing: "ease-out" });
+      const frames = [{ transform: before }, { transform: style.transform }];
+      sheet.element.animate(frames, { duration: slideMs(), easing: "ease-out" });
     }
-    // While it moves the browser only stretches what it has drawn. Afterwards it draws the picture sharp.
-    image.style.willChange = "transform";
-    clearTimeout(resting);
-    resting = setTimeout(() => {
-      image.style.willChange = "";
-    }, RESTS_MS);
   };
   const stand = (): void => {
     const window = roomIn(element.parentElement ?? element);
     const pages = sizeAtFirst(window, image);
+    const isSame = pages.width === frame.pages.width && pages.height === frame.pages.height;
     frame = { window, pages };
-    image.style.width = `${String(pages.width)}px`;
-    image.style.height = `${String(pages.height)}px`;
+    if (!isSame && pages.width > 0) sheet.fit(pages);
     look(WHOLE);
   };
   stand();
@@ -141,9 +132,6 @@ function createStand(element: HTMLElement, image: HTMLImageElement, slideMs: () 
     drag: () => undefined,
     settle: () => undefined,
     sideOf: (way: TurnWay) => (way === "forward" ? 1 : -1),
-    close: () => {
-      clearTimeout(resting);
-    },
   };
 }
 

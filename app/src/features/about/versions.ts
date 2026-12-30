@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "Look closer at the pictures of a book: tap the small glass in the corner of a picture. Your hedgehog puts on its monocle and leads you through it, and two fingers or a double tap make the picture larger.",
+      "A tap anywhere on a picture of a book opens it, not only one on the small glass.",
+      "A picture that you have made larger no longer flickers while you move it.",
     ],
     bg: [
-      "Разгледай картинките в книгата отблизо: докосни лупичката в ъгъла на картинката. Таралежчето си слага монокъла и те води през него, а с два пръста или с двойно докосване картинката става по-голяма.",
+      "Картинката в книгата се отваря с докосване където и да е по нея, а не само по лупичката.",
+      "Увеличената картинка вече не премигва, докато я местиш.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.65",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Look closer at the pictures of a book: tap the small glass in the corner of a picture. Your hedgehog puts on its monocle and leads you through it, and two fingers or a double tap make the picture larger.",
+      ],
+      bg: [
+        "Разгледай картинките в книгата отблизо: докосни лупичката в ъгъла на картинката. Таралежчето си слага монокъла и те води през него, а с два пръста или с двойно докосване картинката става по-голяма.",
+      ],
+    },
+  },
   {
     number: "0.64",
     day: "2026-12-30",

@@ -71,3 +71,32 @@ test("a key reaches only the glasses of the page that is shown", async ({ page }
   while (!(await page.evaluate(() => window.bookPages.turn("forward"))));
   await expect.poll(reached).toEqual(["Look closer"]);
 });
+
+test("a tap on the picture itself opens it, one beside it turns the page, and a small sign has none", async ({
+  page,
+}) => {
+  await showChapter(page, chapterWith(20), dotFiles(3));
+  await expect.poll(async () => (await listGlasses(page)).length).toBe(2);
+  const [first] = await listGlasses(page);
+  const { x, y } = first ?? { x: 0, y: 0 };
+  await page.touchscreen.tap(x - 200, y + 60);
+  const heard = () => page.evaluate(() => window.bookPages.heard);
+  await expect.poll(heard).toEqual(["picture A dot"]);
+  const sign = await page.evaluate(() => window.bookPages.pointOn('img[alt="A sign"]'));
+  await page.touchscreen.tap(sign.x, sign.y);
+  await expect.poll(heard).toHaveLength(2);
+  expect((await heard())[1]).toMatch(/^tap /);
+});
+
+test("on a picture that fills the page a tap at the edge still turns it", async ({ page }) => {
+  const tall = `<div><img src="dot-0.svg" alt="A cover" width="500" height="1050"/></div>`;
+  await showChapter(page, chapterOf(tall), dotFiles(1));
+  await expect.poll(async () => (await listGlasses(page)).length).toBe(1);
+  const heard = () => page.evaluate(() => window.bookPages.heard);
+  await page.touchscreen.tap(350, 500);
+  await expect.poll(heard).toHaveLength(1);
+  expect((await heard())[0]).toMatch(/^tap /);
+  await page.touchscreen.tap(206, 500);
+  await expect.poll(heard).toHaveLength(2);
+  expect((await heard())[1]).toBe("picture A cover");
+});

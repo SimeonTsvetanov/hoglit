@@ -98,13 +98,14 @@ function createBox(): { readonly box: HTMLElement; readonly root: ShadowRoot } {
 /** Hands on what the reader does in a piece. A tap that ends what is selected in another piece means nothing else. */
 function listenTo(
   self: RollPiece,
-  { at, marks }: StandingPiece,
+  { at, marks, openPicture }: StandingPiece,
   { host, onTap, onSelect, onMark, onLink, endOthers }: PieceSurroundings,
 ): ReturnType<typeof passOnInput> {
   return passOnInput({
     host,
     around: self.box,
     findMark: marks.findAt,
+    openPicture: (target, across) => endOthers(self) || openPicture(target, across),
     onTap: (across) => {
       if (!endOthers(self)) onTap(across);
     },

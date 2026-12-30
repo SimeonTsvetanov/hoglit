@@ -107,7 +107,7 @@ interface PieceParts {
 }
 
 function createPieceViewer(
-  { host, publication, dress, glass, onSelect, ...hands }: PagesOptions<HTMLElement>,
+  { host, publication, dress, glass, isMiddle, onSelect, ...hands }: PagesOptions<HTMLElement>,
   { paginator, slide, marks }: PieceParts,
   chapters: NearChapters,
 ): PieceViewer & Pick<OpenPages, "deselect"> {
@@ -120,6 +120,7 @@ function createPieceViewer(
     around: paginator,
     turning: { paginator, slide },
     findMark: marks.findAt,
+    openPicture: (target, across) => pictures.openAt(target, across),
     onSelect: (range) => onSelect?.(range && at && describeSelection(at, range, host)),
   });
   const turner = createPageTurner({
@@ -127,8 +128,7 @@ function createPieceViewer(
     paginator,
     dress,
     onFrame: (loaded) => {
-      frame = loaded;
-      nameFrame(frame, publication.title);
+      frame = nameFrame(loaded, publication.title);
       slide.begin(frame);
       listenIn(frame);
     },
@@ -142,7 +142,9 @@ function createPieceViewer(
       planAround(at, chapters);
     }),
   });
-  const pictures = createPicturesInTurn({ publication, pages: turner, glass, dress: () => worn });
+  const pictures = createPicturesInTurn({
+    ...{ publication, pages: turner, glass, isMiddle, dress: () => worn },
+  });
   return {
     deselect,
     show: async ({ at: next, from }, way) => {
@@ -182,8 +184,9 @@ function planAround({ chapter, piece, pieces }: PieceInBook, chapters: NearChapt
 }
 
 /** A screen reader says it on the way into the frame. */
-function nameFrame(frame: Document, title: string): void {
+function nameFrame(frame: Document, title: string): Document {
   frame.defaultView?.frameElement?.setAttribute("aria-label", title);
+  return frame;
 }
 
 function pieceAt({ chapter, piece, pieces }: PieceInBook): PieceInBook["pieces"][number] {

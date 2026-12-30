@@ -169,6 +169,7 @@ async function open(opening: Opening): Promise<void> {
     onMark: (id: string) => heard.push(`mark ${id}`),
     onLink: ({ name, isNoteMark }: TappedLink) =>
       heard.push(`link ${name}, ${isNoteMark ? "the mark of a note" : "a place"}`),
+    isMiddle: (across: number) => across > 0.25 && across < 0.625,
     glass: {
       label: () => "Look closer",
       onOpen: ({ description }: TappedPicture) => heard.push(`picture ${description}`),

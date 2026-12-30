@@ -10,6 +10,7 @@ import { selectThroughVeil } from "./select-through-veil.ts";
 import type { ToFrame } from "./frame-point.ts";
 import { canHoldWords, type HeldWords, holdWords } from "./held-words.ts";
 import { followSelection, type SelectionFollower } from "./selected-text.ts";
+import type { OpenPictureAt } from "./picture-glasses.ts";
 import { linkOf, noteMarkNear } from "./tapped-link.ts";
 import { isDeaf, layVeil, type Veil } from "./veil.ts";
 
@@ -26,6 +27,8 @@ interface InputPath extends Pick<
   readonly onSelect: (selected: Range | undefined) => void;
   /** Finds the mark at a point of the frame. */
   readonly findMark: (x: number, y: number) => string | undefined;
+  /** Opens the picture under a tap, when it can be looked at closely. */
+  readonly openPicture: OpenPictureAt;
 }
 
 /** The hands of the reader, once somebody listens to them. */
@@ -64,7 +67,10 @@ export function passOnInput(path: InputPath): InputListener {
     const { link, mark } = target && text ? findTouched(text, target, at, path) : {};
     if (link !== undefined) onLink?.(link);
     else if (mark !== undefined) onMark?.(mark, (at.y - top) / height);
-    else onTap(Math.min(1, Math.max(0, (at.x - left) / width)));
+    else {
+      const across = Math.min(1, Math.max(0, (at.x - left) / width));
+      if (target === null || !path.openPicture(target, across)) onTap(across);
+    }
   };
   around.addEventListener("click", ({ clientX: x, clientY: y }) => {
     answerTap(null, { x, y });

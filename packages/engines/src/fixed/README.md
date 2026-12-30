@@ -11,7 +11,7 @@ knows: it draws one after another (`FixedPages` of `core.contracts`).
 - `engineFixed`: the manifest.
 
 `@app/engines/fixed/picture`, which is `open-picture.ts`: `openPicture` shows one picture in an element, whole at first, moved by the same hands
-as a comic, and gives a `ShownPicture`. It needs no renderer and no book.
+as a comic, and gives a `ShownPicture`; `picture-sheet.ts` draws it once, and then it is only moved. It needs no renderer and no book.
 
 To read the code, begin with `open-fixed.ts`: `way.ts` knows which pages come next, `stage.ts` shows and moves them, `hands.ts` and
 `follow-fingers.ts` hear the reader. `spreads.ts` and `zoom.ts` only calculate. All pages below each other, to be scrolled: `roll/open-fixed-roll.ts`.
