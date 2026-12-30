@@ -7,7 +7,7 @@ export { finishLeftImports } from "./finish-left-imports.ts";
 export { importBooks } from "./import-books.ts";
 export type { BookOnItsWay, ImportAnswer, ImportOptions, ImportProgress } from "./import-books.ts";
 export { keepWithFiles } from "./keep-with-files.ts";
-export { mendCovers } from "./mend-covers.ts";
+export { createMendingFiles, type MendingFiles } from "./mend-covers.ts";
 export { shellImport } from "./module.ts";
 export { ARRIVAL, PERSISTENCE_REQUEST } from "./records.ts";
 export type { Arrival, PersistenceRequest } from "./records.ts";

@@ -23,8 +23,6 @@ interface CopiedDeviceOptions {
   readonly memory: Pick<Storage, "getItem" | "setItem" | "removeItem">;
   /** Calls when the app has nothing more urgent to do. */
   readonly whenQuiet: (act: () => void) => void;
-  /** Called after the database was empty and has got its records back. The files beside it are gone all the same. */
-  readonly onBroughtBack: () => void;
 }
 
 /** Stands in the memory only while the second place holds what the database holds. */
@@ -89,7 +87,7 @@ const toCell = ([key, record]: readonly [string, unknown]): CopiedCell =>
   record === undefined ? [key] : [key, JSON.stringify(record)];
 
 /** Fills an empty database from the second place. A new reader has nothing there either. */
-async function bringBack({ device, copy, onBroughtBack }: CopiedDeviceOptions): Promise<void> {
+async function bringBack({ device, copy }: CopiedDeviceOptions): Promise<void> {
   if (!(await device.isEmpty())) return;
   const cells = await readCopy(copy);
   // because only this file writes there, and it writes records
@@ -98,7 +96,6 @@ async function bringBack({ device, copy, onBroughtBack }: CopiedDeviceOptions): 
   );
   if (records.length === 0) return;
   await device.replace("all", (kept) => new Map(kept.size === 0 ? records : []));
-  onBroughtBack();
 }
 
 /** Without an answer there is nothing to bring back, and that must not keep anybody from reading. */

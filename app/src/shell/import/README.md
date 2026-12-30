@@ -12,7 +12,7 @@ changes nothing; what a killed app has left is finished or named at the next sta
 - `tellUnderWay`, for the shelf alone, says it to all; `useUnderWay` hears it (`UnderWay`), as the hedgehog does that brings the book.
 - `useCanImport`: whether any engine that is on opens a book; `useCanOpenTexts`: one that is no recording. `isInstalled`: whether the app has a window of its own.
 - `finishLeftImports`, for `show-app.tsx` alone: clears up at the start; `addNewFromFolder`: hands over what is new in the folder for books (Android). `claimShelf`, `waitForShelf`: keep imports out;
-  `keepWithFiles`: files that come with their records, as out of a backup; `mendCovers`, for `main.android.ts`: reads lost covers from their books again; `removeUnnamed`, only while they are out: frees the space of files that no record names. `checkCover`: whether the shelf can show a picture without harm. `gatherBooks`: which files are one book, a `GatheredBook`.
+  `keepWithFiles`: files that come with their records, as out of a backup; `createMendingFiles`, for `main.android.ts`: `MendingFiles`, which read a lost cover from its book again; `removeUnnamed`, only while they are out: frees the space of files that no record names. `checkCover`: whether the shelf can show a picture without harm. `gatherBooks`: which files are one book, a `GatheredBook`.
 - `ARRIVAL`, `PERSISTENCE_REQUEST`: the kinds, with `Arrival` and `PersistenceRequest`. `shellImport`: the manifest.
 
 ## Hears and sends

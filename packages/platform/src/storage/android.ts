@@ -13,14 +13,10 @@ export type { CopyBridge } from "./phone-copy.ts";
 const QUIET_AFTER_MS = 5000;
 
 /**
- * Creates the storage of the Android app.
- *
- * @param onBroughtBack - Called when the web view had lost the records and they are back. Books and covers that lay in the app are gone.
- *
- * @example
- * startApp({ storage: createAndroidStorage(bridge, () => undefined) });
+ * Creates the storage of the Android app. Only the records come back when the web view was emptied: books and covers that lay in the
+ * app are gone.
  */
-export function createAndroidStorage(bridge: CopyBridge, onBroughtBack: () => void): StorageBody {
+export function createAndroidStorage(bridge: CopyBridge): StorageBody {
   const device = createCopiedDevice({
     device: createIndexedDbDevice(INTERNAL_ID),
     copy: createPhoneCopy(bridge),
@@ -28,7 +24,6 @@ export function createAndroidStorage(bridge: CopyBridge, onBroughtBack: () => vo
     whenQuiet: (act) => {
       setTimeout(act, QUIET_AFTER_MS);
     },
-    onBroughtBack,
   });
   return createStorage(device, STORAGE_STEPS);
 }

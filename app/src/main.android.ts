@@ -28,7 +28,7 @@ import { colourSystemBars } from "./android-bars.ts";
 import { rememberScreens, returnToScreens, type ReturnBridge } from "./android-return.ts";
 import { followStart } from "./android-start.ts";
 import { GOOGLE_APP } from "./server.ts";
-import { mendCovers } from "./shell/import/index.ts";
+import { createMendingFiles } from "./shell/import/index.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
 
@@ -51,11 +51,8 @@ if (bridge) {
   followStart(bridge);
 }
 
-/** The web view was emptied, and the records are back from their second copy. */
-const losses = { hasFiles: false };
-const noteLoss = (): void => {
-  losses.hasFiles = true;
-};
+/** Books and covers. A cover that went with an emptied web view is read from its book again. */
+const mending = createMendingFiles(createLinkedFiles({ copies: createPrivateFolder(), openPlace }));
 
 const app = await startApp({
   files: bridge ? createAndroidFiles(bridge) : createWebFiles(),
@@ -67,8 +64,8 @@ const app = await startApp({
   keys: bridge ? createAndroidKeys(bridge, createWebKeys()) : createWebKeys(),
   media: bridge ? createAndroidMedia(bridge) : createWebMedia(),
   net: createLateNet(async () => (await import("@app/platform/net/web")).createWebNet()),
-  storedFiles: createLinkedFiles({ copies: createPrivateFolder(), openPlace }),
-  storage: bridge ? createAndroidStorage(bridge, noteLoss) : createIndexedDbStorage(),
+  storedFiles: mending.files,
+  storage: bridge ? createAndroidStorage(bridge) : createIndexedDbStorage(),
   voice: createLateVoice(async () =>
     bridge
       ? (await import("@app/platform/voice/android")).createAndroidVoice(bridge)
@@ -76,7 +73,7 @@ const app = await startApp({
   ),
   window: createWebWindow(),
 });
+mending.begin(app.registry.contextOf("shell.import"));
 if (bridge) await returnToScreens(bridge);
 await showApp(app);
 if (bridge) rememberScreens(bridge);
-if (losses.hasFiles) void mendCovers(app.registry.contextOf("shell.import"));

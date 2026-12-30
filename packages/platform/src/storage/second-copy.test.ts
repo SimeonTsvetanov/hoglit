@@ -44,7 +44,6 @@ function start(
   { cells = new Map<string, string>(), words = new Map<string, string>() } = {},
 ) {
   const quiet: (() => void)[] = [];
-  const onBroughtBack = vi.fn<() => void>();
   const device = createCopiedDevice({
     device: { ...createMemoryDevice(cells), isEmpty: () => Promise.resolve(cells.size === 0) },
     copy: phone,
@@ -54,12 +53,11 @@ function start(
       removeItem: (key) => words.delete(key),
     },
     whenQuiet: (act) => quiet.push(act),
-    onBroughtBack,
   });
   const beQuiet = (): void => {
     for (const act of quiet.splice(0)) act();
   };
-  return { storage: createStorage(device, FIRST_STEP), cells, words, onBroughtBack, beQuiet };
+  return { storage: createStorage(device, FIRST_STEP), cells, words, beQuiet };
 }
 
 const warn = vi.fn<(...said: unknown[]) => void>();
@@ -84,7 +82,6 @@ describe("a device with a second copy", () => {
             copy: new Phone(),
             memory: { getItem: () => null, setItem: () => undefined, removeItem: () => undefined },
             whenQuiet: () => undefined,
-            onBroughtBack: () => undefined,
           }),
           steps,
         ),
@@ -106,22 +103,20 @@ describe("a device with a second copy", () => {
     });
   });
 
-  it("brings everything back when the database is empty, and says so", async () => {
+  it("brings everything back when the database is empty", async () => {
     const phone = new Phone();
     phone.cells = new Map([cellOf("a", 7)]);
-    const { storage, cells, onBroughtBack } = start(phone);
+    const { storage, cells } = start(phone);
     expect(await storage.read(PLACE_COUNT, "a")).toMatchObject({ ok: true, value: { count: 7 } });
     expect(cells.size).toBe(1);
-    expect(onBroughtBack).toHaveBeenCalledOnce();
   });
 
   it("never writes over a database that holds something", async () => {
     const phone = new Phone();
     phone.cells = new Map([cellOf("a", 7), cellOf("b", 7)]);
-    const { storage, onBroughtBack } = start(phone, { cells: new Map([cellOf("a", 8)]) });
+    const { storage } = start(phone, { cells: new Map([cellOf("a", 8)]) });
     expect(await storage.read(PLACE_COUNT, "a")).toMatchObject({ value: { count: 8 } });
     expect(await storage.read(PLACE_COUNT, "b")).toEqual({ ok: true, value: undefined });
-    expect(onBroughtBack).not.toHaveBeenCalled();
   });
 
   it("copies all that a reader has from before there was a copy, once", async () => {
