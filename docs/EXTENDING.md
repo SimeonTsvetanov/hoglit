@@ -1884,16 +1884,12 @@ read: [reading-bg.json](../app/src/features/catalogues/lists/reading-bg.json). T
 
 ```diff
 +++ app/src/features/catalogues/lists/reading-de.json
-+[
-+  [2229, "Faust: Der Tragödie erster Teil", "Johann Wolfgang von Goethe", 330, 64]
-+]
++[[2229, "Faust: Der Tragödie erster Teil", "Johann Wolfgang von Goethe", 330, 64]]
 ```
 
 ```diff
 +++ app/src/features/catalogues/lists/listening-de.json
-+[
-+  ["faust1_1111_librivox", "Faust I", "Johann Wolfgang von Goethe", 240, 64]
-+]
++[["faust1_1111_librivox", "Faust I", "Johann Wolfgang von Goethe", 240, 64]]
 ```
 
 ```diff
@@ -1912,8 +1908,8 @@ read: [reading-bg.json](../app/src/features/catalogues/lists/reading-bg.json). T
 
 ```diff
 +++ scripts/free-books/librivox.ts
--const LANGUAGES: Readonly<Record<string, string>> = { English: "en", Bulgarian: "bg" };
-+const LANGUAGES: Readonly<Record<string, string>> = { English: "en", Bulgarian: "bg", German: "de" };
+   Bulgarian: "bg",
++  German: "de",
 ```
 
 **You write** nothing by hand into the lists after that: `pnpm lists:write <folder>` fetches what the libraries have and makes all of

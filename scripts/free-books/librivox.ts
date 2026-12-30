@@ -21,7 +21,10 @@ export interface Recording {
   readonly url_iarchive: string;
 }
 
-const LANGUAGES: Readonly<Record<string, string>> = { English: "en", Bulgarian: "bg" };
+const LANGUAGES: Readonly<Record<string, string>> = {
+  English: "en",
+  Bulgarian: "bg",
+};
 
 /** People whom the list has a second time, in other letters and without their years. */
 const DEATHS: Readonly<Record<string, number>> = { "Йордан Йовков": 1937 };

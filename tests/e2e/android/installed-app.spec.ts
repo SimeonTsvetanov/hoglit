@@ -409,6 +409,7 @@ test("the picture of the hedgehog goes to the window in which the phone offers i
   await expect
     .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
     .toMatch(/Chooser|Resolver/);
+  await expect.poll(() => lookAtPhone(device), { timeout: 20_000 }).toMatch(/image/i);
   await takePicture(device, "21-card-shared");
   await run(device, "input keyevent KEYCODE_BACK");
   await expect(page.locator(".card-picture")).toBeVisible();
@@ -423,7 +424,7 @@ test("a free book and a free recording come from their libraries at one touch @r
   const sheet = page.locator('[data-screen="sheet.free-book"]');
   const take = async (title: string): Promise<void> => {
     // For an English reader the Bulgarian books come last, so they are looked for.
-    await list.getByRole("searchbox").fill(title);
+    await list.getByRole("textbox", { name: "Search" }).fill(title);
     await list
       .getByRole("button", { name: new RegExp(`^${title}`) })
       .first()
