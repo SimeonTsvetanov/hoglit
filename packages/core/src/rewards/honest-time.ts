@@ -1,5 +1,6 @@
 // Which time counts for a reward: reading that shows, and not an app that lies open.
 import type { Session, Stored } from "../contracts/index.ts";
+import { isByHand } from "../sessions/index.ts";
 
 /** From this share of turned pages on, the time that the rest took counts too: a picture, a hard page, a thought. */
 const LEAST_SHARE_TURNED = 0.5;
@@ -14,6 +15,7 @@ const LEAST_SHARE_TURNED = 0.5;
  */
 export function honestSeconds(session: Session): number {
   const { mode, activeSeconds, wordSeconds } = session;
+  if (isByHand(session)) return activeSeconds; // nobody writes down by mistake
   if (mode !== "read" && mode !== "gamebook") return activeSeconds; // what was heard went on by itself
   if (wordSeconds >= activeSeconds * LEAST_SHARE_TURNED) return activeSeconds;
   if (session.words === 0 && hasMoved(session)) return activeSeconds; // a book of pictures has no words to count

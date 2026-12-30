@@ -98,7 +98,7 @@
     }
 
     /* All of it answers a tap. */
-    button {
+    & > button {
       position: absolute;
       inset: 0;
       padding: 0;
@@ -115,6 +115,23 @@
           0 0 0 3px var(--look-ink),
           0 0 0 8px var(--look-ink);
       }
+    }
+  }
+
+  /* Beside the minutes, on the edge of the plate: here more of them can be added. */
+  .room-name:has(.room-add) {
+    padding-inline-end: calc(2.75rem + var(--space-2));
+  }
+  .room-add {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-1);
+    display: grid;
+    place-items: center;
+
+    .icon-button {
+      background: var(--look-main);
+      color: var(--look-on-main);
     }
   }
 

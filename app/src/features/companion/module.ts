@@ -30,6 +30,7 @@ export const featureCompanion = defineModule({
   emits: ["companion.renamed"],
   hears: {
     "session.ended": () => import("./ship/voyage.ts").then((file) => file.hearSession),
+    "session.removed": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
     "book.finished": () => import("./hear-finished.ts").then((file) => file.hearFinished),
     "reward.earned": () => import("./tell-companions.ts").then((file) => file.tellCompanions),
   },
@@ -46,6 +47,7 @@ export const featureCompanion = defineModule({
     "sheet.wardrobe": () =>
       import("./wardrobe/wardrobe-sheet.tsx").then((file) => file.WardrobeSheet),
     "sheet.card": () => import("./card/card-sheet.tsx").then((file) => file.CardSheet),
+    "sheet.by-hand": () => import("./by-hand/by-hand-sheet.tsx").then((file) => file.ByHandSheet),
     "sheet.guests": () => import("./guests/guest-book.tsx").then((file) => file.GuestBook),
     "sheet.finds": () => import("./finds/finds-sheet.tsx").then((file) => file.FindsSheet),
     "alert.bringing": () =>

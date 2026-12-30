@@ -1,7 +1,13 @@
 // The screen of the hedgehog: the hedgehog on the water, how far it has grown, and what the reader has read.
 import { ageOf } from "@app/core/companion";
 import type { ReactNode } from "react";
-import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
+import {
+  FailureNote,
+  openScreen,
+  type PartProps,
+  Screen,
+  type ScreenName,
+} from "../../../shell/layers/index.ts";
 import { Button, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { growthNow } from "../next-step.ts";
@@ -37,38 +43,33 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
       <Water>
         <DayLine today={today} />
         <GrowthNow growth={growth} />
-        <Button
-          onClick={() => {
-            openScreen("companion.room");
-          }}
-        >
-          {say("room.open")}
-        </Button>
+        <Way to="companion.room" label={say("room.open")} />
+        <Way to="sheet.by-hand" label={say("time.add")} />
         <CompanionName context={context} name={name} />
         <ReadingNumbers records={records} />
         <MonthsButton />
-        <Button
-          onClick={() => {
-            openScreen("sheet.wardrobe");
-          }}
-        >
-          {say("numbers.wardrobe")}
-        </Button>
-        <Button
-          onClick={() => {
-            openScreen("companion.finds");
-          }}
-        >
-          {say("numbers.finds")}
-        </Button>
-        <Button
-          onClick={() => {
-            openScreen("sheet.card");
-          }}
-        >
-          {say("numbers.card")}
-        </Button>
+        <Way to="sheet.wardrobe" label={say("numbers.wardrobe")} />
+        <Way to="companion.finds" label={say("numbers.finds")} />
+        <Way to="sheet.card" label={say("numbers.card")} />
       </Water>
     </Screen>
+  );
+}
+
+interface WayProps {
+  readonly to: ScreenName;
+  readonly label: string;
+}
+
+/** A button to another screen or sheet. */
+function Way({ to, label }: WayProps): ReactNode {
+  return (
+    <Button
+      onClick={() => {
+        openScreen(to);
+      }}
+    >
+      {label}
+    </Button>
   );
 }

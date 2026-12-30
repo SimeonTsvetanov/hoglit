@@ -36,6 +36,7 @@ async function openOnlyBook(page: Page): Promise<string> {
 test("a book moves to another device with its place, and opens there at once", async ({
   browser,
 }) => {
+  test.setTimeout(60_000); // because two devices begin anew here: 23 to 28 seconds on a machine of GitHub, where 30 is the usual limit
   const [phone, tablet] = [await browser.newContext(), await browser.newContext()];
   const old = await openApp(phone);
   await passFirstRunByHand(old);

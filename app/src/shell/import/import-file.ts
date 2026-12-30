@@ -4,12 +4,21 @@ import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { GivenFile } from "@app/platform/files";
 import { storedFilesPort } from "@app/platform/storage";
 import { type NotedFile, noteFingerprint, noteRefusal, removeArrivals } from "./arrivals.ts";
+import type { ImportOptions } from "./import-books.ts";
 import type { ShelfAnswer } from "./put-on-shelf.ts";
 import { type BookInFile, readBook } from "./read-book.ts";
 import { shelveBook } from "./shelve-book.ts";
 import type { BookTeller } from "./tell-progress.ts";
 import { removeUnnamed } from "./unnamed-files.ts";
 import { watchReading } from "./watch-reading.ts";
+
+/** What comes with a file. */
+interface OnItsWay {
+  /** Hears what the book is, and how much of it is kept. */
+  readonly teller?: Pick<BookTeller, "known" | "kept"> | undefined;
+  /** What is known better than the file says it. */
+  readonly called?: ImportOptions["called"];
+}
 
 /**
  * Brings one file to the shelf and sends `book.added` when it is a new book. Only for who holds the shelf.
@@ -21,20 +30,16 @@ import { watchReading } from "./watch-reading.ts";
  * 5. The event is sent.
  * 6. The arrival is removed. That of a refused file says so and stays until the reader has the answer; one whose failure
  *    could not be taken back stays as it is, so that the next start can finish the book.
- *
- * @param teller - Hears what the book is, and how much of it is kept.
  */
 export async function importFile(
   context: ModuleContext,
   noted: NotedFile,
-  teller?: Pick<BookTeller, "known" | "kept">,
+  { teller, called }: OnItsWay = {},
 ): Promise<ShelfAnswer> {
   const { file, arrivalId, written } = noted;
-  const read = written.ok ? await readOrRefuse(context, file) : written;
-  if (read.ok) {
-    const { description, cover } = read.value;
-    teller?.known({ title: description.title, cover });
-  }
+  const said = written.ok ? await readOrRefuse(context, file) : written;
+  const read = said.ok ? { ok: true as const, value: rename(said.value, called) } : said;
+  if (read.ok) teller?.known({ title: read.value.description.title, cover: read.value.cover });
   const kept = teller?.kept;
   const watched = kept ? { ...noted, file: watchReading(file, kept) } : noted;
   const shelved: ShelfAnswer = read.ok ? await keepBook(context, watched, read.value) : read;
@@ -45,6 +50,11 @@ export async function importFile(
   if (!shelved.isHalfDone) await noteRefusal(context, noted);
   return { ...shelved, error: await tellSpace(context, file, shelved.error) };
 }
+
+const rename = (book: BookInFile, called: OnItsWay["called"]): BookInFile => ({
+  ...book,
+  description: { ...book.description, ...called },
+});
 
 /** Reads the book. A file on which an engine makes a mistake is refused like a damaged one: the others still have to come. */
 async function readOrRefuse(

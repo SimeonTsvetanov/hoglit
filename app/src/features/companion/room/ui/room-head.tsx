@@ -1,6 +1,7 @@
 // The upper edge of the room: the hedgehog's name with how it is, which lead to all that was read, and the way out.
 import type { ReactNode, Ref } from "react";
 import { CloseButton, openScreen } from "../../../../shell/layers/index.ts";
+import { IconButton } from "../../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import type { Today } from "../../today.ts";
 import { DayBar, useAmount, useMoodWords } from "../../ui/day-bar.tsx";
@@ -37,6 +38,15 @@ export function RoomHead(props: RoomHeadProps): ReactNode {
             openScreen("companion.home");
           }}
         />
+        <span className="room-add">
+          <IconButton
+            icon="add"
+            label={say("time.add")}
+            onClick={() => {
+              openScreen("sheet.by-hand");
+            }}
+          />
+        </span>
       </div>
       {!isHidden && (
         <div className="room-leave">

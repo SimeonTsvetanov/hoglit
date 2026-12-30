@@ -71,6 +71,9 @@ export const EVENTS = {
     /** Seconds, as the session record keeps them: minutes are only rounded after a whole day is summed. */
     activeSeconds: number;
   }>("A reading or listening session closed, with its active minutes"),
+  "session.removed": describeEvent<{ sessionId: string }>(
+    "The reader has taken back time that they had written down by hand",
+  ),
   "chapter.ended": describeEvent<{
     /** The edition it belongs to. Which chapter it was is left out: the hedgehog only reacts (`docs/SPEC.md` S-067). */
     editionId: string;

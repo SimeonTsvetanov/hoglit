@@ -4,6 +4,7 @@
   "book.finished": [{ "bookId": "b1" }],
   "position.changed": [{ "editionId": "e1" }],
   "session.ended": [{ "sessionId": "s1", "editionId": "e1", "activeSeconds": 600 }],
+  "session.removed": [{ "sessionId": "s1" }],
   "chapter.ended": [{ "editionId": "e1" }],
   "note.changed": [
     { "noteId": "n1", "change": "added" },

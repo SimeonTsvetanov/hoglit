@@ -3,7 +3,7 @@ import type { Growth } from "../companion/index.ts";
 import type { Edition, Session, Stored } from "../contracts/index.ts";
 import type { Book } from "../library/index.ts";
 import type { Place } from "../locator/index.ts";
-import type { Fact } from "../sessions/index.ts";
+import { type Fact, isByHand } from "../sessions/index.ts";
 import type { Days } from "./calendar.ts";
 
 /** All that the storage keeps about reading. Whoever asks for a number reads the lists; this module reads nothing itself. */
@@ -58,10 +58,14 @@ function ofBook(records: ReadingRecords, bookId: string): ReadingRecords {
   };
 }
 
-/** Lists the books that a session was in, each once. A session whose edition nobody knows counts for that edition. */
+/**
+ * Lists the books that a session was in, each once. A session whose edition nobody knows counts for that
+ * edition, and time that was written down by hand for none.
+ */
 export function booksReadIn({ sessions, editions }: ReadingRecords): ReadonlySet<string> {
   const bookOf = new Map(editions.map(({ id, bookId }) => [id, bookId]));
-  return new Set(sessions.map(({ editionId }) => bookOf.get(editionId) ?? editionId));
+  const ofBooks = sessions.filter((session) => !isByHand(session));
+  return new Set(ofBooks.map(({ editionId }) => bookOf.get(editionId) ?? editionId));
 }
 
 /**

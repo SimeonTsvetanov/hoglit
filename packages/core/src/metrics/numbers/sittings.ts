@@ -1,12 +1,15 @@
 // How often somebody sat down with a book, and for how long.
 import type { Session, Stored } from "../../contracts/index.ts";
+import { isByHand } from "../../sessions/index.ts";
 import { defineMetric } from "../metric.ts";
 
 /** Less than a minute is a look into a book and no session that anybody remembers. The same minute makes a day count. */
 const LEAST_SECONDS = 60;
 
-/** Returns the seconds of each session. The parts into which midnight has cut one count together. */
-function lengthsOf(sessions: readonly Stored<Session>[]): readonly number[] {
+/** Returns the seconds of each session. The parts into which midnight has cut one count together. What was written down by hand is no
+ * sitting: an evening and a morning may be in it. */
+function lengthsOf(all: readonly Stored<Session>[]): readonly number[] {
+  const sessions = all.filter((session) => !isByHand(session));
   const byId = new Map(sessions.map((session) => [session.id, session]));
   const lengths = new Map<string, number>();
   for (const session of sessions) {

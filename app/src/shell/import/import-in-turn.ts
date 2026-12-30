@@ -26,7 +26,7 @@ const PASSING: ReadonlySet<Failure["code"]> = new Set([
 export async function importInTurn(
   context: ModuleContext,
   files: readonly GivenFile[],
-  { onProgress, onSettled, signal }: ImportOptions,
+  { onProgress, onSettled, signal, called }: ImportOptions,
 ): Promise<readonly ImportAnswer[]> {
   const answers: ImportAnswer[] = [];
   const books = await gatherBooks(context, files);
@@ -46,7 +46,7 @@ export async function importInTurn(
       const teller = tellers[at];
       teller?.begin(name);
       const stoppable = { ...noted, file: stopReading(noted.file, signal) };
-      const shelved = await importFile(context, stoppable, teller);
+      const shelved = await importFile(context, stoppable, { teller, called });
       // The arrival of an added book has gone already, and one that is half done is for the next start to finish.
       if (shelved.ok || shelved.isHalfDone) toRemove.delete(noted.arrivalId);
       // The file that the reader has stopped gets no answer, like those that were not begun: the reader knows what became of it.

@@ -7,7 +7,7 @@ const NO_ERASER = {
   regex: String.raw`^@app/platform/storage$|(^|/)(index|eraser-port)\.ts$`,
   importNames: ["eraserPort"],
   message:
-    "Facts are only added: correct one with a newer fact. Only app/src/shell/recorder/delete-history.ts deletes them, and platform.profile what was deleted on another device.",
+    "Facts are only added: correct one with a newer fact. Only app/src/shell/recorder/delete-history.ts deletes them, remove-by-hand.ts beside it what a reader takes back, and platform.profile what was deleted on another device.",
 };
 /** It asks nobody. The question that says what goes and what stays belongs to the one screen that may call it. */
 const NO_SILENT_DELETION = {
@@ -40,7 +40,7 @@ export const deletionBlocks = ({ ignores }) => [
       "app/src/start-app.ts", // gives the port its body
       // What the reader has deleted on another device goes here too.
       "packages/platform/src/profile/open-profile.ts",
-      "app/src/shell/recorder/{delete-history,index}.ts",
+      "app/src/shell/recorder/{delete-history,remove-by-hand,index}.ts",
       "app/src/features/help/deletion.ts",
     ],
     rules: {

@@ -1,5 +1,6 @@
 // Reading at a certain time of the day, by the clock that the reader had then.
 import type { Session, Stored } from "../contracts/index.ts";
+import { isByHand } from "../sessions/index.ts";
 
 /** From which hour on, and before which. The night goes on after midnight. */
 const HOURS = {
@@ -21,7 +22,7 @@ export function daysAt(sessions: readonly Stored<Session>[], time: TimeOfDay): n
     return from < to ? hour >= from && hour < to : hour >= from || hour < to;
   };
   const chosen = sessions.filter(
-    (session) => session.activeSeconds >= LEAST_SECONDS && isInside(session),
+    (session) => session.activeSeconds >= LEAST_SECONDS && !isByHand(session) && isInside(session),
   );
   return new Set(chosen.map(({ day }) => day)).size;
 }

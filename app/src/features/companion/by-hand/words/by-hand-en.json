@@ -1,0 +1,16 @@
+{
+  "title": "Read somewhere else?",
+  "lead": "A paper book, another reader, an audiobook in the car… {name} grows from all of it.",
+  "amount": "How long",
+  "how": "How",
+  "how.read": "Read",
+  "how.listen": "Listened",
+  "when": "When",
+  "when.today": "Today",
+  "when.yesterday": "Yesterday",
+  "add": "Add {time}",
+  "tooMuch": "No day is that long! One day has room for {time} at most.",
+  "list": "Added so far",
+  "entry": "{how} · {when}",
+  "remove": "Remove {time}"
+}

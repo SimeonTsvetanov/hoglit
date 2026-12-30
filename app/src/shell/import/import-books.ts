@@ -1,5 +1,6 @@
 // The one way in for every book. Every screen that takes files calls this one function.
 import type { Failure, ModuleContext, Picture, Result } from "@app/core/contracts";
+import type { BookDescription } from "@app/core/library";
 import type { GivenFile } from "@app/platform/files";
 import type { importInTurn } from "./import-in-turn.ts";
 import { waitForShelf } from "./shelf-claim.ts";
@@ -45,6 +46,11 @@ export interface ImportOptions {
   readonly onProgress?: (progress: ImportProgress) => void;
   /** Stops the import at once. The file that is under way is let go of, unless every byte of it was read already. */
   readonly signal?: AbortSignal;
+  /**
+   * What the book is called, when somebody knows it better than its file: the recordings of LibriVox write "[Bulgarian]Stihotvorenia"
+   * into theirs. Only for the files of one book.
+   */
+  readonly called?: Partial<BookDescription>;
   /**
    * Hears after each book which files need not be given again: it is on the shelf, or refused for what it is. Files that were
    * refused because there was no space, for example, are not named.

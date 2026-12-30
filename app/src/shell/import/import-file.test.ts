@@ -51,6 +51,13 @@ describe("a new book", () => {
     expect(countClosed()).toBe(1);
   });
 
+  it("is called what somebody knows better than its file", async () => {
+    const { context, look } = startOn(createDevice());
+    await importBooks(context, [SEA], { called: { title: "Морето", language: "bg" } });
+    const { books } = await look();
+    expect(books).toMatchObject([{ title: "Морето", authors: ["Somebody"], language: "bg" }]);
+  });
+
   it("reaches those who hear `book.added` with everything in its place", async () => {
     const { context, look } = startOn(createDevice());
     const seen: unknown[] = [];

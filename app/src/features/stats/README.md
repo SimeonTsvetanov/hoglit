@@ -10,7 +10,7 @@ its twelve months, and the total. Everything is worked out from what was recorde
 with its row in the menu.
 
 ## Hears and sends
-Hears `session.ended` and `book.finished`: whatever is drawn reads anew (`read-anew.ts`, all that is loaded for it). Sends nothing.
+Hears `session.ended`, `session.removed` and `book.finished`: whatever is drawn reads anew (`read-anew.ts`, all that is loaded for it). Sends nothing.
 
 ## Data it owns
 None. It reads all sessions, facts, books, editions and places, and the `earlierGrowth`.

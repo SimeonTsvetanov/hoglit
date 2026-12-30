@@ -26,7 +26,7 @@ export const shellRecorder = defineModule({
     "shell.import",
   ],
   switchedOff: "never",
-  emits: ["session.ended"],
+  emits: ["session.ended", "session.removed"],
   hears,
   words: recorderWords,
 });

@@ -9,7 +9,7 @@ device, see what we hold, sign out, delete. Books stay on the device where they 
 the reader back, the alert before the deletion, a row in the menu and a section in Settings that lead there, a note on the shelf, and the button on the first screen of the first run.
 
 ## Hears and sends
-Hears `session.ended`, `book.removed`, `reward.earned`, `history.deleted` and `companion.renamed`: a moment later both sides are made the same. What
+Hears `session.ended`, `session.removed`, `book.removed`, `reward.earned`, `history.deleted` and `companion.renamed`: a moment later both sides are made the same. What
 sends no event, such as a thing in the room, goes along the next time. It sends nothing.
 
 ## Data it owns

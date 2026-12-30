@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "A picture to share: your hedgehog in its boat before its ship, with its name and its level. It is on the page of the hedgehog, and it shows nothing of what you read.",
+      "Read on paper or somewhere else? Tap the plus in the cabin and add the time. Your hedgehog grows from it too.",
+      "Free audiobooks have their proper title and author.",
     ],
     bg: [
-      "Картинка за споделяне: твоят таралеж в лодката пред кораба си, с името и нивото. Намираш я на страницата на таралежа, а на нея няма нищо от това, което четеш.",
+      "Чете на хартия или другаде? Докосни плюса в каютата и добави времето. Таралежът расте и от него.",
+      "Безплатните аудиокниги вече са с точното си заглавие и автор.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.71",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "A picture to share: your hedgehog in its boat before its ship, with its name and its level. It is on the page of the hedgehog, and it shows nothing of what you read.",
+      ],
+      bg: [
+        "Картинка за споделяне: твоят таралеж в лодката пред кораба си, с името и нивото. Намираш я на страницата на таралежа, а на нея няма нищо от това, което четеш.",
+      ],
+    },
+  },
   {
     number: "0.70",
     day: "2026-12-30",

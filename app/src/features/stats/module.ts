@@ -28,6 +28,7 @@ export const featureStats = defineModule({
   emits: [],
   hears: {
     "session.ended": () => import("./read-anew.ts").then((file) => file.readAnew),
+    "session.removed": () => import("./read-anew.ts").then((file) => file.readAnew),
     "book.finished": () => import("./read-anew.ts").then((file) => file.readAnew),
   },
   slots: {

@@ -8,6 +8,7 @@ export {
   withKnownBooks,
 } from "./book-numbers.ts";
 export type { BookNumber, NameOfBook } from "./book-numbers.ts";
+export { BY_HAND, isByHand } from "./by-hand.ts";
 export { endsChapter, hasChapters } from "./chapters.ts";
 export { findEntryAt, measureEntries } from "./entries.ts";
 export { continueSession, endSession } from "./continue-session.ts";
@@ -26,3 +27,5 @@ export { countWordsBetween, lengthsOf, measureBook } from "./text-length.ts";
 export type { TextLength } from "./text-length.ts";
 export { measureLeft, secondsToRead } from "./time-left.ts";
 export type { TextLeft } from "./time-left.ts";
+export { HAND_MINUTES, writeByHand } from "./write-by-hand.ts";
+export type { HandTime } from "./write-by-hand.ts";

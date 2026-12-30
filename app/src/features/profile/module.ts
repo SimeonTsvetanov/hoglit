@@ -26,6 +26,7 @@ export const featureProfile = defineModule({
   emits: [],
   hears: {
     "session.ended": () => import("./when-to-catch-up.ts").then((file) => file.catchUpSoon),
+    "session.removed": () => import("./when-to-catch-up.ts").then((file) => file.catchUpSoon),
     "book.removed": () => import("./when-to-catch-up.ts").then((file) => file.catchUpSoon),
     "reward.earned": () => import("./when-to-catch-up.ts").then((file) => file.catchUpSoon),
     "history.deleted": () => import("./when-to-catch-up.ts").then((file) => file.catchUpSoon),

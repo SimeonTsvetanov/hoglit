@@ -8,10 +8,10 @@ name (`ui/first-hello.tsx`). All of it is worked out from what was recorded.
 
 ## Its door
 `app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room`, `main.tour` (the finished ship to look at: `tour/`, with a storage that forgets), `companion.finds`,
-`sheet.finds`, `sheet.guests`, `sheet.wardrobe`, `sheet.card` (`card/`: the picture for sharing, `draw-card.ts` puts it together), `main.growth` and `alert.bringing`; for others `shelf.companion`, `shelf.bringing`, `menu.companion`, `stats.companion`, `first-run.name`, `first-run.picture`, `app.work`, `app.monocle` and `app.widget` (`widget/`: the widget of an Android phone, for today and the days ahead).
+`sheet.finds`, `sheet.guests`, `sheet.wardrobe`, `sheet.by-hand` (`by-hand/`: time with a book of paper), `sheet.card` (`card/`: the picture for sharing, `draw-card.ts` puts it together), `main.growth` and `alert.bringing`; for others `shelf.companion`, `shelf.bringing`, `menu.companion`, `stats.companion`, `first-run.name`, `first-run.picture`, `app.work`, `app.monocle` and `app.widget` (`widget/`: the widget of an Android phone, for today and the days ahead).
 
 ## Hears and sends
-Hears `session.ended`, `book.finished` and `reward.earned`: whatever is drawn reads anew, and `book.finished` also for the moment in which the book is put back. Sends `companion.renamed` when a name was kept, also the first one, and not when it is the same as before.
+Hears `session.ended`, `session.removed`, `book.finished` and `reward.earned`: whatever is drawn reads anew, and `book.finished` also for the moment in which the book is put back. Sends `companion.renamed` when a name was kept, also the first one, and not when it is the same as before.
 
 ## Data it owns
 None: `companionName`, `dailyGoal`, `roomThing`, `openedFinds`, `outfit`, `voyage` and `cabinColours` are kinds of `core.companion`, and this module writes them. It reads all sessions, facts, books,

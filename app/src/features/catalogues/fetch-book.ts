@@ -50,6 +50,8 @@ export async function fetchBook(
   }
   const [answer] = await importBooks(context.contextOf("shell.import"), files.value, {
     signal,
+    // The files of a recording are named for whoever keeps them, in a mixture of languages; a book to read names itself well.
+    ...(book.medium === "audio" && { called: nameOf(book) }),
     onProgress: ({ part }) => {
       onPart(WAY + part * (1 - WAY));
     },
@@ -58,6 +60,13 @@ export async function fetchBook(
   if (answer.outcome === "refused") return { ok: false, error: answer.error };
   return { ok: true, value: { bookId: answer.bookId, isNew: answer.outcome === "added" } };
 }
+
+/** Nobody is named as the author of some old tales. */
+const nameOf = ({ title, author, language }: FreeBook) => ({
+  title,
+  authors: author === "" ? [] : [author],
+  language,
+});
 
 /** One after the other: the libraries ask that nobody takes several at once. */
 async function bringAll(
