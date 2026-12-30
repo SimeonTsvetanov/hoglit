@@ -14,12 +14,13 @@ const MP3: SoundType = { format: "mp3", mediaType: "audio/mpeg" };
 
 /**
  * A picture (AVIF, HEIC) and a locked Audible file begin with `ftyp` too, so only the names that hold sound are listed. A film
- * is among them: a talk or a concert can be listened to.
+ * is among them: a talk or a concert can be listened to. A name of three letters ends with a space, but the program that makes
+ * the recordings of LibriVox writes a zero.
  */
 const KINDS: readonly (readonly [RegExp, SoundType])[] = [
-  [/^.{4}ftypM4B /s, { format: "m4b", mediaType: "audio/mp4" }],
+  [/^.{4}ftypM4B[ \0]/s, { format: "m4b", mediaType: "audio/mp4" }],
   [
-    /^.{4}ftyp(?:M4[AP] |mp4[12]|isom|iso[2-9]|F4A |MSNV|dash)/s,
+    /^.{4}ftyp(?:M4[AP][ \0]|mp4[12]|isom|iso[2-9]|F4A |MSNV|dash)/s,
     { format: "m4a", mediaType: "audio/mp4" },
   ],
   // With tags, whose version is a small number and no letter, or at once with the sound.

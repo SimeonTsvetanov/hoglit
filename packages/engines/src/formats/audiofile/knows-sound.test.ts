@@ -14,6 +14,7 @@ describe("a sound", () => {
     ["mp3", "\xff\xfb\x90"],
     ["m4b", "\0\0\0\x1cftypM4B "],
     ["m4a", "\0\0\0\x1cftypisom"],
+    ["m4a", "\0\0\0\x18ftypM4A\0\0\0\0\0"], // as the recordings of LibriVox begin
     ["opus", "OggS\0\x02......................OpusHead"],
     ["ogg", "OggS\0\x02......................\x01vorbis"],
     ["flac", "fLaC\0"],

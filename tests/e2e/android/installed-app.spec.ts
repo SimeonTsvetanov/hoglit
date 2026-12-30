@@ -416,50 +416,8 @@ test("the picture of the hedgehog goes to the window in which the phone offers i
   await device.close();
 });
 
-/** Says how the recordings of the library begin: the app has refused one. */
-async function tellBeginnings(): Promise<void> {
-  const ids = [
-    "stihotvorenia_eu_0810_librivox",
-    "reaper_0806_librivox",
-    "staroplaninski_legendi_eu_0812_librivox-1",
-    "epopeyanazabravenite_1608_librivox",
-    "alice_in_wonderland_librivox",
-    "tom_sawyer_librivox",
-    "adventures_holmes",
-    "moby_dick_librivox",
-  ];
-  for (const id of ids) {
-    try {
-      const about = await fetch(`https://archive.org/metadata/${id}/files`);
-      const { result } = (await about.json()) as { result: { name: string; format: string }[] };
-      const sounds = result.filter(({ name }) => name.endsWith(".m4b"));
-      const name = (sounds[0] ?? result.find(({ format }) => format === "64Kbps MP3"))?.name ?? "";
-      const address = `https://archive.org/download/${id}/${encodeURIComponent(name)}`;
-      const part = await fetch(address, { headers: { Range: "bytes=0-95" } });
-      const reader = part.body?.getReader();
-      const { value = new Uint8Array() } = (await reader?.read()) ?? {};
-      await reader?.cancel();
-      const [hex, text] = (["hex", "latin1"] as const).map((as) =>
-        Buffer.from(value.subarray(0, 96)).toString(as),
-      );
-      console.warn(
-        "begins:",
-        id,
-        sounds.length,
-        name,
-        part.status,
-        part.headers.get("content-type"),
-      );
-      console.warn("begins:", hex, JSON.stringify(text));
-    } catch (cause) {
-      console.warn("begins:", id, String(cause));
-    }
-  }
-}
-
 test("a free book and a free recording come from their libraries at one touch @real-library", async () => {
   test.setTimeout(480_000); // because the libraries of the real world are slow at times
-  await tellBeginnings();
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
