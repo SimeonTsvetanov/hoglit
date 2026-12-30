@@ -1,7 +1,7 @@
 # engine.pages
 
 ## What it is for
-Shows an opened book of any format in columns, page by page.
+Shows an opened book of any format in columns, page by page, or as one roll that is scrolled down: `roll/`, begin with `open-roll.ts`; `by-flow.ts` goes from one to the other.
 **Margins and two columns:** `page-margins.ts`. **Movement:** `page-slide.ts`, after the turn; `follow-finger.ts`, a swipe. **Which font a text
 has:** `fit-families.ts`, the whole rule. **The language of a page:** `prepare-chapter.ts`; also the browser's own hyphens go by it. **Colours of a book:** `page-inks.ts`; a ground always goes, an ink under 4.5:1 on this paper becomes ours. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
 `near-chapters.ts` has the chapter, `prepare-chapter.ts` cleans it, cuts it into **pieces** and fits its styles; `page-turner.ts` shows a piece,
@@ -17,7 +17,7 @@ begins, or the first letter of the page when that sentence began over 700 charac
 30 ms (94); 50 fast taps: longest pause 32 (86); a new chapter, by turn, jump: 36, 115 (207, 308), with 419 pictures 94, 114 (542, 522).
 
 ## Its door
-`@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine. `@app/engines/pages/renderers`, for another renderer: `readChapterText`, `slideFrom`, `beginSwipe`, `Swipe`, `STILL_A_TAP`.
+`@app/engines/pages`: `enginePages`, the manifest; `pageRenderer`, whose `open` loads the engine. `@app/engines/pages/renderers`, for another renderer: `readChapterText`, `slideFrom`, `beginSwipe`, `Swipe`, `STILL_A_TAP`; for one with a roll: `openByFlow`, `createQueue`, `createRollScroller`, `RollScroller`, `widestOnRoll`.
 
 ## Hears and sends
 Nothing. A tap is told through `onTap`, one on a link into the book through `onLink` (`tapped-link.ts`: also beside the small mark of a note); a swipe through `onSwipe`; a key, to be heard on the window, goes on to our page; what is selected through `onSelect`, and a tap on a mark through `onMark`.

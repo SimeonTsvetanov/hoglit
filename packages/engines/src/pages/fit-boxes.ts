@@ -11,8 +11,10 @@ const RIGID = /^(?:inline-)?table$/;
 /**
  * Creates a function that fits the boxes in a body to its pages. It is to be called after each layout, and first takes back
  * what it did the time before: the window or a picture may have a new size since.
+ *
+ * @param isRoll - Whether the text goes on without an end: then nothing is too high, and no table is divided.
  */
-export function createBoxFitter(): (body: HTMLElement) => void {
+export function createBoxFitter(isRoll = false): (body: HTMLElement) => void {
   let takeBack: (() => void)[] = [];
   return (body) => {
     // From the last to the first, because a later one can have changed what an earlier one had set.
@@ -27,6 +29,7 @@ export function createBoxFitter(): (body: HTMLElement) => void {
     takeBack.push(...boxes.map(applyRemedy));
     // Once more, because the spaces in a formula do not get narrower as fast as its letters.
     if (boxes.length > 0) takeBack.push(...findBoxes(body, view).map(applyRemedy));
+    if (isRoll) return;
     // The height last, because a box that was made smaller is less high too. Again until nothing is found: a table that stands
     // in another one is found once that is opened.
     const open = () => divideTables(body, view);

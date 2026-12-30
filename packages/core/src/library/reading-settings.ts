@@ -32,6 +32,8 @@ interface OfEveryBook {
   readonly pageColour?: string | undefined;
   /** How many pages stand side by side in a large window. Missing: as the window allows. */
   readonly columns?: 1 | 2 | undefined;
+  /** Whether one page follows the other, or the whole book is one roll that is scrolled down. Missing: pages. */
+  readonly flow?: "pages" | "roll" | undefined;
   /** Whether a word may be divided at the end of a line, where the browser knows the language of the book. Missing: no. */
   readonly usesHyphens?: boolean | undefined;
   /** How warm the light over the pages is, in percent of the warmest. Missing: 0, no such light. */
@@ -63,13 +65,21 @@ export const READING_SETTINGS: RecordKind<ReadingSettings> = defineRecord({
     margins: z.optional(lengthField("margins")),
     pageColour: z.optional(filledTextField("pageColour")),
     columns: z.optional(z.literal([1, 2], refusalOf("columns", "1 or 2"))),
+    flow: z.optional(z.literal(["pages", "roll"], refusalOf("flow", '"pages" or "roll"'))),
     usesHyphens: z.optional(z.boolean(refusalOf("usesHyphens", "true or false"))),
     warmLight: z.optional(wholeNumberField("warmLight", { min: 0, max: 100 })),
   } satisfies SchemasOf<ReadingSettings>,
 });
 
 const FOR_ONE_BOOK = ["font", "size", "lineSpacing", "usesPublisherStyle", "fit"] as const;
-const FOR_EVERY_BOOK = ["margins", "pageColour", "columns", "usesHyphens", "warmLight"] as const;
+const FOR_EVERY_BOOK = [
+  "margins",
+  "pageColour",
+  "columns",
+  "flow",
+  "usesHyphens",
+  "warmLight",
+] as const;
 
 /** Takes out of a record or a change the fields with these names, and leaves out those that nobody chose. */
 function pick(

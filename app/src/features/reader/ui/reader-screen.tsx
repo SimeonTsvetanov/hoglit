@@ -59,7 +59,7 @@ interface OneReadingProps {
 /** Shows one attempt to read the book: its page, or why it did not open. */
 function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode {
   const [hasBars, setHasBars] = useState(false);
-  const { view, pageColour, warmLight, box, turn, touch } = useReading(context, {
+  const { view, pageColour, warmLight, isRoll, box, turn, touch } = useReading(context, {
     bookId,
     spread: useSpread(),
     onTouch: (where) => {
@@ -76,7 +76,7 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
     setHasBars(false);
     turn(way);
   });
-  const hint = useTapHint(context, view.state === "open");
+  const hint = useTapHint(context, view.state === "open" && !isRoll);
   const book = useBook(context, bookId);
   const page = useOpenBook(bookId);
   useFollowers(bookId, page !== undefined);

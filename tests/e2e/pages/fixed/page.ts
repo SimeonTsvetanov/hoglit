@@ -13,6 +13,8 @@ interface Opening {
   readonly isPdf?: boolean;
   readonly columns?: 1 | 2;
   readonly fit?: PageDress["fit"];
+  /** Without it the book is laid out in pages. */
+  readonly flow?: PageDress["flow"];
   readonly page?: number;
   /** How long a turn moves. Without it nothing moves. */
   readonly slideMs?: number;
@@ -48,10 +50,15 @@ URL.revokeObjectURL = (address) => {
   giveBack(address);
 };
 
-const dressOf = ({ columns = 1, fit }: Pick<Opening, "columns" | "fit">): PageDress => ({
+const dressOf = ({
+  columns = 1,
+  fit,
+  flow,
+}: Pick<Opening, "columns" | "fit" | "flow">): PageDress => ({
   ...PLAIN_DRESS,
   columns: { count: columns, gap: 0 },
   fit,
+  flow,
 });
 
 /** Reads a comic as the app does: from a `Blob`. */
@@ -81,6 +88,8 @@ async function open(opening: Opening): Promise<string | undefined> {
     slideMs: () => slideMs,
     isMiddle: (across) => across > 0.3 && across < 0.7,
     onTap: (across) => heard.push(`tap ${across.toFixed(1)}`),
+    onScroll: ({ page: shown, isEnd }) =>
+      heard.push(`scrolled to ${String(shown?.number)}${isEnd ? ", the end" : ""}`),
     onSwipe: (way) => {
       heard.push(`swipe ${way}`);
       void turn(way);
@@ -112,13 +121,14 @@ async function turn(way: TurnWay): Promise<string> {
   return `${String(page?.number)} of ${String(page?.count)}${isEnd ? ", the end" : ""}`;
 }
 
-/** Returns the pages that can be seen, from the left to the right. */
+/** Returns the pages that can be seen, from the left to the right, and on a roll from above. */
 function seen(): readonly SeenPage[] {
   const window = host.getBoundingClientRect();
   return [...host.querySelectorAll("img")]
     .map((image) => ({ name: image.alt, ...drawnIn(image, image.getBoundingClientRect()) }))
     .filter(({ left, width }) => left + width > window.left + 1 && left < window.right - 1)
-    .toSorted((one, other) => one.left - other.left);
+    .filter(({ top, height }) => top + height > window.top + 1 && top < window.bottom - 1)
+    .toSorted((one, other) => one.left - other.left || one.top - other.top);
 }
 
 /** Returns where the picture lies in its box, as `object-fit: contain` draws it. */
@@ -148,7 +158,7 @@ const fixedPages = {
     const gone = await openedPages().goTo(beginningOf(page));
     return gone.ok ? undefined : gone.error.code;
   },
-  wear: (dress: Pick<Opening, "columns" | "fit">) => openedPages().wear(dressOf(dress)),
+  wear: (dress: Pick<Opening, "columns" | "fit" | "flow">) => openedPages().wear(dressOf(dress)),
   openedPages,
   setFileGone: (isGone: boolean) => {
     isFileGone = isGone;

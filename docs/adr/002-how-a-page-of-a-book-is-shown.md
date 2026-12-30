@@ -295,6 +295,21 @@ and the next piece is read ahead; the sentence rule is no setting; the strict po
 5; the page begins with the saved sentence (answer 4). The question about Safari that the plan named is answered
 by the veil ("Safari", above).
 
+### The book as one roll (0.62, 2026-12-29)
+
+Whoever chooses "Scroll down" gets the same cleaned pieces of the same chapters, but below each other: each piece stands in a
+locked frame of its own, as high as its text, in one box that the browser itself scrolls. So the three walls hold as they do
+for pages, and a finger moves the text without any code of ours.
+
+- **Pieces come and go outside the window.** What is added or removed above it may not move what is read, so the line at the
+  top is held (`held-line.ts`), also when the letters change.
+- **The place** is chosen as for a page: the beginning of the sentence in which the window begins. It is told when the roll has come to rest, and counts as a
+  turn does.
+- **PDF and comics** have a box for each page from the beginning, so the whole length is known, and only the pages near the
+  window are drawn (`engine.fixed`, `roll/`).
+- **Not taken:** one long document for the whole book. A book with 1.5 million characters would have to be laid out at once,
+  and again after every change of the letters.
+
 ### Not known
 
 - **The tablet was not measured.** The acceptance of W1-02 asked for it. On 2026-12-23, after the runs on the phone,

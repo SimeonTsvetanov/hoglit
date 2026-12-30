@@ -9,23 +9,21 @@ import type {
   TurnWay,
 } from "@app/core/contracts";
 import { findOpening, type Opening, writePlace } from "./book-places.ts";
-import {
-  findPieceBeside,
-  isLastPiece,
-  type NearChapters,
-  type PieceInBook,
-} from "./near-chapters.ts";
+import { findPieceBeside, type NearChapters, type PieceInBook } from "./near-chapters.ts";
 
 /** Shows one piece at a time, with all that belongs to it. */
 export interface PieceViewer {
   /** `way`: a turn has led there, and not a jump. */
   readonly show: (opening: Opening, way?: TurnWay) => Promise<void>;
-  /** Turns inside the piece. Returns false when it ends there. */
-  readonly turn: (way: TurnWay) => Promise<boolean>;
+  /** Turns inside the piece. Gives false when it ends there. */
+  readonly turn: (way: TurnWay) => Promise<Result<boolean>>;
   readonly wear: (dress: PageDress) => Promise<void>;
-  /** Tells where the reader is, or nothing once it is closed. `letter` is his place in the text of the piece. */
+  /**
+   * Tells where the reader is, or nothing once it is closed. `letter` is his place in the text of the piece, and `isEnd` says that the
+   * end of the book is seen.
+   */
   readonly where: () =>
-    { readonly at: PieceInBook; readonly letter: number; readonly isLastPage: boolean } | undefined;
+    { readonly at: PieceInBook; readonly letter: number; readonly isEnd: boolean } | undefined;
   readonly close: () => void;
 }
 
@@ -41,10 +39,12 @@ export function createMoves(
   chapters: NearChapters,
   first: Opening,
 ): Pick<OpenPages, "shown" | "turn" | "goTo" | "wear"> {
-  const { shown, bring } = createTeller(viewer, chapters, first);
+  const { shown, bring } = createTeller(viewer, first);
   const turnOnce = async (way: TurnWay): Promise<Result<unknown>> => {
     const now = viewer.where();
-    if (now === undefined || (await viewer.turn(way))) return DONE;
+    if (now === undefined) return DONE;
+    const turned = await viewer.turn(way);
+    if (!turned.ok || turned.value) return turned;
     const beside = await findPieceBeside(now.at, way, chapters);
     if (!beside.ok) return beside;
     const isOpen = viewer.where() !== undefined;
@@ -88,7 +88,6 @@ export function createMoves(
 /** Tells where the reader is, also while another piece is brought into the pages. */
 function createTeller(
   viewer: PieceViewer,
-  chapters: NearChapters,
   { at: firstPiece, from }: Opening,
 ): Pick<OpenPages, "shown"> & { readonly bring: PieceViewer["show"] } {
   /** What stood on the pages when somebody last asked: the answer once they are closed, and while a piece is on its way. */
@@ -101,8 +100,7 @@ function createTeller(
   const shown = (): PagesShown => {
     const now = isArriving ? undefined : viewer.where();
     if (now !== undefined) {
-      const isEnd = now.isLastPage && isLastPiece(now.at, chapters);
-      last = { place: writePlace(now.at, now.letter), isEnd };
+      last = { place: writePlace(now.at, now.letter), isEnd: now.isEnd };
     }
     return last;
   };

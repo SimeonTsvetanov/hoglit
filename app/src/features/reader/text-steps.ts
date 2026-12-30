@@ -52,6 +52,8 @@ export const USUAL = {
   usesPublisherStyle: true,
   // Whole words: a divided one is read with more effort, and who wants straighter lines switches it on (DECISIONS, 2026-12-28).
   usesHyphens: false,
+  // As in a book of paper. Who would rather scroll says so (DECISIONS, 2026-12-29).
+  flow: "pages",
   warmLight: 0,
 } as const satisfies Partial<PageDress> & Pick<ReadingSettings, "warmLight">;
 

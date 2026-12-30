@@ -15,6 +15,12 @@ export const PAGE_WIDTH = "--page-width";
 /** The room of one page for lines one below the other, set there too: its height, or its width in a text from top to bottom. */
 export const PAGE_LENGTH = "--page-length";
 
+/**
+ * How high the window is, set only on a roll (roll/roll-piece.ts): there the frame is as high as all its text, and a book that asks
+ * for the height of the window means another one.
+ */
+export const WINDOW_HEIGHT = "--window-height";
+
 /** The element with which a page begins. Where a second one follows, a whole column stays empty. */
 export const PAGE_BREAK = "page-break";
 /** The attribute of a block with which a page begins. */
@@ -23,7 +29,8 @@ export const BEGINS_PAGE = "data-begins-page";
 /** As wide as there is room, less the margins of the box itself. No calculation may hold it, so `min()` takes `100%`. */
 const WIDEST = "var(--widest)";
 /** The most that a picture has of the height of a page. The copied engine sets it before each layout (`height-of-a-picture`). */
-const PICTURE_HEIGHT = "var(--picture-height)";
+export const PICTURE_HEIGHT_NAME = "--picture-height";
+const PICTURE_HEIGHT = `var(${PICTURE_HEIGHT_NAME})`;
 
 /**
  * How a break of ours looks to the browser. Its lengths are those of one page: `vh` is the height of the frame, however many
@@ -49,6 +56,10 @@ const BREAKS = `${PAGE_BREAK} {
   @supports not (break-before: column) {
     ${PAGE_BREAK}:not(${PAGE_BREAK} + ${PAGE_BREAK}), [${BEGINS_PAGE}] { margin-block-start: var(${PAGE_LENGTH}) !important; }
   }`;
+
+/** A break on a roll: some space, where a book in pages would begin a new one. */
+const BREAKS_ON_ROLL = `${PAGE_BREAK} { display: block !important; height: 3em !important; margin: 0 !important; }
+  ${PAGE_BREAK} + ${PAGE_BREAK} { height: 0 !important; }`;
 
 /** Ours that yield to the book, and ours that do not. */
 const OUR_STYLES: readonly [before: string, after: string] = [
@@ -86,8 +97,7 @@ const OUR_STYLES: readonly [before: string, after: string] = [
   pre { height: auto !important; white-space: pre-wrap !important; }
   pre, td, th { overflow-wrap: anywhere !important; }
   thead, tbody, tfoot { height: auto !important; min-height: 0 !important; }
-  ${OPENED_TABLE}
-  ${BREAKS}`,
+  ${OPENED_TABLE}`,
 ];
 
 /**
@@ -98,7 +108,7 @@ const OUR_STYLES: readonly [before: string, after: string] = [
  * the styles of the book are used is decided where a piece is put into its frame (prepare-chapter.ts).
  */
 export function styleOfPages(dress: PageDress): readonly [before: string, after: string] {
-  const { font, size, lineSpacing } = dress;
+  const { font, size, lineSpacing, flow } = dress;
   const [before, after] = OUR_STYLES;
   const [inks, papers] = styleOfInks(dress);
   // Escaped, a name with spaces or quotes is still one name, and "serif" is still the font of the device. That one follows
@@ -117,17 +127,23 @@ export function styleOfPages(dress: PageDress): readonly [before: string, after:
     `${letters}\n${inks}\n${before}`,
     // In a layer, because there our `!important` wins over that of the book, however much its rule weighs. The size on the root
     // is the reader's: every size of the book is a share of it (fit-letters.ts).
-    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${whole}${papers}\n${after}\n}\n${styleOfMarks(dress.markColours)}`,
+    `@layer ours {\nhtml { font-size: ${String(size)}px !important; }\n${whole}${papers}\n${after}\n${flow === "roll" ? BREAKS_ON_ROLL : BREAKS}\n}\n${styleOfMarks(dress.markColours)}`,
   ];
 }
 
 const WIDTH = `var(${PAGE_WIDTH})`;
-/** The units that measure the window by its width, and what they mean on a page whose lines run across. */
+const HEIGHT = `var(${WINDOW_HEIGHT}, 100vh)`;
+/**
+ * The units that measure the window, and what they mean on a page whose lines run across. Those of the height first: what stands for
+ * the others holds one of them.
+ */
 const UNITS = {
+  vh: HEIGHT,
+  vb: HEIGHT,
   vw: WIDTH,
   vi: WIDTH,
-  vmin: `min(${WIDTH}, 100vh)`,
-  vmax: `max(${WIDTH}, 100vh)`,
+  vmin: `min(${WIDTH}, ${HEIGHT})`,
+  vmax: `max(${WIDTH}, ${HEIGHT})`,
 };
 /** Finds the lengths in each unit. Only a number stands before it, so `.w3vw` is no such length. */
 const LENGTHS = Object.entries(UNITS).map(([unit, whole]) => ({

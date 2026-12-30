@@ -7,6 +7,16 @@ import type { PageDress } from "@app/core/contracts";
  */
 const WIDEST = { 1: 960, 2: 640 } as const;
 
+/**
+ * The widest that the text of a roll gets, with its margins. It is one page, however many the reader has chosen: with two it is as narrow
+ * as in a book, because a long line is hard to follow.
+ */
+const WIDEST_ROLL = { 1: 960, 2: 720 } as const;
+
+/** Returns how wide the text of a roll gets, with its margins, in CSS pixels. */
+export const widestOnRoll = ({ columns }: Pick<PageDress, "columns">): number =>
+  WIDEST_ROLL[columns.count];
+
 /** What stays free above and below the text, in CSS pixels. */
 export const ABOVE_AND_BELOW = 24;
 

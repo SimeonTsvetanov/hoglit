@@ -1015,7 +1015,8 @@ Without step 1, pnpm test packages/platform/src/storage/teapot says: No test fil
 **When.** Books are to be shown in another way: as fixed pages, as one long page, or by another engine in the place of ours.
 A renderer gets a `Publication`, whatever the format of the file, and something to fill, as a rule an element. The example
 shows one paragraph at a time as plain text, as on a card. A real one to read:
-[open-pages.ts](../packages/engines/src/pages/open-pages.ts).
+[open-pages.ts](../packages/engines/src/pages/open-pages.ts). One that scrolls and tells it through `onScroll`:
+[open-roll.ts](../packages/engines/src/pages/roll/open-roll.ts).
 
 **Step 1.** It is a module of its own, so it begins as every module does: its line in the module plan and its word in the
 glossary.

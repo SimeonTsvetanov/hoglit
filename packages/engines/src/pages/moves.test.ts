@@ -33,9 +33,9 @@ function createSlowViewer(first: Opening): PieceViewer & { readonly arrive: () =
       await promise;
       letter = 0;
     },
-    turn: () => Promise.resolve(false),
+    turn: () => Promise.resolve({ ok: true, value: false }),
     wear: () => Promise.resolve(),
-    where: () => ({ at, letter, isLastPage: true }),
+    where: () => ({ at, letter, isEnd: at.chapter === CHAPTERS.length - 1 }),
     close: () => undefined,
     arrive: () => {
       resolve(undefined);

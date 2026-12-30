@@ -311,9 +311,11 @@ export default defineConfig({
     keepLater({
       name: "pages",
       files:
-        /^\/assets\/(open-pages|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(open-pages|when-shown|find-place|renderers|roll-scroller|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
+    // A book as one long roll, for whoever has chosen it. Without it the book stands in pages (by-flow.ts).
+    keepLater({ name: "roll", files: /^\/assets\/open-roll-/ }),
     // What shows the pages of a comic or a PDF, whose engines come late too.
     keepLater({ name: "fixed-pages", files: /^\/assets\/(open-fixed|fixed)-/ }),
     // What puts a book on the shelf and unpacks it, and what the shelf says then. The first one can be added without a connection.

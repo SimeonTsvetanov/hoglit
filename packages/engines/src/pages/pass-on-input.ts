@@ -19,8 +19,9 @@ interface InputPath extends Pick<
   "host" | "onTap" | "onSwipe" | "onMark" | "onLink"
 > {
   /** The element around the frame: a tap on the margin beside the text lands on it. */
-  readonly paginator: Paginator;
-  readonly slide: PageSlide;
+  readonly around: HTMLElement;
+  /** What a finger pushes aside. Missing on a roll, which the browser moves by itself. */
+  readonly turning?: { readonly paginator: Paginator; readonly slide: PageSlide };
   /** Hears which letters of the frame are selected, and that none are any more. */
   readonly onSelect: (selected: Range | undefined) => void;
   /** Finds the mark at a point of the frame. */
@@ -33,6 +34,7 @@ interface InputListener {
   readonly listenIn: (frame: Document) => void;
   /** Ends the selection. */
   readonly deselect: () => void;
+  readonly hasSelection: () => boolean;
 }
 
 /** Where a tap was in the window. */
@@ -50,9 +52,9 @@ const ANSWERS_ITSELF = "summary";
 /** How far a pressed mouse may move, in CSS pixels, and still be a tap. The copied engine gives a finger as much. */
 const STILL_A_TAP = 10;
 
-/** Tells the app of each tap, swipe, key and selection, for as long as the paginator is there. */
+/** Tells the app of each tap, swipe, key and selection, for as long as the element around the frame is there. */
 export function passOnInput(path: InputPath): InputListener {
-  const { paginator, host, onTap, onMark, onLink, onSelect } = path;
+  const { around, host, onTap, onMark, onLink, onSelect } = path;
   let selection: SelectionFollower | undefined;
   let text: Document | undefined;
   const answerTap: AnswerTap = (target, at) => {
@@ -64,7 +66,6 @@ export function passOnInput(path: InputPath): InputListener {
     else if (mark !== undefined) onMark?.(mark, (at.y - top) / height);
     else onTap(Math.min(1, Math.max(0, (at.x - left) / width)));
   };
-  const around: HTMLElement = paginator; // because its own type knows only the events of the engine
   around.addEventListener("click", ({ clientX: x, clientY: y }) => {
     answerTap(null, { x, y });
   });
@@ -72,7 +73,7 @@ export function passOnInput(path: InputPath): InputListener {
   const listenIn = (frame: Document): void => {
     text = frame;
     let held: HeldWords | undefined;
-    const following = followSelection(frame, paginator, () => held, onSelect);
+    const following = followSelection(frame, around, () => held, onSelect);
     selection = following;
     const hold = (target: Document | HTMLElement, fromTarget: ToFrame): void => {
       if (!canHoldWords(frame)) return;
@@ -87,19 +88,32 @@ export function passOnInput(path: InputPath): InputListener {
       listenOnVeil(veil, answerTap);
       selectThroughVeil(veil, frame, following.tellMade);
       hold(veil.element, veil.toFrame);
-      followFinger(veil.element, path, following.has);
-      followFocus(paginator, frame);
+      turnByHand(path, [veil.element], following.has);
+      if (path.turning) followFocus(path.turning.paginator, frame);
       return; // because all the rest arrives in our page: a drag meets the veil, and a tap on it leaves the focus here for the keys
     }
     listenInFrame(frame, answerTap);
     halfPress.endIn(frame, answerTap);
     hold(frame, (x, y) => ({ x, y }));
-    followFinger(frame, path, following.has);
-    followFinger(paginator, path, following.has); // on the margins around the text
+    turnByHand(path, [frame, around], following.has); // also on the margins around the text
     passOnKeys(frame, host);
-    passOnDrags(frame, paginator);
+    passOnDrags(frame, around);
   };
-  return { listenIn, deselect: () => selection?.end() };
+  return {
+    listenIn,
+    deselect: () => selection?.end(),
+    hasSelection: () => selection?.has() ?? false,
+  };
+}
+
+/** Lets a finger push the page aside, wherever it touches one of these. */
+function turnByHand(
+  { turning, onSwipe }: Pick<InputPath, "turning" | "onSwipe">,
+  targets: readonly (Document | HTMLElement)[],
+  hasSelection: () => boolean,
+): void {
+  if (turning === undefined) return;
+  for (const target of targets) followFinger(target, { ...turning, onSwipe }, hasSelection);
 }
 
 /**
@@ -208,9 +222,9 @@ function passOnKeys(frame: Document, host: HTMLElement): void {
 }
 
 /** Sends the four events of a drag on, so that a file can be dropped on an open book. The frame would keep them to itself. */
-function passOnDrags(frame: Document, paginator: HTMLElement): void {
+function passOnDrags(frame: Document, around: HTMLElement): void {
   const passOnDrag = (event: DragEvent): void => {
-    passOn(event, new DragEvent(event.type, event), paginator);
+    passOn(event, new DragEvent(event.type, event), around);
   };
   let entered: EventTarget | null = null;
   frame.addEventListener("dragenter", (event) => {

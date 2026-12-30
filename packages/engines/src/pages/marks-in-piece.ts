@@ -101,7 +101,10 @@ export function describeSelection(
   if (from >= to) return undefined;
   const words = countedText(text.slice(from, to)).replace(/\s+/g, " ");
   const { top, height } = selected.getBoundingClientRect();
-  // The frame stands at the top of the pages, so its own heights are those of the page.
-  const down = Math.min(1, Math.max(0, (top + height / 2) / host.clientHeight));
+  // The frame counts from its own top, and on a roll that can lie far above the window.
+  const frame = body.ownerDocument.defaultView?.frameElement?.getBoundingClientRect();
+  const window = host.getBoundingClientRect();
+  const middle = (frame?.top ?? 0) + top + height / 2 - window.top;
+  const down = Math.min(1, Math.max(0, middle / window.height));
   return { words, from: writePlace(at, from), to: writePlace(at, to), down };
 }

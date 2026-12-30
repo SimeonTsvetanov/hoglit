@@ -1,5 +1,6 @@
 // The door of engine.pages, imported as "@app/engines/pages". The app loads it with its first screen, because the manifest
 // stands here, so the copied engine may not come with it: open-pages.ts, which imports it, is reached only by the
 // `import()` in page-renderer.ts.
+export { openByFlow } from "./by-flow.ts";
 export { enginePages } from "./module.ts";
 export { pageRenderer } from "./page-renderer.ts";

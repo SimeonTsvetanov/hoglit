@@ -14,8 +14,16 @@ describe("fitStyle", () => {
       ".w { margin-left: calc(-50 * var(--page-width) / 100); width: calc(100 * var(--page-width) / 100); }",
     ],
     ["p { width: 50vi; }", "p { width: calc(50 * var(--page-width) / 100); }"],
-    ["p { width: 5vmin; }", "p { width: calc(5 * min(var(--page-width), 100vh) / 100); }"],
-    ["p { width: 5vmax; }", "p { width: calc(5 * max(var(--page-width), 100vh) / 100); }"],
+    ["p { height: 5vh; }", "p { height: calc(5 * var(--window-height, 100vh) / 100); }"],
+    ["p { height: 5dvb; }", "p { height: calc(5 * var(--window-height, 100vh) / 100); }"],
+    [
+      "p { width: 5vmin; }",
+      "p { width: calc(5 * min(var(--page-width), var(--window-height, 100vh)) / 100); }",
+    ],
+    [
+      "p { width: 5vmax; }",
+      "p { width: calc(5 * max(var(--page-width), var(--window-height, 100vh)) / 100); }",
+    ],
     ["p { max-width: 120px; margin: 0px; }", "p { max-width: min(120px, 100%); margin: 0px; }"],
     ["max-width: 5em !important;", "max-width: min(5em, 100%) !important;"],
     ["max-inline-size: calc(1em + 2px);", "max-inline-size: min(calc(1em + 2px), 100%);"],
@@ -33,7 +41,6 @@ describe("fitStyle", () => {
   it.each([
     ".w3vw { margin: 0px; }",
     ".a-5vw { margin: 0px; }",
-    "p { height: 5vh; }",
     "@media (max-width: 600px) { p { margin: 0px; } }",
     "@media (max-height: 600px) { p { margin: 0px; } }",
     "page { break-after: avoid; }",

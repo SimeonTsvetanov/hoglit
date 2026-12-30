@@ -28,11 +28,11 @@ export interface Frame {
 const WHOLE: View = { scale: 1, x: 0, y: 0 };
 
 /** Nobody needs a letter larger than that, and a picture has no more to show. */
-const LARGEST = 6;
+export const LARGEST = 6;
 /** So many times larger two taps make a page: a column of a newspaper then fills a phone. */
-const BY_TAPS = 2.5;
+export const BY_TAPS = 2.5;
 /** Of the window, so much a turn goes down on a page: the last line that was read stays in sight. */
-const STEP_DOWN = 0.88;
+export const STEP_DOWN = 0.88;
 
 /** Returns a view that shows no more empty room than it has to: pages that are smaller than the window stand in its middle. */
 export function keepInside({ window, pages }: Frame, { scale, x, y }: View): View {

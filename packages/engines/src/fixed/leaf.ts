@@ -13,6 +13,8 @@ export interface Leaf {
   readonly draw: (room: PageRoom) => Promise<Result<void>>;
   /** Returns how large it is when it stands whole in a room. */
   readonly sizeIn: (room: Size) => Size;
+  /** Returns how large the picture itself is, or nothing while none is there. */
+  readonly picture: () => Size | undefined;
   /** Gives the memory of the picture back. */
   readonly release: () => void;
 }
@@ -89,6 +91,7 @@ export function createLeaf(
       if (wanted > sharpFor) drawing = drawFor(wanted, room);
       return drawing;
     },
+    picture: () => image && sizeOf(image),
     release: () => {
       isReleased = true;
       letGo();

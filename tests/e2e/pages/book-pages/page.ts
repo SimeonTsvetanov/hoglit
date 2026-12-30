@@ -4,6 +4,7 @@ import type {
   Locator,
   OpenPages,
   PageDress,
+  PagesShown,
   Publication,
   SelectedText,
   TappedLink,
@@ -53,6 +54,8 @@ interface Opening {
   readonly columnCount?: PageDress["columns"]["count"];
   /** The size of the letters in pixels. Without it that of a browser, so that `1em` is 16 pixels in every spec. */
   readonly size?: number;
+  /** Without it the book is laid out in pages. */
+  readonly flow?: PageDress["flow"];
 }
 
 const host = document.querySelector("main") ?? document.body;
@@ -145,13 +148,15 @@ function openAsked({ files, chapters, isWithoutPictures = false }: Opening): Pub
 /** Closes what is open and shows a book from a chapter on. Without `walls` it goes through the door of the module, as the app does. */
 async function open(opening: Opening): Promise<void> {
   const { chapter = 0, place = beginningOf(chapter), walls } = opening;
-  const { columnCount = 1, size = 16 } = opening;
+  const { columnCount = 1, size = 16, flow } = opening;
   close();
   const options = {
     host,
     publication: openAsked(opening),
     place,
-    dress: { ...PLAIN_DRESS, size, columns: { count: columnCount, gap: 0 } },
+    dress: { ...PLAIN_DRESS, size, flow, columns: { count: columnCount, gap: 0 } },
+    onScroll: ({ place: { chapter }, isEnd }: PagesShown) =>
+      heard.push(`scrolled to chapter ${String(chapter)}${isEnd ? ", the end" : ""}`),
     onTap: (across: number) => {
       heard.push(`tap ${across.toFixed(2)}`);
       if (isTurnedByTap) void turn("forward");

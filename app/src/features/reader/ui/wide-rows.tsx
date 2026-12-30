@@ -35,14 +35,17 @@ export function WideRows({ context, settings, choose }: WideRowsProps): ReactNod
   };
   return (
     <>
-      <ChoiceRow<ReadingSettings["columns"]>
-        name="wide.columns"
-        choices={COLUMNS}
-        chosen={settings.columns}
-        onChoose={(columns) => {
-          choose({ columns });
-        }}
-      />
+      {/* On a roll nothing stands side by side. */}
+      {settings.flow !== "roll" && (
+        <ChoiceRow<ReadingSettings["columns"]>
+          name="wide.columns"
+          choices={COLUMNS}
+          chosen={settings.columns}
+          onChoose={(columns) => {
+            choose({ columns });
+          }}
+        />
+      )}
       <ChoiceRow
         name="wide.side"
         choices={SIDES}

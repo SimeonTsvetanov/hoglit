@@ -1,7 +1,7 @@
 # engine.fixed
 
 ## What it is for
-Shows books whose pages are pictures and look the same on every screen: comics, and later PDF. A page stands whole in the window or is
+Shows books whose pages are pictures and look the same on every screen: comics and PDF. A page stands whole in the window or is
 as wide as it, two stand side by side in a wide one, and fingers make them larger. What a page looks like the engine of its format
 knows: it draws one after another (`FixedPages` of `core.contracts`).
 
@@ -11,7 +11,7 @@ knows: it draws one after another (`FixedPages` of `core.contracts`).
 - `engineFixed`: the manifest.
 
 To read the code, begin with `open-fixed.ts`: `way.ts` knows which pages come next, `stage.ts` shows and moves them, `hands.ts` and
-`follow-fingers.ts` hear the reader. `spreads.ts` and `zoom.ts` only calculate.
+`follow-fingers.ts` hear the reader. `spreads.ts` and `zoom.ts` only calculate. All pages below each other, to be scrolled: `roll/open-fixed-roll.ts`.
 
 ## Hears and sends
 Nothing.

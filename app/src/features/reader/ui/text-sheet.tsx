@@ -44,6 +44,14 @@ export function TextSheet({ context, sample }: TextSheetProps): ReactNode {
       {inUse && (
         <div className="reader-text">
           {sample?.(inUse.settings)}
+          <ChoiceRow<"pages" | "roll">
+            name="text.flow"
+            choices={FLOWS}
+            chosen={inUse.settings.flow ?? USUAL.flow}
+            onChoose={(flow) => {
+              inUse.choose({ flow });
+            }}
+          />
           <Rows context={context} bookId={bookId} {...inUse} />
           {isWide && <WideRows context={context} {...inUse} />}
           {inUse.failure && <FailureNote failure={inUse.failure} />}
@@ -60,6 +68,11 @@ interface ChoicesProps extends PartProps {
   readonly show: (change: ReadingSettings) => void;
 }
 
+const FLOWS = [
+  { value: "pages", name: "flow.pages" },
+  { value: "roll", name: "flow.roll" },
+] as const;
+
 const FITS = [
   { value: "page", name: "fit.page" },
   { value: "width", name: "fit.width" },
@@ -69,14 +82,17 @@ const FITS = [
 function PageChoices({ context, settings, choose, show }: ChoicesProps): ReactNode {
   return (
     <>
-      <ChoiceRow<"page" | "width">
-        name="text.fit"
-        choices={FITS}
-        chosen={settings.fit ?? "page"}
-        onChoose={(fit) => {
-          choose({ fit });
-        }}
-      />
+      {/* On a roll they are always as wide as the window. */}
+      {settings.flow !== "roll" && (
+        <ChoiceRow<"page" | "width">
+          name="text.fit"
+          choices={FITS}
+          chosen={settings.fit ?? "page"}
+          onChoose={(fit) => {
+            choose({ fit });
+          }}
+        />
+      )}
       <PageColours
         context={context}
         chosen={settings.pageColour}

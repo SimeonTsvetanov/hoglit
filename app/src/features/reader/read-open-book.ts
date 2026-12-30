@@ -18,6 +18,8 @@ import { restWhileAloud } from "./rest-while-aloud.ts";
 /** What a reader can do with an open book. */
 export interface OpenReading {
   readonly turn: (way: TurnWay) => Promise<void>;
+  /** The reader has scrolled, and here the pages rest. What he has passed counts as after a turn: read, when there was time for it. */
+  readonly scrolled: (shown: PagesShown) => Promise<void>;
   /** Goes to a place that the contents or a link name. What lies between was not read. */
   readonly jump: (to: Locator, begin?: PlaceStart) => Promise<void>;
   /** Changes how the pages look. The place stays, so nothing has to be kept. */
@@ -80,6 +82,7 @@ export function readOpenBook(
   };
   return {
     turn: (way) => move(pages.turn(way), session.turned),
+    scrolled: (shown) => move(Promise.resolve({ ok: true, value: shown }), session.turned),
     jump: (to, begin) => move(pages.goTo(to, begin), session.jumped),
     wear: (dress) => {
       session.touch();

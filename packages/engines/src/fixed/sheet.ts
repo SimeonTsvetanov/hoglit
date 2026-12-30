@@ -1,5 +1,6 @@
 // The one or two pages that are seen together.
 import type { FixedPages, Result } from "@app/core/contracts";
+import { pointsIn } from "./points.ts";
 import { createLeaf, type Leaf, type LeafPlace } from "./leaf.ts";
 import type { SpreadPages } from "./spreads.ts";
 import type { Size, View } from "./zoom.ts";
@@ -21,9 +22,6 @@ export interface Sheet {
   readonly look: (view: View) => void;
   readonly release: () => void;
 }
-
-/** More points a page never gets: the browser takes four bytes for each, so this is 64 MB. */
-const MOST_POINTS = 16_000_000;
 
 /** Makes the elements. Two pages touch in the middle of the window, as in a book. */
 export function createSheet({ pages, pageCount, fixedPages }: SheetParts): Sheet {
@@ -70,10 +68,7 @@ const HALVES = [
 ] as const satisfies readonly LeafPlace[];
 
 async function drawAll(leaves: readonly Leaf[], room: Size, scale: number): Promise<Result<void>> {
-  const wanted = scale * devicePixelRatio;
-  const most = Math.sqrt(MOST_POINTS / Math.max(1, room.width * room.height));
-  const by = Math.min(wanted, most);
-  const points = { width: Math.ceil(room.width * by), height: Math.ceil(room.height * by) };
+  const points = pointsIn(room, scale);
   const drawn = await Promise.all(leaves.map((leaf) => leaf.draw(points)));
   return drawn.find(({ ok }) => !ok) ?? { ok: true, value: undefined };
 }

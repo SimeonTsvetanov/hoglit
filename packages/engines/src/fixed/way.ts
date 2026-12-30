@@ -1,15 +1,14 @@
 // The way through a book with fixed pages: which of them are seen, and which come next.
 import type {
-  Locator,
   OpenPages,
   PageDress,
-  PageMark,
   PagesOptions,
   PagesShown,
   Result,
   TurnWay,
 } from "@app/core/contracts";
-import { writeLocator } from "@app/core/locator";
+import { createQueue } from "@app/engines/pages/renderers";
+import { createPageMarks, placeOf } from "./page-places.ts";
 import { findSpread, laySpreads } from "./spreads.ts";
 import type { Stage } from "./stage.ts";
 import { stepOnPage } from "./zoom.ts";
@@ -87,30 +86,6 @@ export function createWay(options: PagesOptions<HTMLElement>, stage: Stage): Way
   };
 }
 
-/** Knows which marks lie on the pages that are seen. In a picture nothing is drawn behind letters, but a page can have a bookmark. */
-function createPageMarks(listSeen: () => readonly number[]): Pick<OpenPages, "mark" | "seenMarks"> {
-  let marks: readonly PageMark[] = [];
-  return {
-    mark: (next) => {
-      marks = next;
-    },
-    seenMarks: () => {
-      const seen = listSeen();
-      return marks.filter(({ from }) => seen.includes(from.chapter)).map(({ id }) => id);
-    },
-  };
-}
-
-/** Does one thing after another, so that two turns that are asked for at once both count. */
-function createQueue(): <Answer>(work: () => Promise<Answer>) => Promise<Answer> {
-  let last: Promise<unknown> = Promise.resolve();
-  return (work) => {
-    const answer = last.then(work);
-    last = answer.catch(() => undefined); // it is told to who asked for it
-    return answer;
-  };
-}
-
 /** Numbers the pages that are seen as a reader counts them, from 1. */
 const numberPages = ([first = 0, last = first]: readonly number[] = []) => ({
   number: first + 1,
@@ -120,8 +95,3 @@ const numberPages = ([first = 0, last = first]: readonly number[] = []) => ({
 /** Two sizes are the same when they are the same word. */
 const sizeOf = ({ element }: Stage): string =>
   `${String(element.clientWidth)} ${String(element.clientHeight)}`;
-
-/** The place of a page is its beginning. One behind the end, from a file that has changed, is the last. */
-function placeOf(page: number, pageCount: number): Locator {
-  return writeLocator("", { chapter: Math.min(page, pageCount - 1), offset: 0 });
-}

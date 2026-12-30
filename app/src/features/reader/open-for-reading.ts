@@ -14,7 +14,6 @@ import { PLACE, type Place } from "@app/core/locator";
 import { fixedRenderer } from "@app/engines/fixed";
 import { pageRenderer } from "@app/engines/pages";
 import { storagePort, storedFilesPort } from "@app/platform/storage";
-import { chooseTurn } from "./choose-turn.ts";
 import { markUnshown } from "./mark-unshown.ts";
 
 /** What stands on this device of a book: enough to open it where the reader was. */
@@ -37,7 +36,16 @@ export interface OpenedBook extends Pick<KeptBook, "edition"> {
 /** Where the pages go and how they look. */
 type OpeningOptions = Pick<
   PagesOptions<HTMLElement>,
-  "host" | "dress" | "onTap" | "onSwipe" | "onSelect" | "onMark" | "onLink" | "slideMs"
+  | "host"
+  | "dress"
+  | "onTap"
+  | "isMiddle"
+  | "onSwipe"
+  | "onScroll"
+  | "onSelect"
+  | "onMark"
+  | "onLink"
+  | "slideMs"
 >;
 
 /**
@@ -107,7 +115,6 @@ async function showPages(
   try {
     shown = await renderer.open({
       ...options,
-      isMiddle: (across) => chooseTurn(across) === undefined,
       publication,
       place: place?.locator,
     });

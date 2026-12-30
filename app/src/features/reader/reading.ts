@@ -44,7 +44,7 @@ export interface ReadingOptions extends Pick<
   readonly onView: (view: ReadingView) => void;
   /** Hears which page is open: the first one, each that a turn or a jump leads to, and the same one in another dress. */
   readonly onShown?: ((shown: PagesShown, edition: Stored<Edition>) => void) | undefined;
-  /** Hears of each tap that counts: whether it turns the page or lies in the middle. A swipe is one at the edge. */
+  /** Hears of each tap that counts: whether it turns the page or lies in the middle. A swipe and a scroll are one at the edge. */
   readonly onTouch?: ((where: "edge" | "middle") => void) | undefined;
 }
 
@@ -87,7 +87,7 @@ export function startReading(
   const { show, showOpen } = tellViews(onView, () => isClosed);
   const others = createWaysToPages(showOpen);
   const follow = (move: Promise<void> | undefined): Promise<void> => followMove(move, show);
-  const finger = hearFinger(() => book, follow, onTouch);
+  const finger = hearFinger({ current: () => book, dress: () => worn, follow, onTouch });
 
   async function open(): Promise<void> {
     const looks = { host, dress, slideMs: shortTime, ...onPages };
@@ -152,18 +152,23 @@ function tellViews(onView: ReadingOptions["onView"], isClosed: () => boolean) {
   return { show, showOpen };
 }
 
-/** Makes of each tap and each swipe on the pages what it means. */
-function hearFinger(
-  current: () => OpenReading | undefined,
-  follow: (move: Promise<void> | undefined) => Promise<void>,
-  onTouch: ReadingOptions["onTouch"],
-) {
+interface FingerParts extends Pick<ReadingOptions, "onTouch"> {
+  readonly current: () => OpenReading | undefined;
+  readonly follow: (move: Promise<void> | undefined) => Promise<void>;
+  /** What the pages have on now. On a roll a finger scrolls, and a tap means the middle wherever it comes. */
+  readonly dress: () => PageDress;
+}
+
+/** Makes of each tap, each swipe and each scroll on the pages what it means. */
+function hearFinger({ current, dress, follow, onTouch }: FingerParts) {
+  const wayAt = (across: number): TurnWay | undefined =>
+    dress().flow === "roll" ? undefined : chooseTurn(across);
   const turn = (way: TurnWay): void => {
     void follow(current()?.turn(way));
     onTouch?.("edge");
   };
   const onTap = leaveOutDoubleTap((across) => {
-    const way = chooseTurn(across);
+    const way = wayAt(across);
     if (way !== undefined) {
       turn(way);
       return;
@@ -171,7 +176,15 @@ function hearFinger(
     current()?.touch();
     onTouch?.("middle");
   });
-  return { onTap, onSwipe: turn };
+  return {
+    onTap,
+    onSwipe: turn,
+    isMiddle: (across: number) => wayAt(across) === undefined,
+    onScroll: (shown: PagesShown): void => {
+      void follow(current()?.scrolled(shown));
+      onTouch?.("edge");
+    },
+  };
 }
 
 /**

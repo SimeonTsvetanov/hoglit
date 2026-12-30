@@ -65,6 +65,7 @@ describe("the stored settings", () => {
       pageColour: ["", 3],
       columns: [0, 3, "1"],
       fit: ["", "height", 1],
+      flow: ["", "scroll", 1],
       usesHyphens: ["no", 0],
       warmLight: [-1, 101, 0.5, "40"],
     } satisfies Record<keyof ReadingSettings, readonly unknown[]>),

@@ -6,10 +6,16 @@ import { findOpening } from "./book-places.ts";
 import { readChapterText } from "./chapter-text.ts";
 import { createPieceMarks, describeSelection, type PieceMarks } from "./marks-in-piece.ts";
 import { createMoves, type PieceViewer } from "./moves.ts";
-import { createNearChapters, type NearChapters, type PieceInBook } from "./near-chapters.ts";
+import {
+  createNearChapters,
+  isLastPiece,
+  type NearChapters,
+  type PieceInBook,
+} from "./near-chapters.ts";
 import { createNearPictures, type NearPictures } from "./near-pictures.ts";
 import { createPageSlide, type PageSlide } from "./page-slide.ts";
 import { createPageTurner, type PageTurner } from "./page-turner.ts";
+import { isShownOnPage, planAfterPaint } from "./when-shown.ts";
 import { passOnInput } from "./pass-on-input.ts";
 import { prepareChapter } from "./prepare-chapter.ts";
 
@@ -81,32 +87,16 @@ export async function openPages(
 }
 
 /**
- * Waits for the first page, and tells whether it is there. It is not when the paginator leaves the page first, because the
- * reader tapped Back while the book opened: a frame outside the page never loads, and `showing` would wait for it for ever.
- * Later pieces come into the same frame, so only the first one can wait like that.
- */
-async function isShownOnPage(showing: Promise<void>, paginator: Paginator): Promise<boolean> {
-  const { promise: gone, resolve: tellGone } = Promise.withResolvers<false>();
-  const lookForIt = (): void => {
-    // A moment later, because `destroy` fails until the paginator has made its frame.
-    if (!paginator.isConnected) setTimeout(tellGone, 0, false);
-  };
-  const observer = new MutationObserver(lookForIt);
-  observer.observe(document, { childList: true, subtree: true });
-  lookForIt(); // the host may have left while the chapter was read
-  try {
-    return await Promise.race([showing.then(() => true), gone]);
-  } finally {
-    observer.disconnect();
-  }
-}
-
-/**
  * Says which page is shown. Only for pages that are in the window: once they are taken out of it they have no size any more, and
  * the last page seems to be none.
  */
-function placeIn(at: PieceInBook, turner: PageTurner): ReturnType<PieceViewer["where"]> {
-  return { at, letter: turner.letter(), isLastPage: turner.isLastPage() };
+function placeIn(
+  at: PieceInBook,
+  turner: PageTurner,
+  chapters: NearChapters,
+): ReturnType<PieceViewer["where"]> {
+  const isEnd = turner.isLastPage() && isLastPiece(at, chapters);
+  return { at, letter: turner.letter(), isEnd };
 }
 
 /** What the pieces of a book are shown with. */
@@ -127,8 +117,8 @@ function createPieceViewer(
   const { listenIn, deselect } = passOnInput({
     ...hands,
     host,
-    paginator,
-    slide,
+    around: paginator,
+    turning: { paginator, slide },
     findMark: marks.findAt,
     onSelect: (range) => onSelect?.(range && at && describeSelection(at, range, host)),
   });
@@ -164,10 +154,10 @@ function createPieceViewer(
     turn: async (way) => {
       const hasTurned = await turner.turn(way);
       if (hasTurned) slide.turned(way);
-      return hasTurned;
+      return { ok: true, value: hasTurned };
     },
     wear: async (next) => (at ? turner.wear(next) : undefined),
-    where: () => (host.isConnected ? at && placeIn(at, turner) : undefined),
+    where: () => (host.isConnected ? at && placeIn(at, turner, chapters) : undefined),
     close: () => {
       if (at === undefined) return;
       at = undefined;
@@ -188,22 +178,4 @@ function pieceAt({ chapter, piece, pieces }: PieceInBook): PieceInBook["pieces"]
   throw new Error(
     `Chapter ${String(chapter)} has no piece ${String(piece)}. Count them in \`pieces\`.`,
   );
-}
-
-/**
- * Puts work off until the new page is on the screen, and does it once for all that asked meanwhile. While the window is hidden
- * nothing is painted, so nothing is done.
- */
-function planAfterPaint(work: () => void): () => void {
-  let isPlanned = false;
-  return () => {
-    if (isPlanned) return;
-    isPlanned = true;
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        isPlanned = false;
-        work();
-      });
-    });
-  };
 }

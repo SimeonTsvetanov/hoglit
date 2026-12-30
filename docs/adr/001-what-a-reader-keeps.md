@@ -680,6 +680,7 @@ a choice in another book does not change it, also in a field that is missing in 
 | *`margins`* | number, CSS pixels on the left and on the right | the length of a line that suits this reader (S-011) |
 | *`pageColour`* | text: "paper", "sepia", "graphite", "night" or the id of an `ownPageColours` | missing: it follows the look, Graphite in the evening |
 | *`columns`* | whole number, 1 or 2 | the choice on a large window; missing: as the window allows |
+| *`flow`* | text: "pages" or "roll" | some would rather scroll down through the whole book than turn pages (0.62); missing: pages |
 | *`usesHyphens`* | yes or no | some readers read a divided word with more effort, others want straight edges (0.50); missing: no |
 | *`warmLight`* | whole number, 0 to 100 | how much of the warmest light lies over the pages (0.61): a percent and not a mark of our line, so the marks can move; missing: 0, none |
 
@@ -695,6 +696,7 @@ a choice in another book does not change it, also in a field that is missing in 
   "margins": 24,
   "pageColour": "sepia",
   "columns": 1,
+  "flow": "pages",
   "usesHyphens": false,
   "warmLight": 50
 }

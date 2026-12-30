@@ -30,6 +30,8 @@ export interface Paint {
   readonly pageColour: ShownColour;
   /** How warm the light over the page is, in percent. */
   readonly warmLight: number;
+  /** The book is one roll, on which no edge turns a page. */
+  readonly isRoll: boolean;
 }
 
 /** What the screen can do with it. As long as the book is still opening, only `close` does something. */
@@ -74,7 +76,7 @@ export function readInDress(
   const dressHost = (): PageDress => {
     worn = settings.current();
     onPaint(paint(host, worn));
-    const columns = stand(host, worn.columns, spread);
+    const columns = stand(host, worn, spread);
     return readDress(host, worn, { font: font.now(), columns });
   };
   const wear = (): void => void reading?.wear(dressHost());
@@ -119,12 +121,12 @@ export function readInDress(
 /** Gives the element of the pages its colour, and the bars of the phone the same, as warm as the light makes it. */
 function paint(
   host: HTMLElement,
-  { pageColour: chosen, warmLight = USUAL.warmLight }: ReadingSettings,
+  { pageColour: chosen, warmLight = USUAL.warmLight, flow = USUAL.flow }: ReadingSettings,
 ): Paint {
   const pageColour = pageColourFor(chosen);
   paintPage(host, pageColour);
   giveBarsTo(host, warmLight);
-  return { pageColour, warmLight };
+  return { pageColour, warmLight, isRoll: flow === "roll" };
 }
 
 /** What the screen does with the pages, also while they are not there yet: then nothing happens. */
@@ -179,10 +181,14 @@ function hearVisibility(follow: () => void): () => void {
 /** Puts the element of the pages where the text belongs in the window, and says how many pages of it stand side by side. */
 function stand(
   host: HTMLElement,
-  chosen: ReadingSettings["columns"],
+  { columns: chosen, flow }: ReadingSettings,
   spread: Spread | undefined,
 ): PageDress["columns"] {
-  const { columns, before, after } = placeText(spread, chosen);
+  const { columns, before, after } = placeText(
+    spread,
+    // Nobody scrolls a line of text that goes over a hinge.
+    flow === "roll" && spread?.hasHinge === true ? 1 : chosen,
+  );
   host.dataset["columns"] = String(columns.count);
   host.style.marginLeft = `${String(before)}px`;
   host.style.marginRight = `${String(after)}px`;

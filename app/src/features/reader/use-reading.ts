@@ -33,7 +33,11 @@ interface UseReadingOptions {
 }
 
 /** What the frame has until the choice of the reader is read. */
-const usualPaint = (): Paint => ({ pageColour: pageColourFor(undefined), warmLight: 0 });
+const usualPaint = (): Paint => ({
+  pageColour: pageColourFor(undefined),
+  warmLight: 0,
+  isRoll: false,
+});
 
 /**
  * Opens a book when the component is drawn and closes it with the component. For another try, draw it under another key.

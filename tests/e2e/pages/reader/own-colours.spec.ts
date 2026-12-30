@@ -1,7 +1,7 @@
 // The page of two colours that the reader makes: seen at once in the sample and on the book, with a word of warning when the
 // letters are hard to read, and the same in Settings.
 import type { Locator, Page } from "@playwright/test";
-import { readerOf } from "../../support/open-book.ts";
+import { waitOutDoubleTap, readerOf } from "../../support/open-book.ts";
 import { expect, test } from "../../support/test.ts";
 import { expectPlaceOf, openBook, openShelfWithBook, turnForward } from "./open-book.ts";
 
@@ -48,6 +48,7 @@ test("colours are made with the keys, warn when they are hard to read, offer bet
   const own = textSheet(page).getByRole("button", { name: "Yours", exact: true });
   await expect(own).toHaveAttribute("aria-pressed", "true");
   const chosen = await paperOf(page);
+  await waitOutDoubleTap(page); // "Sepia" lies where "Page" was pressed a moment ago
   await textSheet(page).getByRole("button", { name: "Sepia" }).click();
   await expect.poll(() => paperOf(page)).toBe("rgb(241, 223, 192)");
   await own.click();

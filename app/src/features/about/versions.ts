@@ -8,13 +8,13 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-28",
+  day: "2026-12-29",
   news: {
     en: [
-      "Warm light for the pages of a book: in “Text”, from 0 to 100 %, with the marks weak, medium and strong. It covers pictures, comics and PDF too.",
+      "Scroll down through the whole book instead of turning pages: in “Text”, “Scroll down”. For PDF and comics too. Until you choose it, everything stays page by page.",
     ],
     bg: [
-      "Топла светлина за страниците на книгата: в „Текст“, от 0 до 100 %, с отметки слабо, средно и силно. Важи и за картинките, комиксите и PDF.",
+      "Чети със скролване надолу през цялата книга, вместо да прелистваш: в „Текст“ избери „Скролване надолу“. Важи и за PDF и комикси. Докато не го избереш, всичко си остава по страници.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.61",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "Warm light for the pages of a book: in “Text”, from 0 to 100 %, with the marks weak, medium and strong. It covers pictures, comics and PDF too.",
+      ],
+      bg: [
+        "Топла светлина за страниците на книгата: в „Текст“, от 0 до 100 %, с отметки слабо, средно и силно. Важи и за картинките, комиксите и PDF.",
+      ],
+    },
+  },
   {
     number: "0.60",
     day: "2026-12-28",

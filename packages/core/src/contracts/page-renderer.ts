@@ -57,6 +57,11 @@ export interface PageDress {
    * book too, and against the places for a break that the book itself has put into its words.
    */
   readonly usesHyphens?: boolean | undefined;
+  /**
+   * How the reader goes on: page after page, which is also meant when nothing is said, or down one long roll that ends with the
+   * book. On a roll `columns` only says how wide the text gets, and `fit` nothing: a page of a fixed size is as wide as the window.
+   */
+  readonly flow?: "pages" | "roll" | undefined;
 }
 
 /** Which way a turn goes: towards the end of the book, or towards its beginning. */
@@ -69,8 +74,8 @@ export interface PagesShown {
    * began far before them, or fills the whole page before, it is the first letter on them.
    *
    * @remarks
-   * Only `open`, `turn` and `goTo` give a new one. A new layout never does, so whoever compares two places knows whether the
-   * reader has moved.
+   * Only `open`, `turn`, `goTo` and the hand that moves a roll give a new one. A new layout never does, so whoever compares two
+   * places knows whether the reader has moved.
    */
   readonly place: Locator;
   /** Whether they hold the end of the book. */
@@ -108,6 +113,11 @@ export interface PagesOptions<Host> {
    */
   readonly onSwipe?: ((way: TurnWay) => void) | undefined;
   /**
+   * Hears where the reader has moved a roll by hand, each time it rests: `flow` in {@link PageDress}. While something is selected it
+   * waits, because the reader is not reading on.
+   */
+  readonly onScroll?: ((shown: PagesShown) => void) | undefined;
+  /**
    * Says before each turn how long it may be seen, in milliseconds. 0, or nobody to ask: the new page stands there at once. It
    * can be read and turned at once either way.
    */
@@ -144,7 +154,7 @@ export type PlaceStart = "place" | "sentence";
  * The pages of one opened book.
  *
  * @remarks
- * Only `turn` and `goTo` move the place. A new size of `host` or a new dress lays the text out again, and the pages then begin
+ * Only `turn` and `goTo` move the place, and on a roll the hand of the reader. A new size of `host` or a new dress lays the text out again, and the pages then begin
  * with the place; the page before it is shorter for that. Where the text cannot be broken there, as in a row of a table, the
  * page only holds the place.
  *

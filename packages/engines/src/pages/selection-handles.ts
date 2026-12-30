@@ -108,6 +108,7 @@ function createHandle(edge: EdgeName): {
   target.dataset["handle"] = edge;
   Object.assign(target.style, {
     position: "absolute",
+    zIndex: "1", // over the next piece of a roll
     width: `${String(TARGET)}px`,
     height: `${String(TARGET)}px`,
     touchAction: "none",

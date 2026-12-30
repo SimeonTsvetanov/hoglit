@@ -17,7 +17,7 @@ faster than anybody reads. The whole rule stands at the top of `what-was-read.ts
 `unshownBook`: a book that is being opened and has shown no page yet. `hint` of `shell.layers`: that the bands over the first book were shown
 ([001](../../../../docs/adr/001-what-a-reader-keeps.md)). It also writes `place` of `core.locator`, `readingSettings`, `ownFont` and
 `ownPageColours` of `core.library`, and reads `book`, `edition` and `session`.
-**A book remembers** font, size, line spacing, whether its own style counts, and how a comic fits the window. **Page colour, margins and warm light** are the same for all books.
+**A book remembers** font, size, line spacing, whether its own style counts, and how a comic fits the window. **Page colour, margins, warm light and `flow`** are the same for all books.
 
 ## Switches
 None: a reader cannot be without it. When the engine of a book is off, the screen says so and leads back.
@@ -27,7 +27,7 @@ The way of a book: `open-for-reading.ts` opens the pages, those of a comic with 
 `record-session.ts` sends the ends, `reading.ts` holds it from first to last, `read-in-dress.ts` dresses it, `ui/` draws it.
 **A sheet over the page** asks `useOpenBook` (`shell.reading`) where the reader is, and goes to a place with its `goTo`: Back then
 returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch** calls
-`touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`. **Keys:** `use-turn-keys.ts`. **Two pages:** `spread.ts`, chosen in `ui/wide-rows.tsx`; off the hinge: `[data-hinge]`.
+`touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`. **Keys:** `use-turn-keys.ts`. **Scrolled down** (`flow: "roll"`): `hearFinger` in `reading.ts`; no tap turns there, a scroll counts as a turn. **Two pages:** `spread.ts`, chosen in `ui/wide-rows.tsx`; off the hinge: `[data-hinge]`.
 **How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**
 `reading-fonts.ts`, each with a line in `app/vite.config.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
 letters. **Fonts of the reader:** `own-fonts.ts` has the list and "Undo"; `font-files/`, loaded by "Add a font", reads the files; a WOFF2
