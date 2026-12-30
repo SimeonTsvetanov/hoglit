@@ -395,6 +395,26 @@ test("the widget on the home screen shows the hedgehog, and goes on with the boo
   await device.close();
 });
 
+test("the picture of the hedgehog goes to the window in which the phone offers its apps", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await page.evaluate(() => {
+    location.hash = "companion.home";
+  });
+  await page.getByRole("button", { name: "A picture to share" }).click();
+  await expect(page.locator(".card-picture")).toBeVisible();
+  await takePicture(device, "20-card");
+  await page.getByRole("button", { name: "Share", exact: true }).click();
+  await expect
+    .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
+    .toMatch(/Chooser|Resolver/);
+  await takePicture(device, "21-card-shared");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(page.locator(".card-picture")).toBeVisible();
+  await device.close();
+});
+
 test("a free book and a free recording come from their libraries at one touch @real-library", async () => {
   const device = await findDevice();
   const page = await startApp(device);
