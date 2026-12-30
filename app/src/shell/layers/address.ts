@@ -79,6 +79,16 @@ export function dropBackStep(): void {
   startedHistory().dropStep();
 }
 
+/** Returns the open screens from bottom to top, for code outside of React. */
+export function listOpenScreens(): readonly OpenScreen[] {
+  return startedHistory().current().screens;
+}
+
+/** Calls back after a screen has opened or closed. */
+export function whenScreensChange(onChange: () => void): void {
+  startedHistory().subscribe(onChange);
+}
+
 /** Takes away the note about a book that did not open: it is missing, or it was held back. */
 export function closeBookNote(): void {
   startedHistory().closeNote();

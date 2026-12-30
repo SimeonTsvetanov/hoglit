@@ -77,6 +77,23 @@ export function readScreens({
   return books === undefined ? named : named.map(({ name }) => ({ name, bookId: books[name] }));
 }
 
+/**
+ * Writes one entry for each screen over the one where the reader is, as if he had just opened them one after the other. Nothing
+ * happens when the address names a screen already.
+ */
+export function layEntries(
+  { location, history }: Pick<HistoryWindow, "location" | "history">,
+  screens: readonly OpenScreen[],
+): void {
+  if (readAddress(location.hash).length > 0) return;
+  history.replaceState({ depth: 0, below: 0, run: 1 } satisfies Entry, "");
+  for (let depth = 1; depth <= screens.length; depth += 1) {
+    const open = screens.slice(0, depth);
+    const entry: Entry = { depth, below: depth, run: 1, books: booksOf(open) };
+    history.pushState(entry, "", writeAddress(open));
+  }
+}
+
 /** From which address to which one the reader went. */
 interface Move {
   readonly from: string;

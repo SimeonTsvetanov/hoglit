@@ -13,6 +13,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.WebViewListener
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.hoglit.app.listenToPage
 import kotlin.math.max
 
 /**
@@ -25,7 +26,7 @@ class MediaPlugin : Plugin() {
     private var listener: PluginCall? = null
 
     override fun load() {
-        bridge.addWebViewListener(
+        listenToPage(
             object : WebViewListener() {
                 /** The page was loaded anew, and what played in the old one is silent. */
                 override fun onPageStarted(webView: WebView) = stop()

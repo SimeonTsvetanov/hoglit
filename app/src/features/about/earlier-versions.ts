@@ -3,7 +3,7 @@
 import { OLDER_VERSIONS } from "./older-versions.ts";
 import type { Version } from "./version.ts";
 
-/** The versions before those of versions.ts, down to the very first. */
+/** The versions before those of settled-versions.ts, down to the very first. */
 export const EARLIER_VERSIONS: readonly Version[] = [
   {
     number: "0.46",

@@ -8,6 +8,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.WebViewListener
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.hoglit.app.listenToPage
 import com.hoglit.app.sound.Stage
 
 /** The native half of `packages/platform/src/keys/android.ts`: the volume keys, of which a page hears nothing. */
@@ -17,7 +18,7 @@ class KeysPlugin : Plugin() {
     private var listener: PluginCall? = null
 
     override fun load() {
-        bridge.addWebViewListener(
+        listenToPage(
             object : WebViewListener() {
                 /** The page was loaded anew, and nobody of the old one is left to give the keys back. */
                 override fun onPageStarted(webView: WebView) = giveBack()

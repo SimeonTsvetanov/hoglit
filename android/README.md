@@ -33,6 +33,12 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
   plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
 - `identity/` beside it: asks which Google account of the phone signs in; [its half](../packages/platform/src/identity/android.ts).
+- `copy/` beside it: a second copy of all records in a small database of the app, because Android may empty the web view when the phone
+  runs out of space. When the page finds its own database empty, it takes them back; [its half](../packages/platform/src/storage/phone-copy.ts).
+- `start/ReturnPlugin.kt`: starts the page anew when its process has ended, with the screens that were open, and so after Android has
+  ended the app in the background for up to half an hour; [its half](../app/src/android-return.ts).
+- `PageListener.kt`: the way for a plugin to hear what becomes of the page. Never `bridge.addWebViewListener` in `load`: Capacitor
+  throws that list away.
 - `files/`, `keys/`, `bars/` and `start/` beside it: a book that another app shares or opens, the folder that the reader has chosen for
   books, the volume keys, the colour behind the clock, and the start. The same division of work, with
   [files](../packages/platform/src/files/android-handed-over.ts), [folder](../packages/platform/src/files/android-folder.ts),
@@ -54,6 +60,6 @@ whether the browser may install apps. A newer file goes over the older one and t
 
 - The web view answers "no" when the app asks it to promise that it keeps the books (`navigator.storage.persist()`, on the
   emulator with Android 16, 2026-12-25). When the phone runs out of space it may delete them. Books in the folder of the reader
-  are safe from that, and what he has read is not: before the store, that has to lie where only the reader deletes it.
+  are safe from that, and so is what was read (`copy/`); a book that was copied into the app has to be added again then.
 - A recording of several files is still copied into the app, also when it lies in the folder of the reader: the player wants
   one file, and joins them.

@@ -16,6 +16,8 @@
     "app/src/android-bars.ts",
     "app/src/android-bars.test.ts",
     "app/src/android-start.ts",
+    "app/src/android-return.test.ts",
+    "app/src/android-return.ts",
     "app/src/android-start.test.ts",
     "app/build",
     "app/index.html",

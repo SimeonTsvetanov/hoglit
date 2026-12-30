@@ -27,6 +27,7 @@
     "./net/web": "./src/net/web.ts",
     "./profile": "./src/profile/index.ts",
     "./storage": "./src/storage/index.ts",
+    "./storage/android": "./src/storage/android.ts",
     "./storage/indexed-db": "./src/storage/indexed-db.ts",
     "./storage/kit": "./src/storage/test/kit.ts",
     "./storage/linked-files": "./src/storage/files/linked-files.ts",

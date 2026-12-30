@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
 import com.hoglit.app.bars.BarsPlugin
+import com.hoglit.app.copy.CopyPlugin
 import com.hoglit.app.files.FilesPlugin
 import com.hoglit.app.files.FolderPlugin
 import com.hoglit.app.files.SavePlugin
@@ -17,6 +18,7 @@ import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.screen.ScreenRate
 import com.hoglit.app.sound.MediaPlugin
 import com.hoglit.app.start.KeptLook
+import com.hoglit.app.start.ReturnPlugin
 import com.hoglit.app.start.StartPlugin
 import com.hoglit.app.voice.VoicePlugin
 import org.json.JSONObject
@@ -37,11 +39,13 @@ class MainActivity : BridgeActivity() {
         registerPlugins(
             listOf(
                 BarsPlugin::class.java,
+                CopyPlugin::class.java,
                 FilesPlugin::class.java,
                 FolderPlugin::class.java,
                 IdentityPlugin::class.java,
                 KeysPlugin::class.java,
                 MediaPlugin::class.java,
+                ReturnPlugin::class.java,
                 SavePlugin::class.java,
                 StartPlugin::class.java,
                 VoicePlugin::class.java,

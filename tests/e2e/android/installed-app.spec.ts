@@ -307,6 +307,46 @@ test("a picked book is not copied: when its file is gone, the book says so", asy
   await device.close();
 });
 
+test("nothing is lost when the page ends under a book, or when Android empties the web view", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pickOnPhone(device, page, sample(PREPARED_BOOK));
+  await openOnlyBook(page);
+  const { now: left } = await turnToFullPage(page);
+  // The place is written, and the second copy is taken: it waits until the start has been quiet for some seconds.
+  await page.waitForTimeout(8000);
+
+  const app = page.context();
+  const process = await run(device, `pidof ${APP}`);
+  const next = app.waitForEvent("page");
+  const devtools = await app.newCDPSession(page);
+  // Never answered: whoever would do so has ended.
+  void devtools.send("Page.crash").catch(() => undefined);
+  const again = await next;
+  await expect.poll(() => readShownWords(again)).toBe(left);
+  await takePicture(device, "12-after-crash");
+  expect(await run(device, `pidof ${APP}`), "the app itself has not ended").toBe(process);
+  await waitUntilTapsCount(again);
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(readerOf(again)).toHaveCount(0);
+  await expect(shelfOf(again).locator("[data-book]")).toHaveCount(1);
+
+  // What Android does when the phone runs out of space. The books beside the records go too.
+  await run(device, `am force-stop ${APP}`);
+  const web = "app_webview/Default";
+  const before = await run(device, `run-as ${APP} ls ${web}`);
+  expect(before).toContain("IndexedDB");
+  await run(device, `run-as ${APP} sh -c "rm -rf '${web}/IndexedDB' '${web}/File System'"`);
+  expect(await run(device, `run-as ${APP} ls ${web}`)).not.toContain("IndexedDB");
+  const tomorrow = await startApp(device);
+  await expect(shelfOf(tomorrow).locator("[data-book]")).toHaveCount(1);
+  await expect(shelfOf(tomorrow).locator("[data-book] img").first()).toBeVisible();
+  await takePicture(device, "13-brought-back");
+  expect(await openOnlyBook(tomorrow)).toBe(left);
+  await device.close();
+});
+
 test("the books in a folder of the phone come onto the shelf, and are read from there", async () => {
   const device = await findDevice();
   const page = await startApp(device);

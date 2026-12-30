@@ -10,7 +10,7 @@ becomes facts or its next form in one step; `claim`, a record that one window at
 `erase`, only for "Delete my reading history"; lint keeps it so. `carrierPort` and `CarrierPort`: `copyOut` and `bringIn`, all records of a backup in one step, each list made by `incoming`. `StorageBody`: all three. The types of what they take and answer;
 `saveChoice`, for a choice of the reader; `StorageStep`, the form of a step; the manifest `platformStorage`.
 For files: `storedFilesPort` and `StoredFilesPort`, what it answers, such as `OpenedFile`, and `fileOfBlob`, which makes a file from a `Blob`.
-Bodies in `./storage/`: `createIndexedDbStorage` in `indexed-db`, `createMemoryStorage` in `memory`; for files `createPrivateFolder`
+Bodies in `./storage/`: `createIndexedDbStorage` in `indexed-db`, `createAndroidStorage` over it in `android` (`CopyBridge`: a second copy, taken back when the database was emptied), `createMemoryStorage` in `memory`; for files `createPrivateFolder`
 in `private-folder`, `createLinkedFiles` over it in `linked-files` (Android: a book stays in the folder of the reader), `createMemoryFiles` over a `createMemoryDisk` in `memory-files`. For tests `kit`: `STORAGE_KIT`, `STORED_FILES_KIT`.
 
 ## Hears and sends

@@ -1,0 +1,80 @@
+package com.hoglit.app.start
+
+import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebView
+import com.getcapacitor.JSObject
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.WebViewListener
+import com.getcapacitor.annotation.CapacitorPlugin
+import com.hoglit.app.listenToPage
+
+/**
+ * The native half of `app/src/android-return.ts`: brings the reader back to the open book when the page has ended without him.
+ *
+ * Android draws the page in a process of its own and may end it: a book can fill its memory, or the phone needs the space. Without an
+ * answer to that the whole app ends too. It may also end the app itself in the background, and starts it anew from what was kept here.
+ */
+@CapacitorPlugin(name = "Return")
+class ReturnPlugin : Plugin() {
+    /** The open screens as the page writes them. Null: it begins with the first one. */
+    private var screens: String? = null
+
+    override fun load() {
+        val kept = activity.savedStateRegistry
+        screens = kept.consumeRestoredStateForKey(KEY)?.let(::readInTime)
+        kept.registerSavedStateProvider(KEY) {
+            Bundle().apply {
+                putString(SCREENS, screens)
+                putLong(AT, System.currentTimeMillis())
+            }
+        }
+        listenToPage(
+            object : WebViewListener() {
+                override fun onRenderProcessGone(webView: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    beginAnew(detail.didCrash())
+                    return true
+                }
+            },
+        )
+    }
+
+    /** What was open. */
+    @PluginMethod
+    fun last(call: PluginCall) = call.resolve(JSObject().put("screens", screens))
+
+    /** Another screen is open now, or one less. */
+    @PluginMethod
+    fun keep(call: PluginCall) {
+        screens = call.getString("screens")
+        call.resolve()
+    }
+
+    private fun beginAnew(didCrash: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        // Twice in a row: what was open may be the reason, and to open it a third time would never end.
+        if (endedAt != 0L && now - endedAt < IN_A_ROW_MS) screens = null
+        endedAt = now
+        Log.w("Hoglit", "The page has ended (crash: $didCrash), and begins anew")
+        activity.recreate()
+    }
+
+    /** After a longer pause the app begins as always, with the shelf and the hedgehog. */
+    private fun readInTime(kept: Bundle): String? =
+        kept.getString(SCREENS).takeIf { System.currentTimeMillis() - kept.getLong(AT) in 0..PAUSE_MS }
+
+    private companion object {
+        const val KEY = "com.hoglit.app.screens"
+        const val SCREENS = "screens"
+        const val AT = "at"
+        const val IN_A_ROW_MS = 60_000L
+        const val PAUSE_MS = 30 * 60_000L
+
+        /** When the last page has ended, for as long as the app runs. */
+        var endedAt = 0L
+    }
+}

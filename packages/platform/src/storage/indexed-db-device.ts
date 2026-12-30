@@ -3,6 +3,11 @@ import { assertPrefix, type StorageDevice } from "./device.ts";
 import { answerOf, createConnection, RECORDS } from "./indexed-db-connection.ts";
 import { claimInBrowser } from "./window-claim.ts";
 
+/** A device that also knows whether anything is kept on it. */
+export interface CountingDevice extends StorageDevice {
+  readonly isEmpty: () => Promise<boolean>;
+}
+
 /** What one call does with the records. It may wait only for requests of its own transaction. */
 type Work<Value> = (records: IDBObjectStore) => Promise<Value>;
 
@@ -99,7 +104,7 @@ async function finish<Value>(transaction: IDBTransaction, work: Work<Value>): Pr
  *
  * @param databaseName - Seen by everything on the same web address, so it is the internal id.
  */
-export function createIndexedDbDevice(databaseName: string): StorageDevice {
+export function createIndexedDbDevice(databaseName: string): CountingDevice {
   const connection = createConnection(databaseName);
   const inTransaction = async <Value>(
     mode: IDBTransactionMode,
@@ -129,5 +134,7 @@ export function createIndexedDbDevice(databaseName: string): StorageDevice {
         return removed;
       }),
     claim: claimInBrowser,
+    isEmpty: async () =>
+      (await inTransaction("readonly", (records) => answerOf(records.count()))) === 0,
   };
 }
