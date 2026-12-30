@@ -4,6 +4,7 @@ import type {
   LoadPart,
   MenuEntry,
   ModuleContext,
+  Picture,
   SettingsEntry,
 } from "@app/core/contracts";
 import type { ComponentType, ReactNode } from "react";
@@ -129,6 +130,22 @@ export interface SeekerProps extends PartProps {
   readonly lookedFor: string;
 }
 
+/** What is known of the work that a part of the slot `app.work` shows. */
+export interface WorkOnBook {
+  /** How much is done, from 0 to 1. */
+  readonly part: number;
+  readonly isDone: boolean;
+  /** What is known of the book before all of it is there. */
+  readonly book: { readonly title: string; readonly cover: Picture | undefined };
+  /** A few words that ask to wait. */
+  readonly askToWait: string;
+  /** Called once, when the picture has come to its end too: it takes longer than most work. */
+  readonly onShown: () => void;
+}
+
+/** What a part of the slot `app.work` gets. */
+export type WorkSceneProps = PartProps & WorkOnBook;
+
 /**
  * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, what the hedgehog shows
  * on the shelf, beside the title, on top of the menu, on the water below the months and in the first run, the bar at the
@@ -157,6 +174,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "shelf.bringing"?: LoadComponent;
   /** The picture beside every answer of a search, drawn with `Seeker`. */
   readonly "app.seeker"?: LoadPart<ComponentType<SeekerProps>>;
+  /** The picture of a longer work on one book, drawn with `WorkScene`. */
+  readonly "app.work"?: LoadPart<ComponentType<WorkSceneProps>>;
   readonly "reader.opened"?: LoadPart<FollowBook>;
   /** What can be done with the text or the mark that the reader has in hand. It is drawn while there is one. */
   readonly "reader.selection"?: LoadComponent;

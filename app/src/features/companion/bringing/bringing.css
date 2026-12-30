@@ -33,6 +33,21 @@
     }
   }
 
+  /* The same picture in the place that another part gives it (bringing-at-work.tsx). There is no button in its corner. */
+  .bringing-work {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt-on-panel);
+
+    & > .bringing-wait {
+      inset-inline-end: var(--space-5);
+    }
+  }
+
   /* Only said: the picture shows it. */
   .bringing-name {
     position: absolute;

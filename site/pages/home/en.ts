@@ -67,6 +67,7 @@ export const HOME_EN: HomeTexts = {
       "The hedgehog, its room and the calendar of the month",
       "A backup of everything in one file",
       "Playing finished gamebooks, with one to start with",
+      "Converting a book into another format, with pictures and a cover that your reader shows",
     ],
     proHeading: "Pro",
     pro: {
@@ -75,7 +76,6 @@ export const HOME_EN: HomeTexts = {
         "Going from the text to the audiobook and back at the same place; the first book is free",
       "feature.stats":
         "Reading speed, numbers for each book, comparisons, and all of it as a table",
-      "feature.converter": "Converting books and preparing them for Kindle and Kobo",
       "feature.noteexport": "Notes that go to Obsidian, Notion or Readwise by themselves",
       "feature.aikeys": "AI tools that run with a key of your own",
       "feature.aivoice": "An AI voice that turns a book into an audiobook; one chapter is free",

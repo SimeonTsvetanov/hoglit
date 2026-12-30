@@ -67,6 +67,7 @@ mindmap
       player
       speech
       backup
+      convert
       dictionary
       stage
       jobs
@@ -210,7 +211,7 @@ stage 0 — is in `PLAN.md` (approved 2026-12-22).
 |---|---|---|---|
 | **Build** | us | the code is not in the app at all | ads: no SDK, no network call |
 | **Release** | us | shipped but asleep, or turned off after a problem | gamebook maker before it is ready |
-| **Pro** | the purchase | checked by `core.entitlements`; trials counted there | sync, converter |
+| **Pro** | the purchase | checked by `core.entitlements`; trials counted there | sync, note export |
 | **Personal** | the user | in Settings, at once | hedgehog, reminder, sounds, statistics |
 
 A CI test starts the app once per switchable feature with that feature off. Reading a book must
@@ -691,7 +692,7 @@ The order, what each one measures and the proposed pass lines: forge report `Rea
 | **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `core.notes`, `platform.net`, `platform.voice`, `engine.speech`, `engine.backup`, `engine.dictionary`, `feature.notes`, `feature.search`, `feature.lookup`, `feature.readaloud` |
 | **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `core.rewards`, `core.sync`, `platform.system`, `engine.stage`, `shell.emblems`, `feature.backup`, `feature.companion`, `feature.reminder`, `feature.stats`, `feature.rewards` |
 | **5 · Every format** | The remaining formats and the free catalogues. | `engine.fb2`, `engine.mobi`, `engine.plain`, `engine.office`, `engine.pdf`, `engine.comic`, `engine.jobs`, `feature.catalogues`, `edge.relay` |
-| **6 · Account and Pro** | Play purchase, sign-in, the profile on our server, sync, Read ⇄ Listen, conversion, note export. | `core.convert`, `platform.identity`, `platform.profile`, `platform.billing`, `platform.analytics`, `platform.ads`, `feature.pro`, `feature.profile`, `feature.sync`, `feature.kosync`, `feature.readlisten`, `feature.converter`, `feature.noteexport`, `edge.licence`, `edge.profile` |
+| **6 · Account and Pro** | Play purchase, sign-in, the profile on our server, sync, Read ⇄ Listen, conversion, note export. | `core.convert`, `platform.identity`, `platform.profile`, `platform.billing`, `platform.analytics`, `platform.ads`, `engine.convert`, `feature.pro`, `feature.profile`, `feature.sync`, `feature.kosync`, `feature.readlisten`, `feature.converter`, `feature.noteexport`, `edge.licence`, `edge.profile` |
 | **7 · Bring your own AI** | Cloud voices and gamebooks with the user's own key. | `core.gamebook`, `engine.ai`, `feature.aikeys`, `feature.aivoice`, `feature.gameplay`, `feature.gamemaker` |
 <!-- /gen:waves -->
 

@@ -40,7 +40,7 @@ const KNOWS_FILES =
 
 /** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|seeker|sheet)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/sync\/(?!index|module|records).*\.ts$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|seeker|sheet|work-scene)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/sync\/(?!index|module|records).*\.ts$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -133,6 +133,25 @@ const BACKUP = {
   name: "backup",
   includeDependenciesRecursively: false,
   test: /\/features\/backup\/(?!(module|words|drawings)\.ts|ui\/backup-section).*\.tsx?$|\/shell\/import\/keep-with-files\.ts$|\/engines\/src\/backup\/(?!(index|module)\.ts).*\.ts$/,
+};
+
+/** The sheet of the converter, with the frame of its scene, which nobody else needs yet. */
+const CONVERTER = {
+  name: "converter",
+  includeDependenciesRecursively: false,
+  test: /\/features\/converter\/(?!(module|words)\.ts).*\.tsx?$|\/layers\/ui\/work-scene\.tsx$/,
+};
+/** What the sheet and the writers both go by. Apart from both, so that a sheet which sleeps is not woken by the writers. */
+const CONVERT_RULES = {
+  name: "convert-rules",
+  includeDependenciesRecursively: false,
+  test: /\/core\/src\/convert\/(?!(index|module)\.ts)/,
+};
+/** What writes a book in another format. It comes with the first book that is opened there. */
+const CONVERT = {
+  name: "convert-book",
+  includeDependenciesRecursively: false,
+  test: /\/engines\/src\/convert\/(?!(index|module|load-converter)\.ts).*\.ts$/,
 };
 
 /** How two devices with the same reader become one. A backup asks for it, and the profile. */
@@ -279,6 +298,9 @@ export default defineConfig({
             NOTES,
             LOOKUP,
             BACKUP,
+            CONVERTER,
+            CONVERT_RULES,
+            CONVERT,
             JOIN_RULES,
             PROFILE,
             SEARCH,

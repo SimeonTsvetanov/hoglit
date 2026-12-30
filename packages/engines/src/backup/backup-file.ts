@@ -10,8 +10,7 @@ import {
   type Result,
   type StoredRecord,
 } from "@app/core/contracts";
-import { checksumOf } from "./checksum.ts";
-import { joinBytes, layOutZip, type ZipEntry } from "./lay-out-zip.ts";
+import { checksumOf, joinBytes, layOutZip, type ZipEntry } from "@app/engines/books";
 import { readAbout, readRecords, WHAT } from "./read-content.ts";
 import { readZip } from "./read-zip.ts";
 

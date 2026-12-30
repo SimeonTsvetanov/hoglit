@@ -32,6 +32,7 @@ export const MENU_PLACES = [
   "shelf",
   "notes",
   "voices",
+  "convert",
   "profile",
   "settings",
   "help",

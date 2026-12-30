@@ -13,7 +13,7 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 | `note.changed` | A highlight, note or bookmark was added, edited or deleted | `feature.notes` | `shell.recorder`, `feature.sync`, `feature.noteexport` |
 | `companion.grew` | Growth, a new level or its gift, or a find from the sea | `feature.companion` | `shell.recorder` |
 | `pro.changed` | Pro was bought, restored or refunded | `feature.pro` | `feature.sync` |
-| `job.changed` | A long job made progress, finished or failed | `engine.jobs` | `feature.converter`, `feature.aivoice`, `feature.gamemaker` |
+| `job.changed` | A long job made progress, finished or failed | `engine.jobs` | `feature.aivoice`, `feature.gamemaker` |
 | `room.changed` | A thing in the room was placed or moved | `feature.companion` | `shell.recorder` |
 | `companion.renamed` | The hedgehog got its name, or a new one | `feature.companion` | `shell.recorder`, `feature.profile` |
 | `reward.earned` | The reader has earned a reward | `feature.rewards` | `shell.recorder`, `feature.companion`, `feature.profile` |

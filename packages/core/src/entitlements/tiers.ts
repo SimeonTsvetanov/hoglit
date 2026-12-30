@@ -9,7 +9,6 @@ export const TIERS: Readonly<Record<ModuleId, Exclude<Tier, "free">>> = {
   "feature.sync": "pro",
   "feature.readlisten": "mixed", // the first book is free
   "feature.stats": "mixed", // today, the month, the year and the total are free
-  "feature.converter": "pro",
   "feature.noteexport": "pro",
   "feature.aikeys": "mixed", // the free chapter of feature.aivoice needs the key too
   "feature.aivoice": "mixed", // one chapter is free

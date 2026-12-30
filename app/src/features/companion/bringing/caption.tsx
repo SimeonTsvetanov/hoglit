@@ -72,11 +72,13 @@ export function Caption({ choice, moment, percent, number, count }: CaptionProps
 }
 
 /** Asks to wait, in small letters on the sky: the picture stays what one looks at. It goes when the book is there. */
-export function PleaseWait({ moment, count }: Pick<CaptionProps, "moment" | "count">): ReactNode {
-  const say = useWords(bringingWords);
+export function PleaseWait({
+  moment,
+  text,
+}: Pick<Told, "moment"> & { readonly text: string }): ReactNode {
   return (
     <p className="bringing-wait" data-over={moment === "there"}>
-      {say(count > 1 ? "wait.more" : "wait.one")}
+      {text}
     </p>
   );
 }

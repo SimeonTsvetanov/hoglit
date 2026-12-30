@@ -8,6 +8,7 @@
     "./companion": "./src/companion/index.ts",
     "./contracts": "./src/contracts/index.ts",
     "./contracts/kit": "./src/contracts/test/kit.ts",
+    "./convert": "./src/convert/index.ts",
     "./entitlements": "./src/entitlements/index.ts",
     "./library": "./src/library/index.ts",
     "./locator": "./src/locator/index.ts",

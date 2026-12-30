@@ -5,6 +5,7 @@ import { engineAudiofile } from "@app/engines/audiofile";
 import { engineBackup } from "@app/engines/backup";
 import { engineBooks } from "@app/engines/books";
 import { engineComic } from "@app/engines/comic";
+import { engineConvert } from "@app/engines/convert";
 import { engineDictionary } from "@app/engines/dictionary";
 import { engineEpub } from "@app/engines/epub";
 import { engineFb2 } from "@app/engines/fb2";
@@ -29,6 +30,7 @@ import { platformWindow } from "@app/platform/window";
 import { featureAbout } from "./features/about/index.ts";
 import { featureBackup } from "./features/backup/index.ts";
 import { featureCompanion } from "./features/companion/index.ts";
+import { featureConverter } from "./features/converter/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
 import { featureLookup } from "./features/lookup/index.ts";
@@ -72,6 +74,7 @@ export const MODULES: readonly AppModule[] = [
   engineBackup,
   engineBooks,
   engineComic,
+  engineConvert,
   engineDictionary,
   engineEpub,
   engineFb2,
@@ -100,6 +103,7 @@ export const MODULES: readonly AppModule[] = [
   featureAbout,
   featureBackup,
   featureCompanion,
+  featureConverter,
   featureHelp,
   featureLibrary,
   featureLookup,

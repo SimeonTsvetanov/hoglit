@@ -41,8 +41,9 @@ const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
  * 2026-12-26 (docs/DECISIONS.md), and only who adds one gets it. What unpacks a RAR has 113 KB.
  * The screen of a book came here from the first visit, 23 KB, and the licences of Google's libraries in the Android app grew by 60.
  * The ship of the hedgehog came on 2026-12-28 with 170 KB, 100 of them more than the 70 that were free (docs/DECISIONS.md).
+ * The converter came on 2026-12-30 with 27 KB, and will read recordings too.
  */
-const LATER_PARTS_LIMIT = 2_600_000;
+const LATER_PARTS_LIMIT = 2_680_000;
 
 /**
  * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until

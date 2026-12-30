@@ -40,6 +40,8 @@ export type {
   ScreenName,
   SeekerProps,
   Seeking,
+  WorkOnBook,
+  WorkSceneProps,
 } from "./feature.ts";
 export { FIRST_RUN, type FirstRun } from "./first-run.ts";
 export { claimHint, HINT } from "./hints.ts";
@@ -60,6 +62,7 @@ export { Seeker } from "./ui/seeker.tsx";
 export { SlotParts, useHasPart } from "./ui/slot-parts.tsx";
 export { Step } from "./ui/step.tsx";
 export { StepDots } from "./ui/step-dots.tsx";
+export { WorkScene } from "./ui/work-scene.tsx";
 export { type MenuRow, useMenuRows } from "./use-menu-rows.ts";
 export { useFrame } from "./use-frame.ts";
 export { layersWords } from "./words.ts";

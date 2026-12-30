@@ -40,8 +40,8 @@ One line per name; a name used in several layers has one line that covers them a
 | comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |
 | companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, stars, ages, gifts and finds; the feature shows it, its boat and its room |
 | contracts | `core.contracts` | the types and checks every layer shares: records, events, module manifest |
-| convert | `core.convert` | turns an opened book into EPUB, KEPUB, TXT or Markdown |
-| converter | `feature.converter` | the screen that converts a book and prepares it for Kindle or Kobo |
+| convert | `core.convert`, `engine.convert` | what an opened book can become, and what writes it as a file of that format |
+| converter | `feature.converter` | the screen that converts a book and repairs its pictures and cover for an e-ink reader |
 | daylight | `shell.daylight` | the real part of the day from the phone's clock: day, sunset or night, how dark, where the sun is |
 | dictionary | `engine.dictionary` | reads StarDict and dictd dictionaries, offline |
 | entitlements | `core.entitlements` | the Free/Pro table and the free trials |

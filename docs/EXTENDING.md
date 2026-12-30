@@ -1841,6 +1841,121 @@ pnpm test packages/engines/src/formats/audiofile
 Without step 2, pnpm test packages/engines/src/formats/audiofile says: aac
 ```
 
+### A file for another reader
+
+**When.** Readers have a device or a program that opens none of the formats that a book can become. Everything before the
+last step is done already: the writer gets the book chapter by chapter, as paragraphs or as a clean tree, and its pictures
+in a form that every device shows. The example is Textile, a text with signs. A real one to read:
+[write-text.ts](../packages/engines/src/convert/text/write-text.ts), and for a format with pictures
+[write-fb2.ts](../packages/engines/src/convert/text/write-fb2.ts).
+
+**Step 1.** A small book, there and back.
+
+```diff
++++ packages/engines/src/convert/convert-book.test.ts
++it("a Textile file has the signs of its headings", async () => {
++  const bytes = await convert(await openSample("alice"), "textile");
++  expect(new TextDecoder().decode(bytes)).toMatch(/^h[1-6]\. .*Rabbit/m);
++});
++
+ it("says what a novel can become", async () => {
+```
+
+**Step 2.** The format, in the order in which it is offered.
+
+```diff
++++ packages/core/src/convert/targets.ts
+   md: { ending: ".md", mediaType: "text/markdown", hasPictures: false },
++  textile: { ending: ".textile", mediaType: "text/plain", hasPictures: false },
+```
+
+**Step 3.** Its writer.
+
+```diff
++++ packages/engines/src/convert/text/write-textile.ts
++// Writes a book as Textile: a text in which a heading begins with "h1. ".
++import type { Result } from "@app/core/contracts";
++import { TARGET_FORMATS } from "@app/core/convert";
++import { type Block, plainText } from "../blocks/block.ts";
++import { loadBlocks } from "../blocks/load-blocks.ts";
++import type { Writer } from "../wishes.ts";
++
++function writeBlock(block: Block): string {
++  if (block.kind !== "text") return "";
++  const text = plainText(block.content);
++  if (block.role.name !== "heading") return text;
++  return `h${String(block.role.level)}. ${text.replaceAll("\n", " ")}`;
++}
++
++/** Writes a Textile file. */
++export const writeTextile: Writer = async ({
++  content,
++  onChapter,
++  signal,
++}): Promise<Result<Blob>> => {
++  const parts: string[] = [];
++  for (let chapter = 0; chapter < content.chapterCount && !signal.aborted; chapter += 1) {
++    const read = await loadBlocks(content, chapter, { mayAddTitles: true });
++    if (!read.ok) return read;
++    parts.push(...read.value.map(writeBlock).filter((block) => block !== ""));
++    onChapter(chapter + 1);
++  }
++  const { mediaType } = TARGET_FORMATS.textile;
++  return { ok: true, value: new Blob([parts.join("\n\n")], { type: mediaType }) };
++};
+```
+
+```diff
++++ packages/engines/src/convert/convert-book.ts
+ import { writeText } from "./text/write-text.ts";
++import { writeTextile } from "./text/write-textile.ts";
+```
+
+```diff
++++ packages/engines/src/convert/convert-book.ts
+   md: writeText,
++  textile: writeTextile,
+```
+
+```diff
++++ packages/engines/src/convert/pictures/picture-shelf.ts
+   md: [],
++  textile: [],
+```
+
+**Step 4.** Its name and what it is good for, in every language.
+
+```diff
++++ app/src/features/converter/later-words/sheet-en.json
+   "md.note": "Text with headings, for notes.",
++  "textile": "Textile",
++  "textile.note": "Text with signs, for websites.",
+```
+
+```diff
++++ app/src/features/converter/later-words/sheet-bg.json
+   "md.note": "Текст със заглавия, за бележки.",
++  "textile": "Textile",
++  "textile.note": "Текст със знаци, за сайтове.",
+```
+
+**You write** which devices take it, in its note, and you open a converted book on a real one. A format with pictures says in
+`ALLOWED` ([picture-shelf.ts](../packages/engines/src/convert/pictures/picture-shelf.ts)) which kinds its readers can show.
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test packages/engines/src/convert packages/core/src/convert app/src/features/converter
+```
+
+**Forgotten.**
+
+```text
+Without step 3, pnpm typecheck says: textile
+Without step 4, pnpm typecheck says: textile
+```
+
 ### A dictionary format
 
 **When.** Readers have dictionaries in one more form. What is kept on the device stays the same whatever the form: a list of
@@ -2086,6 +2201,5 @@ in the table is built, `pnpm test:recipes` is red until its recipe stands above.
 | A hedgehog item or gift | `core.items` | 4 |
 | A catalogue | `feature.catalogues` | 5 |
 | A place to export to | `feature.noteexport` | 6 |
-| A file for another reader | `core.convert` | 6 |
 | A place to sync with | `feature.sync` | 6 |
 | An AI service | `engine.ai` | 7 |

@@ -3,17 +3,23 @@ import { Component, createElement, type ReactNode, useRef, useState } from "reac
 import { Button } from "../../look/index.ts";
 import { useRegistry } from "../../registry/index.ts";
 import { useWords } from "../../words/index.ts";
-import type { FirstRunSignInProps, FirstRunStepProps, SeekerProps } from "../feature.ts";
+import type {
+  FirstRunSignInProps,
+  FirstRunStepProps,
+  SeekerProps,
+  WorkOnBook,
+} from "../feature.ts";
 import { type PartToDraw, usePartComponent } from "../use-part-component.ts";
 import { layersWords } from "../words.ts";
 import { FailureNote } from "./failure-note.tsx";
 
-/** What a part gets besides its context. Only the parts of the first run and the seeker get something. */
+/** What a part gets besides its context. Only the parts of the first run, the seeker and the picture of a work get something. */
 interface Given {
   readonly given?:
     | Omit<FirstRunStepProps, "context">
     | Omit<FirstRunSignInProps, "context">
     | Omit<SeekerProps, "context">
+    | WorkOnBook
     | undefined;
 }
 

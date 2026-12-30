@@ -5,8 +5,7 @@ import { Uint8ArrayReader, Uint8ArrayWriter, ZipReader, ZipWriter } from "@zip.j
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type BackupContent, openBackup, packBackup } from "./backup-file.ts";
-import { checksumOf } from "./checksum.ts";
-import { layOutZip } from "./lay-out-zip.ts";
+import { checksumOf, layOutZip } from "@app/engines/books";
 import { readZip } from "./read-zip.ts";
 
 const ABOUT = { madeAt: 1_798_243_200_000, appVersion: "B1xq" };

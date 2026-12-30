@@ -1,12 +1,13 @@
 // The rows of the sheet of a book: one for each thing that a reader can do with it.
 import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { ReactNode } from "react";
-import { openScreen } from "../../../shell/layers/index.ts";
+import { closeScreen, openScreen, useHasScreen } from "../../../shell/layers/index.ts";
 import { Icon, type IconName } from "../../../shell/look/index.ts";
 import { fillText, useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { ShelfBook } from "../arrange-shelf.ts";
 import { markFinished, type ReachedPlace } from "../reading-state.ts";
 import { libraryWords } from "../words.ts";
+import { TURN } from "./drawings.ts";
 
 interface BookRowsProps {
   readonly book: ShelfBook;
@@ -26,6 +27,7 @@ export function BookRows({ book, canOpen, onFailure, context, ...ways }: BookRow
   const say = useWords(libraryWords);
   const { id, medium, reading } = book;
   const isHeard = medium === "audio";
+  const canConvert = useHasScreen("sheet.convert");
   const isFinished = reading.state === "finished";
   const mark = async (): Promise<void> => {
     onFailure(undefined);
@@ -41,6 +43,17 @@ export function BookRows({ book, canOpen, onFailure, context, ...ways }: BookRow
         <Row icon={isFinished ? "unfinished" : "finished"} onClick={() => void mark()}>
           {say(markKey[isHeard ? "audio" : "text"])}
         </Row>
+        {canOpen && canConvert && !isHeard && (
+          <Row
+            icon={TURN}
+            onClick={() => {
+              closeScreen("sheet.book");
+              openScreen("sheet.convert", { bookId: id });
+            }}
+          >
+            {say("book.convert")}
+          </Row>
+        )}
       </div>
       <div className="library-rows library-rows--danger">
         <Row

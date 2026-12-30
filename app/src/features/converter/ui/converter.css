@@ -1,0 +1,161 @@
+/* The sheet of the converter (convert-sheet.tsx). */
+@layer components {
+  .converter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    max-inline-size: 34rem;
+    margin-inline: auto;
+    /* Room for the shadow of the last button. */
+    padding-block-end: var(--space-4);
+
+    & p,
+    & h2,
+    & h3 {
+      margin: 0;
+    }
+    & h2,
+    & h3 {
+      font: 750 var(--text-body) / 1.25 var(--look-font);
+    }
+  }
+  .converter-opening > p {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .converter-note {
+    color: var(--look-soft);
+    font: 500 0.875rem / 1.35 var(--look-font);
+    overflow-wrap: anywhere;
+  }
+
+  .converter-shelf,
+  .converter-question,
+  .converter-act,
+  .converter-status {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .converter-status {
+    text-align: center;
+
+    & > h2 {
+      font-size: 1.5rem;
+      font-weight: 850;
+    }
+  }
+  /* The hedgehog says how far it is. Then these words are for a screen reader alone. */
+  .converter-scene:not(:empty) + .converter-status[data-over="false"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .converter-name {
+    text-align: center;
+  }
+
+  /* Seen at once, however long the questions are: all have an answer already. */
+  .converter-start {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    display: grid;
+    padding-block: var(--space-3) var(--space-4);
+    background: linear-gradient(to top, var(--look-panel) 60%, transparent);
+  }
+
+  .converter-book {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+
+    & > img {
+      flex: none;
+      max-inline-size: 5rem;
+      max-block-size: 7rem;
+      border-radius: 0.5rem;
+      box-shadow: var(--look-shadow-cover);
+    }
+    & > div {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+    & p {
+      color: var(--look-soft);
+      font-size: var(--text-small);
+    }
+  }
+
+  /* One plate for what belongs together, as the rows of the menu. */
+  .converter-formats {
+    display: grid;
+    padding: var(--space-1);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt-on-panel);
+  }
+  .converter-format {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-block-size: 3.25rem;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: calc(var(--look-corner-panel) - var(--space-1));
+    background: none;
+    color: var(--look-ink);
+    font: 500 var(--text-body) / 1.25 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > span {
+      display: grid;
+      gap: 0.125rem;
+      min-inline-size: 0;
+    }
+    & > .icon {
+      flex: none;
+    }
+    &[aria-pressed="true"] {
+      background: var(--look-panel);
+      box-shadow: var(--look-shadow-cover);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+  }
+
+  .converter-more {
+    min-block-size: var(--size-target);
+    font-weight: 700;
+  }
+
+  .converter-repair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+
+    & > h2 {
+      flex: 1 1 10rem;
+    }
+  }
+
+  /* As high as the window allows, so that the button below it is always seen. */
+  .converter-scene {
+    block-size: clamp(11rem, 42dvh, 22rem);
+
+    & > .part {
+      block-size: 100%;
+    }
+    &:empty {
+      display: none;
+    }
+  }
+}

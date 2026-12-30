@@ -8,13 +8,15 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-29",
+  day: "2026-12-30",
   news: {
     en: [
-      "Scroll down through the whole book instead of turning pages: in “Text”, “Scroll down”. For PDF and comics too. Until you choose it, everything stays page by page.",
+      "Convert a book into another format: EPUB, KEPUB for Kobo, FB2, Word, a web page or text. In the menu, or in the sheet of a book on the shelf.",
+      "The converter also repairs pictures and covers that e-ink readers do not show, for a small, a medium or a large screen.",
     ],
     bg: [
-      "Чети със скролване надолу през цялата книга, вместо да прелистваш: в „Текст“ избери „Скролване надолу“. Важи и за PDF и комикси. Докато не го избереш, всичко си остава по страници.",
+      "Конвертирай книга в друг формат: EPUB, KEPUB за Kobo, FB2, Word, уеб страница или текст. От менюто или от прозореца на книга от рафта.",
+      "Конверторът оправя и картинките и кориците, които електронните четци не показват – за малък, среден или голям екран.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.62",
+    day: "2026-12-29",
+    news: {
+      en: [
+        "Scroll down through the whole book instead of turning pages: in “Text”, “Scroll down”. For PDF and comics too. Until you choose it, everything stays page by page.",
+      ],
+      bg: [
+        "Чети със скролване надолу през цялата книга, вместо да прелистваш: в „Текст“ избери „Скролване надолу“. Важи и за PDF и комикси. Докато не го избереш, всичко си остава по страници.",
+      ],
+    },
+  },
   {
     number: "0.61",
     day: "2026-12-28",

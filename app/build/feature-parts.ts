@@ -91,7 +91,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "hedgehog",
       files:
-        /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|deck|hatch|suitable-cabin|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen|tour|tour-screen)-/,
+        /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|hammer|deck|hatch|suitable-cabin|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen|tour|tour-screen)-/,
     },
   },
   // The ship around that room: its cabins, their furniture and its words. It comes when a reader goes aboard for the first time.
@@ -117,6 +117,11 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
       files:
         /^\/assets\/(cabinet|cabinet-[a-z]{2}|emblems-[a-z]{2}|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/,
     },
+  },
+  // The converter with all that it writes. Few readers need it, and whoever has used it once keeps it.
+  {
+    of: ["feature.converter"],
+    part: { name: "converter", files: /^\/assets\/(converter|convert-|sheet-(en|bg)-)/ },
   },
   // The screen About and the steps to install the app: few readers open them.
   {

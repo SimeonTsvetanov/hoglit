@@ -45,6 +45,7 @@
   "import.show": "Show",
   "import.unanswered": "Files without an answer: {count}. Look at your shelf, and add again what is missing.",
   "import.close": "Close",
+  "book.convert": "Convert to another format",
   "book.more": "More",
   "more.missing": "This book is not on your shelf",
   "more.missingText": "It may have been removed in another window. Go back to the shelf and choose a book there.",

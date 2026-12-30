@@ -1,5 +1,5 @@
 // Writes what stands around the files of a ZIP: a header before each, and the directory behind the last. The files themselves
-// stay where they are, because a library can be larger than any memory. Nothing is packed: books and pictures are already.
+// stay where they are, because a library can be larger than any memory. Whoever wants one packed packs it before.
 //
 // The format: PKWARE's APPNOTE.TXT 6.3.10, sections 4.3 and 4.5.3. Above 4 GB, or with 65,535 files, its larger form ZIP64
 // comes in, field by field and only where a number needs it.
@@ -8,9 +8,12 @@ import type { Bytes } from "@app/core/contracts";
 /** One file that goes into the ZIP. */
 export interface ZipEntry {
   readonly path: string;
+  /** How many bytes it has unpacked. */
   readonly size: number;
-  /** Its CRC-32, see `checksumOf`. */
+  /** The CRC-32 of its unpacked bytes, see `checksumOf`. */
   readonly checksum: number;
+  /** How many bytes stand in the ZIP when it is packed in the way of `deflate-raw`. Missing for a file that stands there as it is. */
+  readonly packedSize?: number | undefined;
 }
 
 /** What is written around the files. */
@@ -30,6 +33,9 @@ interface Placed extends ZipEntry {
 /** Says "look into the larger field" where a number does not fit into 32 or 16 bits. */
 const SEE_64 = 0xffffffff;
 const SEE_64_COUNT = 0xffff;
+/** The two ways in which a file stands in the ZIP: as it is, and packed. */
+const STORED = 0;
+const DEFLATED = 8;
 /** The version of the format that a program needs: 4.5, the first with ZIP64, and 2.0 for all else. */
 const VERSION_64 = 45;
 const VERSION = 20;
@@ -83,34 +89,41 @@ function largeField(numbers: readonly number[]): Bytes {
   return writer.written();
 }
 
+/** How many bytes of the ZIP a file takes, without its header. */
+const takenBy = ({ size, packedSize }: ZipEntry): number => packedSize ?? size;
+
+/** Whether one of its two sizes does not fit. Then both stand in the larger field, or a program could not tell which one it is. */
+const needsLargeSizes = (entry: ZipEntry): boolean =>
+  Math.max(entry.size, takenBy(entry)) >= SEE_64;
+
+/** Both sizes for the larger field, the unpacked one first. */
+const largeSizes = (entry: ZipEntry): readonly number[] =>
+  needsLargeSizes(entry) ? [entry.size, takenBy(entry)] : [];
+
 /** The part that a header and an entry of the directory have in common. */
 function writeCommon(writer: Writer, entry: Placed, further: Bytes): Writer {
-  const size = Math.min(entry.size, SEE_64);
+  const isLarge = needsLargeSizes(entry);
   return writer
     .number(further.length > 0 ? VERSION_64 : VERSION, 2)
     .number(NAMES_IN_UTF8, 2)
-    .number(0, 2) // stored, not packed
+    .number(entry.packedSize === undefined ? STORED : DEFLATED, 2)
     .number(0, 2) // midnight
     .number(DATE, 2)
     .number(entry.checksum, 4)
-    .number(size, 4)
-    .number(size, 4)
+    .number(isLarge ? SEE_64 : takenBy(entry), 4)
+    .number(isLarge ? SEE_64 : entry.size, 4)
     .number(entry.name.length, 2)
     .number(further.length, 2);
 }
 
 function writeHeader(entry: Placed): Bytes {
-  // Of a large file both sizes, the packed and the unpacked one, have to stand here.
-  const further = largeField(entry.size >= SEE_64 ? [entry.size, entry.size] : []);
+  const further = largeField(largeSizes(entry));
   const writer = new Writer().number(0x04034b50, 4);
   return writeCommon(writer, entry, further).bytes(entry.name).bytes(further).written();
 }
 
 function writeDirectoryEntry(entry: Placed): Bytes {
-  const further = largeField([
-    ...(entry.size >= SEE_64 ? [entry.size, entry.size] : []),
-    ...(entry.at >= SEE_64 ? [entry.at] : []),
-  ]);
+  const further = largeField([...largeSizes(entry), ...(entry.at >= SEE_64 ? [entry.at] : [])]);
   const writer = new Writer().number(0x02014b50, 4).number(VERSION_64, 2);
   return writeCommon(writer, entry, further)
     .number(0, 2) // the length of a comment
@@ -167,7 +180,7 @@ export function layOutZip(entries: readonly ZipEntry[]): ZipLayout {
     const header = writeHeader(placed);
     headers.push(header);
     directory.push(writeDirectoryEntry(placed));
-    at += header.length + entry.size;
+    at += header.length + takenBy(entry);
   }
   const list = joinBytes(directory);
   return { headers, end: joinBytes([list, writeEnd(entries.length, list.length, at)]) };

@@ -36,12 +36,14 @@ function moveOn(move: (seconds: number) => void): () => void {
  * Plays the scene as the book comes nearer, and returns what is to be said about it.
  *
  * @param onEnd - Called once, when the book was shown for long enough.
+ * @param hurry - How many times faster it goes once all is there, for whoever waits for what comes behind it.
  */
 export function usePlay(
   scene: RefObject<SVGSVGElement | null>,
   stage: Stage | undefined,
   arrival: Arrival,
   onEnd: () => void,
+  hurry = 1,
 ): Told {
   const [told, setTold] = useState(SILENT);
   const play = useRef<Play>(undefined);
@@ -54,7 +56,9 @@ export function usePlay(
   const move = useEffectEvent((seconds: number) => {
     const { current: scenePlay } = play;
     if (scenePlay === undefined) return;
-    const told = stepsFor(seconds).map((step) => scenePlay.move(step, arrival));
+    const told = stepsFor(seconds * (arrival.isThere ? hurry : 1)).map((step) =>
+      scenePlay.move(step, arrival),
+    );
     const last = told.at(-1);
     if (last) tell(last);
   });

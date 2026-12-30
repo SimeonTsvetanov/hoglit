@@ -1,22 +1,16 @@
 // The window in which the hedgehog brings a book. It is in nobody's way: a tap beside it puts it away, the book comes all the same, and
 // the line on the shelf leads back here.
-import { ageOf, growthOf, levelOf } from "@app/core/companion";
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId } from "react";
 import { CloseButton, closeScreen, type PartProps, useFrame } from "../../../shell/layers/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
-import { type CompanionView } from "../companion-store.ts";
 import { useCompanion } from "../use-companion.ts";
-import { useBringingWords } from "./use-bringing-words.ts";
 import { bringingWords } from "../words.ts";
 import { Caption, PleaseWait } from "./caption.tsx";
-import { endScene, sceneNow } from "./choose-scene.ts";
 import type { FigureProps } from "./figure.tsx";
-import { FishingScene } from "./fishing-scene.tsx";
-import { RopeScene } from "./rope-scene.tsx";
-import { HEIGHT, setStage } from "./stage.ts";
+import { figureOf } from "./figure-of.ts";
 import { type ShownArrival, useArrival } from "./use-arrival.ts";
-import { useBox } from "./use-box.ts";
-import { usePlay } from "./use-play.ts";
+import { useBringingWords } from "./use-bringing-words.ts";
+import { useScene } from "./use-scene.tsx";
 import "./bringing.css";
 
 /** Shows the books that are on their way. Without any, as after a reload, it closes at once. */
@@ -48,29 +42,13 @@ function Shown(shown: ShownProps): ReactNode {
   );
 }
 
-/** When the storage cannot tell its age, it is the little one. */
-function figureOf(view: CompanionView): FigureProps {
-  if (view.state !== "read") return { age: "baby", chosen: {} };
-  const { sessions, earlierGrowth } = view.records;
-  return { age: ageOf(levelOf(growthOf(sessions, earlierGrowth))), chosen: view.outfit };
-}
-
 type CardProps = ShownProps & ReturnType<typeof useFrame<HTMLElement>>;
 
 function Card({ arrival, figure, first, close }: CardProps): ReactNode {
   const say = useWords(bringingWords);
   const titleId = useId();
-  const [choice] = useState(sceneNow);
-  const [box, size] = useBox();
-  const stage = useMemo(() => size && setStage(choice.kind, size), [choice, size]);
-  const scene = useRef<SVGSVGElement>(null);
-  const told = usePlay(scene, stage, arrival, close);
-  const { isThere, book } = arrival;
-  useEffect(() => {
-    if (isThere) return endScene;
-    return undefined;
-  }, [isThere]);
-  const Scene = choice.kind === "rope" ? RopeScene : FishingScene;
+  const { choice, told, picture } = useScene(arrival, figure, close);
+  const { count } = arrival;
   return (
     <section
       className="bringing-card"
@@ -83,19 +61,8 @@ function Card({ arrival, figure, first, close }: CardProps): ReactNode {
       <h1 id={titleId} className="bringing-name">
         {say("window")}
       </h1>
-      <div className="bringing-scene" ref={box}>
-        {stage && (
-          <svg
-            ref={scene}
-            viewBox={`0 0 ${String(stage.width)} ${String(HEIGHT)}`}
-            preserveAspectRatio="xMaxYMid slice" // no bare edge where the window is slimmer or wider than any scene
-            aria-hidden="true"
-          >
-            <Scene {...{ stage, book }} {...figure} />
-          </svg>
-        )}
-      </div>
-      <PleaseWait {...told} {...arrival} />
+      {picture}
+      <PleaseWait {...told} text={say(count > 1 ? "wait.more" : "wait.one")} />
       <div className="bringing-close">
         <CloseButton onClick={close} />
       </div>

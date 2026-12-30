@@ -16,6 +16,8 @@ letter, for the pages, the places and the statistics.
 - `createPublication` makes the `Publication` of `BookParts`; the contents are `BookLists` of `ContentsLine`s.
 - A format that names no chapters makes a `WrittenText`: blocks (`Content`, made with `write` and `joinLines`) and `WrittenNote`s. `publishWritten`
   cuts it at its headings into a `Publication`, with its `WrittenPictures`. `guessHeading`, `guessTitles` and `dropListedTitles` find titles that nobody marked.
+- `layOutZip` plans a ZIP of `ZipEntry`s around files that it never reads, with the help of `checksumOf` and `joinBytes`; `readLinkName` gives the
+  `LinkGoal` that `makeChapter` has written into a link, and `MarkupAttribute` is one attribute in a tree.
 - `failDamaged`, `failLocked`, `failWithPassword`, `failNotUnpacked` and `failTooLarge` say why a book does not open; `isDamage` tells a broken part from a lost file.
 - `engineBooks`: the manifest. The kit, for tests: `fileOf`, `watchFile`, `makeNoise`, `packFiles`, `findListLine`, `bodyOf`,
   `textOfBody`, `chapterOf` and `outlineOf` from `@app/engines/books/kit`.
