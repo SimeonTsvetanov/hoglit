@@ -359,7 +359,7 @@ export default defineConfig({
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|import-in-turn|left-arrivals|put-on-shelf|import-answers|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(import|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
     // The sheet of a book and its question: nobody needs them before there is a book.

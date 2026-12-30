@@ -2,7 +2,6 @@
 import type { ModuleContext, Result } from "@app/core/contracts";
 import { EDITION } from "@app/core/library";
 import { fileOfBlob, storagePort, storedFilesPort } from "@app/platform/storage";
-import { readBook } from "./read-book.ts";
 import { waitForShelf } from "./shelf-claim.ts";
 
 /**
@@ -40,6 +39,8 @@ async function mendCover(context: ModuleContext, editionId: string): Promise<voi
   const files = context.bodyOf(storedFilesPort);
   const opened = await files.open(editionId);
   if (!opened.ok || opened.value === undefined) return;
+  // Behind an import of its own: the first screen comes through the same door, and has no use for it.
+  const { readBook } = await import("./read-book.ts");
   const read = await readBook(context, { ...opened.value, name: "" });
   if (!read.ok || read.value.cover === undefined) return;
   // The same bytes as before have the same name, and that one stands in the edition.
