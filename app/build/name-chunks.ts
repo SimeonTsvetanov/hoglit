@@ -83,8 +83,11 @@ export function nameChunk({ moduleIds, facadeModuleId }: UnnamedChunk): string {
   return `assets/${kind}[name]-[hash:${String(HASH_LETTERS)}].js`;
 }
 
-/** Names a style file, a font or a picture, for `output.assetFileNames`. */
-export const ASSET_NAMES = `assets/[name]-[hash:${String(HASH_LETTERS)}][extname]`;
+/** How the files of the build are called: `output` of Rolldown. A worker is named apart ({@link nameWorker}). */
+export const FILE_NAMES = {
+  chunkFileNames: nameChunk,
+  assetFileNames: `assets/[name]-[hash:${String(HASH_LETTERS)}][extname]`,
+};
 
 /** Names a worker, for `worker.rolldownOptions.output.entryFileNames`. It brings its own copy of what it shares, so only its first file counts. */
 export function nameWorker({ facadeModuleId }: UnnamedChunk): string {

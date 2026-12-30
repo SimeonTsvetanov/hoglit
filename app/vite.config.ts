@@ -11,13 +11,7 @@ import { keepFeaturesLater } from "./build/feature-parts.ts";
 import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
-import {
-  FORMAT_PARTS,
-  namesToFetchAhead,
-  ASSET_NAMES,
-  nameChunk,
-  nameWorker,
-} from "./build/name-chunks.ts";
+import { FILE_NAMES, FORMAT_PARTS, namesToFetchAhead, nameWorker } from "./build/name-chunks.ts";
 import { READING_FONTS } from "./build/reading-fonts.ts";
 import { addSignedInPage } from "./build/signed-in-page.ts";
 import { addServiceWorker } from "./build/offline.ts";
@@ -295,8 +289,7 @@ export default defineConfig({
         ],
       },
       output: {
-        chunkFileNames: nameChunk,
-        assetFileNames: ASSET_NAMES,
+        ...FILE_NAMES,
         codeSplitting: {
           groups: [
             FIRST_SCREEN,
