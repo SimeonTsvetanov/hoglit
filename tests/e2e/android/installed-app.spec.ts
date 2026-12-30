@@ -312,13 +312,14 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   const page = await startApp(device);
   await passFirstRunByHand(page);
   const { name, buffer } = sample(PREPARED_BOOK);
-  await run(device, "rm -rf /sdcard/Reading && mkdir -p /sdcard/Reading/Novels");
-  await device.push(buffer, `/sdcard/Reading/Novels/${name}`);
+  // The phone lists its folders by name and shows ten or so: one further down in the alphabet may lie below the edge.
+  await run(device, "rm -rf /sdcard/Books && mkdir -p /sdcard/Books/Novels");
+  await device.push(buffer, `/sdcard/Books/Novels/${name}`);
 
   await openFromMenu(page, "Settings");
   const section = page.getByRole("region", { name: "Folder for your books" });
   await section.getByRole("button", { name: "Choose a folder" }).click();
-  await tapOnPhone(device, "Reading");
+  await tapOnPhone(device, "Books");
   await takePicture(device, "8-choose-folder");
   await tapOnPhone(device, "Use this folder");
   await tapOnPhone(device, "Allow");
@@ -331,14 +332,14 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
       const answer = await fetch(address, { headers: { range: "bytes=10-19" } });
       const { byteLength } = await answer.arrayBuffer();
       return [answer.status, answer.headers.get("content-range"), byteLength];
-    }, `/_capacitor_content_/com.android.externalstorage.documents/tree/primary%3AReading/document/primary%3AReading%2FNovels%2F${name}`),
+    }, `/_capacitor_content_/com.android.externalstorage.documents/tree/primary%3ABooks/document/primary%3ABooks%2FNovels%2F${name}`),
   );
   expect(await openOnlyBook(page)).not.toBe("");
 
   // The phone remembers the folder, and what is new in it comes by itself.
   await run(device, `am force-stop ${APP}`);
   const { buffer: sound } = recording("The Sea.mp3", { seconds: 60, title: "The Sea" });
-  await device.push(sound, "/sdcard/Reading/The Sea.mp3");
+  await device.push(sound, "/sdcard/Books/The Sea.mp3");
   const tomorrow = await startApp(device);
   await expect(shelfOf(tomorrow).locator("[data-book]")).toHaveCount(2);
   await shelfOf(tomorrow).getByRole("button", { name: "The Sea", exact: true }).click();
@@ -354,10 +355,10 @@ test("the books in a folder of the phone come onto the shelf, and are read from 
   // When the file is gone, the book says so.
   await openFromMenu(tomorrow, "Settings");
   await expect(tomorrow.getByRole("region", { name: "Folder for your books" })).toContainText(
-    "Your books come from “Reading”",
+    "Your books come from “Books”",
   );
   await run(device, "input keyevent KEYCODE_BACK");
-  await run(device, "rm -rf /sdcard/Reading/Novels");
+  await run(device, "rm -rf /sdcard/Books/Novels");
   await shelfOf(tomorrow)
     .getByRole("button", { name: /^Alice/ })
     .first()
