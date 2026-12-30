@@ -439,7 +439,7 @@ test("a free book and a free recording come from their libraries at one touch @r
   await takePicture(device, "17-free-book");
   await sheet.getByRole("button", { name: "Read" }).click();
   await waitUntilTapsCount(page);
-  await expect.poll(() => readShownWords(page)).not.toBe("");
+  await turnToFullPage(page); // past the cover, which has no words
   await run(device, "input keyevent KEYCODE_BACK");
   await expect(readerOf(page)).toHaveCount(0);
 
