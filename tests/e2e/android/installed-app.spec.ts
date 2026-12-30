@@ -412,7 +412,8 @@ test("the widget on the home screen shows the hedgehog, and goes on with the boo
     .poll(() => run(device, `run-as ${APP} ls files/widget 2>&1`), { timeout: 60_000 })
     .toContain("view.json");
   await run(device, look);
-  await expect.poll(seen).toContain("0 of 30 min today");
+  // The wide one has all its words, though nobody tells it how large it is while it is drawn.
+  await expect.poll(seen).toMatch(/Level 1[^]*0 of 30 min today[^]*Continue/);
   await takePicture(device, "14-widget-sizes");
   await run(device, "input keyevent KEYCODE_BACK");
   await run(device, "cmd uimode night yes");

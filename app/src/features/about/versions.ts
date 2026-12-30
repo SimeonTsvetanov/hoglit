@@ -13,10 +13,12 @@ const CURRENT: Version = {
     en: [
       "The whole screen is yours: the clock and the bars of the phone are gone while you are here. Swipe from the top edge to see them for a moment, or bring them back in Settings.",
       "In the browser too: an app on the home screen of Android opens on the whole screen, and in a tab you turn it on in Settings.",
+      "On Android: the widget has all its words again after you have made it smaller and wide again.",
     ],
     bg: [
       "Целият екран е твой: часовникът и лентите на телефона ги няма, докато си тук. Плъзни пръст от горния край, за да ги видиш за малко, или си ги върни от „Настройки“.",
       "И в браузъра: приложението от началния екран на Android се отваря на цял екран, а в раздел на браузъра го включваш от „Настройки“.",
+      "За Android: прозорчето с таралежа пак показва всичко, след като си го направил малко и после отново широко.",
     ],
   },
 };

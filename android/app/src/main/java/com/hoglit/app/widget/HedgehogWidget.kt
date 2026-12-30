@@ -49,10 +49,14 @@ class HedgehogWidget : AppWidgetProvider() {
         /** From this width on the boat has its full size. In a narrower widget it makes room for the words, since Android 12. */
         private const val ROOMY = 320f
         private const val SMALL_BOAT = 118f
+        private const val BOAT = 146f
 
         /** From this height on there is room for the name and the level, when the reader has letters of the usual size. */
         private const val HIGH = 150f
         private const val LOWEST = 100f
+
+        /** Every widget has room for this one. */
+        private val UNKNOWN = SizeF(1f, 1f)
 
         /** Draws every widget anew with what there is to show today. */
         fun drawAll(context: Context) {
@@ -66,33 +70,37 @@ class HedgehogWidget : AppWidgetProvider() {
             clockOf(context).set(AlarmManager.RTC, midnight, nextDay(context))
         }
 
-        private fun draw(context: Context, day: WidgetDay?, options: Bundle): RemoteViews {
+        /** @param options What the home screen has said of the place of this widget: how wide and how high it is. */
+        internal fun draw(context: Context, day: WidgetDay?, options: Bundle): RemoteViews {
             val high = HIGH * context.resources.configuration.fontScale
-            val small = drawSmall(context, day)
-            // Since Android 12 the home screen chooses by itself, also while the reader pulls at a corner.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val wide = listOf(WIDE to LOWEST, WIDE to high, ROOMY to LOWEST, ROOMY to high).associate { (width, height) ->
-                    SizeF(width, height) to drawWide(context, day, isHigh = height == high, isRoomy = width == ROOMY)
-                }
-                return RemoteViews(wide + (SizeF(LOWEST, LOWEST) to small))
-            }
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-            return if (width < ROOMY) small else drawWide(context, day, isHigh = height >= high, isRoomy = true)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                return if (width < ROOMY) drawSmall(context, day) else drawWide(context, day, isHigh = height >= high, isRoomy = true)
+            }
+            // Since Android 12 the home screen chooses by itself, also while the reader pulls at a corner.
+            val sizes = listOf(WIDE to LOWEST, WIDE to high, ROOMY to LOWEST, ROOMY to high).associate { (wide, tall) ->
+                SizeF(wide, tall) to drawWide(context, day, isHigh = tall == high, isRoomy = wide == ROOMY)
+            }
+            // A home screen that does not know its size, or still holds an old one, takes the smallest of all: that of HyperOS does so
+            // after the reader has pulled at the widget. So the smallest is the one that fits what it has said.
+            if (width < WIDE) return RemoteViews(sizes + (UNKNOWN to drawSmall(context, day)))
+            val fitting = drawWide(context, day, isHigh = height >= high, isRoomy = width >= ROOMY)
+            return RemoteViews(sizes + (UNKNOWN to fitting))
         }
 
-        internal fun drawSmall(context: Context, day: WidgetDay?) =
+        private fun drawSmall(context: Context, day: WidgetDay?) =
             RemoteViews(context.packageName, R.layout.widget_small).apply {
                 showDay(context, day)
                 if (day != null) setTextViewText(R.id.widget_amount, day.amount)
             }
 
-        internal fun drawWide(context: Context, day: WidgetDay?, isHigh: Boolean, isRoomy: Boolean) =
+        private fun drawWide(context: Context, day: WidgetDay?, isHigh: Boolean, isRoomy: Boolean) =
             RemoteViews(context.packageName, R.layout.widget_wide).apply {
                 showDay(context, day)
                 setViewVisibility(R.id.widget_name, if (isHigh || day == null) View.VISIBLE else View.GONE)
                 setViewVisibility(R.id.widget_level, if (isHigh && day != null) View.VISIBLE else View.GONE)
-                if (!isRoomy && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) giveWordsRoom()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) giveBoatRoom(isRoomy)
                 if (day != null) {
                     setTextViewText(R.id.widget_name, day.name)
                     setTextViewText(R.id.widget_level, day.level)
@@ -102,11 +110,14 @@ class HedgehogWidget : AppWidgetProvider() {
                 setOnClickPendingIntent(R.id.widget_go_on, open(context, ReturnPlugin.GO_ON))
             }
 
+        /** Says it both ways: a home screen lays one size over the other, and what is not said stays as it was. */
         @RequiresApi(Build.VERSION_CODES.S)
-        private fun RemoteViews.giveWordsRoom() {
-            setViewLayoutWidth(R.id.widget_picture, SMALL_BOAT, TypedValue.COMPLEX_UNIT_DIP)
-            setViewLayoutMargin(R.id.widget_words, RemoteViews.MARGIN_END, SMALL_BOAT + 6f, TypedValue.COMPLEX_UNIT_DIP)
-            setTextViewCompoundDrawablesRelative(R.id.widget_go_on, 0, 0, 0, 0)
+        private fun RemoteViews.giveBoatRoom(isRoomy: Boolean) {
+            val boat = if (isRoomy) BOAT else SMALL_BOAT
+            val beside = if (isRoomy) BOAT + 10f else SMALL_BOAT + 6f
+            setViewLayoutWidth(R.id.widget_picture, boat, TypedValue.COMPLEX_UNIT_DIP)
+            setViewLayoutMargin(R.id.widget_words, RemoteViews.MARGIN_END, beside, TypedValue.COMPLEX_UNIT_DIP)
+            setTextViewCompoundDrawablesRelative(R.id.widget_go_on, if (isRoomy) R.drawable.widget_play else 0, 0, 0, 0)
         }
 
         /** What both have. Before the app was open there is only the hedgehog. */

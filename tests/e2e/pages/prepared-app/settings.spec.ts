@@ -116,3 +116,14 @@ test("with onboarding switched off the app opens on the shelf, and Settings has 
   await expect(settings(page).getByRole("region", { name: "Privacy" })).toBeVisible();
   await expect(settings(page).locator("[data-part]")).toHaveCount(10); // the screen itself, Profile, Look, Goal, Reading, Dictionaries, Installing, Backup, Space and Privacy
 });
+
+test("the app takes the whole screen at a touch, and gives it back", async ({ page }) => {
+  await openSettings(page);
+  const choice = settings(page).getByRole("group", { name: "Full screen" });
+  const hasScreen = () => page.evaluate(() => document.fullscreenElement !== null);
+  await choice.getByRole("button", { name: "Yes" }).click();
+  await expect.poll(hasScreen).toBe(true);
+  await expect(choice.getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true");
+  await choice.getByRole("button", { name: "No" }).click();
+  await expect.poll(hasScreen).toBe(false);
+});

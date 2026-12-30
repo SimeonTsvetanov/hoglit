@@ -13,7 +13,8 @@ import android.widget.LinearLayout
 import java.time.LocalDate
 
 /**
- * Shows the widget in each of its sizes, one below the other. With the extra `pin` it asks the home screen to take one instead, which
+ * Shows the widget in each of its sizes, one below the other, as a home screen that has said its size and does not know it when it
+ * draws: that one takes the smallest of what it was given. With the extra `pin` it asks the home screen to take one instead, which
  * a reader does with a long press.
  */
 class WidgetLook : Activity() {
@@ -30,12 +31,12 @@ class WidgetLook : Activity() {
             gravity = Gravity.CENTER
             setBackgroundColor(Color.GRAY)
         }
-        val sizes = listOf(
-            Triple(HedgehogWidget.drawWide(this, day, isHigh = true, isRoomy = true), 360, 172),
-            Triple(HedgehogWidget.drawWide(this, day, isHigh = false, isRoomy = false), 270, 130),
-            Triple(HedgehogWidget.drawSmall(this, day), 172, 172),
-        )
-        for ((views, width, height) in sizes) {
+        for ((width, height) in listOf(360 to 172, 270 to 130, 172 to 172)) {
+            val said = Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+            }
+            val views = HedgehogWidget.draw(this, day, said)
             val place = LinearLayout.LayoutParams(inPixels(width), inPixels(height)).apply { bottomMargin = inPixels(16) }
             val frame = FrameLayout(this)
             frame.addView(views.apply(applicationContext, frame))
