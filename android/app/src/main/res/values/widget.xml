@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours and measures of the widget (layout/widget_wide.xml): the look of the day, and in values-night that of the evening. It follows
+     the phone, because the home screen draws it. -->
+<resources>
+    <color name="widget_ink">#3A1428</color>
+    <color name="widget_heart">#C2184B</color>
+    <color name="widget_bar">#8CFFFFFF</color>
+    <color name="widget_button">#3A1428</color>
+    <color name="widget_on_button">#FFFFFF</color>
+    <color name="widget_sky_top">#FFD0B4</color>
+    <color name="widget_sky">#FFE7C2</color>
+    <color name="widget_sky_low">#FBD0D8</color>
+    <color name="widget_glow">#88FFB37E</color>
+    <color name="widget_glow_end">#00FFB37E</color>
+    <color name="widget_wave">#B3FFC3A6</color>
+    <color name="widget_water">#FF8E7C</color>
+    <dimen name="widget_corner">28dp</dimen>
+</resources>

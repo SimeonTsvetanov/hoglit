@@ -350,6 +350,51 @@ test("nothing is lost when the page ends under a book, or when Android empties t
   await device.close();
 });
 
+test("the widget on the home screen shows the hedgehog, and goes on with the book", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pickOnPhone(device, page, sample(PREPARED_BOOK));
+  await openOnlyBook(page);
+  const { now: left } = await turnToFullPage(page);
+  const look = `am start -W -n ${APP}/com.hoglit.app.widget.WidgetLook`;
+  const seen = async (): Promise<string> => wordsOf(await lookAtPhone(device)).join("; ");
+  // The page tells it some seconds after the start.
+  await expect
+    .poll(() => run(device, `run-as ${APP} ls files/widget 2>&1`), { timeout: 60_000 })
+    .toContain("view.json");
+  await run(device, look);
+  await expect.poll(seen).toContain("0 of 30 min today");
+  await takePicture(device, "14-widget-sizes");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await run(device, "cmd uimode night yes");
+  await run(device, look);
+  await expect.poll(seen).toContain("0 of 30 min today");
+  await takePicture(device, "15-widget-sizes-evening");
+  await run(device, "cmd uimode night no");
+
+  await run(device, `${look} --ez pin true`);
+  await tapOnPhone(device, "Add to home screen");
+  await run(device, "input keyevent KEYCODE_HOME");
+  await expect.poll(seen).toContain("Level 1, 0 of 30 min today");
+  await takePicture(device, "16-widget");
+
+  // The app has ended in the background, as Android does with what nobody has looked at for a while.
+  await run(device, `am kill ${APP}`);
+  await expect.poll(() => run(device, `pidof ${APP}`)).toBe("");
+  await tapOnPhone(device, "Continue");
+  const again = await (await device.webView({ pkg: APP })).page();
+  await expect.poll(() => readShownWords(again)).toBe(left);
+  await waitUntilTapsCount(again);
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(readerOf(again)).toHaveCount(0);
+  // Once more while it runs.
+  await run(device, "input keyevent KEYCODE_HOME");
+  await tapOnPhone(device, "Continue");
+  await expect.poll(() => readShownWords(again)).toBe(left);
+  await device.close();
+});
+
 test("the books in a folder of the phone come onto the shelf, and are read from there", async () => {
   const device = await findDevice();
   const page = await startApp(device);

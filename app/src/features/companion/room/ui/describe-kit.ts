@@ -10,7 +10,8 @@ import {
 } from "../../../../shell/words/index.ts";
 import { useGiftName } from "../../gift-names.ts";
 import { useSayStep } from "../../ui/day-bar.tsx";
-import { companionWords, type RoomKey, roomWords } from "../../words.ts";
+import { type RoomKey, roomWords } from "../../later-words.ts";
+import { companionWords } from "../../words.ts";
 import type { RoomFacts } from "../room-facts.ts";
 import type { Gifts } from "./use-gifts.ts";
 import type { RoomTime } from "./use-room-light.ts";

@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { fillText, useWords } from "../../../shell/words/index.ts";
 import { TileGrid } from "../ui/tile-grid.tsx";
-import { findWords } from "../words.ts";
+import { findWords } from "../later-words.ts";
 import type { CollectedFind } from "./collection.ts";
 import { FindIcon } from "./find-icon.tsx";
 import { FIND_NAMES, storyOf } from "./find-names.ts";

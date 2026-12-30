@@ -9,7 +9,7 @@ import {
 import type { ReactNode, RefCallback } from "react";
 import { Button, IconButton } from "../../../../shell/look/index.ts";
 import { fillText, useSayCount, useWords } from "../../../../shell/words/index.ts";
-import { roomWords, shipWords } from "../../words.ts";
+import { roomWords, shipWords } from "../../later-words.ts";
 import { useCabinName, useStageName } from "../thing-from-sea.ts";
 
 interface ShipCardProps {

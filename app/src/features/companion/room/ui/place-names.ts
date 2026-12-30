@@ -1,6 +1,6 @@
 // How the places of the gifts are called, for whoever does not see them shine.
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import { roomWords, shipWords } from "../../words.ts";
+import { roomWords, shipWords } from "../../later-words.ts";
 import { type CabinPlace, cabinOf, type GiftPlace, nameInCabin } from "../gift-places.ts";
 
 /** The key of each name, and which of several alike it is. */

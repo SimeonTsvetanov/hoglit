@@ -1,6 +1,6 @@
 // The name of every find, and the book that a treasure comes from, by the permanent code. The names may change, the codes never.
 import type { FindCode, FINDS } from "@app/core/companion";
-import type { FindKey } from "../words.ts";
+import type { FindKey } from "../later-words.ts";
 
 /** The key of each name. */
 export const FIND_NAMES = {

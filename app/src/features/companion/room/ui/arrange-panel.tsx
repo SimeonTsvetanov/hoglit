@@ -4,7 +4,7 @@ import type { ReactNode, RefCallback } from "react";
 import { FailureNote } from "../../../../shell/layers/index.ts";
 import { useWords } from "../../../../shell/words/index.ts";
 import { useSayFrom, useThingName } from "../../thing-names.ts";
-import { roomWords } from "../../words.ts";
+import { roomWords } from "../../later-words.ts";
 import { Chest } from "./chest.tsx";
 import type { NearWords } from "./describe-kit.ts";
 import { ThingIcon } from "../../ui/thing.tsx";

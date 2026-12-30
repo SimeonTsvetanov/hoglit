@@ -1,6 +1,6 @@
 // Waits for the texts that come only with the room or with the finds.
 import { useLaterWords } from "../../shell/words/index.ts";
-import { clothesWords, findWords, roomWords, shipWords } from "./words.ts";
+import { clothesWords, findWords, roomWords, shipWords } from "./later-words.ts";
 
 /**
  * Returns whether the texts of the room are there.

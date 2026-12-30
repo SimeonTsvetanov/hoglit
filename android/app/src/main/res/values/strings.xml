@@ -7,4 +7,10 @@
     <string name="sound_forward">Forward 30 seconds</string>
     <string name="sound_play">Play</string>
     <string name="sound_pause">Pause</string>
+    <string name="widget_name">Quill</string>
+    <string name="widget_level">Level 7</string>
+    <string name="widget_amount">18 of 30 min today</string>
+    <string name="widget_go_on">Continue</string>
+    <string name="widget_label">Hedgehog</string>
+    <string name="widget_about">Your hedgehog, how much you have read today, and the way back into your book.</string>
 </resources>

@@ -3,7 +3,7 @@ import type { CabinCode } from "@app/core/companion";
 import type { ReactNode, RefCallback } from "react";
 import { IconButton } from "../../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import { shipWords } from "../../words.ts";
+import { shipWords } from "../../later-words.ts";
 import { useCabinName } from "../thing-from-sea.ts";
 import type { Travel, Where } from "./use-travel.ts";
 

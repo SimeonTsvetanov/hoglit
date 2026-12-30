@@ -6,7 +6,7 @@ import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { drawingOfFurniture, isLowerThanWide } from "../pictures.ts";
 import { placeBy } from "../../room/ui/place-by.ts";
 import { SHIP_COLOURS } from "../ship-colours.ts";
-import { shipWords } from "../../words.ts";
+import { shipWords } from "../../later-words.ts";
 import { useFurnitureName, useSaySet } from "../thing-from-sea.ts";
 import "./catch.css";
 

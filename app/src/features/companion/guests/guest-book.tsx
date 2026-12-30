@@ -5,7 +5,7 @@ import { fillText, useSayCount, useWords } from "../../../shell/words/index.ts";
 import { TileGrid } from "../ui/tile-grid.tsx";
 import { useCompanion } from "../use-companion.ts";
 import { useRoomWords } from "../use-later-texts.ts";
-import { roomWords } from "../words.ts";
+import { roomWords } from "../later-words.ts";
 import { GuestIcon } from "./guest-icon.tsx";
 import { type GuestList, guestListOf } from "./guest-list.ts";
 import { GUEST_TEXTS } from "./guest-names.ts";

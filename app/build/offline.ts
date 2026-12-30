@@ -68,12 +68,15 @@ const NEVER_KEPT = /^\/(icons|dictionaries)\//;
  */
 export function addServiceWorker(sleepingFolders: readonly string[] = []): Plugin {
   let publicFolder = "";
+  /** The Android app has all files with it: nobody waits for one, and none is fetched. What it shares with the web is weighed there. */
+  let isFetched = true;
   let parts: readonly LaterPart[] = [];
   return {
     name: "service-worker",
     apply: "build",
     configResolved: (config) => {
       publicFolder = config.publicDir;
+      isFetched = config.mode !== "android";
       parts = listLaterParts(config.plugins);
     },
     generateBundle: {
@@ -89,7 +92,9 @@ export function addServiceWorker(sleepingFolders: readonly string[] = []): Plugi
         asleep.add(SIGNED_IN_PAGE).add(SIGNED_IN_SCRIPT);
         const awake = files.filter(({ address }) => !asleep.has(address));
         const { first, later } = divideFiles(awake, parts);
-        const problem = findPartProblem(bundle, files, parts) ?? findHeavyGroup(first, later);
+        const problem =
+          findPartProblem(bundle, files, parts) ??
+          (isFetched ? findHeavyGroup(first, later) : undefined);
         if (problem !== undefined) this.error(problem);
         const source = await writeWorker(first, later);
         this.emitFile({ type: "asset", fileName: "service-worker.js", source });

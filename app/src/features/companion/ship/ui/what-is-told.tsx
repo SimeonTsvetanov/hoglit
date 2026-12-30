@@ -5,7 +5,7 @@ import { type NearPlace, spotIn } from "../../room/near-place.ts";
 import { usePlaceName } from "../../room/ui/place-names.ts";
 import type { Gifts } from "../../room/ui/use-gifts.ts";
 import { useThingName } from "../../thing-names.ts";
-import { roomWords } from "../../words.ts";
+import { roomWords } from "../../later-words.ts";
 
 interface WhatIsToldProps {
   readonly near: NearPlace | undefined;

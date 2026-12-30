@@ -10,7 +10,7 @@ import { rewardIn } from "../../medal-codes.ts";
 import type { ThingCode } from "../../thing-codes.ts";
 import { useSayFrom, useThingName } from "../../thing-names.ts";
 import { ThingIcon } from "../../ui/thing.tsx";
-import { roomWords } from "../../words.ts";
+import { roomWords } from "../../later-words.ts";
 import type { GiftPlace } from "../gift-places.ts";
 import { Chest } from "./chest.tsx";
 import { type NearWords, wordsOf } from "./describe-kit.ts";

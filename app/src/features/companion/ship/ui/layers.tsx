@@ -6,7 +6,7 @@ import { useDescribe } from "../../room/ui/describe.tsx";
 import { Scene } from "../../room/ui/scene.tsx";
 import { useCut } from "../../room/ui/use-cut.ts";
 import { useWords } from "../../../../shell/words/index.ts";
-import { roomWords, shipWords } from "../../words.ts";
+import { roomWords, shipWords } from "../../later-words.ts";
 import { BOAT_WIDTH, placeShip } from "../ship-map.ts";
 import { placeBy } from "../../room/ui/place-by.ts";
 import { SHIP_COLOURS } from "../ship-colours.ts";

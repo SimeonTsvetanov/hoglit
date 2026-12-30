@@ -3,7 +3,7 @@ import { type CabinCode, stageOf } from "@app/core/companion";
 import { type ReactNode, type RefCallback, useEffect, useRef } from "react";
 import { Button } from "../../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import { shipWords } from "../../words.ts";
+import { shipWords } from "../../later-words.ts";
 import { useCabinName, useStageName } from "../thing-from-sea.ts";
 import type { Telling } from "./ship-view.tsx";
 

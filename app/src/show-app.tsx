@@ -15,7 +15,7 @@ import { endStartInTime } from "./shell/motion/index.ts";
 import { readSides } from "./shell/panes/index.ts";
 import { startRecorder } from "./shell/recorder/index.ts";
 import { RegistryContext } from "./shell/registry/index.ts";
-import { startWords, WordsContext, wordsWords } from "./shell/words/index.ts";
+import { startWords, type Words, WordsContext, wordsWords } from "./shell/words/index.ts";
 import type { StartedApp } from "./start-app.ts";
 
 /**
@@ -30,13 +30,14 @@ const APP_VERSION = new URL(import.meta.url).pathname;
  * import has left. What the reader has to know of both joins the failures of the start.
  *
  * @param newVersion - Says when a newer version of the app waits. An app from a store has none that could.
+ * @returns The words of the app, for what is said outside of its page.
  * @throws An error, as a rejection, when the page has no `#app` or the words of the shell do not load. Nothing is drawn
  * then, and the start note stays in the page (app/build/start-note.ts).
  */
 export async function showApp(
   { registry, failures }: StartedApp,
   newVersion: NewVersion = NO_NEW_VERSION,
-): Promise<void> {
+): Promise<Words> {
   const container = document.getElementById("app");
   if (container === null) {
     throw new Error('The page has no place to draw into: write <div id="app"></div> in its body.');
@@ -79,4 +80,5 @@ export async function showApp(
   const context = registry.contextOf("shell.import");
   // One after the other: both write onto the shelf.
   void finishLeftImports(context, tellReader).then(() => addNewFromFolder(context));
+  return words;
 }

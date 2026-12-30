@@ -31,7 +31,9 @@ export type {
   ChooseOpening,
   Feature,
   FindHeldBack,
+  FindToContinue,
   FollowBook,
+  FollowWidget,
   FirstRunSignInProps,
   FirstRunStepProps,
   HasBook,
@@ -41,9 +43,12 @@ export type {
   ScreenName,
   SeekerProps,
   Seeking,
+  WidgetDay,
+  WidgetView,
   WorkOnBook,
   WorkSceneProps,
 } from "./feature.ts";
+export { findToContinue } from "./first-screens.ts";
 export { FIRST_RUN, type FirstRun } from "./first-run.ts";
 export { claimHint, HINT } from "./hints.ts";
 export { shellLayers } from "./module.ts";

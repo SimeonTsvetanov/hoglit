@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same for the look of the evening. -->
+    <color name="widget_ink">#FFF3EA</color>
+    <color name="widget_heart">#FF7D95</color>
+    <color name="widget_bar">#33FFFFFF</color>
+    <color name="widget_button">#FFD27A</color>
+    <color name="widget_on_button">#2A0D1C</color>
+    <color name="widget_sky_top">#1C0B22</color>
+    <color name="widget_sky">#3B1238</color>
+    <color name="widget_sky_low">#6E2444</color>
+    <color name="widget_glow">#997A2A58</color>
+    <color name="widget_glow_end">#007A2A58</color>
+    <color name="widget_wave">#B3D0577A</color>
+    <color name="widget_water">#7A2152</color>
+</resources>

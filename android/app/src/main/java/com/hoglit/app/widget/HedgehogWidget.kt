@@ -1,0 +1,128 @@
+package com.hoglit.app.widget
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.view.View
+import android.widget.RemoteViews
+import com.hoglit.app.MainActivity
+import com.hoglit.app.R
+import com.hoglit.app.start.ReturnPlugin
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * The hedgehog on the home screen: how it is, how much is read today, and a button that goes on with the book.
+ *
+ * It only shows what the page has written for each day (WidgetNote.kt). Android wakes it once a day, soon after midnight and without
+ * waking the phone, and whenever the page has something new.
+ */
+class HedgehogWidget : AppWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action in ANOTHER_DAY) drawAll(context)
+    }
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = drawAll(context)
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) =
+        drawAll(context)
+
+    override fun onDisabled(context: Context) = clockOf(context).cancel(nextDay(context))
+
+    companion object {
+        private const val NEW_DAY = "com.hoglit.app.NEW_DAY"
+        private val ANOTHER_DAY = setOf(NEW_DAY, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+
+        /** From this width on, in dp, there is room for words beside the boat. */
+        private const val WIDE = 245f
+
+        /** From this height on there is room for the level, when the reader has letters of the usual size. */
+        private const val HIGH = 150f
+        private const val LOWEST = 100f
+
+        /** Draws every widget anew with what there is to show today. */
+        fun drawAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context) ?: return // a device without a home screen
+            val ids = manager.getAppWidgetIds(ComponentName(context, HedgehogWidget::class.java))
+            if (ids.isEmpty()) return
+            val today = LocalDate.now()
+            val day = WidgetNote(context).of(today)
+            ids.forEach { manager.updateAppWidget(it, draw(context, day, manager.getAppWidgetOptions(it))) }
+            val midnight = today.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            clockOf(context).set(AlarmManager.RTC, midnight, nextDay(context))
+        }
+
+        private fun draw(context: Context, day: WidgetDay?, options: Bundle): RemoteViews {
+            val high = HIGH * context.resources.configuration.fontScale
+            val small = drawSmall(context, day)
+            val low = drawWide(context, day, hasLevel = false)
+            val large = drawWide(context, day, hasLevel = true)
+            // Since Android 12 the home screen chooses by itself, also while the reader pulls at a corner.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                return RemoteViews(
+                    mapOf(SizeF(LOWEST, LOWEST) to small, SizeF(WIDE, LOWEST) to low, SizeF(WIDE, high) to large),
+                )
+            }
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+            return if (width < WIDE) small else if (height < high) low else large
+        }
+
+        internal fun drawSmall(context: Context, day: WidgetDay?) =
+            RemoteViews(context.packageName, R.layout.widget_small).apply {
+                showDay(context, day)
+                if (day != null) setTextViewText(R.id.widget_amount, day.amount)
+            }
+
+        internal fun drawWide(context: Context, day: WidgetDay?, hasLevel: Boolean) =
+            RemoteViews(context.packageName, R.layout.widget_wide).apply {
+                showDay(context, day)
+                setViewVisibility(R.id.widget_level, if (hasLevel && day != null) View.VISIBLE else View.GONE)
+                if (day != null) {
+                    setTextViewText(R.id.widget_name, day.name)
+                    setTextViewText(R.id.widget_level, day.level)
+                    setTextViewText(R.id.widget_amount, day.today)
+                    setTextViewText(R.id.widget_go_on, day.goOn)
+                }
+                setOnClickPendingIntent(R.id.widget_go_on, open(context, ReturnPlugin.GO_ON))
+            }
+
+        /** What both have. Before the app was open there is only the hedgehog. */
+        private fun RemoteViews.showDay(context: Context, day: WidgetDay?) {
+            val hasDay = if (day == null) View.GONE else View.VISIBLE
+            setViewVisibility(R.id.widget_day, hasDay)
+            setViewVisibility(R.id.widget_amount, hasDay)
+            setOnClickPendingIntent(android.R.id.background, open(context, Intent.ACTION_MAIN))
+            if (day == null) return
+            setProgressBar(R.id.widget_bar, 100, day.percent, false)
+            setContentDescription(android.R.id.background, "${day.name}, ${day.level}, ${day.today}")
+            day.picture?.let { setImageViewBitmap(R.id.widget_picture, it) }
+        }
+
+        private fun open(context: Context, action: String): PendingIntent =
+            PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).setAction(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+
+        private fun nextDay(context: Context): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, HedgehogWidget::class.java).setAction(NEW_DAY),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+
+        private fun clockOf(context: Context) = context.getSystemService(AlarmManager::class.java)
+    }
+}

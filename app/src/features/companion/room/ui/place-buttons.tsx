@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { useThingName } from "../../thing-names.ts";
-import { roomWords } from "../../words.ts";
+import { roomWords } from "../../later-words.ts";
 import { type GiftPlace, spotOf } from "../gift-places.ts";
 import type { Box } from "../places.ts";
 import { placeBy } from "./place-by.ts";

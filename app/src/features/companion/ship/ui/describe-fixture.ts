@@ -11,7 +11,7 @@ import type { FurnishedCabin } from "../../room/gift-places.ts";
 import type { RoomFacts } from "../../room/room-facts.ts";
 import { type NearWords, wordsOf } from "../../room/ui/describe-kit.ts";
 import type { Ways } from "../../room/ui/use-ways.ts";
-import { type ShipKey, shipWords } from "../../words.ts";
+import { type ShipKey, shipWords } from "../../later-words.ts";
 import { writeMinutes, writeSeconds } from "../../write-amount.ts";
 import type { ShipFacts } from "../ship-facts.ts";
 

@@ -5,7 +5,7 @@ import { fillText, useWords } from "../../../../shell/words/index.ts";
 import type { Box } from "../../room/places.ts";
 import { placeBy } from "../../room/ui/place-by.ts";
 import { ThingIcon } from "../../ui/thing.tsx";
-import { shipWords } from "../../words.ts";
+import { shipWords } from "../../later-words.ts";
 import { isInHull, LINE_AT_X, tileOf, WATER_AT } from "../ship-map.ts";
 import { useCabinName } from "../thing-from-sea.ts";
 

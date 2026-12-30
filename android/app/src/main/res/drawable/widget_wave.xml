@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="13dp"
+    android:viewportWidth="360"
+    android:viewportHeight="26">
+    <path
+        android:fillColor="@color/widget_wave"
+        android:pathData="M0,8q45,-16 90,0t90,0 90,0 90,0V26H0z" />
+    <path
+        android:fillColor="@color/widget_water"
+        android:pathData="M0,18q45,14 90,0t90,0 90,0 90,0V26H0z" />
+</vector>

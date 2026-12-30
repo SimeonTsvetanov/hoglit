@@ -7,7 +7,7 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its ship, which grows with the levels from one cabin to nine, with the gifts, the furniture from the sea and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its ship, which grows with the levels from one cabin to nine, with the gifts, the furniture from the sea and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back; what the widget of an Android phone shows",
   needs: [
     "core.companion",
     "core.library",
@@ -53,6 +53,7 @@ export const featureCompanion = defineModule({
     "app.seeker": () => import("./seeking/seeker.tsx").then((file) => file.SeekingHedgehog),
     "app.work": () => import("./bringing/bringing-at-work.tsx").then((file) => file.BringingAtWork),
     "app.monocle": () => import("./monocle/monocle.tsx").then((file) => file.LookingHedgehog),
+    "app.widget": () => import("./widget/follow-widget.ts").then((file) => file.followWidget),
     "companion.room": () => import("./entering/room-door.tsx").then((file) => file.RoomDoor),
     "main.tour": () => import("./tour/tour-screen.tsx").then((file) => file.TourScreen),
   },

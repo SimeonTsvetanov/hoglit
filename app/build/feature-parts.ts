@@ -91,8 +91,13 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "hedgehog",
       files:
-        /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|hammer|deck|hatch|suitable-cabin|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|guests?|tile-grid|stats-screen|tour|tour-screen)-/,
+        /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|hammer|deck|hatch|suitable-cabin|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|widget|follow-widget|android-widget|guests?|tile-grid|stats-screen|tour|tour-screen)-/,
     },
+  },
+  // What only the app for Android asks for: its widget has a button that goes on with the book.
+  {
+    of: ["feature.library"],
+    part: { name: "to-continue", files: /^\/assets\/to-continue-/ },
   },
   // The ship around that room: its cabins, their furniture and its words. It comes when a reader goes aboard for the first time.
   {
@@ -105,7 +110,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "bringing",
       files:
-        /^\/assets\/(bringing|book-flights|seeker|lens|monocle|feast-scene|parachute|present|sparks|bodli-(young|eyes|face)|faces|things)-/,
+        /^\/assets\/(bringing|later-words|book-flights|seeker|lens|monocle|feast-scene|parachute|present|sparks|bodli-(young|eyes|face)|faces|things)-/,
       isForEverybody: true,
     },
   },

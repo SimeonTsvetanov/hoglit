@@ -8,7 +8,7 @@ import { todayOf } from "../today.ts";
 import { Hedgehog } from "../ui/hedgehog.tsx";
 import { useCompanion } from "../use-companion.ts";
 import { useClothesWords } from "../use-later-texts.ts";
-import { clothesWords } from "../words.ts";
+import { clothesWords } from "../later-words.ts";
 import { ClothesRow } from "./clothes-row.tsx";
 import { keepSeen, wear } from "./outfit.ts";
 import { type Wardrobe as Clothes, wardrobeOf } from "./wardrobe.ts";

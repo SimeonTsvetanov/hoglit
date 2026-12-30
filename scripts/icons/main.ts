@@ -1,5 +1,5 @@
-// `pnpm icons:write` draws the PNG files of the app's icon from app/public/icon.svg, also the one of the Android app, and what that
-// shows while it starts. Run it after a change to that file or to the rolled-up hedgehog.
+// `pnpm icons:write` draws the PNG files of the app's icon from app/public/icon.svg, also the one of the Android app, what that shows
+// while it starts, and the first picture of its widget. Run it after a change to that file or to the rolled-up hedgehog.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,7 @@ import { chromium } from "@playwright/test";
 import playwright from "../../playwright.config.ts";
 import { ANDROID_LAYER, type Icon, ICONS } from "./icons.ts";
 import { readGradients, readShapes } from "./browser/read-shapes.ts";
+import { WIDGET_PICTURE, writeWidgetPage } from "./widget-page.ts";
 import { START_FILE, writeStart } from "./write-start.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -64,8 +65,19 @@ async function writeStartOfAndroid(): Promise<void> {
   );
 }
 
+/** Draws what the widget shows before the app was open. */
+async function drawWidget(): Promise<void> {
+  const { file, width, height } = WIDGET_PICTURE;
+  const page = await browser.newPage({ viewport: { width, height } });
+  await page.setContent(writeWidgetPage(ROOT));
+  const path = join(ROOT, file);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, await page.screenshot({ omitBackground: true }));
+}
+
 await writeStartOfAndroid();
+await drawWidget();
 await browser.close();
 process.stdout.write(
-  `icons: wrote ${[...ICONS, ANDROID_LAYER, { file: START_FILE }].map(({ file }) => file).join(", ")}\n`,
+  `icons: wrote ${[...ICONS, ANDROID_LAYER, { file: START_FILE }, WIDGET_PICTURE].map(({ file }) => file).join(", ")}\n`,
 );

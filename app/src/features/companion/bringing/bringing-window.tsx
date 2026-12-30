@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useId } from "react";
 import { CloseButton, closeScreen, type PartProps, useFrame } from "../../../shell/layers/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { useCompanion } from "../use-companion.ts";
-import { bringingWords } from "../words.ts";
+import { bringingWords } from "../later-words.ts";
 import { Caption, PleaseWait } from "./caption.tsx";
 import type { FigureProps } from "./figure.tsx";
 import { figureOf } from "./figure-of.ts";

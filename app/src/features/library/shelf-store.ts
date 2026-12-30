@@ -149,7 +149,7 @@ function reportSubscriber(cause: unknown): void {
 }
 
 /** Reads all that the shelf is made of, or returns `undefined` when the storage refuses a part of it. */
-async function readRecords(
+export async function readRecords(
   storage: StoragePort,
 ): Promise<{ records: ShelfRecords; failures: readonly Failure[] } | undefined> {
   const [books, editions, places] = await Promise.all([

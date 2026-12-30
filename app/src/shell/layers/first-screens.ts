@@ -1,7 +1,13 @@
 // Which screens the app begins with.
 import type { ModuleContext } from "@app/core/contracts";
 import type { Registry } from "../registry/index.ts";
-import type { ChooseOpening, FindHeldBack, HeldBackScreen, ScreenName } from "./feature.ts";
+import type {
+  ChooseOpening,
+  FindHeldBack,
+  FindToContinue,
+  HeldBackScreen,
+  ScreenName,
+} from "./feature.ts";
 import type { FindMissingBooks } from "./missing-books.ts";
 import { type OpenScreen, withoutBooks } from "./open-screen.ts";
 import { HOME_SCREENS, tidyScreens } from "./screen-list.ts";
@@ -74,9 +80,18 @@ function askForHeldBack(
   });
 }
 
-/** A question that the shell asks at the start through a slot. */
+/** Finds the book that the reader would go on with, and its screen. */
+export function findToContinue(registry: Registry): ReturnType<FindToContinue> {
+  return askModules<FindToContinue, OpenScreen & { readonly bookId: string }>(registry, {
+    slot: "app.to-continue",
+    ask: (find, context) => find(context),
+    whenItFails: "failed to say which book comes next, so the app opens without one",
+  });
+}
+
+/** A question that the shell asks through a slot. */
 interface Question<Answerer, Answer> {
-  readonly slot: "app.opening" | "app.held-back";
+  readonly slot: "app.opening" | "app.held-back" | "app.to-continue";
   /** Asks one module. `undefined` leaves the answer to the next one. */
   readonly ask: (answerer: Answerer, context: ModuleContext) => Promise<Answer | undefined>;
   /** What the console says after the name of a module that fails: what it did not do, and how the app goes on. */

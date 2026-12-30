@@ -37,6 +37,9 @@ whether the browser may install apps. A newer file goes over the older one and t
   runs out of space. When the page finds its own database empty, it takes them back; [its half](../packages/platform/src/storage/phone-copy.ts).
 - `start/ReturnPlugin.kt`: starts the page anew when its process has ended, with the screens that were open, and so after Android has
   ended the app in the background for up to half an hour; [its half](../app/src/android-return.ts).
+- `widget/` beside it: the hedgehog on the home screen of the phone. The page writes down what to show for today and the days ahead
+  ([its half](../app/src/android-widget.ts)), and the widget draws the note of the day without starting the app. Its button starts
+  the app with the book to continue. `app/src/debug/` shows it in every size, for the emulator only.
 - `PageListener.kt`: the way for a plugin to hear what becomes of the page. Never `bridge.addWebViewListener` in `load`: Capacitor
   throws that list away.
 - `files/`, `keys/`, `bars/` and `start/` beside it: a book that another app shares or opens, the folder that the reader has chosen for

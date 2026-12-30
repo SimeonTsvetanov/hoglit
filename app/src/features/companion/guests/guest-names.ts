@@ -1,6 +1,6 @@
 // The name of every guest and the book that it comes from, by the permanent code. The names may change, the codes never.
 import type { VisitorCode } from "@app/core/companion";
-import type { RoomKey } from "../words.ts";
+import type { RoomKey } from "../later-words.ts";
 
 /** The keys of both texts of each guest. */
 export const GUEST_TEXTS = {

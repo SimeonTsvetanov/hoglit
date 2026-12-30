@@ -1,6 +1,6 @@
 // Waits for the texts of this folder. Apart from ../use-later-texts.ts, which comes only with the room: this part is kept for everybody.
 import { useLaterWords } from "../../../shell/words/index.ts";
-import { bringingWords } from "../words.ts";
+import { bringingWords } from "../later-words.ts";
 
 /**
  * Returns whether the texts are there with which the hedgehog brings a book.

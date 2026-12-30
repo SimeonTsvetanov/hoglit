@@ -8,6 +8,7 @@ import type {
   SettingsEntry,
 } from "@app/core/contracts";
 import type { ComponentType, ReactNode, RefObject } from "react";
+import type { Words } from "../words/index.ts";
 
 /** What the shell gives to every part it draws. */
 export interface PartProps {
@@ -120,6 +121,44 @@ export type FindHeldBack = (
  */
 export type FollowBook = (bookId: string, context: ModuleContext) => () => void;
 
+/** What a widget on the home screen of a phone shows from one day on, with its words finished: nobody works them out there. */
+export interface WidgetDay {
+  /** YYYY-MM-DD. It is shown until the day of the next one. */
+  readonly from: string;
+  /** How much is read, as short as it can be said. */
+  readonly amount: string;
+  /** The same with the word "today". */
+  readonly today: string;
+  /** How much of the goal is read, from 0 to 1. */
+  readonly share: number;
+  /** One of `WidgetView.pictures`. */
+  readonly picture: string;
+}
+
+/** All that a widget shows. */
+export interface WidgetView {
+  readonly name: string;
+  readonly level: string;
+  /** The words of the button that opens the book. */
+  readonly goOn: string;
+  /** Today, and the days ahead on which something changes when nobody opens the app. */
+  readonly days: readonly WidgetDay[];
+  /** Draws each picture under its name. The same name is the same picture, and nobody has to draw it twice. */
+  readonly pictures: ReadonlyMap<string, () => Promise<Blob>>;
+}
+
+/** Tells a widget what to show, now and after each change, until the app ends. */
+export type FollowWidget = (widget: {
+  readonly context: ModuleContext;
+  readonly words: Words;
+  readonly show: (view: WidgetView) => void;
+}) => void;
+
+/** Answers which book the reader would go on with, and in which screen. `undefined`: none is begun. */
+export type FindToContinue = (
+  context: ModuleContext,
+) => Promise<{ readonly name: ScreenName; readonly bookId: string } | undefined>;
+
 /** What the hedgehog does while something is looked for. */
 export type Seeking = "waiting" | "looking" | "found" | "nothing";
 
@@ -160,7 +199,7 @@ export type MonocleProps = PartProps & WayThroughGlass;
 export type WorkSceneProps = PartProps & WorkOnBook;
 
 /**
- * The slots of the shell: a screen under its name, the answers to three questions that the shell asks, what the hedgehog shows
+ * The slots of the shell: a screen under its name, the answers to the questions that the shell asks, what the hedgehog shows
  * on the shelf, beside the title, on top of the menu, on the water below the months and in the first run, the bar at the
  * lower edge, and what others add to the page of an open book.
  */
@@ -168,6 +207,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "app.opening"?: LoadPart<ChooseOpening>;
   readonly "app.has-book"?: LoadPart<HasBook>;
   readonly "app.held-back"?: LoadPart<FindHeldBack>;
+  readonly "app.to-continue"?: LoadPart<FindToContinue>;
+  readonly "app.widget"?: LoadPart<FollowWidget>;
   readonly "shelf.companion"?: LoadComponent;
   readonly "menu.companion"?: LoadComponent;
   readonly "stats.companion"?: LoadComponent;

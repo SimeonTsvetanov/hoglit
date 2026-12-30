@@ -25,8 +25,9 @@ import type { VoiceBridge } from "@app/platform/voice/android";
 import { createLateVoice } from "@app/platform/voice/late";
 import { createWebWindow } from "@app/platform/window/web";
 import { colourSystemBars } from "./android-bars.ts";
-import { rememberScreens, returnToScreens, type ReturnBridge } from "./android-return.ts";
+import { followReader, returnToScreens, type ReturnBridge } from "./android-return.ts";
 import { followStart } from "./android-start.ts";
+import type { WidgetBridge } from "./android-widget.ts";
 import { GOOGLE_APP } from "./server.ts";
 import { createMendingFiles } from "./shell/import/index.ts";
 import { showApp } from "./show-app.tsx";
@@ -42,8 +43,12 @@ const { Capacitor: bridge } = globalThis as {
     MediaBridge &
     CopyBridge &
     ReturnBridge &
+    WidgetBridge &
     VoiceBridge;
 };
+
+/** The first screen and the hedgehog on it are drawn by then. */
+const QUIET_AFTER_MS = 5000;
 
 // Before anything is waited for: the page is already there, with the hedgehog that begins the app.
 if (bridge) {
@@ -74,6 +79,15 @@ const app = await startApp({
   window: createWebWindow(),
 });
 mending.begin(app.registry.contextOf("shell.import"));
-if (bridge) await returnToScreens(bridge);
-await showApp(app);
-if (bridge) rememberScreens(bridge);
+if (bridge) await returnToScreens(bridge, app.registry);
+const words = await showApp(app);
+if (bridge) {
+  followReader(bridge, app.registry);
+  setTimeout(() => {
+    import("./android-widget.ts")
+      .then(({ followWidget }) => followWidget(bridge, app.registry, words))
+      .catch((cause: unknown) => {
+        console.warn("The widget keeps what it shows:", cause);
+      });
+  }, QUIET_AFTER_MS);
+}

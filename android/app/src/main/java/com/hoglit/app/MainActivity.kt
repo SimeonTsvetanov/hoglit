@@ -21,6 +21,7 @@ import com.hoglit.app.start.KeptLook
 import com.hoglit.app.start.ReturnPlugin
 import com.hoglit.app.start.StartPlugin
 import com.hoglit.app.voice.VoicePlugin
+import com.hoglit.app.widget.WidgetPlugin
 import org.json.JSONObject
 
 /**
@@ -49,6 +50,7 @@ class MainActivity : BridgeActivity() {
                 SavePlugin::class.java,
                 StartPlugin::class.java,
                 VoicePlugin::class.java,
+                WidgetPlugin::class.java,
             ),
         )
         super.onCreate(savedInstanceState)

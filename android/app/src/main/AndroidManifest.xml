@@ -118,6 +118,21 @@
             </intent-filter>
         </activity>
 
+        <!-- The hedgehog on the home screen. Android tells it of a clock or a time zone that was changed: then it may be another day. -->
+        <receiver
+            android:name=".widget.HedgehogWidget"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hedgehog_widget" />
+        </receiver>
+
         <service
             android:name=".sound.SoundService"
             android:exported="false"

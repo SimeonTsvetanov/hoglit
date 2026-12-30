@@ -8,7 +8,7 @@ import {
   type ShipStage,
 } from "@app/core/companion";
 import { fillText, useWords } from "../../../shell/words/index.ts";
-import { type ShipKey, shipWords } from "../words.ts";
+import { type ShipKey, shipWords } from "../later-words.ts";
 
 /** Returns how to say what a piece of furniture is. Only for what is drawn after `useShipWords`. */
 export function useFurnitureName(): (code: FurnitureCode) => string {

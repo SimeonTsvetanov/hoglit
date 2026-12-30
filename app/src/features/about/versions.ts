@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "On Android your hedgehog and your places in the books are safe: when the phone runs out of space and empties the app, they come back by themselves.",
-      "On Android the app no longer closes when the page of a book stops: it comes back to the same page.",
+      "Your hedgehog on the home screen of your Android phone: a widget shows how it is and what you have read today, and its button goes on with your book.",
     ],
     bg: [
-      "На Android таралежчето ти и местата в книгите са на сигурно: ако телефонът остане без място и изпразни приложението, те се връщат сами.",
-      "На Android приложението вече не се затваря, ако екранът с книгата спре: връща те на същата страница.",
+      "Таралежчето ти на началния екран на Android телефона: прозорче показва как е и колко си чел днес, а бутонът продължава книгата ти.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.67",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "On Android your hedgehog and your places in the books are safe: when the phone runs out of space and empties the app, they come back by themselves.",
+        "On Android the app no longer closes when the page of a book stops: it comes back to the same page.",
+      ],
+      bg: [
+        "На Android таралежчето ти и местата в книгите са на сигурно: ако телефонът остане без място и изпразни приложението, те се връщат сами.",
+        "На Android приложението вече не се затваря, ако екранът с книгата спре: връща те на същата страница.",
+      ],
+    },
+  },
   {
     number: "0.66",
     day: "2026-12-30",

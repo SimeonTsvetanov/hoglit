@@ -1,6 +1,6 @@
 // The name of every piece of clothing, by its permanent code. The names may change, the codes never.
 import type { ClothesCode } from "@app/core/companion";
-import type { ClothesKey } from "../words.ts";
+import type { ClothesKey } from "../later-words.ts";
 
 /** The key of each name. */
 export const CLOTHES_NAMES = {

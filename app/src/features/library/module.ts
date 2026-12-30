@@ -36,6 +36,7 @@ export const featureLibrary = defineModule({
     "sheet.book": () => import("./ui/book-sheet.tsx").then((file) => file.BookSheet),
     "alert.remove-book": () => import("./ui/removal-alert.tsx").then((file) => file.RemovalAlert),
     "alert.add-shared": () => import("./ui/shared-alert.tsx").then((file) => file.SharedAlert),
+    "app.to-continue": () => import("./to-continue.ts").then((file) => file.findToContinue),
     "app.has-book": () => import("./has-book.ts").then((file) => file.hasBook),
   },
   settings: {

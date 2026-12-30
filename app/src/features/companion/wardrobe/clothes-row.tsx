@@ -10,7 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { Section } from "../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../shell/words/index.ts";
-import { type ClothesKey, clothesWords } from "../words.ts";
+import { type ClothesKey, clothesWords } from "../later-words.ts";
 import { ClothesIcon } from "./clothes-icon.tsx";
 import { CLOTHES_NAMES } from "./clothes-names.ts";
 import type { Wardrobe } from "./wardrobe.ts";

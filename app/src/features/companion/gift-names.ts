@@ -1,7 +1,7 @@
 // The name of every gift, by its permanent code. The names may change, the codes never.
 import type { GiftCode } from "@app/core/companion";
 import { useWords } from "../../shell/words/index.ts";
-import { type RoomKey, roomWords } from "./words.ts";
+import { type RoomKey, roomWords } from "./later-words.ts";
 
 /** The key of each name in the word files. */
 const NAME_OF = {

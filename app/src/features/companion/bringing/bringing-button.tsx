@@ -6,7 +6,7 @@ import { useWords } from "../../../shell/words/index.ts";
 import { Hedgehog } from "../ui/hedgehog.tsx";
 import { useCompanion } from "../use-companion.ts";
 import { useBringingWords } from "./use-bringing-words.ts";
-import { bringingWords } from "../words.ts";
+import { bringingWords } from "../later-words.ts";
 import "./bringing-button.css";
 
 /** Draws the button once its texts are there. */

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Below the wave. It has the round corners of the widget: before Android 12 nobody cuts them. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/widget_water" />
+    <corners
+        android:bottomLeftRadius="@dimen/widget_corner"
+        android:bottomRightRadius="@dimen/widget_corner" />
+</shape>

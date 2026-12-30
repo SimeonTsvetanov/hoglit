@@ -7,7 +7,7 @@ begin anew, finished or not, "Remove from the shelf". A book without a cover get
 
 ## Its door
 `app/src/features/library/index.ts`: `featureLibrary`, the manifest. Nobody else needs more: the shell finds the screen
-there, under the slots `main.shelf`, `sheet.menu`, `sheet.book` (the dots) and `alert.remove-book`, and under `app.has-book` the answer whether a book is on the shelf.
+there, under the slots `main.shelf`, `sheet.menu`, `sheet.book` (the dots) and `alert.remove-book`, and under `app.has-book` the answer whether a book is on the shelf, and under `app.to-continue` the one to go on with.
 
 ## Hears and sends
 Hears `book.added` (reads the shelf anew), `position.changed` (moves one book to the top) and `book.finished` (writes

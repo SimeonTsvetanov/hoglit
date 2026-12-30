@@ -15,7 +15,7 @@ import { useWords } from "../../../../shell/words/index.ts";
 import { type MedalCode, rewardIn } from "../../medal-codes.ts";
 import { tellCompanions } from "../../tell-companions.ts";
 import { storageOf } from "../../tour/kept-by.ts";
-import { shipWords } from "../../words.ts";
+import { shipWords } from "../../later-words.ts";
 import { shadesOf } from "../cabin-looks.ts";
 import { usePaintName } from "../thing-from-sea.ts";
 

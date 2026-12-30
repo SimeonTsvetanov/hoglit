@@ -13,7 +13,7 @@ import { Button } from "../../../shell/look/index.ts";
 import { fillText, useSayCount, useWords } from "../../../shell/words/index.ts";
 import { useCompanion } from "../use-companion.ts";
 import { useFindWords } from "../use-later-texts.ts";
-import { findWords } from "../words.ts";
+import { findWords } from "../later-words.ts";
 import { type Collection, collectionOf, rarityOf } from "./collection.ts";
 import { FindGrid } from "./find-grid.tsx";
 import { FindIcon } from "./find-icon.tsx";

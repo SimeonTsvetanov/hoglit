@@ -5,7 +5,7 @@ import type { Choice } from "./choose-scene.ts";
 import type { Moment } from "./scene-props.ts";
 import type { ShownArrival } from "./use-arrival.ts";
 import type { Told } from "./use-play.ts";
-import { type BringingKey, bringingWords } from "../words.ts";
+import { type BringingKey, bringingWords } from "../later-words.ts";
 
 type Lines = Readonly<Record<Exclude<Moment, "pulls">, BringingKey>>;
 

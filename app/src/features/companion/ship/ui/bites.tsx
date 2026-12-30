@@ -1,7 +1,7 @@
 // Says in every cabin that something bites at the rod.
 import type { ReactNode } from "react";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
-import { shipWords } from "../../words.ts";
+import { shipWords } from "../../later-words.ts";
 
 interface BitesProps {
   /** How many pieces of furniture are at the rod. */

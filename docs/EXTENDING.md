@@ -1374,19 +1374,19 @@ screen.
 ```
 
 ```diff
-+++ app/src/features/companion/words.ts
++++ app/src/features/companion/later-words.ts
    bg: () => import("./room-words/room-bg.json"),
 +  eo: () => import("./room-words/room-eo.json"),
 ```
 
 ```diff
-+++ app/src/features/companion/words.ts
++++ app/src/features/companion/later-words.ts
    bg: () => import("./finds/words/finds-bg.json"),
 +  eo: () => import("./finds/words/finds-eo.json"),
 ```
 
 ```diff
-+++ app/src/features/companion/words.ts
++++ app/src/features/companion/later-words.ts
    bg: () => import("./wardrobe/words/clothes-bg.json"),
 +  eo: () => import("./wardrobe/words/clothes-eo.json"),
 ```
