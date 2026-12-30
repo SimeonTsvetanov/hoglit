@@ -96,6 +96,7 @@ async function turnToFullPage(page: Page): Promise<{ before: string; now: string
 /** Writes into the log what the page and the phone say, for a test that failed: nobody can look at this phone afterwards. */
 async function tellState(device: AndroidDevice, name: string): Promise<void> {
   await takePicture(device, name);
+  console.warn("on the screen:", JSON.stringify(wordsOf(await lookAtPhone(device))));
   const page = await (await device.webView({ pkg: APP })).page();
   const seen = await page.evaluate(async () => {
     const start = performance.now();
@@ -124,20 +125,29 @@ async function tellState(device: AndroidDevice, name: string): Promise<void> {
   console.warn("phone:", lines.slice(-150).join("\n"));
 }
 
+/** Asks the phone what stands on its screen, also when that is not our app. Empty while something moves. */
+function lookAtPhone(device: AndroidDevice): Promise<string> {
+  const file = "/sdcard/window.xml";
+  // Without the file of the look before: while something moves there is no new one, and the old one would lead beside it.
+  return run(device, `rm -f ${file}; uiautomator dump ${file} 2>&1; cat ${file}`);
+}
+
+/** Every word in such an answer, or the answer itself when it has none: then it says why. */
+function wordsOf(screen: string): readonly string[] {
+  const words = [...screen.matchAll(/(?:text|content-desc)="([^"]+)"/g)].map(
+    ([, word]) => word ?? "",
+  );
+  return words.length > 0 ? words : [screen.slice(0, 500)];
+}
+
 /** Taps what the phone itself shows, such as a window of the system, by its words. No page knows of it. */
 async function tapOnPhone(device: AndroidDevice, words: string, timeout = 60_000): Promise<void> {
   const place = new RegExp(
     `(?:text|content-desc)="${words}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`,
     "i",
   );
-  const file = "/sdcard/window.xml";
-  const look = async (): Promise<readonly number[]> => {
-    // Without the file of the look before: while something moves there is no new one, and the old one would lead beside it.
-    const seen = place.exec(
-      await run(device, `rm -f ${file}; uiautomator dump ${file} >/dev/null; cat ${file}`),
-    );
-    return (seen ?? []).slice(1).map(Number);
-  };
+  const look = async (): Promise<readonly number[]> =>
+    (place.exec(await lookAtPhone(device)) ?? []).slice(1).map(Number);
   let box: readonly number[] = [];
   await expect
     .poll(async () => (box = await look()), {

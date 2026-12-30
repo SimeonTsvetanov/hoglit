@@ -111,6 +111,7 @@ jobs:
             ${{ env.TRIAL }}
             ${{ env.DEBUG }}
           key: trial-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: trial-${{ github.run_id }}- # when only a failed job runs again, the build was an earlier attempt
           fail-on-cache-miss: true
       # Lets the emulator use the processor directly. Without it a phone needs many minutes to start.
       - run: |
@@ -150,6 +151,7 @@ jobs:
             ${{ env.TRIAL }}
             ${{ env.DEBUG }}
           key: trial-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: trial-${{ github.run_id }}- # when only a failed job runs again, the build was an earlier attempt
           fail-on-cache-miss: true
       # One release that always has the newest file, under one address. Who may see the repository may fetch it.
       - env:
