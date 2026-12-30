@@ -1,7 +1,7 @@
 // The pictures on their way into the new file: each is read and repaired once, however often it stands in the text, and then
 // remembered only by its name.
 import type { Bytes, Failure, Picture, Publication, Result } from "@app/core/contracts";
-import { PICTURE_RULES, type Screen, type Target } from "@app/core/convert";
+import { type PageTarget, PICTURE_RULES, type Screen } from "@app/core/convert";
 import { findPictureType } from "@app/engines/books";
 import type { PlacedPicture, Report } from "../wishes.ts";
 import { drawCover } from "./draw-cover.ts";
@@ -47,7 +47,7 @@ export type PictureSource = (name: string) => Promise<Result<Picture>>;
  * always is: it can hold a script and addresses on the web.
  */
 const OF_BOOKS = ["image/jpeg", "image/png", "image/gif"];
-const ALLOWED: Readonly<Record<Target, readonly string[]>> = {
+const ALLOWED: Readonly<Record<PageTarget, readonly string[]>> = {
   epub: [...OF_BOOKS, "image/webp"],
   kepub: OF_BOOKS,
   fb2: ["image/jpeg", "image/png"],
@@ -66,7 +66,7 @@ interface ShelfOptions {
   /** The name of the cover. Missing when the book has none. */
   readonly cover: string | undefined;
   readonly repairFor: Screen | undefined;
-  readonly target: Target;
+  readonly target: PageTarget;
 }
 
 /** Creates the shelf of one book. */

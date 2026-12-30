@@ -7,7 +7,7 @@ import { converterWords } from "./words.ts";
 export const featureConverter = defineModule({
   id: "feature.converter",
   wave: 6,
-  what: "Converts a book into another format and repairs its pictures and cover for an e-ink reader",
+  what: "Converts a book into another format, repairs its pictures and cover for an e-ink reader, and cuts or joins a recording by its chapters",
   needs: [
     "core.contracts",
     "core.convert",

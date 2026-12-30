@@ -1,6 +1,6 @@
 // Converts a book. The three steps are the same for every format: read what is in the book, prepare its pictures, write the file.
 import type { Outline, Publication, Result } from "@app/core/contracts";
-import { type BookNature, PICTURE_RULES, type Target, targetsFor } from "@app/core/convert";
+import { type BookNature, type PageTarget, PICTURE_RULES, targetsFor } from "@app/core/convert";
 import { writeCbz } from "./comic/write-cbz.ts";
 import { type BookContent, readContent } from "./content/book-content.ts";
 import type { Reading } from "./content/first-look.ts";
@@ -14,7 +14,7 @@ import type { Converted, Followed, Wishes, Writer } from "./wishes.ts";
 import { writeDocx } from "./word/write-docx.ts";
 
 /** A new format needs a line here and one in `TARGET_FORMATS`. */
-const WRITERS: Readonly<Record<Target, Writer>> = {
+const WRITERS: Readonly<Record<PageTarget, Writer>> = {
   epub: writeEpub,
   kepub: writeEpub,
   fb2: writeFb2,
@@ -28,7 +28,7 @@ const WRITERS: Readonly<Record<Target, Writer>> = {
 /** What a book is, and so what it can become. */
 export interface Possible {
   readonly nature: BookNature;
-  readonly targets: readonly Target[];
+  readonly targets: readonly PageTarget[];
 }
 
 /** Finds out what an opened book can become. Slow for a long book, because it counts the letters. */

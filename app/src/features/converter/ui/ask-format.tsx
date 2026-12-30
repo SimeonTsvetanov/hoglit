@@ -26,7 +26,9 @@ export function AskFormat({ book, choice, onChoose, onStart, onOther }: AskForma
   return (
     <div className="converter">
       <BookLine book={book} />
-      {book.isTextAlone && <p className="converter-note">{say("pdf")}</p>}
+      {book.isOneOfMany && <p className="converter-note">{say("one.at.a.time")}</p>}
+      {book.medium === "text" && book.isTextAlone && <p className="converter-note">{say("pdf")}</p>}
+      {book.medium === "audio" && <p className="converter-note">{say("sound")}</p>}
       <Formats
         targets={book.targets}
         chosen={choice.target}

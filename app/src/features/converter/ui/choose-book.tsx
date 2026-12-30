@@ -10,8 +10,8 @@ import { sheetWords } from "../words.ts";
 interface ChooseBookProps extends PartProps {
   /** Why the last one could not be opened. */
   readonly failure?: Failure | undefined;
-  /** Whether the last one was a recording. */
-  readonly isSound?: boolean;
+  /** Whether the last one was a recording that cannot be cut. */
+  readonly isUncut?: boolean;
   readonly onPick: () => Promise<void>;
   readonly onTake: (bookId: string) => Promise<void>;
 }
@@ -20,7 +20,7 @@ interface ChooseBookProps extends PartProps {
 export function ChooseBook({
   context,
   failure,
-  isSound = false,
+  isUncut = false,
   onPick,
   onTake,
 }: ChooseBookProps): ReactNode {
@@ -39,7 +39,7 @@ export function ChooseBook({
     <div className="converter">
       <p>{say("choose.text")}</p>
       {failure && <FailureNote failure={failure} />}
-      {isSound && <p role="alert">{say("sound")}</p>}
+      {isUncut && <p role="alert">{say("uncut")}</p>}
       <Button kind="main" onClick={() => void onPick()}>
         {say("choose.file")}
       </Button>
@@ -47,10 +47,10 @@ export function ChooseBook({
         <section className="converter-shelf">
           <h2>{say("choose.shelf")}</h2>
           <Rows>
-            {books.map(({ id, title, authors }) => (
+            {books.map(({ id, title, authors, medium }) => (
               <Row
                 key={id}
-                icon="book"
+                icon={medium === "audio" ? "headphones" : "book"}
                 text={title}
                 note={authors.length > 0 ? authors.join(", ") : undefined}
                 onClick={() => void onTake(id)}

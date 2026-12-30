@@ -147,11 +147,17 @@ const CONVERT_RULES = {
   includeDependenciesRecursively: false,
   test: /\/core\/src\/convert\/(?!(index|module)\.ts)/,
 };
+/** What cuts and joins recordings. It comes with the first recording that is opened there. */
+const CONVERT_SOUND = {
+  name: "make-sound",
+  includeDependenciesRecursively: false,
+  test: /\/engines\/src\/convert\/sound\/.*\.ts$/,
+};
 /** What writes a book in another format. It comes with the first book that is opened there. */
 const CONVERT = {
   name: "convert-book",
   includeDependenciesRecursively: false,
-  test: /\/engines\/src\/convert\/(?!(index|module|load-converter)\.ts).*\.ts$/,
+  test: /\/engines\/src\/convert\/(?!(index|module|load-converter)\.ts|sound\/).*\.ts$/,
 };
 
 /** How two devices with the same reader become one. A backup asks for it, and the profile. */
@@ -228,7 +234,7 @@ const DECK = {
 const IMPORT = {
   name: "import",
   includeDependenciesRecursively: false,
-  test: /\/shell\/import\/(import-file|shelve-book|read-book|left-arrivals|unnamed-files)\.ts$/,
+  test: /\/shell\/import\/(import-file|import-in-turn|gather-books|shelve-book|read-book|left-arrivals|unnamed-files)\.ts$/,
 };
 
 /** What only a reader needs who adds a font or colours of his own. */
@@ -300,6 +306,7 @@ export default defineConfig({
             BACKUP,
             CONVERTER,
             CONVERT_RULES,
+            CONVERT_SOUND,
             CONVERT,
             JOIN_RULES,
             PROFILE,

@@ -1,7 +1,7 @@
 // Whole books, there and back: what is written is opened by the engines that read such files.
 import type { EngineManifest, Publication } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
-import type { Target } from "@app/core/convert";
+import type { PageTarget } from "@app/core/convert";
 import { fileOf } from "@app/engines/books/kit";
 import { engineEpub } from "@app/engines/epub";
 import { engineFb2 } from "@app/engines/fb2";
@@ -23,7 +23,7 @@ const open = async (
 const openSample = (name: Parameters<typeof readBook>[0]): Promise<Publication> =>
   open(readBook(name), engineEpub);
 
-const wishesFor = (target: Target): Wishes => ({
+const wishesFor = (target: PageTarget): Wishes => ({
   target,
   // Without a repair, because only a browser can draw pictures: tests/e2e/shipped/converter.spec.ts tries that.
   repairFor: undefined,
@@ -31,7 +31,7 @@ const wishesFor = (target: Target): Wishes => ({
   made: { id: "6f1d1d0e-5a0b-4d5e-9b0e-2f5f0a5d7c11", at: new Date(Date.UTC(2026, 11, 30)) },
 });
 
-async function convert(book: Publication, target: Target): Promise<Uint8Array<ArrayBuffer>> {
+async function convert(book: Publication, target: PageTarget): Promise<Uint8Array<ArrayBuffer>> {
   const made = valueOf(
     await convertBook(book, wishesFor(target), {
       onProgress: () => undefined,

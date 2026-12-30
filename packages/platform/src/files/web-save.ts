@@ -49,8 +49,16 @@ const NOT_READ = {
   error: { code: "FILE_NOT_SAVED", cause: "A part of the file cannot be read." },
 } as const;
 
-/** Reads all of it, because a browser downloads only a `Blob`. It gives us one of every file, so this is for the exception. */
+/** What is read at once. A browser may lay finished pieces on the disk, so a long recording never lies in the memory as a whole. */
+const PIECE_BYTES = 4 * 1024 * 1024;
+
+/** Reads all of it, because a browser downloads only a `Blob`. */
 async function gather(file: BookFile & { readonly type: string }): Promise<Blob | undefined> {
-  const all = await file.read(0, file.size);
-  return all.ok ? new Blob([all.value], { type: file.type }) : undefined;
+  const pieces: Blob[] = [];
+  for (let from = 0; from < file.size; from += PIECE_BYTES) {
+    const piece = await file.read(from, Math.min(from + PIECE_BYTES, file.size));
+    if (!piece.ok) return undefined;
+    pieces.push(new Blob([piece.value]));
+  }
+  return new Blob(pieces, { type: file.type });
 }

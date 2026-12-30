@@ -6,9 +6,9 @@ What a book can be converted into, for which screens, and under which name. Only
 
 ## Its door
 `@app/core/convert`.
-- `TARGET_FORMATS`: every `Target` with its `TargetFormat`, in the order in which they are offered. `targetsFor` lists those that a book of a `BookNature` can become.
+- `TARGET_FORMATS`: every `Target` with its `TargetFormat`, in the order in which they are offered. A `PageTarget` is one with pages, and `targetsFor` lists those that a book of a `BookNature` can become. A `SoundTarget` is one for recordings (`isSoundTarget`), and `soundTargetsFor` lists those of a `SoundNature`.
 - `SCREENS`, the small, the medium and the large `Screen`; `PICTURE_RULES`, the `PictureRules` of each: how large a picture may be, whether it is grey, how fine. `fitInto` makes a `Size` fit.
-- `nameFile`: the name of the new file, which every system takes, from a `NamedBook`.
+- `nameFile`: the name of the new file, which every system takes, from a `NamedBook`. `nameChapter`: that of one chapter, with its number in front.
 - `coreConvert`: the manifest.
 
 ## Hears and sends

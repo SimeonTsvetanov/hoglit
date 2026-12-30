@@ -2,6 +2,7 @@
 export { isInstalled } from "./ask-to-persist.ts";
 export { checkCover } from "./check-cover.ts";
 export { addNewFromFolder } from "./look-into-folder.ts";
+export { gatherBooks, type GatheredBook } from "./gather-books.ts";
 export { finishLeftImports } from "./finish-left-imports.ts";
 export { importBooks } from "./import-books.ts";
 export type { BookOnItsWay, ImportAnswer, ImportOptions, ImportProgress } from "./import-books.ts";

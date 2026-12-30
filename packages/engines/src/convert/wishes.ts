@@ -1,6 +1,6 @@
 // What the reader wants, and what comes of it: the types that the writers of all formats share.
 import type { Bytes, Result } from "@app/core/contracts";
-import type { Screen, Target } from "@app/core/convert";
+import type { PageTarget, Screen } from "@app/core/convert";
 import type { Block } from "./blocks/block.ts";
 import type { BookContent } from "./content/book-content.ts";
 import type { PictureShelf } from "./pictures/picture-shelf.ts";
@@ -8,7 +8,7 @@ import { type BookElement, elementsOf } from "./tree/node.ts";
 
 /** What a book is to become. */
 export interface Wishes {
-  readonly target: Target;
+  readonly target: PageTarget;
   /** For which screen the pictures and the cover are repaired. Missing: they go along as they are. */
   readonly repairFor: Screen | undefined;
   /** The words that stand in the new file, in the language of the reader. */

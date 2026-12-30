@@ -1,6 +1,6 @@
 // The door of core.convert, imported as "@app/core/convert". What others may use is named here, one by one.
 export { coreConvert } from "./module.ts";
-export { nameFile, type NamedBook } from "./name-file.ts";
+export { nameChapter, nameFile, type NamedBook } from "./name-file.ts";
 export {
   fitInto,
   PICTURE_RULES,
@@ -11,6 +11,11 @@ export {
 } from "./screens.ts";
 export {
   type BookNature,
+  isSoundTarget,
+  type PageTarget,
+  type SoundNature,
+  type SoundTarget,
+  soundTargetsFor,
   type Target,
   TARGET_FORMATS,
   type TargetFormat,

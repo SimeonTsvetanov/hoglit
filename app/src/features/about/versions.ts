@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "Convert a book into another format: EPUB, KEPUB for Kobo, FB2, Word, a web page or text. In the menu, or in the sheet of a book on the shelf.",
-      "The converter also repairs pictures and covers that e-ink readers do not show, for a small, a medium or a large screen.",
+      "The converter takes audiobooks too: many MP3 files become one with chapters, or one becomes a file for each chapter. M4B and M4A as well, and the sound stays exactly the same.",
     ],
     bg: [
-      "Конвертирай книга в друг формат: EPUB, KEPUB за Kobo, FB2, Word, уеб страница или текст. От менюто или от прозореца на книга от рафта.",
-      "Конверторът оправя и картинките и кориците, които електронните четци не показват – за малък, среден или голям екран.",
+      "Конверторът приема и аудиокниги: много MP3 файлове стават един с глави, или един става файл за всяка глава. Също и M4B и M4A, а звукът остава съвсем същият.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.63",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Convert a book into another format: EPUB, KEPUB for Kobo, FB2, Word, a web page or text. In the menu, or in the sheet of a book on the shelf.",
+        "The converter also repairs pictures and covers that e-ink readers do not show, for a small, a medium or a large screen.",
+      ],
+      bg: [
+        "Конвертирай книга в друг формат: EPUB, KEPUB за Kobo, FB2, Word, уеб страница или текст. От менюто или от прозореца на книга от рафта.",
+        "Конверторът оправя и картинките и кориците, които електронните четци не показват – за малък, среден или голям екран.",
+      ],
+    },
+  },
   {
     number: "0.62",
     day: "2026-12-29",

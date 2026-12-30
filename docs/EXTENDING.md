@@ -1939,6 +1939,9 @@ in a form that every device shows. The example is Textile, a text with signs. A 
 +  "textile.note": "Текст със знаци, за сайтове.",
 ```
 
+**A format for recordings** is another matter: a row with a `SoundTarget` in `targets.ts`, and a `Packing` in
+[make-sound.ts](../packages/engines/src/convert/sound/make-sound.ts) that reads and writes its packets without unpacking them.
+
 **You write** which devices take it, in its note, and you open a converted book on a real one. A format with pictures says in
 `ALLOWED` ([picture-shelf.ts](../packages/engines/src/convert/pictures/picture-shelf.ts)) which kinds its readers can show.
 

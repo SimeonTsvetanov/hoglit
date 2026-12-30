@@ -1,23 +1,28 @@
 // The way of a book into its new file, step by step, as the sheet shows it.
 import type { Failure, ModuleContext, Result } from "@app/core/contracts";
 import { nameFile } from "@app/core/convert";
-import type { Converted } from "@app/engines/convert";
 import { filesPort } from "@app/platform/files";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { Choice } from "./choice.ts";
-import { type IS_SOUND, openFromShelf, openSource, type SourceBook } from "./open-source.ts";
-import { type FileWords, runOrder } from "./run-order.ts";
+import {
+  closeSource,
+  IS_UNCUT,
+  openFromShelf,
+  openPicked,
+  type SourceBook,
+} from "./open-source.ts";
+import { type FileWords, type MadeFile, runOrder } from "./run-order.ts";
 
 /** Where the reader is. */
 export type Step =
-  | { readonly at: "choose"; readonly failure?: Failure | undefined; readonly isSound?: boolean }
+  | { readonly at: "choose"; readonly failure?: Failure | undefined; readonly isUncut?: boolean }
   | { readonly at: "opening" }
   | { readonly at: "ask"; readonly book: SourceBook; readonly failure?: Failure | undefined }
   | { readonly at: "working"; readonly book: SourceBook; readonly part: number }
   | {
       readonly at: "done";
       readonly book: SourceBook;
-      readonly made: Converted;
+      readonly made: MadeFile;
       /** The name of the new file. */
       readonly name: string;
       readonly choice: Choice;
@@ -39,7 +44,7 @@ export interface Converting {
 /** The book in hand, and how another one comes into it. */
 interface Holding {
   readonly held: RefObject<SourceBook | undefined>;
-  readonly open: (opening: () => Promise<Result<SourceBook | typeof IS_SOUND>>) => Promise<void>;
+  readonly open: (opening: () => Promise<Result<SourceBook | typeof IS_UNCUT>>) => Promise<void>;
   /** Closes the book. What is still being opened comes too late then. */
   readonly letGo: () => void;
 }
@@ -50,7 +55,7 @@ function useHolding(setStep: (step: Step) => void): Holding {
   const wish = useRef(0);
   const letGo = useCallback(() => {
     wish.current += 1;
-    held.current?.publication.close();
+    if (held.current) closeSource(held.current);
     held.current = undefined;
   }, []);
   const open = useCallback<Holding["open"]>(
@@ -60,11 +65,11 @@ function useHolding(setStep: (step: Step) => void): Holding {
       setStep({ at: "opening" });
       const opened = await opening();
       if (wish.current !== mine) {
-        if (opened.ok && opened.value !== "sound") opened.value.publication.close();
+        if (opened.ok && opened.value !== IS_UNCUT) closeSource(opened.value);
         return;
       }
       if (!opened.ok) setStep({ at: "choose", failure: opened.error });
-      else if (opened.value === "sound") setStep({ at: "choose", isSound: true });
+      else if (opened.value === IS_UNCUT) setStep({ at: "choose", isUncut: true });
       else {
         held.current = opened.value;
         setStep({ at: "ask", book: opened.value });
@@ -94,8 +99,9 @@ export function useConverting(context: ModuleContext, bookId: string | undefined
     };
   }, [context, bookId, open, letGo]);
   const pick = async (): Promise<void> => {
-    const [file] = await context.bodyOf(filesPort).pick({ several: false, stay: true });
-    if (file !== undefined) await open(() => openSource(context, file, file.name));
+    // Several, because a recording often comes as a file for each chapter.
+    const files = await context.bodyOf(filesPort).pick({ several: true, stay: true });
+    if (files.length > 0) await open(() => openPicked(context, files));
   };
   const convert: Converting["convert"] = async (book, choice, words) => {
     const stopper = new AbortController();

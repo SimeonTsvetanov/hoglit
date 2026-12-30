@@ -12,6 +12,8 @@ const LARGEST_TITLE = 0.13;
 const SMALLEST_TITLE = 0.05;
 const AUTHOR = 0.055;
 const LINE_HEIGHT = 1.2;
+/** How much higher than wide it is: most books are two by three, and players of sound have room for a square. */
+const FORMS = { book: 1.5, square: 1 };
 /** So much of the height the title may fill. */
 const TITLE_ROOM = 0.55;
 
@@ -19,10 +21,10 @@ const TITLE_ROOM = 0.55;
 export async function drawCover(
   { title, authors }: Pick<Publication, "title" | "authors">,
   { box, quality }: PictureRules,
+  form: keyof typeof FORMS = "book",
 ): Promise<(Picture & { readonly size: Size }) | undefined> {
-  // The form of most covers, two by three.
-  const width = Math.min(box.width, Math.round((box.height * 2) / 3));
-  const size = { width, height: Math.round((width * 3) / 2) };
+  const width = Math.min(box.width, Math.round(box.height / FORMS[form]));
+  const size = { width, height: Math.round(width * FORMS[form]) };
   const canvas = new OffscreenCanvas(size.width, size.height);
   const context = canvas.getContext("2d");
   if (context === null) return undefined;

@@ -38,3 +38,22 @@ export function nameFile({ title, authors, mark }: NamedBook, target: Target): s
   const behind = mark === undefined || mark === "" ? "" : ` (${tidy(mark)})`;
   return `${shorten(named) || "book"}${behind}${TARGET_FORMATS[target].ending}`;
 }
+
+/**
+ * Names the file of one chapter, such as "07 - The Pond.mp3". Old players go by the name alone, so every number has as many digits
+ * as the last one.
+ *
+ * @param number - From 1.
+ */
+export function nameChapter(
+  title: string,
+  {
+    number,
+    count,
+    ending,
+  }: { readonly number: number; readonly count: number; readonly ending: string },
+): string {
+  const digits = Math.max(2, String(count).length);
+  const named = [String(number).padStart(digits, "0"), shorten(tidy(title))];
+  return `${named.filter((part) => part !== "").join(" - ")}${ending}`;
+}

@@ -121,7 +121,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
   // The converter with all that it writes. Few readers need it, and whoever has used it once keeps it.
   {
     of: ["feature.converter"],
-    part: { name: "converter", files: /^\/assets\/(converter|convert-|sheet-(en|bg)-)/ },
+    part: { name: "converter", files: /^\/assets\/(converter|convert-|make-sound|sheet-(en|bg)-)/ },
   },
   // The screen About and the steps to install the app: few readers open them.
   {

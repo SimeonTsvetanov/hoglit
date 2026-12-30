@@ -2,7 +2,7 @@
 // what it has written.
 import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "@playwright/test";
-import { pick, sample } from "../support/given-files.ts";
+import { pick, recording, sample } from "../support/given-files.ts";
 import { passFirstRunByHand, shelfOf } from "../support/open-book.ts";
 import { openFromMenu } from "../support/open-from-menu.ts";
 import { expect, test } from "../support/test.ts";
@@ -69,4 +69,27 @@ test("a file that is no book is refused, and another one can be chosen", async (
   );
   await expect(sheet.getByRole("alert")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Choose a file" })).toBeVisible();
+});
+
+test("three recordings become one with chapters, and that one a file for each", async ({
+  page,
+}) => {
+  const sheet = await openConverter(page);
+  const parts = [1, 2, 3].map((part) =>
+    recording(`The Pond ${String(part)}.mp3`, { seconds: 4, title: `Part ${String(part)}` }),
+  );
+  await pick(page, parts, "Choose a file");
+  await expect(sheet.getByRole("button", { name: /^MP3 by chapter/ })).toBeVisible();
+  await expect(sheet.getByText("Repair pictures and cover")).toHaveCount(0);
+  await sheet.getByRole("button", { name: /^MP3 One file/ }).click();
+  const one = await convert(page);
+  expect(one.name).toMatch(/\.mp3$/);
+  await expect(sheet.getByText(/^3 parts\. The sound is exactly the same\./)).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Convert another one" }).click();
+  await pick(page, [{ ...one, mimeType: "" }], "Choose a file");
+  await sheet.getByRole("button", { name: /^MP3 by chapter/ }).click();
+  const zip = await convert(page);
+  expect(zip.name).toMatch(/\.zip$/);
+  expect(zip.buffer.toString("latin1").split("PK\u0003\u0004")).toHaveLength(1 + 3);
 });

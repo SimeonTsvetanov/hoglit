@@ -1,6 +1,6 @@
 // The last step: the hedgehog brings the book while it is made, and below it stands then what was done and the way to the file.
 import type { Failure } from "@app/core/contracts";
-import type { Report } from "@app/engines/convert";
+import type { Report, SoundReport } from "@app/engines/convert";
 import { filesPort } from "@app/platform/files";
 import { type ReactNode, useState } from "react";
 import { FailureNote, type PartProps, WorkScene } from "../../../shell/layers/index.ts";
@@ -63,8 +63,24 @@ function Told({ made: { report }, choice }: Made): ReactNode {
   return (
     <>
       <h2>{say("done")}</h2>
-      {isChecked && <WhatWasRepaired {...report} />}
+      {report.medium === "audio" && <WhatWasCut {...report} />}
+      {report.medium === "text" && isChecked && <WhatWasRepaired {...report} />}
     </>
+  );
+}
+
+function WhatWasCut({ pieces, cover }: SoundReport): ReactNode {
+  const say = useWords(sheetWords);
+  const sayCount = useSayCount(sheetWords);
+  return (
+    <p>
+      {[
+        ...(pieces > 1 ? [sayCount("done.pieces", pieces)] : []),
+        say("done.sound"),
+        ...(cover === "repaired" ? [say("done.cover")] : []),
+        ...(cover === "drawn" ? [say("done.drawn")] : []),
+      ].join(" ")}
+    </p>
   );
 }
 
@@ -89,17 +105,21 @@ interface SaveBookProps extends PartProps {
 
 function SaveBook({ context, made: { made, name }, onOther }: SaveBookProps): ReactNode {
   const say = useWords(sheetWords);
-  const [saved, setSaved] = useState<"not yet" | "saved" | Failure>("not yet");
+  const [saved, setSaved] = useState<"not yet" | "saving" | "saved" | Failure>("not yet");
   const save = async (): Promise<void> => {
+    if (saved === "saving") return;
+    setSaved("saving");
     const kept = await context.bodyOf(filesPort).save({ name, content: made.file });
     if (!kept.ok) setSaved(kept.error);
-    else if (kept.value) setSaved("saved");
+    else setSaved(kept.value ? "saved" : "not yet");
   };
   return (
     <>
       {typeof saved === "object" && <FailureNote failure={saved} />}
       <p role="status" className="converter-note converter-name">
-        {saved === "saved" ? fillText(say("saved"), { name }) : name}
+        {saved === "saving" && say("saving")}
+        {saved === "saved" && fillText(say("saved"), { name })}
+        {(saved === "not yet" || typeof saved === "object") && name}
       </p>
       <div className="converter-act">
         <Button kind="main" onClick={() => void save()}>

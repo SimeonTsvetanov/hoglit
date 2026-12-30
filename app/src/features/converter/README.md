@@ -1,7 +1,8 @@
 # feature.converter
 
 ## What it is for
-Converts a book into another format and repairs its pictures and cover for an e-ink reader. Choose a file or a book of the shelf, say
+Converts a book into another format and repairs its pictures and cover for an e-ink reader, and makes one file of a recording or a file
+for each chapter, with the same sound. Choose a file or a book of the shelf, say
 what it should become, save the new file. The book on the shelf stays as it is, nothing is sent, and the new file does not join the shelf.
 
 ## Its door
