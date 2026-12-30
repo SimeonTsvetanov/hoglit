@@ -55,5 +55,9 @@ export function createWebWindow(): WindowPort {
     shape = next;
     subscribers.callAll();
   });
-  return { current: () => shape, subscribe: subscribers.add };
+  return {
+    current: () => shape,
+    subscribe: subscribers.add,
+    openFullScreen: async () => (await import("./full-screen.ts")).openWebFullScreen(),
+  };
 }

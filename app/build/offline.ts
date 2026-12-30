@@ -50,10 +50,11 @@ const LATER_PARTS_LIMIT = 2_860_000;
  * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until
  * the part of the profile came (7.6 KB), 180 until the links and notes of a book did,
  * 185 until the answers of Help moved here from the first visit, 6 KB, and 192 until
- * the glass on the pictures came and more of the first visit moved here (docs/DECISIONS.md, 2026-12-27, 28 and 30). One more
+ * the glass on the pictures came and more of the first visit moved here (docs/DECISIONS.md, 2026-12-27, 28 and 30), and 202 until
+ * Settings got the choice of the full screen. One more
  * language may raise it, by the 12 KB of its words here.
  */
-const FOR_EVERYBODY_LIMIT = 202_000 + 12_000 * (APP_LANGUAGES.length - 2);
+const FOR_EVERYBODY_LIMIT = 204_000 + 12_000 * (APP_LANGUAGES.length - 2);
 
 /**
  * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a

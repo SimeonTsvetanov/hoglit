@@ -28,7 +28,11 @@ vi.mock(import("./shell/layers/index.ts"), async (importOriginal) => ({
 }));
 
 const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture: "flat" };
-const WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
+const WINDOW: WindowPort = {
+  current: () => SHAPE,
+  subscribe: () => () => undefined,
+  openFullScreen: () => Promise.resolve(undefined),
+};
 /** The bodies that a test about the storage does not look at. */
 const OTHER_BODIES = {
   keys: { listen: () => () => undefined },

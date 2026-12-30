@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
 import com.hoglit.app.bars.BarsPlugin
+import com.hoglit.app.bars.FullScreen
 import com.hoglit.app.car.CarDesk
 import com.hoglit.app.car.CarPlugin
 import com.hoglit.app.copy.CopyPlugin
@@ -36,6 +37,7 @@ import org.json.JSONObject
  */
 class MainActivity : BridgeActivity() {
     private val rate by lazy { ScreenRate(this) }
+    val fullScreen by lazy { FullScreen(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Android has ended the app in the background and starts it anew with its old intent: that book has come already.
@@ -64,6 +66,7 @@ class MainActivity : BridgeActivity() {
         enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
         // Or Android lays a veil under its three buttons, in the colour with which the app began and not in that of the page.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        fullScreen.begin()
         letBackLeaveTheScreen()
         hearWish(intent)
     }
@@ -82,6 +85,11 @@ class MainActivity : BridgeActivity() {
     override fun onStart() {
         super.onStart()
         rate.begin(bridge?.webView)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) fullScreen.hide()
     }
 
     override fun onStop() {

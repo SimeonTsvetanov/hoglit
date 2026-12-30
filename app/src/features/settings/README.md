@@ -3,7 +3,7 @@
 ## What it is for
 The screen Settings: every feature brings its own section, and this one puts them one under the other. So it knows no
 other module, and their settings never change it. It brings one section itself, the choice of a look, because `shell.look`
-is no feature and cannot have a section.
+is no feature and cannot have a section; below it stands whether the app has the whole screen (`platform.window`).
 
 ## Its door
 `app/src/features/settings/index.ts`: `featureSettings`, the manifest. The shell finds the screen there, under the slot

@@ -14,7 +14,11 @@ export function createMadeUpWindow(breakIt: BreakBody = () => ({})): WindowBench
     throw cause;
   });
   let shape = FIRST_SHAPE;
-  const right: WindowPort = { current: () => shape, subscribe: subscribers.add };
+  const right: WindowPort = {
+    current: () => shape,
+    subscribe: subscribers.add,
+    openFullScreen: () => Promise.resolve(undefined),
+  };
   return {
     body: { ...right, ...breakIt(right) },
     reshape: (next) => {

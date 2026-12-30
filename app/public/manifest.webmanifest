@@ -5,7 +5,7 @@
   "lang": "en",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#fcbbb7",
   "theme_color": "#fcbbb7",
   "share_target": {

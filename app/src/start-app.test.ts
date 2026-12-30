@@ -58,7 +58,11 @@ const DAMAGED = JSON.stringify({ id: "feature.gameplay", version: 1, isOn: "no" 
 const NEWER = JSON.stringify({ id: "feature.gameplay", version: 99, isOn: false, until: "monday" });
 
 const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture: "flat" };
-const FLAT_WINDOW: WindowPort = { current: () => SHAPE, subscribe: () => () => undefined };
+const FLAT_WINDOW: WindowPort = {
+  current: () => SHAPE,
+  subscribe: () => () => undefined,
+  openFullScreen: () => Promise.resolve(undefined),
+};
 const NO_FILES: FilesPort = {
   pick: () => Promise.resolve([]),
   receiveWith: () => () => undefined,

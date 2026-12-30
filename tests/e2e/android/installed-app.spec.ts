@@ -270,6 +270,54 @@ test("a book is added, is still there at its page after the app was ended, and B
   await device.close();
 });
 
+/** How many lines of the screen the bars of the phone take from the page. */
+const linesOfBars = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("div"));
+    probe.style.cssText =
+      "position:fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)";
+    const { paddingTop, paddingBottom } = getComputedStyle(probe);
+    probe.remove();
+    return screen.height - innerHeight + parseFloat(paddingTop) + parseFloat(paddingBottom);
+  });
+
+test("the app has the whole screen until the reader wants the bars of the phone back", async () => {
+  const device = await findDevice();
+  await run(device, "cmd overlay enable-exclusive com.android.internal.systemui.navbar.gestural");
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await expect.poll(() => linesOfBars(page)).toBeLessThan(2);
+  await takePicture(device, "21-full-screen");
+
+  await test.step("a swipe from the top brings the clock, and it goes by itself", async () => {
+    await run(device, "input swipe 500 1 500 500 200");
+    await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
+    await expect.poll(() => linesOfBars(page), { timeout: 15_000 }).toBeLessThan(2);
+  });
+
+  await openFromMenu(page, "Settings");
+  const settings = page.locator('[data-screen="main.settings"]');
+  await test.step("the choice in Settings holds at once", async () => {
+    const choice = settings.getByRole("group", { name: "Full screen" });
+    await choice.getByRole("button", { name: "No" }).click();
+    await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
+    await takePicture(device, "22-bars-of-phone");
+    await choice.getByRole("button", { name: "Yes" }).click();
+    await expect.poll(() => linesOfBars(page)).toBeLessThan(2);
+  });
+
+  await test.step("one gesture is enough to go back", async () => {
+    const [, wide = "", high = ""] = /(\d+)x(\d+)/.exec(await run(device, "wm size")) ?? [];
+    const middle = String(Math.round(Number(high) / 2));
+    await run(
+      device,
+      `input swipe 1 ${middle} ${String(Math.round(Number(wide) / 2))} ${middle} 150`,
+    );
+    await expect(settings).toHaveCount(0);
+  });
+  await device.close();
+});
+
 test("a book that another app opens with ours comes onto the shelf", async () => {
   const device = await findDevice();
   await passFirstRunByHand(await startApp(device));

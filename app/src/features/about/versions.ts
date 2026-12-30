@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "On Android: your audiobooks are on the screen of a car with Android Auto. Open the app on the phone before you set off, then choose there or say what you want to hear.",
-      "Free audiobooks come to the shelf in a browser too.",
+      "The whole screen is yours: the clock and the bars of the phone are gone while you are here. Swipe from the top edge to see them for a moment, or bring them back in Settings.",
+      "In the browser too: an app on the home screen of Android opens on the whole screen, and in a tab you turn it on in Settings.",
     ],
     bg: [
-      "За Android: аудиокнигите ти са на екрана на кола с Android Auto. Отвори приложението на телефона, преди да тръгнеш, после избирай от колата или кажи какво искаш да чуеш.",
-      "Безплатните аудиокниги вече идват на рафта и в браузъра.",
+      "Целият екран е твой: часовникът и лентите на телефона ги няма, докато си тук. Плъзни пръст от горния край, за да ги видиш за малко, или си ги върни от „Настройки“.",
+      "И в браузъра: приложението от началния екран на Android се отваря на цял екран, а в раздел на браузъра го включваш от „Настройки“.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.75",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "On Android: your audiobooks are on the screen of a car with Android Auto. Open the app on the phone before you set off, then choose there or say what you want to hear.",
+        "Free audiobooks come to the shelf in a browser too.",
+      ],
+      bg: [
+        "За Android: аудиокнигите ти са на екрана на кола с Android Auto. Отвори приложението на телефона, преди да тръгнеш, после избирай от колата или кажи какво искаш да чуеш.",
+        "Безплатните аудиокниги вече идват на рафта и в браузъра.",
+      ],
+    },
+  },
   {
     number: "0.74",
     day: "2026-12-30",

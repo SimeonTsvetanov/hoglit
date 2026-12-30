@@ -35,7 +35,7 @@ function wasAsked(
   return last?.askedIn === here || last?.askedIn === "installedApp";
 }
 
-/** Tells whether the app runs in a window of its own and not in a tab, as `display` in the web manifest asks. */
+/** Tells whether the app runs from its icon and not in a tab: on Android on the whole screen, elsewhere in a window of its own. */
 export function isInstalled(): boolean {
-  return matchMedia("(display-mode: standalone)").matches;
+  return matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
 }
