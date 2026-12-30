@@ -11,7 +11,7 @@ on, and `feature.nowbar` shows it. A recording that is opened waits for the butt
 sheets of chapters, speed, sleep and sound. Slot `player.button`: a round button beside the X, such as the ribbon of `feature.notes`.
 
 ## Hears and sends
-Hears `book.removed`: the sound of that book ends. Sends `position.changed`, `chapter.ended` (when its end was heard, not jumped
+Hears `book.removed`: the sound of that book ends. With `book.added` it is also what makes the list of a car anew. Sends `position.changed`, `chapter.ended` (when its end was heard, not jumped
 over) and `book.finished`.
 
 ## Data it owns

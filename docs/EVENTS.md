@@ -4,7 +4,7 @@ Written by `pnpm generate`; never edited by hand. From the event map, [`events.t
 
 | Event | Meaning | Sent by | Heard by |
 |---|---|---|---|
-| `book.added` | A file was imported or downloaded | `shell.import` | `shell.recorder`, `feature.library` |
+| `book.added` | A file was imported or downloaded | `shell.import` | `shell.recorder`, `feature.library`, `feature.player` |
 | `book.removed` | A book left the library | `feature.library` | `shell.recorder`, `feature.player`, `feature.profile` |
 | `book.finished` | A book was read or heard to its end, not skipped or jumped to, or the reader says that it is finished | `feature.library`, `feature.reader`, `feature.player`, `feature.readaloud`, `feature.gameplay` | `shell.recorder`, `feature.library`, `feature.companion`, `feature.stats` |
 | `position.changed` | The reading or listening place moved | `feature.library`, `feature.reader`, `feature.player`, `feature.readaloud` | `feature.library`, `feature.sync`, `feature.kosync`, `feature.readlisten` |

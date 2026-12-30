@@ -2,13 +2,15 @@
 import { createShelfSearch, BOOK, type Book, EDITION } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import type { ModuleContext, Stored } from "@app/core/contracts";
+import { openSound } from "@app/engines/player";
 import { storagePort } from "@app/platform/storage";
 import { type CarShelf, type FollowCar, openScreen } from "../../../shell/layers/index.ts";
+import { followBooks } from "../hear-events.ts";
 import { findOpenRecording, startListening } from "../now-listening.ts";
 import { arrangeForCar, type CarBooks, shorten } from "./arrange-for-car.ts";
 import { carWords } from "./car-words.ts";
 
-/** Offers them now, and again whenever the phone is put away or taken up. */
+/** Offers them now, and again when there are other books, another one is heard, or the phone is put away. */
 export const followCar: FollowCar = ({ context, words, offer, sorry }) => {
   const report = (cause: unknown): void => {
     console.warn("The car was not served:", cause);
@@ -43,6 +45,8 @@ export const followCar: FollowCar = ({ context, words, offer, sorry }) => {
     tell().catch(report);
   };
   words.subscribe(tellAnew);
+  followBooks(tellAnew);
+  openSound.subscribe(tellAnew); // the one that is heard now stands on top
   document.addEventListener("visibilitychange", tellAnew);
   tellAnew();
   return {

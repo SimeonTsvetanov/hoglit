@@ -35,7 +35,7 @@ export const canBring = (
 /** Asks a library for the files of a book. Of a text we know the file without asking. */
 export async function findFiles(
   { id, medium, title }: FreeBook,
-  net: Pick<NetPort, "look">,
+  net: Pick<NetPort, "look" | "bringsFromAnywhere">,
 ): Promise<Result<readonly RemoteFile[]>> {
   if (medium === "text") {
     // A name of a file has no such signs on any system.
@@ -47,6 +47,8 @@ export async function findFiles(
   }
   const answer = await net.look(`${ARCHIVE}/metadata/${id}`);
   if (!answer.ok) return answer;
+  // The usual address lets no page of another site read what it leads to. The second one is made for such pages.
+  const door = net.bringsFromAnywhere ? "download" : "cors";
   const files = answer.value.status === 200 ? chooseSounds(answer.value.body) : [];
   if (files.length === 0) return { ok: false, error: { code: "SERVER_BUSY" } };
   return {
@@ -54,7 +56,7 @@ export async function findFiles(
     value: files.map(({ name, size }) => ({
       name,
       size,
-      address: `${ARCHIVE}/download/${id}/${encodeURIComponent(name)}`,
+      address: `${ARCHIVE}/${door}/${id}/${encodeURIComponent(name)}`,
     })),
   };
 }

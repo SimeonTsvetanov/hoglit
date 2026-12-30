@@ -17,8 +17,12 @@ const TEXT: FreeBook = { ...RECORDING, id: "7", medium: "text" };
 const chapter = (name: string, format = "64Kbps MP3"): object => ({ name, format, size: "10" });
 
 /** Asks for the files of the recording, where archive.org answers so. */
-const filesOf = (body: unknown, status = 200): ReturnType<typeof findFiles> =>
+const filesOf = (
+  body: unknown,
+  { status = 200, bringsFromAnywhere = true } = {},
+): ReturnType<typeof findFiles> =>
   findFiles(RECORDING, {
+    bringsFromAnywhere,
     look: () => Promise.resolve({ ok: true, value: { status, body } }),
   });
 
@@ -26,7 +30,7 @@ it("knows the file of a text without asking, under a name that every system take
   const look = (): never => {
     throw new Error("Nobody is to be asked.");
   };
-  expect(await findFiles(TEXT, { look })).toEqual({
+  expect(await findFiles(TEXT, { look, bringsFromAnywhere: true })).toEqual({
     ok: true,
     value: [
       { address: "https://www.gutenberg.org/ebooks/7.epub3.images", name: "The Sea a tale.epub" },
@@ -46,6 +50,13 @@ it("takes the one file with all chapters", async () => {
       },
     ],
   });
+});
+
+it("asks at the address for pages of other sites where the browser brings the file", async () => {
+  const found = await filesOf({ files: [chapter("The Sea.m4b")] }, { bringsFromAnywhere: false });
+  expect(found.ok && found.value.map(({ address }) => address)).toEqual([
+    "https://archive.org/cors/sea_librivox/The%20Sea.m4b",
+  ]);
 });
 
 it("takes the chapters in the size for speech when there are several files or none", async () => {

@@ -12,9 +12,11 @@ const CURRENT: Version = {
   news: {
     en: [
       "On Android: your audiobooks are on the screen of a car with Android Auto. Open the app on the phone before you set off, then choose there or say what you want to hear.",
+      "Free audiobooks come to the shelf in a browser too.",
     ],
     bg: [
       "За Android: аудиокнигите ти са на екрана на кола с Android Auto. Отвори приложението на телефона, преди да тръгнеш, после избирай от колата или кажи какво искаш да чуеш.",
+      "Безплатните аудиокниги вече идват на рафта и в браузъра.",
     ],
   },
 };

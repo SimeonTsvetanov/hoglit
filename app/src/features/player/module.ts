@@ -27,7 +27,8 @@ export const featurePlayer = defineModule({
   switchedOff: { by: ["release"], readerNotices: "Audiobooks stay on the shelf but do not play" },
   emits: ["position.changed", "chapter.ended", "book.finished"],
   hears: {
-    "book.removed": () => import("./now-listening.ts").then((file) => file.silenceBook),
+    "book.added": () => import("./hear-events.ts").then((file) => file.offerNewBook),
+    "book.removed": () => import("./hear-events.ts").then((file) => file.takeBookAway),
   },
   slots: {
     "full.player": () => import("./ui/player-screen.tsx").then((file) => file.PlayerScreen),
