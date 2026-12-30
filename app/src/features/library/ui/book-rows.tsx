@@ -43,7 +43,7 @@ export function BookRows({ book, canOpen, onFailure, context, ...ways }: BookRow
         <Row icon={isFinished ? "unfinished" : "finished"} onClick={() => void mark()}>
           {say(markKey[isHeard ? "audio" : "text"])}
         </Row>
-        {canOpen && canConvert && !isHeard && (
+        {canOpen && canConvert && (
           <Row
             icon={TURN}
             onClick={() => {

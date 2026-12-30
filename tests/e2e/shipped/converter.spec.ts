@@ -93,3 +93,19 @@ test("three recordings become one with chapters, and that one a file for each", 
   expect(zip.name).toMatch(/\.zip$/);
   expect(zip.buffer.toString("latin1").split("PK\u0003\u0004")).toHaveLength(1 + 3);
 });
+
+test("an audiobook of the shelf is converted from its own sheet", async ({ page }) => {
+  const parts = [1, 2].map((part) =>
+    recording(`The Pond ${String(part)}.mp3`, { seconds: 4, title: `Part ${String(part)}` }),
+  );
+  await pick(page, parts);
+  const book = shelfOf(page).locator("[data-book]");
+  await expect(book).toHaveCount(1);
+  await shelfOf(page).getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Convert to another format" }).click();
+  const sheet = sheetOn(page);
+  await sheet.getByRole("button", { name: /^MP3 by chapter/ }).click();
+  const { name } = await convert(page);
+  expect(name).toMatch(/\.zip$/);
+  await expect(sheet.getByText(/^2 parts\. The sound is exactly the same\./)).toBeVisible();
+});

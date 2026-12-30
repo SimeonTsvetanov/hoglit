@@ -10,6 +10,7 @@ import {
   readerOf,
   shelfOf,
   tapAt,
+  waitOutDoubleTap,
   waitUntilTapsCount,
 } from "../support/open-book.ts";
 import { expect, test } from "../support/test.ts";
@@ -64,6 +65,7 @@ test("a font and colours of the reader are there after a restart without a conne
   await openTextOfBook(page);
   await expect.poll(() => fontOf(page)).toMatch(/^own-/);
   await expect(ownPage).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await waitOutDoubleTap(page); // the row lies where "Text" was pressed a moment ago
   await textSheet(page).getByRole("button", { name: "Take “Boxes” away" }).click();
   await textSheet(page).getByRole("button", { name: "Close", exact: true }).click();
   await expect.poll(() => fontOf(page)).toBe('"Source Serif", serif');
