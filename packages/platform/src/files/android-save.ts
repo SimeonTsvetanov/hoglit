@@ -8,7 +8,7 @@ export interface SaveBridge {
   /** One call, one answer. It rejects when Kotlin refuses. */
   readonly nativePromise: (
     plugin: "Save",
-    method: "create" | "append" | "discard" | "share" | "translate",
+    method: "create" | "append" | "discard" | "share" | "sharePicture" | "translate",
     options: object,
   ) => Promise<unknown>;
 }
@@ -44,6 +44,16 @@ export function createAndroidSave(bridge: SaveBridge): FilesPort["save"] {
 export function createAndroidShare(bridge: SaveBridge): NonNullable<FilesPort["shareText"]> {
   return async (text) => {
     await bridge.nativePromise("Save", "share", { text });
+  };
+}
+
+/** Makes the `sharePicture` of the Android body. A picture of ours fits into one text. */
+export function createAndroidSharePicture(
+  bridge: SaveBridge,
+): NonNullable<FilesPort["sharePicture"]> {
+  return async ({ name, content }) => {
+    const options = { name, mediaType: content.type, bytes: await toBase64(content) };
+    await bridge.nativePromise("Save", "sharePicture", options);
   };
 }
 

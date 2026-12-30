@@ -11,5 +11,6 @@ export type {
   FilesPort,
   GivenFile,
   OutgoingFile,
+  OutgoingPicture,
   RefusedItem,
 } from "./port.ts";

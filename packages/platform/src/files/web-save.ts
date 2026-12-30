@@ -1,20 +1,29 @@
-// What leaves the app in a browser: a text for another app, a text to be translated, and a file.
+// What leaves the app in a browser: a text or a picture for another app, a text to be translated, and a file.
 import type { FilesPort } from "./port.ts";
 import { translateAddress } from "./translate-address.ts";
 
-/** The `shareText` of the web body, where the browser has a window for it. */
-export function shareWithBrowser(): Pick<FilesPort, "shareText"> {
+/** The `shareText` and the `sharePicture` of the web body, each where the browser has a window for it. */
+export function shareWithBrowser(): Pick<FilesPort, "shareText" | "sharePicture"> {
   if (!("share" in navigator)) return {};
+  const shareText: FilesPort["shareText"] = (text) => share({ text });
+  const isTaken = "canShare" in navigator && navigator.canShare({ files: [asFile("a.jpg")] });
+  if (!isTaken) return { shareText };
   return {
-    shareText: async (text) => {
-      try {
-        await navigator.share({ text });
-      } catch (cause: unknown) {
-        // The reader has closed the window: that is an answer and no failure.
-        if (!(cause instanceof DOMException && cause.name === "AbortError")) throw cause;
-      }
-    },
+    shareText,
+    sharePicture: ({ name, content }) => share({ files: [asFile(name, content)] }),
   };
+}
+
+const asFile = (name: string, content?: Blob): File =>
+  new File(content ? [content] : [], name, { type: "image/jpeg" });
+
+async function share(what: ShareData): Promise<void> {
+  try {
+    await navigator.share(what);
+  } catch (cause: unknown) {
+    // The reader has closed the window: that is an answer and no failure.
+    if (!(cause instanceof DOMException && cause.name === "AbortError")) throw cause;
+  }
 }
 
 /**

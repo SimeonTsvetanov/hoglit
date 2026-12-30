@@ -1,0 +1,11 @@
+{
+  "title": "My {name}",
+  "picture": "{name} in its boat before its ship, level {level}",
+  "wait": "{name} strikes a pose…",
+  "share": "Share",
+  "save": "Save the picture",
+  "saved": "It is among your files: {file}",
+  "note": "It shows only the name, the level and the ship. Nobody sees what you read.",
+  "on.level": "Level {level} · {ship}",
+  "on.motto": "I grow when somebody reads"
+}

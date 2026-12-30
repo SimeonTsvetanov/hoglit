@@ -7,7 +7,7 @@ import { companionWords } from "./words.ts";
 export const featureCompanion = defineModule({
   id: "feature.companion",
   wave: 4,
-  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its ship, which grows with the levels from one cabin to nine, with the gifts, the furniture from the sea and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back; what the widget of an Android phone shows",
+  what: "The hedgehog on its boat, its name, its level, its growth trail and the numbers of the reader; its ship, which grows with the levels from one cabin to nine, with the gifts, the furniture from the sea and the rewards, which the reader arranges, the finds from the sea, the wardrobe with the clothes that finished books bring, the guests at its window, and how it brings a new book, opens one, starts a recording and puts them back; what the widget of an Android phone shows, and the picture that a reader can share",
   needs: [
     "core.companion",
     "core.library",
@@ -15,6 +15,7 @@ export const featureCompanion = defineModule({
     "core.rewards",
     "core.sessions",
     "engine.player",
+    "platform.files",
     "platform.storage",
     "shell.daylight",
     "shell.emblems",
@@ -44,6 +45,7 @@ export const featureCompanion = defineModule({
     "companion.finds": () => import("./finds/finds-screen.tsx").then((file) => file.FindsScreen),
     "sheet.wardrobe": () =>
       import("./wardrobe/wardrobe-sheet.tsx").then((file) => file.WardrobeSheet),
+    "sheet.card": () => import("./card/card-sheet.tsx").then((file) => file.CardSheet),
     "sheet.guests": () => import("./guests/guest-book.tsx").then((file) => file.GuestBook),
     "sheet.finds": () => import("./finds/finds-sheet.tsx").then((file) => file.FindsSheet),
     "alert.bringing": () =>

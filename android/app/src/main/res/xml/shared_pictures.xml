@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one folder out of which another app may read, and only the picture that the reader hands to it (files/SavePlugin.kt). -->
+<paths>
+    <cache-path
+        name="pictures"
+        path="shared/" />
+</paths>

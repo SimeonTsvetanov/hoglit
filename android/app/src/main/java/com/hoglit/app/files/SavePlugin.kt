@@ -2,11 +2,13 @@ package com.hoglit.app.files
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Base64
 import androidx.activity.result.ActivityResult
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -14,6 +16,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import java.io.File
 import java.io.IOException
 
 /**
@@ -78,6 +81,32 @@ class SavePlugin : Plugin() {
     }
 
     /**
+     * Opens the same window for a picture that the app has drawn. It lies in the cache, and the chosen app alone may read it.
+     * Only the last one stays there: that app may still be reading it when ours is asked for the next.
+     */
+    @PluginMethod
+    fun sharePicture(call: PluginCall) = execute {
+        try {
+            val folder = File(context.cacheDir, SHARED).apply { deleteRecursively(); mkdirs() }
+            val picture = File(folder, File(call.getString("name").orEmpty()).name)
+            picture.writeBytes(Base64.decode(call.getString("bytes"), Base64.DEFAULT))
+            val place = FileProvider.getUriForFile(context, "${context.packageName}.$SHARED", picture)
+            val sending = Intent(Intent.ACTION_SEND)
+                .setType(call.getString("mediaType"))
+                .putExtra(Intent.EXTRA_STREAM, place)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            // The window shows the picture itself, for which it needs the same right to read.
+            sending.clipData = ClipData.newRawUri(null, place)
+            activity.startActivity(Intent.createChooser(sending, null))
+            call.resolve()
+        } catch (error: IOException) {
+            call.reject("The device is full.", error)
+        } catch (error: RuntimeException) {
+            call.reject("The picture could not be handed over.", error)
+        }
+    }
+
+    /**
      * Shows a few words in Google Translate. Its app lays a small window over the book; a phone without it opens the
      * page of Google Translate instead, in whatever shows web pages there.
      */
@@ -109,6 +138,9 @@ class SavePlugin : Plugin() {
     private fun placeOf(call: PluginCall): Uri = Uri.parse(call.getString("address"))
 
     private companion object {
+        /** The folder of the cache for what is shared: also in `res/xml/shared_pictures.xml` and in the manifest. */
+        const val SHARED = "shared"
+
         /** The app of Google Translate, by the name it has in the store. */
         const val TRANSLATE_APP = "com.google.android.apps.translate"
 

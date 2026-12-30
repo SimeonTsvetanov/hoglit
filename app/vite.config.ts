@@ -266,11 +266,11 @@ const CABINET = {
   test: /\/features\/rewards\/(?!(module|words|follow-rewards|keep-earned|mark-seen|use-unseen)\.ts|ui\/shelf-news).*\.tsx?$|\/core\/src\/rewards\/year-seals\.ts$/,
 };
 
-/** The furniture and the paints of the ship. Without a group of its own it would come with the goal of a day, which everybody needs. */
+/** What the ship and the picture of it share, and the furniture and the paints. Without a group they would come with the goal of a day. */
 const SHIP = {
   name: "room-things",
   includeDependenciesRecursively: false,
-  test: /\/core\/src\/companion\/(furniture|paints|full-codes)\.ts$/,
+  test: /\/core\/src\/companion\/(furniture|paints|full-codes)\.ts$|\/companion\/ship\/(ship-map\.ts|pictures\/ship-boat\.svg)$/,
 };
 
 export default defineConfig({

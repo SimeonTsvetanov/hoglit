@@ -401,15 +401,20 @@ test("a free book and a free recording come from their libraries at one touch @r
   await passFirstRunByHand(page);
   const list = page.locator('[data-screen="main.free-books"]');
   const sheet = page.locator('[data-screen="sheet.free-book"]');
-  const take = async (title: RegExp): Promise<void> => {
-    await list.getByRole("button", { name: title }).first().click();
+  const take = async (title: string): Promise<void> => {
+    // For an English reader the Bulgarian books come last, so they are looked for.
+    await list.getByRole("searchbox").fill(title);
+    await list
+      .getByRole("button", { name: new RegExp(`^${title}`) })
+      .first()
+      .click();
     await sheet.getByRole("button", { name: "Put it on my shelf" }).click();
     await expect(sheet.getByRole("heading", { name: "It is on your shelf!" })).toBeVisible({
       timeout: 90_000,
     });
   };
   await openFromMenu(page, "Free books");
-  await take(/^Епопея на забравените/);
+  await take("Епопея на забравените");
   await takePicture(device, "17-free-book");
   await sheet.getByRole("button", { name: "Read" }).click();
   await waitUntilTapsCount(page);
@@ -419,7 +424,7 @@ test("a free book and a free recording come from their libraries at one touch @r
 
   await openFromMenu(page, "Free books");
   await list.getByRole("button", { name: "To listen to" }).click();
-  await take(/^Стихотворения/);
+  await take("Стихотворения");
   await sheet.getByRole("button", { name: "Listen" }).click();
   await expect(playerOf(page)).toBeVisible();
   await takePicture(device, "18-free-recording");

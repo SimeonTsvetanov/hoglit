@@ -66,6 +66,13 @@ export interface OutgoingFile {
   readonly content: Blob | (BookFile & { readonly type: string });
 }
 
+/** A picture that the app has drawn. */
+export interface OutgoingPicture {
+  /** With its ending. */
+  readonly name: string;
+  readonly content: Blob;
+}
+
 /** The part of the app that takes what the reader did not pick in the file window. */
 export interface FileReceiver {
   /** Gets each delivery. */
@@ -121,6 +128,11 @@ export interface FilesPort {
    * tap. Missing where the device has no such window.
    */
   readonly shareText?: (text: string) => Promise<void>;
+  /**
+   * Hands a picture to another app, in the same way and under the same rule as `shareText`. Missing where the device takes no files
+   * for that: then it can still be saved.
+   */
+  readonly sharePicture?: (picture: OutgoingPicture) => Promise<void>;
   /**
    * Shows a few words in Google Translate: on a phone in the window of its app, else on its page. So the words leave the app, and
    * Google gets them: call it only for a button that says so, directly in the handler of a tap. Missing where no page can be opened.

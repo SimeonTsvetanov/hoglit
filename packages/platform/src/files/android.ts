@@ -4,6 +4,7 @@ import { createAndroidPick, type PickBridge } from "./android-pick.ts";
 import {
   createAndroidSave,
   createAndroidShare,
+  createAndroidSharePicture,
   createAndroidTranslate,
   type SaveBridge,
 } from "./android-save.ts";
@@ -34,6 +35,7 @@ export function createAndroidFiles(
     pick: createAndroidPick(bridge, port.pick),
     save: createAndroidSave(bridge),
     shareText: createAndroidShare(bridge),
+    sharePicture: createAndroidSharePicture(bridge),
     translateText: createAndroidTranslate(bridge),
     folder: createBookFolder(bridge),
   };

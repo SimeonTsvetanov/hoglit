@@ -4,7 +4,8 @@ import { type ReactNode, type RefCallback, useEffect, useRef } from "react";
 import { Button } from "../../../../shell/look/index.ts";
 import { fillText, useWords } from "../../../../shell/words/index.ts";
 import { shipWords } from "../../later-words.ts";
-import { useCabinName, useStageName } from "../thing-from-sea.ts";
+import { useStageName } from "../stage-name.ts";
+import { useCabinName } from "../thing-from-sea.ts";
 import type { Telling } from "./ship-view.tsx";
 
 /** What is being told. `part` counts from 0. */

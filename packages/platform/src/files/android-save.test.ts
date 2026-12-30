@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createAndroidSave,
   createAndroidShare,
+  createAndroidSharePicture,
   createAndroidTranslate,
   type SaveBridge,
 } from "./android-save.ts";
@@ -96,6 +97,19 @@ describe("saving on Android", () => {
       text: "Морето беше тихо.",
       address:
         "https://translate.google.com/?sl=auto&tl=en&text=%D0%9C%D0%BE%D1%80%D0%B5%D1%82%D0%BE+%D0%B1%D0%B5%D1%88%D0%B5+%D1%82%D0%B8%D1%85%D0%BE.&op=translate",
+    });
+  });
+});
+
+describe("a picture for another app on Android", () => {
+  it("goes over with its name, its kind and all of its bytes", async () => {
+    const { nativePromise } = createPhone();
+    const content = new Blob(["a picture"], { type: "image/jpeg" });
+    await createAndroidSharePicture({ nativePromise })({ name: "card.jpg", content });
+    expect(nativePromise).toHaveBeenCalledExactlyOnceWith("Save", "sharePicture", {
+      name: "card.jpg",
+      mediaType: "image/jpeg",
+      bytes: btoa("a picture"),
     });
   });
 });

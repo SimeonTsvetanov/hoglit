@@ -26,7 +26,7 @@ None: without files there are no books.
 store, and `web-shared.ts` delivers it at the next start, at most three times, until `Delivery.done` is called.
 **Another kind of file** that the app opens is two entries in `app/public/manifest.webmanifest`.
 **On Android** another app hands its file to `FilesPlugin.kt`, which tells `android-handed-over.ts`. Books are picked in the window of the phone (`android-pick.ts`): one on the phone that Android lets us read for good keeps its `place` and is never copied, one from a cloud is fetched once. Another kind of file is a
-line in both filters of `AndroidManifest.xml` too. `FolderPlugin.kt` tells `android-folder.ts` what lies in the folder for books; `SavePlugin.kt` writes for `android-save.ts`, piece by piece. Whatever else a page does is in `page-files.ts`, and the kit runs there.
+line in both filters of `AndroidManifest.xml` too. `FolderPlugin.kt` tells `android-folder.ts` what lies in the folder for books; `SavePlugin.kt` writes for `android-save.ts`, piece by piece, and lends a picture for sharing out of the cache. Whatever else a page does is in `page-files.ts`, and the kit runs there.
 **A new promise of the kit** goes into `test/pick-checks.ts` or `test/drop-checks.ts`, with a body in `test/broken-bodies.ts`
 that breaks it. Older broken bodies that break it too name it in their `breaks`; `kit.test.ts` shows which.
 **A new reason to refuse** is a code in `ERROR_CODES`, its two texts in every word file, its case in `read-drop.ts` with a

@@ -1,0 +1,37 @@
+/* The sheet with the picture for sharing (card-sheet.tsx). */
+@layer components {
+  .card {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-4);
+    text-align: center;
+
+    & > .button {
+      inline-size: min(100%, 22rem);
+    }
+  }
+  /* It has its size before the picture is there, so that nothing jumps. On a low window the picture is smaller. */
+  .card-place {
+    display: grid;
+    place-items: center;
+    inline-size: min(100%, 22rem, 42dvh);
+    aspect-ratio: 4 / 5;
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt);
+  }
+  .card-picture {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+  }
+  .card-note {
+    margin: 0;
+    color: var(--look-soft);
+    text-wrap: balance;
+
+    &:empty {
+      display: none;
+    }
+  }
+}

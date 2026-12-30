@@ -3,6 +3,7 @@ import { ON_THE_LARGER_SHEET } from "../ui/hedgehog.tsx";
 import { BOAT, drawingOf, headOf } from "../drawing.ts";
 import { drawingOfClothes } from "../wardrobe/drawn-clothes.ts";
 import { type Chosen, wornBy, type WornCode } from "../wardrobe/worn.ts";
+import { openDrawing, openPicture, toFile } from "./canvas.ts";
 import type { Age, Mood } from "@app/core/companion";
 
 /** Who is drawn. */
@@ -41,14 +42,7 @@ export async function drawPortrait(who: Portrayed, width: number): Promise<Blob>
   brush.scale(SEAT.width / FIGURE.width, SEAT.width / FIGURE.width);
   brush.drawImage(figure, 0, 0, FIGURE.width, FIGURE.height);
   brush.drawImage(clothes, 0, -ABOVE, FIGURE.width, FIGURE.height + ABOVE);
-  return toFile(canvas);
-}
-
-async function openPicture(address: string): Promise<HTMLImageElement> {
-  const picture = new Image();
-  picture.src = address;
-  await picture.decode();
-  return picture;
+  return toFile(canvas, "image/png");
 }
 
 /** Makes one picture of all that it wears: a picture may not fetch others, so the clothes are laid into it. */
@@ -59,12 +53,7 @@ async function openClothes({ age, mood, chosen }: Portrayed): Promise<HTMLImageE
   const drawing =
     `<svg xmlns="http://www.w3.org/2000/svg" ${size} ${box}><g transform="${ON_THE_LARGER_SHEET}">` +
     `<g transform="${headOf(age, mood)}">${worn.join("")}</g></g></svg>`;
-  const address = URL.createObjectURL(new Blob([drawing], { type: "image/svg+xml" }));
-  try {
-    return await openPicture(address);
-  } finally {
-    URL.revokeObjectURL(address);
-  }
+  return openDrawing(drawing);
 }
 
 /** Returns one piece of clothing out of the file in which it is drawn. */
@@ -73,13 +62,4 @@ async function cutOut(code: WornCode): Promise<string> {
   const text = await (await fetch(file)).text();
   const piece = new DOMParser().parseFromString(text, "image/svg+xml").getElementById(code);
   return piece === null ? "" : new XMLSerializer().serializeToString(piece);
-}
-
-function toFile(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob === null) reject(new Error("The hedgehog did not become a picture."));
-      else resolve(blob);
-    }, "image/png");
-  });
 }

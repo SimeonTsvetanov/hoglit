@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "Bookmarks in audiobooks: tap the ribbon in the player, and that second is kept. The list under “Bookmarks” leads back to it.",
-      "A new button “Sound” in the player: long pauses between sentences can go by faster, and a quiet voice can be made louder, for each book on its own.",
+      "A picture to share: your hedgehog in its boat before its ship, with its name and its level. It is on the page of the hedgehog, and it shows nothing of what you read.",
     ],
     bg: [
-      "Отметки в аудиокнигите: докосни лентичката в плейъра и секундата се запазва. Списъкът „Отметки“ те връща на нея.",
-      "Нов бутон „Звук“ в плейъра: дългите паузи между изреченията може да минават по-бързо, а тихият глас да стане по-силен, за всяка книга поотделно.",
+      "Картинка за споделяне: твоят таралеж в лодката пред кораба си, с името и нивото. Намираш я на страницата на таралежа, а на нея няма нищо от това, което четеш.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.70",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Bookmarks in audiobooks: tap the ribbon in the player, and that second is kept. The list under “Bookmarks” leads back to it.",
+        "A new button “Sound” in the player: long pauses between sentences can go by faster, and a quiet voice can be made louder, for each book on its own.",
+      ],
+      bg: [
+        "Отметки в аудиокнигите: докосни лентичката в плейъра и секундата се запазва. Списъкът „Отметки“ те връща на нея.",
+        "Нов бутон „Звук“ в плейъра: дългите паузи между изреченията може да минават по-бързо, а тихият глас да стане по-силен, за всяка книга поотделно.",
+      ],
+    },
+  },
   {
     number: "0.69",
     day: "2026-12-30",

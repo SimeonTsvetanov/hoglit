@@ -5,29 +5,14 @@ import {
   type FurnitureCode,
   furnitureOf,
   type PaintCode,
-  type ShipStage,
 } from "@app/core/companion";
 import { fillText, useWords } from "../../../shell/words/index.ts";
-import { type ShipKey, shipWords } from "../later-words.ts";
+import { shipWords } from "../later-words.ts";
 
 /** Returns how to say what a piece of furniture is. Only for what is drawn after `useShipWords`. */
 export function useFurnitureName(): (code: FurnitureCode) => string {
   const say = useWords(shipWords);
   return (code) => say(code);
-}
-
-const STAGE_NAMES = {
-  1: "ship.stage.1",
-  2: "ship.stage.2",
-  3: "ship.stage.3",
-  4: "ship.stage.4",
-  5: "ship.stage.5",
-} as const satisfies Readonly<Record<ShipStage, ShipKey>>;
-
-/** Returns how the ship is called at each stage. */
-export function useStageName(): (stage: ShipStage) => string {
-  const say = useWords(shipWords);
-  return (stage) => say(STAGE_NAMES[stage]);
 }
 
 /** Returns how a cabin is called. */

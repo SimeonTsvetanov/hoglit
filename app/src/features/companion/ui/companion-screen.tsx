@@ -61,6 +61,13 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
         >
           {say("numbers.finds")}
         </Button>
+        <Button
+          onClick={() => {
+            openScreen("sheet.card");
+          }}
+        >
+          {say("numbers.card")}
+        </Button>
       </Water>
     </Screen>
   );

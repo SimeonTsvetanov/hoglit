@@ -134,6 +134,17 @@
                 android:resource="@xml/hedgehog_widget" />
         </receiver>
 
+        <!-- Lends a picture that the reader shares to the app that they choose. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_pictures" />
+        </provider>
+
         <service
             android:name=".sound.SoundService"
             android:exported="false"
