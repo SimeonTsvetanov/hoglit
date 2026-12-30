@@ -40,6 +40,7 @@
         android:src="@drawable/widget_hedgehog" />
 
     <LinearLayout
+        android:id="@+id/widget_words"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginStart="18dp"

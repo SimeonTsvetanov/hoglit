@@ -10,8 +10,10 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.RequiresApi
 import com.hoglit.app.MainActivity
 import com.hoglit.app.R
 import com.hoglit.app.start.ReturnPlugin
@@ -44,7 +46,11 @@ class HedgehogWidget : AppWidgetProvider() {
         /** From this width on, in dp, there is room for words beside the boat. */
         private const val WIDE = 245f
 
-        /** From this height on there is room for the level, when the reader has letters of the usual size. */
+        /** From this width on the boat has its full size. In a narrower widget it makes room for the words, since Android 12. */
+        private const val ROOMY = 320f
+        private const val SMALL_BOAT = 118f
+
+        /** From this height on there is room for the name and the level, when the reader has letters of the usual size. */
         private const val HIGH = 150f
         private const val LOWEST = 100f
 
@@ -63,17 +69,16 @@ class HedgehogWidget : AppWidgetProvider() {
         private fun draw(context: Context, day: WidgetDay?, options: Bundle): RemoteViews {
             val high = HIGH * context.resources.configuration.fontScale
             val small = drawSmall(context, day)
-            val low = drawWide(context, day, hasLevel = false)
-            val large = drawWide(context, day, hasLevel = true)
             // Since Android 12 the home screen chooses by itself, also while the reader pulls at a corner.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                return RemoteViews(
-                    mapOf(SizeF(LOWEST, LOWEST) to small, SizeF(WIDE, LOWEST) to low, SizeF(WIDE, high) to large),
-                )
+                val wide = listOf(WIDE to LOWEST, WIDE to high, ROOMY to LOWEST, ROOMY to high).associate { (width, height) ->
+                    SizeF(width, height) to drawWide(context, day, isHigh = height == high, isRoomy = width == ROOMY)
+                }
+                return RemoteViews(wide + (SizeF(LOWEST, LOWEST) to small))
             }
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-            return if (width < WIDE) small else if (height < high) low else large
+            return if (width < ROOMY) small else drawWide(context, day, isHigh = height >= high, isRoomy = true)
         }
 
         internal fun drawSmall(context: Context, day: WidgetDay?) =
@@ -82,18 +87,27 @@ class HedgehogWidget : AppWidgetProvider() {
                 if (day != null) setTextViewText(R.id.widget_amount, day.amount)
             }
 
-        internal fun drawWide(context: Context, day: WidgetDay?, hasLevel: Boolean) =
+        internal fun drawWide(context: Context, day: WidgetDay?, isHigh: Boolean, isRoomy: Boolean) =
             RemoteViews(context.packageName, R.layout.widget_wide).apply {
                 showDay(context, day)
-                setViewVisibility(R.id.widget_level, if (hasLevel && day != null) View.VISIBLE else View.GONE)
+                setViewVisibility(R.id.widget_name, if (isHigh || day == null) View.VISIBLE else View.GONE)
+                setViewVisibility(R.id.widget_level, if (isHigh && day != null) View.VISIBLE else View.GONE)
+                if (!isRoomy && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) giveWordsRoom()
                 if (day != null) {
                     setTextViewText(R.id.widget_name, day.name)
                     setTextViewText(R.id.widget_level, day.level)
-                    setTextViewText(R.id.widget_amount, day.today)
+                    setTextViewText(R.id.widget_amount, if (isRoomy) day.today else day.amount)
                     setTextViewText(R.id.widget_go_on, day.goOn)
                 }
                 setOnClickPendingIntent(R.id.widget_go_on, open(context, ReturnPlugin.GO_ON))
             }
+
+        @RequiresApi(Build.VERSION_CODES.S)
+        private fun RemoteViews.giveWordsRoom() {
+            setViewLayoutWidth(R.id.widget_picture, SMALL_BOAT, TypedValue.COMPLEX_UNIT_DIP)
+            setViewLayoutMargin(R.id.widget_words, RemoteViews.MARGIN_END, SMALL_BOAT + 6f, TypedValue.COMPLEX_UNIT_DIP)
+            setTextViewCompoundDrawablesRelative(R.id.widget_go_on, 0, 0, 0, 0)
+        }
 
         /** What both have. Before the app was open there is only the hedgehog. */
         private fun RemoteViews.showDay(context: Context, day: WidgetDay?) {

@@ -31,8 +31,8 @@ class WidgetLook : Activity() {
             setBackgroundColor(Color.GRAY)
         }
         val sizes = listOf(
-            Triple(HedgehogWidget.drawWide(this, day, hasLevel = true), 360, 172),
-            Triple(HedgehogWidget.drawWide(this, day, hasLevel = false), 270, 130),
+            Triple(HedgehogWidget.drawWide(this, day, isHigh = true, isRoomy = true), 360, 172),
+            Triple(HedgehogWidget.drawWide(this, day, isHigh = false, isRoomy = false), 270, 130),
             Triple(HedgehogWidget.drawSmall(this, day), 172, 172),
         )
         for ((views, width, height) in sizes) {
