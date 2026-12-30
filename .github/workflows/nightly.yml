@@ -89,6 +89,22 @@ jobs:
         timeout-minutes: 5 # it asks a mirror that can hang
       - run: pnpm e2e --grep @at-night
 
+  # Do the free recordings still come from the real library, into a page of a browser? `remember` does not wait for it: a library
+  # that rests for a night is no fault of ours.
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      E2E_BROWSERS: chromium
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browser
+        timeout-minutes: 5 # it asks a mirror that can hang
+      - run: pnpm e2e --project shipped --grep @real-library
+
   # Do the scaffold commands still write drafts that pass everything, and does every recipe of docs/EXTENDING.md still work?
   # The repository's own rules grow; a template or a recipe that fell behind them would hand its work over already red.
   scaffold:

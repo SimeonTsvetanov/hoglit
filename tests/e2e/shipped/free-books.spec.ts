@@ -1,5 +1,5 @@
 // The free books in the app as it ships: a search, a recording that comes to the shelf, and a text that a browser cannot bring. The
-// library is made up here, so no test asks the real one.
+// library is made up here, so only the last test asks the real one, at night.
 import type { Locator, Page } from "@playwright/test";
 import { recording } from "../support/given-files.ts";
 import { passFirstRunByHand, shelfOf } from "../support/open-book.ts";
@@ -90,4 +90,23 @@ test("a library that does not answer is said in words, and the book can be tried
   await sheetOn(page).getByRole("button", { name: "Put it on my shelf" }).click();
   await expect(sheetOn(page).getByRole("alert")).toBeVisible();
   await expect(sheetOn(page).getByRole("button", { name: "Put it on my shelf" })).toBeVisible();
+});
+
+test("a recording comes from the real library @real-library", async ({ page }) => {
+  test.setTimeout(300_000); // because the libraries of the real world are slow at times
+  await openFromMenu(page, "Free books");
+  const list = listOn(page);
+  await list.getByRole("button", { name: "To listen to" }).click();
+  await list.getByRole("textbox").fill("Стихотворения");
+  await list
+    .getByRole("button", { name: /^Стихотворения/ })
+    .first()
+    .click();
+  const sheet = sheetOn(page);
+  await sheet.getByRole("button", { name: "Put it on my shelf" }).click();
+  await expect(sheet.getByRole("heading", { name: "It is on your shelf!" })).toBeVisible({
+    timeout: 240_000, // with every try that the app makes when a library is busy
+  });
+  await sheet.getByRole("button", { name: "Listen" }).click();
+  await expect(page.locator('[data-screen="full.player"]')).toBeVisible();
 });

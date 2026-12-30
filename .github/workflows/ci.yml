@@ -98,6 +98,6 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/browser
         timeout-minutes: 5 # it asks a mirror that can hang
-      - run: pnpm e2e --project "${PART% *}" --shard "${PART#* }" --grep-invert @at-night
+      - run: pnpm e2e --project "${PART% *}" --shard "${PART#* }" --grep-invert "@at-night|@real-library"
         env:
           PART: ${{ matrix.part }}

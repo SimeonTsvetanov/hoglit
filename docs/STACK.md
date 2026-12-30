@@ -873,7 +873,7 @@ and each run costs minutes (`COSTS.md`). A fork has no push here, so `pull_reque
 | Check | Runs | Red means |
 |---|---|---|
 | `verify` | `pnpm verify`, then `pnpm licences:check` and `pnpm audit` | the step tells: the code is not right; or a package may not be used, or has a known weakness |
-| `browser`, in six parts | `pnpm e2e` in Chromium, without the tests marked `@at-night` | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
+| `browser`, in six parts | `pnpm e2e` in Chromium, without the tests marked `@at-night` or `@real-library` | something does not work in a real browser, or works only sometimes: there is no second try; or an exception is no longer needed |
 
 **A commit is checked once.** It is checked on its branch, and `main` then moves to the same commit. So on `main` the
 job `passed-before` first asks GitHub's API: did CI pass on this commit, in a run that a push to this repository
@@ -903,6 +903,7 @@ it does in Chromium also runs here: `pnpm e2e --grep @at-night`, `pnpm test:remo
 |---|---|---|
 | `removal` | `pnpm test:removal` | something uses a module which can be switched off, so it cannot be removed any more |
 | `screens` | `pnpm e2e --grep @at-night` | a screen fails in a look, a language or a window that a push does not see, or pages turn less smoothly |
+| `library` | `pnpm e2e --project shipped --grep @real-library` | a free recording no longer comes from the real library into a browser, or the library rests: look at it in the morning |
 | `browsers` | `pnpm e2e` in Firefox and WebKit, each by itself | readers of these two may meet the fault already |
 | `scaffold` | `pnpm test:recipes`, which also does what `pnpm test:scaffold` does | what `pnpm new:module` or `pnpm new:piece` writes does not pass `pnpm verify`; or a recipe of `EXTENDING.md` does not work, or is missing |
 
