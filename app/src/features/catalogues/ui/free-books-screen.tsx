@@ -100,6 +100,10 @@ function Topics({ chosen, onChoose }: TopicsProps): ReactNode {
           type="button"
           className="catalogue-topic"
           aria-pressed={topic === chosen}
+          onFocus={({ currentTarget }) => {
+            // Chromium leaves a button where it is when a part of it can be seen.
+            currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }}
           onClick={() => {
             onChoose(topic);
           }}
