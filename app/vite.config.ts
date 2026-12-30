@@ -22,6 +22,7 @@ import { addLoadAgain } from "./build/load-again.ts";
 import { addStartNote } from "./build/start-note.ts";
 import { leaveOutDescriptions } from "./build/module-descriptions.ts";
 import { leaveOutZipPasswords } from "./build/zip-passwords.ts";
+import { SHELF_CHUNKS, SHELF_LATER_FILES } from "./build/shelf-chunks.ts";
 import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
@@ -32,7 +33,7 @@ const KNOWS_FILES =
 
 /** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading|add-by-hand|remove-by-hand)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(monocle|removed-line|seeker|sheet|work-scene)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/(sync\/(?!index|module|records).*|sessions\/write-by-hand)\.ts$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading|add-by-hand|remove-by-hand)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(monocle|removed-line|seeker|sheet|work-scene)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/(sync\/(?!index|module|records).*|library\/pick-book|sessions\/write-by-hand)\.ts$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -46,16 +47,6 @@ const FIRST_SCREEN = {
     !KNOWS_FILES.test(id) &&
     !FOR_LATER_SCREENS.test(id) &&
     !/(\.html|\/main\.\w+\.ts|\/show-app\.tsx|\.css)$/.test(id),
-};
-
-/**
- * The shelf with all that its own files share with the menu, the sheet of a book and the hedgehog: the shelf is always there
- * before them, and apart these files of a few lines weigh more.
- */
-const SHELF = {
-  name: "shelf",
-  includeDependenciesRecursively: false,
-  test: /\/src\/(text\/folded-text|library\/(shelf|shelf-search))\.ts$|\/shell\/look\/ui\/search-field\.tsx$|\/features\/library\/(?!.*(module|words|hear-events|has-book|menu-sheet|book-sheet|book-rows|removal-alert|space-section|folder-section|import-answers|take-off-shelf|close-recording)).*\.tsx?$/,
 };
 
 /** The screen of the open book with the sheets above it: who opens a book needs the first, and the rest are a few lines each. */
@@ -293,7 +284,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             FIRST_SCREEN,
-            SHELF,
+            ...SHELF_CHUNKS,
             READER,
             HELP,
             SETTINGS,
@@ -358,13 +349,15 @@ export default defineConfig({
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
+        /^\/assets\/(import|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|import-line|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     }),
-    // The sheet of a book and its question: nobody needs them before there is a book.
+    // The sheet of a book with its question, and what the shelves open: the choice of a book, what the reader says of one, the
+    // wishes and the goal of the year. Nobody needs them before there is a book, and then also without a connection.
     keepLater({
       name: "book-sheet",
-      files: /^\/assets\/(book-sheet|removal-alert|take-off-shelf)-/,
+      files: SHELF_LATER_FILES,
+      isForEverybody: true,
     }),
     keepLater({ name: "folder", files: /^\/assets\/folder-section-/ }), // the Android app alone shows it, and loads nothing
     keepLater({

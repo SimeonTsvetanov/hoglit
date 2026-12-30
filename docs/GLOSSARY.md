@@ -208,6 +208,12 @@ The words after the dot, for a new event to reuse:
 | shelf | the reader's books as the library shows them | MODULES |
 | drawn cover | the cover that the app makes from the title and the authors for a book without a picture: one flat field, a sun and two hills | `shell.look`, `DrawnCover` |
 | book to continue | the one read last, unless it is finished; it stands large on top of the shelf | `feature.library`, `arrange-shelf.ts` |
+| plank | one of the three shelves that a reader knows: started, want to read, finished; new books lie above them on no plank | `planks.tsx` in feature.library |
+| wish | a book on the plank "want to read"; its sign on a cover is the ribbon, and the reader puts the wishes in order | `choose-shelf.ts` in feature.library |
+| paper book | a book without an edition: only a title, which the reader moves from plank to plank by hand | `choose-shelf.ts` in feature.library |
+| opinion | 1 to 5 paws and one sentence for a finished book, in its record; for the reader alone | `library/records.ts` in core.library |
+| spine | the narrow side of a finished book, with its title, behind the covers that stand in front | `spine.tsx` in feature.library |
+| goal of the year | how many books the reader wants to finish in a year; not the goal of a day, which counts minutes | `year-goal.ts` in feature.library |
 | My words | every looked-up word with its sentence, book and chapter | C3, W3 |
 | My data | everything we hold about the reader, as a file, free | R8 |
 | internal id | the permanent name of the storage, the backup files and the Android package; not the brand name. It is `pagenest`, `INTERNAL_ID` in code | PLAN §5, DECISIONS |

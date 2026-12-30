@@ -1,0 +1,32 @@
+/* The goal of a year (year-goal-sheet.tsx). */
+@layer components {
+  .library-year {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block-end: var(--space-4);
+    text-align: center;
+
+    & > p {
+      margin: 0;
+      color: var(--look-soft);
+      text-wrap: balance;
+    }
+  }
+  .library-year-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-5);
+
+    @container page (width < 11rem) {
+      gap: 0;
+    }
+
+    & > output {
+      min-inline-size: min(5.5rem, 20cqi);
+      font: 900 min(3.5rem, 20cqi) / 1.1 var(--look-font);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

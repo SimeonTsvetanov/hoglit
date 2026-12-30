@@ -1,0 +1,68 @@
+/* How far the year is (goal-line.tsx). */
+@layer components {
+  .library-goal {
+    display: grid;
+    gap: 0.4375rem;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--size-target);
+    align-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0.75rem;
+    background: none;
+    color: var(--look-ink);
+    font: 700 0.9375rem / 1.3 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block-end: var(--library-covered-height);
+
+    /* Without a goal it is a quiet question. */
+    & > span:only-child {
+      color: var(--look-soft);
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    & > progress {
+      appearance: none;
+      inline-size: 100%;
+      block-size: 0.5rem;
+      overflow: clip;
+      border: 0;
+      border-radius: 99px;
+      background: var(--look-alt);
+
+      &::-webkit-progress-bar {
+        background: none;
+      }
+      &::-webkit-progress-value {
+        border-radius: 99px;
+        background: var(--look-main);
+      }
+      &::-moz-progress-bar {
+        border-radius: 99px;
+        background: var(--look-main);
+      }
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 3px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+    .library-plank > & {
+      margin-block-end: var(--space-2);
+
+      @container page (width >= 600px) {
+        max-inline-size: 22rem;
+        margin-inline: auto;
+        text-align: center;
+      }
+    }
+    .library-finished > & {
+      text-align: center;
+    }
+  }
+}

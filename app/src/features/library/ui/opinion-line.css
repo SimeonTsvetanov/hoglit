@@ -1,0 +1,19 @@
+/* What the reader has said of a book (opinion-line.tsx). */
+@layer components {
+  .library-opinion {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+
+    & > blockquote {
+      margin: 0;
+      font-style: italic;
+      overflow-wrap: anywhere;
+      text-align: center;
+      text-wrap: balance;
+    }
+    & > .button {
+      justify-self: stretch;
+    }
+  }
+}

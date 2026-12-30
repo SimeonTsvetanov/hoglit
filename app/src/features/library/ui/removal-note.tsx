@@ -9,20 +9,20 @@ import { closeRemovalFailure, endRemoval, undoRemoval, useRemoval } from "../rem
 import { libraryWords } from "../words.ts";
 import "./removal-note.css";
 
-interface RemovalNoteProps {
+/** Who hears of the buttons of the note. */
+export interface RemovalNoteProps {
   /** The reader has taken the removal back. Shows the book, and calls `onShown` when it is in its place again. */
   readonly onUndo: (bookId: string, onShown: () => void) => void;
   /** The note goes and takes the button that has the focus with it. */
   readonly onFocusLost: () => void;
 }
 
-/** Empty most of the time. */
+/** Draws what there is to say. It stands in a place that a screen reader knows already (removal-place.tsx). */
 export function RemovalNote({ onUndo, onFocusLost }: RemovalNoteProps): ReactNode {
   const say = useWords(libraryWords);
   const { undoable, failure } = useRemoval();
   return (
-    // Always there: a screen reader only speaks of what changes in a place it knows already.
-    <div role="status">
+    <>
       {failure && (
         <div className="library-removed">
           <FailureNote failure={failure} isInStatus />
@@ -40,7 +40,7 @@ export function RemovalNote({ onUndo, onFocusLost }: RemovalNoteProps): ReactNod
         // The key begins its seconds anew for each book.
         <UndoNote key={undoable.bookId} title={undoable.title} {...{ onUndo, onFocusLost }} />
       )}
-    </div>
+    </>
   );
 }
 

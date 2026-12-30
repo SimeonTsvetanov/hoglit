@@ -22,6 +22,11 @@
       color: var(--look-ink);
       font: 700 var(--text-body) / 1.4 var(--look-font);
 
+      &::placeholder {
+        color: var(--look-soft);
+        font-weight: 500;
+        opacity: 1;
+      }
       &:focus-visible {
         outline: 3px solid var(--look-ink);
         outline-offset: 3px;

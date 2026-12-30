@@ -1,6 +1,14 @@
 // From the records of the storage to what the shelf shows, and in which order. It only calculates.
 import type { Edition, Stored } from "@app/core/contracts";
-import { type Book, shelfByLastUse } from "@app/core/library";
+import {
+  type Book,
+  inOrderOfWishes,
+  type Opinion,
+  shelfByLastUse,
+  type ShelfName,
+  shelfOf,
+  type Wish,
+} from "@app/core/library";
 import type { Place } from "@app/core/locator";
 import { measureBook, measureLeft } from "@app/core/sessions";
 
@@ -17,13 +25,21 @@ export type Reading =
   | { readonly state: "finished" };
 
 /** One book as the shelf draws it. */
-export interface ShelfBook extends Pick<Book, "title" | "authors" | "language"> {
+export interface ShelfBook extends Pick<Book, "title" | "authors" | "language" | "addedAt"> {
   readonly id: string;
   /** Whether it is read or listened to: what the reader did last with it. */
   readonly medium: Edition["medium"];
   /** Missing when the file has none: the shelf then draws one from the title. */
   readonly cover: Edition["cover"];
   readonly reading: Reading;
+  /** Where it stands. */
+  readonly shelf: ShelfName;
+  readonly wish?: Wish | undefined;
+  readonly opinion?: Opinion | undefined;
+  /** When it was finished, or last read when nobody has kept that. Only a finished book has it. */
+  readonly finishedAt?: number | undefined;
+  /** `true` for a book of paper: it has no file, so nothing opens it. */
+  readonly isPaper?: true;
 }
 
 /** Returns what a book is called in full: its title and its authors. */
@@ -36,6 +52,24 @@ export interface Shelf {
   readonly toContinue: ShelfBook | undefined;
   /** All others, the one used last first. To add a book is to use it. */
   readonly others: readonly ShelfBook[];
+}
+
+/** The books on each shelf, in its own order. */
+export type Shelves = Readonly<Record<ShelfName, readonly ShelfBook[]>>;
+
+/**
+ * Puts books on their shelves: the wishes in the order of the reader, the finished ones with the last one first, the others as
+ * they come.
+ */
+export function sortIntoShelves(books: readonly ShelfBook[]): Shelves {
+  const on = (shelf: ShelfName): readonly ShelfBook[] =>
+    books.filter((book) => book.shelf === shelf);
+  return {
+    started: on("started"),
+    wanted: inOrderOfWishes(on("wanted")),
+    new: on("new"),
+    finished: on("finished").toSorted((a, b) => (b.finishedAt ?? 0) - (a.finishedAt ?? 0)),
+  };
 }
 
 /** The three kinds of record behind the shelf, as the storage lists them. */
@@ -61,22 +95,39 @@ export function arrangeShelf({ books, editions, places }: ShelfRecords): Shelf {
   const inOrder = shelfByLastUse(books, movedAt);
   // Not simply the first one: a book that was taken off and added again stands in front, but was read long ago.
   const [continued] = inOrder
-    .filter((book) => !book.isFinished && movedAt(book) !== undefined)
+    .filter((book) => movedAt(book) !== undefined && shelfOf(book, movedAt(book)) === "started")
     .toSorted((a, b) => (movedAt(b) ?? 0) - (movedAt(a) ?? 0));
 
   const describe = (book: Stored<Book>): ShelfBook => ({
+    ...whatReaderSaid(book, movedAt(book)),
     id: book.id,
     medium:
       (lastPlaceOfBook.get(book.id)?.edition ?? editionsOfBook.get(book.id)?.[0])?.medium ?? "text",
     title: book.title,
     authors: book.authors,
     language: book.language,
+    addedAt: book.addedAt,
     cover: editionsOfBook.get(book.id)?.find(({ cover }) => cover !== undefined)?.cover,
     reading: describeReading(book, lastPlaceOfBook.get(book.id)),
   });
   return {
     toContinue: continued && describe(continued),
     others: inOrder.filter((book) => book !== continued).map(describe),
+  };
+}
+
+/** Returns what the reader has done with a book besides reading it. */
+function whatReaderSaid(
+  book: Stored<Book>,
+  movedAt: number | undefined,
+): Pick<ShelfBook, "shelf" | "wish" | "opinion" | "finishedAt" | "isPaper"> {
+  const { wish, opinion, isFinished, finishedAt, paper, addedAt } = book;
+  return {
+    shelf: shelfOf(book, movedAt),
+    ...(wish && { wish }),
+    ...(opinion && { opinion }),
+    ...(isFinished && { finishedAt: finishedAt ?? movedAt ?? addedAt }),
+    ...(paper && { isPaper: true }),
   };
 }
 
@@ -123,9 +174,9 @@ function findLastPlaces(
   return lastPlaces;
 }
 
-function describeReading({ isFinished }: Book, last: LastPlace | undefined): Reading {
+function describeReading({ isFinished, paper }: Book, last: LastPlace | undefined): Reading {
   if (isFinished) return { state: "finished" };
-  if (last === undefined) return { state: "new" };
+  if (last === undefined) return { state: paper?.startedAt === undefined ? "new" : "started" };
   const { edition, place } = last;
   const { recording } = edition;
   return {

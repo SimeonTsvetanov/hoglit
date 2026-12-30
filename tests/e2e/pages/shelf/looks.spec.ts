@@ -55,6 +55,8 @@ test.describe("a full shelf", () => {
         await setWindow(page, window.shape);
         const shelf = await fillShelf(page, BOOKS);
         await page.evaluate((one) => (document.documentElement.dataset["look"] = one), look);
+        // A picture is read when its cover comes near the window.
+        await shelf.locator('[data-book="square"]').scrollIntoViewIfNeeded();
         await expect(shelf.locator("[data-book] .library-cover:has(img)")).toHaveCount(2);
         await loadBrowserChecks(page);
         for (const size of window === SMALLEST_WINDOW ? [115, 200] : [115]) {

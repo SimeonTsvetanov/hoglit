@@ -18,8 +18,8 @@ const PLACES = [
     .map((name) => `/node_modules/${name}/`),
 ];
 
-/** What every reader needs: the manifests, their words, and what knows the files. A forgotten one ends the build with its name. */
-const FOR_EVERYBODY = /\/(module|words|knows-\w+|sound-types)\.ts$/;
+/** What every reader needs: the manifests, their words, what hears of a book, and what knows the files. A forgotten one ends the build with its name. */
+const FOR_EVERYBODY = /\/(module|words|knows-\w+|sound-types|hear-events)\.ts$/;
 
 const isOfListener = (id: string): boolean =>
   PLACES.some((place) => id.includes(place)) && !FOR_EVERYBODY.test(id);

@@ -29,6 +29,10 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `addedAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 | `isOnShelf` | always | `{"type":"boolean"}` |
 | `isFinished` | always | `{"type":"boolean"}` |
+| `finishedAt` | may be missing | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `wish` | may be missing | `{"type":"object","properties":{"since":{"type":"integer","minimum":0,"maximum":9007199254740991},"place":{"type":"number"}},"required":["since","place"]}` |
+| `opinion` | may be missing | `{"type":"object","properties":{"paws":{"type":"integer","minimum":1,"maximum":9007199254740991},"sentence":{"type":"string","minLength":1}}}` |
+| `paper` | may be missing | `{"type":"object","properties":{"startedAt":{"type":"integer","minimum":0,"maximum":9007199254740991}}}` |
 
 ## `bookListChoice`
 
@@ -403,3 +407,11 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 |---|---|---|
 | `level` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |
 | `cabins` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
+## `yearGoal`
+
+`YEAR_GOAL` of `core.library`, version 33 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `books` | always | `{"type":"integer","minimum":1,"maximum":9007199254740991}` |

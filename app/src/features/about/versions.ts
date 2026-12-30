@@ -11,14 +11,18 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "The whole screen is yours: the clock and the bars of the phone are gone while you are here. Swipe from the top edge to see them for a moment, or bring them back in Settings.",
-      "In the browser too: an app on the home screen of Android opens on the whole screen, and in a tab you turn it on in Settings.",
-      "On Android: the widget has all its words again after you have made it smaller and wide again.",
+      "A new shelf with three planks: started, want to read, finished. Tap the ribbon on a cover and the book moves to your wishes; the rest happens by itself while you read.",
+      "“What shall I read now?”: say how much time you have, and the hedgehog casts its line for you.",
+      "When you finish a book, give it 1 to 5 paws and one sentence to remember it by.",
+      "A goal for the year: how many books do you want to finish?",
+      "Put your wishes in order, and write down books of paper too, by their title alone.",
     ],
     bg: [
-      "Целият екран е твой: часовникът и лентите на телефона ги няма, докато си тук. Плъзни пръст от горния край, за да ги видиш за малко, или си ги върни от „Настройки“.",
-      "И в браузъра: приложението от началния екран на Android се отваря на цял екран, а в раздел на браузъра го включваш от „Настройки“.",
-      "За Android: прозорчето с таралежа пак показва всичко, след като си го направил малко и после отново широко.",
+      "Нов рафт с три дъски: започнати, искам да прочета, завършени. Докосни лентичката на корицата и книгата отива при желанията ти; другото става само, докато четеш.",
+      "„Какво да чета сега?“: кажи колко време имаш и таралежът хвърля въдицата вместо теб.",
+      "Щом завършиш книга, дай ѝ от 1 до 5 лапички и едно изречение за спомен.",
+      "Цел за годината: колко книги искаш да прочетеш?",
+      "Подреди желанията си и запиши и хартиени книги, само по заглавие.",
     ],
   },
 };
@@ -26,6 +30,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.76",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "The whole screen is yours: the clock and the bars of the phone are gone while you are here. Swipe from the top edge to see them for a moment, or bring them back in Settings.",
+        "In the browser too: an app on the home screen of Android opens on the whole screen, and in a tab you turn it on in Settings.",
+        "On Android: the widget has all its words again after you have made it smaller and wide again.",
+      ],
+      bg: [
+        "Целият екран е твой: часовникът и лентите на телефона ги няма, докато си тук. Плъзни пръст от горния край, за да ги видиш за малко, или си ги върни от „Настройки“.",
+        "И в браузъра: приложението от началния екран на Android се отваря на цял екран, а в раздел на браузъра го включваш от „Настройки“.",
+        "За Android: прозорчето с таралежа пак показва всичко, след като си го направил малко и после отново широко.",
+      ],
+    },
+  },
   {
     number: "0.75",
     day: "2026-12-30",

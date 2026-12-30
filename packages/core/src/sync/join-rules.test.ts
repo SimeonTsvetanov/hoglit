@@ -55,6 +55,14 @@ describe("a book", () => {
       isFinished: true,
     });
   });
+
+  it("gets the wish and the opinion that only the other side knows, and keeps its own", () => {
+    const [own, other] = [{ paws: 5 }, { paws: 2 }];
+    const coming = { ...onShelf, wish: { since: 3, place: 0 }, opinion: other, finishedAt: 7 };
+    expect(join(BOOK.name, { here: onShelf, coming, isChanged: true })).toMatchObject(coming);
+    const here = { ...onShelf, opinion: own };
+    expect(join(BOOK.name, { here, coming, isChanged: true })).toMatchObject({ opinion: own });
+  });
 });
 
 describe("an edition", () => {

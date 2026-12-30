@@ -20,7 +20,7 @@ interface Search {
 }
 
 /** Keeps what is typed for as long as the shelf is drawn: a book that was opened from what was found leads back to it. */
-export function useSearch(view: ShelfView): Search {
+export function useSearch({ shelf, find }: Extract<ShelfView, { readonly state: "read" }>): Search {
   const [typed, setTyped] = useState("");
   const hasStep = useRef(false);
   const type = (text: string): void => {
@@ -36,12 +36,11 @@ export function useSearch(view: ShelfView): Search {
       dropBackStep();
     }
   };
-  if (view.state !== "read") return { hasField: false, typed, type, found: undefined };
-  const { toContinue, others } = view.shelf;
+  const { toContinue, others } = shelf;
   const books = toContinue === undefined ? others : [toContinue, ...others];
   // Spaces alone ask for nothing yet.
   const isAsking = typed.trim() !== "";
-  const ids = new Set(isAsking ? view.find(typed).map(({ id }) => id) : []);
+  const ids = new Set(isAsking ? find(typed).map(({ id }) => id) : []);
   return {
     hasField: books.length >= FEWEST_BOOKS || typed !== "",
     typed,

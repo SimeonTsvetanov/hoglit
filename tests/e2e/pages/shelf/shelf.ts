@@ -12,14 +12,27 @@ export async function openShelf(page: Page): Promise<Locator> {
   return page.locator('[data-screen="main.shelf"]');
 }
 
-/** Lays books into the storage and starts the app again. Returns its home screen. */
+/** A row shows so many books (planks.tsx). The others stand behind its arrow, see {@link showAll}. */
+const IN_A_ROW = 12;
+
+/** Lays books into the storage and starts the app again. Returns its home screen, with the books that its rows show. */
 export async function fillShelf(page: Page, books: readonly BookToPut[]): Promise<Locator> {
   await openShelf(page);
   await page.evaluate((all) => window.shelfPage.put(all), books);
   const shelf = await openShelf(page);
-  await expect(shelf.locator("[data-book]")).toHaveCount(books.length);
+  await expect(
+    shelf.locator("[data-book]").nth(Math.min(books.length, IN_A_ROW) - 1),
+  ).toBeVisible();
   return shelf;
 }
+
+/** Returns one plank of the shelf by its name. */
+export const plankOf = (shelf: Locator, name: string): Locator =>
+  shelf.getByRole("region", { name, exact: true });
+
+/** Opens a plank into all of its books, in rows below each other. */
+export const showAll = (shelf: Locator, name: string): Promise<void> =>
+  plankOf(shelf, name).getByRole("button", { name: "Show all" }).press("Enter");
 
 /** Returns the id of each book, the one to continue first. */
 export function idsOn(shelf: Locator): Promise<readonly (string | undefined)[]> {

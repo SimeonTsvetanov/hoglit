@@ -100,7 +100,11 @@ export async function markFinished(
   if (!known.ok) return known.error;
   const book = known.value;
   if (book === undefined) return undefined; // because another window has deleted it, and there is nothing left to mark
-  const kept = await storage.change(BOOK, bookId, (now = book) => ({ ...now, isFinished: false }));
+  const kept = await storage.change(BOOK, bookId, (now = book) => ({
+    ...now,
+    isFinished: false,
+    finishedAt: undefined,
+  }));
   if (!kept.ok) return kept.error;
   await tellShelves((shelf) => shelf.reload());
   return undefined;

@@ -2,9 +2,11 @@
 import { lazy, type ReactNode, Suspense } from "react";
 import type { ImportView } from "../book-import.ts";
 import type { ImportAnswersProps } from "./import-answers.tsx";
-import { AddingLine } from "./import-line.tsx";
 
-/** Comes with the first answer, because the shelf is on the first screen. Every device keeps it from the first visit on. */
+/** Both come with the first import, because the shelf is on the first screen. Every device keeps them soon after the first visit. */
+const AddingLine = lazy(() =>
+  import("./import-line.tsx").then((file) => ({ default: file.AddingLine })),
+);
 const ImportAnswers = lazy(() =>
   import("./import-answers.tsx").then((file) => ({ default: file.ImportAnswers })),
 );
@@ -20,8 +22,10 @@ export function ImportPanel({ view, onStop, ...answers }: ImportPanelProps): Rea
     // Always there, and empty most of the time: a screen reader only speaks of what changes in a place it knows already.
     // Not atomic: with every new file it would say the button again.
     <div role="status" aria-atomic="false">
-      {view.state === "running" && <AddingLine {...view} onStop={onStop} />}
-      <Suspense>{view.state === "done" && <ImportAnswers view={view} {...answers} />}</Suspense>
+      <Suspense>
+        {view.state === "running" && <AddingLine {...view} onStop={onStop} />}
+        {view.state === "done" && <ImportAnswers view={view} {...answers} />}
+      </Suspense>
     </div>
   );
 }

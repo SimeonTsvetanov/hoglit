@@ -1,0 +1,19 @@
+/* The shelves together (planks.tsx). */
+@layer components {
+  .library-planks {
+    display: flex;
+    flex-direction: column;
+    gap: 1.625rem;
+    inline-size: 100%;
+    max-inline-size: 55rem;
+    margin-inline: auto;
+  }
+
+  .library-pick-place {
+    min-block-size: 6.1rem;
+
+    @container page (width >= 600px) {
+      align-self: center;
+    }
+  }
+}

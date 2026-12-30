@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Thirty-four kinds: thirty-one states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
+Thirty-five kinds: thirty-two states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -35,7 +35,7 @@ the storage step.
 
 | Kind | Kept as | Its id, and so what makes it the same | Owner, task | Written by, and when |
 |---|---|---|---|---|
-| `book` | state | the id of the edition it began with: the same file gives the same book on every device | `core.library`, W1-10 | `shell.import` when a book is added; `feature.library` when it leaves the shelf, and when it hears `book.finished` |
+| `book` | state | the id of the edition it began with: the same file gives the same book on every device | `core.library`, W1-10 | `shell.import` when a book is added; `feature.library` when it leaves the shelf, when it hears `book.finished`, when the reader wants it, says what they think of it, or adds a book of paper |
 | `edition` | state | the fingerprint of its original file | `core.library`, W1-10 | `shell.import`, with the outline when the text can be counted |
 | `file` | state | the fingerprint of its bytes, so also the id of its edition | `core.library`, W1-10 | `shell.import`, only after every byte is kept |
 | `arrival` | state | a random id for each file that was handed over | `shell.import`, W1-15 | `shell.import` before it reads the first byte; removed when the book is on the shelf, or the reader was told why not |
@@ -48,6 +48,7 @@ the storage step.
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
+| `yearGoal` | state | the year, YYYY | `core.library`, wave 3 | `feature.library` when the reader chooses how many books to finish in a year |
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
 | `roomThing` | state | the permanent code of the gift or of the piece of furniture, so it is unwrapped once; or `reward-` and that of the reward | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
 | `openedFinds` | state | one record: "app" | `core.companion`, wave 4 | `feature.companion` when the reader takes the finds out of the boat |
@@ -97,6 +98,10 @@ What stands on the shelf. It is a state and no fact, because a title can be corr
 | `addedAt` | moment | a book that was never opened has no place to sort it by |
 | `isOnShelf` | yes or no | a removed book keeps its title and author, and past reading its name |
 | `isFinished` | yes or no | the shelf stops offering it, and `book.finished` is sent once; the fact alone would go with the history |
+| *`finishedAt`* | moment | the finished books stand in the order in which they were finished; missing for one that was finished before 0.77 |
+| *`wish`* | object: `since` moment, `place` number | "I want to read it": the wish ends when the place of the book is newer than `since`; `place` is the order of the reader |
+| *`opinion`* | object: *`paws`* whole number 1 to 5, *`sentence`* text | what the reader thinks of a finished book, in their own words. It never leaves the device but in a backup |
+| *`paper`* | object: *`startedAt`* moment | only a book of paper has it. It has no edition, no file and no place, so its beginning stands here |
 
 ```json book
 {
@@ -469,6 +474,19 @@ It says nothing about what was read, so it stays when the history is deleted.
 
 ```json dailyGoal
 { "id": "app", "version": 1, "minutes": 45 }
+```
+
+### `yearGoal`
+
+How many books the reader wants to finish in a year. It exists only for a year for which they have chosen a number. How many are
+finished is never stored: `books.finished` counts them. It says nothing about what was read, so it stays when the history is deleted.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `books` | whole number, at least 1 | "9 of 12 books for 2026" |
+
+```json yearGoal
+{ "id": "2026", "version": 1, "books": 12 }
 ```
 
 ### `reward`
@@ -949,7 +967,7 @@ asks about every new kind. All of it comes in as one step of the database, after
 |---|---|
 | `session`, `fact`, `bookNumber` | the one here stays: neither ever changes under its id |
 | `earlierGrowth` | both are joined, see below |
-| `book` | the one here stays, but on the shelf or finished in one of the two means so in both |
+| `book` | the one here stays, but on the shelf or finished in one of the two means so in both. A wish, an opinion, a day of finishing and a book of paper that only the backup knows come along |
 | `edition` | the one here stays, and gets the cover, the outline or the recording that it lacks |
 | `file`, `dictionary` | the one here stays. A new one comes only with its bytes |
 | `place`, `note` | the later one, by `movedAt` and `changedAt` |
@@ -959,7 +977,7 @@ asks about every new kind. All of it comes in as one step of the database, after
 | `roomThing` | the place of the backup, unless something else stands there: then it waits in the chest |
 | `ownFont` | the files of both |
 | `firstRun` | done in one of the two is done, so whoever restores is not greeted as a new reader |
-| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `recordingSound`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
+| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `yearGoal`, `readingSettings`, `playbackSpeed`, `recordingSound`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
 
 **Left behind:** `openSession` and `arrival`, the unfinished work of one device, and `persistenceRequest` and `unshownBook`, which are about
 one browser, and `bookListChoice`, which holds for the profile in which it was given. `signedIn` stays too: it holds the key to the profile. No key of the reader ever goes along.

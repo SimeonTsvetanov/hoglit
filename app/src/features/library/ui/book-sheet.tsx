@@ -8,30 +8,30 @@ import {
   Sheet,
   useBookId,
 } from "../../../shell/layers/index.ts";
-import { useWords } from "../../../shell/words/index.ts";
+import { fillText, useLanguage, useLaterWords, useWords } from "../../../shell/words/index.ts";
 import type { ShelfBook } from "../arrange-shelf.ts";
 import { openBook, useCanOpen } from "../open-book.ts";
+import { useLengths } from "../lengths.ts";
+import { planksWords } from "../planks-words.ts";
 import { findReached, goToStart, movePlace, type ReachedPlace } from "../reading-state.ts";
 import { useCoverPicture } from "../use-cover-picture.ts";
 import { useShelfBook } from "../use-shelf.ts";
 import { libraryWords } from "../words.ts";
+import { writeLength } from "../write-length.ts";
 import { BookCover } from "./book-cover.tsx";
 import { BookRows } from "./book-rows.tsx";
 import { BookState } from "./book-state.tsx";
+import { OpinionLine } from "./opinion-line.tsx";
+import { MissingBook } from "./missing-book.tsx";
+import { ShelfChoice } from "./shelf-choice.tsx";
 import "./book-sheet.css";
 
 /** Draws the sheet, or says that the book has gone: another window can have removed it. */
 export function BookSheet({ context }: PartProps): ReactNode {
-  const say = useWords(libraryWords);
+  const words = useLaterWords(planksWords);
   const book = useShelfBook(context, useBookId());
-  if (book === "reading") return null; // for a moment, and a title that flashes by looks like a mistake
-  if (book === undefined) {
-    return (
-      <Sheet title={say("more.missing")}>
-        <p className="library-sheet-missing">{say("more.missingText")}</p>
-      </Sheet>
-    );
-  }
+  if (book === "reading" || words !== "there") return null; // for a moment, and a title that flashes by looks like a mistake
+  if (book === undefined) return <MissingBook />;
   return (
     <Sheet title={book.title} isTall>
       <BookOnSheet book={book} context={context} />
@@ -39,13 +39,12 @@ export function BookSheet({ context }: PartProps): ReactNode {
   );
 }
 
-function BookOnSheet({
-  book,
-  context,
-}: {
+interface BookOnSheetProps {
   readonly book: ShelfBook;
   readonly context: ModuleContext;
-}): ReactNode {
+}
+
+function BookOnSheet({ book, context }: BookOnSheetProps): ReactNode {
   const say = useWords(libraryWords);
   const cover = useCoverPicture(book.cover, context);
   const canOpen = useCanOpen()(book);
@@ -73,21 +72,31 @@ function BookOnSheet({
           {medium === "audio" && <p>{say("book.audiobook")}</p>}
           {authors.length > 0 && <p className="library-sheet-authors">{authors.join(", ")}</p>}
           <BookState {...book} />
+          <WholeLength book={book} context={context} />
         </div>
       </div>
+      {book.shelf === "finished" && <OpinionLine book={book} />}
       {failure && <FailureNote failure={failure} />}
+      <ShelfChoice book={book} context={context} onFailure={setFailure} />
       <BookRows
         book={book}
         canOpen={canOpen}
         reached={reached}
-        context={context}
         onOpen={open}
         onStart={() => void openAt(goToStart(context, book))}
         onReturn={(place) => void openAt(movePlace(context, book, place.locator))}
-        onFailure={setFailure}
       />
     </div>
   );
+}
+
+/** How long a new book takes this reader. A begun one says in its state how far it is, and a finished one needs no time. */
+function WholeLength({ book, context }: BookOnSheetProps): ReactNode {
+  const say = useWords(planksWords);
+  const [language] = useLanguage();
+  const seconds = useLengths(context)?.get(book.id);
+  if (seconds === undefined || book.reading.state !== "new") return null;
+  return <p>{fillText(say("length.about"), { time: writeLength(seconds, language) })}</p>;
 }
 
 /** Looks in the sessions how far somebody has come in the book. `undefined` until that is known. */

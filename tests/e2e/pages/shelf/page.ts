@@ -24,7 +24,11 @@ import { createWebWindow } from "@app/platform/window/web";
 import { createWebKeys } from "@app/platform/keys/web";
 import { keysPort } from "@app/platform/keys";
 import { MODULES } from "../../../../app/src/modules.ts";
-import { followInstall } from "../../../../app/src/shell/layers/index.ts";
+import {
+  followInstall,
+  openScreen,
+  type ScreenName,
+} from "../../../../app/src/shell/layers/index.ts";
 import { startRegistry } from "../../../../app/src/shell/registry/index.ts";
 import { showApp } from "../../../../app/src/show-app.tsx";
 import { passFirstRun } from "../../support/pass-first-run.ts";
@@ -141,6 +145,10 @@ async function putBook(book: BookToPut): Promise<void> {
 }
 
 const shelfPage = {
+  /** Opens a sheet of a book, as a button of the shelf does. */
+  openSheet: (name: ScreenName, bookId: string): void => {
+    openScreen(name, { bookId });
+  },
   /** Lays books into the storage, as if they had been added before the next start. */
   put: async (books: readonly BookToPut[]): Promise<void> => {
     for (const book of books) await putBook(book);

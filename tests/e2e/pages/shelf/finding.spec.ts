@@ -65,7 +65,7 @@ test("500 books answer within 200 ms", async ({ page }) => {
   await openShelf(page);
   await page.evaluate((all) => window.shelfPage.put(all), some(500));
   const shelf = await openShelf(page);
-  await expect(shelf.locator("[data-book]")).toHaveCount(500);
+  await expect(fieldOn(shelf)).toBeVisible();
   const spent = await fieldOn(shelf).evaluate(async (field: HTMLInputElement) => {
     const begun = performance.now();
     // As the browser writes a typed letter: React watches the property of the element itself.

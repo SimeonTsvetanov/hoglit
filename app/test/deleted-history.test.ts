@@ -58,6 +58,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   savedWord: () => true,
   session: () => false,
   unshownBook: () => true,
+  yearGoal: () => true,
 };
 
 const paths = globSync("{app,edge,packages/*}/src/**/*.ts", { cwd: ROOT });

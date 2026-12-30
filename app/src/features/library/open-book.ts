@@ -17,12 +17,12 @@ export const SCREEN_OF = {
 } as const satisfies Readonly<Record<ShelfBook["medium"], ScreenName>>;
 
 /** Tells of a book whether a tap on its cover can open it. */
-export type CanOpen = (book: Pick<ShelfBook, "medium">) => boolean;
+export type CanOpen = (book: Pick<ShelfBook, "medium" | "isPaper">) => boolean;
 
 /**
  * Returns the function that tells whether a book can be opened: this build has the screen for it, and a text needs an engine
  * that is on. The player plays from what is on the shelf, without the engine that has brought it there. Without these a cover is
- * a picture and no button, because a button that does nothing looks broken.
+ * a picture and no button, because a button that does nothing looks broken. A book of paper lies beside the reader, and not here.
  */
 export function useCanOpen(): CanOpen {
   const hasScreenOf = {
@@ -30,7 +30,8 @@ export function useCanOpen(): CanOpen {
     audio: useHasScreen(SCREEN_OF.audio),
   };
   const hasTextEngine = useCanOpenTexts();
-  return ({ medium }) => hasScreenOf[medium] && (medium === "audio" || hasTextEngine);
+  return ({ medium, isPaper = false }) =>
+    !isPaper && hasScreenOf[medium] && (medium === "audio" || hasTextEngine);
 }
 
 /** Returns the `id` of the button that a cover is. By it the focus finds the cover again, and a book that opens its cover. */

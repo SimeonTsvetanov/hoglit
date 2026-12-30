@@ -92,6 +92,11 @@ const BOOKS = joined(BOOK, (here, coming) => ({
   ...here,
   isOnShelf: here.isOnShelf || coming.isOnShelf,
   isFinished: here.isFinished || coming.isFinished,
+  finishedAt: here.finishedAt ?? coming.finishedAt,
+  // A wish, a sentence and a book of paper that only one side knows are not lost.
+  wish: here.wish ?? coming.wish,
+  opinion: here.opinion ?? coming.opinion,
+  paper: here.paper ?? coming.paper,
   // It comes back to the place that it had on the other shelf.
   addedAt: !here.isOnShelf && coming.isOnShelf ? coming.addedAt : here.addedAt,
 }));

@@ -12,6 +12,8 @@ interface TextFieldProps {
   readonly enter: "done" | "next" | "go";
   /** Stands below it all the time. */
   readonly hint?: string;
+  /** Stands in the field while it is empty: what somebody could write. It also shows that there is a field. */
+  readonly example?: string;
   /** What is wrong with the words. A screen reader says it at once. */
   readonly problem?: string | undefined;
   /** It is a code, no word of a language: the keyboard writes capital letters and corrects nothing. */
@@ -30,6 +32,7 @@ export function TextField({
   longest,
   enter,
   hint,
+  example,
   problem,
   isCode = false,
   field,
@@ -45,6 +48,7 @@ export function TextField({
         type="text"
         value={written}
         maxLength={longest}
+        placeholder={example}
         autoComplete="off"
         enterKeyHint={enter}
         aria-invalid={problem !== undefined}

@@ -1,11 +1,10 @@
 // The rows of the sheet of a book: one for each thing that a reader can do with it.
-import type { Failure, ModuleContext } from "@app/core/contracts";
 import type { ReactNode } from "react";
 import { closeScreen, openScreen, useHasScreen } from "../../../shell/layers/index.ts";
 import { Icon, type IconName } from "../../../shell/look/index.ts";
 import { fillText, useSayPercent, useWords } from "../../../shell/words/index.ts";
 import type { ShelfBook } from "../arrange-shelf.ts";
-import { markFinished, type ReachedPlace } from "../reading-state.ts";
+import type { ReachedPlace } from "../reading-state.ts";
 import { libraryWords } from "../words.ts";
 import { TURN } from "./drawings.ts";
 
@@ -14,47 +13,34 @@ interface BookRowsProps {
   readonly canOpen: boolean;
   /** The farthest place of a started book. `"none"`: nobody knows one. `undefined`: it is still looked for. */
   readonly reached: ReachedPlace | "none" | undefined;
-  readonly context: ModuleContext;
   readonly onOpen: () => void;
   readonly onStart: () => void;
   readonly onReturn: (place: ReachedPlace) => void;
-  /** Hears why something was not kept, and `undefined` when the next try begins. */
-  readonly onFailure: (failure: Failure | undefined) => void;
 }
 
 /** Draws them. The one that takes the book away stands apart at the end, and asks first. */
-export function BookRows({ book, canOpen, onFailure, context, ...ways }: BookRowsProps): ReactNode {
+export function BookRows({ book, canOpen, ...ways }: BookRowsProps): ReactNode {
   const say = useWords(libraryWords);
-  const { id, medium, reading } = book;
-  const isHeard = medium === "audio";
+  const { id } = book;
   const canConvert = useHasScreen("sheet.convert");
-  const isFinished = reading.state === "finished";
-  const mark = async (): Promise<void> => {
-    onFailure(undefined);
-    onFailure(await markFinished(context, id, !isFinished));
-  };
-  const markKey = isFinished
-    ? ({ text: "book.markUnfinished", audio: "book.markUnheard" } as const)
-    : ({ text: "book.markFinished", audio: "book.markHeard" } as const);
   return (
     <>
-      <div className="library-rows">
-        {canOpen && <WaysIn book={book} {...ways} />}
-        <Row icon={isFinished ? "unfinished" : "finished"} onClick={() => void mark()}>
-          {say(markKey[isHeard ? "audio" : "text"])}
-        </Row>
-        {canOpen && canConvert && (
-          <Row
-            icon={TURN}
-            onClick={() => {
-              closeScreen("sheet.book");
-              openScreen("sheet.convert", { bookId: id });
-            }}
-          >
-            {say("book.convert")}
-          </Row>
-        )}
-      </div>
+      {canOpen && (
+        <div className="library-rows">
+          <WaysIn book={book} {...ways} />
+          {canConvert && (
+            <Row
+              icon={TURN}
+              onClick={() => {
+                closeScreen("sheet.book");
+                openScreen("sheet.convert", { bookId: id });
+              }}
+            >
+              {say("book.convert")}
+            </Row>
+          )}
+        </div>
+      )}
       <div className="library-rows library-rows--danger">
         <Row
           icon="remove"

@@ -1,0 +1,22 @@
+/* What stands in the corners of a cover (shelf-place.tsx). */
+@layer components {
+  .library-book-front {
+    position: relative;
+
+    & > .library-more {
+      position: absolute;
+      inset-inline-start: -0.125rem;
+      inset-block-end: 0.25rem;
+
+      /* On so narrow a page the dots stand beside the cover. */
+      @container page (width < 11rem) {
+        inset-inline: auto calc(-1 * var(--size-target) - var(--space-1));
+      }
+    }
+    & > .library-wish {
+      position: absolute;
+      inset-inline-end: -0.125rem;
+      inset-block-end: 0.25rem;
+    }
+  }
+}

@@ -1,6 +1,6 @@
-// What the player does when it hears of a book. The manifest names each listener under `hears`.
+// What the player does when it hears of a book. The manifest names each listener under `hears`. Every reader has this file, also who
+// never listens and has no connection: so it brings nothing of the player along.
 import type { ListenerOf } from "@app/core/contracts";
-import { silenceBook } from "./now-listening.ts";
 
 /** What wants to know that there are other books: a car, in the Android app. */
 const followers = new Set<() => void>();
@@ -19,8 +19,12 @@ export const offerNewBook: ListenerOf<"book.added"> = () => {
   tellFollowers();
 };
 
-/** Ends the sound of a book that has left the shelf, and takes it off the list of the car. */
-export const takeBookAway: ListenerOf<"book.removed"> = (event) => {
-  silenceBook(event);
+/**
+ * Ends the sound of a book that has left the shelf, and takes it off the list of the car. What cannot be loaded now has not been
+ * loaded before either, so nothing sounds then.
+ */
+export const takeBookAway: ListenerOf<"book.removed"> = async (event) => {
+  const player = await import("./now-listening.ts").catch(() => undefined);
+  player?.silenceBook(event);
   tellFollowers();
 };

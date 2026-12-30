@@ -1,5 +1,5 @@
 // The shelf: the home screen of the app.
-import { type ReactNode, type Ref, useRef } from "react";
+import { lazy, type ReactNode, type Ref, Suspense, useRef } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
 import {
   FailureNote,
@@ -13,25 +13,27 @@ import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
 import { findBook } from "../arrange-shelf.ts";
 import { type CanOpen, useCanOpen } from "../open-book.ts";
+import { useFinishedNow } from "../finished-now.ts";
 import { useBringing } from "../use-bringing.ts";
 import { usePuttingBack, useRecordingsTold } from "../use-putting-back.ts";
 import { useBookImport } from "../use-book-import.ts";
 import { useNewBooks } from "../use-new-books.ts";
-import { useSearch } from "../use-search.ts";
 import { useShelf } from "../use-shelf.ts";
 import { useShowBook } from "../use-show-book.ts";
 import { libraryWords } from "../words.ts";
 import { AddTile } from "./add-tile.tsx";
-import { BookGrid } from "./book-grid.tsx";
-import { BookToContinue } from "./book-to-continue.tsx";
 import { CompanionCorner, useHasCompanion } from "./companion-corner.tsx";
 import { DropSign } from "./drop-sign.tsx";
 import { ImportPanel } from "./import-panel.tsx";
-import { ShelfSearchField } from "./shelf-search-field.tsx";
-import { RemovalNote } from "./removal-note.tsx";
+import { RemovalPlace } from "./removal-place.tsx";
 import { ShelfNews } from "./shelf-news.tsx";
 import "./shelf-screen.css";
 import "./wide-shelf.css";
+
+/** Comes when there is a book: the first visit, which has none, does without it. */
+const BooksOnShelf = lazy(() =>
+  import("./books-on-shelf.tsx").then((file) => ({ default: file.BooksOnShelf })),
+);
 
 /** Shows the reader's books, and lets them add more while an engine can open one. */
 export function ShelfScreen({ context }: PartProps): ReactNode {
@@ -48,6 +50,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
   const hasCompanion = useHasCompanion();
   const { view: imported, isDropNear, pick, stop, close } = useBookImport(context, canImport, foot);
   useBringing();
+  useFinishedNow();
   usePuttingBack(foot);
   useRecordingsTold(view);
   const newBooks = useNewBooks(imported);
@@ -81,7 +84,7 @@ export function ShelfScreen({ context }: PartProps): ReactNode {
               }}
               onLeave={close}
             />
-            <RemovalNote onUndo={showBook} onFocusLost={focusAdd} />
+            <RemovalPlace onUndo={showBook} onFocusLost={focusAdd} />
             <ShelfNews />
           </div>
         </div>
@@ -121,41 +124,25 @@ interface BooksProps extends PartProps {
   readonly newBooks: ReadonlySet<string>;
 }
 
-function Books({ view, context, add, canOpen, newBooks }: BooksProps): ReactNode {
+function Books({ view, add, ...given }: BooksProps): ReactNode {
   const say = useWords(libraryWords);
-  const search = useSearch(view);
   // The storage answers within a moment, and "no books" would be untrue until then.
   if (view.state === "reading") return null;
   if (view.state === "unreadable") {
     return <p className="library-empty">{say("shelf.unreadable")}</p>;
   }
-  const { shelf, failures } = view;
-  const { hasField, typed, type, found } = search;
-  const { toContinue, others } = shelf;
-  const isEmpty = toContinue === undefined && others.length === 0;
+  const { toContinue, others } = view.shelf;
   return (
     <>
-      {failures.map((failure) => (
+      {view.failures.map((failure) => (
         <FailureNote key={failure.code} failure={failure} />
       ))}
-      {toContinue && found === undefined && (
-        <BookToContinue
-          key={toContinue.id}
-          book={toContinue}
-          context={context}
-          canOpen={canOpen(toContinue)}
-        />
-      )}
-      {/* Below the book that is being read, which comes first. While one types, that book makes room for what is found. */}
-      {hasField && <ShelfSearchField typed={typed} onType={type} found={found?.length} />}
-      {isEmpty ? (
+      {toContinue === undefined && others.length === 0 ? (
         <EmptyShelf add={add} />
       ) : (
-        <BookGrid
-          books={found ?? others}
-          first={found === undefined ? add : undefined}
-          {...{ context, canOpen, newBooks }}
-        />
+        <Suspense>
+          <BooksOnShelf {...{ view, add }} {...given} />
+        </Suspense>
       )}
     </>
   );

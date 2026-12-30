@@ -4,7 +4,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 import { PHONE, setWindow } from "../../support/windows.ts";
 import { measureLongestWork } from "./longest-work.ts";
-import { type BookToPut, openShelf } from "./shelf.ts";
+import { type BookToPut, openShelf, showAll } from "./shelf.ts";
 
 const BOOK_COUNT = 500;
 /** From a small cover of a shop to the largest that publishers give. Every fifth book has none. */
@@ -103,6 +103,7 @@ test("a shelf of 500 books opens and scrolls with no work over 50 ms, and a turn
   const open = (): Promise<number> =>
     measureLongestWork(page, async () => {
       await openShelf(page);
+      await showAll(shelf, "Started");
       await expect(shelf.locator("[data-book]")).toHaveCount(BOOK_COUNT);
     });
   // The least of three: on a computer that others use too, the same work now and then takes half as long again. Work that is too much
@@ -113,7 +114,7 @@ test("a shelf of 500 books opens and scrolls with no work over 50 ms, and a turn
   expect(await page.evaluate(() => window.largestStep)).toBeLessThanOrEqual(30);
 
   // The last one has its name although its picture is far from being opened.
-  const last = shelf.getByRole("listitem").last();
+  const last = shelf.locator("[data-book]").last();
   await expect(last.getByRole("img", { name: "Book 0", exact: true })).toBeAttached();
   await expect(last.locator("img")).toHaveCount(0);
 

@@ -25,7 +25,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     readingVoice:
       "Which voice of your device reads each language aloud, and how fast. Only voices that work without a server are offered, so the text of your book stays on the device.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
-    book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf and whether it is finished.",
+    book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf, whether you want to read it next, and whether and when it was finished. A book of paper has only the title that you write. If you like: how many paws you give it, and your own sentence about it.",
     edition:
       "About the file of each book: its format, its cover, its contents and how long each chapter is, of an audiobook also how long it plays.",
     file: "Which of these files are on this device, and how large they are.",
@@ -65,6 +65,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     cabinColours: "How you have painted the furniture of a cabin.",
     outfit: "What your hedgehog wears, and how many of its clothes you have seen.",
     dailyGoal: "Your goal for a day in minutes, if it is another than the usual one.",
+    yearGoal: "How many books you want to finish in a year, if you have set that.",
     look: "The look you choose for the app, and a copy of that one word, so that it is there from the first moment.",
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },

@@ -1,7 +1,7 @@
 // The covers of the shelf: from the file, or drawn when it has none that can be shown.
 import type { Locator } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
-import { type BookToPut, fillShelf } from "./shelf.ts";
+import { type BookToPut, fillShelf, plankOf } from "./shelf.ts";
 
 const COVER = { width: 200, height: 300, number: 1 };
 
@@ -69,7 +69,7 @@ test("in the window of a computer the book to continue and the others stand on o
   const boxOf = async (part: Locator) =>
     (await part.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
   const read = await boxOf(shelf.locator(".library-continue"));
-  const first = await boxOf(shelf.locator(".library-place"));
+  const first = await boxOf(plankOf(shelf, "New").locator(".library-place"));
   const last = await boxOf(shelf.locator('[data-book="third"]'));
   const hedgehog = await boxOf(page.locator(".companion-hero-hedgehog"));
   // As much is free on the left as on the right.
@@ -80,18 +80,24 @@ test("in the window of a computer the book to continue and the others stand on o
   expect(Math.abs(last.y - first.y)).toBeLessThan(1);
 });
 
-test("from the seventh cover on they are a grid, and its last row begins at the left edge", async ({
+test("a row with more covers than fit begins at its left edge, and is pulled sideways", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1536, height: 834 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const titles = ["Magi", "Garden", "Walden", "Dracula", "Emma", "Alice", "Ulysses"];
   const shelf = await fillShelf(
     page,
-    titles.map((title, index) => ({ id: title, title, addedAt: 20 - index })),
+    Array.from({ length: 12 }, (_, index) => ({
+      id: `book-${String(index)}`,
+      title: `Book ${String(index)}`,
+      addedAt: 20 - index,
+    })),
   );
-  const leftOf = async (part: Locator) => (await part.boundingBox())?.x ?? -1;
-  // The cover that adds a book is the first of the six.
-  const edge = await leftOf(shelf.locator(".library-place"));
-  expect(Math.abs((await leftOf(shelf.locator('[data-book="Alice"]'))) - edge)).toBeLessThan(1);
+  const row = plankOf(shelf, "New").getByRole("list");
+  await row.scrollIntoViewIfNeeded();
+  // The cover that adds a book is the first of them.
+  await expect(row.locator(".library-place")).toBeInViewport({ ratio: 1 });
+  await expect(row.locator('[data-book="book-11"]')).not.toBeInViewport({ ratio: 1 });
+  await row.locator('[data-book="book-11"] button').first().focus();
+  await expect(row.locator('[data-book="book-11"]')).toBeInViewport({ ratio: 1 });
 });

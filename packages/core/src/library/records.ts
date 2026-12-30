@@ -20,6 +20,28 @@ export interface Series {
   readonly number?: number | undefined;
 }
 
+/** The reader wants to read the book. It counts until they begin it: the place of the book is newer then. */
+export interface Wish {
+  /** Milliseconds since 1970-01-01 UTC. */
+  readonly since: number;
+  /** Where it stands among the wishes: the smallest comes first. A wish can go before all others, so it can be below 0. */
+  readonly place: number;
+}
+
+/** What the reader says of a book that they have finished. Each part can be missing. */
+export interface Opinion {
+  /** From 1 to 5: how much they liked it. */
+  readonly paws?: number | undefined;
+  /** One sentence to remember it by. */
+  readonly sentence?: string | undefined;
+}
+
+/** A book of paper that stands on the shelf of the app: it has a title and no file. */
+export interface PaperBook {
+  /** Milliseconds since 1970-01-01 UTC. Missing while the reader has not begun it. */
+  readonly startedAt?: number | undefined;
+}
+
 /**
  * A book as the shelf knows it. Its id is that of the edition it began with, so the same file gives the same book on
  * every device.
@@ -37,6 +59,12 @@ export interface Book {
   /** `false` once the reader took it off. The record stays, so that past reading keeps its title and its authors. */
   readonly isOnShelf: boolean;
   readonly isFinished: boolean;
+  /** Milliseconds since 1970-01-01 UTC. Missing for a book that was finished before version 0.77. */
+  readonly finishedAt?: number | undefined;
+  readonly wish?: Wish | undefined;
+  readonly opinion?: Opinion | undefined;
+  /** Only a book of paper has it. */
+  readonly paper?: PaperBook | undefined;
 }
 
 /** Says that the original file of an edition is on this device. A book that is off the shelf has no such record. */
@@ -62,6 +90,32 @@ const seriesSchema = z.object(
   refusalOf("series", "a series: its name, and the number of the book when it is known"),
 );
 
+const momentField = (field: string): StoredField<number> => wholeNumberField(field, { min: 0 });
+
+const wishSchema = z.object(
+  {
+    since: momentField("wish.since"),
+    place: z.number(refusalOf("wish.place", "a number, the smallest for the first wish")),
+  } satisfies SchemasOf<Wish>,
+  refusalOf("wish", "since when the book is wanted, and its place among the wishes"),
+);
+
+/** The most paws that a book can get. */
+export const MOST_PAWS = 5;
+
+const opinionSchema = z.object(
+  {
+    paws: z.optional(wholeNumberField("opinion.paws", { min: 1 })),
+    sentence: z.optional(filledTextField("opinion.sentence")),
+  } satisfies SchemasOf<Opinion>,
+  refusalOf("opinion", "what the reader says of the book: paws, a sentence, or both"),
+);
+
+const paperSchema = z.object(
+  { startedAt: z.optional(momentField("paper.startedAt")) } satisfies SchemasOf<PaperBook>,
+  refusalOf("paper", "a book of paper, with the moment at which it was begun when it is known"),
+);
+
 /** The kind `book`. */
 export const BOOK: RecordKind<Book> = defineRecord({
   name: "book",
@@ -77,6 +131,10 @@ export const BOOK: RecordKind<Book> = defineRecord({
     addedAt: wholeNumberField("addedAt", { min: 0 }),
     isOnShelf: yesOrNoField("isOnShelf"),
     isFinished: yesOrNoField("isFinished"),
+    finishedAt: z.optional(momentField("finishedAt")),
+    wish: z.optional(wishSchema),
+    opinion: z.optional(opinionSchema),
+    paper: z.optional(paperSchema),
   } satisfies SchemasOf<Book>,
 });
 
@@ -92,4 +150,14 @@ export const FILE: RecordKind<OriginalFile> = defineRecord({
   name: "file",
   version: BOOKS_STEP,
   fields: { bytes: wholeNumberField("bytes", { min: 0 }) } satisfies SchemasOf<OriginalFile>,
+});
+
+/** The storage step that began the goal of a year. */
+const YEAR_GOAL_STEP = 33;
+
+/** The kind `yearGoal`: how many books the reader wants to finish in a year. Its id is that year, YYYY. */
+export const YEAR_GOAL: RecordKind<{ readonly books: number }> = defineRecord({
+  name: "yearGoal",
+  version: YEAR_GOAL_STEP,
+  fields: { books: wholeNumberField("books", { min: 1 }) },
 });

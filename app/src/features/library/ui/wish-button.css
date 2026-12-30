@@ -1,0 +1,63 @@
+/* The ribbon in the corner of a cover (wish-button.tsx), and a cover on its way to another shelf (fly-cover.ts). */
+@layer components {
+  .library-wish {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target);
+    block-size: var(--size-target);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block-end: var(--library-covered-height);
+
+    /* A cover can have any colour: of two rings beside each other one is always seen. */
+    &:focus-visible {
+      outline: 3px solid var(--look-cover-read);
+      outline-offset: -3px;
+      box-shadow:
+        0 0 0 3px var(--look-cover-unread),
+        inset 0 0 0 6px var(--look-cover-unread);
+    }
+  }
+
+  .library-wish-sign {
+    display: grid;
+    place-items: center;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: 50%;
+    background: var(--look-cover-unread);
+    color: var(--look-cover-read);
+    transition: transform var(--look-time-short) var(--look-ease-press);
+
+    & > .icon {
+      inline-size: 1.0625rem;
+      block-size: 1.0625rem;
+      stroke-width: 2.4px;
+    }
+    .library-wish:active > & {
+      transform: scale(0.8);
+    }
+    .library-wish[aria-pressed="true"] > & {
+      background: var(--look-wish);
+      color: var(--look-on-wish);
+
+      & > .icon {
+        fill: currentcolor;
+      }
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  .library-flying {
+    position: fixed;
+    z-index: 5;
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+}

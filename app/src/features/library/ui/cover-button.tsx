@@ -1,5 +1,6 @@
 // The cover as a button that opens the book.
 import type { ReactNode } from "react";
+import { openScreen } from "../../../shell/layers/index.ts";
 import { fullNameOf, type ShelfBook } from "../arrange-shelf.ts";
 import { coverId, openBook } from "../open-book.ts";
 import "./cover-button.css";
@@ -14,10 +15,10 @@ interface CoverButtonProps {
   readonly children: ReactNode;
 }
 
-/** Makes a cover a button. It is called what the book is called, whole: on a drawn cover a long title is cut. */
+/** Makes a cover a button: it opens the book, and of one of paper what can be done with it. It is called what the book is called, whole: on a drawn cover a long title is cut. */
 export function CoverButton({ book, canOpen, describedBy, children }: CoverButtonProps): ReactNode {
-  if (!canOpen) return children;
-  const { id } = book;
+  const { id, isPaper = false } = book;
+  if (!canOpen && !isPaper) return children;
   return (
     <button
       type="button"
@@ -27,7 +28,8 @@ export function CoverButton({ book, canOpen, describedBy, children }: CoverButto
       aria-label={fullNameOf(book)}
       aria-describedby={describedBy}
       onClick={() => {
-        openBook(book);
+        if (isPaper) openScreen("sheet.book", { bookId: id });
+        else openBook(book);
       }}
     >
       {children}

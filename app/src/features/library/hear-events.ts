@@ -2,6 +2,7 @@
 import type { ListenerOf } from "@app/core/contracts";
 import { BOOK } from "@app/core/library";
 import { storagePort } from "@app/platform/storage";
+import { tellFinished } from "./finished-now.ts";
 import { tellShelves } from "./shelf-store.ts";
 
 /** Shows a new book. */
@@ -16,12 +17,17 @@ export const showNewPlace: ListenerOf<"position.changed"> = ({ editionId }) =>
  * first (docs/adr/001-what-a-reader-keeps.md, "Finishing").
  */
 export const keepFinished: ListenerOf<"book.finished"> = async ({ bookId }, { bodyOf }) => {
+  tellFinished(bookId);
   const storage = bodyOf(storagePort);
   const known = await storage.read(BOOK, bookId);
   if (!known.ok) throw cannotFinish(known.error);
   const book = known.value;
   if (book === undefined) throw cannotFinish(`No record "book" has the id ${bookId}.`);
-  const kept = await storage.change(BOOK, bookId, (now = book) => ({ ...now, isFinished: true }));
+  const kept = await storage.change(BOOK, bookId, (now = book) => ({
+    ...now,
+    isFinished: true,
+    finishedAt: now.isFinished ? now.finishedAt : Date.now(),
+  }));
   if (!kept.ok) throw cannotFinish(kept.error);
   await tellShelves((shelf) => shelf.reload());
 };

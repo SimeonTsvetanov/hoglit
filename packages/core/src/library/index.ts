@@ -21,6 +21,8 @@ export { idOfPair, OWN_PAGE_COLOURS, readPairId } from "./own-page-colours.ts";
 export type { OwnPageColours, PairId } from "./own-page-colours.ts";
 export { nearestReadable } from "./page-tones.ts";
 export type { PageTones } from "./page-tones.ts";
+export { pickBooks, READING_TIMES } from "./pick-book.ts";
+export type { OfferedBook, ReadingTime } from "./pick-book.ts";
 export { PLAYBACK_SPEED } from "./playback-speed.ts";
 export type { PlaybackSpeed } from "./playback-speed.ts";
 export { RECORDING_SOUND } from "./sound-of-recording.ts";
@@ -35,8 +37,10 @@ export {
   settleSettings,
 } from "./reading-settings.ts";
 export type { ReadingSettings } from "./reading-settings.ts";
-export { BOOK, EDITION, FILE } from "./records.ts";
-export type { Book, OriginalFile, Series } from "./records.ts";
+export { BOOK, EDITION, FILE, MOST_PAWS, YEAR_GOAL } from "./records.ts";
+export type { Book, Opinion, OriginalFile, PaperBook, Series, Wish } from "./records.ts";
 export { createShelfSearch } from "./shelf-search.ts";
 export type { ShelfSearch } from "./shelf-search.ts";
 export { shelfByLastUse, shelfByTitle } from "./shelf.ts";
+export { inOrderOfWishes, moveWish, placeAtEnd, shelfOf } from "./shelves.ts";
+export type { ShelfName } from "./shelves.ts";

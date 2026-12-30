@@ -1,0 +1,158 @@
+/* One shelf (plank.tsx). */
+@layer components {
+  .library-plank {
+    --book-width: min(5.75rem, 60cqi);
+    --row-gap: 0.875rem;
+    position: relative;
+    min-inline-size: 0;
+
+    @container page (width >= 600px) {
+      --book-width: 7rem;
+      --row-gap: 1.375rem;
+    }
+  }
+
+  .library-plank-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--size-target);
+
+    & > h2 {
+      margin: 0;
+      font: 800 1.1875rem / 1.2 var(--look-font);
+      overflow-wrap: anywhere;
+    }
+    @container page (width >= 600px) {
+      justify-content: center;
+    }
+  }
+  .library-plank-count {
+    color: var(--look-soft);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .library-plank-on {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target);
+    block-size: var(--size-target);
+    /* Its drawing ends where the row ends. */
+    margin-inline: auto -0.625rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--look-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    scroll-margin-block-end: var(--library-covered-height);
+
+    & > .icon {
+      stroke-width: 3px;
+      transition: rotate var(--look-time-short) var(--look-ease-press);
+    }
+    &[aria-expanded="true"] > .icon {
+      rotate: 90deg;
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -2px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+    @container page (width >= 600px) {
+      margin-inline: 0;
+    }
+  }
+
+  /* From edge to edge of the page: a cover that is cut there says that more come. */
+  .library-plank-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: safe center;
+    gap: var(--row-gap);
+    margin: 0 calc(50% - 50cqi);
+    padding: 0.625rem calc(50cqi - 50%) 0;
+    scroll-padding-inline: calc(50cqi - 50%);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    list-style: none;
+
+    /* In the middle there is as much beside the books as in the page itself. */
+    @container page (width < 600px) {
+      justify-content: flex-start;
+    }
+    & > .library-book,
+    & > .library-place {
+      flex: none;
+      align-self: flex-end;
+      inline-size: var(--book-width);
+    }
+    /* On so narrow a page the dots stand beside the cover (shelf-place.css). */
+    @container page (width < 11rem) {
+      & > .library-book {
+        margin-inline-end: calc(var(--size-target) + var(--space-1));
+      }
+    }
+    /* What a cover is called is said by the cover; there is no line below it on the wood. */
+    & .library-caption {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: 0;
+      clip-path: inset(50%);
+    }
+  }
+  /* They lie on no wood: the shadow of their covers needs its room, and the row takes no more of the page for it. */
+  .library-plank--new > .library-plank-row {
+    margin-block-end: -1.25rem;
+    padding-block-end: 1.75rem;
+  }
+  .library-plank--finished > .library-plank-row {
+    gap: 2px;
+
+    & > .library-book {
+      margin-inline-end: 0.625rem;
+    }
+  }
+
+  .library-plank-hint {
+    flex: 1 1 8rem;
+    align-self: center;
+    min-inline-size: 8rem;
+    color: var(--look-soft);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    text-wrap: balance;
+
+    @container page (width >= 600px) {
+      flex: 0 1 16rem;
+    }
+  }
+
+  .library-plank-wood {
+    position: relative;
+    block-size: 0.8125rem;
+    margin-inline: -0.5rem;
+    border-radius: 5px 7px 9px 6px;
+    background: var(--look-plank);
+    box-shadow: var(--look-shadow-plank);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 5px 9% 5px 6%;
+      border-block-start: 1.5px solid var(--look-plank-grain);
+      border-radius: 50%;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+}

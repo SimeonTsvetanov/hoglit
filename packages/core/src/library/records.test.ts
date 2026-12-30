@@ -24,6 +24,10 @@ const WRONG_BOOKS = [
     addedAt: [undefined, -1, 1.5],
     isOnShelf: [undefined, 1],
     isFinished: [undefined, "no"],
+    finishedAt: [-1, "today"],
+    wish: [null, true],
+    opinion: [null, "good"],
+    paper: [null, true],
   } satisfies WrongValuesOf<Book>),
   ...listWrongValues(
     {
@@ -33,6 +37,13 @@ const WRONG_BOOKS = [
     "series.",
   ),
 ];
+const WRONG_WORDS_OF_READER = [
+  ["wish.place", { wish: { since: 1 } }],
+  ["wish.since", { wish: { since: -1, place: 0 } }],
+  ["opinion.paws", { opinion: { paws: 0 } }],
+  ["opinion.sentence", { opinion: { sentence: "" } }],
+  ["paper.startedAt", { paper: { startedAt: -1 } }],
+] as const;
 const WRONG_FILES = listWrongValues({
   bytes: [undefined, -1, 0.5, "1"],
 } satisfies WrongValuesOf<OriginalFile>);
@@ -42,12 +53,23 @@ describe("the records of the shelf", () => {
     assertRefused(BOOK, putInto(ALICE, path, value), path);
   });
 
+  it.each(WRONG_WORDS_OF_READER)("refuse a book with a wrong %s", (path, wrong) => {
+    assertRefused(BOOK, { ...ALICE, ...wrong }, path);
+  });
+
   it.each(WRONG_FILES)("refuse a file whose %s is %j", (path, value) => {
     assertRefused(FILE, putInto({ id: "f", version: 4, bytes: 1 }, path, value), path);
   });
 
   it("let a book do without series and language, and without authors", () => {
     expect(BOOK.check(madeUpBook({ title: "Бай Ганьо" })).ok).toBe(true);
+  });
+
+  it("keep what the reader wants and says, and a book of paper", () => {
+    const wanted = { ...ALICE, wish: { since: 5, place: -1 }, paper: {} };
+    expect(BOOK.check(wanted).ok).toBe(true);
+    const said = { ...ALICE, finishedAt: 9, opinion: { paws: 5, sentence: "Мила книга." } };
+    expect(BOOK.check(said).ok).toBe(true);
   });
 
   it("let one book have a text and a recording", () => {

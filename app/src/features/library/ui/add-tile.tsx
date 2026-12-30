@@ -2,6 +2,10 @@
 import type { ReactNode, Ref } from "react";
 import { useWords } from "../../../shell/words/index.ts";
 import { libraryWords } from "../words.ts";
+// The empty shelf has no other cover that would bring these three.
+import "./book-cover.css";
+import "./cover-button.css";
+import "./caption.css";
 import "./add-tile.css";
 
 interface AddTileProps {

@@ -944,18 +944,16 @@ cp app/src/shell/look/looks/glass.css app/src/shell/look/looks/tea.css
 
 ```diff
 +++ app/src/features/settings/words/en.json
--  "look.duskMeaning": "Always dark, as in the evening"
-+  "look.duskMeaning": "Always dark, as in the evening",
+   "look.duskMeaning": "Always dark, as in the evening",
 +  "look.tea": "Tea",
-+  "look.teaMeaning": "Always light, as at teatime"
++  "look.teaMeaning": "Always light, as at teatime",
 ```
 
 ```diff
 +++ app/src/features/settings/words/bg.json
--  "look.duskMeaning": "Винаги тъмно, като вечер"
-+  "look.duskMeaning": "Винаги тъмно, като вечер",
+   "look.duskMeaning": "Винаги тъмно, като вечер",
 +  "look.tea": "Чай",
-+  "look.teaMeaning": "Винаги светло, като на чай"
++  "look.teaMeaning": "Винаги светло, като на чай",
 ```
 
 **You write** the values, and see them as soon as you choose the look in Settings; "automatic" knows only Glass and Dusk. The

@@ -14,6 +14,7 @@ import {
   READING_SETTINGS,
   READING_VOICE,
   RECORDING_SOUND,
+  YEAR_GOAL,
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { DICTIONARY, SAVED_WORD } from "@app/core/lookup";
@@ -142,6 +143,7 @@ export const CARRIED_KINDS: readonly CarriedKind[] = [
   chosen(RECORDING_SOUND),
   chosen(READING_VOICE),
   chosen(OWN_PAGE_COLOURS),
+  chosen(YEAR_GOAL),
   carryFonts,
   chosen(LOOK),
   chosen(LANGUAGE),

@@ -1,0 +1,43 @@
+/* "Well done, you read it!" (finished-book-sheet.tsx). */
+@layer components {
+  .library-finished {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block-end: var(--space-4);
+  }
+  .library-finished-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+
+    & > .seeker {
+      inline-size: 7rem;
+      block-size: 8.4rem;
+
+      @container page (width < 18rem) {
+        display: none;
+      }
+    }
+  }
+  .library-finished-cover {
+    inline-size: min(6.5rem, 38cqi);
+
+    /* The golden ribbon falls over the edge of the book. */
+    & .library-read {
+      transform-origin: 50% 0;
+      animation: library-ribbon calc(1.5 * var(--look-time-sheet)) var(--look-time-short)
+        var(--look-ease-sheet) backwards;
+    }
+  }
+}
+
+@keyframes library-ribbon {
+  from {
+    transform: scaleY(0);
+  }
+  60% {
+    transform: scaleY(1.15);
+  }
+}
