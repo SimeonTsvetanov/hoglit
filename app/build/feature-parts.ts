@@ -91,7 +91,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "hedgehog",
       files:
-        /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|hammer|deck|hatch|suitable-cabin|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|card|by-hand-(sheet|bg|en)|draw-portrait|stage-name|widget|follow-widget|android-widget|guests?|tile-grid|stats-screen|tour|tour-screen)-/,
+        /^\/assets\/(hedgehog-(grown|old|young-(asleep|hungry|proud))|bodli-(grown|old)-(body|head)|trail|room|hanging|hammer|deck|hatch|suitable-cabin|gift|use-later-texts|finds|find-(grid|icon)|clothes|wardrobe-sheet|card|shared-picture|open-portrait|year-sheet|by-hand-(sheet|bg|en)|draw-portrait|stage-name|widget|follow-widget|android-widget|guests?|tile-grid|stats-screen|tour|tour-screen)-/,
     },
   },
   // What only the app for Android asks for: its widget has a button that goes on with the book.

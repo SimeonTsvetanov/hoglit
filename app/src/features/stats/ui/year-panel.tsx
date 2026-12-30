@@ -1,6 +1,8 @@
 // One year: its numbers and its twelve months, each as large as its hours.
 import type { ReadingRecords } from "@app/core/metrics";
 import type { ReactNode } from "react";
+import { openScreen, useHasScreen } from "../../../shell/layers/index.ts";
+import { Button } from "../../../shell/look/index.ts";
 import {
   fillText,
   useLanguage,
@@ -45,6 +47,7 @@ interface YearPanelProps {
 /** Draws the year. A tap on a month opens it. */
 export function YearPanel({ records, month, onChoose, onOpenMonth }: YearPanelProps): ReactNode {
   const say = useWords(statsWords);
+  const hasPicture = useHasScreen("sheet.year");
   const neighbours = neighboursOfYear(records, month);
   const swipe = useSwipe((way) => {
     const next = neighbours[way];
@@ -65,6 +68,15 @@ export function YearPanel({ records, month, onChoose, onOpenMonth }: YearPanelPr
       <EarlierLater period="year" neighbours={neighbours} onChoose={onChoose} />
       <p className="stats-more">{say(summary.daysWithBook > 0 ? "year.legend" : "year.empty")}</p>
       <MoreAboutTime summary={summary} />
+      {hasPicture && summary.daysWithBook > 0 && (
+        <Button
+          onClick={() => {
+            openScreen("sheet.year");
+          }}
+        >
+          {say("year.picture")}
+        </Button>
+      )}
     </>
   );
 }

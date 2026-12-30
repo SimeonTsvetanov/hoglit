@@ -28,6 +28,7 @@
   "year.finishedMonth.one": "{month}: {time}, {count} прочетена книга",
   "year.finishedMonth.other": "{month}: {time}, {count} прочетени книги",
   "year.underHour": "< 1",
+  "year.picture": "Картинка на годината",
   "year.legend": "Числата са часове. Докосни месец, за да го отвориш.",
   "year.empty": "През тази година още няма дни с книга.",
   "total.time": "Време с книги",

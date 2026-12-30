@@ -5,7 +5,7 @@ import { INTERNAL_ID } from "@app/core/contracts";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../support/test.ts";
 import { hedgehog, openHome } from "./feature.companion.reader.ts";
-import { type Cell, KNOWS_THE_SHIP, namedAs, openShelf } from "./kept-reading.ts";
+import { type Cell, KNOWS_THE_SHIP, namedAs, openShelf, readFor } from "./kept-reading.ts";
 
 test.use({ locale: "bg-BG", timezoneId: "Europe/Sofia" });
 
@@ -54,4 +54,14 @@ test("where the browser has a window for it, the picture goes to another app", a
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared)) // because the page above has put it there
     .toEqual(["hoglit-1.jpg image/jpeg"]);
+});
+
+test("the picture of the year says its numbers, and no title", async ({ page }) => {
+  await openShelf(page, [namedAs("Бодли"), KNOWS_THE_SHIP, readFor(90, 0)]);
+  await openHome(page, "Бодли");
+  await hedgehog(page).getByRole("button", { name: "Моята година" }).click();
+  const year = page.locator('[data-screen="sheet.year"]');
+  await expect(year.getByRole("img")).toHaveAccessibleName(
+    /^Бодли и аз през \d{4}: 1 ч с книга, 1 ден с книга, 1 ден поред$/,
+  );
 });

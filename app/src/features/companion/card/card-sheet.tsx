@@ -1,24 +1,17 @@
 // The sheet with the picture that a reader can share: it shows all that is on it before anything leaves the app.
 import { ageOf, growthOf, levelOf, stageOf } from "@app/core/companion";
-import type { Failure } from "@app/core/contracts";
-import { filesPort } from "@app/platform/files";
-import { type ReactNode, useEffect, useState } from "react";
-import { daylightAt, readMoment } from "../../../shell/daylight/index.ts";
+import type { ReactNode } from "react";
 import { FailureNote, type PartProps, Sheet } from "../../../shell/layers/index.ts";
-import { Button } from "../../../shell/look/index.ts";
 import { fillText, useLaterWords, useWords } from "../../../shell/words/index.ts";
 import { useStageName } from "../ship/stage-name.ts";
 import { useCompanion } from "../use-companion.ts";
 import { useShipWords } from "../use-later-texts.ts";
 import { companionWords } from "../words.ts";
 import { cardWords } from "./card-words.ts";
+import { isNightNow } from "./is-night-now.ts";
 import { type Card, drawCard } from "./draw-card.ts";
-import "./card-sheet.css";
-
-/** Where one finds the app. */
-const ADDRESS = "app.hoglit.com";
-/** From here on the picture is one of the night. */
-const DARK = 0.5;
+import { SharedPicture } from "./shared-picture.tsx";
+import { ADDRESS } from "./write-texts.ts";
 
 /** Opens the picture once its texts are there and the level is known. */
 export function CardSheet({ context }: PartProps): ReactNode {
@@ -51,7 +44,7 @@ function Opened({ context, view }: PartProps & { readonly view: View }): ReactNo
     mood: "proud",
     chosen: view.outfit,
     level,
-    isNight: daylightAt(readMoment()).darkness > DARK,
+    isNight: isNightNow(),
     texts: {
       name,
       level: fillText(say("on.level"), levelText),
@@ -61,89 +54,15 @@ function Opened({ context, view }: PartProps & { readonly view: View }): ReactNo
   };
   return (
     <Sheet title={fillText(say("title"), { name })} isTall>
-      <Drawn key={JSON.stringify(card)} context={context} card={card} />
+      <SharedPicture
+        key={JSON.stringify(card)}
+        context={context}
+        name={`hoglit-${String(level)}.jpg`}
+        draw={() => drawCard(card)}
+        alt={fillText(say("picture"), { name, level: String(level) })}
+        wait={fillText(say("wait"), { name })}
+        note={say("note")}
+      />
     </Sheet>
   );
-}
-
-/** The picture with its two ways out of the app. */
-function Drawn({ context, card }: PartProps & { readonly card: Card }): ReactNode {
-  const say = useWords(cardWords);
-  const picture = usePicture(card);
-  const [failure, setFailure] = useState<Failure>();
-  const [saved, setSaved] = useState(false);
-  const files = context.bodyOf(filesPort);
-  const { sharePicture } = files;
-  const name = `hoglit-${String(card.level)}.jpg`;
-  const named = { name: card.texts.name, level: String(card.level) };
-  const save = async ({ content }: Picture): Promise<void> => {
-    const answer = await files.save({ name, content });
-    setFailure(answer.ok ? undefined : answer.error);
-    setSaved(answer.ok && answer.value);
-  };
-  return (
-    <div className="card">
-      <div className="card-place">
-        {picture ? (
-          <img
-            className="card-picture"
-            src={picture.address}
-            alt={fillText(say("picture"), named)}
-          />
-        ) : (
-          <p role="status">{fillText(say("wait"), named)}</p>
-        )}
-      </div>
-      <p className="card-note">{say("note")}</p>
-      {failure && <FailureNote failure={failure} />}
-      {sharePicture && (
-        <Button
-          kind="main"
-          onClick={() => {
-            if (picture) void sharePicture({ name, content: picture.content });
-          }}
-        >
-          {say("share")}
-        </Button>
-      )}
-      <Button
-        kind={sharePicture ? "plain" : "main"}
-        onClick={() => {
-          if (picture) void save(picture);
-        }}
-      >
-        {say("save")}
-      </Button>
-      <p className="card-note" role="status">
-        {saved && fillText(say("saved"), { file: name })}
-      </p>
-    </div>
-  );
-}
-
-interface Picture {
-  readonly content: Blob;
-  readonly address: string;
-}
-
-/** Draws the card once. `undefined` until it is there. The part has a key, so a card never changes under it. */
-function usePicture(card: Card): Picture | undefined {
-  const [first] = useState(card);
-  const [picture, setPicture] = useState<Picture>();
-  const [cause, setCause] = useState<unknown>();
-  useEffect(() => {
-    let address: string | undefined;
-    let isOver = false;
-    drawCard(first).then((content) => {
-      if (isOver) return;
-      address = URL.createObjectURL(content);
-      setPicture({ content, address });
-    }, setCause);
-    return () => {
-      isOver = true;
-      if (address !== undefined) URL.revokeObjectURL(address);
-    };
-  }, [first]);
-  if (cause !== undefined) throw new Error("The picture could not be drawn.", { cause });
-  return picture;
 }

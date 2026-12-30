@@ -1,12 +1,12 @@
 // The picture that a reader can share: the hedgehog in its boat before its ship, with its name and its level. Nothing on it tells
 // what was read.
 import { type ShipStage, stageOf } from "@app/core/companion";
-import { openPicture, toFile } from "../portrait/canvas.ts";
-import { drawPortrait, type Portrayed } from "../portrait/draw-portrait.ts";
+import { toFile } from "../portrait/canvas.ts";
+import type { Portrayed } from "../portrait/draw-portrait.ts";
 import { ROOM_COLOURS } from "../room/room-colours.ts";
-import { lightOf } from "../room/room-light.ts";
 import { openShip } from "../ship/ship-picture.ts";
-import { CARD, paintSky, paintWaves } from "./scenery.ts";
+import { openPortrait } from "./open-portrait.ts";
+import { CARD, DAY, NIGHT, paintSky, paintWaves } from "./scenery.ts";
 import { type CardTexts, loadFont, writeTexts } from "./write-texts.ts";
 
 /** What is on it. */
@@ -31,15 +31,12 @@ const SHOWN: Readonly<Record<ShipStage, { readonly scale: number; readonly x: nu
 };
 const BOAT = { width: 470, left: 20, sinks: 30 };
 
-const DAY = lightOf({ darkness: 0, sun: { height: 40, sinceNoon: 0 } });
-const NIGHT = lightOf({ darkness: 1, sun: { height: -30, sinceNoon: 180 } });
-
 /** Draws it. */
 export async function drawCard(card: Card): Promise<Blob> {
   const [drawShip, boat, family] = await Promise.all([
     openShip({ level: card.level, water: WATER, ...SHOWN[stageOf(card.level)] }),
-    openPortrait(card),
-    loadFont(card.texts),
+    openPortrait(card, BOAT.width),
+    loadFont(Object.values(card.texts).join("")),
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = CARD.width;
@@ -56,13 +53,4 @@ export async function drawCard(card: Card): Promise<Blob> {
   paintWaves(brush, { y: FRONT, high: 18, wave: 270, colour: ROOM_COLOURS.ink, strength: 1 });
   writeTexts(brush, card, family);
   return toFile(canvas, "image/jpeg");
-}
-
-async function openPortrait(who: Portrayed): Promise<HTMLImageElement> {
-  const address = URL.createObjectURL(await drawPortrait(who, BOAT.width));
-  try {
-    return await openPicture(address);
-  } finally {
-    URL.revokeObjectURL(address);
-  }
 }

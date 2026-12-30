@@ -1,9 +1,14 @@
 // What stands behind the ship on the picture for sharing, and the water in which it lies.
 import { ROOM_COLOURS } from "../room/room-colours.ts";
-import type { RoomLight } from "../room/room-light.ts";
+import { lightOf, type RoomLight } from "../room/room-light.ts";
 
 /** Four to five, as large as the networks show a picture that stands upright. */
 export const CARD = { width: 1080, height: 1350 } as const;
+
+/** The light of a picture of the day, at noon. */
+export const DAY = lightOf({ darkness: 0, sun: { height: 40, sinceNoon: 0 } });
+/** And that of the night. */
+export const NIGHT = lightOf({ darkness: 1, sun: { height: -30, sinceNoon: 180 } });
 
 /** The sun or the moon, behind the sails. */
 const DISC = { x: 640, y: 560, radius: 250 };
@@ -21,10 +26,15 @@ const STARS = [
   [420, 380, 4],
 ] as const;
 
-/** Paints the sky from edge to edge, with its light. */
+/**
+ * Paints the sky from edge to edge, with its light.
+ *
+ * @param disc - Where the sun or the moon stands. Without it, behind the sails of the ship.
+ */
 export function paintSky(
   brush: CanvasRenderingContext2D,
   { sky: [upper, lower], inSky, darkness }: Pick<RoomLight, "sky" | "inSky" | "darkness">,
+  disc = DISC,
 ): void {
   const sky = brush.createLinearGradient(0, 0, 0, CARD.height * 0.75);
   sky.addColorStop(0, upper);
@@ -34,14 +44,20 @@ export function paintSky(
   brush.save();
   brush.fillStyle = inSky;
   brush.globalAlpha = darkness > 0.5 ? 0.16 : 0.5;
-  drawDisc(brush, DISC.x, DISC.y, DISC.radius);
+  drawDisc(brush, disc.x, disc.y, disc.radius);
   brush.globalAlpha = darkness;
   brush.fillStyle = ROOM_COLOURS.goldLight;
   for (const [x, y, radius] of STARS) drawDisc(brush, x, y, radius);
   brush.restore();
 }
 
-function drawDisc(brush: CanvasRenderingContext2D, x: number, y: number, radius: number): void {
+/** Fills a circle with the colour of the brush. */
+export function drawDisc(
+  brush: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+): void {
   brush.beginPath();
   brush.arc(x, y, radius, 0, 2 * Math.PI);
   brush.fill();

@@ -47,6 +47,7 @@ export const featureCompanion = defineModule({
     "sheet.wardrobe": () =>
       import("./wardrobe/wardrobe-sheet.tsx").then((file) => file.WardrobeSheet),
     "sheet.card": () => import("./card/card-sheet.tsx").then((file) => file.CardSheet),
+    "sheet.year": () => import("./card/year-sheet.tsx").then((file) => file.YearSheet),
     "sheet.by-hand": () => import("./by-hand/by-hand-sheet.tsx").then((file) => file.ByHandSheet),
     "sheet.guests": () => import("./guests/guest-book.tsx").then((file) => file.GuestBook),
     "sheet.finds": () => import("./finds/finds-sheet.tsx").then((file) => file.FindsSheet),

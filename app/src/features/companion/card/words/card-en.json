@@ -7,5 +7,20 @@
   "saved": "It is among your files: {file}",
   "note": "It shows only the name, the level and the ship. Nobody sees what you read.",
   "on.level": "Level {level} · {ship}",
-  "on.motto": "I grow when somebody reads"
+  "on.motto": "I grow when somebody reads",
+  "year.title": "My year",
+  "year.choose": "Which year",
+  "year.who": "{name} and I in",
+  "year.time": "with a book",
+  "year.days.one": "day with a book",
+  "year.days.other": "days with a book",
+  "year.books.one": "finished book",
+  "year.books.other": "finished books",
+  "year.row.one": "day in a row",
+  "year.row.other": "days in a row",
+  "year.motto": "Page by page",
+  "year.picture": "{who} {year}: {all}",
+  "year.wait": "{name} is adding up the year…",
+  "year.note": "It holds only numbers. Nobody sees what you read.",
+  "year.none": "Nothing to count yet. Read a few pages and come back."
 }

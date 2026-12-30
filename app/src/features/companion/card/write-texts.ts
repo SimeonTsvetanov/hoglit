@@ -11,14 +11,20 @@ export interface CardTexts {
   readonly address: string;
 }
 
+/** Where one finds the app. */
+export const ADDRESS = "app.hoglit.com";
+
 const MIDDLE = CARD.width / 2;
 /** So much stays free on each side. */
 const EDGE = 70;
 
-/** A canvas does not wait for a font, so all of its letters are asked for first. Returns the name of the font. */
-export async function loadFont(texts: CardTexts): Promise<string> {
+/**
+ * A canvas does not wait for a font, so all letters that it needs are asked for first. Returns the name of the font.
+ *
+ * @param letters - All words of the picture, one after the other.
+ */
+export async function loadFont(letters: string): Promise<string> {
   const family = getComputedStyle(document.body).fontFamily;
-  const letters = Object.values(texts).join("");
   await Promise.all(
     [800, 600].map((weight) => document.fonts.load(`${String(weight)} 40px ${family}`, letters)),
   );
@@ -41,26 +47,31 @@ export function writeTexts(
   write(texts.address, { y: 1300, size: 36, weight: 600, colour: ROOM_COLOURS.gold });
 }
 
-interface Line {
+/** Where and how one line stands. */
+export interface Line {
   /** Where its letters stand. */
   readonly y: number;
   readonly size: number;
   readonly weight: number;
   readonly colour: string;
+  /** Its middle. Without it, that of the picture. */
+  readonly x?: number;
+  /** So wide it may be. Without it, from edge to edge. */
+  readonly most?: number;
 }
 
-/** Writes one line in the middle. A long one gets smaller letters, so that nothing of a name is cut off. */
-function writeLine(
+/** Writes one line around its middle. A long one gets smaller letters, so that nothing of a name is cut off. */
+export function writeLine(
   brush: CanvasRenderingContext2D,
   text: string,
-  { y, size, weight, colour }: Line,
+  { y, size, weight, colour, x = MIDDLE, most = CARD.width - 2 * EDGE }: Line,
   family: string,
 ): void {
   const fontOf = (pixels: number): string => `${String(weight)} ${String(pixels)}px ${family}`;
   brush.font = fontOf(size);
   const { width } = brush.measureText(text);
-  brush.font = fontOf(Math.floor(size * Math.min(1, (CARD.width - 2 * EDGE) / width)));
+  brush.font = fontOf(Math.floor(size * Math.min(1, most / width)));
   brush.fillStyle = colour;
   brush.textAlign = "center";
-  brush.fillText(text, MIDDLE, y);
+  brush.fillText(text, x, y);
 }

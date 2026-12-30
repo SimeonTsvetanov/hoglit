@@ -28,6 +28,7 @@
   "year.finishedMonth.one": "{month}: {time}, {count} book finished",
   "year.finishedMonth.other": "{month}: {time}, {count} books finished",
   "year.underHour": "< 1",
+  "year.picture": "A picture of the year",
   "year.legend": "The numbers are hours. Tap a month to open it.",
   "year.empty": "No days with a book in this year yet.",
   "total.time": "Time with books",

@@ -50,6 +50,7 @@ export function CompanionScreen({ context }: PartProps): ReactNode {
         <MonthsButton />
         <Way to="sheet.wardrobe" label={say("numbers.wardrobe")} />
         <Way to="companion.finds" label={say("numbers.finds")} />
+        <Way to="sheet.year" label={say("numbers.year")} />
         <Way to="sheet.card" label={say("numbers.card")} />
       </Water>
     </Screen>

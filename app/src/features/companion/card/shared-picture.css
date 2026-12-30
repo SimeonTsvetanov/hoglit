@@ -1,4 +1,4 @@
-/* The sheet with the picture for sharing (card-sheet.tsx). */
+/* The sheet with the picture for sharing (shared-picture.tsx). */
 @layer components {
   .card {
     display: grid;
