@@ -121,6 +121,11 @@
   /* Beside the minutes, on the edge of the plate: here more of them can be added. */
   .room-name:has(.room-add) {
     padding-inline-end: calc(2.75rem + var(--space-2));
+
+    /* The rest of the plate answers its own tap. */
+    & > button {
+      inset-inline-end: calc(2.75rem + var(--space-1));
+    }
   }
   .room-add {
     position: absolute;
