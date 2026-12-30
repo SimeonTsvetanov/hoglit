@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="car_books">Аудиокниги</string>
+    <string name="car_open_app">Когато колата е спряла, отвори Hoglit на телефона. Книгите ти ще дойдат тук.</string>
+    <string name="car_no_books">Още няма аудиокниги. Добави някоя от телефона, когато колата е спряла.</string>
     <string name="sound_channel">Слушане</string>
     <string name="sound_back">15 секунди назад</string>
     <string name="sound_forward">30 секунди напред</string>

@@ -46,6 +46,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- "Play The Sea with this app", said to the phone. -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- "Open with" and "Share" of other apps. The same kinds as in app/public/manifest.webmanifest, under all the names
                  that apps give them. The second also has files of which nobody knows the kind: the app looks into each. -->
             <intent-filter>
@@ -149,5 +154,21 @@
             android:name=".sound.SoundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Android Auto: car/. Exported, because it is Android Auto that calls it; the service itself looks who asks. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/car" />
+        <meta-data
+            android:name="androidx.car.app.TintableAttributionIcon"
+            android:resource="@drawable/sign" />
+        <service
+            android:name=".car.CarService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

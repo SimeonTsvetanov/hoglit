@@ -34,6 +34,7 @@ export const featurePlayer = defineModule({
     "sheet.chapters": () => import("./ui/chapters-sheet.tsx").then((file) => file.ChaptersSheet),
     "sheet.speed": () => import("./ui/speed-sheet.tsx").then((file) => file.SpeedSheet),
     "sheet.sound": () => import("./ui/sound-sheet.tsx").then((file) => file.SoundSheet),
+    "app.car": () => import("./car/follow-car.ts").then((file) => file.followCar),
     "sheet.sleep": () => import("./ui/sleep-sheet.tsx").then((file) => file.SleepSheet),
   },
   words: playerWords,

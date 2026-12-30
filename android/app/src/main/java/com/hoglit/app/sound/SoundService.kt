@@ -9,7 +9,6 @@ import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
 import android.media.AudioManager
 import android.media.session.MediaSession
 import android.os.Build
-import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.ServiceCompat
@@ -34,10 +33,7 @@ class SoundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        session = MediaSession(this, "Hoglit").apply {
-            setCallback(PressedButtons)
-            isActive = true
-        }
+        session = SoundSession.of(this).apply { isActive = true }
         notice = SoundNotice(this, session)
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hoglit:sound")
@@ -61,6 +57,7 @@ class SoundService : Service() {
     fun show() {
         val playing = Stage.playing
         if (playing == null) {
+            SoundSession.rest()
             stopSelf()
             return
         }
@@ -88,7 +85,7 @@ class SoundService : Service() {
         Stage.service = null
         unregisterReceiver(headsetGone)
         keepAwake(false)
-        session.release()
+        session.isActive = false
         super.onDestroy()
     }
 
@@ -99,28 +96,5 @@ class SoundService : Service() {
 
         /** The lock ends by itself, should the app ever forget it. Every Play begins it anew. */
         const val LONGEST_LISTENING_MS = 12 * 60 * 60 * 1000L
-    }
-}
-
-/** What a headset, a watch, a car or the lock screen has pressed. */
-private object PressedButtons : MediaSession.Callback() {
-    override fun onPlay() = Stage.press(Button.PLAY, null)
-
-    override fun onPause() = Stage.press(Button.PAUSE, null)
-
-    override fun onStop() = Stage.press(Button.PAUSE, null)
-
-    override fun onRewind() = Stage.press(Button.BACK, null)
-
-    override fun onFastForward() = Stage.press(Button.FORWARD, null)
-
-    override fun onSkipToPrevious() = Stage.press(Button.PREVIOUS, null)
-
-    override fun onSkipToNext() = Stage.press(Button.NEXT, null)
-
-    override fun onSeekTo(milliseconds: Long) = Stage.press(Button.PLACE, milliseconds / 1000.0)
-
-    override fun onCustomAction(action: String, extras: Bundle?) {
-        Button.entries.find { it.name == action }?.let { Stage.press(it, null) }
     }
 }

@@ -620,3 +620,30 @@ test("the English dictionary is on the phone, and explains a word without a conn
 function readMarkedWords(): string {
   return [...CSS.highlights.values()].flatMap((highlight) => [...highlight].map(String)).join(" ");
 }
+
+// Last, because it plays a sound: see the voice above.
+test("a car finds the recordings, and plays the one that is chosen there", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pickOnPhone(device, page, recording("The Sea.mp3", { seconds: 300, title: "The Sea" }));
+  await expect(shelfOf(page).getByRole("button", { name: "The Sea", exact: true })).toBeVisible();
+  // The emulator has no car: a screen of the debug build asks as one does.
+  await run(device, `am start -W -n ${APP}/com.hoglit.app.car.CarLook`);
+  await expect
+    .poll(async () => wordsOf(await lookAtPhone(device)).join("; "), { timeout: 60_000 })
+    .toContain("All: The Sea");
+  await takePicture(device, "20-car");
+  await tapOnPhone(device, "All: The Sea");
+  await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeAttached();
+  await expect.poll(() => run(device, "dumpsys media_session")).toMatch(/state=PLAYING/);
+
+  await run(device, "input keyevent KEYCODE_BACK");
+  await playerOf(page).getByRole("button", { name: "Pause" }).click();
+  await run(
+    device,
+    `am start -W -a android.media.action.MEDIA_PLAY_FROM_SEARCH -n ${APP}/com.hoglit.app.MainActivity --es query sea`,
+  );
+  await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeAttached();
+  await device.close();
+});

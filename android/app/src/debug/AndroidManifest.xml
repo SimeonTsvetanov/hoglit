@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What only the build for the emulator has: tests/e2e/android asks it to show the widget in every size, and to put one onto the home
-     screen as a reader would. -->
+<!-- What only the build for the emulator has: tests/e2e/android asks it to show the widget in every size, to put one onto the home
+     screen as a reader would, and to ask for the recordings as a car does. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
             android:name=".widget.WidgetLook"
             android:exported="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+        <activity
+            android:name=".car.CarLook"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

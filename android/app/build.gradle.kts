@@ -66,6 +66,8 @@ dependencies {
     // The same versions as in Capacitor's own build file.
     implementation("androidx.activity:activity:1.13.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
+    // The list of recordings for Android Auto, which wants it in this shape.
+    implementation("androidx.media:media:1.8.0")
     // Signing in with a Google account of the phone. The second one is for phones before Android 14.
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")

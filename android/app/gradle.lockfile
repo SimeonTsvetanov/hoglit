@@ -44,6 +44,7 @@ androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.10.0=releaseRuntimeC
 androidx.lifecycle:lifecycle-viewmodel-savedstate:2.10.0=releaseRuntimeClasspath
 androidx.lifecycle:lifecycle-viewmodel:2.10.0=releaseRuntimeClasspath
 androidx.loader:loader:1.1.0=releaseRuntimeClasspath
+androidx.media:media:1.8.0=releaseRuntimeClasspath
 androidx.navigationevent:navigationevent-android:1.0.0=releaseRuntimeClasspath
 androidx.navigationevent:navigationevent:1.0.0=releaseRuntimeClasspath
 androidx.profileinstaller:profileinstaller:1.4.0=releaseRuntimeClasspath

@@ -54,6 +54,10 @@ export function leaveListening(hasBar: boolean): void {
   else current()?.keepNow(); // the shelf comes into sight, and says where the listener is
 }
 
+/** Returns the recording of this book when it is the one that is open. */
+export const findOpenRecording = (bookId: string): Listening | undefined =>
+  current()?.opened.edition.id === bookId ? current() : undefined;
+
 /** Closes the recording of a book that has left the shelf: no sound goes on without its book. */
 export function silenceBook({ bookId }: { readonly bookId: string }): void {
   if (openSound.current()?.about.bookId === bookId) openSound.replace();

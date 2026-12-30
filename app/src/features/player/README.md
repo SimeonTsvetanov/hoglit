@@ -28,6 +28,7 @@ Free. Switch: release. When it is off, the reader notices: Audiobooks stay on th
 
 ## How to extend it
 - **Something shown on the screen:** a file in `ui/`, which reads `useListeningView`. **A length for the sleep timer:** `SLEEP_MINUTES` of `shell.sound`.
+- **Something in a car with Android Auto:** `car/follow-car.ts`, behind the slot `app.car`: which recordings there are, in which order, and what a wish does.
 - **A button on the lock screen:** `shown-outside.ts`, and `platform.media` when the port does not know it.
 
 Files: `now-listening.ts` the recording that this module has opened (that there is only one, `openSound` of `engine.player` keeps), `listening.ts` what the buttons do, `open-recording.ts`,

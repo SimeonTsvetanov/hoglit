@@ -1,14 +1,18 @@
 package com.hoglit.app
 
+import android.app.SearchManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.KeyEvent
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
 import com.hoglit.app.bars.BarsPlugin
+import com.hoglit.app.car.CarDesk
+import com.hoglit.app.car.CarPlugin
 import com.hoglit.app.copy.CopyPlugin
 import com.hoglit.app.files.FilesPlugin
 import com.hoglit.app.files.FolderPlugin
@@ -42,6 +46,7 @@ class MainActivity : BridgeActivity() {
             listOf(
                 BarsPlugin::class.java,
                 BringPlugin::class.java,
+                CarPlugin::class.java,
                 CopyPlugin::class.java,
                 FilesPlugin::class.java,
                 FolderPlugin::class.java,
@@ -60,6 +65,18 @@ class MainActivity : BridgeActivity() {
         // Or Android lays a veil under its three buttons, in the colour with which the app began and not in that of the page.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         letBackLeaveTheScreen()
+        hearWish(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        hearWish(intent)
+    }
+
+    /** "Play The Sea with this app", said to the phone. */
+    private fun hearWish(intent: Intent) {
+        if (intent.action != MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) return
+        CarDesk.hear(intent.getStringExtra(SearchManager.QUERY).orEmpty())
     }
 
     override fun onStart() {

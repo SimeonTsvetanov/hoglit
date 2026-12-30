@@ -84,6 +84,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       heading: "What {name} keeps on this device",
       paragraphs: [
         "We keep these because the app needs them to do what you ask. We use no cookies.",
+        "While you listen on an Android phone, its lock screen shows the title. In a car with Android Auto, the screen of the car shows the titles and authors of your audiobooks. The phone hands them to the car, and we do not get them.",
       ],
     },
     deleting: {

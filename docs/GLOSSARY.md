@@ -107,6 +107,7 @@ One line per name; a name used in several layers has one line that covers them a
 | system | `platform.system` | haptics, sounds, the local reminder |
 | text | `core.text` | sentences with their abbreviations and dialogue dashes, the number of characters and words, hyphenation points, Cyrillic charset detection |
 | voice | `platform.voice` | the phone's own voices |
+| car | `feature.player` | the screen of a car with Android Auto, which lists the recordings of the phone and plays them |
 | widget | `feature.companion` | the hedgehog on the home screen of an Android phone, outside the app: what was read today and a button to go on |
 | window | `platform.window` | the window: its size, a hinge that divides it, how the device is held |
 | words | `shell.words` | the app's texts in English and Bulgarian, one small file per module. "My words" is the reader's list of looked-up words |

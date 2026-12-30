@@ -93,6 +93,7 @@ class SoundNotice(private val context: Context, private val session: MediaSessio
             PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
                 PlaybackState.ACTION_REWIND or PlaybackState.ACTION_FAST_FORWARD or
                 PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SKIP_TO_NEXT or
-                PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP
+                PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP or
+                PlaybackState.ACTION_PLAY_FROM_MEDIA_ID or PlaybackState.ACTION_PLAY_FROM_SEARCH
     }
 }

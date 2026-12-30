@@ -28,6 +28,7 @@ import { createWebWindow } from "@app/platform/window/web";
 import { colourSystemBars } from "./android-bars.ts";
 import { followReader, returnToScreens, type ReturnBridge } from "./android-return.ts";
 import { followStart } from "./android-start.ts";
+import type { CarBridge } from "./android-car.ts";
 import type { WidgetBridge } from "./android-widget.ts";
 import { GOOGLE_APP } from "./server.ts";
 import { createMendingFiles } from "./shell/import/index.ts";
@@ -45,6 +46,7 @@ const { Capacitor: bridge } = globalThis as {
     CopyBridge &
     ReturnBridge &
     WidgetBridge &
+    CarBridge &
     BringBridge &
     VoiceBridge;
 };
@@ -97,6 +99,11 @@ if (bridge) {
       .then(({ followWidget }) => followWidget(bridge, app.registry, words))
       .catch((cause: unknown) => {
         console.warn("The widget keeps what it shows:", cause);
+      });
+    import("./android-car.ts")
+      .then(({ followCar }) => followCar(bridge, app.registry, words))
+      .catch((cause: unknown) => {
+        console.warn("A car finds no recordings:", cause);
       });
   }, QUIET_AFTER_MS);
 }

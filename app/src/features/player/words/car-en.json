@@ -1,0 +1,6 @@
+{
+  "car.started": "Started",
+  "car.all": "All",
+  "car.failed": "This audiobook did not open. Look at it on the phone when the car stands still.",
+  "car.notFound": "No audiobook of yours has this name."
+}

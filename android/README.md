@@ -32,6 +32,9 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/src/main/java/com/hoglit/app/MainActivity.kt`: the one window, the settings of Capacitor and the Back of the phone.
 - `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
   plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
+- `car/` beside it: the recordings in a car with Android Auto. The page says which there are and plays what is chosen
+  ([its half](../app/src/android-car.ts)), so without a page the car asks to open the app. `sound/SoundSession.kt` is the one session of both.
+  To try it with an app that is not from the store: Android Auto, its settings, tap "Version" ten times, developer settings, "Unknown sources".
 - `identity/` beside it: asks which Google account of the phone signs in; [its half](../packages/platform/src/identity/android.ts).
 - `net/BringPlugin.kt`: brings a free book, also from Project Gutenberg, which lets no page read its files. It asks three libraries and
   nobody else; [its half](../packages/platform/src/net/android.ts).

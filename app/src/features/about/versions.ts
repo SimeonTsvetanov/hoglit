@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "My year: a picture to share, with your hours, your days and your books. It is on the page of the hedgehog and in the statistics, and it shows no title.",
+      "On Android: your audiobooks are on the screen of a car with Android Auto. Open the app on the phone before you set off, then choose there or say what you want to hear.",
     ],
     bg: [
-      "Моята година: картинка за споделяне с твоите часове, дни и книги. Намираш я на страницата на таралежа и в статистиката, а заглавия на нея няма.",
+      "За Android: аудиокнигите ти са на екрана на кола с Android Auto. Отвори приложението на телефона, преди да тръгнеш, после избирай от колата или кажи какво искаш да чуеш.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.74",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "My year: a picture to share, with your hours, your days and your books. It is on the page of the hedgehog and in the statistics, and it shows no title.",
+      ],
+      bg: [
+        "Моята година: картинка за споделяне с твоите часове, дни и книги. Намираш я на страницата на таралежа и в статистиката, а заглавия на нея няма.",
+      ],
+    },
+  },
   {
     number: "0.73",
     day: "2026-12-30",

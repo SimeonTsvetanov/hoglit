@@ -154,6 +154,32 @@ export type FollowWidget = (widget: {
   readonly show: (view: WidgetView) => void;
 }) => void;
 
+/** Some recordings under one heading, as a car shows them. */
+export interface CarShelf {
+  readonly title: string;
+  readonly books: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly author: string;
+  }[];
+}
+
+/** What somebody in a car can ask for. */
+export interface CarWishes {
+  readonly play: (bookId: string) => void;
+  /** @param said - Words of a title or an author. Without any, the last recording goes on. */
+  readonly find: (said: string) => void;
+}
+
+/** Tells a car which recordings there are, now and after each change, until the app ends. Returns what plays them. */
+export type FollowCar = (car: {
+  readonly context: ModuleContext;
+  readonly words: Words;
+  readonly offer: (shelves: readonly CarShelf[]) => void;
+  /** Says there in one sentence why something does not play. */
+  readonly sorry: (sentence: string) => void;
+}) => CarWishes;
+
 /** Answers which book the reader would go on with, and in which screen. `undefined`: none is begun. */
 export type FindToContinue = (
   context: ModuleContext,
@@ -209,6 +235,7 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "app.held-back"?: LoadPart<FindHeldBack>;
   readonly "app.to-continue"?: LoadPart<FindToContinue>;
   readonly "app.widget"?: LoadPart<FollowWidget>;
+  readonly "app.car"?: LoadPart<FollowCar>;
   readonly "shelf.companion"?: LoadComponent;
   readonly "menu.companion"?: LoadComponent;
   readonly "stats.companion"?: LoadComponent;
