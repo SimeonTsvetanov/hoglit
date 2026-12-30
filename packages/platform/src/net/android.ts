@@ -1,6 +1,8 @@
 // The body for the Android app. It asks as a browser does, but a file comes through Kotlin, which also gets it from a library that
 // lets no page read it: android/app/src/main/java/com/hoglit/app/net/BringPlugin.kt.
 import type { ErrorCode, Result } from "@app/core/contracts";
+import { bringAgain } from "./bring-again.ts";
+import { BROWSER, type NetTools } from "./net-tools.ts";
 import type { FileQuestion, NetPort } from "./port.ts";
 
 /** What Kotlin says while a file comes, and at its end. */
@@ -38,11 +40,16 @@ const CODES = {
  *
  * @param bridge - `window.Capacitor`, which is there before the first script of the page.
  * @param web - The body for browsers, which asks the questions.
+ * @param tools - How it waits before another try. A test gives its own.
  */
-export function createAndroidNet(bridge: BringBridge, web: NetPort): NetPort {
+export function createAndroidNet(
+  bridge: BringBridge,
+  web: NetPort,
+  tools: Pick<NetTools, "isOffline" | "wait"> = BROWSER,
+): NetPort {
   return {
     ...web,
-    bring: (question) => bringThrough(bridge, question),
+    bring: (question) => bringAgain(question, (again) => bringThrough(bridge, again), tools),
     bringsFromAnywhere: true,
   };
 }

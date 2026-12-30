@@ -1,7 +1,8 @@
 // Asks servers with the `fetch` of the browser. The web view of Android has the same one.
 import type { Result } from "@app/core/contracts";
+import { bringAgain } from "./bring-again.ts";
 import { bringFile } from "./bring-file.ts";
-import { type NetTools, UNNAMED } from "./net-tools.ts";
+import { BROWSER, type NetTools, UNNAMED } from "./net-tools.ts";
 import type { NetAnswer, NetPort } from "./port.ts";
 
 /** How long one try may take. The server gives up after 10 seconds by itself; the rest is for the way. */
@@ -16,17 +17,8 @@ const MAX_ANSWER_LENGTH = 32 * 1024 * 1024;
 const TOO_MANY_REQUESTS = 429;
 const SERVER_FAILED = 500;
 
-const browser: NetTools = {
-  fetch: (address, request) => fetch(address, request),
-  isOffline: () => !navigator.onLine,
-  wait: (milliseconds) =>
-    new Promise((resolve) => {
-      setTimeout(resolve, milliseconds);
-    }),
-};
-
 /** Creates the body for a browser and for the Android app. */
-export function createWebNet(tools: NetTools = browser): NetPort {
+export function createWebNet(tools: NetTools = BROWSER): NetPort {
   return {
     ask: ({ address, body, session }) => {
       const headers = {
@@ -38,7 +30,7 @@ export function createWebNet(tools: NetTools = browser): NetPort {
     },
     // A library may have moved its list. Nothing goes along that the next server should not see.
     look: (address) => askAgain(() => tryOnce(address, { redirect: "follow" }, tools), tools),
-    bring: (question) => bringFile(question, tools),
+    bring: (question) => bringAgain(question, (again) => bringFile(again, tools), tools),
     bringsFromAnywhere: false,
   };
 }

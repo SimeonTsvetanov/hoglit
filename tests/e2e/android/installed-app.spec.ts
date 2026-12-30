@@ -417,6 +417,7 @@ test("the picture of the hedgehog goes to the window in which the phone offers i
 });
 
 test("a free book and a free recording come from their libraries at one touch @real-library", async () => {
+  test.setTimeout(480_000); // because the libraries of the real world are slow at times
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
@@ -431,7 +432,7 @@ test("a free book and a free recording come from their libraries at one touch @r
       .click();
     await sheet.getByRole("button", { name: "Put it on my shelf" }).click();
     await expect(sheet.getByRole("heading", { name: "It is on your shelf!" })).toBeVisible({
-      timeout: 90_000,
+      timeout: 180_000, // with every try that the app makes when a library is busy
     });
   };
   await openFromMenu(page, "Free books");

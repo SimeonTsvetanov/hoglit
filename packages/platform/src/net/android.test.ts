@@ -10,7 +10,11 @@ const nativePromise = vi.fn<BringBridge["nativePromise"]>();
 const nativeCallback = vi.fn<BringBridge["nativeCallback"]>();
 const look = vi.fn<NetPort["look"]>();
 const web = { look } as unknown as NetPort; // the others are only handed on
-const net = createAndroidNet({ nativePromise, nativeCallback }, web);
+const wait = vi.fn<(milliseconds: number) => Promise<void>>();
+const net = createAndroidNet({ nativePromise, nativeCallback }, web, {
+  isOffline: () => false,
+  wait,
+});
 
 beforeEach(() => {
   vi.resetAllMocks();
