@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What Android has to know before it starts the app.
-     The internet is for the profile alone, and the security policy of the pages lets them talk to our own server only. The app
-     has everything else with it and sends nothing before the reader signs in. The other three are for listening with the screen
+     The internet is for the profile and for the free books. The security policy of the pages lets them talk to our own server and to
+     archive.org only; net/BringPlugin.kt brings files from there and from Project Gutenberg. The app has everything else with it, and
+     asks nobody before the reader signs in or takes such a book. The other three are for listening with the screen
      off. Android gives all four at once and asks the reader nothing. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">

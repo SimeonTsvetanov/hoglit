@@ -44,6 +44,9 @@ function connect({ ask }: TestServer, isOnline: () => boolean): NetPort {
       });
       return { ok: true, value: { status: response.status, body: await response.json() } };
     },
+    look: () => Promise.reject(new Error("The profile looks at no list.")),
+    bring: () => Promise.reject(new Error("The profile brings no file.")),
+    bringsFromAnywhere: false,
   };
 }
 

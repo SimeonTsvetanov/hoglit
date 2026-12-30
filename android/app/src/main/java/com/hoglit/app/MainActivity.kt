@@ -15,6 +15,7 @@ import com.hoglit.app.files.FolderPlugin
 import com.hoglit.app.files.SavePlugin
 import com.hoglit.app.identity.IdentityPlugin
 import com.hoglit.app.keys.KeysPlugin
+import com.hoglit.app.net.BringPlugin
 import com.hoglit.app.screen.ScreenRate
 import com.hoglit.app.sound.MediaPlugin
 import com.hoglit.app.start.KeptLook
@@ -40,6 +41,7 @@ class MainActivity : BridgeActivity() {
         registerPlugins(
             listOf(
                 BarsPlugin::class.java,
+                BringPlugin::class.java,
                 CopyPlugin::class.java,
                 FilesPlugin::class.java,
                 FolderPlugin::class.java,

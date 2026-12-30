@@ -2,7 +2,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createLateNet } from "./late.ts";
 import { type MadeUpAnswer, NET_KIT, type NetBench, type SeenQuestion } from "./test/kit.ts";
-import { createWebNet, type NetTools } from "./web.ts";
+import type { NetTools } from "./net-tools.ts";
+import { createWebNet } from "./web.ts";
 
 const QUESTION = { address: "https://api.example.com/v1/things", body: {} };
 

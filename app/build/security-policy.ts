@@ -26,7 +26,9 @@ export const SECURITY_POLICY: string = [
   "font-src 'self'",
   "img-src 'self' blob:",
   "media-src 'self' blob:",
-  `connect-src 'self' ${SERVER}`, // the profile of a reader who signs in (platform.profile)
+  // The profile of a reader who signs in (platform.profile), and the recordings that a reader takes from LibriVox, whose files lie
+  // on the many servers of archive.org (feature.catalogues).
+  `connect-src 'self' ${SERVER} https://archive.org https://*.archive.org`,
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",

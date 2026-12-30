@@ -22,6 +22,7 @@
     "./media/kit": "./src/media/test/kit.ts",
     "./media/web": "./src/media/web.ts",
     "./net": "./src/net/index.ts",
+    "./net/android": "./src/net/android.ts",
     "./net/kit": "./src/net/test/kit.ts",
     "./net/late": "./src/net/late.ts",
     "./net/web": "./src/net/web.ts",

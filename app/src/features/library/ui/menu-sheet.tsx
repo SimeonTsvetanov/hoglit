@@ -19,7 +19,7 @@ import { useWords } from "../../../shell/words/index.ts";
 import { pickBooks } from "../pick-books.ts";
 import { libraryWords } from "../words.ts";
 import { CompanionCorner, useHasCompanion } from "./companion-corner.tsx";
-import { TURN } from "./drawings.ts";
+import { GIFT, TURN } from "./drawings.ts";
 import "./menu-sheet.css";
 
 /** A medal on its ribbon. */
@@ -36,6 +36,7 @@ const ICON_OF = {
   growth: "hedgehog",
   rewards: MEDAL,
   shelf: "shelf",
+  free: GIFT,
   notes: "notes",
   voices: "voices",
   convert: TURN,

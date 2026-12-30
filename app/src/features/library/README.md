@@ -28,7 +28,6 @@ The way of a book onto the screen: `shelf-store.ts` reads the records, `arrange-
 **Another way in for files:** `handOver` of `platform.files`, as the first run does; the progress and the answers are there already.
 **A tap on a cover:** in `open-book.ts`. While the reading screen or every engine is off, a cover is a picture and no button.
 **The per cent** comes by itself as soon as an `edition` has its `outline`. Until then the shelf says "Started".
-**A colour for drawn covers:** a value in every look, a class with its ink in `ui/book-cover.css`, the count in `drawn-cover.ts`.
 **Something else to do with a book:** in `ui/book-rows.tsx`. **A text:** its key in both files of `words/`. **A row in the menu**
 belongs to its feature: the field `menu` of its manifest. **Finding a book:** `use-search.ts`; what fits, `core.library` decides.
 **The hedgehog as the title** comes from the slot `shelf.companion` of its module (`ui/companion-corner.tsx`).

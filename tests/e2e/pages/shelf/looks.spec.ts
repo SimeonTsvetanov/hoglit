@@ -1,7 +1,7 @@
 // A full shelf before the checks of the screen matrix, which itself sees only an empty one: every colour of a drawn cover,
 // long titles, pictures, and the answers of an import.
 import { APP_LANGUAGES } from "@app/core/contracts";
-import { FIELD_COUNT } from "../../../../app/src/features/library/drawn-cover.ts";
+import { FIELD_COUNT } from "../../../../app/src/shell/look/drawn-cover.ts";
 import { LOOKS } from "../../../../app/src/shell/look/index.ts";
 import { setTextSize, SMALLEST_WINDOW } from "../../matrix/open-screen.ts";
 import { runChecks } from "../../matrix/run-checks.ts";

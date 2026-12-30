@@ -19,6 +19,18 @@ export interface NetAnswer {
   readonly body: unknown;
 }
 
+/** A file that is wanted from a server. */
+export interface FileQuestion {
+  /** As in a `NetQuestion`. */
+  readonly address: string;
+  /** The most bytes that are taken. A longer file is refused as soon as that is seen. */
+  readonly maxSize: number;
+  /** Hears how many bytes are here, and how many there will be when the server says so. */
+  readonly onProgress?: ((loaded: number, whole: number | undefined) => void) | undefined;
+  /** Ends it. */
+  readonly signal?: AbortSignal | undefined;
+}
+
 /**
  * Asks servers. Every body keeps the promises of the kit, `test/kit.ts`.
  *
@@ -35,6 +47,20 @@ export interface NetAnswer {
 export interface NetPort {
   /** Returns the answer. Fails when none came, and when the server says that it cannot answer now. Never rejects. */
   readonly ask: (question: NetQuestion) => Promise<Result<NetAnswer>>;
+  /** As `ask`, for what anybody may read: nothing goes along but the address. */
+  readonly look: (address: string) => Promise<Result<NetAnswer>>;
+  /**
+   * Brings a file. Nothing goes along but the address, and it is asked for once: the reader sees that it failed, and decides.
+   * Fails with `READER_FILE_TOO_LARGE`, or as `ask`. Never rejects.
+   *
+   * @returns The file, or `undefined` when `signal` ended it: that is an answer and no failure.
+   */
+  readonly bring: (question: FileQuestion) => Promise<Result<Blob | undefined>>;
+  /**
+   * Whether `bring` reaches a server that names no page which may read its files. A browser refuses that to every page, and there the
+   * reader has to go to the server.
+   */
+  readonly bringsFromAnywhere: boolean;
 }
 
 /** Stands for the way to a server: a composition root binds a body to it. */

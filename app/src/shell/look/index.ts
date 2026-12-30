@@ -12,6 +12,7 @@ export { paintedWith, paintPage } from "./own-paint.ts";
 export { pairOf } from "./pair-of.ts";
 export { Action } from "./ui/action.tsx";
 export { Button } from "./ui/button.tsx";
+export { DrawnCover } from "./ui/drawn-cover.tsx";
 export { Entries, Entry } from "./ui/entry.tsx";
 export { Icon, type IconName } from "./ui/icon.tsx";
 export { IconButton } from "./ui/icon-button.tsx";

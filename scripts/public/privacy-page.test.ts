@@ -97,6 +97,8 @@ describe.each(APP_LANGUAGES)("the privacy page in %s", (language) => {
         ...APP_LANGUAGES.filter((one) => one !== language).map(privacyPath),
         "https://www.cloudflare.com/privacypolicy/",
         "https://policies.google.com/privacy/",
+        "https://archive.org/about/terms/",
+        "https://www.gutenberg.org/policy/",
         `https://read.example.com${textPagePath("terms", language)}`,
         `https://read.example.com${textPagePath("delete-profile", language)}`,
         "mailto:privacy@example.com",

@@ -1,7 +1,7 @@
 // The cover of a book: the picture from its file, or one that the app draws from the title.
 import { type ReactNode, useState } from "react";
+import { DrawnCover } from "../../../shell/look/index.ts";
 import { fullNameOf, type ShelfBook } from "../arrange-shelf.ts";
-import { chooseField, fitWords } from "../drawn-cover.ts";
 import type { useCoverPicture } from "../use-cover-picture.ts";
 import "./book-cover.css";
 
@@ -64,19 +64,6 @@ function PictureCover({ address, name, giveUp }: PictureCoverProps): ReactNode {
           setIsOdd(shape < USUAL_SHAPES.narrowest || shape > USUAL_SHAPES.widest);
         }}
       />
-    </span>
-  );
-}
-
-function DrawnCover({ id, title, authors, language }: ShelfBook): ReactNode {
-  const words = fitWords({ title, authors });
-  return (
-    // The language of the book, which can be another one than that of the app: a long word is divided by its rules.
-    <span className={`library-drawn library-drawn--${String(chooseField(id))}`} lang={language}>
-      <span className={`library-drawn-title library-drawn-title--${words.size}`}>
-        {words.title}
-      </span>
-      {words.authors !== "" && <span className="library-drawn-authors">{words.authors}</span>}
     </span>
   );
 }

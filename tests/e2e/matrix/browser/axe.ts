@@ -25,9 +25,8 @@ export async function findViolations(): Promise<readonly string[]> {
 }
 
 /** The words on a cover and below it. */
-const COVER_WORDS = ["drawn-title", "drawn-authors", "caption-title", "caption-authors"]
-  .map((part) => `.library-${part}`)
-  .join(", ");
+const COVER_WORDS =
+  ".drawn-cover-title, .drawn-cover-authors, .library-caption-title, .library-caption-authors";
 
 /**
  * Whether a cover has each of its words in its name. The title stands on its picture and again below it, perhaps cut, and axe

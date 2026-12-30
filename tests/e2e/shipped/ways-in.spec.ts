@@ -90,7 +90,7 @@ for (const { kind, name, title } of KINDS) {
       await expect(shelf.locator("[data-book]")).toHaveCount(1);
       await expect(shelf.getByRole("button", { name: title })).toBeVisible();
       // Its own picture, or the cover that the app draws for a book without one.
-      const cover = shelf.locator("[data-book] img, [data-book] .library-drawn");
+      const cover = shelf.locator("[data-book] img, [data-book] .drawn-cover");
       await expect(cover.first()).toBeVisible();
       const fingerprint = createHash("sha256").update(book.buffer).digest("hex");
       expect(await readKept(app)).toContainEqual({ name: fingerprint, fingerprint });

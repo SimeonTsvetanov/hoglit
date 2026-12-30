@@ -12,6 +12,7 @@ import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
 import { FORMAT_PARTS, namesToFetchAhead, nameChunk, nameWorker } from "./build/name-chunks.ts";
+import { READING_FONTS } from "./build/reading-fonts.ts";
 import { addSignedInPage } from "./build/signed-in-page.ts";
 import { addServiceWorker } from "./build/offline.ts";
 import { addPdfHelpers } from "./build/pdf-helpers.ts";
@@ -24,15 +25,6 @@ import { leaveOutZipPasswords } from "./build/zip-passwords.ts";
 import { DORMANT } from "./src/dormant.ts";
 
 const REPOSITORY = join(import.meta.dirname, "..");
-
-/** The reading fonts, each a part of its own: a reader fetches only the one that he has chosen. A new font is one line here. */
-const READING_FONTS = [
-  keepLater({ name: "font-source-serif", files: /^\/assets\/source-serif-4-/ }),
-  keepLater({ name: "font-merriweather", files: /^\/assets\/merriweather-/ }),
-  keepLater({ name: "font-lora", files: /^\/assets\/lora-/ }),
-  // Its upright letters are those of the app, so they are here from the first visit on.
-  keepLater({ name: "font-sofia-sans", files: /^\/assets\/sofia-sans-.*-italic-/ }),
-];
 
 /** What asks whose file it is. All engines are asked together, when the first book is added. */
 const KNOWS_FILES =
@@ -135,11 +127,17 @@ const BACKUP = {
   test: /\/features\/backup\/(?!(module|words|drawings)\.ts|ui\/backup-section).*\.tsx?$|\/shell\/import\/keep-with-files\.ts$|\/engines\/src\/backup\/(?!(index|module)\.ts).*\.ts$/,
 };
 
-/** The sheet of the converter, with the frame of its scene, which nobody else needs yet. */
+/** The sheet of the converter. */
 const CONVERTER = {
   name: "converter",
   includeDependenciesRecursively: false,
-  test: /\/features\/converter\/(?!(module|words)\.ts).*\.tsx?$|\/layers\/ui\/work-scene\.tsx$/,
+  test: /\/features\/converter\/(?!(module|words)\.ts).*\.tsx?$/,
+};
+/** The two screens of the free books. The lists are files of their own. */
+const CATALOGUES = {
+  name: "free-books",
+  includeDependenciesRecursively: false,
+  test: /\/features\/catalogues\/(?!(module|words)\.ts).*\.tsx?$/,
 };
 /** What the sheet and the writers both go by. Apart from both, so that a sheet which sleeps is not woken by the writers. */
 const CONVERT_RULES = {
@@ -223,11 +221,11 @@ const READALOUD = {
   test: /\/features\/readaloud\/(?!(module|words)\.ts).*\.tsx?$|\/engines\/src\/speech\/(?!(index|module)\.ts).*\.ts$/,
 };
 
-/** The hedgehog that brings a book, with a rope or a rod. The first book can be added without a connection. */
+/** The hedgehog that brings a book, with a rope or a rod, and the frame in which other screens show it. The first book can be added without a connection. */
 const BRINGING = {
   name: "bringing",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/(monocle\/|bringing\/(?!words\/)|opening\/|feasts\/(?!feast-scene|play-|finished-now))/,
+  test: /\/features\/companion\/(monocle\/|bringing\/(?!words\/)|opening\/|feasts\/(?!feast-scene|play-|finished-now))|\/layers\/ui\/work-scene\.tsx$/,
 };
 
 /** The deck with the door through which the hedgehog goes into its cabin. It is there long before the room itself. */
@@ -301,6 +299,7 @@ export default defineConfig({
             SETTINGS,
             FIRST_MEETING,
             HEDGEHOG,
+            CATALOGUES,
             SHIP,
             EMBLEMS,
             BRINGING,

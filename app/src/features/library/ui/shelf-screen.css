@@ -90,6 +90,10 @@
     color: var(--look-soft);
   }
 
+  .library-free {
+    margin-block-start: var(--space-3);
+  }
+
   /* Takes no room: it only holds the notes at the lower edge, over the books that pass behind them. */
   .library-foot {
     position: sticky;

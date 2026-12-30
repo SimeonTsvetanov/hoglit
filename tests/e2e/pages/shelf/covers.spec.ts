@@ -9,7 +9,7 @@ test("a cover that is no picture gives way to a drawn one", async ({ page }) => 
   const shelf = await fillShelf(page, [
     { id: "walden", title: "Walden", cover: { ...COVER, isDamaged: true } },
   ]);
-  await expect(shelf.locator(".library-drawn")).toContainText("Walden");
+  await expect(shelf.locator(".drawn-cover")).toContainText("Walden");
   await expect(shelf.locator("[data-book] img")).toHaveCount(0);
 });
 

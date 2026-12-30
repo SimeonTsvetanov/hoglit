@@ -16,6 +16,7 @@ import { createAndroidKeys, type KeysBridge } from "@app/platform/keys/android";
 import { createWebKeys } from "@app/platform/keys/web";
 import { createAndroidMedia, type MediaBridge } from "@app/platform/media/android";
 import { createWebMedia } from "@app/platform/media/web";
+import type { BringBridge } from "@app/platform/net/android";
 import { createLateNet } from "@app/platform/net/late";
 import { type CopyBridge, createAndroidStorage } from "@app/platform/storage/android";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
@@ -44,6 +45,7 @@ const { Capacitor: bridge } = globalThis as {
     CopyBridge &
     ReturnBridge &
     WidgetBridge &
+    BringBridge &
     VoiceBridge;
 };
 
@@ -68,7 +70,14 @@ const app = await startApp({
   ),
   keys: bridge ? createAndroidKeys(bridge, createWebKeys()) : createWebKeys(),
   media: bridge ? createAndroidMedia(bridge) : createWebMedia(),
-  net: createLateNet(async () => (await import("@app/platform/net/web")).createWebNet()),
+  net: createLateNet(
+    async () => {
+      const web = (await import("@app/platform/net/web")).createWebNet();
+      if (!bridge) return web;
+      return (await import("@app/platform/net/android")).createAndroidNet(bridge, web);
+    },
+    { bringsFromAnywhere: bridge !== undefined },
+  ),
   storedFiles: mending.files,
   storage: bridge ? createAndroidStorage(bridge) : createIndexedDbStorage(),
   voice: createLateVoice(async () =>

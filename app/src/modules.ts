@@ -30,6 +30,7 @@ import { platformWindow } from "@app/platform/window";
 import { featureAbout } from "./features/about/index.ts";
 import { featureBackup } from "./features/backup/index.ts";
 import { featureCompanion } from "./features/companion/index.ts";
+import { featureCatalogues } from "./features/catalogues/index.ts";
 import { featureConverter } from "./features/converter/index.ts";
 import { featureHelp } from "./features/help/index.ts";
 import { featureLibrary } from "./features/library/index.ts";
@@ -103,6 +104,7 @@ export const MODULES: readonly AppModule[] = [
   featureAbout,
   featureBackup,
   featureCompanion,
+  featureCatalogues,
   featureConverter,
   featureHelp,
   featureLibrary,

@@ -123,6 +123,14 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
         /^\/assets\/(cabinet|cabinet-[a-z]{2}|emblems-[a-z]{2}|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/,
     },
   },
+  // The lists of the free books and their two screens. Whoever has looked through them can do it again without a connection.
+  {
+    of: ["feature.catalogues"],
+    part: {
+      name: "catalogues",
+      files: /^\/assets\/(free-|catalogue-|reading-(en|bg)-|listening-(en|bg)-)/,
+    },
+  },
   // The converter with all that it writes. Few readers need it, and whoever has used it once keeps it.
   {
     of: ["feature.converter"],

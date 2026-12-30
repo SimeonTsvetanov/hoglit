@@ -1,6 +1,6 @@
-// Leaves out of the build what a manifest says for people: the sentence `what`, what a reader notices without the module, and where
-// its public words stand. The map of the modules, the checks and the site read them in the source; the running app never does, and
-// with 40 modules they are 4 KB of the first screen.
+// Leaves out of the build what the running app never reads in a manifest: the sentence `what`, what a reader notices without the module,
+// where its public words stand, its wave, and the core rules that it needs. The map of the modules, the checks and the site read them
+// in the source. With 40 modules they are 4 KB of the first screen.
 import type { Plugin } from "vite";
 
 /**
@@ -14,6 +14,15 @@ const WHAT_IS_MISSED = /(\breaderNotices:)\s*(["'])(?:\\.|(?!\2)[^\\\n])*\2/g;
 
 /** The line `publicWords: …,`, which the formatter always writes as one. */
 const PUBLIC_WORDS = /^ {2}publicWords: .*,$/gm;
+
+/** The line with the wave. */
+const WAVE = /^ {2}wave: \d+,$/gm;
+
+/** The list of what a module needs, on one line or on several. */
+const NEEDS = /^ {2}needs: \[[^\]]*\]/gm;
+
+/** A core rule in that list. Nobody can ask for its context, so whether it was named is only a question for the checks. */
+const CORE_RULE = /"core\.[\w-]+",?/g;
 
 /**
  * Takes the sentence out of each `module.ts` before it is compiled. Fails the build when a manifest does not have exactly
@@ -44,5 +53,7 @@ export function withoutDescription(manifest: string): string | undefined {
   return manifest
     .replace(DESCRIPTION, keepLines)
     .replace(PUBLIC_WORDS, "")
+    .replace(WAVE, "")
+    .replace(NEEDS, (list) => list.replace(CORE_RULE, ""))
     .replace(WHAT_IS_MISSED, (text, name: string) => `${name}${keepLines(text)}""`);
 }

@@ -1,10 +1,15 @@
 // What stands on a cover that the app draws itself: how much of the title and of the names, in which size, on which colour.
-import type { ShelfBook } from "./arrange-shelf.ts";
+
+/** What a cover says. */
+export interface CoverText {
+  readonly title: string;
+  readonly authors: readonly string[];
+}
 
 /** The words of a drawn cover, so short that they fit on it. */
 export interface CoverWords {
   readonly title: string;
-  /** The name of the letters of the title in `ui/book-cover.css`. */
+  /** The name of the letters of the title in `ui/drawn-cover.css`. */
   readonly size: "large" | "medium" | "small";
   /** Empty when the book names nobody. */
   readonly authors: string;
@@ -24,7 +29,7 @@ const TITLE_ROOM = {
 const AUTHORS_ROOM = 26;
 
 /** Chooses the size of the title, and cuts what is too long even for the smallest. */
-export function fitWords({ title, authors }: Pick<ShelfBook, "title" | "authors">): CoverWords {
+export function fitWords({ title, authors }: CoverText): CoverWords {
   const names = authors.join(", ");
   const shownTitle = cutTo(TITLE_ROOM.small.all, title);
   const shownNames = cutTo(AUTHORS_ROOM, names);

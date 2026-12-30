@@ -139,7 +139,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | ID | Feature | Tier | From | AC |
 |---|---|---|---|---|
 | S-073 | Also opens FB2 and FB2.ZIP, MOBI and AZW3 without DRM, TXT, HTML, Markdown, SFB, DOCX, ODT, RTF, PDF, CBZ, CBR, CB7 and CBT. Excluded: DjVu, KFX, LIT, CHM, PDB, Audible files, WMA, AMR. Fixed pages (PDF, comics) have zoom, fit and spreads | Free | P10, F5, ARCH §4 `engine.fixed` | AC-59 |
-| S-074 | Search in free libraries: Project Gutenberg, and LibriVox audio through archive.org (Standard Ebooks: see §11) | Free | P7, ARCH §8 | AC-60 |
+| S-074 | Search in free libraries: Project Gutenberg, and LibriVox audio through archive.org, in lists that come with the app (`docs/DECISIONS.md`, 2026-12-30; Standard Ebooks lets no app fetch its books) | Free | P7, ARCH §8 | AC-60 |
 | S-075 | "Add OPDS catalog": several catalogues, results page by page, download a whole page. chitanka.info is not listed or bundled; it works in the Android app, and on the website it opens in the browser | Free | P3, A4, C6 | AC-60 |
 | S-076 | The relay serves the website only from an approved list of catalogue hosts, only `GET`, with size and rate limits | — | A3, ARCH §10 | AC-61 |
 | S-077 | Long work (import, conversion, AI) survives closing the app, reports progress and can be cancelled | — | ARCH §4 `engine.jobs`, CODE §6 | AC-62 |
@@ -219,7 +219,7 @@ Each row is its own acceptance line: a test produces the situation and sees exac
 | E-21 | New phone, the book file not added yet | The shelf shows titles, places and notes; the book opens after its file is added again | ROOM §4 |
 | E-22 | A module is switched off | Its object stays in the room without its button; audiobooks stay on the shelf but do not play | ARCH §6 room, §4 |
 | E-23 | An AI part fails, or the gamebook fails its check | Failed parts are retried alone; a gamebook that fails the check is not put on the shelf | ARCH §6 |
-| E-24 | A catalogue refuses the browser (website) | Approved ones come through the relay; chitanka opens in the browser and the file is added by hand | ARCH §8 |
+| E-24 | A catalogue refuses the browser (website) | Gutenberg: the page of the book opens and the file is added by hand. Approved ones that the reader adds come through the relay; chitanka opens in the browser and the file is added by hand | ARCH §8 |
 | E-25 | The Google or Apple account is lost | The backup file is the way back | P12 |
 | E-26 | Android stops background sound (seen on Xiaomi's system) | If sound survives only after three system settings, a screen says so in plain words | PROTO §6 point 2 |
 | E-27 | The Text sheet does not fit a 320 × 568 phone with larger text | The sheet takes the whole height and scrolls | KO §5 |
@@ -424,7 +424,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-57 | Android: the widget shows the hedgehog's level (yes/no); the refresh rate Android allows is written down (PROTO) |
 | AC-58 | "Delete my reading history" removes the sessions; level, age and gifts stay |
 | AC-59 | Sample shelf: all 16 formats of S-073 open without Pro; PDF and comics zoom, fit and show spreads; each excluded format gets E-02 |
-| AC-60 | Gutenberg: a search returns results and one book lands on the shelf (website through the relay, app directly); a LibriVox recording is found through archive.org; two added OPDS catalogues page their results; "download all on this page" adds every book of the page; chitanka is in 0 bundled lists |
+| AC-60 | Gutenberg: a search returns results and one book lands on the shelf (app directly; the website leads to the page of the book); a LibriVox recording is found through archive.org; two added OPDS catalogues page their results; "download all on this page" adds every book of the page; chitanka is in 0 bundled lists |
 | AC-61 | The relay refuses a host off the list, a method other than `GET`, and a request over the limits (3 of 3) |
 | AC-62 | Closing the app during an import of 500 books: the shelf is whole and the job continues; Cancel stops it |
 | AC-63 | Buying in the Android app unlocks Pro with sign-in never done and with the network off afterwards; the same Google account has Pro on the website; the website has 0 buy buttons; 0 subscriptions exist |

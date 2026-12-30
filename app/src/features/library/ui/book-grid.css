@@ -57,7 +57,7 @@
     }
 
     /* The marks and the dots stand there. */
-    & .library-drawn {
+    & .drawn-cover {
       padding-block-end: 2.75rem;
 
       @container page (width < 11rem) {
@@ -65,8 +65,8 @@
       }
     }
     /* The author stands below the cover, or in the sheet: a small cover is for the title. */
-    & .library-drawn-authors {
-      @container library-cover (width < 8rem) {
+    & .drawn-cover-authors {
+      @container cover (width < 8rem) {
         display: none;
       }
     }

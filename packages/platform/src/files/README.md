@@ -8,7 +8,7 @@ words to an app of their choice and `translateText` shows them in Google Transla
 
 ## Its door
 `@app/platform/files`: `filesPort` and `FilesPort` (`pick`, `receiveWith`, `handOver`: what was picked on one screen goes to the receiver on another; `save`, an `OutgoingFile` where the reader wants it; `shareText` and `translateText`, a few words to another app or to Google Translate); `GivenFile`, `Delivery`, `RefusedItem` and
-`FileReceiver`; the manifest `platformFiles`.
+`FileReceiver`; `giveFile`: a `File` in the memory as a `GivenFile`; the manifest `platformFiles`.
 `FilesPort.folder`: the `BookFolder` of the Android app, whose files keep their `place`; `FoundFiles`: what is new in it.
 `createWebFiles` from `./files/web`, `createAndroidFiles` with `FilesBridge`, `FolderBridge`, `PickBridge` and `SaveBridge`, and `openPlace`, from `./files/android`; `SharedPlace`: where the service worker puts a shared file. For tests, from `./files/kit`: `FILES_KIT`, `FilesBench`, `HeldThing`, `HeldFile`.
 

@@ -28,6 +28,15 @@ describe("a manifest in the build", () => {
     expect(withoutDescription(lines)).toBe('\n    readerNotices:\n"",\n\n');
   });
 
+  it("names no core rule and no wave", () => {
+    const lines =
+      '  wave: 5,\n  what: "One",\n  needs: [\n    "core.text",\n    "shell.look",\n  ],\n';
+    expect(withoutDescription(lines)).toBe('\n\n  needs: [\n    \n    "shell.look",\n  ],\n');
+    expect(withoutDescription('  what: "One",\n  needs: ["core.a", "core.b-c"],\n')).toBe(
+      "\n  needs: [ ],\n",
+    );
+  });
+
   it("stops the build without a sentence, or with two", () => {
     expect(withoutDescription("a({\n  needs: [],\n});\n")).toBeUndefined();
     expect(withoutDescription('  what: "One",\n  what: "Two",\n')).toBeUndefined();

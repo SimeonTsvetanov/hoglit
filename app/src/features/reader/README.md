@@ -29,7 +29,7 @@ The way of a book: `open-for-reading.ts` opens the pages, those of a comic with 
 returns. Its button stands in `ui/bars.tsx`. **What the line says:** `describe-position.ts`. **Another touch** calls
 `touch` or `turn` of the `Reading`. **Where a tap does something:** in `choose-turn.ts`. **Keys:** `use-turn-keys.ts`. **Scrolled down** (`flow: "roll"`): `hearFinger` in `reading.ts`; no tap turns there, a scroll counts as a turn. **Two pages:** `spread.ts`, chosen in `ui/wide-rows.tsx`; off the hinge: `[data-hinge]`.
 **How a page looks:** `page-dress.ts`, from `text-settings.ts`; steps in `text-steps.ts`, colours in `shell.look`. **Fonts:**
-`reading-fonts.ts`, each with a line in `app/vite.config.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
+`reading-fonts.ts`, each with a line in `app/build/reading-fonts.ts`; `follow-font.ts` brings the chosen one. All four have Bulgarian
 letters. **Fonts of the reader:** `own-fonts.ts` has the list and "Undo"; `font-files/`, loaded by "Add a font", reads the files; a WOFF2
 says its family only by its file name where the browser cannot unpack Brotli. **Warm light:** `ui/warm-light.tsx`, a layer beside `.reader` over the whole screen; its line `ui/warm-light-row.tsx`. **Own colours:** `use-own-colours.ts`, `ui/own-colours-sheet.tsx`. **Another choice:** a line in `ui/text-sheet.tsx`, a field in `core.library`. **Something over the page:** in
 `.reader-middle`, so that no word moves (`shownPlaces` of the tests), and only when asked for: the matrix finds what covers `[data-book-pages]`.

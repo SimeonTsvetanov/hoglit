@@ -23,7 +23,7 @@
     }
 
     /* Beside the dots there is no room for the sign and a word: they stand over each other. */
-    @container library-cover (width < 6.25rem) {
+    @container cover (width < 6.25rem) {
       flex-direction: column;
       gap: 0;
       padding-inline: 0.3125rem;

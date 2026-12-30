@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "Your hedgehog on the home screen of your Android phone: a widget shows how it is and what you have read today, and its button goes on with your book.",
+      "Free books inside the app: about 3,000 to read and 2,000 to listen to, in English and a few in Bulgarian. Open the menu, touch “Free books”, and your hedgehog brings the one you choose to your shelf.",
+      "In a browser the free books to read open at Project Gutenberg, and you add the file yourself. On Android one touch is enough.",
     ],
     bg: [
-      "Таралежчето ти на началния екран на Android телефона: прозорче показва как е и колко си чел днес, а бутонът продължава книгата ти.",
+      "Безплатни книги вътре в приложението: около 3000 за четене и 2000 за слушане, на английски и няколко на български. Отвори менюто, докосни „Безплатни книги“ и таралежчето ти носи избраната на рафта.",
+      "В браузър безплатните книги за четене се отварят в Project Gutenberg и сам добавяш файла. На Android стига едно докосване.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.68",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Your hedgehog on the home screen of your Android phone: a widget shows how it is and what you have read today, and its button goes on with your book.",
+      ],
+      bg: [
+        "Таралежчето ти на началния екран на Android телефона: прозорче показва как е и колко си чел днес, а бутонът продължава книгата ти.",
+      ],
+    },
+  },
   {
     number: "0.67",
     day: "2026-12-30",

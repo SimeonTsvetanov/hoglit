@@ -1,8 +1,14 @@
 // The shelf: the home screen of the app.
 import { type ReactNode, type Ref, useRef } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
-import { FailureNote, openScreen, type PartProps, Screen } from "../../../shell/layers/index.ts";
-import { IconButton, Water } from "../../../shell/look/index.ts";
+import {
+  FailureNote,
+  openScreen,
+  type PartProps,
+  Screen,
+  useHasScreen,
+} from "../../../shell/layers/index.ts";
+import { Button, IconButton, Water } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import type { ShelfView } from "../shelf-store.ts";
 import { findBook } from "../arrange-shelf.ts";
@@ -157,12 +163,24 @@ function Books({ view, context, add, canOpen, newBooks }: BooksProps): ReactNode
 
 function EmptyShelf({ add }: Pick<BooksProps, "add">): ReactNode {
   const say = useWords(libraryWords);
+  const hasFree = useHasScreen("main.free-books");
   return (
     <>
       {add !== undefined && <div className="library-add-alone">{add}</div>}
       <div className="library-empty-words">
         <p className="library-empty">{say("shelf.empty")}</p>
         {add !== undefined && <p className="library-invite">{say("shelf.invite")}</p>}
+        {add !== undefined && hasFree && (
+          <div className="library-free">
+            <Button
+              onClick={() => {
+                openScreen("main.free-books");
+              }}
+            >
+              {say("shelf.free")}
+            </Button>
+          </div>
+        )}
       </div>
     </>
   );

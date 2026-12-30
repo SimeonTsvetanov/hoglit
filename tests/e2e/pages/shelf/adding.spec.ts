@@ -38,7 +38,7 @@ async function expectSamples(shelf: Locator): Promise<void> {
       .toBeGreaterThan(0);
   }
   for (const title of ["Alice's Adventures", "Дворът с кестена", "Walden"]) {
-    await expect(shelf.locator(".library-drawn", { hasText: title }).first()).toBeVisible();
+    await expect(shelf.locator(".drawn-cover", { hasText: title }).first()).toBeVisible();
   }
 }
 

@@ -63,6 +63,7 @@
     "scripts/android-notices/main.ts",
     "scripts/copied-libraries/main.ts",
     "scripts/docs-check/main.ts",
+    "scripts/free-books/main.ts",
     "scripts/generate/main.ts",
     "scripts/icons/main.ts",
     "scripts/licences/main.ts",

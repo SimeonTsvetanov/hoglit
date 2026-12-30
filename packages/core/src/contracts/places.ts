@@ -30,6 +30,7 @@ export const MENU_PLACES = [
   "growth",
   "rewards",
   "shelf",
+  "free",
   "notes",
   "voices",
   "convert",

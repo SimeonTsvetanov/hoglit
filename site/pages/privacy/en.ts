@@ -161,6 +161,7 @@ export const PRIVACY_EN: PrivacyTexts = {
         "The database with the profiles is in the European Union, but a request itself may pass through another country. We have a contract with Cloudflare with the standard clauses of the EU, and we give you a copy if you ask.",
         "We do not sell your data, and we give it to nobody else. No decisions about you are made by machines.",
         "Two buttons hand words of a book to somebody else, and only when you press them: “Share” gives the words you selected to the app you choose, and “Translate” opens them in Google Translate. Google then gets these words and nothing else from us, and its own rules hold for them: https://policies.google.com/privacy/",
+        "The lists of free books are part of the app, so nobody learns what you look for in them. When you put one of these books on your shelf, your device gets it straight from its library: a recording of LibriVox from the Internet Archive, and in our Android app a book to read from Project Gutenberg. As with every page on the internet, the library then sees your internet address and which book you take, but nothing else from us. Its own rules hold for that: https://archive.org/about/terms/ and https://www.gutenberg.org/policy/",
       ],
     },
     rights: {

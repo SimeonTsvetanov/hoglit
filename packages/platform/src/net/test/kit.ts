@@ -1,5 +1,5 @@
 // The kit of the net port: what every body promises, whatever carries the question. For tests only.
-import type { KitCheck } from "@app/core/contracts";
+import type { KitCheck, Result } from "@app/core/contracts";
 import type { NetPort, NetQuestion } from "../port.ts";
 
 /** What the made-up server saw of one question. */
@@ -24,6 +24,8 @@ export interface NetBench {
 }
 
 const QUESTION: NetQuestion = { address: "https://api.example.com/v1/things", body: { since: 4 } };
+const LIST = "https://api.example.com/v1/list";
+const FILE = { address: "https://api.example.com/v1/book.epub", maxSize: 8 };
 const YES: MadeUpAnswer = { status: 200, text: '{"name":"Бодли"}' };
 
 function expectSame(what: string, found: unknown, wanted: unknown): void {
@@ -32,10 +34,13 @@ function expectSame(what: string, found: unknown, wanted: unknown): void {
   }
 }
 
+/** What came, or why nothing did. */
+const cameOf = <T>(answered: Result<T>): T | string | undefined =>
+  answered.ok ? answered.value : answered.error.code;
+
 /** Asks once, and says in short what came of it. */
 async function outcomeOf({ body }: NetBench): Promise<unknown> {
-  const answered = await body.ask(QUESTION);
-  return answered.ok ? answered.value : answered.error.code;
+  return cameOf(await body.ask(QUESTION));
 }
 
 /**
@@ -110,6 +115,46 @@ export const NET_KIT: readonly KitCheck<NetBench>[] = [
     run: async (bench: NetBench): Promise<void> => {
       bench.answerWith({ status: 200, text: "<html>" });
       expectSame("It brought", await outcomeOf(bench), { status: 200 });
+    },
+  },
+  {
+    promise: "looks at a list without saying anything, and tries again as with a question",
+    run: async (bench: NetBench): Promise<void> => {
+      bench.answerWith("silence", YES);
+      const looked = await bench.body.look(LIST);
+      expectSame("It brought", cameOf(looked), { status: 200, body: { name: "Бодли" } });
+      expectSame("The server saw", bench.seen()[1], { address: LIST, authorization: null });
+    },
+  },
+  {
+    promise: "brings a file, and tells how far it is",
+    run: async (bench: NetBench): Promise<void> => {
+      bench.answerWith({ status: 200, text: "a book" });
+      let last = 0;
+      const brought = await bench.body.bring({ ...FILE, onProgress: (loaded) => (last = loaded) });
+      const text = brought.ok ? await brought.value?.text() : brought.error.code;
+      expectSame("It brought", text, "a book");
+      expectSame("It told of", last, 6);
+    },
+  },
+  {
+    promise: "takes no file that is too long, and none that the server refuses",
+    run: async (bench: NetBench): Promise<void> => {
+      bench.answerWith({ status: 200, text: "a long book" });
+      const tooLong = await bench.body.bring(FILE);
+      expectSame("Of a long one it says", cameOf(tooLong), "READER_FILE_TOO_LARGE");
+      bench.answerWith({ status: 404, text: "none" });
+      const refused = await bench.body.bring(FILE);
+      expectSame("Of a refused one it says", cameOf(refused), "SERVER_BUSY");
+      expectSame("The server was asked", bench.seen().length, 2);
+    },
+  },
+  {
+    promise: "ends when it is stopped, and calls that no failure",
+    run: async (bench: NetBench): Promise<void> => {
+      bench.answerWith("silence");
+      const stopped = await bench.body.bring({ ...FILE, signal: AbortSignal.abort() });
+      expectSame("It says", stopped, { ok: true });
     },
   },
 ];

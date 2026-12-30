@@ -395,6 +395,39 @@ test("the widget on the home screen shows the hedgehog, and goes on with the boo
   await device.close();
 });
 
+test("a free book and a free recording come from their libraries at one touch @real-library", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  const list = page.locator('[data-screen="main.free-books"]');
+  const sheet = page.locator('[data-screen="sheet.free-book"]');
+  const take = async (title: RegExp): Promise<void> => {
+    await list.getByRole("button", { name: title }).first().click();
+    await sheet.getByRole("button", { name: "Put it on my shelf" }).click();
+    await expect(sheet.getByRole("heading", { name: "It is on your shelf!" })).toBeVisible({
+      timeout: 90_000,
+    });
+  };
+  await openFromMenu(page, "Free books");
+  await take(/^Епопея на забравените/);
+  await takePicture(device, "17-free-book");
+  await sheet.getByRole("button", { name: "Read" }).click();
+  await waitUntilTapsCount(page);
+  await expect.poll(() => readShownWords(page)).not.toBe("");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(readerOf(page)).toHaveCount(0);
+
+  await openFromMenu(page, "Free books");
+  await list.getByRole("button", { name: "To listen to" }).click();
+  await take(/^Стихотворения/);
+  await sheet.getByRole("button", { name: "Listen" }).click();
+  await expect(playerOf(page)).toBeVisible();
+  await takePicture(device, "18-free-recording");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(shelfOf(page).locator("[data-book]")).toHaveCount(2);
+  await device.close();
+});
+
 test("the books in a folder of the phone come onto the shelf, and are read from there", async () => {
   const device = await findDevice();
   const page = await startApp(device);

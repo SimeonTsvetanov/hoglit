@@ -3,7 +3,7 @@
 // is really drawn.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FIELD_COUNT } from "../../../app/src/features/library/drawn-cover.ts";
+import { FIELD_COUNT } from "../../../app/src/shell/look/drawn-cover.ts";
 import { type Look, LOOKS, PAGE_COLOURS } from "../../../app/src/shell/look/index.ts";
 import { brightnessOf, type Colour, contrastOf, mix } from "../matrix/browser/colour.ts";
 import { readLookValue } from "./look-values.ts";
@@ -64,7 +64,7 @@ const underButton = (look: Look, grounds: readonly Colour[]): readonly Colour[] 
 /** The colours of the drawn covers. */
 const FIELDS = Array.from({ length: FIELD_COUNT }, (_, index) => index + 1);
 const COVER_STYLES = readFileSync(
-  new URL("../../../app/src/features/library/ui/book-cover.css", import.meta.url),
+  new URL("../../../app/src/shell/look/ui/drawn-cover.css", import.meta.url),
   "utf8",
 );
 
@@ -72,17 +72,17 @@ const COVER_STYLES = readFileSync(
 function coverRule(name: string): string {
   const [, rule] = new RegExp(`\\.${name} \\{([^}]*)\\}`).exec(COVER_STYLES) ?? [];
   if (rule === undefined) {
-    throw new Error(`book-cover.css has no class ${name}. Add it, or correct FIELD_COUNT.`);
+    throw new Error(`drawn-cover.css has no class ${name}. Add it, or correct FIELD_COUNT.`);
   }
   return rule;
 }
 
 /** Returns the name of the ink on one of the colours: its own, or else the one that every drawn cover has. */
 function inkOnField(field: number): string {
-  const rules = coverRule(`library-drawn--${String(field)}`) + coverRule("library-drawn");
+  const rules = coverRule(`drawn-cover--${String(field)}`) + coverRule("drawn-cover");
   const [, ink] = /--cover-ink: var\(([\w-]+)\)/.exec(rules) ?? [];
   if (ink === undefined) {
-    throw new Error("book-cover.css sets no --cover-ink. Correct the name in the test.");
+    throw new Error("drawn-cover.css sets no --cover-ink. Correct the name in the test.");
   }
   return ink;
 }
