@@ -1,5 +1,11 @@
 // What a list of free books says of each: the form of the files in lists/, which `pnpm lists:write` makes.
 
+/** The languages for which there is a list. */
+export const LIST_LANGUAGES = ["bg", "en"] as const;
+
+/** Names one of them. */
+export type ListLanguage = (typeof LIST_LANGUAGES)[number];
+
 /** What a reader can look for. Its place in this list is its bit in `FreeBookRow`, so a new one goes to the end. */
 export const TOPICS = [
   "adventure",
@@ -39,7 +45,7 @@ export interface FreeBook {
   readonly title: string;
   readonly author: string;
   /** The language of the book. */
-  readonly language: string;
+  readonly language: ListLanguage;
   /** Kilobytes of a book to read, minutes of a recording. */
   readonly much: number;
   readonly topics: readonly Topic[];

@@ -6,7 +6,8 @@ heard, and the place that is kept while it goes on. It makes no sound itself.
 
 ## Its door
 `app/src/shell/sound/index.ts`.
-- `SpeedChoices`, `SleepChoices`, `ChoiceRow`: the parts of a sheet. `writeSpeed` writes a speed as the buttons do.
+- `SpeedChoices`, `SleepChoices`, `ChoiceRow`, `SoundQuestion`: the parts of a sheet. `writeSpeed` writes a speed as the buttons do.
+- `placeInRecording`: the place of a second in its chapter, to be kept. `writeClock` writes a second as a clock does.
 - `SleepTimer`, `countSleep`, `secondsToSleep`: how the timer counts. `volumeBefore`: how the sound fades out before its end.
 - `SoundRecorder`: tells `shell.recorder` what is heard, and ends the session after a pause of 5 minutes.
 - `createPlaceKeeper(context, { editionId, onKept })`: keeps one place after the other, never two at once.

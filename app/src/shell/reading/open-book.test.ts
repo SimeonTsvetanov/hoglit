@@ -1,7 +1,7 @@
 // The meeting place of the open book: who shows it, who reads it, and the way to a place.
 import { describe, expect, it, vi } from "vitest";
 import type { Locator } from "@app/core/contracts";
-import { currentBook, openAt, showOpenBook, takeWantedPlace } from "./index.ts";
+import { currentBook, leadInRecording, openAt, showOpenBook, takeWantedPlace } from "./index.ts";
 import { openScreen } from "../layers/index.ts";
 import { madeUpBook } from "./test/made-up-book.ts";
 
@@ -49,6 +49,19 @@ describe("openAt", () => {
     expect(takeWantedPlace("walden")).toBeUndefined();
     openAt("walden", place);
     expect(takeWantedPlace("dracula")).toBeUndefined();
+    expect(takeWantedPlace("walden")).toBeUndefined();
+  });
+
+  it("leads to a second of a recording: in the player that is open, or by opening it", () => {
+    const heard = { ...place, secondsBefore: 85 };
+    openAt("walden", heard);
+    expect(openScreen).toHaveBeenLastCalledWith("full.player", { bookId: "walden" });
+    expect(takeWantedPlace("walden")).toEqual(heard);
+
+    const goTo = vi.fn();
+    leadInRecording(goTo.mockReturnValue(true));
+    openAt("walden", heard);
+    expect(goTo).toHaveBeenCalledExactlyOnceWith("walden", 85);
     expect(takeWantedPlace("walden")).toBeUndefined();
   });
 });

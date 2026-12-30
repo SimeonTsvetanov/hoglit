@@ -135,7 +135,7 @@ async function listPartsForEverybody(): Promise<readonly string[]> {
   const kept = (await Promise.all(stores.map((store) => store.keys()))).flat();
   const names = kept.map(
     ({ url }) =>
-      /\/assets\/(backup|bringing|help|import|lookup|notes|open-pages|readaloud|search|settings)-[\w-]{8}\.js$/.exec(
+      /\/assets\/(backup|bringing|help|import|lookup|notes|open-pages|readaloud|search|settings)-[\w-]{7}\.js$/.exec(
         url,
       )?.[1],
   );

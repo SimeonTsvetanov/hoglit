@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "Free books inside the app: about 3,000 to read and 2,000 to listen to, in English and a few in Bulgarian. Open the menu, touch “Free books”, and your hedgehog brings the one you choose to your shelf.",
-      "In a browser the free books to read open at Project Gutenberg, and you add the file yourself. On Android one touch is enough.",
+      "Bookmarks in audiobooks: tap the ribbon in the player, and that second is kept. The list under “Bookmarks” leads back to it.",
+      "A new button “Sound” in the player: long pauses between sentences can go by faster, and a quiet voice can be made louder, for each book on its own.",
     ],
     bg: [
-      "Безплатни книги вътре в приложението: около 3000 за четене и 2000 за слушане, на английски и няколко на български. Отвори менюто, докосни „Безплатни книги“ и таралежчето ти носи избраната на рафта.",
-      "В браузър безплатните книги за четене се отварят в Project Gutenberg и сам добавяш файла. На Android стига едно докосване.",
+      "Отметки в аудиокнигите: докосни лентичката в плейъра и секундата се запазва. Списъкът „Отметки“ те връща на нея.",
+      "Нов бутон „Звук“ в плейъра: дългите паузи между изреченията може да минават по-бързо, а тихият глас да стане по-силен, за всяка книга поотделно.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.69",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Free books inside the app: about 3,000 to read and 2,000 to listen to, in English and a few in Bulgarian. Open the menu, touch “Free books”, and your hedgehog brings the one you choose to your shelf.",
+        "In a browser the free books to read open at Project Gutenberg, and you add the file yourself. On Android one touch is enough.",
+      ],
+      bg: [
+        "Безплатни книги вътре в приложението: около 3000 за четене и 2000 за слушане, на английски и няколко на български. Отвори менюто, докосни „Безплатни книги“ и таралежчето ти носи избраната на рафта.",
+        "В браузър безплатните книги за четене се отварят в Project Gutenberg и сам добавяш файла. На Android стига едно докосване.",
+      ],
+    },
+  },
   {
     number: "0.68",
     day: "2026-12-30",

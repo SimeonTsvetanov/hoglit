@@ -8,8 +8,8 @@ Bulgarian. Look through them by topic or search for a title or an author, touch 
 `app/src/features/catalogues/index.ts`.
 - `featureCatalogues`: the manifest, with the screen `main.free-books`, the sheet `sheet.free-book` and a row in the menu.
 
-`@app/app/free-book` is for `scripts/free-books/` alone: `FreeBookRow` is a row of the lists, `TOPICS` with `Topic` what it can be about, and
-`readRows` makes a `FreeBook` of each, with its `Medium`.
+`@app/app/free-book` is for `scripts/free-books/` alone: `FreeBookRow` is a row of the lists, `TOPICS` with `Topic` what it can be about,
+`LIST_LANGUAGES` with `ListLanguage` what it can be written in, and `readRows` makes a `FreeBook` of each, with its `Medium`.
 
 ## Hears and sends
 Nothing.
@@ -24,7 +24,7 @@ None. `"feature.catalogues"` in `app/src/dormant.ts` puts it to sleep; its row i
 The lists come with the app (`lists/`), so a search asks nobody. A library is asked only for the files of the book that the reader takes.
 **The lists anew,** each January, when the works of one more year are free: `pnpm lists:write <folder>`. `scripts/free-books/choose.ts` says
 who may be in them: everybody who wrote or translated the book died more than 70 years ago.
-**A language:** its two files in `lists/`, its line in `load-lists.ts`, its name in `later-words/`.
+**A language:** its two files in `lists/`, its line in `load-lists.ts`, its name in `later-words/`: `docs/EXTENDING.md`, "A catalogue".
 **A library:** `libraries.ts` knows its pages and files. Its address goes into `app/build/security-policy.ts`, into `BringPlugin.kt` and into the
 privacy page.
 

@@ -1,4 +1,4 @@
-// The covers of one language, side by side. More of them come as the reader scrolls: all three thousand at once would stop a phone.
+// The covers of the free books, side by side. More of them come as the reader scrolls: all three thousand at once would stop a phone.
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { DrawnCover } from "../../../shell/look/index.ts";
 import { openFreeBook } from "../chosen-book.ts";
@@ -7,20 +7,47 @@ import type { FreeBook } from "../free-book.ts";
 /** Two windows of a tablet. */
 const STEP = 48;
 
-interface FreeCoversProps {
+/** The books of one language, below its name. */
+export interface CoverPart {
   readonly title: string;
   readonly books: readonly FreeBook[];
 }
 
-/** Draws them below the name of their language. Without a book it draws nothing. */
-export function FreeCovers({ title, books }: FreeCoversProps): ReactNode {
-  const { count, end } = useCountBySight(books);
-  if (books.length === 0) return null;
+/**
+ * Draws one part below the other. A part begins only when the one before it is there to its last book: below an endless list it would
+ * flee from whoever scrolls. `of` says what was looked for: for something else the covers begin anew.
+ */
+export function FreeCovers({
+  of,
+  parts,
+}: {
+  readonly of: string;
+  readonly parts: readonly CoverPart[];
+}): ReactNode {
+  const { count, end } = useCountBySight(of);
+  const all = parts.reduce((sum, { books }) => sum + books.length, 0);
+  const seen = parts.map((part, at) => {
+    const before = parts.slice(0, at).reduce((sum, { books }) => sum + books.length, 0);
+    return { ...part, books: part.books.slice(0, Math.max(0, count - before)) };
+  });
+  return (
+    <>
+      {seen
+        .filter(({ books }) => books.length > 0)
+        .map((part) => (
+          <Part key={part.title} {...part} />
+        ))}
+      {count < all && <div ref={end} className="catalogue-end" />}
+    </>
+  );
+}
+
+function Part({ title, books }: CoverPart): ReactNode {
   return (
     <section className="catalogue-part" aria-label={title}>
       <h2>{title}</h2>
       <ul className="catalogue-books">
-        {books.slice(0, count).map((book) => (
+        {books.map((book) => (
           <li key={book.id}>
             <button
               type="button"
@@ -35,7 +62,6 @@ export function FreeCovers({ title, books }: FreeCoversProps): ReactNode {
           </li>
         ))}
       </ul>
-      {count < books.length && <div ref={end} className="catalogue-end" />}
     </section>
   );
 }
@@ -50,15 +76,15 @@ export function CoverOf({ id, title, author, language }: FreeBook): ReactNode {
 }
 
 /** Counts further when the end of the covers comes near. For another list it begins anew. */
-function useCountBySight(books: readonly FreeBook[]) {
-  const [counted, setCounted] = useState({ books, count: STEP });
-  const count = counted.books === books ? counted.count : STEP;
+function useCountBySight(of: string) {
+  const [counted, setCounted] = useState({ of, count: STEP });
+  const count = counted.of === of ? counted.count : STEP;
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!end.current) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) setCounted({ books, count: count + STEP });
+        if (entry?.isIntersecting) setCounted({ of, count: count + STEP });
       },
       { rootMargin: "100%", scrollMargin: "100%" },
     );
@@ -66,6 +92,6 @@ function useCountBySight(books: readonly FreeBook[]) {
     return () => {
       observer.disconnect();
     };
-  }, [books, count]);
+  }, [of, count]);
   return { count, end };
 }

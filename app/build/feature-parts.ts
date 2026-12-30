@@ -22,7 +22,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "notes",
       files:
-        /^\/assets\/(notes|notes-([a-z]{2}|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(notes|notes-([a-z]{2}|screen|sheet)|note-sheet|follow-book|selection-bar|bookmark|bookmark-(button|ribbon)|colour-choice)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
   },
@@ -31,7 +31,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "lookup",
       files:
-        /^\/assets\/(lookup|lookup-[a-z]{2}|word-action|word-sheet|words-list)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(lookup|lookup-[a-z]{2}|word-action|word-sheet|words-list)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
   },
@@ -45,7 +45,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     of: ["feature.search"],
     part: {
       name: "search",
-      files: /^\/assets\/(search|open-searches|search-sheet)-[\w-]{8}\.(js|css)$/,
+      files: /^\/assets\/(search|open-searches|search-sheet)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
   },
@@ -55,7 +55,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "readaloud",
       files:
-        /^\/assets\/(web|android|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(web|android|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
   },
@@ -65,7 +65,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "backup",
       files:
-        /^\/assets\/(backup|backup-(file|sheet|[a-z]{2})|restore-sheet|carry|join-rules)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(backup|backup-(file|sheet|[a-z]{2})|restore-sheet|carry|join-rules)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
   },
@@ -120,7 +120,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "rewards",
       files:
-        /^\/assets\/(cabinet|cabinet-[a-z]{2}|emblems-[a-z]{2}|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{8}\.(js|css|svg)$/,
+        /^\/assets\/(cabinet|cabinet-[a-z]{2}|emblems-[a-z]{2}|rewards-screen|reward-sheet|emblems|progress-bar)-[\w-]{7}\.(js|css|svg)$/,
     },
   },
   // The lists of the free books and their two screens. Whoever has looked through them can do it again without a connection.
@@ -141,7 +141,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     of: ["feature.about"],
     part: {
       name: "about",
-      files: /^\/assets\/(about|about-screen|versions|install-sheet)-[\w-]{8}\.(js|css)$/,
+      files: /^\/assets\/(about|about-screen|versions|install-sheet)-[\w-]{7}\.(js|css)$/,
     },
   },
   // All that only a listener needs. It comes with the first recording.

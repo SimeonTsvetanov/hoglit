@@ -1,7 +1,7 @@
 // The one recording that is open in the whole app. It stands here and not in a screen, because the sound goes on when its
 // screen is closed, and because features, which may not know each other, all ask here.
 import { createSubscribers } from "@app/core/contracts";
-import type { PlayerState } from "./player.ts";
+import type { PlayerState } from "./player-contract.ts";
 import type { TimedChapter } from "./timeline.ts";
 
 /** What a recording does now, for whoever draws it. Never changed: a new one takes its place. */
@@ -14,6 +14,8 @@ export interface OpenSound {
   /** What it is called, where it comes from. */
   readonly about: {
     readonly bookId: string;
+    /** Whose chapters and seconds a place in it is counted in. */
+    readonly editionId: string;
     /** Missing when the record of the book cannot be read. */
     readonly title: string | undefined;
     /** The language of the title and the chapters. */

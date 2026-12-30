@@ -27,12 +27,14 @@ const BOOK: Book = {
 const KNOWN: KnownBooks = {
   books: new Map([["walden", BOOK]]),
   outlines: new Map([["walden", OUTLINE]]),
+  recordings: new Map(),
   fixed: new Set(),
 };
 const TEXTS = {
   name: "Hoglit notes",
   bookmark: "Bookmark",
   page: "Page {page}",
+  chapter: "Chapter {number}",
   noBook: "No longer here",
 };
 
@@ -74,6 +76,19 @@ describe("the file with the notes", () => {
     const note = madeUpNote({ what: "bookmark", quote: "", from: placeAt(11, 0), madeAt: DAY });
     const known = { ...KNOWN, outlines: new Map(), fixed: new Set([note.editionId]) };
     expect(writeFile({ ...toSave([note]), known })).toContain("Page 12 · January 2, 1970");
+  });
+
+  it.each([
+    [["Out", "Home"], "Home · 0:25"],
+    [["", ""], "Chapter 2 · 0:25"],
+    [[], "1:25"],
+  ])("says the time of a bookmark in a recording with the chapters %j", (titles, place) => {
+    const chapters = titles.map((title, number) => ({ title, startsAt: number * 60 }));
+    const from = { ...placeAt(titles.length > 0 ? 1 : 0, 0), secondsBefore: 85 };
+    const note = madeUpNote({ what: "bookmark", quote: "", from, madeAt: DAY });
+    const recordings = new Map([[note.editionId, { seconds: 200, chapters, parts: [] }]]);
+    const file = writeFile({ ...toSave([note]), known: { ...KNOWN, recordings } });
+    expect(file).toContain(`${place} · January 2, 1970`);
   });
 
   it("keeps the notes of a book that nobody knows any more", () => {

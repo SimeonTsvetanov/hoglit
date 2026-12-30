@@ -57,7 +57,9 @@
     "030-signed-in.json": "09d3244b95a1a04fcff95daa33db1aee444ed1f2ad10b9992c0cfdcd3413c90d",
     "030-signed-in.ts": "b688cc3b46641c65f961e13de54fbed743358a644d42c6ec1cdd0435c3391298",
     "031-ship.json": "13532c291393a04a7565c80d372a6f565c0d75e2de4b60bb90dfa8f0efe6caa4",
-    "031-ship.ts": "405a109c58928120d2f64131ce5f6b547ab4ae784c391dfeb40aba13326e5e09"
+    "031-ship.ts": "405a109c58928120d2f64131ce5f6b547ab4ae784c391dfeb40aba13326e5e09",
+    "032-recording-sound.json": "d440ece113a2b9fa1284434234efbebf4bf26b8dff8968cf8c6e1e3d6f14ad79",
+    "032-recording-sound.ts": "76ea5e559e15540717ce6a0484d526c9f904afe5ffe6f41fae29da3aa243bdad"
   },
   "waitForFirstBook": []
 }

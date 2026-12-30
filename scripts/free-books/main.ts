@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { setTimeout as pause } from "node:timers/promises";
-import type { FreeBookRow } from "@app/app/free-book";
+import { type FreeBookRow, LIST_LANGUAGES } from "@app/app/free-book";
 import { chooseRows, lastFreeDeath, type ToldBook } from "./choose.ts";
 import { readCatalogue } from "./gutenberg.ts";
 import { type Recording, readRecordings } from "./librivox.ts";
@@ -30,7 +30,7 @@ if (folder === undefined) {
 const last = lastFreeDeath(new Date().getUTCFullYear());
 
 const [texts, recordings] = await Promise.all([readTexts(), readSounds()]);
-for (const language of ["en", "bg"]) {
+for (const language of LIST_LANGUAGES) {
   writeList(`reading-${language}`, choose(texts, language, MOST.text));
   writeList(`listening-${language}`, choose(recordings, language, MOST.audio));
 }

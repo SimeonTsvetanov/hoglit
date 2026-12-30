@@ -1,6 +1,6 @@
 // The books that notes, words and the like belong to, for the lists that show them: what a book is called, and in which chapter a
 // place lies.
-import type { Locator, ModuleContext, Outline } from "@app/core/contracts";
+import type { Locator, ModuleContext, Outline, Recording } from "@app/core/contracts";
 import { BOOK, type Book, EDITION, hasFixedPages } from "@app/core/library";
 import { findEntryAt, hasChapters } from "@app/core/sessions";
 import { storagePort } from "@app/platform/storage";
@@ -11,6 +11,8 @@ export interface KnownBooks {
   readonly books: ReadonlyMap<string, Book>;
   /** By the id of the edition. */
   readonly outlines: ReadonlyMap<string, Outline | undefined>;
+  /** The recordings, by the id of the edition. */
+  readonly recordings: ReadonlyMap<string, Recording>;
   /** The ids of the editions in which each chapter is one page. */
   readonly fixed: ReadonlySet<string>;
 }
@@ -27,6 +29,9 @@ export function useKnownBooks({ bodyOf }: ModuleContext): KnownBooks | undefined
       setKnown({
         books: new Map(books.ok ? books.value.records.map((book) => [book.id, book]) : []),
         outlines: new Map(listed.map(({ id, outline }) => [id, outline])),
+        recordings: new Map(
+          listed.flatMap(({ id, recording }) => (recording ? [[id, recording]] : [])),
+        ),
         fixed: new Set(listed.filter(hasFixedPages).map(({ id }) => id)),
       });
     });
@@ -57,4 +62,30 @@ export function pageAt(
   { fixed }: KnownBooks,
 ): number | undefined {
   return fixed.has(editionId) ? chapter + 1 : undefined;
+}
+
+/** Where in a recording a place is, as its player shows it. */
+interface HeardPlace {
+  /** The title of the chapter, or "" when it has none. */
+  readonly title: string;
+  /** The number of the chapter, from 1. `undefined` when the recording is one piece. */
+  readonly number: number | undefined;
+  /** Seconds since the beginning of the chapter. */
+  readonly seconds: number;
+}
+
+/** Returns where a place is in a recording. `undefined` for a place in a text. */
+export function heardAt(
+  editionId: string,
+  { chapter, secondsBefore }: Locator,
+  { recordings }: KnownBooks,
+): HeardPlace | undefined {
+  if (secondsBefore === undefined) return undefined;
+  const chapters = recordings.get(editionId)?.chapters ?? [];
+  const { title, startsAt } = chapters[chapter] ?? { title: "", startsAt: 0 };
+  return {
+    title,
+    number: chapters.length > 1 ? chapter + 1 : undefined,
+    seconds: secondsBefore - (chapter === 0 ? 0 : startsAt),
+  };
 }

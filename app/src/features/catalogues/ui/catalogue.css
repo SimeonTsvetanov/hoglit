@@ -18,8 +18,10 @@
   .catalogue-topics {
     display: flex;
     gap: var(--space-2);
-    margin-inline: calc(-1 * var(--space-4));
-    padding: var(--space-1) var(--space-4);
+    margin-inline: calc(-1 * var(--screen-left)) calc(-1 * var(--screen-right));
+    /* Above and below there is room for the ring of the focus. */
+    padding: var(--space-2) var(--screen-right) var(--space-2) var(--screen-left);
+    scroll-padding-inline: var(--screen-left) var(--screen-right);
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;

@@ -17,6 +17,7 @@ export interface NotesToSave {
     readonly bookmark: string;
     /** "Page {page}". */
     readonly page: string;
+    readonly chapter: string;
     /** Stands for the title of a book that nobody knows any more. */
     readonly noBook: string;
   };
@@ -31,7 +32,8 @@ export function writeFile({ groups, known, language, texts }: NotesToSave): stri
       notes,
     })),
     {
-      describe: (note) => writePlace(note, { known, language, page: texts.page }),
+      describe: (note) =>
+        writePlace(note, { known, language, page: texts.page, chapter: texts.chapter }),
       bookmark: texts.bookmark,
     },
   );

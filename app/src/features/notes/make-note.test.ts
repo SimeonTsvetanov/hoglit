@@ -2,7 +2,14 @@
 import { describe, expect, it } from "vitest";
 import { madeUpNote, placeAt } from "@app/core/notes/kit";
 import { madeUpBook } from "@app/app/reading/kit";
-import { bookmarkOf, bookmarkOn, highlightOf, lastColour } from "./make-note.ts";
+import {
+  bookmarkBefore,
+  bookmarkInRecording,
+  bookmarkOf,
+  bookmarkOn,
+  highlightOf,
+  lastColour,
+} from "./make-note.ts";
 
 const PLACE = { ...placeAt(1, 40), around: { before: "It was ", after: " a dark night " } };
 const BOOK = madeUpBook({
@@ -65,5 +72,45 @@ describe("the colour that a new highlight gets", () => {
 
   it("is yellow when this version does not know the last one", () => {
     expect(lastColour([madeUpNote({ colour: "ultraviolet" })])).toBe("yellow");
+  });
+});
+
+describe("a bookmark in a recording", () => {
+  const ABOUT = {
+    bookId: "walden",
+    editionId: "walden-sound",
+    title: "Walden",
+    language: "en",
+    cover: undefined,
+    chapterCount: 2,
+  };
+  const CHAPTER = { title: "", number: 1, startsAt: 60, endsAt: 160 };
+  const made = bookmarkInRecording(ABOUT, { chapter: CHAPTER, position: 85.4 });
+  const kept = madeUpNote({ ...made, id: "n1" });
+
+  it("keeps the second and the chapter", () => {
+    expect(made).toMatchObject({
+      editionId: "walden-sound",
+      what: "bookmark",
+      quote: "",
+      from: { chapter: 1, secondsBefore: 85 },
+    });
+  });
+
+  it.each([
+    [84.9, undefined],
+    [85, "n1"],
+    [94.9, "n1"],
+    [95, undefined],
+  ])("at second %d the one that has just passed is %s", (position, id) => {
+    expect(bookmarkBefore(ABOUT, position, [kept])?.id).toBe(id);
+  });
+
+  it("is not that of another recording, and no place in a text", () => {
+    const others = [
+      madeUpNote({ ...kept, editionId: "other" }),
+      madeUpNote({ what: "bookmark", editionId: "walden-sound" }),
+    ];
+    expect(bookmarkBefore(ABOUT, 86, others)).toBeUndefined();
   });
 });

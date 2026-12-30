@@ -8,7 +8,7 @@ import { playerWords } from "./words.ts";
 export const featurePlayer = defineModule({
   id: "feature.player",
   wave: 2,
-  what: "Listening screen: chapters, speed, sleep timer; bookmarks later",
+  what: "Listening screen: chapters, speed, sleep timer, sound",
   needs: [
     "core.contracts",
     "core.library",
@@ -19,6 +19,7 @@ export const featurePlayer = defineModule({
     "shell.layers",
     "shell.look",
     "shell.motion",
+    "shell.reading",
     "shell.recorder",
     "shell.sound",
     "shell.words",
@@ -32,6 +33,7 @@ export const featurePlayer = defineModule({
     "full.player": () => import("./ui/player-screen.tsx").then((file) => file.PlayerScreen),
     "sheet.chapters": () => import("./ui/chapters-sheet.tsx").then((file) => file.ChaptersSheet),
     "sheet.speed": () => import("./ui/speed-sheet.tsx").then((file) => file.SpeedSheet),
+    "sheet.sound": () => import("./ui/sound-sheet.tsx").then((file) => file.SoundSheet),
     "sheet.sleep": () => import("./ui/sleep-sheet.tsx").then((file) => file.SleepSheet),
   },
   words: playerWords,

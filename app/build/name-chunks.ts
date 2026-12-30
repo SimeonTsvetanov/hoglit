@@ -59,6 +59,12 @@ export const FORMAT_PARTS: readonly FormatPart[] = FORMATS.flatMap(({ id, packag
   return [{ name, files: new RegExp(String.raw`^/assets/${name}-`), isOfFormat }];
 });
 
+/**
+ * So many letters tell two versions of a file apart. The first screen names some 100 later files, and chance does not compress: one
+ * letter less than usual takes 400 bytes off it. Seven are the fewest that Rolldown takes for so many files.
+ */
+const HASH_LETTERS = 7;
+
 /** What the build tells of a chunk before it has a name. */
 interface UnnamedChunk {
   readonly moduleIds: readonly string[];
@@ -74,8 +80,11 @@ export function nameChunk({ moduleIds, facadeModuleId }: UnnamedChunk): string {
   const forPorts = holds.every((id) => OF_PORTS.test(id)) ? "signing-in-" : forFormat;
   const forProfile = holds.every((id) => OF_PROFILE.test(id)) ? "profile-" : forPorts;
   const kind = holds.every(isOfListener) ? "recording-" : forProfile;
-  return `assets/${kind}[name]-[hash].js`;
+  return `assets/${kind}[name]-[hash:${String(HASH_LETTERS)}].js`;
 }
+
+/** Names a style file, a font or a picture, for `output.assetFileNames`. */
+export const ASSET_NAMES = `assets/[name]-[hash:${String(HASH_LETTERS)}][extname]`;
 
 /** Names a worker, for `worker.rolldownOptions.output.entryFileNames`. It brings its own copy of what it shares, so only its first file counts. */
 export function nameWorker({ facadeModuleId }: UnnamedChunk): string {
@@ -99,4 +108,4 @@ export function namesToFetchAhead(script: string, names: string[]): string[] {
 
 /** Fits the address of each file that only a listener needs. The style files are named after their screens. */
 export const RECORDING_FILES =
-  /^\/assets\/(recording-|(player-screen|chapters-sheet|choices|now-bar|recording-flights|headphones)-)/;
+  /^\/assets\/(recording-|(player-screen|chapters-sheet|sound-sheet|choices|now-bar|recording-flights|headphones)-)/;

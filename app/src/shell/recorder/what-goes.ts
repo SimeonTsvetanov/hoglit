@@ -15,6 +15,7 @@ import {
   PLAYBACK_SPEED,
   READER_SETTINGS_ID,
   READING_SETTINGS,
+  RECORDING_SOUND,
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { BOOK_NUMBER, FACT, OPEN_SESSION, type RecordedEvent, SESSION } from "@app/core/sessions";
@@ -83,9 +84,10 @@ function chooseTakenBooks({ list }: StorageView): readonly ErasedRecords[] {
   return [
     { kind: BOOK, ids: [...taken] },
     { kind: EDITION, ids: idsOf(editions).filter(withoutBook) },
-    // A place has the id of its edition, as the speed of a recording has.
+    // A place has the id of its edition, as the speed and the sound of a recording have.
     { kind: PLACE, ids: idsOf(places).filter(withoutBook) },
     { kind: PLAYBACK_SPEED, ids: idsOf(list(PLAYBACK_SPEED)).filter(withoutBook) },
+    { kind: RECORDING_SOUND, ids: idsOf(list(RECORDING_SOUND)).filter(withoutBook) },
     // That a book has such a record says that it was opened. What the reader chose for every book names none.
     {
       kind: READING_SETTINGS,

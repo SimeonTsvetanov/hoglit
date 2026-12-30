@@ -1,0 +1,10 @@
+{
+  "recordingSound": [
+    {
+      "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+      "version": 32,
+      "skipsSilence": true,
+      "louderBy": 6
+    }
+  ]
+}

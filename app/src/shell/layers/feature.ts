@@ -245,6 +245,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "reader.row"?: LoadComponent;
   /** The buttons of the voice. They stand below the page while the book is read aloud (`OpenBook.isReadAloud`). */
   readonly "reader.voice"?: LoadComponent;
+  /** A round button beside the X of the listening screen. */
+  readonly "player.button"?: LoadComponent;
   /** A small sign in the corner of the page, such as a ribbon. A tap goes through it. */
   readonly "reader.sign"?: LoadComponent;
 };

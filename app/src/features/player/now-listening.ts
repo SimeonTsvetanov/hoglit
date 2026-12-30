@@ -4,6 +4,7 @@ import type { ModuleContext, Result } from "@app/core/contracts";
 import { openSound } from "@app/engines/player";
 import { useSyncExternalStore } from "react";
 import { showBar } from "../../shell/layers/index.ts";
+import { leadInRecording } from "../../shell/reading/index.ts";
 import { Listening, type ListeningView } from "./listening.ts";
 import { openRecording } from "./open-recording.ts";
 
@@ -19,6 +20,14 @@ const current = (): Listening | undefined => {
   const open = openSound.current();
   return open instanceof Listening ? open : undefined;
 };
+
+/** A bookmark leads to its second at once when its recording is open. */
+leadInRecording((bookId, seconds) => {
+  const listening = current();
+  if (listening?.about.bookId !== bookId) return false;
+  listening.goTo(seconds);
+  return true;
+});
 
 /** Opens the recording of a book, unless it is open. What was open before is closed. */
 export async function startListening(

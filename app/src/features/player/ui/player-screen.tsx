@@ -8,6 +8,7 @@ import {
   layersWords,
   type PartProps,
   Screen,
+  SlotParts,
   useBookId,
   useFrame,
   useHasBar,
@@ -95,7 +96,8 @@ function PlayerFrame({ listening }: { readonly listening: Listening | undefined 
             {authors !== "" && <p className="player-authors">{authors}</p>}
           </div>
           {/* It stands at the upper right. Here, because Tab goes on from the heading. */}
-          <div className="player-close">
+          <div className="player-corner">
+            <SlotParts slot="player.button" />
             <CloseButton onClick={close} />
           </div>
           {listening && <Playing listening={listening} />}

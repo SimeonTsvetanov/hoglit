@@ -24,7 +24,7 @@ export function NotesSheet({ context }: PartProps): ReactNode {
     <Sheet title={say("inBook")} isTall isToRead={isEmpty && failure === undefined}>
       <div className="notes-screen">
         {failure && <FailureNote failure={failure} />}
-        {isEmpty && state === "read" && <EmptyNotes />}
+        {isEmpty && state === "read" && <EmptyNotes isHeard={known.recordings.has(bookId)} />}
         {!isEmpty && <NotesList context={context} bookId={bookId} notes={own} known={known} />}
         {own.length > 0 && (
           <SaveNotes context={context} groups={groupNotes(own, known)} known={known} />

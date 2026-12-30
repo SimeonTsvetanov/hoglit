@@ -26,8 +26,10 @@
       var(--player-left);
   }
 
-  .player-close {
+  .player-corner {
     position: absolute;
+    display: flex;
+    gap: var(--space-2);
     inset-block-start: calc(var(--space-3) + var(--page-safe-top));
     inset-inline-end: var(--player-right);
   }
@@ -118,10 +120,10 @@
     font-weight: 600;
   }
 
-  /* Two quiet ways to a sheet, each with its drawing. No plates: Play is the one button here. */
+  /* Four quiet ways to a sheet, two beside each other. No plates: Play is the one button here. */
   .player-more {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.5rem, 40%)), 1fr));
     gap: var(--space-1) var(--space-2);
   }
 

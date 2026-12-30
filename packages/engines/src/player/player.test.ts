@@ -2,6 +2,7 @@
 import type { Recording } from "@app/core/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openPlayer } from "./player.ts";
+import { AS_RECORDED } from "./recording-sound.ts";
 
 const RECORDING: Recording = {
   seconds: 100,
@@ -60,10 +61,21 @@ afterEach(() => {
 
 function open(own: Partial<Parameters<typeof openPlayer>[0]> = {}) {
   const sound = new MadeUpSound();
-  const source = { recording: RECORDING, file: new Blob(["x".repeat(40)]), startAt: 0, speed: 1 };
-  // because the player asks for nothing that this one has not
-  const player = openPlayer({ ...source, ...own }, sound as unknown as HTMLAudioElement);
-  return { sound, player };
+  const path = { measure: vi.fn(() => 0.1), lift: vi.fn(), open: vi.fn(), close: vi.fn() };
+  const lead = vi.fn(() => path);
+  const player = openPlayer(
+    {
+      recording: RECORDING,
+      file: new Blob(["x".repeat(40)]),
+      startAt: 0,
+      speed: 1,
+      sound: AS_RECORDED,
+      ...own,
+    },
+    // because the player asks for nothing that this one has not
+    { sound: sound as unknown as HTMLAudioElement, lead },
+  );
+  return { sound, player, path, lead };
 }
 
 describe("a player", () => {
@@ -130,5 +142,81 @@ describe("a player", () => {
     expect(sound.play).toHaveBeenCalledOnce();
     expect(addresses).toEqual([]);
     expect(sound.src).toBe("");
+  });
+});
+
+describe("the sound of a recording", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("goes through no graph as long as it is wanted as it was recorded", () => {
+    const { player, lead } = open();
+    player.play();
+    player.setSound(AS_RECORDED);
+    expect(lead).not.toHaveBeenCalled();
+  });
+
+  it("is made louder from the first play on, and stays in the one graph afterwards", () => {
+    const { player, path, lead } = open({ sound: { skipsSilence: false, louderBy: 6 } });
+    expect(lead).not.toHaveBeenCalled(); // a browser wants a tap first
+    player.play();
+    expect(path.lift).toHaveBeenLastCalledWith(6);
+    expect(path.open).toHaveBeenCalled();
+    player.setSound({ skipsSilence: false, louderBy: 99 });
+    expect(path.lift).toHaveBeenLastCalledWith(12);
+    player.setSound(AS_RECORDED);
+    expect(path.lift).toHaveBeenLastCalledWith(0);
+    expect(lead).toHaveBeenCalledOnce();
+    player.close();
+    expect(path.close).toHaveBeenCalledOnce();
+  });
+
+  it("hurries through a pause, and is back at its speed with the voice", () => {
+    const { sound, player, path } = open({
+      speed: 1.5,
+      sound: { skipsSilence: true, louderBy: 0 },
+    });
+    player.play();
+    vi.advanceTimersByTime(1_000);
+    expect(sound.playbackRate).toBe(1.5);
+    path.measure.mockReturnValue(0);
+    vi.advanceTimersByTime(400);
+    expect(sound.playbackRate).toBe(4);
+    expect(player.current().speed).toBe(1.5);
+    path.measure.mockReturnValue(0.1);
+    vi.advanceTimersByTime(20);
+    expect(sound.playbackRate).toBe(1.5);
+  });
+
+  it.each([
+    ["a sound that fades out", { volume: 0.5 }],
+    ["a sound that is on its way", { readyState: 2 }],
+    ["a jump", { seeking: true }],
+  ])("takes %s for no pause", (_, state) => {
+    const { sound, player, path } = open({ sound: { skipsSilence: true, louderBy: 0 } });
+    player.play();
+    path.measure.mockReturnValue(0);
+    Object.assign(sound, state);
+    vi.advanceTimersByTime(1_000);
+    expect(sound.playbackRate).toBe(1);
+  });
+
+  it("does not listen while it stands still, nor when the pauses may stay", () => {
+    const { sound, player, path } = open({ sound: { skipsSilence: true, louderBy: 0 } });
+    player.play();
+    path.measure.mockReturnValue(0);
+    vi.advanceTimersByTime(400);
+    player.pause();
+    expect(sound.playbackRate).toBe(1);
+    path.measure.mockClear();
+    vi.advanceTimersByTime(400);
+    player.setSound(AS_RECORDED);
+    player.play();
+    vi.advanceTimersByTime(400);
+    expect(path.measure).not.toHaveBeenCalled();
   });
 });

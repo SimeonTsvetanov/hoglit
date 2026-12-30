@@ -12,11 +12,13 @@ export const featureNotes = defineModule({
     "core.library",
     "core.locator",
     "core.notes",
+    "engine.player",
     "platform.files",
     "platform.storage",
     "shell.layers",
     "shell.look",
     "shell.reading",
+    "shell.sound",
     "shell.words",
   ],
   switchedOff: {
@@ -32,6 +34,8 @@ export const featureNotes = defineModule({
     "reader.opened": () => import("./follow-book.ts").then((file) => file.followBook),
     "reader.selection": () => import("./ui/selection-bar.tsx").then((file) => file.SelectionBar),
     "reader.button": () => import("./ui/bookmark-button.tsx").then((file) => file.BookmarkButton),
+    "player.button": () =>
+      import("./ui/bookmark-button.tsx").then((file) => file.ListeningBookmark),
     "reader.sign": () => import("./ui/bookmark-ribbon.tsx").then((file) => file.BookmarkRibbon),
   },
   menu: { place: "notes", label: "title", opens: "main.notes" },

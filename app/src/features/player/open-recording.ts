@@ -1,6 +1,6 @@
 // All that is needed to listen to a book, read from the storage. Its file is only opened: the browser reads what it plays.
 import type { Edition, ModuleContext, Recording, Result, Stored } from "@app/core/contracts";
-import { BOOK, type Book, EDITION, PLAYBACK_SPEED } from "@app/core/library";
+import { BOOK, type Book, EDITION, PLAYBACK_SPEED, RECORDING_SOUND } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import {
   type OpenedFile,
@@ -8,6 +8,8 @@ import {
   storagePort,
   storedFilesPort,
 } from "@app/platform/storage";
+import { AS_RECORDED, type RecordingSound } from "@app/engines/player";
+import { takeWantedPlace } from "../../shell/reading/index.ts";
 import { secondsToGoBack } from "./go-back-a-little.ts";
 
 /** A recording that can be heard. */
@@ -19,9 +21,10 @@ export interface OpenedRecording {
   /** As the player takes it. */
   readonly file: Blob | string;
   readonly cover: Blob | undefined;
-  /** Where it goes on: the kept place, a little earlier after a long pause. */
+  /** Where it goes on: where somebody wants to go, or the kept place, a little earlier after a long pause. */
   readonly startAt: number;
   readonly speed: number;
+  readonly sound: RecordingSound;
 }
 
 /** A place so near to the end is the end: the book begins anew. */
@@ -32,14 +35,16 @@ export async function openRecording(
   context: ModuleContext,
   bookId: string,
 ): Promise<Result<OpenedRecording>> {
+  const wanted = takeWantedPlace(bookId)?.secondsBefore;
   const storage = context.bodyOf(storagePort);
   const files = context.bodyOf(storedFilesPort);
-  const [edition, file, place, book, speed] = await Promise.all([
+  const [edition, file, place, book, speed, sound] = await Promise.all([
     storage.read(EDITION, bookId),
     files.open(bookId),
     storage.read(PLACE, bookId),
     storage.read(BOOK, bookId),
     storage.read(PLAYBACK_SPEED, bookId),
+    storage.read(RECORDING_SOUND, bookId),
   ]);
   if (!edition.ok) return edition;
   if (!file.ok) return file;
@@ -58,8 +63,10 @@ export async function openRecording(
       book: book.ok ? book.value : undefined,
       file: await soundOf(file.value, recording),
       cover: await openCover(files, cover),
-      startAt: placeToStart(recording, kept && [kept.locator.secondsBefore ?? 0, kept.movedAt]),
+      startAt:
+        wanted ?? placeToStart(recording, kept && [kept.locator.secondsBefore ?? 0, kept.movedAt]),
       speed: (speed.ok ? speed.value?.speed : undefined) ?? 1,
+      sound: (sound.ok ? sound.value : undefined) ?? AS_RECORDED,
     },
   };
 }

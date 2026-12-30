@@ -2,7 +2,7 @@
 
 ## What it is for
 Bookmarks, highlights in four colours, notes to them, all in one list, and the list as a file. It adds itself to the open book
-through `shell.reading` and the slots `reader.*`, so the reading screen knows nothing of it. Sending notes to other services by
+through `shell.reading` and the slots `reader.*`, and to the player through `player.button`, so neither screen knows of it. Sending notes to other services by
 itself is the work of `feature.noteexport`.
 
 ## Its door

@@ -8,7 +8,8 @@ import type { Listening } from "../listening.ts";
 import { useListeningView } from "../now-listening.ts";
 import { useChapterName } from "../use-chapter-name.ts";
 import { playerWords } from "../words.ts";
-import { writeClock, writeDuration } from "../write-time.ts";
+import { writeDuration } from "../write-time.ts";
+import { writeClock } from "../../../shell/sound/index.ts";
 import { ChapterLine } from "./chapter-line.tsx";
 import "./place-line.css";
 

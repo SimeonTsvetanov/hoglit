@@ -1,8 +1,8 @@
 // The lists that ship: every row is a book, and what a reader types finds it.
 import { expect, it } from "vitest";
 import { createFinder } from "./find-books.ts";
-import { TOPICS } from "./free-book.ts";
-import { LIST_LANGUAGES, loadList } from "./load-lists.ts";
+import { LIST_LANGUAGES, TOPICS } from "./free-book.ts";
+import { loadList } from "./load-lists.ts";
 
 const LISTS = (["text", "audio"] as const).flatMap((medium) =>
   LIST_LANGUAGES.map((language) => ({ medium, language })),

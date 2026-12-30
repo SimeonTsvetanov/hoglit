@@ -1,20 +1,21 @@
 # feature.player
 
 ## What it is for
-The listening screen: chapters, a line to drag, steps back and forward, speed and sleep timer, on the lock screen too. It keeps
+The listening screen: chapters, a line to drag, steps back and forward, speed, sleep timer, skipping of
+pauses and a louder voice, on the lock screen too. It keeps
 the place and tells `shell.recorder` what was heard. `engine.player` makes the sound. When the screen is closed the sound goes
 on, and `feature.nowbar` shows it. A recording that is opened waits for the button, and leaving the screen neither starts nor stops anything; one that was never heard is closed, and without that module every one is.
 
 ## Its door
 `app/src/features/player/index.ts`. `featurePlayer`: the manifest, with the screen `full.player`, which takes `bookId`, and the
-sheets of chapters, speed and sleep.
+sheets of chapters, speed, sleep and sound. Slot `player.button`: a round button beside the X, such as the ribbon of `feature.notes`.
 
 ## Hears and sends
 Hears `book.removed`: the sound of that book ends. Sends `position.changed`, `chapter.ended` (when its end was heard, not jumped
 over) and `book.finished`.
 
 ## Data it owns
-None. It writes `place` and `playbackSpeed`, whose kinds are in the core
+None. It writes `place`, `playbackSpeed` and `recordingSound`, whose kinds are in the core
 ([every field, and why](../../../../docs/adr/001-what-a-reader-keeps.md)).
 
 **The place** is kept every 10 seconds, at a pause, after a jump and when the page goes out of sight. After a break the recording

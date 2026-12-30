@@ -6,13 +6,14 @@ import {
   type Locator,
   type ModuleContext,
 } from "@app/core/contracts";
-import { PLAYBACK_SPEED } from "@app/core/library";
+import { PLAYBACK_SPEED, RECORDING_SOUND } from "@app/core/library";
 import {
   clampSecond,
   findChapter,
   openPlayer,
   type OpenSound,
   type Player,
+  type RecordingSound,
   type SoundState,
   type TimedChapter,
   timeChapters,
@@ -22,6 +23,7 @@ import { finishBook } from "../../shell/recorder/index.ts";
 import {
   countSleep,
   createPlaceKeeper,
+  placeInRecording,
   secondsToSleep,
   type SleepTimer,
   SoundRecorder,
@@ -29,7 +31,6 @@ import {
 } from "../../shell/sound/index.ts";
 import { secondsToGoBack } from "./go-back-a-little.ts";
 import type { OpenedRecording } from "./open-recording.ts";
-import { placeAt } from "./recording-place.ts";
 import { ShownOutside } from "./shown-outside.ts";
 
 /** While it plays, the place is kept so often: a killed app loses no more (docs/SPEC.md allows 15 seconds). */
@@ -71,18 +72,19 @@ export class Listening implements OpenSound {
   #isJumping = false;
 
   constructor(context: ModuleContext, opened: OpenedRecording) {
-    const { edition, recording, file, startAt, speed, book, cover } = opened;
+    const { edition, recording, file, startAt, speed, sound, book, cover } = opened;
     this.opened = opened;
     this.chapters = timeChapters(recording);
     this.about = {
       bookId: edition.bookId,
+      editionId: edition.id,
       title: book?.title,
       language: book?.language,
       cover,
       chapterCount: this.chapters.length,
     };
     this.#context = context;
-    this.#player = openPlayer({ recording, file, startAt, speed });
+    this.#player = openPlayer({ recording, file, startAt, speed, sound });
     this.#recorder = new SoundRecorder(context, { editionId: edition.id, mode: "listen" });
     this.#outside = new ShownOutside(context, opened, this);
     this.#keptAt = startAt;
@@ -118,7 +120,7 @@ export class Listening implements OpenSound {
     const back = secondsToGoBack(Date.now() - this.#silentSince);
     if (back > 0 && !isAtEnd) this.#jump(position - back);
     this.#lookedAt = performance.now();
-    this.#recorder.play(speed, placeAt(this.chapters, isAtEnd ? 0 : position));
+    this.#recorder.play(speed, this.#placeAt(isAtEnd ? 0 : position));
     this.#player.play();
     // Now, and not only in a while: the shelf moves a book to the front that is begun, best while nobody looks at it.
     this.#keep();
@@ -167,6 +169,16 @@ export class Listening implements OpenSound {
     this.#outside.tell(this.#view);
   }
 
+  /** Skips the pauses or makes the voice louder, in this recording from now on. */
+  setSound(sound: RecordingSound): void {
+    this.#player.setSound(sound);
+    void saveChoice(this.#context.bodyOf(storagePort), {
+      kind: RECORDING_SOUND,
+      id: this.opened.edition.id,
+      fields: () => this.#player.current().sound,
+    });
+  }
+
   setSleep(sleep: SleepTimer | undefined): void {
     this.#player.setVolume(1);
     this.#show({ sleep });
@@ -187,7 +199,11 @@ export class Listening implements OpenSound {
   }
 
   #place(): Locator {
-    return placeAt(this.chapters, this.#view.position);
+    return this.#placeAt(this.#view.position);
+  }
+
+  #placeAt(seconds: number): Locator {
+    return placeInRecording(findChapter(this.chapters, seconds), seconds);
   }
 
   #jump(seconds: number): void {

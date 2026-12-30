@@ -13,6 +13,7 @@ import {
   PLAYBACK_SPEED,
   READING_SETTINGS,
   READING_VOICE,
+  RECORDING_SOUND,
 } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { DICTIONARY, SAVED_WORD } from "@app/core/lookup";
@@ -138,6 +139,7 @@ export const CARRIED_KINDS: readonly CarriedKind[] = [
   chosen(CABIN_COLOURS),
   chosen(READING_SETTINGS),
   chosen(PLAYBACK_SPEED),
+  chosen(RECORDING_SOUND),
   chosen(READING_VOICE),
   chosen(OWN_PAGE_COLOURS),
   carryFonts,

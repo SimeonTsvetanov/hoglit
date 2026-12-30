@@ -11,7 +11,13 @@ import { keepFeaturesLater } from "./build/feature-parts.ts";
 import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
-import { FORMAT_PARTS, namesToFetchAhead, nameChunk, nameWorker } from "./build/name-chunks.ts";
+import {
+  FORMAT_PARTS,
+  namesToFetchAhead,
+  ASSET_NAMES,
+  nameChunk,
+  nameWorker,
+} from "./build/name-chunks.ts";
 import { READING_FONTS } from "./build/reading-fonts.ts";
 import { addSignedInPage } from "./build/signed-in-page.ts";
 import { addServiceWorker } from "./build/offline.ts";
@@ -84,7 +90,7 @@ const SETTINGS = {
 
 /** Every section but those that {@link SETTINGS} leaves out, so that a new one is here by itself. */
 const SETTINGS_FILES =
-  /^\/assets\/(settings|settings-screen|(?!folder|language|reading)[a-z]+(-[a-z]+)*-section)-[\w-]{8}\.(js|css)$/;
+  /^\/assets\/(settings|settings-screen|(?!folder|language|reading)[a-z]+(-[a-z]+)*-section)-[\w-]{7}\.(js|css)$/;
 
 /** The hedgehog with its name, as the first run shows it to a new reader. */
 const FIRST_MEETING = {
@@ -290,6 +296,7 @@ export default defineConfig({
       },
       output: {
         chunkFileNames: nameChunk,
+        assetFileNames: ASSET_NAMES,
         codeSplitting: {
           groups: [
             FIRST_SCREEN,
@@ -347,7 +354,7 @@ export default defineConfig({
     keepLater({
       name: "pages",
       files:
-        /^\/assets\/(open-pages|when-shown|find-place|renderers|roll-scroller|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section|picture|picture-screen|sentences|slider|write-locator)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(open-pages|when-shown|find-place|renderers|roll-scroller|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section|picture|picture-screen|sentences|slider|write-locator)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     }),
     // A book as one long roll, for whoever has chosen it. Without it the book stands in pages (by-flow.ts).
@@ -358,7 +365,7 @@ export default defineConfig({
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(import|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     }),
     // The sheet of a book and its question: nobody needs them before there is a book.

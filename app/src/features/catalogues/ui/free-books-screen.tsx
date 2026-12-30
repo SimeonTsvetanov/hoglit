@@ -11,8 +11,15 @@ import {
   useWords,
 } from "../../../shell/words/index.ts";
 import { createFinder, type Wish } from "../find-books.ts";
-import { type FreeBook, type Medium, TOPICS, type Topic } from "../free-book.ts";
-import { LIST_LANGUAGES, type ListLanguage, loadList } from "../load-lists.ts";
+import {
+  type FreeBook,
+  LIST_LANGUAGES,
+  type ListLanguage,
+  type Medium,
+  TOPICS,
+  type Topic,
+} from "../free-book.ts";
+import { loadList } from "../load-lists.ts";
 import { cataloguesWords, freeWords } from "../words.ts";
 import { FreeCovers } from "./free-covers.tsx";
 import "./catalogue.css";
@@ -53,10 +60,12 @@ function Catalogue(): ReactNode {
         {isThere && <HowMany count={count} typed={typed} />}
       </SearchField>
       <Topics chosen={topic} onChoose={setTopic} />
-      {found.map(({ language, books }) => (
-        <FreeCovers key={`${medium} ${language}`} title={say(`in.${language}`)} books={books} />
-      ))}
-      {isThere && <p className="catalogue-note">{say("rights")}</p>}
+      {isThere && (
+        <FreeCovers
+          of={`${wish.topic ?? ""} ${wish.typed}`}
+          parts={found.map(({ language, books }) => ({ title: say(`in.${language}`), books }))}
+        />
+      )}
     </div>
   );
 }

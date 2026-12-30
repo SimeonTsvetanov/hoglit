@@ -1,8 +1,7 @@
 // The rules of the player that only calculate: how far it goes back, and how times are written.
 import { describe, expect, it } from "vitest";
 import { secondsToGoBack } from "./go-back-a-little.ts";
-import { placeAt } from "./recording-place.ts";
-import { writeClock, writeDuration } from "./write-time.ts";
+import { writeDuration } from "./write-time.ts";
 
 const MINUTE_MS = 60_000;
 
@@ -17,15 +16,6 @@ it.each([
 });
 
 describe("a time", () => {
-  it.each([
-    [0, "0:00"],
-    [75.9, "1:15"],
-    [3675, "1:01:15"],
-    [-1, "0:00"],
-  ])("of %d seconds stands as %s", (seconds, text) => {
-    expect(writeClock(seconds)).toBe(text);
-  });
-
   it("is written in words as the language does", () => {
     const write = (seconds: number, language: string) =>
       writeDuration(seconds, { language, unitDisplay: "long" });
@@ -37,17 +27,5 @@ describe("a time", () => {
       "2 hours 5 minutes",
     ]);
     expect(write(7500, "bg")).toBe("2 часа 5 минути");
-  });
-});
-
-it("a place says the chapter, the second and how far the chapter is", () => {
-  const chapters = [
-    { title: "", number: 0, startsAt: 0, endsAt: 100 },
-    { title: "", number: 1, startsAt: 100, endsAt: 300 },
-  ];
-  expect(placeAt(chapters, 150.7)).toMatchObject({
-    chapter: 1,
-    secondsBefore: 150,
-    progress: expect.closeTo(0.2535) as number,
   });
 });

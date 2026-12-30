@@ -1,11 +1,11 @@
 // Loads the lists that come with the app (lists/, made by `pnpm lists:write`), each once.
-import { type FreeBook, type FreeBookRow, type Medium, readRows } from "./free-book.ts";
-
-/** The languages for which there is a list. */
-export const LIST_LANGUAGES = ["bg", "en"] as const;
-
-/** Names one of them. */
-export type ListLanguage = (typeof LIST_LANGUAGES)[number];
+import {
+  type FreeBook,
+  type FreeBookRow,
+  type ListLanguage,
+  type Medium,
+  readRows,
+} from "./free-book.ts";
 
 interface ListFile {
   readonly default: unknown;

@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Thirty-three kinds: thirty states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
+Thirty-four kinds: thirty-one states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -62,6 +62,7 @@ the storage step.
 | `signedIn` | state | `app`: there is one, and none while nobody is signed in | `platform.profile`, wave 6 | `platform.profile` when the reader signs in, and each time the device has caught up with the server; removed when the reader signs out |
 | `readingSettings` | state | `app` for the reader's own, or the id of a book for what that book remembers | `core.library`, W1-38 | `feature.reader` when something is chosen, and when a book is opened for the first time |
 | `playbackSpeed` | state | the id of the edition: each recording has its own | `core.library`, wave 2 | `feature.player` when a speed is chosen |
+| `recordingSound` | state | the id of the edition, as above | `core.library`, wave 3 | `feature.player` when the listener skips the silences or makes the voice louder |
 | `readingVoice` | state | the language, such as "bg": no voice speaks two | `core.library`, wave 3 | `feature.readaloud` when a voice or a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `core.library`, W1-44 | `feature.reader` when a pair is made; the one before it goes |
@@ -719,6 +720,22 @@ fields.
 }
 ```
 
+**`recordingSound`.** What is done to the sound of a recording. One without it sounds as it was recorded.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `skipsSilence` | yes or no | the pauses between the sentences go by faster (S-032) |
+| `louderBy` | whole number, decibels | a voice that was recorded too quietly is lifted by so much; 0 leaves it as it is (S-032) |
+
+```json recordingSound
+{
+  "id": "c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710",
+  "version": 1,
+  "skipsSilence": true,
+  "louderBy": 6
+}
+```
+
 **`readingVoice`.** Who reads a language aloud, and how fast. A language without one is read by the voice that the device puts
 first, at its own speed.
 
@@ -846,7 +863,7 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 | `book` | stays, `isOnShelf` becomes no | stays; of a book off the shelf it **goes** |
 | `edition` | stays without `cover` | as `book` |
 | `file`, and the bytes of the book and its cover | **go**: the space is free | stay |
-| `place`, `playbackSpeed`, and the book's `readingSettings` | stay: the same file finds its old place | as `book` |
+| `place`, `playbackSpeed`, `recordingSound`, and the book's `readingSettings` | stay: the same file finds its old place | as `book` |
 | `session` | stays | **goes** |
 | `fact` | stays, and `book.removed` is added | **goes**, but `companion.renamed` and `look.changed` stay |
 | `bookNumber` | stays | **goes**: only a book of which something was sent has one |
@@ -942,7 +959,7 @@ asks about every new kind. All of it comes in as one step of the database, after
 | `roomThing` | the place of the backup, unless something else stands there: then it waits in the chest |
 | `ownFont` | the files of both |
 | `firstRun` | done in one of the two is done, so whoever restores is not greeted as a new reader |
-| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
+| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `readingSettings`, `playbackSpeed`, `recordingSound`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
 
 **Left behind:** `openSession` and `arrival`, the unfinished work of one device, and `persistenceRequest` and `unshownBook`, which are about
 one browser, and `bookListChoice`, which holds for the profile in which it was given. `signedIn` stays too: it holds the key to the profile. No key of the reader ever goes along.

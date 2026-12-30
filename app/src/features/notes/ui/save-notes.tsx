@@ -26,6 +26,7 @@ export function SaveNotes({ context, groups, known }: SaveNotesProps): ReactNode
       name: say("save.name"),
       bookmark: say("bookmark"),
       page: say("page"),
+      chapter: say("chapter"),
       noBook: say("noBook"),
     };
     const saved = await saveNotes(context, { groups, known, language, texts });

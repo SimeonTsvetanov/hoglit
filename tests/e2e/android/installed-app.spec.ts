@@ -514,6 +514,17 @@ test("a recording plays on with the screen off, and the buttons outside of the a
   await expect(playerOf(page).getByRole("button", { name: "Play" })).toBeAttached();
   await run(device, "input keyevent KEYCODE_MEDIA_PLAY");
   await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeAttached();
+
+  // A louder voice goes through a sound graph, which no browser promises to keep alive.
+  await playerOf(page).getByRole("button", { name: "Sound" }).click();
+  const sound = page.locator('[data-screen="sheet.sound"]');
+  await sound.getByRole("button", { name: "Louder", exact: true }).click();
+  await takePicture(device, "19-sound");
+  await sound.getByRole("button", { name: "Close" }).click();
+  await run(device, "input keyevent KEYCODE_SLEEP");
+  const louderFrom = await place();
+  await expect.poll(place, { timeout: 60_000 }).toBeGreaterThan(louderFrom + 25);
+  await run(device, "input keyevent KEYCODE_WAKEUP");
   await device.close();
 });
 

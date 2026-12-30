@@ -1,5 +1,5 @@
 {
-  "public.sentence": "Plays your audiobooks, also while the screen is off, with chapters, your own speed and a sleep timer.",
+  "public.sentence": "Plays your audiobooks, also while the screen is off, with chapters, bookmarks, your own speed, a louder voice and a sleep timer.",
   "title": "Listening",
   "notOpened": "The audiobook did not open",
   "nothingOpen": "No audiobook is open now. Go back to the shelf and open one there.",
@@ -21,6 +21,17 @@
   "sleep.explained": "The sound fades and stops by itself. Your place is kept.",
   "sleep.chapterEnd": "At the end of the chapter",
   "sleep.bookEnd": "At the end of the recording",
+  "sound": "Sound",
+  "silence": "Pauses between the sentences",
+  "silence.keep": "As recorded",
+  "silence.skip": "Skip them",
+  "silence.explained": "A long pause goes by four times as fast. The words stay as they are.",
+  "louder": "The voice",
+  "louder.asRecorded": "As recorded",
+  "louder.louder": "Louder",
+  "louder.loudest": "Loudest",
+  "louder.explained": "For a quiet recording, or for the street. It holds for this book alone.",
+  "bookmarks": "Bookmarks",
   "error.SOUND_NOT_PLAYED.sentence": "This recording cannot be played now.",
   "error.SOUND_NOT_PLAYED.nextStep": "Press Play once more. If it stays silent, this device does not play such files: add the book as MP3 or M4B."
 }

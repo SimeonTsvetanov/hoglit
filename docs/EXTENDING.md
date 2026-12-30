@@ -1841,6 +1841,98 @@ pnpm test packages/engines/src/formats/audiofile
 Without step 2, pnpm test packages/engines/src/formats/audiofile says: aac
 ```
 
+### A catalogue
+
+**When.** Readers want free books in one more language. The lists come with the app, so a search asks nobody. A real one to
+read: [reading-bg.json](../app/src/features/catalogues/lists/reading-bg.json). The example is German, with one book of each kind.
+
+**Step 1.** Its name in both languages of the app, alone and above its covers.
+
+```diff
++++ app/src/features/catalogues/later-words/free-en.json
+   "in.en": "In English",
++  "in.de": "In German",
+```
+
+```diff
++++ app/src/features/catalogues/later-words/free-en.json
+   "language.en": "English",
++  "language.de": "German",
+```
+
+```diff
++++ app/src/features/catalogues/later-words/free-bg.json
+   "in.en": "На английски",
++  "in.de": "На немски",
+```
+
+```diff
++++ app/src/features/catalogues/later-words/free-bg.json
+   "language.en": "Английски",
++  "language.de": "Немски",
+```
+
+**Step 2.** The language itself. From here on the compiler asks for its lists.
+
+```diff
++++ app/src/features/catalogues/free-book.ts
+-export const LIST_LANGUAGES = ["bg", "en"] as const;
++export const LIST_LANGUAGES = ["bg", "en", "de"] as const;
+```
+
+**Step 3.** Its two lists: number or name in the library, title, author, kilobytes or minutes, and the topics as bits.
+
+```diff
++++ app/src/features/catalogues/lists/reading-de.json
++[
++  [2229, "Faust: Der Tragödie erster Teil", "Johann Wolfgang von Goethe", 330, 64]
++]
+```
+
+```diff
++++ app/src/features/catalogues/lists/listening-de.json
++[
++  ["faust1_1111_librivox", "Faust I", "Johann Wolfgang von Goethe", 240, 64]
++]
+```
+
+```diff
++++ app/src/features/catalogues/load-lists.ts
+     en: () => import("./lists/reading-en.json"),
++    de: () => import("./lists/reading-de.json"),
+```
+
+```diff
++++ app/src/features/catalogues/load-lists.ts
+     en: () => import("./lists/listening-en.json"),
++    de: () => import("./lists/listening-de.json"),
+```
+
+**Step 4.** How LibriVox calls the language. Project Gutenberg calls it `de`, as we do.
+
+```diff
++++ scripts/free-books/librivox.ts
+-const LANGUAGES: Readonly<Record<string, string>> = { English: "en", Bulgarian: "bg" };
++const LANGUAGES: Readonly<Record<string, string>> = { English: "en", Bulgarian: "bg", German: "de" };
+```
+
+**You write** nothing by hand into the lists after that: `pnpm lists:write <folder>` fetches what the libraries have and makes all of
+them anew. `scripts/free-books/choose.ts` keeps out every book whose author or translator has not been dead for 70 years.
+
+**Proof.**
+
+```sh
+pnpm typecheck
+pnpm test app/src/features/catalogues scripts/free-books
+```
+
+**Forgotten.** Without step 4 nothing turns red: the next lists have no German recordings.
+
+```text
+Without step 1, pnpm typecheck says: in.de
+Without step 3, pnpm typecheck says: Property 'de' is missing
+```
+
 ### A file for another reader
 
 **When.** Readers have a device or a program that opens none of the formats that a book can become. Everything before the
@@ -2202,7 +2294,6 @@ in the table is built, `pnpm test:recipes` is red until its recipe stands above.
 | Socket | Comes with | Wave |
 |---|---|---|
 | A hedgehog item or gift | `core.items` | 4 |
-| A catalogue | `feature.catalogues` | 5 |
 | A place to export to | `feature.noteexport` | 6 |
 | A place to sync with | `feature.sync` | 6 |
 | An AI service | `engine.ai` | 7 |

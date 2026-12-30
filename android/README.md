@@ -33,6 +33,8 @@ whether the browser may install apps. A newer file goes over the older one and t
 - `app/src/main/java/com/hoglit/app/sound/`: lets a book play on with the screen off, and shows it on the lock screen. The page
   plays the sound itself; [its half](../packages/platform/src/media/android.ts) says what plays and hears what is pressed.
 - `identity/` beside it: asks which Google account of the phone signs in; [its half](../packages/platform/src/identity/android.ts).
+- `net/BringPlugin.kt`: brings a free book, also from Project Gutenberg, which lets no page read its files. It asks three libraries and
+  nobody else; [its half](../packages/platform/src/net/android.ts).
 - `copy/` beside it: a second copy of all records in a small database of the app, because Android may empty the web view when the phone
   runs out of space. When the page finds its own database empty, it takes them back; [its half](../packages/platform/src/storage/phone-copy.ts).
 - `start/ReturnPlugin.kt`: starts the page anew when its process has ended, with the screens that were open, and so after Android has
@@ -56,7 +58,7 @@ whether the browser may install apps. A newer file goes over the older one and t
   `./gradlew :app:dependencies --write-locks` has written it anew; without an SDK, `ANDROID_HOME` may be an empty folder. When a library
   of Google changed, `pnpm android:notices` fetches the notices that it has to show, `licences/google-libraries.txt`.
 - `app/src/main/AndroidManifest.xml`: what Android has to know. The app may use the internet, for the profile
-  alone: the policy of its pages lets them talk to our own server only. The reader is asked for nothing.
+  and for a free book that the reader takes: the policy of its pages lets them talk to our own server and to archive.org only. The reader is asked for nothing.
 - `try-on-emulator.sh`: starts an emulator and runs `tests/e2e/android`.
 
 ## Not there yet

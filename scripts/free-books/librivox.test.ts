@@ -37,6 +37,6 @@ it("takes no year from words that are none", () => {
 });
 
 it("leaves out a language without a list, and what has no page at archive.org", () => {
-  const told = [recording({ language: "German" }), recording({ url_iarchive: "" })];
+  const told = [recording({ language: "Latin" }), recording({ url_iarchive: "" })];
   expect(readRecordings(told, new Map())).toEqual([]);
 });

@@ -1,59 +1,33 @@
 // Plays the parts of a recording one after the other as one timeline, on one `<audio>` of the browser. That element goes on
-// playing while the screen is off and the page is not in front, which a sound graph of our own (Web Audio) does not promise.
+// playing while the screen is off and the page is not in front. A sound graph (sound-path.ts) does not promise that, so its sound
+// goes through one only when the listener wants something that needs it.
+import { createPauseListener } from "./listen-for-pauses.ts";
+import { clampLouder, type RecordingSound } from "./recording-sound.ts";
+import { leadSound, type SoundPath } from "./sound-path.ts";
 import { clampSpeed } from "./speeds.ts";
-import {
-  createSubscribers,
-  type Failure,
-  type Recording,
-  type Subscribers,
-} from "@app/core/contracts";
+import { createSubscribers, type Recording, type Subscribers } from "@app/core/contracts";
+import type { Player, PlayerSource, PlayerState } from "./player-contract.ts";
 import { clampSecond, findPart, startOfPart } from "./timeline.ts";
 
-/** What the player does now. Never changed: a new one takes its place. */
-export interface PlayerState {
-  /** Whether it plays, or will as soon as the sound is there. */
-  readonly isPlaying: boolean;
-  /** Seconds of the whole recording before the place. */
-  readonly position: number;
-  readonly speed: number;
-  /** Whether the last second was heard. It is over until somebody goes back. */
-  readonly isAtEnd: boolean;
-  /** Why it stopped by itself. */
-  readonly failure: Failure | undefined;
+/** What plays, and what leads its sound through the tools of the browser. Tests give their own. */
+interface Instruments {
+  readonly sound: HTMLAudioElement;
+  readonly lead: (sound: HTMLAudioElement) => SoundPath;
 }
 
-/** One recording that can be heard. */
-export interface Player {
-  readonly current: () => PlayerState;
-  /** Calls back after each change; while it plays, a few times a second. */
-  readonly subscribe: (onChange: () => void) => () => void;
-  readonly play: () => void;
-  readonly pause: () => void;
-  /** Goes to a second of the recording, playing or not. */
-  readonly goTo: (seconds: number) => void;
-  readonly setSpeed: (speed: number) => void;
-  /** 0 to 1. For fading out: how loud the book is, the reader sets on the device. */
-  readonly setVolume: (volume: number) => void;
-  /** Stops and lets go of the file. Nothing works after it. */
-  readonly close: () => void;
-}
-
-/** What is played. */
-export interface PlayerSource {
-  readonly recording: Recording;
-  /** The original file, or the address of one that is a single sound. The browser reads from it what it plays. */
-  readonly file: Blob | string;
-  readonly startAt: number;
-  readonly speed: number;
-}
+/** How fast a pause goes by. Beyond 4 the browser is silent, and nothing would say that the voice is back. */
+const PAUSE_SPEED = 4;
 
 /**
  * Opens a recording at a second. It is silent until `play`, which a browser wants to come from a tap the first time.
  *
- * @param sound - The element that plays. Tests give their own.
+ * @param instruments - What plays. Tests give their own.
  */
-export function openPlayer(source: PlayerSource, sound: HTMLAudioElement = new Audio()): Player {
-  const player = new AudioPlayer(source, sound);
+export function openPlayer(
+  source: PlayerSource,
+  instruments: Instruments = { sound: new Audio(), lead: leadSound },
+): Player {
+  const player = new AudioPlayer(source, instruments);
   return {
     current: () => player.state,
     subscribe: player.subscribers.add,
@@ -69,8 +43,11 @@ export function openPlayer(source: PlayerSource, sound: HTMLAudioElement = new A
     setSpeed: (speed) => {
       player.setSpeed(speed);
     },
+    setSound: (sound) => {
+      player.setSound(sound);
+    },
     setVolume: (volume) => {
-      sound.volume = Math.min(Math.max(0, volume), 1);
+      instruments.sound.volume = Math.min(Math.max(0, volume), 1);
     },
     close: () => {
       player.close();
@@ -93,16 +70,31 @@ class AudioPlayer {
   readonly #file: Blob | string;
   readonly #sound: HTMLAudioElement;
   readonly #hearing = new AbortController();
+  readonly #lead: Instruments["lead"];
+  readonly #pauses = createPauseListener({
+    measure: () => this.#measure(),
+    onChange: (isInPause) => {
+      this.#isInPause = isInPause;
+      this.#giveSpeed();
+    },
+  });
   #loaded: LoadedPart | undefined;
+  #path: SoundPath | undefined;
+  #isInPause = false;
 
-  constructor({ recording, file, startAt, speed }: PlayerSource, sound: HTMLAudioElement) {
+  constructor(
+    { recording, file, startAt, speed, sound: wanted }: PlayerSource,
+    { sound, lead }: Instruments,
+  ) {
     this.#recording = recording;
     this.#file = file;
     this.#sound = sound;
+    this.#lead = lead;
     this.state = {
       isPlaying: false,
       position: clampSecond(recording, startAt),
       speed: clampSpeed(speed),
+      sound: clampSound(wanted),
       isAtEnd: false,
       failure: undefined,
     };
@@ -139,10 +131,17 @@ class AudioPlayer {
     this.#giveSpeed();
   }
 
+  setSound(sound: RecordingSound): void {
+    this.#change({ sound: clampSound(sound) });
+    this.#giveSound();
+  }
+
   close(): void {
     this.#hearing.abort();
     this.#sound.pause();
     this.state = { ...this.state, isPlaying: false };
+    this.#pauses.listen(false);
+    this.#path?.close();
     this.#sound.removeAttribute("src");
     this.#sound.load(); // so that the browser lets go of the file
     this.#unload();
@@ -150,6 +149,7 @@ class AudioPlayer {
 
   #change(own: Partial<PlayerState>): void {
     this.state = { ...this.state, ...own };
+    this.#pauses.listen(this.state.isPlaying && this.state.sound.skipsSilence);
     this.subscribers.callAll();
   }
 
@@ -189,6 +189,7 @@ class AudioPlayer {
       this.#giveSpeed(); // because a new source begins at the speed that is the element's own
     }
     this.#sound.currentTime = seconds;
+    this.#pauses.startAnew();
   }
 
   #unload(): void {
@@ -198,10 +199,28 @@ class AudioPlayer {
 
   #giveSpeed(): void {
     this.#sound.defaultPlaybackRate = this.state.speed;
-    this.#sound.playbackRate = this.state.speed;
+    this.#sound.playbackRate = this.#isInPause ? PAUSE_SPEED : this.state.speed;
+  }
+
+  /** Not before the first sound: a browser lets nothing through that was built without a tap. */
+  #giveSound(): void {
+    const { isPlaying, sound } = this.state;
+    if (isPlaying && (sound.skipsSilence || sound.louderBy > 0)) {
+      this.#path ??= this.#lead(this.#sound);
+    }
+    this.#path?.lift(sound.louderBy);
+    if (isPlaying) this.#path?.open();
+  }
+
+  /** A sound that fades out would end in silence, and one that is still on its way is none yet. */
+  #measure(): number | undefined {
+    const { volume, seeking, readyState } = this.#sound;
+    const isHeard = volume === 1 && !seeking && readyState > 2;
+    return isHeard ? this.#path?.measure() : undefined;
   }
 
   #start(): void {
+    this.#giveSound();
     this.#sound.play().catch((cause: unknown) => {
       // An `AbortError` is only the answer to a pause or a new source, and a failure of the file comes as `error` too. What is
       // left is a browser that wants a tap first: then it waits, and Play is there to be pressed.
@@ -238,3 +257,8 @@ class AudioPlayer {
     this.#change({ isPlaying: false, failure: { code: "SOUND_NOT_PLAYED", cause } });
   }
 }
+
+const clampSound = ({ skipsSilence, louderBy }: RecordingSound): RecordingSound => ({
+  skipsSilence,
+  louderBy: clampLouder(louderBy),
+});

@@ -57,6 +57,7 @@ function OneBook({ context, book }: OneBookProps): ReactNode {
           <Facts {...book} />
           {way.failure && <FailureNote failure={way.failure} />}
           <TakeIt context={context} book={book} onTake={() => void take()} />
+          <Rights />
         </div>
       ) : (
         <BookComing
@@ -80,13 +81,19 @@ function Facts({ author, language, medium, much }: FreeBook): ReactNode {
       {author !== "" && <p className="catalogue-author">{author}</p>}
       <p className="catalogue-note">
         {fillText(say(`facts.${medium}`), {
-          language: say(language === "bg" ? "language.bg" : "language.en"),
+          language: say(`language.${language}`),
           size: writeBytes(bytes, appLanguage),
           ...(medium === "audio" && { time: writeMinutes(much, appLanguage) }),
         })}
       </p>
     </div>
   );
+}
+
+/** Here and not below the covers: more of them come, so that nobody gets to the end. */
+function Rights(): ReactNode {
+  const say = useWords(freeWords);
+  return <p className="catalogue-note">{say("rights")}</p>;
 }
 
 interface TakeItProps extends OneBookProps {

@@ -177,3 +177,56 @@ test("an audiobook out of a ZIP is removed like any other book, also while it pl
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Now playing" })).toHaveCount(0);
 });
+
+test("a bookmark keeps the second, and the list leads back to it", async ({ page }) => {
+  const player = await openRecording(page);
+  await player.getByRole("button", { name: "Forward 30 seconds" }).click();
+  await player.getByRole("button", { name: "Add a bookmark" }).click();
+  await expect(player.getByRole("button", { name: "Remove the bookmark" })).toBeVisible();
+
+  await player.getByRole("button", { name: "Next chapter" }).click();
+  await expect(player.getByRole("button", { name: "Add a bookmark" })).toBeVisible();
+  await player.getByRole("button", { name: "Bookmarks" }).click();
+  const list = page.locator('[data-screen="sheet.notes"]');
+  await list.getByRole("button", { name: /Out · 0:30/ }).click();
+  await expect(list).toBeHidden();
+  await expect(player).toContainText("Chapter 1 of 3");
+  expect(await placeOf(page)).toBe(30);
+
+  // From the page of all notes it opens the recording first.
+  await player.getByRole("button", { name: "Close" }).click();
+  await page.goto("/app/#main.notes");
+  await page
+    .locator('[data-screen="main.notes"]')
+    .getByRole("button", { name: /Out · 0:30/ })
+    .click();
+  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect.poll(() => placeOf(page)).toBe(30);
+});
+
+test("the sound that somebody has chosen holds for this recording, and it goes on playing", async ({
+  page,
+}) => {
+  const player = await openRecording(page);
+  const sound = page.locator('[data-screen="sheet.sound"]');
+  await player.getByRole("button", { name: "Sound" }).click();
+  await sound.getByRole("button", { name: "Skip them" }).click();
+  await sound.getByRole("button", { name: "Louder", exact: true }).click();
+  await sound.getByRole("button", { name: "Close" }).click();
+  await player.getByRole("button", { name: "Play" }).click();
+  await expect.poll(() => placeOf(page)).toBeGreaterThan(1);
+  await player.getByRole("button", { name: "Pause" }).click();
+
+  await player.getByRole("button", { name: "Close" }).click();
+  await page.goto("/app/#main.shelf");
+  await shelfOf(page).getByRole("button", { name: "The Sea, Ada" }).click();
+  await player.getByRole("button", { name: "Sound" }).click();
+  await expect(sound.getByRole("button", { name: "Skip them" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(sound.getByRole("button", { name: "Louder", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

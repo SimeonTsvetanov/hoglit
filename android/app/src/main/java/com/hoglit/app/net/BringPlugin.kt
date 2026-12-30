@@ -77,7 +77,8 @@ class BringPlugin : Plugin() {
     }
 
     private fun write(call: PluginCall, connection: HttpURLConnection): JSObject {
-        val most = call.getLong("maxSize") ?: 0L
+        // `getLong` of the call knows only what is too long for an Int, and says nothing about any smaller number.
+        val most = call.data.optLong("maxSize")
         val whole = connection.contentLengthLong
         if (whole > most) return JSObject().put("failure", TOO_LARGE)
         folder.mkdirs()

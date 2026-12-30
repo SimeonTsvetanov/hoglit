@@ -22,7 +22,7 @@
   "count.other": "{count} books",
   "none": "Nothing for “{typed}”. Try the name of the author.",
   "none.topic": "There is no such book here. Choose another topic.",
-  "rights": "Their authors died more than 70 years ago. So in the European Union and in the United States these books are free for everybody. Elsewhere the rules may differ.",
+  "rights": "It is free for everybody in the European Union and in the United States, because whoever wrote it died more than 70 years ago. Elsewhere the rules may differ.",
   "gone": "No book was chosen",
   "gone.text": "Choose one of the free books.",
   "facts.text": "{language} · {size}",

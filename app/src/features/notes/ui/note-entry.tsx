@@ -58,7 +58,7 @@ export function NoteEntry({ note, known, lang, canGo }: NoteEntryProps): ReactNo
         )}
         {note.text !== undefined && <span className="notes-entry-text">{note.text}</span>}
         <span className="notes-entry-place">
-          {writePlace(note, { known, language, page: say("page") })}
+          {writePlace(note, { known, language, page: say("page"), chapter: say("chapter") })}
         </span>
       </span>
     </Entry>

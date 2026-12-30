@@ -304,6 +304,15 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `voiceId` | may be missing | `{"type":"string","minLength":1}` |
 | `speed` | always | `{"type":"number","exclusiveMinimum":0}` |
 
+## `recordingSound`
+
+`RECORDING_SOUND` of `core.library`, version 32 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `skipsSilence` | always | `{"type":"boolean"}` |
+| `louderBy` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `reward`
 
 `REWARD` of `core.rewards`, version 22 · a record: only the latest state is kept
