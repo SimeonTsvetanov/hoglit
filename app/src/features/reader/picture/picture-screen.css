@@ -1,0 +1,38 @@
+/* A picture of the book over the whole window (picture-screen.tsx). The shade below it is that of every alert. */
+@layer components {
+  .reader-picture {
+    position: relative;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  /* Only for a screen reader. */
+  .reader-picture-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Seen whole, the picture keeps out of the padding, so that the X never covers it. Above and below there is the same room, or it
+     would not stand in the middle. */
+  .reader-picture-box {
+    --reader-picture-ends: calc(
+      var(--space-6) + var(--space-5) + max(var(--page-safe-top), var(--safe-bottom))
+    );
+    position: absolute;
+    inset: 0;
+    padding: var(--reader-picture-ends)
+      calc(var(--space-3) + max(var(--page-safe-left), var(--page-safe-right)));
+  }
+
+  /* Also over the hedgehog with its monocle. */
+  .reader-picture-close {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(var(--space-3) + var(--page-safe-top));
+    inset-inline-end: calc(var(--space-3) + var(--page-safe-right));
+  }
+}

@@ -10,9 +10,12 @@ import {
 } from "react";
 import type { Spread } from "../../shell/layers/index.ts";
 import { pageColourFor } from "../../shell/look/index.ts";
+import { useWords } from "../../shell/words/index.ts";
+import { lookAtPicture } from "./picture/looked-at.ts";
 import { type DressedReading, type Paint, readInDress } from "./read-in-dress.ts";
 import type { ReadingView } from "./reading.ts";
 import { tellOpenBook } from "./tell-open-book.ts";
+import { readerWords } from "./words.ts";
 
 /** What the component draws, and the element that it gives to the pages. */
 interface ReadingInUse extends Paint {
@@ -39,6 +42,24 @@ const usualPaint = (): Paint => ({
   isRoll: false,
 });
 
+/** Returns what other modules may do with an open book. The reading is asked for only then: it begins after them. */
+const waysOf = (reading: () => DressedReading): Parameters<typeof tellOpenBook>[2] => ({
+  turn: (way) => reading().turn(way),
+  jump: (to, begin) => reading().jump(to, begin),
+  findLink: (name) => reading().findLink(name),
+  readAloud: (isReadAloud) => {
+    reading().readAloud(isReadAloud);
+  },
+  mark: (marks) => {
+    reading().mark(marks);
+  },
+  seenMarks: () => reading().seenMarks(),
+  readText: (chapter) => reading().readText(chapter),
+  deselect: () => {
+    reading().deselect();
+  },
+});
+
 /**
  * Opens a book when the component is drawn and closes it with the component. For another try, draw it under another key.
  * Which page is open, `useOpenBook` tells.
@@ -51,28 +72,19 @@ export function useReading(
   const current = useRef<DressedReading>(undefined);
   const [view, setView] = useState<ReadingView>({ state: "opening" });
   const [paint, setPaint] = useState(usualPaint);
+  const say = useWords(readerWords);
+  const sayGlass = useEffectEvent(() => say("picture.look"));
   const tellTouch = useEffectEvent(onTouch);
   const standOnSpread = useEffectEvent((reading: DressedReading) => {
     reading.stand(spread);
   });
   useEffect(() => {
     if (box.current === null) return;
-    const teller = tellOpenBook(context, bookId, {
-      turn: (way) => reading.turn(way),
-      jump: (to, begin) => reading.jump(to, begin),
-      findLink: (name) => reading.findLink(name),
-      readAloud: (isReadAloud) => {
-        reading.readAloud(isReadAloud);
-      },
-      mark: (marks) => {
-        reading.mark(marks);
-      },
-      seenMarks: () => reading.seenMarks(),
-      readText: (chapter) => reading.readText(chapter),
-      deselect: () => {
-        reading.deselect();
-      },
-    });
+    const teller = tellOpenBook(
+      context,
+      bookId,
+      waysOf(() => reading),
+    );
     const reading = readInDress(context, bookId, box.current, {
       onView: setView,
       onPaint: setPaint,
@@ -80,6 +92,12 @@ export function useReading(
       onSelect: teller.onSelect,
       onMark: teller.onMark,
       onLink: teller.onLink,
+      glass: {
+        label: () => sayGlass(),
+        onOpen: (picture) => {
+          lookAtPicture(bookId, picture);
+        },
+      },
       onTouch: (where) => {
         tellTouch(where);
       },

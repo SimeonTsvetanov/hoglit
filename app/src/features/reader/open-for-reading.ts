@@ -45,6 +45,7 @@ type OpeningOptions = Pick<
   | "onSelect"
   | "onMark"
   | "onLink"
+  | "glass"
   | "slideMs"
 >;
 

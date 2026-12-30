@@ -64,8 +64,10 @@ export type {
   PageRenderer,
   PagesOptions,
   PagesShown,
+  PictureGlass,
   PlaceStart,
   TappedLink,
+  TappedPicture,
   TurnWay,
 } from "./page-renderer.ts";
 export { MENU_PLACES, SETTINGS_PLACES } from "./places.ts";

@@ -1,11 +1,11 @@
 // A piece of a roll whose text stands there: its frame, dressed and as high as the text, with its pictures and marks.
-import type { Publication } from "@app/core/contracts";
+import type { PictureGlass, Publication } from "@app/core/contracts";
 import { createBoxFitter } from "../fit-boxes.ts";
 import { createPieceMarks, type PieceMarks } from "../marks-in-piece.ts";
 import type { PieceInBook } from "../near-chapters.ts";
-import { createNearPictures, type NearPictures } from "../near-pictures.ts";
 import { letFontIn } from "../page-fonts.ts";
 import { replaceInks } from "../page-inks.ts";
+import { createPagePictures, type PagePictures } from "../page-pictures.ts";
 import { styleOfPages } from "../page-styles.ts";
 import { chooseTabStop } from "../pass-on-input.ts";
 import type { ReadyPiece } from "../prepare-chapter.ts";
@@ -38,6 +38,7 @@ interface StandingParts {
   readonly at: PieceInBook;
   readonly frame: LockedFrame;
   readonly publication: Publication;
+  readonly glass: PictureGlass | undefined;
   readonly room: RollRoom;
   /** Something in it has another size, such as a picture that has arrived. */
   readonly onGrown: () => void;
@@ -51,6 +52,7 @@ export function standPiece({
   at,
   frame,
   publication,
+  glass,
   room,
   onGrown,
 }: StandingParts): StandingPiece {
@@ -60,14 +62,14 @@ export function standPiece({
   const layout = followHeight(frame);
   let worn = room;
   let window = { from: 0, height: room.height };
-  let pictures: NearPictures | undefined;
+  let pictures: PagePictures | undefined;
 
   const fill = (): void => {
     const elements = text.fill(page, worn.dress.usesPublisherStyle);
     pictures?.release();
-    pictures = createNearPictures(publication, elements, {
-      page: () => 0,
-      pageOf: (one) => windowOf(one, window),
+    pictures = createPagePictures({
+      ...{ publication, elements, glass, dress: () => worn.dress, isRoll: true },
+      pages: { page: () => 0, pageOf: (one) => windowOf(one, window) },
     });
     chooseTabStop(page);
     marks.enter(at, page);
@@ -82,11 +84,16 @@ export function standPiece({
     lieFlat(page, next, at);
     replaceInks(page, text.inks, next.dress);
     layout.begin();
+    pictures?.lay();
   };
   wear(room);
   const watcher = watchGrowth(page, onGrown);
   return {
-    ...{ at, text, marks, wear, layAgain: layout.layAgain },
+    ...{ at, text, marks, wear },
+    layAgain: () => {
+      layout.layAgain();
+      pictures?.lay();
+    },
     boxOf: (offset) => boxesIn(page.body)(offset),
     firstBelow: (line) => findFirstBelow(text.text, boxesIn(page.body), line),
     bringFont: ({ dress }) => letFontIn(page, dress.font),

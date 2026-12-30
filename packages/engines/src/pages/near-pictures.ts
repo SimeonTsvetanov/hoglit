@@ -16,6 +16,8 @@ export interface PicturePages {
 export interface NearPictures {
   /** Draws what is near the page that is shown now. To be called again after each turn. */
   readonly draw: () => void;
+  /** Returns the elements whose picture is there. */
+  readonly drawn: () => readonly Element[];
   /** Gives their memory back. */
   readonly release: () => void;
 }
@@ -24,15 +26,18 @@ export interface NearPictures {
  * Keeps room for pictures, before the text around them is laid out.
  *
  * @param elements - The elements with a picture, in the order of the text.
+ * @param onDrawn - Called when another picture is there, with the room that it takes.
  */
 export function createNearPictures(
   publication: Pick<Publication, "loadPicture">,
   elements: readonly Element[],
   pages: PicturePages,
+  onDrawn: () => void = () => undefined,
 ): NearPictures {
   const addresses = createPictureAddresses(publication);
   const placeholders = createPlaceholders();
   const waiting = new Set(elements);
+  const drawn = new Set<Element>();
   const hasKnownSize = new Set(elements.filter((element) => keepRoom(element, placeholders)));
 
   /**
@@ -52,8 +57,24 @@ export function createNearPictures(
     waiting.delete(element);
     const placeholder = element.getAttribute("src");
     await addresses.draw(element);
-    // It could not be read. Without any address its `alt` text stands there.
-    if (element.getAttribute("src") === placeholder) element.removeAttribute("src");
+    if (element.localName !== "img") {
+      drawn.add(element);
+      onDrawn();
+    } else if (element.getAttribute("src") === placeholder) {
+      element.removeAttribute("src"); // It could not be read. Without any address its `alt` text stands there.
+    } else {
+      void tellDrawn(element as HTMLImageElement); // because of its name
+    }
+  };
+  /** Not waited for: the next picture is read meanwhile. No event tells it in Safari, whose locked frame is deaf. */
+  const tellDrawn = async (picture: HTMLImageElement): Promise<void> => {
+    try {
+      await picture.decode();
+    } catch {
+      return; // the browser cannot draw it, or the piece is gone
+    }
+    drawn.add(picture);
+    onDrawn();
   };
 
   /** What is drawn next, one after another. A turn puts another list in its place. */
@@ -73,7 +94,7 @@ export function createNearPictures(
     addresses.release();
     placeholders.release();
   };
-  return { draw, release };
+  return { draw, drawn: () => [...drawn], release };
 }
 
 /** Pictures of any size on which nothing is to be seen. */

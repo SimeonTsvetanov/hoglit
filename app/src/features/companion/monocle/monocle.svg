@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Drawn round the eye of the head for which all clothes are made, at 250 212. The ring folds at 288 250. -->
+  <g id="hand" stroke-linecap="round" fill="none">
+    <path d="M290 252Q262 352 196 330" stroke="#5e2c1c" stroke-width="7" />
+    <path d="M290 252Q262 352 196 330" stroke="#ffc93d" stroke-width="4" stroke-dasharray="1 7" />
+    <path d="M288 250 330 300" stroke="#5e2c1c" stroke-width="20" />
+    <path d="M288 250 329 299" stroke="#ffc93d" stroke-width="11" />
+    <circle cx="330" cy="302" r="25" fill="#7a4328" />
+    <circle cx="328" cy="299" r="21" fill="#f2c79c" />
+  </g>
+  <g id="ring" stroke-linecap="round" fill="none">
+    <circle cx="250" cy="212" r="52" stroke="#5e2c1c" stroke-width="17" />
+    <circle cx="250" cy="212" r="52" stroke="#ffc93d" stroke-width="9" />
+    <path d="M206 184A52 52 0 0 1 238 161" stroke="#fff3c4" stroke-width="4" />
+    <circle cx="288" cy="250" r="10" fill="#ffc93d" stroke="#5e2c1c" stroke-width="4" />
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 // The veil: a transparent element of our page over the pages of a book, for a browser that calls no listener of ours in a locked
 // frame, as Safari does (WebKit bug 218086). What touches it is heard by our page. A repaired browser gets none.
 import { type ToFrame, wayIntoFrame } from "./frame-point.ts";
+import { GLASS } from "./picture-glasses.ts";
 
 /**
  * The veil over the pages of one book. It cannot be seen, takes no focus and is hidden from a screen reader, so that the text
@@ -11,6 +12,8 @@ export interface Veil {
   readonly element: HTMLElement;
   /** Returns what of the book can be seen at a point of the window, or nothing beside the text. */
   readonly findUnder: (x: number, y: number) => Element | null;
+  /** Returns the glass of a picture (picture-glasses.ts) at a point of the window. It lies below the veil, too. */
+  readonly findGlass: (x: number, y: number) => HTMLElement | undefined;
   /** Returns a point of the window as the frame counts it, or nothing beside the text. */
   readonly toFrame: ToFrame;
 }
@@ -44,6 +47,10 @@ export function layVeil(frame: Document): Veil {
   return {
     element,
     toFrame,
+    findGlass: (x, y) =>
+      root
+        .elementsFromPoint(x, y)
+        .find((one): one is HTMLElement => one instanceof HTMLElement && one.matches(GLASS)),
     findUnder: (x, y) => {
       const point = toFrame(x, y);
       return point === undefined ? null : frame.elementFromPoint(point.x, point.y);

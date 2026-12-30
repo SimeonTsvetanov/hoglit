@@ -1,10 +1,32 @@
-// The versions from 0.26 to 0.44, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.26 to 0.46, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { OLDER_VERSIONS } from "./older-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const EARLIER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.46",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "The first screen of the app lets you sign in with Google at once, or go on without a profile.",
+      ],
+      bg: ["Още на първия екран можеш да влезеш с Google или да продължиш без профил."],
+    },
+  },
+  {
+    number: "0.45",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "Your books stay on the device where they are. The profile carries your hedgehog and your reading, and no longer a list of books that the other device could not open.",
+      ],
+      bg: [
+        "Книгите ти остават на устройството, на което са. Профилът носи таралежа и четенето ти, а вече не и списък с книги, които другото устройство не може да отвори.",
+      ],
+    },
+  },
   {
     number: "0.44",
     day: "2026-12-27",

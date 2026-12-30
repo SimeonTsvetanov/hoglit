@@ -7,6 +7,7 @@
 @import "./shell/look/look.css";
 @import "./shell/layers/layers.css";
 @import "./shell/layers/step.css";
+@import "./shell/layers/monocle.css";
 @import "./shell/motion/counted-up.css";
 @import "./shell/motion/start-scene.css";
 @import "./shell/sound/choices.css";

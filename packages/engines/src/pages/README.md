@@ -5,7 +5,7 @@ Shows an opened book of any format in columns, page by page, or as one roll that
 **Margins and two columns:** `page-margins.ts`. **Movement:** `page-slide.ts`, after the turn; `follow-finger.ts`, a swipe. **Which font a text
 has:** `fit-families.ts`, the whole rule. **The language of a page:** `prepare-chapter.ts`; also the browser's own hyphens go by it. **Colours of a book:** `page-inks.ts`; a ground always goes, an ink under 4.5:1 on this paper becomes ours. **The way of a chapter:** `moves.ts` leads from piece to piece; `book-places.ts` finds the piece and the letter of a `Locator`;
 `near-chapters.ts` has the chapter, `prepare-chapter.ts` cleans it, cuts it into **pieces** and fits its styles; `page-turner.ts` shows a piece,
-`near-pictures.ts` draws what is near. **The place** is a letter, moved only by a turn or a jump: the beginning of the sentence in which the page
+`near-pictures.ts` draws what is near, `picture-glasses.ts` lays a small glass on each picture that can be looked at closely (`glass` of `PagesOptions`). **The place** is a letter, moved only by a turn or a jump: the beginning of the sentence in which the page
 begins, or the first letter of the page when that sentence began over 700 characters before or fills the page before. `choose-place.ts` chooses it,
 `kept-place.ts` keeps it, `page-break.ts` sets the break before it.
 **Three walls** ([ADR 002](../../../../docs/adr/002-how-a-page-of-a-book-is-shown.md)):

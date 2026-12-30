@@ -1,0 +1,27 @@
+/* What is seen through the monocle (ui/monocle.tsx). */
+@layer components {
+  .monocle-seen {
+    position: absolute;
+    inset: 0;
+
+    &[data-stage="waiting"] {
+      visibility: hidden;
+    }
+    /* As round as a glass that just holds the whole window. A percent of a circle is one of the diagonal, divided by the root of 2. */
+    &[data-stage="through"] {
+      z-index: 1;
+      clip-path: circle(70.72%);
+      pointer-events: none;
+    }
+    &[data-stage="appearing"] {
+      animation: monocle-appear var(--look-time-short) ease-out both;
+    }
+  }
+}
+
+@keyframes monocle-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

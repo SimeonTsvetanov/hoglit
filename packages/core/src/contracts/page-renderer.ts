@@ -2,7 +2,7 @@
 import type { Bytes } from "./book-file.ts";
 import type { Locator } from "./locator.ts";
 import type { ChapterText, PageMark, SelectedText } from "./page-marks.ts";
-import type { Publication } from "./publication.ts";
+import type { Picture, Publication } from "./publication.ts";
 import type { Result } from "./result.ts";
 
 /** A font for the pages. They are a document of their own, which does not see the fonts of the app. */
@@ -134,6 +134,26 @@ export interface PagesOptions<Host> {
    * told by `onTap` too. Without it such a tap is one on the page.
    */
   readonly onLink?: ((link: TappedLink) => void) | undefined;
+  /**
+   * Lays a small magnifying glass over the corner of each picture in the text that is large enough to have something to show. Without
+   * it no picture has one. Pages of a fixed size have none either: fingers make those larger where they stand.
+   */
+  readonly glass?: PictureGlass | undefined;
+}
+
+/** The magnifying glass on the pictures of a book. */
+export interface PictureGlass {
+  /** What a screen reader says of it, in the language of the app. */
+  readonly label: () => string;
+  /** Hears of a press on it, once the picture is read. That is not told by `onTap` too. */
+  readonly onOpen: (picture: TappedPicture) => void;
+}
+
+/** A picture of the book that the reader wants to see closer. */
+export interface TappedPicture {
+  readonly picture: Picture;
+  /** What the book says of it for those who do not see it. Often empty. */
+  readonly description: string;
 }
 
 /** A link of the book that the reader has tapped. */

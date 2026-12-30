@@ -6,7 +6,7 @@ stands one quiet line; a tap in the middle lays two bars over it, from which the
 
 ## Its door
 `app/src/features/reader/index.ts`: `featureReader`, the manifest, and `UNSHOWN_BOOK`, its kind, for tests.
-The screens are `full.reader` and, over it, `sheet.contents`, `sheet.text`, `sheet.own-colours` and `sheet.book-note` (a note of the book whose mark was tapped: `follow-link.ts`); all are opened with `{ bookId }`. Settings opens `sheet.text-of-new-books`, and the colours without a book.
+The screens are `full.reader` and, over it, `sheet.contents`, `sheet.text`, `sheet.own-colours` and `sheet.book-note` (a note of the book whose mark was tapped: `follow-link.ts`) and `alert.picture` (a picture of the book, looked at closely: `picture/`); all are opened with `{ bookId }`. Settings opens `sheet.text-of-new-books`, and the colours without a book.
 
 ## Hears and sends
 Sends `position.changed` after a turn, once the new `place` is stored: whoever hears it reads the record. Hears nothing yet.

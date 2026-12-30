@@ -40,7 +40,7 @@ const KNOWS_FILES =
 
 /** What the shell, and what the engines for texts share, have for later screens alone. Their doors name these files, so without this list they would come with the first screen. */
 const FOR_LATER_SCREENS =
-  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(removed-line|seeker|sheet|work-scene)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/sync\/(?!index|module|records).*\.ts$/;
+  /\/engines\/src\/books\/(?!index|module).*\.ts$|\/shell\/(look\/ui\/(action|entry|news-note|row|search-field|slider|section|text-link)\.tsx|motion\/ui\/.*\.tsx|emblems\/(?!index|module).*\.tsx?|recorder\/(open-book|delete-history|read-kept-reading)\.ts|layers\/(hints\.ts|use-menu-rows\.ts|use-sheet-drag\.ts|ui\/(monocle|removed-line|seeker|sheet|work-scene)\.tsx)|import\/(keep-with-files|look-into-folder|unnamed-files)\.ts|reading\/(?!index|module).*\.ts|sound\/(?!index|module|words).*\.tsx?)|\/platform\/src\/(profile|identity|net)\/(?!index|module|late|port).*\.ts$|\/core\/src\/sync\/(?!index|module|records).*\.ts$/;
 
 /**
  * What the app loads at once is one script and not thirty: they come together anyway, and weigh 11 KB less so. What starts it
@@ -70,7 +70,7 @@ const SHELF = {
 const READER = {
   name: "reader",
   includeDependenciesRecursively: false,
-  test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-book|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section)).*\.tsx?$/,
+  test: /\/features\/reader\/(?!.*(module|words|find-held-back|tell-open-book|font-files|add-fonts|own-colours|new-books|page-sample|sample-letters|own-font-rows|colour-slider|tone-sliders|keep-own-pair|bring-font|colour-names|reading-section|picture-screen|use-picture)).*\.tsx?$/,
 };
 
 /** The answers and the letter to us. Both have to open without a connection, and as one file they weigh less. */
@@ -199,7 +199,14 @@ const BOOKS = {
 const FIXED = {
   name: "fixed",
   includeDependenciesRecursively: false,
-  test: /\/engines\/src\/fixed\/(?!(index|module|fixed-renderer)\.ts).*\.ts$/,
+  test: /\/engines\/src\/fixed\/(?!(index|module|fixed-renderer|open-picture|hands|follow-fingers|from-middle|taps|zoom)\.ts).*\.ts$/,
+};
+
+/** One picture of a book over the window, with the hands that make it larger. They do the same for the pages of a comic. */
+const PICTURE = {
+  name: "picture",
+  includeDependenciesRecursively: false,
+  test: /\/features\/reader\/picture\/(picture-screen|use-picture)\.tsx?$|\/layers\/ui\/monocle\.tsx$|\/engines\/src\/fixed\/(open-picture|hands|follow-fingers|from-middle|taps|zoom)\.ts$/,
 };
 
 /** What the player and the voice share. Whoever loads one of them loads this. */
@@ -220,7 +227,7 @@ const READALOUD = {
 const BRINGING = {
   name: "bringing",
   includeDependenciesRecursively: false,
-  test: /\/features\/companion\/(bringing\/(?!words\/)|opening\/|feasts\/(?!feast-scene|play-|finished-now))/,
+  test: /\/features\/companion\/(monocle\/|bringing\/(?!words\/)|opening\/|feasts\/(?!feast-scene|play-|finished-now))/,
 };
 
 /** The deck with the door through which the hedgehog goes into its cabin. It is there long before the room itself. */
@@ -313,6 +320,7 @@ export default defineConfig({
             SEARCH,
             KNOWS,
             BOOKS,
+            PICTURE,
             FIXED,
             SOUND,
             READALOUD,
@@ -340,7 +348,7 @@ export default defineConfig({
     keepLater({
       name: "pages",
       files:
-        /^\/assets\/(open-pages|when-shown|find-place|renderers|roll-scroller|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(open-pages|when-shown|find-place|renderers|roll-scroller|swipe|reader|reader-screen|contents-sheet|text-sheet|more-sheet|book-note-sheet|own-font-rows|bring-font|reading-section|picture|picture-screen|sentences|slider|write-locator)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
     // A book as one long roll, for whoever has chosen it. Without it the book stands in pages (by-flow.ts).
@@ -351,7 +359,7 @@ export default defineConfig({
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|import-in-turn|left-arrivals|put-on-shelf|import-answers|copy-worker|zip-core-custom|opener|books)-[\w-]{8}\.(js|css)$/,
+        /^\/assets\/(import|import-in-turn|left-arrivals|put-on-shelf|import-answers|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{8}\.(js|css)$/,
       isForEverybody: true,
     }),
     // The sheet of a book and its question: nobody needs them before there is a book.

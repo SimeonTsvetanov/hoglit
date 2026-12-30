@@ -8,6 +8,7 @@ import { SHARED_FILES } from "../../../app/src/shared-files.ts";
 import { type FileToPick, pick, recording, sample, serveDictionary } from "./given-files.ts";
 import { tapAt, turnToText, waitUntilTapsCount } from "./open-book.ts";
 import { touchElsewhere } from "./pass-time.ts";
+import { openFirstPicture, PICTURE_BOOK, PICTURE_BOOK_TITLE } from "./picture-book.ts";
 import { selectionBarOf, selectWord } from "./select-word.ts";
 import { BRINGING, expect } from "./test.ts";
 
@@ -72,6 +73,11 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     await page.goto(`${app}#main.shelf`);
     await letShareWait(page);
     await page.reload();
+  } else if (name === "alert.picture") {
+    await page.goto(`${app}#main.shelf`);
+    await addFile(page, PICTURE_BOOK);
+    await coverOf(page, PICTURE_BOOK_TITLE).click();
+    await openFirstPicture(page);
   } else if (name === "alert.bringing") {
     await page.goto(`${app}#main.shelf`);
     await letBookHang(page);

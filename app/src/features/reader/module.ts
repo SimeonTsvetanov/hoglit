@@ -44,6 +44,8 @@ export const featureReader = defineModule({
     "sheet.more": () => import("./ui/more-sheet.tsx").then((file) => file.MoreSheet),
     "sheet.contents": () => import("./ui/contents-sheet.tsx").then((file) => file.ContentsSheet),
     "sheet.book-note": () => import("./ui/book-note-sheet.tsx").then((file) => file.BookNoteSheet),
+    "alert.picture": () =>
+      import("./picture/picture-screen.tsx").then((file) => file.PictureScreen),
     "app.held-back": () => import("./find-held-back.ts").then((file) => file.findHeldBack),
   },
   settings: {

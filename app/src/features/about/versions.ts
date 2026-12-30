@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-30",
   news: {
     en: [
-      "The converter takes audiobooks too: many MP3 files become one with chapters, or one becomes a file for each chapter. M4B and M4A as well, and the sound stays exactly the same.",
+      "Look closer at the pictures of a book: tap the small glass in the corner of a picture. Your hedgehog puts on its monocle and leads you through it, and two fingers or a double tap make the picture larger.",
     ],
     bg: [
-      "Конверторът приема и аудиокниги: много MP3 файлове стават един с глави, или един става файл за всяка глава. Също и M4B и M4A, а звукът остава съвсем същият.",
+      "Разгледай картинките в книгата отблизо: докосни лупичката в ъгъла на картинката. Таралежчето си слага монокъла и те води през него, а с два пръста или с двойно докосване картинката става по-голяма.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.64",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "The converter takes audiobooks too: many MP3 files become one with chapters, or one becomes a file for each chapter. M4B and M4A as well, and the sound stays exactly the same.",
+      ],
+      bg: [
+        "Конверторът приема и аудиокниги: много MP3 файлове стават един с глави, или един става файл за всяка глава. Също и M4B и M4A, а звукът остава съвсем същият.",
+      ],
+    },
+  },
   {
     number: "0.63",
     day: "2026-12-30",
@@ -261,28 +273,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
         "Хиксът, докато се добавя книга, я спира веднага.",
         "В менюто вече няма ред „Начало“: дотам водят хиксът, „Назад“ или дръпване надолу.",
-      ],
-    },
-  },
-  {
-    number: "0.46",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "The first screen of the app lets you sign in with Google at once, or go on without a profile.",
-      ],
-      bg: ["Още на първия екран можеш да влезеш с Google или да продължиш без профил."],
-    },
-  },
-  {
-    number: "0.45",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "Your books stay on the device where they are. The profile carries your hedgehog and your reading, and no longer a list of books that the other device could not open.",
-      ],
-      bg: [
-        "Книгите ти остават на устройството, на което са. Профилът носи таралежа и четенето ти, а вече не и списък с книги, които другото устройство не може да отвори.",
       ],
     },
   },

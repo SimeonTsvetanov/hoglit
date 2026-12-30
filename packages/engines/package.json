@@ -14,6 +14,7 @@
     "./epub": "./src/formats/epub/index.ts",
     "./fb2": "./src/formats/fb2/index.ts",
     "./fixed": "./src/fixed/index.ts",
+    "./fixed/picture": "./src/fixed/open-picture.ts",
     "./mobi": "./src/formats/mobi/index.ts",
     "./marks": "./src/marks/index.ts",
     "./office": "./src/formats/office/index.ts",

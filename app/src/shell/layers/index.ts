@@ -35,6 +35,7 @@ export type {
   FirstRunSignInProps,
   FirstRunStepProps,
   HasBook,
+  MonocleProps,
   PartProps,
   PlainSlot,
   ScreenName,
@@ -53,6 +54,7 @@ export { Alert } from "./ui/alert.tsx";
 export { CloseButton } from "./ui/close-button.tsx";
 export { FailureNote } from "./ui/failure-note.tsx";
 export { Layers } from "./ui/layers.tsx";
+export { Monocle } from "./ui/monocle.tsx";
 export { Part } from "./ui/part.tsx";
 export { RemovedLine } from "./ui/removed-line.tsx";
 export { Screen } from "./ui/screen.tsx";

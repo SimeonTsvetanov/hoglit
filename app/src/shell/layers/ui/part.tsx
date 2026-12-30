@@ -7,19 +7,21 @@ import type {
   FirstRunSignInProps,
   FirstRunStepProps,
   SeekerProps,
+  WayThroughGlass,
   WorkOnBook,
 } from "../feature.ts";
 import { type PartToDraw, usePartComponent } from "../use-part-component.ts";
 import { layersWords } from "../words.ts";
 import { FailureNote } from "./failure-note.tsx";
 
-/** What a part gets besides its context. Only the parts of the first run, the seeker and the picture of a work get something. */
+/** What a part gets besides its context. Only the parts of the first run, the seeker, the monocle and the picture of a work get something. */
 interface Given {
   readonly given?:
     | Omit<FirstRunStepProps, "context">
     | Omit<FirstRunSignInProps, "context">
     | Omit<SeekerProps, "context">
     | WorkOnBook
+    | WayThroughGlass
     | undefined;
 }
 

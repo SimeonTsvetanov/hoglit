@@ -58,7 +58,7 @@ the computer that runs the check are checked; none is listed here.
 | @humanfs/types | 0.15.0 | Apache-2.0 |
 | @humanwhocodes/module-importer | 1.0.1 | Apache-2.0 |
 | @humanwhocodes/retry | 0.4.3 | Apache-2.0 |
-| @isaacs/nonrecursive-glob-match | 1.1.9 | BlueOak-1.0.0 |
+| @isaacs/nonrecursive-glob-match | 1.1.14 | BlueOak-1.0.0 |
 | @jridgewell/resolve-uri | 3.1.3 | MIT |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT |
 | @jridgewell/trace-mapping | 0.3.31 | MIT |
@@ -155,7 +155,7 @@ the computer that runs the check are checked; none is listed here.
 | magicast | 0.5.5 | MIT |
 | marked | 18.4.4 | MIT |
 | media-typer | 2.0.0 | MIT |
-| minimatch | 11.0.21 | BlueOak-1.0.0 |
+| minimatch | 11.0.30 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
 | music-metadata | 13.6.3 | MIT |
 | nanoid | 3.3.20 | MIT |

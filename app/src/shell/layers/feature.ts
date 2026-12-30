@@ -7,7 +7,7 @@ import type {
   Picture,
   SettingsEntry,
 } from "@app/core/contracts";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, ReactNode, RefObject } from "react";
 
 /** What the shell gives to every part it draws. */
 export interface PartProps {
@@ -143,6 +143,19 @@ export interface WorkOnBook {
   readonly onShown: () => void;
 }
 
+/** What is known of the picture into which a part of the slot `app.monocle` leads. */
+export interface WayThroughGlass {
+  /** What is seen in the glass of the monocle, and fills the window at the end. Nobody sees it before `onBegin`. */
+  readonly seen: RefObject<HTMLElement | null>;
+  /** Called when all of the scene is there and it begins. When that takes too long, the picture opens without it. */
+  readonly onBegin: () => void;
+  /** Called once, at the end: the scene is taken away then. */
+  readonly onThrough: () => void;
+}
+
+/** What a part of the slot `app.monocle` gets. */
+export type MonocleProps = PartProps & WayThroughGlass;
+
 /** What a part of the slot `app.work` gets. */
 export type WorkSceneProps = PartProps & WorkOnBook;
 
@@ -176,6 +189,8 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "app.seeker"?: LoadPart<ComponentType<SeekerProps>>;
   /** The picture of a longer work on one book, drawn with `WorkScene`. */
   readonly "app.work"?: LoadPart<ComponentType<WorkSceneProps>>;
+  /** The hedgehog that looks at a picture through its monocle, and takes the reader through it. Drawn with `Monocle`. */
+  readonly "app.monocle"?: LoadPart<ComponentType<MonocleProps>>;
   readonly "reader.opened"?: LoadPart<FollowBook>;
   /** What can be done with the text or the mark that the reader has in hand. It is drawn while there is one. */
   readonly "reader.selection"?: LoadComponent;

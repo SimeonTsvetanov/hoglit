@@ -28,6 +28,12 @@ export interface Stage extends PageMovement {
   readonly close: () => void;
 }
 
+/** What the hands move. One picture alone (open-picture.ts) is moved by them in the same way as pages. */
+export type Movable = Pick<
+  Stage,
+  "element" | "frame" | "view" | "rest" | "look" | "drag" | "settle" | "sideOf"
+>;
+
 /** The pages as they are seen, a little beside where they stand. */
 interface PageMovement {
   /** Lays them so far beside their place, as a finger drags them. Nothing moves for a reader who wants no movement. */

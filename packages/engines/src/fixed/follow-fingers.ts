@@ -1,13 +1,13 @@
 // Fingers and the mouse on fixed pages: one turns the page, or moves it when it is larger than the window; two make it larger.
 import type { PagesOptions, TurnWay } from "@app/core/contracts";
 import { beginSwipe, STILL_A_TAP, type Swipe } from "@app/engines/pages/renderers";
-import type { Stage } from "./stage.ts";
+import type { Movable } from "./stage.ts";
 import { fromMiddle } from "./from-middle.ts";
 import { isWiderThanWindow, keepInside, type Point, zoomAt } from "./zoom.ts";
 
 /** What the fingers move, and who hears of a turn. */
 export interface FingerParts extends Pick<PagesOptions<HTMLElement>, "onSwipe"> {
-  readonly stage: Stage;
+  readonly stage: Movable;
   readonly hasBeside: (way: TurnWay) => boolean;
 }
 
@@ -116,7 +116,7 @@ function createDrags({ stage, onSwipe, hasBeside }: FingerParts): {
 }
 
 /** One of two fingers has moved: the page grows as they part, and goes along with the point between them. */
-function pinch(stage: Stage, other: Point, before: Point, now: Point): void {
+function pinch(stage: Movable, other: Point, before: Point, now: Point): void {
   const apart = (one: Point): number => Math.max(1, Math.hypot(one.x - other.x, one.y - other.y));
   const middle = (one: Point): Point =>
     fromMiddle(stage.element, { x: (one.x + other.x) / 2, y: (one.y + other.y) / 2 });

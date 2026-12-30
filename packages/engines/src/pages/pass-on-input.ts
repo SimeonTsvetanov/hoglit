@@ -194,7 +194,7 @@ function followHalfPress(around: HTMLElement): {
 }
 
 /** Hears taps over the frame, and opens the `<summary>` below, which the browser cannot do through the veil. */
-function listenOnVeil({ element, findUnder }: Veil, answerTap: AnswerTap): void {
+function listenOnVeil({ element, findGlass, findUnder }: Veil, answerTap: AnswerTap): void {
   let pressed: { readonly x: number; readonly y: number } | undefined;
   element.addEventListener("pointerdown", ({ clientX: x, clientY: y }) => {
     pressed = { x, y };
@@ -206,6 +206,11 @@ function listenOnVeil({ element, findUnder }: Veil, answerTap: AnswerTap): void 
     const from = clicks === 0 ? undefined : pressed;
     pressed = undefined;
     if (from !== undefined && Math.hypot(x - from.x, y - from.y) > STILL_A_TAP) return;
+    const glass = findGlass(x, y);
+    if (glass !== undefined) {
+      glass.click();
+      return;
+    }
     const target = findUnder(x, y);
     findAnswering(target)?.click();
     answerTap(target, { x, y });

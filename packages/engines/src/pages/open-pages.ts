@@ -12,7 +12,7 @@ import {
   type NearChapters,
   type PieceInBook,
 } from "./near-chapters.ts";
-import { createNearPictures, type NearPictures } from "./near-pictures.ts";
+import { createPicturesInTurn } from "./page-pictures.ts";
 import { createPageSlide, type PageSlide } from "./page-slide.ts";
 import { createPageTurner, type PageTurner } from "./page-turner.ts";
 import { isShownOnPage, planAfterPaint } from "./when-shown.ts";
@@ -107,13 +107,13 @@ interface PieceParts {
 }
 
 function createPieceViewer(
-  { host, publication, dress, onSelect, ...hands }: PagesOptions<HTMLElement>,
+  { host, publication, dress, glass, onSelect, ...hands }: PagesOptions<HTMLElement>,
   { paginator, slide, marks }: PieceParts,
   chapters: NearChapters,
 ): PieceViewer & Pick<OpenPages, "deselect"> {
   let at: PieceInBook | undefined;
   let frame: Document | undefined;
-  let pictures: NearPictures | undefined;
+  let worn = dress;
   const { listenIn, deselect } = passOnInput({
     ...hands,
     host,
@@ -134,16 +134,15 @@ function createPieceViewer(
     },
     onFilled: (elements) => {
       if (at && frame) marks.enter(at, frame);
-      pictures?.release();
-      pictures = createNearPictures(publication, elements, turner);
+      pictures.fill(elements);
     },
     onShown: planAfterPaint(() => {
       if (at === undefined) return;
-      pictures?.draw();
-      chapters.keepAround(at.chapter);
-      if (at.piece === at.pieces.length - 1) chapters.readAhead(at.chapter + 1);
+      pictures.draw();
+      planAround(at, chapters);
     }),
   });
+  const pictures = createPicturesInTurn({ publication, pages: turner, glass, dress: () => worn });
   return {
     deselect,
     show: async ({ at: next, from }, way) => {
@@ -151,20 +150,35 @@ function createPieceViewer(
       await turner.show(pieceAt(next), from);
       if (way !== undefined) slide.turned(way);
     },
-    turn: async (way) => {
-      const hasTurned = await turner.turn(way);
-      if (hasTurned) slide.turned(way);
-      return { ok: true, value: hasTurned };
+    turn: (way) => turnAndSlide(way, turner, slide),
+    wear: async (next) => {
+      worn = next;
+      if (at) await turner.wear(next);
     },
-    wear: async (next) => (at ? turner.wear(next) : undefined),
     where: () => (host.isConnected ? at && placeIn(at, turner, chapters) : undefined),
     close: () => {
       if (at === undefined) return;
       at = undefined;
-      pictures?.release();
+      pictures.release();
       turner.close();
     },
   };
+}
+
+async function turnAndSlide(
+  way: Parameters<PageTurner["turn"]>[0],
+  turner: PageTurner,
+  slide: PageSlide,
+): Promise<{ readonly ok: true; readonly value: boolean }> {
+  const hasTurned = await turner.turn(way);
+  if (hasTurned) slide.turned(way);
+  return { ok: true, value: hasTurned };
+}
+
+/** Keeps the chapters around a piece, and reads the next one before its end is there. */
+function planAround({ chapter, piece, pieces }: PieceInBook, chapters: NearChapters): void {
+  chapters.keepAround(chapter);
+  if (piece === pieces.length - 1) chapters.readAhead(chapter + 1);
 }
 
 /** A screen reader says it on the way into the frame. */

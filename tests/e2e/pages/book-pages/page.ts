@@ -8,6 +8,7 @@ import type {
   Publication,
   SelectedText,
   TappedLink,
+  TappedPicture,
   TurnWay,
 } from "@app/core/contracts";
 import {
@@ -168,6 +169,10 @@ async function open(opening: Opening): Promise<void> {
     onMark: (id: string) => heard.push(`mark ${id}`),
     onLink: ({ name, isNoteMark }: TappedLink) =>
       heard.push(`link ${name}, ${isNoteMark ? "the mark of a note" : "a place"}`),
+    glass: {
+      label: () => "Look closer",
+      onOpen: ({ description }: TappedPicture) => heard.push(`picture ${description}`),
+    },
   };
   const opened = await (walls === undefined
     ? pageRenderer.open(options)

@@ -10,7 +10,7 @@ import { standPiece, type StandingPiece } from "./standing-piece.ts";
 /** What every piece of a book shares. */
 export interface PieceSurroundings extends Pick<
   PagesOptions<HTMLElement>,
-  "host" | "onTap" | "onSelect" | "onMark" | "onLink"
+  "host" | "onTap" | "onSelect" | "onMark" | "onLink" | "glass"
 > {
   readonly publication: Publication;
   /** The marks of the book now. */
@@ -58,9 +58,9 @@ export function createRollPiece(
     fill: async (at, room) => {
       const frame = await openLockedFrame(root, around.publication.title, around.gone);
       if (frame === undefined) return;
-      const { publication, onGrown } = around;
+      const { publication, glass, onGrown } = around;
       const text = standPiece({
-        ...{ at, frame, publication, room },
+        ...{ at, frame, publication, glass, room },
         onGrown: () => {
           text.layAgain();
           onGrown();

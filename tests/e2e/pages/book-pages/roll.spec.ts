@@ -1,5 +1,6 @@
 // A book as one long roll, moved by the finger: nothing of it is lost, and the reader stays where he is whatever happens above him.
 import type { Page } from "@playwright/test";
+import { findGlass } from "../../support/picture-book.ts";
 import { createRollFinger } from "../../support/roll-finger.ts";
 import { expect, test } from "../../support/test.ts";
 import { chapterOf, dotFiles, numbered, wordsFrom } from "./made-up-chapter.ts";
@@ -223,4 +224,17 @@ test("a mark is seen and answers a tap, and so does a link", async ({ page }) =>
   const sea = await middleOnRoll(page, "#sea");
   await page.touchscreen.tap(sea.x, sea.y);
   await expect.poll(async () => (await heardOn(page)).at(-1)).toMatch(/^link 7,/);
+});
+
+test("on a roll a picture has its glass too, which goes with the text", async ({ page }) => {
+  const parts = `<p>${wordsFrom(0, 20)}</p><div><img src="dot-0.svg" alt="A dot"/></div><p>${wordsFrom(20, 900)}</p>`;
+  await openRoll(page, [chapterOf(parts)], { others: dotFiles(1) });
+  const before = await findGlass(page);
+  const finger = await createRollFinger(page);
+  await finger.push(60);
+  await expect.poll(async () => (await findGlass(page)).y).toBeLessThan(before.y - 20);
+  await page.waitForTimeout(300); // a touch on a roll that still moves only stops it
+  const { x, y } = await findGlass(page);
+  await page.touchscreen.tap(x, y);
+  await expect.poll(() => heardOn(page)).toContain("picture A dot");
 });

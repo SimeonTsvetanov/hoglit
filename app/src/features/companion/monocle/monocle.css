@@ -1,0 +1,40 @@
+/* The hedgehog with its monocle (monocle.tsx). play-monocle.ts moves the boxes. */
+@layer components {
+  .monocle {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+
+    &[data-drawn] {
+      visibility: visible;
+    }
+  }
+  .monocle-world {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+  }
+  .monocle-figure {
+    position: relative;
+    inline-size: min(64cqi, 44cqb, 22rem);
+  }
+  .monocle-body {
+    inline-size: 100%;
+  }
+  .monocle-hand,
+  .monocle-ring {
+    position: absolute;
+    inset: 0;
+
+    & > svg {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+    }
+  }
+  /* The ground on which the picture is seen in the glass. */
+  .monocle-glass {
+    fill: var(--look-panel);
+  }
+}

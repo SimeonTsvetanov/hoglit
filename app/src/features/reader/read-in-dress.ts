@@ -19,7 +19,7 @@ import { USUAL } from "./text-steps.ts";
 /** What the screen hears of it. */
 interface Listeners extends Pick<
   ReadingOptions,
-  "onView" | "onShown" | "onTouch" | "onSelect" | "onMark" | "onLink"
+  "onView" | "onShown" | "onTouch" | "onSelect" | "onMark" | "onLink" | "glass"
 > {
   readonly onPaint: (paint: Paint) => void;
 }

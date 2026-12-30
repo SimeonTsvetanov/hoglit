@@ -52,6 +52,7 @@ export const featureCompanion = defineModule({
       import("./bringing/bringing-button.tsx").then((file) => file.BringingButton),
     "app.seeker": () => import("./seeking/seeker.tsx").then((file) => file.SeekingHedgehog),
     "app.work": () => import("./bringing/bringing-at-work.tsx").then((file) => file.BringingAtWork),
+    "app.monocle": () => import("./monocle/monocle.tsx").then((file) => file.LookingHedgehog),
     "companion.room": () => import("./entering/room-door.tsx").then((file) => file.RoomDoor),
     "main.tour": () => import("./tour/tour-screen.tsx").then((file) => file.TourScreen),
   },

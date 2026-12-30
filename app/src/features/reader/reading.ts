@@ -31,10 +31,10 @@ export type ReadingView =
 /** Without a failure always this one, so that a turn draws nothing anew but the page. */
 const OPEN: ReadingView = { state: "open", failure: undefined };
 
-/** What a reading needs. `onSelect`, `onMark` and `onLink` hear what the reader has in hand on the pages. */
+/** What a reading needs. `onSelect`, `onMark`, `onLink` and `glass` hear what the reader has in hand on the pages. */
 export interface ReadingOptions extends Pick<
   PagesOptions<HTMLElement>,
-  "onSelect" | "onMark" | "onLink"
+  "onSelect" | "onMark" | "onLink" | "glass"
 > {
   readonly bookId: string;
   /** The element that the pages fill. */

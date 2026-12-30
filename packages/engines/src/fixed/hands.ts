@@ -2,7 +2,7 @@
 import type { PagesOptions } from "@app/core/contracts";
 import { type FingerParts, followFingers } from "./follow-fingers.ts";
 import { fromMiddle } from "./from-middle.ts";
-import type { Stage } from "./stage.ts";
+import type { Movable } from "./stage.ts";
 import { followTaps } from "./taps.ts";
 import { keepInside, zoomAt, zoomByTaps } from "./zoom.ts";
 
@@ -30,7 +30,7 @@ export function followHands(parts: HandParts): void {
 }
 
 /** With Ctrl, which is also what two fingers on a touchpad send, the wheel makes the page larger. Without it moves a larger page. */
-function followWheel(stage: Stage): void {
+function followWheel(stage: Movable): void {
   const turnWheel = (event: WheelEvent): void => {
     const { ctrlKey, deltaX, deltaY, clientX, clientY } = event;
     const [frame, view] = [stage.frame(), stage.view()];
