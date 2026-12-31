@@ -301,6 +301,9 @@ test("the app always has the whole screen, and a swipe brings the bars of the ph
   await openFromMenu(page, "Settings");
   const settings = page.locator('[data-screen="main.settings"]');
   await test.step("one gesture is enough to go back", async () => {
+    // A reader has seen the screen before they leave it. In a slow emulator the gesture came while its parts were still being drawn.
+    await expect(settings.getByRole("region", { name: "Privacy" })).toBeVisible();
+    await page.waitForTimeout(2000);
     const [, wide = "", high = ""] = /(\d+)x(\d+)/.exec(await run(device, "wm size")) ?? [];
     const middle = String(Math.round(Number(high) / 2));
     await run(
