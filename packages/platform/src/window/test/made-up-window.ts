@@ -17,7 +17,6 @@ export function createMadeUpWindow(breakIt: BreakBody = () => ({})): WindowBench
   const right: WindowPort = {
     current: () => shape,
     subscribe: subscribers.add,
-    openFullScreen: () => Promise.resolve(undefined),
   };
   return {
     body: { ...right, ...breakIt(right) },

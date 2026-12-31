@@ -35,7 +35,11 @@ function wasAsked(
   return last?.askedIn === here || last?.askedIn === "installedApp";
 }
 
-/** Tells whether the app runs from its icon and not in a tab: on Android on the whole screen, elsewhere in a window of its own. */
+/**
+ * Tells whether the app runs from its icon and not in a tab: on Android on the whole screen, elsewhere in a window of its own. A tab
+ * that has taken the whole screen itself stays a tab.
+ */
 export function isInstalled(): boolean {
-  return matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+  if (matchMedia("(display-mode: standalone)").matches) return true;
+  return matchMedia("(display-mode: fullscreen)").matches && !document.fullscreenElement;
 }

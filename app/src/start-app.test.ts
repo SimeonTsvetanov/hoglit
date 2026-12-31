@@ -61,7 +61,6 @@ const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture:
 const FLAT_WINDOW: WindowPort = {
   current: () => SHAPE,
   subscribe: () => () => undefined,
-  openFullScreen: () => Promise.resolve(undefined),
 };
 const NO_FILES: FilesPort = {
   pick: () => Promise.resolve([]),

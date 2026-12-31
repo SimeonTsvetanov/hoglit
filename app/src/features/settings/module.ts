@@ -8,7 +8,7 @@ export const featureSettings = defineModule({
   id: "feature.settings",
   wave: 1,
   what: "All settings; every module adds its own section",
-  needs: ["platform.window", "shell.registry", "shell.layers", "shell.look", "shell.words"],
+  needs: ["shell.registry", "shell.layers", "shell.look", "shell.words"],
   switchedOff: "never",
   emits: ["look.changed"],
   hears: {},

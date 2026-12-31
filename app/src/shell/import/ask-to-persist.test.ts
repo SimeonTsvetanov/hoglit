@@ -9,7 +9,7 @@ let isInstalled = false;
 beforeEach(() => {
   isInstalled = false;
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: isInstalled && query === "(display-mode: standalone), (display-mode: fullscreen)",
+    matches: isInstalled && query === "(display-mode: standalone)",
   }));
 });
 

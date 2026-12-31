@@ -12,6 +12,7 @@ vi.mock("./shell/registry/index.ts", { spy: true });
 vi.mock("./show-app.tsx", () => ({ showApp: () => Promise.resolve() }));
 vi.mock("@app/platform/files/web", () => ({ createWebFiles: () => ({}) }));
 vi.mock("@app/platform/keys/web", () => ({ createWebKeys: () => ({}) }));
+vi.mock("@app/platform/window/full-screen", () => ({ keepFullScreen: () => undefined }));
 vi.mock("@app/platform/window/web", () => ({ createWebWindow: () => ({}) }));
 
 // What the web root listens to and asks of the browser: whether the app runs from its icon, and the offer to install it.

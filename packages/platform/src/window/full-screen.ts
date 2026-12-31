@@ -1,67 +1,37 @@
-// The whole screen in a browser. An app from the home screen of Android has it from the start (`display` in the web manifest), and
-// has nothing to choose; a tab gets it at a touch.
+// The whole screen in a browser of a phone or a tablet, always: the reader has nothing to choose. An app from the home screen of
+// Android has it from the start (`display` in the web manifest). No page may take it by itself, so a tab gets it at the first touch.
 //
 // Chrome on Android takes the first Back for itself and leaves the whole screen with it, before any page goes back
-// (`BackPressHandler.Type` of Chromium: FULLSCREEN stands above TAB_HISTORY). No page can prevent that. So on a device for
-// fingers the choice of the reader stays, and the next touch brings the whole screen back.
-import { createSubscribers } from "@app/core/contracts";
-import type { FullScreen } from "./port.ts";
+// (`BackPressHandler.Type` of Chromium: FULLSCREEN stands above TAB_HISTORY). No page can prevent that, so the next touch brings it
+// back.
 
-/** How often a page that has lost the whole screen looks whether it was touched: a finger notices no delay. */
+/** How often a page without the whole screen looks whether it was touched: a finger notices no delay. */
 const LOOK_EVERY_MS = 250;
 
-/** Opens the choice, or nothing where the page has the whole screen already or can never have it, as on an iPhone. */
-export function openWebFullScreen(): FullScreen | undefined {
-  const isGiven = matchMedia("(display-mode: fullscreen)").matches && !document.fullscreenElement;
-  if (isGiven || !document.fullscreenEnabled) return undefined;
-  const subscribers = createSubscribers((cause) => {
-    console.error("A function that follows the full screen failed. Repair it:", cause);
-  });
-  let isWanted = document.fullscreenElement !== null;
+/**
+ * Takes the whole screen at the next touch, and again whenever it is lost. Called once, by the composition root. Does nothing on an
+ * iPhone, which gives it to no page, and at a computer, where it would hide the other tabs and Escape has work of its own.
+ */
+export function keepFullScreen(): void {
+  if (!document.fullscreenEnabled || !matchMedia("(pointer: coarse)").matches) return;
   const { wait, stop } = createTouchWait(ask);
-
-  function want(next: boolean): void {
-    if (next === isWanted) return;
-    isWanted = next;
-    subscribers.callAll();
-  }
 
   async function ask(): Promise<void> {
     try {
       await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-      want(true);
     } catch (cause: unknown) {
       console.warn("The browser did not give the full screen:", cause);
-      if (isWanted) wait();
+      wait();
     }
   }
 
   document.addEventListener("fullscreenchange", () => {
-    if (document.fullscreenElement) {
-      stop();
-      want(true);
-    } else if (isWanted && isForFingers()) wait();
-    else want(false);
+    if (document.fullscreenElement) stop();
+    else wait();
   });
-
-  return {
-    isOn: () => isWanted,
-    subscribe: subscribers.add,
-    turn: async (isOn) => {
-      if (isOn) {
-        await ask();
-        return;
-      }
-      stop();
-      want(false);
-      if (document.fullscreenElement) await document.exitFullscreen();
-    },
-    isKept: false,
-  };
+  // Also true for an app from the home screen, which has it already.
+  if (!matchMedia("(display-mode: fullscreen)").matches) wait();
 }
-
-/** At a computer, Escape and "F11" leave the whole screen, and whoever presses them means it. */
-const isForFingers = (): boolean => matchMedia("(pointer: coarse)").matches;
 
 /**
  * Waits for the next touch of the page. A browser gives the whole screen only then, and takes the touch for it. So whatever the

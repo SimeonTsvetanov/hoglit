@@ -283,7 +283,7 @@ const linesOfBars = (page: Page): Promise<number> =>
     return screen.height - innerHeight + parseFloat(paddingTop) + parseFloat(paddingBottom);
   });
 
-test("the app has the whole screen until the reader wants the bars of the phone back", async () => {
+test("the app always has the whole screen, and a swipe brings the bars of the phone for a moment", async () => {
   const device = await findDevice();
   await run(device, "cmd overlay enable-exclusive com.android.internal.systemui.navbar.gestural");
   const page = await startApp(device);
@@ -300,15 +300,6 @@ test("the app has the whole screen until the reader wants the bars of the phone 
 
   await openFromMenu(page, "Settings");
   const settings = page.locator('[data-screen="main.settings"]');
-  await test.step("the choice in Settings holds at once", async () => {
-    const choice = settings.getByRole("group", { name: "Full screen" });
-    await choice.getByRole("button", { name: "No" }).click();
-    await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
-    await takePicture(device, "22-bars-of-phone");
-    await choice.getByRole("button", { name: "Yes" }).click();
-    await expect.poll(() => linesOfBars(page)).toBeLessThan(2);
-  });
-
   await test.step("one gesture is enough to go back", async () => {
     const [, wide = "", high = ""] = /(\d+)x(\d+)/.exec(await run(device, "wm size")) ?? [];
     const middle = String(Math.round(Number(high) / 2));
@@ -335,7 +326,7 @@ test("the app has the whole screen until the reader wants the bars of the phone 
         const across = `${String(below / 2)} ${String(right / 2)} ${String(below / 2)}`;
         await run(device, `input swipe 1 ${across} 150`);
       } else {
-        // The buttons are hidden, too. The swipe from above, of which Settings tells, brings them with the clock. This emulator does
+        // The buttons are hidden, too. The swipe from above brings them with the clock. This emulator does
         // nothing at a swipe from below.
         await run(device, "input swipe 500 1 500 500 200");
         await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);

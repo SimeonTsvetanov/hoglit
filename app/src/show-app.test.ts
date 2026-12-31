@@ -31,7 +31,6 @@ const SHAPE: WindowShape = { width: 390, height: 844, hinge: undefined, posture:
 const WINDOW: WindowPort = {
   current: () => SHAPE,
   subscribe: () => () => undefined,
-  openFullScreen: () => Promise.resolve(undefined),
 };
 /** The bodies that a test about the storage does not look at. */
 const OTHER_BODIES = {

@@ -12,7 +12,6 @@ import {
 } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
 import { settingsWords } from "../words.ts";
-import { FullScreenChoice } from "./full-screen-choice.tsx";
 import "./look-section.css";
 
 /** The keys of the name of each choice, and of what it means. */
@@ -51,7 +50,6 @@ export function LookSection({ context }: PartProps): ReactNode {
       </div>
       <p className="settings-look-meaning">{say(WORDS_OF[current].meaning)}</p>
       {failure && <FailureNote failure={failure} />}
-      <FullScreenChoice context={context} />
     </Section>
   );
 }

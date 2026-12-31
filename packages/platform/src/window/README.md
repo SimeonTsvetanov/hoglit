@@ -5,16 +5,16 @@ Tells the app the shape of its window: the size, the hinge that divides it on a 
 half open; and says when any of it changes. It decides nothing: how many pages that makes is the work of `shell.panes`.
 
 ## Its door
-`@app/platform/window`: `windowPort` and `WindowPort` (`current`, `subscribe`, `openFullScreen`); `WindowShape` and `Hinge`, in
-CSS pixels; `FullScreen`, the choice to hide the bars around the app; the manifest `platformWindow`.
-Bodies: `createWebWindow` from `./window/web`, `createAndroidWindow` from `./window/android`. The kit, for tests: `WINDOW_KIT`, `WindowBench` from `./window/kit`.
+`@app/platform/window`: `windowPort` and `WindowPort` (`current`, `subscribe`); `WindowShape` and `Hinge`, in
+CSS pixels; the manifest `platformWindow`.
+The body: `createWebWindow` from `./window/web`. `keepFullScreen` from `./window/full-screen` hides the bars of a browser on a phone; in the Android app Kotlin does it (`bars/FullScreen.kt`). The kit, for tests: `WINDOW_KIT`, `WindowBench` from `./window/kit`.
 
 ## Hears and sends
 Nothing. A change of the shape is no event: many come within a second while a window is dragged, and only the drawing
 cares. Whoever draws subscribes.
 
 ## Data it owns
-None. The shape is read again at every start; whether the bars are hidden is kept by the Android app, in no record.
+None. The shape is read again at every start.
 
 ## Switches
 None: without a shape there are no pages to draw on.

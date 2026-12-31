@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "On Android a book that you have just added opens again, also when you close the app right after adding it. Before, the app could forget where its file lies.",
+      "The app is always on the whole screen, and there is nothing to set for it any more. In the browser of a phone it begins with your first tap.",
     ],
     bg: [
-      "На Android току-що добавената книга се отваря и ако затвориш приложението веднага след това. Преди то можеше да забрави къде е файлът ѝ.",
+      "Приложението е винаги на цял екран и вече няма какво да настройваш за това. В браузъра на телефона започва с първото ти докосване.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.82",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "On Android a book that you have just added opens again, also when you close the app right after adding it. Before, the app could forget where its file lies.",
+      ],
+      bg: [
+        "На Android току-що добавената книга се отваря и ако затвориш приложението веднага след това. Преди то можеше да забрави къде е файлът ѝ.",
+      ],
+    },
+  },
   {
     number: "0.81",
     day: "2026-12-31",
@@ -271,18 +283,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "Конвертирай книга в друг формат: EPUB, KEPUB за Kobo, FB2, Word, уеб страница или текст. От менюто или от прозореца на книга от рафта.",
         "Конверторът оправя и картинките и кориците, които електронните четци не показват – за малък, среден или голям екран.",
-      ],
-    },
-  },
-  {
-    number: "0.62",
-    day: "2026-12-29",
-    news: {
-      en: [
-        "Scroll down through the whole book instead of turning pages: in “Text”, “Scroll down”. For PDF and comics too. Until you choose it, everything stays page by page.",
-      ],
-      bg: [
-        "Чети със скролване надолу през цялата книга, вместо да прелистваш: в „Текст“ избери „Скролване надолу“. Важи и за PDF и комикси. Докато не го избереш, всичко си остава по страници.",
       ],
     },
   },

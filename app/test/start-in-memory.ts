@@ -37,7 +37,6 @@ export function startInMemory({
     window: {
       current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),
       subscribe: () => () => undefined,
-      openFullScreen: () => Promise.resolve(undefined),
     },
   });
 }

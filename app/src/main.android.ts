@@ -28,7 +28,6 @@ import {
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import type { VoiceBridge } from "@app/platform/voice/android";
 import { createLateVoice } from "@app/platform/voice/late";
-import { createAndroidWindow, type WindowBridge } from "@app/platform/window/android";
 import { createWebWindow } from "@app/platform/window/web";
 import { colourSystemBars } from "./android-bars.ts";
 import { followReader, returnToScreens, type ReturnBridge } from "./android-return.ts";
@@ -54,8 +53,7 @@ const { Capacitor: bridge } = globalThis as {
     WidgetBridge &
     CarBridge &
     BringBridge &
-    VoiceBridge &
-    WindowBridge;
+    VoiceBridge;
 };
 
 /** The first screen and the hedgehog on it are drawn by then. */
@@ -100,7 +98,7 @@ const app = await startApp({
       ? (await import("@app/platform/voice/android")).createAndroidVoice(bridge)
       : (await import("@app/platform/voice/web")).createWebVoice(),
   ),
-  window: bridge ? createAndroidWindow(bridge, createWebWindow()) : createWebWindow(),
+  window: createWebWindow(),
 });
 mending.begin(app.registry.contextOf("shell.import"));
 if (bridge) await returnToScreens(bridge, app.registry);

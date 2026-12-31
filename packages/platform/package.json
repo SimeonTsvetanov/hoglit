@@ -41,7 +41,7 @@
     "./voice/kit": "./src/voice/test/kit.ts",
     "./voice/web": "./src/voice/web.ts",
     "./window": "./src/window/index.ts",
-    "./window/android": "./src/window/android.ts",
+    "./window/full-screen": "./src/window/full-screen.ts",
     "./window/kit": "./src/window/test/kit.ts",
     "./window/web": "./src/window/web.ts"
   },

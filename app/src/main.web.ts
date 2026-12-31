@@ -7,6 +7,7 @@ import { createLateNet } from "@app/platform/net/late";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createLateVoice } from "@app/platform/voice/late";
+import { keepFullScreen } from "@app/platform/window/full-screen";
 import { createWebWindow } from "@app/platform/window/web";
 import { isInstalled } from "./shell/import/index.ts";
 import { createAppVersions, followInstall } from "./shell/layers/index.ts";
@@ -31,6 +32,7 @@ const versions =
     : undefined;
 
 followInstall(isInstalled);
+keepFullScreen();
 
 await showApp(
   await startApp({

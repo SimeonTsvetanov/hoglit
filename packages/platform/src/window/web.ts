@@ -1,7 +1,7 @@
 // The body for a browser. A browser without the two foldable APIs works as well: it has no hinge and lies flat.
 import { createSubscribers } from "@app/core/contracts";
 import { readHinge } from "./hinge.ts";
-import type { FullScreen, WindowPort, WindowShape } from "./port.ts";
+import type { WindowPort, WindowShape } from "./port.ts";
 
 /** Viewport Segments and Device Posture, which the types of TypeScript 7.1 do not know yet. */
 interface FoldableWindow {
@@ -48,8 +48,6 @@ export function createWebWindow(): WindowPort {
     );
   });
   let shape = readShape(foldable);
-  /** One for the life of the page: it remembers what the reader has chosen. */
-  let fullScreen: Promise<FullScreen | undefined> | undefined;
   listenToWindow(foldable, () => {
     const next = readShape(foldable);
     // One change can come as several events: a resize, and a hinge that has come or gone.
@@ -60,7 +58,5 @@ export function createWebWindow(): WindowPort {
   return {
     current: () => shape,
     subscribe: subscribers.add,
-    openFullScreen: () =>
-      (fullScreen ??= import("./full-screen.ts").then((file) => file.openWebFullScreen())),
   };
 }

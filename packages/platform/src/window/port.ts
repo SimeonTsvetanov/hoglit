@@ -22,18 +22,6 @@ export interface WindowShape {
   readonly posture: "flat" | "halfOpen";
 }
 
-/** The whole screen for the app, without the clock and the bars of the phone or of the browser. */
-export interface FullScreen {
-  /** What the reader has chosen. Bars that a gesture has brought go again by themselves, and change nothing here. */
-  readonly isOn: () => boolean;
-  /** Calls back when that has changed, also when the reader has left it at a computer. Returns the function that ends it. */
-  readonly subscribe: (onChange: () => void) => () => void;
-  /** Turns it on or off. When the device refuses, everything stays as it was. */
-  readonly turn: (isOn: boolean) => Promise<void>;
-  /** Whether the next start has it too. A tab of a browser may not take the whole screen by itself. */
-  readonly isKept: boolean;
-}
-
 /**
  * Tells the shape of the window. Every body keeps the promises of the kit, `test/kit.ts`.
  *
@@ -46,8 +34,6 @@ export interface WindowPort {
   readonly current: () => WindowShape;
   /** Calls back after a change, when `current` already gives the new shape. Returns the function that ends it. */
   readonly subscribe: (onChange: () => void) => () => void;
-  /** Resolves with the choice of the whole screen, or with nothing where the reader has none. */
-  readonly openFullScreen: () => Promise<FullScreen | undefined>;
 }
 
 /** Stands for the window: a composition root binds a body to it. */
