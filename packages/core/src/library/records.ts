@@ -1,4 +1,4 @@
-// The three kinds of record behind the shelf. Why each field is there: docs/adr/001-what-a-reader-keeps.md. A text and a
+// The kinds of record behind the shelf. Why each field is there: docs/adr/001-what-a-reader-keeps.md. A text and a
 // recording of one book are two editions with one `bookId`.
 import * as z from "zod/mini";
 import {
@@ -160,4 +160,28 @@ export const YEAR_GOAL: RecordKind<{ readonly books: number }> = defineRecord({
   name: "yearGoal",
   version: YEAR_GOAL_STEP,
   fields: { books: wholeNumberField("books", { min: 1 }) },
+});
+
+/** A shelf that the reader has made and named, with the books in their order. */
+export interface OwnShelf {
+  /** As the reader has written it. */
+  readonly name: string;
+  /** Milliseconds since 1970-01-01 UTC. */
+  readonly madeAt: number;
+  /** The ids of the books, the first one first. One that has left the library can still be named here for a moment. */
+  readonly books: readonly string[];
+}
+
+/** So many letters fit on one line of a phone, or on two. */
+export const LONGEST_SHELF_NAME = 40;
+
+/** The kind `ownShelf`. Its version is the number of the storage step that begins it. */
+export const OWN_SHELF: RecordKind<OwnShelf> = defineRecord({
+  name: "ownShelf",
+  version: 34,
+  fields: {
+    name: filledTextField("name"),
+    madeAt: wholeNumberField("madeAt", { min: 0 }),
+    books: z.array(filledTextField("books"), refusalOf("books", "a list with the ids of books")),
+  } satisfies SchemasOf<OwnShelf>,
 });

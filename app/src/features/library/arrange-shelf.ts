@@ -3,7 +3,9 @@ import type { Edition, Stored } from "@app/core/contracts";
 import {
   type Book,
   inOrderOfWishes,
+  newestShelfFirst,
   type Opinion,
+  type OwnShelf,
   shelfByLastUse,
   type ShelfName,
   shelfOf,
@@ -40,6 +42,15 @@ export interface ShelfBook extends Pick<Book, "title" | "authors" | "language" |
   readonly finishedAt?: number | undefined;
   /** `true` for a book of paper: it has no file, so nothing opens it. */
   readonly isPaper?: true;
+  /** `true` when it stands on a shelf that the reader has made. */
+  readonly isOnOwnShelf?: true;
+}
+
+/** A shelf that the reader has made, with the books that are there. */
+export interface FilledShelf extends Pick<OwnShelf, "name"> {
+  readonly id: string;
+  /** In the order of the shelf. The book to continue can be among them. */
+  readonly books: readonly ShelfBook[];
 }
 
 /** Returns what a book is called in full: its title and its authors. */
@@ -52,6 +63,8 @@ export interface Shelf {
   readonly toContinue: ShelfBook | undefined;
   /** All others, the one used last first. To add a book is to use it. */
   readonly others: readonly ShelfBook[];
+  /** What the reader has made, the newest first. Its books stand in `others` as well. */
+  readonly ownShelves: readonly FilledShelf[];
 }
 
 /** The books on each shelf, in its own order. */
@@ -72,11 +85,12 @@ export function sortIntoShelves(books: readonly ShelfBook[]): Shelves {
   };
 }
 
-/** The three kinds of record behind the shelf, as the storage lists them. */
+/** The four kinds of record behind the shelf, as the storage lists them. */
 export interface ShelfRecords {
   readonly books: readonly Stored<Book>[];
   readonly editions: readonly Stored<Edition>[];
   readonly places: readonly Stored<Place>[];
+  readonly ownShelves: readonly Stored<OwnShelf>[];
 }
 
 /** Where the reader was last in a book, and in which of its editions. */
@@ -86,9 +100,10 @@ interface LastPlace {
 }
 
 /** Arranges the books that are on the shelf. */
-export function arrangeShelf({ books, editions, places }: ShelfRecords): Shelf {
+export function arrangeShelf({ books, editions, places, ownShelves }: ShelfRecords): Shelf {
   const editionsOfBook = Map.groupBy(editions, ({ bookId }) => bookId);
   const lastPlaceOfBook = findLastPlaces(editions, places);
+  const onOwnShelf = new Set(ownShelves.flatMap((shelf) => shelf.books));
   const movedAt = ({ id }: Stored<Book>): number | undefined =>
     lastPlaceOfBook.get(id)?.place.movedAt;
 
@@ -109,11 +124,24 @@ export function arrangeShelf({ books, editions, places }: ShelfRecords): Shelf {
     addedAt: book.addedAt,
     cover: editionsOfBook.get(book.id)?.find(({ cover }) => cover !== undefined)?.cover,
     reading: describeReading(book, lastPlaceOfBook.get(book.id)),
+    ...(onOwnShelf.has(book.id) && { isOnOwnShelf: true }),
   });
-  return {
-    toContinue: continued && describe(continued),
-    others: inOrder.filter((book) => book !== continued).map(describe),
-  };
+  const toContinue = continued && describe(continued);
+  const others = inOrder.filter((book) => book !== continued).map(describe);
+  return { toContinue, others, ownShelves: fillShelves(ownShelves, { toContinue, others }) };
+}
+
+/** Puts the books on the shelves of the reader. One that has left the library is passed over. */
+function fillShelves(
+  ownShelves: ShelfRecords["ownShelves"],
+  shelf: Pick<Shelf, "toContinue" | "others">,
+): readonly FilledShelf[] {
+  const known = new Map(listBooks(shelf).map((book) => [book.id, book]));
+  return newestShelfFirst(ownShelves).map(({ id, name, books }) => ({
+    id,
+    name,
+    books: books.flatMap((bookId) => known.get(bookId) ?? []),
+  }));
 }
 
 /** Returns what the reader has done with a book besides reading it. */
@@ -136,20 +164,28 @@ function whatReaderSaid(
  * describes every book anew, and that comes with each page that is turned: by its object a component knows that it has
  * nothing to draw again, or 500 books would be drawn for the one that moved.
  */
-export function keepUnchanged({ toContinue, others }: Shelf, before: Shelf): Shelf {
+export function keepUnchanged({ toContinue, others, ownShelves }: Shelf, before: Shelf): Shelf {
   const known = new Map(listBooks(before).map((book) => [book.id, book]));
   const keep = (book: ShelfBook): ShelfBook => {
     const old = known.get(book.id);
     return old !== undefined && isSame(old, book) ? old : book;
   };
-  return { toContinue: toContinue && keep(toContinue), others: others.map(keep) };
+  return {
+    toContinue: toContinue && keep(toContinue),
+    others: others.map(keep),
+    ownShelves: ownShelves.map((shelf) => ({ ...shelf, books: shelf.books.map(keep) })),
+  };
 }
 
 /** Returns one book of the shelf, or `undefined` when it does not stand there. */
 export const findBook = ({ toContinue, others }: Shelf, bookId: string): ShelfBook | undefined =>
   toContinue?.id === bookId ? toContinue : others.find(({ id }) => id === bookId);
 
-const listBooks = ({ toContinue, others }: Shelf): readonly ShelfBook[] =>
+/** Returns every book once, the one to continue first. */
+export const listBooks = ({
+  toContinue,
+  others,
+}: Pick<Shelf, "toContinue" | "others">): readonly ShelfBook[] =>
   toContinue === undefined ? others : [toContinue, ...others];
 
 /** Compares all that `describe` has written, as text: nobody can forget a field that a book gets later. */

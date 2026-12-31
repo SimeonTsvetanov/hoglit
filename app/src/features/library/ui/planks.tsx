@@ -1,9 +1,9 @@
-// The shelves of the reader, one below the other: started, new, finished, wanted.
+// The shelves one below the other: started, new, those that the reader has made, finished, wanted.
 import type { Failure } from "@app/core/contracts";
 import { lazy, type ReactNode, Suspense, useMemo, useState } from "react";
 import { FailureNote, openScreen } from "../../../shell/layers/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
-import { sortIntoShelves } from "../arrange-shelf.ts";
+import { type FilledShelf, sortIntoShelves } from "../arrange-shelf.ts";
 import { libraryWords } from "../words.ts";
 import { BookGrid, type BookGridProps } from "./book-grid.tsx";
 import { PaperTile } from "./paper-tile.tsx";
@@ -14,6 +14,11 @@ import "./planks.css";
 /** This shelf comes after the first screen: it stands far below, and counts what was finished this year. */
 const FinishedPlank = lazy(() =>
   import("./finished-plank.tsx").then((file) => ({ default: file.FinishedPlank })),
+);
+
+/** Most readers have none of their own. */
+const OwnPlanks = lazy(() =>
+  import("./own-planks.tsx").then((file) => ({ default: file.OwnPlanks })),
 );
 
 /** Its hedgehog is drawn by another module, which comes later too. */
@@ -31,13 +36,18 @@ const FEWEST_TO_PICK = 2;
 type PlanksProps = Omit<BookGridProps, "first" | "onFailure"> & {
   /** The cover that adds a book. */
   readonly add: ReactNode;
+  readonly ownShelves: readonly FilledShelf[];
 };
 
-/** Draws them. A shelf without a book is not there, but for the wishes: it says how a book comes to stand on it. */
-export function Planks({ books, add, ...given }: PlanksProps): ReactNode {
+/**
+ * Draws them. A shelf without a book is not there, but for the wishes, which say how a book comes to stand on them, and those
+ * of the reader. A new book that was put on one of these has left the new ones: somebody has given it a place.
+ */
+export function Planks({ books, add, ownShelves, ...given }: PlanksProps): ReactNode {
   const say = useWords(libraryWords);
   const shelves = useMemo(() => sortIntoShelves(books), [books]);
   const { started, wanted, new: fresh, finished } = shelves;
+  const unplaced = fresh.filter(({ isOnOwnShelf }) => !isOnOwnShelf);
   const [failure, setFailure] = useState<Failure>();
   const parts = { ...given, onFailure: setFailure };
   const canPick = started.length + wanted.length + fresh.length >= FEWEST_TO_PICK;
@@ -53,7 +63,12 @@ export function Planks({ books, add, ...given }: PlanksProps): ReactNode {
           </Suspense>
         </div>
       )}
-      <Row name="new" books={fresh} first={add} {...parts} />
+      <Row name="new" books={unplaced} first={add} {...parts} />
+      {ownShelves.length > 0 && (
+        <Suspense>
+          <OwnPlanks shelves={ownShelves} {...parts} />
+        </Suspense>
+      )}
       {finished.length > 0 && (
         // Its room, too: the wishes stand below it.
         <Suspense fallback={<div className="library-finished-place" />}>

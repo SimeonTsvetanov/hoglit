@@ -19,6 +19,8 @@ export interface BookGridProps {
   readonly newBooks: ReadonlySet<string>;
   /** Whether a tap on a cover opens the book. */
   readonly canOpen: CanOpen;
+  /** The shelf of the reader on which these are, where a book can stand besides its usual place. */
+  readonly shelfId?: string;
   /** Hears why something about a book was not kept. */
   readonly onFailure: (failure: Failure | undefined) => void;
 }

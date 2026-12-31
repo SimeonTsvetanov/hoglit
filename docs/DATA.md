@@ -248,6 +248,16 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `text` | always | `{"type":"string","pattern":"^#[\\da-f]{6}$"}` |
 | `paper` | always | `{"type":"string","pattern":"^#[\\da-f]{6}$"}` |
 
+## `ownShelf`
+
+`OWN_SHELF` of `core.library`, version 34 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `name` | always | `{"type":"string","minLength":1}` |
+| `madeAt` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+| `books` | always | `{"type":"array","items":{"type":"string","minLength":1}}` |
+
 ## `persistenceRequest`
 
 `PERSISTENCE_REQUEST` of `shell.import`, version 8 · a record: only the latest state is kept

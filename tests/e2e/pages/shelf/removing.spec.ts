@@ -36,7 +36,7 @@ async function removeBook(page: Page, shelf: Locator): Promise<void> {
   await shelf.getByRole("button", { name: "More" }).click();
   await expect(sheet(page)).toHaveAccessibleName(TITLE);
   await waitOutDoubleTap(page);
-  await sheet(page).getByRole("button", { name: "Remove from the shelf" }).click();
+  await sheet(page).getByRole("button", { name: "Remove from the library" }).click();
   await expect(question(page)).toHaveAccessibleName("Remove this book?");
   await expect(question(page)).toContainText(TITLE);
   await expect(question(page).getByRole("button", { name: "Cancel" })).toBeFocused();
@@ -66,7 +66,7 @@ test("a removed book comes back with Undo, and when the note has gone its space 
   expect(await readSpace(page)).toMatch(/Your books and fonts take up [\d.]+ kB\./);
 
   await removeBook(page, shelf);
-  await expect(note(shelf)).toContainText(`“${TITLE}” is off the shelf.`);
+  await expect(note(shelf)).toContainText(`“${TITLE}” is out of your library.`);
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
   await expect(note(shelf).getByRole("button", { name: "Undo" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -103,7 +103,7 @@ test.describe("on a phone", () => {
     const shelf = await shelfWithAlice(page);
     await shelf.getByRole("button", { name: "More" }).click();
     await waitOutDoubleTap(page);
-    await sheet(page).getByRole("button", { name: "Remove from the shelf" }).click();
+    await sheet(page).getByRole("button", { name: "Remove from the library" }).click();
     await waitOutDoubleTap(page);
     const box = await question(page).getByRole("button", { name: "Remove" }).boundingBox();
     if (box === null) throw new Error("The button “Remove” is not drawn.");

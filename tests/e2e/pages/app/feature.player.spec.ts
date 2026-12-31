@@ -172,7 +172,7 @@ test("an audiobook out of a ZIP is removed like any other book, also while it pl
   await expect(playerOf(page).getByRole("button", { name: "Pause" })).toBeVisible();
   await playerOf(page).getByRole("button", { name: "Close" }).click();
   await shelf.getByRole("button", { name: "More" }).press("Enter");
-  await page.getByRole("button", { name: "Remove from the shelf" }).press("Enter");
+  await page.getByRole("button", { name: "Remove from the library" }).press("Enter");
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).press("Enter");
   await expect(shelf.locator("[data-book]")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Now playing" })).toHaveCount(0);

@@ -29,7 +29,7 @@ const PLAYER_SCREENS: ReadonlyMap<ScreenName, RegExp | undefined> = new Map([
 /** The screens of one book over the shelf, each with the button on the sheet of the book that leads there. */
 const BOOK_SHEETS: ReadonlyMap<ScreenName, RegExp | undefined> = new Map([
   ["sheet.book", undefined],
-  ["alert.remove-book", /^(Remove from the shelf|Махни от рафта)$/],
+  ["alert.remove-book", /^(Remove from the library|Махни от библиотеката)$/],
 ]);
 
 /** The address of the app as it ships. The browser of the tests has no voices, so nothing is read aloud there. */

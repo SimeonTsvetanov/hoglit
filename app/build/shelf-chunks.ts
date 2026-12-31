@@ -48,6 +48,17 @@ const WHEN_ASKED = [
   "silence-recording",
   "import-line",
   "missing-book",
+  "own-planks",
+  "missing-own-shelf",
+  "own-shelves",
+  "own-shelves-row",
+  "own-shelf-sheet",
+  "own-shelf-books",
+  "choose-own-shelf-sheet",
+  "fill-own-shelf-sheet",
+  "choice-row",
+  "mini-cover",
+  "name-form",
   "removal-note",
   "shared-alert",
 ];
@@ -80,7 +91,7 @@ const SHELF = {
   name: "shelf",
   includeDependenciesRecursively: false,
   test: new RegExp(
-    String.raw`\/src\/(text\/folded-text|library\/(shelf|shelves|shelf-search))\.ts$|` +
+    String.raw`\/src\/(text\/folded-text|library\/(shelf|shelves|own-shelves|shelf-search))\.ts$|` +
       String.raw`\/features\/library\/(?!(ui\/)?(${[...WITH_A_BOOK, ...WHEN_ASKED, ...ALONE].join("|")})\.).*\.tsx?$`,
   ),
 };
@@ -106,4 +117,4 @@ export const SHELF_CHUNKS = [SHELF, SHELF_BOOKS, SHELF_SHEETS];
 
 /** All files that come after the first visit, however the build has named them. */
 export const SHELF_LATER_FILES =
-  /^\/assets\/(book-sheet|removal-alert|take-off-shelf|shelf-sheets|shelf-books|books-on-shelf|planks|(pick-book|finished-book|wishes|year-goal)-sheet|choose-shelf|fly-cover|goal-line|pick-button|finished-plank|paws|removal-note|shared-alert|reading-state)-/;
+  /^\/assets\/(book-sheet|removal-alert|take-off-shelf|shelf-sheets|shelf-books|books-on-shelf|planks|(pick-book|finished-book|wishes|year-goal|own-shelf|choose-own-shelf|fill-own-shelf)-sheet|plank|own-planks|own-shelves|choice-row|choose-shelf|fly-cover|goal-line|pick-button|finished-plank|paws|removal-note|shared-alert|reading-state)-/;

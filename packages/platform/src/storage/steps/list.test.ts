@@ -39,6 +39,7 @@ import copy030 from "./030-signed-in.json";
 import copy031 from "./031-ship.json";
 import copy032 from "./032-recording-sound.json";
 import copy033 from "./033-add-year-goal.json";
+import copy034 from "./034-add-own-shelves.json";
 import { STORAGE_STEPS } from "./list.ts";
 
 /** What the app held after each step, in the order of the steps. A new step adds its copy here. */
@@ -74,6 +75,7 @@ const SAVED_COPIES: readonly SavedCopy[] = [
   copy031,
   copy032,
   copy033,
+  copy034,
 ];
 
 /** The kinds that a step creates or changes. */

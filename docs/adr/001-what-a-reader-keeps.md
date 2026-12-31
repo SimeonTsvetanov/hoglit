@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Thirty-five kinds: thirty-two states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
+Thirty-six kinds: thirty-three states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -67,6 +67,7 @@ the storage step.
 | `readingVoice` | state | the language, such as "bg": no voice speaks two | `core.library`, wave 3 | `feature.readaloud` when a voice or a speed is chosen |
 | `ownFont` | state | the fingerprint of its first file; the others of the family join it | `core.library`, W1-44 | `feature.reader` when a font is added |
 | `ownPageColours` | state | the two colours, text first: `3b2f2f-f3e9dc` | `core.library`, W1-44 | `feature.reader` when a pair is made; the one before it goes |
+| `ownShelf` | state | a random id | `core.library`, wave 2 | `feature.library`: the reader makes, names, fills and removes it |
 | `hint` | state | the module and the name of the hint | `shell.layers`, W1-28 | the feature whose hint it is, once it was seen |
 | `look` | state | `app` | `shell.look`, W1-41 | `shell.look`, when Settings asks for it |
 | `swappedPages` | state | `app` | `shell.panes`, W1-42 | `shell.panes`, when Settings asks for it |
@@ -489,6 +490,22 @@ finished is never stored: `books.finished` counts them. It says nothing about wh
 { "id": "2026", "version": 1, "books": 12 }
 ```
 
+### `ownShelf`
+
+A shelf that the reader has made and named: a collection. A book can stand on several, and keeps its usual place among the started,
+the finished and the wanted ones as well. The books are in the record of the shelf, not the shelf in the record of the book: their
+order belongs to the shelf, and one write changes it.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `name` | text of the reader, never empty | the name of the plank. No two shelves have the same one |
+| `madeAt` | moment | the shelf made last stands first |
+| `books` | list of `book.id`, the first one first; may be empty | which books stand there, in their order |
+
+```json ownShelf
+{"id": "3f0c1c52-6d1b-4f6e-9a57-2f2f0d6f7a10", "version": 1, "name": "За морето", "madeAt": 1798700000000, "books": ["c83f5bf7dc4df6373706c781ba6c566e88cb48d14a84fb7e5e802e7a5b0ea710"]}
+```
+
 ### `reward`
 
 One for each reward that was earned. It is never taken away again: extras are kept for ever, as the level is. So it stays when
@@ -887,6 +904,7 @@ So wave 1 cannot fill three of them: `time.listened` and `speed.playback` wait f
 | `bookNumber` | stays | **goes**: only a book of which something was sent has one |
 | `openSession` | is closed first | **goes**; reading on begins a new one |
 | `earlierGrowth` | – | grows by the units and the days of the deleted sessions, the open one too, and names them in `counted` |
+| `ownShelf` | stays without the id of the book | stays: no book off the shelf is named there |
 | all others | stay | stay |
 
 - **Undo needs no record.** Nothing is written until its six seconds are over, so a kill leaves the book whole. When the
@@ -976,6 +994,7 @@ asks about every new kind. All of it comes in as one step of the database, after
 | `openedFinds`, `voyage`, and `seen` of `outfit` | the larger number |
 | `roomThing` | the place of the backup, unless something else stands there: then it waits in the chest |
 | `ownFont` | the files of both |
+| `ownShelf` | the name of the backup, and the books of both |
 | `firstRun` | done in one of the two is done, so whoever restores is not greeted as a new reader |
 | what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `yearGoal`, `readingSettings`, `playbackSpeed`, `recordingSound`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
 

@@ -7,7 +7,7 @@ import {
   type Result,
   type Stored,
 } from "@app/core/contracts";
-import { BOOK, createShelfSearch, EDITION, type ShelfSearch } from "@app/core/library";
+import { BOOK, createShelfSearch, EDITION, OWN_SHELF, type ShelfSearch } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import type { RecordList, StoragePort } from "@app/platform/storage";
 import { arrangeShelf, keepUnchanged, type Shelf, type ShelfRecords } from "./arrange-shelf.ts";
@@ -152,19 +152,21 @@ function reportSubscriber(cause: unknown): void {
 export async function readRecords(
   storage: StoragePort,
 ): Promise<{ records: ShelfRecords; failures: readonly Failure[] } | undefined> {
-  const [books, editions, places] = await Promise.all([
+  const [books, editions, places, ownShelves] = await Promise.all([
     storage.list(BOOK),
     storage.list(EDITION),
     storage.list(PLACE),
+    storage.list(OWN_SHELF),
   ]);
-  if (!books.ok || !editions.ok || !places.ok) return undefined;
+  if (!books.ok || !editions.ok || !places.ok || !ownShelves.ok) return undefined;
   return {
     records: {
       books: books.value.records,
       editions: editions.value.records,
       places: places.value.records,
+      ownShelves: ownShelves.value.records,
     },
-    failures: collectFailures([books.value, editions.value, places.value]),
+    failures: collectFailures([books.value, editions.value, places.value, ownShelves.value]),
   };
 }
 

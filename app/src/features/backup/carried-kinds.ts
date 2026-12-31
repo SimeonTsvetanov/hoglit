@@ -10,6 +10,7 @@ import {
   FILE,
   OWN_FONT,
   OWN_PAGE_COLOURS,
+  OWN_SHELF,
   PLAYBACK_SPEED,
   READING_SETTINGS,
   READING_VOICE,
@@ -144,6 +145,11 @@ export const CARRIED_KINDS: readonly CarriedKind[] = [
   chosen(READING_VOICE),
   chosen(OWN_PAGE_COLOURS),
   chosen(YEAR_GOAL),
+  // Its name as in the backup, and the books of both.
+  carry(OWN_SHELF, (here, coming) => ({
+    ...coming,
+    books: [...new Set([...coming.books, ...(here?.books ?? [])])],
+  })),
   carryFonts,
   chosen(LOOK),
   chosen(LANGUAGE),

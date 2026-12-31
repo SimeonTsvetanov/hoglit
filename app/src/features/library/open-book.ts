@@ -34,27 +34,40 @@ export function useCanOpen(): CanOpen {
     !isPaper && hasScreenOf[medium] && (medium === "audio" || hasTextEngine);
 }
 
-/** Returns the `id` of the button that a cover is. By it the focus finds the cover again, and a book that opens its cover. */
-export const coverId = (bookId: string): string => `cover-${bookId}`;
+/** Tells the places of a book apart: its usual one, and those on the shelves of the reader. */
+export const placeId = (bookId: string, shelfId?: string): string =>
+  shelfId === undefined ? bookId : `${shelfId}-${bookId}`;
 
-/** Finds the cover of a book on the shelf, without the button that it is. */
-export const coverOnShelf = (bookId: string): Element | null =>
-  document.getElementById(coverId(bookId))?.firstElementChild ?? null;
+/** Returns the `id` of the button that a cover is. By it the focus finds the cover again, and a book that opens its cover. */
+export const coverId = (bookId: string, shelfId?: string): string =>
+  `cover-${placeId(bookId, shelfId)}`;
+
+/**
+ * Finds the cover of a book on the shelf, without the button that it is. A new book that stands on a shelf of the reader is not
+ * among the new ones, so its cover there will do.
+ */
+export const coverOnShelf = (bookId: string, shelfId?: string): Element | null =>
+  (
+    document.getElementById(coverId(bookId, shelfId)) ??
+    document.querySelector(`[data-book="${CSS.escape(bookId)}"] .library-cover-button`)
+  )?.firstElementChild ?? null;
 
 /**
  * Opens a book where the reader or the listener was. Its cover flies there: the hedgehog opens a text, and starts a recording.
  *
  * @param leave - Closes the screen that the reader comes from. Called when the book opens: a Back before that only closes it.
+ * @param shelfId - The shelf of the reader from which the cover flies.
  */
 export function openBook(
   { id, medium }: Pick<ShelfBook, "id" | "medium">,
   leave?: () => void,
+  shelfId?: string,
 ): void {
   const open = (): void => {
     leave?.();
     openScreen(SCREEN_OF[medium], { bookId: id });
   };
-  liftCover(coverOnShelf(id), medium === "text" ? bookPage() : undefined, {
+  liftCover(coverOnShelf(id, shelfId), medium === "text" ? bookPage() : undefined, {
     open,
     isOpen: () => isScreenOpen(SCREEN_OF[medium]),
   });

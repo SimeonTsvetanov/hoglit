@@ -2,7 +2,7 @@
 import type { ModuleContext } from "@app/core/contracts";
 import { storagePort } from "@app/platform/storage";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { findBook, type ShelfBook } from "./arrange-shelf.ts";
+import { type FilledShelf, findBook, type ShelfBook } from "./arrange-shelf.ts";
 import { createShelfStore, findDrawnShelf, followChanges, type ShelfView } from "./shelf-store.ts";
 
 /**
@@ -29,4 +29,10 @@ export function useShelfBook(
   if (bookId === undefined || view.state === "unreadable") return undefined;
   if (view.state === "reading") return "reading";
   return findBook(view.shelf, bookId);
+}
+
+/** Returns the shelves that the reader has made. `undefined` while they are read, and when the storage gives nothing. */
+export function useOwnShelves(context: ModuleContext): readonly FilledShelf[] | undefined {
+  const view = useShelf(context);
+  return view.state === "read" ? view.shelf.ownShelves : undefined;
 }

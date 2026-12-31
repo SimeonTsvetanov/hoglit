@@ -62,7 +62,7 @@ test("a book of paper has a title only, is finished by hand and can be removed",
   await book.getByRole("button", { name: "Finished", exact: true }).press("Enter");
   await expect(sheet(page, "finished-book")).toBeVisible();
   await page.keyboard.press("Escape");
-  await book.getByRole("button", { name: "Remove from the shelf" }).press("Enter");
+  await book.getByRole("button", { name: "Remove from the library" }).press("Enter");
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).press("Enter");
   await expect(shelf.getByRole("status").filter({ hasText: "Undo" })).toContainText(
     "Under the Yoke",

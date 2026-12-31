@@ -38,6 +38,7 @@ const LEFT: Readonly<Record<string, "counted" | ((id: string, record: Fields) =>
   openSession: () => false,
   ownFont: () => true,
   ownPageColours: () => true,
+  ownShelf: () => true,
   persistenceRequest: () => true,
   personalSwitch: () => true,
   // The recording of the saved copy belongs to no book, so it is as one that was taken off.

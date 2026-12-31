@@ -2,7 +2,7 @@ import type { Edition, Stored } from "@app/core/contracts";
 import type { Book } from "@app/core/library";
 import type { Place } from "@app/core/locator";
 import { describe, expect, it } from "vitest";
-import { arrangeShelf, keepUnchanged, type Shelf } from "./arrange-shelf.ts";
+import { arrangeShelf, keepUnchanged, type Shelf, type ShelfRecords } from "./arrange-shelf.ts";
 
 /** Makes a book on the shelf. Its id is its title. */
 const madeUpBook = (book: Partial<Book> & Pick<Book, "title">): Stored<Book> => ({
@@ -45,6 +45,10 @@ const placeIn = (id: string, movedAt: number, charactersBefore = 0): Stored<Plac
   },
 });
 
+/** Arranges a shelf without any that the reader has made, unless one is given. */
+const arrange = (records: Omit<ShelfRecords, "ownShelves"> & Partial<ShelfRecords>): Shelf =>
+  arrangeShelf({ ownShelves: [], ...records });
+
 /** Every title in the order of the screen, the book to continue first and in brackets. */
 const titlesOf = ({ toContinue, others }: Shelf): readonly string[] => [
   ...(toContinue ? [`[${toContinue.title}]`] : []),
@@ -62,7 +66,7 @@ describe("the order of the shelf", () => {
 
   it("puts the book read last on top and the others by their last use", () => {
     const places = [placeIn("read", 20), placeIn("read last", 25)];
-    expect(titlesOf(arrangeShelf({ books, editions, places }))).toEqual([
+    expect(titlesOf(arrange({ books, editions, places }))).toEqual([
       "[read last]",
       "new",
       "read",
@@ -71,7 +75,7 @@ describe("the order of the shelf", () => {
   });
 
   it("offers nothing to continue while no book has been begun", () => {
-    expect(titlesOf(arrangeShelf({ books, editions, places: [] }))).toEqual([
+    expect(titlesOf(arrange({ books, editions, places: [] }))).toEqual([
       "new",
       "read last",
       "read",
@@ -82,7 +86,7 @@ describe("the order of the shelf", () => {
   it("offers the one read before when the last one is finished", () => {
     const finished = books.map((book) => ({ ...book, isFinished: book.id === "read last" }));
     const places = [placeIn("read", 20), placeIn("read last", 25)];
-    expect(titlesOf(arrangeShelf({ books: finished, editions, places }))).toEqual([
+    expect(titlesOf(arrange({ books: finished, editions, places }))).toEqual([
       "[read]",
       "new",
       "read last",
@@ -92,7 +96,7 @@ describe("the order of the shelf", () => {
 
   it("does not take a book that was added again for the one read last", () => {
     const places = [placeIn("read", 20), placeIn("new", 5)];
-    const { toContinue, others } = arrangeShelf({ books, editions, places });
+    const { toContinue, others } = arrange({ books, editions, places });
     expect(toContinue?.title).toBe("read");
     expect(others[0]?.title).toBe("new");
   });
@@ -100,17 +104,13 @@ describe("the order of the shelf", () => {
   it("leaves out what was taken off, and a place whose edition is gone", () => {
     const gone = books.map((book) => ({ ...book, isOnShelf: book.id !== "read last" }));
     const places = [placeIn("read last", 25), placeIn("nobody's", 99)];
-    expect(titlesOf(arrangeShelf({ books: gone, editions, places }))).toEqual([
-      "new",
-      "read",
-      "old",
-    ]);
+    expect(titlesOf(arrange({ books: gone, editions, places }))).toEqual(["new", "read", "old"]);
   });
 });
 
 describe("how far a book is read", () => {
   const reading = (fields: object, before?: number, isFinished = false) => {
-    const { toContinue, others } = arrangeShelf({
+    const { toContinue, others } = arrange({
       books: [madeUpBook({ title: "Walden", isFinished })],
       editions: [edition("Walden", fields)],
       places: before === undefined ? [] : [placeIn("Walden", 1, before)],
@@ -132,7 +132,7 @@ describe("how far a book is read", () => {
 
   it("is, of a recording, the share of its seconds, and says that it is one", () => {
     const place = placeIn("Alice", 1);
-    const { toContinue } = arrangeShelf({
+    const { toContinue } = arrange({
       books: [madeUpBook({ title: "Alice" })],
       editions: [
         edition("Alice", {
@@ -155,7 +155,7 @@ describe("how far a book is read", () => {
 
 it("takes the cover from any edition that has one, the newest place of all, and the language", () => {
   const cover = { fingerprint: "f", mediaType: "image/png" };
-  const { toContinue } = arrangeShelf({
+  const { toContinue } = arrange({
     books: [madeUpBook({ title: "Walden", language: "en" })],
     editions: [
       edition("text", { bookId: "Walden", ...COUNTED }),
@@ -170,11 +170,11 @@ describe("a shelf that is arranged again", () => {
   const cover = { fingerprint: "f", mediaType: "image/png" };
   const books = ["Alice", "Magi", "Walden"].map((title) => madeUpBook({ title, authors: ["A"] }));
   const editions = books.map(({ id }) => edition(id, { cover, ...COUNTED }));
-  const before = arrangeShelf({ books, editions, places: [placeIn("Alice", 1)] });
+  const before = arrange({ books, editions, places: [placeIn("Alice", 1)] });
 
   it("keeps the very object of each book but the one that was read", () => {
     const places = [placeIn("Alice", 1), placeIn("Magi", 2, 500)];
-    const now = keepUnchanged(arrangeShelf({ books, editions, places }), before);
+    const now = keepUnchanged(arrange({ books, editions, places }), before);
     expect(titlesOf(now)).toEqual(["[Magi]", "Alice", "Walden"]);
     expect(now.toContinue).toMatchObject({ reading: { percent: 50 } });
     expect(now.others[0]).toBe(before.toContinue);
@@ -188,7 +188,7 @@ describe("a shelf that is arranged again", () => {
     ["reading", { isFinished: true }],
   ])("shows a new %s", (_, change) => {
     const changed = books.map((book) => ({ ...book, ...(book.id === "Walden" && change) }));
-    const arranged = arrangeShelf({ books: changed, editions, places: [placeIn("Alice", 1)] });
+    const arranged = arrange({ books: changed, editions, places: [placeIn("Alice", 1)] });
     expect(keepUnchanged(arranged, before)).toEqual(arranged);
     expect(arranged).not.toEqual(before);
   });

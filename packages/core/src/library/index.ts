@@ -17,6 +17,7 @@ export type { HighlightColour } from "./highlight-colours.ts";
 export { coreLibrary } from "./module.ts";
 export { OWN_FONT } from "./own-fonts.ts";
 export type { OwnFont, OwnFontFile } from "./own-fonts.ts";
+export { findShelfNamed, newestShelfFirst, withBook, withoutBook } from "./own-shelves.ts";
 export { idOfPair, OWN_PAGE_COLOURS, readPairId } from "./own-page-colours.ts";
 export type { OwnPageColours, PairId } from "./own-page-colours.ts";
 export { nearestReadable } from "./page-tones.ts";
@@ -37,8 +38,16 @@ export {
   settleSettings,
 } from "./reading-settings.ts";
 export type { ReadingSettings } from "./reading-settings.ts";
-export { BOOK, EDITION, FILE, MOST_PAWS, YEAR_GOAL } from "./records.ts";
-export type { Book, Opinion, OriginalFile, PaperBook, Series, Wish } from "./records.ts";
+export {
+  BOOK,
+  EDITION,
+  FILE,
+  LONGEST_SHELF_NAME,
+  MOST_PAWS,
+  OWN_SHELF,
+  YEAR_GOAL,
+} from "./records.ts";
+export type { Book, Opinion, OriginalFile, OwnShelf, PaperBook, Series, Wish } from "./records.ts";
 export { createShelfSearch } from "./shelf-search.ts";
 export type { ShelfSearch } from "./shelf-search.ts";
 export { shelfByLastUse, shelfByTitle } from "./shelf.ts";

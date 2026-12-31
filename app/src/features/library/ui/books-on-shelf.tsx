@@ -28,7 +28,7 @@ export function BooksOnShelf({
 }: BooksOnShelfProps): ReactNode {
   const { hasField, typed, type, found } = useSearch(view);
   const [failure, setFailure] = useState<Failure>();
-  const { toContinue, others } = view.shelf;
+  const { toContinue, others, ownShelves } = view.shelf;
   return (
     <>
       {failure && <FailureNote failure={failure} />}
@@ -43,7 +43,7 @@ export function BooksOnShelf({
       {/* Below the book that is being read, which comes first. While one types, that book makes room for what is found. */}
       {hasField && <ShelfSearchField typed={typed} onType={type} found={found?.length} />}
       {found === undefined ? (
-        <Planks books={others} {...{ add, context, canOpen, newBooks }} />
+        <Planks books={others} {...{ ownShelves, add, context, canOpen, newBooks }} />
       ) : (
         <BookGrid books={found} onFailure={setFailure} {...{ context, canOpen, newBooks }} />
       )}

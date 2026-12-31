@@ -3,7 +3,7 @@
 import "../../../../app/src/app.css";
 import { defineModule, type Edition, type Locator } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
-import { type Book, BOOK, EDITION } from "@app/core/library";
+import { type Book, BOOK, EDITION, OWN_SHELF } from "@app/core/library";
 import { PLACE } from "@app/core/locator";
 import { filesPort } from "@app/platform/files";
 import { createWebFiles } from "@app/platform/files/web";
@@ -155,6 +155,10 @@ const shelfPage = {
   /** Lays books into the storage, as if they had been added before the next start. */
   put: async (books: readonly BookToPut[]): Promise<void> => {
     for (const book of books) await putBook(book);
+  },
+  /** Makes a shelf of the reader, as if it had been there before the next start. */
+  putOwnShelf: async (id: string, name: string, books: readonly string[]): Promise<void> => {
+    valueOf(await storage.change(OWN_SHELF, id, () => ({ name, madeAt: 1, books })));
   },
   /** Lets the import go no further than the file that is under way, until `releaseImport`. */
   holdImport: (): void => {

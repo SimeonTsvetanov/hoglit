@@ -18,3 +18,6 @@ export const DOWN = "M6 9.5l6 6 6-6";
 /** A box with a bow. */
 export const GIFT =
   "M4.5 11v9.5h15V11M3 7.5h18V11H3zM12 7.5v13M12 7.5C9 7.5 7 6.4 7.2 4.9c.2-1.8 3.2-1.9 4.8 2.6 1.6-4.5 4.6-4.4 4.8-2.6.2 1.5-1.8 2.6-4.8 2.6z";
+
+/** A pencil: to write something anew. */
+export const PEN = "M4 20l1-4.5L16.5 4a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19zM14 6.5l3.5 3.5";

@@ -8,14 +8,14 @@ book was read or where its bytes lie, and it never guesses what a name means.
 `@app/core/library`, which is `index.ts`. `coreLibrary`: the manifest.
 - `describeBook`: from what an opened book says about itself (`SelfDescription`) to a `BookDescription`, fit to be stored.
 - `shelfByTitle`, `shelfByLastUse`: the books on the shelf in order. `createShelfSearch`: a `ShelfSearch` in them. All three
-  leave out what was taken off the shelf, so they take the list of the storage as it is. `shelfOf`: on which of the shelves a book stands (`ShelfName`). `inOrderOfWishes`, `moveWish`, `placeAtEnd`: the order of the wishes. `pickBooks`: which books (`OfferedBook`) suit a `ReadingTime`, one of `READING_TIMES`.
+  leave out what was taken off the shelf, so they take the list of the storage as it is. `shelfOf`: on which of the shelves a book stands (`ShelfName`). `inOrderOfWishes`, `moveWish`, `placeAtEnd`: the order of the wishes. `pickBooks`: which books (`OfferedBook`) suit a `ReadingTime`, one of `READING_TIMES`. Of the shelves of the reader: `withBook`, `withoutBook`, `newestShelfFirst`, `findShelfNamed`.
 - `settleSettings`, `changeSettings`: how the pages look, from what the reader has chosen (the record `READER_SETTINGS_ID`) and
   what one book remembers for itself (`settingsOfOneBook`).
 - `contrastOf`, `nearestReadable`, `makeReadable`: whether a colour reads on another (`LEAST_CONTRAST`); `toneOf`, `colourOf`, `readHex`, `writeHex`.
 - `HIGHLIGHT_COLOURS`, `HighlightColour`: the four colours of a highlight. `MARK_TONES`: these and that of a found word. `highlightOn`: how one looks on a paper, so that the letters on it can be read.
   `idOfPair`, `readPairId`: the id of own page colours says both colours.
-- `BOOK`, `YEAR_GOAL`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`, `RECORDING_SOUND`, `READING_VOICE`, `OWN_FONT`, `OWN_PAGE_COLOURS`: the kinds, with `Book`, `Series`, `Wish`, `Opinion` (up to `MOST_PAWS`), `PaperBook`,
-  `OriginalFile`, `PlaybackSpeed`, `OwnFont`, `OwnPageColours`. `Edition` is in `core.contracts`; `hasFixedPages`: whether it is made of pages, as a comic.
+- `BOOK`, `OWN_SHELF`, `YEAR_GOAL`, `EDITION`, `FILE`, `READING_SETTINGS`, `PLAYBACK_SPEED`, `RECORDING_SOUND`, `READING_VOICE`, `OWN_FONT`, `OWN_PAGE_COLOURS`: the kinds, with `Book`, `Series`, `Wish`, `Opinion` (up to `MOST_PAWS`), `PaperBook`,
+  `OriginalFile`, `PlaybackSpeed`, `OwnFont`, `OwnPageColours`, `OwnShelf` (its name up to `LONGEST_SHELF_NAME`). `Edition` is in `core.contracts`; `hasFixedPages`: whether it is made of pages, as a comic.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.

@@ -1,0 +1,135 @@
+/* The shelves of the reader: the way to them in the sheet of a book, and their own sheets (own-*.tsx, name-form.tsx). */
+@layer components {
+  .library-own {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block-end: var(--space-4);
+
+    & > p {
+      margin: 0;
+      color: var(--look-soft);
+      overflow-wrap: anywhere;
+    }
+  }
+  .library-own-missing {
+    margin: 0;
+  }
+
+  .library-name-form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* As wide as the plates above it, and with their corner. */
+  .library-own-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 4rem;
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+    border: 0;
+    border-radius: 1.125rem;
+    background: var(--look-alt-on-panel);
+    color: var(--look-ink);
+    font: 750 var(--text-body) / 1.25 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    transition: transform var(--look-time-short) var(--look-ease-press);
+    -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      flex: none;
+    }
+    &:active {
+      transform: scale(0.98);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: 2px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+  .library-own-sign {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: min(2.75rem, 18%);
+    aspect-ratio: 1;
+    border-radius: 0.875rem;
+
+    & > .icon {
+      inline-size: 55%;
+      block-size: 55%;
+    }
+    [data-chosen="true"] > & {
+      background: var(--look-wish);
+      color: var(--look-on-wish);
+    }
+  }
+  .library-own-sign--main {
+    background: var(--look-main);
+    color: var(--look-on-main);
+  }
+
+  /* What can be done with the shelf itself: three of one width. */
+  .library-own-ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr));
+    padding: var(--space-1);
+    border-radius: var(--look-corner-panel);
+    background: var(--look-alt-on-panel);
+
+    & > .action {
+      align-content: start;
+      min-inline-size: 0;
+      padding-block: var(--space-3);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .library-own-line {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--space-1);
+    border-radius: 1.25rem;
+    background: var(--look-alt-on-panel);
+
+    & > .icon-button {
+      flex: none;
+      margin-inline-end: 0;
+    }
+    /* Taken out: its place is still there, and the way back. */
+    &[data-taken="true"] .library-mini-cover {
+      opacity: 0.35;
+    }
+  }
+  .library-own-book {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    padding: var(--space-2);
+    border: 0;
+    border-radius: 1.25rem;
+    background: none;
+    color: var(--look-ink);
+    font: 750 var(--text-body) / 1.25 var(--look-font);
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+}

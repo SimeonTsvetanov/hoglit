@@ -40,6 +40,11 @@ export const featureLibrary = defineModule({
     "sheet.finished-book": () =>
       import("./ui/finished-book-sheet.tsx").then((file) => file.FinishedBookSheet),
     "sheet.wishes": () => import("./ui/wishes-sheet.tsx").then((file) => file.WishesSheet),
+    "sheet.choose-own-shelf": () =>
+      import("./ui/choose-own-shelf-sheet.tsx").then((file) => file.ChooseOwnShelfSheet),
+    "sheet.own-shelf": () => import("./ui/own-shelf-sheet.tsx").then((file) => file.OwnShelfSheet),
+    "sheet.fill-own-shelf": () =>
+      import("./ui/fill-own-shelf-sheet.tsx").then((file) => file.FillOwnShelfSheet),
     "sheet.year-goal": () => import("./ui/year-goal-sheet.tsx").then((file) => file.YearGoalSheet),
     "alert.remove-book": () => import("./ui/removal-alert.tsx").then((file) => file.RemovalAlert),
     "alert.add-shared": () => import("./ui/shared-alert.tsx").then((file) => file.SharedAlert),

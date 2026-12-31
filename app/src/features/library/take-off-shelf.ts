@@ -1,8 +1,8 @@
 // A book leaves the shelf. Which records go and which stay: docs/adr/001-what-a-reader-keeps.md, "What stays when something is
 // deleted".
 import type { Edition, ModuleContext, Result, Stored } from "@app/core/contracts";
-import { BOOK, EDITION, FILE } from "@app/core/library";
-import { storagePort } from "@app/platform/storage";
+import { BOOK, EDITION, FILE, OWN_SHELF, withoutBook } from "@app/core/library";
+import { type StoragePort, storagePort } from "@app/platform/storage";
 import { removeUnnamed, waitForShelf } from "../../shell/import/index.ts";
 import { isBeingRead } from "../../shell/recorder/index.ts";
 import { silenceRecording } from "./silence-recording.ts";
@@ -51,6 +51,7 @@ async function takeHoldingShelf(context: ModuleContext, bookId: string): Promise
   // First, so that an app that ends right after it leaves no book on the shelf without its file.
   const taken = await storage.change(BOOK, bookId, (now = known) => ({ ...now, isOnShelf: false }));
   if (!taken.ok) return taken;
+  await clearOwnShelves(storage, bookId);
   context.send("book.removed", { bookId });
   try {
     await freeSpace(context);
@@ -63,6 +64,22 @@ async function takeHoldingShelf(context: ModuleContext, bookId: string): Promise
     );
   }
   return DONE;
+}
+
+/**
+ * Takes the book off the shelves of the reader too: its id tells which file it was, and nothing of a removed book may be left there
+ * when the history is deleted. A failure is not told, because an id without its book shows nothing.
+ */
+async function clearOwnShelves(storage: StoragePort, bookId: string): Promise<void> {
+  const shelves = await storage.list(OWN_SHELF);
+  if (!shelves.ok) return;
+  for (const shelf of shelves.value.records) {
+    if (!shelf.books.includes(bookId)) continue;
+    await storage.change(OWN_SHELF, shelf.id, (now = shelf) => ({
+      ...now,
+      books: withoutBook(now.books, bookId),
+    }));
+  }
 }
 
 /**

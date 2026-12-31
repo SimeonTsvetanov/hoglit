@@ -2,23 +2,23 @@
 
 ## What it is for
 The shelf: the screen under all others, with the reader's books. On top the one to continue, from eight books on a field to find
-one, then the planks: started, new, finished, wanted (`shelfOf` of `core.library` says which). Reading moves a book by itself; the
+one, then the planks: started, new, the shelves of the reader, finished, wanted (`shelfOf` of `core.library` says which). Reading moves a book by itself; the
 ribbon on its cover and the plates in its sheet move it by hand. A finished book asks for up to five paws and a sentence, and shows
 its spine among the others, below the goal of the year. "What shall I read now?" catches a book that suits the time there is. The
 wishes have the order of the reader, and may be books of paper: a title, nothing more. A tap on a cover opens the book; its three
-dots open its sheet. A book without a cover gets one that is drawn from its title. The title of the screen is the name of the hedgehog; the dots
+dots open its sheet, which leads to the shelves of the reader too: collections, on several of which a book can stand. A book without a cover gets one that is drawn from its title. The title of the screen is the name of the hedgehog; the dots
 at the top lead to the menu. In Settings: the folder for books, how much space they use, and what the browser has promised.
 
 ## Its door
 `app/src/features/library/index.ts`: `featureLibrary`, the manifest. Nobody else needs more: the shell finds the screen
-there, under the slots `main.shelf`, `sheet.menu`, `sheet.book` (the dots), `sheet.pick-book`, `sheet.finished-book`, `sheet.wishes`, `sheet.year-goal` and `alert.remove-book`, and under `app.has-book` the answer whether a book is on the shelf, and under `app.to-continue` the one to go on with.
+there, under the slots `main.shelf`, `sheet.menu`, `sheet.book` (the dots), `sheet.pick-book`, `sheet.finished-book`, `sheet.wishes`, `sheet.year-goal`, `sheet.choose-own-shelf`, `sheet.own-shelf`, `sheet.fill-own-shelf` (these two get the id of a shelf) and `alert.remove-book`, and under `app.has-book` the answer whether a book is on the shelf, and under `app.to-continue` the one to go on with.
 
 ## Hears and sends
 Hears `book.added` (reads the shelf anew), `position.changed` (moves one book to the top) and `book.finished` (writes
 `isFinished` and the day into the book, and lets `finished-now.ts` ask how it was). Sends `book.removed`, once, after a removed book is off the shelf, and for what a reader says by hand on the sheet `position.changed` and `book.finished` (`reading-state.ts`).
 
 ## Data it owns
-`yearGoal` (`year-goal.ts`), and of `book` what the reader says of it: `isFinished`, `finishedAt`, `wish`, `opinion`, `paper` (`choose-shelf.ts`).
+`yearGoal` (`year-goal.ts`), `ownShelf` (`own-shelves.ts`), and of `book` what the reader says of it: `isFinished`, `finishedAt`, `wish`, `opinion`, `paper` (`choose-shelf.ts`).
 It reads `edition` and `session`, and changes `place` for "From the start". The farthest place of the sessions leads back. The import writes the first two, the reading screens the others. **A removed book** is only hidden for six seconds (`removal.ts`); then `take-off-shelf.ts` frees its space.
 
 ## Switches

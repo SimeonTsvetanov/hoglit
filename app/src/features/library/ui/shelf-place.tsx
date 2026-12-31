@@ -20,6 +20,8 @@ interface ShelfPlaceProps {
   readonly canOpen: boolean;
   /** Whether the title stands below the cover. On a plank the cover stands on the wood. */
   readonly hasCaption?: boolean;
+  /** The shelf of the reader on which this one is. The same book stands at its usual place too, so nothing here may have its `id`. */
+  readonly shelfId?: string | undefined;
   readonly onFailure: (failure: Failure | undefined) => void;
 }
 
@@ -35,21 +37,22 @@ export const ShelfPlace = memo(function ShelfPlace({
   isNew,
   canOpen,
   hasCaption = false,
+  shelfId,
   onFailure,
 }: ShelfPlaceProps): ReactNode {
   const cover = useCoverPicture(book.cover, context);
   const { id, title, authors, language, shelf } = book;
-  const canBeWanted = shelf === "new" || shelf === "wanted";
+  const canBeWanted = shelfId === undefined && (shelf === "new" || shelf === "wanted");
   return (
     // "Show" finds it by its id (use-show-book.ts).
     <li className={`library-book${isNew ? " library-book--new" : ""}`} data-book={id}>
       <div className="library-book-front">
-        <CoverButton book={book} canOpen={canOpen} describedBy={marksId(id)}>
+        <CoverButton {...{ book, canOpen, shelfId }} describedBy={marksId(id, shelfId)}>
           <BookCover book={book} {...cover}>
-            <CoverMarks book={book} />
+            <CoverMarks book={book} shelfId={shelfId} />
           </BookCover>
         </CoverButton>
-        <MoreButton book={book} canOpen={canOpen} isOnCover />
+        <MoreButton {...{ book, canOpen, shelfId }} isOnCover />
         {canBeWanted && <WishButton {...{ book, context, onFailure }} />}
       </div>
       {/* Cut where it is too long: the cover has the whole name for a screen reader, and the sheet of the book shows it. */}
@@ -68,7 +71,7 @@ export const ShelfPlace = memo(function ShelfPlace({
 /** The same for all books of a row. */
 export const placesOf = (
   books: readonly ShelfBook[],
-  { context, newBooks, canOpen, onFailure }: Omit<BookGridProps, "first" | "books">,
+  { context, newBooks, canOpen, shelfId, onFailure }: Omit<BookGridProps, "first" | "books">,
 ): ReactNode =>
   books.map((book) => (
     <ShelfPlace
@@ -76,6 +79,6 @@ export const placesOf = (
       book={book}
       isNew={newBooks.has(book.id)}
       canOpen={canOpen(book)}
-      {...{ context, onFailure }}
+      {...{ context, shelfId, onFailure }}
     />
   ));

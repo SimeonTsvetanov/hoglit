@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "The app is always on the whole screen, and there is nothing to set for it any more. In the browser of a phone it begins with your first tap.",
+      "Make shelves of your own: press the three dots of a book, then “My shelves”. A shelf has the name you give it, and one book can stand on several.",
+      "“Remove from the shelf” is now called “Remove from the library”, because that is what it does: the whole book goes. From a shelf of yours you take a book with the X beside it, and the book stays.",
     ],
     bg: [
-      "Приложението е винаги на цял екран и вече няма какво да настройваш за това. В браузъра на телефона започва с първото ти докосване.",
+      "Направи си свои рафтове: натисни трите точки на книгата и после „Мои рафтове“. Рафтът носи името, което му дадеш, а една книга може да е на няколко.",
+      "„Махни от рафта“ вече се казва „Махни от библиотеката“, защото точно това прави: маха цялата книга. От твой рафт вадиш книга с хиксчето до нея и тя си остава при теб.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.83",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "The app is always on the whole screen, and there is nothing to set for it any more. In the browser of a phone it begins with your first tap.",
+      ],
+      bg: [
+        "Приложението е винаги на цял екран и вече няма какво да настройваш за това. В браузъра на телефона започва с първото ти докосване.",
+      ],
+    },
+  },
   {
     number: "0.82",
     day: "2026-12-31",
@@ -269,20 +283,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
       bg: [
         "Конверторът приема и аудиокниги: много MP3 файлове стават един с глави, или един става файл за всяка глава. Също и M4B и M4A, а звукът остава съвсем същият.",
-      ],
-    },
-  },
-  {
-    number: "0.63",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "Convert a book into another format: EPUB, KEPUB for Kobo, FB2, Word, a web page or text. In the menu, or in the sheet of a book on the shelf.",
-        "The converter also repairs pictures and covers that e-ink readers do not show, for a small, a medium or a large screen.",
-      ],
-      bg: [
-        "Конвертирай книга в друг формат: EPUB, KEPUB за Kobo, FB2, Word, уеб страница или текст. От менюто или от прозореца на книга от рафта.",
-        "Конверторът оправя и картинките и кориците, които електронните четци не показват – за малък, среден или голям екран.",
       ],
     },
   },

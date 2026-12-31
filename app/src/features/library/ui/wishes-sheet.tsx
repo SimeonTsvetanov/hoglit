@@ -7,10 +7,9 @@ import { fillText, useLaterWords, useWords } from "../../../shell/words/index.ts
 import { type ShelfBook, sortIntoShelves } from "../arrange-shelf.ts";
 import { addPaperBook, forgetWish, orderWishes } from "../choose-shelf.ts";
 import { planksWords } from "../planks-words.ts";
-import { useCoverPicture } from "../use-cover-picture.ts";
 import { useShelf } from "../use-shelf.ts";
-import { BookCover } from "./book-cover.tsx";
 import { DOWN, UP } from "./drawings.ts";
+import { MiniCover } from "./mini-cover.tsx";
 import "./wishes-sheet.css";
 
 const LONGEST_TITLE = 200;
@@ -76,15 +75,12 @@ interface WishLineProps {
 
 function WishLine({ book, context, isFirst, isLast, onMove, onDrop }: WishLineProps): ReactNode {
   const say = useWords(planksWords);
-  const cover = useCoverPicture(book.cover, context);
   const { title, authors, language, isPaper = false } = book;
   const sayOf = (key: "wishes.up" | "wishes.down" | "wishes.drop"): string =>
     fillText(say(key), { title });
   return (
     <li className="library-wish-line">
-      <div className="library-wish-cover" aria-hidden="true">
-        <BookCover book={book} {...cover} />
-      </div>
+      <MiniCover book={book} context={context} />
       <div className="library-wish-words">
         {isFirst && <strong>{say("wishes.next")}</strong>}
         <span lang={language}>{title}</span>

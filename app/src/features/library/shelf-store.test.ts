@@ -168,7 +168,7 @@ describe("the shelf", () => {
       });
       await shelf.reload();
       await called;
-      expect(watched.lists).toBe(2 * 3);
+      expect(watched.lists).toBe(2 * 4);
     },
   );
 
@@ -177,7 +177,7 @@ describe("the shelf", () => {
     const adding = putBook(inner, "Magi", 3);
     await Promise.all([shelf.reload(), adding, ...Array.from({ length: 20 }, shelf.reload)]);
     expect(titlesOn(shelf)).toContain("Magi");
-    expect(watched.lists).toBe(2 * 3);
+    expect(watched.lists).toBe(2 * 4);
   });
 });
 

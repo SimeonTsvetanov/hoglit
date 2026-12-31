@@ -1,0 +1,47 @@
+/* A small cover beside its title, and a few of them in a stack (mini-cover.tsx). */
+@layer components {
+  .library-mini-cover {
+    display: block;
+    flex: none;
+    inline-size: min(3rem, 22%); /* however large the text, the words keep their room */
+
+    /* So small a cover has no room for words: beside it stands the title. */
+    & .drawn-cover > * {
+      display: none;
+    }
+  }
+
+  .library-cover-stack {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: min(3.75rem, 25%);
+    aspect-ratio: 1;
+
+    & > .library-mini-cover {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 16.5%;
+      z-index: 2;
+      inline-size: 67%;
+    }
+    & > .library-mini-cover:nth-child(2) {
+      z-index: 1;
+      transform: translateX(25%) rotate(9deg) scale(0.92);
+    }
+    & > .library-mini-cover:nth-child(3) {
+      z-index: 0;
+      transform: translateX(-25%) rotate(-9deg) scale(0.92);
+    }
+    /* The place of the first book, before there is one. */
+    &:empty::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 16.5%;
+      box-sizing: border-box;
+      border: 2px dashed var(--look-soft);
+      border-radius: 0.375rem;
+    }
+  }
+}

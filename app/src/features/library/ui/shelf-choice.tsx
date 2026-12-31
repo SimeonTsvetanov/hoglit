@@ -8,6 +8,7 @@ import type { ShelfBook } from "../arrange-shelf.ts";
 import { beginBook, endBook, forgetWish, wantBook } from "../choose-shelf.ts";
 import { planksWords } from "../planks-words.ts";
 import { RIBBON } from "./drawings.ts";
+import { OwnShelvesRow } from "./own-shelves-row.tsx";
 import { Paw } from "./paw.tsx";
 import "./shelf-choice.css";
 
@@ -58,6 +59,7 @@ export function ShelfChoice({ book, context, onFailure }: ShelfChoiceProps): Rea
         ))}
       </div>
       <p>{say(isPaper ? "where.notePaper" : "where.note")}</p>
+      <OwnShelvesRow book={book} context={context} />
     </div>
   );
 }

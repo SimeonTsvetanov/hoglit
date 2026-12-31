@@ -1,10 +1,24 @@
-// The versions from 0.47 to 0.62, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.63, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.63",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Convert a book into another format: EPUB, KEPUB for Kobo, FB2, Word, a web page or text. In the menu, or in the sheet of a book on the shelf.",
+        "The converter also repairs pictures and covers that e-ink readers do not show, for a small, a medium or a large screen.",
+      ],
+      bg: [
+        "Конвертирай книга в друг формат: EPUB, KEPUB за Kobo, FB2, Word, уеб страница или текст. От менюто или от прозореца на книга от рафта.",
+        "Конверторът оправя и картинките и кориците, които електронните четци не показват – за малък, среден или голям екран.",
+      ],
+    },
+  },
   {
     number: "0.62",
     day: "2026-12-29",

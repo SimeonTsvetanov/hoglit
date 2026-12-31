@@ -14,7 +14,7 @@ interface WayOn {
 }
 
 interface PlankProps {
-  readonly name: "started" | "wanted" | "new" | "finished";
+  readonly name: "started" | "wanted" | "new" | "own" | "finished";
   readonly title: string;
   readonly count: number;
   readonly wayOn?: WayOn | undefined;

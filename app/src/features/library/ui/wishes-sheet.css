@@ -28,15 +28,6 @@
     border-radius: 1.25rem;
     background: var(--look-alt-on-panel);
   }
-  .library-wish-cover {
-    flex: none;
-    inline-size: 3rem;
-
-    /* So small a cover has no room for words: beside it stands the title. */
-    & .drawn-cover > * {
-      display: none;
-    }
-  }
   .library-wish-words {
     flex: 1 1 6rem;
     display: grid;

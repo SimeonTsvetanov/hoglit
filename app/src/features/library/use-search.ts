@@ -8,7 +8,7 @@ import type { ShelfView } from "./shelf-store.ts";
  * From how many books on the shelf has a field. The book to continue and two rows of three below it are about what a phone
  * shows at once: fewer are found faster with the eyes, and the shelf stays calm.
  */
-const FEWEST_BOOKS = 8;
+export const FEWEST_TO_SEARCH = 8;
 
 /** What the shelf needs to know of the search. */
 interface Search {
@@ -42,7 +42,7 @@ export function useSearch({ shelf, find }: Extract<ShelfView, { readonly state: 
   const isAsking = typed.trim() !== "";
   const ids = new Set(isAsking ? find(typed).map(({ id }) => id) : []);
   return {
-    hasField: books.length >= FEWEST_BOOKS || typed !== "",
+    hasField: books.length >= FEWEST_TO_SEARCH || typed !== "",
     typed,
     type,
     found: isAsking ? books.filter(({ id }) => ids.has(id)) : undefined,

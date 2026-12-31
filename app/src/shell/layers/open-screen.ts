@@ -5,7 +5,7 @@ import { isScreenName, needsBook, type ScreenName } from "./feature.ts";
 /** A screen that is open, and the book it shows. */
 export interface OpenScreen {
   readonly name: ScreenName;
-  /** The id of a book on the shelf. Missing for a screen that shows none. */
+  /** The id of a book on the shelf, or of a shelf that the reader has made. Missing for a screen that shows neither. */
   readonly bookId?: string | undefined;
 }
 

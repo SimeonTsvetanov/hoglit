@@ -31,7 +31,7 @@ async function takeAway(page: Page): Promise<void> {
   await waitOutDoubleTap(page);
   await page
     .locator('[data-screen="sheet.book"]')
-    .getByRole("button", { name: "Remove from the shelf" })
+    .getByRole("button", { name: "Remove from the library" })
     .click();
   await waitOutDoubleTap(page);
   await page
