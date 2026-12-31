@@ -9,6 +9,14 @@
     margin-inline: auto;
   }
 
+  .library-finished-place {
+    min-block-size: 16.4rem;
+
+    @container page (width >= 600px) {
+      min-block-size: 17.9rem;
+    }
+  }
+
   .library-pick-place {
     min-block-size: 6.1rem;
 

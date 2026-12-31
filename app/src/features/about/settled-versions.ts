@@ -1,10 +1,24 @@
-// The versions from 0.47 to 0.57, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.58, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.58",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "Going into the ship and coming out of it is smooth again, on phones too.",
+        "While you are in a cabin, the app draws far less, and that spares your battery.",
+      ],
+      bg: [
+        "Влизането в кораба и излизането от него пак са плавни, и на телефон.",
+        "Докато си в каюта, приложението рисува много по-малко и така пази батерията.",
+      ],
+    },
+  },
   {
     number: "0.57",
     day: "2026-12-28",

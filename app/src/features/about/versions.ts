@@ -11,14 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "Every cover on the shelf has one size. A long title gets smaller letters, and the book no longer grows.",
-      "On Android: when the phone has no voice for the language of a book, a button takes you straight to its voices. Come back and the reading begins by itself.",
-      "The app opens with less to load the first time.",
+      "Full screen stays when you come back from a book. In a browser, the Back of the phone still ends it for a moment, and your next touch brings it back.",
+      "On the shelf “Want to read” now stands at the very bottom.",
     ],
     bg: [
-      "Всички корици на рафта са еднакво големи. Дългото заглавие се смалява, а книгата вече не расте.",
-      "За Android: ако телефонът няма глас за езика на книгата, бутон те води направо при гласовете. Върни се и четенето тръгва само.",
-      "При първото отваряне приложението зарежда по-малко.",
+      "Целият екран си остава, когато се върнеш от книга. В браузъра „назад“ на телефона още го спира за миг, а следващото ти докосване го връща.",
+      "На рафта „Искам да прочета“ вече е най-долу.",
     ],
   },
 };
@@ -26,6 +24,22 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.78",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "Every cover on the shelf has one size. A long title gets smaller letters, and the book no longer grows.",
+        "On Android: when the phone has no voice for the language of a book, a button takes you straight to its voices. Come back and the reading begins by itself.",
+        "The app opens with less to load the first time.",
+      ],
+      bg: [
+        "Всички корици на рафта са еднакво големи. Дългото заглавие се смалява, а книгата вече не расте.",
+        "За Android: ако телефонът няма глас за езика на книгата, бутон те води направо при гласовете. Върни се и четенето тръгва само.",
+        "При първото отваряне приложението зарежда по-малко.",
+      ],
+    },
+  },
   {
     number: "0.77",
     day: "2026-12-30",
@@ -271,20 +285,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
         "Движенията са по-плавни на телефон: влизането в кораба и излизането от него, отварянето и затварянето на книга, началото на приложението.",
         "Малките съобщения като „вече не е на рафта“ с „Върни“ изчезват сами след няколко секунди или веднага щом докоснеш нещо друго.",
         "Когато затвориш книга, рафтът плавно се връща най-горе.",
-      ],
-    },
-  },
-  {
-    number: "0.58",
-    day: "2026-12-28",
-    news: {
-      en: [
-        "Going into the ship and coming out of it is smooth again, on phones too.",
-        "While you are in a cabin, the app draws far less, and that spares your battery.",
-      ],
-      bg: [
-        "Влизането в кораба и излизането от него пак са плавни, и на телефон.",
-        "Докато си в каюта, приложението рисува много по-малко и така пази батерията.",
       ],
     },
   },

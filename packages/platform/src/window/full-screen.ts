@@ -60,7 +60,7 @@ export function openWebFullScreen(): FullScreen | undefined {
   };
 }
 
-/** At a computer, Escape and F11 leave the whole screen, and whoever presses them means it. */
+/** At a computer, Escape and "F11" leave the whole screen, and whoever presses them means it. */
 const isForFingers = (): boolean => matchMedia("(pointer: coarse)").matches;
 
 /**
