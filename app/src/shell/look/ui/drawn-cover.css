@@ -7,7 +7,10 @@
     flex-direction: column;
     justify-content: space-between;
     gap: var(--space-2);
-    flex: 1 0 auto;
+    /* Never higher than its box: a long title gets smaller letters (drawn-cover.ts). */
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow: clip;
     /* More at the spine, which is no place for letters. */
     padding: 9cqi 7cqi 9cqi 13cqi;
     border-radius: var(--look-corner-cover);
@@ -60,29 +63,49 @@
     overflow-wrap: anywhere;
   }
   .drawn-cover-title {
-    font: 900 1em / 1.1 var(--look-title-font);
+    font: 900 9cqi / 1.1 var(--look-title-font);
     letter-spacing: var(--look-title-spacing);
-  }
-  .drawn-cover-title--large {
-    font-size: max(1.125rem, 18cqi);
-  }
-  .drawn-cover-title--medium {
-    font-size: max(1rem, 14cqi);
-  }
-  .drawn-cover-title--small {
-    font-size: max(0.875rem, 11cqi);
-  }
-  /* On the smallest covers a word of ten letters has to find its line too. */
-  .drawn-cover-title--small {
-    @container cover (width < 6.25rem) {
-      font-size: 0.75rem;
+
+    /* The room of a sign in the upper corner. The words go around it, and have the whole width again below. */
+    &[data-sign]::before {
+      content: "";
+      float: inline-end;
+      inline-size: 31cqi;
+      block-size: 24cqi;
     }
-    @container cover (width < 5rem) {
-      font-size: 0.625rem;
+    &[data-sign="ribbon"]::before {
+      block-size: 38cqi;
     }
+    /* A word that does not fit beside the sign goes below it. */
+    &[data-keeps-words="true"] {
+      hyphens: manual;
+      overflow-wrap: normal;
+    }
+  }
+  /* The sizes from which drawn-cover.ts chooses. */
+  [data-letters="10"] {
+    font-size: 10cqi;
+  }
+  [data-letters="11"] {
+    font-size: 11cqi;
+  }
+  [data-letters="12"] {
+    font-size: 12cqi;
+  }
+  [data-letters="13"] {
+    font-size: 13cqi;
+  }
+  [data-letters="14"] {
+    font-size: 14cqi;
+  }
+  [data-letters="16"] {
+    font-size: 16cqi;
+  }
+  [data-letters="18"] {
+    font-size: 18cqi;
   }
   .drawn-cover-authors {
-    font-size: max(0.75rem, 9cqi);
+    font-size: 9cqi;
     font-weight: 700;
     line-height: 1.15;
   }

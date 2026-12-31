@@ -57,7 +57,8 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
   } else if (BOOK_SHEETS.has(name)) {
     await page.goto(`${app}#main.shelf`);
     await addPreparedBook(page);
-    await page.locator(".library-more").click();
+    // A key and no click: a button of the sheet can lie under this one, and would take a quick tap for a double one (double-tap.ts).
+    await page.locator(".library-more").press("Enter");
     const button = BOOK_SHEETS.get(name);
     const sheet = page.locator('[data-screen="sheet.book"]');
     if (button) await sheet.getByRole("button", { name: button }).click();

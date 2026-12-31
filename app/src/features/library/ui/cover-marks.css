@@ -47,12 +47,6 @@
     }
   }
 
-  /* The title leaves the sign its corner: in smaller letters, so that a short word still finds its line. */
-  .library-cover:has(.library-read, .library-mark) .drawn-cover-title {
-    margin-inline-end: 33cqi;
-    font-size: max(0.75rem, 11cqi);
-  }
-
   .library-marks-line {
     position: absolute;
     inset-inline: 12% 8%;

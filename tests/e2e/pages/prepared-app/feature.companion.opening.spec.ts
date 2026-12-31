@@ -95,7 +95,7 @@ test("with less motion the book is there at once", async ({ page }) => {
 async function openSheet(page: Page): Promise<{ readonly sheet: Locator; readonly read: Locator }> {
   await page.getByRole("button", { name: "More" }).click();
   const sheet = page.locator('[data-screen="sheet.book"]');
-  const read = sheet.getByRole("button", { name: "Read" });
+  const read = sheet.getByRole("button", { name: "Read", exact: true });
   await expect(read).toBeVisible();
   return { sheet, read };
 }

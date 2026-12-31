@@ -85,11 +85,13 @@ const SHELF = {
   ),
 };
 
-/** What a shelf with a book on it needs, with the field that searches it. */
+/** What a shelf with a book on it needs, with the field that searches it and the covers that the app draws. */
 const SHELF_BOOKS = {
   name: "shelf-books",
   includeDependenciesRecursively: false,
-  test: new RegExp(String.raw`\/shell\/look\/ui\/search-field\.tsx$|${filesOf(WITH_A_BOOK)}`),
+  test: new RegExp(
+    String.raw`\/shell\/look\/(ui\/search-field\.tsx|(ui\/)?drawn-cover\.tsx?)$|${filesOf(WITH_A_BOOK)}`,
+  ),
 };
 
 /** What the shelves open. It comes as one file with the first of them. */

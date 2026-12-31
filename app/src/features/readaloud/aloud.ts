@@ -74,6 +74,8 @@ export class Aloud {
   #keptAt = -Infinity;
   /** The entry of the contents in which the voice is. */
   #entry: number | undefined;
+  /** The voice was speaking when the reader left to add another one. */
+  #isAddingVoice = false;
   /** The reader has turned the page, and the voice is on its way there. */
   #isLanding = false;
 
@@ -127,7 +129,15 @@ export class Aloud {
   }
 
   play(): void {
-    this.#engine.play();
+    if (this.#view.failure?.code === "NO_VOICE") void this.#goOnWithNewVoice();
+    else this.#engine.play();
+  }
+
+  /** Leads to the place of the device where a voice is added. After the way back the reading goes on by itself. */
+  async addVoice(): Promise<void> {
+    this.#isAddingVoice = this.#view.isSpeaking;
+    this.pause();
+    await this.voices.openSettings();
   }
 
   pause(): void {
@@ -187,11 +197,26 @@ export class Aloud {
     const { signal } = this.#leaving;
     const look = (): void => {
       // A phone may end an app that is not in front at any moment.
-      if (document.hidden) this.#keep();
-      else this.#showSentence();
+      if (document.hidden) {
+        this.#keep();
+        return;
+      }
+      this.#showSentence();
+      void this.#goOnWithNewVoice();
     };
     document.addEventListener("visibilitychange", look, { signal });
     window.addEventListener("pagehide", look, { signal });
+  }
+
+  /** The device may have a voice now that it did not have before. */
+  async #goOnWithNewVoice(): Promise<void> {
+    const wasSilent = this.#view.failure?.code === "NO_VOICE";
+    const goesOn = wasSilent || this.#isAddingVoice;
+    this.#isAddingVoice = false;
+    await this.voices.lookAgain();
+    if (this.#leaving.signal.aborted) return; // the book was closed meanwhile
+    this.#show();
+    if (goesOn && this.voices.voiceFor(this.#view.language ?? "")) this.#engine.play();
   }
 
   #place(): Locator | undefined {

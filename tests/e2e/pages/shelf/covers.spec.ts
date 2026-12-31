@@ -13,6 +13,32 @@ test("a cover that is no picture gives way to a drawn one", async ({ page }) => 
   await expect(shelf.locator("[data-book] img")).toHaveCount(0);
 });
 
+test("every cover is of one size, and a long title stands on it in smaller letters", async ({
+  page,
+}) => {
+  const long = "Снежанка И Седемте Джуджета _ Детски Приказки На Български";
+  const shelf = await fillShelf(page, [
+    { id: "short", title: "Walden" },
+    { id: "long", title: long, isAudio: true },
+    { id: "picture", title: "Magi", cover: COVER },
+  ]);
+  const covers = shelf.locator("[data-book] .library-cover");
+  await expect(covers).toHaveCount(3);
+  const sizes = await covers.evaluateAll((all) =>
+    all.map((one) => `${String(one.clientWidth)} × ${String(one.clientHeight)}`),
+  );
+  expect(new Set(sizes).size, sizes.join(", ")).toBe(1);
+  const words = shelf.locator('[data-book="long"] .drawn-cover-title');
+  expect(await words.evaluate(standsOnCover)).toBe(true);
+});
+
+/** Runs in the page. Says whether a title lies inside its cover, above the dots. */
+function standsOnCover(title: Element): boolean {
+  const cover = title.closest(".library-cover")?.getBoundingClientRect();
+  const { right, bottom } = title.getBoundingClientRect();
+  return cover !== undefined && right < cover.right && bottom < cover.bottom - 40;
+}
+
 declare global {
   interface Window {
     /** The addresses of pictures that the page has made and not given back. */

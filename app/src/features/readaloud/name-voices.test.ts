@@ -1,7 +1,7 @@
 // What a reader reads in the list of voices.
 import type { Voice } from "@app/platform/voice";
 import { describe, expect, it } from "vitest";
-import { nameVoices } from "./name-voices.ts";
+import { nameLanguage, nameVoices } from "./name-voices.ts";
 
 const voice = (name: string, language: string): Voice => ({ id: name, name, language });
 const words = { language: "en", nameOf: (number: number) => `Voice ${String(number)}` };
@@ -26,5 +26,18 @@ describe("the names of the voices", () => {
 
   it("name no country when the device names a language that is none", () => {
     expect(nameVoices([voice("Robot", "*")], words)).toEqual(["Robot"]);
+  });
+});
+
+describe("the name of a language", () => {
+  it.each([
+    ["bg-BG", "bg", "български"],
+    ["en", "bg", "английски"],
+    ["bg", "en", "Bulgarian"],
+    ["und", "en", undefined],
+    ["", "en", undefined],
+    ["no language", "en", undefined],
+  ])("%s is in %s: %s", (tag, inLanguage, name) => {
+    expect(nameLanguage(tag, inLanguage)).toBe(name);
   });
 });

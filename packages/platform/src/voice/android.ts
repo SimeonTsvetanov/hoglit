@@ -12,7 +12,7 @@ export interface VoiceBridge {
   /** One call, one answer. */
   readonly nativePromise: (
     plugin: "Voice",
-    method: "voices" | "say" | "hush" | "end",
+    method: "voices" | "say" | "hush" | "end" | "openSettings",
     options: object,
   ) => Promise<unknown>;
   /** One call that is answered again and again, or with `null` when it failed. */
@@ -106,6 +106,13 @@ export function createAndroidVoice(bridge: VoiceBridge): VoicePort {
       last?.end();
       last = beginOn(bridge, hears);
       return last;
+    },
+    openSettings: async () => {
+      try {
+        await bridge.nativePromise("Voice", "openSettings", {});
+      } catch (cause) {
+        console.warn("The phone did not open the settings of its voices:", cause);
+      }
     },
   };
 }

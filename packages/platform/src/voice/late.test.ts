@@ -59,6 +59,15 @@ describe("a voice that is loaded late", () => {
     expect(hears.failed).toHaveBeenCalledWith("1");
   });
 
+  it("leads to the settings of the device once it knows whether there is a way", async () => {
+    const openSettings = vi.fn(() => Promise.resolve());
+    const late = createLateVoice(() => Promise.resolve({ ...createBody().body, openSettings }));
+    expect(late.openSettings).toBeUndefined();
+    await late.voices();
+    await late.openSettings?.();
+    expect(openSettings).toHaveBeenCalledOnce();
+  });
+
   it("has no voices when it does not load, and tries again the next time", async () => {
     const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
     const { body } = createBody();

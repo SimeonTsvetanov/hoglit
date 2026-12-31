@@ -28,7 +28,7 @@ Free. Switch: release. When it is off, the reader notices: No read-aloud.
 - **A button on the lock screen:** `shown-outside.ts`.
 
 Files: `now-aloud.ts` the one book that is read now, `aloud.ts` everything beside the voice, `page-follower.ts` the page,
-`spoken-marks.ts` its marks, `kept-voices.ts` the choices, `name-voices.ts` their names.
+`spoken-marks.ts` its marks, `kept-voices.ts` the choices, `ui/add-voice.tsx` the way to the voices of the phone, `name-voices.ts` their names.
 
 ## How to remove it
 Delete this folder and its two lines in `app/src/modules.ts`. What else goes, and what stays: `docs/STACK.md`, "The

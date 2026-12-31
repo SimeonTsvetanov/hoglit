@@ -195,6 +195,8 @@ async function findDevice(): Promise<AndroidDevice> {
   if (device === undefined) throw new Error("No Android device is connected: `adb devices`.");
   await run(device, "input keyevent KEYCODE_WAKEUP && wm dismiss-keyguard");
   await run(device, `pm clear ${APP} && logcat -c`);
+  // The first app without bars gets a note of Android over it, once in the life of a phone. It takes the keys until it is confirmed.
+  await run(device, "settings put secure immersive_mode_confirmations confirmed");
   return device;
 }
 
@@ -641,6 +643,33 @@ test("a voice of the phone reads on with the screen off", async () => {
   const last = await said();
   await run(device, "input keyevent KEYCODE_MEDIA_PLAY");
   await expect.poll(said, "It goes on").not.toBe(last);
+  await device.close();
+});
+
+test("a phone without a Bulgarian voice leads to its voices, and Back returns to the book", async () => {
+  const device = await findDevice();
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await pickOnPhone(device, page, sample("chestnut-yard"));
+  await openOnlyBook(page);
+  await tapAt(page, 0.5);
+  await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^Read aloud/ }).click();
+  await takePicture(device, "22-no-voice");
+  await readerOf(page).getByRole("button", { name: "Add a voice: Bulgarian" }).click();
+
+  const inFront = (): Promise<string> =>
+    run(device, "dumpsys activity activities | grep -m1 ResumedActivity");
+  await expect.poll(inFront).not.toContain(APP);
+  console.warn("voices:", await inFront());
+  await page.waitForTimeout(3000); // the other app draws itself, and no page can tell when
+  await takePicture(device, "23-voices");
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect.poll(inFront).toContain(APP);
+  // Nothing was added, so the book still says what is missing.
+  await expect(
+    readerOf(page).getByRole("button", { name: "Add a voice: Bulgarian" }),
+  ).toBeVisible();
   await device.close();
 });
 

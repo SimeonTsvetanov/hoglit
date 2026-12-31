@@ -8,6 +8,7 @@ import type { Aloud } from "../aloud.ts";
 import { nameVoices } from "../name-voices.ts";
 import { useAloud, useAloudView } from "../now-aloud.ts";
 import { readaloudWords } from "../words.ts";
+import { AddVoice } from "./add-voice.tsx";
 import "./voice-sheet.css";
 
 /** Changes the voice that reads. What is chosen is heard at once. */
@@ -43,7 +44,10 @@ function Choices({ aloud }: { readonly aloud: Aloud }): ReactNode {
             aloud.choose({ voiceId });
           }}
         />
-        <p className="voice-explained">{say("voice.more")}</p>
+        <p className="voice-explained">
+          {say(aloud.voices.canAdd ? "voice.moreHere" : "voice.more")}
+        </p>
+        <AddVoice aloud={aloud} />
       </Choice>
       <Choice title={say("sleep")}>
         <SleepChoices

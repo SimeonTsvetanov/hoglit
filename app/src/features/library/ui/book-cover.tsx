@@ -25,13 +25,19 @@ export function BookCover({ book, children, picture, box, giveUp }: BookCoverPro
       {picture === "waiting" && (
         <span className="library-cover-waiting" role="img" aria-label={name} />
       )}
-      {picture === "none" && <DrawnCover {...book} />}
+      {picture === "none" && <DrawnCover {...book} sign={signOn(book)} />}
       {typeof picture === "object" && (
         <PictureCover address={picture.address} name={name} giveUp={giveUp} />
       )}
       {children}
     </span>
   );
+}
+
+/** What cover-marks.tsx draws into the corner of this cover. */
+function signOn({ medium, reading }: ShelfBook): "ribbon" | "headphones" | undefined {
+  if (reading.state === "finished") return "ribbon";
+  return medium === "audio" ? "headphones" : undefined;
 }
 
 /** A picture between these shapes, width by height, fills the cover and loses hardly a finger's breadth at its edges. */

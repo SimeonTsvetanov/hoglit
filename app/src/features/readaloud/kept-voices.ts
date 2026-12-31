@@ -20,7 +20,7 @@ function keyOf(language: string): string {
 /** The voices of the device with the choices of the reader. */
 export class KeptVoices {
   readonly #context: ModuleContext;
-  readonly #voices: readonly Voice[];
+  #voices: readonly Voice[];
   readonly #choices: Map<string, Choice>;
 
   constructor(
@@ -31,6 +31,21 @@ export class KeptVoices {
     this.#context = context;
     this.#voices = voices;
     this.#choices = new Map(choices);
+  }
+
+  /** Whether the app can open the place of the device where a voice is added. */
+  get canAdd(): boolean {
+    return this.#context.bodyOf(voicePort).openSettings !== undefined;
+  }
+
+  /** Leads there. What was added is known after `lookAgain`. */
+  async openSettings(): Promise<void> {
+    await this.#context.bodyOf(voicePort).openSettings?.();
+  }
+
+  /** Asks the device for its voices once more. */
+  async lookAgain(): Promise<void> {
+    this.#voices = await this.#context.bodyOf(voicePort).voices();
   }
 
   /** Returns those that can read a language. */

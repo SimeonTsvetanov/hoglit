@@ -147,7 +147,9 @@ test("counts as listening, and not as reading", async ({ page }) => {
     .toEqual([0]);
 });
 
-test("a device without a voice says so, and what to do", async ({ page }) => {
+test("a device without a voice says so, leads to its voices, and reads on by itself after that", async ({
+  page,
+}) => {
   await page.evaluate(() => {
     window.readerPage.voice.removeVoices();
   });
@@ -160,6 +162,13 @@ test("a device without a voice says so, and what to do", async ({ page }) => {
   await expect(
     readerOf(page).getByText("This device has no voice for the language of this book."),
   ).toBeVisible();
+
+  await readerOf(page).getByRole("button", { name: "Add a voice: English" }).click();
+  expect(await saying(page)).toBeUndefined();
+  // The way back from the settings of the phone.
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect.poll(() => saying(page)).not.toBeUndefined();
+  await expect(readerOf(page).getByText("This device has no voice")).toHaveCount(0);
 });
 
 test("falls silent at the end of the chapter when it was told to", async ({ page }) => {

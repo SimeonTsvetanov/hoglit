@@ -33,5 +33,8 @@ export function createLateVoice(load: () => Promise<VoicePort>): VoicePort {
         end: nothing,
       };
     },
+    get openSettings() {
+      return body?.openSettings;
+    },
   };
 }

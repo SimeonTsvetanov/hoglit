@@ -59,6 +59,13 @@ function createBench(): VoiceBench {
 describe("the Android body", () => {
   it.each(VOICE_KIT)("$promise", ({ run }) => run(createBench()));
 
+  it("asks the phone to open its voices", async () => {
+    const { bridge } = createMadeUpPhone();
+    const nativePromise = vi.spyOn(bridge, "nativePromise");
+    await createAndroidVoice(bridge).openSettings?.();
+    expect(nativePromise).toHaveBeenCalledExactlyOnceWith("Voice", "openSettings", {});
+  });
+
   it("has no voices and says nothing when the phone refuses", async () => {
     vi.spyOn(console, "warn").mockReturnValue();
     const body = createAndroidVoice({
@@ -68,6 +75,7 @@ describe("the Android body", () => {
       nativePromise: () => Promise.reject(new Error("no such plugin")),
     });
     expect(await body.voices()).toEqual([]);
+    await body.openSettings?.();
     const failed = vi.fn();
     const hears = { began: vi.fn(), ended: vi.fn(), failed, interrupted: vi.fn() };
     const [voice] = BENCH_VOICES;

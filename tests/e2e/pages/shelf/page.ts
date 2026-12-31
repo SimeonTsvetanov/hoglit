@@ -96,6 +96,8 @@ interface BookToPut extends Partial<Pick<Book, "authors" | "language" | "addedAt
   readonly place?: { readonly progress: number; readonly movedAt: number };
   /** `false`: nobody has counted its text yet. */
   readonly isCounted?: boolean;
+  /** `true`: a recording and not a text. */
+  readonly isAudio?: boolean;
 }
 
 /** How long every counted book is. */
@@ -120,6 +122,7 @@ async function putBook(book: BookToPut): Promise<void> {
   const { id, title, authors = [], language, addedAt = 0, isFinished = false, place } = book;
   const cover = await keepCover(book);
   const outline = { countingRule: 1, chapters: [LENGTH], contents: [] };
+  const hasOutline = book.isCounted !== false && !book.isAudio;
   valueOf(
     await storage.change(BOOK, id, () => ({
       title,
@@ -133,10 +136,10 @@ async function putBook(book: BookToPut): Promise<void> {
   valueOf(
     await storage.change(EDITION, id, () => ({
       bookId: id,
-      medium: "text" as const,
-      format: "epub",
+      medium: book.isAudio ? ("audio" as const) : ("text" as const),
+      format: book.isAudio ? "mp3" : "epub",
       cover,
-      outline: book.isCounted === false ? undefined : outline,
+      outline: hasOutline ? outline : undefined,
     })),
   );
   if (place === undefined) return;

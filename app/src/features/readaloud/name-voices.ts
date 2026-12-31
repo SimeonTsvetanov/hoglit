@@ -22,6 +22,19 @@ function countryOf({ language }: Voice, inLanguage: string): string | undefined 
   }
 }
 
+/** Returns a language in words, "български" for "bg-BG", or nothing when nobody has named it. */
+export function nameLanguage(tag: string, inLanguage: string): string | undefined {
+  try {
+    const { language } = new Intl.Locale(tag);
+    const name = new Intl.DisplayNames(inLanguage, { type: "language", fallback: "none" }).of(
+      language,
+    );
+    return language === "und" ? undefined : name;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Names the voices, in their order. The country stands there only when there are several, because that is how they differ then.
  */

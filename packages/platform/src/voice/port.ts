@@ -61,6 +61,11 @@ export interface VoicePort {
   readonly voices: () => Promise<readonly Voice[]>;
   /** Begins a stretch. One that began before is ended. Ask for the `voices` first: before that a body may say nothing. */
   readonly begin: (hears: VoiceHears) => Speaker;
+  /**
+   * Opens the place of the device where a voice is added, outside the app. Whoever comes back asks for the `voices` again.
+   * Missing where no app may open it, as in a browser, and before the first `voices`. Never rejects.
+   */
+  readonly openSettings?: (() => Promise<void>) | undefined;
 }
 
 /** Stands for the voices of the device: a composition root binds a body to it. */

@@ -6,17 +6,34 @@ const wordsOf = (title: string, authors: readonly string[] = []) => fitWords({ t
 
 describe("the words of a drawn cover", () => {
   it.each([
-    ["Под игото", "large"],
-    ["Островът на съкровищата", "small"],
-    ["The Gift of the Magi", "medium"],
-    ["Франкенщайн", "small"],
-    ["Чародейка", "medium"],
-    ["Магьосници", "small"],
-    ["Под игото и други разкази за децата!", "medium"],
-    ["Под игото и други разкази за дечицата", "small"],
-    ["Moby-Dick", "large"],
-  ])("are whole, and %s is %s", (title, size) => {
-    expect(wordsOf(title)).toEqual({ title, size, authors: "", isWhole: true });
+    ["Под игото", 18],
+    ["The Gift of the Magi", 18],
+    ["Moby-Dick", 14],
+    ["Чародейка", 16],
+    ["Магьосници", 13],
+    ["Франкенщайн", 11],
+    ["Островът на съкровищата", 11],
+    ["Под игото и други разкази за дечицата", 14],
+  ])("are whole, and %s has letters of %d", (title, letters) => {
+    const words = wordsOf(title);
+    expect(words).toEqual({ title, letters, keepsWords: true, authors: "", isWhole: true });
+  });
+
+  it("go around a sign in the corner, in smaller letters", () => {
+    const title = "Снежанка И Седемте Джуджета _ Детски Приказки На…";
+    const beside = fitWords({ title, authors: [] }, "headphones");
+    expect(beside.keepsWords).toBe(true);
+    expect(beside.letters).toBeLessThan(wordsOf(title).letters);
+  });
+
+  it("leave no hole between two words beside a sign, when smaller letters close it", () => {
+    expect(fitWords({ title: "Под игото", authors: [] }, "ribbon").letters).toBe(14);
+    // Nothing would close this one, so it keeps its size.
+    expect(fitWords({ title: "За съкровищата", authors: [] }, "ribbon").letters).toBe(11);
+  });
+
+  it("are divided only when a word is too long for small letters", () => {
+    expect(wordsOf("Donaudampfschifffahrtsgesellschaft")).toMatchObject({ keepsWords: false });
   });
 
   it("end between two words, without the comma that stood there, and say so", () => {
@@ -50,6 +67,17 @@ describe("the words of a drawn cover", () => {
 
   it("never end in half a character", () => {
     expect(wordsOf("🦔".repeat(100)).title).toMatch(/^(🦔)+…$/u);
+  });
+
+  it("find their place on the cover, whatever they are, and beside any sign", async () => {
+    const words = fc.array(fc.string({ unit: "grapheme", minLength: 1, maxLength: 30 }));
+    await fc.assert(
+      fc.property(words, fc.constantFrom(undefined, "headphones", "ribbon"), (title, sign) => {
+        const { letters } = fitWords({ title: title.join(" "), authors: [] }, sign);
+        expect(letters).toBeGreaterThanOrEqual(9);
+      }),
+    );
+    expect(fitWords({ title: "Щ".repeat(56), authors: [] }, "ribbon").letters).toBe(9);
   });
 
   it("are the title itself, or its beginning and a sign that more follows", async () => {

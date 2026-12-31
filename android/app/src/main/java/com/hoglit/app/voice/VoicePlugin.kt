@@ -52,6 +52,14 @@ class VoicePlugin : Plugin() {
         }
     }
 
+    /** Leads to the voices that can be added. What is there afterwards is asked anew, also when another app speaks by then. */
+    @PluginMethod
+    fun openSettings(call: PluginCall) = onMainThread {
+        val hasOpened = openVoiceSettings(activity, speech.app)
+        speech.shutDown()
+        if (hasOpened) call.resolve() else call.reject("The phone has no settings for its voices.")
+    }
+
     /** Somebody wants to speak. The call stays open until `end`. */
     @PluginMethod(returnType = PluginMethod.RETURN_CALLBACK)
     fun begin(call: PluginCall) = onMainThread {

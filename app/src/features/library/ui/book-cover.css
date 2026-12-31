@@ -3,10 +3,11 @@
   /* Every cover stands on the same line, and its spine catches the same light. */
   .library-cover {
     position: relative;
-    /* Not a grid: only so does a drawn cover get higher when its words need more room than this shape has. */
     display: flex;
     flex-direction: column;
+    /* All covers are of one size, whatever stands on them. */
     aspect-ratio: 2 / 3;
+    min-block-size: 0;
     /* The letters of a drawn cover grow with it. */
     container: cover / inline-size;
   }

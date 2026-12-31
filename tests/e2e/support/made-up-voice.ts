@@ -19,7 +19,7 @@ export interface VoiceControls {
   readonly finish: () => void;
   /** A call comes in. */
   readonly interrupt: () => void;
-  /** Takes every voice off the device. */
+  /** Takes every voice off the device. The reader adds them again in its settings. */
   readonly removeVoices: () => void;
 }
 
@@ -67,6 +67,10 @@ export function createMadeUpVoice(): {
           hush,
           end: hush,
         };
+      },
+      openSettings: () => {
+        voices = VOICES;
+        return Promise.resolve();
       },
     },
     controls: {

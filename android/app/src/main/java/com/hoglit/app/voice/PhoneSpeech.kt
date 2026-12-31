@@ -18,6 +18,9 @@ class PhoneSpeech(private val context: Context, private val tell: (what: String,
     private var isReady = false
     private val waiting = mutableListOf<(TextToSpeech?) -> Unit>()
 
+    /** The name of the app that speaks. Missing while none does. */
+    val app: String? get() = if (isReady) speech?.defaultEngine else null
+
     /** Hands over the speech once it answers, or nothing when the phone has none. The next one who asks tries again. */
     fun whenReady(act: (TextToSpeech?) -> Unit) {
         if (isReady) {

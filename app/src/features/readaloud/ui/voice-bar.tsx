@@ -6,6 +6,7 @@ import { useWords } from "../../../shell/words/index.ts";
 import type { Aloud } from "../aloud.ts";
 import { endAloud, useAloud, useAloudView } from "../now-aloud.ts";
 import { readaloudWords } from "../words.ts";
+import { AddVoice } from "./add-voice.tsx";
 import "./voice-bar.css";
 
 /** The part for the slot `reader.voice`. Until the device has named its voices the buttons are there and do nothing. */
@@ -34,7 +35,9 @@ function Buttons({ aloud }: { readonly aloud: Aloud }): ReactNode {
     <>
       {failure && (
         <div className="voice-failure">
-          <FailureNote failure={failure} />
+          <FailureNote failure={failure}>
+            {failure.code === "NO_VOICE" && <AddVoice aloud={aloud} kind="main" />}
+          </FailureNote>
         </div>
       )}
       <VoiceButton

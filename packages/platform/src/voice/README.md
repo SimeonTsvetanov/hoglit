@@ -5,7 +5,7 @@ The voices that are on the device, which read a text aloud. Only those that spea
 send the book to somebody, and this app sends nothing to anyone.
 
 ## Its door
-`@app/platform/voice`: `voicePort` and `VoicePort`, with `voices` and `begin`. `begin` takes what is heard back (`VoiceHears`) and
+`@app/platform/voice`: `voicePort` and `VoicePort`, with `voices`, `begin` and, where the device lets an app do it, `openSettings`. `begin` takes what is heard back (`VoiceHears`) and
 returns a `Speaker` (`say`, `hush`, `end`); `Voice`, `SpokenPiece`; the manifest `platformVoice`.
 The bodies: `createWebVoice` with `BrowserSpeech` from `./voice/web`, `createAndroidVoice` with `VoiceBridge` from
 `./voice/android`; `createLateVoice` from `./voice/late` loads one of them when the voices are asked for. The kit, for tests: `VOICE_KIT`, `VoiceBench`, `BENCH_VOICES` from `./voice/kit`.
@@ -24,7 +24,7 @@ None. A device without a voice names none, and every piece fails there.
 entry `./voice/<body>` to `package.json`, and name it in a composition root only. Its test runs the kit on a bench.
 
 **The Android half** is `android/app/src/main/java/com/hoglit/app/voice`: `VoicePlugin.kt` answers the page, `PhoneSpeech.kt` holds the
-speech of the phone, `SoundFocus.kt` lets music and calls take turns with the voice.
+speech of the phone, `VoiceSettings.kt` opens the list where a voice is added, `SoundFocus.kt` lets music and calls take turns with the voice.
 
 ## How to remove it
 Delete this folder, the folder in Kotlin with its line in `MainActivity.kt` and `<queries>` in the Android manifest, its five doors
