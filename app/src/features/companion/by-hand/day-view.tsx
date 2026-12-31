@@ -4,6 +4,7 @@ import { moveMonth, weeksOfMonth } from "@app/core/metrics";
 import { type ReactNode, useState } from "react";
 import { IconButton } from "../../../shell/look/index.ts";
 import {
+  fillText,
   useLanguage,
   useWords,
   writeDay,
@@ -25,34 +26,38 @@ interface DayViewProps {
 
 /** Draws the calendar. Days with a book have a dot, so that nobody writes down an evening twice. */
 export function DayView({ records, chosen, onChoose }: DayViewProps): ReactNode {
+  const say = useWords(byHandWords);
   const { sessions, today } = records;
   const [month, setMonth] = useState(() => monthOf(chosen));
   const daysWithBook = new Set(sessions.map(({ day }) => day));
   return (
     <div className="hand-calendar">
       <MonthHead month={month} last={monthOf(today)} onChoose={setMonth} />
-      <table>
-        <Weekdays />
-        <tbody>
-          {weeksOfMonth(month).map((week) => (
-            <tr key={week.find((day) => day !== undefined)}>
-              {week.map((day, weekday) => (
-                <td key={day ?? `none ${String(weekday)}`}>
-                  {day !== undefined && (
-                    <Day
-                      day={day}
-                      today={today}
-                      isChosen={day === chosen}
-                      hasBook={daysWithBook.has(day)}
-                      onChoose={onChoose}
-                    />
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="hand-weeks">
+        <table>
+          <Weekdays />
+          <tbody>
+            {weeksOfMonth(month).map((week) => (
+              <tr key={week.find((day) => day !== undefined)}>
+                {week.map((day, weekday) => (
+                  <td key={day ?? `none ${String(weekday)}`}>
+                    {day !== undefined && (
+                      <Day
+                        day={day}
+                        today={today}
+                        isChosen={day === chosen}
+                        hasBook={daysWithBook.has(day)}
+                        onChoose={onChoose}
+                      />
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p aria-hidden="true">{say("day.dot")}</p>
     </div>
   );
 }
@@ -67,23 +72,25 @@ interface MonthHeadProps {
 function MonthHead({ month, last, onChoose }: MonthHeadProps): ReactNode {
   const say = useWords(byHandWords);
   const [language] = useLanguage();
+  const isFirst = month <= moveMonth(last, -MONTHS_BACK);
+  const isLast = month >= last;
   return (
     <div className="hand-month">
+      <strong role="status">{writeMonth(month, language, true)}</strong>
       <IconButton
         icon="back"
         label={say("month.earlier")}
-        disabled={month <= moveMonth(last, -MONTHS_BACK)}
+        aria-disabled={isFirst}
         onClick={() => {
-          onChoose(moveMonth(month, -1));
+          if (!isFirst) onChoose(moveMonth(month, -1));
         }}
       />
-      <strong role="status">{writeMonth(month, language, true)}</strong>
       <IconButton
         icon="onward"
         label={say("month.later")}
-        disabled={month >= last}
+        aria-disabled={isLast}
         onClick={() => {
-          onChoose(moveMonth(month, 1));
+          if (!isLast) onChoose(moveMonth(month, 1));
         }}
       />
     </div>
@@ -114,13 +121,15 @@ interface DayProps {
 }
 
 function Day({ day, today, isChosen, hasBook, onChoose }: DayProps): ReactNode {
+  const say = useWords(byHandWords);
   const [language] = useLanguage();
+  const name = writeDay(day, language);
   return (
     <button
       type="button"
       className="hand-day"
       data-has-book={hasBook}
-      aria-label={writeDay(day, language)}
+      aria-label={hasBook ? fillText(say("day.withBook"), { day: name }) : name}
       aria-current={day === today ? "date" : undefined}
       aria-pressed={isChosen}
       disabled={day > today}

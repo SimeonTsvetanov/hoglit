@@ -71,6 +71,43 @@ test("an hour that is not over yet goes back to the last possible one", async ({
   await sheet(page).getByRole("button", { name: "Час 20:30" }).click();
   await sheet(page).getByRole("slider").press("End");
   await expect(sheet(page).locator(".hand-hour-span")).toContainText("20:30 – 21:00");
+  // Later would end in the future.
+  const later = sheet(page).getByRole("button", { name: "15 мин по-късно" });
+  await expect(later).toHaveAttribute("aria-disabled", "true");
   await page.keyboard.press("Escape");
   await expect(sheet(page).getByRole("button", { name: "Час 20:30 – 21:00" })).toBeFocused();
+});
+
+test("an evening that goes over midnight has only its hours", async ({ page }) => {
+  const cabin = await openCabin(page);
+  await cabin.getByRole("button", { name: "Добави време за четене" }).click();
+  const all = sheet(page);
+  await all.getByRole("button", { name: "Ден Днес" }).click();
+  await all.getByRole("button", { name: "22 декември" }).click();
+  await all.getByRole("slider").press("End");
+  await expect(all.locator(".hand-hour-span")).toHaveText("Вчера 23:45 – 0:15");
+});
+
+test("the arrows of the calendar stay in their place, and Escape goes one page back", async ({
+  page,
+}) => {
+  const cabin = await openCabin(page);
+  await cabin.getByRole("button", { name: "Добави време за четене" }).click();
+  const all = sheet(page);
+  await all.getByRole("button", { name: "Ден Днес" }).click();
+  const earlier = all.getByRole("button", { name: "Предишният месец" });
+  await expect(earlier).toBeVisible();
+  // The page of the calendar still comes up for a moment.
+  await all.evaluate((sheetNow) =>
+    Promise.all(sheetNow.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  );
+  await earlier.press("Enter"); // November 2026 has six weeks, December five
+  const inNovember = await earlier.boundingBox();
+  const later = all.getByRole("button", { name: "Следващият месец" });
+  await later.press("Enter");
+  await expect(later).toHaveAttribute("aria-disabled", "true");
+  await expect(later).toBeFocused();
+  expect(await earlier.boundingBox()).toEqual(inNovember);
+  await page.keyboard.press("Escape");
+  await expect(all.getByRole("button", { name: "Ден Днес" })).toBeFocused();
 });

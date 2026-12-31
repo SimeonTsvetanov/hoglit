@@ -1,10 +1,11 @@
 // The frame of a sheet: a panel at the lower edge of its page, over which what it is about can still be seen.
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useId, useRef } from "react";
 import { IconButton } from "../../look/index.ts";
 import { useWords } from "../../words/index.ts";
 import { scrollWithKeys } from "../scroll-with-keys.ts";
 import { useFrame } from "../use-frame.ts";
 import { useSheetDrag } from "../use-sheet-drag.ts";
+import { useSheetPages } from "../use-sheet-pages.ts";
 import { layersWords } from "../words.ts";
 import { CloseButton } from "./close-button.tsx";
 
@@ -61,16 +62,9 @@ export function Sheet({
   const titleId = useId();
   const { first, close } = useFrame<HTMLHeadingElement>(true);
   const panel = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const drag = useSheetDrag(panel, close);
-  useEffect(() => {
-    // Another page of the sheet: the button that led there is gone, and has taken the focus along.
-    if (document.activeElement === document.body) first.current?.focus({ preventScroll: true });
-  }, [title, first]);
-  const goBackOnEscape = (event: KeyboardEvent): void => {
-    if (event.key !== "Escape" || onBack === undefined) return;
-    event.preventDefault(); // or the whole sheet would close
-    onBack();
-  };
+  const goBackOnEscape = useSheetPages({ title, onBack, content, heading: first });
   return (
     <div
       className="sheet"
@@ -99,7 +93,7 @@ export function Sheet({
             {crown}
           </div>
         )}
-        <div className="sheet-content" {...(isToRead && scrollWithKeys(titleId))}>
+        <div className="sheet-content" ref={content} {...(isToRead && scrollWithKeys(titleId))}>
           {children}
         </div>
       </section>

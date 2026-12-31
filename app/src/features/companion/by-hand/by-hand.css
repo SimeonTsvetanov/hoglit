@@ -10,6 +10,11 @@
     margin: 0;
     color: var(--look-soft);
     text-wrap: balance;
+
+    /* On a low phone the button that adds would lie below the edge. */
+    @container page (height < 44rem) {
+      display: none;
+    }
   }
   .by-hand-amount {
     display: grid;
@@ -27,13 +32,13 @@
   /* The amounts stand in one row; with large letters in two. */
   .by-hand-usual {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(4.5rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(3.75rem, 100%), 1fr));
     gap: var(--space-2);
     inline-size: 100%;
 
     & > button {
       min-block-size: 2.75rem;
-      padding: var(--space-1) var(--space-2);
+      padding: var(--space-1);
       border: 0;
       border-radius: 99px;
       background: var(--look-alt);
@@ -69,7 +74,7 @@
   /* The day and the hour: side by side, and below each other where the letters are large. */
   .by-hand-when {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
     gap: var(--space-2);
 
     & > button {
@@ -92,6 +97,11 @@
         flex: none;
         inline-size: 1.5rem;
         block-size: 1.5rem;
+
+        /* On a narrow phone both hours need the room. */
+        @container page (width < 23rem) {
+          display: none;
+        }
       }
       & small {
         display: block;
@@ -129,7 +139,7 @@
   }
 
   .growing-book {
-    inline-size: min(100%, 13rem, 30dvh);
+    inline-size: min(100%, 13rem, 24dvh);
   }
   .growing-book-cover,
   .growing-book-ribbon {
@@ -153,5 +163,13 @@
     stroke-width: 2.5;
     stroke-linecap: round;
     opacity: 0.2;
+  }
+}
+
+/* A page of the sheet comes: the calendar and the hours. */
+@keyframes hand-page-in {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
   }
 }

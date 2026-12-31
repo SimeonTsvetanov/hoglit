@@ -10,6 +10,8 @@ const HORIZON = 154;
 /** So far from the edges the sun stays: as far as the handle of the line below it. */
 const EDGE = 11;
 const paintOf = (id: string): string => `url(#${id})`;
+/** Nearer to the edge than this the sun would be cut off, though the handle goes on for a little. */
+const WHOLE = 20;
 /** How high the sun and the moon get in the drawing, and at how many degrees they are there. */
 const TOP = { height: 122, degrees: 50 } as const;
 /** From the left, from above, and how large. */
@@ -40,7 +42,8 @@ export function HourSky({ day, minute, share }: HourSkyProps): ReactNode {
   const daylight = daylightAt(momentOf(day, minute));
   const { sky, sea, inSky, isSunUp, darkness, lamps } = lightOf(daylight);
   const climbed = Math.min(1, Math.abs(daylight.sun.height) / TOP.degrees);
-  const x = EDGE + share * (SHEET.width - 2 * EDGE);
+  const aboveHandle = EDGE + share * (SHEET.width - 2 * EDGE);
+  const x = Math.min(SHEET.width - WHOLE, Math.max(WHOLE, aboveHandle));
   const y = HORIZON + 8 - TOP.height * Math.sqrt(climbed);
   return (
     <svg

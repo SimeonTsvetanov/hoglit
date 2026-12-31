@@ -16,6 +16,8 @@ interface HourViewProps {
   readonly start: Start;
   readonly minutes: number;
   readonly today: string;
+  /** `true` when a later beginning would end in the future. */
+  readonly isLatest: boolean;
   /** Hears each movement. A beginning that is too late is moved back by whoever keeps it. */
   readonly onChange: (start: Start) => void;
   readonly onDone: () => void;
@@ -23,7 +25,7 @@ interface HourViewProps {
 
 /** Draws the hours from when to when, the sky of that moment and the line that moves both. */
 export function HourView(props: HourViewProps): ReactNode {
-  const { start, minutes, today, onChange, onDone } = props;
+  const { start, minutes, today, isLatest, onChange, onDone } = props;
   const say = useWords(byHandWords);
   const [language] = useLanguage();
   const nameDay = useDayName(today);
@@ -39,9 +41,9 @@ export function HourView(props: HourViewProps): ReactNode {
         <IconButton
           icon={LESS_ICON}
           label={fillText(say("hour.earlier"), { time: step })}
-          disabled={minute === 0}
+          aria-disabled={minute === 0}
           onClick={() => {
-            moveTo(minute - START_STEP);
+            if (minute > 0) moveTo(minute - START_STEP);
           }}
         />
         <p>
@@ -50,9 +52,9 @@ export function HourView(props: HourViewProps): ReactNode {
         <IconButton
           icon="add"
           label={fillText(say("hour.later"), { time: step })}
-          disabled={minute === LAST_START}
+          aria-disabled={isLatest}
           onClick={() => {
-            moveTo(minute + START_STEP);
+            if (!isLatest) moveTo(minute + START_STEP);
           }}
         />
       </div>

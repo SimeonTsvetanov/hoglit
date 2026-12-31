@@ -4,6 +4,7 @@
     display: grid;
     gap: var(--space-3);
     padding-block-end: var(--space-4);
+    animation: hand-page-in var(--look-time-short) ease-out;
   }
   .hand-hour-span {
     display: flex;
@@ -23,14 +24,24 @@
       font: 900 min(1.625rem, 7.4cqi) / 1.2 var(--look-font);
       font-variant-numeric: tabular-nums;
       text-wrap: balance;
+
+      /* "11:45 AM – 12:15 PM" stays in one line too, or the line below would jump under the finger. */
+      &:lang(en) {
+        font-size: min(1.3rem, 5cqi);
+      }
     }
-    & > .icon-button:disabled {
-      visibility: hidden;
+    & > .icon-button[aria-disabled="true"] {
+      opacity: 0.4;
     }
   }
   .hour-sky {
     display: block;
     inline-size: 100%;
     border-radius: var(--space-4);
+
+    /* On a phone that lies on its side the line and the button need the room. */
+    @container page (height < 28rem) {
+      display: none;
+    }
   }
 }

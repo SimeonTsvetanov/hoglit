@@ -53,7 +53,8 @@ export async function goToScreen(page: Page, { app, name }: Destination): Promis
     await expect(player).toBeAttached();
     await expect(page.locator(".flight")).toHaveCount(0);
     await expect(player.getByRole("button", { name: /^(Play|Пусни)$/ })).toBeVisible();
-    if (button) await player.getByRole("button", { name: button }).first().click();
+    // By key, as below: on the open Fold the cover lies where the chapter button comes.
+    if (button) await player.getByRole("button", { name: button }).first().press("Enter");
   } else if (BOOK_SHEETS.has(name)) {
     await page.goto(`${app}#main.shelf`);
     await addPreparedBook(page);

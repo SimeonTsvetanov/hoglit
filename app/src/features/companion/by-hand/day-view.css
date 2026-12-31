@@ -4,8 +4,27 @@
     display: grid;
     gap: var(--space-2);
     padding-block-end: var(--space-4);
+    animation: hand-page-in var(--look-time-short) ease-out;
 
-    & > table {
+    /* What the dots mean. */
+    & > p {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      margin: 0;
+      color: var(--look-soft);
+      font: 700 0.8125rem / 1.2 var(--look-font);
+
+      &::before {
+        content: "";
+        inline-size: 0.375rem;
+        block-size: 0.375rem;
+        border-radius: 50%;
+        background: var(--look-ink);
+      }
+    }
+    & table {
       inline-size: 100%;
       border-collapse: collapse;
       table-layout: fixed;
@@ -19,17 +38,21 @@
       padding: 0;
     }
   }
+  /* Always as high as a month of six weeks, or the arrows above would move away under the finger. */
+  .hand-weeks {
+    min-block-size: calc(6 * 2.75rem + 1.75rem);
+  }
   .hand-month {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-2);
 
     & > strong {
+      flex: 1;
       font: 800 var(--text-body) / 1.2 var(--look-font);
     }
-    & > .icon-button:disabled {
-      visibility: hidden;
+    & > .icon-button[aria-disabled="true"] {
+      opacity: 0.4;
     }
   }
   .hand-day {

@@ -22,5 +22,7 @@
   "hour.later": "{time} по-късно",
   "done": "Готово",
   "all": "Покажи всички ({count})",
-  "entry.hour": "{how} · {when}, {hour}"
+  "entry.hour": "{how} · {when}, {hour}",
+  "day.withBook": "{day}, с четене",
+  "day.dot": "ден с четене"
 }

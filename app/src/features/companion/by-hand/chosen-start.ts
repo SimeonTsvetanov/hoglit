@@ -18,6 +18,11 @@ export interface Start {
   readonly minute: number;
 }
 
+/** Says whether a later beginning would end in the future, or is on the next day. */
+export const isLatest = (start: Start, minutes: number, now: Moment): boolean =>
+  start.minute === LAST_START ||
+  fitStart({ ...start, minute: start.minute + START_STEP }, minutes, now).minute === start.minute;
+
 const countOf = ({ day, minute }: Start): number => numberOfDay(day) * MINUTES_PER_DAY + minute;
 
 function startAt(count: number): Start {

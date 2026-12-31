@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { fitStart } from "./chosen-start.ts";
+import { fitStart, isLatest } from "./chosen-start.ts";
 
 const at = (hour: number, minute: number): Parameters<typeof fitStart>[2] => ({
   at: Date.UTC(2027, 0, 1, hour - 2, minute),
@@ -23,4 +23,11 @@ it("never ends in the future", () => {
 
 it("goes back over midnight and over the turn of a year", () => {
   expect(fitStart(undefined, 60, at(0, 20))).toEqual({ day: "2026-12-31", minute: 23 * 60 + 15 });
+});
+
+it("knows when no later beginning is left", () => {
+  const today = "2027-01-01";
+  expect(isLatest({ day: today, minute: 20 * 60 + 15 }, 30, at(20, 50))).toBe(true);
+  expect(isLatest({ day: today, minute: 20 * 60 }, 30, at(20, 50))).toBe(false);
+  expect(isLatest({ day: "2026-12-30", minute: 23 * 60 + 45 }, 30, at(20, 50))).toBe(true);
 });

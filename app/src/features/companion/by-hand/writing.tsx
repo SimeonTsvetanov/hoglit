@@ -10,7 +10,7 @@ import { addByHand } from "../../../shell/recorder/index.ts";
 import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/words/index.ts";
 import { Amount } from "./amount.tsx";
 import { byHandWords } from "./by-hand-words.ts";
-import { fitStart, type Start } from "./chosen-start.ts";
+import { fitStart, isLatest, type Start } from "./chosen-start.ts";
 import { DayView } from "./day-view.tsx";
 import { HourView } from "./hour-view.tsx";
 import { useSteps } from "./use-steps.ts";
@@ -79,7 +79,12 @@ export function Writing({ context, records, name }: WritingProps): ReactNode {
         />
       )}
       {question === "hour" && (
-        <HourView {...{ start, minutes, today }} onChange={setChosen} onDone={goBack} />
+        <HourView
+          {...{ start, minutes, today }}
+          isLatest={isLatest(start, minutes, now)}
+          onChange={setChosen}
+          onDone={goBack}
+        />
       )}
     </Sheet>
   );

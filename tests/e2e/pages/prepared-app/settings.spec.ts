@@ -137,6 +137,12 @@ test.describe("on a phone", () => {
     await choice.getByRole("button", { name: "Yes" }).tap();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
 
+    // Only now has the page heard of it: the event comes a moment after the element is there, and would stand in the log.
+    await expect(choice.getByRole("button", { name: "Yes" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
     // The page keeps the times itself: whatever a test asks a page counts there as a touch.
     await page.evaluate(() => {
       const [root, begun] = [document.documentElement, performance.now()];
