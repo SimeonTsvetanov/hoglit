@@ -20,7 +20,11 @@ import type { BringBridge } from "@app/platform/net/android";
 import { createLateNet } from "@app/platform/net/late";
 import { type CopyBridge, createAndroidStorage } from "@app/platform/storage/android";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
-import { createLinkedFiles } from "@app/platform/storage/linked-files";
+import {
+  createLinkedFiles,
+  createPlaceMemory,
+  type PlacesBridge,
+} from "@app/platform/storage/linked-files";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import type { VoiceBridge } from "@app/platform/voice/android";
 import { createLateVoice } from "@app/platform/voice/late";
@@ -45,6 +49,7 @@ const { Capacitor: bridge } = globalThis as {
     KeysBridge &
     MediaBridge &
     CopyBridge &
+    PlacesBridge &
     ReturnBridge &
     WidgetBridge &
     CarBridge &
@@ -63,7 +68,13 @@ if (bridge) {
 }
 
 /** Books and covers. A cover that went with an emptied web view is read from its book again. */
-const mending = createMendingFiles(createLinkedFiles({ copies: createPrivateFolder(), openPlace }));
+const mending = createMendingFiles(
+  createLinkedFiles({
+    copies: createPrivateFolder(),
+    openPlace,
+    memory: createPlaceMemory(bridge),
+  }),
+);
 
 const app = await startApp({
   files: bridge ? createAndroidFiles(bridge) : createWebFiles(),

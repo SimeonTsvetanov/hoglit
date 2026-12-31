@@ -5,7 +5,7 @@ import { valueOf } from "@app/core/contracts/kit";
 import { describe, expect, it, vi } from "vitest";
 import { fileOfBlob } from "./file-of-blob.ts";
 import { measureFile } from "./keep-file.ts";
-import { createLinkedFiles } from "./linked-files.ts";
+import { createLinkedFiles, createPlaceMemory, type PlacesBridge } from "./linked-files.ts";
 import { createMemoryDisk, createMemoryFiles } from "./memory-files.ts";
 import type { StoredFilesPort } from "./port.ts";
 import { STORED_FILES_KIT } from "./test/kit.ts";
@@ -30,7 +30,7 @@ const link = (copies: StoredFilesPort, folder = new Map<string, Blob>()) => {
   const files = createLinkedFiles({
     copies: { ...copies, measure: measureFile },
     openPlace,
-    openMemory: () => memory,
+    memory: createPlaceMemory(undefined, () => memory),
   });
   return { files, memory, folder };
 };
@@ -126,6 +126,14 @@ describe("a file in the folder of the reader", () => {
     expect(valueOf(await files.list())).toHaveLength(1);
   });
 
+  it("keeps every place when several books come at once", async () => {
+    const texts = ["one", "two", "three"].map((word) => new Blob([word]));
+    const folder = new Map(texts.map((blob, at) => [`/${String(at)}`, blob]));
+    const { files } = link(createMemoryFiles(), folder);
+    await Promise.all([...folder].map(([address, blob]) => files.keep(inFolder(address, blob))));
+    expect(valueOf(await files.list())).toHaveLength(3);
+  });
+
   it("is told when its place cannot be remembered", async () => {
     const { files, memory } = link(createMemoryFiles(), new Map([["/walden", text]]));
     memory.setItem.mockImplementation(() => {
@@ -135,5 +143,37 @@ describe("a file in the folder of the reader", () => {
       ok: false,
       error: { code: "STORAGE_FULL" },
     });
+  });
+});
+
+describe("the memory for places", () => {
+  /** Kotlin, as far as it is asked here. */
+  function createPhone() {
+    const phone = { text: undefined as string | undefined };
+    const nativePromise: PlacesBridge["nativePromise"] = (_plugin, method, options) => {
+      if (method === "keepPlaces") ({ text: phone.text } = options as { text: string });
+      return Promise.resolve({ text: phone.text });
+    };
+    return { phone, nativePromise };
+  }
+
+  it("keeps them on the phone, and nothing in the storage of the page", async () => {
+    const page = createMadeUpMemory();
+    const { phone, nativePromise } = createPhone();
+    const memory = createPlaceMemory({ nativePromise }, () => page);
+    expect(await memory.read()).toBeNull();
+    await memory.write("{}");
+    expect(phone.text).toBe("{}");
+    expect(await memory.read()).toBe("{}");
+    expect(page.kept.size).toBe(0);
+  });
+
+  it("still knows what an app before 0.82 has written, until something newer is there", async () => {
+    const page = createMadeUpMemory();
+    await createPlaceMemory(undefined, () => page).write("old");
+    const memory = createPlaceMemory({ nativePromise: createPhone().nativePromise }, () => page);
+    expect(await memory.read()).toBe("old");
+    await memory.write("new");
+    expect(await memory.read()).toBe("new");
   });
 });

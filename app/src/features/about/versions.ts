@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "In a browser on a phone the full screen comes back with your very first tap after Back. Before, it stayed away while you tapped quickly.",
-      "The first start without a connection no longer looks for Google when nobody signs in.",
+      "On Android a book that you have just added opens again, also when you close the app right after adding it. Before, the app could forget where its file lies.",
     ],
     bg: [
-      "В браузъра на телефона целият екран се връща още с първото ти докосване след „назад“. Преди не се връщаше, ако докосваш бързо.",
-      "Първото пускане без интернет вече не търси Google, когато никой не се вписва.",
+      "На Android току-що добавената книга се отваря и ако затвориш приложението веднага след това. Преди то можеше да забрави къде е файлът ѝ.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.81",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "In a browser on a phone the full screen comes back with your very first tap after Back. Before, it stayed away while you tapped quickly.",
+        "The first start without a connection no longer looks for Google when nobody signs in.",
+      ],
+      bg: [
+        "В браузъра на телефона целият екран се връща още с първото ти докосване след „назад“. Преди не се връщаше, ако докосваш бързо.",
+        "Първото пускане без интернет вече не търси Google, когато никой не се вписва.",
+      ],
+    },
+  },
   {
     number: "0.80",
     day: "2026-12-31",
@@ -271,18 +283,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
       bg: [
         "Чети със скролване надолу през цялата книга, вместо да прелистваш: в „Текст“ избери „Скролване надолу“. Важи и за PDF и комикси. Докато не го избереш, всичко си остава по страници.",
-      ],
-    },
-  },
-  {
-    number: "0.61",
-    day: "2026-12-28",
-    news: {
-      en: [
-        "Warm light for the pages of a book: in “Text”, from 0 to 100 %, with the marks weak, medium and strong. It covers pictures, comics and PDF too.",
-      ],
-      bg: [
-        "Топла светлина за страниците на книгата: в „Текст“, от 0 до 100 %, с отметки слабо, средно и силно. Важи и за картинките, комиксите и PDF.",
       ],
     },
   },

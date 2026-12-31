@@ -1,10 +1,22 @@
-// The versions from 0.47 to 0.60, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.61, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.61",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "Warm light for the pages of a book: in “Text”, from 0 to 100 %, with the marks weak, medium and strong. It covers pictures, comics and PDF too.",
+      ],
+      bg: [
+        "Топла светлина за страниците на книгата: в „Текст“, от 0 до 100 %, с отметки слабо, средно и силно. Важи и за картинките, комиксите и PDF.",
+      ],
+    },
+  },
   {
     number: "0.60",
     day: "2026-12-28",

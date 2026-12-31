@@ -1,8 +1,12 @@
 // The body for files in an app that may read a folder of the reader. What lies there is not copied: its fingerprint and its place
 // are remembered. Everything else, such as covers, lies in the private folder as in a browser.
-import { type BookFile, type FilePlace, INTERNAL_ID } from "@app/core/contracts";
+import type { BookFile, FilePlace } from "@app/core/contracts";
 import { attempt } from "../device.ts";
+import type { PlaceMemory } from "./place-memory.ts";
 import type { MeasuringFiles, StoredFile, StoredFilesPort } from "./port.ts";
+
+export { createPlaceMemory } from "./place-memory.ts";
+export type { PlaceMemory, PlacesBridge } from "./place-memory.ts";
 
 /** What the body is made of. */
 interface LinkedFilesOptions {
@@ -10,13 +14,11 @@ interface LinkedFilesOptions {
   readonly copies: MeasuringFiles;
   /** Opens the file at a place; `undefined` when it is gone or another one. */
   readonly openPlace: (place: FilePlace) => Promise<BookFile | undefined>;
-  /** Where the places are remembered; by default the storage of the page for a few words. */
-  readonly openMemory?: () => Pick<Storage, "getItem" | "setItem">;
+  /** Where the places are remembered. */
+  readonly memory: PlaceMemory;
 }
 
-/** Under this key stand the places, each under the fingerprint of its file, or a list of them when the reader has it twice. */
-const PLACES = `${INTERNAL_ID}:folder:places`;
-
+/** Each under the fingerprint of its file, or a list of them when the reader has it twice. */
 type Places = Readonly<Record<string, FilePlace | readonly FilePlace[]>>;
 
 const placesOf = (places: Places, fingerprint: string): readonly FilePlace[] =>
@@ -26,24 +28,20 @@ const placesOf = (places: Places, fingerprint: string): readonly FilePlace[] =>
  * Makes the body of an app that has both.
  *
  * @example
- * startApp({ storedFiles: createLinkedFiles({ copies: createPrivateFolder(), openPlace }) });
+ * startApp({ storedFiles: createLinkedFiles({ copies: createPrivateFolder(), openPlace, memory }) });
  */
 export function createLinkedFiles({
   copies,
   openPlace,
-  openMemory = () => localStorage,
+  memory,
 }: LinkedFilesOptions): StoredFilesPort {
-  // because only this file writes under the key
-  const readPlaces = (): Places => JSON.parse(openMemory().getItem(PLACES) ?? "{}") as Places;
-  const writePlaces = (places: Places): void => {
-    openMemory().setItem(PLACES, JSON.stringify(places));
-  };
+  const places = createPlaces(memory);
   return {
     ...copies,
     keep: async (source) => {
       const { place } = source;
       if (place === undefined) return copies.keep(source);
-      const known = findByPlace(readPlaces(), place);
+      const known = findByPlace(await places.read(), place);
       // Read once is enough: the whole folder is looked through again and again, and a recording has hundreds of megabytes.
       if (known !== undefined) {
         return { ok: true, value: { fingerprint: known, bytes: place.size } };
@@ -54,16 +52,18 @@ export function createLinkedFiles({
       const copy = await copies.open(fingerprint);
       // A copy that is there already stays the one that is read.
       if (!copy.ok || copy.value !== undefined) return copy.ok ? measured : copy;
-      return attempt<StoredFile>(() => {
-        const places = readPlaces();
-        writePlaces({ ...places, [fingerprint]: [place, ...placesOf(places, fingerprint)] });
-        return Promise.resolve(measured.value);
+      return attempt<StoredFile>(async () => {
+        await places.change((kept) => ({
+          ...kept,
+          [fingerprint]: [place, ...placesOf(kept, fingerprint)],
+        }));
+        return measured.value;
       });
     },
     open: async (fingerprint) => {
       const copy = await copies.open(fingerprint);
       if (!copy.ok || copy.value !== undefined) return copy;
-      for (const place of placesOf(readPlaces(), fingerprint)) {
+      for (const place of placesOf(await places.read(), fingerprint)) {
         const file = await openPlace(place);
         if (file !== undefined) return { ok: true, value: { ...file, blob: undefined } };
       }
@@ -72,19 +72,19 @@ export function createLinkedFiles({
     remove: async (fingerprint) => {
       const removed = await copies.remove(fingerprint);
       if (!removed.ok) return removed;
-      return attempt(() => {
-        const others = Object.entries(readPlaces()).filter(([known]) => known !== fingerprint);
-        writePlaces(Object.fromEntries(others));
-        return Promise.resolve();
-      });
+      return attempt(() =>
+        places.change((kept) =>
+          Object.fromEntries(Object.entries(kept).filter(([known]) => known !== fingerprint)),
+        ),
+      );
     },
     list: async () => {
       const copied = await copies.list();
       if (!copied.ok) return copied;
-      const places = readPlaces();
-      const linked = Object.keys(places).map((fingerprint) => ({
+      const kept = await places.read();
+      const linked = Object.keys(kept).map((fingerprint) => ({
         fingerprint,
-        bytes: placesOf(places, fingerprint)[0]?.size ?? 0,
+        bytes: placesOf(kept, fingerprint)[0]?.size ?? 0,
       }));
       return { ok: true, value: [...copied.value, ...linked] };
     },
@@ -96,3 +96,19 @@ const findByPlace = (places: Places, { address, size }: FilePlace): string | und
   Object.keys(places).find((fingerprint) =>
     placesOf(places, fingerprint).some((known) => known.address === address && known.size === size),
   );
+
+/** The places, read and changed as a whole. */
+function createPlaces(memory: PlaceMemory) {
+  // because only this file writes there
+  const read = async (): Promise<Places> => JSON.parse((await memory.read()) ?? "{}") as Places;
+  let last: Promise<unknown> = Promise.resolve();
+  return {
+    read,
+    /** One change after the other: each writes all places, and two at once would lose one. */
+    change: (next: (places: Places) => Places): Promise<void> => {
+      const change = last.then(async () => memory.write(JSON.stringify(next(await read()))));
+      last = change.catch(() => undefined); // whoever asked for it hears of it, and the next one goes on
+      return change;
+    },
+  };
+}

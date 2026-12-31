@@ -18,6 +18,7 @@ import org.json.JSONArray
 @CapacitorPlugin(name = "Copy")
 class CopyPlugin : Plugin() {
     private val table by lazy { CopyTable(context) }
+    private val places by lazy { KeptPlaces(context) }
 
     @PluginMethod
     fun readAll(call: PluginCall) = answer(call) {
@@ -37,6 +38,13 @@ class CopyPlugin : Plugin() {
         table.write(cellsOf(call), isAll = true)
         null
     }
+
+    @PluginMethod
+    fun readPlaces(call: PluginCall) = call.resolve(JSObject().put("text", places.read()))
+
+    @PluginMethod
+    fun keepPlaces(call: PluginCall) =
+        if (places.keep(call.getString("text").orEmpty())) call.resolve() else call.reject("The places were not kept")
 
     override fun handleOnDestroy() = table.close()
 

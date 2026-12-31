@@ -23,6 +23,7 @@ test("an audiobook of two files is heard, and goes on the next day at its second
   launchOptions,
   baseURL,
 }, testInfo) => {
+  test.setTimeout(60_000); // because the browser begins twice here, and a slow machine of GitHub came to its 30 seconds in the second one
   const openBrowser = () =>
     openWithProfile(
       { playwright, browserName, launchOptions, baseURL },

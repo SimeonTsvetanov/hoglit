@@ -383,13 +383,19 @@ test("a picked book is not copied: when its file is gone, the book says so", asy
   await passFirstRunByHand(page);
   const book = sample(PREPARED_BOOK);
   await pickOnPhone(device, page, book);
+  // Swiped away as soon as it is on the shelf: where it lies has to be on the disk by then.
+  await run(device, `am force-stop ${APP}`);
+  const again = await startApp(device);
+  await openOnlyBook(again);
+  await run(device, "input keyevent KEYCODE_BACK");
+  await expect(readerOf(again)).toHaveCount(0);
   await takePicture(device, "11-picked");
   await run(device, `rm "/sdcard/Download/${book.name}"`);
-  await shelfOf(page)
+  await shelfOf(again)
     .getByRole("button", { name: /^Alice/ })
     .first()
     .click();
-  await expect(page.getByText("This file can no longer be read.")).toBeVisible();
+  await expect(again.getByText("This file can no longer be read.")).toBeVisible();
   await device.close();
 });
 
