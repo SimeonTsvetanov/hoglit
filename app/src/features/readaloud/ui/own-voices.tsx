@@ -1,4 +1,4 @@
-// Our own voices in the sheet of the voice: hear them, fetch them, choose one, and let them go again.
+// Our own voices in the sheet of the voice: hear them, fetch them where they are no part of the app, and choose one.
 import type { MoreVoices, Voice } from "@app/platform/voice";
 import { type ReactNode, useEffect, useState } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
@@ -12,7 +12,7 @@ import {
   writeBytes,
 } from "../../../shell/words/index.ts";
 import type { Aloud } from "../aloud.ts";
-import { bringVoices, removeVoices, stopVoices, useOwnVoices } from "../bring-voices.ts";
+import { bringVoices, stopVoices, useOwnVoices } from "../bring-voices.ts";
 import { readaloudWords } from "../words.ts";
 import "./own-voices.css";
 
@@ -38,11 +38,13 @@ interface OwnVoicesProps {
 /** Draws them. Until they are on the device a voice can only be heard, and afterwards be chosen too. */
 export function OwnVoices({ aloud, more, chosenId }: OwnVoicesProps): ReactNode {
   const say = useWords(readaloudWords);
-  const { areHere, failure } = useOwnVoices(more);
+  const { areHere, isSlow, failure } = useOwnVoices(more);
   const sample = useSample(aloud, more);
   return (
     <>
-      {areHere !== true && <p className="voice-explained">{say("own.explained")}</p>}
+      {areHere !== undefined && (
+        <p className="voice-explained">{say(areHere ? "own.here" : "own.explained")}</p>
+      )}
       <ul className="own-voices">
         {more.voices.map((voice) => {
           const name = isNamed(voice.name) ? say(NAMES[voice.name]) : voice.name;
@@ -75,25 +77,22 @@ export function OwnVoices({ aloud, more, chosenId }: OwnVoicesProps): ReactNode 
           );
         })}
       </ul>
-      {areHere !== undefined && <Way aloud={aloud} more={more} />}
+      {isSlow && <p className="voice-explained">{say("own.slow")}</p>}
+      {areHere === false && <Way aloud={aloud} more={more} />}
       {failure && <FailureNote failure={failure} />}
     </>
   );
 }
 
-/** The way onto the device and back. */
+/** The way onto the device. */
 function Way({ aloud, more }: Pick<OwnVoicesProps, "aloud" | "more">): ReactNode {
   const say = useWords(readaloudWords);
   const sayPercent = useSayPercent();
   const [language] = useLanguage();
-  const { areHere, coming, isSlow } = useOwnVoices(more);
+  const { coming } = useOwnVoices(more);
   const size = writeBytes(more.bytes, language);
   const bring = async (): Promise<void> => {
-    if (await bringVoices(more)) await aloud.renewVoices();
-  };
-  const remove = async (): Promise<void> => {
-    await removeVoices(more);
-    await aloud.renewVoices();
+    if (await bringVoices(more)) await aloud.welcome(more);
   };
   if (coming !== undefined) {
     return (
@@ -107,16 +106,10 @@ function Way({ aloud, more }: Pick<OwnVoicesProps, "aloud" | "more">): ReactNode
       </div>
     );
   }
-  if (areHere) {
-    return <Button onClick={() => void remove()}>{fillText(say("own.remove"), { size })}</Button>;
-  }
   return (
-    <>
-      {isSlow && <p className="voice-explained">{say("own.slow")}</p>}
-      <Button kind="main" onClick={() => void bring()}>
-        {fillText(say("own.get"), { size })}
-      </Button>
-    </>
+    <Button kind="main" onClick={() => void bring()}>
+      {fillText(say("own.get"), { size })}
+    </Button>
   );
 }
 

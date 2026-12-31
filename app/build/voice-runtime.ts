@@ -1,8 +1,10 @@
 // Keeps the program that runs the networks of our voices out of the app. ONNX Runtime Web names its file of 15 MB in its own script, so
-// Vite would put it beside the app. Ours comes with the voices, and the worker hands it over as bytes
+// Vite would put it beside the app a second time. Ours comes with the voices, and the worker hands it over as bytes
 // (packages/engines/src/narrator/worker/networks.ts).
-import { globSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { VOICE_PACK } from "@app/engines/narrator";
+import { addressOfFile } from "@app/platform/voice";
 import type { Plugin } from "vite";
 
 const SCRIPT = /\/onnxruntime-web\/dist\/ort\.wasm\.bundle\.min\.mjs$/;
@@ -30,19 +32,26 @@ export function leaveOutVoiceRuntime(): Plugin {
 }
 
 /**
- * Keeps the files of the voices out of the Android app, also where `pnpm voices:bring` has put them into `app/public`: they would make
- * it four times as large, and it fetches them from the web app.
+ * Fails the build of the Android app when a file of the voices is missing: they are a part of it, and git leaves them out because of
+ * their size. A browser fetches them when the reader asks, so the web app is built without them.
  */
-export function leaveOutVoiceFiles(): Plugin {
+export function demandVoiceFiles(): Plugin {
   let folder = "";
   return {
     name: "voice-files",
     apply: (_, { mode }) => mode === "android",
-    configResolved: ({ root, build }) => {
-      folder = resolve(root, build.outDir);
+    configResolved: ({ publicDir }) => {
+      folder = join(publicDir, "voices");
     },
-    closeBundle: () => {
-      for (const file of globSync("voices/*.bin", { cwd: folder })) rmSync(join(folder, file));
+    buildStart() {
+      const missing = VOICE_PACK.map(addressOfFile).filter(
+        (name) => !existsSync(join(folder, name)),
+      );
+      if (missing.length > 0) {
+        this.error(
+          `${missing.join(", ")}: run \`pnpm voices:bring\` first (docs/STACK.md, "Our own voices").`,
+        );
+      }
     },
   };
 }

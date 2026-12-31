@@ -69,6 +69,14 @@ export class KeptVoices {
     return chooseVoice(language, { voices: this.#voices, chosenId });
   }
 
+  /** Chooses the first of these, unless the reader has chosen one of them before. */
+  prefer(language: string, voices: readonly Voice[]): void {
+    const chosenId = this.#choices.get(keyOf(language))?.voiceId;
+    const [first] = voices;
+    if (first === undefined || voices.some(({ id }) => id === chosenId)) return;
+    this.choose(language, { voiceId: first.id });
+  }
+
   /** Keeps a choice. Whether the storage takes it or not, it holds until the book is closed. */
   choose(language: string, change: Partial<Choice>): void {
     const id = keyOf(language);

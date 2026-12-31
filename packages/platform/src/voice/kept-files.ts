@@ -64,9 +64,6 @@ export function keepFiles<Name extends string>(
       );
       return Object.fromEntries(opened) as Record<Name, Blob>;
     },
-    remove: async () => {
-      await stores?.delete(STORE);
-    },
   };
 }
 

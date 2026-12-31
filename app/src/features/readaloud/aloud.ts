@@ -11,7 +11,7 @@ import {
 import { findEntryAt, hasChapters } from "@app/core/sessions";
 import { clampSpeed } from "@app/engines/player";
 import { type AloudState, ReadingAloud, type SpokenSentence } from "@app/engines/speech";
-import { voicePort } from "@app/platform/voice";
+import { type MoreVoices, voicePort } from "@app/platform/voice";
 import { currentBook, type OpenBook } from "../../shell/reading/index.ts";
 import { finishBook } from "../../shell/recorder/index.ts";
 import {
@@ -156,9 +156,10 @@ export class Aloud {
     return text && sentence && { text, sentence };
   }
 
-  /** Our own voices have come, or have gone. When another one reads now, it says the sentence again. */
-  async renewVoices(): Promise<void> {
+  /** Our own voices have come. Whoever fetched them wants to hear them, so one of them says the sentence again. */
+  async welcome({ voices }: MoreVoices): Promise<void> {
     const before = this.#voiceId();
+    this.voices.prefer(this.#view.language ?? "", voices);
     await this.#goOnWithNewVoice();
     if (this.#leaving.signal.aborted || before === undefined || before === this.#voiceId()) return;
     this.#beganAt = undefined;

@@ -206,7 +206,7 @@ test("a book that was read aloud to its last word is finished", async ({ page })
     .toBe(1);
 });
 
-test("our own voices are heard, fetched, chosen and let go again", async ({ page }) => {
+test("our own voices are heard, fetched and chosen, and stay", async ({ page }) => {
   await page.evaluate(() => {
     window.readerPage.voice.removeVoices();
     window.readerPage.voice.offerMore();
@@ -255,6 +255,7 @@ test("our own voices are heard, fetched, chosen and let go again", async ({ page
   await sheet.getByRole("button", { name: "Man 2", exact: true }).click();
   await expect.poll(last).toMatch(/^own:man2 1 /);
 
-  await sheet.getByRole("button", { name: "Delete the six voices · 43.1 MB" }).click();
-  await expect(get).toBeVisible();
+  // Nobody can lose them by a wrong press.
+  await expect(get).toHaveCount(0);
+  await expect(sheet.getByText(/Delete/)).toHaveCount(0);
 });

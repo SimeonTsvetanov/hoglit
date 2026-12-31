@@ -685,7 +685,7 @@ test("a voice of the phone reads on with the screen off", async () => {
   await device.close();
 });
 
-test("a phone without a Bulgarian voice leads to its voices, and Back returns to the book", async () => {
+test("the way to the voices of the phone opens them, and Back returns to the book", async () => {
   const device = await findDevice();
   const page = await startApp(device);
   await passFirstRunByHand(page);
@@ -694,8 +694,8 @@ test("a phone without a Bulgarian voice leads to its voices, and Back returns to
   await tapAt(page, 0.5);
   await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Read aloud/ }).click();
-  await takePicture(device, "22-no-voice");
-  await readerOf(page).getByRole("button", { name: "Choose a Bulgarian voice" }).click();
+  await readerOf(page).getByRole("button", { name: "Voice, speed and sleep timer" }).click();
+  await takePicture(device, "22-voices-of-app");
   const add = page
     .locator('[data-screen="sheet.voice"]')
     .getByRole("button", { name: "Add a voice: Bulgarian" });
@@ -714,48 +714,41 @@ test("a phone without a Bulgarian voice leads to its voices, and Back returns to
   await device.close();
 });
 
-/** Answers for the web app with the files of the voices that lie here: those of this commit may not be published yet. */
-async function serveVoices(page: Page): Promise<void> {
-  await page.route(/\/voices\/[\w-]+\.bin$/, (route) =>
-    route.fulfill({
-      path: `app/public${new URL(route.request().url()).pathname}`,
-      headers: { "Access-Control-Allow-Origin": "*" },
-    }),
-  );
-}
-
-test("our own voices come to the phone, and read on with the screen off", async () => {
-  test.setTimeout(480_000); // 45 MB go through the cable of the emulator
+test("our own voices are in the app: they read without a connection, and with the screen off", async () => {
   const device = await findDevice();
   const page = await startApp(device);
-  await serveVoices(page);
   await passFirstRunByHand(page);
   await pickOnPhone(device, page, sample("chestnut-yard"));
   await openOnlyBook(page);
   await turnToFullPage(page);
+  await run(device, "svc wifi disable");
+  await run(device, "svc data disable");
   await tapAt(page, 0.5);
   await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Read aloud/ }).click();
-  await readerOf(page).getByRole("button", { name: "Choose a Bulgarian voice" }).click();
-  const sheet = page.locator('[data-screen="sheet.voice"]');
-  await sheet.getByRole("button", { name: /^Download the voices/ }).click();
-  await expect(sheet.getByRole("button", { name: /^Delete the six voices/ })).toBeVisible({
-    timeout: 180_000,
-  });
-  await takePicture(device, "24-own-voices");
-  await run(device, "input keyevent KEYCODE_BACK");
-
+  // The phone has no Bulgarian voice, so the first of ours begins by itself.
   await expect.poll(() => readSaid(page), { timeout: 120_000 }).not.toBe("");
-  await takePicture(device, "25-own-voice-reads");
+  await takePicture(device, "24-own-voice-reads");
+  const bar = readerOf(page).getByRole("group", { name: "Reading aloud" });
+  await bar.getByRole("button", { name: "Voice, speed and sleep timer" }).click();
+  const sheet = page.locator('[data-screen="sheet.voice"]');
+  await sheet.getByRole("button", { name: "Man 2", exact: true }).click();
+  await expect(sheet.getByRole("button", { name: "Man 2", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await takePicture(device, "25-own-voices");
+  await run(device, "input keyevent KEYCODE_BACK");
   const first = await readSaid(page);
   await run(device, "input keyevent KEYCODE_SLEEP");
   await page.waitForTimeout(45_000); // so long that a voice which stops with the screen has nothing more to say
   await expect.poll(() => run(device, "dumpsys media_session")).toContain("state=PLAYING");
   await run(device, "input keyevent KEYCODE_WAKEUP");
   await run(device, "wm dismiss-keyguard");
-  const bar = readerOf(page).getByRole("group", { name: "Reading aloud" });
   await expect(bar.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect.poll(() => readSaid(page)).not.toBe(first);
+  await run(device, "svc wifi enable");
+  await run(device, "svc data enable");
   await device.close();
 });
 

@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "Six Bulgarian voices for reading aloud, beside those of your phone. In a Bulgarian book press “Read aloud” and then the button for the voice: listen to each of them, and download them if you like them (43.1 MB, once). Then they read without a connection, you change them whenever you want, and you can delete them.",
+      "Six Bulgarian voices for reading aloud, beside those of your phone. In a Bulgarian book press “Read aloud” and then the button for the voice: listen to each of them and choose. They read without a connection, and you change them whenever you want. The Android app brings them; in a browser you download them once (43.1 MB).",
     ],
     bg: [
-      "Шест български гласа за четене на глас, освен тези на телефона. В българска книга натисни „Прочети на глас“ и после бутона за гласа: чуй всеки от тях и ги свали, ако ти харесат (43,1 MB, само веднъж). После четат и без интернет, сменяш ги, когато поискаш, и можеш да ги изтриеш.",
+      "Шест български гласа за четене на глас, освен тези на телефона. В българска книга натисни „Прочети на глас“ и после бутона за гласа: чуй всеки от тях и си избери. Четат и без интернет и ги сменяш, когато поискаш. В приложението за Android са вътре, а в браузър се свалят веднъж (43,1 MB).",
     ],
   },
 };

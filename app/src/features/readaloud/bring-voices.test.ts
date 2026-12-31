@@ -1,7 +1,7 @@
 // The one way of our own voices onto the device, which goes on while nobody looks.
 import type { MoreVoices, VoicesOnTheirWay } from "@app/platform/voice";
 import { expect, it, vi } from "vitest";
-import { bringVoices, removeVoices, stopVoices } from "./bring-voices.ts";
+import { bringVoices, stopVoices } from "./bring-voices.ts";
 
 /** Voices whose way ends when the test says so, or when they are stopped. */
 function createMore() {
@@ -17,7 +17,7 @@ function createMore() {
         given.signal.addEventListener("abort", () => end?.(false));
       }),
   );
-  const more = { bring, remove: vi.fn(() => Promise.resolve()) } as unknown as MoreVoices;
+  const more = { bring } as unknown as MoreVoices;
   return { more, bring, come: () => way?.onProgress(0.5), arrive: () => end?.(true) };
 }
 
@@ -39,10 +39,4 @@ it("can be stopped and begun again", async () => {
   const again = bringVoices(more);
   arrive();
   expect(await again).toBe(true);
-});
-
-it("removes them", async () => {
-  const { more } = createMore();
-  await removeVoices(more);
-  expect(more.remove).toHaveBeenCalledOnce();
 });

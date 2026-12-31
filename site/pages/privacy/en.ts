@@ -71,7 +71,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
-    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, the files of the fonts and the dictionaries that you add. If you download the six Bulgarian voices, their files too, until you delete them. A file that you send from another app waits here until it is on the shelf.",
+    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, the files of the fonts and the dictionaries that you add. If you download the six Bulgarian voices in a browser, their files too. A file that you send from another app waits here until it is on the shelf.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   serverKeeps: [
     "The number of your profile: a scrambled code that does not show who you are. To find exactly your profile. Under our contract with you, until you delete the profile.",

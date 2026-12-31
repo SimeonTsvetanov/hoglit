@@ -2259,7 +2259,7 @@ teapot that whistles. A real one to read: [web.ts](../packages/platform/src/voic
 
 ```diff
 +++ packages/platform/src/voice/README.md
- `joinVoices` from `./voice/joined` puts our own voices (`OwnVoices`) beside such a body, `keepFiles` (`FileTools`) from `./voice/kept-files` keeps their files. The kit, for tests: `VOICE_KIT`, `VoiceBench`, `BENCH_VOICES` from `./voice/kit`.
+ `joinVoices` from `./voice/joined` puts our own voices (`OwnVoices`) beside such a body, `keepFiles` (`FileTools`) from `./voice/kept-files` keeps their files; `readAppFiles` from `./voice/app-files` opens those that are in the app. The kit, for tests: `VOICE_KIT`, `VoiceBench`, `BENCH_VOICES` from `./voice/kit`.
 +`createTeapotVoice` with `Teapot` and `WhistleEnd` from `./voice/teapot` is the body for a teapot.
 ```
 

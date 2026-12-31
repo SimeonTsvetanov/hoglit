@@ -68,7 +68,7 @@ export function createMadeUpVoice(): {
       get more() {
         return hasMore ? own.more : undefined;
       },
-      voices: () => Promise.resolve(own.areHere() ? [...MORE_VOICES, ...voices] : voices),
+      voices: () => Promise.resolve(own.areHere() ? [...voices, ...MORE_VOICES] : voices),
       begin: (who) => {
         hears = who;
         return {

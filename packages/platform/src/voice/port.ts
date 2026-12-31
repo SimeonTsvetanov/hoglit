@@ -56,12 +56,11 @@ export interface VoicesOnTheirWay {
 export interface MoreVoices {
   /** They are there before they are here, so that a reader can choose. Those that are here are among the `voices` of the port. */
   readonly voices: readonly Voice[];
-  /** What the reader has to fetch, once. */
+  /** What the reader has to fetch, once, where they are no part of the app. */
   readonly bytes: number;
   readonly areHere: () => Promise<boolean>;
   /** Fetches them from our own server. Returns false when they were stopped. */
   readonly bring: (way: VoicesOnTheirWay) => Promise<Result<boolean>>;
-  readonly remove: () => Promise<void>;
   /** Returns the address of a few words that a voice says, for a reader who has not fetched them yet. */
   readonly sampleOf: (voice: Voice) => string;
   /** Guesses how many seconds of speech this device makes in one second. Below 1 there are gaps between the sentences. */

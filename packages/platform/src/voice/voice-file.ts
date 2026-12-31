@@ -10,7 +10,7 @@ export interface VoiceFile<Name extends string = string> {
   readonly fingerprint: string;
 }
 
-/** What keeps them. */
+/** What has them: a store of the browser (`keepFiles`), or the app itself (`readAppFiles`). */
 export interface KeptFiles<Name extends string> {
   readonly bytes: number;
   readonly areHere: () => Promise<boolean>;
@@ -18,7 +18,6 @@ export interface KeptFiles<Name extends string> {
   readonly bring: (way: VoicesOnTheirWay) => Promise<Result<boolean>>;
   /** Returns all of them, or nothing when one is missing. */
   readonly open: () => Promise<Readonly<Record<Name, Blob>> | undefined>;
-  readonly remove: () => Promise<void>;
 }
 
 /** So much of a fingerprint tells two versions of a file apart in an address. */

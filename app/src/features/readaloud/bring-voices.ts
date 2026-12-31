@@ -34,11 +34,10 @@ function show(change: Partial<OwnVoicesView>): void {
   subscribers.callAll();
 }
 
-/** Looks whether they are here, and, when not, whether this device is fast enough for them. */
+/** Looks whether they are here, and whether this device is fast enough for them. */
 async function look(more: MoreVoices): Promise<void> {
-  const areHere = await more.areHere();
-  show({ areHere });
-  if (!areHere) show({ isSlow: (await more.guessPace()) < TOO_SLOW });
+  show({ areHere: await more.areHere() });
+  show({ isSlow: (await more.guessPace()) < TOO_SLOW });
 }
 
 /**
@@ -66,12 +65,6 @@ export async function bringVoices(more: MoreVoices): Promise<boolean> {
 /** Stops them. What has come whole is not fetched again. */
 export function stopVoices(): void {
   stopping?.abort();
-}
-
-/** Removes them from the device. */
-export async function removeVoices(more: MoreVoices): Promise<void> {
-  await more.remove();
-  show({ areHere: false, failure: undefined });
 }
 
 /** Returns how it stands with them, and draws the component again with each change. */

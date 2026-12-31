@@ -1,4 +1,4 @@
-// Our own voices for both composition roots: the engine that speaks, and the store that keeps its files. Loaded with the voices of the
+// Our own voices for both composition roots: the engine that speaks, and what has its files. Loaded with the voices of the
 // device, when somebody asks for them.
 import {
   createClipPlayer,
@@ -14,19 +14,18 @@ import type { KeptFiles, OwnVoices, Voice, VoiceFile } from "@app/platform/voice
 /**
  * Creates them.
  *
- * @param keep - Returns what keeps their files: `keepFiles` of the platform with a store and a folder.
+ * @param find - Returns what has their files: `keepFiles` of the platform for a browser, `readAppFiles` where the app brings them.
  */
 export function createOwnVoices(
-  keep: (files: readonly VoiceFile<VoiceFileName>[]) => KeptFiles<VoiceFileName>,
+  find: (files: readonly VoiceFile<VoiceFileName>[]) => KeptFiles<VoiceFileName>,
 ): OwnVoices {
-  const { bytes, areHere, bring, open, remove } = keep(VOICE_PACK);
+  const { bytes, areHere, bring, open } = find(VOICE_PACK);
   return {
     more: {
       voices: NARRATOR_VOICES,
       bytes,
       areHere,
       bring,
-      remove,
       sampleOf: ({ name }: Voice) => `/voices/hello-${name}.mp3`,
       guessPace: () => Promise.resolve(guessPace()),
     },

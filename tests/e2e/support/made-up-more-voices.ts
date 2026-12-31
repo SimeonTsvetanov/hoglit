@@ -44,10 +44,6 @@ export function createMadeUpMoreVoices(): {
           };
           onStep();
         }),
-      remove: () => {
-        come = 0;
-        return Promise.resolve();
-      },
       sampleOf: ({ name }) => `/voices/hello-${name}.mp3`,
       guessPace: () => Promise.resolve(1),
     },

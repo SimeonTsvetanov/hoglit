@@ -9,6 +9,7 @@ It needs the Android SDK and Java 21. Without an SDK let GitHub do it: Actions, 
 
 ```bash
 pnpm install
+pnpm voices:bring                  # our own voices, which are a part of the app
 pnpm -F @app/app build:android      # the pages, into android/dist
 cd android && ./gradlew assembleTrial
 ```

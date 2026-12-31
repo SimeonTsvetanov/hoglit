@@ -2,7 +2,6 @@
 // file, should it ever get into the page as code, still does nothing.
 import type { Plugin } from "vite";
 import { SERVER } from "@app/platform/profile";
-import { WEB_APP } from "../src/server.ts";
 
 /**
  * Only our own files, and nothing written into the page: neither an inline script nor an inline `style`.
@@ -27,10 +26,9 @@ export const SECURITY_POLICY: string = [
   "font-src 'self'",
   "img-src 'self' blob:",
   "media-src 'self' blob:",
-  // The profile of a reader who signs in (platform.profile), our voices, which the Android app fetches from the web app
-  // (platform.voice), and the recordings that a reader takes from LibriVox, whose files lie on the many servers of archive.org
-  // (feature.catalogues).
-  `connect-src 'self' ${SERVER} ${WEB_APP} https://archive.org https://*.archive.org`,
+  // The profile of a reader who signs in (platform.profile), and the recordings that a reader takes from LibriVox, whose files lie
+  // on the many servers of archive.org (feature.catalogues).
+  `connect-src 'self' ${SERVER} https://archive.org https://*.archive.org`,
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",

@@ -43,7 +43,6 @@ function createStores() {
       stores.set(name, kept);
       return Promise.resolve(storeOf(kept));
     },
-    delete: (name: string) => Promise.resolve(stores.delete(name)),
   };
 }
 
@@ -112,13 +111,6 @@ describe("the files of our own voices", () => {
     const newer = keepFiles([FILES[0]], tools);
     await newer.bring({ onProgress: vi.fn(), signal: new AbortController().signal });
     expect(await keepFiles([FILES[1]], tools).areHere()).toBe(false);
-  });
-
-  it("go when the reader wants it", async () => {
-    const { kept, bring, stores } = createBench();
-    await bring();
-    await kept.remove();
-    expect(stores.names()).toEqual([]);
   });
 
   it("tell when the device has no room, or gives the page no store", async () => {

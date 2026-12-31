@@ -72,8 +72,6 @@ export const HEADER_RULES: readonly HeaderRule[] = [
     pattern: "/assets/*",
     headers: { "Cache-Control": "public, max-age=31536000, immutable" },
   },
-  // The Android app fetches our voices from here, and to a browser it is another address. They are public, and nobody is named with them.
-  { pattern: "/voices/*", headers: { "Access-Control-Allow-Origin": "*" } },
 ];
 
 /**

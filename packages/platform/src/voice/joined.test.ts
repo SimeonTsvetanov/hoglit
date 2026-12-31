@@ -66,7 +66,6 @@ function createBench(areHere = false) {
     bytes: 1,
     areHere: () => Promise.resolve(areHere),
     bring: () => Promise.resolve({ ok: true, value: true }),
-    remove: () => Promise.resolve(),
     sampleOf: () => "",
     guessPace: () => Promise.resolve(1),
   };
@@ -79,8 +78,8 @@ describe("two bodies as one", () => {
     return run({ ...device, body: joined } satisfies VoiceBench);
   });
 
-  it("names our own voices, first, once they are on the device", async () => {
-    expect(await createBench(true).joined.voices()).toEqual([OWN, ...BENCH_VOICES]);
+  it("names our own voices, behind the others, once they are on the device", async () => {
+    expect(await createBench(true).joined.voices()).toEqual([...BENCH_VOICES, OWN]);
   });
 
   it("gives each piece to the body that has its voice, one behind the other", () => {

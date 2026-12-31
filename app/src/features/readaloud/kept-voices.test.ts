@@ -69,6 +69,18 @@ describe("the voices of a reader", () => {
     expect(tomorrow.speedFor("bg")).toBe(1);
   });
 
+  it("become ours when they were fetched, unless one of ours was chosen before", async () => {
+    const voices = await openApp()();
+    const ours = VOICES.filter(({ language }) => language.startsWith("en"));
+    voices.choose("en", { voiceId: "daria", speed: 1.5 });
+    voices.prefer("en", ours);
+    expect(voices.voiceFor("en")?.id).toBe("emma");
+    expect(voices.speedFor("en")).toBe(1.5);
+    voices.choose("en", { voiceId: "sam" });
+    voices.prefer("en", ours);
+    expect(voices.voiceFor("en")?.id).toBe("sam");
+  });
+
   it("are the device's own again when the chosen one is gone", async () => {
     const storage = createMemoryStorage();
     valueOf(await storage.change(READING_VOICE, "en", () => ({ voiceId: "gone", speed: 2 })));

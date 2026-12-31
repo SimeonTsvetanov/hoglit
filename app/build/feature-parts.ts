@@ -55,7 +55,7 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "readaloud",
       files:
-        /^\/assets\/(web|android|joined|kept-files|own-voices|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{7}\.(js|css)$/,
+        /^\/assets\/(web|android|app-files|joined|kept-files|own-voices|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
   },

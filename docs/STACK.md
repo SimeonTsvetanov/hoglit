@@ -40,7 +40,7 @@ All of these are MIT or Apache-2.0 and none ships to the reader. The licences of
 | @zip.js/zip.js | 2.28.0 | reads the archive that an EPUB is | BSD-3-Clause, no dependencies. In `engine.books`, and in `engine.audiofile` for a ZIP of sound files; only `@zip.js/zip.js/lib/zip-core-custom.js`: 23 KB gzipped without its two files for passwords (`app/build/zip-passwords.ts`), unpacked by the browser itself (`DecompressionStream`, in every browser we support). `zip-core-native.js` is the same with 13.7 KB of an unpacker in JavaScript, for older browsers and for Deflate64, which the standard of EPUB forbids. The whole package has 61.4 KB and WebAssembly, which our policy forbids. No page may start a worker from memory either, so set `useWebWorkers: false`. |
 | marked | 18.4.4 | reads Markdown | MIT, no dependencies. Only in `engine.plain`. It makes HTML and cleans nothing: that HTML goes through `readHtml`, which every book goes through, so no script, no address and no unknown element gets on a page. 14 KB gzipped, fetched with the first text file. |
 | pdfjs-dist | 6.5.438 | reads and draws PDF files | Apache-2.0, no dependencies: its optional `@napi-rs/canvas` is left out in `pnpm-workspace.yaml`. In `engine.pdf` only, from `legacy/build`, the one for older browsers (checked 2026-12-26: the other needs `Promise.try`, which Chrome has since 128). 153 KB gzipped, and 620 KB beside it that it loads by itself: the worker, the decoders without WebAssembly and the letters of Foxit (`app/build/pdf-helpers.ts`). Its `LiberationSans` files stand under the GPL and are not shipped. |
-| onnxruntime-web | 1.31.1 | runs the networks of our own voices | MIT. In `engine.narrator` only, `onnxruntime-web/wasm` in its worker. Its program, 3.8 MB packed, is not in the app: it comes with the voices, see "Our own voices". The script around it is 25 KB gzipped. `protobufjs`, which it brings, may not run its install script: that one only warns about versions. |
+| onnxruntime-web | 1.31.1 | runs the networks of our own voices | MIT. In `engine.narrator` only, `onnxruntime-web/wasm` in its worker. Its program, 3.8 MB packed, is not among the scripts: it comes with the voices, see "Our own voices". The script around it is 25 KB gzipped. `protobufjs`, which it brings, may not run its install script: that one only warns about versions. |
 | music-metadata | 13.6.3 | reads tags, chapters, cover and length of sound files | MIT, with 9 small packages behind it. In `engine.audiofile` only, in `read-tags.ts` alone; loaded with the first recording. It asks for the bytes that it needs through a `Blob` of ours (`file-as-blob.ts`), so no recording lies in memory. |
 | foliate-js | commit 78914ae of 2026-05-01 | lays a chapter out in pages | MIT. No package: copied, see "Copied libraries". Gzipped: `paginator.js` 8.2 KB. |
 | libarchive, xz | 3.8.11, 5.8.4 | unpacks RAR and 7z | BSD-2-Clause and 0BSD. No package: compiled by us with Emscripten 3.1.6 to plain JavaScript, 113 KB gzipped, in `packages/engines/src/vendor/libarchive/`; its README says how and why. |
@@ -316,21 +316,22 @@ Six Bulgarian voices read aloud beside those of the device: bgmtts3-fast 0.2.0 (
 tried on 2026-12-31). `engine.narrator` writes a text in sounds and lets three networks speak it, all on the device.
 
 ```sh
-pnpm voices:bring   # puts the files that the app names into app/public/voices, before a publication
+pnpm voices:bring   # puts the files that the app names into app/public/voices, before a publication and before `build:android`
 pnpm voices:write   # makes them anew from scripts/voices/sources.ts and names them in packages/engines/src/narrator/pack.ts
 ```
 
 - **The files.** Five, 45.2 MB packed: the program that runs networks, the lists of words, and the networks for the stress, the length and
   the sound. Git leaves them out. `pnpm voices:bring` takes them from the live app, and only new ones from their makers; each has to have
   the SHA-256 that `pack.ts` names. After a new version of `onnxruntime-web` run `pnpm voices:write`; a test says so.
-- **On the device.** They are fetched when a reader presses the button, never with the app, and lie in a Cache Storage of their own
-  (`platform.voice`, `kept-files.ts`). The Android app fetches them from the web app too, and is hardly larger for them.
+- **On the device.** They are a part of the Android app, which weighs about 45 MB more for them (`app-files.ts`); its build fails without
+  them. In a browser they are fetched when a reader presses the button, and lie in a Cache Storage of their own (`kept-files.ts`). No
+  button deletes them.
 - **Licence.** The networks for length and sound are CC BY 4.0, the rest of it MIT. The authors and what we changed stand in
   `app/public/voices/voices.licence.txt`, and the notices of the program in `runtime-notices.txt`; the build puts both among the licences.
   The browser demo of the same author uses espeak-ng, which is GPL. Nothing of it is here, so an English word is read only when the list
   of the package has it.
 - **Speed.** Seconds of sound for one second of work, measured by their author on one thread: 1.3 on a Galaxy M32, 2.3 on a Galaxy "S20", 3.6 on
-  an "S24", 4.8 on an iPhone 13. `guess-pace.ts` guesses it before the download, and the sheet warns below 2.
+  an "S24", 4.8 on an iPhone 13. `guess-pace.ts` guesses it, and the sheet warns below 2.
 - **The policy.** WebAssembly needs `'wasm-unsafe-eval'`. Only the header carries it, which workers go by; the page keeps the stricter one.
 - **Checked.** 2,759 texts were written in sounds by the original and by ours on 2026-12-31: 15 differ, by a blank, a scrap of a divided
   word or a rare stress, and one on purpose ("-5 °C" has its minus).
