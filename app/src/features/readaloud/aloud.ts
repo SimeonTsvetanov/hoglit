@@ -21,6 +21,7 @@ import {
   type SleepTimer,
   SoundRecorder,
 } from "../../shell/sound/index.ts";
+import { type AloudView, SILENT_VIEW } from "./aloud-view.ts";
 import type { KeptVoices } from "./kept-voices.ts";
 import { PageFollower } from "./page-follower.ts";
 import { type AboutBook, ShownOutside } from "./shown-outside.ts";
@@ -29,16 +30,6 @@ import { VoicePace } from "./voice-pace.ts";
 
 /** While it speaks, the place is kept so often: a killed app loses no more. */
 const KEEP_EVERY_MS = 10_000;
-
-/** What the buttons and the sheet draw. Never changed: a new one takes its place. */
-export interface AloudView {
-  readonly isSpeaking: boolean;
-  /** The language of the chapter that is read. Missing until its text was read. */
-  readonly language: string | undefined;
-  readonly sleep: SleepTimer | undefined;
-  /** Why the voice stopped, or why the place is not kept. */
-  readonly failure: Failure | undefined;
-}
 
 /** The book, and with what it is read. */
 interface AloudOptions {
@@ -66,7 +57,7 @@ export class Aloud {
     console.error("A function given to subscribe of the reading aloud failed. Repair it:", cause);
   });
   #before: AloudState;
-  #view: AloudView;
+  #view: AloudView = SILENT_VIEW;
   #placeFailure: Failure | undefined;
   #pace: VoicePace;
   /** When the sentence began that is said now. Missing when it was not said in one go. */
@@ -105,7 +96,6 @@ export class Aloud {
       },
     });
     this.#before = this.#engine.current();
-    this.#view = { isSpeaking: false, language: undefined, sleep: undefined, failure: undefined };
     this.#engine.subscribe(() => {
       this.#hear();
     });
@@ -166,6 +156,15 @@ export class Aloud {
     return text && sentence && { text, sentence };
   }
 
+  /** Our own voices have come, or have gone. When another one reads now, it says the sentence again. */
+  async renewVoices(): Promise<void> {
+    const before = this.#voiceId();
+    await this.#goOnWithNewVoice();
+    if (this.#leaving.signal.aborted || before === undefined || before === this.#voiceId()) return;
+    this.#beganAt = undefined;
+    this.#engine.changeWay();
+  }
+
   /** Changes who speaks, or how fast. The sentence is said again. */
   choose(change: { readonly voiceId: string } | { readonly speed: number }): void {
     const { language } = this.#view;
@@ -216,7 +215,12 @@ export class Aloud {
     await this.voices.lookAgain();
     if (this.#leaving.signal.aborted) return; // the book was closed meanwhile
     this.#show();
-    if (goesOn && this.voices.voiceFor(this.#view.language ?? "")) this.#engine.play();
+    if (goesOn && this.#voiceId() !== undefined) this.#engine.play();
+  }
+
+  /** Who reads the chapter now. */
+  #voiceId(): string | undefined {
+    return this.voices.voiceFor(this.#view.language ?? "")?.id;
   }
 
   #place(): Locator | undefined {
@@ -247,6 +251,7 @@ export class Aloud {
     const { isSpeaking, text, failure } = this.#engine.current();
     this.#view = {
       isSpeaking,
+      isWaiting: isSpeaking && this.#beganAt === undefined,
       language: text?.language,
       sleep: this.#view.sleep,
       ...own,
@@ -289,6 +294,7 @@ export class Aloud {
     const now = performance.now();
     const passed = this.#beganAt === undefined ? undefined : now - this.#beganAt;
     this.#beganAt = now;
+    if (this.#view.isWaiting) this.#show();
     if (passed !== undefined && last !== undefined) this.#pace.learn(last.words, passed);
     const hasLeftChapter = this.#enterChapter(passed !== undefined);
     if (this.#isTimeToSleep((passed ?? 0) / 1000, hasLeftChapter)) {

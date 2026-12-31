@@ -1,0 +1,65 @@
+/* Our own voices in the sheet of the voice (own-voices.tsx). */
+@layer components {
+  .own-voices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-1);
+    border-radius: 1.5rem;
+    background: var(--look-alt);
+    list-style: none;
+
+    & > li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  .own-voice-name {
+    padding: var(--space-2);
+    font: 650 var(--text-body) / 1.25 var(--look-font);
+    overflow-wrap: anywhere;
+  }
+
+  .own-voice-sample {
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--look-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    & > .icon {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+    &:active {
+      transform: scale(0.9);
+    }
+    &:focus-visible {
+      outline: 3px solid var(--look-ink);
+      outline-offset: -3px;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  .own-voices-coming {
+    display: grid;
+    gap: var(--space-2);
+
+    & > progress {
+      inline-size: 100%;
+      accent-color: var(--look-ink);
+    }
+  }
+}

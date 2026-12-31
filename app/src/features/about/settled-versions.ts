@@ -1,10 +1,22 @@
-// The versions from 0.47 to 0.63, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.64, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.64",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "The converter takes audiobooks too: many MP3 files become one with chapters, or one becomes a file for each chapter. M4B and M4A as well, and the sound stays exactly the same.",
+      ],
+      bg: [
+        "Конверторът приема и аудиокниги: много MP3 файлове стават един с глави, или един става файл за всяка глава. Също и M4B и M4A, а звукът остава съвсем същият.",
+      ],
+    },
+  },
   {
     number: "0.63",
     day: "2026-12-30",

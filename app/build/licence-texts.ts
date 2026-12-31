@@ -17,6 +17,9 @@ import { collectSourceFiles } from "./source-files.ts";
 /** Where the texts stand in the built app. The forge fixes the name for all apps, so it has the American spelling. */
 const FILE_NAME = "third-party-licenses.txt";
 
+/** See {@link readForgotten}. */
+const FORGOTTEN = join(import.meta.dirname, "licences");
+
 const INTRODUCTION =
   "This app contains the packages below. Each keeps its own licence, and its full text follows.";
 const LINE = "=".repeat(72);
@@ -100,13 +103,19 @@ function writeBlock(folder: string): string {
   if (typeof license !== "string" || license.trim() === "") {
     throw refuse(facts, "does not name its licence as a text under `license` in its package.json");
   }
-  const licence = readTexts(folder, LICENCE_FILE);
+  const licence = readTexts(folder, LICENCE_FILE) || readForgotten(name);
   if (licence === "") {
     throw refuse(facts, "has no licence text in a file named like LICENSE or COPYING");
   }
   const notice = readTexts(folder, NOTICE_FILE);
   const title = `${LINE}\n${name} ${version}: ${license}\n${LINE}`;
   return [title, licence, notice].filter((part) => part !== "").join("\n\n");
+}
+
+/** Reads the text for a package that names its licence and forgot to bring it. We took it from the same version, where its makers have it. */
+function readForgotten(name: string): string {
+  const path = join(FORGOTTEN, `${name.replace("/", "-")}.txt`);
+  return existsSync(path) ? readFileSync(path, "utf8").trim() : "";
 }
 
 /**

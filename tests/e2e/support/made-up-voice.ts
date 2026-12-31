@@ -1,5 +1,10 @@
 // A device that speaks without a sound: the browser of the tests has no voices. It needs a time for each letter, as a real one.
 import type { SpokenPiece, Voice, VoiceHears, VoicePort } from "@app/platform/voice";
+import {
+  createMadeUpMoreVoices,
+  MORE_VOICES,
+  type MoreVoicesControls,
+} from "./made-up-more-voices.ts";
 
 const VOICES: readonly Voice[] = [
   { id: "emma", name: "Emma", language: "en-GB" },
@@ -8,7 +13,7 @@ const VOICES: readonly Voice[] = [
 ];
 
 /** What a spec does with the device. */
-export interface VoiceControls {
+export interface VoiceControls extends MoreVoicesControls {
   /** The sentence that is said now. */
   readonly saying: () => string | undefined;
   /** Every sentence that was begun, with the voice and the speed. */
@@ -21,6 +26,8 @@ export interface VoiceControls {
   readonly interrupt: () => void;
   /** Takes every voice off the device. The reader adds them again in its settings. */
   readonly removeVoices: () => void;
+  /** From now on the app has six voices of its own beside them. */
+  readonly offerMore: () => void;
 }
 
 /** Makes the device. */
@@ -28,6 +35,8 @@ export function createMadeUpVoice(): {
   readonly port: VoicePort;
   readonly controls: VoiceControls;
 } {
+  const own = createMadeUpMoreVoices();
+  let hasMore = false;
   let voices = VOICES;
   let msPerLetter = 70;
   let hears: VoiceHears | undefined;
@@ -56,7 +65,10 @@ export function createMadeUpVoice(): {
 
   return {
     port: {
-      voices: () => Promise.resolve(voices),
+      get more() {
+        return hasMore ? own.more : undefined;
+      },
+      voices: () => Promise.resolve(own.areHere() ? [...MORE_VOICES, ...voices] : voices),
       begin: (who) => {
         hears = who;
         return {
@@ -74,6 +86,10 @@ export function createMadeUpVoice(): {
       },
     },
     controls: {
+      ...own.controls,
+      offerMore: () => {
+        hasMore = true;
+      },
       saying: () => waiting[0]?.text,
       said: () => said,
       setPace: (ms) => {

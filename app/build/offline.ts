@@ -42,9 +42,10 @@ const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
  * The screen of a book came here from the first visit, 23 KB, and the licences of Google's libraries in the Android app grew by 60.
  * The ship of the hedgehog came on 2026-12-28 with 170 KB, 100 of them more than the 70 that were free (docs/DECISIONS.md).
  * The converter came on 2026-12-30 with 27 KB, and will read recordings too. The lists of the free books came the same day with 165 KB,
- * for whoever opens them (docs/DECISIONS.md).
+ * for whoever opens them (docs/DECISIONS.md). What makes the sound of our own voices came on 2026-12-31 with 163 KB, 128 of them the
+ * six samples, for whoever looks at those voices.
  */
-const LATER_PARTS_LIMIT = 2_860_000;
+const LATER_PARTS_LIMIT = 2_960_000;
 
 /**
  * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until
@@ -53,15 +54,17 @@ const LATER_PARTS_LIMIT = 2_860_000;
  * the glass on the pictures came and more of the first visit moved here (docs/DECISIONS.md, 2026-12-27, 28 and 30), and 202 until
  * Settings got the choice of the full screen, and 204 until the shelves of a reader came: what needs a book moved here from the first
  * visit with them, 24 KB together, and 228 until what records an open book moved here too, and 232 until
- * a reader could make shelves, 4 KB (docs/DECISIONS.md, 2026-12-30 and 31). One more language may raise it, by the 12 KB of its words here.
+ * a reader could make shelves, 4 KB, and 238 until our own voices stood beside those of the device, 3 KB, without which the voice of the
+ * device could not begin either (docs/DECISIONS.md, 2026-12-30 and 31). One more language may raise it, by the 12 KB of its words here.
  */
-const FOR_EVERYBODY_LIMIT = 238_000 + 12_000 * (APP_LANGUAGES.length - 2);
+const FOR_EVERYBODY_LIMIT = 242_000 + 12_000 * (APP_LANGUAGES.length - 2);
 
 /**
  * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a
- * connection. A dictionary is asked for by the reader, once, and the app then has it among the files of the reader.
+ * connection. A dictionary is asked for by the reader, once, and the app then has it among the files of the reader. The files of
+ * our voices are asked for in the same way, and lie in a store of their own (`platform.voice`). What they say as a sample is kept.
  */
-const NEVER_KEPT = /^\/(icons|dictionaries)\//;
+const NEVER_KEPT = /^\/(icons|dictionaries|voices(?!\/hello-))\//;
 
 /**
  * Adds the service worker to the build. Fails the build when the files it would keep are too heavy, or a later part of

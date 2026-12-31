@@ -46,6 +46,11 @@
       outline-offset: -3px;
     }
 
+    /* Only after a moment: most sentences begin at once. */
+    &[aria-busy="true"] > .icon {
+      animation: voice-waits 1.2s ease-in-out 0.6s infinite alternate;
+    }
+
     /* A plate in the colour of the letters, with the drawing cut out of it. */
     &[data-is-main="true"] {
       background: radial-gradient(circle, var(--look-on-paper) 18px, transparent 18.5px);
@@ -62,6 +67,12 @@
     position: absolute;
     inset-inline: var(--space-4);
     inset-block-end: calc(100% + var(--space-2));
+  }
+}
+
+@keyframes voice-waits {
+  to {
+    opacity: 0.25;
   }
 }
 

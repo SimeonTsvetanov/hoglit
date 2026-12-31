@@ -18,10 +18,15 @@ async function readPolicyOfPage(): Promise<string> {
 
 describe("headersOf", () => {
   it.each(["/", "/privacy/", "/service-worker.js", ASSET])(
-    "sends the same policy as the page, %s",
+    "sends the policy of the page, and one word more for its workers, %s",
     async (address) => {
       const policy = headersOf(address)["Content-Security-Policy"]?.split("; ") ?? [];
-      expect(policy).toEqual([...(await readPolicyOfPage()).split("; "), ...ONLY_IN_A_HEADER]);
+      const ofPage = (await readPolicyOfPage()).split("; ");
+      expect(ofPage).toContain("script-src 'self'");
+      const forWorkers = ofPage.map((order) =>
+        order === "script-src 'self'" ? "script-src 'self' 'wasm-unsafe-eval'" : order,
+      );
+      expect(policy).toEqual([...forWorkers, ...ONLY_IN_A_HEADER]);
     },
   );
 

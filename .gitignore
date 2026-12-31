@@ -8,3 +8,6 @@ dist/
 coverage/
 test-results/
 .DS_Store
+
+# The files of the voices: `pnpm voices:bring` puts them there.
+app/public/voices/*.bin

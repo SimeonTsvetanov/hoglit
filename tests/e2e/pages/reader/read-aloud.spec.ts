@@ -205,3 +205,55 @@ test("a book that was read aloud to its last word is finished", async ({ page })
     })
     .toBe(1);
 });
+
+test("our own voices are heard, fetched, chosen and let go again", async ({ page }) => {
+  await page.evaluate(() => {
+    window.readerPage.voice.removeVoices();
+    window.readerPage.voice.offerMore();
+  });
+  const letCome = (tenths: number): Promise<void> =>
+    page.evaluate((more) => {
+      window.readerPage.voice.letCome(more);
+    }, tenths);
+  await tapAt(page, 0.5);
+  await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
+  await page
+    .locator('[data-screen="sheet.more"]')
+    .getByRole("button", { name: /^Read aloud/ })
+    .click();
+  // The book has no voice: the way to ours stands where the reader looks.
+  await readerOf(page).getByRole("button", { name: "Choose a Bulgarian voice" }).click();
+  const sheet = page.locator('[data-screen="sheet.voice"]');
+  await expect(sheet.getByText("This device looks slow for them")).toBeVisible();
+
+  // The page of this spec has no files beside it.
+  await page.route("**/voices/hello-man2.mp3", (route) =>
+    route.fulfill({ path: "app/public/voices/hello-man2.mp3" }),
+  );
+  const sample = page.waitForRequest(/hello-man2\.mp3$/);
+  await sheet.getByRole("button", { name: "Listen: Man 2" }).click();
+  await sample;
+  await expect(sheet.getByRole("button", { name: "Woman 1", exact: true })).toHaveCount(0);
+
+  const get = sheet.getByRole("button", { name: "Download the voices · 43.1 MB" });
+  await get.click();
+  await letCome(4);
+  await expect(sheet.getByText("Downloading… 40%")).toBeVisible();
+  await sheet.getByRole("button", { name: "Stop the download" }).click();
+  await get.click();
+  await expect(sheet.getByText("Downloading… 40%")).toBeVisible();
+  await letCome(6);
+
+  // They are here, and the book begins with the first of them.
+  await expect(sheet.getByRole("button", { name: "Woman 1", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const last = () => page.evaluate(() => window.readerPage.voice.said().at(-1));
+  await expect.poll(last).toMatch(/^own:woman 1 /);
+  await sheet.getByRole("button", { name: "Man 2", exact: true }).click();
+  await expect.poll(last).toMatch(/^own:man2 1 /);
+
+  await sheet.getByRole("button", { name: "Delete the six voices · 43.1 MB" }).click();
+  await expect(get).toBeVisible();
+});

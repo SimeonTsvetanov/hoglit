@@ -1,5 +1,5 @@
 // The voices of the device, which read a text aloud.
-import { definePort, type Port } from "@app/core/contracts";
+import { definePort, type Port, type Result } from "@app/core/contracts";
 
 /** One voice. */
 export interface Voice {
@@ -44,6 +44,30 @@ export interface Speaker {
   readonly end: () => void;
 }
 
+/** What {@link MoreVoices} are asked to come with. */
+export interface VoicesOnTheirWay {
+  /** Gets how much of them is here, from 0 to 1. */
+  readonly onProgress: (part: number) => void;
+  /** Stops them. What has come whole stays, and is not fetched again. */
+  readonly signal: AbortSignal;
+}
+
+/** Voices of our own, which the reader can have beside those of the device. They speak on the device too. */
+export interface MoreVoices {
+  /** They are there before they are here, so that a reader can choose. Those that are here are among the `voices` of the port. */
+  readonly voices: readonly Voice[];
+  /** What the reader has to fetch, once. */
+  readonly bytes: number;
+  readonly areHere: () => Promise<boolean>;
+  /** Fetches them from our own server. Returns false when they were stopped. */
+  readonly bring: (way: VoicesOnTheirWay) => Promise<Result<boolean>>;
+  readonly remove: () => Promise<void>;
+  /** Returns the address of a few words that a voice says, for a reader who has not fetched them yet. */
+  readonly sampleOf: (voice: Voice) => string;
+  /** Guesses how many seconds of speech this device makes in one second. Below 1 there are gaps between the sentences. */
+  readonly guessPace: () => Promise<number>;
+}
+
 /**
  * Reads aloud with the voices of the device. Every body keeps the promises of the kit, `test/kit.ts`.
  *
@@ -66,7 +90,16 @@ export interface VoicePort {
    * Missing where no app may open it, as in a browser, and before the first `voices`. Never rejects.
    */
   readonly openSettings?: (() => Promise<void>) | undefined;
+  /** Voices of our own, for a body that has some. Missing before the first `voices`. */
+  readonly more?: MoreVoices | undefined;
 }
 
 /** Stands for the voices of the device: a composition root binds a body to it. */
 export const voicePort: Port<VoicePort> = definePort("platform.voice");
+
+/** Our own voices. */
+export interface OwnVoices {
+  readonly more: MoreVoices;
+  /** Speaks with them. */
+  readonly body: VoicePort;
+}

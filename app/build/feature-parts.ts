@@ -55,9 +55,14 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     part: {
       name: "readaloud",
       files:
-        /^\/assets\/(web|android|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{7}\.(js|css)$/,
+        /^\/assets\/(web|android|joined|kept-files|own-voices|readaloud|readaloud-[a-z]{2}|sound|sound-[a-z]{2}|start-row|voice-bar|voice-sheet)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     },
+  },
+  // What makes the sound of our own voices. Their files are not among it: the reader asks for them, and they lie in a store of their own.
+  {
+    of: ["feature.readaloud"],
+    part: { name: "narrator", files: /^\/(assets\/narrator-worker-|voices\/hello-)/ },
   },
   // Whoever moves to another phone may have no connection.
   {

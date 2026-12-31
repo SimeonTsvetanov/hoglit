@@ -34,6 +34,8 @@ const versions =
 followInstall(isInstalled);
 keepFullScreen();
 
+const net = createLateNet(async () => (await import("@app/platform/net/web")).createWebNet());
+
 await showApp(
   await startApp({
     files: createWebFiles(SHARED_FILES),
@@ -42,10 +44,22 @@ await showApp(
     ),
     keys: createWebKeys(),
     media: createWebMedia(),
-    net: createLateNet(async () => (await import("@app/platform/net/web")).createWebNet()),
+    net,
     storedFiles: createPrivateFolder(),
     storage: createIndexedDbStorage(),
-    voice: createLateVoice(async () => (await import("@app/platform/voice/web")).createWebVoice()),
+    voice: createLateVoice(async () => {
+      const [{ createWebVoice }, { joinVoices }, { keepFiles }, { createOwnVoices }] =
+        await Promise.all([
+          import("@app/platform/voice/web"),
+          import("@app/platform/voice/joined"),
+          import("@app/platform/voice/kept-files"),
+          import("./own-voices.ts"),
+        ]);
+      const own = createOwnVoices((files) =>
+        keepFiles(files, { folder: "/voices/", bringFile: net.bring }),
+      );
+      return joinVoices(createWebVoice(), own);
+    }),
     window: createWebWindow(),
   }),
   versions,

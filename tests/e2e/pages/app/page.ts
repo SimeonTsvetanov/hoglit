@@ -61,6 +61,8 @@ function createBlockedStorage(): StorageBody {
 const asked = new URLSearchParams(location.search);
 const off = asked.getAll("off");
 const storage = createMemoryStorage();
+const voice = createMadeUpVoice();
+voice.controls.offerMore();
 await passTapHint(storage); // for every test but its own, which has the page `reader`
 await showApp(
   await startApp(
@@ -69,7 +71,7 @@ await showApp(
       identity: createWebIdentity(GOOGLE_APP),
       media: createWebMedia(),
       net: createWebNet(),
-      voice: createMadeUpVoice().port,
+      voice: voice.port,
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,
       keys: createWebKeys(),

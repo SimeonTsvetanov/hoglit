@@ -102,7 +102,7 @@ export const MODULES = [
   m('platform.files', 'Pick, drop, share-in, open-with; save-out from wave 3', ['core.contracts']), // answer 16
   m('platform.net', 'Requests with limits, retries and offline state', ['core.contracts'], { wave: 3 }), // answer 2
   m('platform.media', 'What plays now, on the lock screen and the buttons of a headset; keep-screen-on later', ['core.contracts'], { wave: 2 }),
-  m('platform.voice', 'The phone\'s own voices', ['core.contracts'], { wave: 3 }),
+  m('platform.voice', 'The voices of the device, and six of our own beside them', ['core.contracts', 'platform.net'], { wave: 3 }),
   m('platform.system', 'Haptics, sounds, local reminder', ['core.contracts'], { wave: 4 }),
   m('platform.keys', 'Volume keys, keyboards and Bluetooth page turners as page-turn buttons', ['core.contracts']),
   m('platform.window', 'The window: its size, a hinge that divides it, how the device is held; says when they change', ['core.contracts']),
@@ -118,6 +118,7 @@ export const MODULES = [
   m('engine.fb2', 'FB2, FB2.ZIP', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'FB2 files do not open' }),
   m('engine.mobi', 'MOBI, AZW3 without a lock', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'MOBI and AZW3 files do not open' }),
   m('engine.plain', 'TXT, Markdown, HTML, SFB', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Plain-text files do not open' }),
+  m('engine.narrator', 'Six Bulgarian voices of our own, which speak on the device', ['core.contracts', 'platform.voice'], { wave: 3 }),
   m('engine.office', 'DOCX, ODT, RTF', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
   m('engine.pdf', 'PDF: its pages as they are, and the text in them', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'PDF files do not open' }),
   m('engine.comic', 'CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Comics do not open' }),

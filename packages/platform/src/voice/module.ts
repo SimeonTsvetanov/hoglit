@@ -5,8 +5,8 @@ import { defineModule } from "@app/core/contracts";
 export const platformVoice = defineModule({
   id: "platform.voice",
   wave: 3,
-  what: "The phone's own voices",
-  needs: ["core.contracts"],
+  what: "The voices of the device, and six of our own beside them",
+  needs: ["core.contracts", "platform.net"],
   switchedOff: "never",
   emits: [],
   hears: {},

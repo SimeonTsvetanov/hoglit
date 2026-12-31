@@ -25,3 +25,4 @@ overrides:
 # Install scripts: none may run. `true` lets one package run its script and needs a line in docs/DECISIONS.md.
 allowBuilds:
   fsevents: false # macOS only, a dependency of Vite; it ships a ready-made binary
+  protobufjs: false # a dependency of onnxruntime-web; its script only warns about versions, and the bundle we use has it inside

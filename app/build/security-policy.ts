@@ -2,6 +2,7 @@
 // file, should it ever get into the page as code, still does nothing.
 import type { Plugin } from "vite";
 import { SERVER } from "@app/platform/profile";
+import { WEB_APP } from "../src/server.ts";
 
 /**
  * Only our own files, and nothing written into the page: neither an inline script nor an inline `style`.
@@ -16,8 +17,8 @@ import { SERVER } from "@app/platform/profile";
  * and what it sends to the privacy page, in the same commit.
  *
  * @remarks
- * A page cannot say who may show it in a frame (`frame-ancestors`), and its policy does not reach the service worker. So
- * the server sends the same policy, with that addition, as a header with every file: server-headers.ts.
+ * A page cannot say who may show it in a frame (`frame-ancestors`), and its policy does not reach a worker. So the server
+ * sends {@link WORKER_POLICY}, with that addition, as a header with every file: server-headers.ts.
  */
 export const SECURITY_POLICY: string = [
   "default-src 'none'",
@@ -26,14 +27,24 @@ export const SECURITY_POLICY: string = [
   "font-src 'self'",
   "img-src 'self' blob:",
   "media-src 'self' blob:",
-  // The profile of a reader who signs in (platform.profile), and the recordings that a reader takes from LibriVox, whose files lie
-  // on the many servers of archive.org (feature.catalogues).
-  `connect-src 'self' ${SERVER} https://archive.org https://*.archive.org`,
+  // The profile of a reader who signs in (platform.profile), our voices, which the Android app fetches from the web app
+  // (platform.voice), and the recordings that a reader takes from LibriVox, whose files lie on the many servers of archive.org
+  // (feature.catalogues).
+  `connect-src 'self' ${SERVER} ${WEB_APP} https://archive.org https://*.archive.org`,
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join("; ");
+
+/**
+ * What a worker may do besides: run a program in WebAssembly, as the one that makes the sound of our voices is (`engine.narrator`).
+ * It is no way to run a text as a script. The page itself may not: it keeps {@link SECURITY_POLICY} as well.
+ */
+export const WORKER_POLICY: string = SECURITY_POLICY.replace(
+  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+);
 
 /**
  * Writes the policy into the built page, before everything it has to govern: it does not reach what stands above it.

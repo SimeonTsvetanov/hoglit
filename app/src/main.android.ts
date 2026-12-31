@@ -34,7 +34,7 @@ import { followReader, returnToScreens, type ReturnBridge } from "./android-retu
 import { followStart } from "./android-start.ts";
 import type { CarBridge } from "./android-car.ts";
 import type { WidgetBridge } from "./android-widget.ts";
-import { GOOGLE_APP } from "./server.ts";
+import { GOOGLE_APP, WEB_APP } from "./server.ts";
 import { createMendingFiles } from "./shell/import/index.ts";
 import { showApp } from "./show-app.tsx";
 import { startApp } from "./start-app.ts";
@@ -93,11 +93,24 @@ const app = await startApp({
   ),
   storedFiles: mending.files,
   storage: bridge ? createAndroidStorage(bridge) : createIndexedDbStorage(),
-  voice: createLateVoice(async () =>
-    bridge
+  voice: createLateVoice(async () => {
+    const [{ joinVoices }, { keepFiles }, { createOwnVoices }, { createWebNet }] =
+      await Promise.all([
+        import("@app/platform/voice/joined"),
+        import("@app/platform/voice/kept-files"),
+        import("./own-voices.ts"),
+        import("@app/platform/net/web"),
+      ]);
+    const device = bridge
       ? (await import("@app/platform/voice/android")).createAndroidVoice(bridge)
-      : (await import("@app/platform/voice/web")).createWebVoice(),
-  ),
+      : (await import("@app/platform/voice/web")).createWebVoice();
+    // They would make the app four times as large, so they come from the web app.
+    const folder = `${WEB_APP}/voices/`;
+    const own = createOwnVoices((files) =>
+      keepFiles(files, { folder, bringFile: createWebNet().bring }),
+    );
+    return joinVoices(device, own);
+  }),
   window: createWebWindow(),
 });
 mending.begin(app.registry.contextOf("shell.import"));

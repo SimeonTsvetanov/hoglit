@@ -38,7 +38,7 @@ describe("the security policy", () => {
       "font-src 'self'",
       "img-src 'self' blob:",
       "media-src 'self' blob:",
-      "connect-src 'self' https://api.hoglit.com https://archive.org https://*.archive.org",
+      "connect-src 'self' https://api.hoglit.com https://app.hoglit.com https://archive.org https://*.archive.org",
       "manifest-src 'self'",
       "worker-src 'self'",
       "base-uri 'none'",

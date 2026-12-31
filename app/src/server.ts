@@ -1,11 +1,14 @@
-// How Google knows the app. All of it is public: whoever looks into the app can read it. The server has
+// Where the app is, and how Google knows it. All of it is public: whoever looks into the app can read it. The server has
 // the same number of the app in edge/wrangler.jsonc, and takes no proof that was made for another.
+
+/** Where the web app is. The Android app fetches our voices from there. */
+export const WEB_APP = "https://app.hoglit.com";
 
 /** The app at Google. The Android app names the same number, because the proof is for our server. */
 export const GOOGLE_APP = {
   clientId: "1070955369012-mdgbqbnistau4bnd7vmhibrj3mejtv6f.apps.googleusercontent.com",
   /** The page `app/src/signed-in.ts`. Google sends nobody anywhere else. */
-  returnAddress: "https://app.hoglit.com/signed-in",
+  returnAddress: `${WEB_APP}/signed-in`,
 } as const;
 
 /** Where the app opens after that: on the screen that finds the answer of Google and goes on. */

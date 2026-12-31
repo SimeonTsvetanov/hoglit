@@ -82,6 +82,10 @@ export const ERROR_CODES = {
   VOICE_FAILED: "feature.readaloud",
   /** The device has no voice for the language of the text. */
   NO_VOICE: "feature.readaloud",
+  /** The device has no room for our own voices, or the browser keeps nothing for this page. */
+  VOICES_NOT_KEPT: "feature.readaloud",
+  /** A file of our own voices is not the one that this version of the app wants. */
+  VOICES_CHANGED: "feature.readaloud",
   /** What the reader gave as a dictionary is none that the app can read, or it is broken. */
   DICTIONARY_NOT_TAKEN: "feature.lookup",
   /** A dictionary on the device cannot be read any more, or its file has gone. */

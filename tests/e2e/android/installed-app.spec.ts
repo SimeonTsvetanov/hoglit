@@ -644,6 +644,13 @@ test("a recording plays on with the screen off, and the buttons outside of the a
 
 // No test before it on the same phone may play a sound: Android gives the keys of a headset to the app that was heard last, and so
 // the recording above once hid that a voice alone never got them (2026-12-27). The parts of android.yml keep the two apart.
+/** Returns the sentence that is marked in the open book, because a voice says it. */
+const readSaid = (page: Page): Promise<string> =>
+  page
+    .frames()
+    .find((one) => one.url() === "about:srcdoc")
+    ?.evaluate(readMarkedWords) ?? Promise.resolve("");
+
 test("a voice of the phone reads on with the screen off", async () => {
   const device = await findDevice();
   const page = await startApp(device);
@@ -651,11 +658,7 @@ test("a voice of the phone reads on with the screen off", async () => {
   await pickOnPhone(device, page, sample(PREPARED_BOOK));
   await openOnlyBook(page);
   await turnToFullPage(page);
-  const said = (): Promise<string> =>
-    page
-      .frames()
-      .find((one) => one.url() === "about:srcdoc")
-      ?.evaluate(readMarkedWords) ?? Promise.resolve("");
+  const said = (): Promise<string> => readSaid(page);
   await tapAt(page, 0.5);
   await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Read aloud/ }).click();
@@ -692,7 +695,11 @@ test("a phone without a Bulgarian voice leads to its voices, and Back returns to
   await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: /^Read aloud/ }).click();
   await takePicture(device, "22-no-voice");
-  await readerOf(page).getByRole("button", { name: "Add a voice: Bulgarian" }).click();
+  await readerOf(page).getByRole("button", { name: "Choose a Bulgarian voice" }).click();
+  const add = page
+    .locator('[data-screen="sheet.voice"]')
+    .getByRole("button", { name: "Add a voice: Bulgarian" });
+  await add.click();
 
   const inFront = (): Promise<string> =>
     run(device, "dumpsys activity activities | grep -m1 ResumedActivity");
@@ -702,10 +709,53 @@ test("a phone without a Bulgarian voice leads to its voices, and Back returns to
   await takePicture(device, "23-voices");
   await run(device, "input keyevent KEYCODE_BACK");
   await expect.poll(inFront).toContain(APP);
-  // Nothing was added, so the book still says what is missing.
-  await expect(
-    readerOf(page).getByRole("button", { name: "Add a voice: Bulgarian" }),
-  ).toBeVisible();
+  // Nothing was added, so the way is still there.
+  await expect(add).toBeVisible();
+  await device.close();
+});
+
+/** Answers for the web app with the files of the voices that lie here: those of this commit may not be published yet. */
+async function serveVoices(page: Page): Promise<void> {
+  await page.route(/\/voices\/[\w-]+\.bin$/, (route) =>
+    route.fulfill({
+      path: `app/public${new URL(route.request().url()).pathname}`,
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+}
+
+test("our own voices come to the phone, and read on with the screen off", async () => {
+  test.setTimeout(480_000); // 45 MB go through the cable of the emulator
+  const device = await findDevice();
+  const page = await startApp(device);
+  await serveVoices(page);
+  await passFirstRunByHand(page);
+  await pickOnPhone(device, page, sample("chestnut-yard"));
+  await openOnlyBook(page);
+  await turnToFullPage(page);
+  await tapAt(page, 0.5);
+  await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: /^Read aloud/ }).click();
+  await readerOf(page).getByRole("button", { name: "Choose a Bulgarian voice" }).click();
+  const sheet = page.locator('[data-screen="sheet.voice"]');
+  await sheet.getByRole("button", { name: /^Download the voices/ }).click();
+  await expect(sheet.getByRole("button", { name: /^Delete the six voices/ })).toBeVisible({
+    timeout: 180_000,
+  });
+  await takePicture(device, "24-own-voices");
+  await run(device, "input keyevent KEYCODE_BACK");
+
+  await expect.poll(() => readSaid(page), { timeout: 120_000 }).not.toBe("");
+  await takePicture(device, "25-own-voice-reads");
+  const first = await readSaid(page);
+  await run(device, "input keyevent KEYCODE_SLEEP");
+  await page.waitForTimeout(45_000); // so long that a voice which stops with the screen has nothing more to say
+  await expect.poll(() => run(device, "dumpsys media_session")).toContain("state=PLAYING");
+  await run(device, "input keyevent KEYCODE_WAKEUP");
+  await run(device, "wm dismiss-keyguard");
+  const bar = readerOf(page).getByRole("group", { name: "Reading aloud" });
+  await expect(bar.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect.poll(() => readSaid(page)).not.toBe(first);
   await device.close();
 });
 

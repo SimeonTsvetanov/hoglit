@@ -11,12 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "Make shelves of your own: press the three dots of a book, then “My shelves”. A shelf has the name you give it, and one book can stand on several.",
-      "“Remove from the shelf” is now called “Remove from the library”, because that is what it does: the whole book goes. From a shelf of yours you take a book with the X beside it, and the book stays.",
+      "Six Bulgarian voices for reading aloud, beside those of your phone. In a Bulgarian book press “Read aloud” and then the button for the voice: listen to each of them, and download them if you like them (43.1 MB, once). Then they read without a connection, you change them whenever you want, and you can delete them.",
     ],
     bg: [
-      "Направи си свои рафтове: натисни трите точки на книгата и после „Мои рафтове“. Рафтът носи името, което му дадеш, а една книга може да е на няколко.",
-      "„Махни от рафта“ вече се казва „Махни от библиотеката“, защото точно това прави: маха цялата книга. От твой рафт вадиш книга с хиксчето до нея и тя си остава при теб.",
+      "Шест български гласа за четене на глас, освен тези на телефона. В българска книга натисни „Прочети на глас“ и после бутона за гласа: чуй всеки от тях и ги свали, ако ти харесат (43,1 MB, само веднъж). После четат и без интернет, сменяш ги, когато поискаш, и можеш да ги изтриеш.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.84",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "Make shelves of your own: press the three dots of a book, then “My shelves”. A shelf has the name you give it, and one book can stand on several.",
+        "“Remove from the shelf” is now called “Remove from the library”, because that is what it does: the whole book goes. From a shelf of yours you take a book with the X beside it, and the book stays.",
+      ],
+      bg: [
+        "Направи си свои рафтове: натисни трите точки на книгата и после „Мои рафтове“. Рафтът носи името, което му дадеш, а една книга може да е на няколко.",
+        "„Махни от рафта“ вече се казва „Махни от библиотеката“, защото точно това прави: маха цялата книга. От твой рафт вадиш книга с хиксчето до нея и тя си остава при теб.",
+      ],
+    },
+  },
   {
     number: "0.83",
     day: "2026-12-31",
@@ -271,18 +283,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
       bg: [
         "Разгледай картинките в книгата отблизо: докосни лупичката в ъгъла на картинката. Таралежчето си слага монокъла и те води през него, а с два пръста или с двойно докосване картинката става по-голяма.",
-      ],
-    },
-  },
-  {
-    number: "0.64",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "The converter takes audiobooks too: many MP3 files become one with chapters, or one becomes a file for each chapter. M4B and M4A as well, and the sound stays exactly the same.",
-      ],
-      bg: [
-        "Конверторът приема и аудиокниги: много MP3 файлове стават един с глави, или един става файл за всяка глава. Също и M4B и M4A, а звукът остава съвсем същият.",
       ],
     },
   },

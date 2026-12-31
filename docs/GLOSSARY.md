@@ -77,6 +77,7 @@ One line per name; a name used in several layers has one line that covers them a
 | noteexport | `feature.noteexport` | sends notes to Obsidian, Notion or Readwise by itself |
 | notes | `core.notes`, `feature.notes` | bookmarks, highlights and notes; export to a file |
 | nowbar | `feature.nowbar` | the now bar: the small bar that shows what is playing (N1–N5) |
+| narrator | `engine.narrator` | six Bulgarian voices of our own, which speak on the device |
 | office | `engine.office` | opens DOCX, ODT and RTF |
 | onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
 | pagebreak | `core.pagebreak` | decides where a page has to begin: at a saved sentence ("start here"), or where a rule ends the page before; the rest is plain fill |
@@ -106,7 +107,7 @@ One line per name; a name used in several layers has one line that covers them a
 | sync | `core.sync`, `feature.sync` | core joins what two devices, or a device and a backup, have of one reader without losing anything; the feature keeps places, highlights and notes on every device |
 | system | `platform.system` | haptics, sounds, the local reminder |
 | text | `core.text` | sentences with their abbreviations and dialogue dashes, the number of characters and words, hyphenation points, Cyrillic charset detection |
-| voice | `platform.voice` | the phone's own voices |
+| voice | `platform.voice` | the voices of the device, and six of our own beside them |
 | car | `feature.player` | the screen of a car with Android Auto, which lists the recordings of the phone and plays them |
 | widget | `feature.companion` | the hedgehog on the home screen of an Android phone, outside the app: what was read today and a button to go on |
 | window | `platform.window` | the window: its size, a hinge that divides it, how the device is held |

@@ -5,7 +5,8 @@ import { openSound } from "@app/engines/player";
 import { storagePort, storedFilesPort } from "@app/platform/storage";
 import { useSyncExternalStore } from "react";
 import { currentBook } from "../../shell/reading/index.ts";
-import { Aloud, type AloudView } from "./aloud.ts";
+import { Aloud } from "./aloud.ts";
+import type { AloudView } from "./aloud-view.ts";
 import { loadVoices } from "./kept-voices.ts";
 import type { AboutBook } from "./shown-outside.ts";
 

@@ -9,6 +9,7 @@ import { nameVoices } from "../name-voices.ts";
 import { useAloud, useAloudView } from "../now-aloud.ts";
 import { readaloudWords } from "../words.ts";
 import { AddVoice } from "./add-voice.tsx";
+import { OwnVoices } from "./own-voices.tsx";
 import "./voice-sheet.css";
 
 /** Changes the voice that reads. What is chosen is heard at once. */
@@ -25,7 +26,9 @@ export function VoiceSheet(): ReactNode {
 function Choices({ aloud }: { readonly aloud: Aloud }): ReactNode {
   const say = useWords(readaloudWords);
   const { language = "", sleep } = useAloudView(aloud);
-  const voices = aloud.voices.voicesFor(language);
+  const more = aloud.voices.moreFor(language);
+  const ownIds = new Set(more?.voices.map(({ id }) => id));
+  const voices = aloud.voices.voicesFor(language).filter(({ id }) => !ownIds.has(id));
   return (
     <div className="voice-choices">
       <Choice title={say("speed")}>
@@ -36,7 +39,12 @@ function Choices({ aloud }: { readonly aloud: Aloud }): ReactNode {
           }}
         />
       </Choice>
-      <Choice title={say("voice")}>
+      {more && (
+        <Choice title={say("own")}>
+          <OwnVoices aloud={aloud} more={more} chosenId={aloud.voices.voiceFor(language)?.id} />
+        </Choice>
+      )}
+      <Choice title={say(more ? "own.onDevice" : "voice")}>
         <VoiceRows
           voices={voices}
           chosen={aloud.voices.voiceFor(language)}

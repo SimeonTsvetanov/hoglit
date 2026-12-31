@@ -57,6 +57,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # 45 MB that no commit holds: from the live app when it has them, else from their makers (docs/STACK.md, "Our own voices").
+      - run: pnpm voices:bring
+        if: steps.settings.outputs.complete == 'true'
       - run: pnpm publish:app
         if: steps.settings.outputs.complete == 'true'
         env:

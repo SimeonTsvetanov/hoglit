@@ -2,6 +2,7 @@
 import { defineModule } from "@app/core/contracts";
 import { valueOf } from "@app/core/contracts/kit";
 import { READING_VOICE } from "@app/core/library";
+import { netPort, platformNet } from "@app/platform/net";
 import { platformStorage, storagePort } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
 import { platformVoice, type Voice, voicePort } from "@app/platform/voice";
@@ -18,10 +19,21 @@ const VOICES: readonly Voice[] = [
 
 /** Starts the app over a storage, as after each opening. */
 function openApp(storage = createMemoryStorage()): () => Promise<KeptVoices> {
-  const needs = ["platform.storage", "platform.voice"] as const;
+  const needs = ["platform.net", "platform.storage", "platform.voice"] as const;
   const context = startRegistry({
-    modules: [platformStorage, platformVoice, defineModule({ ...featureReadaloud, needs })],
+    modules: [
+      platformNet,
+      platformStorage,
+      platformVoice,
+      defineModule({ ...featureReadaloud, needs }),
+    ],
     bodies: [
+      netPort.bind({
+        ask: () => Promise.reject(new Error("Nothing is asked here")),
+        look: () => Promise.reject(new Error("Nothing is asked here")),
+        bring: () => Promise.reject(new Error("Nothing is asked here")),
+        bringsFromAnywhere: false,
+      }),
       storagePort.bind(storage),
       voicePort.bind({
         voices: () => Promise.resolve(VOICES),

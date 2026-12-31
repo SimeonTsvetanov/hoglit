@@ -3,7 +3,7 @@ import type { ModuleContext } from "@app/core/contracts";
 import { READING_VOICE } from "@app/core/library";
 import { chooseVoice, voicesFor } from "@app/engines/speech";
 import { saveChoice, storagePort } from "@app/platform/storage";
-import { type Voice, voicePort } from "@app/platform/voice";
+import { type MoreVoices, type Voice, voicePort } from "@app/platform/voice";
 
 /** What is chosen for one language. */
 interface Choice {
@@ -41,6 +41,12 @@ export class KeptVoices {
   /** Leads there. What was added is known after `lookAgain`. */
   async openSettings(): Promise<void> {
     await this.#context.bodyOf(voicePort).openSettings?.();
+  }
+
+  /** Voices of our own, which can be fetched, for a language that they speak. */
+  moreFor(language: string): MoreVoices | undefined {
+    const { more } = this.#context.bodyOf(voicePort);
+    return more && voicesFor(language, more.voices).length > 0 ? more : undefined;
   }
 
   /** Asks the device for its voices once more. */

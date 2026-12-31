@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**94 modules: 73 built, 21 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**95 modules: 74 built, 21 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -37,7 +37,7 @@ Doors to the device and to outside services. One port, several implementations.
 | `platform.files` | [built](../packages/platform/src/files/) | Pick, drop, share-in, open-with; save-out from wave 3 | `core.contracts` | — | 1 |
 | `platform.net` | [built](../packages/platform/src/net/) | Requests with limits, retries and offline state | `core.contracts` | — | 3 |
 | `platform.media` | [built](../packages/platform/src/media/) | What plays now, on the lock screen and the buttons of a headset; keep-screen-on later | `core.contracts` | — | 2 |
-| `platform.voice` | [built](../packages/platform/src/voice/) | The phone's own voices | `core.contracts` | — | 3 |
+| `platform.voice` | [built](../packages/platform/src/voice/) | The voices of the device, and six of our own beside them | `core.contracts`, `platform.net` | — | 3 |
 | `platform.system` | planned | Haptics, sounds, local reminder | `core.contracts` | — | 4 |
 | `platform.keys` | [built](../packages/platform/src/keys/) | Volume keys, keyboards and Bluetooth page turners as page-turn buttons | `core.contracts` | — | 1 |
 | `platform.window` | [built](../packages/platform/src/window/) | The window: its size, a hinge that divides it, how the device is held; says when they change | `core.contracts` | — | 1 |
@@ -58,6 +58,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 | `engine.fb2` | [built](../packages/engines/src/formats/fb2/) | FB2, FB2.ZIP | `core.contracts`, `engine.books` | — | FB2 files do not open | 5 |
 | `engine.mobi` | [built](../packages/engines/src/formats/mobi/) | MOBI, AZW3 without a lock | `core.contracts`, `engine.books` | — | MOBI and AZW3 files do not open | 5 |
 | `engine.plain` | [built](../packages/engines/src/formats/plain/) | TXT, Markdown, HTML, SFB | `core.contracts`, `engine.books` | — | Plain-text files do not open | 5 |
+| `engine.narrator` | [built](../packages/engines/src/narrator/) | Six Bulgarian voices of our own, which speak on the device | `core.contracts`, `platform.voice` | — | — | 3 |
 | `engine.office` | [built](../packages/engines/src/formats/office/) | DOCX, ODT, RTF | `core.contracts`, `engine.books` | — | Office documents do not open | 5 |
 | `engine.pdf` | [built](../packages/engines/src/formats/pdf/) | PDF: its pages as they are, and the text in them | `core.contracts`, `engine.books` | — | PDF files do not open | 5 |
 | `engine.comic` | [built](../packages/engines/src/formats/comic/) | CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page | `core.contracts`, `engine.books` | — | Comics do not open | 5 |

@@ -7,10 +7,12 @@ import { ExpectedFailure } from "../shared/expected-failure.ts";
  * and XML is when it does not say otherwise.
  */
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  ".bin": "application/octet-stream",
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json",
+  ".mp3": "audio/mpeg",
   ".pfb": "application/x-font-type1",
   ".png": "image/png",
   ".svg": "image/svg+xml",

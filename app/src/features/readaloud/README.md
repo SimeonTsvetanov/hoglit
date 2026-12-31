@@ -2,7 +2,8 @@
 
 ## What it is for
 Reads the open book aloud with a voice of the device. The sentence that is said is marked, the page turns when the voice leaves it,
-and with the screen off it goes on. When the reader turns the page, the voice goes on from there.
+and with the screen off it goes on. When the reader turns the page, the voice goes on from there. For a Bulgarian book six voices of our
+own can be heard, fetched, chosen and removed.
 
 ## Its door
 `app/src/features/readaloud/index.ts`. `featureReadaloud`: the manifest, with the row in the sheet behind the three dots
@@ -27,8 +28,9 @@ Free. Switch: release. When it is off, the reader notices: No read-aloud.
 - **Another button:** `ui/voice-bar.tsx`. **Another choice:** `ui/voice-sheet.tsx`, and `kept-voices.ts` when it has to be kept.
 - **A button on the lock screen:** `shown-outside.ts`.
 
-Files: `now-aloud.ts` the one book that is read now, `aloud.ts` everything beside the voice, `page-follower.ts` the page,
-`spoken-marks.ts` its marks, `kept-voices.ts` the choices, `ui/add-voice.tsx` the way to the voices of the phone, `name-voices.ts` their names.
+Files: `now-aloud.ts` the one book that is read now, `aloud.ts` everything beside the voice, `aloud-view.ts` what is drawn of it, `page-follower.ts` the page,
+`spoken-marks.ts` its marks, `kept-voices.ts` the choices, `ui/add-voice.tsx` the way to the voices of the phone, `name-voices.ts` their names,
+`bring-voices.ts` and `ui/own-voices.tsx` our own voices.
 
 ## How to remove it
 Delete this folder and its two lines in `app/src/modules.ts`. What else goes, and what stays: `docs/STACK.md`, "The

@@ -76,6 +76,10 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `VOICE_FAILED` | `feature.readaloud` | bg | Гласът на устройството спря. | Натисни „Пусни“, за да продължи. Ако пак спре, избери друг глас. |
 | `NO_VOICE` | `feature.readaloud` | en | This device has no voice for the language of this book. | Add one in the settings of the device, under text-to-speech, and try again. |
 | `NO_VOICE` | `feature.readaloud` | bg | Това устройство няма глас за езика на книгата. | Добави го от настройките на устройството, в „Преобразуване на текст в говор“, и опитай пак. |
+| `VOICES_NOT_KEPT` | `feature.readaloud` | en | The voices did not fit on this device. | Free some space and try again. What is here already is not downloaded again. |
+| `VOICES_NOT_KEPT` | `feature.readaloud` | bg | Гласовете не се побраха на това устройство. | Освободи малко място и опитай пак. Което вече е свалено, не се сваля отново. |
+| `VOICES_CHANGED` | `feature.readaloud` | en | The voices arrived damaged, or for another version of the app. | Try again. If it happens again, update the app. |
+| `VOICES_CHANGED` | `feature.readaloud` | bg | Гласовете дойдоха повредени или за друга версия на приложението. | Опитай пак. Ако се повтори, обнови приложението. |
 | `DICTIONARY_NOT_TAKEN` | `feature.lookup` | en | {names}: not a dictionary that Hoglit can read, or the file is damaged. | Choose a StarDict dictionary as a ZIP, or all its files together: .ifo, .idx and .dict.dz. |
 | `DICTIONARY_NOT_TAKEN` | `feature.lookup` | bg | {names}: не е речник, който Hoglit може да прочете, или файлът е повреден. | Избери речник StarDict като ZIP или всичките му файлове заедно: .ifo, .idx и .dict.dz. |
 | `DICTIONARY_DAMAGED` | `feature.lookup` | en | This dictionary cannot be read any more. | Remove it in Settings and add it again. |

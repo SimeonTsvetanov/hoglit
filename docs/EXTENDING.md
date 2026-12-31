@@ -2259,12 +2259,13 @@ teapot that whistles. A real one to read: [web.ts](../packages/platform/src/voic
 
 ```diff
 +++ packages/platform/src/voice/README.md
- `./voice/android`; `createLateVoice` from `./voice/late` loads one of them when the voices are asked for. The kit, for tests: `VOICE_KIT`, `VoiceBench`, `BENCH_VOICES` from `./voice/kit`.
+ `joinVoices` from `./voice/joined` puts our own voices (`OwnVoices`) beside such a body, `keepFiles` (`FileTools`) from `./voice/kept-files` keeps their files. The kit, for tests: `VOICE_KIT`, `VoiceBench`, `BENCH_VOICES` from `./voice/kit`.
 +`createTeapotVoice` with `Teapot` and `WhistleEnd` from `./voice/teapot` is the body for a teapot.
 ```
 
 **You write** the line in `app/src/main.web.ts` or `app/src/main.android.ts` that takes this body, inside `createLateVoice`.
-Then you listen to a page of a real book. **A voice that sends
+Then you listen to a page of a real book. Voices that are fetched
+first, as ours are, come beside it with `joinVoices`, and `more` tells the sheet about them. **A voice that sends
 the text to a server** first needs the reader's yes, and a sentence on the privacy page: today the app sends nothing to anyone.
 
 **Proof.**

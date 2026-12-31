@@ -21,6 +21,7 @@ import { addSecurityPolicy } from "./build/security-policy.ts";
 import { addLoadAgain } from "./build/load-again.ts";
 import { addStartNote } from "./build/start-note.ts";
 import { leaveOutDescriptions } from "./build/module-descriptions.ts";
+import { leaveOutVoiceFiles, leaveOutVoiceRuntime } from "./build/voice-runtime.ts";
 import { leaveOutZipPasswords } from "./build/zip-passwords.ts";
 import { SHELF_CHUNKS, SHELF_LATER_FILES } from "./build/shelf-chunks.ts";
 import { DORMANT } from "./src/dormant.ts";
@@ -209,7 +210,7 @@ const SOUND = {
 const READALOUD = {
   name: "readaloud",
   includeDependenciesRecursively: false,
-  test: /\/features\/readaloud\/(?!(module|words)\.ts).*\.tsx?$|\/engines\/src\/speech\/(?!(index|module)\.ts).*\.ts$/,
+  test: /\/features\/readaloud\/(?!(module|words)\.ts).*\.tsx?$|\/engines\/src\/(speech|narrator)\/(?!(index|module)\.ts).*\.ts$|\/platform\/src\/voice\/(joined|kept-files|voice-file)\.ts$|\/src\/own-voices\.ts$/,
 };
 
 /** The hedgehog that brings a book, with a rope or a rod, and the frame in which other screens show it. The first book can be added without a connection. */
@@ -319,8 +320,12 @@ export default defineConfig({
       },
     },
   },
-  worker: { rolldownOptions: { output: { entryFileNames: nameWorker } } },
+  worker: {
+    plugins: () => [leaveOutVoiceRuntime()],
+    rolldownOptions: { output: { entryFileNames: nameWorker } },
+  },
   plugins: [
+    leaveOutVoiceFiles(),
     leaveOutZipPasswords(),
     leaveOutDescriptions(),
     addPrivacyPages(),

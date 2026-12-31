@@ -34,6 +34,7 @@
     "app/src/main.android.ts",
     "app/src/main.test.ts",
     "app/src/modules.ts",
+    "app/src/own-voices.ts",
     "app/src/show-app.test.ts",
     "app/src/show-app.tsx",
     "app/src/load-again.ts",
@@ -78,6 +79,7 @@
     "scripts/released-steps/main.ts",
     "scripts/removal-test.ts",
     "scripts/structure/main.ts",
+    "scripts/voices/main.ts",
     "tests/e2e/matrix/browser/browser-checks.ts"
   ],
   "documents": { "AGENTS.md": 60, "STATUS.md": 30 },
@@ -101,6 +103,7 @@
     "node:path": ["app/build"],
     "node:url": ["app/build"],
     "node:zlib": ["app/build"],
+    "onnxruntime-web/wasm": ["packages/engines/src/narrator"],
     "packages/engines/src/vendor/foliate-js/paginator.js": ["packages/engines/src/pages"],
     "packages/engines/src/vendor/libarchive/unpacker.js": ["packages/engines/src/formats/comic"],
     "pdfjs-dist/legacy/build/pdf.mjs": ["packages/engines/src/formats/pdf"],

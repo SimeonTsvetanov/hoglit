@@ -23,7 +23,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     playbackSpeed: "How fast you want each recording to be played.",
     recordingSound: "Whether its silences are skipped and its voice is made louder.",
     readingVoice:
-      "Which voice of your device reads each language aloud, and how fast. Only voices that work without a server are offered, so the text of your book stays on the device.",
+      "Which voice of your device reads each language aloud, and how fast. Only voices that work without a server are offered, so the text of your book stays on the device. The six Bulgarian voices of the app work on the device too.",
     fact: "Changes that the app has to remember, such as a new look: what is new, the day, the time and your time zone. Also when a book was added or finished.",
     book: "Your books: title, authors, series and language, when you added each one, whether it is on your shelf, whether you want to read it next, and whether and when it was finished. A book of paper has only the title that you write. If you like: how many paws you give it, and your own sentence about it.",
     edition:
@@ -71,7 +71,7 @@ export const PRIVACY_EN: PrivacyTexts = {
     swappedPages: "Whether you have swapped the two sides of a wide window.",
   },
   keptBookFiles:
-    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, the files of the fonts and the dictionaries that you add. A file that you send from another app waits here until it is on the shelf.",
+    "The files of your books, exactly as you added them (several sound files of one book become one file), the pictures of their covers, the files of the fonts and the dictionaries that you add. If you download the six Bulgarian voices, their files too, until you delete them. A file that you send from another app waits here until it is on the shelf.",
   keptFiles: "The files of the app, so that it opens without a connection.",
   serverKeeps: [
     "The number of your profile: a scrambled code that does not show who you are. To find exactly your profile. Under our contract with you, until you delete the profile.",

@@ -1,7 +1,7 @@
 // What the server sends with every file of the app: the orders that a page cannot give by itself, and how long a browser
 // may keep a file. `pnpm publish:app` hands them to Cloudflare, and its live check demands them from the live address.
 import { NOT_KEPT_NOTE } from "./addresses.ts";
-import { SECURITY_POLICY } from "./security-policy.ts";
+import { WORKER_POLICY } from "./security-policy.ts";
 
 /** Header name → value. */
 export type HeaderValues = Readonly<Record<string, string>>;
@@ -47,8 +47,9 @@ export const HEADER_RULES: readonly HeaderRule[] = [
   {
     pattern: "/*",
     headers: {
-      // The page carries the same policy. Only a header can say who may show the app in a frame: nobody.
-      "Content-Security-Policy": `${SECURITY_POLICY}; frame-ancestors 'none'`,
+      // The page carries its own policy, which is stricter in one word, and a browser keeps both: this one is for the workers, which
+      // go by the header alone. Only a header can say who may show the app in a frame: nobody.
+      "Content-Security-Policy": `${WORKER_POLICY}; frame-ancestors 'none'`,
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
@@ -71,6 +72,8 @@ export const HEADER_RULES: readonly HeaderRule[] = [
     pattern: "/assets/*",
     headers: { "Cache-Control": "public, max-age=31536000, immutable" },
   },
+  // The Android app fetches our voices from here, and to a browser it is another address. They are public, and nobody is named with them.
+  { pattern: "/voices/*", headers: { "Access-Control-Allow-Origin": "*" } },
 ];
 
 /**
