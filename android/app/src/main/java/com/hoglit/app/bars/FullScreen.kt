@@ -15,7 +15,7 @@ import androidx.core.view.WindowInsetsControllerCompat
  */
 class FullScreen(private val activity: Activity) {
     private val window = activity.window
-    private val hideAgain = Runnable(::hide)
+    private val hideAgain = Runnable(::hideForSure)
 
     var isOn = placeOf(activity).getBoolean(KEY, true)
         private set
@@ -44,9 +44,16 @@ class FullScreen(private val activity: Activity) {
         // Not the "transient" ones, which go by themselves: with those the first Back or Home of a gesture only brings the bars, and
         // the reader has to swipe twice.
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-        // Android does nothing when it was told to hide them before, also when they are in sight: some phones bring them by themselves.
-        if (areSeen(ViewCompat.getRootWindowInsets(window.decorView))) bars.show(BARS)
         bars.hide(BARS)
+    }
+
+    /**
+     * For bars that are still in sight. Android does nothing when it was told to hide them before, and a phone can have brought them by
+     * itself: then they have to be shown first. Not in [hide], which can come while they are on their way out.
+     */
+    private fun hideForSure() {
+        if (isOn) WindowCompat.getInsetsController(window, window.decorView).show(BARS)
+        hide()
     }
 
     /** The reader has swiped the bars into sight: they go again after a moment. The keyboard brings its own bar, which stays with it. */

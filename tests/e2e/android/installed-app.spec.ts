@@ -294,6 +294,7 @@ test("the app has the whole screen until the reader wants the bars of the phone 
   await test.step("a swipe from the top brings the clock, and it goes by itself", async () => {
     await run(device, "input swipe 500 1 500 500 200");
     await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
+    await run(device, "cmd statusbar collapse"); // a slow emulator can take the same swipe for the messages of the phone, too
     await expect.poll(() => linesOfBars(page), { timeout: 15_000 }).toBeLessThan(2);
   });
 
