@@ -2,7 +2,7 @@
 import { weekOf } from "@app/core/metrics";
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { numberOfDay, weekdayOf, writeDay } from "./calendar.ts";
+import { numberOfDay, weekdayOf, weeksOfMonth, writeDay } from "./calendar.ts";
 
 it("knows the number of every day that it writes, from 1970 to 2199", async () => {
   await fc.assert(
@@ -27,4 +27,14 @@ it.each([
   ["2027-01-03", "2026-12-28", "2027-01-03"],
 ])("puts %s into the week from %s to %s", (day, from, to) => {
   expect(weekOf(day)).toEqual({ from, to });
+});
+
+it("divides a month into weeks from Monday on", () => {
+  const february = weeksOfMonth("2027-02"); // it begins on a Monday and has 28 days
+  expect(february).toHaveLength(4);
+  expect(february[3]?.[6]).toBe("2027-02-28");
+  const august = weeksOfMonth("2026-08"); // it begins on a Saturday
+  expect(august).toHaveLength(6);
+  expect(august[0]?.slice(4)).toEqual([undefined, "2026-08-01", "2026-08-02"]);
+  expect(august[5]?.slice(0, 2)).toEqual(["2026-08-31", undefined]);
 });

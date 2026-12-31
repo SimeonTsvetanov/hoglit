@@ -1,6 +1,6 @@
 // When this reader reads most.
 import type { Session } from "../../contracts/index.ts";
-import { isByHand } from "../../sessions/index.ts";
+import { knowsHour } from "../../sessions/index.ts";
 import { weekdayOf } from "../calendar.ts";
 import { defineMetric, largestOf } from "../metric.ts";
 
@@ -31,8 +31,7 @@ export const hourFavourite = defineMetric({
   unit: "hour",
   calculate: ({ sessions }) => {
     const hours = new Map<number, number>();
-    // Of what was written down by hand nobody knows the hour.
-    for (const session of sessions) if (!isByHand(session)) addToHours(hours, session);
+    for (const session of sessions) if (knowsHour(session)) addToHours(hours, session);
     return largestOf(hours);
   },
 });

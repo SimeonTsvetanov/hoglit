@@ -1,4 +1,4 @@
-// What was written down by hand for today and for yesterday. Only calculations.
+// What was written down by hand. Only calculations.
 import type { Session, Stored } from "@app/core/contracts";
 import { isByHand } from "@app/core/sessions";
 
@@ -9,15 +9,9 @@ export function dayBefore(day: string): string {
   return date.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
-/** Lists what was written down for these two days, the newest first. Older days are closed: nobody remembers them well. */
-export function writtenLately(
-  sessions: readonly Stored<Session>[],
-  today: string,
-): readonly Stored<Session>[] {
-  const days = [today, dayBefore(today)];
-  return sessions
-    .filter((session) => isByHand(session) && days.includes(session.day))
-    .toSorted((one, other) => other.startedAt - one.startedAt);
+/** Lists all that was written down, the newest day first. */
+export function listWritten(sessions: readonly Stored<Session>[]): readonly Stored<Session>[] {
+  return sessions.filter(isByHand).toSorted((one, other) => other.startedAt - one.startedAt);
 }
 
 /** Returns how many minutes were written down for a day. */

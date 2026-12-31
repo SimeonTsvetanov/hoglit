@@ -5,9 +5,9 @@ import { expect, it } from "vitest";
 import { numbersOf, yearsWithBooks, yearToTell } from "./year-numbers.ts";
 
 const read = (day: string, minutes: number): ReadingRecords["sessions"][number] => {
-  const now = { at: Date.parse(`${day}T12:00:00Z`), timeZone: "UTC", utcOffsetMinutes: 0 };
-  const time = { minutes, mode: "read", daysAgo: 0 } as const;
-  const { id, fields } = writeByHand(time, { id: day, now, appVersion: "test" });
+  const start = { at: Date.parse(`${day}T12:00:00Z`), timeZone: "UTC", utcOffsetMinutes: 0 };
+  const time = { minutes, mode: "read", start } as const;
+  const { id, fields } = writeByHand(time, { id: day, appVersion: "test" });
   return { id, version: 1, ...fields };
 };
 const RECORDS: ReadingRecords = {

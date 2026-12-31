@@ -10,7 +10,7 @@ calculates and nothing else: it does not read the storage, record, choose what a
   as a favourite hour before the first session. `measureByDay`, `secondsByDay` (the time alone, light enough for the shelf), `measureByMonth`: the same for each day or month with reading.
 - `firstDayOf`, `daysThatCount`: the first day of use, and how many days have passed since. `booksOn`: the books of some days.
 - `ReadingRecords`: what a caller hands over, all stored records at once, with the growth of a deleted history and today.
-- `weekOf`, `weekdayOf`, `daysOfMonth`, `moveMonth`, `countDays`, `numberOfDay` (a day as a number): the calendar, without a clock. `Days`, `Selection`: how a part is chosen.
+- `weekOf`, `weekdayOf`, `weeksOfMonth`, `daysOfMonth`, `moveMonth`, `countDays`, `numberOfDay` (a day as a number): the calendar, without a clock. `Days`, `Selection`: how a part is chosen.
 - `@app/core/metrics/kit`, for tests alone: made-up reading, `readFor`, `finished`, `recordsWith`, `anyRecords`, on the day `TODAY`, which begins at `MIDNIGHT`.
 - `METRICS`: the list, with the unit of each. `MetricId`, `Metric`, `Unit`: their types.
 

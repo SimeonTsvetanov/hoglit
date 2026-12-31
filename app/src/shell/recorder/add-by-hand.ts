@@ -12,10 +12,9 @@ import { toolsOf } from "./tools.ts";
  * @param context - The context of `shell.recorder`.
  */
 export async function addByHand(context: ModuleContext, time: HandTime): Promise<Result<void>> {
-  const { makeId, now } = toolsOf(context);
+  const { makeId } = toolsOf(context);
   const session = writeByHand(time, {
     id: makeId(),
-    now: now(),
     appVersion: appVersionOf(context),
   });
   const added = await context.bodyOf(storagePort).add(SESSION, session.id, session.fields);

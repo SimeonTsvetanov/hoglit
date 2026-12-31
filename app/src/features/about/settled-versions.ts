@@ -1,10 +1,26 @@
-// The versions from 0.47 to 0.58, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.59, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.59",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "What moves is smoother on phones: the way into the ship and out of it, opening and closing a book, the start of the app.",
+        "Small notes such as “off the shelf” with “Undo” go by themselves after a few seconds, or at once when you touch anything else.",
+        "When you close a book, the shelf glides back to its top.",
+      ],
+      bg: [
+        "Движенията са по-плавни на телефон: влизането в кораба и излизането от него, отварянето и затварянето на книга, началото на приложението.",
+        "Малките съобщения като „вече не е на рафта“ с „Върни“ изчезват сами след няколко секунди или веднага щом докоснеш нещо друго.",
+        "Когато затвориш книга, рафтът плавно се връща най-горе.",
+      ],
+    },
+  },
   {
     number: "0.58",
     day: "2026-12-28",

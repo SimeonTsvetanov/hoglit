@@ -11,12 +11,11 @@ import {
   type MetricId,
   moveMonth,
   type ReadingRecords,
-  weekdayOf,
+  weeksOfMonth,
 } from "@app/core/metrics";
 
 /** From here on a dot is as large as it gets: two hours in one day. */
 const LARGEST_DAY_SECONDS = 7_200;
-const DAYS_PER_WEEK = 7;
 const MONTHS_PER_YEAR = 12;
 
 /** The numbers of a month or a year. */
@@ -93,10 +92,7 @@ export function weeksOf(
   const seconds = measureByDay("time.total", records, days);
   const active = measureByDay("days.active", records, days);
   const finished = measureByDay("books.finished", records, days);
-  const before = weekdayOf(days.from);
-  const cells = Array.from({ length: before + Number(days.to.slice(-2)) }, (_, index) => {
-    if (index < before) return undefined;
-    const day = `${month}-${String(index - before + 1).padStart(2, "0")}`;
+  const tell = (day: string): CalendarDay => {
     const ofDay = seconds.get(day) ?? 0;
     return {
       day,
@@ -105,9 +101,9 @@ export function weeksOf(
       hasFinishedBook: (finished.get(day) ?? 0) > 0,
       size: Math.sqrt(Math.min(1, ofDay / LARGEST_DAY_SECONDS)), // twice the time, twice the area
     };
-  });
-  return Array.from({ length: Math.ceil(cells.length / DAYS_PER_WEEK) }, (_, week) =>
-    Array.from({ length: DAYS_PER_WEEK }, (_, weekday) => cells[week * DAYS_PER_WEEK + weekday]),
+  };
+  return weeksOfMonth(month).map((week) =>
+    week.map((day) => (day === undefined ? undefined : tell(day))),
   );
 }
 

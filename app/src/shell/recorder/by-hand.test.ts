@@ -24,7 +24,8 @@ it("keeps what a reader writes down, and takes back only that", async () => {
   await pass(SECOND);
   await book.close();
   const own = (await readSessions(cells)).closed;
-  expect(await addByHand(context, { minutes: 30, mode: "read", daysAgo: 0 })).toMatchObject({
+  const start = { at: EVENING, timeZone: "Europe/Sofia", utcOffsetMinutes: 120 };
+  expect(await addByHand(context, { minutes: 30, mode: "read", start })).toMatchObject({
     ok: true,
   });
   const [first, second] = (await readSessions(cells)).closed;

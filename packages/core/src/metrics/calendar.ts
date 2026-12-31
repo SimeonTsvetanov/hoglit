@@ -69,6 +69,24 @@ export function daysOfMonth(month: string): Days {
   return { from: `${month}-01`, to: writeDay(next - 1) };
 }
 
+/**
+ * Divides a month, YYYY-MM, into weeks from Monday to Sunday. Where another month has its days, there is `undefined`.
+ *
+ * @example
+ * weeksOfMonth("2026-12")[0]; // [undefined, "2026-12-01", "2026-12-02", …]
+ */
+export function weeksOfMonth(month: string): readonly (readonly (string | undefined)[])[] {
+  const { from, to } = daysOfMonth(month);
+  const first = numberOfDay(from) - weekdayOf(from);
+  const weeks = Math.ceil((numberOfDay(to) - first + 1) / DAYS_PER_WEEK);
+  return Array.from({ length: weeks }, (_, week) =>
+    Array.from({ length: DAYS_PER_WEEK }, (_, weekday) => {
+      const day = writeDay(first + week * DAYS_PER_WEEK + weekday);
+      return day >= from && day <= to ? day : undefined;
+    }),
+  );
+}
+
 /** Returns how many days there are, the first and the last included. 0 when the last comes before the first. */
 export function countDays({ from, to }: Days): number {
   return Math.max(0, numberOfDay(to) - numberOfDay(from) + 1);

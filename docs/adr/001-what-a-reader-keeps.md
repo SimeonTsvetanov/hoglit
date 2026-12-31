@@ -297,8 +297,8 @@ One stretch of reading or listening, first while it is open, then closed. Both h
 |---|---|---|
 | `editionId` | text | leads to the book, its author and its language; for time that the reader has written down by hand, always `n-00000000-0000-4000-8000-000000000000`, which is no book |
 | `mode` | text: "read", "listen", "readaloud", "linked" or "gamebook" | tells reading from listening |
-| `startedAt` | moment | the hour of the day |
-| `endedAt` | moment | for the reader's own list of sessions; never used for the length |
+| `startedAt` | moment | the hour of the day; of time by hand the hour that the reader chose, since 0.80 |
+| `endedAt` | moment | for the reader's own list of sessions; never used for the length. Time by hand that ends where it begins has no known hour |
 | `day` | text, YYYY-MM-DD | the day on the reader's own calendar; a later journey moves no reading |
 | `timeZone` | text, such as "Europe/Sofia" | explains the day |
 | `utcOffsetMinutes` | whole number, minutes to add to UTC | gives the local hour without asking a clock |

@@ -1,6 +1,14 @@
 // The door of core.metrics, imported as "@app/core/metrics". What others may use is named here, one by one.
 export { booksOn } from "./books-on.ts";
-export { countDays, daysOfMonth, moveMonth, numberOfDay, weekdayOf, weekOf } from "./calendar.ts";
+export {
+  countDays,
+  daysOfMonth,
+  moveMonth,
+  numberOfDay,
+  weekdayOf,
+  weekOf,
+  weeksOfMonth,
+} from "./calendar.ts";
 export type { Days } from "./calendar.ts";
 export { firstDayOf, daysThatCount } from "./first-day.ts";
 export { METRICS, measure, measureByDay, measureByMonth } from "./measure.ts";

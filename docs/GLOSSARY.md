@@ -175,7 +175,7 @@ The words after the dot, for a new event to reuse:
 | pair | which text and audio belong together, and how exactly | ARCHITECTURE §5 |
 | reading | one book from the moment its screen opens until it closes: opening it, turning, keeping the place. Not a session, which counts the time and is a record. On the shelf `Reading` says how far a book is read | `reading.ts` of `feature.reader`, `arrange-shelf.ts` |
 | session | one closed stretch of reading or listening, with its active seconds | ARCHITECTURE §5 |
-| by hand | a session that the reader has written down: a book of paper, another reader or app. Its `editionId` is `BY_HAND` | `sessions/by-hand.ts` |
+| by hand | a session that the reader has written down: a book of paper, another reader or app, on a day and at an hour of their choice. Its `editionId` is `BY_HAND` | `sessions/by-hand.ts` |
 | open session | the session that goes on now: a state, saved every 30 seconds, that becomes a session when it ends | `adr/001-what-a-reader-keeps.md` |
 | running session | the open session in memory, with what the count needs; `toRecord` makes the stored open session of it | `sessions/running-session.ts` |
 | arrival | a file on its way to the shelf; it lets the next start finish or name what a crash has interrupted | `adr/001-what-a-reader-keeps.md` |

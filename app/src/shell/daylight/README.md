@@ -10,7 +10,7 @@ window in the hedgehog's room.
 - `daylightAt(moment)`: the `Daylight`. That is the `PartOfDay` (day, sunset or night), the darkness from 0 to 1,
   and the `Sun`: how high it stands and how far the Earth has turned since noon (its hour angle, not a compass
   direction). It only calculates: the clock comes as an argument.
-- `readMoment()`: reads clock and time zone, a `Moment` of `core.sessions`.
+- `readMoment()`: reads clock and time zone, a `Moment` of `core.sessions`. `momentOf(day, minutes)`: the moment at which the clock of the reader shows that.
 - `followDaylight(onDaylight)`: tells the daylight at once, every minute, and when the page comes back into view. Hidden, it
   has no timer.
 - `seasonAt(moment)`: the `Season`, half a year ahead south of the equator and always summer in the tropics.

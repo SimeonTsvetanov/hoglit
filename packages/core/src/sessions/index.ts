@@ -8,7 +8,7 @@ export {
   withKnownBooks,
 } from "./book-numbers.ts";
 export type { BookNumber, NameOfBook } from "./book-numbers.ts";
-export { BY_HAND, isByHand } from "./by-hand.ts";
+export { BY_HAND, isByHand, knowsHour } from "./by-hand.ts";
 export { endsChapter, hasChapters } from "./chapters.ts";
 export { findEntryAt, measureEntries } from "./entries.ts";
 export { continueSession, endSession } from "./continue-session.ts";

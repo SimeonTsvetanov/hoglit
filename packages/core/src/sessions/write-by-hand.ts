@@ -11,19 +11,18 @@ export const HAND_MINUTES = { least: 5, most: 240, step: 5, mostOfDay: 960 } as 
 export interface HandTime {
   readonly minutes: number;
   readonly mode: Extract<SessionMode, "read" | "listen">;
-  /** 0 for today, 1 for yesterday. */
-  readonly daysAgo: number;
+  /** When it began, by the clock that the reader had on that day. */
+  readonly start: Moment;
 }
 
 /** What only the app knows. */
 interface Around {
   /** A random id. */
   readonly id: string;
-  readonly now: Moment;
   readonly appVersion: string;
 }
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_MINUTE = 60_000;
 /** It is in no text, so it has no place. */
 const NOWHERE = {
   chapter: 0,
@@ -34,25 +33,24 @@ const NOWHERE = {
 } as const;
 
 /**
- * Makes a session of what the reader writes down. At which hour it was nobody knows: it holds the moment of the writing, and no
- * number about hours or about single sittings may ask it.
+ * Makes a session of what the reader writes down. All of it belongs to the day on which it began. It is no single sitting: a break may
+ * be in it.
  *
  * @example
- * writeByHand({ minutes: 30, mode: "read", daysAgo: 0 }, { id, now, appVersion });
+ * writeByHand({ minutes: 30, mode: "read", start }, { id, appVersion });
  */
 export function writeByHand(
-  { minutes, mode, daysAgo }: HandTime,
-  { id, now, appVersion }: Around,
+  { minutes, mode, start }: HandTime,
+  { id, appVersion }: Around,
 ): SessionRecord {
-  const at = now.at - daysAgo * MS_PER_DAY;
   return {
     id,
     fields: {
       editionId: BY_HAND,
       mode,
-      startedAt: at,
-      endedAt: at,
-      ...localTimeOf({ ...now, at }),
+      startedAt: start.at,
+      endedAt: start.at + minutes * MS_PER_MINUTE,
+      ...localTimeOf(start),
       activeSeconds: minutes * 60,
       idleSeconds: 0,
       from: NOWHERE,
