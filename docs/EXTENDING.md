@@ -944,14 +944,14 @@ cp app/src/shell/look/looks/glass.css app/src/shell/look/looks/tea.css
 
 ```diff
 +++ app/src/features/settings/words/en.json
-   "look.duskMeaning": "Always dark, as in the evening",
+   "look.glassMeaning": "Always light, as by day",
 +  "look.tea": "Tea",
 +  "look.teaMeaning": "Always light, as at teatime",
 ```
 
 ```diff
 +++ app/src/features/settings/words/bg.json
-   "look.duskMeaning": "Винаги тъмно, като вечер",
+   "look.glassMeaning": "Винаги светло, като през деня",
 +  "look.tea": "Чай",
 +  "look.teaMeaning": "Винаги светло, като на чай",
 ```
