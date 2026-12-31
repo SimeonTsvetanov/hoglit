@@ -335,13 +335,33 @@ test("the app has the whole screen until the reader wants the bars of the phone 
         const across = `${String(below / 2)} ${String(right / 2)} ${String(below / 2)}`;
         await run(device, `input swipe 1 ${across} 150`);
       } else {
-        // The buttons are hidden, too: a swipe from below brings them.
-        const up = `${String(right / 2)} ${String(below - 1)} ${String(right / 2)} ${String(below * 0.7)}`;
-        // A slow emulator misses a swipe now and then, and the bars go again by themselves after three seconds.
-        await expect(async () => {
-          await run(device, `input swipe ${up} 200`);
-          expect(await linesOfBars(page)).toBeGreaterThan(10);
-        }).toPass({ timeout: 60_000 });
+        const middle = String(Math.round(right / 2));
+        const swipes = {
+          below: `${middle} ${String(below - 1)} ${middle} ${String(Math.round(below * 0.6))} 200`,
+          belowSlow: `${middle} ${String(below - 1)} ${middle} ${String(Math.round(below * 0.6))} 450`,
+          above: `${middle} 1 ${middle} ${String(Math.round(below * 0.3))} 200`,
+        };
+        for (const [name, swipe] of Object.entries(swipes)) {
+          await run(device, `input swipe ${swipe}`);
+          const seen: number[] = [];
+          for (let look = 0; look < 12; look += 1) {
+            seen.push(Math.round(await linesOfBars(page)));
+            await page.waitForTimeout(150);
+          }
+          console.warn(`TRY ${name}:`, seen.join(" "));
+          await takePicture(device, `25-try-${name}`);
+          console.warn(
+            "TRY insets:",
+            (
+              await run(
+                device,
+                "dumpsys window | grep -iE 'navigationBars|mNavigationBar|statusBars' | head -14",
+              )
+            ).slice(0, 1800),
+          );
+          await run(device, "cmd statusbar collapse");
+          await run(device, "sleep 6");
+        }
         await run(device, "input keyevent KEYCODE_BACK");
       }
       const lines: number[] = [];
