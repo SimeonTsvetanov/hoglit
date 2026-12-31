@@ -129,6 +129,7 @@ class MainActivity : BridgeActivity() {
         onBackPressedDispatcher.addCallback(this) {
             val pages = bridge?.webView
             if (pages != null && pages.canGoBack()) pages.goBack() else moveTaskToBack(true)
+            fullScreen.hide() // the gesture, or the swipe to the Back button, has brought the bars
         }
     }
 }

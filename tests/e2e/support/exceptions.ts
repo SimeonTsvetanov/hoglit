@@ -22,6 +22,13 @@ interface Exception {
 /** The first list: tests. */
 export const EXCEPTIONS: readonly Exception[] = [
   {
+    test: "Back takes the whole screen away, and the next touch brings it back",
+    browsers: ["firefox", "webkit"],
+    reason:
+      "Playwright can make only Chromium a phone whose page takes the whole screen. Whether Firefox on Android ends it with " +
+      "the first Back is not known; an iPhone has no such choice.",
+  },
+  {
     test: "a picture dragged out of the page is refused, and hovers until it is let go",
     browsers: ["webkit"],
     reason:

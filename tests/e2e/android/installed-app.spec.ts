@@ -317,6 +317,37 @@ test("the app has the whole screen until the reader wants the bars of the phone 
     );
     await expect(settings).toHaveCount(0);
   });
+
+  await pickOnPhone(device, page, sample(PREPARED_BOOK));
+  for (const way of ["gestural", "threebutton"]) {
+    await test.step(`Back from a book leaves no bars behind: ${way}`, async () => {
+      await run(device, `cmd overlay enable-exclusive com.android.internal.systemui.navbar.${way}`);
+      await page.waitForTimeout(2000); // the phone draws its bars anew
+      await openOnlyBook(page);
+      await expect.poll(() => linesOfBars(page), { timeout: 15_000 }).toBeLessThan(2);
+      const [, wide = "", high = ""] = /(\d+)x(\d+)/.exec(await run(device, "wm size")) ?? [];
+      const [right, below] = [Number(wide), Number(high)];
+      if (way === "gestural") {
+        const across = `${String(below / 2)} ${String(right / 2)} ${String(below / 2)}`;
+        await run(device, `input swipe 1 ${across} 150`);
+      } else {
+        // The buttons are hidden, too: a swipe from below brings them.
+        const up = `${String(right / 2)} ${String(below - 1)} ${String(right / 2)} ${String(below * 0.7)}`;
+        await run(device, `input swipe ${up} 200`);
+        await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
+        await run(device, "input keyevent KEYCODE_BACK");
+      }
+      const lines: number[] = [];
+      for (let look = 0; look < 20; look += 1) {
+        lines.push(Math.round(await linesOfBars(page)));
+        await page.waitForTimeout(150);
+      }
+      console.warn(`bars after Back, ${way}:`, lines.join(" "));
+      await takePicture(device, `24-back-${way}`);
+      await expect(readerOf(page)).toHaveCount(0);
+      expect(lines.slice(8).every((one) => one < 2)).toBe(true);
+    });
+  }
   await device.close();
 });
 

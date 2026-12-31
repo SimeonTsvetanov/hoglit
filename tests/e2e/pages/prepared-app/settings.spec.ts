@@ -127,3 +127,41 @@ test("the app takes the whole screen at a touch, and gives it back", async ({ pa
   await choice.getByRole("button", { name: "No" }).click();
   await expect.poll(hasScreen).toBe(false);
 });
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("Back takes the whole screen away, and the next touch brings it back", async ({ page }) => {
+    await openSettings(page);
+    const choice = settings(page).getByRole("group", { name: "Full screen" });
+    await choice.getByRole("button", { name: "Yes" }).tap();
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+
+    // The page keeps the times itself: whatever a test asks a page counts there as a touch.
+    await page.evaluate(() => {
+      const [root, begun] = [document.documentElement, performance.now()];
+      const write = (name: string) => () => {
+        root.dataset["log"] =
+          `${root.dataset["log"] ?? ""}${name}:${String(performance.now() - begun)} `;
+      };
+      document.addEventListener("fullscreenchange", () => {
+        write(document.fullscreenElement ? "on" : "off")();
+      });
+      document.addEventListener("pointerup", write("touch"));
+      return document.exitFullscreen(); // what Chrome on Android does with the first Back
+    });
+    await page.waitForTimeout(6500); // a touch counts for 5 seconds, and the last question was one
+    await page.touchscreen.tap(195, 300);
+    await page.waitForTimeout(1000);
+    const log = (await page.locator("html").getAttribute("data-log")) ?? "";
+    const steps = log
+      .trim()
+      .split(" ")
+      .map((step) => step.split(":"));
+    expect(steps.map(([name]) => name)).toEqual(["off", "touch", "on"]);
+    await expect(choice.getByRole("button", { name: "Yes" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+});

@@ -2,7 +2,7 @@
 
 ## What it is for
 The shelf: the screen under all others, with the reader's books. On top the one to continue, from eight books on a field to find
-one, then the planks: started, wanted, new, finished (`shelfOf` of `core.library` says which). Reading moves a book by itself; the
+one, then the planks: started, new, finished, wanted (`shelfOf` of `core.library` says which). Reading moves a book by itself; the
 ribbon on its cover and the plates in its sheet move it by hand. A finished book asks for up to five paws and a sentence, and shows
 its spine among the others, below the goal of the year. "What shall I read now?" catches a book that suits the time there is. The
 wishes have the order of the reader, and may be books of paper: a title, nothing more. A tap on a cover opens the book; its three

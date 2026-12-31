@@ -106,6 +106,9 @@ test("whoever comes back from the end of a book is asked how it was, and the ans
 
   const nextDay = await openShelf(page);
   await expect(plankOf(nextDay, "Finished")).toBeVisible();
+  // What the reader wants to read stands below everything else.
+  const names = nextDay.locator(".library-plank h2");
+  await expect(names.last()).toHaveText("Want to read");
   await expect(question).toHaveCount(0);
   await nextDay.locator('[data-book="emma"]').getByRole("button", { name: "More" }).press("Enter");
   await expect(sheet(page, "book").getByRole("img", { name: "4 paws" })).toBeVisible();

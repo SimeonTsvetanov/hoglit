@@ -17,6 +17,7 @@ class BarsPlugin : Plugin() {
     @PluginMethod
     fun paint(call: PluginCall) = bridge.executeOnMainThread {
         activity.window.decorView.setBackgroundColor(Color.parseColor(call.getString("colour")))
+        fullScreen.hide() // a book has its own colour, and a phone may bring the bars back with a new one
         call.resolve()
     }
 

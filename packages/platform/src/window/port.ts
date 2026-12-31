@@ -24,8 +24,9 @@ export interface WindowShape {
 
 /** The whole screen for the app, without the clock and the bars of the phone or of the browser. */
 export interface FullScreen {
+  /** What the reader has chosen. Bars that a gesture has brought go again by themselves, and change nothing here. */
   readonly isOn: () => boolean;
-  /** Calls back when that has changed, also when the reader has left it by a gesture. Returns the function that ends it. */
+  /** Calls back when that has changed, also when the reader has left it at a computer. Returns the function that ends it. */
   readonly subscribe: (onChange: () => void) => () => void;
   /** Turns it on or off. When the device refuses, everything stays as it was. */
   readonly turn: (isOn: boolean) => Promise<void>;

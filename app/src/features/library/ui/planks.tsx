@@ -1,4 +1,4 @@
-// The shelves of the reader, one below the other: started, wanted, new, finished.
+// The shelves of the reader, one below the other: started, new, finished, wanted.
 import type { Failure } from "@app/core/contracts";
 import { lazy, type ReactNode, Suspense, useMemo, useState } from "react";
 import { FailureNote, openScreen } from "../../../shell/layers/index.ts";
@@ -11,7 +11,7 @@ import { Plank, useAll } from "./plank.tsx";
 import { placesOf } from "./shelf-place.tsx";
 import "./planks.css";
 
-/** The last shelf comes after the first screen: it stands below everything else, and counts what was finished this year. */
+/** This shelf comes after the first screen: it stands far below, and counts what was finished this year. */
 const FinishedPlank = lazy(() =>
   import("./finished-plank.tsx").then((file) => ({ default: file.FinishedPlank })),
 );
@@ -45,6 +45,21 @@ export function Planks({ books, add, ...given }: PlanksProps): ReactNode {
     <div className="library-planks">
       {failure && <FailureNote failure={failure} />}
       {started.length > 0 && <Row name="started" books={started} {...parts} />}
+      {canPick && (
+        // Its room is there before it comes, so that nothing below it moves.
+        <div className="library-pick-place">
+          <Suspense>
+            <PickButton />
+          </Suspense>
+        </div>
+      )}
+      <Row name="new" books={fresh} first={add} {...parts} />
+      {finished.length > 0 && (
+        // Its room, too: the wishes stand below it.
+        <Suspense fallback={<div className="library-finished-place" />}>
+          <FinishedPlank books={finished} {...parts} />
+        </Suspense>
+      )}
       <Plank
         name="wanted"
         title={say("plank.wanted")}
@@ -64,20 +79,6 @@ export function Planks({ books, add, ...given }: PlanksProps): ReactNode {
         <PaperTile />
         {wanted.length === 0 && <li className="library-plank-hint">{say("plank.hint")}</li>}
       </Plank>
-      {canPick && (
-        // Its room is there before it comes, so that nothing below it moves.
-        <div className="library-pick-place">
-          <Suspense>
-            <PickButton />
-          </Suspense>
-        </div>
-      )}
-      <Row name="new" books={fresh} first={add} {...parts} />
-      {finished.length > 0 && (
-        <Suspense>
-          <FinishedPlank books={finished} {...parts} />
-        </Suspense>
-      )}
     </div>
   );
 }
