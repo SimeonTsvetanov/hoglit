@@ -337,8 +337,11 @@ test("the app has the whole screen until the reader wants the bars of the phone 
       } else {
         // The buttons are hidden, too: a swipe from below brings them.
         const up = `${String(right / 2)} ${String(below - 1)} ${String(right / 2)} ${String(below * 0.7)}`;
-        await run(device, `input swipe ${up} 200`);
-        await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
+        // A slow emulator misses a swipe now and then, and the bars go again by themselves after three seconds.
+        await expect(async () => {
+          await run(device, `input swipe ${up} 200`);
+          expect(await linesOfBars(page)).toBeGreaterThan(10);
+        }).toPass({ timeout: 60_000 });
         await run(device, "input keyevent KEYCODE_BACK");
       }
       const lines: number[] = [];

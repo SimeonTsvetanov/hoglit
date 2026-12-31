@@ -156,7 +156,8 @@ test.describe("on a phone", () => {
       document.addEventListener("pointerup", write("touch"));
       return document.exitFullscreen(); // what Chrome on Android does with the first Back
     });
-    await page.waitForTimeout(6500); // a touch counts for 5 seconds, and the last question was one
+    // Soon after the last touch: for the browser that one still counts, and may not be taken for a new one.
+    await page.waitForTimeout(1500);
     await page.touchscreen.tap(195, 300);
     await page.waitForTimeout(1000);
     const log = (await page.locator("html").getAttribute("data-log")) ?? "";

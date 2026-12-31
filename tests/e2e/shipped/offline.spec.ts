@@ -15,6 +15,8 @@ test.describe("after one visit the app opens without a connection", () => {
         await setWindow(page, PHONE);
         await page.goto("/#main.shelf");
         await waitUntilKept(page);
+        // What comes behind those parts may not be cut off in the middle: the browser writes that into the console.
+        await page.waitForLoadState("networkidle");
         await context.setOffline(true);
         await page.reload();
         await expect(titleOf(page)).toHaveText(shelf);

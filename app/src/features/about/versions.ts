@@ -11,10 +11,10 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "Time with a book of paper, or in another app: choose any day from a calendar and pull the sun over the sky to the hour when you began.",
+      "In a browser on a phone the full screen comes back with your very first tap after Back. Before, it stayed away while you tapped quickly.",
     ],
     bg: [
-      "Време с хартиена книга или в друго приложение: избираш който и да е ден от календар и теглиш слънцето по небето до часа, в който започна.",
+      "В браузъра на телефона целият екран се връща още с първото ти докосване след „назад“. Преди не се връщаше, ако докосваш бързо.",
     ],
   },
 };
@@ -22,6 +22,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.80",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "Time with a book of paper, or in another app: choose any day from a calendar and pull the sun over the sky to the hour when you began.",
+      ],
+      bg: [
+        "Време с хартиена книга или в друго приложение: избираш който и да е ден от календар и теглиш слънцето по небето до часа, в който започна.",
+      ],
+    },
+  },
   {
     number: "0.79",
     day: "2026-12-31",
@@ -269,20 +281,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
       bg: [
         "Топла светлина за страниците на книгата: в „Текст“, от 0 до 100 %, с отметки слабо, средно и силно. Важи и за картинките, комиксите и PDF.",
-      ],
-    },
-  },
-  {
-    number: "0.60",
-    day: "2026-12-28",
-    news: {
-      en: [
-        "The Android app asks the phone for the full speed of its screen, and again each time you come back to it, so that everything moves as smoothly as on the web.",
-        "The door of the cabin opens more slowly, and there is time to look in before you go through it.",
-      ],
-      bg: [
-        "Приложението за Android иска от телефона пълната скорост на екрана, и то всеки път, когато се върнеш в него, за да е всичко толкова плавно, колкото и в уеб.",
-        "Вратата на каютата се отваря по-бавно и има време да надникнеш, преди да влезеш.",
       ],
     },
   },

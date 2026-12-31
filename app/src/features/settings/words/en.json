@@ -12,5 +12,5 @@
   "full.on": "Yes",
   "full.off": "No",
   "full.meaning": "Without the clock and the bars of the phone. Swipe from the top edge to see them for a moment.",
-  "full.meaningInTab": "Without the bars of the browser. On Android, an app on the home screen has it from the start."
+  "full.meaningInTab": "Without the bars of the browser. Back on your phone shows them, and your first tap hides them. On Android, an app on the home screen has it from the start."
 }

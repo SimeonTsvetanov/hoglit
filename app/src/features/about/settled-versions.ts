@@ -1,10 +1,24 @@
-// The versions from 0.47 to 0.59, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.60, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.60",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "The Android app asks the phone for the full speed of its screen, and again each time you come back to it, so that everything moves as smoothly as on the web.",
+        "The door of the cabin opens more slowly, and there is time to look in before you go through it.",
+      ],
+      bg: [
+        "Приложението за Android иска от телефона пълната скорост на екрана, и то всеки път, когато се върнеш в него, за да е всичко толкова плавно, колкото и в уеб.",
+        "Вратата на каютата се отваря по-бавно и има време да надникнеш, преди да влезеш.",
+      ],
+    },
+  },
   {
     number: "0.59",
     day: "2026-12-28",
