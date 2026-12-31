@@ -149,11 +149,18 @@ describe("a body that is loaded late", () => {
   it("answers as the one that it loads, and fails as a sign-in when that does not come", async () => {
     const { body } = createBench();
     let isOffline = true;
-    const late = createLateIdentity(() =>
-      isOffline ? Promise.reject(new Error("offline")) : Promise.resolve(body),
+    const late = createLateIdentity(
+      () => (isOffline ? Promise.reject(new Error("offline")) : Promise.resolve(body)),
+      () => true,
     );
     expect(await late.ask()).toMatchObject({ error: { code: "SIGN_IN_FAILED" } });
     isOffline = false;
     expect(await late.takeAnswer()).toBeUndefined();
+  });
+
+  it("is not loaded to look for an answer when none waits", async () => {
+    const load = vi.fn(() => Promise.reject<IdentityPort>(new Error("offline")));
+    expect(await createLateIdentity(load, () => false).takeAnswer()).toBeUndefined();
+    expect(load).not.toHaveBeenCalled();
   });
 });

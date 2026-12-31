@@ -29,7 +29,8 @@ const OF_PROFILE =
   /\/(features\/profile\/((profile-store|book-list|use-opened-words)\.ts|ui\/(?!shelf-news|profile-section))|platform\/src\/profile\/open-profile\.ts)/;
 
 /** What the ports to Google and to our server load, whichever module asks. */
-const OF_PORTS = /\/platform\/src\/(identity|net)\/(?!(index|module|late|port)\.ts|words\/)/;
+const OF_PORTS =
+  /\/platform\/src\/(identity|net)\/(?!(answer-key|index|module|late|port)\.ts|words\/)/;
 
 /** The engines for the kinds of books after EPUB, each with the packages that only it uses. */
 const FORMATS = [

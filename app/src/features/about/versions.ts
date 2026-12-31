@@ -12,9 +12,11 @@ const CURRENT: Version = {
   news: {
     en: [
       "In a browser on a phone the full screen comes back with your very first tap after Back. Before, it stayed away while you tapped quickly.",
+      "The first start without a connection no longer looks for Google when nobody signs in.",
     ],
     bg: [
       "В браузъра на телефона целият екран се връща още с първото ти докосване след „назад“. Преди не се връщаше, ако докосваш бързо.",
+      "Първото пускане без интернет вече не търси Google, когато никой не се вписва.",
     ],
   },
 };
