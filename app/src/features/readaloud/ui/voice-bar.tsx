@@ -1,4 +1,5 @@
 // The buttons of the voice, below the page.
+import type { Failure } from "@app/core/contracts";
 import type { ReactNode } from "react";
 import { FailureNote, openScreen, useBookId } from "../../../shell/layers/index.ts";
 import { Button, Icon, type IconName } from "../../../shell/look/index.ts";
@@ -28,6 +29,37 @@ export function VoiceBar(): ReactNode {
   );
 }
 
+interface VoiceFailureProps {
+  readonly aloud: Aloud;
+  readonly failure: Failure;
+  readonly language: string;
+}
+
+/** Says why the voice is silent. Where only a voice is missing, a button leads to one. */
+function VoiceFailure({ aloud, failure, language }: VoiceFailureProps): ReactNode {
+  const say = useWords(readaloudWords);
+  if (failure.code !== "NO_VOICE") return <FailureNote failure={failure} />;
+  if (aloud.voices.moreFor(language) === undefined) {
+    return (
+      <FailureNote failure={failure}>
+        <AddVoice aloud={aloud} kind="main" />
+      </FailureNote>
+    );
+  }
+  return (
+    <FailureNote failure={{ code: "VOICES_NOT_HERE" }}>
+      <Button
+        kind="main"
+        onClick={() => {
+          openScreen("sheet.voice");
+        }}
+      >
+        {say("own.offer")}
+      </Button>
+    </FailureNote>
+  );
+}
+
 function Buttons({ aloud }: { readonly aloud: Aloud }): ReactNode {
   const say = useWords(readaloudWords);
   const { isSpeaking, isWaiting, language = "", failure } = useAloudView(aloud);
@@ -35,21 +67,7 @@ function Buttons({ aloud }: { readonly aloud: Aloud }): ReactNode {
     <>
       {failure && (
         <div className="voice-failure">
-          <FailureNote failure={failure}>
-            {failure.code === "NO_VOICE" && aloud.voices.moreFor(language) && (
-              <Button
-                kind="main"
-                onClick={() => {
-                  openScreen("sheet.voice");
-                }}
-              >
-                {say("own.offer")}
-              </Button>
-            )}
-            {failure.code === "NO_VOICE" && !aloud.voices.moreFor(language) && (
-              <AddVoice aloud={aloud} kind="main" />
-            )}
-          </FailureNote>
+          <VoiceFailure aloud={aloud} failure={failure} language={language} />
         </div>
       )}
       <VoiceButton

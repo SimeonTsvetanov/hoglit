@@ -42,6 +42,8 @@
   "own.remove": "Delete the six voices · {size}",
   "own.onDevice": "Voices of the device",
   "own.offer": "Choose a Bulgarian voice",
+  "error.VOICES_NOT_HERE.sentence": "This device has no voice for the language of this book.",
+  "error.VOICES_NOT_HERE.nextStep": "We have six. Listen to them and download them if you like them.",
   "error.VOICES_NOT_KEPT.sentence": "The voices did not fit on this device.",
   "error.VOICES_NOT_KEPT.nextStep": "Free some space and try again. What is here already is not downloaded again.",
   "error.VOICES_CHANGED.sentence": "The voices arrived damaged, or for another version of the app.",

@@ -222,6 +222,7 @@ test("our own voices are heard, fetched, chosen and let go again", async ({ page
     .getByRole("button", { name: /^Read aloud/ })
     .click();
   // The book has no voice: the way to ours stands where the reader looks.
+  await expect(readerOf(page).getByText("We have six.")).toBeVisible();
   await readerOf(page).getByRole("button", { name: "Choose a Bulgarian voice" }).click();
   const sheet = page.locator('[data-screen="sheet.voice"]');
   await expect(sheet.getByText("This device looks slow for them")).toBeVisible();

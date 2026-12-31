@@ -82,6 +82,8 @@ export const ERROR_CODES = {
   VOICE_FAILED: "feature.readaloud",
   /** The device has no voice for the language of the text. */
   NO_VOICE: "feature.readaloud",
+  /** The same, but the app has voices of its own for that language, and they are not on the device yet. */
+  VOICES_NOT_HERE: "feature.readaloud",
   /** The device has no room for our own voices, or the browser keeps nothing for this page. */
   VOICES_NOT_KEPT: "feature.readaloud",
   /** A file of our own voices is not the one that this version of the app wants. */

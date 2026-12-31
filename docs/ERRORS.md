@@ -76,6 +76,8 @@ Written by `pnpm generate`; never edited by hand. The codes and their owners are
 | `VOICE_FAILED` | `feature.readaloud` | bg | Гласът на устройството спря. | Натисни „Пусни“, за да продължи. Ако пак спре, избери друг глас. |
 | `NO_VOICE` | `feature.readaloud` | en | This device has no voice for the language of this book. | Add one in the settings of the device, under text-to-speech, and try again. |
 | `NO_VOICE` | `feature.readaloud` | bg | Това устройство няма глас за езика на книгата. | Добави го от настройките на устройството, в „Преобразуване на текст в говор“, и опитай пак. |
+| `VOICES_NOT_HERE` | `feature.readaloud` | en | This device has no voice for the language of this book. | We have six. Listen to them and download them if you like them. |
+| `VOICES_NOT_HERE` | `feature.readaloud` | bg | Това устройство няма глас за езика на книгата. | Ние имаме шест. Чуй ги и ги свали, ако ти харесат. |
 | `VOICES_NOT_KEPT` | `feature.readaloud` | en | The voices did not fit on this device. | Free some space and try again. What is here already is not downloaded again. |
 | `VOICES_NOT_KEPT` | `feature.readaloud` | bg | Гласовете не се побраха на това устройство. | Освободи малко място и опитай пак. Което вече е свалено, не се сваля отново. |
 | `VOICES_CHANGED` | `feature.readaloud` | en | The voices arrived damaged, or for another version of the app. | Try again. If it happens again, update the app. |
