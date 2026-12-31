@@ -11,10 +11,12 @@ const CURRENT: Version = {
   day: "2026-12-31",
   news: {
     en: [
-      "Six Bulgarian voices for reading aloud, beside those of your phone. In a Bulgarian book press “Read aloud” and then the button for the voice: listen to each of them and choose. They read without a connection, and you change them whenever you want. The Android app brings them; in a browser you download them once (43.1 MB).",
+      "Bulgarian books are read aloud by “Woman 1”, the first of our own voices, unless you have chosen another one. In a browser you download the voices once.",
+      "When you scroll and listen, the text always goes along with the voice, and the voice begins with a sentence that begins on your screen.",
     ],
     bg: [
-      "Шест български гласа за четене на глас, освен тези на телефона. В българска книга натисни „Прочети на глас“ и после бутона за гласа: чуй всеки от тях и си избери. Четат и без интернет и ги сменяш, когато поискаш. В приложението за Android са вътре, а в браузър се свалят веднъж (43,1 MB).",
+      "Българските книги вече ги чете „Женски глас 1“, първият от нашите гласове, освен ако не си избереш друг. В браузър гласовете се свалят веднъж.",
+      "Когато четеш със скролване и слушаш, текстът винаги върви заедно с гласа, а гласът започва от изречение, чието начало е на екрана ти.",
     ],
   },
 };
@@ -22,6 +24,18 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.85",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "Six Bulgarian voices for reading aloud, beside those of your phone. In a Bulgarian book press “Read aloud” and then the button for the voice: listen to each of them and choose. They read without a connection, and you change them whenever you want. The Android app brings them; in a browser you download them once (43.1 MB).",
+      ],
+      bg: [
+        "Шест български гласа за четене на глас, освен тези на телефона. В българска книга натисни „Прочети на глас“ и после бутона за гласа: чуй всеки от тях и си избери. Четат и без интернет и ги сменяш, когато поискаш. В приложението за Android са вътре, а в браузър се свалят веднъж (43,1 MB).",
+      ],
+    },
+  },
   {
     number: "0.84",
     day: "2026-12-31",
@@ -271,18 +285,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "Картинката в книгата се отваря с докосване където и да е по нея, а не само по лупичката.",
         "Увеличената картинка вече не премигва, докато я местиш.",
-      ],
-    },
-  },
-  {
-    number: "0.65",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "Look closer at the pictures of a book: tap the small glass in the corner of a picture. Your hedgehog puts on its monocle and leads you through it, and two fingers or a double tap make the picture larger.",
-      ],
-      bg: [
-        "Разгледай картинките в книгата отблизо: докосни лупичката в ъгъла на картинката. Таралежчето си слага монокъла и те води през него, а с два пръста или с двойно докосване картинката става по-голяма.",
       ],
     },
   },

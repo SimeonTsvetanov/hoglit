@@ -78,8 +78,8 @@ describe("two bodies as one", () => {
     return run({ ...device, body: joined } satisfies VoiceBench);
   });
 
-  it("names our own voices, behind the others, once they are on the device", async () => {
-    expect(await createBench(true).joined.voices()).toEqual([...BENCH_VOICES, OWN]);
+  it("names our own voices, before the others, once they are on the device", async () => {
+    expect(await createBench(true).joined.voices()).toEqual([OWN, ...BENCH_VOICES]);
   });
 
   it("gives each piece to the body that has its voice, one behind the other", () => {

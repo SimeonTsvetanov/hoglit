@@ -125,14 +125,15 @@ export class RollViewer
     this.#pieces.mark(marks);
   }
 
-  /** Returns the ids of the marks that the window shows. */
+  /** Returns the ids of the marks that the window shows. A line of which more than half is cut off is not seen: nobody can read it. */
   seenMarks(): readonly string[] {
     const { height } = this.#room();
     return this.#strip.seen().flatMap(({ box, standing }) => {
       const from = this.#scroller.top() - box.offsetTop;
       const sideOf = ({ top, bottom }: DOMRect): number => {
-        if (bottom <= from) return -1;
-        return top >= from + height ? 1 : 0;
+        const middle = (top + bottom) / 2;
+        if (middle <= from) return -1;
+        return middle >= from + height ? 1 : 0;
       };
       return standing()?.marks.seenOn(0, sideOf) ?? [];
     });

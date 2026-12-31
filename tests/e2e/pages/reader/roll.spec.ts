@@ -106,6 +106,7 @@ test("the text goes along with the voice, and the voice with the finger", async 
   await page.waitForTimeout(300);
   await tapAt(page, 0.5);
   await readerOf(page).getByRole("button", { name: "More", exact: true }).click();
+  const top = (await wordsInWindow(page)).slice(0, 5);
   await page.getByRole("button", { name: /^Read aloud/ }).click();
   const saying = async (): Promise<string> =>
     lettersOf((await page.evaluate(() => window.readerPage.voice.saying())) ?? "");
@@ -117,6 +118,8 @@ test("the text goes along with the voice, and the voice with the finger", async 
       expect(lettersOf((await wordsInWindow(page)).join(""))).toContain(said.slice(0, 20));
     }).toPass();
   await expectSaidIsSeen();
+  // It begins with a sentence that begins in the window, so nothing has to move.
+  expect((await wordsInWindow(page)).slice(0, 5)).toEqual(top);
   const [begun] = await wordsInWindow(page);
   // Some sentences are a word long. Forty are more than any window has.
   for (let sentence = 0; sentence < 40; sentence += 1) {

@@ -68,8 +68,8 @@ function beginOn(device: VoicePort, { more, body }: OwnVoices, hears: VoiceHears
 }
 
 /**
- * Joins them. Ours are named as soon as they are on the device, behind those of the device: whoever has chosen none hears the voice that
- * the phone brings, and ours where it brings none.
+ * Joins them. Ours are named as soon as they are on the device, before those of the device: whoever has chosen none hears the first of
+ * ours, and in a language that ours do not speak the voice that the phone brings.
  *
  * @param device - The body for the voices of the device.
  */
@@ -78,7 +78,7 @@ export function joinVoices(device: VoicePort, own: OwnVoices): VoicePort {
   return {
     voices: async () => {
       const [ofDevice, areHere] = await Promise.all([device.voices(), own.more.areHere()]);
-      return areHere ? [...ofDevice, ...own.more.voices] : ofDevice;
+      return areHere ? [...own.more.voices, ...ofDevice] : ofDevice;
     },
     begin: (hears) => {
       last?.end();

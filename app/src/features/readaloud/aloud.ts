@@ -238,9 +238,17 @@ export class Aloud {
     this.#beganAt = undefined;
     this.#isLanding = true;
     await this.#engine.goTo(place, "from");
-    // With large letters one sentence can fill the page. Then it is said from its beginning.
-    if (!document.hidden && !this.#page.seen().hasStart) await this.#engine.goBy(-1);
+    if (!document.hidden) await this.#findStart();
     this.#isLanding = false;
+  }
+
+  /** Goes to a sentence that begins on the page, from one that may not. */
+  async #findStart(): Promise<void> {
+    const { hasStart, hasAny } = this.#page.seen();
+    // Whoever scrolls can have the beginning of the first one above the window. Then the next one is the first to begin in it.
+    if (!hasStart && hasAny) await this.#engine.goBy(1);
+    // With large letters one sentence can fill the page. Then it is said from its beginning.
+    if (!this.#page.seen().hasStart) await this.#engine.goBy(-1);
   }
 
   #showSentence(): void {

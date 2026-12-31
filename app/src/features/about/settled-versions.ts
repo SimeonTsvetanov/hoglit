@@ -1,10 +1,22 @@
-// The versions from 0.47 to 0.64, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.65, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.65",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Look closer at the pictures of a book: tap the small glass in the corner of a picture. Your hedgehog puts on its monocle and leads you through it, and two fingers or a double tap make the picture larger.",
+      ],
+      bg: [
+        "Разгледай картинките в книгата отблизо: докосни лупичката в ъгъла на картинката. Таралежчето си слага монокъла и те води през него, а с два пръста или с двойно докосване картинката става по-голяма.",
+      ],
+    },
+  },
   {
     number: "0.64",
     day: "2026-12-30",

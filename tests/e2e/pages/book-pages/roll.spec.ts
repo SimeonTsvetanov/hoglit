@@ -226,6 +226,31 @@ test("a mark is seen and answers a tap, and so does a link", async ({ page }) =>
   await expect.poll(async () => (await heardOn(page)).at(-1)).toMatch(/^link 7,/);
 });
 
+test("a mark in a line of which more than half is cut off is not seen", async ({ page }) => {
+  await openRoll(page, [
+    chapterOf(`<p>${wordsFrom(0, 100)} <b id="there">there</b> ${wordsFrom(100, 900)}</p>`),
+  ]);
+  const there = await middleOnRoll(page, "#there");
+  await page.mouse.dblclick(there.x, there.y);
+  await expect.poll(() => heardOn(page)).toContain("selected there");
+  await page.evaluate(() => {
+    const { openedPages, selected } = window.bookPages;
+    const { from } = selected() ?? {};
+    if (from === undefined) throw new Error("Nothing was selected.");
+    openedPages().deselect();
+    openedPages().mark([{ id: "one", from, to: from }]);
+  });
+  const seen = () => page.evaluate(() => window.bookPages.openedPages().seenMarks());
+  const middle = async () => (await middleOnRoll(page, "#there")).y;
+
+  await page.mouse.wheel(0, there.y - 4);
+  await expect.poll(middle).toBeLessThan(7);
+  expect(await seen()).toEqual(["one"]);
+  await page.mouse.wheel(0, 8);
+  await expect.poll(middle).toBeLessThan(-2);
+  expect(await seen()).toEqual([]);
+});
+
 test("on a roll a picture has its glass too, which goes with the text", async ({ page }) => {
   const parts = `<p>${wordsFrom(0, 20)}</p><div><img src="dot-0.svg" alt="A dot"/></div><p>${wordsFrom(20, 900)}</p>`;
   await openRoll(page, [chapterOf(parts)], { others: dotFiles(1) });
