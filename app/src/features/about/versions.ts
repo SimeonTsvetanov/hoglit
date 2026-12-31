@@ -13,10 +13,12 @@ const CURRENT: Version = {
     en: [
       "Full screen stays when you come back from a book. In a browser, the Back of the phone still ends it for a moment, and your next touch brings it back.",
       "On the shelf “Want to read” now stands at the very bottom.",
+      "On the way into the ship no word stands above the picture any more.",
     ],
     bg: [
       "Целият екран си остава, когато се върнеш от книга. В браузъра „назад“ на телефона още го спира за миг, а следващото ти докосване го връща.",
       "На рафта „Искам да прочета“ вече е най-долу.",
+      "При влизане в кораба отгоре вече не пише нищо.",
     ],
   },
 };

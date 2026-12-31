@@ -44,7 +44,9 @@ export function RoomDoor({ context }: PartProps): ReactNode {
         })
       ) : (
         <div className="entering-wait">
-          <Screen title={say("room.title")}>{null}</Screen>
+          <Screen title={say("room.title")} isTitleSeen={false}>
+            {null}
+          </Screen>
         </div>
       )}
       {door === "shut" && view.state === "read" && (

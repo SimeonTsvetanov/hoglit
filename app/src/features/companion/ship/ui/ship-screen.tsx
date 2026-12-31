@@ -43,7 +43,7 @@ function OpenShip({ context, onShown }: ShipScreenProps): ReactNode {
   if (view.state === "reading") return null; // for a moment: a room that fills itself would look like a mistake
   if (view.state === "unreadable") {
     return (
-      <Screen title={say("room.title")}>
+      <Screen title={say("room.title")} isTitleSeen={false}>
         <FailureNote failure={view.failure} />
       </Screen>
     );
