@@ -322,8 +322,11 @@ test("the app has the whole screen until the reader wants the bars of the phone 
   await pickOnPhone(device, page, sample(PREPARED_BOOK));
   for (const way of ["gestural", "threebutton"]) {
     await test.step(`Back from a book leaves no bars behind: ${way}`, async () => {
+      // Another way of going back lets Android begin every app anew, and the page of before is gone with it.
+      await run(device, `am force-stop ${APP}`);
       await run(device, `cmd overlay enable-exclusive com.android.internal.systemui.navbar.${way}`);
-      await page.waitForTimeout(2000); // the phone draws its bars anew
+      await run(device, "sleep 3");
+      const page = await startApp(device);
       await openOnlyBook(page);
       await expect.poll(() => linesOfBars(page), { timeout: 15_000 }).toBeLessThan(2);
       const [, wide = "", high = ""] = /(\d+)x(\d+)/.exec(await run(device, "wm size")) ?? [];
