@@ -87,7 +87,8 @@ for (const { kind, name, title } of KINDS) {
       const app = await bring(page, book, testInfo);
 
       const shelf = shelfOf(app);
-      await expect(shelf.locator("[data-book]")).toHaveCount(1);
+      // Two of the ways open the app anew, and a busy computer took more than five seconds for that and the book (2026-12-31).
+      await expect(shelf.locator("[data-book]")).toHaveCount(1, { timeout: 15_000 });
       await expect(shelf.getByRole("button", { name: title })).toBeVisible();
       // Its own picture, or the cover that the app draws for a book without one.
       const cover = shelf.locator("[data-book] img, [data-book] .drawn-cover");
