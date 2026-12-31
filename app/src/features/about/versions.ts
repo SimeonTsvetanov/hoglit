@@ -8,21 +8,17 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-30",
+  day: "2026-12-31",
   news: {
     en: [
-      "A new shelf with three planks: started, want to read, finished. Tap the ribbon on a cover and the book moves to your wishes; the rest happens by itself while you read.",
-      "“What shall I read now?”: say how much time you have, and the hedgehog casts its line for you.",
-      "When you finish a book, give it 1 to 5 paws and one sentence to remember it by.",
-      "A goal for the year: how many books do you want to finish?",
-      "Put your wishes in order, and write down books of paper too, by their title alone.",
+      "Every cover on the shelf has one size. A long title gets smaller letters, and the book no longer grows.",
+      "On Android: when the phone has no voice for the language of a book, a button takes you straight to its voices. Come back and the reading begins by itself.",
+      "The app opens with less to load the first time.",
     ],
     bg: [
-      "Нов рафт с три дъски: започнати, искам да прочета, завършени. Докосни лентичката на корицата и книгата отива при желанията ти; другото става само, докато четеш.",
-      "„Какво да чета сега?“: кажи колко време имаш и таралежът хвърля въдицата вместо теб.",
-      "Щом завършиш книга, дай ѝ от 1 до 5 лапички и едно изречение за спомен.",
-      "Цел за годината: колко книги искаш да прочетеш?",
-      "Подреди желанията си и запиши и хартиени книги, само по заглавие.",
+      "Всички корици на рафта са еднакво големи. Дългото заглавие се смалява, а книгата вече не расте.",
+      "За Android: ако телефонът няма глас за езика на книгата, бутон те води направо при гласовете. Върни се и четенето тръгва само.",
+      "При първото отваряне приложението зарежда по-малко.",
     ],
   },
 };
@@ -30,6 +26,26 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.77",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "A new shelf with three planks: started, want to read, finished. Tap the ribbon on a cover and the book moves to your wishes; the rest happens by itself while you read.",
+        "“What shall I read now?”: say how much time you have, and the hedgehog casts its line for you.",
+        "When you finish a book, give it 1 to 5 paws and one sentence to remember it by.",
+        "A goal for the year: how many books do you want to finish?",
+        "Put your wishes in order, and write down books of paper too, by their title alone.",
+      ],
+      bg: [
+        "Нов рафт с три дъски: започнати, искам да прочета, завършени. Докосни лентичката на корицата и книгата отива при желанията ти; другото става само, докато четеш.",
+        "„Какво да чета сега?“: кажи колко време имаш и таралежът хвърля въдицата вместо теб.",
+        "Щом завършиш книга, дай ѝ от 1 до 5 лапички и едно изречение за спомен.",
+        "Цел за годината: колко книги искаш да прочетеш?",
+        "Подреди желанията си и запиши и хартиени книги, само по заглавие.",
+      ],
+    },
+  },
   {
     number: "0.76",
     day: "2026-12-30",
@@ -269,22 +285,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "Влизането в кораба и излизането от него пак са плавни, и на телефон.",
         "Докато си в каюта, приложението рисува много по-малко и така пази батерията.",
-      ],
-    },
-  },
-  {
-    number: "0.57",
-    day: "2026-12-28",
-    news: {
-      en: [
-        "On the shelf the book you are reading comes first, and the field to find a book now stands below it.",
-        "While your hedgehog brings a book, a small line at the top asks you to wait.",
-        "When it fishes for the book, you now see the per cent too.",
-      ],
-      bg: [
-        "На рафта първа е книгата, която четеш, а полето за търсене вече стои под нея.",
-        "Докато таралежът носи книга, малък ред най-горе те моли да изчакаш.",
-        "И при риболова вече се виждат процентите.",
       ],
     },
   },

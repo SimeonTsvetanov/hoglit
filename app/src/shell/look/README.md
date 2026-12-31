@@ -30,7 +30,7 @@ and one `@import` to `look.css`. `app/test/styles.test.ts` compares the names an
 screen matrix shows whether every text can be read. A look that never moves sets its times to `0ms`.
 **A value.** Add it to every look; a time, `--look-time-…`, also to the block for less motion in `look.css`. A size or a space
 that no look changes belongs to `design/tokens.css`. **A page colour:** `page-colours.ts`, `ui/page-colours.css`, every look; what is worked out from a pair: `own-paint.ts`.
-**A colour for drawn covers:** a value in every look, a class with its ink in `ui/drawn-cover.css`, the count in `drawn-cover.ts`.
+**A colour for drawn covers:** a value in every look, a class with its ink in `ui/drawn-cover.css`, the count in `drawn-cover.ts`. **A sign in its corner:** the prop `sign`, its size in both files.
 **A shared piece.** One component in `ui/`, its style file beside it and an `@import` in `look.css`. It takes no class and no style
 from outside: what a screen needs differently becomes a property.
 **A style of one feature** lies beside its component, which imports it, in `@layer components`; its classes begin with the

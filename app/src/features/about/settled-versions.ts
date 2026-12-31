@@ -1,10 +1,26 @@
-// The versions from 0.47 to 0.56, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.57, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.57",
+    day: "2026-12-28",
+    news: {
+      en: [
+        "On the shelf the book you are reading comes first, and the field to find a book now stands below it.",
+        "While your hedgehog brings a book, a small line at the top asks you to wait.",
+        "When it fishes for the book, you now see the per cent too.",
+      ],
+      bg: [
+        "На рафта първа е книгата, която четеш, а полето за търсене вече стои под нея.",
+        "Докато таралежът носи книга, малък ред най-горе те моли да изчакаш.",
+        "И при риболова вече се виждат процентите.",
+      ],
+    },
+  },
   {
     number: "0.56",
     day: "2026-12-28",
