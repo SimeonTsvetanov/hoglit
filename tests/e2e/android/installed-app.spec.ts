@@ -335,33 +335,11 @@ test("the app has the whole screen until the reader wants the bars of the phone 
         const across = `${String(below / 2)} ${String(right / 2)} ${String(below / 2)}`;
         await run(device, `input swipe 1 ${across} 150`);
       } else {
-        const middle = String(Math.round(right / 2));
-        const swipes = {
-          below: `${middle} ${String(below - 1)} ${middle} ${String(Math.round(below * 0.6))} 200`,
-          belowSlow: `${middle} ${String(below - 1)} ${middle} ${String(Math.round(below * 0.6))} 450`,
-          above: `${middle} 1 ${middle} ${String(Math.round(below * 0.3))} 200`,
-        };
-        for (const [name, swipe] of Object.entries(swipes)) {
-          await run(device, `input swipe ${swipe}`);
-          const seen: number[] = [];
-          for (let look = 0; look < 12; look += 1) {
-            seen.push(Math.round(await linesOfBars(page)));
-            await page.waitForTimeout(150);
-          }
-          console.warn(`TRY ${name}:`, seen.join(" "));
-          await takePicture(device, `25-try-${name}`);
-          console.warn(
-            "TRY insets:",
-            (
-              await run(
-                device,
-                "dumpsys window | grep -iE 'navigationBars|mNavigationBar|statusBars' | head -14",
-              )
-            ).slice(0, 1800),
-          );
-          await run(device, "cmd statusbar collapse");
-          await run(device, "sleep 6");
-        }
+        // The buttons are hidden, too. The swipe from above, of which Settings tells, brings them with the clock. This emulator does
+        // nothing at a swipe from below.
+        await run(device, "input swipe 500 1 500 500 200");
+        await expect.poll(() => linesOfBars(page)).toBeGreaterThan(10);
+        await run(device, "cmd statusbar collapse");
         await run(device, "input keyevent KEYCODE_BACK");
       }
       const lines: number[] = [];
