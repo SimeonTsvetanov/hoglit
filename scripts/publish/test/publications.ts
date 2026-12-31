@@ -18,6 +18,7 @@ export const NEW: readonly BuiltFile[] = makeBuild("2");
 export async function publish(
   { fetch, clock }: FakeCloudflare,
   files: readonly BuiltFile[],
+  today = "2026-12-31",
 ): Promise<string> {
   const lines: string[] = [];
   const ask = connectToCloudflare(MADE_UP_SETTINGS, fetch);
@@ -27,6 +28,7 @@ export async function publish(
   try {
     await publishApp({
       files,
+      today,
       live: { appAddress: MADE_UP_APP_ADDRESS, fetch },
       ask,
       clock,

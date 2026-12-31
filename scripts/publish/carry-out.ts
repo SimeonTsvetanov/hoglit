@@ -41,7 +41,8 @@ export async function carryOut(options: string, surroundings: Surroundings): Pro
       const ask = connectToCloudflare(requireSettings(settings), fetch);
       const files = build();
       refuseOpenFacts(files);
-      await publishApp({ files, live, ask, clock, say });
+      const today = new Date().toISOString().slice(0, 10);
+      await publishApp({ files, today, live, ask, clock, say });
       return;
     }
     case "--dry-run":

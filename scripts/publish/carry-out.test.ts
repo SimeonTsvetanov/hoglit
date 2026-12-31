@@ -56,7 +56,9 @@ describe("publish:app", () => {
     const { printed, builds } = await run("", cloudflare);
     expect(builds).toBe(1);
     expect(cloudflare.steps).toContain(PUBLICATION);
-    expect(printed).toMatch(/^publish: uploaded 6 new files of 6\n/);
+    expect(printed).toMatch(
+      /^publish: 0 files of the versions before .*\npublish: uploaded 6 new files of 6\n/,
+    );
     expect(printed).toMatch(/publish: https:\S+ shows this build: 6 files compared\n$/);
   });
 

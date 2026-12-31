@@ -3,6 +3,7 @@
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 import type { BuiltFile } from "./built-files.ts";
 import { attachDomain, openUploadSession, publishVersion, uploadGroup } from "./cloudflare.ts";
+import { takeEarlierFiles } from "./earlier-files.ts";
 import { describeSuccess, findDifferences, refuseDifferences } from "./live-check.ts";
 import { lookAgain } from "./look-again.ts";
 import { type Before, putBack, rememberLiveApp, settleUnclear, type WayBack } from "./put-back.ts";
@@ -11,6 +12,8 @@ import { makeUploadManifest } from "./upload-manifest.ts";
 /** What a publication works with. */
 export interface Publication extends WayBack {
   readonly files: readonly BuiltFile[];
+  /** The day in the form `2026-12-31`. */
+  readonly today: string;
   /** Takes one line about each step that is done. */
   readonly say: (line: string) => void;
 }
@@ -46,8 +49,14 @@ async function prepare(
   publication: Publication,
 ): Promise<{ before: Before; completionToken: string }> {
   try {
-    const before = await rememberLiveApp(publication, publication.files);
-    return { before, completionToken: await upload(publication) };
+    const { live, files, today, say } = publication;
+    const before = await rememberLiveApp(publication, files);
+    // Not proved later: they are no part of the new version, and without one of them it is as good.
+    const earlier = await takeEarlierFiles(live, files, today);
+    say(
+      `${String(Math.max(earlier.length - 1, 0))} files of the versions before stay for the apps that are open`,
+    );
+    return { before, completionToken: await upload(publication, [...files, ...earlier]) };
   } catch (error) {
     if (!(error instanceof ExpectedFailure)) throw error;
     throw addOutcome(error, "Nothing was published: readers have what they had before.");
@@ -55,7 +64,7 @@ async function prepare(
 }
 
 /** Uploads the files that Cloudflare does not have yet, and returns the token for one version made of all of them. */
-async function upload({ ask, files, say }: Publication): Promise<string> {
+async function upload({ ask, say }: Publication, files: readonly BuiltFile[]): Promise<string> {
   const { jwt, buckets } = await openUploadSession(ask, makeUploadManifest(files));
   let completionToken = buckets.length === 0 ? jwt : undefined;
   for (const hashes of buckets) {

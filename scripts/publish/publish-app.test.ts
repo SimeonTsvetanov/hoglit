@@ -30,6 +30,7 @@ describe("a publication", () => {
     const cloudflare = createFakeCloudflare();
     expect(await publish(cloudflare, NEW)).toBe(
       [
+        "0 files of the versions before stay for the apps that are open",
         "uploaded 6 new files of 6",
         "published; now every file is fetched and compared",
         "https://app.example.com/ shows this build: 6 files compared",
@@ -40,7 +41,7 @@ describe("a publication", () => {
 
   it("uploads only what is new, and attaches the address only once", async () => {
     const cloudflare = await publishOldBuild();
-    expect(await publish(cloudflare, NEW)).toContain("uploaded 4 new files of 6");
+    expect(await publish(cloudflare, NEW)).toContain("uploaded 5 new files of 9"); // two are of before, and one is their list
     expect(cloudflare.steps.filter((step) => step === "PUT /domains")).toHaveLength(1);
   });
 

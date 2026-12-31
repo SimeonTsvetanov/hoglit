@@ -61,7 +61,7 @@ export async function findChanges(
 }
 
 /** Finds the scripts and styles of the live version. Their names carry a hash, so the new build may not have them. */
-async function findNamedFiles(live: LiveApp): Promise<readonly string[]> {
+export async function findNamedFiles(live: LiveApp): Promise<readonly string[]> {
   const answers = await Promise.all(
     LISTS_OF_FILES.map((address) => askLive(live, { address, asBrowser: false })),
   );

@@ -362,6 +362,10 @@ any code, `hoglit-app`. After each push to `main` the workflow `.github/workflow
 It tells Cloudflare the hash of every file and uploads those that are missing there. It remembers which version is live.
 Then one request makes the new version and shows it to everybody.
 
+**The files of the versions before** stay for 14 days (`earlier-files.ts`). An app that is open fetches a part when it is first used, and
+a release gives about 250 of the 660 files another name. The command takes them from the live address and lists them in
+a file beside the app, `"earlier-files.json"`, which the next release reads. They are not proved: one that is missing never holds a release back.
+
 **What it proves.** "Published" is Cloudflare's word. So every file is fetched from the live address: status 200, the same
 bytes, the right type, every header, and no `noindex` that the build no longer sends. No answer, whichever it is, may carry
 a header that makes the browser report somewhere (`NEL`, `Report-To`, `Reporting-Endpoints`). The page is asked for twice,
