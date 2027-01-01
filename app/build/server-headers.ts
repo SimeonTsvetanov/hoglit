@@ -75,30 +75,35 @@ export const HEADER_RULES: readonly HeaderRule[] = [
 ];
 
 /**
- * Returns the rules as the text of a `_headers` file, the form in which Cloudflare takes them.
+ * Returns rules, by default those of the app, as the text of a `_headers` file, the form in which Cloudflare takes them.
  *
  * It is never written into the build: the service worker keeps every built file, and Cloudflare does not hand this one out,
  * so no installation would succeed. Rules of the format:
  * https://developers.cloudflare.com/workers/static-assets/headers/, "Attach a header".
  */
-export function writeHeadersText(): string {
-  return HEADER_RULES.map(({ pattern, headers }) => {
-    const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`);
-    return `${[pattern, ...lines].join("\n")}\n`;
-  }).join("\n");
+export function writeHeadersText(rules: readonly HeaderRule[] = HEADER_RULES): string {
+  return rules
+    .map(({ pattern, headers }) => {
+      const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`);
+      return `${[pattern, ...lines].join("\n")}\n`;
+    })
+    .join("\n");
 }
 
 /** Returns every header that a file at this address has to arrive with. */
-export function headersOf(address: string): HeaderValues {
+export function headersOf(address: string, rules?: readonly HeaderRule[]): HeaderValues {
   return Object.assign(
     { "Cache-Control": CLOUDFLARE_DEFAULT_CACHING },
-    ...rulesFor(address).map(({ headers }) => headers),
+    ...rulesFor(address, rules).map(({ headers }) => headers),
   ) as HeaderValues; // because `Object.assign` of a list has no type of its own
 }
 
 /** Returns the rules that hold for an address. */
-export function rulesFor(address: string): readonly HeaderRule[] {
-  return HEADER_RULES.filter(({ pattern }) =>
+export function rulesFor(
+  address: string,
+  rules: readonly HeaderRule[] = HEADER_RULES,
+): readonly HeaderRule[] {
+  return rules.filter(({ pattern }) =>
     pattern.endsWith("*") ? address.startsWith(pattern.slice(0, -1)) : address === pattern,
   );
 }

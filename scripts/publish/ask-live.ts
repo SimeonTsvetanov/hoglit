@@ -1,17 +1,17 @@
 // How the live address is asked: plainly as our service worker asks, or as a browser that opens a page. The live check and
 // the fingerprints both ask through here.
 import { describeError, type Fetch } from "./ask-cloudflare.ts";
+import type { Target } from "./target.ts";
 
-/** The app as a reader reaches it. */
-export interface LiveApp {
-  /** Where it stands: `https://app.example.com/`. */
-  readonly appAddress: string;
+/** What is published, as a reader reaches it. */
+export interface LiveTarget {
+  readonly target: Target;
   readonly fetch: Fetch;
 }
 
 /** What to ask for, and as whom. */
 export interface Question {
-  /** From the root of the app: `/icon.svg`. A whole address, `http://…`, is asked as it is. */
+  /** From the root of the address: `/icon.svg`. A whole address, `http://…`, is asked as it is. */
   readonly address: string;
   readonly asBrowser: boolean;
 }
@@ -43,11 +43,11 @@ const AS_A_BROWSER: Readonly<Record<string, string>> = {
 
 /** Returns the answer of an address, or the words for its silence. */
 export async function askLive(
-  { appAddress, fetch }: LiveApp,
+  { target, fetch }: LiveTarget,
   { address, asBrowser }: Question,
 ): Promise<LiveAnswer | string> {
   try {
-    const answer = await fetch(new URL(address, appAddress), {
+    const answer = await fetch(new URL(address, target.address), {
       headers: asBrowser ? AS_A_BROWSER : {},
       redirect: "manual", // because a file that is led elsewhere is not where the app looks for it
       signal: AbortSignal.timeout(REQUEST_LIMIT_MS),

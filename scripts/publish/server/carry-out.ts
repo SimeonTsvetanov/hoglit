@@ -13,7 +13,7 @@ import { publishServer, setUpServer } from "./publish-server.ts";
 import { describeServer } from "./worker.ts";
 
 /** The world outside the command. */
-export interface ServerSurroundings extends Omit<Surroundings, "build"> {
+export interface ServerSurroundings extends Omit<Surroundings, "build" | "target" | "afterwards"> {
   /** Packs the server from the code that lies here. */
   readonly bundle: () => Promise<string>;
   readonly configuration: ServerConfiguration;

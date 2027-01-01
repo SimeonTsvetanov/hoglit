@@ -4,8 +4,13 @@ import { ExpectedFailure } from "../shared/expected-failure.ts";
 import type { BuiltFile } from "./built-files.ts";
 import { isPage } from "./content-types.ts";
 
-/** Anything in square brackets, in any alphabet: our pages use them for nothing but a fact that is still open. */
-const OPEN_FACT = /\[[^\]<]*\]/g;
+/** What a page tells only to programs. A list there stands in square brackets too. */
+const SCRIPT = /<script[^>]*>.*?<\/script>/gs;
+/**
+ * Anything with a letter in square brackets, in any alphabet: our pages use them for nothing but a fact that is still open.
+ * A number alone, `[1]`, is a footnote of which the news speak.
+ */
+const OPEN_FACT = /\[[^\]<]*\p{L}[^\]<]*\]/gu;
 
 /**
  * Refuses a build in which a page shows an open fact. Only pages are read: in a script such signs are code.
@@ -16,7 +21,7 @@ export function refuseOpenFacts(files: readonly BuiltFile[]): void {
   const problems = files
     .filter(({ contentType }) => isPage(contentType))
     .flatMap(({ path, content }) => {
-      const open = new Set(Buffer.from(content).toString().match(OPEN_FACT));
+      const open = new Set(Buffer.from(content).toString().replaceAll(SCRIPT, "").match(OPEN_FACT));
       return open.size === 0 ? [] : [`${path} still shows ${[...open].join(" and ")}`];
     });
   if (problems.length === 0) return;

@@ -28,10 +28,12 @@ export function renderSitePage(sources: PageSources, texts: FilledTexts, page: S
         ${renderHead({ ...sources, ...page, sharePictureText: texts.opening.picture })}
       </head>
       <body class="page page--${page.kind}">
+        <!--email_off-->
         <a class="skip" href="#content">${texts.frame.skip}</a>
         ${renderTop(sources, texts)}
         <main id="content">${page.body}</main>
         ${renderFoot(facts, texts, changedOn)}
+        <!--/email_off-->
       </body>
     </html>`;
   return `${markup}\n`;

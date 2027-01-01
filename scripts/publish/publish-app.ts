@@ -6,7 +6,13 @@ import { attachDomain, openUploadSession, publishVersion, uploadGroup } from "./
 import { takeEarlierFiles } from "./earlier-files.ts";
 import { describeSuccess, findDifferences, refuseDifferences } from "./live-check.ts";
 import { lookAgain } from "./look-again.ts";
-import { type Before, putBack, rememberLiveApp, settleUnclear, type WayBack } from "./put-back.ts";
+import {
+  type Before,
+  putBack,
+  rememberLiveVersion,
+  settleUnclear,
+  type WayBack,
+} from "./put-back.ts";
 import { makeUploadManifest } from "./upload-manifest.ts";
 
 /** What a publication works with. */
@@ -28,7 +34,7 @@ export async function publishApp(publication: Publication): Promise<void> {
   const { before, completionToken } = await prepare(publication);
   let isPublished = false;
   try {
-    await publishVersion(ask, completionToken);
+    await publishVersion(ask, completionToken, live.target);
     isPublished = true;
     say("published; now every file is fetched and compared");
     await prove(publication);
@@ -50,7 +56,7 @@ async function prepare(
 ): Promise<{ before: Before; completionToken: string }> {
   try {
     const { live, files, today, say } = publication;
-    const before = await rememberLiveApp(publication, files);
+    const before = await rememberLiveVersion(publication, files);
     // Not proved later: they are no part of the new version, and without one of them it is as good.
     const earlier = await takeEarlierFiles(live, files, today);
     say(
@@ -64,15 +70,22 @@ async function prepare(
 }
 
 /** Uploads the files that Cloudflare does not have yet, and returns the token for one version made of all of them. */
-async function upload({ ask, say }: Publication, files: readonly BuiltFile[]): Promise<string> {
-  const { jwt, buckets } = await openUploadSession(ask, makeUploadManifest(files));
+async function upload(
+  { ask, live, say }: Publication,
+  files: readonly BuiltFile[],
+): Promise<string> {
+  const { jwt, buckets } = await openUploadSession(
+    ask,
+    makeUploadManifest(files),
+    live.target.worker,
+  );
   let completionToken = buckets.length === 0 ? jwt : undefined;
   for (const hashes of buckets) {
     completionToken = await uploadGroup(ask, jwt, pickFiles(files, hashes));
   }
   if (completionToken === undefined) {
     throw new ExpectedFailure(
-      "Cloudflare took every file and gave no token to publish them. Run `pnpm publish:app` again: it opens a new upload.",
+      "Cloudflare took every file and gave no token to publish them. Publish again: it opens a new upload.",
     );
   }
   say(`uploaded ${String(buckets.flat().length)} new files of ${String(files.length)}`);
@@ -85,14 +98,14 @@ function pickFiles(files: readonly BuiltFile[], hashes: readonly string[]): read
     const file = files.find(({ hash }) => hash === wanted);
     if (file !== undefined) return file;
     throw new ExpectedFailure(
-      `Cloudflare asks for a file with the hash ${wanted}, which this build does not have. Run \`pnpm publish:app\` again.`,
+      `Cloudflare asks for a file with the hash ${wanted}, which this build does not have. Publish again.`,
     );
   });
 }
 
 /** Makes sure that the address leads to the new version, and that every file there is the one we built. */
 async function prove({ ask, live, files, clock }: Publication): Promise<void> {
-  await attachDomain(ask, new URL(live.appAddress).hostname);
+  await attachDomain(ask, new URL(live.target.address).hostname, live.target.worker);
   refuseDifferences(await lookAgain(() => findDifferences(live, files), clock));
 }
 

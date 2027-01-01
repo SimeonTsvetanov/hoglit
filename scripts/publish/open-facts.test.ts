@@ -19,7 +19,7 @@ it("names every page that shows an open fact, each fact once, and what to do", (
   );
 });
 
-it.each(["[ИМЕ]", "[Name]", "[E-MAIL]", "[MAIL PROVIDER, EU]", "[1]"])(
+it.each(["[ИМЕ]", "[Name]", "[E-MAIL]", "[MAIL PROVIDER, EU]"])(
   "takes anything in square brackets for one: %s",
   (fact) => {
     expect(() => {
@@ -31,6 +31,16 @@ it.each(["[ИМЕ]", "[Name]", "[E-MAIL]", "[MAIL PROVIDER, EU]", "[1]"])(
 it("lets through a build without one, also when a script has such signs", () => {
   const script = describeFile("/assets/a.js", Buffer.from("/[A-Z]/.test(name[KEY])"));
   expect(() => {
-    refuseOpenFacts([...NEW, script, page("/a/index.html", "Read (1) and Note.")]);
+    refuseOpenFacts([...NEW, script, page("/a/index.html", "Read (1), [1] and Note.")]);
   }).not.toThrow();
+});
+
+it("lets through a page that tells a list to programs, and still reads its words", () => {
+  const data = '<script type="application/ld+json">{"a":[1]}</script>';
+  expect(() => {
+    refuseOpenFacts([page("/a/index.html", data)]);
+  }).not.toThrow();
+  expect(() => {
+    refuseOpenFacts([page("/a/index.html", `${data}[NAME]${data}`)]);
+  }).toThrow("/a/index.html still shows [NAME]. ");
 });

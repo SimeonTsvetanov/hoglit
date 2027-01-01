@@ -142,7 +142,7 @@ describe("the old version", () => {
     const report = await publish(createFakeCloudflare({ brokenFile: "/icon.svg" }), NEW);
     expect(report).toContain("There was no version before this one");
     expect(report).toContain("readers may have the new one, unproved");
-    expect(report).toContain("run `pnpm publish:app` again");
+    expect(report).toContain("then publish again");
   });
 });
 
@@ -162,7 +162,7 @@ describe("a request to publish without a clear answer", () => {
     expect(report).toContain(
       "still shows the version from before, but the request may yet take effect",
     );
-    expect(report).toContain("Run `pnpm publish:check` in a few minutes");
+    expect(report).toContain("Run `pnpm publish:app --check` in a few minutes");
     expect(cloudflare.steps).not.toContain(PUTTING_BACK);
   });
 

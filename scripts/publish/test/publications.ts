@@ -6,9 +6,8 @@ import type { Faults } from "./fake-account.ts";
 import { MADE_UP_SETTINGS } from "./fake-api.ts";
 import { createFakeCloudflare, type FakeCloudflare } from "./fake-cloudflare.ts";
 import { makeBuild } from "./made-up-build.ts";
+import { MADE_UP_TARGET } from "./made-up-target.ts";
 
-/** Where the made-up app stands. */
-export const MADE_UP_APP_ADDRESS = "https://app.example.com/";
 /** What readers have before a publication. */
 export const OLD: readonly BuiltFile[] = makeBuild("1");
 /** What the publication brings. */
@@ -29,7 +28,7 @@ export async function publish(
     await publishApp({
       files,
       today,
-      live: { appAddress: MADE_UP_APP_ADDRESS, fetch },
+      live: { target: MADE_UP_TARGET, fetch },
       ask,
       clock,
       say,
@@ -53,5 +52,5 @@ export async function publishOldBuild(faults: Faults = {}): Promise<FakeCloudfla
 
 /** Returns the page that a reader gets. */
 export async function readPage({ fetch }: FakeCloudflare): Promise<string> {
-  return (await fetch(MADE_UP_APP_ADDRESS)).text();
+  return (await fetch(MADE_UP_TARGET.address)).text();
 }

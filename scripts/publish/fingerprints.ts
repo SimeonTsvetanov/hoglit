@@ -1,8 +1,8 @@
 // What the live address answered before a publication, in short. After a put back it shows whether readers have again what
 // they had. The old files themselves are gone from here: only the new build lies in the repository.
 import { createHash } from "node:crypto";
-import { HEADER_RULES } from "@app/app/server-headers";
-import { askLive, type LiveApp, type Question } from "./ask-live.ts";
+import type { HeaderRule } from "@app/app/server-headers";
+import { askLive, type LiveTarget, type Question } from "./ask-live.ts";
 import type { BuiltFile } from "./built-files.ts";
 import { isPage } from "./content-types.ts";
 import type { Difference } from "./live-check.ts";
@@ -14,9 +14,9 @@ export interface Fingerprint extends Question {
 }
 
 /** The headers that belong to the answer. Others, such as the date, are new each time. */
-const HEADER_NAMES: readonly string[] = [
+const namesOfHeaders = (rules: readonly HeaderRule[]): readonly string[] => [
   "Content-Type",
-  ...new Set(HEADER_RULES.flatMap(({ headers }) => Object.keys(headers))),
+  ...new Set(rules.flatMap(({ headers }) => Object.keys(headers))),
 ];
 
 /** The files of a version that name all its others: the page those it opens with, the service worker those it keeps. */
@@ -27,7 +27,7 @@ const LISTS_OF_FILES = ["/", "/service-worker.js"];
  * asked for as a browser asks, too.
  */
 export async function takeFingerprints(
-  live: LiveApp,
+  live: LiveTarget,
   files: readonly BuiltFile[],
 ): Promise<readonly Fingerprint[]> {
   const pages = files.filter(({ contentType }) => isPage(contentType));
@@ -43,7 +43,7 @@ export async function takeFingerprints(
 
 /** Returns every address that answers otherwise than it did when the fingerprints were taken. */
 export async function findChanges(
-  live: LiveApp,
+  live: LiveTarget,
   before: readonly Fingerprint[],
 ): Promise<readonly Difference[]> {
   // Silence or a fault of the server may have passed a moment later. Nothing is known about such an address, so it cannot
@@ -61,7 +61,7 @@ export async function findChanges(
 }
 
 /** Finds the scripts and styles of the live version. Their names carry a hash, so the new build may not have them. */
-export async function findNamedFiles(live: LiveApp): Promise<readonly string[]> {
+export async function findNamedFiles(live: LiveTarget): Promise<readonly string[]> {
   const answers = await Promise.all(
     LISTS_OF_FILES.map((address) => askLive(live, { address, asBrowser: false })),
   );
@@ -75,10 +75,10 @@ export async function findNamedFiles(live: LiveApp): Promise<readonly string[]> 
     );
 }
 
-async function takeFingerprint(live: LiveApp, question: Question): Promise<Fingerprint> {
+async function takeFingerprint(live: LiveTarget, question: Question): Promise<Fingerprint> {
   const answer = await askLive(live, question);
   if (typeof answer === "string" || answer.status >= 500) return { ...question, answer: undefined };
-  const headers = HEADER_NAMES.map((name) => answer.headers.get(name));
+  const headers = namesOfHeaders(live.target.rules).map((name) => answer.headers.get(name));
   const hash = createHash("sha256").update(answer.content).digest("hex");
   return { ...question, answer: JSON.stringify([answer.status, hash, headers]) };
 }

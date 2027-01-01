@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { headersOf } from "@app/app/server-headers";
 import { describeFile } from "./built-files.ts";
-import type { LiveAnswer, LiveApp } from "./ask-live.ts";
+import type { LiveAnswer, LiveTarget } from "./ask-live.ts";
 import { findDifferences, findProblem, findWrongHeader, refuseDifferences } from "./live-check.ts";
+import { MADE_UP_TARGET } from "./test/made-up-target.ts";
 
 const PAGE = describeFile("/index.html", Buffer.from("<title>1</title>"));
 const STYLES = describeFile("/assets/index-B1.css", Buffer.from(".app { order: 1; }"));
@@ -73,9 +74,7 @@ describe("findDifferences", () => {
       const { headers, content } = answer();
       return Promise.resolve(new Response(Buffer.from(content), { headers }));
     };
-    expect(
-      await findDifferences({ appAddress: "https://app.example.com/", fetch }, [STYLES]),
-    ).toEqual([
+    expect(await findDifferences({ target: MADE_UP_TARGET, fetch }, [STYLES])).toEqual([
       {
         address: "http://app.example.com/",
         problem: expect.stringContaining("Switch on Always Use HTTPS") as string,
@@ -91,7 +90,7 @@ describe("findDifferences", () => {
   it("takes silence for a difference and repeats why", async () => {
     const fetch = (): Promise<Response> =>
       Promise.reject(new TypeError("fetch failed", { cause: new Error("ECONNREFUSED") }));
-    const live = { appAddress: "https://app.example.com/", fetch };
+    const live = { target: MADE_UP_TARGET, fetch };
     const problem = "did not answer: fetch failed, ECONNREFUSED";
     expect(await findDifferences(live, [STYLES])).toEqual([
       { address: STYLES.address, problem },
@@ -102,8 +101,8 @@ describe("findDifferences", () => {
 });
 
 /** Answers as the live app does with one page, and with whatever the test puts in its place. */
-const liveWith = (own: (request: Request) => Response | undefined): LiveApp => ({
-  appAddress: "https://app.example.com/",
+const liveWith = (own: (request: Request) => Response | undefined): LiveTarget => ({
+  target: MADE_UP_TARGET,
   fetch: (input, init) => {
     const request = new Request(input, init);
     return Promise.resolve(own(request) ?? answerAsUsual(request.url));
@@ -195,12 +194,12 @@ describe("the questions of the live check", () => {
   it("follow no redirect and wait 10 seconds at most, on which the limit of the job counts", async () => {
     const limit = vi.spyOn(AbortSignal, "timeout");
     const asked: (RequestInit | undefined)[] = [];
-    const { appAddress, fetch } = liveWith(() => undefined);
-    const watched: LiveApp["fetch"] = (input, init) => {
+    const { target, fetch } = liveWith(() => undefined);
+    const watched: LiveTarget["fetch"] = (input, init) => {
       asked.push(init);
       return fetch(input, init);
     };
-    await findDifferences({ appAddress, fetch: watched }, [PAGE]);
+    await findDifferences({ target, fetch: watched }, [PAGE]);
     expect(asked).toHaveLength(4);
     for (const init of asked) {
       expect(init).toMatchObject({
@@ -222,7 +221,7 @@ describe("refuseDifferences", () => {
     expect(() => {
       refuseDifferences([a, b], "Publish again.");
     }).toThrow(
-      "The live app is not as it should be: /a.css answered HTTP 500 with 0 bytes, not 200.\n" +
+      "What is live is not as it should be: /a.css answered HTTP 500 with 0 bytes, not 200.\n" +
         "Other answers that are wrong too: 1.\nPublish again.",
     );
   });
@@ -231,7 +230,7 @@ describe("refuseDifferences", () => {
     expect(() => {
       refuseDifferences([{ ...a, isSetting: true }], "Publish again.");
     }).toThrow(
-      /^The live app is not as it should be: \/a\.css answered HTTP 500 with 0 bytes, not 200\.$/,
+      /^What is live is not as it should be: \/a\.css answered HTTP 500 with 0 bytes, not 200\.$/,
     );
   });
 

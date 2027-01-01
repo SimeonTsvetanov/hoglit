@@ -6,10 +6,8 @@ import { writeHeadersText } from "@app/app/server-headers";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 import { type AskCloudflare, Refusal } from "./ask-cloudflare.ts";
 import type { BuiltFile } from "./built-files.ts";
-import { COMPATIBILITY_DATE, WORKER_NAME } from "./target.ts";
+import { COMPATIBILITY_DATE, type Target, WORKER_NAME } from "./target.ts";
 import { refuseCutHashes, type UploadManifest } from "./upload-manifest.ts";
-
-const SCRIPT = `/scripts/${WORKER_NAME}`;
 
 const UPLOAD_SESSION = z.object({ jwt: z.string(), buckets: z.array(z.array(z.string())) });
 
@@ -17,7 +15,7 @@ const UPLOAD_SESSION = z.object({ jwt: z.string(), buckets: z.array(z.array(z.st
 export type UploadSession = z.infer<typeof UPLOAD_SESSION>;
 
 /**
- * Tells Cloudflare which files the app has, and learns which of them it lacks: `POST …/assets-upload-session`
+ * Tells Cloudflare which files there are, and learns which of them it lacks: `POST …/assets-upload-session`
  * (https://developers.cloudflare.com/workers/static-assets/direct-upload/, "Upload manifest").
  *
  * @returns The hashes of the missing files, in groups to be uploaded together. Without a group everything is there, and
@@ -27,13 +25,14 @@ export type UploadSession = z.infer<typeof UPLOAD_SESSION>;
 export async function openUploadSession(
   ask: AskCloudflare,
   manifest: UploadManifest,
+  worker: string,
 ): Promise<UploadSession> {
   refuseCutHashes(manifest);
   return ask(
     {
       purpose: "open an upload",
       method: "POST",
-      path: `${SCRIPT}/assets-upload-session`,
+      path: `/scripts/${worker}/assets-upload-session`,
       body: { manifest },
     },
     UPLOAD_SESSION,
@@ -75,7 +74,11 @@ export async function uploadGroup(
  *
  * @param completionToken - Good for one version only. Another try needs another upload session.
  */
-export async function publishVersion(ask: AskCloudflare, completionToken: string): Promise<void> {
+export async function publishVersion(
+  ask: AskCloudflare,
+  completionToken: string,
+  { worker, rules }: Pick<Target, "worker" | "rules">,
+): Promise<void> {
   const metadata = {
     compatibility_date: COMPATIBILITY_DATE,
     assets: {
@@ -85,13 +88,16 @@ export async function publishVersion(ask: AskCloudflare, completionToken: string
         // An address we do not have answers 404, with our page for it (app/build/not-found-page.ts):
         // https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/, "Custom 404 pages".
         not_found_handling: "404-page",
-        _headers: writeHeadersText(),
+        _headers: writeHeadersText(rules),
       },
     },
   };
   const body = new FormData();
   body.append("metadata", JSON.stringify(metadata));
-  await ask({ purpose: "publish the version", method: "PUT", path: SCRIPT, body }, z.unknown());
+  await ask(
+    { purpose: "publish the version", method: "PUT", path: `/scripts/${worker}`, body },
+    z.unknown(),
+  );
 }
 
 const VERSION_SHARE = z.object({ version_id: z.string(), percentage: z.number() });
@@ -169,4 +175,17 @@ export async function attachDomain(
   }
   const body = { hostname, service: worker };
   await ask({ purpose: `attach ${hostname}`, method: "PUT", path: "/domains", body }, z.unknown());
+}
+
+/** Closes the second address that a Worker can have, at `workers.dev`: what stands at two addresses is found at the wrong one. */
+export async function closeWorkersDev(ask: AskCloudflare, worker: string): Promise<void> {
+  await ask(
+    {
+      purpose: `close the address of ${worker} at workers.dev`,
+      method: "POST",
+      path: `/scripts/${worker}/subdomain`,
+      body: { enabled: false, previews_enabled: false },
+    },
+    z.unknown(),
+  );
 }

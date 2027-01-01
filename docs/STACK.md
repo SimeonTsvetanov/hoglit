@@ -407,7 +407,7 @@ that they can have the new version for up to four minutes or so, before it is fo
 again. The command looks whether every address answers as it did, also the scripts and styles that only the old version
 has, and the page as a browser asks for it. It ends as failed, with the first file that differed and what it answered. When
 the way back fails too, it says which button to press. When Cloudflare gave no clear answer and still shows the old
-version, the new one may come later: `pnpm publish:check` tells.
+version, the new one may come later: `pnpm publish:app --check` tells.
 
 **A second try is a new upload.** The token that completes an upload is good for one version, so `pnpm publish:app` starts
 from the beginning each time. Files that are there already are not sent again.
@@ -482,6 +482,28 @@ one is wrong, `pnpm publish:app` puts the old version back although no file is a
 Read on 2026-12-23 in the sources of Cloudflare's documentation, "Direct Uploads", "Headers", "HTML handling",
 "Rollbacks" and "Origin Cache Control", and in its API description; in github/docs, "Events that trigger workflows"
 and concurrency.
+
+## Publishing the website
+
+`hoglit.com` is the website of `site/`, made by `scripts/public/`. It goes the way of the app, with the same code in
+`scripts/publish/`: upload, publish, compare every live file, put the old version back when one differs. What is its own
+stands in `scripts/publish/site/`. The same workflow publishes it after the app.
+
+| Command | What it does |
+|---|---|
+| `pnpm publish:site` | builds the website so that search engines may list it, publishes it at `hoglit.com` under the Worker `hoglit-site`, proves it, and sees to it that `www.hoglit.com` leads there |
+| `pnpm publish:site --dry-run` | builds it and prints what would be sent. Asks nobody |
+| `pnpm publish:site --check` | builds it and compares it with what is live. Needs no token |
+
+- **`www`** is a Worker of ten lines, `hoglit-www` (`www.ts`): it answers 301 with the same path at the address without `www`. It
+  is sent only when the live address does not do that yet.
+- **The headers** are in `site-headers.ts`. The pages have no `no-transform`, because Cloudflare compresses nothing that carries
+  it. Two things keep its edge from writing into them: the rule `disable_rum` of the zone, and a comment around the page,
+  `email_off`, without which it may hide each mail address behind a script. The live check would see either of them.
+- **Not** at `workers.dev`: each publication closes that second address, so that search engines find the website once.
+- **A new address needs a right more than the token on GitHub has** ("The two settings" above). `hoglit.com` and `www.hoglit.com` were
+  attached by hand on 2027-01-01, and stay attached.
+- **The mail** of the domain hangs on other records. No command here touches them.
 
 ## The server
 

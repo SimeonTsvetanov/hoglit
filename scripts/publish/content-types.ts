@@ -1,4 +1,4 @@
-// As what each file of the app is sent. A browser that is told `nosniff` runs a script or a style only under its right type.
+// As what each file is sent. A browser that is told `nosniff` runs a script or a style only under its right type.
 import { extname } from "node:path";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 
@@ -7,6 +7,7 @@ import { ExpectedFailure } from "../shared/expected-failure.ts";
  * and XML is when it does not say otherwise.
  */
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
+  ".avif": "image/avif",
   ".bin": "application/octet-stream",
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -19,6 +20,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   ".txt": "text/plain; charset=utf-8",
   ".webmanifest": "application/manifest+json",
   ".woff2": "font/woff2",
+  ".xml": "application/xml",
   ".zip": "application/zip",
 };
 

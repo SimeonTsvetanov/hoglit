@@ -3,7 +3,7 @@
 // holds a hash of its content, so a release gives many of them another name. Until 2026-12-31 the old ones were gone at once,
 // and whoever added a recording in an open app was told to look at the connection.
 import { z } from "zod";
-import { askLive, type LiveApp } from "./ask-live.ts";
+import { askLive, type LiveTarget } from "./ask-live.ts";
 import { type BuiltFile, describeFile } from "./built-files.ts";
 import { isPage, isSameType } from "./content-types.ts";
 import { findNamedFiles } from "./fingerprints.ts";
@@ -33,7 +33,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * @param today - The day of this release, `2026-12-31`.
  */
 export async function takeEarlierFiles(
-  live: LiveApp,
+  live: LiveTarget,
   files: readonly BuiltFile[],
   today: string,
 ): Promise<readonly BuiltFile[]> {
@@ -59,7 +59,7 @@ const isKept = (day: string, today: string): boolean =>
   Date.parse(today) - Date.parse(day) <= KEPT_DAYS * DAY_MS;
 
 /** Reads the list of the release before. Without one, or with one that is no list, only the live version counts. */
-async function readList(live: LiveApp): Promise<EarlierFiles> {
+async function readList(live: LiveTarget): Promise<EarlierFiles> {
   const answer = await askLive(live, { address: LIST, asBrowser: false });
   if (typeof answer === "string" || answer.status !== 200) return {};
   try {
@@ -71,7 +71,7 @@ async function readList(live: LiveApp): Promise<EarlierFiles> {
 }
 
 /** Fetches one file. An error page of the server is none. */
-async function takeFile(live: LiveApp, address: string): Promise<BuiltFile | undefined> {
+async function takeFile(live: LiveTarget, address: string): Promise<BuiltFile | undefined> {
   const answer = await askLive(live, { address, asBrowser: false });
   if (typeof answer === "string" || answer.status !== 200) return undefined;
   const file = describeFile(address, answer.content);

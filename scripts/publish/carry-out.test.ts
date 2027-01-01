@@ -6,6 +6,7 @@ import { carryOut } from "./carry-out.ts";
 import { MADE_UP_SETTINGS, PUBLICATION, SESSION } from "./test/fake-api.ts";
 import { createFakeCloudflare, type FakeCloudflare } from "./test/fake-cloudflare.ts";
 import { NEW, OLD } from "./test/publications.ts";
+import { MADE_UP_TARGET } from "./test/made-up-target.ts";
 
 /** Everything a run of the command left behind. */
 interface Run {
@@ -32,6 +33,7 @@ async function run(
   let environmentOfBuild: NodeJS.ProcessEnv = {};
   let [printed, builds, requests] = ["", 0, 0];
   await carryOut(options, {
+    target: MADE_UP_TARGET,
     environment: inherited,
     build: () => {
       builds += 1;
@@ -67,6 +69,7 @@ describe("publish:app", () => {
     let builds = 0;
     const running = carryOut("", {
       ...cloudflare,
+      target: MADE_UP_TARGET,
       environment: {},
       build: () => {
         builds += 1;
@@ -113,7 +116,7 @@ describe("publish:check", () => {
     const cloudflare = createFakeCloudflare();
     await run("", cloudflare, { files: OLD });
     await expect(run("--check", cloudflare)).rejects.toThrow(
-      /^The live app is not as it should be: .*\nOther answers that are wrong too: \d+\.\nPublish this commit, or check out the one that is live\.$/s,
+      /^What is live is not as it should be: .*\nOther answers that are wrong too: \d+\.\nPublish this commit, or check out the one that is live\.$/s,
     );
     expect(cloudflare.steps.filter((step) => step === SESSION)).toHaveLength(1);
   });

@@ -1,16 +1,15 @@
 // The way back: what readers had before a publication, and how they get it again when the publication fails.
 import { type AskCloudflare, Refusal } from "./ask-cloudflare.ts";
-import type { LiveApp } from "./ask-live.ts";
+import type { LiveTarget } from "./ask-live.ts";
 import type { BuiltFile } from "./built-files.ts";
 import { readLiveVersions, showVersions, type VersionShare } from "./cloudflare.ts";
 import { findChanges, type Fingerprint, takeFingerprints } from "./fingerprints.ts";
 import { type Clock, lookAgain } from "./look-again.ts";
-import { WORKER_NAME } from "./target.ts";
 
 /** Where to put a version back, and how to see that it is there. */
 export interface WayBack {
   readonly ask: AskCloudflare;
-  readonly live: LiveApp;
+  readonly live: LiveTarget;
   readonly clock: Clock;
 }
 
@@ -21,15 +20,16 @@ export interface Before {
   readonly fingerprints: readonly Fingerprint[];
 }
 
-const BY_HAND = `Choose the version from before by hand: Cloudflare's dashboard, Workers & Pages, ${WORKER_NAME}, Deployments, Rollback.`;
+const byHand = (worker: string): string =>
+  `Choose the version from before by hand: Cloudflare's dashboard, Workers & Pages, ${worker}, Deployments, Rollback.`;
 
 /** Remembers what readers have now. */
-export async function rememberLiveApp(
+export async function rememberLiveVersion(
   { ask, live }: Pick<WayBack, "ask" | "live">,
   files: readonly BuiltFile[],
 ): Promise<Before> {
   return {
-    versions: await readLiveVersions(ask),
+    versions: await readLiveVersions(ask, live.target.worker),
     fingerprints: await takeFingerprints(live, files),
   };
 }
@@ -44,10 +44,10 @@ export async function settleUnclear(way: WayBack, before: Before, error: unknown
   if (isClearNo(error)) {
     return "Cloudflare did not publish the new version: readers have what they had before.";
   }
-  if (before.versions !== undefined && (await isLive(way.ask, before.versions))) {
+  if (before.versions !== undefined && (await isLive(way, before.versions))) {
     return (
-      "Cloudflare still shows the version from before, but the request may yet take effect. Run `pnpm publish:check` in a " +
-      "few minutes: it says whether this build is live."
+      "Cloudflare still shows the version from before, but the request may yet take effect. Run " +
+      `\`${way.live.target.command} --check\` in a few minutes: it says whether this build is live.`
     );
   }
   return putBack(way, before);
@@ -62,17 +62,18 @@ export async function putBack(
   { ask, live, clock }: WayBack,
   { versions, fingerprints }: Before,
 ): Promise<string> {
+  const { worker } = live.target;
   if (versions === undefined) {
     return (
       "There was no version before this one, so none can be put back: readers may have the new one, unproved. Repair what is " +
-      "named above, then run `pnpm publish:app` again."
+      "named above, then publish again."
     );
   }
   try {
-    await showVersions(ask, versions).catch(async (error: unknown) => {
+    await showVersions(ask, versions, worker).catch(async (error: unknown) => {
       // An answer can be lost after the deed. Only Cloudflare can tell: the edge may show the old version merely because the
       // new one has not reached it yet. After a clear no it is not asked, because its list can lag behind.
-      if (isClearNo(error) || !(await isLive(ask, versions))) throw error;
+      if (isClearNo(error) || !(await isLive({ ask, live }, versions))) throw error;
     });
     const [changed] = await lookAgain(() => findChanges(live, fingerprints), clock);
     if (changed === undefined) {
@@ -81,10 +82,10 @@ export async function putBack(
         "what is named above, then publish again."
       );
     }
-    return `The version from before was put back, but ${changed.address} ${changed.problem}. ${BY_HAND}`;
+    return `The version from before was put back, but ${changed.address} ${changed.problem}. ${byHand(worker)}`;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return `The version from before may NOT be back, and readers may have a broken app. ${BY_HAND} What went wrong: ${reason}`;
+    return `The version from before may NOT be back, and readers may have a broken one. ${byHand(worker)} What went wrong: ${reason}`;
   }
 }
 
@@ -94,7 +95,10 @@ function isClearNo(error: unknown): boolean {
 }
 
 /** Says whether Cloudflare names these versions as the live ones. When it does not answer, nothing is sure: `false`. */
-async function isLive(ask: AskCloudflare, versions: readonly VersionShare[]): Promise<boolean> {
-  const now = await readLiveVersions(ask).catch(() => undefined);
+async function isLive(
+  { ask, live }: Pick<WayBack, "ask" | "live">,
+  versions: readonly VersionShare[],
+): Promise<boolean> {
+  const now = await readLiveVersions(ask, live.target.worker).catch(() => undefined);
   return JSON.stringify(now) === JSON.stringify(versions);
 }

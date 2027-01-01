@@ -1,8 +1,8 @@
 // The proof that a reader gets what we built. "Published" is only Cloudflare's word for it: a file can answer with an error
 // after a success, and something on the way can write into the page. So every file is fetched and compared.
-import { type HeaderValues, headersOf } from "@app/app/server-headers";
+import { type HeaderRule, type HeaderValues, headersOf } from "@app/app/server-headers";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
-import { askLive, type LiveAnswer, type LiveApp, type Question } from "./ask-live.ts";
+import { askLive, type LiveAnswer, type LiveTarget, type Question } from "./ask-live.ts";
 import type { BuiltFile } from "./built-files.ts";
 import { isPage, isSameType } from "./content-types.ts";
 import { findInsecureProblem, findReportingHeader, insecureAddressOf } from "./zone-settings.ts";
@@ -43,22 +43,22 @@ const NOT_LEFT_BEHIND = "X-Robots-Tag";
  * first: only the first is told, and whoever publishes again without correcting the setting fails again.
  */
 export async function findDifferences(
-  live: LiveApp,
+  live: LiveTarget,
   files: readonly BuiltFile[],
 ): Promise<readonly Difference[]> {
   const inquire = (file: BuiltFile, asBrowser: boolean): Inquiry => ({
     address: file.address,
     asBrowser,
-    findOwnProblem: (answer) => findProblem(file, answer),
+    findOwnProblem: (answer) => findProblem(file, answer, live.target.rules),
   });
   const inquiries: readonly Inquiry[] = [
     ...files.filter(({ contentType }) => isPage(contentType)).map((page) => inquire(page, true)),
     ...files.map((file) => inquire(file, false)),
     { address: NOWHERE, asBrowser: false, findOwnProblem: findNowhereProblem },
     {
-      address: insecureAddressOf(live.appAddress),
+      address: insecureAddressOf(live.target.address),
       asBrowser: false,
-      findOwnProblem: (answer) => findInsecureProblem(answer, live.appAddress),
+      findOwnProblem: (answer) => findInsecureProblem(answer, live.target.address),
       isSetting: true,
     },
   ];
@@ -77,7 +77,7 @@ export async function findDifferences(
  * and a single file that carries one is enough for the browser to report about the whole address. It comes before
  * `findOwnProblem`, because it matters more to a reader than which version is live.
  */
-async function judge(live: LiveApp, inquiry: Inquiry): Promise<Difference | undefined> {
+async function judge(live: LiveTarget, inquiry: Inquiry): Promise<Difference | undefined> {
   const { address, findOwnProblem, isSetting } = inquiry;
   const answer = await askLive(live, inquiry);
   if (typeof answer === "string") return { address, problem: answer };
@@ -93,7 +93,11 @@ function findNowhereProblem({ status }: LiveAnswer): string | undefined {
 }
 
 /** Says what is wrong with an answer, or `undefined` when a reader gets exactly the file we built. */
-export function findProblem(file: BuiltFile, answer: LiveAnswer): string | undefined {
+export function findProblem(
+  file: BuiltFile,
+  answer: LiveAnswer,
+  rules?: readonly HeaderRule[],
+): string | undefined {
   const { status, headers, content } = answer;
   if (status !== 200) {
     return `answered HTTP ${String(status)} with ${String(content.byteLength)} bytes, not 200`;
@@ -106,7 +110,7 @@ export function findProblem(file: BuiltFile, answer: LiveAnswer): string | undef
   }
   const type = headers.get("Content-Type") ?? "nothing";
   if (!isSameType(type, file.contentType)) return `came as ${type}, not as ${file.contentType}`;
-  return findWrongHeader(headersOf(file.address), headers);
+  return findWrongHeader(headersOf(file.address, rules), headers);
 }
 
 /** Says which header is missing, has another value, or stayed although it is no longer expected. */
@@ -133,7 +137,7 @@ export function refuseDifferences(differences: readonly Difference[], nextStep?:
   const [first, ...others] = differences;
   if (first === undefined) return;
   const lines = [
-    `The live app is not as it should be: ${first.address} ${first.problem}.`,
+    `What is live is not as it should be: ${first.address} ${first.problem}.`,
     others.length > 0 ? `Other answers that are wrong too: ${String(others.length)}.` : undefined,
     first.isSetting ? undefined : nextStep,
   ];
@@ -141,6 +145,6 @@ export function refuseDifferences(differences: readonly Difference[], nextStep?:
 }
 
 /** Returns the sentence for a live check that found nothing. */
-export function describeSuccess({ appAddress }: LiveApp, files: readonly BuiltFile[]): string {
-  return `${appAddress} shows this build: ${String(files.length)} files compared`;
+export function describeSuccess({ target }: LiveTarget, files: readonly BuiltFile[]): string {
+  return `${target.address} shows this build: ${String(files.length)} files compared`;
 }

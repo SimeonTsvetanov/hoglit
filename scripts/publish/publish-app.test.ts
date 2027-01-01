@@ -9,15 +9,9 @@ import { findDifferences } from "./live-check.ts";
 import type { Faults } from "./test/fake-account.ts";
 import { DEPLOYMENTS, MADE_UP_SETTINGS, PUBLICATION, SESSION, UPLOAD } from "./test/fake-api.ts";
 import { createFakeCloudflare, withOwnAnswer } from "./test/fake-cloudflare.ts";
-import {
-  MADE_UP_APP_ADDRESS,
-  NEW,
-  OLD,
-  publish,
-  publishOldBuild,
-  readPage,
-} from "./test/publications.ts";
+import { NEW, OLD, publish, publishOldBuild, readPage } from "./test/publications.ts";
 import { makeUploadManifest } from "./upload-manifest.ts";
+import { MADE_UP_TARGET } from "./test/made-up-target.ts";
 
 const cutHash = (file: BuiltFile): BuiltFile => ({ ...file, hash: file.hash.slice(0, 16) });
 
@@ -65,9 +59,11 @@ describe("a publication", () => {
     const cloudflare = createFakeCloudflare();
     const ask = connectToCloudflare(MADE_UP_SETTINGS, cloudflare.fetch);
     await publish(cloudflare, NEW);
-    const { jwt } = await openUploadSession(ask, makeUploadManifest(NEW));
-    await publishVersion(ask, jwt);
-    await expect(publishVersion(ask, jwt)).rejects.toThrow("the completion token is not valid");
+    const { jwt } = await openUploadSession(ask, makeUploadManifest(NEW), MADE_UP_TARGET.worker);
+    await publishVersion(ask, jwt, MADE_UP_TARGET);
+    await expect(publishVersion(ask, jwt, MADE_UP_TARGET)).rejects.toThrow(
+      "the completion token is not valid",
+    );
 
     expect(await publish(cloudflare, NEW)).toContain("shows this build");
     expect(cloudflare.steps.filter((step) => step === SESSION)).toHaveLength(3);
@@ -96,9 +92,9 @@ describe("a publication", () => {
       z.object({ jwt: z.string() }),
     );
     const completionToken = await uploadGroup(ask, jwt, files);
-    await publishVersion(ask, completionToken ?? "");
+    await publishVersion(ask, completionToken ?? "", MADE_UP_TARGET);
 
-    const live = { appAddress: MADE_UP_APP_ADDRESS, fetch: cloudflare.fetch };
+    const live = { target: MADE_UP_TARGET, fetch: cloudflare.fetch };
     expect(await findDifferences(live, files)).toEqual([
       { address: "/assets/index-2.css", problem: "answered HTTP 500 with 0 bytes, not 200" },
     ]);
@@ -123,7 +119,7 @@ describe("the page that a browser gets", () => {
     const cloudflare = await publishOldBuild({ analytics: "always" });
     const report = await publish(cloudflare, NEW);
     expect(report).toMatch(
-      /The live app is not as it should be: \/ answered \d+ bytes that are not/,
+      /What is live is not as it should be: \/ answered \d+ bytes that are not/,
     );
     expect(await readPage(cloudflare)).not.toContain("beacon");
   });
@@ -174,7 +170,7 @@ describe("a publication that fails", () => {
     expect(report).toContain(says);
     expect(report).toContain(outcome);
     for (const { address, content } of OLD) {
-      const answer = await cloudflare.fetch(new URL(address, MADE_UP_APP_ADDRESS));
+      const answer = await cloudflare.fetch(new URL(address, MADE_UP_TARGET.address));
       expect(answer.status, address).toBe(200);
       expect(await answer.text(), address).toBe(Buffer.from(content).toString());
     }

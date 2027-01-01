@@ -7,7 +7,7 @@ Tasks W1-01 to W1-43, W1-45, W1-47 to W1-49, W1-54, W1-55, W1-57 to W1-59; of wa
 `docs/DECISIONS.md`, what each built in the card of its module (`docs/MODULES.md`). To know without looking further:
 - All stored data has one design, `docs/adr/001-what-a-reader-keeps.md`; released steps are locked (`docs/STACK.md`). A file finds its engine by content (`openerOf`). Test books and texts in both languages lie in `samples/`.
 - Chromium, Firefox and WebKit test the screens and the storage on GitHub; a commit is checked once (`docs/COSTS.md`).
-- Green commits on `main` are published at `app.hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
+- Commits on `main` are published at `app.hoglit.com` and, since 2027-01-01, the website at `hoglit.com` by GitHub. A privacy page stands beside the app, `/privacy/`.
 - The review at the end of the wave is repaired, and the home screen, the room and the open Fold redone (2026-12-25). The repository is public
   since that day, so GitHub checks and publishes again without a limit of minutes (`docs/COSTS.md`). `nightly.yml` runs on Fridays.
 - The heart beside the hedgehog is the reading of today against a goal that the reader can move (0.7). 100 rewards for life and a seal for every year (0.8).

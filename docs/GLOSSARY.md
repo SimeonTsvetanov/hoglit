@@ -366,7 +366,7 @@ The words after the dot, for a new event to reuse:
 | facts file | `app.config.ts`: name, address, platforms, formats and public sentences, from which every public surface is generated; the price joins when it is decided; not a store of facts | PLAN §9.1 |
 | public surface | what people outside read about the app: the website, the store texts, the head of `README.md`, and the files for search engines and assistants | PLAN §9.1 |
 | kept file | a generated public file that is in the repository, so that a changed text is seen in review: store texts, the head of `README.md`, the change dates. The website is built, not kept | STACK, The public layer |
-| publication | one version of the app put on its address by `pnpm publish:app`, and proved there. Not a release in a store, not the website, and not the opened book, `Publication` | STACK, "Publishing the app" |
+| publication | one version of the app or of the website put on its address by `pnpm publish:app` or `pnpm publish:site`, and proved there. Not a release in a store, and not the opened book, `Publication` | STACK, "Publishing the app" |
 | live | what a reader gets from the address of the app at this moment | STACK, "Publishing the app" |
 | live check | every file of the build is fetched from the live address and compared, and what two settings at Cloudflare do is looked for: no answer tells a browser to report, and `http` leads to `https`; the last step of a publication, and all of `pnpm publish:check` | `scripts/publish/live-check.ts` |
 | new version | a build of the app that is whole on the device and waits beside the one that runs, until the reader taps "Update" or closes every window | `app-versions.ts`, STACK, "The first screen and the built app" |

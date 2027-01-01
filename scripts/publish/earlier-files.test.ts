@@ -2,10 +2,11 @@
 import { expect, it } from "vitest";
 import { createFakeCloudflare, type FakeCloudflare } from "./test/fake-cloudflare.ts";
 import { makeBuild } from "./test/made-up-build.ts";
-import { MADE_UP_APP_ADDRESS, publish } from "./test/publications.ts";
+import { publish } from "./test/publications.ts";
+import { MADE_UP_TARGET } from "./test/made-up-target.ts";
 
 const ask = ({ fetch }: FakeCloudflare, address: string) =>
-  fetch(new URL(address, MADE_UP_APP_ADDRESS));
+  fetch(new URL(address, MADE_UP_TARGET.address));
 
 const statusOf = async (cloudflare: FakeCloudflare, version: string): Promise<number> =>
   (await ask(cloudflare, `/assets/index-${version}.js`)).status;

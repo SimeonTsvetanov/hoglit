@@ -8,11 +8,13 @@ import { fileURLToPath } from "node:url";
 import { endWith } from "../shared/expected-failure.ts";
 import { buildApp } from "./built-files.ts";
 import { carryOut } from "./carry-out.ts";
+import { describeApp } from "./target.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 try {
   await carryOut(process.argv.slice(2).join(" "), {
+    target: describeApp(),
     environment: process.env,
     build: () => buildApp(ROOT),
     fetch,

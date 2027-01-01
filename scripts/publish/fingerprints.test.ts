@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import type { LiveApp } from "./ask-live.ts";
+import type { LiveTarget } from "./ask-live.ts";
 import { findChanges, takeFingerprints } from "./fingerprints.ts";
 import type { Difference } from "./live-check.ts";
 import { makeBuild } from "./test/made-up-build.ts";
+import { MADE_UP_TARGET } from "./test/made-up-target.ts";
 
 const FILES = makeBuild("2");
 type Answer = (request: Request) => Response;
 
 /** Takes the fingerprints from one answer and compares them with another. */
 async function compare(before: Answer, after: Answer): Promise<readonly Difference[]> {
-  const live = (answer: Answer): LiveApp => ({
-    appAddress: "https://app.example.com/",
+  const live = (answer: Answer): LiveTarget => ({
+    target: MADE_UP_TARGET,
     fetch: (input, init) => Promise.resolve(answer(new Request(input, init))),
   });
   return findChanges(live(after), await takeFingerprints(live(before), FILES));

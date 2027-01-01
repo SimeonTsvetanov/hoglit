@@ -44,7 +44,7 @@ android/ · samples/ · site/ · store/ · docs/ · scripts/ · tests/{e2e,struc
 - No code beyond the approved stage. Approved now: **wave 1**, the tasks of `docs/WAVE-1.md` in dependency order (its
   §4), and T-22, left from stage 0. The tasks of each wave are approved by Moni before that wave is built.
 - Small choices are taken and written down with the reason. Money, privacy, law and a changed decision are asked first.
-- Public, approved by Moni: the app at `app.hoglit.com`. Not yet, ask first: the website, any upload to Google Play.
+- Public, approved by Moni: the app at `app.hoglit.com` and the website at `hoglit.com`. Not yet, ask first: any upload to Google Play.
 - The permanent id is `INTERNAL_ID` in `core.contracts`; the brand is never a storage prefix, package scope or app id.
 
 ## Commands

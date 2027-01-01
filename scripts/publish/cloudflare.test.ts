@@ -4,6 +4,7 @@ import { connectToCloudflare, type Fetch } from "./ask-cloudflare.ts";
 import { describeFile } from "./built-files.ts";
 import { publishVersion, uploadGroup } from "./cloudflare.ts";
 import { MADE_UP_SETTINGS } from "./test/fake-api.ts";
+import { MADE_UP_TARGET } from "./test/made-up-target.ts";
 
 /** Runs a call and returns the form it sent. */
 async function formOf(
@@ -32,7 +33,7 @@ describe("uploadGroup", () => {
 
 describe("publishVersion", () => {
   it("sends only metadata: files without any code, and our headers", async () => {
-    const form = await formOf((ask) => publishVersion(ask, "eyJcompletion"));
+    const form = await formOf((ask) => publishVersion(ask, "eyJcompletion", MADE_UP_TARGET));
     expect([...form.keys()]).toEqual(["metadata"]);
     expect(JSON.parse(form.get("metadata") as string)).toEqual({
       compatibility_date: "2026-12-17",
