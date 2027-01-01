@@ -21,13 +21,22 @@ function createMadeUpPhone() {
     answer?.({ way });
     return Promise.resolve();
   };
-  return { body, press, hold: press, keyboard, isTaken: () => answer !== undefined };
+  const { volume } = body;
+  if (volume === undefined) throw new Error("The phone has no volume keys.");
+  return {
+    body: volume,
+    press,
+    hold: press,
+    whole: body,
+    keyboard,
+    isTaken: () => answer !== undefined,
+  };
 }
 
-describe("the keys of an Android phone", () => {
+describe("the volume keys of an Android phone", () => {
   it.each(KEYS_KIT)("$promise", ({ run }) => run(createMadeUpPhone()));
 
-  it("have the volume keys only while somebody listens", () => {
+  it("belong to the pages only while somebody listens", () => {
     const { body, isTaken } = createMadeUpPhone();
     expect(isTaken()).toBe(false);
     const stops = [body.listen(vi.fn()), body.listen(vi.fn())];
@@ -38,10 +47,11 @@ describe("the keys of an Android phone", () => {
     expect(isTaken()).toBe(false);
   });
 
-  it("have those of a keyboard too", async () => {
-    const { body, keyboard } = createMadeUpPhone();
+  it("stay with the phone while only a keyboard is listened to", async () => {
+    const { whole, keyboard, isTaken } = createMadeUpPhone();
     const heard = vi.fn();
-    const stop = body.listen(heard);
+    const stop = whole.listen(heard);
+    expect(isTaken()).toBe(false);
     await keyboard.press("forward");
     stop();
     await keyboard.press("forward");

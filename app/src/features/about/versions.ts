@@ -11,16 +11,12 @@ const CURRENT: Version = {
   day: "2027-01-01",
   news: {
     en: [
-      "The older documents of Word open too: DOC files from 1997 to 2007, with their headings, lists, tables, notes and pictures.",
-      "CHM opens as well, the help files of Windows in which many books were given on, with their contents and links.",
-      "Scanned books in DJVU open too: each page as it was printed, and you can search in it and listen to it when there is text behind the page.",
-      "A web page that your browser saved in one file (MHTML) opens with its pictures.",
+      "On Android the volume buttons turn pages only in a text that you read yourself. While a book is read aloud, also during a pause, they change the volume.",
+      "And if you never want to turn pages with them, switch that off in Settings, under “Reading”.",
     ],
     bg: [
-      "Отварят се и по-старите документи на Word: DOC файловете от 1997 до 2007 г., със заглавията, списъците, таблиците, бележките и картинките им.",
-      "Отваря се и CHM, помощните файлове на Windows, в които се разпространяваха много книги, със съдържанието и връзките им.",
-      "Отварят се и сканираните книги в DJVU: всяка страница е както е отпечатана, а когато зад нея има текст, можеш да търсиш в нея и да я слушаш.",
-      "Отваря се и уеб страница, която браузърът ти е запазил в един файл (MHTML), с картинките ѝ.",
+      "На Android бутоните за звука прелистват само текст, който четеш с очи. Докато книгата се чете на глас, дори на пауза, те сменят силата на звука.",
+      "А ако изобщо не искаш да прелистваш с тях, изключи го от Настройки, в „Четене“.",
     ],
   },
 };
@@ -28,6 +24,24 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.87",
+    day: "2027-01-01",
+    news: {
+      en: [
+        "The older documents of Word open too: DOC files from 1997 to 2007, with their headings, lists, tables, notes and pictures.",
+        "CHM opens as well, the help files of Windows in which many books were given on, with their contents and links.",
+        "Scanned books in DJVU open too: each page as it was printed, and you can search in it and listen to it when there is text behind the page.",
+        "A web page that your browser saved in one file (MHTML) opens with its pictures.",
+      ],
+      bg: [
+        "Отварят се и по-старите документи на Word: DOC файловете от 1997 до 2007 г., със заглавията, списъците, таблиците, бележките и картинките им.",
+        "Отваря се и CHM, помощните файлове на Windows, в които се разпространяваха много книги, със съдържанието и връзките им.",
+        "Отварят се и сканираните книги в DJVU: всяка страница е както е отпечатана, а когато зад нея има текст, можеш да търсиш в нея и да я слушаш.",
+        "Отваря се и уеб страница, която браузърът ти е запазил в един файл (MHTML), с картинките ѝ.",
+      ],
+    },
+  },
   {
     number: "0.86",
     day: "2026-12-31",
@@ -275,20 +289,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       ],
       bg: [
         "Таралежчето ти на началния екран на Android телефона: прозорче показва как е и колко си чел днес, а бутонът продължава книгата ти.",
-      ],
-    },
-  },
-  {
-    number: "0.67",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "On Android your hedgehog and your places in the books are safe: when the phone runs out of space and empties the app, they come back by themselves.",
-        "On Android the app no longer closes when the page of a book stops: it comes back to the same page.",
-      ],
-      bg: [
-        "На Android таралежчето ти и местата в книгите са на сигурно: ако телефонът остане без място и изпразни приложението, те се връщат сами.",
-        "На Android приложението вече не се затваря, ако екранът с книгата спре: връща те на същата страница.",
       ],
     },
   },

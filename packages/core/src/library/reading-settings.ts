@@ -38,6 +38,8 @@ interface OfEveryBook {
   readonly usesHyphens?: boolean | undefined;
   /** How warm the light over the pages is, in percent of the warmest. Missing: 0, no such light. */
   readonly warmLight?: number | undefined;
+  /** Whether the volume keys of the phone turn the pages. Missing: yes. */
+  readonly turnsWithVolume?: boolean | undefined;
 }
 
 /** What the reader has chosen. A field that is missing was never chosen: the app then takes its own value. */
@@ -68,6 +70,7 @@ export const READING_SETTINGS: RecordKind<ReadingSettings> = defineRecord({
     flow: z.optional(z.literal(["pages", "roll"], refusalOf("flow", '"pages" or "roll"'))),
     usesHyphens: z.optional(z.boolean(refusalOf("usesHyphens", "true or false"))),
     warmLight: z.optional(wholeNumberField("warmLight", { min: 0, max: 100 })),
+    turnsWithVolume: z.optional(z.boolean(refusalOf("turnsWithVolume", "true or false"))),
   } satisfies SchemasOf<ReadingSettings>,
 });
 
@@ -79,6 +82,7 @@ const FOR_EVERY_BOOK = [
   "flow",
   "usesHyphens",
   "warmLight",
+  "turnsWithVolume",
 ] as const;
 
 /** Takes out of a record or a change the fields with these names, and leaves out those that nobody chose. */

@@ -5,6 +5,14 @@ import type { Version } from "./version.ts";
 /** The older versions that readers got, down to the very first. */
 export const OLDER_VERSIONS: readonly Version[] = [
   {
+    number: "0.26",
+    day: "2026-12-26",
+    news: {
+      en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
+      bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
+    },
+  },
+  {
     number: "0.25",
     day: "2026-12-26",
     news: {

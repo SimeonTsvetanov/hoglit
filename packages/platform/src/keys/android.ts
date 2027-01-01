@@ -17,8 +17,8 @@ export interface KeysBridge {
 }
 
 /**
- * Listens to the keyboard, to a page turner and to the volume keys. While a book is being listened to, the volume keys change the
- * volume all the same.
+ * Listens to the keyboard and to a page turner, and apart from them to the volume keys. While a sound plays, those change the volume
+ * all the same.
  *
  * @param bridge - `window.Capacitor`, which is there before the first script of the page.
  * @param keyboard - The body that hears the keys of the page.
@@ -26,9 +26,8 @@ export interface KeysBridge {
 export function createAndroidKeys(bridge: KeysBridge, keyboard: KeysPort): KeysPort {
   // Each call of `listen` gets an object of its own, so one function that listens twice is also ended one at a time.
   const listeners = new Set<{ readonly onTurn: TurnKey }>();
-  return {
+  const volume: Pick<KeysPort, "listen"> = {
     listen: (onTurn) => {
-      const stopKeyboard = keyboard.listen(onTurn);
       const listener = { onTurn };
       listeners.add(listener);
       if (listeners.size === 1) {
@@ -37,7 +36,6 @@ export function createAndroidKeys(bridge: KeysBridge, keyboard: KeysPort): KeysP
         });
       }
       return () => {
-        stopKeyboard();
         if (!listeners.delete(listener) || listeners.size > 0) return;
         bridge.nativePromise("Keys", "stop", {}).catch((cause: unknown) => {
           console.warn("The phone did not take the volume keys back:", cause);
@@ -45,4 +43,5 @@ export function createAndroidKeys(bridge: KeysBridge, keyboard: KeysPort): KeysP
       };
     },
   };
+  return { listen: keyboard.listen, volume };
 }

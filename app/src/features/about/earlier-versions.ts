@@ -1,10 +1,26 @@
-// The versions from 0.26 to 0.46, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.27 to 0.47, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { OLDER_VERSIONS } from "./older-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of settled-versions.ts, down to the very first. */
 export const EARLIER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.47",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "On Android a book that you add from the phone stays where it is: the app reads it there and makes no second copy. A book from a cloud is still fetched and kept inside the app.",
+        "The X while a book is being added stops it at once.",
+        "The menu has no row “Home” any more: its X, Back or a pull down lead there.",
+      ],
+      bg: [
+        "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
+        "Хиксът, докато се добавя книга, я спира веднага.",
+        "В менюто вече няма ред „Начало“: дотам водят хиксът, „Назад“ или дръпване надолу.",
+      ],
+    },
+  },
   {
     number: "0.46",
     day: "2026-12-27",
@@ -277,14 +293,6 @@ export const EARLIER_VERSIONS: readonly Version[] = [
         "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
         "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
       ],
-    },
-  },
-  {
-    number: "0.26",
-    day: "2026-12-26",
-    news: {
-      en: ["Comics in CBR and CB7 open too, so nearly every comic does now."],
-      bg: ["Отварят се и комикси във формат CBR и CB7, а с тях и почти всички комикси."],
     },
   },
   ...OLDER_VERSIONS,

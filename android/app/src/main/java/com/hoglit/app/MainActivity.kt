@@ -2,6 +2,7 @@ package com.hoglit.app
 
 import android.app.SearchManager
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -66,6 +67,7 @@ class MainActivity : BridgeActivity() {
         enableEdgeToEdge() // the pages keep clear of the bars of the phone by themselves
         // Or Android lays a veil under its three buttons, in the colour with which the app began and not in that of the page.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+        volumeControlStream = AudioManager.STREAM_MUSIC // that of the book, and never the ringing, also while the voice has a pause
         fullScreen.begin()
         letBackLeaveTheScreen()
         hearWish(intent)

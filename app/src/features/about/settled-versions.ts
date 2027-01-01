@@ -1,10 +1,24 @@
-// The versions from 0.47 to 0.66, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.48 to 0.67, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.67",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "On Android your hedgehog and your places in the books are safe: when the phone runs out of space and empties the app, they come back by themselves.",
+        "On Android the app no longer closes when the page of a book stops: it comes back to the same page.",
+      ],
+      bg: [
+        "На Android таралежчето ти и местата в книгите са на сигурно: ако телефонът остане без място и изпразни приложението, те се връщат сами.",
+        "На Android приложението вече не се затваря, ако екранът с книгата спре: връща те на същата страница.",
+      ],
+    },
+  },
   {
     number: "0.66",
     day: "2026-12-30",
@@ -266,22 +280,6 @@ export const SETTLED_VERSIONS: readonly Version[] = [
       bg: [
         "Вече маркирани думи приемат новия цвят на мястото на стария и върху тях не ляга втори цвят.",
         "Избери маркирани думи пак и „Махни“ маха маркирането.",
-      ],
-    },
-  },
-  {
-    number: "0.47",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "On Android a book that you add from the phone stays where it is: the app reads it there and makes no second copy. A book from a cloud is still fetched and kept inside the app.",
-        "The X while a book is being added stops it at once.",
-        "The menu has no row “Home” any more: its X, Back or a pull down lead there.",
-      ],
-      bg: [
-        "На Android книга, която добавиш от телефона, остава там, където е: приложението я чете оттам и не прави второ копие. Книга от облак пак се сваля и се пази в приложението.",
-        "Хиксът, докато се добавя книга, я спира веднага.",
-        "В менюто вече няма ред „Начало“: дотам водят хиксът, „Назад“ или дръпване надолу.",
       ],
     },
   },

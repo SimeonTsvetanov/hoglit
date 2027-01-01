@@ -55,7 +55,8 @@ export const USUAL = {
   // As in a book of paper. Who would rather scroll says so (DECISIONS, 2026-12-29).
   flow: "pages",
   warmLight: 0,
-} as const satisfies Partial<PageDress> & Pick<ReadingSettings, "warmLight">;
+  turnsWithVolume: true,
+} as const satisfies Partial<PageDress> & Pick<ReadingSettings, "warmLight" | "turnsWithVolume">;
 
 /** Returns the usual size, in CSS pixels: that of the texts of the app, which grows with the setting of the browser. */
 export function usualSize(): number {

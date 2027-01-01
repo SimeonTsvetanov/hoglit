@@ -71,14 +71,14 @@ function OneReading({ context, bookId, onTryAgain }: OneReadingProps): ReactNode
       setHasBars(where === "middle" && !hasBars && !wasInHand);
     },
   });
-  useTurnKeys(context, (way) => {
+  const hint = useTapHint(context, view.state === "open" && !isRoll);
+  const book = useBook(context, bookId);
+  const page = useOpenBook(bookId);
+  useTurnKeys(context, page, (way) => {
     hint.hide();
     setHasBars(false);
     turn(way);
   });
-  const hint = useTapHint(context, view.state === "open" && !isRoll);
-  const book = useBook(context, bookId);
-  const page = useOpenBook(bookId);
   useFollowers(bookId, page !== undefined);
   const { touched } = page ?? {};
   useLandedCover(view.state, pageColour);

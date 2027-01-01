@@ -20,6 +20,7 @@ import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
 import { createWebKeys } from "@app/platform/keys/web";
 import { keysPort } from "@app/platform/keys";
+import { createMadeUpKeys } from "../../../../packages/platform/src/keys/test/made-up-keys.ts";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
 import { UNSHOWN_BOOK } from "../../../../app/src/features/reader/index.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
@@ -38,6 +39,8 @@ import { BOOK_FILE } from "./book-file.ts";
 import { createMadeUpVoice } from "../../support/made-up-voice.ts";
 
 const voice = createMadeUpVoice();
+/** The volume keys of a phone: no browser has them. */
+const volumeKeys = createMadeUpKeys();
 const storage = createIndexedDbStorage();
 const files = createMemoryFiles();
 const asked = new URLSearchParams(location.search);
@@ -86,7 +89,7 @@ const registry = startRegistry({
         return files.open(fingerprint);
       },
     }),
-    keysPort.bind(createWebKeys()),
+    keysPort.bind({ ...createWebKeys(), volume: volumeKeys.body }),
     windowPort.bind(createWebWindow()),
   ],
   dormant: new Set(MODULES.map(({ id }) => id).filter((id) => off.has(id))),
@@ -175,6 +178,8 @@ const readerPage = {
     const first = valueOf(await Promise.all([files.list()]).then(([list]) => list));
     return records + first.filter(({ bytes }) => bytes < 10_000).length;
   },
+  /** Presses a volume key. Forward is "down". */
+  pressVolume: volumeKeys.press,
   /** The device that reads aloud. */
   voice: voice.controls,
   turnedInNextFrame,

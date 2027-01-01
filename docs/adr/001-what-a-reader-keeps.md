@@ -719,6 +719,7 @@ a choice in another book does not change it, also in a field that is missing in 
 | *`flow`* | text: "pages" or "roll" | some would rather scroll down through the whole book than turn pages (0.62); missing: pages |
 | *`usesHyphens`* | yes or no | some readers read a divided word with more effort, others want straight edges (0.50); missing: no |
 | *`warmLight`* | whole number, 0 to 100 | how much of the warmest light lies over the pages (0.61): a percent and not a mark of our line, so the marks can move; missing: 0, none |
+| *`turnsWithVolume`* | yes or no | some want the volume keys of the phone for the volume alone (0.88); missing: yes |
 
 ```json readingSettings
 {
@@ -734,7 +735,8 @@ a choice in another book does not change it, also in a field that is missing in 
   "columns": 1,
   "flow": "pages",
   "usesHyphens": false,
-  "warmLight": 50
+  "warmLight": 50,
+  "turnsWithVolume": true
 }
 ```
 

@@ -13,12 +13,17 @@ export type TurnKey = (way: TurnWay) => void;
  */
 export interface KeysPort {
   /**
-   * Calls back once for each press; a key that is held turns once. The keys belong to the pages only while somebody listens:
-   * after that the volume keys change the volume again, and Space scrolls.
+   * Calls back once for each press of a key of a keyboard; a key that is held turns once. The keys belong to the pages only while
+   * somebody listens: after that Space scrolls again.
    *
    * @returns The function that ends it.
    */
   readonly listen: (onTurn: TurnKey) => () => void;
+  /**
+   * The same for the two volume keys, which change the volume again as soon as nobody listens. `undefined` where a page cannot have
+   * them, as in a browser. They stand apart, because the reader can want them for the volume alone.
+   */
+  readonly volume?: Pick<KeysPort, "listen"> | undefined;
 }
 
 /** Stands for the keys: a composition root binds a body to it. */

@@ -18,6 +18,7 @@ const CHOSEN = {
   columns: 1,
   usesHyphens: false,
   warmLight: 40,
+  turnsWithVolume: false,
 } as const satisfies ReadingSettings;
 
 describe("settleSettings", () => {
@@ -34,6 +35,7 @@ describe("settleSettings", () => {
       columns: 1,
       usesHyphens: false,
       warmLight: 40,
+      turnsWithVolume: false,
     });
   });
 });
@@ -68,6 +70,7 @@ describe("the stored settings", () => {
       flow: ["", "scroll", 1],
       usesHyphens: ["no", 0],
       warmLight: [-1, 101, 0.5, "40"],
+      turnsWithVolume: ["yes", 1],
     } satisfies Record<keyof ReadingSettings, readonly unknown[]>),
   )("refuse a %s that is %j", (path, value) => {
     assertRefused(READING_SETTINGS, putInto(stored, path, value), path);

@@ -43,7 +43,7 @@ export function readDress(
 /** Whether the pages look the same with both. The warm light lies over them and changes nothing on them. */
 export function dressAlike(one: ReadingSettings, other: ReadingSettings): boolean {
   const ofPages = (settings: ReadingSettings): string =>
-    JSON.stringify({ ...settings, warmLight: undefined });
+    JSON.stringify({ ...settings, warmLight: undefined, turnsWithVolume: undefined });
   return ofPages(one) === ofPages(other);
 }
 
