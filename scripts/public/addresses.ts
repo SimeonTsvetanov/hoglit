@@ -21,8 +21,10 @@ export function subPath(page: SubPage, language: AppLanguage): SitePath {
   return `${homePath(language)}${page}/`;
 }
 
-/** Where the picture of a shared link stands. */
-export const SHARE_PICTURE_PATH: SitePath = "/share.png";
+/** Returns the picture that a chat shows with a link: the ship, the name and the two lines of the home page. */
+export function sharePath(language: AppLanguage): SitePath {
+  return `/share-${language}.png`;
+}
 
 /** Returns the full address of a path on the website. */
 export function siteAddress({ domain }: AppFacts, path: SitePath): WebAddress {

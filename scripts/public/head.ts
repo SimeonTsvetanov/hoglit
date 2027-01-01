@@ -1,7 +1,7 @@
 // The head of a page: what a search engine, a browser and a chat that shows a preview read about it.
 import { APP_LANGUAGES, type AppLanguage } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
-import { DEFAULT_LANGUAGE, SHARE_PICTURE_PATH, siteAddress, type SitePath } from "./addresses.ts";
+import { DEFAULT_LANGUAGE, sharePath, siteAddress, type SitePath } from "./addresses.ts";
 import { LANGUAGES } from "./languages.ts";
 import { html, htmlJson, joinHtml, type Html } from "./html.ts";
 
@@ -27,7 +27,7 @@ export interface PageHead extends Omit<PageSources, "changedOn"> {
   readonly structuredData: Readonly<Record<string, unknown>>;
 }
 
-/** The picture of a shared link. It shows no word, so it serves every language and every name. */
+/** The picture of a shared link. It shows the name and two lines of the home page, so each language has its own. */
 const SHARE_PICTURE = {
   type: "image/png",
   width: "1200",
@@ -113,7 +113,7 @@ function renderPreview(head: PageHead): readonly Html[] {
     "og:url": siteAddress(facts, pathIn(language)),
     // Open Graph joins the two parts with a low line.
     "og:locale": LANGUAGES[language].locale.replace("-", "_"),
-    "og:image": siteAddress(facts, SHARE_PICTURE_PATH),
+    "og:image": siteAddress(facts, sharePath(language)),
     "og:image:type": type,
     "og:image:width": width,
     "og:image:height": height,

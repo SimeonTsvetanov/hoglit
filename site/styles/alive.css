@@ -1,0 +1,215 @@
+/* How things answer and how they open: springs, the change from page to page, and what moves by itself. What moves by itself can be
+   stopped with the small switch in the opening, and never moves for whoever asked the device for less movement. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer base {
+  :root {
+    /* A heading that opens reaches the height of its text. */
+    interpolate-size: allow-keywords;
+  }
+}
+
+@layer components {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .button-arrow {
+    inline-size: 1.25em;
+    margin-inline: var(--space-2) -0.25em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+    transition: transform 420ms var(--site-spring);
+  }
+
+  @media (hover: hover) {
+    .button:hover .button-arrow {
+      transform: translateX(0.3em);
+    }
+  }
+
+  .still {
+    position: absolute;
+    inset: auto max(var(--space-3), var(--safe-right)) max(var(--space-3), var(--safe-bottom)) auto;
+    display: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--site-pill);
+    background: var(--site-veil);
+    color: var(--site-white);
+    cursor: pointer;
+    pointer-events: auto;
+
+    & input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      border-radius: var(--site-pill);
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Two bars; a triangle while everything stands still. */
+    & span {
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      background: currentcolor;
+      clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    & :checked + span {
+      clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid var(--site-white);
+    }
+  }
+}
+
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    .still {
+      display: grid;
+    }
+
+    /* The top of the page arrives once. */
+    .opening-words h1 > span {
+      overflow: clip;
+      padding-block-end: 0.12em;
+      margin-block-end: -0.12em;
+
+      & > span {
+        animation: rise 900ms var(--site-glide) both;
+      }
+
+      & + span > span {
+        animation-delay: 110ms;
+      }
+    }
+
+    .opening-words > :not(h1) {
+      animation: appear 800ms 320ms var(--site-glide) both;
+    }
+
+    .opening-words > .actions {
+      animation-delay: 420ms;
+    }
+
+    .opening-words > .opening-note {
+      animation-delay: 520ms;
+    }
+
+    .ship-size {
+      animation: arrive 1600ms var(--site-glide) both;
+    }
+
+    .ship-afloat,
+    .ending-ship img {
+      animation: float 5s ease-in-out infinite alternate;
+    }
+
+    .waves::before {
+      animation: drift 6s linear infinite;
+    }
+
+    .waves--far::before {
+      animation-duration: 11s;
+      animation-direction: reverse;
+    }
+
+    .opening-hint span {
+      animation: nudge 1.4s ease-in-out infinite alternate;
+    }
+
+    :root:has(#still:checked)
+      :is(.ship-afloat, .ending-ship img, .waves::before, .opening-hint span) {
+      animation-play-state: paused;
+    }
+
+    :root:has(#still:checked) .waves::before {
+      animation-play-state: paused;
+    }
+
+    ::view-transition-old(root) {
+      animation: page-leave 220ms ease-in both;
+    }
+
+    ::view-transition-new(root) {
+      animation: page-come 520ms var(--site-glide) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition {
+      navigation: none;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(110%);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      transform: translateX(45vw);
+    }
+  }
+
+  @keyframes float {
+    from {
+      transform: translateY(-0.4%) rotate(-0.7deg);
+    }
+
+    to {
+      transform: translateY(0.7%) rotate(0.8deg);
+    }
+  }
+
+  @keyframes drift {
+    from {
+      transform: translateX(-7.5rem);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes nudge {
+    to {
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes page-leave {
+    to {
+      opacity: 0;
+      transform: translateX(-2rem);
+    }
+  }
+
+  @keyframes page-come {
+    from {
+      opacity: 0;
+      transform: translateX(3rem);
+    }
+  }
+}

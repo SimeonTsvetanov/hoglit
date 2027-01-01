@@ -1,4 +1,5 @@
-// The website may not have a look of its own: every colour, corner, space and letter size comes from the look of the app.
+// The colours, corners, spaces and letter sizes of the website come from the look of the app or stand in one file,
+// site/styles/values.css, so that nobody has to look for them in the others.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COPIED_FILES, STYLE_SOURCES } from "./site-files.ts";
@@ -6,8 +7,12 @@ import { COPIED_FILES, STYLE_SOURCES } from "./site-files.ts";
 const read = (path: string): string =>
   readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const isOurs = (path: string): boolean => path.startsWith("site/");
-const own = STYLE_SOURCES.filter(isOurs).map(read).join("\n");
-const look = STYLE_SOURCES.filter((path) => !isOurs(path))
+/** The one file of the website that may have values of its own. */
+const VALUES = "site/styles/values.css";
+const own = STYLE_SOURCES.filter((path) => isOurs(path) && path !== VALUES)
+  .map(read)
+  .join("\n");
+const look = STYLE_SOURCES.filter((path) => !isOurs(path) || path === VALUES)
   .map(read)
   .join("\n");
 const names = (style: string, pattern: RegExp): readonly string[] => [
@@ -26,7 +31,8 @@ function declarationsOf(style: string, property: string): readonly (readonly [st
 function findOwnColours(style: string): readonly string[] {
   const property =
     "(?:[\\w-]*color|background[\\w-]*|border[\\w-]*|outline|[\\w-]*shadow|text-decoration|fill|stroke|filter)";
-  const notColours = /\b(?:none|inherit|currentcolor|solid|center|top|repeat-x|inset)\b/g;
+  const notColours =
+    /\b(?:none|inherit|currentcolor|solid|center|top|repeat-x|no-repeat|inset|collapse|underline|linear-gradient)\b/g;
   return declarationsOf(style, property)
     .filter(([, value]) =>
       /[a-z#]/i.test(
@@ -74,8 +80,8 @@ describe("the styles of the website", () => {
     },
   );
 
-  it("use only values that the look of the app has", () => {
-    const known = names(look, /(--[\w-]+)\s*:/g);
+  it("use only values that exist", () => {
+    const known = names(`${look}${own}`, /(--[\w-]+)\s*:/g);
     expect(names(own, /var\((--[\w-]+)/g).filter((name) => !known.includes(name))).toEqual([]);
   });
 

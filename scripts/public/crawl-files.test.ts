@@ -2,6 +2,7 @@
 import { APP_LANGUAGES } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { APP } from "../../app.config.ts";
+import { homePath } from "./addresses.ts";
 import { PAGE_PATHS } from "./surfaces.ts";
 import { buildSite, DATES, readFile } from "./test/built-site.ts";
 import { NOTHING_OPEN, WEB_APP_OPEN } from "./test/made-up-facts.ts";
@@ -19,7 +20,7 @@ it("sitemap.xml has every page with the day its own words changed", () => {
   const entries = [
     ...readFile(site, "sitemap.xml").matchAll(/<loc>([^<]*)<\/loc> <lastmod>([^<]*)</g),
   ];
-  expect(PAGE_PATHS).toEqual(expect.arrayContaining(["/en/", "/bg/"]));
+  expect(PAGE_PATHS).toEqual(expect.arrayContaining(["/", "/bg/", "/compare/", "/bg/compare/"]));
   expect(entries.map(([, address, day]) => [address, day])).toEqual(
     PAGE_PATHS.map((path) => [`https://${APP.domain}${path}`, DATES[path]?.changedOn]),
   );
@@ -29,20 +30,23 @@ describe("llms.txt", () => {
   const texts = fillTexts("en", NOTHING_OPEN);
   const llms = buildSite({ facts: NOTHING_OPEN }).get("llms.txt") ?? "";
 
-  it("begins with the name and the description", () => {
-    expect(llms.startsWith(`# ${APP.name}\n\n> ${texts.description}\n\n`)).toBe(true);
+  it("begins with the name and the sentence that opens the page", () => {
+    expect(llms.startsWith(`# ${APP.name}\n\n> ${texts.opening.lead}\n\n`)).toBe(true);
   });
 
   it("leaves out nothing that the page says about the app", () => {
+    const { cabins, zeros, formats, compare, questions } = texts;
     const lines = [
-      texts.status ?? "",
-      ...Object.values(texts.sections).flatMap(({ heading, paragraphs }) => [
+      ...Object.values(cabins).flatMap(({ heading, text, points }) => [
         `**${heading}**`,
-        ...paragraphs,
+        text,
+        ...points.map((point) => `- ${point}`),
       ]),
-      ...[...texts.plans.free, ...texts.proLines].map((line) => `- ${line}`),
-      texts.plans.note,
-      ...texts.questions.map(({ question, answer }) => `${question} ${answer}`),
+      ...zeros.list.map(({ big, text }) => `- 0 ${big}. ${text}`),
+      formats.lead,
+      formats.protection,
+      `${compare.lead} ${compare.source}`,
+      ...questions.map(({ question, answer }) => `**${question}** ${answer}`),
     ];
     const written = llms.split("\n");
     expect(lines.filter((line) => !written.includes(line))).toEqual([]);
@@ -59,20 +63,15 @@ describe("llms.txt", () => {
     );
   });
 
-  it("has one heading, above links to the page in every language, as the format asks", () => {
-    const [, links, ...others] = llms.split(/^## .*\n\n/m);
+  it("has one heading, above links to pages of the website, as the format asks", () => {
+    const [, links = "", ...others] = llms.split(/^## .*\n\n/m);
     expect(others).toEqual([]);
-    expect(links?.trimEnd().split("\n")).toEqual(
-      APP_LANGUAGES.map(
-        (language) => expect.stringContaining(`](https://${APP.domain}/${language}/)`) as string,
-      ),
+    const paths = [...links.matchAll(/^- \[[^\]]+\]\(https:\/\/([^/]+)(\/[^)]*)\)$/gm)];
+    expect(paths).toHaveLength(links.trimEnd().split("\n").length);
+    expect(paths.every(([, domain]) => domain === APP.domain)).toBe(true);
+    expect(paths.map(([, , path]) => path)).toEqual(
+      expect.arrayContaining(APP_LANGUAGES.map(homePath)),
     );
+    expect(PAGE_PATHS).toEqual(expect.arrayContaining(paths.map(([, , path]) => path)));
   });
-});
-
-it("the page at / leads on to the English one, and offers every language to a browser that stays", () => {
-  const page = readFile(site, "index.html");
-  expect(page).toContain('<meta http-equiv="refresh" content="0; url=/en/" />');
-  expect(page).toContain(`<link rel="canonical" href="https://${APP.domain}/en/" />`);
-  for (const language of APP_LANGUAGES) expect(page).toContain(`href="/${language}/"`);
 });

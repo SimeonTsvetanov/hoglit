@@ -1,7 +1,8 @@
 // The pages below the home page: the comparison, the kinds of files, the help and what is new.
-import { SETTLED_VERSIONS } from "../../app/src/features/about/settled-versions.ts";
-import { VERSIONS } from "../../app/src/features/about/versions.ts";
+import { SETTLED_VERSIONS } from "@app/app/settled-versions";
+import { VERSIONS } from "@app/app/versions";
 import { OTHERS, PET_APPS, type OtherId, type PetAppId } from "../../site/pages/compare/others.ts";
+import { renderAction } from "./action.ts";
 import { siteAddress, subPath, type SitePath, type SubPage } from "./addresses.ts";
 import { renderTable } from "./compare-table.ts";
 import type { PageSources } from "./head.ts";
@@ -47,7 +48,7 @@ function renderSubPage(id: SubPage, page: PageSources): string {
     body: html`<div class="sub">
       ${body}
       <p class="sub-end">
-        <a class="button" href="${appAddress(facts)}">${texts.opening.button}</a>
+        ${renderAction({ address: appAddress(facts), words: texts.opening.button })}
       </p>
     </div>`,
   });

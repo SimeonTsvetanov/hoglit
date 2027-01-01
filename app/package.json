@@ -7,7 +7,16 @@
     "./reading/kit": "./src/shell/reading/test/made-up-book.ts",
     "./free-book": "./src/features/catalogues/free-book.ts",
     "./android-libraries": "./build/android-libraries.ts",
-    "./server-headers": "./build/server-headers.ts"
+    "./server-headers": "./build/server-headers.ts",
+    "./free-books/listening-bg": "./src/features/catalogues/lists/listening-bg.json",
+    "./free-books/listening-en": "./src/features/catalogues/lists/listening-en.json",
+    "./free-books/reading-bg": "./src/features/catalogues/lists/reading-bg.json",
+    "./free-books/reading-en": "./src/features/catalogues/lists/reading-en.json",
+    "./help-words/bg": "./src/features/help/help-words/help-bg.json",
+    "./help-words/en": "./src/features/help/help-words/help-en.json",
+    "./settled-versions": "./src/features/about/settled-versions.ts",
+    "./ship": "./src/features/companion/ship/ship-door.ts",
+    "./versions": "./src/features/about/versions.ts"
   },
   "scripts": {
     "dev": "vite",

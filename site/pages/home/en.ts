@@ -10,6 +10,7 @@ export const HOME_EN: HomeTexts = {
     lines: ["Read.", "Your hedgehog grows."],
     lead: "{name} is a free ebook and audiobook app for phone, tablet and computer, with a hedgehog that grows as you read.",
     button: "Open {name}",
+    enter: "Step inside",
     note: "Free · no ads · no sign-up",
     hint: "Scroll and set sail",
     picture: "A small hedgehog reads a book in a boat on the open sea.",
@@ -143,6 +144,8 @@ export const HOME_EN: HomeTexts = {
   getTheApp: {
     heading: "Come aboard",
     states: { soon: "Coming soon", later: "Later" },
+    scan: "On a computer? Point the camera of your phone here.",
+    picture: "The bookshelf in {name}.",
     platforms: {
       web: {
         name: "Web",

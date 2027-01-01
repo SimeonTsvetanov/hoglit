@@ -8,6 +8,7 @@ browser cannot do it, and one offer. The letter and the licences themselves belo
 ## Its door
 `app/src/features/about/index.ts`.
 - `featureAbout`: the manifest.
+- `VERSIONS` and `SETTLED_VERSIONS`, by `app/package.json`: the news of each version, for the website too.
 
 ## Hears and sends
 Hears `session.ended`: somebody who has read ten minutes in all may be offered to install the app. Sends nothing.

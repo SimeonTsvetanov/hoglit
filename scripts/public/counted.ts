@@ -10,13 +10,13 @@ import {
   STEP_MINUTES,
   VISITORS,
 } from "@app/core/companion";
+import listeningBg from "@app/app/free-books/listening-bg" with { type: "json" };
+import listeningEn from "@app/app/free-books/listening-en" with { type: "json" };
+import readingBg from "@app/app/free-books/reading-bg" with { type: "json" };
+import readingEn from "@app/app/free-books/reading-en" with { type: "json" };
 import type { AppLanguage } from "@app/core/contracts";
 import { REWARDS } from "@app/core/rewards";
 import { NARRATOR_VOICES } from "@app/engines/narrator";
-import listeningBg from "../../app/src/features/catalogues/lists/listening-bg.json" with { type: "json" };
-import listeningEn from "../../app/src/features/catalogues/lists/listening-en.json" with { type: "json" };
-import readingBg from "../../app/src/features/catalogues/lists/reading-bg.json" with { type: "json" };
-import readingEn from "../../app/src/features/catalogues/lists/reading-en.json" with { type: "json" };
 import type { AppFacts } from "../../app.config.ts";
 import { LANGUAGES } from "./languages.ts";
 

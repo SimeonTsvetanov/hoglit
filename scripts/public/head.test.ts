@@ -11,8 +11,8 @@ import { WITH_SIGNS } from "./test/made-up-facts.ts";
 import { fillTexts } from "./texts.ts";
 
 const site = buildSite();
-/** Every page, also one that is added later: `/` and those of the page list. */
-const PAGES = ["index.html", ...PAGE_PATHS.map((path) => `${path.slice(1)}index.html`)];
+/** Every page, also one that is added later. */
+const PAGES = PAGE_PATHS.map((path) => `${path.slice(1)}index.html`);
 /** What differs between the languages in the head. */
 const EXPECTED = {
   en: { locale: "en_GB", fonts: ["latin"] },
@@ -55,19 +55,20 @@ describe.each(PAGES)("the head of %s", (path) => {
 });
 
 describe.each(APP_LANGUAGES)("the head of the page in %s", (language) => {
-  const page = readFile(site, `${language}/index.html`);
-  const address = `https://${APP.domain}/${language}/`;
+  const file = `${homePath(language).slice(1)}index.html`;
+  const page = readFile(site, file);
+  const address = `https://${APP.domain}${homePath(language)}`;
 
   it("names its language, its one address and all its languages", () => {
     expect(page).toContain(`<html lang="${language}"`);
     expect(page).toContain(`<link rel="canonical" href="${address}" />`);
     for (const [name, target] of [
-      ["en", "en"],
-      ["bg", "bg"],
-      ["x-default", "en"],
+      ["en", "/"],
+      ["bg", "/bg/"],
+      ["x-default", "/"],
     ]) {
       expect(page).toContain(
-        `rel="alternate" hreflang="${String(name)}" href="https://${APP.domain}/${String(target)}/"`,
+        `rel="alternate" hreflang="${String(name)}" href="https://${APP.domain}${String(target)}"`,
       );
     }
   });
@@ -75,16 +76,14 @@ describe.each(APP_LANGUAGES)("the head of the page in %s", (language) => {
   it.each([
     ["as they are", APP],
     ["with signs that HTML writes in another way", WITH_SIGNS],
-  ])("describes itself in the words that open the page, %s", (_, facts) => {
-    const built = readFile(buildSite({ facts }), `${language}/index.html`);
+  ])("has the same title and description for a search engine and a chat, %s", (_, facts) => {
+    const built = readFile(buildSite({ facts }), file);
     const { title, description } = fillTexts(language, facts);
-    const [lead = ""] = /<p class="opening-lead">.*?<\/p>/.exec(built) ?? [];
     expect([titleOf(built), metaOf(built, "og:title")]).toEqual([title, title]);
-    expect([
-      metaOf(built, "description"),
-      metaOf(built, "og:description"),
-      textOf(lead).trim(),
-    ]).toEqual([description, description, description]);
+    expect([metaOf(built, "description"), metaOf(built, "og:description")]).toEqual([
+      description,
+      description,
+    ]);
   });
 
   it("gives a chat its own address and language, and a picture that is on the website", () => {

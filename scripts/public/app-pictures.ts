@@ -1,12 +1,30 @@
-// The ship of the app as pictures for the website: one for each of its five sizes, with its cabins open. They are put together from
-// the sheet of the app when the website is built, so there is one drawing of the ship and not two.
+// The drawings of the app as pictures for the website: the ship in each of its five sizes, with its cabins open, and a few things
+// that the hedgehog owns. They are cut out of the sheets of the app when the website is built, so nothing is drawn twice.
 import type { ShipStage } from "@app/core/companion";
 import { CABINS } from "@app/core/companion";
-import { isInHull, SHIP_SHEET, tileOf } from "../../app/src/features/companion/ship/ship-map.ts";
+import { isInHull, SHIP_SHEET, tileOf } from "@app/app/ship";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 
+const PICTURES = "app/src/features/companion";
 /** The sheet with every part of the ship. */
-export const SHIP_SOURCE = "app/src/features/companion/ship/pictures/ship-boat.svg";
+const SHIP_SOURCE = `${PICTURES}/ship/pictures/ship-boat.svg`;
+const GIFTS_SOURCE = `${PICTURES}/room/pictures/room-gifts.svg`;
+const FINDS_SOURCE = `${PICTURES}/finds/finds.svg`;
+const GUESTS_SOURCE = `${PICTURES}/guests/guests.svg`;
+/** What stands beside the numbers of the home page, each with the sheet that it is on. */
+const THINGS = {
+  typewriter: GIFTS_SOURCE,
+  telescope: GIFTS_SOURCE,
+  "ship-wheel": GIFTS_SOURCE,
+  doubloon: FINDS_SOURCE,
+  "mushroom-lamp": GIFTS_SOURCE,
+  scallop: FINDS_SOURCE,
+  violin: GIFTS_SOURCE,
+  "white-rabbit": GUESTS_SOURCE,
+} as const;
+
+/** One of these things: its picture on the website is `thing-<name>.svg`. */
+export type ThingName = keyof typeof THINGS;
 /** The sizes of the ship, from the small boat to the great ship. */
 export const SHIP_STAGES: readonly ShipStage[] = [1, 2, 3, 4, 5];
 /** What swims, flies and stands around it: the name on the website and in the sheet. */
@@ -20,9 +38,17 @@ interface Place {
   readonly height: number;
 }
 
-/** Returns the pictures, by their path on the website. */
-export function renderShipPictures(sheet: string): ReadonlyMap<string, string> {
+/**
+ * Returns the pictures, by their path on the website.
+ *
+ * @param read - Returns the text of a file of the repository.
+ */
+export function renderAppPictures(read: (path: string) => string): ReadonlyMap<string, string> {
+  const sheet = read(SHIP_SOURCE);
   return new Map([
+    ...Object.entries(THINGS).map(
+      ([name, source]) => [`thing-${name}.svg`, drawAlone(read(source), name)] as const,
+    ),
     ...SHIP_STAGES.map((stage) => [`ship-${String(stage)}.svg`, drawShip(sheet, stage)] as const),
     ...Object.entries(AROUND).map(
       ([name, part]) => [`${name}.svg`, drawAlone(sheet, part)] as const,
@@ -63,7 +89,7 @@ function partOf(sheet: string, id: string): { readonly viewBox: string; readonly
   const [, viewBox, body] = match ?? [];
   if (viewBox === undefined || body === undefined) {
     throw new ExpectedFailure(
-      `${SHIP_SOURCE} has no part "${id}" any more: name the new one in scripts/public/ship-pictures.ts.`,
+      `No sheet of ${PICTURES} has the part "${id}" any more: name the new one in scripts/public/app-pictures.ts.`,
     );
   }
   return { viewBox, body };

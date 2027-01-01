@@ -1,0 +1,138 @@
+/* The ways to get the app: a large card for the one that is open today, small ones for those that come. */
+@layer components {
+  .get {
+    background: var(--site-gold);
+  }
+
+  .platforms {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: 100%;
+  }
+
+  .platform {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--site-round);
+    background: var(--site-cream);
+    box-shadow: var(--site-low-shadow);
+
+    & > p {
+      max-inline-size: 26rem;
+    }
+  }
+
+  .platform-icon {
+    inline-size: 2.75rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .platform-state {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--site-pill);
+    background: var(--site-blush);
+    font-weight: 800;
+  }
+
+  .platform--open {
+    position: relative;
+    overflow: clip;
+    background: var(--site-plum);
+    color: var(--site-white);
+
+    & .button {
+      background: var(--site-gold);
+      color: var(--site-ink);
+    }
+
+    & :focus-visible {
+      outline-color: var(--site-white);
+    }
+
+    & .phone {
+      justify-self: center;
+      inline-size: min(70%, 15rem);
+      margin-block: var(--space-5) var(--site-phone-cut);
+    }
+  }
+
+  .platform-scan {
+    display: none;
+  }
+
+  @media (width >= 900px) {
+    .platforms {
+      grid-template-columns: 1.7fr 1fr;
+    }
+
+    .platform--open {
+      grid-row: span 2;
+      align-content: center;
+      min-block-size: 34rem;
+      padding-inline-end: var(--site-phone-room);
+
+      & .phone {
+        position: absolute;
+        inset: 3.5rem 3.5rem auto auto;
+        inline-size: 15rem;
+        margin: 0;
+      }
+    }
+
+    .platform-scan {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-block-start: var(--space-4);
+
+      & img {
+        flex: none;
+        padding: var(--space-2);
+        border-radius: var(--space-4);
+        background: var(--site-white);
+      }
+
+      & p {
+        max-inline-size: 13rem;
+      }
+    }
+  }
+}
+
+@layer motion {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .platform {
+        animation: from-right linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+
+        &:first-child {
+          animation-name: from-left;
+        }
+      }
+
+      .platform .phone {
+        animation: lift linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 75%;
+      }
+    }
+  }
+
+  @keyframes lift {
+    from {
+      transform: translateY(35%) rotate(10deg);
+    }
+
+    to {
+      transform: rotate(-2deg);
+    }
+  }
+}

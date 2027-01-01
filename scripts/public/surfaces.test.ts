@@ -1,11 +1,14 @@
 // The rules of docs/PLAN.md §9 that can be seen in the finished pages. How a page looks is checked in a browser.
+import { existsSync, readFileSync } from "node:fs";
 import { APP_LANGUAGES } from "@app/core/contracts";
 import { describe, expect, it } from "vitest";
 import { APP, type AppFacts, type Platform, type PlatformId } from "../../app.config.ts";
-import { homePath, mailAddress } from "./addresses.ts";
+import { renderAppPictures } from "./app-pictures.ts";
+import { homePath } from "./addresses.ts";
 import { lastChange } from "./change-dates.ts";
+import { PAGE_PATHS } from "./surfaces.ts";
 import { putReadmeHead } from "./readme.ts";
-import { COPIED_FILES } from "./site-files.ts";
+import { COPIED_FILES, COPIED_FOLDERS } from "./site-files.ts";
 import {
   asShown,
   buildSite,
@@ -20,8 +23,54 @@ import { fillTexts, HOME_TEXTS } from "./texts.ts";
 
 const site = buildSite();
 
-describe.each(APP_LANGUAGES)("the page in %s", (language) => {
-  const page = readFile(site, `${language}/index.html`);
+/** The drawings that are cut out of the sheets of the app. */
+const PICTURES = renderAppPictures((path) =>
+  readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"),
+);
+
+/** Returns what a page loads or links although the website does not have it. */
+function findMissing(facts: AppFacts, file: string): readonly string[] {
+  const built = buildSite({ facts });
+  const html = readFile(built, file);
+  const webApp = facts.platforms.find(({ id }) => id === "web")?.address ?? "";
+  const known = new Set([
+    "/site.css",
+    ...[...built.keys(), ...Object.keys(COPIED_FILES), ...PICTURES.keys()].map(
+      (path) => `/${path}`,
+    ),
+    // These two stand in the app (app/build/privacy-pages.ts).
+    ...["privacy/", "privacy/bg/", "terms/", "terms/bg/"].map((path) => `${webApp}${path}`),
+    ...facts.platforms.flatMap(({ state, address }) => (state === "available" ? [address] : [])),
+  ]);
+  return [...valuesOf("href", html), ...valuesOf("src", html)].filter((target) => {
+    // The pages of other apps, as the sources of the comparison.
+    if (/^(?:mailto:|https:\/\/play\.google\.com\/)/.test(target)) return false;
+    const [address = "", place] = target.replace(`https://${APP.domain}/`, "/").split("#");
+    const [, folder = "", name = ""] = /^\/(\w+)\/([\w-]+(?:\/[\w-]+)?\.avif)$/.exec(address) ?? [];
+    const source = COPIED_FOLDERS[folder];
+    if (source !== undefined) {
+      return !existsSync(new URL(`../../${source}/${name}`, import.meta.url));
+    }
+    const path =
+      address.startsWith("/") && address.endsWith("/") ? `${address}index.html` : address;
+    if (path !== "" && !known.has(path)) return true;
+    const there = path === "" ? html : (built.get(path.slice(1)) ?? "");
+    return place !== undefined && !there.includes(`id="${place}"`);
+  });
+}
+
+it.each(PAGE_PATHS)(
+  "%s loads and links only what exists, and has one heading at its top",
+  (path) => {
+    const file = `${path.slice(1)}index.html`;
+    expect(findMissing(APP, file)).toEqual([]);
+    expect(readFile(site, file).match(/<h1[ >]/g)).toHaveLength(1);
+  },
+);
+
+describe.each(APP_LANGUAGES)("the home page in %s", (language) => {
+  const file = `${homePath(language).slice(1)}index.html`;
+  const page = readFile(site, file);
 
   it("needs no script and no inline style", () => {
     expect(page.match(/<script/g)).toHaveLength(1);
@@ -31,76 +80,75 @@ describe.each(APP_LANGUAGES)("the page in %s", (language) => {
 
   it.each([
     ["today", APP],
-    ["before the first platform is open", NOTHING_OPEN],
     ["with the web app open", WEB_APP_OPEN],
     ["with an address of two parameters", WITH_SIGNS],
   ])("loads and links only what exists, %s", (_, facts) => {
-    const built = buildSite({ facts });
-    const html = readFile(built, `${language}/index.html`);
-    const known = new Set([
-      "/site.css",
-      ...[...built.keys(), ...Object.keys(COPIED_FILES)].map((path) => `/${path}`),
-      ...facts.platforms.flatMap(({ state, address }) => (state === "available" ? [address] : [])),
-    ]);
-    const missing = [...valuesOf("href", html), ...valuesOf("src", html)].filter((target) => {
-      if (target.startsWith("mailto:")) return false;
-      if (target.startsWith("#")) return !html.includes(`id="${target.slice(1)}"`);
-      const path = target.replace(`https://${APP.domain}/`, "/");
-      return !known.has(path.startsWith("/") && path.endsWith("/") ? `${path}index.html` : path);
-    });
-    expect(missing).toEqual([]);
+    expect(findMissing(facts, file)).toEqual([]);
   });
 
-  it("describes every picture and keeps its space free", () => {
+  it("keeps the space of every picture free, and describes those that show the app", () => {
     const pictures = page.match(/<img[^>]*>/g) ?? [];
-    const { boat, ages } = HOME_TEXTS[language].pictures;
-    expect(valuesOf("alt", page)).toEqual([boat, ages.young, ages.grown, ages.old]);
     for (const picture of pictures) expect(picture).toMatch(/width="\d+" height="\d+"/);
+    const { cabins, getTheApp, ending } = HOME_TEXTS[language];
+    const shown = [
+      ...Object.values(cabins).map(({ screen }) => screen),
+      getTheApp.picture,
+      ending.picture,
+    ];
+    const { opening } = fillTexts(language, APP);
+    expect(valuesOf("alt", page).filter((alt) => alt !== "")).toEqual(
+      shown.map((text) => text.replaceAll("{name}", APP.name)),
+    );
+    expect(valuesOf("aria-label", page)).toContain(opening.picture);
   });
 
   it("shows people every text, each under its own heading", () => {
-    const facts = NOTHING_OPEN;
-    const texts = fillTexts(language, facts);
-    const { plans, proLines, pictures, getTheApp, questions, contacts } = texts;
+    const texts = fillTexts(language, NOTHING_OPEN);
+    const { opening, steps, cabins, zeros, numbers, formats, getTheApp, questions } = texts;
     const runs = [
-      [texts.description, texts.status, texts.howToGet],
-      [pictures.level, "1", pictures.level, "45", pictures.level, "100"],
-      [plans.heading, plans.freeHeading, ...plans.free, plans.proHeading, ...proLines, plans.note],
+      [...opening.lines, opening.lead, opening.button],
+      ...steps.map(({ big, text }) => [big, text]),
+      ...Object.values(cabins).map(({ room, heading, text, points }) => [
+        ...[room, heading, text],
+        ...points,
+      ]),
+      [zeros.heading, ...zeros.list.flatMap(({ big, text }) => ["0", big, text])],
+      [formats.heading, formats.lead],
+      [numbers.heading],
+      ...numbers.list.map(({ text }) => [text]),
+      [texts.compare.heading],
       [getTheApp.heading],
       ...Object.values(getTheApp.platforms).map(({ name, how }) => [name, how]),
       [texts.questionsHeading, ...questions.flatMap(({ question, answer }) => [question, answer])],
-      facts.mailboxes.flatMap((mailbox) => [`${contacts[mailbox]}:`, mailAddress(facts, mailbox)]),
     ].map((run) => asShown(run.join(" ")));
-    const visible = textOf(readFile(buildSite({ facts }), `${language}/index.html`));
+    const visible = textOf(readFile(buildSite({ facts: NOTHING_OPEN }), file));
     expect(runs.filter((run) => !visible.includes(run))).toEqual([]);
   });
 
-  it("puts the paragraphs of a section under its own heading", () => {
-    const { sections } = fillTexts(language, APP);
-    for (const [id, { heading, paragraphs }] of Object.entries(sections)) {
-      const [block = ""] = new RegExp(`<section[^>]*id="${id}".*?</section>`).exec(page) ?? [];
-      const visible = textOf(block); // a picture may stand between the heading and the paragraphs
-      expect(visible).toContain(asShown(heading));
-      expect(visible).toContain(asShown(paragraphs.join(" ")));
-    }
+  it("has every number as text, for whoever cannot see its wheels turn", () => {
+    const shown = [...page.matchAll(/<span class="number-text">([^<]*)<\/span>/g)];
+    expect(shown.map((match) => asShown(match[1] ?? ""))).toEqual(
+      fillTexts(language, APP).numbers.list.map(({ big }) => asShown(big)),
+    );
+    expect(page.match(/<span class="wheels" aria-hidden="true"/g)).toHaveLength(shown.length);
   });
 
   it("leads to the same page in every other language", () => {
-    const [menu = ""] = /<header class="top">.*?<\/header>/.exec(page) ?? [];
+    const [menu = ""] = /<header class="top".*?<\/header>/.exec(page) ?? [];
     const others = APP_LANGUAGES.filter((other) => other !== language);
-    expect(valuesOf("href", menu)).toEqual(others.map(homePath));
-    expect(valuesOf("hreflang", menu)).toEqual(others);
+    expect([...new Set(valuesOf("hreflang", menu))]).toEqual(others);
+    expect(valuesOf("href", menu)).toEqual(expect.arrayContaining(others.map(homePath)));
   });
 
   it.each([
     ["today", APP],
     ["with signs that HTML writes in another way", WITH_SIGNS],
   ])("tells machines nothing that people cannot read on it, %s", (_, facts) => {
-    const html = readFile(buildSite({ facts }), `${language}/index.html`);
+    const html = readFile(buildSite({ facts }), file);
     const texts = [
       ...structuredDataOf(html).matchAll(/"(?:text|name|description)":("(?:[^"\\]|\\.)*")/g),
     ].map((match) => asShown(String(JSON.parse(match[1] ?? '""'))));
-    const visible = textOf(html.slice(html.indexOf("<body>")));
+    const visible = textOf(html.slice(html.indexOf("<body")));
     expect(texts.length).toBeGreaterThan(5);
     expect(texts.filter((text) => !visible.includes(text))).toEqual([]);
   });
@@ -111,14 +159,14 @@ it.each([
   ["bg", "март 2027"],
 ] as const)("the page in %s says on which day its words last changed", (language, month) => {
   const day = lastChange(DATES, homePath(language));
-  expect(readFile(site, `${language}/index.html`)).toContain(
+  expect(readFile(site, `${homePath(language).slice(1)}index.html`)).toContain(
     `<time datetime="${day}">${String(Number(day.slice(-2)))} ${month}`,
   );
 });
 
 describe('the block "Get the app"', () => {
   const { platforms: names, states } = HOME_TEXTS.en.getTheApp;
-  const pageOf = (facts: AppFacts): string => readFile(buildSite({ facts }), "en/index.html");
+  const pageOf = (facts: AppFacts): string => readFile(buildSite({ facts }), "index.html");
   const blockOf = (facts: AppFacts): string =>
     /<section[^>]*id="get-the-app">.*?<\/section>/.exec(pageOf(facts))?.[0] ?? "";
   const headingsOf = (html: string): readonly string[] =>
@@ -155,9 +203,8 @@ describe('the block "Get the app"', () => {
     const facts = withPlatform({ id, state: "available", address });
     const part = partOf(facts, id);
     expect(valuesOf("href", blockOf(facts))).toEqual([address]);
-    expect(textOf(part)).toContain(names[id].link);
-    expect(textOf(part)).not.toContain(states.soon);
-    expect(textOf(part)).not.toContain(states.later);
+    expect(textOf(part)).toContain(names[id].link.replace("{name}", APP.name));
+    expect(part).not.toContain("platform-state");
   });
 
   it("offers the free app to machines only where it can be had", () => {

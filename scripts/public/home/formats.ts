@@ -1,6 +1,7 @@
-// The files that the app opens, as the spines of two shelves that move against each other (site/styles/formats.css).
+// The files that the app opens, as the spines of two shelves that move against each other (site/styles/bands.css).
 import type { AppFacts } from "../../../app.config.ts";
 import { html, joinHtml, type Html } from "../html.ts";
+import { renderAction } from "../action.ts";
 import type { FilledTexts } from "../texts.ts";
 
 /** Returns the section, with a link to the page that says more. */
@@ -17,7 +18,7 @@ export function renderFormats(
       ${renderShelf(`${formats.groups.comics}, ${formats.groups.audio}`, [...comics, ...audio])}
     </div>
     <p>${formats.protection}</p>
-    <a class="button button--quiet" href="${page}">${formats.more}</a>
+    ${renderAction({ address: page, words: formats.more, kind: "quiet" })}
   </section>`;
 }
 

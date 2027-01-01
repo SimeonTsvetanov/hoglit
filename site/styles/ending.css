@@ -23,7 +23,7 @@
 
   .ending-moon {
     position: absolute;
-    inset: 9% 12% auto auto;
+    inset: 8% 7% auto auto;
     inline-size: clamp(4.5rem, 11vw, 9rem);
     aspect-ratio: 1;
     border-radius: var(--site-pill);
@@ -36,7 +36,7 @@
     display: grid;
     justify-items: start;
     gap: var(--space-5);
-    padding: 26svh var(--site-edge) 0;
+    padding: var(--site-night-high) var(--site-edge) 0;
 
     & h2 {
       max-inline-size: 12em;
@@ -53,10 +53,10 @@
     block-size: 62svh;
     inline-size: auto;
     margin-inline: auto;
-    transform: translateY(-2.5svh);
+    transform: translateY(-var(--site-low-gap));
   }
 
-  .waves--night {
+  .waves--night::before {
     background:
       url("/waves.svg") 0 0 / 7.5rem 1.5rem repeat-x,
       linear-gradient(var(--site-sea), var(--site-night-sea)) 0 1.45rem / 100% 100% no-repeat;
@@ -131,7 +131,7 @@
     }
 
     to {
-      transform: translate(-35vw, 0);
+      transform: translate(-12vw, 0);
     }
   }
 

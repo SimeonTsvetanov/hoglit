@@ -1,5 +1,6 @@
 // The home page, from the boat on the sea to the lamp at night. Each part has a file in home/.
 import type { AppFacts } from "../../app.config.ts";
+import { renderAction } from "./action.ts";
 import { homePath, siteAddress, subPath } from "./addresses.ts";
 import { renderShortTable } from "./compare-table.ts";
 import { renderGetTheApp } from "./get-the-app.ts";
@@ -66,7 +67,7 @@ function renderEnding(facts: AppFacts, { ending, opening }: FilledTexts): Html {
     <div class="ending-words">
       <h2>${ending.heading}</h2>
       <p class="lead">${ending.text}</p>
-      <a class="button button--light" href="${appAddress(facts)}">${opening.button}</a>
+      ${renderAction({ address: appAddress(facts), words: opening.button, kind: "light" })}
     </div>
     <div class="ending-sea">
       <div class="ending-ship">

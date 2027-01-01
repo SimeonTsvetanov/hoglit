@@ -28,10 +28,20 @@
     --ship-high: min(58svh, 118vw);
     --boat: 1.45;
     --sailer: 1.4;
+    /* At the end the ship is so large that its hedgehog is the one in the cabin behind. */
+    --dive: -27svh;
+    --dive-size: 6.2;
     position: relative;
     block-size: 100svh;
     min-block-size: 38rem;
     overflow: clip;
+    /* It lies over the cabins, so only its buttons may be touched. */
+    z-index: 1;
+    pointer-events: none;
+
+    & a {
+      pointer-events: auto;
+    }
   }
 
   .sky,
@@ -92,6 +102,11 @@
     justify-items: center;
   }
 
+  .ship-afloat {
+    block-size: 100%;
+    transform-origin: 50% 87%;
+  }
+
   .ship-size {
     block-size: var(--ship-high);
     aspect-ratio: 660 / 770;
@@ -128,10 +143,16 @@
     inset-block-end: 0;
     inset-inline: -2rem -260vw;
     block-size: calc(var(--sea) + 0.5rem);
-    background:
-      url("/waves.svg") 0 0 / 7.5rem 1.5rem repeat-x,
-      linear-gradient(var(--site-sea), var(--site-deep)) 0 1.45rem / 100% 100% no-repeat;
     opacity: 0.86;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -7.5rem 0 0;
+      background:
+        url("/waves.svg") 0 0 / 7.5rem 1.5rem repeat-x,
+        linear-gradient(var(--site-sea), var(--site-deep)) 0 1.45rem / 100% 100% no-repeat;
+    }
   }
 
   .waves--far {
@@ -145,7 +166,7 @@
     inset-inline-start: 0;
     display: flex;
     align-items: end;
-    gap: 9vw;
+    gap: var(--site-apart);
 
     & img {
       inline-size: clamp(5rem, 11vw, 10rem);
@@ -167,6 +188,11 @@
       display: block;
     }
 
+    /* On a phone the scroll alone leads into the ship. */
+    & .button--quiet {
+      display: none;
+    }
+
     & .lead {
       max-inline-size: 31rem;
     }
@@ -186,6 +212,10 @@
     color: var(--site-white);
     font-weight: 800;
     text-align: center;
+
+    & span {
+      display: inline-block;
+    }
   }
 
   @media (width >= 900px) {
@@ -194,16 +224,22 @@
       --ship-high: min(84svh, 62vw);
       --boat: 2.2;
       --sailer: 1.25;
+      --dive: -3svh;
+      --dive-size: 6;
     }
 
     .opening-words {
       inset-block: 5.5rem calc(var(--sea) + 1rem);
       align-content: center;
       inline-size: min(46vw, 52rem);
-      gap: min(var(--space-5), 2.5svh);
+      gap: min(var(--space-5), var(--site-low-gap));
 
       & h1 {
         font-size: var(--site-h1-beside);
+      }
+
+      & .button--quiet {
+        display: inline-flex;
       }
     }
 
@@ -216,400 +252,37 @@
     }
   }
 
-  @media (width < 900px) and (height < 740px) {
+  /* A low window of a computer: the words above the sea are fewer. */
+  @media (width >= 900px) and (height < 760px) {
     .opening-words .lead {
       font-size: var(--text-body);
     }
 
-    .opening-hint {
+    .opening-note {
       display: none;
     }
   }
-}
 
-@layer motion {
-  @supports (animation-timeline: view()) and (animation-range: contain 0% contain 30%) {
-    @media (prefers-reduced-motion: no-preference) and (height >= 480px) {
-      .voyage {
-        --pinned: 1150svh;
-        block-size: calc(100svh + var(--pinned));
-        view-timeline: --voyage block;
-        /* Else the room that is kept for the bar above would count as scrolled. */
-        view-timeline-inset: 0;
+  @media (width < 900px) and (height < 740px) {
+    .opening-words {
+      inset-block-start: 5rem;
+      gap: var(--space-3);
+
+      & h1 {
+        font-size: var(--site-h1-low);
       }
 
-      .voyage-stage {
-        position: sticky;
-        inset-block-start: 0;
-        block-size: 100svh;
-        overflow: clip;
-      }
-
-      .opening {
-        min-block-size: 0;
-      }
-
-      .voyage-stage
-        :is(
-          .opening,
-          .sky-noon,
-          .clouds,
-          .islands,
-          .ship-course,
-          .ship,
-          .ship img,
-          .waves,
-          .swimmers,
-          .opening-words,
-          .step,
-          .opening-hint
-        ) {
-        animation: var(--move, none) linear both;
-        animation-timeline: --voyage;
-        animation-range: contain var(--from, 0%) contain var(--to, 35%);
-      }
-
-      .sky-noon {
-        --move: come;
-        --from: 3%;
-        --to: 14%;
-      }
-
-      .clouds {
-        --move: clouds-pass;
-      }
-
-      .clouds--far {
-        --move: clouds-pass-far;
-      }
-
-      .islands {
-        --move: islands-pass;
-      }
-
-      .waves {
-        --move: waves-pass;
-      }
-
-      .waves--far {
-        --move: waves-pass-far;
-      }
-
-      .swimmers {
-        --move: swim;
-        --from: 4%;
-        --to: 31%;
-      }
-
-      .ship-course {
-        --move: sail;
-        --to: 30%;
-      }
-
-      .ship {
-        --move: grow;
-      }
-
-      .opening-words {
-        --move: words-leave;
-        --from: 0.5%;
-        --to: 6%;
-      }
-
-      .opening-hint {
-        --move: go;
-        --to: 2%;
-      }
-
-      .opening {
-        --move: go;
-        --from: 33.5%;
-        --to: 35%;
-      }
-
-      .ship-stage {
-        --move: pass;
-        --long: 7.5%;
-        --to: calc(var(--from) + var(--long));
-
-        &:nth-child(1) {
-          --move: go;
-          --from: 8.5%;
-          --long: 1%;
-        }
-
-        &:nth-child(2) {
-          --from: 7.5%;
-        }
-
-        &:nth-child(3) {
-          --from: 13.5%;
-        }
-
-        &:nth-child(4) {
-          --from: 19.5%;
-          --long: 6.5%;
-        }
-
-        &:nth-child(5) {
-          --move: come;
-          --from: 24.5%;
-          --long: 1%;
-        }
-      }
-
-      .ship-hedgehog {
-        --move: pass;
-
-        &:nth-child(6) {
-          --move: go;
-          --from: 14.5%;
-          --to: 15.5%;
-        }
-
-        &:nth-child(7) {
-          --from: 13.5%;
-          --to: 26%;
-        }
-
-        &:nth-child(8) {
-          --move: come;
-          --from: 24.5%;
-          --to: 25.5%;
-        }
-      }
-
-      .steps {
-        display: block;
-      }
-
-      .step {
-        --move: step-pass;
-        position: absolute;
-        inset: 7.5rem var(--site-edge) auto;
-        display: grid;
-        gap: var(--space-2);
-        font-size: var(--site-lead);
-
-        & strong {
-          font-size: var(--site-huge);
-          font-weight: 900;
-          letter-spacing: -0.03em;
-          line-height: 0.95;
-        }
-
-        &:nth-child(1) {
-          --from: 5%;
-          --to: 14.5%;
-        }
-
-        &:nth-child(2) {
-          --from: 14%;
-          --to: 22.5%;
-        }
-
-        &:nth-child(3) {
-          --from: 22%;
-          --to: 30.5%;
-        }
-      }
-
-      .opening-hint span {
-        display: inline-block;
-        animation: nudge 1.6s ease-in-out infinite alternate;
-      }
-
-      @media (width >= 900px) {
-        .ship-course {
-          --move: sail-wide;
-        }
-
-        .step {
-          inset: 24svh var(--site-edge) auto 57vw;
-
-          &:nth-child(2) {
-            inset-inline: var(--site-edge) 50vw;
-          }
-        }
+      & .lead {
+        font-size: var(--text-body);
       }
     }
-  }
 
-  @keyframes come {
-    from {
-      opacity: 0;
+    .opening-note {
+      display: none;
     }
 
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes go {
-    from {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes pass {
-    0%,
-    100% {
-      opacity: 0;
-    }
-
-    14%,
-    86% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes clouds-pass {
-    to {
-      transform: translateX(-90vw);
-    }
-  }
-
-  @keyframes clouds-pass-far {
-    to {
-      transform: translateX(-35vw);
-    }
-  }
-
-  @keyframes islands-pass {
-    to {
-      transform: translateX(-130vw);
-    }
-  }
-
-  @keyframes waves-pass {
-    to {
-      transform: translateX(-220vw);
-    }
-  }
-
-  @keyframes waves-pass-far {
-    to {
-      transform: translateX(-70vw);
-    }
-  }
-
-  @keyframes swim {
-    from {
-      transform: translateX(-40vw);
-    }
-
-    to {
-      transform: translateX(110vw);
-    }
-  }
-
-  @keyframes sail {
-    0%,
-    20% {
-      transform: none;
-    }
-
-    45% {
-      transform: translateX(-9vw);
-    }
-
-    72% {
-      transform: translateX(9vw);
-    }
-
-    100% {
-      transform: none;
-    }
-  }
-
-  @keyframes sail-wide {
-    0%,
-    8% {
-      transform: translateX(23vw);
-    }
-
-    30%,
-    42% {
-      transform: translateX(-25vw);
-    }
-
-    56%,
-    68% {
-      transform: translateX(21vw);
-    }
-
-    82%,
-    88% {
-      transform: translateX(-18vw);
-    }
-
-    100% {
-      transform: none;
-    }
-  }
-
-  /* So that each ship lies in the water to its own line, it is moved a little as well. */
-  @keyframes grow {
-    0%,
-    16% {
-      transform: translateY(-3.5%) scale(var(--boat));
-    }
-
-    30% {
-      transform: translateY(-1.4%) scale(var(--sailer));
-    }
-
-    46% {
-      transform: translateY(-5.4%) scale(1.18);
-    }
-
-    62% {
-      transform: translateY(-2.3%) scale(1.08);
-    }
-
-    74%,
-    86% {
-      animation-timing-function: ease-in;
-      transform: none;
-    }
-
-    100% {
-      transform: scale(9);
-    }
-  }
-
-  @keyframes words-leave {
-    to {
-      opacity: 0;
-      transform: translate(-60vw, var(--words-high, 0));
-    }
-  }
-
-  @keyframes step-pass {
-    from {
-      transform: translateX(110vw);
-    }
-
-    30% {
-      transform: none;
-    }
-
-    70% {
-      transform: translateX(-2vw);
-    }
-
-    to {
-      transform: translateX(-120vw);
-    }
-  }
-
-  @keyframes nudge {
-    to {
-      transform: translateY(0.5rem);
+    .opening-hint {
+      display: none;
     }
   }
 }

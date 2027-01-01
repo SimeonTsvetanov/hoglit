@@ -15,6 +15,9 @@ export interface CompareTexts {
   readonly homeLead: string;
   readonly more: string;
   readonly feature: string;
+  /** How a cell begins that says yes, and the whole cell where nothing is known. */
+  readonly yes: string;
+  readonly silent: string;
   readonly rows: Readonly<Record<RowId, string>>;
   /** The cells of the app itself. */
   readonly ours: Readonly<Record<RowId, string>>;

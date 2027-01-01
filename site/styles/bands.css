@@ -83,6 +83,13 @@
       font-size: var(--site-h3);
       font-weight: 900;
       letter-spacing: -0.02em;
+      transition: transform 500ms var(--site-spring);
+
+      @media (hover: hover) {
+        &:hover {
+          transform: translateY(-0.75rem) rotate(-3deg);
+        }
+      }
     }
 
     & li:nth-child(6n + 2) {
@@ -105,37 +112,6 @@
 
     & li:nth-child(6n + 6) {
       background: var(--look-cover-spine), var(--site-ember);
-    }
-  }
-
-  .numbers {
-    background: var(--look-ground);
-
-    & ul {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-5) var(--space-4);
-      inline-size: 100%;
-    }
-
-    @media (width >= 900px) {
-      & ul {
-        grid-template-columns: repeat(4, 1fr);
-        row-gap: var(--space-6);
-      }
-    }
-  }
-
-  .number {
-    display: grid;
-    font-weight: 700;
-    line-height: 1.25;
-
-    & strong {
-      font-size: var(--site-h1);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      line-height: 1;
     }
   }
 
@@ -174,55 +150,21 @@
       font-weight: 800;
     }
 
+    & .table-yes::before {
+      content: "✓ ";
+      font-weight: 900;
+    }
+
+    & .table-silent {
+      color: var(--look-soft);
+    }
+
     & .table-ours {
       min-inline-size: 9rem;
       background: var(--site-gold);
       color: var(--site-ink);
       font-weight: 800;
     }
-  }
-
-  .get {
-    background: var(--site-gold);
-
-    & .platforms {
-      display: grid;
-      gap: var(--space-4);
-      inline-size: 100%;
-
-      @media (width >= 900px) {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-  }
-
-  .platform {
-    display: grid;
-    align-content: start;
-    gap: var(--space-4);
-    padding: var(--space-6) var(--space-5);
-    border-radius: var(--site-round);
-    background: var(--site-cream);
-    box-shadow: var(--site-low-shadow);
-
-    & > div {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: var(--space-3);
-      block-size: 100%;
-    }
-  }
-
-  .platform-icon {
-    inline-size: 3rem;
-    fill: none;
-    stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-width: 2;
-  }
-
-  .platform-state {
-    font-weight: 800;
   }
 
   .questions-list {
@@ -256,12 +198,28 @@
         font-size: var(--text-title);
         font-weight: 400;
         line-height: 0.6;
-        transition: transform 180ms;
+        transition: transform 500ms var(--site-spring);
       }
     }
 
     &[open] summary::after {
       transform: rotate(45deg);
+    }
+
+    /* It opens like a drawer, and the one that was open closes at the same time. */
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 420ms var(--site-glide),
+        opacity 300ms,
+        content-visibility 420ms allow-discrete;
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+      opacity: 1;
     }
 
     & h3 {
@@ -315,26 +273,6 @@
 
         & + .formats-shelf {
           animation-name: shelf-right;
-        }
-      }
-
-      .number {
-        animation: from-right linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 28%;
-
-        &:nth-child(odd) {
-          animation-name: from-left;
-        }
-      }
-
-      .platform {
-        animation: from-right linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 35%;
-
-        &:first-child {
-          animation-name: from-left;
         }
       }
     }

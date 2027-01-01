@@ -1,7 +1,7 @@
 // The questions and answers of the help in the app, for the website: the same words, so an answer is written once.
+import helpBg from "@app/app/help-words/bg" with { type: "json" };
+import helpEn from "@app/app/help-words/en" with { type: "json" };
 import type { AppLanguage } from "@app/core/contracts";
-import helpBg from "../../app/src/features/help/help-words/help-bg.json" with { type: "json" };
-import helpEn from "../../app/src/features/help/help-words/help-en.json" with { type: "json" };
 
 /** A question of the help. */
 export interface HelpEntry {

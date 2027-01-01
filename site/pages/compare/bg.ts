@@ -16,6 +16,8 @@ export const COMPARE_BG: CompareTexts = {
   homeLead: "Четири големи приложения и {name}, ред по ред.",
   more: "Виж цялото сравнение",
   feature: "Какво",
+  yes: "Да",
+  silent: SILENT,
   rows: {
     ownBooks: "Твоите книги",
     ownAudio: "Твоите аудиофайлове",

@@ -1,7 +1,8 @@
 // The same facts for machines, in the words of schema.org. Only what the page also says to people stands here.
+import type { AppLanguage } from "@app/core/contracts";
 import type { AppFacts, WebAddress } from "../../app.config.ts";
 import type { Question } from "../../site/pages/home/texts.ts";
-import { homePath, SHARE_PICTURE_PATH, siteAddress } from "./addresses.ts";
+import { homePath, sharePath, siteAddress } from "./addresses.ts";
 import { isAvailable, type FilledTexts } from "./texts.ts";
 
 type Thing = Readonly<Record<string, unknown>>;
@@ -24,14 +25,14 @@ export interface PageDescription extends AppDescription {
 /** Returns the website, who makes it, the app and its questions as JSON-LD. */
 export function describeApp({ facts, texts, page }: AppDescription): Thing {
   return inGraph([
-    describeSite(facts),
+    describeSite(facts, texts.language),
     {
       "@type": "WebApplication",
       "@id": `${siteAddress(facts, "/")}#app`,
       name: facts.name,
       url: page,
       description: texts.opening.lead,
-      image: siteAddress(facts, SHARE_PICTURE_PATH),
+      image: siteAddress(facts, sharePath(texts.language)),
       screenshot: siteAddress(facts, `/screens/${texts.language}/shelf.avif`),
       // Google's list of categories has none for books; the store calls the same shelf "Books & Reference".
       applicationCategory: "ReferenceApplication",
@@ -55,7 +56,7 @@ export function describePage({
 }: PageDescription): Thing {
   const home = siteAddress(facts, homePath(texts.language));
   return inGraph([
-    describeSite(facts),
+    describeSite(facts, texts.language),
     {
       "@type": "WebPage",
       url: page,
@@ -92,7 +93,7 @@ const inGraph = (things: readonly (Thing | readonly Thing[])[]): Thing => ({
   "@graph": things.flat(),
 });
 
-function describeSite(facts: AppFacts): readonly Thing[] {
+function describeSite(facts: AppFacts, language: AppLanguage): readonly Thing[] {
   const site = siteAddress(facts, "/");
   return [
     {
@@ -103,7 +104,7 @@ function describeSite(facts: AppFacts): readonly Thing[] {
       inLanguage: ["en", "bg"],
       publisher: { "@id": `${site}#maker` },
     },
-    { "@type": "Person", "@id": `${site}#maker`, name: facts.owner.name.en },
+    { "@type": "Person", "@id": `${site}#maker`, name: facts.owner.name[language] },
   ];
 }
 

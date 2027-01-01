@@ -28,7 +28,12 @@ export function renderCabins({ language, cabins, cabinsHeading }: FilledTexts): 
     <nav class="cabins-way" aria-labelledby="aboard-title">
       <ul>
         ${joinHtml(
-          CABIN_IDS.map((id) => html`<li><a href="#cabin-${id}">${cabins[id].room}</a></li>`),
+          CABIN_IDS.map(
+            (id) =>
+              html`<li>
+                <a href="#cabin-${id}"><span>${cabins[id].room}</span></a>
+              </li>`,
+          ),
         )}
       </ul>
       <div class="cabins-line" aria-hidden="true">

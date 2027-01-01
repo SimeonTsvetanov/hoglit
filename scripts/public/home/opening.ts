@@ -1,7 +1,8 @@
 // The opening of the home page: a small boat on the sea that becomes a great ship while the visitor scrolls. All of it moves with
 // the scroll in site/styles/voyage.css; where a browser cannot do that, it is a picture with the same words.
-import { SHIP_STAGES } from "../ship-pictures.ts";
+import { SHIP_STAGES } from "../app-pictures.ts";
 import { html, joinHtml, type Html } from "../html.ts";
+import { renderAction } from "../action.ts";
 import type { FilledTexts } from "../texts.ts";
 
 /** The ages the hedgehog has on the ship, each in a picture of its own. */
@@ -18,7 +19,7 @@ const decoration = (name: string, width: number, height: number): Html =>
   />`;
 
 /** Returns the heading, the button, the ship on its sea and the words that pass by. */
-export function renderOpening({ opening, steps }: FilledTexts, appAddress: string): Html {
+export function renderOpening({ opening, steps, frame }: FilledTexts, appAddress: string): Html {
   const [first, second] = opening.lines;
   return html`<section class="opening" aria-labelledby="title">
     <div class="sky" aria-hidden="true"><div class="sky-noon"></div></div>
@@ -40,7 +41,9 @@ export function renderOpening({ opening, steps }: FilledTexts, appAddress: strin
     </ul>
     <div class="ship-course">
       <div class="ship-size">
-        <div class="ship" role="img" aria-label="${opening.picture}">${renderShip()}</div>
+        <div class="ship-afloat">
+          <div class="ship" role="img" aria-label="${opening.picture}">${renderShip()}</div>
+        </div>
       </div>
     </div>
     <div class="near" aria-hidden="true">
@@ -49,11 +52,20 @@ export function renderOpening({ opening, steps }: FilledTexts, appAddress: strin
       <div class="waves"></div>
     </div>
     <div class="opening-words">
-      <h1 id="title"><span>${first}</span> <span>${second}</span></h1>
+      <h1 id="title">
+        <span><span>${first}</span></span> <span><span>${second}</span></span>
+      </h1>
       <p class="lead">${opening.lead}</p>
-      <a class="button" href="${appAddress}">${opening.button}</a>
+      <div class="actions">
+        ${renderAction({ address: appAddress, words: opening.button })}
+        <a class="button button--quiet" href="#cabin-home">${opening.enter}</a>
+      </div>
       <p class="opening-note">${opening.note}</p>
     </div>
+    <label class="still">
+      <input type="checkbox" id="still" aria-label="${frame.still}" />
+      <span aria-hidden="true"></span>
+    </label>
     <p class="opening-hint" aria-hidden="true"><span>${opening.hint}</span></p>
   </section>`;
 }

@@ -16,6 +16,8 @@ export const COMPARE_EN: CompareTexts = {
   homeLead: "Four large apps and {name}, row by row.",
   more: "See the whole comparison",
   feature: "What",
+  yes: "Yes",
+  silent: SILENT,
   rows: {
     ownBooks: "Your own ebooks",
     ownAudio: "Your own audio files",

@@ -58,6 +58,10 @@ export interface PlatformTexts {
 export interface GetTheAppTexts {
   readonly heading: string;
   readonly states: Readonly<Record<Exclude<Platform["state"], "available">, string>>;
+  /** Stands beside the code that a phone can scan. */
+  readonly scan: string;
+  /** What the picture of the app shows. */
+  readonly picture: string;
   readonly platforms: Readonly<Record<PlatformId, PlatformTexts>>;
 }
 
@@ -81,6 +85,8 @@ export interface HomeTexts {
     readonly lead: string;
     readonly button: string;
     readonly note: string;
+    /** Leads down into the ship. */
+    readonly enter: string;
     /** Asks the visitor to scroll. */
     readonly hint: string;
     /** What the picture shows, for a person who cannot see it. */
@@ -110,6 +116,8 @@ export interface FrameTexts {
   readonly skip: string;
   readonly menu: string;
   readonly close: string;
+  /** Stops what moves by itself. */
+  readonly still: string;
   readonly help: string;
   readonly open: string;
   /** The parts of the home page that the menu leads to. */

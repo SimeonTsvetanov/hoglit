@@ -7,7 +7,7 @@ on the water of the shelf, whose title is its name, and on top of the menu, with
 name (`ui/first-hello.tsx`). All of it is worked out from what was recorded.
 
 ## Its door
-`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. The screens `companion.home`, `companion.room`, `main.tour` (the finished ship to look at: `tour/`, with a storage that forgets), `companion.finds`,
+`app/src/features/companion/index.ts`: `featureCompanion`, the manifest. For the website `ship/ship-door.ts`: `SHIP_SHEET`, `tileOf` and `isInHull`, by which it draws the ship. The screens `companion.home`, `companion.room`, `main.tour` (the finished ship to look at: `tour/`, with a storage that forgets), `companion.finds`,
 `sheet.finds`, `sheet.guests`, `sheet.wardrobe`, `sheet.by-hand` (`by-hand/`: time with a book of paper), `sheet.card` and `sheet.year` (`card/`: the pictures for sharing, `draw-card.ts` and `draw-year.ts` put them together), `main.growth` and `alert.bringing`; for others `shelf.companion`, `shelf.bringing`, `menu.companion`, `stats.companion`, `first-run.name`, `first-run.picture`, `app.work`, `app.monocle` and `app.widget` (`widget/`: the widget of an Android phone, for today and the days ahead).
 
 ## Hears and sends

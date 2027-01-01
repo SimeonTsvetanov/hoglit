@@ -1,5 +1,7 @@
 // The block "Get the app": a line in app.config.ts for each platform, with its state.
 import type { AppFacts, Platform, PlatformId } from "../../app.config.ts";
+import { renderAction } from "./action.ts";
+import { renderPhone } from "./home/phone.ts";
 import { html, joinHtml, type Html } from "./html.ts";
 import { isAvailable, type FilledTexts } from "./texts.ts";
 
@@ -33,27 +35,39 @@ export function listPlatforms(
 }
 
 /** Returns the block, in the order of the facts file. */
-export function renderGetTheApp({ platforms }: AppFacts, { getTheApp }: FilledTexts): Html {
+export function renderGetTheApp({ platforms }: AppFacts, texts: FilledTexts): Html {
   return html`<section class="band get" id="get-the-app">
-    <h2>${getTheApp.heading}</h2>
+    <h2>${texts.getTheApp.heading}</h2>
     <ul class="platforms">
-      ${joinHtml(platforms.map((platform) => renderPlatform(platform, getTheApp)))}
+      ${joinHtml(platforms.map((platform) => renderPlatform(platform, texts)))}
     </ul>
   </section>`;
 }
 
 /** A platform that is not available has words where the link would be: a visitor never presses something dead. */
-function renderPlatform(platform: Platform, { platforms, states }: FilledTexts["getTheApp"]): Html {
-  const { name, how, link } = platforms[platform.id];
-  const state = isAvailable(platform)
-    ? html`<a class="button" href="${platform.address}">${link}</a>`
-    : html`<p class="platform-state">${states[platform.state]}</p>`;
-  return html`<li class="platform">
-    ${ICONS[platform.id]}
-    <div>
+function renderPlatform(platform: Platform, { getTheApp, language }: FilledTexts): Html {
+  const { name, how, link } = getTheApp.platforms[platform.id];
+  if (!isAvailable(platform)) {
+    return html`<li class="platform">
+      ${ICONS[platform.id]}
       <h3>${name}</h3>
       <p>${how}</p>
-      ${state}
-    </div>
+      <p class="platform-state">${getTheApp.states[platform.state]}</p>
+    </li>`;
+  }
+  return html`<li class="platform platform--open">
+    ${ICONS[platform.id]}
+    <h3>${name}</h3>
+    <p>${how}</p>
+    ${renderAction({ address: platform.address, words: link })}
+    ${platform.id === "web" ? renderScan(getTheApp.scan) : html``}
+    ${renderPhone({ language, screen: "shelf", alt: getTheApp.picture })}
   </li>`;
 }
+
+/** The address of the web app as a code for the camera (site/pictures/scan.svg). Only a window wider than a phone shows it. */
+const renderScan = (words: string): Html =>
+  html`<div class="platform-scan">
+    <img src="/scan.svg" width="96" height="96" alt="" loading="lazy" />
+    <p>${words}</p>
+  </div>`;

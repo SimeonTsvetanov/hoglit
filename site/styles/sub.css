@@ -7,7 +7,7 @@
     justify-items: start;
     max-inline-size: 72rem;
     margin-inline: auto;
-    padding: 8rem var(--site-edge) var(--site-band);
+    padding: var(--site-under-bar) var(--site-edge) var(--site-band);
 
     & h1 {
       font-size: var(--site-h2);

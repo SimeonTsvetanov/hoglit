@@ -4,14 +4,9 @@ import { APP, type AppFacts } from "../../app.config.ts";
 import { renderStoreTexts } from "./store-texts.ts";
 import { fillTexts, type FilledTexts } from "./texts.ts";
 
-/** The words that SPEC AC-79 asks for. */
-const DRM_PROMISE = {
-  en: "DRM-free files only",
-  bg: "Само файлове без защита срещу копиране (DRM)",
-};
 const TEXTS = fillTexts("en", APP);
-/** How many characters the full text has besides its description. */
-const REST = lengthOf("full-description.txt", TEXTS) - TEXTS.description.length;
+/** How many characters the full text has besides its first sentence. */
+const REST = lengthOf("full-description.txt", TEXTS) - TEXTS.opening.lead.length;
 
 function render(texts: FilledTexts): ReadonlyMap<string, string> {
   return new Map(renderStoreTexts(APP, texts));
@@ -25,13 +20,18 @@ describe("the store texts", () => {
   it.each(APP_LANGUAGES)(
     "fit the store in %s, and say that only files without DRM open",
     (language) => {
-      const files = render(fillTexts(language, APP));
+      const texts = fillTexts(language, APP);
+      const files = render(texts);
       expect([...files.keys()]).toEqual([
         `store/${language}/title.txt`,
         `store/${language}/short-description.txt`,
         `store/${language}/full-description.txt`,
       ]);
-      expect(files.get(`store/${language}/full-description.txt`)).toContain(DRM_PROMISE[language]);
+      // SPEC AC-79.
+      expect(texts.formats.protection).toContain("DRM");
+      expect(files.get(`store/${language}/full-description.txt`)).toContain(
+        texts.formats.protection,
+      );
     },
   );
 
@@ -43,20 +43,16 @@ describe("the store texts", () => {
   });
 
   it.each([
-    { file: "title.txt", limit: 30, make: (size: number) => ({ title: "x".repeat(size) }) },
+    { file: "title.txt", limit: 30, make: (size: number) => ({ shortTitle: "x".repeat(size) }) },
     {
       file: "short-description.txt",
       limit: 80,
-      make: (size: number) => ({ description: "x".repeat(size) }),
+      make: (size: number) => ({ sentence: "x".repeat(size) }),
     },
     {
       file: "full-description.txt",
       limit: 4000,
-      // The description is short, so the length is made up in the note about Pro.
-      make: (size: number) => ({
-        description: "",
-        plans: { ...TEXTS.plans, note: "x".repeat(size - REST + TEXTS.plans.note.length) },
-      }),
+      make: (size: number) => ({ opening: { ...TEXTS.opening, lead: "x".repeat(size - REST) } }),
     },
   ])("takes $limit characters in $file and refuses one more", ({ file, limit, make }) => {
     expect(lengthOf(file, { ...TEXTS, ...make(limit) })).toBeLessThanOrEqual(limit);

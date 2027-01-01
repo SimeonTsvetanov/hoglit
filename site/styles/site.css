@@ -105,7 +105,7 @@
     font-size: var(--text-button);
     font-weight: 800;
     text-align: center;
-    transition: transform 160ms ease-out;
+    transition: transform 420ms var(--site-spring);
 
     @media (hover: hover) {
       &:hover {
@@ -114,7 +114,8 @@
     }
 
     &:active {
-      transform: scale(0.97);
+      transform: scale(0.95);
+      transition-duration: 90ms;
     }
   }
 

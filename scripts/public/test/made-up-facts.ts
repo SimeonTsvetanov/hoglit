@@ -32,10 +32,14 @@ const SIGNS = { tagline: "it's <new>", description: `Tom & Ann's "books"` };
 
 /** Every sign that HTML writes in another way, in the texts and in an address. */
 export const WITH_SIGNS: AppFacts = {
-  ...withPlatform({
-    id: "android",
-    state: "available",
-    address: "https://store.example.com/app?id=x&hl=en",
-  }),
+  ...WEB_APP_OPEN,
+  platforms: [
+    ...WEB_APP_OPEN.platforms.filter(({ id }) => id !== "android"),
+    {
+      id: "android",
+      state: "available",
+      address: "https://store.example.com/app?id=x&hl=en",
+    },
+  ],
   about: { en: SIGNS, bg: SIGNS },
 };

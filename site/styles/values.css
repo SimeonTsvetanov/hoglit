@@ -21,8 +21,53 @@
   --site-low-shadow: 0 0.5rem 1.25rem -0.5rem rgba(58, 20, 40, 0.35);
   --site-case: #24101c;
 
+  --site-veil: rgba(58, 20, 40, 0.35);
+  --site-deep-teal: #14505a;
+  /* Movement: a glide that ends softly, and a spring that goes a little too far. */
+  --site-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --site-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1.004 83.8%,
+    1
+  );
+
+  /* Room that one part keeps for another. */
+  --site-apart: 9vw;
+  --site-low-gap: 2.5svh;
+  --site-boat-room: 2.5rem;
+  --site-phone-room: 21rem;
+  --site-phone-cut: -11rem;
+  --site-night-high: 26svh;
+  --site-under-bar: 8rem;
+  --site-tiny: 0.55rem;
+
+  --site-number: clamp(3rem, 1.2rem + 6vw, 7.5rem);
   --site-h1: clamp(2.875rem, 1.4rem + 6vw, 8rem);
-  --site-h1-beside: clamp(2.5rem, min(5.7vw, 10.5svh), 7.5rem);
+  --site-h1-low: 2.25rem;
+  --site-h1-beside: clamp(2.5rem, min(5.7vw, 9.5svh), 7.5rem);
   --site-h2: clamp(2.125rem, 1.2rem + 3.9vw, 5rem);
   --site-h3: clamp(1.625rem, 1.2rem + 1.5vw, 2.75rem);
   --site-huge: clamp(3rem, 1rem + 9vw, 9rem);

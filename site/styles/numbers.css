@@ -1,0 +1,188 @@
+/* The app in numbers: a wall of coloured tiles. Each number is a row of wheels that turn while the tile comes in. */
+@layer components {
+  .numbers {
+    background: var(--look-ground);
+
+    & ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      inline-size: 100%;
+    }
+
+    @media (width >= 900px) {
+      & ul {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+    }
+  }
+
+  .number {
+    --tile: var(--site-plum);
+    position: relative;
+    display: grid;
+    align-content: end;
+    gap: var(--space-1);
+    min-block-size: clamp(11rem, 21vw, 18rem);
+    padding: var(--space-5);
+    overflow: clip;
+    border-radius: var(--site-round);
+    background: var(--tile);
+    color: var(--site-white);
+    box-shadow: var(--site-low-shadow);
+    font-weight: 700;
+    line-height: 1.25;
+
+    & strong {
+      font-size: var(--site-number);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    & img {
+      position: absolute;
+      inset: var(--space-4) var(--space-4) auto auto;
+      inline-size: clamp(2.75rem, 11vw, 7rem);
+      transition: transform 600ms var(--site-spring);
+    }
+
+    @media (hover: hover) {
+      &:hover img {
+        transform: rotate(-12deg) scale(1.15);
+      }
+    }
+
+    &:nth-child(2) {
+      --tile: var(--site-teal);
+      grid-column: span 2;
+      order: -1;
+    }
+
+    &:nth-child(3),
+    &:nth-child(8) {
+      --tile: var(--site-night-sea);
+    }
+
+    &:nth-child(4),
+    &:nth-child(7) {
+      --tile: var(--site-gold);
+      color: var(--site-ink);
+    }
+
+    &:nth-child(5) {
+      --tile: var(--site-deep-teal);
+    }
+
+    &:nth-child(6) {
+      --tile: var(--site-white);
+      color: var(--site-ink);
+    }
+
+    &:nth-child(8) {
+      grid-column: span 2;
+    }
+
+    @media (width >= 900px) {
+      grid-column: span 2;
+
+      &:nth-child(2) {
+        grid-column: span 4;
+        order: 0;
+      }
+    }
+  }
+
+  .wheels {
+    display: none;
+  }
+}
+
+@layer motion {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .number {
+        view-timeline: --tile-comes block;
+      }
+
+      .number-text {
+        position: absolute;
+        opacity: 0;
+      }
+
+      .wheels {
+        display: flex;
+        block-size: 1em;
+        overflow: clip;
+      }
+
+      .wheel {
+        block-size: 1em;
+        animation: turn linear both;
+        animation-timeline: --tile-comes;
+        animation-range: entry 0% entry 90%;
+
+        &::before {
+          content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+          display: block;
+          white-space: pre;
+        }
+
+        &:nth-child(even) {
+          animation-range: entry 0% entry 100%;
+        }
+      }
+
+      .wheel--0 {
+        --turned: -10em;
+      }
+
+      .wheel--1 {
+        --turned: -11em;
+      }
+
+      .wheel--2 {
+        --turned: -12em;
+      }
+
+      .wheel--3 {
+        --turned: -13em;
+      }
+
+      .wheel--4 {
+        --turned: -14em;
+      }
+
+      .wheel--5 {
+        --turned: -15em;
+      }
+
+      .wheel--6 {
+        --turned: -16em;
+      }
+
+      .wheel--7 {
+        --turned: -17em;
+      }
+
+      .wheel--8 {
+        --turned: -18em;
+      }
+
+      .wheel--9 {
+        --turned: -19em;
+      }
+    }
+  }
+
+  @keyframes turn {
+    from {
+      transform: none;
+    }
+
+    to {
+      transform: translateY(var(--turned));
+    }
+  }
+}

@@ -22,6 +22,8 @@ const REPOSITORY = fileURLToPath(new URL("../..", import.meta.url));
 const COPIED = [
   ...["app.config.ts", "package.json", "README.md", "design", "store", "scripts"],
   "app/src/shell/look/looks",
+  "app/src/features/companion",
+  ...Object.values(COPIED_FILES).filter((path) => path.startsWith("app/")),
 ];
 /** The line of the facts file that a test changes. */
 const TAGLINE = `tagline: "${APP.about.en.tagline}"`;
@@ -81,8 +83,11 @@ describe("the public layer", () => {
     ];
     const old = new RegExp(APP.name, "i");
     expect(files.filter((path) => old.test(path))).toEqual([]);
-    expect(files.filter((path) => TEXT_FILE.test(path) && old.test(read(path)))).toEqual([]);
-    expect(read("site/dist/en/index.html")).toContain("<h1>Zebrix</h1>");
+    // The help and the news are the words of the app itself (app/src/features/), which are not made from the facts.
+    const ofTheApp = /\/(?:help|whats-new)\/index\.html$/;
+    const ours = files.filter((path) => TEXT_FILE.test(path) && !ofTheApp.test(path));
+    expect(ours.filter((path) => old.test(read(path)))).toEqual([]);
+    expect(read("site/dist/index.html")).toContain("Open Zebrix");
     expect(read("README.md")).toContain("# Zebrix");
   });
 
@@ -103,9 +108,7 @@ describe("the public layer", () => {
     const { status, stderr } = run("--check");
 
     expect(status).toBe(1);
-    expect(stderr).toMatch(
-      /^store\/en\/title\.txt, .*site\/change-dates\.json: not what .*`pnpm public:write`/,
-    );
+    expect(stderr).toMatch(/^store\/en\/title\.txt: not what .*`pnpm public:write`/);
     expect(read("store/en/title.txt")).toBe(before);
     expect(run("--write").stdout).toContain("up to date: store/en/title.txt");
     expect(read("store/en/title.txt")).toContain("all books");
@@ -114,9 +117,9 @@ describe("the public layer", () => {
 
   it("hides the website from search engines unless it is told to build it for the public", () => {
     expect(run("--site").stdout).toContain("hidden from search engines");
-    expect(read("site/dist/en/index.html")).toContain("noindex");
+    expect(read("site/dist/index.html")).toContain("noindex");
     expect(run("--site", "--public").status).toBe(0);
-    expect(read("site/dist/en/index.html")).not.toContain("noindex");
+    expect(read("site/dist/index.html")).not.toContain("noindex");
   });
 
   it("finds a store text that nobody makes any more, and removes it", () => {

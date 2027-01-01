@@ -26,6 +26,6 @@ describe("fillWith", () => {
   });
 
   it("refuses a fact it does not know, and says what to do", () => {
-    expect(() => fill("From {price}")).toThrow(/asks for \{price\}.*write one of name, .*From/);
+    expect(() => fill("From {price}")).toThrow(/asks for \{price\}.*write one of .*\bname, .*From/);
   });
 });
