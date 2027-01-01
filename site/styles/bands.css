@@ -237,7 +237,7 @@
 
 @layer motion {
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
+    @container style(--motion: on) {
       .band > h2 {
         animation: from-left linear both;
         animation-timeline: view();

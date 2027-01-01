@@ -238,7 +238,7 @@
 }
 
 @layer motion {
-  @media (prefers-reduced-motion: no-preference) {
+  @container style(--motion: on) {
     /* The lines of a menu come one after the other. */
     .menu:popover-open li {
       animation: appear 520ms var(--site-glide) both;

@@ -73,14 +73,71 @@
       outline: 3px solid var(--site-white);
     }
   }
+
+  /* The same switch for whoever gets the calm page: large and with words, until it is pressed. */
+  .still--offer {
+    & span {
+      clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+    }
+
+    & :checked + span {
+      clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    &:not(:has(:checked)) {
+      inset-inline: 0;
+      gap: var(--space-3);
+      justify-content: center;
+      inline-size: max-content;
+      block-size: 3.25rem;
+      margin-inline: auto;
+      padding-inline: var(--space-6);
+      background: var(--site-gold);
+      box-shadow: var(--site-low-shadow);
+      color: var(--site-ink);
+      font-weight: 800;
+    }
+
+    &:has(:checked) {
+      justify-content: center;
+
+      & b {
+        display: none;
+      }
+    }
+  }
 }
 
 @layer motion {
-  @media (prefers-reduced-motion: no-preference) {
-    .still {
-      display: grid;
+  :root {
+    --motion: on;
+  }
+
+  /* Windows, a phone or a browser can ask for less movement, and many people have it set without knowing. They get the calm page,
+     and where the scroll can move it, a button that starts the movement. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion: off;
     }
 
+    :root:has(#move:checked) {
+      --motion: on;
+    }
+
+    @supports (animation-timeline: view()) and (animation-range: contain 0% contain 30%) {
+      @media (height >= 480px) {
+        .still--offer {
+          display: flex;
+        }
+
+        .opening-hint {
+          display: none;
+        }
+      }
+    }
+  }
+
+  @container style(--motion: on) {
     /* The top of the page arrives once. */
     .opening-words h1 > span {
       overflow: clip;
@@ -137,6 +194,12 @@
 
     :root:has(#still:checked) .waves::before {
       animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .still:not(.still--offer) {
+      display: grid;
     }
 
     ::view-transition-old(root) {

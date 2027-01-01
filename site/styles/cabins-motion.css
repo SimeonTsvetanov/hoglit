@@ -2,219 +2,221 @@
    (site/styles/cabins.css is how they stand still). */
 @layer motion {
   @supports (animation-timeline: view()) and (animation-range: contain 0% contain 30%) {
-    @media (prefers-reduced-motion: no-preference) and (height >= 480px) {
-      .cabins {
-        position: absolute;
-        inset: 0;
-        animation: come-near linear both;
-        animation-timeline: --voyage;
-        animation-range: contain 31.8% contain 33.7%;
-      }
-
-      .cabins-title {
-        position: absolute;
-        inline-size: 1px;
-        block-size: 1px;
-        padding: 0;
-        overflow: clip;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
-
-      .cabins-row {
-        inline-size: 800%;
-        overflow: visible;
-        animation: walk linear both;
-        animation-timeline: --voyage;
-        animation-range: contain 35% contain 100%;
-      }
-
-      .cabin {
-        flex-basis: 12.5%;
-        min-block-size: 0;
-      }
-
-      .cabin,
-      .cabin-place {
-        &:nth-child(1) {
-          --number: 0;
-        }
-
-        &:nth-child(2) {
-          --number: 1;
-        }
-
-        &:nth-child(3) {
-          --number: 2;
-        }
-
-        &:nth-child(4) {
-          --number: 3;
-        }
-
-        &:nth-child(5) {
-          --number: 4;
-        }
-
-        &:nth-child(6) {
-          --number: 5;
-        }
-
-        &:nth-child(7) {
-          --number: 6;
-        }
-
-        &:nth-child(8) {
-          --number: 7;
-        }
-      }
-
-      /* A cabin stands from here on for 4.55 %, and the way to the next one takes 4.09 %. */
-      .cabin {
-        --at: calc(35% + 8.636% * var(--number));
-      }
-
-      .cabin-place {
-        inset-block-start: calc(var(--pinned) * (0.373 + 0.08636 * var(--number)));
-        scroll-margin-block-start: 0;
-      }
-
-      .cabin-words,
-      .cabin .phone,
-      .cabin-picture img {
-        animation: words-walk linear both;
-        animation-timeline: --voyage;
-        animation-range: contain calc(var(--at) - 4.09%) contain calc(var(--at) + 8.64%);
-      }
-
-      .cabin .phone {
-        animation-name: phone-walk;
-      }
-
-      /* The points come one after the other. */
-      .cabin-words li {
-        animation: point-comes linear both;
-        animation-timeline: --voyage;
-        animation-range: contain calc(var(--at) - 2.4%) contain calc(var(--at) + 0.3%);
-
-        &:nth-child(2) {
-          animation-range: contain calc(var(--at) - 2%) contain calc(var(--at) + 0.7%);
-        }
-
-        &:nth-child(3) {
-          animation-range: contain calc(var(--at) - 1.6%) contain calc(var(--at) + 1.1%);
-        }
-      }
-
-      .cabin-picture img {
-        animation-name: picture-walk;
-      }
-
-      .cabins-way {
-        position: absolute;
-        inset: auto var(--space-5) max(1rem, var(--safe-bottom));
-        display: block;
-        padding: var(--space-3) var(--space-5);
-        border-radius: var(--site-pill);
-        background: var(--site-glass);
-
-        /* On a phone each name is a dot on the line. */
-        & ul {
+    @media (height >= 480px) {
+      @container style(--motion: on) {
+        .cabins {
           position: absolute;
-          inset: 0 var(--space-5);
-          display: flex;
-          justify-content: space-between;
-          margin-inline-end: var(--site-boat-room);
+          inset: 0;
+          animation: come-near linear both;
+          animation-timeline: --voyage;
+          animation-range: contain 31.8% contain 33.7%;
         }
 
-        & a {
-          display: grid;
-          place-items: center;
-          inline-size: 1.5rem;
-          block-size: 100%;
-          margin-inline-start: calc(-1 * var(--space-2));
-
-          &::before {
-            content: "";
-            inline-size: 0.625rem;
-            block-size: 0.625rem;
-            border-radius: var(--site-pill);
-            background: var(--site-deep-teal);
-          }
-        }
-
-        & a span {
+        .cabins-title {
           position: absolute;
           inline-size: 1px;
           block-size: 1px;
+          padding: 0;
           overflow: clip;
           clip-path: inset(50%);
           white-space: nowrap;
         }
-      }
 
-      .cabins-line {
-        position: relative;
-        block-size: 0.375rem;
-        margin-inline-end: var(--site-boat-room);
-        border-radius: var(--site-pill);
-        background: var(--site-sea);
-      }
-
-      .cabins-boat {
-        position: absolute;
-        inset: auto 0 -0.25rem;
-        animation: boat-walk linear both;
-        animation-timeline: --voyage;
-        animation-range: contain 35% contain 100%;
-
-        & img {
-          inline-size: 2.5rem;
+        .cabins-row {
+          inline-size: 800%;
+          overflow: visible;
+          animation: walk linear both;
+          animation-timeline: --voyage;
+          animation-range: contain 35% contain 100%;
         }
-      }
 
-      @media (width >= 980px) {
+        .cabin {
+          flex-basis: 12.5%;
+          min-block-size: 0;
+        }
+
+        .cabin,
+        .cabin-place {
+          &:nth-child(1) {
+            --number: 0;
+          }
+
+          &:nth-child(2) {
+            --number: 1;
+          }
+
+          &:nth-child(3) {
+            --number: 2;
+          }
+
+          &:nth-child(4) {
+            --number: 3;
+          }
+
+          &:nth-child(5) {
+            --number: 4;
+          }
+
+          &:nth-child(6) {
+            --number: 5;
+          }
+
+          &:nth-child(7) {
+            --number: 6;
+          }
+
+          &:nth-child(8) {
+            --number: 7;
+          }
+        }
+
+        /* A cabin stands from here on for 4.55 %, and the way to the next one takes 4.09 %. */
+        .cabin {
+          --at: calc(35% + 8.636% * var(--number));
+        }
+
+        .cabin-place {
+          inset-block-start: calc(var(--pinned) * (0.373 + 0.08636 * var(--number)));
+          scroll-margin-block-start: 0;
+        }
+
+        .cabin-words,
+        .cabin .phone,
+        .cabin-picture img {
+          animation: words-walk linear both;
+          animation-timeline: --voyage;
+          animation-range: contain calc(var(--at) - 4.09%) contain calc(var(--at) + 8.64%);
+        }
+
+        .cabin .phone {
+          animation-name: phone-walk;
+        }
+
+        /* The points come one after the other. */
+        .cabin-words li {
+          animation: point-comes linear both;
+          animation-timeline: --voyage;
+          animation-range: contain calc(var(--at) - 2.4%) contain calc(var(--at) + 0.3%);
+
+          &:nth-child(2) {
+            animation-range: contain calc(var(--at) - 2%) contain calc(var(--at) + 0.7%);
+          }
+
+          &:nth-child(3) {
+            animation-range: contain calc(var(--at) - 1.6%) contain calc(var(--at) + 1.1%);
+          }
+        }
+
+        .cabin-picture img {
+          animation-name: picture-walk;
+        }
+
         .cabins-way {
-          inset-inline: var(--site-edge);
+          position: absolute;
+          inset: auto var(--space-5) max(1rem, var(--safe-bottom));
+          display: block;
+          padding: var(--space-3) var(--space-5);
+          border-radius: var(--site-pill);
+          background: var(--site-glass);
 
+          /* On a phone each name is a dot on the line. */
           & ul {
-            position: static;
-            margin-block-end: var(--space-2);
-            margin-inline-end: 0;
-            font-size: var(--text-small);
-            font-weight: 800;
+            position: absolute;
+            inset: 0 var(--space-5);
+            display: flex;
+            justify-content: space-between;
+            margin-inline-end: var(--site-boat-room);
           }
 
           & a {
-            display: block;
-            inline-size: auto;
-            margin: 0;
-            padding: var(--space-2);
-            white-space: nowrap;
-            transition: transform 420ms var(--site-spring);
+            display: grid;
+            place-items: center;
+            inline-size: 1.5rem;
+            block-size: 100%;
+            margin-inline-start: calc(-1 * var(--space-2));
 
             &::before {
-              content: none;
-            }
-
-            @media (hover: hover) {
-              &:hover {
-                transform: translateY(-3px);
-              }
+              content: "";
+              inline-size: 0.625rem;
+              block-size: 0.625rem;
+              border-radius: var(--site-pill);
+              background: var(--site-deep-teal);
             }
           }
 
           & a span {
-            position: static;
-            inline-size: auto;
-            block-size: auto;
-            clip-path: none;
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: clip;
+            clip-path: inset(50%);
+            white-space: nowrap;
           }
         }
 
-        .cabin-words,
-        .cabin .phone {
-          inset-block-start: 48%;
+        .cabins-line {
+          position: relative;
+          block-size: 0.375rem;
+          margin-inline-end: var(--site-boat-room);
+          border-radius: var(--site-pill);
+          background: var(--site-sea);
+        }
+
+        .cabins-boat {
+          position: absolute;
+          inset: auto 0 -0.25rem;
+          animation: boat-walk linear both;
+          animation-timeline: --voyage;
+          animation-range: contain 35% contain 100%;
+
+          & img {
+            inline-size: 2.5rem;
+          }
+        }
+
+        @media (width >= 980px) {
+          .cabins-way {
+            inset-inline: var(--site-edge);
+
+            & ul {
+              position: static;
+              margin-block-end: var(--space-2);
+              margin-inline-end: 0;
+              font-size: var(--text-small);
+              font-weight: 800;
+            }
+
+            & a {
+              display: block;
+              inline-size: auto;
+              margin: 0;
+              padding: var(--space-2);
+              white-space: nowrap;
+              transition: transform 420ms var(--site-spring);
+
+              &::before {
+                content: none;
+              }
+
+              @media (hover: hover) {
+                &:hover {
+                  transform: translateY(-3px);
+                }
+              }
+            }
+
+            & a span {
+              position: static;
+              inline-size: auto;
+              block-size: auto;
+              clip-path: none;
+            }
+          }
+
+          .cabin-words,
+          .cabin .phone {
+            inset-block-start: 48%;
+          }
         }
       }
     }

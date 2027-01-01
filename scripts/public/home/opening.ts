@@ -66,6 +66,11 @@ export function renderOpening({ opening, steps, frame }: FilledTexts, appAddress
       <input type="checkbox" id="still" aria-label="${frame.still}" />
       <span aria-hidden="true"></span>
     </label>
+    <label class="still still--offer">
+      <input type="checkbox" id="move" autocomplete="off" aria-label="${frame.move}" />
+      <span aria-hidden="true"></span>
+      <b aria-hidden="true">${frame.move}</b>
+    </label>
     <p class="opening-hint" aria-hidden="true"><span>${opening.hint}</span></p>
   </section>`;
 }

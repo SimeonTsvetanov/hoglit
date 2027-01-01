@@ -118,6 +118,8 @@ export interface FrameTexts {
   readonly close: string;
   /** Stops what moves by itself. */
   readonly still: string;
+  /** The button that starts the movement for whoever gets the calm page. */
+  readonly move: string;
   readonly help: string;
   readonly open: string;
   /** The parts of the home page that the menu leads to. */

@@ -720,6 +720,8 @@ One command, `scripts/public/`, writes everything that people outside read about
   says and does not follow the list.
 - **A text names a fact in braces**, such as `{name}` or `{books}`. A fact typed out in `site/pages/` fails a test; a
   brace without its partner, an unknown name or an empty text stops the command.
+- **Movement hangs on one value,** `--motion` (`site/styles/alive.css`): `on`, or `off` for whoever asked the computer for less. A style that
+  moves something stands in `@container style(--motion: on)`. The button of the calm page sets the value again.
 - **What Pro gives is not on the website** while nothing is sold: it says only what a reader can do today.
 - **The day of the last change is real.** `change-dates.json` keeps a fingerprint of the words of each page. The page
   and the sitemap get a new day when a word changes, also in the text of a picture, and not when only the markup or the

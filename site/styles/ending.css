@@ -100,7 +100,7 @@
 
 @layer motion {
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
+    @container style(--motion: on) {
       .ending {
         view-timeline: --night block;
       }

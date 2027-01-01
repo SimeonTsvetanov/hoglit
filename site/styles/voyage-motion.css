@@ -2,201 +2,203 @@
    stands still). */
 @layer motion {
   @supports (animation-timeline: view()) and (animation-range: contain 0% contain 30%) {
-    @media (prefers-reduced-motion: no-preference) and (height >= 480px) {
-      .voyage {
-        --pinned: 1150svh;
-        block-size: calc(100svh + var(--pinned));
-        view-timeline: --voyage block;
-        /* Else the room that is kept for the bar above would count as scrolled. */
-        view-timeline-inset: 0;
-      }
-
-      .voyage-stage {
-        position: sticky;
-        inset-block-start: 0;
-        block-size: 100svh;
-        overflow: clip;
-      }
-
-      .opening {
-        min-block-size: 0;
-      }
-
-      .voyage-stage
-        :is(
-          .opening,
-          .sky-noon,
-          .clouds,
-          .islands,
-          .ship-course,
-          .ship,
-          .ship img,
-          .waves,
-          .swimmers,
-          .opening-words,
-          .step,
-          .opening-hint
-        ) {
-        animation: var(--move, none) linear both;
-        animation-timeline: --voyage;
-        animation-range: contain var(--from, 0%) contain var(--to, 35%);
-      }
-
-      .sky-noon {
-        --move: come;
-        --from: 3%;
-        --to: 14%;
-      }
-
-      .clouds {
-        --move: clouds-pass;
-      }
-
-      .clouds--far {
-        --move: clouds-pass-far;
-      }
-
-      .islands {
-        --move: islands-pass;
-      }
-
-      .waves {
-        --move: waves-pass;
-      }
-
-      .waves--far {
-        --move: waves-pass-far;
-      }
-
-      .swimmers {
-        --move: swim;
-        --from: 4%;
-        --to: 31%;
-      }
-
-      .ship-course {
-        --move: sail;
-        --to: 30%;
-      }
-
-      .ship {
-        --move: grow;
-      }
-
-      .opening-words {
-        --move: words-leave;
-        --from: 0.5%;
-        --to: 6%;
-      }
-
-      .opening-hint {
-        --move: go;
-        --to: 2%;
-      }
-
-      .opening {
-        --move: go;
-        --from: 33.7%;
-        --to: 35%;
-      }
-
-      .ship-stage {
-        --move: pass;
-        --long: 7.5%;
-        --to: calc(var(--from) + var(--long));
-
-        &:nth-child(1) {
-          --move: go;
-          --from: 8.5%;
-          --long: 1%;
+    @media (height >= 480px) {
+      @container style(--motion: on) {
+        .voyage {
+          --pinned: 1150svh;
+          block-size: calc(100svh + var(--pinned));
+          view-timeline: --voyage block;
+          /* Else the room that is kept for the bar above would count as scrolled. */
+          view-timeline-inset: 0;
         }
 
-        &:nth-child(2) {
-          --from: 7.5%;
+        .voyage-stage {
+          position: sticky;
+          inset-block-start: 0;
+          block-size: 100svh;
+          overflow: clip;
         }
 
-        &:nth-child(3) {
-          --from: 13.5%;
+        .opening {
+          min-block-size: 0;
         }
 
-        &:nth-child(4) {
-          --from: 19.5%;
-          --long: 6.5%;
+        .voyage-stage
+          :is(
+            .opening,
+            .sky-noon,
+            .clouds,
+            .islands,
+            .ship-course,
+            .ship,
+            .ship img,
+            .waves,
+            .swimmers,
+            .opening-words,
+            .step,
+            .opening-hint
+          ) {
+          animation: var(--move, none) linear both;
+          animation-timeline: --voyage;
+          animation-range: contain var(--from, 0%) contain var(--to, 35%);
         }
 
-        &:nth-child(5) {
+        .sky-noon {
           --move: come;
-          --from: 24.5%;
-          --long: 1%;
-        }
-      }
-
-      .ship-hedgehog {
-        --move: pass;
-
-        &:nth-child(6) {
-          --move: go;
-          --from: 14.5%;
-          --to: 15.5%;
+          --from: 3%;
+          --to: 14%;
         }
 
-        &:nth-child(7) {
-          --from: 13.5%;
-          --to: 26%;
+        .clouds {
+          --move: clouds-pass;
         }
 
-        &:nth-child(8) {
-          --move: come;
-          --from: 24.5%;
-          --to: 25.5%;
-        }
-      }
-
-      .steps {
-        display: block;
-      }
-
-      .step {
-        --move: step-pass;
-        position: absolute;
-        inset: 7.5rem var(--site-edge) auto;
-        display: grid;
-        gap: var(--space-2);
-        font-size: var(--site-lead);
-
-        & strong {
-          font-size: var(--site-huge);
-          font-weight: 900;
-          letter-spacing: -0.03em;
-          line-height: 0.95;
+        .clouds--far {
+          --move: clouds-pass-far;
         }
 
-        &:nth-child(1) {
-          --from: 5%;
-          --to: 14.5%;
+        .islands {
+          --move: islands-pass;
         }
 
-        &:nth-child(2) {
-          --from: 14%;
-          --to: 22.5%;
+        .waves {
+          --move: waves-pass;
         }
 
-        &:nth-child(3) {
-          --from: 22%;
-          --to: 30.5%;
+        .waves--far {
+          --move: waves-pass-far;
         }
-      }
 
-      @media (width >= 900px) {
+        .swimmers {
+          --move: swim;
+          --from: 4%;
+          --to: 31%;
+        }
+
         .ship-course {
-          --move: sail-wide;
+          --move: sail;
+          --to: 30%;
+        }
+
+        .ship {
+          --move: grow;
+        }
+
+        .opening-words {
+          --move: words-leave;
+          --from: 0.5%;
+          --to: 6%;
+        }
+
+        .opening-hint {
+          --move: go;
+          --to: 2%;
+        }
+
+        .opening {
+          --move: go;
+          --from: 33.7%;
+          --to: 35%;
+        }
+
+        .ship-stage {
+          --move: pass;
+          --long: 7.5%;
+          --to: calc(var(--from) + var(--long));
+
+          &:nth-child(1) {
+            --move: go;
+            --from: 8.5%;
+            --long: 1%;
+          }
+
+          &:nth-child(2) {
+            --from: 7.5%;
+          }
+
+          &:nth-child(3) {
+            --from: 13.5%;
+          }
+
+          &:nth-child(4) {
+            --from: 19.5%;
+            --long: 6.5%;
+          }
+
+          &:nth-child(5) {
+            --move: come;
+            --from: 24.5%;
+            --long: 1%;
+          }
+        }
+
+        .ship-hedgehog {
+          --move: pass;
+
+          &:nth-child(6) {
+            --move: go;
+            --from: 14.5%;
+            --to: 15.5%;
+          }
+
+          &:nth-child(7) {
+            --from: 13.5%;
+            --to: 26%;
+          }
+
+          &:nth-child(8) {
+            --move: come;
+            --from: 24.5%;
+            --to: 25.5%;
+          }
+        }
+
+        .steps {
+          display: block;
         }
 
         .step {
-          inset: 24svh var(--site-edge) auto 57vw;
+          --move: step-pass;
+          position: absolute;
+          inset: 7.5rem var(--site-edge) auto;
+          display: grid;
+          gap: var(--space-2);
+          font-size: var(--site-lead);
+
+          & strong {
+            font-size: var(--site-huge);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 0.95;
+          }
+
+          &:nth-child(1) {
+            --from: 5%;
+            --to: 14.5%;
+          }
 
           &:nth-child(2) {
-            inset-inline: var(--site-edge) 50vw;
+            --from: 14%;
+            --to: 22.5%;
+          }
+
+          &:nth-child(3) {
+            --from: 22%;
+            --to: 30.5%;
+          }
+        }
+
+        @media (width >= 900px) {
+          .ship-course {
+            --move: sail-wide;
+          }
+
+          .step {
+            inset: 24svh var(--site-edge) auto 57vw;
+
+            &:nth-child(2) {
+              inset-inline: var(--site-edge) 50vw;
+            }
           }
         }
       }

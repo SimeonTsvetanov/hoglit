@@ -7,6 +7,7 @@ export const FRAME_BG: FrameTexts = {
   menu: "Меню",
   close: "Затвори",
   still: "Спри движението",
+  move: "Пусни движението",
   help: "Помощ",
   open: "Отвори",
   parts: { aboard: "На борда", numbers: "В числа", get: "Вземи го" },

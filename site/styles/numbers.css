@@ -101,7 +101,7 @@
 
 @layer motion {
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
+    @container style(--motion: on) {
       .number {
         view-timeline: --tile-comes block;
       }
