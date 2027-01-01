@@ -34,7 +34,7 @@ export function listPlatforms(
 
 /** Returns the block, in the order of the facts file. */
 export function renderGetTheApp({ platforms }: AppFacts, { getTheApp }: FilledTexts): Html {
-  return html`<section class="section" id="get-the-app">
+  return html`<section class="band get" id="get-the-app">
     <h2>${getTheApp.heading}</h2>
     <ul class="platforms">
       ${joinHtml(platforms.map((platform) => renderPlatform(platform, getTheApp)))}
@@ -48,7 +48,7 @@ function renderPlatform(platform: Platform, { platforms, states }: FilledTexts["
   const state = isAvailable(platform)
     ? html`<a class="button" href="${platform.address}">${link}</a>`
     : html`<p class="platform-state">${states[platform.state]}</p>`;
-  return html`<li class="panel platform">
+  return html`<li class="platform">
     ${ICONS[platform.id]}
     <div>
       <h3>${name}</h3>

@@ -1,48 +1,59 @@
-One library for ebooks and audiobooks, with a hedgehog that grows as you read.
+Hoglit is a free ebook and audiobook app for phone, tablet and computer, with a hedgehog that grows as you read.
 
-Hoglit is being built. Nothing can be installed yet.
+Read the way you like
+Turn pages or scroll down. Choose the letters, the colour of the page and a warm light for the evening.
+- Notes and highlights in 4 colours
+- A dictionary that works offline
+- Translation of the words you choose
 
-Read a book, then listen to it
-If you have a book both as text and as audio, Hoglit will keep them together as one book. Stop reading, put on your headphones, and the recording will go on from the same place.
-When the book carries its own audio timing, that place will be the same sentence. Otherwise Hoglit will find the same chapter, or about the same point in the book, and one tap will take you back. This will be free for your first book and part of Pro for the others.
-No recording? Hoglit will read the book aloud with the voice of your own device.
+All your books on one shelf
+Started, new, finished, and the ones you want to read. You can make shelves of your own too.
+- Books, comics, documents and audio together
+- “What shall I read now?” chooses for you
+- Paper books can be listed too
 
-A hedgehog that grows as you read
-You will give it a name on the first day. It will grow from the minutes you spend with a book, reading or listening, through 100 levels and six ages.
-It will never die and never scold you. If you stop for a while, it will rest and wait.
-Every level will bring a gift. Everything about the hedgehog will be free, and nothing of it will be for sale.
-Would you rather not see minutes and days? One switch in the settings will hide them, and the hedgehog will grow all the same.
+Listen to your audiobooks
+Play your own MP3 and M4B files with chapters, bookmarks and the speed you like, also with the screen off.
+- Sleep timer
+- A louder voice and shorter pauses
+- Remembers your place in every book
 
-Your books stay on your device
-Hoglit will work without an account and, once it has been opened, without the internet. The books you add will stay on your own device exactly as they came. Our server will never store them.
-Signing in will be your choice. The server will then keep the hedgehog, its room and your reading: when, how long and from where to where. It will keep the list of your books only if you switch that on. So you find them again on a new phone. With Pro it will also keep your places, highlights and notes.
+Cook a book for another reader
+The converter turns a book into EPUB, KEPUB for Kobo, FB2, Word, a web page or plain text.
+- Fits the pictures to the screen of your e-reader
+- Many MP3 files become one audiobook
+- All of it happens on your device
 
-What it will open
-Books: EPUB, KEPUB, MOBI, AZW3, FB2, PDF, TXT, HTML, Markdown, SFB, DOCX, ODT, RTF.
-Comics: CBZ, CBR, CB7, CBT.
-Audiobooks: MP3, M4B, M4A, Opus, Vorbis, FLAC, WAV.
-DRM-free files only. When a file is protected against copying, the app will say so and why it cannot open it.
+Let the book read itself aloud
+The voice of your device reads, the sentence lights up, and the pages turn by themselves. Bulgarian books have 6 voices of our own.
+- Starts from the sentence you see
+- Speed from 0.75× to 2×
+- Sleep timer for the evening
 
-Free
-- Every format, and as many books as you like
-- Reading: four page colours, a choice of fonts, bookmarks, highlights and notes
-- Listening: speed, chapters and a sleep timer
-- Reading aloud with the voice of your device
-- A dictionary, and a list of the words you looked up
-- The hedgehog, its room and the calendar of the month
-- A backup of everything in one file
-- Playing finished gamebooks, with one to start with
-- Converting a book into another format, with pictures and a cover that your reader shows
+See how much you read
+A calendar of the days with a book, and the hours of the month, the year and in total.
+- A goal for the day and for the year
+- Time with a paper book counts too
+- “My year” as a picture for friends
 
-Pro
-- Your places, highlights and notes, the same on all your devices
-- Going from the text to the audiobook and back at the same place; the first book is free
-- Reading speed, numbers for each book, comparisons, and all of it as a table
-- Notes that go to Obsidian, Notion or Readwise by themselves
-- AI tools that run with a key of your own
-- An AI voice that turns a book into an audiobook; one chapter is free
-- Turning a book into a gamebook
+Quill grows from your reading
+It never dies and never scolds you. If you stop for a while, it rests and waits.
+- 6 ages and 100 levels
+- 84 pieces of furniture, 42 finds from the sea, 24 clothes
+- 100 rewards for real reading
 
-Pro will be one purchase, not a subscription. It will be sold on Google Play first. The price will be announced before the launch.
+5,009 free books on the horizon
+3,005 to read from Project Gutenberg and 2,004 to listen to from LibriVox. Most are in English, a few in Bulgarian.
+- Search by title and author
+- Adventure, mystery, science fiction and more
+- Audiobooks come straight to your shelf
 
-Help: support@hoglit.com
+24 kinds of files
+Hoglit opens 13 kinds of books and documents, 4 kinds of comics and 7 kinds of audio. Only files without copy protection (DRM) open. When a file is locked, the app tells you at once.
+
+- 0 ads. None on the start screen, none between the pages.
+- 0 euros. Everything in Hoglit is free today.
+- 0 sign-ups. Open it and read. A profile is your choice.
+- 0 uploaded books. Your books stay on your own device.
+
+Help by mail: support@hoglit.com

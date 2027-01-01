@@ -60,9 +60,9 @@ export const APP: AppFacts = {
   name: "Hoglit",
   domain: DOMAIN,
   platforms: [
-    { id: "web", state: "soon", address: WEB_APP },
-    { id: "android", state: "later" },
-    { id: "iphone", state: "soon" },
+    { id: "web", state: "available", address: WEB_APP },
+    { id: "android", state: "soon" },
+    { id: "iphone", state: "later" },
   ],
   mailboxes: ["hello", "support", "privacy"],
   owner: {

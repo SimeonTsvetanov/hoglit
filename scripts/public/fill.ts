@@ -3,6 +3,9 @@ import type { AppLanguage } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
 import { ExpectedFailure } from "../shared/expected-failure.ts";
 import { mailAddress } from "./addresses.ts";
+import { READ_ON } from "../../site/pages/compare/others.ts";
+import { countAll } from "./counted.ts";
+import { sayDate } from "./languages.ts";
 
 /** Returns a text with the fact in place of each name in braces. */
 export type Fill = (text: string) => string;
@@ -19,7 +22,9 @@ export function fillWith(facts: AppFacts, language: AppLanguage): Fill {
   const { name, minimumAge, formats, owner, platforms } = facts;
   const webApp = platforms.find(({ id }) => id === "web")?.address;
   const values = new Map([
+    ...countAll(facts, language),
     ["name", name],
+    ["readOn", sayDate(READ_ON, language)],
     ["minimumAge", String(minimumAge)],
     ["ownerName", owner.name[language]],
     ["mailProvider", owner.mailProvider],

@@ -4,9 +4,9 @@
 
 One library for ebooks and audiobooks, with a hedgehog that grows as you read.
 
-- Web app: coming soon
-- Android: later
-- iPhone: coming soon
+- Web: https://app.hoglit.com/
+- Android: coming soon
+- iPhone and iPad: later
 
 <!-- /gen:about -->
 

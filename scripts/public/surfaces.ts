@@ -14,7 +14,8 @@ import type { PageSources } from "./head.ts";
 import { renderHomePage } from "./home-page.ts";
 import { renderPrivacyPage } from "./privacy-page.ts";
 import { putReadmeHead, README } from "./readme.ts";
-import { renderRootPage } from "./root-page.ts";
+import { renderLostPage } from "./lost-page.ts";
+import { SUB_PAGES } from "./sub-pages.ts";
 import { renderStoreTexts } from "./store-texts.ts";
 import { renderTextPage, TEXT_PAGE_IDS } from "./text-pages.ts";
 import { fillTexts } from "./texts.ts";
@@ -54,7 +55,7 @@ interface PageListSources {
 }
 
 /** The pages. The files, the days of their last change and the sitemap follow from this list. */
-const PAGES: readonly Page[] = [{ pathIn: homePath, render: renderHomePage }];
+const PAGES: readonly Page[] = [{ pathIn: homePath, render: renderHomePage }, ...SUB_PAGES];
 
 /** The path of every page in every language. */
 export const PAGE_PATHS: readonly SitePath[] = PAGES.flatMap(({ pathIn }) =>
@@ -99,7 +100,7 @@ export function renderKeptFiles({ facts, readme, dates, today }: KeptSources): F
 export function renderSite({ facts, dates, isPublic }: SiteSources): Files {
   const pages = renderPages({ facts, isPublic, changedOn: (path) => lastChange(dates, path) });
   return new Map([
-    ["index.html", renderRootPage({ facts, isPublic })],
+    ["404.html", renderLostPage(facts)],
     ...[...pages].map(([path, page]) => [`${path.slice(1)}index.html`, page] as const),
     ["robots.txt", renderRobots(facts)],
     ["sitemap.xml", renderSitemap({ facts, paths: PAGE_PATHS, dates })],

@@ -11,6 +11,6 @@ export const README = "README.md";
 /** Returns README.md with its head made from the facts. All that people wrote below it stays. */
 export function putReadmeHead(readme: string, facts: AppFacts, texts: FilledTexts): string {
   const platforms = renderBullets(listPlatforms(facts, texts));
-  const body = [`# ${facts.name}`, texts.description, platforms].join("\n\n");
+  const body = [`# ${facts.name}`, texts.sentence, platforms].join("\n\n");
   return putBlock(README, readme, markdownBlock("about", `\n${body}\n`));
 }

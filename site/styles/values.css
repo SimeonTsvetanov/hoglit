@@ -1,0 +1,34 @@
+/* The values that only the website has: the colours of the sea, the sky and the cabins, as in the pictures of the ship, and letters
+   that grow with the window. This is the one file of the website that may name a colour or a size; everything else comes from
+   the look of the app. */
+:root {
+  --site-sea: #3f9fb5;
+  --site-deep: #2c7f97;
+  --site-noon: linear-gradient(#bfe6f5, #e4eee2 62%, #fff0d6);
+  --site-night: linear-gradient(#160a24, #3c174a 55%, #7a2450);
+  --site-night-sea: #1b1236;
+  --site-moon: #ffe7a8;
+  --site-ember: #f0592c;
+  --site-gold: #ffc93d;
+  --site-plum: #7a2450;
+  --site-teal: #1f6f78;
+  --site-cream: #fff3e6;
+  --site-blush: #ffd9cf;
+  --site-white: #ffffff;
+  --site-ink: #3a1428;
+  --site-glass: rgba(255, 243, 230, 0.9);
+  --site-soft-shadow: 0 1rem 2.5rem -0.75rem rgba(58, 20, 40, 0.45);
+  --site-low-shadow: 0 0.5rem 1.25rem -0.5rem rgba(58, 20, 40, 0.35);
+  --site-case: #24101c;
+
+  --site-h1: clamp(2.875rem, 1.4rem + 6vw, 8rem);
+  --site-h1-beside: clamp(3rem, 5.7vw, 7.5rem);
+  --site-h2: clamp(2.125rem, 1.2rem + 3.9vw, 5rem);
+  --site-h3: clamp(1.625rem, 1.2rem + 1.5vw, 2.75rem);
+  --site-huge: clamp(3rem, 1rem + 9vw, 9rem);
+  --site-lead: clamp(1.1875rem, 1.05rem + 0.6vw, 1.625rem);
+  --site-edge: clamp(1.25rem, 5vw, 6rem);
+  --site-band: clamp(4.5rem, 12vh, 9rem);
+  --site-round: 1.75rem;
+  --site-pill: 99rem;
+}

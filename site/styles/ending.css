@@ -1,0 +1,148 @@
+/* The night at the end of the home page, and the foot of every page. */
+@layer components {
+  .ending {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    min-block-size: 130svh;
+    overflow: clip;
+    background: var(--site-night);
+    color: var(--site-cream);
+  }
+
+  .ending-sky {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ending-stars {
+    position: absolute;
+    inset: 0 -40vw 30% 0;
+    background: url("/stars.svg") 0 0 / 50rem 25rem;
+  }
+
+  .ending-moon {
+    position: absolute;
+    inset: 9% 12% auto auto;
+    inline-size: clamp(4.5rem, 11vw, 9rem);
+    aspect-ratio: 1;
+    border-radius: var(--site-pill);
+    background: var(--site-moon);
+    box-shadow: 0 0 6rem 1rem var(--site-plum);
+  }
+
+  .ending-words {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+    padding: 26svh var(--site-edge) 0;
+
+    & h2 {
+      max-inline-size: 12em;
+      font-size: var(--site-h1);
+    }
+  }
+
+  .ending-sea {
+    --sea: 14svh;
+    position: relative;
+  }
+
+  .ending-ship img {
+    block-size: 62svh;
+    inline-size: auto;
+    margin-inline: auto;
+    transform: translateY(-2.5svh);
+  }
+
+  .waves--night {
+    background:
+      url("/waves.svg") 0 0 / 7.5rem 1.5rem repeat-x,
+      linear-gradient(var(--site-sea), var(--site-night-sea)) 0 1.45rem / 100% 100% no-repeat;
+  }
+
+  .foot {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6) max(var(--site-edge), var(--safe-left))
+      max(var(--space-6), var(--safe-bottom));
+    background: var(--site-night-sea);
+    color: var(--site-cream);
+
+    & a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      font-weight: 700;
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--site-gold);
+        }
+      }
+    }
+
+    & :focus-visible {
+      outline-color: var(--site-gold);
+    }
+  }
+
+  .foot-columns {
+    display: grid;
+    gap: var(--space-5);
+
+    @media (width >= 720px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}
+
+@layer motion {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ending {
+        view-timeline: --night block;
+      }
+
+      .ending :is(.ending-stars, .ending-moon, .ending-ship, .waves) {
+        animation: waves-pass-far linear both;
+        animation-timeline: --night;
+        animation-range: cover 0% cover 100%;
+      }
+
+      .ending .ending-moon {
+        animation-name: moon-pass;
+      }
+
+      .ending .ending-stars {
+        animation-name: clouds-pass-far;
+      }
+
+      .ending .ending-ship {
+        animation-name: night-sail;
+      }
+    }
+  }
+
+  @keyframes moon-pass {
+    from {
+      transform: translate(20vw, 30svh);
+    }
+
+    to {
+      transform: translate(-35vw, 0);
+    }
+  }
+
+  @keyframes night-sail {
+    from {
+      transform: translateX(-95vw);
+    }
+
+    80%,
+    to {
+      transform: translateX(14vw);
+    }
+  }
+}

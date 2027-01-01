@@ -67,7 +67,8 @@ export function renderHead(head: PageHead): Html {
     html`<link rel="canonical" href="${siteAddress(facts, pathIn(language))}" />`,
     ...renderLanguageLinks(head),
     html`<link rel="describedby" href="${siteAddress(facts, "/llms.txt")}" />`,
-    html`<link rel="icon" href="/hedgehog-young.svg" type="image/svg+xml" />`,
+    html`<link rel="icon" href="/icon.svg" type="image/svg+xml" />`,
+    html`<meta name="theme-color" content="#fcbbb7" />`,
     ...FONT_FILES[language].map(
       (letters) =>
         html`<link

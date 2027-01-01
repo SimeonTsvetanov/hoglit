@@ -10,8 +10,21 @@ export const STYLE_SOURCES: readonly string[] = [
   "design/tokens.css",
   "app/src/shell/look/looks/glass.css",
   "site/styles/fonts.css",
+  "site/styles/values.css",
   "site/styles/site.css",
+  "site/styles/top.css",
+  "site/styles/voyage.css",
+  "site/styles/cabins.css",
+  "site/styles/bands.css",
+  "site/styles/ending.css",
+  "site/styles/sub.css",
 ];
+
+/** Folders copied with all that is in them. */
+export const COPIED_FOLDERS: Readonly<Record<string, string>> = {
+  cabins: "site/pictures/cabins",
+  screens: "site/pictures/screens",
+};
 
 /** Files copied as they are. */
 export const COPIED_FILES: Readonly<Record<string, string>> = {
@@ -23,6 +36,9 @@ export const COPIED_FILES: Readonly<Record<string, string>> = {
   "hedgehog-young.svg": "site/pictures/hedgehog-young.svg",
   "hedgehog-grown.svg": "site/pictures/hedgehog-grown.svg",
   "hedgehog-old.svg": "site/pictures/hedgehog-old.svg",
-  "sea.svg": "site/pictures/sea.svg",
+  "waves.svg": "site/pictures/waves.svg",
+  "clouds.svg": "site/pictures/clouds.svg",
+  "stars.svg": "site/pictures/stars.svg",
+  "icon.svg": "app/public/icon.svg",
   "share.png": "site/pictures/share.png",
 };

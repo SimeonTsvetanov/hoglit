@@ -2,7 +2,7 @@
 import { APP_LANGUAGES } from "@app/core/contracts";
 import type { AppFacts } from "../../app.config.ts";
 import { renderBullets } from "../shared/markdown.ts";
-import { homePath, siteAddress, type SitePath } from "./addresses.ts";
+import { homePath, siteAddress, type SitePath, subPath } from "./addresses.ts";
 import { lastChange, type ChangeDates } from "./change-dates.ts";
 import { listPlatforms } from "./get-the-app.ts";
 import { escapeText } from "./html.ts";
@@ -49,24 +49,36 @@ export function renderSitemap({ facts, paths, dates }: SitemapSources): string {
  * bold here.
  */
 export function renderLlms(facts: AppFacts, texts: FilledTexts): string {
-  const { description, status, sections, plans, proLines, getTheApp, questions } = texts;
-  const links = APP_LANGUAGES.map(
-    (language) => `[${LANGUAGES[language].ownName}](${siteAddress(facts, homePath(language))})`,
-  );
+  const { opening, cabins, zeros, formats, compare, getTheApp, questions, frame } = texts;
+  const { language } = texts;
+  const link = (name: string, path: SitePath): string => `[${name}](${siteAddress(facts, path)})`;
   const parts = [
     `# ${facts.name}`,
-    `> ${description}`,
-    ...(status === undefined ? [] : [status]),
-    ...Object.values(sections).flatMap(({ heading, paragraphs }) => [
+    `> ${opening.lead}`,
+    ...Object.values(cabins).flatMap(({ heading, text, points }) => [
       `**${heading}**`,
-      ...paragraphs,
+      text,
+      renderBullets(points),
     ]),
-    `**${plans.freeHeading}**\n\n${renderBullets(plans.free)}`,
-    `**${plans.proHeading}**\n\n${renderBullets(proLines)}`,
-    plans.note,
+    `**${zeros.heading}**\n\n${renderBullets(zeros.list.map(({ big, text }) => `0 ${big}. ${text}`))}`,
+    `**${formats.heading}**\n\n${formats.lead}`,
+    renderBullets(
+      Object.entries(facts.formats).map(
+        ([kind, names]) =>
+          `${formats.groups[kind as keyof typeof facts.formats]}: ${names.join(", ")}`,
+      ),
+    ),
+    formats.protection,
+    `**${compare.heading}**\n\n${compare.lead} ${compare.source}`,
     `**${getTheApp.heading}**\n\n${renderBullets(listPlatforms(facts, texts))}`,
-    ...questions.map(({ question, answer }) => `${question} ${answer}`),
-    `## Pages\n\n${renderBullets(links)}`,
+    ...questions.map(({ question, answer }) => `**${question}** ${answer}`),
+    `## Pages\n\n${renderBullets([
+      ...APP_LANGUAGES.map((each) => link(LANGUAGES[each].ownName, homePath(each))),
+      link(frame.pages.compare, subPath("compare", language)),
+      link(frame.pages.formats, subPath("formats", language)),
+      link(frame.pages.help, subPath("help", language)),
+      link(frame.pages.news, subPath("whats-new", language)),
+    ])}`,
   ];
   return `${parts.join("\n\n")}\n`;
 }

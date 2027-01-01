@@ -1,0 +1,382 @@
+/* The way through the ship. The cabins stand side by side; while the visitor scrolls down, they pass from right to left, and each
+   stands still for a while. Without scroll animations they are a row that is swiped by hand. */
+@layer components {
+  .cabins {
+    position: relative;
+    color: var(--site-ink);
+  }
+
+  .cabins-title {
+    padding: var(--site-band) var(--site-edge) var(--space-5);
+  }
+
+  .cabins-row {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .cabin {
+    position: relative;
+    flex: 0 0 100%;
+    block-size: 100svh;
+    min-block-size: 40rem;
+    overflow: clip;
+    scroll-snap-align: start;
+    background: var(--site-blush);
+  }
+
+  .cabin-picture img {
+    position: absolute;
+    /* On a phone the lower half belongs to the words, so the hedgehog moves up. */
+    inset: -26% -4% auto;
+    inline-size: 108%;
+    max-inline-size: none;
+    block-size: 126%;
+    object-fit: cover;
+  }
+
+  .cabin-words {
+    position: absolute;
+    inset: auto var(--space-3) max(4.25rem, calc(var(--safe-bottom) + 3.75rem));
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    line-height: 1.35;
+    border-radius: var(--site-round);
+    background: var(--site-cream);
+    box-shadow: var(--site-soft-shadow);
+
+    & li {
+      position: relative;
+      padding-inline-start: 1.6em;
+      font-weight: 700;
+
+      & + li {
+        margin-block-start: var(--space-1);
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0.45em auto auto 0.2em;
+        inline-size: 0.7em;
+        block-size: 0.7em;
+        border-radius: var(--site-pill);
+        background: var(--site-ember);
+      }
+    }
+  }
+
+  .cabin-room {
+    justify-self: start;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--site-pill);
+    background: var(--site-gold);
+    font-size: var(--text-small);
+    font-weight: 800;
+  }
+
+  .cabin .phone {
+    position: absolute;
+    inset: 5.25rem var(--space-4) auto auto;
+    inline-size: min(31vw, 17svh);
+    font-size: 0.55rem;
+  }
+
+  .cabin-place {
+    position: absolute;
+  }
+
+  .cabins-way {
+    display: none;
+  }
+
+  @media (width >= 720px) {
+    .cabin-picture img {
+      inset: 0 -4%;
+      block-size: 100%;
+    }
+
+    .cabin-words {
+      inset: 50% auto auto var(--site-edge);
+      gap: var(--space-4);
+      inline-size: min(36vw, 31rem);
+      padding: var(--space-6);
+      translate: 0 -50%;
+    }
+
+    .cabin .phone {
+      inset: 50% calc(var(--site-edge) + 2vw) auto auto;
+      inline-size: min(26vw, 34svh);
+      font-size: 1rem;
+      translate: 0 -48%;
+    }
+  }
+}
+
+@layer motion {
+  @supports (animation-timeline: view()) and (animation-range: contain 0% contain 30%) {
+    @media (prefers-reduced-motion: no-preference) and (height >= 480px) {
+      .cabins {
+        position: absolute;
+        inset: 0;
+        animation: open-door linear both;
+        animation-timeline: --voyage;
+        animation-range: contain 32.5% contain 35%;
+      }
+
+      .cabins-title {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        overflow: clip;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .cabins-row {
+        inline-size: 800%;
+        overflow: visible;
+        animation: walk linear both;
+        animation-timeline: --voyage;
+        animation-range: contain 35% contain 100%;
+      }
+
+      .cabin {
+        flex-basis: 12.5%;
+        min-block-size: 0;
+      }
+
+      .cabin,
+      .cabin-place {
+        &:nth-child(1) {
+          --number: 0;
+        }
+
+        &:nth-child(2) {
+          --number: 1;
+        }
+
+        &:nth-child(3) {
+          --number: 2;
+        }
+
+        &:nth-child(4) {
+          --number: 3;
+        }
+
+        &:nth-child(5) {
+          --number: 4;
+        }
+
+        &:nth-child(6) {
+          --number: 5;
+        }
+
+        &:nth-child(7) {
+          --number: 6;
+        }
+
+        &:nth-child(8) {
+          --number: 7;
+        }
+      }
+
+      /* A cabin stands from here on for 4.55 %, and the way to the next one takes 4.09 %. */
+      .cabin {
+        --at: calc(35% + 8.636% * var(--number));
+      }
+
+      .cabin-place {
+        inset-block-start: calc(var(--pinned) * (0.373 + 0.08636 * var(--number)));
+        scroll-margin-block-start: 0;
+      }
+
+      .cabin-words,
+      .cabin .phone,
+      .cabin-picture img {
+        animation: words-walk linear both;
+        animation-timeline: --voyage;
+        animation-range: contain calc(var(--at) - 4.09%) contain calc(var(--at) + 8.64%);
+      }
+
+      .cabin .phone {
+        animation-name: phone-walk;
+      }
+
+      .cabin-picture img {
+        animation-name: picture-walk;
+      }
+
+      .cabins-way {
+        position: absolute;
+        inset: auto var(--space-5) max(1rem, var(--safe-bottom));
+        display: block;
+        padding: var(--space-3) var(--space-5);
+        border-radius: var(--site-pill);
+        background: var(--site-glass);
+
+        & ul {
+          display: none;
+        }
+      }
+
+      .cabins-line {
+        position: relative;
+        block-size: 0.375rem;
+        margin-inline-end: 2.5rem;
+        border-radius: var(--site-pill);
+        background: var(--site-sea);
+      }
+
+      .cabins-boat {
+        position: absolute;
+        inset: auto 0 -0.25rem;
+        animation: boat-walk linear both;
+        animation-timeline: --voyage;
+        animation-range: contain 35% contain 100%;
+
+        & img {
+          inline-size: 2.5rem;
+        }
+      }
+
+      @media (width >= 980px) {
+        .cabins-way {
+          inset-inline: var(--site-edge);
+
+          & ul {
+            display: flex;
+            justify-content: space-between;
+            margin-block-end: var(--space-2);
+            font-size: var(--text-small);
+            font-weight: 800;
+          }
+
+          & a {
+            padding: var(--space-2);
+            white-space: nowrap;
+          }
+        }
+
+        .cabin-words,
+        .cabin .phone {
+          inset-block-start: 48%;
+        }
+      }
+    }
+  }
+
+  @keyframes open-door {
+    from {
+      clip-path: circle(0% at 50% 62%);
+      visibility: hidden;
+    }
+
+    1% {
+      visibility: visible;
+    }
+
+    to {
+      clip-path: circle(110% at 50% 62%);
+      visibility: visible;
+    }
+  }
+
+  @keyframes walk {
+    0%,
+    7% {
+      animation-timing-function: ease-in-out;
+      transform: none;
+    }
+
+    13.29%,
+    20.29% {
+      animation-timing-function: ease-in-out;
+      transform: translateX(-12.5%);
+    }
+
+    26.57%,
+    33.57% {
+      animation-timing-function: ease-in-out;
+      transform: translateX(-25%);
+    }
+
+    39.86%,
+    46.86% {
+      animation-timing-function: ease-in-out;
+      transform: translateX(-37.5%);
+    }
+
+    53.14%,
+    60.14% {
+      animation-timing-function: ease-in-out;
+      transform: translateX(-50%);
+    }
+
+    66.43%,
+    73.43% {
+      animation-timing-function: ease-in-out;
+      transform: translateX(-62.5%);
+    }
+
+    79.71%,
+    86.71% {
+      animation-timing-function: ease-in-out;
+      transform: translateX(-75%);
+    }
+
+    93%,
+    100% {
+      transform: translateX(-87.5%);
+    }
+  }
+
+  @keyframes words-walk {
+    from {
+      transform: translateX(18vw);
+    }
+
+    32%,
+    68% {
+      transform: none;
+    }
+
+    to {
+      transform: translateX(-10vw);
+    }
+  }
+
+  @keyframes phone-walk {
+    from {
+      transform: translateX(45vw) rotate(14deg);
+    }
+
+    32%,
+    68% {
+      transform: rotate(3deg);
+    }
+
+    to {
+      transform: translateX(-30vw) rotate(-8deg);
+    }
+  }
+
+  @keyframes picture-walk {
+    from {
+      transform: translateX(-3.5%);
+    }
+
+    to {
+      transform: translateX(3.5%);
+    }
+  }
+
+  @keyframes boat-walk {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}

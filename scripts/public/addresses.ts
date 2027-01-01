@@ -8,9 +8,17 @@ export const DEFAULT_LANGUAGE: AppLanguage = "en";
 /** A path on the website, from its root. */
 export type SitePath = `/${string}`;
 
-/** Returns the path of the home page in a language, from the root of the website: `/en/`. */
+/** The pages of the website below the home page, by the last part of their path. */
+export type SubPage = "compare" | "formats" | "help" | "whats-new";
+
+/** Returns the path of the home page in a language: `/` for the language of everybody, `/bg/` for the other. */
 export function homePath(language: AppLanguage): SitePath {
-  return `/${language}/`;
+  return language === DEFAULT_LANGUAGE ? "/" : `/${language}/`;
+}
+
+/** Returns the path of a page below it: `/bg/help/`. */
+export function subPath(page: SubPage, language: AppLanguage): SitePath {
+  return `${homePath(language)}${page}/`;
 }
 
 /** Where the picture of a shared link stands. */

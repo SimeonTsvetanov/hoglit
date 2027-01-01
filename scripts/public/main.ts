@@ -6,6 +6,7 @@
 //   --site --public  the same website for the public: search engines may list it
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -18,7 +19,8 @@ import { APP } from "../../app.config.ts";
 import { endWith, ExpectedFailure } from "../shared/expected-failure.ts";
 import { DATES_FILE, parseDates } from "./change-dates.ts";
 import { README } from "./readme.ts";
-import { COPIED_FILES, STYLE_SOURCES } from "./site-files.ts";
+import { renderShipPictures, SHIP_SOURCE } from "./ship-pictures.ts";
+import { COPIED_FILES, COPIED_FOLDERS, STYLE_SOURCES } from "./site-files.ts";
 import { STORE_FOLDER } from "./store-texts.ts";
 import { renderKeptFiles, renderSite } from "./surfaces.ts";
 
@@ -104,14 +106,18 @@ function buildSite(isPublic: boolean): void {
   refuseStale();
   // Everything that can fail comes before the first change, so that a failed build leaves the last good website.
   const files = renderSite({ facts: APP, dates: parseDates(read(DATES_FILE)), isPublic });
+  const ships = renderShipPictures(read(SHIP_SOURCE));
   const styles = STYLE_SOURCES.map(read).join("\n");
-  Object.values(COPIED_FILES).forEach(refuseMissing);
+  [...Object.values(COPIED_FILES), ...Object.values(COPIED_FOLDERS)].forEach(refuseMissing);
 
   // Emptied first: a page that is no longer made would otherwise stay on the website.
   rmSync(join(ROOT, SITE_FOLDER), { recursive: true, force: true });
-  for (const [path, text] of files) write(`${SITE_FOLDER}/${path}`, text);
+  for (const [path, text] of [...files, ...ships]) write(`${SITE_FOLDER}/${path}`, text);
   write(`${SITE_FOLDER}/site.css`, styles);
   for (const [path, source] of Object.entries(COPIED_FILES)) copy(source, `${SITE_FOLDER}/${path}`);
+  for (const [path, source] of Object.entries(COPIED_FOLDERS)) {
+    cpSync(join(ROOT, source), join(ROOT, SITE_FOLDER, path), { recursive: true });
+  }
   say(
     `built ${SITE_FOLDER}, ${isPublic ? "for the public" : "hidden from search engines (`pnpm site:build --public` shows it)"}`,
   );

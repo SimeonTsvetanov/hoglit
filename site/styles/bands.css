@@ -1,0 +1,392 @@
+/* The bands below the ship: the zeros, the shelves with the formats, the numbers, the table, the ways to get the app, the
+   questions. What moves, moves from a side while it comes into the window. */
+@layer components {
+  .band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-6);
+    padding: var(--site-band) var(--site-edge);
+  }
+
+  .zeros {
+    background: var(--site-ember);
+    color: var(--site-white);
+
+    & ul {
+      display: grid;
+      gap: var(--space-5);
+      inline-size: 100%;
+    }
+  }
+
+  .zero {
+    display: grid;
+
+    &:nth-child(even) {
+      justify-self: end;
+      text-align: end;
+    }
+
+    & strong {
+      font-size: var(--site-huge);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    & > span {
+      color: var(--site-ink);
+      font-size: var(--site-lead);
+      font-weight: 700;
+    }
+  }
+
+  .zero-sign {
+    display: inline-block;
+    color: var(--site-gold);
+  }
+
+  .formats,
+  .zeros {
+    & :focus-visible {
+      outline-color: var(--site-white);
+    }
+  }
+
+  .formats {
+    background: var(--site-teal);
+    color: var(--site-white);
+    overflow: clip;
+  }
+
+  .formats-shelves {
+    display: grid;
+    gap: var(--space-5);
+    inline-size: 100%;
+  }
+
+  .formats-shelf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+
+    & li {
+      display: grid;
+      align-content: end;
+      block-size: clamp(9rem, 20vw, 15rem);
+      min-inline-size: clamp(7rem, 15vw, 11rem);
+      padding: var(--space-4);
+      border-radius: var(--space-2) var(--space-4) var(--space-4) var(--space-2);
+      background: var(--look-cover-spine), var(--look-cover-1);
+      box-shadow: var(--site-low-shadow);
+      font-size: var(--site-h3);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    & li:nth-child(6n + 2) {
+      background: var(--look-cover-spine), var(--look-cover-5);
+      color: var(--site-ink);
+    }
+
+    & li:nth-child(6n + 3) {
+      background: var(--look-cover-spine), var(--look-cover-4);
+    }
+
+    & li:nth-child(6n + 4) {
+      background: var(--look-cover-spine), var(--look-cover-6);
+      color: var(--site-ink);
+    }
+
+    & li:nth-child(6n + 5) {
+      background: var(--look-cover-spine), var(--look-cover-2);
+    }
+
+    & li:nth-child(6n + 6) {
+      background: var(--look-cover-spine), var(--site-ember);
+    }
+  }
+
+  .numbers {
+    background: var(--look-ground);
+
+    & ul {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-5) var(--space-4);
+      inline-size: 100%;
+    }
+
+    @media (width >= 900px) {
+      & ul {
+        grid-template-columns: repeat(4, 1fr);
+        row-gap: var(--space-6);
+      }
+    }
+  }
+
+  .number {
+    display: grid;
+    font-weight: 700;
+    line-height: 1.25;
+
+    & strong {
+      font-size: var(--site-h1);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+  }
+
+  .table-box {
+    inline-size: 100%;
+    overflow-x: auto;
+    border-radius: var(--site-round);
+    background: var(--site-white);
+    box-shadow: var(--site-low-shadow);
+
+    & table {
+      inline-size: 100%;
+      min-inline-size: 56rem;
+      border-collapse: collapse;
+      line-height: 1.3;
+      text-align: start;
+    }
+
+    & th,
+    & td {
+      padding: var(--space-4);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    & tbody tr:nth-child(odd) :is(th, td):not(.table-ours) {
+      background: var(--site-cream);
+    }
+
+    /* The names of the rows stay while the others move below them. */
+    & tr > :first-child {
+      position: sticky;
+      inset-inline-start: 0;
+      min-inline-size: 7.5rem;
+      background: var(--site-white);
+      font-weight: 800;
+    }
+
+    & .table-ours {
+      min-inline-size: 9rem;
+      background: var(--site-gold);
+      color: var(--site-ink);
+      font-weight: 800;
+    }
+  }
+
+  .get {
+    background: var(--site-gold);
+
+    & .platforms {
+      display: grid;
+      gap: var(--space-4);
+      inline-size: 100%;
+
+      @media (width >= 900px) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  }
+
+  .platform {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--site-round);
+    background: var(--site-cream);
+    box-shadow: var(--site-low-shadow);
+
+    & > div {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: var(--space-3);
+      block-size: 100%;
+    }
+  }
+
+  .platform-icon {
+    inline-size: 3rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 2;
+  }
+
+  .platform-state {
+    font-weight: 800;
+  }
+
+  .questions-list {
+    display: grid;
+    gap: var(--space-3);
+    inline-size: 100%;
+    max-inline-size: 56rem;
+  }
+
+  .question {
+    border-radius: var(--site-round);
+    background: var(--site-white);
+    box-shadow: var(--site-low-shadow);
+
+    & summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-5);
+      border-radius: var(--site-round);
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: "+";
+        font-size: var(--text-title);
+        font-weight: 400;
+        line-height: 0.6;
+        transition: transform 180ms;
+      }
+    }
+
+    &[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    & h3 {
+      font-size: var(--text-lead);
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    & p {
+      padding: 0 var(--space-5) var(--space-5);
+      max-inline-size: 44rem;
+    }
+  }
+}
+
+@layer motion {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .band > h2 {
+        animation: from-left linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 32%;
+      }
+
+      .zero {
+        animation: from-left linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+
+        &:nth-child(even) {
+          animation-name: from-right;
+        }
+      }
+
+      .zero-sign {
+        animation: roll linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+
+      .formats-shelves {
+        view-timeline: --shelves block;
+      }
+
+      .formats-shelf {
+        flex-wrap: nowrap;
+        inline-size: max-content;
+        animation: shelf-left linear both;
+        animation-timeline: --shelves;
+        animation-range: cover 10% cover 90%;
+
+        & + .formats-shelf {
+          animation-name: shelf-right;
+        }
+      }
+
+      .number {
+        animation: from-right linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 28%;
+
+        &:nth-child(odd) {
+          animation-name: from-left;
+        }
+      }
+
+      .platform {
+        animation: from-right linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+
+        &:first-child {
+          animation-name: from-left;
+        }
+      }
+    }
+  }
+
+  @keyframes from-left {
+    from {
+      transform: translateX(-45vw);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes from-right {
+    from {
+      transform: translateX(45vw);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes roll {
+    from {
+      transform: rotate(-540deg);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes shelf-left {
+    from {
+      transform: translateX(10vw);
+    }
+
+    to {
+      transform: translateX(calc(-100% + 100vw - 2 * var(--site-edge)));
+    }
+  }
+
+  @keyframes shelf-right {
+    from {
+      transform: translateX(calc(-100% + 100vw - 2 * var(--site-edge)));
+    }
+
+    to {
+      transform: translateX(10vw);
+    }
+  }
+}

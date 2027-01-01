@@ -1,11 +1,43 @@
 {
-  "/en/": {
-    "changedOn": "2026-12-30",
-    "fingerprint": "08daf5c2f5901931"
+  "/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "168ca1a4e12aed81"
   },
   "/bg/": {
-    "changedOn": "2026-12-30",
-    "fingerprint": "dc915775555153e9"
+    "changedOn": "2027-01-01",
+    "fingerprint": "6f0a6c9902014d07"
+  },
+  "/compare/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "dbca32705946eb4e"
+  },
+  "/bg/compare/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "0bd60b0274ab352b"
+  },
+  "/formats/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "7f5f31020215e61f"
+  },
+  "/bg/formats/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "27e3ee67e75e8417"
+  },
+  "/help/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "ee470413a61a6f0d"
+  },
+  "/bg/help/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "3f7f934e17525d75"
+  },
+  "/whats-new/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "8d3d7d93ef993419"
+  },
+  "/bg/whats-new/": {
+    "changedOn": "2027-01-01",
+    "fingerprint": "1f79bcc9c537222c"
   },
   "/privacy/": {
     "changedOn": "2026-12-31",

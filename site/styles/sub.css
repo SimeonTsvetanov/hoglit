@@ -1,0 +1,98 @@
+/* The pages below the home page: the comparison, the kinds of files, the help, what is new. They are for reading, so nothing in
+   them moves. */
+@layer components {
+  .sub {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    padding: 8rem var(--site-edge) var(--site-band);
+
+    & h1 {
+      font-size: var(--site-h2);
+    }
+
+    & > h2 {
+      margin-block-start: var(--space-6);
+      font-size: var(--site-h3);
+    }
+
+    & > p {
+      max-inline-size: 44rem;
+    }
+  }
+
+  .page--sub {
+    background: var(--look-ground);
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: 100%;
+
+    @media (width >= 720px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border-radius: var(--site-round);
+    background: var(--site-cream);
+    box-shadow: var(--site-low-shadow);
+
+    & :is(h2, h3, dt) {
+      font-size: var(--text-lead);
+      font-weight: 900;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    & h3 a {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    & li + li {
+      margin-block-start: var(--space-2);
+    }
+  }
+
+  .card--wide {
+    inline-size: 100%;
+    max-inline-size: 48rem;
+  }
+
+  .card-day {
+    color: var(--look-soft);
+  }
+
+  .ticks li {
+    position: relative;
+    padding-inline-start: 1.6em;
+
+    &::before {
+      content: "✓";
+      position: absolute;
+      inset-inline-start: 0;
+      font-weight: 900;
+    }
+  }
+
+  .sub-list a {
+    display: inline-block;
+    padding-block: var(--space-2);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .sub-end {
+    margin-block-start: var(--space-5);
+  }
+}

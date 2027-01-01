@@ -28,8 +28,8 @@ export function renderStoreTexts(
   const folder = `${STORE_FOLDER}/${texts.language}`;
   // The limits: Play Console Help, read 2026-12-22 (docs/PLAN.md §9.1).
   const listing: readonly StoreText[] = [
-    { path: `${folder}/title.txt`, limit: 30, text: texts.title },
-    { path: `${folder}/short-description.txt`, limit: 80, text: texts.description },
+    { path: `${folder}/title.txt`, limit: 30, text: texts.shortTitle },
+    { path: `${folder}/short-description.txt`, limit: 80, text: texts.sentence },
     { path: `${folder}/full-description.txt`, limit: 4000, text: describeFully(facts, texts) },
   ];
   listing.forEach(refuseTooLong);
@@ -47,17 +47,16 @@ function refuseTooLong({ path, limit, text }: StoreText): void {
 
 /** The store shows plain text, so headings are lines of their own and lists begin with a dash. */
 function describeFully(facts: AppFacts, texts: FilledTexts): string {
-  const { description, status, sections, plans, proLines, contacts } = texts;
+  const { opening, cabins, formats, zeros, frame } = texts;
   return [
-    ...(status === undefined ? [description] : [description, status]),
-    ...Object.values(sections).map(({ heading, paragraphs }) =>
-      [heading, ...paragraphs].join("\n"),
+    opening.lead,
+    ...Object.values(cabins).map(
+      ({ heading, text, points }) => `${heading}\n${text}\n${renderBullets(points)}`,
     ),
-    `${plans.freeHeading}\n${renderBullets(plans.free)}`,
-    `${plans.proHeading}\n${renderBullets(proLines)}`,
-    plans.note,
+    `${formats.heading}\n${formats.lead} ${formats.protection}`,
+    renderBullets(zeros.list.map(({ big, text }) => `0 ${big}. ${text}`)),
     ...(facts.mailboxes.includes("support")
-      ? [`${contacts.support}: ${mailAddress(facts, "support")}`]
+      ? [`${frame.contacts.support}: ${mailAddress(facts, "support")}`]
       : []),
   ].join("\n\n");
 }
