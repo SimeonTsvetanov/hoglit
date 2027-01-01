@@ -86,6 +86,7 @@ export const APP: AppFacts = {
       "Markdown",
       "SFB",
       "DOCX",
+      "DOC",
       "ODT",
       "RTF",
     ],

@@ -2,7 +2,7 @@
 import { isContentsName, lookOfName } from "../paragraphs.ts";
 import { type Mark, withoutMark } from "../pieces.ts";
 import { type GroupState, USUAL_PARAGRAPH } from "./rtf-state.ts";
-import type { RtfParagraph } from "./rtf-story.ts";
+import type { StoryParagraph } from "../story.ts";
 
 /** Changes what holds in a group. A word that nobody knows changes nothing. */
 export function applyWord(
@@ -56,7 +56,7 @@ const ALIGNS: ReadonlyMap<string, "center" | "right" | "both"> = new Map([
   ["qj", "both"],
 ]);
 
-const lookOf = (name: string): Partial<RtfParagraph> => ({
+const lookOf = (name: string): Partial<StoryParagraph> => ({
   ...lookOfName(name),
   isContents: isContentsName(name),
 });

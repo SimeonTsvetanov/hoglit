@@ -1,7 +1,7 @@
 # engine.office
 
 ## What it is for
-Opens DOCX, ODT and RTF, the documents of Word, LibreOffice and Google Docs: their headings as chapters, their lists, tables, notes and
+Opens DOCX, DOC, ODT and RTF, the documents of Word, LibreOffice and Google Docs: their headings as chapters, their lists, tables, notes and
 pictures. What all written texts share, from the cut into chapters to the contents, is in `engine.books`.
 
 **It keeps what a look means, and not the look:** bold, slanted, in the middle, a quotation. Letters, sizes, colours and margins were made
@@ -21,12 +21,13 @@ None. But the numbers of the chapters are in the records of every reader: whoeve
 books.
 
 ## Switches
-Free. Switch: release. When it is off, the reader notices: DOCX, ODT and RTF files do not open. The shelf stays and says why.
+Free. Switch: release. When it is off, the reader notices: DOCX, DOC, ODT and RTF files do not open. The shelf stays and says why.
 
 ## How to extend it
 - **An element of Word:** `docx/docx-runs.ts` for what stands in a line, `docx/docx-blocks.ts` for what stands between lines.
 - **An element of LibreOffice:** `odt/odt-pieces.ts` and `odt/odt-blocks.ts` in the same way.
 - **A word of RTF:** `rtf/apply-word.ts`, or `DESTINATIONS` in `rtf/rtf-state.ts` when it says where letters go.
+- **A setting of an old Word:** its number in `doc/doc-settings.ts`, and what it means in `doc/doc-looks.ts`. Begin with `doc/read-doc.ts`.
 - **Not shown:** drawings of Windows (EMF, WMF), charts, headers and footers, remarks, and the list of contents that Word has made.
 
 ## How to remove it

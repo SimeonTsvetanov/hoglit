@@ -32,5 +32,5 @@ const LANGUAGES: ReadonlyMap<number, string> = new Map([
   [0x2f, "mk"],
 ]);
 
-/** Returns the language of a number, as in `\deflang1026`, or `undefined` when it names none that is known here. */
+/** Returns the language of a number, as in `\deflang1026` of an RTF, or `undefined` when it names none that is known here. */
 export const languageOf = (number: number): string | undefined => LANGUAGES.get(number & 0x3ff);

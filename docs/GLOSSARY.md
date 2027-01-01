@@ -78,7 +78,7 @@ One line per name; a name used in several layers has one line that covers them a
 | notes | `core.notes`, `feature.notes` | bookmarks, highlights and notes; export to a file |
 | nowbar | `feature.nowbar` | the now bar: the small bar that shows what is playing (N1–N5) |
 | narrator | `engine.narrator` | six Bulgarian voices of our own, which speak on the device |
-| office | `engine.office` | opens DOCX, ODT and RTF |
+| office | `engine.office` | opens DOCX, DOC, ODT and RTF |
 | onboarding | `feature.onboarding` | the first run: language, name the hedgehog, first book |
 | pagebreak | `core.pagebreak` | decides where a page has to begin: at a saved sentence ("start here"), or where a rule ends the page before; the rest is plain fill |
 | pages | `engine.pages` | lays out flowing text in pages; themes, fonts, page turns |

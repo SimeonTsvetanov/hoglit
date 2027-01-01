@@ -1,3 +1,5 @@
 {
-  "public.sentence": "Opens documents of office programs, DOCX, ODT and RTF, with their headings, notes, tables and pictures."
+  "public.sentence": "Opens documents of office programs, DOCX, DOC, ODT and RTF, with their headings, notes, tables and pictures.",
+  "error.FORMAT_OLD_OFFICE.sentence": "This file comes from an old Excel or PowerPoint, or from a Word older than 1997. The app does not open such files.",
+  "error.FORMAT_OLD_OFFICE.nextStep": "Open it in its program, save it as DOCX or PDF, and add the new file."
 }

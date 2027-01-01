@@ -8,15 +8,13 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2026-12-31",
+  day: "2027-01-01",
   news: {
     en: [
-      "Bulgarian books are read aloud by “Woman 1”, the first of our own voices, unless you have chosen another one. In a browser you download the voices once.",
-      "When you scroll and listen, the text always goes along with the voice, and the voice begins with a sentence that begins on your screen.",
+      "The older documents of Word open too: DOC files from 1997 to 2007, with their headings, lists, tables, notes and pictures.",
     ],
     bg: [
-      "Българските книги вече ги чете „Женски глас 1“, първият от нашите гласове, освен ако не си избереш друг. В браузър гласовете се свалят веднъж.",
-      "Когато четеш със скролване и слушаш, текстът винаги върви заедно с гласа, а гласът започва от изречение, чието начало е на екрана ти.",
+      "Отварят се и по-старите документи на Word: DOC файловете от 1997 до 2007 г., със заглавията, списъците, таблиците, бележките и картинките им.",
     ],
   },
 };
@@ -24,6 +22,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.86",
+    day: "2026-12-31",
+    news: {
+      en: [
+        "Bulgarian books are read aloud by “Woman 1”, the first of our own voices, unless you have chosen another one. In a browser you download the voices once.",
+        "When you scroll and listen, the text always goes along with the voice, and the voice begins with a sentence that begins on your screen.",
+      ],
+      bg: [
+        "Българските книги вече ги чете „Женски глас 1“, първият от нашите гласове, освен ако не си избереш друг. В браузър гласовете се свалят веднъж.",
+        "Когато четеш със скролване и слушаш, текстът винаги върви заедно с гласа, а гласът започва от изречение, чието начало е на екрана ти.",
+      ],
+    },
+  },
   {
     number: "0.85",
     day: "2026-12-31",
@@ -271,20 +283,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "На Android таралежчето ти и местата в книгите са на сигурно: ако телефонът остане без място и изпразни приложението, те се връщат сами.",
         "На Android приложението вече не се затваря, ако екранът с книгата спре: връща те на същата страница.",
-      ],
-    },
-  },
-  {
-    number: "0.66",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "A tap anywhere on a picture of a book opens it, not only one on the small glass.",
-        "A picture that you have made larger no longer flickers while you move it.",
-      ],
-      bg: [
-        "Картинката в книгата се отваря с докосване където и да е по нея, а не само по лупичката.",
-        "Увеличената картинка вече не премигва, докато я местиш.",
       ],
     },
   },

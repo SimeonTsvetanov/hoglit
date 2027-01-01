@@ -1,10 +1,24 @@
-// The versions from 0.47 to 0.65, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.47 to 0.66, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.66",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "A tap anywhere on a picture of a book opens it, not only one on the small glass.",
+        "A picture that you have made larger no longer flickers while you move it.",
+      ],
+      bg: [
+        "Картинката в книгата се отваря с докосване където и да е по нея, а не само по лупичката.",
+        "Увеличената картинка вече не премигва, докато я местиш.",
+      ],
+    },
+  },
   {
     number: "0.65",
     day: "2026-12-30",

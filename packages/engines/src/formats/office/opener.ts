@@ -14,6 +14,8 @@ import {
   openArchive,
   publishWritten,
 } from "@app/engines/books";
+import { COMPOUND_MARK } from "./doc/compound-mark.ts";
+import { readDoc } from "./doc/read-doc.ts";
 import { readDocx } from "./docx/read-docx.ts";
 import { fitLanguage } from "./fit-language.ts";
 import { RTF_BYTES } from "./limits.ts";
@@ -23,7 +25,7 @@ import type { OfficeText } from "./office-text.ts";
 import { isBlank } from "./paragraphs.ts";
 import { readRtf } from "./rtf/read-rtf.ts";
 
-/** Opens DOCX, ODT and RTF. */
+/** Opens DOCX, ODT, RTF and DOC. */
 export const officeOpener: BookOpener = { open: openOffice };
 
 async function openOffice(file: BookFile): Promise<Result<Publication>> {
@@ -42,7 +44,9 @@ async function openOffice(file: BookFile): Promise<Result<Publication>> {
 async function readDocument(file: BookFile): Promise<Result<OfficeText>> {
   const mark = await file.read(0, 2);
   if (!mark.ok) return mark;
-  if (charactersOf(mark.value) !== "PK") {
+  const letters = charactersOf(mark.value);
+  if (COMPOUND_MARK.startsWith(letters)) return readDoc(file);
+  if (letters !== "PK") {
     if (file.size > RTF_BYTES) return failTooLarge(`The file has ${String(file.size)} bytes.`);
     const bytes = await file.read(0, file.size);
     return bytes.ok ? readRtf(bytes.value, file) : bytes;

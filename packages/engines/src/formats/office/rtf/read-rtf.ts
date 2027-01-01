@@ -14,10 +14,10 @@ import { markPlace } from "../paragraphs.ts";
 import { applyWord } from "./apply-word.ts";
 import { RtfFonts } from "./rtf-fonts.ts";
 import { decodePage, LETTER_WORDS, USUAL_PAGE } from "./rtf-letters.ts";
-import { languageOf } from "./rtf-languages.ts";
+import { languageOf } from "../languages.ts";
 import { createRtfPictures, type RtfPicture } from "./rtf-pictures.ts";
 import { DESTINATIONS, type GroupState, KNOWN_ANYWAY, makeFirstState } from "./rtf-state.ts";
-import { Story } from "./rtf-story.ts";
+import { Story } from "../story.ts";
 import { readTokens, type RtfToken } from "./rtf-tokens.ts";
 
 /** Reads the document in the bytes of a file. Its pictures are read again from the file. */

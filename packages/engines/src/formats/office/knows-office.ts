@@ -1,5 +1,6 @@
-// Tells DOCX, ODT and RTF by their first bytes. It stands in the manifest, so every reader loads it with the first screen.
+// Tells DOCX, ODT, RTF and DOC by their first bytes. It stands in the manifest, so every reader loads it with the first screen.
 import { type Bytes, charactersOf, firstNameInZip } from "@app/core/contracts";
+import { COMPOUND_MARK } from "./doc/compound-mark.ts";
 
 /** Stands before every file in a ZIP, and so many bytes before its name. */
 const [FILE_SIGN, HEADER] = ["PK\x03\x04", 30];
@@ -10,9 +11,13 @@ const FIRST_NAMES = /^(?:\[Content_Types\]\.xml$|_rels\/|docProps\/|word\/|custo
 const OF_OTHERS =
   /^(?:xl|ppt|visio|Documents|FixedDocSeq|3D|Metadata|package|tools|lib|extension)[./]/;
 
-/** Says whether a file is one of the three, whatever its name. */
+/**
+ * Says whether a file is one of the four, whatever its name. Excel and PowerPoint kept their files in the same box as Word, and its first
+ * bytes do not say what is in it: the opener does.
+ */
 export function knowsOffice(firstBytes: Bytes): boolean {
   const beginning = charactersOf(firstBytes);
+  if (beginning.startsWith(COMPOUND_MARK)) return true;
   if (/^(?:\xef\xbb\xbf)?\s*\{\\rtf/.test(beginning)) return true;
   if (beginning.startsWith(FILE_SIGN) && beginning.startsWith(ODT, HEADER)) {
     return isText(beginning);

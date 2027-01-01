@@ -7,7 +7,7 @@ import { officeWords } from "./words.ts";
 export const engineOffice = defineModule({
   id: "engine.office",
   wave: 5,
-  what: "DOCX, ODT, RTF",
+  what: "DOCX, DOC, ODT, RTF",
   needs: ["core.contracts", "engine.books"],
   switchedOff: { by: ["release"], readerNotices: "Office documents do not open" },
   emits: [],

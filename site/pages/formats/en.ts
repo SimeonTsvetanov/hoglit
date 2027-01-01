@@ -20,6 +20,7 @@ export const FORMATS_EN: FormatsTexts = {
     Markdown: "Notes and texts with simple signs for headings.",
     SFB: "The format of the Bulgarian library “Моята библиотека”.",
     DOCX: "A Word document, with its notes and tables.",
+    DOC: "The older documents of Word, from 1997 to 2007.",
     ODT: "A LibreOffice document.",
     RTF: "A document from almost any writing program.",
     CBZ: "A comic as a ZIP of pictures.",

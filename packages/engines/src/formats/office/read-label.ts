@@ -1,5 +1,5 @@
-// What stands in front of a line of a list. An RTF writes it out for programs that cannot count.
-import type { ListLine } from "../nest-lists.ts";
+// What stands in front of a line of a list. An RTF writes it out for programs that cannot count, and for a DOC we count.
+import type { ListLine } from "./nest-lists.ts";
 
 /** How a line is numbered. */
 export type LineNumber = Pick<ListLine, "type" | "number">;

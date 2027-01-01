@@ -1,6 +1,6 @@
 // What holds inside a group of an RTF. A group begins with everything that holds around it, and what is changed in it ends with it.
 import type { Mark } from "../pieces.ts";
-import type { RtfParagraph } from "./rtf-story.ts";
+import type { StoryParagraph } from "../story.ts";
 
 /** Where the letters of a group go. */
 export type Destination =
@@ -29,7 +29,7 @@ export interface GroupState {
   page: number;
   /** How many signs behind a letter in Unicode stand in for it. */
   standIns: number;
-  paragraph: RtfParagraph;
+  paragraph: StoryParagraph;
   /** The number of the style that a group in the list of styles describes. */
   style: number | undefined;
   /** The program of the field around it, such as a link. */
@@ -39,7 +39,7 @@ export interface GroupState {
 }
 
 /** What a paragraph has when nothing is said of it. */
-export const USUAL_PARAGRAPH: RtfParagraph = { isInTable: false, depth: 0 };
+export const USUAL_PARAGRAPH: StoryParagraph = { isInTable: false, depth: 0 };
 
 /** The state in front of the first group. */
 export const makeFirstState = (page: number): GroupState => ({

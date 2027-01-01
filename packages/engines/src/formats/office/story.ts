@@ -1,12 +1,13 @@
-// The blocks of an RTF while they are collected: of the text itself, or of a note or a box in it.
+// The blocks of a document while they are collected: of the text itself, or of a note or a box in it. RTF and DOC write a text as one long
+// line with signs in it for the end of a paragraph, of a cell and of a row, and this makes blocks of it.
 import { type Content, makeElement } from "@app/engines/books";
-import { type ListLine, nestLists } from "../nest-lists.ts";
-import { isBlank, type ParagraphLook, tidyLines, writeParagraph } from "../paragraphs.ts";
-import { joinPieces, type Piece, withoutMark } from "../pieces.ts";
+import { type ListLine, nestLists } from "./nest-lists.ts";
+import { isBlank, type ParagraphLook, tidyLines, writeParagraph } from "./paragraphs.ts";
+import { joinPieces, type Piece, withoutMark } from "./pieces.ts";
 import { readLabel } from "./read-label.ts";
 
 /** What the file says of a paragraph. */
-export interface RtfParagraph extends ParagraphLook {
+export interface StoryParagraph extends ParagraphLook {
   readonly isInTable: boolean;
   /** How deep it stands in a list. */
   readonly depth: number;
@@ -26,6 +27,11 @@ export class Story {
   #rows: (readonly Content[])[] = [];
   #beside: Content[number][] = [];
 
+  /** Whether something stands in the paragraph that is open. */
+  get hasText(): boolean {
+    return this.#pieces.length > 0;
+  }
+
   add(piece: Piece): void {
     this.#pieces.push(piece);
   }
@@ -39,7 +45,7 @@ export class Story {
     this.#beside.push(makeElement("div", { class: "text-box" }, blocks));
   }
 
-  endParagraph(look: RtfParagraph): void {
+  endParagraph(look: StoryParagraph): void {
     // The reader makes a heading bold by itself.
     const pieces =
       look.level === undefined
@@ -64,7 +70,7 @@ export class Story {
     target.push(...writeParagraph(labelled, look), ...beside);
   }
 
-  endCell(look: RtfParagraph): void {
+  endCell(look: StoryParagraph): void {
     this.#endList();
     if (this.#hasMore() || this.#cell.length === 0) this.endParagraph({ ...look, isInTable: true });
     const cell = tidyLines(this.#cell);
@@ -78,7 +84,7 @@ export class Story {
   }
 
   /** Ends the text and returns its blocks. */
-  finish(look: RtfParagraph): Content {
+  finish(look: StoryParagraph): Content {
     if (this.#hasMore()) this.endParagraph(look);
     this.#blocks.push(...this.#cell); // of a table that nobody has ended
     this.endRow();

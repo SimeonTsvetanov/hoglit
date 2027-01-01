@@ -47,12 +47,6 @@ describe("a format that the app does not take", () => {
   });
 });
 
-it("says of an old file of Office, or one with a password, how it can be opened", async () => {
-  expect(await refusalOf("\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1\0")).toEqual({
-    code: "FORMAT_OLD_OFFICE",
-  });
-});
-
 describe("a file that nothing tells from others", () => {
   it.each([
     ["a letter", "Dear reader"],

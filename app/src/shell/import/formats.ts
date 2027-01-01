@@ -26,9 +26,6 @@ const beginsWithOneOf =
   (beginning: string): boolean =>
     marks.some((mark) => beginning.startsWith(mark));
 
-/** Word, Excel and PowerPoint before 2007. A new file with a password lies in such a one as well. */
-const OLD_OFFICE = "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1";
-
 /** What the app will not open (docs/DECISIONS.md, P10). */
 const NEVER: readonly KnownFormat[] = [
   { name: "DjVu", fits: beginsWith("AT&TFORM") },
@@ -42,8 +39,7 @@ const NEVER: readonly KnownFormat[] = [
 ];
 
 /**
- * Says why a file that no engine knows is refused: `FORMAT_NOT_TAKEN` with the name of its format, `FORMAT_OLD_OFFICE`, else
- * `FORMAT_UNKNOWN`. When the file cannot be read, it says that.
+ * Says why a file that no engine knows is refused: `FORMAT_NOT_TAKEN` with the name of its format, else `FORMAT_UNKNOWN`. When the file cannot be read, it says that.
  */
 export async function refuseUnknown(file: BookFile): Promise<Result<never>> {
   const firstBytes = await file.read(0, FIRST_BYTES);
@@ -52,7 +48,6 @@ export async function refuseUnknown(file: BookFile): Promise<Result<never>> {
 }
 
 function nameRefusal(beginning: string): Failure {
-  if (beginning.startsWith(OLD_OFFICE)) return { code: "FORMAT_OLD_OFFICE" };
   const never = NEVER.find(({ fits }) => fits(beginning));
   return never === undefined
     ? { code: "FORMAT_UNKNOWN" }

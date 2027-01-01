@@ -3,7 +3,17 @@ import { describe, expect, it } from "vitest";
 import type { Bytes } from "@app/core/contracts";
 import { OPENER_KIT, type OpenerBench, valueOf } from "@app/core/contracts/kit";
 import { fileOf, makeNoise, outlineOf } from "@app/engines/books/kit";
-import { makeDocx, makeFb2, makeMp3, makeOdt, makePage, packZip, readBook } from "@app/samples";
+import {
+  makeDoc,
+  makeDocx,
+  makeFb2,
+  makeMp3,
+  makeOdt,
+  makePage,
+  packCompound,
+  packZip,
+  readBook,
+} from "@app/samples";
 import { RTF_BYTES } from "./limits.ts";
 import { engineOffice } from "./module.ts";
 import { officeOpener } from "./opener.ts";
@@ -51,6 +61,17 @@ const rtf = (picture: Bytes): Bytes =>
 \pard\s1 Two\par\pard And {\field{\*\fldinst HYPERLINK \\l "one"}{\fldrslt again}}.\par}`,
   );
 
+const doc = (picture: Bytes): Bytes =>
+  makeDoc({
+    lines: [
+      { style: 3, pieces: ["The sea"] },
+      { style: 1, pieces: [{ place: "one" }, "One"] },
+      { pieces: ["Once a sea.", { picture }, { note: [{ pieces: ["\x02 Or twice."] }] }] },
+      { style: 1, pieces: ["Two"] },
+      { pieces: ['And \x13 HYPERLINK \\l "one" \x14again\x15.'] },
+    ],
+  });
+
 const LARGE_PAGE = Uint8Array.from([...PAGE, ...makeNoise(1024 * 1024)]);
 const READ_WHOLE: OpenerBench["large"] = {
   isReadWholeBecause: "a picture stands in the middle of the text, and nothing says where it ends",
@@ -76,6 +97,7 @@ describe.each([
   ["docx", docx],
   ["odt", odt],
   ["rtf", rtf],
+  ["doc", doc],
 ] as const)("a document as %s", (format, make) => {
   const bench: OpenerBench = {
     opens,
@@ -139,6 +161,21 @@ describe("a document", () => {
     });
     const opened = await officeOpener.open(fileOf(locked));
     expect(opened).toMatchObject({ ok: false, error: { code: "READER_FILE_PASSWORD" } });
+  });
+
+  it.each([
+    ["with a password", makeDoc({ flags: 0x100 }), "READER_FILE_PASSWORD"],
+    [
+      "new, and wrapped with a password",
+      packCompound({ EncryptedPackage: encode("?") }),
+      "READER_FILE_PASSWORD",
+    ],
+    ["of Word 95", makeDoc({ version: 0x65 }), "FORMAT_OLD_OFFICE"],
+    ["of Excel", packCompound({ Workbook: encode("?") }), "FORMAT_OLD_OFFICE"],
+    ["without a letter", makeDoc({ lines: [{ pieces: [] }] }), "READER_FILE_DAMAGED"],
+  ])("in an old box says why it does not open: %s", async (_, bytes, code) => {
+    const opened = await officeOpener.open(fileOf(bytes));
+    expect(opened).toMatchObject({ ok: false, error: { code } });
   });
 
   it("without headings gets them where a line reads like one", async () => {
