@@ -41,7 +41,16 @@ describe("listSections", () => {
   });
 
   it("has the order that was decided: W5, then installing, the backup, the space and the privacy", () => {
-    const daily = ["look", "goal", "reminder", "numbers", "reading", "dictionaries", "e-ink", "language"];
+    const daily = [
+      "look",
+      "goal",
+      "reminder",
+      "numbers",
+      "reading",
+      "dictionaries",
+      "e-ink",
+      "language",
+    ];
     expect(SETTINGS_PLACES).toEqual([...daily, "install", "profile", "backup", "space", "privacy"]);
   });
 

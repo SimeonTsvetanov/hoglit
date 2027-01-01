@@ -8,6 +8,7 @@ import { moduleFolder } from "../scripts/shared/module-folders.ts";
 import { addFirstLook } from "./build/first-look.ts";
 import { addLicenceTexts } from "./build/licence-texts.ts";
 import { keepFeaturesLater } from "./build/feature-parts.ts";
+import { REMINDER, SETTINGS, SETTINGS_FILES } from "./build/settings-parts.ts";
 import { keepLater } from "./build/later-parts.ts";
 import { addNotFoundPage } from "./build/not-found-page.ts";
 import { addNotKeptNote } from "./build/not-kept-note.ts";
@@ -62,27 +63,6 @@ const HELP = {
   name: "help",
   includeDependenciesRecursively: false,
   test: /\/features\/help\/ui\/(help|report)-screen\.tsx$/,
-};
-
-/**
- * The screen Settings with the sections that every module adds to it: it shows all of them at once. The language is asked on the
- * first screen of all, and the section of the reader brings the reader with it: both stay apart, or the first screen would load everything.
- */
-const SETTINGS = {
-  name: "settings",
-  includeDependenciesRecursively: false,
-  test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading|profile)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
-};
-
-/** Every section but those that {@link SETTINGS} leaves out, so that a new one is here by itself, and what the reminder shares with its own. */
-const SETTINGS_FILES =
-  /^\/assets\/(settings|settings-screen|reminder|plan-anew|(?!folder|language|reading)[a-z]+(-[a-z]+)*-section)-[\w-]{7}\.(js|css)$/;
-
-/** What the section of the reminder shares with what reminds. */
-const REMINDER = {
-  name: "reminder",
-  includeDependenciesRecursively: false,
-  test: /\/features\/reminder\/(reminder-choice|messages\/message-words)\.ts$/,
 };
 
 /** The hedgehog with its name, as the first run shows it to a new reader. */
