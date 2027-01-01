@@ -827,7 +827,6 @@ pnpm test packages/core/src/entitlements app/src/shell/registry
 
 ```text
 Without step 2, pnpm generate says: feature.tea
-Without step 3, pnpm public:check says: has no line for feature.tea
 ```
 
 ### A public text
@@ -1520,6 +1519,48 @@ cp site/pages/delete-profile/en.ts site/pages/delete-profile/eo.ts
 +++ scripts/public/texts.ts
    en: FORMATS_EN,
 +  eo: FORMATS_EO,
+```
+
+```diff
++++ app/package.json
+     "./help-words/en": "./src/features/help/help-words/help-en.json",
++    "./help-words/eo": "./src/features/help/help-words/help-eo.json",
+```
+
+```diff
++++ scripts/public/help-words.ts
+ import helpEn from "@app/app/help-words/en" with { type: "json" };
++import helpEo from "@app/app/help-words/eo" with { type: "json" };
+```
+
+```diff
++++ scripts/public/help-words.ts
+   en: helpEn,
++  eo: helpEo,
+```
+
+```diff
++++ scripts/public/sub-pages.ts
+ const HELP_PAGE = {
++  eo: {
++    title: "Help",
++    description: "Short answers about {name}: installing it, adding books, listening, offline use.",
++  },
+```
+
+```diff
++++ scripts/public/sub-pages.ts
+ const NEWS_PAGE = {
++  eo: {
++    title: "What is new",
++    description: "Every version of {name} with its date and what changed.",
++  },
+```
+
+```diff
++++ scripts/public/lost-page.ts
+   en: { lost: "This page sailed away.", back: "Back to the ship" },
++  eo: { lost: "This page sailed away.", back: "Back to the ship" },
 ```
 
 ```diff

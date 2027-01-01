@@ -1,4 +1,5 @@
 // The pages below the home page: the comparison, the kinds of files, the help and what is new.
+import type { AppLanguage } from "@app/core/contracts";
 import { SETTLED_VERSIONS } from "@app/app/settled-versions";
 import { VERSIONS } from "@app/app/versions";
 import { OTHERS, PET_APPS, type OtherId, type PetAppId } from "../../site/pages/compare/others.ts";
@@ -179,6 +180,14 @@ const NEWS_PAGE = {
   },
 } as const;
 
+/** Returns what is told of a version. Old news are in English in a language that came later. */
+function newsIn(
+  language: AppLanguage,
+  news: Partial<Record<AppLanguage, readonly string[]>>,
+): readonly string[] {
+  return news[language] ?? news.en ?? [];
+}
+
 function draftNews({ facts, language }: PageSources): Draft {
   const { title, description } = NEWS_PAGE[language];
   return {
@@ -192,7 +201,7 @@ function draftNews({ facts, language }: PageSources): Draft {
               <h2>${number}</h2>
               <p class="card-day"><time datetime="${day}">${sayDate(day, language)}</time></p>
               <ul>
-                ${joinHtml(news[language].map((line) => html`<li>${line}</li>`))}
+                ${joinHtml(newsIn(language, news).map((line) => html`<li>${line}</li>`))}
               </ul>
             </section>`,
         ),
