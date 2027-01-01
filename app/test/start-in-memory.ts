@@ -2,6 +2,7 @@
 import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
 import { createWebNet } from "@app/platform/net/web";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { GOOGLE_APP } from "../src/server.ts";
 import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
@@ -33,6 +34,7 @@ export function startInMemory({
     identity: createWebIdentity(GOOGLE_APP),
     media: createWebMedia(),
     net: createWebNet(),
+    reminder: createNoReminder(),
     voice: createWebVoice(),
     window: {
       current: () => ({ width: 390, height: 844, hinge: undefined, posture: "flat" }),

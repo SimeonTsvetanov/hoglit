@@ -328,6 +328,15 @@ Every record also has its `id` and the `version` of its kind. The form of a fiel
 | `skipsSilence` | always | `{"type":"boolean"}` |
 | `louderBy` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
 
+## `reminder`
+
+`REMINDER` of `core.companion`, version 35 · a record: only the latest state is kept
+
+| Field | Present | Form |
+|---|---|---|
+| `isOn` | always | `{"type":"boolean"}` |
+| `minute` | always | `{"type":"integer","minimum":0,"maximum":9007199254740991}` |
+
 ## `reward`
 
 `REWARD` of `core.rewards`, version 22 · a record: only the latest state is kept

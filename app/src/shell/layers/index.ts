@@ -36,6 +36,7 @@ export type {
   CarShelf,
   CarWishes,
   FollowCar,
+  FollowReminder,
   FollowWidget,
   FirstRunSignInProps,
   FirstRunStepProps,

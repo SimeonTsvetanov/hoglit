@@ -2,6 +2,7 @@
 // outlives a reload, so a spec can start the app again, or lay a record in it before the first start.
 // The address asks for more: `?storage=<name in STORAGES>` gives the storage a fault, `?without=<module id>` builds the
 // app without that module, `?awake=<module id>` wakes one that sleeps in the app as it ships. Both can stand there more than once.
+// `?reminds` gives it a phone that can remind, which `window.phone` shows.
 // `?start` begins with the rolled-up hedgehog, as app/index.html does; without it a spec has the app before it at once.
 import "../../../../app/src/app.css";
 import { filesPort } from "@app/platform/files";
@@ -12,6 +13,8 @@ import { identityPort } from "@app/platform/identity";
 import { createWebIdentity } from "@app/platform/identity/web";
 import { netPort } from "@app/platform/net";
 import { createWebNet } from "@app/platform/net/web";
+import { reminderPort } from "@app/platform/reminder";
+import { createMadeUpPhone, type MadeUpPhone } from "@app/platform/reminder/made-up";
 import curled from "../../../../app/src/features/companion/pictures/hedgehog-curled.svg";
 import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import { voicePort } from "@app/platform/voice";
@@ -29,6 +32,7 @@ import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
 import { createWebKeys } from "@app/platform/keys/web";
 import { keysPort } from "@app/platform/keys";
+import { followReminders } from "../../../../app/src/android-reminder.ts";
 import { DORMANT } from "../../../../app/src/dormant.ts";
 import { MODULES } from "../../../../app/src/modules.ts";
 import { followInstall } from "../../../../app/src/shell/layers/index.ts";
@@ -39,6 +43,8 @@ declare global {
   interface Window {
     /** Keeps a record while the app runs, as another window of it would. */
     keepRecord: (key: string, text: string) => void;
+    /** The phone that reminds, with `?reminds`. */
+    phone: MadeUpPhone;
   }
 }
 
@@ -116,6 +122,7 @@ const storage = spoil(createMemoryStorage({ cells }));
 window.keepRecord = (key, text) => {
   cells.set(key, text);
 };
+window.phone = createMadeUpPhone();
 const registry = startRegistry({
   modules: MODULES.filter(({ id }) => !without.has(id)),
   bodies: [
@@ -123,6 +130,7 @@ const registry = startRegistry({
     mediaPort.bind(createWebMedia()),
     identityPort.bind(createWebIdentity(GOOGLE_APP)),
     netPort.bind(createWebNet()),
+    reminderPort.bind({ remind: asked.has("reminds") ? window.phone.body : undefined }),
     voicePort.bind(createWebVoice()),
     storagePort.bind(storage),
     eraserPort.bind(storage),
@@ -137,4 +145,5 @@ const registry = startRegistry({
   savePersonal: () => Promise.reject(new Error("No switch moves in these tests")),
 });
 followInstall(() => false);
-await showApp({ registry, failures: [] });
+const words = await showApp({ registry, failures: [] });
+if (asked.has("reminds")) await followReminders(registry, words);

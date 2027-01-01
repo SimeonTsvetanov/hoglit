@@ -20,6 +20,8 @@ import { windowPort } from "@app/platform/window";
 import { createWebWindow } from "@app/platform/window/web";
 import { createWebKeys } from "@app/platform/keys/web";
 import { keysPort } from "@app/platform/keys";
+import { reminderPort } from "@app/platform/reminder";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { createMadeUpKeys } from "../../../../packages/platform/src/keys/test/made-up-keys.ts";
 import type { ChapterLoadEvent } from "../../../../packages/engines/src/vendor/foliate-js/paginator.js";
 import { UNSHOWN_BOOK } from "../../../../app/src/features/reader/index.ts";
@@ -90,6 +92,7 @@ const registry = startRegistry({
       },
     }),
     keysPort.bind({ ...createWebKeys(), volume: volumeKeys.body }),
+    reminderPort.bind(createNoReminder()),
     windowPort.bind(createWebWindow()),
   ],
   dormant: new Set(MODULES.map(({ id }) => id).filter((id) => off.has(id))),

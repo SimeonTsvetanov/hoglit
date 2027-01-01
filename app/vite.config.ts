@@ -74,9 +74,16 @@ const SETTINGS = {
   test: /\/features\/(settings\/ui\/.*|help\/(deletion|ui\/history-deletion)|\w+\/ui\/(?!folder|language|reading|profile)\w+-section)\.tsx?$|\/shell\/look\/ui\/(?!folder)\w+-section\.tsx$/,
 };
 
-/** Every section but those that {@link SETTINGS} leaves out, so that a new one is here by itself. */
+/** Every section but those that {@link SETTINGS} leaves out, so that a new one is here by itself, and what the reminder shares with its own. */
 const SETTINGS_FILES =
-  /^\/assets\/(settings|settings-screen|(?!folder|language|reading)[a-z]+(-[a-z]+)*-section)-[\w-]{7}\.(js|css)$/;
+  /^\/assets\/(settings|settings-screen|reminder|plan-anew|(?!folder|language|reading)[a-z]+(-[a-z]+)*-section)-[\w-]{7}\.(js|css)$/;
+
+/** What the section of the reminder shares with what reminds. */
+const REMINDER = {
+  name: "reminder",
+  includeDependenciesRecursively: false,
+  test: /\/features\/reminder\/(reminder-choice|messages\/message-words)\.ts$/,
+};
 
 /** The hedgehog with its name, as the first run shows it to a new reader. */
 const FIRST_MEETING = {
@@ -289,6 +296,7 @@ export default defineConfig({
             READER,
             HELP,
             SETTINGS,
+            REMINDER,
             FIRST_MEETING,
             HEDGEHOG,
             CATALOGUES,

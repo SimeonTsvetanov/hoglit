@@ -4,6 +4,7 @@ import { createLateIdentity } from "@app/platform/identity/late";
 import { createWebKeys } from "@app/platform/keys/web";
 import { createWebMedia } from "@app/platform/media/web";
 import { createLateNet } from "@app/platform/net/late";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import { createPrivateFolder } from "@app/platform/storage/private-folder";
 import { createLateVoice } from "@app/platform/voice/late";
@@ -45,6 +46,7 @@ await showApp(
     keys: createWebKeys(),
     media: createWebMedia(),
     net,
+    reminder: createNoReminder(),
     storedFiles: createPrivateFolder(),
     storage: createIndexedDbStorage(),
     voice: createLateVoice(async () => {

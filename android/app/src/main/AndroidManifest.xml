@@ -2,8 +2,9 @@
 <!-- What Android has to know before it starts the app.
      The internet is for the profile and for the free books. The security policy of the pages lets them talk to our own server and to
      archive.org only; net/BringPlugin.kt brings files from there and from Project Gutenberg. The app has everything else with it, and
-     asks nobody before the reader signs in or takes such a book. The other three are for listening with the screen
-     off. Android gives all four at once and asks the reader nothing. -->
+     asks nobody before the reader signs in or takes such a book. The next three are for listening with the screen
+     off, and the last two for the reminder to read (reminder/): it comes back after the phone was started anew. Android gives all at
+     once and asks the reader nothing, but for the notifications, since Android 13. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -11,6 +12,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- The library that signs in could also ask for a finger or a face. Ours never does, so the app has no right to. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
@@ -151,6 +154,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hedgehog_widget" />
+        </receiver>
+
+        <!-- The reminder to read. Android forgets what it was to wake when the phone ends or the app is replaced, and a clock or a
+             time zone that was changed moves the hour. -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
 
         <!-- Lends a picture that the reader shares to the app that they choose. -->

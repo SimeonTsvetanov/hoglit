@@ -18,6 +18,8 @@ import { createAndroidMedia, type MediaBridge } from "@app/platform/media/androi
 import { createWebMedia } from "@app/platform/media/web";
 import type { BringBridge } from "@app/platform/net/android";
 import { createLateNet } from "@app/platform/net/late";
+import { createAndroidReminder, type ReminderBridge } from "@app/platform/reminder/android";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { type CopyBridge, createAndroidStorage } from "@app/platform/storage/android";
 import { createIndexedDbStorage } from "@app/platform/storage/indexed-db";
 import {
@@ -49,6 +51,7 @@ const { Capacitor: bridge } = globalThis as {
     MediaBridge &
     CopyBridge &
     PlacesBridge &
+    ReminderBridge &
     ReturnBridge &
     WidgetBridge &
     CarBridge &
@@ -91,6 +94,7 @@ const app = await startApp({
     },
     { bringsFromAnywhere: bridge !== undefined },
   ),
+  reminder: bridge ? createAndroidReminder(bridge) : createNoReminder(),
   storedFiles: mending.files,
   storage: bridge ? createAndroidStorage(bridge) : createIndexedDbStorage(),
   voice: createLateVoice(async () => {
@@ -124,6 +128,11 @@ if (bridge) {
       .then(({ followCar }) => followCar(bridge, app.registry, words))
       .catch((cause: unknown) => {
         console.warn("A car finds no recordings:", cause);
+      });
+    import("./android-reminder.ts")
+      .then(({ followReminders }) => followReminders(app.registry, words))
+      .catch((cause: unknown) => {
+        console.warn("The phone keeps the reminders that it has:", cause);
       });
   }, QUIET_AFTER_MS);
 }

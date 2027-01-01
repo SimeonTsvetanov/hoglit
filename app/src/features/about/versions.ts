@@ -8,15 +8,15 @@ import type { Version } from "./version.ts";
 /** The version that runs. */
 const CURRENT: Version = {
   number: NEWEST_VERSION,
-  day: "2027-01-01",
+  day: "2027-01-02",
   news: {
     en: [
-      "On Android the volume buttons turn pages only in a text that you read yourself. While a book is read aloud, also during a pause, they change the volume.",
-      "And if you never want to turn pages with them, switch that off in Settings, under “Reading”.",
+      "On an Android phone your hedgehog reminds you to read: once a day at eight in the evening, and only if the goal of the day is not reached yet. The phone asks you first.",
+      "You move the hour or turn the reminder off in Settings, under “Reading reminder”.",
     ],
     bg: [
-      "На Android бутоните за звука прелистват само текст, който четеш с очи. Докато книгата се чете на глас, дори на пауза, те сменят силата на звука.",
-      "А ако изобщо не искаш да прелистваш с тях, изключи го от Настройки, в „Четене“.",
+      "На телефон с Android таралежът ти напомня да четеш: веднъж на ден в 20:00 и само ако целта за деня още не е стигната. Телефонът първо те пита.",
+      "Сменяш часа или го изключваш от Настройки, в „Напомняне за четене“.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.88",
+    day: "2027-01-01",
+    news: {
+      en: [
+        "On Android the volume buttons turn pages only in a text that you read yourself. While a book is read aloud, also during a pause, they change the volume.",
+        "And if you never want to turn pages with them, switch that off in Settings, under “Reading”.",
+      ],
+      bg: [
+        "На Android бутоните за звука прелистват само текст, който четеш с очи. Докато книгата се чете на глас, дори на пауза, те сменят силата на звука.",
+        "А ако изобщо не искаш да прелистваш с тях, изключи го от Настройки, в „Четене“.",
+      ],
+    },
+  },
   {
     number: "0.87",
     day: "2027-01-01",
@@ -277,18 +291,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "Безплатни книги вътре в приложението: около 3000 за четене и 2000 за слушане, на английски и няколко на български. Отвори менюто, докосни „Безплатни книги“ и таралежчето ти носи избраната на рафта.",
         "В браузър безплатните книги за четене се отварят в Project Gutenberg и сам добавяш файла. На Android стига едно докосване.",
-      ],
-    },
-  },
-  {
-    number: "0.68",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "Your hedgehog on the home screen of your Android phone: a widget shows how it is and what you have read today, and its button goes on with your book.",
-      ],
-      bg: [
-        "Таралежчето ти на началния екран на Android телефона: прозорче показва как е и колко си чел днес, а бутонът продължава книгата ти.",
       ],
     },
   },

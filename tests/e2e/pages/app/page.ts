@@ -8,6 +8,7 @@ import { createWebFiles } from "@app/platform/files/web";
 import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
 import { createWebNet } from "@app/platform/net/web";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import type { StorageBody } from "@app/platform/storage";
 import { createMemoryStorage } from "@app/platform/storage/memory";
@@ -71,6 +72,7 @@ await showApp(
       identity: createWebIdentity(GOOGLE_APP),
       media: createWebMedia(),
       net: createWebNet(),
+      reminder: createNoReminder(),
       voice: voice.port,
       storedFiles: createMemoryFiles(),
       storage: asked.has("blocked") ? createBlockedStorage() : storage,

@@ -5,9 +5,15 @@ import { type ReactNode, useState } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
 import { Button, Entries, Entry, IconButton } from "../../../shell/look/index.ts";
 import { removeByHand } from "../../../shell/recorder/index.ts";
-import { fillText, useLanguage, useWords, writeMinutes } from "../../../shell/words/index.ts";
+import {
+  fillText,
+  useLanguage,
+  useWords,
+  writeClock,
+  writeMinutes,
+} from "../../../shell/words/index.ts";
 import { byHandWords } from "./by-hand-words.ts";
-import { useDayName, writeClock } from "./write-when.ts";
+import { useDayName } from "./write-when.ts";
 import { listWritten } from "./written-days.ts";
 
 /** So many are seen at first. */

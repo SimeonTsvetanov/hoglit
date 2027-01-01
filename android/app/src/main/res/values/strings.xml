@@ -5,6 +5,8 @@
     <string name="car_books">Audiobooks</string>
     <string name="car_open_app">When the car stands still, open Hoglit on the phone. Your books come here then.</string>
     <string name="car_no_books">No audiobooks yet. Add one on the phone when the car stands still.</string>
+    <string name="reminder_channel">Reading reminder</string>
+    <string name="reminder_about">Once a day, at the hour that you choose in the app.</string>
     <string name="sound_channel">Listening</string>
     <string name="sound_back">Back 15 seconds</string>
     <string name="sound_forward">Forward 30 seconds</string>

@@ -15,6 +15,7 @@ import {
   type StoragePort,
   storagePort,
 } from "@app/platform/storage";
+import { type ReminderPort, reminderPort } from "@app/platform/reminder";
 import { type VoicePort, voicePort } from "@app/platform/voice";
 import { type WindowPort, windowPort } from "@app/platform/window";
 import { DORMANT } from "./dormant.ts";
@@ -33,6 +34,7 @@ export interface AppBodies {
   readonly keys: KeysPort;
   readonly media: MediaPort;
   readonly net: NetPort;
+  readonly reminder: ReminderPort;
   readonly storedFiles: StoredFilesPort;
   /** Bound to all three ports of the storage: two bodies could work on two devices, and a deletion would then delete nothing. */
   readonly storage: StorageBody;
@@ -66,6 +68,7 @@ export async function startApp(
     keys: keysPort.bind(bodies.keys),
     media: mediaPort.bind(bodies.media),
     net: netPort.bind(bodies.net),
+    reminder: reminderPort.bind(bodies.reminder),
     storedFiles: storedFilesPort.bind(bodies.storedFiles),
     storage: storagePort.bind(bodies.storage),
     eraser: eraserPort.bind(bodies.storage),

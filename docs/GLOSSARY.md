@@ -98,7 +98,7 @@ One line per name; a name used in several layers has one line that covers them a
 | recorder | `shell.recorder` | writes every reading fact in the background, whether or not a screen shows it |
 | registry | `shell.registry` | the list of modules and their switches; loads a module when first needed |
 | relay | `edge.relay` | fetches for the website from approved free catalogues that refuse browsers |
-| reminder | `feature.reminder` | one local reminder a day at a time the reader picks |
+| reminder | `feature.reminder`, `platform.reminder` | the one notification of the app: once a day at most, at an hour the reader picks, planned on the phone itself |
 | sessions | `core.sessions` | what counts as active reading and, from wave 2, listening; reading speed and time left |
 | settings | `feature.settings` | all settings; every module adds its own section |
 | sound | `shell.sound` | what the player and the voice that reads aloud share: speed, sleep timer, the sessions and the place of what is heard |
@@ -107,7 +107,7 @@ One line per name; a name used in several layers has one line that covers them a
 | stats | `feature.stats` | the month that opens first and folds into the home screen; year and total |
 | storage | `platform.storage` | records and small settings in IndexedDB, book files in OPFS (DECISIONS, 2026-12-23, wave 1, answer 1) |
 | sync | `core.sync`, `feature.sync` | core joins what two devices, or a device and a backup, have of one reader without losing anything; the feature keeps places, highlights and notes on every device |
-| system | `platform.system` | haptics, sounds, the local reminder |
+| system | `platform.system` | haptics, sounds |
 | text | `core.text` | sentences with their abbreviations and dialogue dashes, the number of characters and words, hyphenation points, Cyrillic charset detection |
 | voice | `platform.voice` | the voices of the device, and six of our own beside them |
 | car | `feature.player` | the screen of a car with Android Auto, which lists the recordings of the phone and plays them |

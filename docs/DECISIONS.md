@@ -249,7 +249,7 @@ forge report `Reader app reading, listening and first run.md`.
 - 2026-12-22 · **S5** Closing the player keeps the sound; the book on the home screen opens it again. · On the home
   screen the book row is the now bar.
 - 2026-12-22 · **S6** The first run has three steps: language, name the hedgehog, first book (three bundled, one
-  short). No sign-in, no notification request, no paywall. · P6, P7, A7, forge `guided-start`.
+  short). No sign-in, no notification request, no paywall. (The request comes after it since 2027-01-02.) · P6, P7, A7, forge `guided-start`.
 - 2026-12-22 · **S7** A find (L16) floats beside the boat until tapped; the line under the level says what it was. ·
   Never over the reading page, never a notification; it waits as long as needed.
 - 2026-12-22 · **S8** On large screens nothing lies on the hinge; contents, notes or the player open beside the text;
@@ -2563,3 +2563,7 @@ The list the SPEC was written from, kept because the SPEC cites it. What is stil
 - 2027-01-01 · What tells the kind of a file (`knows-*.ts`, 2.5 KB) left the first visit for the part "import", and `FOR_EVERYBODY_LIMIT` goes from 242 to 246. · Moved, not added: nobody needs it before a book is added. The new readers had brought the first visit to 329.1 of 330 KB, and the recipes of `docs/EXTENDING.md` add 3.
 - 2027-01-01 · The volume keys turn pages only in a text that is read in silence. While a voice has the book, playing or paused, they change the volume, and a switch in Settings, "Reading", leaves them to the volume always (`turnsWithVolume` of `readingSettings`, missing: on). · Moni: a listener had no way to make the book louder. The pause counts too, or the same key would do two things within one minute.
 - 2027-01-01 · `KeysPort` has the volume keys apart from the others (`volume`), and a browser has none. · A keyboard and a page turner turn also while a voice reads, and the switch must not take them away; where there are no such keys, Settings show no switch.
+- 2027-01-02 · An Android phone reminds the reader once a day, on from the start at 20:00; Android asks once on the home screen after the first run, and Settings turn it on and off or move the hour. Replaces "notifications opt-in" of S-002, S-068 and D10. · Moni: the other apps do it, and who does not want it says no to Android. At most one a day, never while the goal is reached or the app is in use, and after four weeks without the app no more: it invites and never insists.
+- 2027-01-02 · The reminder is a module with a port of its own (`feature.reminder`, `platform.reminder`) and about 200 lines of Kotlin, without `@capacitor/local-notifications`. The page plans the days ahead with finished words, as it does for the widget; Android wakes at about that minute (`setAndAllowWhileIdle`). · All rules stay in one place that a test without a phone proves. The exact minute would need a right of its own, and the library brings far more than one reminder.
+- 2027-01-02 · The reminder says the name of the hedgehog and the minutes left, never the title of a book. · It stands on the lock screen, where others read it too.
+- 2027-01-02 · What everybody gets behind the first screen may weigh 248 KB in place of 246. · Settings of a browser load the section of the reminder too, and it then shows nothing; its words come only on a phone that can remind.

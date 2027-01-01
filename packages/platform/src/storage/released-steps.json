@@ -63,7 +63,9 @@
     "033-add-year-goal.json": "7a485b3d8eede8e8f9d750af4d6d59ba59f5d751cddefb69da3db086c0e395fb",
     "033-add-year-goal.ts": "4c903af520a0c648808152ff34282caf26e14d01ce6520bda3bc85a427397c4d",
     "034-add-own-shelves.json": "0f3870ea0044b2d27f07fc971a94d5749f702edc21f6556b2e0377808f3d2af4",
-    "034-add-own-shelves.ts": "85cc3ded0a874251bb6f90cc922618d5645a3e75d8e1e964d8e1022763556e01"
+    "034-add-own-shelves.ts": "85cc3ded0a874251bb6f90cc922618d5645a3e75d8e1e964d8e1022763556e01",
+    "035-add-reminder.json": "2b273ed4f22e7748fdb23d28b0058157dbe69a2ae814f0bc94b82e87630fd07d",
+    "035-add-reminder.ts": "87907e2fc5d37b10121b37e8013c8bf34fc4a140765581df4769ad8e88c20b45"
   },
   "waitForFirstBook": []
 }

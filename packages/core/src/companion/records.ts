@@ -72,6 +72,29 @@ export const DAILY_GOAL: RecordKind<{ readonly minutes: number }> = defineRecord
   fields: { minutes: wholeNumberField("minutes", { min: 1 }) },
 });
 
+/** The storage step that began the reminder. */
+const REMINDER_STEP = 35;
+
+/** The id of the only record of {@link REMINDER}. */
+export const REMINDER_ID = "app";
+
+/** When the hedgehog reminds the reader of the book, once a day. */
+export interface ReminderChoice {
+  readonly isOn: boolean;
+  /** The minute of the day on the clock of the reader: 1200 is 20:00. */
+  readonly minute: number;
+}
+
+/** What holds until the reader has chosen: every evening at eight. Whether the phone shows it, it asks the reader first. */
+export const USUAL_REMINDER: ReminderChoice = { isOn: true, minute: 20 * 60 };
+
+/** The kind `reminder`. It is not there before the reader has chosen, as with {@link DAILY_GOAL}. */
+export const REMINDER: RecordKind<ReminderChoice> = defineRecord({
+  name: "reminder",
+  version: REMINDER_STEP,
+  fields: { isOn: z.boolean(), minute: wholeNumberField("minute", { min: 0 }) },
+});
+
 /** The storage step that began the things of the room. */
 const ROOM_THING_STEP = 23;
 

@@ -1,13 +1,8 @@
 import { expect, it } from "vitest";
-import { writeClock, writeSpan } from "./write-when.ts";
+import { writeSpan } from "./write-when.ts";
 
 // Some versions of the word lists of the browsers have narrow spaces.
 const plain = (text: string): string => text.replaceAll(/\s/g, " ");
-
-it("writes one time without the unit", () => {
-  expect(writeClock(20 * 60 + 15, "bg")).toBe("20:15");
-  expect(plain(writeClock(20 * 60 + 15, "en"))).toBe("8:15 PM");
-});
 
 it.each([
   ["bg", 20 * 60 + 15, 30, "20:15 – 20:45"],

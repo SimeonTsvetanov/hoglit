@@ -12,6 +12,8 @@ import { identityPort } from "@app/platform/identity";
 import { createWebIdentity } from "@app/platform/identity/web";
 import { netPort } from "@app/platform/net";
 import { createWebNet } from "@app/platform/net/web";
+import { reminderPort } from "@app/platform/reminder";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { GOOGLE_APP } from "../../../../app/src/server.ts";
 import { voicePort } from "@app/platform/voice";
 import { createWebVoice } from "@app/platform/voice/web";
@@ -50,6 +52,7 @@ const registry = startRegistry({
     storedFilesPort.bind(createMemoryFiles()),
     identityPort.bind(createWebIdentity(GOOGLE_APP)),
     netPort.bind(createWebNet()),
+    reminderPort.bind(createNoReminder()),
     voicePort.bind(createWebVoice()),
     keysPort.bind(createWebKeys()),
     windowPort.bind(createWebWindow()),

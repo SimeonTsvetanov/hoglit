@@ -1,0 +1,7 @@
+/* The hour of the reminder in Settings (reminder-section.tsx). */
+@layer components {
+  .section > .reminder-hour {
+    font: 900 var(--text-lead) / 1.2 var(--look-font);
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -65,6 +65,8 @@ export const PRIVACY_EN: PrivacyTexts = {
     cabinColours: "How you have painted the furniture of a cabin.",
     outfit: "What your hedgehog wears, and how many of its clothes you have seen.",
     dailyGoal: "Your goal for a day in minutes, if it is another than the usual one.",
+    reminder:
+      "Whether and at which hour the Android app reminds you to read, if you have changed it.",
     yearGoal: "How many books you want to finish in a year, if you have set that.",
     ownShelf: "The shelves you make: their names, and which books stand on them.",
     look: "The look you choose for the app, and a copy of that one word, so that it is there from the first moment.",
@@ -87,6 +89,7 @@ export const PRIVACY_EN: PrivacyTexts = {
       paragraphs: [
         "We keep these because the app needs them to do what you ask. We use no cookies.",
         "While you listen on an Android phone, its lock screen shows the title. In a car with Android Auto, the screen of the car shows the titles and authors of your audiobooks. The phone hands them to the car, and we do not get them.",
+        "The reminder to read on an Android phone is planned on the phone itself and comes from nowhere else. It shows the name of your hedgehog and how many minutes are left to your goal, never a book. The phone asks you first, and in Settings you turn it off.",
       ],
     },
     deleting: {

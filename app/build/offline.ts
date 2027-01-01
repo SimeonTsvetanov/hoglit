@@ -57,9 +57,9 @@ const LATER_PARTS_LIMIT = 3_000_000;
  * visit with them, 24 KB together, and 228 until what records an open book moved here too, and 232 until
  * a reader could make shelves, 4 KB, and 238 until our own voices stood beside those of the device, 3 KB, without which the voice of the
  * device could not begin either (docs/DECISIONS.md, 2026-12-30 and 31), and 242 until what tells the kind of a file moved here from the
- * first visit. One more language may raise it, by the 12 KB of its words here.
+ * first visit, and 246 until the section of the reminder came, 1 KB. One more language may raise it, by the 12 KB of its words here.
  */
-const FOR_EVERYBODY_LIMIT = 246_000 + 12_000 * (APP_LANGUAGES.length - 2);
+const FOR_EVERYBODY_LIMIT = 248_000 + 12_000 * (APP_LANGUAGES.length - 2);
 
 /**
  * What no worker keeps. The pictures in the first folder only the phone asks for, when it installs the app, and then it has a

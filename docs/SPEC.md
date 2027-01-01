@@ -47,7 +47,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | ID | Feature | Tier | From | AC |
 |---|---|---|---|---|
 | S-001 | Every text of the app exists in English and Bulgarian and comes from word files, not from components | Free | DEC 2026-12-21, N12, CODE §3 | AC-01 |
-| S-002 | The first run has three steps: language, name the hedgehog, first book. No sign-in, no notification request, no paywall. The language buttons act at once; the phone's language is chosen first | Free | S6, P6, N7 | AC-02 |
+| S-002 | The first run has three steps: language, name the hedgehog, first book. No sign-in, no notification request in between, no paywall. The language buttons act at once; the phone's language is chosen first | Free | S6, P6, N7 | AC-02 |
 | S-003 | Step 2 has a name already in the field ("Бодли" in Bulgarian, "Quill" in English); Next accepts it | Free | A7, S6, NOW §3 | AC-02 |
 | S-004 | Step 3 offers three bundled public-domain books in the chosen language, one marked short (10 minutes), and "Add your own book" | Free | P7, S6, RLF §8, NOW §3 | AC-03 |
 | S-005 | An EPUB 2/3 or KEPUB comes in by pick, drop, share-in or open-with; it is recognised by content, and the original file is kept unconverted | Free | P10, ARCH §2 rule 4, §6 | AC-04 |
@@ -71,7 +71,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-023 | Back always closes the top layer: alert, sheet, full screen, then the library | — | ARCH §7 | AC-20 |
 | S-024 | Every session is recorded in the background from this wave, with the fields of ARCH §5, and saved every 30 seconds; the first 24 numbers exist | — | A9, ARCH §5 | AC-21 |
 | S-025 | The app opens and reads offline after the first load | Free | ARCH §11 wave 1, CODE T-16 | AC-22 |
-| S-026 | Settings, in order: Look · Numbers · Reading · E-ink reader · Language; each module adds its own section | Free | W5 | AC-23 |
+| S-026 | Settings, in order: Look · Goal · Reminder (Android) · Numbers · Reading · E-ink reader · Language; each module adds its own section | Free | W5 | AC-23 |
 | S-027 | Help holds help, privacy, licences and "report a problem" | Free | ARCH §4 `feature.help` | AC-23 |
 | S-028 | Four switches (build, release, Pro, personal); with any switchable module off, reading a book still works; the one exception is `engine.epub`, without which no EPUB opens | — | ARCH §3, CODE §4; DEC 2026-12-23, wave 1, answer 7 | AC-24 |
 
@@ -128,7 +128,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 | S-065 | Gentle rules: "10 of 13 days", never red or crossed; counting starts on the first day of use; the row of days is a quiet fact under Total; no welcome-back bonus | — | R6, GROW §4 | AC-52 |
 | S-066 | Quiet numbers: one switch hides minutes, days and the calendar as in the W6 table; the hedgehog still grows and recording never stops | Free | C2, W6 | AC-53 |
 | S-067 | The hedgehog reacts on the home screen, in the room and in the player, never over the text, and only after the book is closed; `chapter.ended` reaches it | — | R4 | AC-54 |
-| S-068 | One local reminder a day at a time the reader picks; the notification permission is asked only then | Free | ARCH §4 `feature.reminder`, RLF §4 | AC-55 |
+| S-068 | One local reminder a day at an hour the reader can move, on from the start at 20:00 (Moni, 2027-01-02); on the home screen after the first run Android asks once whether it may, and Settings turn it on and off. It comes only while the goal of the day is not reached, every day for a week, then once a week, and after four weeks without the app no more | Free | ARCH §4 `feature.reminder`, RLF §4 | AC-55 |
 | S-069 | Haptics are on and sounds are off by default; a small set of short sounds can be switched on | Free | D12 | AC-56 |
 | S-070 | A home-screen widget in the Android app shows companion data | Free | D7, A4, ARCH §8 | AC-57 |
 | S-071 | With two pages a room object opens its real screen on the right page at once; on a Fold half open on a table the hinge is the horizon of the home screen | Free | LARGE §2, N6 | AC-45 |
@@ -332,7 +332,7 @@ This section states only what the decisions and reports state. It gives no legal
   never through us (C1, KO §2.3) · analytics — counters without an identifier; cohorts only after opt-in (D11).
 - **Duties named in the reports:** "Delete my profile" in the app and on a web page, a privacy policy, and a free
   "My data" button (ROOM §5, R8). Reading history is personal data even without a name (ROOM §5).
-- **Audience:** declared 13+; no child or family profiles in v1; no pressure; notifications opt-in (D10, R6).
+- **Audience:** declared 13+; no child or family profiles in v1; no pressure; one reminder a day at most, which the reader allows first and can turn off (D10, R6, S-068).
 - **Money:** one-time Pro; the currency and items are never sold (P5, D6, D8). **Ads: off**, no ad code (D9).
 - **Content:** DRM-free files only, stated in the store description (P1). The Bulgarian first books are by authors
   who died in 1921, 1897 and 1937 (RLF §8). chitanka.info is not listed or bundled (P3).
@@ -403,7 +403,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-36 | Read-aloud with the phone's voice, screen off, without Pro: 60 minutes with 0 stops (PROTO); the spoken sentence is marked |
 | AC-37 | On the sample chapters fewer pages end inside a sentence than with plain fill, and whether a nearly empty page appears is written down; first page of a new chapter < 300 ms (PROTO) |
 | AC-38 | Backup, wipe, restore: books, places, notes, words, sessions, growth, items and settings are equal; the file holds 0 AI keys; a website backup restores in the Android app and the reverse, one version back |
-| AC-39 | After 30 days without a session the hedgehog rests; level, gifts and finds are unchanged; 0 notifications were sent; 0 screens sell an item |
+| AC-39 | After 30 days without the app the hedgehog rests; level, gifts and finds are unchanged; 0 more notifications are planned; 0 screens sell an item |
 | AC-40 | Table test: 20 and 240 active minutes of a day give one step, days of 5, 8 and 7 minutes together one; no level asks for more than the older curve; the ages start at levels 1, 8, 16, 30, 55, 100; levels 2 to 51 each give exactly one gift, and the order of those that were released never changes |
 | AC-41 | Joining two devices' lists or deleting the history leaves the stored level, age and gifts unchanged; a level gift arrives with sign-in never done and the network off |
 | AC-42 | The currency changes only colours and variants of owned things; the app has 0 ways to buy currency or items |
@@ -419,7 +419,7 @@ Each is a check with a number or a yes/no outcome. "(PROTO)" marks a pass line t
 | AC-52 | Statistics texts read "N of M days"; 0 red or crossed days; the row of days shows only under Total; 0 bonuses for coming back |
 | AC-53 | Numbers off: every row of the W6 table holds; it acts with no restart; switching on shows the days recorded while off |
 | AC-54 | 0 hedgehog elements on the reading page; a level reached while reading shows only after the book is closed; the player's hedgehog reacts to `chapter.ended` |
-| AC-55 | At most 1 reminder a day, at the chosen time; the permission prompt appears only when a time is set |
+| AC-55 | At most 1 reminder a day, at the chosen time, and 0 when the goal is reached or the app is in use; the permission prompt appears once by itself, on the home screen after the first run, and again only when the reader turns the reminder on; after a refusal 0 notifications, and the way to the settings of the phone |
 | AC-56 | Fresh install: haptics on, sounds off |
 | AC-57 | Android: the widget shows the hedgehog's level (yes/no); the refresh rate Android allows is written down (PROTO) |
 | AC-58 | "Delete my reading history" removes the sessions; level, age and gifts stay |

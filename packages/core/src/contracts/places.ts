@@ -8,6 +8,7 @@
 export const SETTINGS_PLACES = [
   "look",
   "goal",
+  "reminder",
   "numbers",
   "reading",
   "dictionaries",

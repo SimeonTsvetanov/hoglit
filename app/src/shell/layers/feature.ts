@@ -154,6 +154,12 @@ export type FollowWidget = (widget: {
   readonly show: (view: WidgetView) => void;
 }) => void;
 
+/** Keeps the reminders of a phone true, now and after each change, until the app ends. */
+export type FollowReminder = (app: {
+  readonly context: ModuleContext;
+  readonly words: Words;
+}) => void;
+
 /** Some recordings under one heading, as a car shows them. */
 export interface CarShelf {
   readonly title: string;
@@ -236,6 +242,7 @@ export type ShellSlots = Readonly<Partial<Record<ScreenName, LoadComponent>>> & 
   readonly "app.to-continue"?: LoadPart<FindToContinue>;
   readonly "app.widget"?: LoadPart<FollowWidget>;
   readonly "app.car"?: LoadPart<FollowCar>;
+  readonly "app.reminder"?: LoadPart<FollowReminder>;
   readonly "shelf.companion"?: LoadComponent;
   readonly "menu.companion"?: LoadComponent;
   readonly "stats.companion"?: LoadComponent;

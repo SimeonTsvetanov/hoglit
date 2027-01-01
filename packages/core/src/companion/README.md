@@ -14,13 +14,13 @@ How far the hedgehog has grown: from the sessions to steps, one for a day with t
 - `GIFTS`: every `GiftCode` with its `Holding`: it stands, hangs or is a garland (`holdingOf`). `giftOfLevel`, `giftsUpTo`, `levelOfGift`; `isGiftCode` knows an older or newer code. `ROOM_THING`: the kind `RoomThing`, a gift that was unwrapped, and its place. The other kinds below, each with its one id: `COMPANION_NAME`, `COMPANION_NAME_ID`, `DAILY_GOAL`, `DAILY_GOAL_ID`, `EARLIER_GROWTH`, `EARLIER_GROWTH_ID`, `OPENED_FINDS`, `OPENED_FINDS_ID`, and `OUTFIT`, `OUTFIT_ID`: an `Outfit`, in which `WEARS_NOTHING` stands for a bare place.
 - `CABINS`: every `CabinCode` with its level. `cabinsUpTo`, `nextCabin`, `levelOfCabin`, `isCabinCode`; `stageOf`: how large the ship is, a `ShipStage`. `raisedToLevel`: a growth that never falls below a level once reached.
 - `FURNITURE`: every `Furniture` in the order in which it comes, one with every sixth step; `FURNITURE_SETS`: the same by its `FurnitureSet`. `furnitureUpTo`, `nextFurniture`, `furnitureOf`, `isFurnitureCode`. `PAINTS`: every `PaintCode`, one for each reward for hours; `paintsOf`, `isPaintCode`. `fullCodeOf`: the one code `family.set.name` of any thing.
-- `VOYAGE`, `VOYAGE_ID`: the highest level, and the cabins that were shown. `CABIN_COLOURS`: the paints of a cabin.
+- `VOYAGE`, `VOYAGE_ID`: the highest level, and the cabins that were shown. `CABIN_COLOURS`: the paints of a cabin. `REMINDER`, `REMINDER_ID`, `USUAL_REMINDER`: when the reader wants to be reminded, a `ReminderChoice`.
 
 ## Hears and sends
 Nothing: the event bus does not reach this layer.
 
 ## Data it owns
-The kinds `companionName` and `dailyGoal`: the name, and the minutes a day, that the reader has chosen, `roomThing`, `openedFinds`, `outfit`, `voyage` and `cabinColours`; `feature.companion` writes them. The kind `earlierGrowth` ([its fields](../../../../docs/adr/001-what-a-reader-keeps.md)): the `Growth` of deleted sessions. `shell.recorder` writes it, in the step that deletes them.
+The kinds `companionName` and `dailyGoal`: the name, and the minutes a day, that the reader has chosen, `roomThing`, `openedFinds`, `outfit`, `voyage` and `cabinColours`; `feature.companion` writes them, and `feature.reminder` the kind `reminder`. The kind `earlierGrowth` ([its fields](../../../../docs/adr/001-what-a-reader-keeps.md)): the `Growth` of deleted sessions. `shell.recorder` writes it, in the step that deletes them.
 
 ## Switches
 None: a rule of the core is always there.

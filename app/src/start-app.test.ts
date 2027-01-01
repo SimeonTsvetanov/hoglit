@@ -6,6 +6,7 @@ import { type StorageBody, storagePort, storedFilesPort } from "@app/platform/st
 import { createWebIdentity } from "@app/platform/identity/web";
 import { createWebMedia } from "@app/platform/media/web";
 import { createWebNet } from "@app/platform/net/web";
+import { createNoReminder } from "@app/platform/reminder/web";
 import { GOOGLE_APP } from "./server.ts";
 import { createWebVoice } from "@app/platform/voice/web";
 import { createMemoryStorage } from "@app/platform/storage/memory";
@@ -75,6 +76,7 @@ const OTHER_BODIES = {
   identity: createWebIdentity(GOOGLE_APP),
   media: createWebMedia(),
   net: createWebNet(),
+  reminder: createNoReminder(),
   voice: createWebVoice(),
   storedFiles: createMemoryFiles(),
   window: FLAT_WINDOW,

@@ -49,12 +49,22 @@ export {
   OPENED_FINDS_ID,
   OUTFIT,
   OUTFIT_ID,
+  REMINDER,
+  REMINDER_ID,
   ROOM_THING,
+  USUAL_REMINDER,
   VOYAGE,
   VOYAGE_ID,
   WEARS_NOTHING,
 } from "./records.ts";
-export type { CabinColours, EarlierGrowth, Outfit, RoomThing, Voyage } from "./records.ts";
+export type {
+  CabinColours,
+  EarlierGrowth,
+  Outfit,
+  ReminderChoice,
+  RoomThing,
+  Voyage,
+} from "./records.ts";
 export {
   daysToEarn,
   growthOf,

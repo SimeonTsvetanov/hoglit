@@ -104,6 +104,14 @@ const FEATURE_PARTS: readonly FeaturePart[] = [
     of: ["feature.library"],
     part: { name: "to-continue", files: /^\/assets\/to-continue-/ },
   },
+  // And it reminds the reader of the book.
+  {
+    of: ["feature.reminder"],
+    part: {
+      name: "reminder",
+      files: /^\/assets\/(follow-reminder|android-reminder|reminder-lines)-/,
+    },
+  },
   // The ship around that room: its cabins, their furniture and its words. It comes when a reader goes aboard for the first time.
   {
     of: ["feature.companion"],

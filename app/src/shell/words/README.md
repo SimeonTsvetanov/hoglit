@@ -13,7 +13,7 @@ at once. No library stands behind it: the texts are flat, and looking up a key n
 - `useLanguage()`: the language and the function that changes it; a component shows its failure. `Say`: the type of `say`.
 - For the shell only: `startWords` and `WordsContext`, which `show-app.tsx` uses once; `useAppWords` and `Words`, with
   which `shell.layers` loads the texts of a part beside its code. `LANGUAGE`: how the choice is stored.
-- Values as text: `writeBytes`, `writeSeconds`, `writeMinutes`, `writeDays`, `writeHour`, `writeCount`, `writeDay`, `writeMonth`,
+- Values as text: `writeBytes`, `writeSeconds`, `writeMinutes`, `writeDays`, `writeHour`, `writeClock`, `writeCount`, `writeDay`, `writeMonth`,
   `writeShortMonth`, `writeWeekdays`. `shellWords`: the manifest. `wordsWords`: its own texts.
 
 ## Hears and sends

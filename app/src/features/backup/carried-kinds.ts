@@ -3,7 +3,7 @@
 // app/test/backup.test.ts asks about every kind that the app can store.
 //
 // All rules keep one promise: nothing that is here is lost, and what the reader has chosen becomes as it was in the backup.
-import { CABIN_COLOURS, EARLIER_GROWTH, VOYAGE } from "@app/core/companion";
+import { CABIN_COLOURS, EARLIER_GROWTH, REMINDER, VOYAGE } from "@app/core/companion";
 import type { FactKind, RecordKind, Stored } from "@app/core/contracts";
 import {
   EDITION,
@@ -145,6 +145,7 @@ export const CARRIED_KINDS: readonly CarriedKind[] = [
   chosen(READING_VOICE),
   chosen(OWN_PAGE_COLOURS),
   chosen(YEAR_GOAL),
+  chosen(REMINDER),
   // Its name as in the backup, and the books of both.
   carry(OWN_SHELF, (here, coming) => ({
     ...coming,

@@ -44,6 +44,7 @@ mindmap
       media
       voice
       system
+      reminder
       keys
       window
       identity
@@ -593,7 +594,7 @@ Plugins to test (npm, 2026-12-21, all for Capacitor 9; core is 9.2.0):
 | billing | `@capgo/native-purchases` 9.0.1 | MPL-2.0 |
 | identity | `@capgo/capacitor-social-login` 9.0.3 | MPL-2.0 |
 | files | `@capacitor/filesystem` 9.0.0, `@capawesome/capacitor-file-picker` 9.0.0 | MIT |
-| system | `@capacitor/local-notifications` 9.0.1, `capacitor-widget-bridge` 9.0.0 | MIT |
+| system | `capacitor-widget-bridge` 9.0.0 | MIT |
 
 `@jofr/capacitor-media-session` is GPL-3 and must not be used. If no audio plugin survives the
 one-hour test, we write a small one of our own on Android's Media3.
@@ -693,7 +694,7 @@ The order, what each one measures and the proposed pass lines: forge report `Rea
 | **1 · First book** | Import an EPUB, read it offline in English and Bulgarian, come back to the same sentence. | `core.contracts`, `core.locator`, `core.text`, `core.pagebreak`, `core.library`, `core.sessions`, `core.metrics`, `core.companion`, `core.lookup`, `core.entitlements`, `platform.storage`, `platform.files`, `platform.keys`, `platform.window`, `engine.books`, `engine.epub`, `engine.pages`, `engine.fixed`, `engine.marks`, `engine.player`, `shell.registry`, `shell.events`, `shell.recorder`, `shell.import`, `shell.panes`, `shell.layers`, `shell.look`, `shell.reading`, `shell.motion`, `shell.daylight`, `shell.words`, `feature.library`, `feature.reader`, `feature.onboarding`, `feature.settings`, `feature.help`, `feature.about` |
 | **2 · Listening** | Play an MP3 folder or M4B from the same shelf with lock-screen controls. | `platform.media`, `engine.audiofile`, `shell.sound`, `feature.player`, `feature.nowbar` |
 | **3 · A reader to love** | Notes, search, dictionary, read-aloud, sentence-aware pages, backup. | `core.notes`, `platform.net`, `platform.voice`, `engine.narrator`, `engine.speech`, `engine.backup`, `engine.dictionary`, `feature.notes`, `feature.search`, `feature.lookup`, `feature.readaloud` |
-| **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `core.rewards`, `core.sync`, `platform.system`, `engine.stage`, `shell.emblems`, `feature.backup`, `feature.companion`, `feature.reminder`, `feature.stats`, `feature.rewards` |
+| **4 · The hedgehog** | Levels, gifts and the month on the home screen, all calculated from facts recorded since wave 1. | `core.items`, `core.rewards`, `core.sync`, `platform.system`, `platform.reminder`, `engine.stage`, `shell.emblems`, `feature.backup`, `feature.companion`, `feature.reminder`, `feature.stats`, `feature.rewards` |
 | **5 · Every format** | The remaining formats and the free catalogues. | `engine.fb2`, `engine.mobi`, `engine.plain`, `engine.office`, `engine.pdf`, `engine.chm`, `engine.djvu`, `engine.comic`, `engine.jobs`, `feature.catalogues`, `edge.relay` |
 | **6 · Account and Pro** | Play purchase, sign-in, the profile on our server, sync, Read ⇄ Listen, conversion, note export. | `core.convert`, `platform.identity`, `platform.profile`, `platform.billing`, `platform.analytics`, `platform.ads`, `engine.convert`, `feature.pro`, `feature.profile`, `feature.sync`, `feature.kosync`, `feature.readlisten`, `feature.converter`, `feature.noteexport`, `edge.licence`, `edge.profile` |
 | **7 · Bring your own AI** | Cloud voices and gamebooks with the user's own key. | `core.gamebook`, `engine.ai`, `feature.aikeys`, `feature.aivoice`, `feature.gameplay`, `feature.gamemaker` |

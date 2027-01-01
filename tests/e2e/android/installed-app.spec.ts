@@ -26,6 +26,9 @@ import { takePicture as takePictureOfPage } from "../support/windows.ts";
 /** The build with which a computer may look into the pages: android/app/build.gradle.kts. */
 const APP = "com.hoglit.app.debug";
 
+/** The right that Android asks the reader for, since Android 13. */
+const MAY_REMIND = "android.permission.POST_NOTIFICATIONS";
+
 const playerOf = (page: Page) => page.locator('[data-screen="full.player"]');
 
 const run = async (device: AndroidDevice, command: string): Promise<string> =>
@@ -195,6 +198,8 @@ async function findDevice(): Promise<AndroidDevice> {
   if (device === undefined) throw new Error("No Android device is connected: `adb devices`.");
   await run(device, "input keyevent KEYCODE_WAKEUP && wm dismiss-keyguard");
   await run(device, `pm clear ${APP} && logcat -c`);
+  // Or the question whether the app may remind comes over the home screen in the middle of a test. One test below is about it.
+  await run(device, `pm grant ${APP} ${MAY_REMIND} 2>&1`);
   // The first app without bars gets a note of Android over it, once in the life of a phone. It takes the keys until it is confirmed.
   await run(device, "settings put secure immersive_mode_confirmations confirmed");
   return device;
@@ -479,6 +484,37 @@ test("the widget on the home screen shows the hedgehog, and goes on with the boo
   await run(device, "input keyevent KEYCODE_HOME");
   await tapOnPhone(device, "Continue");
   await expect.poll(() => readShownWords(again)).toBe(left);
+  await device.close();
+});
+
+test("the phone asks whether the app may remind, and then reminds while the app is closed", async () => {
+  const device = await findDevice();
+  await run(device, `pm revoke ${APP} ${MAY_REMIND}; pm clear ${APP}`);
+  const page = await startApp(device);
+  await passFirstRunByHand(page);
+  await tapOnPhone(device, "Allow");
+  const plan = (): Promise<string> => run(device, `run-as ${APP} cat files/reminders.json 2>&1`);
+  await expect.poll(plan).toContain("T20:00");
+  await run(device, "input keyevent KEYCODE_HOME");
+  await expect.poll(() => run(device, `dumpsys alarm | grep -c ${APP}`)).not.toBe("0");
+  // The evening has come: the first reminder is moved to the beginning of this day, and the phone wakes the app.
+  const today = (await run(device, "date +%F")).trim();
+  const due = [{ at: `${today}T00:00`, title: "Quill", text: "One little page?" }];
+  const file = Buffer.from(JSON.stringify(due)).toString("base64");
+  await run(
+    device,
+    `run-as ${APP} sh -c 'echo ${file} | base64 -d > files/reminders.json'; am kill ${APP}`,
+  );
+  await run(
+    device,
+    `am broadcast -n ${APP}/com.hoglit.app.reminder.ReminderReceiver -a com.hoglit.app.REMINDER_DUE`,
+  );
+  await run(device, "cmd statusbar expand-notifications");
+  await takePicture(device, "17-reminder");
+  await tapOnPhone(device, "One little page\\?");
+  await expect
+    .poll(() => run(device, "dumpsys activity activities | grep -m1 ResumedActivity"))
+    .toContain(APP);
   await device.close();
 });
 

@@ -33,19 +33,19 @@
   },
   "/whats-new/": {
     "changedOn": "2027-01-01",
-    "fingerprint": "8364518c3756eb51"
+    "fingerprint": "9cb1fa28d0d898d5"
   },
   "/bg/whats-new/": {
     "changedOn": "2027-01-01",
-    "fingerprint": "b5e7f93168b2c930"
+    "fingerprint": "b5a5ca8006735b79"
   },
   "/privacy/": {
-    "changedOn": "2026-12-31",
-    "fingerprint": "e7ebd6fdb9f969e9"
+    "changedOn": "2027-01-01",
+    "fingerprint": "63b680c0a9d8c378"
   },
   "/privacy/bg/": {
-    "changedOn": "2026-12-31",
-    "fingerprint": "6d51c762d2f7cb7c"
+    "changedOn": "2027-01-01",
+    "fingerprint": "dc00356be75209b5"
   },
   "/terms/": {
     "changedOn": "2026-12-29",

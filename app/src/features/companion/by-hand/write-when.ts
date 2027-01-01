@@ -1,6 +1,6 @@
 // Days and hours of what was written down, as a reader says them.
 import type { AppLanguage } from "@app/core/contracts";
-import { useLanguage, useWords, writeDay } from "../../../shell/words/index.ts";
+import { useLanguage, useWords, writeClock, writeDay } from "../../../shell/words/index.ts";
 import { byHandWords } from "./by-hand-words.ts";
 import { dayBefore } from "./written-days.ts";
 
@@ -9,12 +9,8 @@ const clock = (language: AppLanguage): Intl.DateTimeFormat =>
   new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
 const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_DAY = 24 * 60;
-/** Bulgarian writes "20:15 ч." for one time and for each of two. Beside a clock or the word for hour nobody needs it. */
+/** Bulgarian writes "20:15 ч." for each of two times. Beside a clock or the word for hour nobody needs it. */
 const withoutUnit = (text: string): string => text.replaceAll(/\s?ч\./g, "");
-
-/** Writes a minute of the day: "8:15 PM", "20:15". */
-export const writeClock = (minute: number, language: AppLanguage): string =>
-  withoutUnit(clock(language).format(minute * MS_PER_MINUTE));
 
 /** Writes from when to when: "8:15 – 8:45 PM", "20:15 – 20:45", "23:45 – 0:15". */
 export const writeSpan = (minute: number, minutes: number, language: AppLanguage): string =>

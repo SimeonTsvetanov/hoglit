@@ -22,6 +22,7 @@ import com.hoglit.app.files.SavePlugin
 import com.hoglit.app.identity.IdentityPlugin
 import com.hoglit.app.keys.KeysPlugin
 import com.hoglit.app.net.BringPlugin
+import com.hoglit.app.reminder.ReminderPlugin
 import com.hoglit.app.screen.ScreenRate
 import com.hoglit.app.sound.MediaPlugin
 import com.hoglit.app.start.KeptLook
@@ -56,6 +57,7 @@ class MainActivity : BridgeActivity() {
                 IdentityPlugin::class.java,
                 KeysPlugin::class.java,
                 MediaPlugin::class.java,
+                ReminderPlugin::class.java,
                 ReturnPlugin::class.java,
                 SavePlugin::class.java,
                 StartPlugin::class.java,
@@ -86,6 +88,7 @@ class MainActivity : BridgeActivity() {
 
     override fun onStart() {
         super.onStart()
+        isInFront = true
         rate.begin(bridge?.webView)
     }
 
@@ -95,6 +98,7 @@ class MainActivity : BridgeActivity() {
     }
 
     override fun onStop() {
+        isInFront = false
         rate.end()
         super.onStop()
     }
@@ -133,5 +137,11 @@ class MainActivity : BridgeActivity() {
             if (pages != null && pages.canGoBack()) pages.goBack() else moveTaskToBack(true)
             fullScreen.hide() // the gesture, or the swipe to the Back button, has brought the bars
         }
+    }
+
+    companion object {
+        /** Whether the reader has the app before them. Nobody has to be reminded of it then. */
+        var isInFront = false
+            private set
     }
 }

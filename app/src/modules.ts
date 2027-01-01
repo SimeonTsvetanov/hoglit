@@ -27,6 +27,7 @@ import { platformKeys } from "@app/platform/keys";
 import { platformMedia } from "@app/platform/media";
 import { platformNet } from "@app/platform/net";
 import { platformProfile } from "@app/platform/profile";
+import { platformReminder } from "@app/platform/reminder";
 import { platformStorage } from "@app/platform/storage";
 import { platformVoice } from "@app/platform/voice";
 import { platformWindow } from "@app/platform/window";
@@ -45,6 +46,7 @@ import { featurePlayer } from "./features/player/index.ts";
 import { featureProfile } from "./features/profile/index.ts";
 import { featureReadaloud } from "./features/readaloud/index.ts";
 import { featureReader } from "./features/reader/index.ts";
+import { featureReminder } from "./features/reminder/index.ts";
 import { featureRewards } from "./features/rewards/index.ts";
 import { featureSearch } from "./features/search/index.ts";
 import { featureSettings } from "./features/settings/index.ts";
@@ -71,6 +73,7 @@ export const MODULES: readonly AppModule[] = [
   platformMedia,
   platformNet,
   platformProfile,
+  platformReminder,
   platformStorage,
   platformVoice,
   platformWindow,
@@ -122,6 +125,7 @@ export const MODULES: readonly AppModule[] = [
   featureProfile,
   featureReadaloud,
   featureReader,
+  featureReminder,
   featureRewards,
   featureSearch,
   featureSettings,

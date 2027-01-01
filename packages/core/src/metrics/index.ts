@@ -8,6 +8,7 @@ export {
   weekdayOf,
   weekOf,
   weeksOfMonth,
+  writeDay,
 } from "./calendar.ts";
 export type { Days } from "./calendar.ts";
 export { firstDayOf, daysThatCount } from "./first-day.ts";

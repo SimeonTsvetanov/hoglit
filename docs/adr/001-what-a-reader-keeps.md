@@ -23,7 +23,7 @@ all bytes of a file: the same bytes always give the same fingerprint, whatever t
 
 ## Decision
 
-Thirty-six kinds: thirty-three states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
+Thirty-seven kinds: thirty-four states and three facts. States say how things are now: the shelf, the places, the settings. Facts say
 what happened, and every number about reading is calculated from them.
 
 ### The records
@@ -48,6 +48,7 @@ the storage step.
 | `earlierGrowth` | state | `app`: there is one | `core.companion`, W1-57 | `shell.recorder`, only by "Delete my reading history" (W1-57) |
 | `companionName` | state | `app`: there is one | `core.companion`, W1-32 | `feature.companion` when the reader names the hedgehog, or renames it |
 | `dailyGoal` | state | `app`: there is one | `core.companion`, wave 4 | `feature.companion` when the reader chooses a goal in Settings |
+| `reminder` | state | `app`: there is one | `core.companion`, wave 4 | `feature.reminder` when the reader turns the reminder on or off or moves its hour |
 | `yearGoal` | state | the year, YYYY | `core.library`, wave 3 | `feature.library` when the reader chooses how many books to finish in a year |
 | `reward` | state | the permanent code of the reward, so it is earned once | `core.rewards`, wave 4 | `feature.rewards` after a session that has earned it, and when the reader has seen it |
 | `roomThing` | state | the permanent code of the gift or of the piece of furniture, so it is unwrapped once; or `reward-` and that of the reward | `core.companion`, wave 4 | `feature.companion` when the reader unwraps a gift, puts it somewhere or takes it away |
@@ -475,6 +476,21 @@ It says nothing about what was read, so it stays when the history is deleted.
 
 ```json dailyGoal
 { "id": "app", "version": 1, "minutes": 45 }
+```
+
+### `reminder`
+
+Whether and when an Android phone reminds the reader of the book. It exists only after the reader has chosen something in Settings;
+without it the phone reminds at 20:00, if the reader has allowed notifications. It says nothing about what was read, so it stays
+when the history is deleted. Kotlin keeps the planned reminders themselves, with their words, in a file of the app.
+
+| Field | Type and unit | Why it is stored |
+|---|---|---|
+| `isOn` | yes or no | the reader chose it |
+| `minute` | whole number, the minute of the day on the clock of the reader; the app offers 6:00 to 23:30 | the hour of the reminder |
+
+```json reminder
+{ "id": "app", "version": 1, "isOn": true, "minute": 1290 }
 ```
 
 ### `yearGoal`
@@ -998,7 +1014,7 @@ asks about every new kind. All of it comes in as one step of the database, after
 | `ownFont` | the files of both |
 | `ownShelf` | the name of the backup, and the books of both |
 | `firstRun` | done in one of the two is done, so whoever restores is not greeted as a new reader |
-| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `yearGoal`, `readingSettings`, `playbackSpeed`, `recordingSound`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
+| what the reader has chosen: `companionName`, `outfit`, `cabinColours`, `dailyGoal`, `reminder`, `yearGoal`, `readingSettings`, `playbackSpeed`, `recordingSound`, `readingVoice`, `ownPageColours`, `look`, `language`, `swappedPages`, `personalSwitch` | the one of the backup, because whoever restores wants it back |
 
 **Left behind:** `openSession` and `arrival`, the unfinished work of one device, and `persistenceRequest` and `unshownBook`, which are about
 one browser, and `bookListChoice`, which holds for the profile in which it was given. `signedIn` stays too: it holds the key to the profile. No key of the reader ever goes along.

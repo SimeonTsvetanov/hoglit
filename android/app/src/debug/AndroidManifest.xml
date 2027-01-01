@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What only the build for the emulator has: tests/e2e/android asks it to show the widget in every size, to put one onto the home
-     screen as a reader would, and to ask for the recordings as a car does. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     screen as a reader would, to ask for the recordings as a car does, and to remind now, as Android does when the moment has come. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
         <activity
             android:name=".widget.WidgetLook"
@@ -11,5 +12,9 @@
             android:name=".car.CarLook"
             android:exported="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="true"
+            tools:replace="android:exported" />
     </application>
 </manifest>

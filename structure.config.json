@@ -21,6 +21,7 @@
     "app/src/android-car.test.ts",
     "app/src/android-widget.test.ts",
     "app/src/android-car.ts",
+    "app/src/android-reminder.ts",
     "app/src/android-widget.ts",
     "app/src/android-start.test.ts",
     "app/build",

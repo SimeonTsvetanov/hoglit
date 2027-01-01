@@ -43,6 +43,17 @@ export function writeHour(hour: number, language: AppLanguage): string {
   );
 }
 
+/** Writes a minute of the day: "8:15 PM", "20:15". Bulgarian would add "ч.", which nobody needs beside a clock. */
+export function writeClock(minute: number, language: AppLanguage): string {
+  return new Intl.DateTimeFormat(language, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  })
+    .format(new Date(Date.UTC(2026, 0, 1, 0, minute)))
+    .replace(/\s?ч\./, "");
+}
+
 /** Writes a count: "1,240". */
 export function writeCount(count: number, language: AppLanguage): string {
   return new Intl.NumberFormat(language).format(count);

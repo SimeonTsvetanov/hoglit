@@ -1,6 +1,6 @@
 // Numbers as a reader says them, in both languages.
 import { describe, expect, it } from "vitest";
-import { writeDays, writeHour, writeSeconds } from "./write-amount.ts";
+import { writeClock, writeDays, writeHour, writeSeconds } from "./write-amount.ts";
 
 /** Different versions of the same tables put another kind of space between a number and its unit. */
 const plain = (text: string): string => text.replaceAll(/\s/g, " ");
@@ -28,5 +28,7 @@ describe("an amount in words", () => {
   it("writes an hour as the language does", () => {
     expect(plain(writeHour(21, "en"))).toBe("9 PM");
     expect(plain(writeHour(21, "bg"))).toBe("21 ч.");
+    expect(plain(writeClock(20 * 60 + 15, "en"))).toBe("8:15 PM");
+    expect(writeClock(20 * 60 + 15, "bg")).toBe("20:15");
   });
 });

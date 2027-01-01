@@ -1,10 +1,22 @@
-// The versions from 0.48 to 0.67, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.48 to 0.68, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.68",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Your hedgehog on the home screen of your Android phone: a widget shows how it is and what you have read today, and its button goes on with your book.",
+      ],
+      bg: [
+        "Таралежчето ти на началния екран на Android телефона: прозорче показва как е и колко си чел днес, а бутонът продължава книгата ти.",
+      ],
+    },
+  },
   {
     number: "0.67",
     day: "2026-12-30",
