@@ -11,6 +11,7 @@ readText("chestnut-yard-1"); // a chapter as plain text
 readMarkedText("magi-marked").paragraphs; // the sentences of each paragraph
 makeMp3({ seconds: 60, album: "Alice" }); // a recording of silence, with what it says about itself
 makeStarDict([{ word: "sea", text: "salt water" }], { name: "Made up", types: "m" }); // the files of a dictionary, by their endings
+makeMhtml({ html: "<html><body>Tea</body></html>" }); // a web page saved in one file, with `files` beside it
 makeFb2({ info: "<book-title>Tea</book-title>" }); // an FB2 as a text
 makeMobi({ text: "<h1>Tea</h1>" }); // a MOBI; with `files` an AZW3, and with a second book both in one file
 makeDoc(); // an old Word file; `makeChm` makes a help file of Windows

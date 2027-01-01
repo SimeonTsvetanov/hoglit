@@ -7,7 +7,7 @@ import { plainWords } from "./words.ts";
 export const enginePlain = defineModule({
   id: "engine.plain",
   wave: 5,
-  what: "TXT, Markdown, HTML, SFB",
+  what: "TXT, Markdown, HTML, MHTML, SFB",
   needs: ["core.contracts", "engine.books"],
   switchedOff: { by: ["release"], readerNotices: "Plain-text files do not open" },
   emits: [],

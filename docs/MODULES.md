@@ -57,7 +57,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 | `engine.epub` | [built](../packages/engines/src/formats/epub/) | EPUB 2/3, KEPUB | `core.contracts`, `engine.books` | — | EPUB files do not open | 1 |
 | `engine.fb2` | [built](../packages/engines/src/formats/fb2/) | FB2, FB2.ZIP | `core.contracts`, `engine.books` | — | FB2 files do not open | 5 |
 | `engine.mobi` | [built](../packages/engines/src/formats/mobi/) | MOBI, AZW3 without a lock | `core.contracts`, `engine.books` | — | MOBI and AZW3 files do not open | 5 |
-| `engine.plain` | [built](../packages/engines/src/formats/plain/) | TXT, Markdown, HTML, SFB | `core.contracts`, `engine.books` | — | Plain-text files do not open | 5 |
+| `engine.plain` | [built](../packages/engines/src/formats/plain/) | TXT, Markdown, HTML, MHTML, SFB | `core.contracts`, `engine.books` | — | Plain-text files do not open | 5 |
 | `engine.narrator` | [built](../packages/engines/src/narrator/) | Six Bulgarian voices of our own, which speak on the device | `core.contracts`, `platform.voice` | — | — | 3 |
 | `engine.office` | [built](../packages/engines/src/formats/office/) | DOCX, DOC, ODT, RTF | `core.contracts`, `engine.books` | — | Office documents do not open | 5 |
 | `engine.pdf` | [built](../packages/engines/src/formats/pdf/) | PDF: its pages as they are, and the text in them | `core.contracts`, `engine.books` | — | PDF files do not open | 5 |

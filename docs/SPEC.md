@@ -138,7 +138,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 
 | ID | Feature | Tier | From | AC |
 |---|---|---|---|---|
-| S-073 | Also opens FB2 and FB2.ZIP, MOBI and AZW3 without DRM, TXT, HTML, Markdown, SFB, DOCX, DOC, ODT, RTF, CHM, DJVU, PDF, CBZ, CBR, CB7 and CBT. Excluded: KFX, LIT, PDB, Audible files, WMA, AMR. Fixed pages (PDF, comics) have zoom, fit and spreads | Free | P10, F5, ARCH §4 `engine.fixed` | AC-59 |
+| S-073 | Also opens FB2 and FB2.ZIP, MOBI, PRC and AZW3 without DRM, TXT, HTML, MHTML, Markdown, SFB, DOCX, DOC, ODT, RTF, CHM, DJVU, PDF, CBZ, CBR, CB7 and CBT. Excluded: KFX, LIT, PDB, Audible files, WMA, AMR. Fixed pages (PDF, comics) have zoom, fit and spreads | Free | P10, F5, ARCH §4 `engine.fixed` | AC-59 |
 | S-074 | Search in free libraries: Project Gutenberg, and LibriVox audio through archive.org, in lists that come with the app (`docs/DECISIONS.md`, 2026-12-30; Standard Ebooks lets no app fetch its books) | Free | P7, ARCH §8 | AC-60 |
 | S-075 | "Add OPDS catalog": several catalogues, results page by page, download a whole page. chitanka.info is not listed or bundled; it works in the Android app, and on the website it opens in the browser | Free | P3, A4, C6 | AC-60 |
 | S-076 | The relay serves the website only from an approved list of catalogue hosts, only `GET`, with size and rate limits | — | A3, ARCH §10 | AC-61 |

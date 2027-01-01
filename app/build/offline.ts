@@ -43,9 +43,10 @@ const FIRST_VISIT_LIMIT = 330_000 + 24_000 * (APP_LANGUAGES.length - 2);
  * The ship of the hedgehog came on 2026-12-28 with 170 KB, 100 of them more than the 70 that were free (docs/DECISIONS.md).
  * The converter came on 2026-12-30 with 27 KB, and will read recordings too. The lists of the free books came the same day with 165 KB,
  * for whoever opens them (docs/DECISIONS.md). What makes the sound of our own voices came on 2026-12-31 with 163 KB, 128 of them the
- * six samples, for whoever looks at those voices.
+ * six samples, for whoever looks at those voices. The readers of DOC, CHM, DjVu and MHTML came on 2027-01-01; each comes with the first
+ * book of its kind.
  */
-const LATER_PARTS_LIMIT = 2_960_000;
+const LATER_PARTS_LIMIT = 3_000_000;
 
 /**
  * The most that the later parts may weigh together that everybody gets behind the first screen (`isForEverybody`). 170 KB until

@@ -1,11 +1,12 @@
 # engine.plain
 
 ## What it is for
-Opens the texts that are no book by their format: TXT, Markdown, HTML and SFB, the format of a Bulgarian library, each also in a
-ZIP. It finds the encoding, the paragraphs and the chapters, which most of them name nowhere.
+Opens the texts that are no book by their format: TXT, Markdown, HTML, MHTML (a web page saved in one file) and SFB,
+the format of a Bulgarian library; the texts also in a ZIP. It finds the encoding, the paragraphs and the chapters, which most of them name nowhere.
 
 **One way for four kinds:** each reader (`read-lines.ts`, `read-markdown.ts`, `read-page.ts`, `read-sfb.ts`) makes the same
 `WrittenText`: blocks in HTML. From there on `publishWritten` of `engine.books` cuts the chapters at the titles, and nobody asks for the kind again.
+`saved-page/` takes the parts of an MHTML apart: the page goes to `read-page.ts`, and its pictures and style sheets are found by their addresses.
 **It guesses last:** any text can be a plain one, so the other kinds are asked first, and a file with a byte 0 is none.
 
 ## Its door
@@ -25,7 +26,7 @@ Free. Switch: release. When it is off, the reader notices: plain-text files do n
 ## How to extend it
 - **A word with which chapters begin** in another language: `CHAPTER` in `written/guess-titles.ts` of `engine.books`.
 - **A mark of SFB:** `BLOCKS` or `LINES` in `read-sfb.ts`, and its look in `plain-styles.ts`.
-- **An encoding:** `guessEncoding` in `read-file.ts`.
+- **An encoding:** `readLetters` in `read-file.ts`.
 - **Another kind of text:** a reader that returns a `WrittenText`, its question in `opener.ts`, and its tests with the kit.
 
 ## How to remove it

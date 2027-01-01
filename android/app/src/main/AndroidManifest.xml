@@ -76,6 +76,8 @@
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="image/vnd.djvu" />
                 <data android:mimeType="image/x-djvu" />
+                <data android:mimeType="multipart/related" />
+                <data android:mimeType="application/x-mimearchive" />
                 <data android:mimeType="application/vnd.ms-htmlhelp" />
                 <data android:mimeType="application/x-chm" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />
@@ -123,6 +125,8 @@
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="image/vnd.djvu" />
                 <data android:mimeType="image/x-djvu" />
+                <data android:mimeType="multipart/related" />
+                <data android:mimeType="application/x-mimearchive" />
                 <data android:mimeType="application/vnd.ms-htmlhelp" />
                 <data android:mimeType="application/x-chm" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />

@@ -1,5 +1,5 @@
 // The books that are no EPUB, in the app as it ships: each kind has an engine of its own that comes with the first book of it.
-import { makeChm, makeDoc, makeDocx, makeFb2, makeMobi, makeOdt } from "@app/samples";
+import { makeChm, makeDoc, makeDocx, makeFb2, makeMhtml, makeMobi, makeOdt } from "@app/samples";
 import { answersOn, type FileToPick, pick } from "../support/given-files.ts";
 import {
   passFirstRunByHand,
@@ -44,6 +44,17 @@ for (const { kind, file, title, words } of [
             parts: [{ at: 12, html: "<h1>One</h1><p>The sea was calm.</p>" }],
           },
         ],
+      }),
+    ),
+    title: "The sea",
+    words: "The sea was calm.",
+  },
+  {
+    kind: "MHTML",
+    file: fileOf(
+      "j.mhtml",
+      makeMhtml({
+        html: "<html><head><title>The sea</title></head><body><p>The sea was calm.</p></body></html>",
       }),
     ),
     title: "The sea",
