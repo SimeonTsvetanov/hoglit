@@ -138,7 +138,7 @@ Tier: **Free**, **Pro** (one-time, P5) or "—" (a rule, not a tier). "From" = d
 
 | ID | Feature | Tier | From | AC |
 |---|---|---|---|---|
-| S-073 | Also opens FB2 and FB2.ZIP, MOBI and AZW3 without DRM, TXT, HTML, Markdown, SFB, DOCX, DOC, ODT, RTF, CHM, PDF, CBZ, CBR, CB7 and CBT. Excluded: DjVu, KFX, LIT, PDB, Audible files, WMA, AMR. Fixed pages (PDF, comics) have zoom, fit and spreads | Free | P10, F5, ARCH §4 `engine.fixed` | AC-59 |
+| S-073 | Also opens FB2 and FB2.ZIP, MOBI and AZW3 without DRM, TXT, HTML, Markdown, SFB, DOCX, DOC, ODT, RTF, CHM, DJVU, PDF, CBZ, CBR, CB7 and CBT. Excluded: KFX, LIT, PDB, Audible files, WMA, AMR. Fixed pages (PDF, comics) have zoom, fit and spreads | Free | P10, F5, ARCH §4 `engine.fixed` | AC-59 |
 | S-074 | Search in free libraries: Project Gutenberg, and LibriVox audio through archive.org, in lists that come with the app (`docs/DECISIONS.md`, 2026-12-30; Standard Ebooks lets no app fetch its books) | Free | P7, ARCH §8 | AC-60 |
 | S-075 | "Add OPDS catalog": several catalogues, results page by page, download a whole page. chitanka.info is not listed or bundled; it works in the Android app, and on the website it opens in the browser | Free | P3, A4, C6 | AC-60 |
 | S-076 | The relay serves the website only from an approved list of catalogue hosts, only `GET`, with size and rate limits | — | A3, ARCH §10 | AC-61 |
@@ -336,8 +336,8 @@ This section states only what the decisions and reports state. It gives no legal
 - **Money:** one-time Pro; the currency and items are never sold (P5, D6, D8). **Ads: off**, no ad code (D9).
 - **Content:** DRM-free files only, stated in the store description (P1). The Bulgarian first books are by authors
   who died in 1921, 1897 and 1937 (RLF §8). chitanka.info is not listed or bundled (P3).
-- **Licences:** `@jofr/capacitor-media-session` is GPL-3 and must not be used (ARCH §8); DjVu is excluded because
-  the only library found is GPL-2 (P10); the licence list is checked in CI (CODE §8).
+- **Licences:** `@jofr/capacitor-media-session` is GPL-3 and must not be used (ARCH §8); DjVu is read by our own
+  code, because the only library found is GPL-2 (P10); the licence list is checked in CI (CODE §8).
 - **Contact email:** to confirm with Moni.
 
 **To a legal or security review before release** (each named in the sources):

@@ -35,6 +35,7 @@ const OF_PORTS =
 /** The engines for the kinds of books after EPUB, each with the packages that only it uses. */
 const FORMATS = [
   { id: "engine.chm", packages: [] },
+  { id: "engine.djvu", packages: [] },
   { id: "engine.comic", packages: [] },
   { id: "engine.fb2", packages: [] },
   { id: "engine.mobi", packages: [] },

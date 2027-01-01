@@ -8,4 +8,5 @@ export {
   watchFile,
   type WatchedFile,
 } from "./files.ts";
+export { followInOneThread, type WorkerStandIn } from "./in-one-thread.ts";
 export { bodyOf, chapterOf, outlineOf, textOfBody } from "./written-body.ts";

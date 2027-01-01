@@ -34,6 +34,8 @@ export {
   walk,
 } from "./markup/markup.ts";
 export { readHtml, readMarkup } from "./markup/read-markup.ts";
+export { cleanTitle, splitAuthors } from "./printed/clean-names.ts";
+export { findParagraphs, joinCutTexts, type PlacedLine } from "./printed/find-paragraphs.ts";
 export { dropListedTitles, guessHeading, guessTitles } from "./written/guess-titles.ts";
 export { publishWritten, type WrittenPictures } from "./written/publish-written.ts";
 export {
@@ -44,3 +46,4 @@ export {
   type WrittenText,
 } from "./written/written-text.ts";
 export { type BookParts, createPublication, makeChapter, type ReadChapter } from "./publication.ts";
+export { openLine, type WorkerLine } from "./workers/open-line.ts";

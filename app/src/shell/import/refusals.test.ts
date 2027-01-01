@@ -39,8 +39,8 @@ describe("a file that is refused", () => {
     ["that nobody knows (E-02)", giveText("a.txt", "Dear reader"), { code: "FORMAT_UNKNOWN" }],
     [
       "that the app will never open (E-02)",
-      giveText("sea.epub", "AT&TFORM"),
-      { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } },
+      giveText("sea.epub", "ITOLITLS"),
+      { code: "FORMAT_NOT_TAKEN", values: { format: "LIT" } },
     ],
     [
       "that a shop has locked (E-03)",

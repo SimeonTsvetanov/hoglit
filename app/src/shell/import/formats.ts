@@ -28,7 +28,6 @@ const beginsWithOneOf =
 
 /** What the app will not open (docs/DECISIONS.md, P10). */
 const NEVER: readonly KnownFormat[] = [
-  { name: "DjVu", fits: beginsWith("AT&TFORM") },
   { name: "KFX", fits: beginsWithOneOf("CONT\x01\0", "CONT\x02\0", "\xeaDRMION\xee") },
   { name: "LIT", fits: beginsWith("ITOLITLS") },
   { name: "PDB", fits: (beginning) => /^.{60}(?:TEXtREAd|PNRdPPrs|zTXTGPlm)/s.test(beginning) },

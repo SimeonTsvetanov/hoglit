@@ -2,16 +2,17 @@ import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bytes, Publication } from "@app/core/contracts";
 import { OPENER_KIT, type OpenerBench, valueOf } from "@app/core/contracts/kit";
-import { fileOf, outlineOf } from "@app/engines/books/kit";
+import { fileOf, followInOneThread, outlineOf } from "@app/engines/books/kit";
 import { makeFb2, makeMp3, makePage, packOldRar, readBook, readPackedComic } from "@app/samples";
 import { COMIC_LIMITS, KEPT_BYTES, PACKED_BYTES } from "./limits.ts";
 import { engineComic } from "./module.ts";
 import { comicOpener } from "./opener.ts";
-import { InOneThread } from "./packed/test/in-one-thread.ts";
+import { createFollower } from "./packed/follow-orders.ts";
 import { createUnpacker } from "./packed/unpacker.ts";
 
 const { opens } = engineComic;
 if (opens === undefined) throw new Error("The manifest names no opener.");
+const InOneThread = followInOneThread(createFollower);
 
 beforeEach(() => {
   vi.stubGlobal("Worker", InOneThread);

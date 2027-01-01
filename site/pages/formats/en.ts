@@ -24,6 +24,7 @@ export const FORMATS_EN: FormatsTexts = {
     ODT: "A LibreOffice document.",
     RTF: "A document from almost any writing program.",
     CHM: "Help files of Windows, in which many books were given on.",
+    DJVU: "Scanned books: each page as it was printed, with the text behind it.",
     CBZ: "A comic as a ZIP of pictures.",
     CBR: "A comic as a RAR of pictures.",
     CB7: "A comic as a 7-Zip of pictures.",

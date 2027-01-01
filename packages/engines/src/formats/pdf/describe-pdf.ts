@@ -1,6 +1,6 @@
 // What a PDF says of itself: its title, who wrote it, its language and its contents.
 import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { ContentsLine } from "@app/engines/books";
+import { cleanTitle, type ContentsLine, splitAuthors } from "@app/engines/books";
 import { MOST_CONTENTS } from "./limits.ts";
 
 /** What stands in the file about the book. */
@@ -30,25 +30,6 @@ export async function readInfo(pdf: PDFDocumentProxy): Promise<PdfInfo> {
 function textIn(said: ReadonlyMap<string, unknown>, name: string): string {
   const value = said.get(name);
   return typeof value === "string" ? value.trim() : "";
-}
-
-/** Takes away what a program wrote and no person: then the name of the file says more. */
-export function cleanTitle(title: string): string {
-  const named = title.replace(/^Microsoft (?:Word|PowerPoint) - /, "");
-  const isOfProgram = /^(?:untitled|без име|document ?\d*|.*\.(?:docx?|indd|pdf|qxd|rtf|tex))$/i;
-  return isOfProgram.test(named) ? "" : named;
-}
-
-/** Several authors stand behind one another. A comma can also part a family name from a first name, so it parts only what has a space. */
-export function splitAuthors(authors: string): readonly string[] {
-  const parts = authors.split(";");
-  const names = parts.length > 1 ? parts : splitAtCommas(authors);
-  return names.map((name) => name.trim()).filter((name) => name !== "");
-}
-
-function splitAtCommas(authors: string): readonly string[] {
-  const names = authors.split(",");
-  return names.every((name) => name.trim().includes(" ")) ? names : [authors];
 }
 
 /** An entry of the outline of a PDF, as pdf.js gives it. */

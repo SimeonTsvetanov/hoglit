@@ -2,7 +2,7 @@
 
 Written by `pnpm generate`; never edited by hand. A built module has a folder with a manifest, `module.ts`, which describes it; its tier is in `core.entitlements`. A planned one is described by its line in [`architecture/modules.mjs`](architecture/modules.mjs). The wave says when a module is finished. Until then a built one may still lack a part of what it uses, sends or hears: “Still to come” names it. An event that is heard “from wave 3” has no sender before that wave.
 
-**96 modules: 75 built, 21 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
+**97 modules: 76 built, 21 planned.** “Switched off” is what the reader then notices. A column in which a whole layer has nothing to say is left out. The same list as a map to click through: [`architecture/mind-map.html`](architecture/mind-map.html).
 
 ## Core — `packages/core`
 
@@ -62,6 +62,7 @@ Open files, lay out pages, play sound. No buttons, no React.
 | `engine.office` | [built](../packages/engines/src/formats/office/) | DOCX, DOC, ODT, RTF | `core.contracts`, `engine.books` | — | Office documents do not open | 5 |
 | `engine.pdf` | [built](../packages/engines/src/formats/pdf/) | PDF: its pages as they are, and the text in them | `core.contracts`, `engine.books` | — | PDF files do not open | 5 |
 | `engine.chm` | [built](../packages/engines/src/formats/chm/) | CHM, the help of Windows | `core.contracts`, `engine.books` | — | CHM files do not open | 5 |
+| `engine.djvu` | [built](../packages/engines/src/formats/djvu/) | DjVu: scanned books, and the text behind their pages | `core.contracts`, `engine.books` | — | DjVu files do not open | 5 |
 | `engine.comic` | [built](../packages/engines/src/formats/comic/) | CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page | `core.contracts`, `engine.books` | — | Comics do not open | 5 |
 | `engine.audiofile` | [built](../packages/engines/src/formats/audiofile/) | MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book | `core.contracts` | — | Audio files do not open | 2 |
 | `engine.pages` | [built](../packages/engines/src/pages/) | Lays out flowing text in pages; themes, fonts, page turns | `core.library`, `core.locator`, `core.text`, `core.pagebreak`, `engine.marks` | — | — | 1 |

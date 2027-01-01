@@ -13,6 +13,7 @@ import {
   failDamaged,
   failTooLarge,
   failWithPassword,
+  findParagraphs,
   makeChapter,
   makeElement,
   type ReadChapter,
@@ -28,7 +29,7 @@ import { drawPage } from "./draw-page.ts";
 import { FilePieces } from "./file-pieces.ts";
 import { HELPERS } from "./helpers.ts";
 import { MOST_PAGES, MOST_POINTS_OF_PICTURE } from "./limits.ts";
-import { findParagraphs, type TextPiece } from "./page-text.ts";
+import { joinPieces, type TextPiece } from "./page-text.ts";
 
 /** Opens PDF files. */
 export const pdfOpener: BookOpener = { open: openPdf };
@@ -154,9 +155,8 @@ async function readPage(
   const page = await pdf.getPage(number + 1);
   const { items } = await page.getTextContent();
   page.cleanup();
-  const paragraphs = findParagraphs(
-    items.filter((item): item is TextPiece & typeof item => "str" in item),
-  );
+  const pieces = items.filter((item): item is TextPiece & typeof item => "str" in item);
+  const paragraphs = findParagraphs(joinPieces(pieces));
   const body = makeElement(
     "body",
     {},

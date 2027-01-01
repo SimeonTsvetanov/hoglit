@@ -13,6 +13,8 @@ makeMp3({ seconds: 60, album: "Alice" }); // a recording of silence, with what i
 makeStarDict([{ word: "sea", text: "salt water" }], { name: "Made up", types: "m" }); // the files of a dictionary, by their endings
 makeFb2({ info: "<book-title>Tea</book-title>" }); // an FB2 as a text
 makeMobi({ text: "<h1>Tea</h1>" }); // a MOBI; with `files` an AZW3, and with a second book both in one file
+makeDoc(); // an old Word file; `makeChm` makes a help file of Windows
+readDjvu(); // a book of three scanned pages; `stored-djvu.ts` says what stands on them
 packZip(new Map([["1.png", makePage({ width: 20, height: 30, colours: [[200, 60, 60]] })]])); // a comic; `packTar` makes a CBT
 makeOversizedBook({ unpackedBytes: 301 * 1024 * 1024, claimedBytes: 1000 }); // a huge book that lies about it
 ```

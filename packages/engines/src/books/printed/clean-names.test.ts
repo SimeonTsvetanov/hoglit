@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanTitle, splitAuthors } from "./describe-pdf.ts";
+import { cleanTitle, splitAuthors } from "./clean-names.ts";
 
 describe("cleanTitle", () => {
   it.each([

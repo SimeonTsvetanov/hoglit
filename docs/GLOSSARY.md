@@ -38,6 +38,7 @@ One line per name; a name used in several layers has one line that covers them a
 | billing | `platform.billing` | the store purchase: Google Play, App Store later |
 | catalogues | `feature.catalogues` | free libraries and "Add OPDS catalog" |
 | chm | `engine.chm` | opens CHM, the help files of Windows in which many books were given on |
+| djvu | `engine.djvu` | opens DjVu, the format of scanned books, and draws their pages |
 | comic | `engine.comic` | opens CBZ, CBR, CB7 and CBT |
 | companion | `core.companion`, `feature.companion` | the hedgehog: core holds its growth curve, levels, stars, ages, gifts and finds; the feature shows it, its boat and its room |
 | contracts | `core.contracts` | the types and checks every layer shares: records, events, module manifest |

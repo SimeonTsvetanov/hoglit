@@ -9,6 +9,7 @@
     "./books": "./src/books/index.ts",
     "./books/kit": "./src/books/test/kit.ts",
     "./chm": "./src/formats/chm/index.ts",
+    "./djvu": "./src/formats/djvu/index.ts",
     "./comic": "./src/formats/comic/index.ts",
     "./convert": "./src/convert/index.ts",
     "./dictionary": "./src/dictionary/index.ts",

@@ -19,6 +19,7 @@ export const MODULE_FOLDERS: Readonly<Record<LayerName, string>> = {
 const BOOK_FORMATS: ReadonlySet<string> = new Set([
   "audiofile",
   "chm",
+  "djvu",
   "comic",
   "epub",
   "fb2",

@@ -32,7 +32,6 @@ const tarOf = (name: string): string => `${name.padEnd(257, "\0")}ustar\0`;
 
 describe("a format that the app does not take", () => {
   it.each([
-    ["DjVu", "AT&TFORM\0\0\x1a\x2bDJVM"],
     ["KFX", "CONT\x02\0"],
     ["KFX", "\xeaDRMION\xee"],
     ["LIT", "ITOLITLS\x01\0"],
