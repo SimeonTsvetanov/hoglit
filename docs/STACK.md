@@ -441,9 +441,9 @@ missing on GitHub, the workflow ends green with a notice. The account's number i
 log of the run, to whoever may read the repository.
 
 That one permission reaches every Worker of the account. Since 2026-09-15 a token can be bound to a single Worker, but by
-the API description such a token may neither open an upload of files nor ask where an address leads. Attaching an address
-that leads nowhere yet also needs "Workers Routes: Edit" for the zone; `app.hoglit.com` is attached already. (Cloudflare's
-API description and "Workers roles and permissions", read on 2026-12-23.) The token in use belongs to the account and
+the API description such a token may neither open an upload of files nor ask where an address leads. By the
+same description, read on 2026-12-23, attaching an address that leads nowhere yet also needs "Workers Routes: Edit" for the
+zone; but on 2027-01-01 the token in use attached `hoglit.com` and `www.hoglit.com` without a complaint. The token in use belongs to the account and
 never ends; it published for the first time on 2026-12-23 and is replaced or deleted at Cloudflare under "Account API
 tokens".
 
@@ -501,8 +501,8 @@ stands in `scripts/publish/site/`. The same workflow publishes it after the app.
   it. Two things keep its edge from writing into them: the rule `disable_rum` of the zone, and a comment around the page,
   `email_off`, without which it may hide each mail address behind a script. The live check would see either of them.
 - **Not** at `workers.dev`: each publication closes that second address, so that search engines find the website once.
-- **A new address needs a right more than the token on GitHub has** ("The two settings" above). `hoglit.com` and `www.hoglit.com` were
-  attached by hand on 2027-01-01, and stay attached.
+- **The two addresses** were attached by the first publication, on 2027-01-01, with the token that GitHub has. The command never
+  takes an address from another Worker.
 - **The mail** of the domain hangs on other records. No command here touches them.
 
 ## The server
