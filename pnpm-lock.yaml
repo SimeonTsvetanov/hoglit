@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       '@fontsource-variable/sofia-sans':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
     devDependencies:
       '@app/app':
         specifier: workspace:^
@@ -280,8 +280,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource-variable/sofia-sans':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource-variable/source-serif-4':
         specifier: 5.3.1
         version: 5.3.1
@@ -522,8 +522,8 @@ packages:
   '@fontsource-variable/merriweather@5.3.1':
     resolution: {integrity: sha512-XC98fyLAd0UrK31H0DTDO4pjp6uW0kjcDF45kNsZZeOWXiBB/gZvPmomtdzzEPcUZM++x2tRUWfc/GcWBNC87Q==}
 
-  '@fontsource-variable/sofia-sans@5.3.1':
-    resolution: {integrity: sha512-qjgEQNQ1HWPF43WRbzQ76zElXdy1wOmQTOE/yVR1Ako+O+NFp0cVZcEW6yUqsrSkrmkYHgniJI/ijTKZw9uQsQ==}
+  '@fontsource-variable/sofia-sans@6.0.0':
+    resolution: {integrity: sha512-7kKGeGHo5G6UldDBR0lgQ1DQKLRevh4ZfyMJetU85D+COhSg/ioyD6cNLg32lnohe5VHugK1Ib9+OQRsAskJGw==}
 
   '@fontsource-variable/source-serif-4@5.3.1':
     resolution: {integrity: sha512-4Rtay22SC4lMvw11r/+9kxANB6P3M0X8s1NudBC2v0J1KU2y3DcMoNcT3lBoZ/CqLirzf+StlO6UlJilyrvaUg==}
@@ -1786,7 +1786,7 @@ snapshots:
 
   '@fontsource-variable/merriweather@5.3.1': {}
 
-  '@fontsource-variable/sofia-sans@5.3.1': {}
+  '@fontsource-variable/sofia-sans@6.0.0': {}
 
   '@fontsource-variable/source-serif-4@5.3.1': {}
 
