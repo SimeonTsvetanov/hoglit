@@ -802,21 +802,7 @@ for a reader without Pro. A module without a row is free.
 +    { tier: 'mixed', slot: 'home', off: 'Nobody offers tea', emits: ['tea.finished'], hears: ['tea.finished'] }),
 ```
 
-**Step 3.** What Pro gives, on the public page, in every language.
-
-```diff
-+++ site/pages/home/en.ts
-     pro: {
-+      "feature.tea": "A second cup of tea; the first one is free",
-```
-
-```diff
-+++ site/pages/home/bg.ts
-     pro: {
-+      "feature.tea": "Втора чаша чай; първата е безплатна",
-```
-
-**Step 4.** The card, the documents and the public texts.
+**Step 3.** The card, the documents and the public texts.
 
 ```diff
 +++ app/src/features/tea/README.md
@@ -1454,6 +1440,11 @@ sentence about the app, and the name of its owner.
 
 ```sh
 cp site/pages/home/en.ts site/pages/home/eo.ts
+cp site/pages/frame/en.ts site/pages/frame/eo.ts
+cp site/pages/compare/en.ts site/pages/compare/eo.ts
+cp site/pages/formats/en.ts site/pages/formats/eo.ts
+cp site/pictures/share-en.png site/pictures/share-eo.png
+cp -r site/pictures/screens/en site/pictures/screens/eo
 cp site/pages/privacy/en.ts site/pages/privacy/eo.ts
 cp site/pages/terms/en.ts site/pages/terms/eo.ts
 cp site/pages/delete-profile/en.ts site/pages/delete-profile/eo.ts
@@ -1475,6 +1466,66 @@ cp site/pages/delete-profile/en.ts site/pages/delete-profile/eo.ts
 +++ scripts/public/texts.ts
 -export const HOME_TEXTS: Readonly<Record<AppLanguage, HomeTexts>> = { en: HOME_EN, bg: HOME_BG };
 +export const HOME_TEXTS: Readonly<Record<AppLanguage, HomeTexts>> = { en: HOME_EN, bg: HOME_BG, eo: HOME_EO };
+```
+
+```diff
++++ site/pages/frame/eo.ts
+-export const FRAME_EN: FrameTexts = {
++export const FRAME_EO: FrameTexts = {
+```
+
+```diff
++++ scripts/public/texts.ts
+ import { FRAME_EN } from "../../site/pages/frame/en.ts";
++import { FRAME_EO } from "../../site/pages/frame/eo.ts";
+```
+
+```diff
++++ scripts/public/texts.ts
+   en: FRAME_EN,
++  eo: FRAME_EO,
+```
+
+```diff
++++ site/pages/compare/eo.ts
+-export const COMPARE_EN: CompareTexts = {
++export const COMPARE_EO: CompareTexts = {
+```
+
+```diff
++++ scripts/public/texts.ts
+ import { COMPARE_EN } from "../../site/pages/compare/en.ts";
++import { COMPARE_EO } from "../../site/pages/compare/eo.ts";
+```
+
+```diff
++++ scripts/public/texts.ts
+   en: COMPARE_EN,
++  eo: COMPARE_EO,
+```
+
+```diff
++++ site/pages/formats/eo.ts
+-export const FORMATS_EN: FormatsTexts = {
++export const FORMATS_EO: FormatsTexts = {
+```
+
+```diff
++++ scripts/public/texts.ts
+ import { FORMATS_EN } from "../../site/pages/formats/en.ts";
++import { FORMATS_EO } from "../../site/pages/formats/eo.ts";
+```
+
+```diff
++++ scripts/public/texts.ts
+   en: FORMATS_EN,
++  eo: FORMATS_EO,
+```
+
+```diff
++++ scripts/public/site-files.ts
+   "share-en.png": "site/pictures/share-en.png",
++  "share-eo.png": "site/pictures/share-eo.png",
 ```
 
 ```diff

@@ -698,16 +698,18 @@ One command, `scripts/public/`, writes everything that people outside read about
   says and does not follow the list.
 - **A text names a fact in braces**, such as `{name}` or `{books}`. A fact typed out in `site/pages/` fails a test; a
   brace without its partner, an unknown name or an empty text stops the command.
-- **What Pro gives is read from `TIERS`.** The home page needs exactly one line per row, in both languages.
+- **What Pro gives is not on the website** while nothing is sold: it says only what a reader can do today.
 - **The day of the last change is real.** `change-dates.json` keeps a fingerprint of the words of each page. The page
   and the sitemap get a new day when a word changes, also in the text of a picture, and not when only the markup or the
   data for machines does.
 - **The website has no look of its own:** colours, corners, spaces and letter sizes come from `design/tokens.css` and the
-  day look `glass.css`. A test refuses any other, and an unknown name. The widths of columns and pictures are its own.
+  day look `glass.css`, or stand in `site/styles/values.css`. A test refuses any in another file, and an unknown name.
 - **`llms.txt` has one heading above a list,** the list of links: its format allows no other, and `seo-check` holds that.
   The headings of the page are lines in bold there.
 - **The pictures** in `site/pictures/` come from the approved drawing of the hedgehog and are kept as files.
-  `share.png` (1200 × 630), the picture of a shared link, holds no words, so it needs no change of name or language.
+  `share-<language>.png` (1200 × 630), the picture of a shared link, shows the name and the two lines of the home page:
+  whoever changes those draws it anew. `scan.svg` is the address of the web app as a code for the camera; it is drawn anew
+  when that address changes.
 - **The forge's checks run by hand** until the site has an address, on `pnpm site:build --public`. `seo-check` needs
   `--site`: its strict mode is for apps in English only. Both read `https://hoglit.com`, so while the site is local a
   preload has to send their `fetch` to a local server.
