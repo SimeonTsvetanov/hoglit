@@ -350,11 +350,11 @@ export default defineConfig({
     keepLater({ name: "roll", files: /^\/assets\/open-roll-/ }),
     // What shows the pages of a comic or a PDF, whose engines come late too.
     keepLater({ name: "fixed-pages", files: /^\/assets\/(open-fixed|fixed)-/ }),
-    // What puts a book on the shelf and unpacks it, and what the shelf says then. The first one can be added without a connection.
+    // What tells of which kind a book is, what puts it on the shelf and unpacks it, and what the shelf says then. The first one can be added without a connection.
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|import-line|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
+        /^\/assets\/(import|knows|knows-[a-z0-9]+|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|import-line|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     }),
     // The sheet of a book with its question, and what the shelves open: the choice of a book, what the reader says of one, the
