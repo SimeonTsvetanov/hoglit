@@ -13,6 +13,7 @@
     { "path": "./edge/test" },
     { "path": "./tests/e2e" },
     { "path": "./scripts/icons/browser" },
+    { "path": "./site/motion" },
     { "path": "./tsconfig.tools.json" }
   ]
 }

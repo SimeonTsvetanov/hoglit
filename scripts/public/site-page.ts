@@ -17,6 +17,8 @@ export interface SitePage {
   /** The name of the page for its styles: `home`, `compare`. */
   readonly kind: string;
   readonly body: Html;
+  /** The script of the page, where it has one. The page can be read without it. */
+  readonly script?: string;
 }
 
 /** Returns the whole page. */

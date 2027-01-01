@@ -101,6 +101,7 @@
     inset: 5.5rem max(var(--space-5), calc(50vw - 30rem)) auto auto;
     inline-size: min(24rem, calc(100vw - 2rem));
     max-block-size: calc(100dvh - 7rem);
+    overscroll-behavior: contain;
     margin: 0;
     padding: var(--space-4);
     overflow: auto;

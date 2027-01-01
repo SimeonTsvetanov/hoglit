@@ -722,6 +722,10 @@ One command, `scripts/public/`, writes everything that people outside read about
   brace without its partner, an unknown name or an empty text stops the command.
 - **Movement hangs on one value,** `--motion` (`site/styles/alive.css`): `on`, or `off` for whoever asked the computer for less. A style that
   moves something stands in `@container style(--motion: on)`. The button of the calm page sets the value again.
+- **The home page has the one script,** `site/motion/steps.ts`: a light push of the wheel, the touchpad, a finger or a key leads to the next
+  picture, and the page stops there. The stops are the elements `.stop` (`site/styles/stops.css`). `scroll-snap-type` cannot do it: it leads
+  one notch of a wheel back to the nearest stop, and Chrome 158 snaps again after every layout, so that moving waves pull a swipe back.
+  Vite packs the script (`scripts/public/bundle-script.ts`), and only a page that has one may run one (`script-src 'self'`).
 - **What Pro gives is not on the website** while nothing is sold: it says only what a reader can do today.
 - **The day of the last change is real.** `change-dates.json` keeps a fingerprint of the words of each page. The page
   and the sitemap get a new day when a word changes, also in the text of a picture, and not when only the markup or the

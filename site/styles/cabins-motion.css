@@ -77,7 +77,6 @@
 
         .cabin-place {
           inset-block-start: calc(var(--pinned) * (0.373 + 0.08636 * var(--number)));
-          scroll-margin-block-start: 0;
         }
 
         .cabin-words,

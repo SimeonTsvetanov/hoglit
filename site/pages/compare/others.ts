@@ -4,16 +4,16 @@
 /** The day on which the pages below were read. */
 export const READ_ON = "2027-01-01";
 
-/** What the table compares, row by row. */
+/** What the table compares, row by row: only what this app does better, or as well as the best of them (docs/DECISIONS.md, 2027-01-01). */
 export const ROW_IDS = [
-  "ownBooks",
+  "formats",
   "ownAudio",
-  "comics",
   "companion",
+  "voices",
+  "converter",
+  "where",
   "ads",
   "price",
-  "where",
-  "installs",
 ] as const;
 
 /** One of its rows. */

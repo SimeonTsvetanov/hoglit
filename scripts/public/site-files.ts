@@ -18,6 +18,7 @@ export const STYLE_SOURCES: readonly string[] = [
   "site/styles/voyage-motion.css",
   "site/styles/cabins.css",
   "site/styles/cabins-motion.css",
+  "site/styles/stops.css",
   "site/styles/bands.css",
   "site/styles/numbers.css",
   "site/styles/get.css",

@@ -63,6 +63,7 @@
     "app/src/shell/look/first-look.ts",
     "app/src/load-again.ts",
     "app/src/signed-in.ts",
+    "site/motion/steps.ts",
     "scripts/android-notices/main.ts",
     "scripts/copied-libraries/main.ts",
     "scripts/docs-check/main.ts",

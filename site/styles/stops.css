@@ -1,0 +1,41 @@
+/* Where the home page comes to rest. A light push is enough, and the page goes on by itself as far as the place where the next
+   picture stands whole: site/motion/steps.ts does it. The browser's own way, `scroll-snap-type`, leads a wheel back to the nearest
+   stop instead of on to the next, and Chrome 158 loses its way while the waves move. */
+@layer components {
+  .voyage-stop {
+    display: none;
+  }
+}
+
+@layer motion {
+  /* Only where the pictures move. */
+  @supports (animation-timeline: view()) and (animation-range: contain 0% contain 30%) {
+    @media (height >= 480px) {
+      @container style(--motion: on) {
+        /* A link leads to the very place, without the room that is kept for the bar above: a picture fills the whole window. */
+        .cabin-place {
+          scroll-margin-block-start: -6rem;
+        }
+
+        /* The boat, and the three ships, each where its words stand still. */
+        .voyage-stop {
+          position: absolute;
+          inset-block-start: 0;
+          display: block;
+
+          &:nth-child(2) {
+            inset-block-start: calc(var(--pinned) * 0.105);
+          }
+
+          &:nth-child(3) {
+            inset-block-start: calc(var(--pinned) * 0.176);
+          }
+
+          &:nth-child(4) {
+            inset-block-start: calc(var(--pinned) * 0.26);
+          }
+        }
+      }
+    }
+  }
+}

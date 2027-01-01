@@ -25,6 +25,8 @@ export interface PageHead extends Omit<PageSources, "changedOn"> {
   readonly sharePictureText: string;
   /** The page for machines, as JSON-LD. It says nothing that people cannot read on the page. */
   readonly structuredData: Readonly<Record<string, unknown>>;
+  /** The script of the page, where it has one. */
+  readonly script?: string;
 }
 
 /** The picture of a shared link. It shows the name and two lines of the home page, so each language has its own. */
@@ -40,21 +42,23 @@ const FONT_FILES: Readonly<Record<AppLanguage, readonly string[]>> = {
   bg: ["cyrillic", "latin"],
 };
 
-/** The page needs no script and loads nothing from anyone else, so the browser may refuse all of it. */
+/** A page loads nothing from anyone else, so the browser may refuse all of it. Only a page with a script of ours may run one. */
 const SECURITY_POLICY =
   "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 
 /** Returns the lines that every page has, the one without a language too. */
-export function renderBasics(title: string, isPublic: boolean): Html {
+export function renderBasics(title: string, isPublic: boolean, script?: string): Html {
+  const policy = script === undefined ? SECURITY_POLICY : `${SECURITY_POLICY}; script-src 'self'`;
   return joinHtml([
     html`<meta charset="utf-8" />`,
-    html`<meta http-equiv="Content-Security-Policy" content="${SECURITY_POLICY}" />`,
+    html`<meta http-equiv="Content-Security-Policy" content="${policy}" />`,
     html`<meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />`,
     ...(isPublic ? [] : [html`<meta name="robots" content="noindex" />`]),
     html`<title>${title}</title>`,
+    ...(script === undefined ? [] : [html`<script type="module" src="/${script}"></script>`]),
   ]);
 }
 
@@ -62,7 +66,7 @@ export function renderBasics(title: string, isPublic: boolean): Html {
 export function renderHead(head: PageHead): Html {
   const { facts, language, pathIn, isPublic, title, description, structuredData } = head;
   return joinHtml([
-    renderBasics(title, isPublic),
+    renderBasics(title, isPublic, head.script),
     html`<meta name="description" content="${description}" />`,
     html`<link rel="canonical" href="${siteAddress(facts, pathIn(language))}" />`,
     ...renderLanguageLinks(head),

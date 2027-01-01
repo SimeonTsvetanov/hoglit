@@ -23,10 +23,9 @@ export interface CompareTexts {
   readonly ours: Readonly<Record<RowId, string>>;
   /** The cells of the others. */
   readonly others: Readonly<Record<OtherId, Readonly<Record<RowId, string>>>>;
-  readonly betterHeading: string;
-  readonly betterLead: string;
-  /** What each of the others does better. */
-  readonly better: Readonly<Record<OtherId, string>>;
+  readonly insteadHeading: string;
+  /** What a reader gets here and not there, next to each of the others. */
+  readonly instead: Readonly<Record<OtherId, string>>;
   readonly petsHeading: string;
   readonly petsLead: string;
   readonly pets: Readonly<Record<PetAppId, string>>;

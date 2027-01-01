@@ -144,6 +144,7 @@ describe("the public layer", () => {
       (path) => !existsSync(join(folder, "site/dist", path)),
     );
     expect(missing).toEqual([]);
+    expect(read("site/dist/steps.js")).toContain("wheel");
     // The look comes first and the website's own styles after it.
     const styles = read("site/dist/site.css");
     expect(styles.indexOf("--text-body:")).toBeGreaterThan(-1);

@@ -6,7 +6,7 @@ import type { FilledTexts } from "./texts.ts";
 
 const OTHER_IDS = Object.keys(OTHERS) as readonly OtherId[]; // because the object has these keys and no other
 /** The rows of the home page. */
-const SHORT_ROWS: readonly RowId[] = ["ownBooks", "ownAudio", "companion", "ads", "where"];
+const SHORT_ROWS: readonly RowId[] = ["formats", "ownAudio", "companion", "voices", "ads"];
 
 /** Returns the section of the home page. */
 export function renderShortTable(texts: FilledTexts, page: string): Html {

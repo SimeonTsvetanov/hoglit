@@ -33,11 +33,12 @@ function titleOf(page: string): string {
 describe.each(PAGES)("the head of %s", (path) => {
   const page = readFile(site, path);
 
-  it("lets a browser load only what is ours, and no script", () => {
+  it("lets a browser load only what is ours, and run a script of ours only where the page has one", () => {
+    const script = page.includes('<script type="module"') ? "; script-src &#39;self&#39;" : "";
     expect(page).toContain(
       '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; ' +
         "style-src &#39;self&#39;; img-src &#39;self&#39;; font-src &#39;self&#39;; " +
-        'base-uri &#39;none&#39;; form-action &#39;none&#39;" />',
+        `base-uri &#39;none&#39;; form-action &#39;none&#39;${script}" />`,
     );
   });
 

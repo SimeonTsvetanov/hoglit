@@ -60,7 +60,7 @@ const renderTexts = (texts: readonly string[]): Html =>
 
 function draftCompare(_: PageSources, texts: FilledTexts): Draft {
   const { compare } = texts;
-  const others = Object.entries(compare.better) as readonly [OtherId, string][];
+  const others = Object.entries(compare.instead) as readonly [OtherId, string][];
   const pets = Object.entries(compare.pets) as readonly [PetAppId, string][];
   return {
     title: compare.title,
@@ -73,8 +73,7 @@ function draftCompare(_: PageSources, texts: FilledTexts): Draft {
       <ul class="ticks">
         ${joinHtml(compare.oursList.map((line) => html`<li>${line}</li>`))}
       </ul>
-      <h2>${compare.betterHeading}</h2>
-      <p>${compare.betterLead}</p>
+      <h2>${compare.insteadHeading}</h2>
       <div class="cards">
         ${joinHtml(others.map(([id, text]) => renderOther(OTHERS[id], text)))}
       </div>

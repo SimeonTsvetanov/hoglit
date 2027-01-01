@@ -1,5 +1,6 @@
 // The home page, from the boat on the sea to the lamp at night. Each part has a file in home/.
 import type { AppFacts } from "../../app.config.ts";
+import { SITE_SCRIPT } from "./bundle-script.ts";
 import { renderAction } from "./action.ts";
 import { homePath, siteAddress, subPath } from "./addresses.ts";
 import { renderShortTable } from "./compare-table.ts";
@@ -14,6 +15,11 @@ import { appAddress, renderSitePage } from "./site-page.ts";
 import { describeApp } from "./structured-data.ts";
 import { fillTexts, type FilledTexts } from "./texts.ts";
 
+/** Where the first pictures of the voyage stand whole: the boat, and the three ships with their words (site/styles/stops.css). */
+const VOYAGE_STOPS = html`<div>
+  ${joinHtml(Array.from({ length: 4 }, () => html`<span class="voyage-stop stop"></span>`))}
+</div>`;
+
 /** Returns the home page in one language. */
 export function renderHomePage(page: PageSources): string {
   const { facts, language } = page;
@@ -25,19 +31,24 @@ export function renderHomePage(page: PageSources): string {
     structuredData: describeApp({ facts, texts, page: siteAddress(facts, homePath(language)) }),
     body: joinHtml([
       html`<div class="voyage">
-        ${renderCabinPlaces()}
+        ${renderCabinPlaces()} ${VOYAGE_STOPS}
         <div class="voyage-stage">
           ${renderOpening(texts, appAddress(facts))} ${renderCabins(texts)}
         </div>
       </div>`,
-      renderZeros(texts),
-      renderFormats(facts, texts, subPath("formats", language)),
-      renderNumbers(texts),
-      renderShortTable(texts, subPath("compare", language)),
-      renderGetTheApp(facts, texts),
-      renderQuestions(texts),
-      renderEnding(facts, texts),
+      html`<div class="after stop">
+        ${joinHtml([
+          renderZeros(texts),
+          renderFormats(facts, texts, subPath("formats", language)),
+          renderNumbers(texts),
+          renderShortTable(texts, subPath("compare", language)),
+          renderGetTheApp(facts, texts),
+          renderQuestions(texts),
+          renderEnding(facts, texts),
+        ])}
+      </div>`,
     ]),
+    script: SITE_SCRIPT.path,
   });
 }
 

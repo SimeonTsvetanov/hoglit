@@ -47,7 +47,9 @@ export function renderCabins({ language, cabins, cabinsHeading }: FilledTexts): 
 
 /** Returns the places in the scroll that the links below the cabins lead to, in the order of the cabins. */
 export function renderCabinPlaces(): Html {
-  return joinHtml(CABIN_IDS.map((id) => html`<span class="cabin-place" id="cabin-${id}"></span>`));
+  return joinHtml(
+    CABIN_IDS.map((id) => html`<span class="cabin-place stop" id="cabin-${id}"></span>`),
+  );
 }
 
 function renderCabin(

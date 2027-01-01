@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { APP, type AppFacts, type Platform, type PlatformId } from "../../app.config.ts";
 import { renderAppPictures } from "./app-pictures.ts";
 import { homePath } from "./addresses.ts";
+import { SITE_SCRIPT } from "./bundle-script.ts";
 import { lastChange } from "./change-dates.ts";
 import { PAGE_PATHS } from "./surfaces.ts";
 import { putReadmeHead } from "./readme.ts";
@@ -35,6 +36,7 @@ function findMissing(facts: AppFacts, file: string): readonly string[] {
   const webApp = facts.platforms.find(({ id }) => id === "web")?.address ?? "";
   const known = new Set([
     "/site.css",
+    `/${SITE_SCRIPT.path}`,
     ...[...built.keys(), ...Object.keys(COPIED_FILES), ...PICTURES.keys()].map(
       (path) => `/${path}`,
     ),
@@ -72,8 +74,9 @@ describe.each(APP_LANGUAGES)("the home page in %s", (language) => {
   const file = `${homePath(language).slice(1)}index.html`;
   const page = readFile(site, file);
 
-  it("needs no script and no inline style", () => {
-    expect(page.match(/<script/g)).toHaveLength(1);
+  it("has the one script that leads from picture to picture, and no inline style", () => {
+    expect(page.match(/<script type="module" src="\/steps\.js"><\/script>/g)).toHaveLength(1);
+    expect(page.match(/<script/g)).toHaveLength(2);
     expect(page).toContain('<script type="application/ld+json">');
     expect(page).not.toMatch(/\s(style|on\w+)="/);
   });
