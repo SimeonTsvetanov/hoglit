@@ -22,7 +22,7 @@
   --site-case: #24101c;
 
   --site-h1: clamp(2.875rem, 1.4rem + 6vw, 8rem);
-  --site-h1-beside: clamp(3rem, 5.7vw, 7.5rem);
+  --site-h1-beside: clamp(2.5rem, min(5.7vw, 10.5svh), 7.5rem);
   --site-h2: clamp(2.125rem, 1.2rem + 3.9vw, 5rem);
   --site-h3: clamp(1.625rem, 1.2rem + 1.5vw, 2.75rem);
   --site-huge: clamp(3rem, 1rem + 9vw, 9rem);

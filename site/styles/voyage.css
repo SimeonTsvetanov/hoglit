@@ -26,8 +26,8 @@
   .opening {
     --sea: 20svh;
     --ship-high: min(58svh, 118vw);
-    --boat: 1.7;
-    --sailer: 1.5;
+    --boat: 1.45;
+    --sailer: 1.4;
     position: relative;
     block-size: 100svh;
     min-block-size: 38rem;
@@ -158,7 +158,7 @@
 
   .opening-words {
     position: absolute;
-    inset: 6.5rem var(--site-edge) auto;
+    inset: 5.75rem var(--site-edge) auto;
     display: grid;
     justify-items: start;
     gap: var(--space-4);
@@ -197,10 +197,10 @@
     }
 
     .opening-words {
-      inset-block-start: 50%;
+      inset-block: 5.5rem calc(var(--sea) + 1rem);
+      align-content: center;
       inline-size: min(46vw, 52rem);
-      gap: var(--space-5);
-      transform: translateY(-56%);
+      gap: min(var(--space-5), 2.5svh);
 
       & h1 {
         font-size: var(--site-h1-beside);
@@ -399,7 +399,7 @@
         }
 
         &:nth-child(1) {
-          --from: 3.5%;
+          --from: 5%;
           --to: 14.5%;
         }
 
@@ -425,7 +425,7 @@
         }
 
         .step {
-          inset: 24svh var(--site-edge) auto 54vw;
+          inset: 24svh var(--site-edge) auto 57vw;
 
           &:nth-child(2) {
             inset-inline: var(--site-edge) 50vw;
