@@ -89,6 +89,7 @@ export const APP: AppFacts = {
       "DOC",
       "ODT",
       "RTF",
+      "CHM",
     ],
     comics: ["CBZ", "CBR", "CB7", "CBT"],
     audio: ["MP3", "M4B", "M4A", "Opus", "Vorbis", "FLAC", "WAV"],

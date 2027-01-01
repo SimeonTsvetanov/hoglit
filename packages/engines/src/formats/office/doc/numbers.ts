@@ -1,16 +1,6 @@
-// Numbers in the bytes of an old file of Office. They stand with their lowest byte first, and a place behind the end reads as 0: a damaged
-// file then says "nothing", and no reader of this folder has to ask for the length before each number.
+// Letters and lists of places in the bytes of an old file of Office.
 import type { Bytes } from "@app/core/contracts";
-
-/** Returns the byte at a place. */
-export const u8 = (bytes: Bytes, at: number): number => bytes[at] ?? 0;
-
-/** Returns the number in two bytes. */
-export const u16 = (bytes: Bytes, at: number): number => u8(bytes, at) + u8(bytes, at + 1) * 0x100;
-
-/** Returns the number in four bytes. */
-export const u32 = (bytes: Bytes, at: number): number =>
-  u16(bytes, at) + u16(bytes, at + 2) * 0x1_00_00;
+import { u32 } from "@app/engines/books";
 
 /** Returns letters of two bytes each. */
 export const text16 = (bytes: Bytes, at: number, length: number): string =>

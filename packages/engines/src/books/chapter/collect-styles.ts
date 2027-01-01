@@ -1,17 +1,12 @@
 // The style sheets of a chapter: the files that it names, those that they name, and what stands in the chapter itself.
 import type { Result } from "@app/core/contracts";
-import {
-  type Archive,
-  attributeOf,
-  decodeText,
-  freeOfAddresses,
-  isDamage,
-  type MarkupElement,
-  resolveAddress,
-  textOf,
-  walk,
-} from "@app/engines/books";
-import { EPUB_LIMITS } from "../limits.ts";
+import { MOST_TEXT_BYTES } from "../archive/limits.ts";
+import type { Archive } from "../archive/open-archive.ts";
+import { resolveAddress } from "../archive/paths.ts";
+import { isDamage } from "../failures.ts";
+import { decodeText } from "../markup/decode-text.ts";
+import { attributeOf, type MarkupElement, textOf, walk } from "../markup/markup.ts";
+import { freeOfAddresses } from "./style-addresses.ts";
 
 /** Styles beyond this many characters are left out. Those of an honest chapter are far smaller; a hostile one names a thousand files. */
 const MOST_CHARACTERS = 2_000_000;
@@ -60,7 +55,7 @@ export async function collectStyles(
     const file = archive.find(resolveAddress(from, address)?.path ?? "");
     if (file === undefined || seen.has(file) || characters > MOST_CHARACTERS) return;
     seen.add(file);
-    const bytes = await archive.read(file, EPUB_LIMITS.textBytes);
+    const bytes = await archive.read(file, MOST_TEXT_BYTES);
     if (bytes.ok) await addSheet({ css: decodeText(bytes.value), media, path: file });
     else if (!isDamage(bytes.error)) outOfReach = bytes;
   };

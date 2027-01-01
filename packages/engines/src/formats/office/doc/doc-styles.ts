@@ -1,6 +1,7 @@
 // The styles of a DOC. Each has a number, is based on another one, and holds settings. Those that Word brings have a second number, which is
 // the same in every language, while their names are translated.
 import type { Bytes } from "@app/core/contracts";
+import { u16 } from "@app/engines/books";
 import { lookOfName, type ParagraphLook } from "../paragraphs.ts";
 import {
   applyToLetters,
@@ -11,7 +12,7 @@ import {
   PLAIN_PARAGRAPH,
 } from "./doc-looks.ts";
 import type { Region } from "./doc-map.ts";
-import { text16, u16 } from "./numbers.ts";
+import { text16 } from "./numbers.ts";
 
 /** What a paragraph, or letters in it, have from their style. */
 export interface DocStyle {

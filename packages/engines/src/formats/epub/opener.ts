@@ -3,6 +3,7 @@
 import type { BookFile, BookOpener, Publication, Result } from "@app/core/contracts";
 import {
   type Archive,
+  collectPictures,
   createPublication,
   decodeText,
   failDamaged,
@@ -13,12 +14,12 @@ import {
   readMarkup,
 } from "@app/engines/books";
 import { createChapters } from "./chapters.ts";
+import { findCover } from "./find-cover.ts";
 import { describeEpub, type EpubDescription } from "./describe-epub.ts";
 import { findLock } from "./find-lock.ts";
 import { keepHeld } from "./held-files.ts";
 import { EPUB_LIMITS } from "./limits.ts";
 import { findPackagePath, type PackageDocument, readPackage } from "./package-document.ts";
-import { collectPictures, findCover } from "./pictures.ts";
 
 const CONTAINER = "META-INF/container.xml";
 const ENCRYPTION = "META-INF/encryption.xml";
@@ -65,11 +66,8 @@ function describeBook(archive: Archive, listed: PackageDocument): Result<Publica
     return failDamaged("The package document names no chapter that is there.");
   }
   const said: EpubDescription = describeEpub(listed.metadata);
-  const pictures = collectPictures(archive, listed);
+  const pictures = collectPictures(archive, [...listed.items.values()]);
   const description = { format: "epub", ...said, cover: findCover(pictures, listed) };
   const chapters = createChapters({ archive, listed, pictures, language: said.language });
-  return {
-    ok: true,
-    value: createPublication(description, { ...chapters, loadPicture: pictures.load }),
-  };
+  return { ok: true, value: createPublication(description, chapters) };
 }

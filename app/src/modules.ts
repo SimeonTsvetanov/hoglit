@@ -4,6 +4,7 @@
 import { engineAudiofile } from "@app/engines/audiofile";
 import { engineBackup } from "@app/engines/backup";
 import { engineBooks } from "@app/engines/books";
+import { engineChm } from "@app/engines/chm";
 import { engineComic } from "@app/engines/comic";
 import { engineConvert } from "@app/engines/convert";
 import { engineDictionary } from "@app/engines/dictionary";
@@ -75,6 +76,7 @@ export const MODULES: readonly AppModule[] = [
   engineAudiofile,
   engineBackup,
   engineBooks,
+  engineChm,
   engineComic,
   engineConvert,
   engineDictionary,

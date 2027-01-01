@@ -1,8 +1,9 @@
 // Which settings hold where. A DOC keeps them in pages of 512 bytes: places in the stream at the beginning of a page, settings at its end,
 // and a list of all pages in the stream of the tables.
 import type { Bytes } from "@app/core/contracts";
+import { u16, u32, u8 } from "@app/engines/books";
 import type { Region } from "./doc-map.ts";
-import { readPlaces, u16, u32, u8 } from "./numbers.ts";
+import { readPlaces } from "./numbers.ts";
 
 /** A part of the stream in which the same settings hold. */
 export interface Run {

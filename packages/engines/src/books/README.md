@@ -6,13 +6,13 @@ tree, the way of a chapter into HTML, and the count of its text. The same way fo
 letter, for the pages, the places and the statistics.
 
 ## Its door
-`@app/engines/books`, in the order in which a format needs it. `src/formats/epub/chapters.ts` shows all of it at work.
-- `openArchive` gives an `Archive`, within `ARCHIVE_LIMITS` (`ArchiveLimits`); `resolveAddress` and `resolvePath` find a file in it
+`@app/engines/books`, in the order in which a format needs it. `src/formats/epub/opener.ts` shows all of it at work.
+- `openArchive` gives an `Archive` (`createFinder` finds a path in it), within `ARCHIVE_LIMITS` (`ArchiveLimits`); `resolveAddress` and `resolvePath` find a file in it
   by what another one writes, as a `BookAddress`. No text above `MOST_TEXT_BYTES` is read into a tree.
 - `decodeText` makes a text of bytes, in the encoding that `findEncoding` finds; `readMarkup` (XML) and `readHtml` make a tree of
   `MarkupElement`s, which `elementsIn`, `attributeOf`, `attributesOf`, `textOf` and `walk` look through. `makeElement` makes one.
-- `makeChapter` turns such a tree into a `ReadChapter`: HTML without an address, and its measures. `freeOfAddresses` does the
-  same for a style sheet. `findPictureType` tells what a picture is by its first bytes.
+- A book of HTML files is `makePages` of a `PageSource`, with the `FilePictures` of `collectPictures`. For old files: `guessEncoding`, `languageOf`, `u8`, `u16`, `u32`.
+- `makeChapter` turns such a tree into a `ReadChapter`: HTML without an address, and its measures. `freeOfAddresses` does the same for a style sheet. `findPictureType` tells what a picture is by its first bytes.
 - `createPublication` makes the `Publication` of `BookParts`; the contents are `BookLists` of `ContentsLine`s.
 - A format that names no chapters makes a `WrittenText`: blocks (`Content`, made with `write` and `joinLines`) and `WrittenNote`s. `publishWritten`
   cuts it at its headings into a `Publication`, with its `WrittenPictures`. `guessHeading`, `guessTitles` and `dropListedTitles` find titles that nobody marked.

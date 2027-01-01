@@ -1,8 +1,9 @@
 // Reads how the lists of a DOC count. There are plans, each with one depth or nine, and lists that count by a plan.
 import type { Bytes } from "@app/core/contracts";
+import { u16, u32, u8 } from "@app/engines/books";
 import type { CountedLevel, CountedList } from "../count-lists.ts";
 import type { DocMap } from "./doc-map.ts";
-import { text16, u16, u32, u8 } from "./numbers.ts";
+import { text16 } from "./numbers.ts";
 
 const [PLAN, LIST, LEVEL] = [28, 16, 28];
 const DEPTHS = 9;

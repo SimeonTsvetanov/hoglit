@@ -4,6 +4,8 @@ export type { Files } from "./files.ts";
 export { HOSTILE_HOST, HOSTILE_MESSAGE } from "./hostile.ts";
 export { type DictionaryForm, type DictionaryWord, makeStarDict } from "./make-dictionary.ts";
 export { type DocxParts, makeDocx, makeOdt, type OdtParts } from "./make-office.ts";
+export { type ChmParts, makeChm } from "./chm/make-chm.ts";
+export { packLzx } from "./chm/pack-lzx.ts";
 export type { DocSetting } from "./doc/doc-tables.ts";
 export { type DocLine, type DocParts, type DocPiece, makeDoc } from "./doc/make-doc.ts";
 export { packCompound } from "./doc/pack-compound.ts";

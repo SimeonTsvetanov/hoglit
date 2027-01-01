@@ -1,8 +1,7 @@
 // What a MOBI says of itself: its title, its authors and its language. It is given as it stands in the file; `core.library` makes it
 // fit to be shown.
 import type { Bytes, Publication } from "@app/core/contracts";
-import { readHtml, textOf } from "@app/engines/books";
-import { languageOf } from "./languages.ts";
+import { readHtml, textOf, languageOf } from "@app/engines/books";
 import { DETAIL, type MobiHeader } from "./read-header.ts";
 
 /** The part of a publication that this file finds. */

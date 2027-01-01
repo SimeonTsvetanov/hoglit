@@ -1,8 +1,8 @@
 // The drawings in an old file of Office. They are records, each with its kind and its length in front, and many hold further records. All
 // that counts here is which picture belongs to which shape.
 import type { Bytes } from "@app/core/contracts";
+import { u16, u32, u8 } from "@app/engines/books";
 import type { Region } from "./doc-map.ts";
-import { u16, u32, u8 } from "./numbers.ts";
 
 /** A record. */
 interface DrawnRecord {

@@ -1,5 +1,5 @@
 // The lists of a made DOC: its styles, and where its notes, its places and its lists are.
-import { type Bytes, fillPlaces, joinAll, little, wide } from "./little-numbers.ts";
+import { type Bytes, fillPlaces, joinAll, little, wide } from "../little-numbers.ts";
 
 /** Where the text begins in its stream. The beginning of the document is shorter. */
 export const TEXT_AT = 2048;

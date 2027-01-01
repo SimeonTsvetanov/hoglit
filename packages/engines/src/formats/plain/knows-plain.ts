@@ -24,7 +24,7 @@ export function knowsPlain(firstBytes: Bytes): boolean {
 }
 
 /** Says whether the bytes are UTF-8. Where only the beginning is there, the last letter may be cut. */
-export function isUtf8(bytes: Bytes): boolean {
+function isUtf8(bytes: Bytes): boolean {
   try {
     new TextDecoder("utf-8", { fatal: true }).decode(bytes, {
       stream: bytes.length >= FIRST_BYTES,

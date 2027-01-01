@@ -1,10 +1,11 @@
 // What hangs at a letter of a DOC: a note, a box with a text, a shape with a picture, a place to which links lead. Each has a list of
 // places in the text, and the texts of notes and boxes stand behind the main one, in the same order as their marks.
 import type { Bytes } from "@app/core/contracts";
+import { u16, u32 } from "@app/engines/books";
 import type { DocMap } from "./doc-map.ts";
 import { type DocPicture, TEXT_STREAM } from "./doc-pictures.ts";
 import { readShapes } from "./drawings.ts";
-import { readPlaces, text16, u16, u32 } from "./numbers.ts";
+import { readPlaces, text16 } from "./numbers.ts";
 
 /** A part of the text, counted in letters. */
 export interface TextPart {

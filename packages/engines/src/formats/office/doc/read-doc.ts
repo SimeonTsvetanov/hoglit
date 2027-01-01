@@ -1,9 +1,8 @@
 // Reads a DOC, the document of Word from 1997 to 2007. From here its way can be read from top to bottom: the box, the beginning, the
 // letters, what is said of them, and the blocks. Nothing of it is taken from another program: Microsoft has described all of it.
 import type { BookFile, Result } from "@app/core/contracts";
-import { failDamaged, failTooLarge, failWithPassword } from "@app/engines/books";
+import { failDamaged, failTooLarge, failWithPassword, languageOf } from "@app/engines/books";
 import { failOldOffice } from "../failures.ts";
-import { languageOf } from "../languages.ts";
 import { authorsIn, type OfficeText, titleIn } from "../office-text.ts";
 import { type CompoundFile, openCompound } from "./compound-file.ts";
 import { readDocLetters } from "./doc-letters.ts";

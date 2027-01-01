@@ -1,4 +1,4 @@
-// The languages of an old book. A new one writes "bg"; an old one has the number that Windows gives to the language.
+// The languages by the number that Windows gives to them, as old books and documents have it: a new one writes "bg".
 
 /** By the lower ten bits of the number, without its country. */
 const BY_NUMBER: ReadonlyMap<number, string> = new Map(

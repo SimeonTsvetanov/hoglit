@@ -1,5 +1,5 @@
 // Packs a compound file for a test: the box of old files of Office, with a table that says which sector follows each.
-import { type Bytes, fillPlaces, joinAll, little, padTo, wide } from "./little-numbers.ts";
+import { type Bytes, fillPlaces, joinAll, little, padTo, wide } from "../little-numbers.ts";
 
 const [SECTOR, SMALL, CUTOFF, ENTRY] = [512, 64, 4096, 128];
 const [END, FREE, TABLE] = [0xff_ff_ff_fe, 0xff_ff_ff_ff, 0xff_ff_ff_fd];

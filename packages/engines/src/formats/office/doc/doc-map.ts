@@ -1,7 +1,7 @@
 // The beginning of a Word document from before 2007: what kind it is, how long its texts are, and where in the other streams each list
 // lies. After the description that Microsoft has published ([MS-DOC]), which calls this the File Information Block.
 import type { Bytes } from "@app/core/contracts";
-import { u16, u32 } from "./numbers.ts";
+import { u16, u32 } from "@app/engines/books";
 
 /** Where a list lies in the stream of the tables. */
 export interface Region {

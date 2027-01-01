@@ -1,5 +1,5 @@
 // Draws the pictures and the shapes of a made DOC: records, each with its kind and its length in front.
-import { type Bytes, fillPlaces, joinAll, little } from "./little-numbers.ts";
+import { type Bytes, fillPlaces, joinAll, little } from "../little-numbers.ts";
 
 /** A shape that hangs at a letter. */
 export interface DrawnShape {

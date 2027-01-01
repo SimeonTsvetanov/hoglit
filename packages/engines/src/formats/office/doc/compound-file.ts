@@ -2,8 +2,8 @@
 // sectors of one size, a table that says for each sector which one follows, and a list of names. Small things share sectors of their own.
 // After the description that Microsoft has published ([MS-CFB]).
 import type { BookFile, Bytes, Result } from "@app/core/contracts";
-import { failDamaged } from "@app/engines/books";
-import { text16, u8, u16, u32 } from "./numbers.ts";
+import { failDamaged, u8, u16, u32 } from "@app/engines/books";
+import { text16 } from "./numbers.ts";
 
 /** The things in a compound file, by their names. */
 export interface CompoundFile {

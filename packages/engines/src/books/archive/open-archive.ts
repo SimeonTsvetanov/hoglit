@@ -117,7 +117,8 @@ export async function openArchive(
   };
 }
 
-function createFinder(paths: readonly string[]): Archive["find"] {
+/** Makes what finds a file among some paths, also by one in other capitals. */
+export function createFinder(paths: readonly string[]): Archive["find"] {
   const exact = new Set(paths);
   // The first of two that differ only in their capitals wins, so it is put in last.
   const loose = new Map(paths.toReversed().map((path) => [loosenPath(path), path]));

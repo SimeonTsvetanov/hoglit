@@ -31,7 +31,6 @@ const NEVER: readonly KnownFormat[] = [
   { name: "DjVu", fits: beginsWith("AT&TFORM") },
   { name: "KFX", fits: beginsWithOneOf("CONT\x01\0", "CONT\x02\0", "\xeaDRMION\xee") },
   { name: "LIT", fits: beginsWith("ITOLITLS") },
-  { name: "CHM", fits: beginsWith("ITSF") },
   { name: "PDB", fits: (beginning) => /^.{60}(?:TEXtREAd|PNRdPPrs|zTXTGPlm)/s.test(beginning) },
   { name: "Audible", fits: (beginning) => /^.{4}(?:ftypaax|\x57\x90\x75\x36)/s.test(beginning) },
   { name: "WMA", fits: beginsWith("\x30\x26\xb2\x75\x8e\x66\xcf\x11") },

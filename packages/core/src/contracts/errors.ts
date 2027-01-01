@@ -54,7 +54,7 @@ export const ERROR_CODES = {
   PROFILE_FULL: "platform.profile",
   /** There is nothing in the file. */
   FILE_EMPTY: "shell.import",
-  /** A format that the app will not open, such as a DjVu. */
+  /** A format that the app will not open, such as a KFX. */
   FORMAT_NOT_TAKEN: "shell.import",
   /** An old file of Excel or PowerPoint, which begins like one of Word, or a document from before Word 97. */
   FORMAT_OLD_OFFICE: "engine.office",

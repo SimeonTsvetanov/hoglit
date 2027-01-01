@@ -121,6 +121,7 @@ export const MODULES = [
   m('engine.narrator', 'Six Bulgarian voices of our own, which speak on the device', ['core.contracts', 'platform.voice'], { wave: 3 }),
   m('engine.office', 'DOCX, DOC, ODT, RTF', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Office documents do not open' }),
   m('engine.pdf', 'PDF: its pages as they are, and the text in them', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'PDF files do not open' }),
+  m('engine.chm', 'CHM, the help of Windows', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'CHM files do not open' }),
   m('engine.comic', 'CBZ, CBR, CB7 and CBT: pictures in an archive, one for each page', ['core.contracts', 'engine.books'], { tier: 'free', wave: 5, off: 'Comics do not open' }),
   m('engine.audiofile', 'MP3, M4B/M4A, Opus, Vorbis, FLAC, WAV: chapters, cover, tags; several files as one book', ['core.contracts'], { tier: 'free', wave: 2, off: 'Audio files do not open' }),
   m('engine.pages', 'Lays out flowing text in pages; themes, fonts, page turns', ['core.library', 'core.locator', 'core.text', 'core.pagebreak', 'engine.marks']), // W1-44: core.library says which colours can be read,

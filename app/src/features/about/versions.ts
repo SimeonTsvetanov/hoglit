@@ -12,9 +12,11 @@ const CURRENT: Version = {
   news: {
     en: [
       "The older documents of Word open too: DOC files from 1997 to 2007, with their headings, lists, tables, notes and pictures.",
+      "CHM opens as well, the help files of Windows in which many books were given on, with their contents and links.",
     ],
     bg: [
       "Отварят се и по-старите документи на Word: DOC файловете от 1997 до 2007 г., със заглавията, списъците, таблиците, бележките и картинките им.",
+      "Отваря се и CHM, помощните файлове на Windows, в които се разпространяваха много книги, със съдържанието и връзките им.",
     ],
   },
 };

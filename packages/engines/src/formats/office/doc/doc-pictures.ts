@@ -1,9 +1,15 @@
 // The pictures of a DOC. Those in a line stand in the stream "Data", and floating ones behind the text.
 import type { Bytes, Picture, Result } from "@app/core/contracts";
-import { failDamaged, findPictureType, type WrittenPictures } from "@app/engines/books";
+import {
+  failDamaged,
+  findPictureType,
+  type WrittenPictures,
+  u16,
+  u32,
+  u8,
+} from "@app/engines/books";
 import type { CompoundFile } from "./compound-file.ts";
 import { findPicture, type PicturePlace } from "./drawings.ts";
-import { u16, u32, u8 } from "./numbers.ts";
 
 /** The streams in which pictures stand. */
 export const [TEXT_STREAM, DATA_STREAM] = ["WordDocument", "Data"] as const;

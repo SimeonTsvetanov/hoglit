@@ -8,6 +8,7 @@
     "./backup": "./src/backup/index.ts",
     "./books": "./src/books/index.ts",
     "./books/kit": "./src/books/test/kit.ts",
+    "./chm": "./src/formats/chm/index.ts",
     "./comic": "./src/formats/comic/index.ts",
     "./convert": "./src/convert/index.ts",
     "./dictionary": "./src/dictionary/index.ts",

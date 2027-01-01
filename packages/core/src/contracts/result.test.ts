@@ -28,7 +28,7 @@ describe("a result", () => {
   });
 
   it("cannot leave out what the words of its code have to say, or add what they do not", () => {
-    const whole: Failure = { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } };
+    const whole: Failure = { code: "FORMAT_NOT_TAKEN", values: { format: "KFX" } };
     // @ts-expect-error -- the sentence names the format
     const without: Failure = { code: "FORMAT_NOT_TAKEN" };
     // @ts-expect-error -- it is another value that the sentence needs

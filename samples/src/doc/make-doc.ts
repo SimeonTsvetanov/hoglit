@@ -1,6 +1,6 @@
 // Makes a DOC for a test, the document of Word from 1997 to 2007. It is written from the same description as the reader, in the plainest way
 // that is allowed: one page of settings for each paragraph and for each part of a line.
-import { type Bytes, fillPlaces, joinAll, little, padTo, wide } from "./little-numbers.ts";
+import { type Bytes, fillPlaces, joinAll, little, padTo, wide } from "../little-numbers.ts";
 import {
   type DocList,
   type DocSetting,

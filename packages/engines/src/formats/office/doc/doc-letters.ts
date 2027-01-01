@@ -1,9 +1,10 @@
 // The letters of a DOC. Word saved quickly: it left the text where it was, put what was new behind it, and wrote a list of pieces that says
 // in which order they are read.
 import type { Bytes } from "@app/core/contracts";
+import { u16, u32, u8 } from "@app/engines/books";
 import { decodePage, USUAL_PAGE } from "../rtf/rtf-letters.ts";
 import type { Region } from "./doc-map.ts";
-import { readPlaces, text16, u16, u32, u8 } from "./numbers.ts";
+import { readPlaces, text16 } from "./numbers.ts";
 
 /** Letters that stand together in the file. */
 export interface LetterPiece {

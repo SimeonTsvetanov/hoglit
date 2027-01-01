@@ -1,7 +1,8 @@
 // What a DOC says of itself: its title and its author, in a stream of its own that all old programs of Office write in the same way.
 import type { Bytes } from "@app/core/contracts";
+import { u16, u32 } from "@app/engines/books";
 import { decodePage, USUAL_PAGE } from "../rtf/rtf-letters.ts";
-import { text16, u16, u32 } from "./numbers.ts";
+import { text16 } from "./numbers.ts";
 
 /** The name of that stream. */
 export const SUMMARY = "\x05SummaryInformation";

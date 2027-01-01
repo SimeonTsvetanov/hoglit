@@ -19,8 +19,8 @@ describe("fillFailureText", () => {
   });
 
   it("writes the name of a format wherever it is asked for", () => {
-    const failure: Failure = { code: "FORMAT_NOT_TAKEN", values: { format: "DjVu" } };
-    expect(fill("{format}? No {format}.", failure).en).toBe("DjVu? No DjVu.");
+    const failure: Failure = { code: "FORMAT_NOT_TAKEN", values: { format: "KFX" } };
+    expect(fill("{format}? No {format}.", failure).en).toBe("KFX? No KFX.");
   });
 
   it.each([

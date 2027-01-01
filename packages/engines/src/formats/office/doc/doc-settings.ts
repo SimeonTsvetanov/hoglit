@@ -1,6 +1,6 @@
 // The settings of letters and paragraphs in a DOC. Each is a number that says what is set and how long its value is, and then the value.
 import type { Bytes } from "@app/core/contracts";
-import { u16, u32, u8 } from "./numbers.ts";
+import { u16, u32, u8 } from "@app/engines/books";
 
 /** One setting. */
 export interface Setting {

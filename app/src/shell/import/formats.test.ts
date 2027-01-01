@@ -36,7 +36,6 @@ describe("a format that the app does not take", () => {
     ["KFX", "CONT\x02\0"],
     ["KFX", "\xeaDRMION\xee"],
     ["LIT", "ITOLITLS\x01\0"],
-    ["CHM", "ITSF\x03\0"],
     ["PDB", `${"\0".repeat(60)}TEXtREAd`],
     ["Audible", "\0\0\0\x24ftypaax "],
     ["Audible", "\0\x01\x02\x03\x57\x90\x75\x36"],
