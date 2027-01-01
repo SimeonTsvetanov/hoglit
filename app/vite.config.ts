@@ -354,7 +354,7 @@ export default defineConfig({
     keepLater({
       name: "import",
       files:
-        /^\/assets\/(import|knows|knows-[a-z0-9]+|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|import-line|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
+        /^\/assets\/(import|formats|knows|knows-[a-z0-9]+|import-in-turn|left-arrivals|read-book|put-on-shelf|import-answers|import-line|describe-book|copy-worker|zip-core-custom|opener|books)-[\w-]{7}\.(js|css)$/,
       isForEverybody: true,
     }),
     // The sheet of a book with its question, and what the shelves open: the choice of a book, what the reader says of one, the
