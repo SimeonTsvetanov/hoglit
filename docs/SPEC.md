@@ -564,6 +564,8 @@ documents are corrected.
   for Pro is drawn: see §11. **2026-12-24:** a ninth row at the end, About; and with two pages no row leads to the hedgehog, who
   stands on the left one. **2026-12-25:** a row Rewards after Growth.
   **2026-12-27:** a row "Profile and sign-in" right above Settings. **2026-12-30:** a row "Convert a book" after Voices, for recordings too.
+  **2027-01-02:** four groups, each on a plate of its own (`MENU_GROUPS`): Add book, Free books, Reading, Notes · Settings, Profile ·
+  Room, Growth, Rewards, Voices, Convert · Help, About.
 - **CF-5 · The hedgehog in the first run before wave 4.** **PROPOSED:** in the builds of waves 1–3, which no
   reader ever receives (the launch is after wave 7, A5), step 2 shows the name field with one still drawing of the
   hedgehog, kept inside `feature.onboarding`; the name is recorded as a fact from wave 1. From wave 4 the living

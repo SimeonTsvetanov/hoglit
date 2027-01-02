@@ -90,6 +90,10 @@ test("the menu has a row for each screen of the build, in its order, and none fo
   await page.getByRole("button", { name: "Menu" }).press("Enter");
   // The shelf lies below the menu and has no row: the X, Back and a pull down lead there.
   await expect(rows).toHaveText(["Settings", "Help", "About Hoglit"]);
+  // Each group has a plate of its own, and Settings stands first on the second one.
+  await expect(menu.locator(".library-menu-group").nth(1).getByRole("button").first()).toHaveText(
+    "Settings",
+  );
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
   await expect(title(page)).toHaveText("Home");

@@ -1,5 +1,5 @@
 // The rules of the menu: what a manifest alone brings into it.
-import { MENU_PLACES } from "@app/core/contracts";
+import { MENU_GROUPS } from "@app/core/contracts";
 import { expect, it } from "vitest";
 import type { AppModule } from "../registry/index.ts";
 import { listMenu } from "./list-menu.ts";
@@ -16,7 +16,7 @@ const opensOf = (modules: readonly AppModule[]) => listMenu(modules).map(({ open
 
 it("a feature brings its row with its manifest alone, in the order that was decided, and takes it along", () => {
   const [notes, room] = [featureOf("feature.notes", "notes"), featureOf("feature.stats", "room")];
-  expect(opensOf([notes, madeUpExtra, room])).toEqual(["main.room", "main.notes"]);
+  expect(opensOf([room, madeUpExtra, notes])).toEqual(["main.notes", "main.room"]);
   expect(opensOf([madeUpExtra, notes])).toEqual(["main.notes"]);
   expect(opensOf([madeUpExtra])).toEqual([]);
 });
@@ -26,11 +26,11 @@ it("a feature with two screens has a row for each, wherever their places are", (
     ...madeUpExtra,
     slots: { "main.notes": load, "main.room": load },
     menu: [
-      { place: "notes", label: "notes", opens: "main.notes" },
       { place: "room", label: "room", opens: "main.room" },
+      { place: "notes", label: "notes", opens: "main.notes" },
     ],
   };
-  expect(opensOf([two])).toEqual(["main.room", "main.notes"]);
+  expect(opensOf([two])).toEqual(["main.notes", "main.room"]);
 });
 
 it("a row without a screen behind it is left out", () => {
@@ -41,17 +41,11 @@ it("a row without a screen behind it is left out", () => {
   expect(opensOf([lost])).toEqual([]);
 });
 
-it("has the order of CF-4, with the profile, Settings, Help and About at the end", () => {
-  const reading = [
-    "reading",
-    "room",
-    "growth",
-    "rewards",
-    "shelf",
-    "free",
-    "notes",
-    "voices",
-    "convert",
-  ];
-  expect(MENU_PLACES).toEqual([...reading, "profile", "settings", "help", "about"]);
+it("has the order of CF-4: the books, what one sets, the hedgehog, and what explains the app", () => {
+  expect(MENU_GROUPS).toEqual([
+    ["shelf", "free", "reading", "notes"],
+    ["settings", "profile"],
+    ["room", "growth", "rewards", "voices", "convert"],
+    ["help", "about"],
+  ]);
 });

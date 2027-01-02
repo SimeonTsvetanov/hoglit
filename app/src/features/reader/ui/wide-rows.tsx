@@ -5,7 +5,6 @@ import { type ReactNode, useState } from "react";
 import { FailureNote } from "../../../shell/layers/index.ts";
 import { swapPages, useIsSwapped } from "../../../shell/panes/index.ts";
 import { ChoiceRow } from "./choice-row.tsx";
-import "./wide-rows.css";
 
 const COLUMNS = [
   { value: undefined, name: "wide.automatic" },
@@ -22,10 +21,17 @@ interface WideRowsProps {
   readonly context: ModuleContext;
   readonly settings: ReadingSettings;
   readonly choose: (change: ReadingSettings) => void;
+  /** Whether each line says what it means. The sheet "Text" has no room for that. */
+  readonly isExplained?: boolean;
 }
 
 /** Draws the two lines, for the sheet "Text" and for Settings. */
-export function WideRows({ context, settings, choose }: WideRowsProps): ReactNode {
+export function WideRows({
+  context,
+  settings,
+  choose,
+  isExplained = false,
+}: WideRowsProps): ReactNode {
   const isSwapped = useIsSwapped();
   const [failure, setFailure] = useState<Failure>();
   const swap = async (next: boolean): Promise<void> => {
@@ -39,6 +45,7 @@ export function WideRows({ context, settings, choose }: WideRowsProps): ReactNod
       {settings.flow !== "roll" && (
         <ChoiceRow<ReadingSettings["columns"]>
           name="wide.columns"
+          note={isExplained ? "wide.columnsNote" : undefined}
           choices={COLUMNS}
           chosen={settings.columns}
           onChoose={(columns) => {
@@ -48,6 +55,7 @@ export function WideRows({ context, settings, choose }: WideRowsProps): ReactNod
       )}
       <ChoiceRow
         name="wide.side"
+        note={isExplained ? "wide.sideNote" : undefined}
         choices={SIDES}
         chosen={isSwapped}
         onChoose={(next) => void swap(next)}

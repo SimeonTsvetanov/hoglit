@@ -1,10 +1,24 @@
-// The versions from 0.27 to 0.47, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.28 to 0.48, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { OLDER_VERSIONS } from "./older-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of settled-versions.ts, down to the very first. */
 export const EARLIER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.48",
+    day: "2026-12-27",
+    news: {
+      en: [
+        "Words that are highlighted already take the new colour in place of the old one, and no second colour lies on top.",
+        "Select highlighted words again, and “Remove” takes the highlight away.",
+      ],
+      bg: [
+        "Вече маркирани думи приемат новия цвят на мястото на стария и върху тях не ляга втори цвят.",
+        "Избери маркирани думи пак и „Махни“ маха маркирането.",
+      ],
+    },
+  },
   {
     number: "0.47",
     day: "2026-12-27",
@@ -278,20 +292,6 @@ export const EARLIER_VERSIONS: readonly Version[] = [
         "Таралежът вече сам носи новата книга: дърпа я с въже, стъпка по стъпка според файла, или я лови с въдица.",
         "През това време можеш да четеш: докосни встрани от картинката и тя става малка лента, а таралежът на нея я връща.",
         "Докато се добавя аудиокнига, се вижда колко процента от нея са готови.",
-      ],
-    },
-  },
-  {
-    number: "0.27",
-    day: "2026-12-26",
-    news: {
-      en: [
-        "Documents open: DOCX, ODT and RTF, with their headings, notes, lists, tables and pictures.",
-        "Letters and colours are yours and not those of the document, and one without headings gets its chapters by their titles.",
-      ],
-      bg: [
-        "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
-        "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
       ],
     },
   },

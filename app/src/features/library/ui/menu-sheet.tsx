@@ -1,12 +1,13 @@
 // The menu: the one place that leads to every other. Each feature brings its own row, so this sheet names none. Below the rows
 // stand the few settings that one changes often, such as the language.
-import type { MenuPlace } from "@app/core/contracts";
+import { MENU_GROUPS, type MenuPlace } from "@app/core/contracts";
 import { filesPort } from "@app/platform/files";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useCanImport } from "../../../shell/import/index.ts";
 import {
   closeScreen,
   listMenuSettings,
+  type MenuRow as MenuRowOfModule,
   openScreen,
   Part,
   type PartProps,
@@ -49,7 +50,6 @@ const ICON_OF = {
 /** Shows a row for each screen. The menu closes before the screen opens, so Back leads past it. */
 export function MenuSheet({ context }: PartProps): ReactNode {
   const say = useWords(libraryWords);
-  const canImport = useCanImport();
   const hasCompanion = useHasCompanion();
   // The hedgehog stands on top of the menu and is the way to its screen: a row for that would say it twice.
   const rows = useMenuRows().filter(({ place }) => place !== "growth");
@@ -61,28 +61,18 @@ export function MenuSheet({ context }: PartProps): ReactNode {
       crown={hasCompanion ? <CompanionCorner slot="menu.companion" /> : undefined}
     >
       <nav className="library-menu" aria-label={say("shelf.menu")}>
-        {rows.map(({ opens, place, text }) => (
-          <Fragment key={opens}>
-            {/* The menu lies over the shelf, so a row that leads there would only put the menu away, as its X does. */}
-            {place !== "shelf" && (
-              <MenuRow
-                icon={ICON_OF[place]}
-                text={text}
-                leadsOn
-                onPress={() => {
-                  openScreen(opens);
-                }}
-              />
-            )}
-            {place === "shelf" && canImport && (
-              <MenuRow
-                icon="add"
-                text={say("shelf.add")}
-                onPress={() => void pickBooks(context.bodyOf(filesPort))}
-              />
-            )}
-          </Fragment>
-        ))}
+        {MENU_GROUPS.map((group) => {
+          const own = rows.filter(({ place }) => group.some((one) => one === place));
+          return (
+            own.length > 0 && (
+              <div key={group[0]} className="library-menu-group">
+                {own.map((row) => (
+                  <RowOfPlace key={row.opens} context={context} row={row} />
+                ))}
+              </div>
+            )
+          );
+        })}
       </nav>
       {rows.length > 0 && (
         <div className="library-menu-settings">
@@ -95,6 +85,36 @@ export function MenuSheet({ context }: PartProps): ReactNode {
         </div>
       )}
     </Sheet>
+  );
+}
+
+/** The menu lies over the shelf, so a row that leads there would only put the menu away, as its X does: there one adds a book. */
+function RowOfPlace({
+  context,
+  row: { opens, place, text },
+}: PartProps & { readonly row: MenuRowOfModule }): ReactNode {
+  const say = useWords(libraryWords);
+  const canImport = useCanImport();
+  if (place === "shelf") {
+    return (
+      canImport && (
+        <MenuRow
+          icon="add"
+          text={say("shelf.add")}
+          onPress={() => void pickBooks(context.bodyOf(filesPort))}
+        />
+      )
+    );
+  }
+  return (
+    <MenuRow
+      icon={ICON_OF[place]}
+      text={text}
+      leadsOn
+      onPress={() => {
+        openScreen(opens);
+      }}
+    />
   );
 }
 

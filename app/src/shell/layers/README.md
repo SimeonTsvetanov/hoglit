@@ -29,7 +29,7 @@ None. When another module goes off, its open screens close.
 ## How to extend it
 **A new screen** is one line under `slots` in the manifest of its feature: `"main.notes": () => import(…)`. Draw it with
 `Screen`, as `feature.settings` does. **Its row in the menu** is the field
-`menu` there, with a place of `MENU_PLACES` (`core.contracts`). **A new alert** is the same with `"alert.…"` and `Alert`, a sheet with `Sheet`. **A screen that shows a book**,
+`menu` there, with a place of `MENU_GROUPS` (`core.contracts`). **A new alert** is the same with `"alert.…"` and `Alert`, a sheet with `Sheet`. **A screen that shows a book**,
 as all of the layer `full` do, is opened with `{ bookId }`, never by an address alone, reads it with `useBookId`, and guards the taps in the frame of the book (`double-tap.ts`). `app.has-book` says which exist, `app.held-back` which ended the app.
 **The first screen** is the slot `app.opening`. **A home screen** is a word in `HOME_SCREENS` (`screen-list.ts`), a **layer** one
 in `SCREEN_LAYERS` (`feature.ts`), a **slot on a screen** a line in `ShellSlots`, drawn with `Part` (as `shelf.news`; `app.bar`, the bar), a **shell note** a

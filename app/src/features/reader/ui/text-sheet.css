@@ -127,10 +127,6 @@
     display: grid;
   }
 
-  .reader-row-name {
-    font: 700 var(--text-body) / 1.25 var(--look-font);
-  }
-
   .reader-row-value {
     color: var(--look-soft);
     font: 400 var(--text-small) / 1.25 var(--look-font);

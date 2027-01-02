@@ -24,22 +24,16 @@ export const SETTINGS_PLACES = [
 /** Names the place of a section in Settings. */
 export type SettingsPlace = (typeof SETTINGS_PLACES)[number];
 
-/** The places of the rows in the menu, from top to bottom (`docs/SPEC.md`, CF-4). A row comes with its feature. */
-export const MENU_PLACES = [
-  "reading",
-  "room",
-  "growth",
-  "rewards",
-  "shelf",
-  "free",
-  "notes",
-  "voices",
-  "convert",
-  "profile",
-  "settings",
-  "help",
-  "about",
+/**
+ * The places of the rows in the menu, from top to bottom (`docs/SPEC.md`, CF-4). Each group stands on a plate of its own: the
+ * books, what one sets, the hedgehog with the rarer things, and what explains the app. A row comes with its feature.
+ */
+export const MENU_GROUPS = [
+  ["shelf", "free", "reading", "notes"],
+  ["settings", "profile"],
+  ["room", "growth", "rewards", "voices", "convert"],
+  ["help", "about"],
 ] as const;
 
 /** Names the place of a row in the menu. */
-export type MenuPlace = (typeof MENU_PLACES)[number];
+export type MenuPlace = (typeof MENU_GROUPS)[number][number];

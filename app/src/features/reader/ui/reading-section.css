@@ -1,0 +1,8 @@
+/* The section "Reading" of Settings (reading-section.tsx): more room between two questions than inside one. */
+@layer components {
+  .reader-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}

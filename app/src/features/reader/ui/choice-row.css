@@ -1,0 +1,20 @@
+/* A line with its name, what it means, and its answers (choice-row.tsx). */
+@layer components {
+  .reader-choice {
+    display: grid;
+    /* No wider than the page, however large the letters are. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  /* Here and not with the sheet "Text": in Settings that sheet may not have been open yet. */
+  .reader-row-name {
+    font: 700 var(--text-body) / 1.25 var(--look-font);
+  }
+
+  .reader-choice-note {
+    margin-block-end: var(--space-1);
+    color: var(--look-soft);
+    font: 500 var(--text-small) / 1.35 var(--look-font);
+  }
+}

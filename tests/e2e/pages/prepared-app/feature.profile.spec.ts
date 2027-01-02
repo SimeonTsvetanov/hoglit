@@ -50,13 +50,13 @@ test("whoever is signed in finds no empty note on the shelf while there is no ne
   await expect(shelfOf(page).locator(".news-note")).toHaveCount(0);
 });
 
-test("the menu leads to signing in, right above Settings", async ({ page }) => {
+test("the menu leads to signing in, right below Settings", async ({ page }) => {
   await openDevice(page);
   await shelfOf(page).getByRole("button", { name: "Menu" }).press("Enter");
   const rows = page.locator('[data-screen="sheet.menu"] .library-menu-row');
   await expect(rows.first()).toBeVisible();
   const texts = await rows.allInnerTexts();
-  expect(texts[texts.indexOf("Settings") - 1]).toBe("Profile and sign-in");
+  expect(texts[texts.indexOf("Settings") + 1]).toBe("Profile and sign-in");
   await rows.filter({ hasText: "Profile and sign-in" }).press("Enter");
   await expect(profile(page).getByText("Are you 16 or older?")).toBeVisible();
 });

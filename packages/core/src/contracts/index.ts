@@ -70,7 +70,7 @@ export type {
   TappedPicture,
   TurnWay,
 } from "./page-renderer.ts";
-export { MENU_PLACES, SETTINGS_PLACES } from "./places.ts";
+export { MENU_GROUPS, SETTINGS_PLACES } from "./places.ts";
 export type { MenuPlace, SettingsPlace } from "./places.ts";
 export { measurePicture } from "./picture-size.ts";
 export { definePort } from "./port.ts";

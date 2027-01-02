@@ -1,7 +1,7 @@
 // Which rows the menu has. A pure function, so that its rules are tested without a screen.
 import {
   type LoadPart,
-  MENU_PLACES,
+  MENU_GROUPS,
   type MenuPlace,
   SETTINGS_PLACES,
   type SettingsPlace,
@@ -20,11 +20,11 @@ export interface MenuItem {
 }
 
 /**
- * Lists the rows of the given modules in the order of `MENU_PLACES`: each manifest names the places of its own. A row without
+ * Lists the rows of the given modules in the order of `MENU_GROUPS`: each manifest names the places of its own. A row without
  * a screen behind it is left out.
  */
 export function listMenu(modules: readonly AppModule[]): readonly MenuItem[] {
-  return MENU_PLACES.flatMap((place) =>
+  return MENU_GROUPS.flat().flatMap((place) =>
     modules.flatMap((of) => {
       // Only the manifest of a feature has this field.
       const rows = "menu" in of ? [of.menu].flat() : [];

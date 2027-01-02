@@ -1,9 +1,0 @@
-/* The lines for a wide window (wide-rows.tsx, choice-row.tsx), and the section "Reading" of Settings (reading-section.tsx). */
-@layer components {
-  .reader-choice {
-    display: grid;
-    /* No wider than the page, however large the letters are. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
-}

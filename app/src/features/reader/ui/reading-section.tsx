@@ -2,45 +2,62 @@
 // what stands where in a wide window.
 import { keysPort } from "@app/platform/keys";
 import type { ReactNode } from "react";
-import { FailureNote, openScreen, type PartProps } from "../../../shell/layers/index.ts";
-import { Button, Section } from "../../../shell/look/index.ts";
+import {
+  FailureNote,
+  openScreen,
+  type PartProps,
+  useHasTwoPages,
+} from "../../../shell/layers/index.ts";
+import { Row, Rows, Section } from "../../../shell/look/index.ts";
 import { useWords } from "../../../shell/words/index.ts";
+import { LETTERS } from "../drawings.ts";
 import { USUAL } from "../text-steps.ts";
 import { useTextSettings } from "../use-text-settings.ts";
 import { readerWords } from "../words.ts";
+import { ChoiceRow } from "./choice-row.tsx";
 import { WideRows } from "./wide-rows.tsx";
-import { YesNoRow } from "./yes-no-row.tsx";
+import "./reading-section.css";
 
-/** Shows the section on every device: a phone can be a foldable, and a window of a computer can be narrow just now. */
+const YES_NO = [
+  { value: true, name: "volume.on" },
+  { value: false, name: "volume.off" },
+] as const;
+
+/** Shows only what does something in this window on this device: what is for two pages comes when a phone is opened. */
 export function ReadingSection({ context }: PartProps): ReactNode {
   const say = useWords(readerWords);
   const inUse = useTextSettings(context, undefined);
   const hasVolumeKeys = context.bodyOf(keysPort).volume !== undefined;
+  const isWide = useHasTwoPages();
   return (
     <Section title={say("title")}>
-      <Button
-        onClick={() => {
-          openScreen("sheet.text-of-new-books");
-        }}
-      >
-        {say("section.pages")}
-      </Button>
-      {hasVolumeKeys && inUse && (
-        <>
-          <YesNoRow
+      <div className="reader-section">
+        <Rows>
+          <Row
+            icon={LETTERS}
+            text={say("section.pages")}
+            note={say("section.pagesNote")}
+            onClick={() => {
+              openScreen("sheet.text-of-new-books");
+            }}
+          />
+        </Rows>
+        {hasVolumeKeys && inUse && (
+          <ChoiceRow
             name="volume.turn"
-            answers={["volume.on", "volume.off"]}
-            isOn={inUse.settings.turnsWithVolume ?? USUAL.turnsWithVolume}
+            note="volume.note"
+            choices={YES_NO}
+            chosen={inUse.settings.turnsWithVolume ?? USUAL.turnsWithVolume}
             onChoose={(turnsWithVolume) => {
               inUse.choose({ turnsWithVolume });
             }}
           />
-          <p>{say("volume.note")}</p>
-        </>
-      )}
-      <p>{say("wide.note")}</p>
-      {inUse && <WideRows context={context} settings={inUse.settings} choose={inUse.choose} />}
-      {inUse?.failure && <FailureNote failure={inUse.failure} />}
+        )}
+        {isWide && inUse && (
+          <WideRows context={context} settings={inUse.settings} choose={inUse.choose} isExplained />
+        )}
+        {inUse?.failure && <FailureNote failure={inUse.failure} />}
+      </div>
     </Section>
   );
 }

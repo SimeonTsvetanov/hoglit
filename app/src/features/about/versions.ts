@@ -11,12 +11,12 @@ const CURRENT: Version = {
   day: "2027-01-02",
   news: {
     en: [
-      "On an Android phone your hedgehog reminds you to read: once a day at eight in the evening, and only if the goal of the day is not reached yet. The phone asks you first.",
-      "You move the hour or turn the reminder off in Settings, under “Reading reminder”.",
+      "The menu stands in order: first your books, right below them Settings and your profile, then the ship and the rest.",
+      "“Reading” in Settings is clear at a glance: each setting says what it does, and what is for a wide window shows only there.",
     ],
     bg: [
-      "На телефон с Android таралежът ти напомня да четеш: веднъж на ден в 20:00 и само ако целта за деня още не е стигната. Телефонът първо те пита.",
-      "Сменяш часа или го изключваш от Настройки, в „Напомняне за четене“.",
+      "Менюто е подредено: първо книгите ти, веднага под тях „Настройки“ и профилът, после корабът и останалото.",
+      "„Четене“ в „Настройки“ се разбира от пръв поглед: всяка настройка казва какво прави, а тези за широк екран се показват само на широк екран.",
     ],
   },
 };
@@ -24,6 +24,20 @@ const CURRENT: Version = {
 /** Every version worth telling of, the newest first. */
 export const VERSIONS: readonly [Version, ...Version[]] = [
   CURRENT,
+  {
+    number: "0.89",
+    day: "2027-01-02",
+    news: {
+      en: [
+        "On an Android phone your hedgehog reminds you to read: once a day at eight in the evening, and only if the goal of the day is not reached yet. The phone asks you first.",
+        "You move the hour or turn the reminder off in Settings, under “Reading reminder”.",
+      ],
+      bg: [
+        "На телефон с Android таралежът ти напомня да четеш: веднъж на ден в 20:00 и само ако целта за деня още не е стигната. Телефонът първо те пита.",
+        "Сменяш часа или го изключваш от Настройки, в „Напомняне за четене“.",
+      ],
+    },
+  },
   {
     number: "0.88",
     day: "2027-01-01",
@@ -277,20 +291,6 @@ export const VERSIONS: readonly [Version, ...Version[]] = [
       bg: [
         "Отметки в аудиокнигите: докосни лентичката в плейъра и секундата се запазва. Списъкът „Отметки“ те връща на нея.",
         "Нов бутон „Звук“ в плейъра: дългите паузи между изреченията може да минават по-бързо, а тихият глас да стане по-силен, за всяка книга поотделно.",
-      ],
-    },
-  },
-  {
-    number: "0.69",
-    day: "2026-12-30",
-    news: {
-      en: [
-        "Free books inside the app: about 3,000 to read and 2,000 to listen to, in English and a few in Bulgarian. Open the menu, touch “Free books”, and your hedgehog brings the one you choose to your shelf.",
-        "In a browser the free books to read open at Project Gutenberg, and you add the file yourself. On Android one touch is enough.",
-      ],
-      bg: [
-        "Безплатни книги вътре в приложението: около 3000 за четене и 2000 за слушане, на английски и няколко на български. Отвори менюто, докосни „Безплатни книги“ и таралежчето ти носи избраната на рафта.",
-        "В браузър безплатните книги за четене се отварят в Project Gutenberg и сам добавяш файла. На Android стига едно докосване.",
       ],
     },
   },

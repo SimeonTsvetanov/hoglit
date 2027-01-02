@@ -1,9 +1,23 @@
-// The versions from 0.10 to 0.26, the newest first. Nobody changes them any more.
+// The versions from 0.11 to 0.27, the newest first. Nobody changes them any more.
 import { FIRST_VERSIONS } from "./first-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The older versions that readers got, down to the very first. */
 export const OLDER_VERSIONS: readonly Version[] = [
+  {
+    number: "0.27",
+    day: "2026-12-26",
+    news: {
+      en: [
+        "Documents open: DOCX, ODT and RTF, with their headings, notes, lists, tables and pictures.",
+        "Letters and colours are yours and not those of the document, and one without headings gets its chapters by their titles.",
+      ],
+      bg: [
+        "Отварят се и документи: DOCX, ODT и RTF, със заглавията, бележките, списъците, таблиците и картинките им.",
+        "Шрифтът и цветовете са твоите, а не на документа. Ако в него няма заглавия, приложението намира главите по името им.",
+      ],
+    },
+  },
   {
     number: "0.26",
     day: "2026-12-26",
@@ -265,26 +279,6 @@ export const OLDER_VERSIONS: readonly Version[] = [
         "С всяка стъпка, тоест ден с двадесет минути четене, лодката носи находка от морето. Докосни мидата на лодката, за да видиш каква е.",
         "42 находки за откриване: от плажа, рядка на всяка седма стъпка, а на всяка тридесета – съкровище от позната книга.",
         "Събират се в буркан в стаята. Спечеленото от стъпките ти досега вече чака.",
-      ],
-    },
-  },
-  {
-    number: "0.10",
-    day: "2026-12-25",
-    news: {
-      en: [
-        "Every level brings a gift for the room: 50 of them, from a red mug to a lamp full of stars. What the levels so far have earned is waiting.",
-        "Arrange the room as you like. Tap a thing, then a shining place; what you do not want to see lies in the chest.",
-        "The growth trail names the next gifts, so you always know what comes.",
-        "Your hedgehog changes sooner: at levels 8, 16, 30 and 55.",
-        "A shelf hangs where the board of the year was. The finished books of the year are behind the calendar.",
-      ],
-      bg: [
-        "Всяко ниво носи подарък за стаята: 50 са, от червена чаша до лампа със звезди. Спечеленото досега вече чака.",
-        "Подреди стаята, както искаш. Докосни нещо, после светещо място; каквото не искаш да се вижда, стои в сандъка.",
-        "Пътят на растежа казва кои са следващите подаръци, за да знаеш какво идва.",
-        "Таралежът се променя по-рано: на нива 8, 16, 30 и 55.",
-        "На мястото на таблото на годината има полица. Дочетените книги през годината са зад календара.",
       ],
     },
   },

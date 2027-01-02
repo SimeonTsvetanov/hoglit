@@ -1,7 +1,12 @@
 /* The menu (menu-sheet.tsx). */
 @layer components {
-  /* One plate for all rows, as in the settings of a phone. */
   .library-menu {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* One plate for the rows that belong together, as in the settings of a phone. */
+  .library-menu-group {
     display: grid;
     padding: var(--space-1);
     border-radius: var(--look-corner-panel);

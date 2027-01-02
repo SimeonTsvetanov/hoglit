@@ -61,7 +61,7 @@ test("colours are made with the keys, warn when they are hard to read, offer bet
 
 test("in Settings the same sheets show a sample in the place of the book", async ({ page }) => {
   await page.goto("/reader/#main.settings");
-  await page.getByRole("button", { name: "Page colour and font" }).click();
+  await page.getByRole("button", { name: /^Look of the page/ }).click();
   const sample = (sheet: Locator): Locator => sheet.locator(".reader-sample");
   await expect(sample(textSheet(page))).toBeVisible();
   await textSheet(page).getByRole("button", { name: "Night" }).click();
@@ -70,4 +70,17 @@ test("in Settings the same sheets show a sample in the place of the book", async
   await expect(sample(picker(page))).toHaveCSS("color", /^rgb\(20\d, 19\d, 18\d\)$/);
   await picker(page).getByRole("slider", { name: "Lightness" }).press("End");
   await expect(sample(picker(page))).toHaveCSS("background-color", "rgb(255, 255, 255)");
+});
+
+test("Settings offer what is for two pages only in a window that has room for them", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/reader/#main.settings");
+  const reading = page.getByRole("region", { name: "Reading", exact: true });
+  const columns = reading.getByRole("group", { name: "Pages side by side" });
+  await expect(columns).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(reading.getByRole("button", { name: /^Look of the page/ })).toBeVisible();
+  await expect(columns).toHaveCount(0);
 });

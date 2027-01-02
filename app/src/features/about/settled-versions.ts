@@ -1,10 +1,24 @@
-// The versions from 0.48 to 0.68, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
+// The versions from 0.49 to 0.69, the newest first. Nobody changes them any more; when versions.ts grows too long, its last ones
 // move to a file like this one.
 import { EARLIER_VERSIONS } from "./earlier-versions.ts";
 import type { Version } from "./version.ts";
 
 /** The versions before those of versions.ts, down to the very first. */
 export const SETTLED_VERSIONS: readonly Version[] = [
+  {
+    number: "0.69",
+    day: "2026-12-30",
+    news: {
+      en: [
+        "Free books inside the app: about 3,000 to read and 2,000 to listen to, in English and a few in Bulgarian. Open the menu, touch “Free books”, and your hedgehog brings the one you choose to your shelf.",
+        "In a browser the free books to read open at Project Gutenberg, and you add the file yourself. On Android one touch is enough.",
+      ],
+      bg: [
+        "Безплатни книги вътре в приложението: около 3000 за четене и 2000 за слушане, на английски и няколко на български. Отвори менюто, докосни „Безплатни книги“ и таралежчето ти носи избраната на рафта.",
+        "В браузър безплатните книги за четене се отварят в Project Gutenberg и сам добавяш файла. На Android стига едно докосване.",
+      ],
+    },
+  },
   {
     number: "0.68",
     day: "2026-12-30",
@@ -278,20 +292,6 @@ export const SETTLED_VERSIONS: readonly Version[] = [
         "Първите екрани са нови: всичко е на една страница, на малък телефон и на таблет, изправен или легнал.",
         "„Вход с Google“ е бутонът, който познаваш от другите приложения, а езикът е малък превключвател в ъгъла.",
         "Резервно копие се връща от Настройки. Първият екран вече не пита за него.",
-      ],
-    },
-  },
-  {
-    number: "0.48",
-    day: "2026-12-27",
-    news: {
-      en: [
-        "Words that are highlighted already take the new colour in place of the old one, and no second colour lies on top.",
-        "Select highlighted words again, and “Remove” takes the highlight away.",
-      ],
-      bg: [
-        "Вече маркирани думи приемат новия цвят на мястото на стария и върху тях не ляга втори цвят.",
-        "Избери маркирани думи пак и „Махни“ маха маркирането.",
       ],
     },
   },

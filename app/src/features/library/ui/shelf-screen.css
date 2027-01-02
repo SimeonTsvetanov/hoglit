@@ -5,12 +5,14 @@
     flex: 1 1 0;
     min-inline-size: 0;
 
-    /* The hedgehog stands in the middle of the window there (hero.css): on its left as much stays free as the dots take on the right.
-       They reach over the edge a little (`.icon-button--bare`), so that they stand in line with it. */
-    @container page (width >= 60rem) and (height >= 30rem) {
-      padding-inline-start: calc(
-        var(--size-target) + var(--space-4) + (1.5rem - var(--size-target)) / 2
-      );
+    /* On the shelf the hedgehog stands in the middle of the window (hero.css): on its left as much stays free as the dots take on the
+       right. They reach over the edge a little (`.icon-button--bare`), so that they stand in line with it. Not in the menu. */
+    &[data-slot="shelf.companion"] {
+      @container page (width >= 60rem) and (height >= 30rem) {
+        padding-inline-start: calc(
+          var(--size-target) + var(--space-4) + (1.5rem - var(--size-target)) / 2
+        );
+      }
     }
   }
 

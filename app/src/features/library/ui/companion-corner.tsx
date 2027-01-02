@@ -16,7 +16,7 @@ export function useHasCompanion(): boolean {
 export function CompanionCorner({ slot }: CompanionCornerProps): ReactNode {
   if (!useHasCompanion()) return null;
   return (
-    <div className="library-companion">
+    <div className="library-companion" data-slot={slot}>
       <SlotParts slot={slot} />
     </div>
   );
