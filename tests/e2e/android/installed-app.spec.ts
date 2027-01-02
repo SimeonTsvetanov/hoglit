@@ -512,6 +512,7 @@ test("the phone asks whether the app may remind, and then reminds while the app 
     `am broadcast -n ${APP}/com.hoglit.app.reminder.ReminderReceiver -a com.hoglit.app.REMINDER_DUE`,
   );
   await run(device, "cmd statusbar expand-notifications");
+  await expect.poll(() => lookAtPhone(device)).toContain("One little page?");
   await takePicture(device, "17-reminder");
   await tapOnPhone(device, "One little page\\?");
   await expect
